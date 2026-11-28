@@ -768,6 +768,7 @@ class PlaybackMixin:
         is_playing_tr = self._is_playing_trailer() or is_trailer
         self.next_ep_dismissed = is_playing_tr
         self.next_ep_auto_triggered = is_playing_tr
+        self._next_ep_countdown = None
         self._set_next_episode_banner_visible(False)
         self._reset_skip_segments()
 

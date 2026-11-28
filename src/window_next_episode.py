@@ -40,6 +40,37 @@ from .window_common import (
 )
 
 
+# Autoplay countdown on the Next Episode pill, in seconds of playback.
+NEXT_EPISODE_COUNTDOWN_SECONDS = 15.0
+
+
+def next_episode_pill_state(curr_time, duration, ending_active, countdown, autoplay,
+                            countdown_len=NEXT_EPISODE_COUNTDOWN_SECONDS):
+    """Whether the Next Episode pill shows, and its autoplay countdown.
+
+    The pill shows while the credits play (ending segment from IntroDB or
+    chapters) and, without segment data, in the last countdown_len seconds.
+    The countdown runs on the playback clock: pausing pauses it, and a seek
+    (a jump of more than 2 s) restarts it from the new position.
+
+    countdown: the previous state {"start", "last"} or None. Returns
+    (visible, new_countdown, seconds_left); seconds_left is None when
+    autoplay is off, 0 when the next episode should start."""
+    remaining = duration - curr_time
+    if duration <= 0 or remaining <= 0:
+        return False, None, None
+    if not (ending_active or remaining <= countdown_len):
+        return False, None, None
+    if not autoplay:
+        return True, None, None
+    if countdown is None or abs(curr_time - countdown["last"]) > 2.0:
+        start = curr_time
+    else:
+        start = countdown["start"]
+    deadline = min(start + countdown_len, duration - 0.5)
+    return True, {"start": start, "last": curr_time}, max(0.0, deadline - curr_time)
+
+
 class NextEpisodeMixin:
     """Next-episode banner, autoplay and prefetch, skip intro/recap/credits segments and end-of-file handling."""
 
@@ -227,6 +258,52 @@ class NextEpisodeMixin:
             return self._skip_api_segments
         return skip_segments.merge_by_priority(chapter_segs, self._skip_api_segments)
 
+    def _ending_segment_active(self, curr_time, duration):
+        try:
+            from . import skip_segments
+            seg = skip_segments.active_segment(self._current_skip_segments(duration), float(curr_time or 0.0), duration or None)
+            return seg is not None and skip_segments.segment_category(seg["type"]) == "ending"
+        except Exception:
+            return False
+
+    def _update_next_episode_pill(self, curr_time, duration, suppressed=False):
+        """Show the Next Episode pill near the end, with the autoplay
+        countdown; start the next episode when it reaches zero."""
+        import math
+        visible = False
+        left = None
+        if (
+            not suppressed
+            and not getattr(self, "next_ep_dismissed", False)
+            and not getattr(self, "_next_episode_transition_in_progress", False)
+            and duration > 30
+        ):
+            visible, self._next_ep_countdown, left = next_episode_pill_state(
+                curr_time, duration, self._ending_segment_active(curr_time, duration),
+                getattr(self, "_next_ep_countdown", None), self._is_auto_play_next_enabled())
+            if visible and not self._has_next_episode():
+                visible, left = False, None
+        if not visible:
+            self._next_ep_countdown = None
+            self._set_next_episode_banner_visible(False)
+            return
+        label = getattr(self, "next_ep_label", None)
+        if callable(getattr(label, "set_text", None)):
+            label.set_visible(left is not None)
+            if left is not None:
+                label.set_text(f"{max(1, math.ceil(left))}s")
+        dismiss = getattr(self, "next_ep_dismiss_btn", None)
+        if callable(getattr(dismiss, "set_tooltip_text", None)):
+            dismiss.set_tooltip_text(_("Cancel autoplay") if left is not None else _("Dismiss"))
+        if left is not None and left <= 0:
+            if not getattr(self, "next_ep_auto_triggered", False):
+                self.next_ep_auto_triggered = True
+                self._next_ep_countdown = None
+                self._set_next_episode_banner_visible(False)
+                self._try_play_next_episode()
+            return
+        self._set_next_episode_banner_visible(True)
+
     def _update_skip_segment_button(self, curr_time, duration, suppressed=False):
         try:
             next_ep_revealer = self._next_episode_revealer()
@@ -254,7 +331,11 @@ class NextEpisodeMixin:
             elif category == "recap":
                 text = _("Skip Recap")
             elif self._has_next_episode():
-                text = _("Next Episode")
+                # The Next Episode pill (with the autoplay countdown) covers
+                # the credits; after Cancel the credits just play.
+                self._skip_active = None
+                self._set_skip_segment_visible(False)
+                return
             else:
                 text = _("Skip Credits")
             label = getattr(self, "skip_segment_label", None)

@@ -1889,57 +1889,44 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
 
           Box next_ep_box {
             orientation: horizontal;
-            spacing: 12;
+            spacing: 2;
             valign: center;
 
             styles [
-              "osd",
-              "next-ep-card",
+              "next-ep-pill",
             ]
 
-            Box {
-              orientation: vertical;
-              valign: center;
-              spacing: 2;
-
-              Label next_ep_title_label {
-                label: _("Next Episode");
-                halign: start;
-
-                styles [
-                  "heading",
-                  "title-4",
-                ]
-              }
-
-              Label next_ep_label {
-                label: _("Next episode in 30s");
-                halign: start;
-
-                styles [
-                  "caption",
-                  "dim-label",
-                ]
-              }
-            }
-
             Button next_ep_play_btn {
+              tooltip-text: _("Play the next episode now");
+
               styles [
-                "pill",
-                "suggested-action",
+                "flat",
+                "next-ep-pill-main",
               ]
 
               child: Box {
                 orientation: horizontal;
-                spacing: 6;
+                spacing: 8;
                 valign: center;
+
+                Label next_ep_title_label {
+                  label: _("Next Episode");
+                }
+
+                Label next_ep_label {
+                  label: "15s";
+                  visible: false;
+                  width-chars: 3;
+                  xalign: 1;
+
+                  styles [
+                    "next-ep-countdown",
+                    "numeric",
+                  ]
+                }
 
                 Image {
                   icon-name: "popcornbox-skip-forward-symbolic";
-                }
-
-                Label {
-                  label: _("Play Next");
                 }
               };
 
@@ -1947,13 +1934,16 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
             }
 
             Button next_ep_dismiss_btn {
+              icon-name: "window-close-symbolic";
+              tooltip-text: _("Cancel autoplay");
+              valign: center;
+
               styles [
-                "circular",
                 "flat",
+                "circular",
+                "next-ep-pill-close",
               ]
 
-              icon-name: "window-close-symbolic";
-              tooltip-text: _("Dismiss");
               clicked => $_on_next_ep_dismiss_clicked();
             }
           }
