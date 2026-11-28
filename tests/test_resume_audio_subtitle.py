@@ -260,6 +260,143 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         win._prepare_track_plan(is_trailer=True)
         self.assertIsNone(win._track_plan)
 
+    def test_prepare_track_plan_only_user_saved_subtitle_holds_back_inbuilt(self):
+        """An automatically saved subtitle file must not stop the inbuilt track being chosen."""
+        import tempfile
+        fd, sub_path = tempfile.mkstemp(suffix=".srt")
+        os.close(fd)
+        self.addCleanup(os.remove, sub_path)
+        win = MagicMock()
+        win._current_playing_item = {"id": "tt88888"}
+        for name in ("_playback_preference_keys", "_external_subtitle_setting_keys",
+                     "_get_saved_external_subtitle", "_get_saved_audio_preference",
+                     "_get_saved_subtitle_preference", "_prepare_track_plan"):
+            setattr(win, name, getattr(window.PopcornBoxWindow, name).__get__(win, window.PopcornBoxWindow))
+        key = win._external_subtitle_setting_keys()[0]
+
+        self.fake_db["settings"][key] = {"path": sub_path, "lang": "eng", "title": "auto"}
+        win._prepare_track_plan()
+        self.assertFalse(win._track_plan["has_saved_external"])
+
+        self.fake_db["settings"][key] = {"path": sub_path, "lang": "eng", "title": "mine", "user": True}
+        win._prepare_track_plan()
+        self.assertTrue(win._track_plan["has_saved_external"])
+
+    def test_choose_fitting_subtitle(self):
+        """Downloaded subtitles: the one fitting the video's length is selected, same language only."""
+        import tempfile
+        from tests.test_subtitle_fit import srt
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        def make(name, last):
+            path = os.path.join(tmp.name, name)
+            with open(path, "w") as f:
+                f.write(srt(last))
+            return path
+        other_cut, iplayer, hindi = make("o.srt", 802.88), make("ip.srt", 1748.64), make("h.srt", 1760.0)
+
+        win = MagicMock()
+        win._is_hls_proxy_active = False
+        win._file_load_seq = 1
+        win._subtitle_mismatch_warned_seq = None
+        for name in ("_choose_fitting_subtitle", "_subtitle_video_duration", "_warn_subtitle_mismatch"):
+            setattr(win, name, getattr(window.PopcornBoxWindow, name).__get__(win, window.PopcornBoxWindow))
+        files = [(other_cut, "eng", True), (hindi, "hin", False), (iplayer, "eng", False)]
+
+        win.mpv.duration = 1768.1
+        self.assertEqual(win._choose_fitting_subtitle(files), 2)
+        win._show_toast.assert_not_called()
+
+        # Sliced HLS: mpv sees only the remainder; the proxy total is the length.
+        win.mpv.duration = 1500.0
+        win._is_hls_proxy_active = True
+        win._hls_total_duration = 1768.1
+        self.assertEqual(win._choose_fitting_subtitle(files), 2)
+
+        # Another edit: nothing fits -> keep the ranking and search other releases.
+        win._hls_total_duration = 1624.0
+        self.assertIsNone(win._choose_fitting_subtitle(files))
+        win._start_fitting_subtitle_search.assert_called_once_with(files, "eng", 1624.0)
+        win._show_toast.assert_not_called()
+
+    def test_fitting_subtitle_search(self):
+        """When nothing fits, further releases are downloaded until one fits and it is selected."""
+        import tempfile
+        import threading as _threading
+        from tests.test_subtitle_fit import srt
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        def make(name, last):
+            path = os.path.join(tmp.name, name)
+            with open(path, "w") as f:
+                f.write(srt(last))
+            return path
+        iplayer = make("ip.srt", 1748.64)
+        bodies = {"u-dup": srt(1748.64), "u-short": srt(802.88), "u-fit": srt(1590.0), "u-late": srt(1600.0)}
+        subs = [{"url": u, "lang": "eng"} for u in ("u-dup", "u-hin", "u-short", "u-fit", "u-late")]
+        subs[1]["lang"] = "hin"
+        downloaded = []
+
+        def fake_download(s, name, tag):
+            downloaded.append(s["url"])
+            return _write(s["url"])
+
+        def _write(url):
+            path = os.path.join(tmp.name, url + ".srt")
+            with open(path, "w") as f:
+                f.write(bodies[url])
+            return path
+
+        win = MagicMock()
+        win._file_load_seq = 7
+        win._fit_search_seq = None
+        win._subtitle_meta = {}
+        win._user_selected_subtitle = False
+        win._session_downloaded_subtitles = {}
+        win._active_subtitle_request = {"key": ("tt1", "series", 1, 1), "imdb_id": "tt1", "media_type": "series",
+                                        "season": 1, "episode": 1}
+        win._list_subtitles_blocking.return_value = (subs, "tt1")
+        win._download_one_subtitle.side_effect = fake_download
+        win.FIT_SEARCH_MAX_DOWNLOADS = 10
+        win.mpv.track_list = [{"type": "sub", "id": 1, "external": True, "selected": True}]
+        win._start_fitting_subtitle_search = window.PopcornBoxWindow._start_fitting_subtitle_search.__get__(win, window.PopcornBoxWindow)
+
+        threads = []
+        real_thread = _threading.Thread
+        def capture(*a, **k):
+            t = real_thread(*a, **k)
+            threads.append(t)
+            return t
+        applied = []
+        with patch("src.window_subtitles.threading.Thread", side_effect=capture), \
+             patch("src.window_subtitles.GLib.idle_add", side_effect=lambda fn, *a: applied.append(fn(*a))):
+            win._start_fitting_subtitle_search([(iplayer, "eng", True)], "eng", 1624.0)
+            threads[0].join(5)
+            # Once per file: a second call does nothing.
+            win._start_fitting_subtitle_search([(iplayer, "eng", True)], "eng", 1624.0)
+
+        # Hindi skipped, the duplicate of the iPlayer file skipped, stops at the first fit.
+        self.assertEqual(downloaded, ["u-dup", "u-short", "u-fit"])
+        win._apply_external_subtitle.assert_called_once()
+        self.assertTrue(win._apply_external_subtitle.call_args[0][0].endswith("u-fit.srt"))
+        self.assertEqual(len(threads), 1)
+
+        # An inbuilt subtitle on screen is never replaced: only offered.
+        win._fit_search_seq = None
+        win._file_load_seq = 8
+        win._apply_external_subtitle.reset_mock()
+        win._subtitle_meta = {}
+        downloaded.clear()
+        threads.clear()
+        win.mpv.track_list = [{"type": "sub", "id": 1, "external": False, "selected": True}]
+        with patch("src.window_subtitles.threading.Thread", side_effect=capture), \
+             patch("src.window_subtitles.GLib.idle_add", side_effect=lambda fn, *a: applied.append(fn(*a))):
+            win._start_fitting_subtitle_search([(iplayer, "eng", True)], "eng", 1624.0)
+            threads[0].join(5)
+        win._apply_external_subtitle.assert_not_called()
+        self.assertEqual(win.mpv.command.call_args[0][0], "sub-add")
+        self.assertEqual(win.mpv.command.call_args[0][2], "auto")
+
     def test_clear_saved_external_subtitle_accepts_item_context(self):
         """_clear_saved_external_subtitle supports both item and item_context kwargs."""
         win = MagicMock()

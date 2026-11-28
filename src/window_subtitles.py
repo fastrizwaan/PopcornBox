@@ -19,10 +19,12 @@
 
 import os
 import gi
+from gettext import gettext as _
 from .utils import (
     logger,
     playback_trace,
 )
+from . import sync_debug
 import threading
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
@@ -43,6 +45,16 @@ def _embedded_subtitles_win():
     """
     from . import app_prefs
     return bool(app_prefs.get("subtitles_prefer_embedded") or not app_prefs.get("subtitles_auto_download"))
+
+def _saved_external_applies(saved, track_list):
+    """A saved subtitle file is used over the video's own subtitles only when
+    the user picked it. Saves without the user flag came from automatic
+    downloads (older versions saved those too) and only apply when the video
+    has no subtitles of its own."""
+    if saved.get("user"):
+        return True
+    return not any(t.get("type") == "sub" and not t.get("external") for t in (track_list or []))
+
 
 class SubtitlesMixin:
     """Subtitle discovery during playback: embedded tracks, HLS-extracted tracks, local and downloaded subtitles."""
@@ -93,6 +105,8 @@ class SubtitlesMixin:
                         logger.debug(f"[SUBS] Failed to set MPV sid to {t_id}: {e}")
 
         saved_subtitle = self._get_saved_external_subtitle()
+        if saved_subtitle and not _saved_external_applies(saved_subtitle, track_list):
+            saved_subtitle = None
         if saved_subtitle:
             saved_path = str(saved_subtitle.get("path") or "")
             if saved_path.startswith(("http://", "https://")) or os.path.exists(saved_path):
@@ -183,6 +197,7 @@ class SubtitlesMixin:
             is_best = (sub == best_track)
             mode = "select" if is_best else "auto"
             try:
+                sync_debug.log(f"sub-add {mode} HLS stream subtitle {s_title!r} lang={s_lang}")
                 self.mpv.command("sub-add", s_url, mode, s_title, s_lang)
                 applied_any = True
                 logger.info(f"[HLS] Injected extracted subtitle: {s_title} ({s_lang}) mode={mode} url={s_url}")
@@ -260,9 +275,25 @@ class SubtitlesMixin:
                 return
 
         saved_subtitle = self._get_saved_external_subtitle()
+        if saved_subtitle and not _saved_external_applies(saved_subtitle, getattr(self.mpv, "track_list", []) or []):
+            logger.info("[SUBS] Ignoring an automatically saved subtitle file: the video has its own subtitles")
+            sync_debug.log("saved subtitle file ignored: not a user choice and the video has inbuilt subtitles")
+            saved_subtitle = None
+        if saved_subtitle and not saved_subtitle.get("user"):
+            # An automatic save was made for whichever source played then;
+            # another source may be another edit. Only reuse it if it fits
+            # this one, else download and pick the best-fitting file.
+            from . import subtitle_fit
+            duration = self._subtitle_video_duration()
+            timeline = subtitle_fit.subtitle_timeline(str(saved_subtitle.get("path") or ""))
+            if duration and timeline and timeline.get("cues") and not subtitle_fit.fits(timeline, duration):
+                sync_debug.log(f"saved subtitle file ignored: last line {timeline['last']:.1f}s does not fit "
+                               f"this video ({duration:.1f}s)")
+                saved_subtitle = None
         if saved_subtitle:
             saved_path = str(saved_subtitle.get("path") or "")
             if saved_path.startswith(("http://", "https://")) or os.path.exists(saved_path):
+                sync_debug.log(f"re-applying saved subtitle file (user choice={bool(saved_subtitle.get('user'))}): {saved_path}")
                 try:
                     self._apply_external_subtitle(
                         saved_path,
@@ -367,12 +398,11 @@ class SubtitlesMixin:
     def _subtitle_cache_key(imdb_id, media_type, season, episode):
         return (str(imdb_id or ""), str(media_type or ""), season, episode)
 
-    def _download_subtitles_blocking(self, imdb_id, media_type, season, episode, stream_subtitles=None, stream_title=None, fetch_id=None):
-        """Search and download subtitles (worker thread). Returns a list of
-        (path, lang, select_first) or [] when none were found or downloaded."""
+    def _list_subtitles_blocking(self, imdb_id, media_type, season, episode, stream_subtitles=None, stream_title=None):
+        """Ranked subtitle candidates for the title (worker thread; the list
+        is cached by api.get_subtitles). Returns (subs, name_for_files)."""
         import re
-        import time
-        from . import api, app_prefs
+        from . import api
         # Parse season/episode from stream title if not provided
         parse_target = str(stream_title or "")
         if (season is None or episode is None) and parse_target:
@@ -403,10 +433,47 @@ class SubtitlesMixin:
             subs = api.get_subtitles(
                 imdb_id, media_type, season, episode,
                 stream_subtitles=stream_subtitles, title=extracted_title,
-            )
+            ) or []
         except Exception as e:
             logger.error(f"[SUBS] Exception in get_subtitles: {e}")
-            return []
+            subs = []
+        name = str(imdb_id or extracted_title or 'sub').replace(":", "_").replace("/", "_").replace(" ", "_")
+        return subs, name
+
+    def _download_one_subtitle(self, s, name, tag):
+        """Download one candidate (worker thread) and record its metadata.
+        Returns the local path or None."""
+        import time
+        from . import api
+        url = s.get("url")
+        lang = s.get("lang") or "und"
+        if not url:
+            return None
+        path = api.download_subtitle(url, f"{name}_{int(time.time())}_{tag}_{lang}.srt")
+        if not path:
+            logger.warning(f"[SUBS] Failed to download subtitle {tag}: {url}")
+            return None
+        fps = s.get("fps") or s.get("MovieFPS") or s.get("movieFps")
+        if not fps and s.get("fpsMilli"):
+            fps = s["fpsMilli"] / 1000
+        if not isinstance(getattr(self, "_subtitle_meta", None), dict):
+            self._subtitle_meta = {}
+        self._subtitle_meta[path] = {
+            "fps": fps,
+            "release": s.get("movieReleaseName") or s.get("SubFileName") or s.get("subtitleFileName") or s.get("title"),
+            "source": s.get("_source") or url,
+            "url": url,
+        }
+        sync_debug.log(f"subtitle downloaded {tag} lang={lang} fps={fps or 'unknown'} -> {path}")
+        logger.info(f"[SUBS] Downloaded subtitle {tag}: {lang} -> {path}")
+        return path
+
+    def _download_subtitles_blocking(self, imdb_id, media_type, season, episode, stream_subtitles=None, stream_title=None, fetch_id=None):
+        """Search and download subtitles (worker thread). Returns a list of
+        (path, lang, select_first) or [] when none were found or downloaded."""
+        from . import app_prefs
+        subs, name = self._list_subtitles_blocking(
+            imdb_id, media_type, season, episode, stream_subtitles=stream_subtitles, stream_title=stream_title)
         if not subs:
             logger.info(f"[SUBS] No external subtitles found for imdb_id={imdb_id}")
             return []
@@ -420,20 +487,11 @@ class SubtitlesMixin:
         for idx, s in enumerate(subs[:app_prefs.get("subtitles_download_count")]):
             if fetch_id is not None and fetch_id != getattr(self, "_subtitle_fetch_id", None):
                 return files
-            url = s.get("url")
-            lang = s.get("lang") or "und"
-            if not url:
-                continue
-            clean_id = str(imdb_id or extracted_title or 'sub').replace(":", "_").replace("/", "_").replace(" ", "_")
-            filename = f"{clean_id}_{int(time.time())}_{idx}_{lang}.srt"
-            path = api.download_subtitle(url, filename)
+            path = self._download_one_subtitle(s, name, f"#{idx}")
             if path:
-                logger.info(f"[SUBS] Downloaded subtitle #{idx}: {lang} -> {path}")
                 # Select the first track that actually downloaded; an earlier
                 # preferred-language download may fail.
-                files.append((path, lang, not files))
-            else:
-                logger.warning(f"[SUBS] Failed to download subtitle #{idx}: {url}")
+                files.append((path, s.get("lang") or "und", not files))
         if not files:
             logger.warning(f"[SUBS] Subtitle download failed for imdb_id={imdb_id}")
         return files
@@ -483,6 +541,11 @@ class SubtitlesMixin:
         """Fetch subtitles in a background thread and inject them into MPV when ready."""
         self.pending_subtitles = []
         sub_cache_key = self._subtitle_cache_key(imdb_id, media_type, season, episode)
+        # What the fitting-subtitle search lists candidates for.
+        self._active_subtitle_request = {
+            "key": sub_cache_key, "imdb_id": imdb_id, "media_type": media_type, "season": season,
+            "episode": episode, "stream_subtitles": stream_subtitles, "stream_title": stream_title,
+        }
         sess_sub_cache = getattr(self, "_session_downloaded_subtitles", None)
         if isinstance(sess_sub_cache, dict) and sub_cache_key in sess_sub_cache:
             cached_files = [(p, l, sel) for p, l, sel in sess_sub_cache[sub_cache_key] if p and os.path.exists(p)]
@@ -546,8 +609,154 @@ class SubtitlesMixin:
                 self.mpv["sub-visibility"] = "yes"
                 self._subtitles_configured_for_file = True
                 logger.info(f"[SUBS] Fallback to embedded subtitle track id={t_id} ({best.get('lang')})")
+                sync_debug.log(f"no usable download: falling back to inbuilt subtitle sid={t_id}")
             except Exception as e:
                 logger.debug(f"[SUBS] Failed to set fallback sid {t_id}: {e}")
+
+    def _subtitle_video_duration(self):
+        """Full length of the playing video. A sliced HLS start reports only
+        the remainder to mpv, so the proxy's total wins there."""
+        total = getattr(self, "_hls_total_duration", None) if getattr(self, "_is_hls_proxy_active", False) else None
+        if total and total > 0:
+            return float(total)
+        try:
+            duration = self.mpv.duration
+            return float(duration) if duration and duration > 0 else None
+        except Exception:
+            return None
+
+    def _choose_fitting_subtitle(self, files):
+        """Index in files ([(path, lang, select)]) of the subtitle whose
+        timeline best fits the video, among those in the same language as the
+        top-ranked one; None to keep the ranking (no duration or timelines).
+        Warns once per file when even the best one does not fit."""
+        from . import subtitle_fit
+        from .media_languages import languages_match
+        duration = self._subtitle_video_duration()
+        if not files or not duration:
+            return None
+        primary = next((f for f in files if f[2]), files[0])
+        candidates = [(i, f[0]) for i, f in enumerate(files)
+                      if i == files.index(primary) or languages_match(f[1], primary[1])]
+        best, good_fit, timelines = subtitle_fit.pick_best_fit(candidates, duration)
+        for i, path in candidates:
+            tl = timelines.get(i) or {}
+            sync_debug.log(f"subtitle fit #{i} last line={tl.get('last', '-')}s video={duration:.1f}s "
+                           f"score={subtitle_fit.fit_score(tl, duration)} {'<- chosen' if i == best else ''} "
+                           f"{os.path.basename(str(path))}")
+        if best is not None and not good_fit:
+            # Nothing fits: a "least bad" file is no better (often a
+            # truncated one), so keep the provider ranking for now and look
+            # for a release that fits this video.
+            self._start_fitting_subtitle_search(files, primary[1], duration)
+            return None
+        return best
+
+    # At most this many extra downloads per video while searching for a
+    # subtitle that fits; the candidate list holds every release.
+    FIT_SEARCH_MAX_DOWNLOADS = 10
+
+    def _start_fitting_subtitle_search(self, files, lang, duration):
+        """No downloaded subtitle fits this video (another source is often
+        another edit): download further candidates in the background, in
+        ranking order, until one fits, then switch to it. Once per file."""
+        import hashlib
+        from . import subtitle_fit
+        from .media_languages import languages_match
+        req = getattr(self, "_active_subtitle_request", None)
+        seq = getattr(self, "_file_load_seq", None)
+        if not req or getattr(self, "_fit_search_seq", None) == seq:
+            return
+        self._fit_search_seq = seq
+        known_paths = [f[0] for f in files]
+        sync_debug.log(f"no downloaded subtitle fits this video ({duration:.1f}s): searching other releases")
+        playback_trace("subtitle fit search started")
+
+        def digest(path):
+            try:
+                with open(path, "rb") as fh:
+                    return hashlib.md5(fh.read()).hexdigest()
+            except OSError:
+                return None
+
+        def worker():
+            found = None
+            tried = 0
+            try:
+                subs, name = self._list_subtitles_blocking(
+                    req["imdb_id"], req["media_type"], req["season"], req["episode"],
+                    stream_subtitles=req.get("stream_subtitles"), stream_title=req.get("stream_title"))
+                meta = dict(getattr(self, "_subtitle_meta", None) or {})
+                done_urls = {m.get("url") for m in meta.values() if m.get("url")}
+                seen = {d for d in map(digest, known_paths) if d}
+                for s in subs:
+                    if tried >= self.FIT_SEARCH_MAX_DOWNLOADS or seq != getattr(self, "_file_load_seq", None):
+                        break
+                    url = s.get("url")
+                    if not url or url in done_urls or not languages_match(s.get("lang") or "und", lang):
+                        continue
+                    done_urls.add(url)
+                    tried += 1
+                    path = self._download_one_subtitle(s, name, f"fit{tried}")
+                    if not path:
+                        continue
+                    d = digest(path)
+                    if d in seen:
+                        continue  # the same file under another listing
+                    seen.add(d)
+                    timeline = subtitle_fit.subtitle_timeline(path)
+                    sync_debug.log(f"fit search {tried}: last line={(timeline or {}).get('last', '-')}s "
+                                   f"video={duration:.1f}s fits={subtitle_fit.fits(timeline, duration)}")
+                    if subtitle_fit.fits(timeline, duration):
+                        found = (path, s.get("lang") or lang)
+                        break
+            except Exception as e:
+                logger.warning(f"[SUBS] Fitting subtitle search failed: {e}")
+            GLib.idle_add(apply, found, tried)
+
+        def apply(found, tried):
+            if seq != getattr(self, "_file_load_seq", None):
+                return False  # another file is playing now
+            playback_trace("subtitle fit search done", f"found={bool(found)} downloads={tried}")
+            if not found:
+                sync_debug.log(f"fit search: none of {tried} more release(s) fits")
+                self._warn_subtitle_mismatch()
+                return False
+            path, flang = found
+            cache = getattr(self, "_session_downloaded_subtitles", None)
+            if isinstance(cache, dict):
+                cache.setdefault(req["key"], []).append((path, flang, False))
+            try:
+                tracks = getattr(self.mpv, "track_list", []) or []
+                showing = next((t for t in tracks if t.get("type") == "sub" and t.get("selected")), None)
+                keep_current = (
+                    getattr(self, "_user_selected_subtitle", False) is True
+                    or showing is None              # subtitles off
+                    or not showing.get("external")  # never replace the video's own subtitles
+                )
+                if keep_current:
+                    # Only offer it in the menu.
+                    self.mpv.command("sub-add", path, "auto", f"External ({flang}, fits video)", flang)
+                else:
+                    self._apply_external_subtitle(path, lang=flang, title=f"External ({flang}, fits video)", remember=False)
+                    self._show_toast(_("Switched to subtitles made for this version of the video"))
+                sync_debug.log(f"fit search: using {path}")
+            except Exception as e:
+                logger.warning(f"[SUBS] Could not add the fitting subtitle: {e}")
+            return False
+
+        threading.Thread(target=worker, daemon=True, name="SubtitleFitSearch").start()
+
+    def _warn_subtitle_mismatch(self):
+        seq = getattr(self, "_file_load_seq", None)
+        if getattr(self, "_subtitle_mismatch_warned_seq", None) == seq:
+            return
+        self._subtitle_mismatch_warned_seq = seq
+        sync_debug.log("no downloaded subtitle fits this video's length: made for another version")
+        try:
+            self._show_toast(_("Subtitles may be out of sync: they were made for another version of this video"))
+        except Exception:
+            pass
 
     def _try_add_pending_subtitles(self, retry_count: int = 0):
         """Try to inject pending subtitles into MPV. Retries via timer if MPV isn't ready."""
@@ -575,13 +784,18 @@ class SubtitlesMixin:
             sub_pref = self._get_saved_subtitle_preference()
             user_disabled = bool(sub_pref and (sub_pref.get("disabled") or sub_pref.get("sub_visibility") == "no"))
 
-            for path, lang, select in list(self.pending_subtitles):
+            files = list(self.pending_subtitles)
+            fit_index = self._choose_fitting_subtitle(files)
+            for idx, (path, lang, select) in enumerate(files):
+                if fit_index is not None:
+                    select = idx == fit_index
                 should_select = (select and not has_active_sub and not user_disabled and not getattr(self, "_user_selected_subtitle", False))
                 mode = "select" if should_select else "auto"
                 if should_select:
-                    self._apply_external_subtitle(path, lang=lang, title=f"External ({lang})", remember=True)
+                    self._apply_external_subtitle(path, lang=lang, title=f"External ({lang})", remember=False)
                     self._subtitles_configured_for_file = True
                 else:
+                    sync_debug.log(f"sub-add {mode} downloaded subtitle lang={lang} (an active subtitle stays: {has_active_sub})")
                     self.mpv.command("sub-add", path, mode, f"External ({lang})", lang)
                 added_count += 1
                 logger.info(f"[SUBS] Injected subtitle into MPV: {lang} ({mode}) -> {path}")

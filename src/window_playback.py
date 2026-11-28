@@ -386,6 +386,8 @@ class PlaybackMixin:
             begin_source="_play_stream",
         )
         self._playback_trace_first_frame = False
+        from . import sync_debug
+        sync_debug.mark_start(f"{str(title or '')[:60]} url={str(url or '')[:100]}")
         self._pending_local_subtitle = None
         # Same title/episode on another stream keeps the subtitles added to it.
         self._snapshot_external_subtitles()
