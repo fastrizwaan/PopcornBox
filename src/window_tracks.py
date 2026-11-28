@@ -30,6 +30,7 @@ from .utils import (
 import threading
 from . import api
 from . import seek_proxy
+from . import sync_debug
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gdk", "4.0")
@@ -253,7 +254,7 @@ class TracksMixin:
                         item["sub_disabled"] = False
                         item["sub_is_external"] = is_ext
                         self._remember_subtitle_preference(pref, item_context=item)
-                        if is_ext and ext_path:
+                        if is_ext and ext_path and getattr(self, "_user_selected_subtitle", False) is True:
                             self._remember_external_subtitle(ext_path, lang=pref["lang"], title=pref["title"], copy_to_managed=True, item_context=item)
         except Exception as e:
             logger.debug(f"Error capturing track preferences: {e}")
@@ -379,10 +380,14 @@ class TracksMixin:
         if not keys:
             return saved_path
         from . import database
+        # Only user actions reach here (menu pick, search dialog, opened
+        # file). The flag lets older automatic saves, which lack it, be
+        # ignored when the video has its own subtitles.
         preference = {
             "path": saved_path,
             "lang": str(lang or "und"),
             "title": str(title or os.path.basename(saved_path)),
+            "user": True,
         }
         for key in keys:
             database.set_setting(key, preference)
@@ -416,6 +421,7 @@ class TracksMixin:
                 "title": t.get("title") or os.path.basename(str(path)),
                 "lang": t.get("lang") or "und",
                 "selected": bool(t.get("selected")),
+                "user": getattr(self, "_user_selected_subtitle", False) is True,
             })
         # The key of the file these tracks belong to: callers often switch
         # _current_playing_item to the next title before replacing the file.
@@ -459,12 +465,18 @@ class TracksMixin:
                 self.mpv.command("sub-add", path, "auto", sub["title"], sub["lang"])
                 restored += 1
             selected = next((sub for sub in carry.get("tracks", []) if sub.get("selected")), None)
+            has_inbuilt = any(not t.get("external") for t in sub_tracks())
+            if selected and has_inbuilt and not selected.get("user"):
+                # An automatically picked download never replaces the
+                # video's own subtitles; it stays in the menu.
+                selected = None
             if selected:
                 match = next((t for t in sub_tracks() if same_sub(t, selected)), None)
                 if match and not match.get("selected"):
                     self.mpv.sid = int(match.get("id"))
             if restored:
                 logger.info(f"[SUBS] Restored {restored} added subtitle(s) after the stream was reloaded")
+                sync_debug.log(f"carried {restored} external subtitle(s) over from the previous stream")
         except Exception as e:
             logger.warning(f"[SUBS] Could not restore added subtitles: {e}")
 
@@ -474,9 +486,14 @@ class TracksMixin:
         lang = str(lang or "und")
         saved_path = self._copy_external_subtitle_to_managed_dir(path) if copy_to_managed else str(path)
         track_title = title or f"External ({lang})"
+        sync_debug.log(f"sub-add SELECT external {track_title!r} lang={lang} remember={remember} file={saved_path}")
         self.mpv.command("sub-add", saved_path, "select", track_title, lang)
         self.mpv["sub-visibility"] = "yes"
         if remember:
+            # remember=True only comes from user actions (search dialog,
+            # opened file); automatic paths pass remember=False.
+            self._user_selected_subtitle = True
+            self._subtitles_configured_for_file = True
             self._remember_external_subtitle(saved_path, lang=lang, title=track_title, item_context=item_context)
         return saved_path
 
@@ -739,7 +756,7 @@ class TracksMixin:
                 "paths": set(),
                 "audio_pref": self._get_saved_audio_preference(item),
                 "sub_pref": self._get_saved_subtitle_preference(item),
-                "has_saved_external": bool(saved_path) and (
+                "has_saved_external": bool(saved_path) and bool((saved_external or {}).get("user")) and (
                     saved_path.startswith(("http://", "https://")) or os.path.exists(saved_path)),
                 "embedded_wins": bool(app_prefs.get("subtitles_prefer_embedded")
                                       or not app_prefs.get("subtitles_auto_download")),
@@ -840,6 +857,9 @@ class TracksMixin:
         else:
             sub_choice = "user"
         playback_trace("tracks chosen before decoding", f"aid={audio_choice} sid={sub_choice}")
+        sync_debug.log(f"before decoding: chose aid={audio_choice} sid={sub_choice} "
+                       f"(inbuilt subs={sum(1 for t in tracks if t.get('type') == 'sub' and not t.get('external'))}, "
+                       f"saved user external={plan.get('has_saved_external')})")
         # The late (post file-loaded) audio restore must not switch again.
         self._tracks_restored_for_file = True
         return audio_choice

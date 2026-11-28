@@ -58,6 +58,7 @@ from .shortcuts import INTERNAL_BINDINGS, populate_shortcuts_dialog_mpv
 from .mpris import MPRIS
 import threading
 from . import seek_proxy
+from . import sync_debug
 
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
@@ -1287,6 +1288,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         @self.mpv.event_callback("start-file")
         def on_start_file(_event):
             playback_trace("mpv start-file")
+            sync_debug.log(f"mpv start-file path={str(self.mpv.path)[:120]}")
             idle_add_once(self.spinner.set_visible, True)
             self.loaded_path = str(self.mpv.path)
             self._mpv_file_loaded = False
@@ -1297,6 +1299,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         @self.mpv.event_callback("playback-restart")
         def on_playback_restart(_event):
             playback_trace("mpv playback-restart")
+            sync_debug.milestone("video frame (playback-restart)", f"time-pos={self.mpv.time_pos}")
             def update():
                 self.hide_player_loading()
                 self.spinner.set_visible(False)
@@ -1307,10 +1310,12 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         @self.mpv.event_callback("video-reconfig")
         def on_video_reconfig(_event):
             playback_trace("mpv video-reconfig")
+            idle_add_once(sync_debug.describe_video, self.mpv, "video-reconfig")
 
         @self.mpv.event_callback("file-loaded")
         def on_files_loaded(_event):
             playback_trace("mpv file-loaded")
+            sync_debug.log("mpv file-loaded")
             load_seq = int(getattr(self, "_file_load_seq", 0) or 0)
             def update():
                 try:
@@ -1355,6 +1360,10 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                         self._try_add_pending_subtitles()
 
                     self._restore_carried_subtitles()
+
+                    sync_debug.describe_video(self.mpv, "file-loaded")
+                    sync_debug.describe_subtitle_tracks(self.mpv, getattr(self, "_subtitle_meta", None), "file-loaded")
+                    sync_debug.start_sampler(self.mpv, "after file-loaded", 40)
 
                     if settings.get_boolean("thumbnail-preview"):
                         self.thumb_preview.props.visible = True
@@ -1624,12 +1633,20 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                     action.set_state(  # pyright: ignore[reportAttributeAccessIssue]
                         GLib.Variant("i", val)
                     )
+                if name == "sid":
+                    tracks_dbg = getattr(self.mpv, "track_list", []) or []
+                    sel_dbg = next((t for t in tracks_dbg if t.get("type") == "sub" and int(t.get("id", 0)) == val), None)
+                    kind = "off" if not sel_dbg else ("EXTERNAL" if sel_dbg.get("external") else "INBUILT")
+                    sync_debug.log(f"subtitle selection -> sid={val} {kind} lang={(sel_dbg or {}).get('lang')} "
+                                   f"title={(sel_dbg or {}).get('title')!r} by_user={getattr(self, '_user_selected_subtitle', False)}")
+                    if val > 0 and getattr(self, "_mpv_file_loaded", False):
+                        sync_debug.start_sampler(self.mpv, f"subtitle switched to sid={val}", 20)
                 if name == "sid" and val > 0:
                     tracks = getattr(self.mpv, "track_list", []) or []
                     selected = next((track for track in tracks if track.get("type") == "sub" and int(track.get("id", 0)) == val), None)
                     if selected:
                         external_path = selected.get("external-filename") or selected.get("external_filename")
-                        if selected.get("external") or external_path:
+                        if (selected.get("external") or external_path) and getattr(self, "_user_selected_subtitle", False) is True:
                             self._remember_external_subtitle(
                                 external_path,
                                 lang=selected.get("lang"),
@@ -1642,8 +1659,18 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         for prop in track_map.keys():
             self.mpv.property_observer(prop)(on_track_change)
 
+        @self.mpv.property_observer("sub-delay")
+        def on_sub_delay_change(_name, value):
+            sync_debug.log(f"sub-delay -> {value}")
+
         @self.mpv.property_observer("track-list")
         def on_track_list_change(_name, track_list):
+            sub_sig = tuple((t.get("id"), t.get("external-filename")) for t in (track_list or []) if t.get("type") == "sub")
+            if sub_sig != getattr(self, "_sync_debug_sub_sig", None):
+                self._sync_debug_sub_sig = sub_sig
+                if track_list:
+                    idle_add_once(sync_debug.describe_subtitle_tracks, self.mpv,
+                                  getattr(self, "_subtitle_meta", None), "subtitle tracks changed")
             idle_add_once(self._update_track_menus, track_list)
             if getattr(self, "_subtitles_configured_for_file", False) is not True and getattr(self, "_user_selected_subtitle", False) is not True:
                 idle_add_once(self._on_track_list_for_subtitles, track_list)
