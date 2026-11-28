@@ -45,6 +45,21 @@ TORRENT_LOADING_TIMEOUT_SECONDS = 180
 # later. Only a substantive position is worth resuming from.
 RESUME_MIN_POSITION_SECONDS = 10
 
+
+def stream_loading_timeout_seconds():
+    from . import app_prefs
+    return app_prefs.get("stream_loading_timeout_seconds")
+
+
+def torrent_loading_timeout_seconds():
+    from . import app_prefs
+    return app_prefs.get("torrent_loading_timeout_seconds")
+
+
+def resume_min_position_seconds():
+    from . import app_prefs
+    return app_prefs.get("resume_min_position_seconds")
+
 HOME_ALLOWED_MEDIA_TYPES = {
     "movie", "movies", "film", "films",
     "series", "tvshow", "tv_series", "tvshows",
@@ -485,84 +500,40 @@ def _normalize_stream_quality(stream):
 def get_stream_priority_tier(stream):
     """Calculate stream priority tier for 'All Providers' / 'All Resolution'.
 
-    Priority rules:
-    1080p -> direct (tier 120)
-    1080p -> torrents with > 50 seeds (tier 110)
-    720p -> direct (tier 100)
-    720p -> torrents with > 50 seeds (tier 90)
-    More -> direct (tier 80)
-    More -> torrents with > 50 seeds (tier 70)
-    4K -> direct (tier 60)
-    4K -> torrents with > 50 seeds (tier 50)
-
-    Fallbacks for torrents with <= 50 seeds:
-    1080p -> torrents <= 50 seeds (tier 40)
-    720p -> torrents <= 50 seeds (tier 30)
-    More -> torrents <= 50 seeds (tier 20)
-    4K -> torrents <= 50 seeds (tier 15)
-
-    YouTube streams (ranked below other stream results):
-    1080p (tier 14), 720p (tier 13), More (tier 12), 4K (tier 11)
-
-    Dead / zero-seed torrents:
-    1080p (tier 10), 720p (tier 9), More (tier 8), 4K (tier 5)
+    Tiers follow the user's quality order (Preferences, default
+    1080p > 720p > More > 4K). For the quality at rank ``r`` (0 = preferred):
+      direct links                     120 - 20r
+      torrents above the seed threshold 110 - 20r   (default threshold: 50)
+      torrents with some seeds          40, 30, 20, 15
+      YouTube                           14, 13, 12, 11
+      dead / zero-seed torrents         10, 9, 8, 5
+    With "Prefer Direct Links" off, direct links share the healthy-torrent tier.
+    The defaults reproduce the historic fixed table exactly.
     """
     if not isinstance(stream, dict):
         return 0
 
+    from . import app_prefs
+    q = _normalize_stream_quality(stream)
+    tier_name = q if q in ("1080p", "720p", "4K") else "More"
+    try:
+        rank = app_prefs.quality_order().index(tier_name)
+    except ValueError:
+        rank = 3
+
     if is_youtube_stream(stream):
-        q = _normalize_stream_quality(stream)
-        if q == "1080p":
-            return 14
-        elif q == "720p":
-            return 13
-        elif q != "4K":
-            return 12
-        else:
-            return 11
+        return (14, 13, 12, 11)[rank]
 
     is_direct = is_direct_stream(stream)
     seeds = int(stream.get("seeders") or stream.get("seeds") or 0)
-    q = _normalize_stream_quality(stream)
 
-    if q == "1080p":
-        if is_direct:
-            return 120
-        elif seeds > 50:
-            return 110
-        elif seeds > 0:
-            return 40
-        else:
-            return 10
-    elif q == "720p":
-        if is_direct:
-            return 100
-        elif seeds > 50:
-            return 90
-        elif seeds > 0:
-            return 30
-        else:
-            return 9
-    elif q != "4K":
-        # "More" / other resolutions (480p, 360p, SD, etc.)
-        if is_direct:
-            return 80
-        elif seeds > 50:
-            return 70
-        elif seeds > 0:
-            return 20
-        else:
-            return 8
-    else:
-        # "4K" / 2160p
-        if is_direct:
-            return 60
-        elif seeds > 50:
-            return 50
-        elif seeds > 0:
-            return 15
-        else:
-            return 5
+    if is_direct:
+        return (120 if app_prefs.get("stream_prefer_direct") else 110) - 20 * rank
+    if seeds > app_prefs.get("stream_healthy_seed_threshold"):
+        return 110 - 20 * rank
+    if seeds > 0:
+        return (40, 30, 20, 15)[rank]
+    return (10, 9, 8, 5)[rank]
 
 
 def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, rem_st=None):
@@ -578,11 +549,34 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     ping_ok = 1 if t.get('ping_status') is True else 0
     is_pref = 1 if (pref_prov and is_http and _stream_matches_provider(t, pref_prov)) else 0
     size = float(t.get('size_gb') or 0.0)
-    is_under_4gb = 1 if ((0 < size < 4.0) or (size == 0.0)) else 0
+    from . import app_prefs
+    max_gb = app_prefs.get("stream_preferred_max_size_gb")
+    is_under_max = 1 if (max_gb <= 0 or (0 < size < max_gb) or (size == 0.0)) else 0
+    addon_rank = _stream_addon_rank(t) if app_prefs.get("stream_sort_by_addon_priority") else 0
     # Trust order (see api.stream_trust_key): the opened catalog's provider,
     # ID-based custom plugins, ID-backed catalogs, ID lookups, full-title matches,
-    # so a mismatched result from a title search sinks to the bottom.
-    return (is_remembered, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, tier, ping_ok, is_pref, is_under_4gb, seeds, size)
+    # so a mismatched result from a title search sinks to the bottom. Addon
+    # priority only reorders within the same trust/episode match.
+    return (is_remembered, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, addon_rank, tier, ping_ok, is_pref, is_under_max, seeds, size)
+
+
+def _stream_addon_rank(stream):
+    """Score of the stream's best-ranked source addon (higher is better, 0 unranked)."""
+    from . import app_prefs, database
+    ranks = app_prefs.addon_rank_map()
+    if not ranks:
+        return 0
+    names = stream.get("addon_names") or []
+    if isinstance(names, str):
+        names = [names]
+    names = {str(n).strip().lower() for n in (*names, stream.get("addon_name")) if n}
+    if not names:
+        return 0
+    best = 0
+    for addon in database.get_addons():
+        if str(addon.get("name") or "").strip().lower() in names:
+            best = max(best, ranks.get(addon.get("manifest_url") or "", 0))
+    return best
 
 
 

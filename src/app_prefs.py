@@ -1,0 +1,291 @@
+# app_prefs.py
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Central registry of user-changeable behaviour defaults.
+
+Every entry's default is the value the app used before it became a preference,
+so a fresh profile behaves exactly as before. Values live in the JSON database
+settings (``database.get_setting``): those are memory-cached, safe to read from
+worker threads and atexit handlers, and are already included in backups.
+
+The older GSettings keys (subtitle style, player clicks, ...) stay where they
+are; this module only covers what used to be hard-coded.
+"""
+
+from dataclasses import dataclass, field
+from gettext import gettext as _
+
+QUALITY_TIERS = ("1080p", "720p", "More", "4K")
+
+EXIT_CLEANUP_DELETE_ALL = "delete_all"
+EXIT_CLEANUP_KEEP_COMPLETED = "keep_completed"
+EXIT_CLEANUP_KEEP_ALL = "keep_all"
+
+
+@dataclass(frozen=True)
+class Pref:
+    key: str
+    kind: str  # bool | int | float | choice | str | list
+    default: object
+    page: str = ""
+    title: str = ""
+    subtitle: str = ""
+    minimum: float | None = None
+    maximum: float | None = None
+    step: float = 1
+    digits: int = 0
+    # (value, label) pairs for kind == "choice"
+    choices: tuple = field(default_factory=tuple)
+
+
+def _p(*args, **kwargs):
+    pref = Pref(*args, **kwargs)
+    PREFS[pref.key] = pref
+    return pref
+
+
+PREFS: dict[str, Pref] = {}
+
+# --- Streams & quality ---------------------------------------------------
+_p("stream_quality_order", "list", list(QUALITY_TIERS), "streams",
+   _("Quality Priority"), _("Order used to rank streams; the first entry is preferred"))
+_p("stream_prefer_direct", "bool", True, "streams",
+   _("Prefer Direct Links over Torrents"),
+   _("Rank direct HTTP streams above torrents of the same quality"))
+_p("stream_healthy_seed_threshold", "int", 50, "streams",
+   _("Healthy Torrent Seeders"),
+   _("Torrents with more seeders than this rank with direct links"),
+   minimum=1, maximum=1000, step=5)
+_p("stream_preferred_max_size_gb", "float", 4.0, "streams",
+   _("Preferred Maximum Size (GB)"),
+   _("Smaller files win ties between equal streams; 0 disables the preference"),
+   minimum=0, maximum=100, step=0.5, digits=1)
+_p("stream_sort_by_addon_priority", "bool", False, "streams",
+   _("Rank Streams by Addon Priority"),
+   _("Within the same title match, list streams from higher priority addons first"))
+_p("stream_loading_timeout_seconds", "int", 20, "streams",
+   _("Direct Stream Start Timeout"),
+   _("Seconds to wait for a direct stream to start before trying the next one"),
+   minimum=5, maximum=180)
+_p("torrent_loading_timeout_seconds", "int", 180, "streams",
+   _("Torrent Start Timeout"),
+   _("Seconds to wait for a torrent to start playing before trying the next stream"),
+   minimum=30, maximum=900, step=10)
+_p("torrent_metadata_timeout_seconds", "int", 120, "streams",
+   _("Torrent Metadata Timeout"),
+   _("Seconds to wait for peers to send torrent metadata"),
+   minimum=15, maximum=900, step=5)
+_p("torrent_buffer_stall_timeout_seconds", "int", 90, "streams",
+   _("Torrent Stall Timeout"),
+   _("Seconds without download progress before a torrent is given up"),
+   minimum=15, maximum=900, step=5)
+
+# --- Playback ----------------------------------------------------------------
+_p("resume_min_position_seconds", "int", 10, "playback",
+   _("Resume Threshold"),
+   _("Only offer to resume when more than this many seconds were watched"),
+   minimum=0, maximum=600, step=5)
+
+# --- Subtitles ---------------------------------------------------------------
+_p("subtitles_auto_download", "bool", True, "subtitles",
+   _("Download Subtitles Automatically"),
+   _("Fetch subtitles in your preferred languages from subtitle addons when playback starts"))
+_p("subtitles_prefer_embedded", "bool", True, "subtitles",
+   _("Prefer Embedded Subtitles"),
+   _("Use a matching subtitle track inside the video instead of downloading one"))
+_p("subtitles_download_count", "int", 3, "subtitles",
+   _("Subtitles Downloaded per Video"),
+   _("How many of the best matching subtitle files to fetch"),
+   minimum=1, maximum=10)
+
+# --- Torrents & downloads ----------------------------------------------------
+_p("torrent_exit_cleanup", "choice", EXIT_CLEANUP_DELETE_ALL, "downloads",
+   _("On Exit"),
+   _("What to do with torrent data when PopcornBox closes. Kept torrents resume or seed "
+     "in the background on the next launch (see Startup below)"),
+   choices=(
+       (EXIT_CLEANUP_DELETE_ALL, _("Delete All Torrent Data")),
+       (EXIT_CLEANUP_KEEP_COMPLETED, _("Keep Completed Downloads")),
+       (EXIT_CLEANUP_KEEP_ALL, _("Keep Everything")),
+   ))
+_p("torrent_background_limit_kbps", "int", 2048, "downloads",
+   _("Background Download Limit (KiB/s)"),
+   _("Speed limit for torrents downloading in the background or after you stop watching; 0 is unlimited"),
+   minimum=0, maximum=1048576, step=256)
+_p("torrent_download_limit_kbps", "int", 0, "downloads",
+   _("Download Limit (KiB/s)"), _("Per torrent; 0 is unlimited"),
+   minimum=0, maximum=1048576, step=256)
+_p("torrent_upload_limit_kbps", "int", 0, "downloads",
+   _("Upload Limit (KiB/s)"), _("Per torrent; 0 is unlimited"),
+   minimum=0, maximum=1048576, step=64)
+_p("torrent_connections_limit", "int", 500, "downloads",
+   _("Maximum Peer Connections"), _("Per torrent"),
+   minimum=20, maximum=5000, step=10)
+_p("torrent_max_resumed_downloads", "int", 5, "downloads",
+   _("Downloads Resumed at Startup"),
+   _("Unfinished downloads restarted automatically when the app opens"),
+   minimum=0, maximum=50)
+_p("torrent_max_seeding", "int", 50, "downloads",
+   _("Completed Torrents Seeded at Startup"), "",
+   minimum=0, maximum=500)
+_p("torrent_enable_dht", "bool", True, "downloads",
+   _("DHT Peer Discovery"), _("Find peers without trackers"))
+_p("torrent_enable_lsd", "bool", True, "downloads",
+   _("Local Peer Discovery"), _("Find peers on your local network"))
+_p("torrent_enable_port_mapping", "bool", True, "downloads",
+   _("Router Port Mapping"), _("Open a port with UPnP and NAT-PMP for incoming peers"))
+
+# --- Content & catalogs ------------------------------------------------------
+_p("tmdb_watch_region", "str", "IN", "content",
+   _("Streaming Service Region"),
+   _("Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"))
+_p("history_limit", "int", 100, "content",
+   _("History Size"), _("Number of items kept in History"),
+   minimum=10, maximum=2000, step=10)
+_p("addon_priority_order", "list", [], "addons")
+_p("catalog_order", "list", [], "addons")
+_p("hidden_catalogs", "list", [], "addons")
+
+# --- Storage -----------------------------------------------------------------
+_p("disk_cache_max_mb", "int", 1024, "storage",
+   _("Network Cache Size Limit (MiB)"),
+   _("Oldest cached responses are removed once the cache grows past this size"),
+   minimum=64, maximum=65536, step=64)
+
+
+def _coerce(pref: Pref, value):
+    """Return ``value`` as the pref's type, or the default when it is unusable."""
+    try:
+        if pref.kind == "bool":
+            if isinstance(value, bool):
+                return value
+            if isinstance(value, (int, float)):
+                return bool(value)
+            raise ValueError
+        if pref.kind in ("int", "float"):
+            if isinstance(value, bool):
+                raise ValueError
+            num = int(value) if pref.kind == "int" else float(value)
+            if pref.minimum is not None and num < pref.minimum:
+                num = type(num)(pref.minimum)
+            if pref.maximum is not None and num > pref.maximum:
+                num = type(num)(pref.maximum)
+            return num
+        if pref.kind == "choice":
+            if value in {c[0] for c in pref.choices}:
+                return value
+            raise ValueError
+        if pref.kind == "str":
+            if isinstance(value, str):
+                return value
+            raise ValueError
+        if pref.kind == "list":
+            if isinstance(value, (list, tuple)):
+                return [str(v) for v in value if v is not None]
+            raise ValueError
+    except (TypeError, ValueError):
+        pass
+    return _default(pref)
+
+
+def _default(pref: Pref):
+    return list(pref.default) if isinstance(pref.default, list) else pref.default
+
+
+def default(key: str):
+    return _default(PREFS[key])
+
+
+def get(key: str):
+    """Current value of ``key``, falling back to its default."""
+    pref = PREFS[key]
+    try:
+        from . import database
+        if database._is_testing() and database._under_user_data(database.DB_FILE):
+            # Tests that do not redirect DB_FILE must not depend on whatever
+            # the user chose in the real profile (writes there are blocked too).
+            return _default(pref)
+        raw = database.get_setting(key, None)
+    except Exception:
+        raw = None
+    if raw is None:
+        return _default(pref)
+    return _coerce(pref, raw)
+
+
+def set(key: str, value):  # noqa: A001 - module-level API mirrors get()
+    pref = PREFS[key]
+    from . import database
+    database.set_setting(key, _coerce(pref, value))
+    _notify(key)
+
+
+def reset(keys=None):
+    """Restore ``keys`` (default: every registered pref) to their defaults."""
+    from . import database
+    keys = list(PREFS) if keys is None else list(keys)
+    database.set_settings_batch({k: _default(PREFS[k]) for k in keys})
+    for k in keys:
+        _notify(k)
+
+
+def is_default(key: str) -> bool:
+    return get(key) == default(key)
+
+
+def keys_for_page(page: str) -> list[str]:
+    return [k for k, p in PREFS.items() if p.page == page]
+
+
+# --- change listeners -----------------------------------------------------------
+_listeners: dict[str, list] = {}
+
+
+def connect(key: str, callback):
+    """Call ``callback(key, value)`` after ``key`` changes through this module."""
+    _listeners.setdefault(key, []).append(callback)
+    return (key, callback)
+
+
+def disconnect(handle):
+    key, callback = handle
+    try:
+        _listeners.get(key, []).remove(callback)
+    except ValueError:
+        pass
+
+
+def _notify(key):
+    value = get(key)
+    for cb in list(_listeners.get(key, [])):
+        try:
+            cb(key, value)
+        except Exception:
+            pass
+
+
+# --- typed helpers used by ranking code -------------------------------------
+
+
+def quality_order() -> list[str]:
+    """User's quality ranking, always a permutation of ``QUALITY_TIERS``."""
+    order = [q for q in get("stream_quality_order") if q in QUALITY_TIERS]
+    seen = []
+    for q in order:
+        if q not in seen:
+            seen.append(q)
+    for q in QUALITY_TIERS:
+        if q not in seen:
+            seen.append(q)
+    return seen
+
+
+def catalog_row_key(manifest_url, catalog_id, catalog_type) -> str:
+    return f"{manifest_url or ''}|{catalog_id or ''}|{str(catalog_type or '').strip().lower()}"
+
+
+def addon_rank_map() -> dict[str, int]:
+    """manifest_url -> rank score (higher is better); empty when unset."""
+    order = get("addon_priority_order")
+    n = len(order)
+    return {url: n - i for i, url in enumerate(order)}

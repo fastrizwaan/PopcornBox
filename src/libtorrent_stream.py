@@ -37,6 +37,16 @@ def add_trackers_to_magnet(magnet, extra_trackers=None):
     return magnet
 
 
+
+
+def _pref(key, fallback):
+    """Read a Preferences value; never let a settings problem stop a torrent."""
+    try:
+        from . import app_prefs
+        return app_prefs.get(key)
+    except Exception:
+        return fallback
+
 class TorrentStreamEngine:
     def __init__(self, magnet_link, download_base, file_index=None, item_id=None, media_type=None, season=None, episode=None):
         self.magnet_link = magnet_link
@@ -240,12 +250,15 @@ class TorrentStreamEngine:
                 "enable_outgoing_utp": True,
                 "enable_incoming_tcp": True,
                 "enable_incoming_utp": True,
-                "enable_dht": True,
-                "enable_lsd": True,
-                "enable_upnp": True,
-                "enable_natpmp": True,
+                "enable_dht": _pref("torrent_enable_dht", True),
+                "enable_lsd": _pref("torrent_enable_lsd", True),
+                "enable_upnp": _pref("torrent_enable_port_mapping", True),
+                "enable_natpmp": _pref("torrent_enable_port_mapping", True),
                 "dht_bootstrap_nodes": "router.bittorrent.com:6881,router.utorrent.com:6881,dht.transmissionbt.com:6881,dht.libtorrent.org:25401,dht.aelitis.com:6881",
-                "connections_limit": 500,
+                "connections_limit": _pref("torrent_connections_limit", 500),
+                # 0 = unlimited (libtorrent's own default).
+                "download_rate_limit": _pref("torrent_download_limit_kbps", 0) * 1024,
+                "upload_rate_limit": _pref("torrent_upload_limit_kbps", 0) * 1024,
                 "active_downloads": 20,
                 "active_seeds": 50,
                 "active_limit": 100,

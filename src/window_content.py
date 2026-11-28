@@ -35,7 +35,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import GLib, Gtk
 from .window_common import (
-    RESUME_MIN_POSITION_SECONDS,
+    resume_min_position_seconds,
     _is_event_set,
     _is_plugin_catalog_url,
     _extract_active_discover_query,
@@ -898,7 +898,7 @@ class ContentGridMixin:
                         pass
                 threading.Thread(target=_warm_meta, daemon=True, name="MetadataWarmer").start()
 
-        self._pending_seek_position = position if position > RESUME_MIN_POSITION_SECONDS else None
+        self._pending_seek_position = position if position > resume_min_position_seconds() else None
         
         curr_page = self.main_stack.get_visible_child_name() if hasattr(self, "main_stack") else "library"
         prev_page = curr_page or "library"

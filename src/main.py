@@ -91,6 +91,11 @@ class PopcornBoxApplication(Adw.Application):
 
         Adw.Application.do_startup(self)
         Adw.StyleManager.get_default().props.color_scheme = Adw.ColorScheme.FORCE_DARK
+        try:
+            from . import api
+            api.apply_disk_cache_limit()
+        except Exception:
+            pass
 
         self._create_action("new-window", lambda *a: self.activate(), ["<primary>n"])
         self._create_action("quit", lambda *a: self.quit(), ["<primary>q"])

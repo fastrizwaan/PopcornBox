@@ -32,6 +32,17 @@ gi.require_version("GObject", "2.0")
 from gi.repository import GLib
 
 
+
+
+def _embedded_subtitles_win():
+    """True when a matching embedded track should be used instead of downloading.
+
+    Embedded tracks always win when automatic downloads are off, so turning
+    downloads off never leaves a video without its own subtitles.
+    """
+    from . import app_prefs
+    return bool(app_prefs.get("subtitles_prefer_embedded") or not app_prefs.get("subtitles_auto_download"))
+
 class SubtitlesMixin:
     """Subtitle discovery during playback: embedded tracks, HLS-extracted tracks, local and downloaded subtitles."""
 
@@ -89,6 +100,9 @@ class SubtitlesMixin:
 
         from . import api
         best_embedded = api.find_best_subtitle_track(track_list, only_embedded=True)
+        if best_embedded and not _embedded_subtitles_win():
+            # Preferences: download in preference to the embedded track.
+            return
         if best_embedded:
             self._subtitles_configured_for_file = True
             self._cancel_external_subtitle_fetch()
@@ -302,7 +316,7 @@ class SubtitlesMixin:
 
         best_embedded = api.find_best_subtitle_track(tracks, only_embedded=True)
 
-        if best_embedded:
+        if best_embedded and _embedded_subtitles_win():
             self._subtitles_configured_for_file = True
             self._pending_subtitle_request = None  # Do NOT download!
             track_id = int(best_embedded.get("id", 0))
@@ -320,6 +334,12 @@ class SubtitlesMixin:
             logger.info("[SUBS] Embedded subtitles exist in container but none matched language preferences.")
         else:
             logger.info("[SUBS] No embedded subtitles found in media.")
+
+        from . import app_prefs
+        if not app_prefs.get("subtitles_auto_download"):
+            self._pending_subtitle_request = None
+            logger.info("[SUBS] Automatic subtitle download is off in Preferences.")
+            return
 
         # Download external subtitles ONLY when there are no suitable embedded subtitles
         if getattr(self, "_pending_subtitle_request", None):
@@ -413,7 +433,8 @@ class SubtitlesMixin:
                 # languages, often dozens of near-identical tracks. Downloading
                 # all of them on each playback hammers the subtitle host; the
                 # list is already ranked, so a few gives mpv usable choices.
-                for idx, s in enumerate(subs[:3]):
+                from . import app_prefs
+                for idx, s in enumerate(subs[:app_prefs.get("subtitles_download_count")]):
                     url = s.get("url")
                     lang = s.get("lang") or "und"
                     if url:

@@ -864,6 +864,14 @@ def add_watched_batch(items):
 def get_history():
     return _read_db().get("history", [])
 
+def _history_limit(db):
+    """History cap from Preferences (app_prefs "history_limit"), default HISTORY_LIMIT."""
+    try:
+        value = int(db.get("settings", {}).get("history_limit", HISTORY_LIMIT))
+    except (TypeError, ValueError):
+        return HISTORY_LIMIT
+    return max(10, min(value, 2000))
+
 def add_history(item, sync_to_remote=True):
     """Add item to top of history, moving it if already present. Capped at HISTORY_LIMIT."""
     if not item or not isinstance(item, dict):
@@ -887,7 +895,7 @@ def add_history(item, sync_to_remote=True):
             removed_hist.discard(tid)
         settings["removed_history_ids"] = list(removed_hist)
         # Enforce cap
-        db["history"] = history[:HISTORY_LIMIT]
+        db["history"] = history[:_history_limit(db)]
         _write_db(db)
     if sync_to_remote and not _is_testing():
         try:
@@ -937,7 +945,7 @@ def add_history_batch(items, sync_to_remote=True):
         for it in clean_items:
             clean_all_ids.update(_extract_all_item_ids(it))
 
-        for it in combined[:HISTORY_LIMIT]:
+        for it in combined[:_history_limit(db)]:
             if _extract_all_item_ids(it).intersection(clean_all_ids):
                 added_count += 1
 
@@ -947,7 +955,7 @@ def add_history_batch(items, sync_to_remote=True):
             removed_hist.discard(tid)
         settings["removed_history_ids"] = list(removed_hist)
 
-        db["history"] = combined[:HISTORY_LIMIT]
+        db["history"] = combined[:_history_limit(db)]
         _write_db(db)
     return added_count
 

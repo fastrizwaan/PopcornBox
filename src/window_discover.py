@@ -46,6 +46,49 @@ from .window_common import (
 )
 
 
+
+
+def user_catalog_rankers():
+    """(is_hidden, catalog_rank, addon_rank) from Preferences for catalog rows.
+
+    Only real catalog rows (addon catalogs and the built-in TMDb rows) are
+    user-orderable. Local-cache, country and network rows always lead once an
+    order exists, because Discover loads rows in lazy batches of four and
+    burying them means they never load. Each rank is constant while its
+    preference is empty, so the default order is exactly the historic one.
+    """
+    from . import app_prefs
+    catalog_order = {k: i for i, k in enumerate(app_prefs.get("catalog_order"))}
+    hidden = set(app_prefs.get("hidden_catalogs"))
+    addon_ranks = app_prefs.addon_rank_map()
+
+    def orderable(row):
+        return row.get("_source") in (None, "tmdb_catalog")
+
+    def key(row):
+        return app_prefs.catalog_row_key(
+            row.get("manifest_url"), row.get("catalog_id"),
+            row.get("raw_type") or row.get("media_type"))
+
+    def is_hidden(row):
+        return bool(hidden) and orderable(row) and key(row) in hidden
+
+    def catalog_rank(row):
+        if not catalog_order:
+            return 0
+        if not orderable(row):
+            return -1
+        return catalog_order.get(key(row), len(catalog_order))
+
+    def addon_rank(row):
+        if not addon_ranks:
+            return 0
+        if not orderable(row):
+            return -(len(addon_ranks) + 1)
+        return -addon_ranks.get(row.get("manifest_url") or "", 0)
+
+    return is_hidden, catalog_rank, addon_rank
+
 class DiscoverFeedMixin:
     """The Home/Discover feed: catalog rows, Continue Watching row, lazy batches, TMDb pages and view prewarming."""
 
@@ -190,7 +233,12 @@ class DiscoverFeedMixin:
             if 'iptv' in name or 'channel' in name: return 8
             return 5
 
-        sorted_addons = sorted([a for a in addons if a.get('enabled', True)], key=addon_sort_key)
+        from . import app_prefs
+        addon_ranks = app_prefs.addon_rank_map()
+        sorted_addons = sorted(
+            [a for a in addons if a.get('enabled', True)],
+            key=lambda a: (-addon_ranks.get(a.get('manifest_url') or '', 0), addon_sort_key(a)),
+        )
         type_priority = {'movie': 0, 'series': 1, 'anime': 2, 'tv': 3, 'channel': 4, 'live': 5, 'music': 6, 'radio': 7, 'podcast': 8}
         seen_row_keys = set()
 
@@ -618,7 +666,19 @@ class DiscoverFeedMixin:
                 return 0
             return 1
 
-        rows.sort(key=lambda row: (row_filter_priority(row), row_type_priority(row), catalog_priority_key(row)))
+        # Preferences > Addons & Catalogs: hidden catalogs, explicit catalog
+        # order, then addon priority. Empty by default (historic order).
+        is_hidden, user_catalog_rank, user_addon_rank = user_catalog_rankers()
+        if not filter_addon_url:
+            rows = [row for row in rows if not is_hidden(row)]
+
+        rows.sort(key=lambda row: (
+            row_filter_priority(row),
+            user_catalog_rank(row),
+            user_addon_rank(row),
+            row_type_priority(row),
+            catalog_priority_key(row),
+        ))
 
         if not hasattr(self, "_discover_catalog_list_cache"):
             self._discover_catalog_list_cache = {}

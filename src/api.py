@@ -461,6 +461,16 @@ METADATA_CACHE_HOURS = None
 # grain than an eviction that rare), so the tiles the user keeps browsing
 # outlive one-off requests. Prune at most once per hour.
 _DISK_CACHE_MAX_BYTES = 1024 * 1024 * 1024
+
+
+def apply_disk_cache_limit(megabytes=None):
+    """Set the disk cache budget from Preferences ("disk_cache_max_mb")."""
+    global _DISK_CACHE_MAX_BYTES, _DISK_CACHE_LAST_PRUNE
+    from . import app_prefs
+    if megabytes is None:
+        megabytes = app_prefs.get("disk_cache_max_mb")
+    _DISK_CACHE_MAX_BYTES = max(1, int(megabytes)) * 1024 * 1024
+    _DISK_CACHE_LAST_PRUNE = 0.0  # let the next write enforce a lowered limit
 _DISK_CACHE_PRUNE_LOCK = threading.Lock()
 _DISK_CACHE_LAST_PRUNE = 0.0
 

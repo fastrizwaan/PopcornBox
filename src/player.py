@@ -45,6 +45,15 @@ os.makedirs(DOWNLOAD_BASE, exist_ok=True)
 TORRENT_METADATA_TIMEOUT_SECONDS = 120
 TORRENT_BUFFER_STALL_TIMEOUT_SECONDS = 90
 
+
+def _timeout_pref(key, fallback):
+    """Seconds from Preferences; the module constants above are the defaults."""
+    try:
+        from . import app_prefs
+        return app_prefs.get(key)
+    except Exception:
+        return fallback
+
 def stop_player(remove_torrent=False, keep_downloading=True, is_series=None, season=None, info_hash=None):
     """Stop the currently streaming video, unless it's fully downloaded, keep_downloading is True, or it's part of a season.
 
@@ -224,7 +233,7 @@ def stop_player(remove_torrent=False, keep_downloading=True, is_series=None, sea
                     if is_completed or prog >= 1.0:
                         database.set_download_finished(stream_hash, True)
                     elif remove_torrent and hasattr(engine, 'set_download_limit'):
-                        engine.set_download_limit(2 * 1024 * 1024)
+                        engine.set_download_limit(_background_limit_bytes())
             if remove_torrent and _streaming_hash == stream_hash:
                 _streaming_hash = None
 
@@ -307,6 +316,12 @@ def cleanup_torrents_and_cache_on_exit():
     except Exception:
         pass
 
+    from . import app_prefs
+    try:
+        policy = app_prefs.get("torrent_exit_cleanup")
+    except Exception:
+        policy = app_prefs.EXIT_CLEANUP_DELETE_ALL
+
     # 1. Stop all active torrent engines cleanly
     threads = []
     with _engines_lock:
@@ -324,6 +339,33 @@ def cleanup_torrents_and_cache_on_exit():
         remaining = max(0.0, deadline - time.time())
         t.join(timeout=remaining)
 
+    if policy == app_prefs.EXIT_CLEANUP_KEEP_ALL:
+        # Keep torrent data and download records; startup resumes them. Stream
+        # URL caches can hold expiring tokens and are cleared regardless.
+        try:
+            from . import api
+            api.clear_stream_url_cache()
+        except Exception:
+            pass
+        try:
+            from . import database
+            database.clear_all_cached_streams_async()
+        except Exception:
+            pass
+        return
+
+    keep_hashes = set()
+    if policy == app_prefs.EXIT_CLEANUP_KEEP_COMPLETED:
+        keep_hashes = _completed_download_hashes()
+        try:
+            from . import database
+            kept = [d for d in database.get_downloads() if d.get("info_hash") in keep_hashes]
+            database.clear_downloads()
+            if kept:
+                database.add_downloads_batch(kept)
+        except Exception:
+            pass
+
     # 2. Delete torrents folder contents (DOWNLOAD_BASE and known data torrents dirs)
     torrent_dirs = [DOWNLOAD_BASE]
     flatpak_torrent = os.path.expanduser("~/.var/app/io.github.fastrizwaan.PopcornBox/data/popcorn-box/torrents")
@@ -336,6 +378,8 @@ def cleanup_torrents_and_cache_on_exit():
         if t_dir and os.path.exists(t_dir):
             try:
                 for item in os.listdir(t_dir):
+                    if item in keep_hashes:
+                        continue
                     item_path = os.path.join(t_dir, item)
                     try:
                         if os.path.isdir(item_path):
@@ -357,10 +401,34 @@ def cleanup_torrents_and_cache_on_exit():
     # 4. Clear temporary downloads recorded in database
     try:
         from . import database
-        database.clear_downloads()
+        if policy != app_prefs.EXIT_CLEANUP_KEEP_COMPLETED:
+            database.clear_downloads()
         database.clear_all_cached_streams_async()
     except Exception:
         pass
+
+
+def _completed_download_hashes():
+    """Info hashes of downloads recorded as finished (torrent or HTTP)."""
+    from . import database
+    hashes = set()
+    try:
+        for d in database.get_downloads():
+            h = d.get("info_hash")
+            if h and (d.get("finished") or d.get("status") in ("finished", "completed")):
+                hashes.add(str(h))
+    except Exception:
+        pass
+    return hashes
+
+
+def _background_limit_bytes():
+    """Bytes/s cap for a torrent left downloading after playback (0 = none)."""
+    from . import app_prefs
+    try:
+        return max(0, int(app_prefs.get("torrent_background_limit_kbps"))) * 1024
+    except Exception:
+        return 2 * 1024 * 1024
 
 
 def exit_player():
@@ -394,9 +462,10 @@ def init_background_downloads():
         downloads = database.get_downloads()
         
         active_count = 0
-        max_auto_start = 5
+        from . import app_prefs
+        max_auto_start = app_prefs.get("torrent_max_resumed_downloads")
         finished_count = 0
-        max_seeding = 50
+        max_seeding = app_prefs.get("torrent_max_seeding")
         
         for d in downloads:
             if d.get("is_http") or not str(d.get("magnet", "")).startswith("magnet:"):
@@ -488,7 +557,7 @@ def download_magnet_background(magnet_link, file_index=None, item_id=None, media
             
             # Throttle the background download to 2MB/s so it doesn't freeze the active stream
             if hasattr(engine, 'set_download_limit'):
-                engine.set_download_limit(2 * 1024 * 1024)
+                engine.set_download_limit(_background_limit_bytes())
                 
             with _engines_lock:
                 cancelled = _launch_cancel_gen.get(info_hash, 0) != launch_gen
@@ -739,7 +808,7 @@ def play_magnet(magnet_link, player="mpv", progress_callback=None, file_index=No
                                 break
                         except Exception:
                             break
-                        if (time.time() - last_nonzero_time) > TORRENT_BUFFER_STALL_TIMEOUT_SECONDS:
+                        if (time.time() - last_nonzero_time) > _timeout_pref("torrent_buffer_stall_timeout_seconds", TORRENT_BUFFER_STALL_TIMEOUT_SECONDS):
                             break
                         time.sleep(0.5)
                     if engine and engine.is_alive():
@@ -785,10 +854,10 @@ def play_magnet(magnet_link, player="mpv", progress_callback=None, file_index=No
                                     break
                             except Exception:
                                 break
-                            if (time.time() - last_nonzero_time) > TORRENT_BUFFER_STALL_TIMEOUT_SECONDS:
-                                print(f"Torrent resume buffering timed out after {TORRENT_BUFFER_STALL_TIMEOUT_SECONDS}s for {info_hash}")
+                            if (time.time() - last_nonzero_time) > _timeout_pref("torrent_buffer_stall_timeout_seconds", TORRENT_BUFFER_STALL_TIMEOUT_SECONDS):
+                                print(f"Torrent resume buffering timed out after {_timeout_pref('torrent_buffer_stall_timeout_seconds', TORRENT_BUFFER_STALL_TIMEOUT_SECONDS)}s for {info_hash}")
                                 if progress_callback:
-                                    GLib.idle_add(progress_callback, {"ready": False, "status": f"Error: Buffering timeout ({TORRENT_BUFFER_STALL_TIMEOUT_SECONDS}s)", "closed": True})
+                                    GLib.idle_add(progress_callback, {"ready": False, "status": f"Error: Buffering timeout ({_timeout_pref('torrent_buffer_stall_timeout_seconds', TORRENT_BUFFER_STALL_TIMEOUT_SECONDS)}s)", "closed": True})
                                 return
                             time.sleep(0.5)
                         if engine and engine.is_alive():
@@ -842,10 +911,10 @@ def play_magnet(magnet_link, player="mpv", progress_callback=None, file_index=No
                     with _engines_lock:
                         if _engines.get(info_hash) != engine: return
                     if _streaming_hash != info_hash: return
-                    if (time.time() - start_meta_time) > TORRENT_METADATA_TIMEOUT_SECONDS:
-                        print(f"Torrent metadata fetch timed out after {TORRENT_METADATA_TIMEOUT_SECONDS}s for {info_hash}")
+                    if (time.time() - start_meta_time) > _timeout_pref("torrent_metadata_timeout_seconds", TORRENT_METADATA_TIMEOUT_SECONDS):
+                        print(f"Torrent metadata fetch timed out after {_timeout_pref('torrent_metadata_timeout_seconds', TORRENT_METADATA_TIMEOUT_SECONDS)}s for {info_hash}")
                         if progress_callback:
-                            GLib.idle_add(progress_callback, {"ready": False, "status": f"Error: Metadata timeout ({TORRENT_METADATA_TIMEOUT_SECONDS}s)", "closed": True})
+                            GLib.idle_add(progress_callback, {"ready": False, "status": f"Error: Metadata timeout ({_timeout_pref('torrent_metadata_timeout_seconds', TORRENT_METADATA_TIMEOUT_SECONDS)}s)", "closed": True})
                         return
                     stats = engine.stats()
                     if progress_callback: GLib.idle_add(progress_callback, stats)
@@ -877,10 +946,10 @@ def play_magnet(magnet_link, player="mpv", progress_callback=None, file_index=No
                     
                     if engine.is_buffering_finished():
                         break
-                    if (time.time() - last_nonzero_time) > TORRENT_BUFFER_STALL_TIMEOUT_SECONDS:
-                        print(f"Torrent buffering timed out after {TORRENT_BUFFER_STALL_TIMEOUT_SECONDS}s for {info_hash}")
+                    if (time.time() - last_nonzero_time) > _timeout_pref("torrent_buffer_stall_timeout_seconds", TORRENT_BUFFER_STALL_TIMEOUT_SECONDS):
+                        print(f"Torrent buffering timed out after {_timeout_pref('torrent_buffer_stall_timeout_seconds', TORRENT_BUFFER_STALL_TIMEOUT_SECONDS)}s for {info_hash}")
                         if progress_callback:
-                            GLib.idle_add(progress_callback, {"ready": False, "status": f"Error: Buffering timeout ({TORRENT_BUFFER_STALL_TIMEOUT_SECONDS}s)", "closed": True})
+                            GLib.idle_add(progress_callback, {"ready": False, "status": f"Error: Buffering timeout ({_timeout_pref('torrent_buffer_stall_timeout_seconds', TORRENT_BUFFER_STALL_TIMEOUT_SECONDS)}s)", "closed": True})
                         return
                     time.sleep(0.5)
                     
