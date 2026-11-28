@@ -1,0 +1,942 @@
+# window_tracks.py
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Audio and subtitle tracks: remembered preferences, external subtitle files, subtitle delay and audio-track switching."""
+
+import os
+import gi
+import mpv
+import ctypes
+from gettext import gettext as _
+from .utils import (
+    logger,
+    idle_add_once,
+)
+import threading
+from . import api
+from . import seek_proxy
+gi.require_version("Adw", "1")
+gi.require_version("Gio", "2.0")
+gi.require_version("Gdk", "4.0")
+gi.require_version("GLib", "2.0")
+gi.require_version("Gtk", "4.0")
+gi.require_version("GObject", "2.0")
+from gi.repository import GLib
+
+
+class TracksMixin:
+    """Audio and subtitle tracks: remembered preferences, external subtitle files, subtitle delay and audio-track switching."""
+
+    def _playback_preference_keys(self, item=None, prefix="", item_context=None):
+        target_item = item if item is not None else item_context
+        target_item = target_item if isinstance(target_item, dict) else getattr(self, "_current_playing_item", None)
+        if not isinstance(target_item, dict):
+            return []
+        item_ids = [target_item.get("imdb_id"), target_item.get("id"), target_item.get("item_id"), target_item.get("tmdb_id")]
+        aliases = target_item.get("alias_ids")
+        if isinstance(aliases, (list, tuple, set)):
+            item_ids.extend(aliases)
+        season = target_item.get("season")
+        episode = target_item.get("episode")
+        suffix = f"_{season if season is not None else ''}_{episode if episode is not None else ''}"
+        keys = []
+        for item_id in item_ids:
+            if not item_id:
+                continue
+            raw_id = str(item_id).strip()
+            for candidate_id in (raw_id, raw_id.split(":", 1)[-1] if raw_id.startswith("cinemeta:") else None):
+                if candidate_id:
+                    key = f"{prefix}{candidate_id}{suffix}"
+                    if key not in keys:
+                        keys.append(key)
+            if raw_id.startswith("tt") and ":" in raw_id:
+                key = f"{prefix}{raw_id.split(':', 1)[0]}{suffix}"
+                if key not in keys:
+                    keys.append(key)
+
+        title = target_item.get("title") or target_item.get("name")
+        if title:
+            import re
+            media_type = str(target_item.get("type") or "movie").lower()
+            if media_type in ("tv", "anime"):
+                media_type = "series"
+            title_key = re.sub(r"[^\w]+", "_", str(title).strip().casefold()).strip("_")
+            year = str(target_item.get("year") or "")
+            if title_key:
+                key = f"{prefix}title_{media_type}_{year}_{title_key}{suffix}"
+                if key not in keys:
+                    keys.append(key)
+        return keys
+
+    def _external_subtitle_setting_keys(self, item=None, item_context=None):
+        target_item = item if item is not None else item_context
+        return self._playback_preference_keys(item=target_item, prefix="saved_external_subtitle_")
+
+    def _get_saved_external_subtitle(self, item=None, item_context=None):
+        target_item = item if item is not None else item_context
+        from . import database
+        for key in self._external_subtitle_setting_keys(target_item):
+            saved = database.get_setting(key, None)
+            if isinstance(saved, dict) and saved.get("path"):
+                logger.info(f"[SUBS] Found saved subtitle preference for {key}")
+                return saved
+        return None
+
+    def _clear_saved_external_subtitle(self, item=None, item_context=None):
+        target_item = item if item is not None else item_context
+        from . import database
+        keys = []
+        for key in self._external_subtitle_setting_keys(target_item) + self._external_subtitle_setting_keys():
+            if key not in keys:
+                keys.append(key)
+        for key in keys:
+            database.set_setting(key, None)
+
+    def _remember_audio_preference(self, pref, item_context=None):
+        if not isinstance(pref, dict):
+            return
+        from . import database
+        item_keys = self._playback_preference_keys(item_context, prefix="preferred_audio_")
+        global_keys = [] if pref.get("disabled") else self._playback_preference_keys(prefix="preferred_audio_")
+        keys = []
+        for key in item_keys + global_keys:
+            if key not in keys:
+                keys.append(key)
+        for key in keys:
+            database.set_setting(key, pref)
+        item = item_context if isinstance(item_context, dict) else getattr(self, "_current_playing_item", None)
+        if item and isinstance(item, dict):
+            item["audio_track_id"] = pref.get("track_id")
+            item["audio_track_lang"] = pref.get("lang")
+            item["audio_track_title"] = pref.get("title")
+            item["audio_disabled"] = pref.get("disabled", False)
+
+    def _get_saved_audio_preference(self, item=None):
+        item = item if isinstance(item, dict) else getattr(self, "_current_playing_item", None)
+        if isinstance(item, dict) and (item.get("audio_track_lang") or item.get("audio_track_title") or item.get("audio_disabled")):
+            return {
+                "track_id": item.get("audio_track_id"),
+                "lang": item.get("audio_track_lang"),
+                "title": item.get("audio_track_title"),
+                "disabled": bool(item.get("audio_disabled")),
+            }
+        from . import database
+        for key in self._playback_preference_keys(item, prefix="preferred_audio_"):
+            saved = database.get_setting(key, None)
+            if isinstance(saved, dict) and (saved.get("lang") or saved.get("title") or saved.get("disabled")):
+                if saved.get("disabled") and not saved.get("lang") and not saved.get("title") and not item:
+                    continue
+                return saved
+        return None
+
+    def _remember_subtitle_preference(self, pref, item_context=None):
+        if not isinstance(pref, dict):
+            return
+        from . import database
+        keys = []
+        for key in self._playback_preference_keys(item_context, prefix="preferred_sub_") + self._playback_preference_keys(prefix="preferred_sub_"):
+            if key not in keys:
+                keys.append(key)
+        for key in keys:
+            database.set_setting(key, pref)
+        item = item_context if isinstance(item_context, dict) else getattr(self, "_current_playing_item", None)
+        if item and isinstance(item, dict):
+            item["sub_track_id"] = pref.get("track_id")
+            item["sub_track_lang"] = pref.get("lang")
+            item["sub_track_title"] = pref.get("title")
+            item["sub_visibility"] = pref.get("sub_visibility", "yes")
+            item["sub_disabled"] = pref.get("disabled", False)
+            item["sub_is_external"] = pref.get("is_external", False)
+
+    def _get_saved_subtitle_preference(self, item=None):
+        item = item if isinstance(item, dict) else getattr(self, "_current_playing_item", None)
+        if isinstance(item, dict) and (item.get("sub_track_lang") or item.get("sub_track_title") or item.get("sub_disabled") or item.get("sub_visibility")):
+            return {
+                "track_id": item.get("sub_track_id"),
+                "lang": item.get("sub_track_lang"),
+                "title": item.get("sub_track_title"),
+                "sub_visibility": item.get("sub_visibility", "yes" if not item.get("sub_disabled") else "no"),
+                "disabled": bool(item.get("sub_disabled") or item.get("sub_visibility") == "no"),
+                "is_external": bool(item.get("sub_is_external")),
+            }
+        from . import database
+        for key in self._playback_preference_keys(item, prefix="preferred_sub_"):
+            saved = database.get_setting(key, None)
+            if isinstance(saved, dict) and (saved.get("lang") or saved.get("title") or saved.get("disabled") or saved.get("sub_visibility")):
+                return saved
+        return None
+
+    def _capture_current_track_preferences(self, item):
+        if not item or not isinstance(item, dict) or not hasattr(self, "mpv"):
+            return
+        if getattr(self.mpv, "idle_active", False):
+            return
+        try:
+            tracks = getattr(self.mpv, "track_list", []) or []
+            if not tracks:
+                return
+            audio_tracks = [t for t in tracks if t.get("type") == "audio"]
+            graph = getattr(self, "_audio_graph", None)
+            if graph:
+                cur_aid = "no" if graph.get("muted") else graph.get("selected")
+            else:
+                cur_aid = getattr(self.mpv, "aid", None)
+            if audio_tracks and cur_aid is not False and cur_aid is not None:
+                if cur_aid == "no":
+                    item["audio_track_id"] = 0
+                    item["audio_disabled"] = True
+                    self._remember_audio_preference({"track_id": 0, "disabled": True}, item_context=item)
+                else:
+                    try:
+                        t_id = int(cur_aid)
+                    except (ValueError, TypeError):
+                        t_id = 0
+                    if t_id > 0:
+                        sel_audio = next((t for t in audio_tracks if int(t.get("id", 0)) == t_id), None)
+                        pref = {
+                            "track_id": t_id,
+                            "lang": sel_audio.get("lang") if sel_audio else None,
+                            "title": sel_audio.get("title") if sel_audio else None,
+                            "disabled": False,
+                        }
+                        item["audio_track_id"] = t_id
+                        item["audio_track_lang"] = pref["lang"]
+                        item["audio_track_title"] = pref["title"]
+                        item["audio_disabled"] = False
+                        self._remember_audio_preference(pref, item_context=item)
+
+            sub_tracks = [t for t in tracks if t.get("type") == "sub"]
+            cur_sid = getattr(self.mpv, "sid", None)
+            sub_vis = getattr(self.mpv, "sub_visibility", None)
+            if sub_tracks and cur_sid is not False and cur_sid is not None:
+                if cur_sid == "no" or sub_vis == "no":
+                    item["sub_track_id"] = 0
+                    item["sub_visibility"] = "no"
+                    item["sub_disabled"] = True
+                    self._remember_subtitle_preference({"track_id": 0, "sub_visibility": "no", "disabled": True}, item_context=item)
+                else:
+                    try:
+                        t_id = int(cur_sid)
+                    except (ValueError, TypeError):
+                        t_id = 0
+                    if t_id > 0:
+                        sel_sub = next((t for t in sub_tracks if int(t.get("id", 0)) == t_id), None)
+                        ext_path = (sel_sub.get("external-filename") or sel_sub.get("external_filename")) if sel_sub else None
+                        is_ext = bool(sel_sub and (sel_sub.get("external") or ext_path))
+                        pref = {
+                            "track_id": t_id,
+                            "lang": sel_sub.get("lang") if sel_sub else None,
+                            "title": sel_sub.get("title") if sel_sub else None,
+                            "sub_visibility": "yes",
+                            "disabled": False,
+                            "is_external": is_ext,
+                        }
+                        item["sub_track_id"] = t_id
+                        item["sub_track_lang"] = pref["lang"]
+                        item["sub_track_title"] = pref["title"]
+                        item["sub_visibility"] = "yes"
+                        item["sub_disabled"] = False
+                        item["sub_is_external"] = is_ext
+                        self._remember_subtitle_preference(pref, item_context=item)
+                        if is_ext and ext_path:
+                            self._remember_external_subtitle(ext_path, lang=pref["lang"], title=pref["title"], copy_to_managed=True, item_context=item)
+        except Exception as e:
+            logger.debug(f"Error capturing track preferences: {e}")
+
+    def _restore_audio_and_subtitle_preferences(self, track_list=None):
+        if self._is_playing_trailer() or getattr(self.mpv, "idle_active", False) is True:
+            return
+        if getattr(self, "_tracks_restored_for_file", False) is True:
+            return
+        tracks = track_list if track_list is not None else (getattr(self.mpv, "track_list", []) or [])
+        if not tracks:
+            return
+        self._tracks_restored_for_file = True
+            
+        item = getattr(self, "_current_playing_item", None)
+        
+        # 1. Restore Audio Track
+        if getattr(self, "_user_selected_audio", False) is not True:
+            audio_pref = self._get_saved_audio_preference(item)
+            audio_tracks = [t for t in tracks if t.get("type") == "audio"]
+            if audio_pref and audio_pref.get("disabled"):
+                try:
+                    self._set_audio_track(0)
+                except Exception:
+                    pass
+            elif audio_tracks:
+                from . import api
+                matched_track = None
+                if audio_pref:
+                    p_lang = (audio_pref.get("lang") or "").lower()
+                    p_title = (audio_pref.get("title") or "").lower()
+                    p_id = audio_pref.get("track_id")
+                    
+                    if p_lang and p_title:
+                        matched_track = next((t for t in audio_tracks if api.languages_match(t.get("lang"), p_lang) and p_title in (t.get("title") or "").lower()), None)
+                    if not matched_track and p_lang and p_id is not None:
+                        matched_track = next((t for t in audio_tracks if api.languages_match(t.get("lang"), p_lang) and int(t.get("id", -1)) == int(p_id)), None)
+                    if not matched_track and p_lang:
+                        matched_track = next((t for t in audio_tracks if api.languages_match(t.get("lang"), p_lang)), None)
+                    if not matched_track and p_title:
+                        matched_track = next((t for t in audio_tracks if p_title in (t.get("title") or "").lower()), None)
+
+                if not matched_track:
+                    # No saved item preference or saved preference not found in tracks:
+                    # Select the best audio track based on user's priority order (e.g. en, hi -> en over hi)
+                    matched_track = api.find_best_audio_track(audio_tracks)
+
+                fallback_lang = getattr(self, "_hls_fallback_audio_lang", None)
+                if not matched_track and fallback_lang:
+                    # Routed HLS master (see _on_hls_prepared): its video segments also
+                    # carry an untagged audio track, so pick the declared default rendition.
+                    matched_track = next(
+                        (t for t in audio_tracks if api.languages_match(t.get("lang"), fallback_lang)), None
+                    )
+
+                if not matched_track and audio_tracks:
+                    # Absolute fallback: always ensure audio is active if audio tracks exist
+                    matched_track = next((t for t in audio_tracks if t.get("default")), audio_tracks[0])
+                        
+                if matched_track:
+                    t_id = int(matched_track.get("id", 0))
+                    try:
+                        if self._current_audio_track_id() != t_id:
+                            self._set_audio_track(t_id)
+                            logger.info(f"[AUDIO] Set audio track: id={t_id}, lang={matched_track.get('lang')}, title={matched_track.get('title')}")
+                    except Exception as e:
+                        logger.debug(f"[AUDIO] Error setting aid {t_id}: {e}")
+
+        # 2. Restore Subtitle Track & Visibility
+        if getattr(self, "_user_selected_subtitle", False) is not True:
+            sub_pref = self._get_saved_subtitle_preference(item)
+            if sub_pref:
+                if sub_pref.get("disabled") or sub_pref.get("sub_visibility") == "no":
+                    try:
+                        self.mpv.sid = "no"
+                        self.mpv["sub-visibility"] = "no"
+                        self._subtitles_configured_for_file = True
+                        self._pending_subtitle_request = None
+                        logger.info("[SUBS] Restored user preference: subtitles disabled")
+                        return
+                    except Exception:
+                        pass
+                elif not sub_pref.get("is_external"):
+                    from . import api
+                    p_lang = (sub_pref.get("lang") or "").lower()
+                    p_title = (sub_pref.get("title") or "").lower()
+                    p_id = sub_pref.get("track_id")
+                    
+                    sub_tracks = [t for t in tracks if t.get("type") == "sub"]
+                    matched_track = None
+                    if p_lang and p_title:
+                        matched_track = next((t for t in sub_tracks if api.languages_match(t.get("lang"), p_lang) and p_title in (t.get("title") or "").lower()), None)
+                    if not matched_track and p_lang and p_id is not None:
+                        matched_track = next((t for t in sub_tracks if api.languages_match(t.get("lang"), p_lang) and int(t.get("id", -1)) == int(p_id)), None)
+                    if not matched_track and p_lang:
+                        matched_track = next((t for t in sub_tracks if api.languages_match(t.get("lang"), p_lang)), None)
+                    if not matched_track and p_title:
+                        matched_track = next((t for t in sub_tracks if p_title in (t.get("title") or "").lower()), None)
+                        
+                    if matched_track:
+                        t_id = int(matched_track.get("id", 0))
+                        try:
+                            self.mpv.sid = t_id
+                            self.mpv["sub-visibility"] = "yes"
+                            self._subtitles_configured_for_file = True
+                            self._pending_subtitle_request = None
+                            logger.info(f"[SUBS] Restored preferred embedded subtitle track: id={t_id}, lang={matched_track.get('lang')}, title={matched_track.get('title')}")
+                            return
+                        except Exception as e:
+                            logger.debug(f"[SUBS] Error setting sid {t_id}: {e}")
+
+    def _copy_external_subtitle_to_managed_dir(self, path):
+        if not path:
+            return None
+        path = str(path)
+        if path.startswith("file://"):
+            try:
+                import urllib.parse
+                parsed = urllib.parse.urlparse(path)
+                path = urllib.parse.unquote(parsed.path)
+            except Exception:
+                pass
+        if not os.path.isfile(path):
+            return path
+        try:
+            import shutil
+            import uuid
+            from . import database
+            subtitle_dir = os.path.realpath(os.path.join(database.CONFIG_DIR, "subtitles"))
+            source_path = os.path.realpath(path)
+            if os.path.commonpath([source_path, subtitle_dir]) == subtitle_dir:
+                return source_path
+            os.makedirs(subtitle_dir, exist_ok=True)
+            basename = os.path.basename(source_path)
+            stem, ext = os.path.splitext(basename)
+            safe_stem = "".join(char for char in stem if char.isalnum() or char in (" ", "-", "_", ".")).strip() or "subtitle"
+            target_path = os.path.join(subtitle_dir, f"manual_{uuid.uuid4().hex[:10]}_{safe_stem[:48]}{ext or '.srt'}")
+            shutil.copy2(source_path, target_path)
+            return target_path
+        except Exception as e:
+            logger.warning(f"[SUBS] Could not copy subtitle into app storage: {e}")
+            return path
+
+    def _remember_external_subtitle(self, path, lang=None, title=None, copy_to_managed=False, item_context=None):
+        if not path:
+            return None
+        saved_path = self._copy_external_subtitle_to_managed_dir(path) if copy_to_managed else str(path)
+        keys = []
+        for key in self._external_subtitle_setting_keys(item_context) + self._external_subtitle_setting_keys():
+            if key not in keys:
+                keys.append(key)
+        if not keys:
+            return saved_path
+        from . import database
+        preference = {
+            "path": saved_path,
+            "lang": str(lang or "und"),
+            "title": str(title or os.path.basename(saved_path)),
+        }
+        for key in keys:
+            database.set_setting(key, preference)
+        logger.info(f"[SUBS] Saved external subtitle preference for {keys[0]} -> {saved_path}")
+        return saved_path
+
+    def _subtitle_content_key(self):
+        """(id, season, episode) of what is playing; None when unknown."""
+        item = getattr(self, "_current_playing_item", None) or {}
+        content_id = str(item.get("imdb_id") or item.get("id") or "").split(":")[0]
+        if not content_id:
+            return None
+        return (content_id, item.get("season"), item.get("episode"))
+
+    def _snapshot_external_subtitles(self):
+        """Remember the subtitle files added to the current file before MPV
+        replaces it. sub-add tracks belong to one file, so a sliced-HLS seek,
+        a fast-start switch or another stream of the same title would
+        otherwise drop every searched subtitle except the remembered one."""
+        try:
+            tracks = list(self.mpv.track_list or [])
+        except Exception:
+            return
+        subs = []
+        for t in tracks:
+            path = t.get("external-filename") or t.get("external_filename")
+            if t.get("type") != "sub" or not t.get("external") or not path:
+                continue
+            subs.append({
+                "path": path,
+                "title": t.get("title") or os.path.basename(str(path)),
+                "lang": t.get("lang") or "und",
+                "selected": bool(t.get("selected")),
+            })
+        # The key of the file these tracks belong to: callers often switch
+        # _current_playing_item to the next title before replacing the file.
+        key = getattr(self, "_loaded_subtitle_key", None)
+        if subs and key:
+            self._carried_subtitles = {"key": key, "tracks": subs}
+        # An empty list (e.g. a second reload before the first finished loading)
+        # keeps the snapshot that is still waiting to be restored.
+
+    def _restore_carried_subtitles(self):
+        """After file-loaded: add back the snapshot's subtitles that are missing,
+        when the new file is the same title/episode, and reselect the one that
+        was showing."""
+        current_key = self._subtitle_content_key()
+        self._loaded_subtitle_key = current_key
+        carry = getattr(self, "_carried_subtitles", None)
+        if not carry:
+            return
+        self._carried_subtitles = None
+        if not current_key or carry.get("key") != current_key:
+            return
+        try:
+            def sub_tracks():
+                return [t for t in (self.mpv.track_list or []) if t.get("type") == "sub"]
+            def same_sub(t, sub):
+                # The remembered subtitle comes back as a managed copy (another
+                # path), so the same title and language also count as present.
+                path = t.get("external-filename") or t.get("external_filename")
+                return bool(t.get("external")) and (
+                    path == sub["path"]
+                    or (t.get("title") == sub["title"] and (t.get("lang") or "und") == sub["lang"])
+                )
+
+            restored = 0
+            for sub in carry.get("tracks", []):
+                path = sub["path"]
+                if any(same_sub(t, sub) for t in sub_tracks()):
+                    continue
+                if not str(path).startswith(("http://", "https://")) and not os.path.isfile(path):
+                    continue
+                self.mpv.command("sub-add", path, "auto", sub["title"], sub["lang"])
+                restored += 1
+            selected = next((sub for sub in carry.get("tracks", []) if sub.get("selected")), None)
+            if selected:
+                match = next((t for t in sub_tracks() if same_sub(t, selected)), None)
+                if match and not match.get("selected"):
+                    self.mpv.sid = int(match.get("id"))
+            if restored:
+                logger.info(f"[SUBS] Restored {restored} added subtitle(s) after the stream was reloaded")
+        except Exception as e:
+            logger.warning(f"[SUBS] Could not restore added subtitles: {e}")
+
+    def _apply_external_subtitle(self, path, lang=None, title=None, remember=True, copy_to_managed=False, item_context=None):
+        if not path:
+            return None
+        lang = str(lang or "und")
+        saved_path = self._copy_external_subtitle_to_managed_dir(path) if copy_to_managed else str(path)
+        track_title = title or f"External ({lang})"
+        self.mpv.command("sub-add", saved_path, "select", track_title, lang)
+        self.mpv["sub-visibility"] = "yes"
+        if remember:
+            self._remember_external_subtitle(saved_path, lang=lang, title=track_title, item_context=item_context)
+        return saved_path
+
+    # --- Sliced HLS playback and subtitle timing ---------------------------
+    # The HLS proxy can start a stream from a slice (resume or seek point); MPV's
+    # clock then starts at 0 there while subtitle files keep the full-length
+    # timeline. sub-delay therefore always holds -offset on top of the user's
+    # own delay; these helpers keep that split.
+
+    @property
+    def _hls_time_offset(self):
+        return self.__dict__.get("_hls_time_offset_value", 0.0)
+
+    @_hls_time_offset.setter
+    def _hls_time_offset(self, value):
+        old = self.__dict__.get("_hls_time_offset_value", 0.0)
+        new = float(value or 0.0)
+        self.__dict__["_hls_time_offset_value"] = new
+        if new == old:
+            return
+        player = self.__dict__.get("mpv")
+        if player is None:
+            return
+        try:
+            player["sub-delay"] = float(player["sub-delay"] or 0.0) - (new - old)
+            logger.info(f"[SUBS] stream sliced at {new:.2f}s: subtitle timeline shifted by {-(new - old):+.2f}s")
+        except Exception as e:
+            logger.debug(f"[SUBS] could not shift sub-delay for HLS offset: {e}")
+
+    def get_user_sub_delay(self):
+        """The subtitle delay the user chose, without the HLS slice offset."""
+        try:
+            return round(float(self.mpv["sub-delay"] or 0.0) + self._hls_time_offset, 4)
+        except Exception:
+            return 0.0
+
+    def set_user_sub_delay(self, value):
+        self.mpv["sub-delay"] = float(value) - self._hls_time_offset
+
+    def _on_sub_delay_step(self, delta):
+        """Shortcut: nudge the user's subtitle delay and show it (main thread)."""
+        try:
+            value = round(self.get_user_sub_delay() + float(delta), 4)
+            self.set_user_sub_delay(value)
+            self.mpv.command("show-text", _("Subtitle Delay") + f": {value:+.1f} s")
+        except Exception as e:
+            logger.debug(f"[SUBS] subtitle delay step failed: {e}")
+        return False
+
+    def _on_subtitle_selected(self, action, parameter):
+        track_id = parameter.get_int32()
+        self._subtitles_configured_for_file = True
+        self._user_selected_subtitle = True
+        self._pending_subtitle_request = None
+        item = getattr(self, "_current_playing_item", None)
+        if track_id > 0:
+            self.mpv.sid = track_id
+            try:
+                self.mpv["sub-visibility"] = "yes"
+            except Exception:
+                pass
+            tracks = getattr(self.mpv, "track_list", []) or []
+            selected_track = next((track for track in tracks if track.get("type") == "sub" and int(track.get("id", 0)) == track_id), None)
+            lang = selected_track.get("lang") if selected_track else None
+            title = selected_track.get("title") if selected_track else None
+            external_path = (selected_track.get("external-filename") or selected_track.get("external_filename")) if selected_track else None
+            is_external = bool(selected_track and (selected_track.get("external") or external_path))
+            is_http_external = bool(external_path and external_path.startswith(("http://", "https://")))
+            if is_external and external_path and not is_http_external:
+                self._remember_external_subtitle(
+                    external_path,
+                    lang=lang,
+                    title=title,
+                    copy_to_managed=True,
+                    item_context=item,
+                )
+            else:
+                self._clear_saved_external_subtitle(item_context=item)
+            pref = {
+                "track_id": track_id,
+                "lang": lang,
+                "title": title,
+                "sub_visibility": "yes",
+                "disabled": False,
+                "is_external": is_external,
+            }
+            if item and isinstance(item, dict):
+                item["sub_track_id"] = track_id
+                item["sub_track_lang"] = lang
+                item["sub_track_title"] = title
+                item["sub_visibility"] = "yes"
+                item["sub_disabled"] = False
+                item["sub_is_external"] = is_external
+            self._remember_subtitle_preference(pref, item_context=item)
+            try:
+                if selected_track:
+                    sub_label = self._format_sub_label(selected_track, 1)
+                    self.mpv.show_text(f"{_('Subtitles')}: {sub_label}")
+            except Exception:
+                pass
+        else:
+            self.mpv.sid = "no"
+            try:
+                self.mpv["sub-visibility"] = "no"
+            except Exception:
+                pass
+            self._clear_saved_external_subtitle(item_context=item)
+            pref = {
+                "track_id": 0,
+                "lang": None,
+                "title": None,
+                "sub_visibility": "no",
+                "disabled": True,
+                "is_external": False,
+            }
+            if item and isinstance(item, dict):
+                item["sub_track_id"] = 0
+                item["sub_visibility"] = "no"
+                item["sub_disabled"] = True
+            self._remember_subtitle_preference(pref, item_context=item)
+            try:
+                self.mpv.show_text(_("Subtitles: Off"))
+            except Exception:
+                pass
+        action.set_state(parameter)
+
+    # --- Audio track switching on non-seekable streams ---
+    #
+    # mpv demuxes only the selected audio track, so selecting another one
+    # needs a "refresh seek" to fetch that track's packets at the current
+    # position. Hosts that ignore HTTP Range requests (for example
+    # video-downloads.googleusercontent.com) are not seekable: the new track
+    # then starts at the demuxer's read-ahead position and stays silent until
+    # playback catches up, often for minutes. For those streams every audio
+    # track is routed through lavfi-complex (astreamselect) so all of them keep
+    # flowing and a switch only changes the map. The graph has to exist before
+    # decoding starts, which is what the on_preloaded hook is for.
+
+    def _install_audio_switch_hook(self):
+        self._audio_graph = None
+        try:
+            backend = mpv.backend
+            backend.mpv_hook_add.argtypes = [ctypes.c_void_p, ctypes.c_uint64, ctypes.c_char_p, ctypes.c_int]
+            backend.mpv_hook_add.restype = ctypes.c_int
+            backend.mpv_hook_continue.argtypes = [ctypes.c_void_p, ctypes.c_uint64]
+            backend.mpv_hook_continue.restype = ctypes.c_int
+            event_handle = self.mpv._event_handle
+            hook_event_id = mpv.MpvEventID.HOOK
+        except Exception as e:
+            logger.warning(f"[AUDIO] on_preloaded hook unavailable, audio switching uses aid: {e}")
+            return
+
+        def on_event(event):
+            if event.event_id.value != hook_event_id:
+                return
+            hook = event.data
+            hook_id = hook.id
+            handed_off = False
+            try:
+                name = hook.name.decode("utf-8", "replace") if isinstance(hook.name, bytes) else str(hook.name)
+                if name == "on_preloaded":
+                    handed_off = self._maybe_reload_through_seek_proxy(
+                        lambda: backend.mpv_hook_continue(event_handle, hook_id))
+                    if not handed_off:
+                        self._on_audio_preloaded_hook()
+            except Exception as e:
+                logger.debug(f"[AUDIO] on_preloaded hook failed: {e}")
+            finally:
+                # mpv waits for this before it continues loading the file.
+                if not handed_off:
+                    backend.mpv_hook_continue(event_handle, hook_id)
+
+        # Register the callback before the hook so a hook event is never missed.
+        self.mpv.register_event_callback(on_event)
+        rc = backend.mpv_hook_add(event_handle, 0, b"on_preloaded", 50)
+        if rc < 0:
+            logger.warning(f"[AUDIO] mpv_hook_add(on_preloaded) failed: {rc}")
+
+    def _maybe_reload_through_seek_proxy(self, continue_hook):
+        """Called inside on_preloaded. When the stream mpv just opened is not
+        seekable, reload it through the local caching proxy (seek_proxy) so
+        seeking works.
+
+        The reload is issued while mpv still waits in the hook, so the
+        original file never reaches file-loaded and subtitle/track setup runs
+        only for the proxied file. Returns True when it took over the hook;
+        continue_hook() is then called from the worker thread.
+        """
+        cand = getattr(self, "_seek_proxy_candidate", None)
+        if not cand or cand.get("tried"):
+            return False
+        try:
+            if self.mpv.path != cand["url"] or self.mpv.seekable is not False:
+                return False
+        except Exception:
+            return False
+        cand["tried"] = True
+
+        def is_current():
+            try:
+                return (getattr(self, "_seek_proxy_candidate", None) is cand
+                        and getattr(self, "stream_request_id", 0) == cand["request_id"]
+                        and self.mpv.path == cand["url"])
+            except Exception:
+                return False
+
+        def worker():
+            try:
+                result, proxy_url = seek_proxy.prepare(cand["url"], cand["headers"])
+                if result == seek_proxy.RESULT_PROXIED and is_current():
+                    # localhost needs no proxy, and a seek past the cached
+                    # part waits for the download instead of timing out.
+                    self.mpv["http-proxy"] = ""
+                    self.mpv["network-timeout"] = 0
+                    start = cand.get("start")
+                    if start:
+                        self.mpv.command("loadfile", proxy_url, "replace", -1, f"start={start:.2f}")
+                    else:
+                        self.mpv.command("loadfile", proxy_url, "replace")
+                    logger.info("[STREAM] Host ignores Range; playing through the local caching proxy for seeking")
+                    return
+                if result == seek_proxy.RESULT_PROXIED:
+                    seek_proxy.close_all()  # playback moved on meanwhile
+                self._on_audio_preloaded_hook()
+            except Exception as e:
+                logger.warning(f"[STREAM] Seek proxy reload failed, playing directly: {e}")
+                try:
+                    self._on_audio_preloaded_hook()
+                except Exception:
+                    pass
+            finally:
+                continue_hook()
+
+        threading.Thread(target=worker, daemon=True, name="SeekProxyReload").start()
+        return True
+
+    def _on_audio_preloaded_hook(self):
+        """Runs on the mpv event thread after a file opens, before decoding."""
+        graph = None
+        try:
+            tracks = self.mpv.track_list or []
+            audio_tracks = [t for t in tracks if t.get("type") == "audio"]
+            # Through the seek proxy an MKV may still lack its index (Cues sit
+            # at the end of the file), and an aid switch needs an indexed
+            # refresh seek, so keep the graph there too.
+            needs_graph = self.mpv.seekable is False or seek_proxy.is_proxy_url(self.mpv.path)
+            if len(audio_tracks) > 1 and needs_graph:
+                ids = [int(t.get("id", 0)) for t in audio_tracks]
+                initial = None
+                try:
+                    best = api.find_best_audio_track(audio_tracks)
+                    if best:
+                        initial = int(best.get("id", 0))
+                except Exception:
+                    pass
+                if initial not in ids:
+                    initial = next((int(t.get("id", 0)) for t in audio_tracks if t.get("default")), ids[0])
+                graph = {"ids": ids, "selected": initial, "muted": False}
+        except Exception as e:
+            logger.debug(f"[AUDIO] could not inspect tracks for audio graph: {e}")
+            graph = None
+
+        self._audio_graph = graph
+        try:
+            # lavfi-complex is global: always reset it so a previous file's
+            # graph never applies to this one.
+            self.mpv["lavfi-complex"] = self._build_audio_graph(graph) if graph else ""
+        except Exception as e:
+            logger.warning(f"[AUDIO] could not set audio graph, falling back to aid: {e}")
+            self._audio_graph = None
+            try:
+                self.mpv["lavfi-complex"] = ""
+            except Exception:
+                pass
+        if self._audio_graph:
+            logger.info(f"[AUDIO] Non-seekable or proxied stream with {len(graph['ids'])} audio tracks; "
+                        f"using audio graph (selected aid={graph['selected']})")
+        idle_add_once(self._sync_audio_track_ui)
+
+    @staticmethod
+    def _build_audio_graph(graph):
+        ids = graph["ids"]
+        idx = ids.index(graph["selected"]) if graph["selected"] in ids else 0
+        inputs = " ".join(f"[aid{i}]" for i in ids)
+        mute = ",volume=0" if graph.get("muted") else ""
+        return f"{inputs} astreamselect=inputs={len(ids)}:map={idx}{mute} [ao]"
+
+    def _collapse_hls_variant_audio(self, track_list):
+        """Audio tracks for the menu, without HLS quality-variant duplicates.
+
+        When MPV opens a master playlist whose variants each mux their own audio,
+        every variant's copy is listed as a separate track (one per HLS program),
+        although they are the same soundtrack. Tracks that live in a program with
+        a video track and share language, title, codec and layout are shown once:
+        the copy in the playing video's program, else the selected one."""
+        audio = [t for t in track_list if t.get("type") == "audio"]
+        video_programs = {
+            t.get("program-id") for t in track_list
+            if t.get("type") == "video" and t.get("program-id") is not None
+        }
+        selected_video_program = next(
+            (t.get("program-id") for t in track_list if t.get("type") == "video" and t.get("selected")),
+            None,
+        )
+        cur_aid = self._current_audio_track_id()
+
+        def variant_key(t):
+            if t.get("external") or t.get("hls-bitrate") is None or t.get("program-id") not in video_programs:
+                return None
+            return (
+                (t.get("lang") or "").strip().lower(), (t.get("title") or "").strip(),
+                t.get("codec"), t.get("demux-channel-count"), t.get("demux-samplerate"),
+            )
+
+        groups = {}
+        for t in audio:
+            key = variant_key(t)
+            if key is not None:
+                groups.setdefault(key, []).append(t)
+
+        keep = set()
+        for members in groups.values():
+            if len({m.get("program-id") for m in members}) < 2:
+                keep.update(id(m) for m in members)
+                continue
+            best = (
+                next((m for m in members if m.get("program-id") == selected_video_program), None)
+                or next((m for m in members if m.get("selected") or int(m.get("id", 0)) == cur_aid), None)
+                or members[0]
+            )
+            keep.add(id(best))
+        return [t for t in audio if variant_key(t) is None or id(t) in keep]
+
+    def _current_audio_track_id(self):
+        """Selected audio track id, 0 when audio is off."""
+        graph = getattr(self, "_audio_graph", None)
+        if graph:
+            return 0 if graph.get("muted") else int(graph.get("selected") or 0)
+        aid = getattr(self.mpv, "aid", None)
+        if isinstance(aid, bool) or aid in (None, "no", "auto"):
+            return 0
+        try:
+            return int(aid)
+        except (TypeError, ValueError):
+            return 0
+
+    def _set_audio_track(self, track_id):
+        """Select an audio track (0 = off). Call on the GTK main thread."""
+        graph = getattr(self, "_audio_graph", None)
+        if not graph:
+            self.mpv.aid = track_id if track_id > 0 else "no"
+            return
+        if track_id > 0:
+            if track_id not in graph["ids"]:
+                logger.warning(f"[AUDIO] aid={track_id} is not part of the audio graph {graph['ids']}")
+                return
+            graph["selected"] = track_id
+            graph["muted"] = False
+        else:
+            graph["muted"] = True
+        self.mpv["lavfi-complex"] = self._build_audio_graph(graph)
+        self._sync_audio_track_ui()
+
+    def _sync_audio_track_ui(self):
+        graph = getattr(self, "_audio_graph", None)
+        if not graph:
+            return
+        val = self._current_audio_track_id()
+        if action := self.lookup_action("select-audio"):
+            action.set_state(GLib.Variant("i", val))  # pyright: ignore[reportAttributeAccessIssue]
+        if hasattr(self, "audio_tracks_menu_btn"):
+            self.audio_tracks_menu_btn.props.icon_name = (
+                "popcornbox-audio-symbolic" if val else "popcornbox-audio-off-symbolic"
+            )
+
+    def _on_audio_selected(self, action, parameter):
+        track_id = parameter.get_int32()
+        self._audio_configured_for_file = True
+        self._user_selected_audio = True
+        if track_id > 0:
+            self._set_audio_track(track_id)
+            tracks = getattr(self.mpv, "track_list", []) or []
+            selected_track = next((track for track in tracks if track.get("type") == "audio" and int(track.get("id", 0)) == track_id), None)
+            lang = selected_track.get("lang") if selected_track else None
+            title = selected_track.get("title") if selected_track else None
+            pref = {
+                "track_id": track_id,
+                "lang": lang,
+                "title": title,
+                "disabled": False,
+            }
+            item = getattr(self, "_current_playing_item", None)
+            if item and isinstance(item, dict):
+                item["audio_track_id"] = track_id
+                item["audio_track_lang"] = lang
+                item["audio_track_title"] = title
+                item["audio_disabled"] = False
+            self._remember_audio_preference(pref, item_context=item)
+            try:
+                if selected_track:
+                    audio_label = self._format_audio_label(selected_track, 1)
+                    self.mpv.show_text(f"{_('Audio')}: {audio_label}")
+            except Exception:
+                pass
+        else:
+            try:
+                self._set_audio_track(0)
+            except Exception:
+                pass
+            pref = {
+                "track_id": 0,
+                "lang": None,
+                "title": None,
+                "disabled": True,
+            }
+            item = getattr(self, "_current_playing_item", None)
+            if item and isinstance(item, dict):
+                item["audio_track_id"] = 0
+                item["audio_disabled"] = True
+            self._remember_audio_preference(pref, item_context=item)
+            try:
+                self.mpv.show_text(_("Audio: Off"))
+            except Exception:
+                pass
+        action.set_state(parameter)
+
+    def _on_video_selected(self, action, parameter):
+        track_id = parameter.get_int32()
+        self.mpv.vid = track_id
+        action.set_state(parameter)
+
+    def _on_chapter_selected(self, action, parameter):
+        chapter_index = parameter.get_int32()
+        self.mpv.chapter = chapter_index
+        action.set_state(parameter)

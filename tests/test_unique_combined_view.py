@@ -133,7 +133,7 @@ class TestUniqueCombinedView(unittest.TestCase):
         # Active catalog is cat2 -> should be moved to front of catalogs
         win.current_catalog = {"catalog_id": "cat2", "manifest_url": "https://url2/manifest.json", "media_type": "movie"}
 
-        with patch("src.window.cancel_pending_image_downloads", create=True):
+        with patch("src.window_unique.cancel_pending_image_downloads", create=True):
             PopcornBoxWindow._refresh_unique_combined_view(win)
 
         self.assertEqual(len(win.unique_catalogs), 2)
@@ -548,7 +548,7 @@ class TestUniqueCombinedView(unittest.TestCase):
             "catalog_name": "Popular",
             "media_type": "movie"
         }
-        with patch("src.window.cancel_pending_image_downloads", create=True), \
+        with patch("src.window_unique.cancel_pending_image_downloads", create=True), \
              patch("src.api.get_available_search_catalogs", return_value=[search_cat]):
             PopcornBoxWindow._refresh_unique_combined_view(win)
 
@@ -652,7 +652,7 @@ class TestUniqueCombinedView(unittest.TestCase):
         win._unique_section_scope = None
         win._get_discover_catalog_list.return_value = []
 
-        with patch("src.window.cancel_pending_image_downloads", create=True):
+        with patch("src.window_unique.cancel_pending_image_downloads", create=True):
             PopcornBoxWindow._refresh_unique_combined_view(win)
 
         sources = [c.get("_source") for c in win.unique_catalogs]
@@ -684,7 +684,7 @@ class TestUniqueCombinedView(unittest.TestCase):
         win._unique_section_scope = None
         win._get_discover_catalog_list.return_value = []
 
-        with patch("src.window.cancel_pending_image_downloads", create=True):
+        with patch("src.window_unique.cancel_pending_image_downloads", create=True):
             PopcornBoxWindow._refresh_unique_combined_view(win)
 
         tmdb_cats = [c for c in win.unique_catalogs if c.get("_source") == "tmdb_country"]

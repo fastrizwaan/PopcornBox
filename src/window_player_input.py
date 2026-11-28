@@ -1,0 +1,668 @@
+# window_player_input.py
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Player controls and input: play/pause, seeking, loop/shuffle, drag and drop, keyboard and mouse, the GL render area and idle inhibit."""
+
+import gi
+import mpv
+import ctypes
+from typing import cast
+from gettext import gettext as _
+import shlex
+from .save_session import (
+    is_same_playlist,
+)
+from .utils import (
+    logger,
+    is_local_path,
+    format_time,
+    get_display_param,
+    idle_add_once,
+    timeout_add_once,
+    PrimaryClick,
+    SecondaryClick,
+    MBTN_MAP,
+    KEY_REMAP,
+    SUB_EXTS,
+)
+from .preferences import settings
+gi.require_version("Adw", "1")
+gi.require_version("Gio", "2.0")
+gi.require_version("Gdk", "4.0")
+gi.require_version("GLib", "2.0")
+gi.require_version("Gtk", "4.0")
+gi.require_version("GObject", "2.0")
+from gi.repository import Gio, Gdk, GLib, Gtk, GObject
+from .window_common import (
+    egl_get_proc_address,
+    GL_FRAMEBUFFER_BINDING,
+    glGetIntegerv,
+    DEFAULT_HEIGHT,
+)
+
+
+class PlayerInputMixin:
+    """Player controls and input: play/pause, seeking, loop/shuffle, drag and drop, keyboard and mouse, the GL render area and idle inhibit."""
+
+    def _update_play_pause_icon(self, paused):
+        play = "popcornbox-playback-start-symbolic"
+        pause = "popcornbox-playback-pause-symbolic"
+
+        btn_icon = play if paused else pause
+        self.play_pause_btn.set_icon_name(btn_icon)
+
+        text = _("Play") if paused else _("Pause")
+        self.play_pause_btn.update_property([Gtk.AccessibleProperty.LABEL], [text])
+
+        self.icon_indicator.props.icon_name = pause if paused else play
+        self._show_icon_indicator()
+        self.app_mpris._update_playback_status(paused)
+
+    def _update_duration(self, duration):
+        if getattr(self, "_is_hls_proxy_active", False) and getattr(self, "_hls_total_duration", None):
+            duration = self._hls_total_duration
+        self.time_total_label.set_text(format_time(duration))
+
+        if duration == 0:
+            self.video_progress_scale.set_sensitive(False)
+            self.time_popover.popdown()
+            return
+
+        self.video_progress_scale.set_sensitive(True)
+
+        self.video_progress_adj.set_upper(duration)
+
+        if duration >= 86400:
+            chars = 10
+        elif duration >= 3600:
+            chars = 7
+        elif duration >= 600:
+            chars = 6
+        else:
+            chars = 5
+
+        self.time_elapsed_label.set_width_chars(chars)
+
+    def _seek_hls_proxy(self, target_val: float):
+        if not getattr(self, "_is_hls_proxy_active", False) or not getattr(self, "_hls_session_id", None):
+            return
+        from . import hls_proxy
+        self._snapshot_external_subtitles()
+        self._hls_time_offset = target_val
+        new_url = hls_proxy.get_sliced_url(self._hls_session_id, offset=target_val)
+        self._mpv_file_loaded = False
+        try:
+            self.mpv.command("loadfile", new_url, "replace")
+        except Exception as e:
+            logger.warning(f"Error seeking via HLS proxy: {e}")
+
+    def _on_progress_adjusted(self, adjustment):
+        target_val = float(adjustment.props.value)
+        wid = getattr(self, "_seek_debounce_id", None)
+        if wid is not None:
+            try:
+                GLib.source_remove(wid)
+            except Exception:
+                pass
+            self._seek_debounce_id = None
+
+        def _do_seek():
+            self._seek_debounce_id = None
+            if getattr(self, "_is_hls_proxy_active", False):
+                self._seek_hls_proxy(target_val)
+            else:
+                try:
+                    self.mpv.command_async("seek", target_val, "absolute+keyframes")
+                except Exception as e:
+                    logger.debug(f"Seek failed: {e}")
+            return False
+
+        self._seek_debounce_id = GLib.timeout_add(150, _do_seek)
+
+    def _set_loop_state(self, loop, active):
+        if loop == "playlist":
+            self.mpv.loop_playlist = "inf" if active else "no"
+            if active:
+                self.mpv.loop_file = "no"
+                self.loop_file_btn.set_active(False)
+            self._update_playlist_nav_sensitivity()
+
+        elif loop == "file":
+            self.mpv.loop_file = "inf" if active else "no"
+            if active:
+                self.mpv.loop_playlist = "no"
+                self.loop_playlist_btn.set_active(False)
+
+    def _update_playlist_nav_sensitivity(self):
+        try:
+            count: int = cast(int, self.mpv.playlist_count) or 0
+            pos: int = cast(int, self.mpv.playlist_pos) or 0
+            loop_list_enabled: bool = self.mpv.loop_playlist == "inf"
+
+            has_multiple: bool = count > 1
+
+            self.can_go_prev = loop_list_enabled or (has_multiple and pos > 0)
+            self.can_go_next = loop_list_enabled or (has_multiple and pos < count - 1)
+
+            self.app_mpris._update_can_prev_next(self.can_go_prev, self.can_go_next)
+
+            self.previous_btn.props.sensitive = self.can_go_prev
+            self.next_btn.props.sensitive = self.can_go_next
+
+            self.actions["previous"].props.enabled = self.can_go_prev
+            self.actions["next"].props.enabled = self.can_go_next
+
+            self.shuffle_toggle_btn.props.visible = has_multiple
+            self.loop_playlist_btn.props.visible = has_multiple
+        except mpv.ShutdownError:
+            pass
+
+    def _on_drop_enter(self, target, _x, _y):
+        self.revealer_drop_indicator.set_reveal_child(True)
+        drop = target.get_current_drop()
+        formats = drop.get_formats()
+        target_type = (
+            Gdk.FileList if formats.contain_gtype(Gdk.FileList) else GObject.TYPE_STRING
+        )
+
+        def on_read_done(source, result):
+            try:
+                value = source.read_value_finish(result)
+
+                if isinstance(value, Gdk.FileList):
+                    f_name = value.get_files()[0].get_basename() or ""
+                    f_name = f_name.lower()
+                    is_playing = not self.mpv.idle_active
+
+                    if is_playing and any(f_name.endswith(ext) for ext in SUB_EXTS):
+                        self.drop_icon.props.icon_name = "popcornbox-subtitles-symbolic"
+                        self.drop_label.props.label = _("Add Subtitle Track")
+                        return
+
+                self.drop_icon.props.icon_name = "popcornbox-playback-start-symbolic"
+                self.drop_label.props.label = _("Play")
+
+            except GLib.Error as e:
+                logger.warning(f"File error path: {self.loaded_path}")
+                idle_add_once(self._show_toast, _("File Error") + f": {e.message}")
+                self.spinner.set_visible(False)
+                return
+
+        drop.read_value_async(target_type, GLib.PRIORITY_DEFAULT, None, on_read_done)
+        return True
+
+    def _on_drop_leave(self, _target):
+        self.revealer_drop_indicator.set_reveal_child(False)
+        self.drop_icon.set_from_icon_name("")
+        self.drop_label.set_text("")
+
+    def _on_drop(self, _target, value, _x, _y):
+        first_file = True
+
+        if is_same_playlist(self.mpv.playlist):
+            self.mpv.write_watch_later_config()
+
+        items: list[Gio.File] | list[str] = []
+
+        if isinstance(value, Gdk.FileList):
+            items = value.get_files()
+        elif isinstance(value, str):
+            items = [value]
+
+        for item in items:
+            mode = "replace" if first_file else "append-play"
+
+            if isinstance(item, Gio.File):
+                path = item.get_path() or item.get_uri()
+
+                is_url = not is_local_path(path)  # URL Thumbnail
+
+                if is_url:
+                    self._clear_stream_failover()
+                    self.mpv.loadfile(path, mode)
+                    first_file = False
+                    continue
+                else:
+                    try:
+                        info = item.query_info(
+                            "standard::content-type,standard::type",
+                            Gio.FileQueryInfoFlags.NONE,
+                            None,
+                        )
+                    except Exception as e:
+                        logger.error(f"Drop error: {e}", exc_info=True)
+                        idle_add_once(self._show_toast, str(e))
+                        return
+
+                file_type = info.get_file_type()
+                mime_type = info.get_content_type() or ""
+
+                if file_type == Gio.FileType.DIRECTORY:
+                    self._clear_stream_failover()
+                    self.mpv.loadfile(path, mode)
+                    first_file = False
+                    continue
+
+                name = cast(str, item.get_basename()).lower()
+                if name.endswith(SUB_EXTS):
+                    if not self.mpv.core_idle:
+                        self._apply_external_subtitle(path, lang="und", title=name, remember=True, copy_to_managed=True)
+                    continue
+
+                if mime_type.startswith(("video/", "audio/", "image/")) or is_url:
+                    self._clear_stream_failover()
+                    self.mpv.loadfile(path, mode)
+                    first_file = False
+
+            elif isinstance(item, str):  # URL string
+                self._clear_stream_failover()
+                self.mpv.loadfile(item, mode)
+                first_file = False
+
+            if mode == "replace":
+                self.mpv.command_async("set", "pause", "no")
+
+    def _sync_fullscreen(self, mpv_is_fs: bool):
+        self.is_fs = mpv_is_fs
+        self.fullscreen() if mpv_is_fs else self.unfullscreen()
+
+    def _set_space_holding(self, hold):
+        if hold:
+            self.space_hold_id = 0
+            if self.click_holding:
+                return
+
+            # prevent being able to open menus when clicking buttons while holding spacebar
+            # because that causes issues with the internal gtk button handling (space activates it)
+            # and it becomes impossible to activate anything again in the window with mouse clicks
+            # unless a menu popover is opened again (with keyboard enter)
+            self.set_can_target(False)
+
+            self.space_holding = True
+
+            try:
+                self.mpv.pause = False
+                self.prev_speed = cast(float, self.mpv["speed"])
+                new_speed = self.prev_speed * 2
+                self.mpv["speed"] = new_speed
+                self.mpv.show_text(f"{new_speed:g}× ⯈⯈", "100000000")
+            except mpv.ShutdownError:
+                pass
+        else:
+            self.set_can_target(True)
+
+            if self.space_hold_id:
+                GLib.source_remove(self.space_hold_id)
+                self.space_hold_id = 0
+
+            if self.space_pressed:
+                self.space_pressed = False
+                try:
+                    self.mpv["speed"] = self.prev_speed
+                    self.mpv.show_text(f"{self.mpv['speed']:g}×")
+                except mpv.ShutdownError:
+                    pass
+
+    def _on_key_event(self, _controller, keyval, _keycode, state, event_type):
+        focused = self.get_focus()
+        if isinstance(focused, (Gtk.Editable, Gtk.TextView)):
+            return False
+
+        key_name = Gdk.keyval_name(keyval)
+
+        if self.space_holding and event_type == "keyup":
+            self._set_space_holding(False)
+
+        if key_name in ("Tab", "ISO_Left_Tab", "Return"):
+            self.revealer_ui.set_reveal_child(True)
+            self._hide_ui_timeout(s=3)
+            self._set_space_holding(False)
+            return
+
+        self.key_state = state
+        clean_state = state & Gtk.accelerator_get_default_mod_mask()
+        accel = Gtk.accelerator_name(keyval, clean_state)
+        shortcuts_accel = "<Shift><Control>question"
+        if self.app.get_actions_for_accel(accel) or accel == shortcuts_accel:
+            self._set_space_holding(False)
+            return
+
+        mpv_key = chr(Gdk.keyval_to_unicode(keyval))
+        mpv_key = KEY_REMAP.get(key_name, mpv_key)
+
+        mods = []
+        if state & Gdk.ModifierType.CONTROL_MASK:
+            mods.append("Ctrl")
+        if state & Gdk.ModifierType.ALT_MASK:
+            mods.append("Alt")
+        if state & Gdk.ModifierType.SHIFT_MASK:
+            mods.append("Shift")
+
+        combo = "+".join(mods + [mpv_key])
+
+        if event_type == "keypress":
+            if combo in self.nonrepeat_keys and combo in self.pressed_combos:
+                return True
+            self.pressed_combos.add(combo)
+        elif event_type == "keyup":
+            self.pressed_combos.discard(combo)
+
+        if combo == "SPACE":
+            if event_type == "keypress":
+                if self.space_pressed:
+                    return True
+
+                self.space_pressed = True
+
+                self.space_hold_id = timeout_add_once(
+                    500, self._set_space_holding, True
+                )
+            elif event_type == "keyup":
+                if self.space_hold_id:
+                    GLib.source_remove(self.space_hold_id)
+                    self.space_hold_id = 0
+
+                if not self.space_holding:
+                    self.mpv.command_async("keypress", "SPACE")
+                    if self.space_pressed:
+                        self.space_pressed = False
+
+            self.space_holding = False
+            return True
+
+        if getattr(self, "_is_hls_proxy_active", False) and event_type == "keypress":
+            delta = None
+            if combo in ("LEFT", "WHEEL_LEFT"):
+                delta = -5.0
+            elif combo in ("RIGHT", "WHEEL_RIGHT"):
+                delta = 5.0
+            elif combo == "j":
+                delta = -10.0
+            elif combo == "l":
+                delta = 10.0
+            if delta is not None:
+                cur_pos = float(self.mpv.time_pos or 0.0) + getattr(self, "_hls_time_offset", 0.0)
+                dur = getattr(self, "_hls_total_duration", None) or float(self.mpv.duration or 0.0) or 999999.0
+                target_val = max(0.0, min(dur, cur_pos + delta))
+                self._seek_hls_proxy(target_val)
+                return True
+
+        try:
+            self.mpv.command_async(event_type, combo)
+            return True
+        except mpv.ShutdownError:
+            pass
+
+    def _on_click_pressed(self, gesture, _n_press, x, y):
+        button = MBTN_MAP.get(gesture.get_button())
+        self.left_clk = settings.get_int("left-click")
+        self.right_clk = settings.get_int("right-click")
+
+        if not button or self._is_hovering():
+            return
+
+        if button == "MBTN_RIGHT" and self.right_clk == SecondaryClick.CONTEXT_MENU:
+            if not self.mpv.idle_active:
+                rect = Gdk.Rectangle()
+                rect.x = x
+                rect.y = y
+                self.context_popover_menu.set_pointing_to(rect)
+                self.context_popover_menu.popup()
+                gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+                return
+
+        if button != "MBTN_LEFT":
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+
+        # Back and forward dont trigger _on_click_released when video is playing (??)
+        if button in ("MBTN_BACK", "MBTN_FORWARD"):
+            self.mpv.command_async("keypress", button)
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            return
+
+        self._show_ui()
+        self._hide_ui_timeout()
+
+    def _on_click_hold(self, gesture, *args):
+        try:
+            if self.space_holding or self._is_hovering():
+                return
+
+            self.click_holding = True
+            self.mpv.pause = False
+            self.prev_speed = cast(float, self.mpv["speed"])
+            new_speed = self.prev_speed * 2
+            self.mpv["speed"] = new_speed
+            self.mpv.show_text(f"{new_speed:g}× ⯈⯈", "100000000")
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+        except mpv.ShutdownError:
+            pass
+
+    def _on_click_released(self, gesture, n_press, _x, _y):
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+
+        button = MBTN_MAP.get(gesture.get_button())
+
+        ignored_btn = not button or button in ("MBTN_BACK", "MBTN_FORWARD")
+        ignore_left = (
+            self.is_inactive
+            and button == "MBTN_LEFT"
+            and self.left_clk == PrimaryClick.FOCUS_PLAY_PAUSE
+        )
+
+        if ignored_btn or ignore_left or self._is_hovering():
+            return
+
+        if self.click_delay_id:
+            GLib.source_remove(self.click_delay_id)
+            self.click_delay_id = 0
+
+        def run_command(cmd):
+            try:
+                for sub_cmd in cmd.split(";"):
+                    args = shlex.split(sub_cmd.strip())
+                    self.mpv.command_async(*args)
+            except Exception:
+                pass
+
+        if n_press == 1 and not self.click_holding:
+            cmd_str = str(self.mouse_bindings.get(button))
+
+            if button == "MBTN_LEFT" and self.left_clk != PrimaryClick.BYPASS:
+
+                def click():
+                    self.mpv.command_async("cycle", "pause")
+                    self.click_delay_id = 0
+
+                self.click_delay_id = timeout_add_once(self.click_time, click)
+
+            elif button == "MBTN_RIGHT" and self.right_clk == SecondaryClick.PLAY_PAUSE:
+                self.mpv.command_async("cycle", "pause")
+
+            else:
+                run_command(cmd_str)
+
+        elif n_press == 2:
+            button_dbl = f"{button}_DBL"
+            cmd_str = self.mouse_bindings.get(button_dbl)
+            run_command(cmd_str)
+
+    def _cancel_click_hold(self, *args):
+        if self.click_holding:
+            try:
+                self.mpv["speed"] = self.prev_speed
+                self.mpv.show_text(f"{self.mpv['speed']:g}×")
+            except mpv.ShutdownError:
+                pass
+            self.click_holding = False
+
+    def _on_mouse_scroll(self, controller, dx, dy):
+        event: Gdk.ScrollEvent = controller.get_current_event()
+
+        if event.get_unit() == Gdk.ScrollUnit.SURFACE:  # Touchpad
+            # Scale it down so it doesn't fire rapidly
+            dx *= 0.1
+            dy *= 0.1
+
+        self.wheel_accum_x += dx
+        self.wheel_accum_y += dy
+
+        rel_dir: Gdk.ScrollRelativeDirection = event.get_relative_direction()  # type: ignore
+        is_natural: bool = rel_dir == Gdk.ScrollRelativeDirection.INVERTED  # type: ignore
+        UP: str = "WHEEL_DOWN" if is_natural else "WHEEL_UP"
+        DOWN: str = "WHEEL_UP" if is_natural else "WHEEL_DOWN"
+        LEFT: str = "WHEEL_RIGHT" if is_natural else "WHEEL_LEFT"
+        RIGHT: str = "WHEEL_LEFT" if is_natural else "WHEEL_RIGHT"
+        wheel: str | None = None
+
+        self.key_state = event.get_modifier_state()
+
+        mods = []
+        if self.key_state & Gdk.ModifierType.CONTROL_MASK:
+            mods.append("ctrl")
+        if self.key_state & Gdk.ModifierType.ALT_MASK:
+            mods.append("alt")
+        if self.key_state & Gdk.ModifierType.SHIFT_MASK:
+            mods.append("shift")
+
+        # Only trigger if scrolled a full 'unit'
+        if abs(self.wheel_accum_y) >= 1:
+            wheel = UP if self.wheel_accum_y < 0 else DOWN
+            self.wheel_accum_y = 0.0
+        elif abs(self.wheel_accum_x) >= 1:
+            wheel = RIGHT if self.wheel_accum_x > 0 else LEFT
+            self.wheel_accum_x = 0.0
+
+        if wheel:
+            combo = "+".join(mods + [wheel])
+            self.mpv.command_async("keypress", combo)
+
+        return True
+
+    def _on_mouse_scroll_volume(self, controller, _dx, dy):
+        event: Gdk.ScrollEvent = controller.get_current_event()
+        direction: Gdk.ScrollDirection = event.get_direction()
+        rel_dir: Gdk.ScrollRelativeDirection = event.get_relative_direction()  # type: ignore
+        is_natural: bool = rel_dir == Gdk.ScrollRelativeDirection.INVERTED  # type: ignore
+        max_vol = cast(float, self.mpv.volume_max)
+        step = dy if direction == Gdk.ScrollDirection.SMOOTH else dy * 5
+
+        if is_natural:
+            step = -step
+
+        adj = self.volume_scale.get_adjustment()
+        volume = adj.get_value()
+        new_vol = int(volume - step)
+        new_vol = max(adj.get_lower(), min(new_vol, max_vol))
+        adj.set_value(new_vol)
+
+        return True
+
+    def _is_hovering(self):
+        controls_motion = getattr(self, "motion_controls", None)
+        controls_hover = bool(controls_motion and getattr(controls_motion, "props", None) and controls_motion.props.contains_pointer)
+        header_motion = getattr(self, "motion_header", None)
+        header_hover = bool(header_motion and getattr(header_motion, "props", None) and header_motion.props.contains_pointer)
+        sep_motion = getattr(self, "motion_controls_separator", None)
+        separator_hover = bool(sep_motion and getattr(sep_motion, "props", None) and sep_motion.props.contains_pointer)
+        hovering = (controls_hover or header_hover) and not separator_hover
+        return hovering
+
+    def _on_realize_area(self, area):
+        area.make_current()
+
+        proc_address_fn = mpv.MpvGlGetProcAddressFn(
+            lambda _inst, name: egl_get_proc_address(name)
+        )
+
+        display_param = get_display_param()
+
+        self.mpv_ctx = mpv.MpvRenderContext(
+            self.mpv,
+            "opengl",
+            opengl_init_params={
+                "get_proc_address": proc_address_fn,
+            },
+            **display_param,
+        )
+
+        self.mpv_ctx.update_cb = lambda: idle_add_once(self.gl_area.queue_render)
+
+        self.fbo = ctypes.c_int()
+
+    def _on_render_area(self, area, _context):
+        try:
+            glGetIntegerv(GL_FRAMEBUFFER_BINDING, self.fbo)
+
+            self.mpv_ctx.render(
+                flip_y=True,
+                opengl_fbo={
+                    "w": area.get_width() * area.props.scale_factor,
+                    "h": area.get_height() * area.props.scale_factor,
+                    "fbo": self.fbo.value,
+                },
+            )
+            return True
+        except Exception as e:
+            logger.error(f"Render error: {e}", exc_info=True)
+            return False
+
+    def _set_window_size(self, width, height):
+        if width <= 0 or height <= 0:
+            return
+
+        aspect_ratio = width / height
+        base_size = DEFAULT_HEIGHT
+
+        if aspect_ratio < 1:
+            new_h = int(base_size / aspect_ratio)
+            new_w = base_size
+        else:
+            new_w = int(base_size * aspect_ratio)
+            new_h = base_size
+
+        MAX_W, MAX_H = 1280, 720
+        if new_w > MAX_W or new_h > MAX_H:
+            scale = min(MAX_W / new_w, MAX_H / new_h)
+            new_w = int(new_w * scale)
+            new_h = int(new_h * scale)
+
+        self.set_default_size(new_w, new_h)
+
+    def _sync_inhibit(self):
+        try:
+            should_inhibit = not self.mpv.pause and not self.mpv.idle_active
+        except mpv.ShutdownError:
+            should_inhibit = False
+
+        if should_inhibit and self.inhibit_cookie == 0:
+            self.inhibit_cookie = self.app.inhibit(
+                self,
+                Gtk.ApplicationInhibitFlags.IDLE,
+                "Playing Media",
+            )
+        elif not should_inhibit and self.inhibit_cookie != 0:
+            self.app.uninhibit(self.inhibit_cookie)
+            self.inhibit_cookie = 0
+
+    def _show_icon_indicator(self):
+        if self.mpv.idle_active or self.click_delay_id:
+            return
+
+        if not self.hide_icon_indicator:
+            self.revealer_icon_indicator.set_reveal_child(True)
+            timeout_add_once(350, self.revealer_icon_indicator.set_reveal_child, False)
