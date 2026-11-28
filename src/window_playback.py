@@ -825,6 +825,17 @@ class PlaybackMixin:
             self.mpv.sid = "auto"
         except Exception:
             pass
+        # Tracks are chosen in mpv's on_preloaded hook, before decoding, from
+        # preferences resolved here (see TracksMixin._prepare_track_plan).
+        self._prepare_track_plan(is_trailer)
+        plan = getattr(self, "_track_plan", None)
+        sub_pref = (plan or {}).get("sub_pref") or {}
+        if (plan is not None and getattr(self, "_pending_subtitle_request", None)
+                and not plan.get("has_saved_external")
+                and not (sub_pref.get("disabled") or sub_pref.get("sub_visibility") == "no")):
+            # Search and download while the stream connects; file-loaded
+            # decides whether they are used (embedded tracks may win).
+            self._prefetch_external_subtitles(self._pending_subtitle_request)
 
         if is_hls and not is_trailer:
             from . import hls_proxy
@@ -888,6 +899,7 @@ class PlaybackMixin:
                     self._snapshot_external_subtitles()
                     self._mpv_file_loaded = False
                     reloaded = True
+                    self._arm_track_plan(playback_url)
                     try:
                         self.mpv.loadfile(playback_url, "replace")
                     except Exception as e:
@@ -916,6 +928,8 @@ class PlaybackMixin:
                     fallback_lang = hls_proxy.session_default_audio_language(session_id)
                     if fallback_lang and not getattr(self, "_has_audio_language_preference", False):
                         self._hls_fallback_audio_lang = fallback_lang
+                        if getattr(self, "_track_plan", None) is not None:
+                            self._track_plan["fallback_audio_lang"] = fallback_lang
                     need_switch = bool(
                         (self._extracted_hls_subtitles or hls_proxy.session_has_corrected_variants(session_id))
                         and target_url != url
@@ -932,6 +946,7 @@ class PlaybackMixin:
                         except Exception:
                             curr_pos = 0.0
                         pos = max(target_offset, curr_pos)
+                        self._arm_track_plan(target_url)
                         if pos > 5.0:
                             try:
                                 self.mpv.command("loadfile", target_url, "replace", -1, f"start={pos:.2f}")
@@ -948,6 +963,7 @@ class PlaybackMixin:
             if fast_start:
                 self._seek_after_loaded = None
                 playback_trace("loadfile issue (hls fast start)", str(url)[:100])
+                self._arm_track_plan(url)
                 self.mpv.loadfile(url, "replace")
             playback_trace("hls prepare start", str(url)[:100])
             hls_proxy.prepare_hls_stream_async(
@@ -979,6 +995,7 @@ class PlaybackMixin:
                 "start": float(seek_target) if seek_target and float(seek_target) > 5.0 else None,
             }
         playback_trace("loadfile issue", str(url)[:100])
+        self._arm_track_plan(url)
         if seek_target and float(seek_target) > 5.0 and not is_trailer:
             self._seek_after_loaded = float(seek_target)
             try:

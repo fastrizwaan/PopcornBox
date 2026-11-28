@@ -195,10 +195,12 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         win._get_saved_subtitle_preference = window.PopcornBoxWindow._get_saved_subtitle_preference.__get__(win, window.PopcornBoxWindow)
         win._restore_audio_and_subtitle_preferences = window.PopcornBoxWindow._restore_audio_and_subtitle_preferences.__get__(win, window.PopcornBoxWindow)
 
+        win._preselect_hook_installed = False
+        win._current_audio_track_id.return_value = 1
         win._restore_audio_and_subtitle_preferences(track_list)
 
         # French audio (id 2) should be selected
-        self.assertEqual(win.mpv.aid, 2)
+        win._set_audio_track.assert_called_once_with(2)
         # English subtitle (id 2) should be selected and visible
         self.assertEqual(win.mpv.sid, 2)
         win.mpv.__setitem__.assert_any_call("sub-visibility", "yes")
@@ -229,6 +231,34 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         self.assertEqual(win.mpv.sid, "no")
         win.mpv.__setitem__.assert_any_call("sub-visibility", "no")
         self.assertTrue(win._subtitles_configured_for_file)
+
+    def test_prepare_track_plan_resolves_preferences(self):
+        """The plan read by the on_preloaded hook carries the saved choices and language lists."""
+        win = MagicMock()
+        win._current_playing_item = {
+            "id": "tt77777",
+            "audio_track_lang": "hin",
+            "audio_track_title": "Hindi",
+        }
+        for name in ("_playback_preference_keys", "_external_subtitle_setting_keys",
+                     "_get_saved_external_subtitle", "_get_saved_audio_preference",
+                     "_get_saved_subtitle_preference", "_prepare_track_plan", "_arm_track_plan"):
+            setattr(win, name, getattr(window.PopcornBoxWindow, name).__get__(win, window.PopcornBoxWindow))
+
+        win._prepare_track_plan(is_trailer=False)
+        plan = win._track_plan
+        self.assertIsNotNone(plan)
+        self.assertEqual(plan["audio_pref"]["lang"], "hin")
+        self.assertFalse(plan["has_saved_external"])
+        self.assertTrue(plan["embedded_wins"])
+        self.assertTrue(plan["audio_langs"])
+        self.assertTrue(plan["sub_langs"])
+        self.assertEqual(plan["paths"], set())
+        win._arm_track_plan("https://cdn.example/master.m3u8")
+        self.assertIn("https://cdn.example/master.m3u8", plan["paths"])
+
+        win._prepare_track_plan(is_trailer=True)
+        self.assertIsNone(win._track_plan)
 
     def test_clear_saved_external_subtitle_accepts_item_context(self):
         """_clear_saved_external_subtitle supports both item and item_context kwargs."""
@@ -299,10 +329,12 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         win._get_saved_subtitle_preference = lambda item: None
         win._restore_audio_and_subtitle_preferences = window.PopcornBoxWindow._restore_audio_and_subtitle_preferences.__get__(win, window.PopcornBoxWindow)
 
+        win._preselect_hook_installed = False
+        win._current_audio_track_id.return_value = 1
         win._restore_audio_and_subtitle_preferences(track_list)
 
         # Must select Track 4 (English), NEVER Track 2 (Tamil)
-        self.assertEqual(win.mpv.aid, 4)
+        win._set_audio_track.assert_called_once_with(4)
 
     def test_match_stream_to_movie_rejects_unrelated_substring_match(self):
         """Movie name matching rejects unrelated substring match (e.g. Muskurahatein for Musk)."""

@@ -21,6 +21,7 @@ import os
 import gi
 from .utils import (
     logger,
+    playback_trace,
 )
 import threading
 gi.require_version("Adw", "1")
@@ -362,24 +363,19 @@ class SubtitlesMixin:
                     stream_title=item.get("stream_title") or item.get("title")
                 )
 
-    def fetch_and_add_subtitles(self, imdb_id, media_type, season, episode, stream_subtitles=None, stream_title=None):
-        """Fetch subtitles in a background thread and inject them into MPV when ready."""
-        self.pending_subtitles = []
-        sub_cache_key = (str(imdb_id or ""), str(media_type or ""), season, episode)
-        sess_sub_cache = getattr(self, "_session_downloaded_subtitles", None)
-        if isinstance(sess_sub_cache, dict) and sub_cache_key in sess_sub_cache:
-            cached_files = [(p, l, sel) for p, l, sel in sess_sub_cache[sub_cache_key] if p and os.path.exists(p)]
-            if cached_files:
-                self.pending_subtitles = cached_files
-                self._try_add_pending_subtitles()
-                return
-        self._subtitle_fetch_id = getattr(self, '_subtitle_fetch_id', 0) + 1
-        current_fetch_id = self._subtitle_fetch_id
-        
+    @staticmethod
+    def _subtitle_cache_key(imdb_id, media_type, season, episode):
+        return (str(imdb_id or ""), str(media_type or ""), season, episode)
+
+    def _download_subtitles_blocking(self, imdb_id, media_type, season, episode, stream_subtitles=None, stream_title=None, fetch_id=None):
+        """Search and download subtitles (worker thread). Returns a list of
+        (path, lang, select_first) or [] when none were found or downloaded."""
+        import re
+        import time
+        from . import api, app_prefs
         # Parse season/episode from stream title if not provided
         parse_target = str(stream_title or "")
         if (season is None or episode is None) and parse_target:
-            import re
             m = re.search(r'[sS](\d+)[eE](\d+)', parse_target)
             if m:
                 if season is None: season = int(m.group(1))
@@ -395,7 +391,6 @@ class SubtitlesMixin:
         # Extract clean title for Cinemeta search fallback
         extracted_title = None
         if stream_title and not (imdb_id and str(imdb_id).startswith("tt")):
-            import re
             t_clean = re.sub(r'[\(\[\{].*?[\)\]\}]', '', stream_title)
             t_clean = re.sub(r'[sS]\d+[eE]\d+.*', '', t_clean)
             t_clean = re.sub(r'\b\d{3,4}p\b.*', '', t_clean)
@@ -404,118 +399,155 @@ class SubtitlesMixin:
                 extracted_title = t_clean
 
         logger.info(f"[SUBS] Starting subtitle fetch: imdb_id={imdb_id}, media_type={media_type}, S{season}E{episode}, title={extracted_title}")
+        try:
+            subs = api.get_subtitles(
+                imdb_id, media_type, season, episode,
+                stream_subtitles=stream_subtitles, title=extracted_title,
+            )
+        except Exception as e:
+            logger.error(f"[SUBS] Exception in get_subtitles: {e}")
+            return []
+        if not subs:
+            logger.info(f"[SUBS] No external subtitles found for imdb_id={imdb_id}")
+            return []
+
+        logger.info(f"[SUBS] Found {len(subs)} subtitle(s), downloading...")
+        # get_subtitles() returns every release matching the preferred
+        # languages, often dozens of near-identical tracks. Downloading all of
+        # them on each playback hammers the subtitle host; the list is already
+        # ranked, so a few gives mpv usable choices.
+        files = []
+        for idx, s in enumerate(subs[:app_prefs.get("subtitles_download_count")]):
+            if fetch_id is not None and fetch_id != getattr(self, "_subtitle_fetch_id", None):
+                return files
+            url = s.get("url")
+            lang = s.get("lang") or "und"
+            if not url:
+                continue
+            clean_id = str(imdb_id or extracted_title or 'sub').replace(":", "_").replace("/", "_").replace(" ", "_")
+            filename = f"{clean_id}_{int(time.time())}_{idx}_{lang}.srt"
+            path = api.download_subtitle(url, filename)
+            if path:
+                logger.info(f"[SUBS] Downloaded subtitle #{idx}: {lang} -> {path}")
+                # Select the first track that actually downloaded; an earlier
+                # preferred-language download may fail.
+                files.append((path, lang, not files))
+            else:
+                logger.warning(f"[SUBS] Failed to download subtitle #{idx}: {url}")
+        if not files:
+            logger.warning(f"[SUBS] Subtitle download failed for imdb_id={imdb_id}")
+        return files
+
+    def _prefetch_external_subtitles(self, req):
+        """Start the subtitle search and download while the stream connects.
+
+        Whether external subtitles are used is only known at file-loaded
+        (embedded tracks may win), but the search and download take seconds,
+        so starting them then left the first minutes without subtitles. The
+        result goes to the session cache that fetch_and_add_subtitles reads."""
+        from . import app_prefs
+        if not isinstance(req, dict) or not app_prefs.get("subtitles_auto_download"):
+            return
+        key = self._subtitle_cache_key(req.get("imdb_id"), req.get("media_type"), req.get("season"), req.get("episode"))
+        cache = getattr(self, "_session_downloaded_subtitles", None)
+        if isinstance(cache, dict) and any(p and os.path.exists(p) for p, _l, _s in cache.get(key, [])):
+            return
+        current = getattr(self, "_subtitle_prefetch", None)
+        if current and current["key"] == key and not current["done"].is_set():
+            return
+        prefetch = {"key": key, "done": threading.Event(), "files": []}
+        self._subtitle_prefetch = prefetch
+        playback_trace("subtitle prefetch started")
+
+        def worker():
+            try:
+                prefetch["files"] = self._download_subtitles_blocking(
+                    req.get("imdb_id"), req.get("media_type"), req.get("season"), req.get("episode"),
+                    stream_subtitles=req.get("stream_subtitles"), stream_title=req.get("stream_title"))
+            except Exception as e:
+                logger.warning(f"[SUBS] Subtitle prefetch failed: {e}")
+            finally:
+                prefetch["done"].set()
+            playback_trace("subtitle prefetch done", f"{len(prefetch['files'])} file(s)")
+            if prefetch["files"]:
+                def store():
+                    if not isinstance(getattr(self, "_session_downloaded_subtitles", None), dict):
+                        self._session_downloaded_subtitles = {}
+                    self._session_downloaded_subtitles.setdefault(key, list(prefetch["files"]))
+                    return False
+                GLib.idle_add(store)
+
+        threading.Thread(target=worker, daemon=True, name="SubtitlePrefetch").start()
+
+    def fetch_and_add_subtitles(self, imdb_id, media_type, season, episode, stream_subtitles=None, stream_title=None):
+        """Fetch subtitles in a background thread and inject them into MPV when ready."""
+        self.pending_subtitles = []
+        sub_cache_key = self._subtitle_cache_key(imdb_id, media_type, season, episode)
+        sess_sub_cache = getattr(self, "_session_downloaded_subtitles", None)
+        if isinstance(sess_sub_cache, dict) and sub_cache_key in sess_sub_cache:
+            cached_files = [(p, l, sel) for p, l, sel in sess_sub_cache[sub_cache_key] if p and os.path.exists(p)]
+            if cached_files:
+                self.pending_subtitles = cached_files
+                self._try_add_pending_subtitles()
+                return
+        self._subtitle_fetch_id = getattr(self, '_subtitle_fetch_id', 0) + 1
+        current_fetch_id = self._subtitle_fetch_id
+        prefetch = getattr(self, "_subtitle_prefetch", None)
+        if not prefetch or prefetch["key"] != sub_cache_key:
+            prefetch = None
 
         def fetch():
-            if current_fetch_id != self._subtitle_fetch_id:
-                return  # Another fetch was started, abort this one
-            from . import api
-            import time
-            try:
-                subs = api.get_subtitles(
-                    imdb_id,
-                    media_type,
-                    season,
-                    episode,
-                    stream_subtitles=stream_subtitles,
-                    title=extracted_title
-                )
-            except Exception as e:
-                logger.error(f"[SUBS] Exception in get_subtitles: {e}")
-                return
-
-            if current_fetch_id != self._subtitle_fetch_id:
-                return
-
-            if subs:
-                logger.info(f"[SUBS] Found {len(subs)} subtitle(s), downloading...")
-                downloaded_count = 0
-                # get_subtitles() returns every release matching the preferred
-                # languages, often dozens of near-identical tracks. Downloading
-                # all of them on each playback hammers the subtitle host; the
-                # list is already ranked, so a few gives mpv usable choices.
-                from . import app_prefs
-                for idx, s in enumerate(subs[:app_prefs.get("subtitles_download_count")]):
-                    url = s.get("url")
-                    lang = s.get("lang") or "und"
-                    if url:
-                        clean_id = str(imdb_id or extracted_title or 'sub').replace(":", "_").replace("/", "_").replace(" ", "_")
-                        filename = f"{clean_id}_{int(time.time())}_{idx}_{lang}.srt"
-                        path = api.download_subtitle(url, filename)
-                        if path:
-                            downloaded_count += 1
-                            logger.info(f"[SUBS] Downloaded subtitle #{idx}: {lang} -> {path}")
-                            # Select the first track that actually downloaded;
-                            # an earlier preferred-language download may fail.
-                            def _queue(p=path, l=lang, is_first=(downloaded_count == 1)):
-                                if current_fetch_id != self._subtitle_fetch_id:
-                                    return False
-                                if not hasattr(self, 'pending_subtitles'):
-                                    self.pending_subtitles = []
-                                self.pending_subtitles.append((p, l, is_first))
-                                if not isinstance(getattr(self, "_session_downloaded_subtitles", None), dict):
-                                    self._session_downloaded_subtitles = {}
-                                self._session_downloaded_subtitles.setdefault(sub_cache_key, []).append((p, l, is_first))
-                                self._try_add_pending_subtitles()
-                                return False
-                            GLib.idle_add(_queue)
-                        else:
-                            logger.warning(f"[SUBS] Failed to download subtitle #{idx}: {url}")
-                if downloaded_count == 0:
-                    logger.warning(f"[SUBS] Subtitle download failed for imdb_id={imdb_id}")
-                    def _fallback_embedded():
-                        if getattr(self, "_user_selected_subtitle", False):
-                            return False
-                        if getattr(self.mpv, "idle_active", False):
-                            return False
-                        cur_sid = getattr(self.mpv, "sid", None)
-                        if cur_sid in ("no", 0, None):
-                            tracks = getattr(self.mpv, "track_list", []) or []
-                            from . import api
-                            best = api.find_best_subtitle_track(tracks, only_embedded=True)
-                            if not best:
-                                sub_tracks = [t for t in tracks if t.get("type") == "sub"]
-                                if sub_tracks:
-                                    best = next((t for t in sub_tracks if not t.get("forced")), sub_tracks[0])
-                            if best:
-                                t_id = int(best.get("id", 0))
-                                try:
-                                    self.mpv.sid = t_id
-                                    self.mpv["sub-visibility"] = "yes"
-                                    self._subtitles_configured_for_file = True
-                                    logger.info(f"[SUBS] Fallback to embedded subtitle track id={t_id} ({best.get('lang')})")
-                                except Exception as e:
-                                    logger.debug(f"[SUBS] Failed to set fallback sid {t_id}: {e}")
-                        return False
-                    GLib.idle_add(_fallback_embedded)
+            if prefetch is not None:
+                # Started with the stream; use its result instead of a second download.
+                prefetch["done"].wait(120)
+                files = list(prefetch["files"])
             else:
-                logger.info(f"[SUBS] No external subtitles found for imdb_id={imdb_id}")
-                def _fallback_embedded_no_subs():
-                    if getattr(self, "_user_selected_subtitle", False):
-                        return False
-                    if getattr(self.mpv, "idle_active", False):
-                        return False
-                    cur_sid = getattr(self.mpv, "sid", None)
-                    if cur_sid in ("no", 0, None):
-                        tracks = getattr(self.mpv, "track_list", []) or []
-                        from . import api
-                        best = api.find_best_subtitle_track(tracks, only_embedded=True)
-                        if not best:
-                            sub_tracks = [t for t in tracks if t.get("type") == "sub"]
-                            if sub_tracks:
-                                best = next((t for t in sub_tracks if not t.get("forced")), sub_tracks[0])
-                        if best:
-                            t_id = int(best.get("id", 0))
-                            try:
-                                self.mpv.sid = t_id
-                                self.mpv["sub-visibility"] = "yes"
-                                self._subtitles_configured_for_file = True
-                                logger.info(f"[SUBS] Fallback to embedded subtitle track id={t_id} ({best.get('lang')})")
-                            except Exception as e:
-                                logger.debug(f"[SUBS] Failed to set fallback sid {t_id}: {e}")
+                files = self._download_subtitles_blocking(
+                    imdb_id, media_type, season, episode,
+                    stream_subtitles=stream_subtitles, stream_title=stream_title,
+                    fetch_id=current_fetch_id)
+
+            def apply():
+                if current_fetch_id != self._subtitle_fetch_id:
                     return False
-                GLib.idle_add(_fallback_embedded_no_subs)
-                            
+                if files:
+                    if not isinstance(getattr(self, "_session_downloaded_subtitles", None), dict):
+                        self._session_downloaded_subtitles = {}
+                    self._session_downloaded_subtitles[sub_cache_key] = list(files)
+                    self.pending_subtitles = list(files)
+                    self._try_add_pending_subtitles()
+                else:
+                    self._fallback_to_embedded_subtitle()
+                return False
+            GLib.idle_add(apply)
+
         threading.Thread(target=fetch, daemon=True).start()
+
+    def _fallback_to_embedded_subtitle(self):
+        """No external subtitle could be used: show an embedded track if any."""
+        if getattr(self, "_user_selected_subtitle", False):
+            return
+        if getattr(self.mpv, "idle_active", False):
+            return
+        cur_sid = getattr(self.mpv, "sid", None)
+        if cur_sid not in ("no", 0, None, False):
+            return
+        tracks = getattr(self.mpv, "track_list", []) or []
+        from . import api
+        best = api.find_best_subtitle_track(tracks, only_embedded=True)
+        if not best:
+            sub_tracks = [t for t in tracks if t.get("type") == "sub"]
+            if sub_tracks:
+                best = next((t for t in sub_tracks if not t.get("forced")), sub_tracks[0])
+        if best:
+            t_id = int(best.get("id", 0))
+            try:
+                self.mpv.sid = t_id
+                self.mpv["sub-visibility"] = "yes"
+                self._subtitles_configured_for_file = True
+                logger.info(f"[SUBS] Fallback to embedded subtitle track id={t_id} ({best.get('lang')})")
+            except Exception as e:
+                logger.debug(f"[SUBS] Failed to set fallback sid {t_id}: {e}")
 
     def _try_add_pending_subtitles(self, retry_count: int = 0):
         """Try to inject pending subtitles into MPV. Retries via timer if MPV isn't ready."""
@@ -556,6 +588,7 @@ class SubtitlesMixin:
             self.pending_subtitles.clear()
             if added_count > 0:
                 logger.info(f"[SUBS] Subtitles loaded ({added_count})")
+                playback_trace("external subtitles added", str(added_count))
                 if not user_disabled:
                     try:
                         self.mpv["sub-visibility"] = "yes"
