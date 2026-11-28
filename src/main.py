@@ -112,7 +112,44 @@ class PopcornBoxApplication(Adw.Application):
         win.present()
         debug_log("PopcornBoxApplication.do_activate DONE - win.present() finished")
 
+    def _open_app_links(self, links):
+        """Open parsed stremio:// / nuvio:// detail links in the browsing UI."""
+        win = cast(PopcornBoxWindow, self.props.active_window)
+        if not win:
+            win = PopcornBoxWindow(application=self, is_activate=True)
+        win.present()
+
+        def show(meta):
+            stub = {"id": meta["id"], "type": meta["type"], "title": "Loading...", "medium_cover_image": ""}
+            if meta["id"].startswith("tt"):
+                stub["imdb_id"] = meta["id"]
+            win._on_movie_clicked(stub)
+            return GLib.SOURCE_REMOVE
+
+        # Only the last link is shown: each one replaces the details page.
+        GLib.idle_add(show, links[-1])
+
     def do_open(self, files, n_files, hint):
+        from .share_links import APP_LINK_SCHEMES, parse_app_link
+
+        app_links, media_files = [], []
+        for gfile in files:
+            if (gfile.get_uri_scheme() or "").lower() in APP_LINK_SCHEMES:
+                meta = parse_app_link(gfile.get_uri())
+                if meta:
+                    app_links.append(meta)
+                else:
+                    logger.warning(f"Unsupported app link: {gfile.get_uri()}")
+            else:
+                media_files.append(gfile)
+        if app_links:
+            self._open_app_links(app_links)
+        if not media_files:
+            if not app_links and not self.props.active_window:
+                self.activate()
+            return
+        files = media_files
+
         win: PopcornBoxWindow = cast(PopcornBoxWindow, self.props.active_window)
         open_new = settings.get_boolean("open-new-windows") or not win
 

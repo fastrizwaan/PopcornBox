@@ -21,6 +21,8 @@ A Linux media client for discovering and playing movies, series, anime, and othe
 
 - Keep Favorites, History, Watched, and Continue Watching lists, with progress saved for playback.
 - Search and filter local library lists by media type.
+- Share a title from its details page: copy a message with its IMDb, TMDB, Stremio and Nuvio links, send it through WhatsApp Web, Telegram, X, Facebook, Reddit, or email, or copy any single link.
+- Open `stremio://` and `nuvio://` title links (for example `nuvio://meta?type=movie&id=tt0111161`) straight into PopcornBox's details page.
 - Browse Community, Official, and Stremio-Addons.net directories to find compatible addons; install by manifest URL and import or export addon configurations.
 - Install Nuvio plugin repositories and search results from plugins that provide a search handler.
 - Add your own Python plugins for streams and browsable catalogs: drop `.py` files into the plugins folder, or import a `.py` or `.zip` from a file or a URL (`https://`, `file://`, or a GitHub file link) under **Preferences → Custom Plugins**. Each plugin's Stream and Catalog roles can be switched on and off separately. PopcornBox ships no plugins; the plugins folder's `README.txt` documents how to write one.
