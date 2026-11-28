@@ -1,0 +1,365 @@
+# media_languages.py
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Subtitle and audio language matching and preferred-track selection."""
+
+from . import database
+import re
+
+
+SUBTITLE_LANGUAGE_MAP = {
+    "en": ["en", "eng", "english"], "eng": ["en", "eng", "english"], "english": ["en", "eng", "english"],
+    "es": ["es", "spa", "esp", "spanish"], "spa": ["es", "spa", "esp", "spanish"], "spanish": ["es", "spa", "esp", "spanish"],
+    "hi": ["hi", "hin", "hindi"], "hin": ["hi", "hin", "hindi"], "hindi": ["hi", "hin", "hindi"],
+    "pt": ["pt", "por", "pob", "portuguese"], "por": ["pt", "por", "pob", "portuguese"], "portuguese": ["pt", "por", "pob", "portuguese"],
+    "fr": ["fr", "fre", "fra", "french"], "fre": ["fr", "fre", "fra", "french"], "french": ["fr", "fre", "fra", "french"],
+    "de": ["de", "ger", "deu", "german"], "ger": ["de", "ger", "deu", "german"], "german": ["de", "ger", "deu", "german"],
+    "it": ["it", "ita", "italian"], "ita": ["it", "ita", "italian"], "italian": ["it", "ita", "italian"],
+    "ru": ["ru", "rus", "russian"], "rus": ["ru", "rus", "russian"], "russian": ["ru", "rus", "russian"],
+    "ar": ["ar", "ara", "arabic"], "ara": ["ar", "ara", "arabic"], "arabic": ["ar", "ara", "arabic"],
+    "tr": ["tr", "tur", "turkish"], "tur": ["tr", "tur", "turkish"], "turkish": ["tr", "tur", "turkish"],
+    "zh": ["zh", "chi", "zho", "chinese"], "chi": ["zh", "chi", "zho", "chinese"], "chinese": ["zh", "chi", "zho", "chinese"],
+    "ja": ["ja", "jpn", "japanese"], "jpn": ["ja", "jpn", "japanese"], "japanese": ["ja", "jpn", "japanese"],
+    "ko": ["ko", "kor", "korean"], "kor": ["ko", "kor", "korean"], "korean": ["ko", "kor", "korean"],
+    "id": ["id", "ind", "indonesian"], "ind": ["id", "ind", "indonesian"], "indonesian": ["id", "ind", "indonesian"],
+    "ml": ["ml", "mal", "malayalam"], "mal": ["ml", "mal", "malayalam"], "malayalam": ["ml", "mal", "malayalam"],
+    "ta": ["ta", "tam", "tamil"], "tam": ["ta", "tam", "tamil"], "tamil": ["ta", "tam", "tamil"],
+    "te": ["te", "tel", "telugu"], "tel": ["te", "tel", "telugu"], "telugu": ["te", "tel", "telugu"],
+    "kn": ["kn", "kan", "kannada"], "kan": ["kn", "kan", "kannada"], "kannada": ["kn", "kan", "kannada"],
+    "bn": ["bn", "ben", "bengali"], "ben": ["bn", "ben", "bengali"], "bengali": ["bn", "ben", "bengali"],
+    "pa": ["pa", "pan", "punjabi"], "pan": ["pa", "pan", "punjabi"], "punjabi": ["pa", "pan", "punjabi"],
+    "ur": ["ur", "urd", "urdu"], "urd": ["ur", "urd", "urdu"], "urdu": ["ur", "urd", "urdu"],
+    "fa": ["fa", "per", "fas", "persian"], "per": ["fa", "per", "fas", "persian"], "persian": ["fa", "per", "fas", "persian"],
+    "pl": ["pl", "pol", "polish"], "pol": ["pl", "pol", "polish"], "polish": ["pl", "pol", "polish"],
+    "nl": ["nl", "dut", "nld", "dutch"], "dut": ["nl", "dut", "nld", "dutch"], "dutch": ["nl", "dut", "nld", "dutch"],
+    "fil": ["fil", "tl", "tgl", "tagalog", "filipino"], "tl": ["fil", "tl", "tgl", "tagalog", "filipino"],
+    "ms": ["ms", "msa", "may", "malay"], "msa": ["ms", "msa", "may", "malay"],
+    "nb": ["nb", "nob", "nor", "no", "norwegian", "norwegian bokmål"], "nob": ["nb", "nob", "nor", "no", "norwegian", "norwegian bokmål"]
+}
+
+
+SUBTITLE_LANGUAGE_NAMES = {
+    "eng": "English", "en": "English", "english": "English",
+    "spa": "Spanish", "es": "Spanish", "esp": "Spanish", "spanish": "Spanish",
+    "fre": "French", "fra": "French", "fr": "French", "french": "French",
+    "ger": "German", "deu": "German", "de": "German", "german": "German",
+    "ita": "Italian", "it": "Italian", "italian": "Italian",
+    "por": "Portuguese", "pt": "Portuguese", "portuguese": "Portuguese",
+    "pob": "Portuguese (BR)", "pt-br": "Portuguese (BR)",
+    "rus": "Russian", "ru": "Russian", "russian": "Russian",
+    "ara": "Arabic", "ar": "Arabic", "arabic": "Arabic",
+    "hin": "Hindi", "hi": "Hindi", "hindi": "Hindi",
+    "chi": "Chinese", "zho": "Chinese", "zh": "Chinese", "chinese": "Chinese",
+    "jpn": "Japanese", "ja": "Japanese", "japanese": "Japanese",
+    "kor": "Korean", "ko": "Korean", "korean": "Korean",
+    "tur": "Turkish", "tr": "Turkish", "turkish": "Turkish",
+    "pol": "Polish", "pl": "Polish", "polish": "Polish",
+    "dut": "Dutch", "nld": "Dutch", "nl": "Dutch", "dutch": "Dutch",
+    "cze": "Czech", "ces": "Czech", "cs": "Czech", "czech": "Czech",
+    "ell": "Greek", "gre": "Greek", "el": "Greek", "greek": "Greek",
+    "swe": "Swedish", "sv": "Swedish", "swedish": "Swedish",
+    "ind": "Indonesian", "id": "Indonesian", "indonesian": "Indonesian",
+    "mal": "Malayalam", "ml": "Malayalam", "malayalam": "Malayalam",
+    "tam": "Tamil", "ta": "Tamil", "tamil": "Tamil",
+    "tel": "Telugu", "te": "Telugu", "telugu": "Telugu",
+    "kan": "Kannada", "kn": "Kannada", "kannada": "Kannada",
+    "ben": "Bengali", "bn": "Bengali", "bengali": "Bengali",
+    "pan": "Punjabi", "pa": "Punjabi", "punjabi": "Punjabi",
+    "urd": "Urdu", "ur": "Urdu", "urdu": "Urdu",
+    "per": "Persian", "fas": "Persian", "fa": "Persian", "persian": "Persian",
+    "rum": "Romanian", "ron": "Romanian", "ro": "Romanian", "romanian": "Romanian",
+    "hun": "Hungarian", "hu": "Hungarian", "hungarian": "Hungarian",
+    "ukr": "Ukrainian", "uk": "Ukrainian", "ukrainian": "Ukrainian",
+    "heb": "Hebrew", "he": "Hebrew", "hebrew": "Hebrew",
+    "tha": "Thai", "th": "Thai", "thai": "Thai",
+    "vie": "Vietnamese", "vi": "Vietnamese", "vietnamese": "Vietnamese",
+    "dan": "Danish", "da": "Danish", "danish": "Danish",
+    "fin": "Finnish", "fi": "Finnish", "finnish": "Finnish",
+    "nor": "Norwegian", "no": "Norwegian", "norwegian": "Norwegian",
+    "nob": "Norwegian Bokmål", "nb": "Norwegian Bokmål",
+    "fil": "Filipino", "tl": "Tagalog", "tgl": "Tagalog",
+    "msa": "Malay", "may": "Malay", "ms": "Malay",
+    "hrv": "Croatian", "hr": "Croatian", "croatian": "Croatian",
+    "srp": "Serbian", "sr": "Serbian", "serbian": "Serbian",
+    "bul": "Bulgarian", "bg": "Bulgarian", "bulgarian": "Bulgarian",
+    "slv": "Slovenian", "sl": "Slovenian", "slovenian": "Slovenian",
+    "slk": "Slovak", "sk": "Slovak", "slovak": "Slovak",
+    "est": "Estonian", "et": "Estonian", "estonian": "Estonian",
+    "lav": "Latvian", "lv": "Latvian", "latvian": "Latvian",
+    "lit": "Lithuanian", "lt": "Lithuanian", "lithuanian": "Lithuanian",
+}
+
+
+def _build_language_rank_sets(raw_langs):
+    """Build sets of codes and names for each preferred language, in priority order."""
+    rank_sets = []
+    for pl in raw_langs:
+        clean_pl = pl.split("-")[0].split("_")[0]
+        codes = list(SUBTITLE_LANGUAGE_MAP.get(clean_pl, SUBTITLE_LANGUAGE_MAP.get(pl, [clean_pl, pl])))
+        names = [SUBTITLE_LANGUAGE_NAMES.get(c, "").lower() for c in codes]
+        rank_sets.append(set(codes) | set(n for n in names if n))
+    return rank_sets
+
+
+def is_sdh_track(track):
+    """Determine if a subtitle track or subtitle item is SDH / CC / Hearing Impaired."""
+    if not isinstance(track, dict):
+        return False
+    if track.get("hearing-impaired") or track.get("hearing_impaired") or track.get("hearingImpaired") or track.get("hi") is True or track.get("sdh") is True:
+        return True
+    title = str(track.get("title") or "")
+    lang = str(track.get("lang") or "")
+    filename = str(track.get("subtitleFileName") or track.get("file_name") or track.get("release_name") or track.get("movieReleaseName") or track.get("filename") or "")
+    combined = f"{title} {filename}".lower()
+    
+    if re.search(r"\b(sdh|cc|hoh)\b", combined):
+        return True
+    if re.search(r"\[\s*(sdh|cc|hi|hoh)\s*\]", combined):
+        return True
+    if re.search(r"\(\s*(sdh|cc|hi|hoh)\s*\)", combined):
+        return True
+    if any(k in combined for k in ["hearing impaired", "hearing-impaired", "hard of hearing", "closed caption", "closed captions"]):
+        return True
+    if "sdh" in lang.lower() or "cc" in lang.lower():
+        return True
+    return False
+
+
+def _match_subtitle_language(sub, rank_sets):
+    """Return the preference rank of an external subtitle item, or -1 if not preferred."""
+    if not isinstance(sub, dict):
+        return -1
+    raw_lang = str(sub.get("lang") or sub.get("language") or "").strip().lower()
+    clean_lang = raw_lang.split("-")[0].split("_")[0]
+    if raw_lang:
+        for idx, rset in enumerate(rank_sets):
+            if raw_lang in rset or clean_lang in rset:
+                return idx
+    # Some addons leave the language empty or tag the release as multi-language
+    # and only name the language in the file/track title.
+    if raw_lang not in ("", "mul", "multi", "und", "unk", "unknown"):
+        return -1
+    text = " ".join(
+        str(sub.get(key) or "")
+        for key in ("title", "subtitleFileName", "file_name", "release_name", "movieReleaseName", "filename")
+    ).lower()
+    if not text.strip():
+        return -1
+    for idx, rset in enumerate(rank_sets):
+        for token in rset:
+            if len(token) >= 3:
+                if re.search(r"\b" + re.escape(token) + r"\b", text):
+                    return idx
+            elif re.search(r"(^|[\s._\-\(\[])" + re.escape(token) + r"($|[\s._\-\)\]])", text):
+                return idx
+    return -1
+
+
+def _filter_subtitles_by_language(subtitles, rank_sets):
+    """Keep only preferred-language subtitles, best language first and regular dialogue before SDH."""
+    matched = []
+    for sub in subtitles or []:
+        rank = _match_subtitle_language(sub, rank_sets)
+        if rank >= 0:
+            matched.append((rank, 1 if is_sdh_track(sub) else 0, sub))
+    matched.sort(key=lambda item: (item[0], item[1]))
+    return [item[2] for item in matched]
+
+
+def has_embedded_subtitles(tracks):
+    """Check if any embedded (non-external) subtitle track exists in the given tracks list."""
+    if not tracks:
+        return False
+    return any(
+        isinstance(t, dict) and t.get("type") == "sub" and not t.get("external")
+        for t in tracks
+    )
+
+
+def get_language_name(code):
+    if not code:
+        return ""
+    code_str = str(code).strip()
+    if not code_str:
+        return ""
+    c_full = code_str.lower()
+    c = c_full.split("-")[0].split("_")[0]
+    return SUBTITLE_LANGUAGE_NAMES.get(c_full, SUBTITLE_LANGUAGE_NAMES.get(c, code_str.upper()))
+
+
+def expand_language_codes_for_mpv(raw_langs_str):
+    """
+    Expand a comma-separated list of language codes into a clean comma-separated list
+    including 2-letter and 3-letter codes for MPV (no whitespace).
+    e.g. 'en, hi' -> 'en,eng,hi,hin'
+    """
+    if not raw_langs_str:
+        return ""
+    expanded = []
+    tokens = [l.strip().lower() for l in raw_langs_str.replace(";", ",").split(",") if l.strip()]
+    for token in tokens:
+        clean = token.split("-")[0].split("_")[0]
+        mapped = list(SUBTITLE_LANGUAGE_MAP.get(clean, SUBTITLE_LANGUAGE_MAP.get(token, [clean, token])))
+        for m in mapped:
+            if len(m) in (2, 3) and m not in expanded:
+                expanded.append(m)
+        if token not in expanded:
+            expanded.append(token)
+    return ",".join(expanded)
+
+
+def languages_match(lang1, lang2):
+    """
+    Return True if two language codes or names represent the same language.
+    Handles ISO 639-1, ISO 639-2, full names, and country suffixes (e.g. 'en' and 'eng', 'hi' and 'hin').
+    """
+    if not lang1 or not lang2:
+        return False
+    s1 = str(lang1).lower().strip()
+    s2 = str(lang2).lower().strip()
+    if s1 == s2:
+        return True
+    c1 = s1.split("-")[0].split("_")[0]
+    c2 = s2.split("-")[0].split("_")[0]
+    if c1 == c2:
+        return True
+    set1 = set(SUBTITLE_LANGUAGE_MAP.get(c1, SUBTITLE_LANGUAGE_MAP.get(s1, [c1, s1])))
+    set2 = set(SUBTITLE_LANGUAGE_MAP.get(c2, SUBTITLE_LANGUAGE_MAP.get(s2, [c2, s2])))
+    name1 = SUBTITLE_LANGUAGE_NAMES.get(s1, SUBTITLE_LANGUAGE_NAMES.get(c1, "")).lower()
+    name2 = SUBTITLE_LANGUAGE_NAMES.get(s2, SUBTITLE_LANGUAGE_NAMES.get(c2, "")).lower()
+    if name1 and name2 and name1 == name2:
+        return True
+    return bool(set1 & set2)
+
+
+def get_user_preferred_audio_languages():
+    """Retrieve user preferred audio languages string from GSettings or database."""
+    pref_langs_str = ""
+    try:
+        import gi
+        gi.require_version('Gio', '2.0')
+        from gi.repository import Gio
+        schema_source = Gio.SettingsSchemaSource.get_default()
+        if schema_source and schema_source.lookup("io.github.fastrizwaan.PopcornBox", True):
+            settings = Gio.Settings.new("io.github.fastrizwaan.PopcornBox")
+            pref_langs_str = settings.get_string("audio-languages")
+    except Exception:
+        pass
+        
+    if not pref_langs_str:
+        pref_langs_str = database.get_setting("audio-languages", "") or database.get_setting("audio_languages", "")
+
+    return pref_langs_str or ""
+
+
+def _parse_preferred_audio_languages():
+    """Return the user's audio language preferences as a priority list, defaulting to English."""
+    pref = get_user_preferred_audio_languages()
+    raw_langs = [l.strip().lower() for l in pref.replace(";", ",").split(",") if l.strip()]
+    return raw_langs or ["en", "eng", "english"]
+
+
+def find_best_audio_track(tracks, preferred_langs=None):
+    """
+    Find the best audio track from tracks according to:
+    1. Language preference order (e.g. en first, then hi)
+    2. Non-commentary / non-audio-description
+    3. Multi-channel audio (higher channels preferred, e.g. 6 (5.1) over 2 (stereo))
+    4. Default track flag
+    5. Track ID order
+    Returns the best track dict, or None if no acceptable track is found.
+    """
+    if not tracks:
+        return None
+
+    if preferred_langs is None:
+        raw_langs = _parse_preferred_audio_languages()
+    elif isinstance(preferred_langs, str):
+        raw_langs = [l.strip().lower() for l in preferred_langs.replace(";", ",").split(",") if l.strip()]
+        raw_langs = raw_langs or ["en", "eng", "english"]
+    else:
+        raw_langs = [str(l).strip().lower() for l in preferred_langs if str(l).strip()]
+        raw_langs = raw_langs or ["en", "eng", "english"]
+
+    rank_sets = _build_language_rank_sets(raw_langs)
+
+    candidates = []
+    for track in tracks:
+        if not isinstance(track, dict) or track.get("type") != "audio":
+            continue
+
+        raw_lang = str(track.get("lang") or "").lower().strip()
+        lang_clean = raw_lang.split("-")[0].split("_")[0]
+        track_title = str(track.get("title") or "").lower()
+        is_default = bool(track.get("default"))
+        track_id = int(track.get("id", 0))
+        channels = int(track.get("audio-channels") or track.get("demux-channel-count") or 2)
+        
+        is_commentary = bool("commentary" in track_title or "comment" in track_title)
+        is_vis_impaired = bool(track.get("visual-impaired") or "description" in track_title or " ad " in f" {track_title} ")
+
+        matched_rank = 999
+        for idx, rset in enumerate(rank_sets):
+            if raw_lang in rset or lang_clean in rset:
+                matched_rank = idx
+                break
+            for item in rset:
+                if len(item) >= 3 and re.search(r"\b" + re.escape(item) + r"\b", track_title):
+                    matched_rank = idx
+                    break
+                elif len(item) == 2 and re.search(r"[\(\[\{\s]" + re.escape(item) + r"[\)\]\}\s]", f" {track_title} "):
+                    matched_rank = idx
+                    break
+            if matched_rank < 999:
+                break
+
+        if matched_rank < 999:
+            score = (
+                matched_rank,
+                1 if is_commentary else 0,
+                1 if is_vis_impaired else 0,
+                -channels,
+                0 if is_default else 1,
+                track_id
+            )
+            candidates.append((score, track))
+
+    if not candidates:
+        audio_only = [t for t in tracks if isinstance(t, dict) and t.get("type") == "audio"]
+        if not audio_only:
+            return None
+        fallback_scored = []
+        for track in audio_only:
+            track_title = str(track.get("title") or "").lower()
+            is_default = bool(track.get("default"))
+            track_id = int(track.get("id", 0))
+            channels = int(track.get("audio-channels") or track.get("demux-channel-count") or 2)
+            is_commentary = bool("commentary" in track_title or "comment" in track_title)
+            is_vis_impaired = bool(track.get("visual-impaired") or "description" in track_title or " ad " in f" {track_title} ")
+            fallback_score = (
+                1 if is_commentary else 0,
+                1 if is_vis_impaired else 0,
+                -channels,
+                0 if is_default else 1,
+                track_id
+            )
+            fallback_scored.append((fallback_score, track))
+        fallback_scored.sort(key=lambda x: x[0])
+        return fallback_scored[0][1]
+
+    candidates.sort(key=lambda x: x[0])
+    return candidates[0][1]
