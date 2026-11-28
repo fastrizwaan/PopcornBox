@@ -1191,19 +1191,7 @@ class PlayerUiMixin:
                 and remaining <= self._NEXT_EPISODE_PREFETCH_LEAD_SECONDS
             ):
                 self._prefetch_next_episode_streams()
-            if not is_trailer and auto_play_enabled and not getattr(self, "next_ep_dismissed", False) and not getattr(self, "_next_episode_transition_in_progress", False) and duration > 30 and remaining <= 30 and remaining > 0 and self._has_next_episode():
-                rem_sec = max(1, int(remaining))
-                next_ep_label = getattr(self, "next_ep_label", None)
-                if callable(getattr(next_ep_label, "set_text", None)):
-                    next_ep_label.set_text(f"Next episode in {rem_sec}s")
-                self._set_next_episode_banner_visible(True)
-
-                if remaining <= 1.0 and not getattr(self, "next_ep_auto_triggered", False):
-                    self.next_ep_auto_triggered = True
-                    self._set_next_episode_banner_visible(False)
-                    self._try_play_next_episode()
-            else:
-                self._set_next_episode_banner_visible(False)
+            self._update_next_episode_pill(curr_time, duration, is_trailer or media_loading)
 
             self._update_skip_segment_button(curr_time, duration, is_trailer or media_loading)
 

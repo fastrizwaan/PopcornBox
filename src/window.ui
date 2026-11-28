@@ -2985,58 +2985,43 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                             <child>
                               <object class="GtkBox" id="next_ep_box">
                                 <property name="orientation">0</property>
-                                <property name="spacing">12</property>
+                                <property name="spacing">2</property>
                                 <property name="valign">3</property>
                                 <style>
-                                  <class name="osd"/>
-                                  <class name="next-ep-card"/>
+                                  <class name="next-ep-pill"/>
                                 </style>
                                 <child>
-                                  <object class="GtkBox">
-                                    <property name="orientation">1</property>
-                                    <property name="valign">3</property>
-                                    <property name="spacing">2</property>
-                                    <child>
-                                      <object class="GtkLabel" id="next_ep_title_label">
-                                        <property name="label" translatable="yes">Next Episode</property>
-                                        <property name="halign">1</property>
-                                        <style>
-                                          <class name="heading"/>
-                                          <class name="title-4"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkLabel" id="next_ep_label">
-                                        <property name="label" translatable="yes">Next episode in 30s</property>
-                                        <property name="halign">1</property>
-                                        <style>
-                                          <class name="caption"/>
-                                          <class name="dim-label"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                  </object>
-                                </child>
-                                <child>
                                   <object class="GtkButton" id="next_ep_play_btn">
+                                    <property name="tooltip-text" translatable="yes">Play the next episode now</property>
                                     <style>
-                                      <class name="pill"/>
-                                      <class name="suggested-action"/>
+                                      <class name="flat"/>
+                                      <class name="next-ep-pill-main"/>
                                     </style>
                                     <property name="child">
                                       <object class="GtkBox">
                                         <property name="orientation">0</property>
-                                        <property name="spacing">6</property>
+                                        <property name="spacing">8</property>
                                         <property name="valign">3</property>
                                         <child>
-                                          <object class="GtkImage">
-                                            <property name="icon-name">popcornbox-skip-forward-symbolic</property>
+                                          <object class="GtkLabel" id="next_ep_title_label">
+                                            <property name="label" translatable="yes">Next Episode</property>
                                           </object>
                                         </child>
                                         <child>
-                                          <object class="GtkLabel">
-                                            <property name="label" translatable="yes">Play Next</property>
+                                          <object class="GtkLabel" id="next_ep_label">
+                                            <property name="label">15s</property>
+                                            <property name="visible">false</property>
+                                            <property name="width-chars">3</property>
+                                            <property name="xalign">1</property>
+                                            <style>
+                                              <class name="next-ep-countdown"/>
+                                              <class name="numeric"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkImage">
+                                            <property name="icon-name">popcornbox-skip-forward-symbolic</property>
                                           </object>
                                         </child>
                                       </object>
@@ -3046,12 +3031,14 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                 </child>
                                 <child>
                                   <object class="GtkButton" id="next_ep_dismiss_btn">
-                                    <style>
-                                      <class name="circular"/>
-                                      <class name="flat"/>
-                                    </style>
                                     <property name="icon-name">window-close-symbolic</property>
-                                    <property name="tooltip-text" translatable="yes">Dismiss</property>
+                                    <property name="tooltip-text" translatable="yes">Cancel autoplay</property>
+                                    <property name="valign">3</property>
+                                    <style>
+                                      <class name="flat"/>
+                                      <class name="circular"/>
+                                      <class name="next-ep-pill-close"/>
+                                    </style>
                                     <signal name="clicked" handler="_on_next_ep_dismiss_clicked"/>
                                   </object>
                                 </child>

@@ -777,14 +777,31 @@ button.category-filter-btn:checked {
   background: rgba(255, 255, 255, 0.20);
 }
 
-/* Next Episode Banner Card */
-.next-ep-card {
+/* Next Episode pill: same look as the Skip Intro button, with the autoplay
+   countdown and a cancel button inside. */
+.next-ep-pill {
   background: rgba(20, 20, 24, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 16px;
-  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 3px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(12px);
+}
+.next-ep-pill > button.next-ep-pill-main {
+  border-radius: 999px;
+  padding: 7px 14px 7px 17px;
+  font-weight: bold;
+}
+.next-ep-pill > button.next-ep-pill-main:hover {
+  background: rgba(255, 255, 255, 0.10);
+}
+.next-ep-pill .next-ep-countdown {
+  opacity: 0.7;
+  font-weight: normal;
+}
+.next-ep-pill > button.next-ep-pill-close {
+  min-width: 30px;
+  min-height: 30px;
+  margin-right: 2px;
 }
 
 /* Skip Intro / Recap / Credits button */
