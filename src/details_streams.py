@@ -1,0 +1,2121 @@
+# details_streams.py
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Stream list of a details page: provider dropdown, fetching and ranking streams, quality filter, Watch/Download and starting playback."""
+
+import gi
+from gettext import gettext as _
+import time
+from .utils import (
+    debug_log,
+    playback_trace,
+    playback_trace_step,
+    open_uri,
+)
+import threading
+gi.require_version("Adw", "1")
+gi.require_version("Gio", "2.0")
+gi.require_version("Gdk", "4.0")
+gi.require_version("GLib", "2.0")
+gi.require_version("Gtk", "4.0")
+gi.require_version("GObject", "2.0")
+from gi.repository import Adw, Gdk, GLib, Gtk, Pango
+from .window_common import (
+    _streams_match,
+    _stream_identity,
+    _is_event_set,
+    _find_stream_index_exact,
+    _stream_matches_provider,
+    _merge_stream_lists,
+    is_torrent_stream,
+    is_direct_stream,
+    is_youtube_stream,
+    _normalize_stream_quality,
+    stream_sort_key_all,
+)
+
+
+class DetailsStreamsMixin:
+    """Stream list of a details page: provider dropdown, fetching and ranking streams, quality filter, Watch/Download and starting playback."""
+
+    def run_live_stream_check(self):
+        t_list = getattr(self, 'current_t_list', []) or []
+        http_streams = [t for t in t_list if t.get('is_http')]
+        if not http_streams:
+            if hasattr(self, 'progress_label') and self.progress_label:
+                self.progress_label.set_text("No direct streams available to check.")
+            return
+
+        if hasattr(self, 'check_live_btn'):
+            self.check_live_btn.set_sensitive(False)
+            self.check_live_btn.set_label("⏳ Checking...")
+        self._set_provider_spinner_active(True)
+
+        if hasattr(self, '_live_check_abort_event'):
+            self._live_check_abort_event.set()
+        self._live_check_abort_event = threading.Event()
+        abort_event = self._live_check_abort_event
+
+        def live_check():
+            from . import api
+            import concurrent.futures
+
+            def check_stream(t):
+                if _is_event_set(abort_event): return
+                res = api._ping_stream_url(dict(t))
+                t['ping_status'] = res.get('is_working', False)
+
+            try:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
+                    futures = [executor.submit(check_stream, t) for t in http_streams]
+                    concurrent.futures.wait(futures)
+            except (RuntimeError, Exception):
+                self._set_provider_spinner_active(False)
+                return
+
+            if _is_event_set(abort_event) or not self._is_current_details_page():
+                self._set_provider_spinner_active(False)
+                return
+
+            def on_complete():
+                self._set_provider_spinner_active(False)
+                if hasattr(self, 'check_live_btn'):
+                    self.check_live_btn.set_sensitive(True)
+                    self.check_live_btn.set_label("⚡ Check Direct")
+                t_list.sort(key=lambda x: (
+                    1 if is_youtube_stream(x) else 0,
+                    0 if (x.get('is_http') and x.get('ping_status') is True) else (1 if x.get('is_http') and x.get('ping_status') is None else (2 if x.get('is_http') else 3))
+                ))
+                self.render_streams_list()
+                return False
+
+            GLib.idle_add(on_complete)
+
+        threading.Thread(target=live_check, daemon=True).start()
+
+    def _set_provider_spinner_active(self, active: bool):
+        def _apply():
+            spinner = getattr(self, "provider_spinner", None)
+            if spinner is not None and hasattr(spinner, "set_visible"):
+                is_act = bool(active)
+                spinner.set_visible(is_act)
+                if is_act:
+                    spinner.start()
+                else:
+                    spinner.stop()
+            return False
+        if threading.current_thread() is threading.main_thread():
+            _apply()
+        else:
+            GLib.idle_add(_apply)
+
+    def update_provider_dropdown_model(self):
+        if not hasattr(self, 'provider_dropdown'): return
+        from . import api
+        result_providers = set()
+
+        # Offer only providers that returned a stream for this item. Installed
+        # addons and enabled plugin scrapers are not necessarily available for
+        # every title, and listing them here leads to empty provider filters.
+        streams = getattr(self, 'torrents', []) or []
+        season = getattr(self, 'selected_season', None)
+        episode = getattr(self, 'selected_episode', None)
+        if season is not None and episode is not None and not getattr(self, 'is_channel', False):
+            try:
+                streams = [
+                    stream for stream in streams
+                    if api.match_stream_to_episode(stream, season, episode)
+                    != api.MATCH_MISMATCH
+                ]
+            except Exception:
+                pass
+        else:
+            m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
+            if m_title:
+                try:
+                    streams = [
+                        stream for stream in streams
+                        if api.match_stream_to_movie(stream, target_title=m_title)
+                        != api.MATCH_MISMATCH
+                    ]
+                except Exception:
+                    pass
+
+        for stream in streams:
+            names = stream.get("addon_names") or []
+            if isinstance(names, str):
+                names = [names]
+            if not names and stream.get("addon_name"):
+                names = [stream["addon_name"]]
+            result_providers.update(name for name in names if name)
+
+        provider_strings = ["All Providers"] + sorted(result_providers)
+        
+        curr_model = self.provider_dropdown.get_model()
+        curr_strings = []
+        if curr_model:
+            for i in range(curr_model.get_n_items()):
+                curr_strings.append(curr_model.get_string(i))
+                
+        if curr_strings != provider_strings:
+            curr_sel = self.provider_dropdown.get_selected()
+            curr_name = curr_strings[curr_sel] if (curr_strings and curr_sel != Gtk.INVALID_LIST_POSITION and 0 <= curr_sel < len(curr_strings)) else "All Providers"
+            
+            self._ignore_provider_signals = True
+            try:
+                self.provider_dropdown.set_model(Gtk.StringList.new(provider_strings))
+                if curr_name in provider_strings:
+                    self.provider_dropdown.set_selected(provider_strings.index(curr_name))
+                else:
+                    self.provider_dropdown.set_selected(0)
+            finally:
+                self._ignore_provider_signals = False
+
+    def render_streams_list(self):
+        from . import database, api
+        if getattr(self, "_is_content_filtered", False) or (database.is_adult_content_hidden() and (api.is_adult_item(self.movie_stub) or api.is_adult_item(getattr(self, "movie_details", {})) or api.is_content_filtered(self.movie_stub) or api.is_content_filtered(getattr(self, "movie_details", {})))):
+            self._set_provider_spinner_active(False)
+            while child := self.streams_list_box.get_first_child():
+                self.streams_list_box.remove(child)
+            blocked_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+            blocked_box.set_margin_top(48)
+            blocked_box.set_margin_bottom(48)
+            blocked_box.set_margin_start(24)
+            blocked_box.set_margin_end(24)
+            blocked_box.set_halign(Gtk.Align.CENTER)
+            blocked_box.set_valign(Gtk.Align.CENTER)
+
+            icon = Gtk.Image.new_from_icon_name("system-lock-screen-symbolic")
+            icon.set_pixel_size(48)
+            icon.add_css_class("dim-label")
+            blocked_box.append(icon)
+
+            b_title = Gtk.Label(label=_("Streams Blocked"))
+            b_title.add_css_class("title-3")
+            blocked_box.append(b_title)
+
+            b_desc = Gtk.Label(label=_("Playback and streams are unavailable because this title is filtered by your content preferences."))
+            b_desc.set_wrap(True)
+            b_desc.set_justify(Gtk.Justification.CENTER)
+            b_desc.add_css_class("dim-label")
+            blocked_box.append(b_desc)
+
+            self.streams_list_box.append(blocked_box)
+            return
+
+        self._streams_render_gen = getattr(self, "_streams_render_gen", 0) + 1
+        render_gen = self._streams_render_gen
+        self._set_provider_spinner_active(
+            getattr(self, '_fetching_streams', False)
+            and not getattr(self, '_background_fetch', False)
+        )
+        while child := self.streams_list_box.get_first_child():
+            self.streams_list_box.remove(child)
+
+        t_list = getattr(self, 'current_t_list', []) or []
+
+        sel_prov_name = "All Providers"
+        if hasattr(self, 'provider_dropdown'):
+            model = self.provider_dropdown.get_model()
+            sel_idx = self.provider_dropdown.get_selected()
+            if model and sel_idx != Gtk.INVALID_LIST_POSITION and sel_idx < model.get_n_items():
+                sel_prov_name = model.get_string(sel_idx)
+
+        filtered_streams = t_list
+        source_idx = getattr(self, 'source_idx', 0)
+        if source_idx == 1:
+            filtered_streams = [t for t in filtered_streams if is_direct_stream(t)]
+        elif source_idx == 2:
+            filtered_streams = [t for t in filtered_streams if is_torrent_stream(t)]
+
+        if sel_prov_name != "All Providers":
+            filtered_streams = [
+                t for t in filtered_streams
+                if _stream_matches_provider(t, sel_prov_name)
+            ]
+
+        print(
+            f"[STREAM DEBUG] render page_id={id(self)} source_filter={source_idx} "
+            f"provider_filter={sel_prov_name!r} input_cards={len(t_list)} visible_cards={len(filtered_streams)} "
+            f"fetching={getattr(self, '_fetching_streams', False)}"
+        )
+
+        if not t_list:
+            if getattr(self, '_fetching_streams', False):
+                loading_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+                loading_box.set_margin_top(40)
+                loading_box.set_halign(Gtk.Align.CENTER)
+                spinner = Gtk.Spinner(spinning=True)
+                spinner.set_size_request(28, 28)
+                loading_box.append(spinner)
+                lbl_text = getattr(self, '_stream_loading_status', None) or _("Searching streams...")
+                loading_lbl = Gtk.Label(label=lbl_text)
+                loading_lbl.add_css_class("dim-label")
+                loading_box.append(loading_lbl)
+                self.streams_list_box.append(loading_box)
+                return
+
+            empty_message = f"No streams from {sel_prov_name}" if sel_prov_name != "All Providers" else _("No streams available")
+            no_s_lbl = Gtk.Label(label=empty_message)
+            no_s_lbl.add_css_class("dim-label")
+            no_s_lbl.set_margin_top(16)
+            self.streams_list_box.append(no_s_lbl)
+            return
+
+        if not filtered_streams:
+            no_s_lbl = Gtk.Label(label="No streams match active provider/source filters")
+            no_s_lbl.add_css_class("dim-label")
+            no_s_lbl.set_margin_top(16)
+            self.streams_list_box.append(no_s_lbl)
+            return
+
+        def _build_stream_row(idx, t):
+            row_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            row_box.add_css_class("stream-card-row")
+
+            is_selected = False
+            if getattr(self, 'selected_torrent', None):
+                target_ident = _stream_identity(self.selected_torrent)
+                t_ident = _stream_identity(t)
+                if target_ident and t_ident and target_ident[0] != "object":
+                    is_selected = (t_ident == target_ident)
+                else:
+                    is_selected = _streams_match(t, self.selected_torrent)
+            elif idx == 0:
+                is_selected = True
+                self.selected_torrent = t
+
+            if is_selected:
+                row_box.add_css_class("selected")
+
+            badge_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+            badge_vbox.set_valign(Gtk.Align.CENTER)
+
+            if t.get("size"):
+                sz_lbl = Gtk.Label(label=t.get("size"))
+                sz_lbl.add_css_class("size-badge")
+                badge_vbox.append(sz_lbl)
+            elif t.get("bitrate"):
+                br_lbl = Gtk.Label(label=t.get("bitrate"))
+                br_lbl.add_css_class("size-badge")
+                badge_vbox.append(br_lbl)
+
+            q_str = t.get("quality", "1080p")
+            q_lbl = Gtk.Label(label=q_str)
+            q_lbl.add_css_class("quality-pill")
+            if "4K" in q_str or "2160" in q_str: q_lbl.add_css_class("q-4k")
+            elif "1080" in q_str: q_lbl.add_css_class("q-1080p")
+            else: q_lbl.add_css_class("q-720p")
+            badge_vbox.append(q_lbl)
+
+            addons_list = t.get("addon_names", [])
+            if not addons_list and t.get("addon_name"):
+                addons_list = [t["addon_name"]]
+            if addons_list:
+                badge_text = f"{addons_list[0]} (+{len(addons_list) - 1})" if len(addons_list) > 1 else addons_list[0]
+                a_lbl = Gtk.Label(label=badge_text)
+                if len(addons_list) > 1:
+                    a_lbl.set_tooltip_text(", ".join(addons_list))
+                a_lbl.add_css_class("addon-badge")
+                badge_vbox.append(a_lbl)
+
+            if is_torrent_stream(t) and t.get("seeders", 0) > 0:
+                seed_lbl = Gtk.Label(label=f"👤 {t.get('seeders')}")
+                seed_lbl.add_css_class("seeders-badge")
+                badge_vbox.append(seed_lbl)
+
+            row_box.append(badge_vbox)
+
+            mid_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            mid_vbox.set_hexpand(True)
+
+            raw_title = t.get("stream_title", "").strip() or t.get("filename", "") or t.get("title", "")
+            ping_status = t.get("ping_status")
+            status_prefix = "✅ " if ping_status is True else ("⛔ " if ping_status is False else "")
+
+            title_lbl = Gtk.Label(label=f"{status_prefix}{raw_title.splitlines()[0] if raw_title else 'Stream'}")
+            title_lbl.add_css_class("ep-card-title")
+            title_lbl.set_halign(Gtk.Align.START)
+            title_lbl.set_wrap(True)
+            title_lbl.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+            mid_vbox.append(title_lbl)
+
+            meta_parts = []
+            if t.get("is_external"):
+                meta_parts.append("🌐 Web Stream")
+            elif is_direct_stream(t):
+                meta_parts.append("⚡ Direct Stream")
+            else:
+                meta_parts.append("🧲 Torrent")
+
+            if t.get("bitrate") and t.get("size"):
+                meta_parts.append(f"📶 {t.get('bitrate')}")
+
+            if meta_parts:
+                meta_lbl = Gtk.Label(label=" • ".join(meta_parts))
+                meta_lbl.add_css_class("ep-card-date")
+                meta_lbl.set_halign(Gtk.Align.START)
+                mid_vbox.append(meta_lbl)
+
+            row_box.append(mid_vbox)
+
+            actions_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            actions_vbox.set_valign(Gtk.Align.CENTER)
+            actions_vbox.set_visible(is_selected)
+
+            play_btn = Gtk.Button()
+            play_btn.set_icon_name("media-playback-start-symbolic")
+            play_btn.add_css_class("suggested-action")
+            play_btn.add_css_class("circular")
+            play_btn.set_tooltip_text("Play Stream")
+
+            def make_play_cb(st):
+                def on_play_clicked(b):
+                    self._user_explicitly_selected_stream = True
+                    self.selected_torrent = st
+                    self.remembered_working_stream = st
+                    self.on_watch_clicked(None)
+                return on_play_clicked
+
+            play_btn.connect("clicked", make_play_cb(t))
+            actions_vbox.append(play_btn)
+
+            dl_btn = Gtk.Button()
+            dl_btn.set_icon_name("folder-download-symbolic")
+            dl_btn.add_css_class("flat")
+            dl_btn.add_css_class("circular")
+            dl_btn_tooltip = "Download Direct Stream" if is_direct_stream(t) else "Download Torrent"
+            dl_btn.set_tooltip_text(dl_btn_tooltip)
+
+            def make_dl_cb(st):
+                def on_dl_clicked(b):
+                    self._user_explicitly_selected_stream = True
+                    self.selected_torrent = st
+                    self.remembered_working_stream = st
+                    self._download_stream_item(st)
+                return on_dl_clicked
+
+            dl_btn.connect("clicked", make_dl_cb(t))
+            actions_vbox.append(dl_btn)
+
+            row_box.append(actions_vbox)
+            row_box._actions_vbox = actions_vbox
+
+            row_gesture = Gtk.GestureClick()
+            row_gesture.set_button(1)
+            row_gesture.set_propagation_phase(Gtk.PropagationPhase.BUBBLE)
+
+            def make_row_click_cb(stream_item, curr_row_box):
+                def on_pressed(gesture, n_press, x, y):
+                    self._user_explicitly_selected_stream = True
+                    self.selected_torrent = stream_item
+                    self.remembered_working_stream = stream_item
+                    if not curr_row_box.has_css_class("selected"):
+                        child = self.streams_list_box.get_first_child()
+                        while child:
+                            child.remove_css_class("selected")
+                            if hasattr(child, '_actions_vbox'):
+                                child._actions_vbox.set_visible(False)
+                            child = child.get_next_sibling()
+
+                        curr_row_box.add_css_class("selected")
+                        if hasattr(curr_row_box, '_actions_vbox'):
+                            curr_row_box._actions_vbox.set_visible(True)
+
+                    if n_press >= 2:
+                        self.on_watch_clicked(None)
+                return on_pressed
+
+            row_gesture.connect("pressed", make_row_click_cb(t, row_box))
+            row_box.add_controller(row_gesture)
+            return row_box
+
+        # Render the visible slice immediately, then stream remaining rows in
+        # bounded idle slices so large result sets never stall the GTK main loop.
+        stream_batch_size = 12
+
+        def _append_stream_slice(start_idx):
+            if render_gen != getattr(self, "_streams_render_gen", 0) or getattr(self, "_destroyed", False):
+                return False
+            end_idx = min(start_idx + stream_batch_size, len(filtered_streams))
+            for idx in range(start_idx, end_idx):
+                self.streams_list_box.append(_build_stream_row(idx, filtered_streams[idx]))
+            if end_idx < len(filtered_streams):
+                GLib.idle_add(_append_stream_slice, end_idx)
+            return False
+
+        _append_stream_slice(0)
+
+    def _fallback_to_all_providers(self):
+        """Replace a provider filter that yields no streams with All Providers."""
+        if not hasattr(self, "provider_dropdown"):
+            return
+        model = self.provider_dropdown.get_model()
+        if not model or model.get_n_items() == 0 or model.get_string(0) != "All Providers":
+            return
+        if self.provider_dropdown.get_selected() == 0:
+            return
+        self._ignore_provider_signals = True
+        try:
+            self.provider_dropdown.set_selected(0)
+        finally:
+            self._ignore_provider_signals = False
+        self.update_quality_dropdown()
+        GLib.idle_add(self._refetch_after_provider_fallback)
+
+    def _refetch_after_provider_fallback(self):
+        if self._is_current_details_page() and not getattr(self, "_fetching_streams", False):
+            self.fetch_torrents_async(force=True)
+        return False
+
+    def _refetch_for_selected_episode(self):
+        if not self._is_current_details_page() or getattr(self, "_fetching_streams", False):
+            return False
+        sel_v = getattr(self, "selected_video", None)
+        sel_s = getattr(self, "selected_season", None)
+        sel_e = getattr(self, "selected_episode", None)
+        if isinstance(sel_v, dict) and sel_v.get("id") and sel_s is not None and sel_e is not None:
+            if getattr(self, "_stream_item_key", None) == f"{sel_v.get('id')}_{sel_s}_{sel_e}":
+                return False
+        self.fetch_torrents_async(force=False)
+        return False
+
+    def _refresh_other_source_in_background(self, stream_item_key):
+        """Warm the source filter the user is not currently looking at."""
+        if getattr(self, "is_channel", False):
+            return
+        scope = {1: "direct", 2: "torrent"}.get(getattr(self, "source_idx", 0))
+        if not scope:
+            return
+        other_scope = "torrent" if scope == "direct" else "direct"
+        if any(
+            (is_direct_stream(t) if other_scope == "direct" else is_torrent_stream(t))
+            for t in (getattr(self, "torrents", []) or [])
+        ):
+            return
+
+        def _run():
+            if not self._is_current_details_page():
+                return False
+            if getattr(self, "_stream_item_key", None) != stream_item_key:
+                return False
+            if getattr(self, "_fetching_streams", False):
+                return False
+            self.fetch_torrents_async(
+                force=False, source_scope_override=other_scope, background=True
+            )
+            return False
+
+        GLib.timeout_add(400, _run)
+
+    def fetch_torrents_async(self, force=False, source_scope_override=None, background=False):
+        selected_video = getattr(self, 'selected_video', None)
+        if not selected_video and hasattr(self, 'current_episodes') and self.current_episodes:
+            selected_video = self.current_episodes[0]
+            self.selected_video = selected_video
+        video_id = selected_video.get("id") if (selected_video and isinstance(selected_video, dict)) else None
+        
+        movie_details = getattr(self, "movie_details", {}) or {}
+        from . import database, api
+        stub_id = self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
+        det_id = movie_details.get("id") or movie_details.get("imdb_id")
+        check_id = det_id or stub_id or video_id
+        if getattr(self, "_is_content_filtered", False) or (database.is_adult_content_hidden() and (api.is_adult_item(self.movie_stub) or api.is_adult_item(movie_details) or api.is_content_filtered(self.movie_stub) or api.is_content_filtered(movie_details) or (check_id and api.is_content_filtered({"id": check_id})))):
+            print("[SAFE SEARCH] Stream extraction blocked for mature/adult content")
+            self._lockdown_filtered_content()
+            return
+
+        known_tmdb_id = movie_details.get("tmdb_id")
+        expected_year = movie_details.get("year")
+        custom_plugin_route_id = movie_details.get("custom_plugin_route_id")
+        catalog_plugin_id = self.movie_stub.get("catalog_plugin_id") or movie_details.get("catalog_plugin_id")
+        if not custom_plugin_route_id:
+            stub_route_id = self.movie_stub.get("id")
+            if api.is_custom_plugin_route_id(stub_route_id):
+                custom_plugin_route_id = stub_route_id
+            elif selected_video and isinstance(selected_video, dict):
+                vid_cand = str(selected_video.get("id", ""))
+                if api.is_custom_plugin_route_id(vid_cand):
+                    custom_plugin_route_id = vid_cand
+        details_id = movie_details.get("id")
+        if str(movie_details.get("metadata_source", "")).lower() == "tmdb" and movie_details.get("tmdb_id"):
+            resolved_imdb_id = movie_details.get("imdb_id")
+            details_id = resolved_imdb_id if str(resolved_imdb_id or "").startswith("tt") else f"tmdb:{movie_details['tmdb_id']}"
+        canonical_details_id = (
+            details_id if details_id and str(details_id).startswith(("tt", "tmdb:")) else None
+        )
+        # A movie's selected_video can be a trailer or provider route inherited
+        # from its search card. Once details resolve a canonical ID, use that
+        # ID for stream discovery so generic add-ons and title searches run.
+        # For series, preserve the selected episode ID (which may include S/E).
+        if self.media_type == "movie" and canonical_details_id:
+            item_id = canonical_details_id
+        else:
+            item_id = video_id or canonical_details_id or self.movie_stub.get("alias_ids") or self.movie_stub.get("id")
+        # Alias IDs are useful for metadata resolution, but the stream endpoint
+        # expects one provider ID. `get_torrents_streamed` normalizes too, while
+        # doing this here keeps request keys and UI diagnostics unambiguous.
+        if isinstance(item_id, (list, tuple)):
+            item_id = next((candidate for candidate in item_id if candidate), None)
+        
+        req_media_type = self.media_type
+        if video_id and str(video_id).startswith("tt") and self.media_type not in ["series", "anime"]:
+            req_media_type = "movie"
+
+        sel_season = getattr(self, 'selected_season', None) if req_media_type in ["series", "anime", "tv"] and not self.is_channel else None
+        sel_episode = getattr(self, 'selected_episode', None) if req_media_type in ["series", "anime", "tv"] and not self.is_channel else None
+
+        provider_scope = None
+        if hasattr(self, 'provider_dropdown'):
+            model = self.provider_dropdown.get_model()
+            selected = self.provider_dropdown.get_selected()
+            if model and selected != Gtk.INVALID_LIST_POSITION and selected < model.get_n_items():
+                selected_name = model.get_string(selected)
+                if selected_name != "All Providers":
+                    provider_scope = selected_name
+        selected_source_scope = {1: "direct", 2: "torrent"}.get(getattr(self, "source_idx", 0))
+        # Ordinary discovery still fills the complete candidate list. A user
+        # initiated refresh is scoped to the active source filter so Direct,
+        # Torrent, and All can be refreshed independently. An explicit source
+        # override fetches that source even when it is not a forced refresh.
+        source_scope = source_scope_override or (selected_source_scope if force else None)
+        if source_scope not in ("direct", "torrent"):
+            source_scope = None
+
+        print(
+            f"[STREAM DEBUG] UI fetch requested page_id={id(self)} id={item_id!r} media={req_media_type!r} "
+            f"season={sel_season!r} episode={sel_episode!r} force={force} background={background} "
+            f"provider_scope={provider_scope!r} selected_source={selected_source_scope!r} "
+            f"refresh_source_scope={source_scope!r}"
+        )
+
+        # Guard: For episodic content, do not query streams until season and episode are resolved
+        if req_media_type in ["series", "anime", "tv"] and not self.is_channel and (sel_season is None or sel_episode is None):
+            print("[STREAM DEBUG] UI fetch skipped: series season/episode is not resolved")
+            # Invalidate the previous episode's worker before returning. Otherwise
+            # its callback can still populate streams for an episode that is no
+            # longer selected (or leave the loading state stuck on screen).
+            self._fetch_gen = getattr(self, '_fetch_gen', 0) + 1
+            if getattr(self, 'stream_abort_event', None):
+                self.stream_abort_event.set()
+            self._fetching_streams = False
+            self._active_stream_force = False
+            self._background_fetch = False
+            self._pending_forced_stream_refresh = False
+            self._set_provider_spinner_active(False)
+            self.torrents = []
+            self._last_torrents_hash = None
+            self.current_t_list = []
+            self.render_streams_list()
+            return
+
+        key_item_id = item_id[0] if isinstance(item_id, (list, tuple)) and item_id else item_id
+        stream_item_key = f"{key_item_id}_{sel_season}_{sel_episode}"
+        same_stream_item = getattr(self, "_stream_item_key", None) == stream_item_key
+        if force:
+            self._last_forced_stream_item_key = stream_item_key
+            self._last_forced_stream_refresh_at = time.monotonic()
+        elif (
+            not source_scope_override
+            and getattr(self, "_last_forced_stream_item_key", None) == stream_item_key
+            and getattr(self, "_stream_item_key", None) == stream_item_key
+            and time.monotonic() - getattr(self, "_last_forced_stream_refresh_at", 0) < 12
+            and (getattr(self, "_fetching_streams", False) or bool(getattr(self, "torrents", None)))
+        ):
+            # A details refresh can finish after the user's forced source
+            # refresh and otherwise start a second, all-source request. Only
+            # suppress it while that refresh is active or actually produced
+            # the streams currently on screen; an empty result must stay
+            # retryable so the listing can populate without another reload.
+            print(f"[STREAM DEBUG] automatic fetch coalesced after manual refresh key={stream_item_key!r}")
+            return
+
+        fetch_key = stream_item_key
+        if provider_scope:
+            fetch_key += f"_provider_{provider_scope.casefold()}"
+        if source_scope:
+            fetch_key += f"_source_{source_scope}"
+        if getattr(self, '_last_fetch_key', None) == fetch_key:
+            # Never cancel an active lookup for the same item just because a
+            # later UI trigger requests a forced refresh. The provider HTTP
+            # request may continue holding its host slot after its abort event
+            # is set, leaving the replacement request unable to run and making
+            # the original results stale. Share the in-flight lookup; a forced
+            # refresh can still run after it completes.
+            already_fetching = getattr(self, '_fetching_streams', False)
+            has_results = bool(getattr(self, 'torrents', None))
+            if already_fetching:
+                if force and not getattr(self, "_active_stream_force", False):
+                    self._pending_forced_stream_refresh = True
+                    self._pending_forced_stream_item_key = stream_item_key
+                    print(f"[STREAM DEBUG] forced refresh queued behind active lookup key={fetch_key!r}")
+                    return
+                print(
+                    f"[STREAM DEBUG] UI fetch coalesced key={fetch_key!r} "
+                    f"already_fetching={already_fetching} cards={len(getattr(self, 'torrents', []) or [])} force={force}"
+                )
+                return
+            if not force and has_results and not source_scope_override:
+                print(f"[STREAM DEBUG] UI fetch coalesced key={fetch_key!r} cards={len(getattr(self, 'torrents', []) or [])}")
+                return
+        if same_stream_item and getattr(self, "_fetching_streams", False) and not force and getattr(self, "_active_stream_force", False):
+            print(f"[STREAM DEBUG] automatic fetch coalesced with active manual refresh key={fetch_key!r}")
+            return
+        self._last_fetch_key = fetch_key
+
+        self._fetching_streams = True
+        self._active_stream_force = bool(force)
+        self._background_fetch = bool(background)
+        if not background:
+            self._set_provider_spinner_active(True)
+            search_parts = [part for part in (provider_scope, source_scope.title() if source_scope else None) if part]
+            self._stream_loading_status = (
+                f"Searching {' '.join(search_parts)} streams..."
+                if search_parts else _("Searching streams...")
+            )
+            if hasattr(self, 'progress_label') and self.progress_label:
+                self.progress_label.set_text("Loading streams...")
+        
+        previous_streams = list(getattr(self, "torrents", []) or [])
+        self._stream_item_key = stream_item_key
+        if not same_stream_item:
+            self.current_t_list = []
+            self.torrents = []
+            self._last_torrents_hash = None
+            self._user_explicitly_selected_stream = False
+            from . import database
+            lookup_ids = []
+            for k in ("id", "imdb_id"):
+                v = self.movie_stub.get(k)
+                if v and str(v) not in lookup_ids:
+                    lookup_ids.append(str(v))
+            for a in self.movie_stub.get("alias_ids") or []:
+                if a and str(a) not in lookup_ids:
+                    lookup_ids.append(str(a))
+            cw_stream = database.get_working_stream(lookup_ids, sel_season, sel_episode) if lookup_ids else None
+            self.remembered_working_stream = cw_stream or getattr(self, "remembered_working_stream", None)
+            self.selected_torrent = self.remembered_working_stream
+            if hasattr(self, 'provider_dropdown'):
+                self._ignore_provider_signals = True
+                try:
+                    self.provider_dropdown.set_selected(0)
+                finally:
+                    self._ignore_provider_signals = False
+            while child := self.quality_button_box.get_first_child():
+                self.quality_button_box.remove(child)
+            self.update_quality_dropdown()
+        else:
+            # Keep the last good list visible while a same-item refresh runs.
+            self.render_streams_list()
+
+        self._fetch_gen = getattr(self, '_fetch_gen', 0) + 1
+        current_gen = self._fetch_gen
+        print(f"[STREAM DEBUG] UI fetch started generation={current_gen} key={fetch_key!r}")
+        series_title = movie_details.get("title") or self.movie_stub.get("title") or self.movie_stub.get("name")
+        ep_title = (selected_video.get("title") if selected_video else None) or (selected_video.get("name") if selected_video else None)
+        target_title = series_title or ep_title
+        catalog_title = (
+            movie_details.get("catalog_title")
+            or self.movie_stub.get("catalog_title")
+            or getattr(self, "catalog_title", None)
+        )
+        
+        if hasattr(self, 'stream_abort_event') and self.stream_abort_event:
+            self.stream_abort_event.set()
+        self.stream_abort_event = threading.Event()
+        current_abort_event = self.stream_abort_event
+        
+        batch_timer = [None]
+        latest_batch = [None]
+
+        def process_batch():
+            batch_timer[0] = None
+            if not latest_batch[0]:
+                return False
+            torrents, is_cached, is_complete = latest_batch[0]
+            if not self._is_current_details_page() or getattr(self, '_fetch_gen', 0) != current_gen:
+                print(f"[STREAM DEBUG] UI batch ignored generation={current_gen}: page changed or request became stale")
+                return False
+
+            if is_complete:
+                self._fetching_streams = False
+                self._active_stream_force = False
+                self._background_fetch = False
+                self._set_provider_spinner_active(False)
+                if not background and hasattr(self, 'progress_label') and self.progress_label:
+                    if not torrents: self.progress_label.set_text("No streams available.")
+                    else: self.progress_label.set_text("")
+                if not background and not torrents and provider_scope:
+                    # The selected provider returned nothing (disabled, cooling
+                    # down or simply empty). Fall back to all providers instead
+                    # of leaving an empty list that needs a manual reload.
+                    print(f"[STREAM DEBUG] provider produced no streams; falling back to All Providers provider={provider_scope!r}")
+                    self._pending_forced_stream_refresh = False
+                    GLib.idle_add(self._fallback_to_all_providers)
+                if (
+                    getattr(self, "_pending_forced_stream_refresh", False)
+                    and getattr(self, "_pending_forced_stream_item_key", None) == stream_item_key
+                ):
+                    self._pending_forced_stream_refresh = False
+                    def _run_queued_stream_refresh():
+                        if self._is_current_details_page() and getattr(self, "_stream_item_key", None) == stream_item_key:
+                            self.fetch_torrents_async(force=True)
+                        return False
+                    GLib.idle_add(_run_queued_stream_refresh)
+                elif getattr(self, "_pending_forced_stream_refresh", False):
+                    self._pending_forced_stream_refresh = False
+            elif is_cached:
+                if not background and hasattr(self, 'progress_label') and self.progress_label:
+                    self.progress_label.set_text("Loaded cached streams... (Updating)")
+
+            had_torrents = bool(getattr(self, "torrents", None))
+            new_streams = torrents or []
+            if background:
+                # A silent source refresh must never drop the cards already on
+                # screen when its own response only covers one category.
+                new_streams = _merge_stream_lists(previous_streams, new_streams)
+            self.torrents = new_streams
+            print(
+                f"[STREAM DEBUG] UI batch applied generation={current_gen} cards={len(self.torrents)} "
+                f"cached={is_cached} complete={is_complete} background={background}"
+            )
+            playback_trace(
+                "streams batch applied",
+                f"cards={len(self.torrents)} cached={is_cached} complete={is_complete}",
+            )
+            sel_prov_sig = None
+            if hasattr(self, "provider_dropdown"):
+                p_model = self.provider_dropdown.get_model()
+                p_idx = self.provider_dropdown.get_selected()
+                if p_model and p_idx != Gtk.INVALID_LIST_POSITION and p_idx < p_model.get_n_items():
+                    sel_prov_sig = p_model.get_string(p_idx)
+            streams_sig = (
+                tuple(_stream_identity(s) for s in new_streams),
+                tuple(tuple(s.get("addon_names") or ()) for s in new_streams if isinstance(s, dict)),
+                getattr(self, "source_idx", 0),
+                sel_prov_sig,
+                sel_season,
+                sel_episode,
+            )
+            if streams_sig != getattr(self, "_last_torrents_hash", None):
+                self._last_torrents_hash = streams_sig
+                self.update_quality_dropdown()
+            elif is_complete and not new_streams:
+                # Spinner was active while fetching; replace it with the empty state.
+                self.render_streams_list()
+
+            if is_complete or had_torrents != bool(self.torrents):
+                self.update_continue_btn()
+                self.update_sidebar_visibility()
+
+            if self.window and getattr(self.window, "stream_queue", None) is not None:
+                q_page = getattr(self.window, "stream_queue_details_page", None)
+                q_key = getattr(self.window, "stream_queue_item_key", None)
+                if (q_page is self or q_page is None) and (not q_key or q_key == stream_item_key):
+                    filtered_new = list(new_streams)
+                    if sel_season is not None and sel_episode is not None:
+                        from . import api
+                        filtered_new = [t for t in filtered_new if api.match_stream_to_episode(t, sel_season, sel_episode, ep_title) != api.MATCH_MISMATCH]
+                    else:
+                        m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
+                        if m_title:
+                            from . import api
+                            filtered_new = [t for t in filtered_new if api.match_stream_to_movie(t, target_title=m_title) != api.MATCH_MISMATCH]
+                    source_idx = getattr(self, 'source_idx', 0)
+                    if source_idx == 1:
+                        filtered_new = [t for t in filtered_new if is_direct_stream(t)]
+                    elif source_idx == 2:
+                        filtered_new = [t for t in filtered_new if is_torrent_stream(t)]
+                    self.window._extend_stream_queue(filtered_new)
+                    if is_complete and getattr(self.window, "_waiting_for_more_streams", False):
+                        if self.window.stream_queue_index >= len(self.window.stream_queue):
+                            self.window._cancel_stream_waiting_watchdog()
+                            self.window._waiting_for_more_streams = False
+                            self.window._handle_all_streams_exhausted()
+
+            if is_complete and not background:
+                self._refresh_other_source_in_background(stream_item_key)
+
+            pref_prov = getattr(self, 'preferred_direct_provider', None)
+            pref_q = getattr(self, 'user_selected_quality', None)
+
+            has_pref_stream = False
+            if pref_prov and pref_q:
+                has_pref_stream = any(
+                    t.get('is_http') and _stream_matches_provider(t, pref_prov) and _normalize_stream_quality(t) == pref_q
+                    for t in (self.torrents or [])
+                )
+            elif pref_prov:
+                has_pref_stream = any(
+                    t.get('is_http') and _stream_matches_provider(t, pref_prov)
+                    for t in (self.torrents or [])
+                )
+            elif pref_q:
+                has_pref_stream = any(
+                    _normalize_stream_quality(t) == pref_q
+                    for t in (self.torrents or [])
+                )
+
+            from . import api
+            active_bg = getattr(self, "active_binge_group", None) or (getattr(self.window, "active_binge_group", None) if self.window else None)
+            has_bg_stream = bool(active_bg and any(api.stream_matches_binge_group(t, active_bg) for t in (self.torrents or [])))
+            rem_ws = getattr(self, "remembered_working_stream", None)
+            has_rem_stream = bool(rem_ws and any(_streams_match(t, rem_ws) for t in (self.torrents or [])))
+
+            ready_for_auto_play = False
+            if self.torrents:
+                if has_rem_stream or has_bg_stream or has_pref_stream or is_complete or (not pref_prov and not pref_q and not active_bg and not rem_ws):
+                    ready_for_auto_play = True
+
+            if ready_for_auto_play and getattr(self, '_auto_play_on_streams_loaded', False):
+                self._auto_play_on_streams_loaded = False
+                playback_trace("auto-play triggered (streams ready)", f"cards={len(self.torrents)}")
+                GLib.idle_add(self.on_watch_clicked, None)
+            elif is_complete and not self.torrents and getattr(self, '_auto_play_on_streams_loaded', False):
+                self._auto_play_on_streams_loaded = False
+                if self.window:
+                    self.window.hide_player_loading()
+                    self.window._next_episode_transition_in_progress = False
+                if hasattr(self, 'progress_label') and self.progress_label:
+                    self.progress_label.set_text("No streams available.")
+            elif ready_for_auto_play and getattr(self, '_auto_play_next', False):
+                self._auto_play_next = False
+                GLib.idle_add(self.on_watch_clicked, None)
+            elif is_complete and not self.torrents and getattr(self, '_auto_play_next', False):
+                self._auto_play_next = False
+                if self.window:
+                    self.window.hide_player_loading()
+                    self.window._next_episode_transition_in_progress = False
+                if hasattr(self, 'progress_label') and self.progress_label:
+                    self.progress_label.set_text("No streams available.")
+            return False
+
+        def on_stream_batch(torrents, is_cached=False, is_complete=False):
+            if not self._is_current_details_page() or getattr(self, '_fetch_gen', 0) != current_gen:
+                print(
+                    f"[STREAM DEBUG] UI callback dropped generation={current_gen} "
+                    f"current_generation={getattr(self, '_fetch_gen', 0)} page_current={self._is_current_details_page()}"
+                )
+                return
+            print(
+                f"[STREAM DEBUG] UI callback received generation={current_gen} cards={len(torrents or [])} "
+                f"cached={is_cached} complete={is_complete}"
+            )
+            latest_batch[0] = (torrents, is_cached, is_complete)
+            if is_complete or is_cached or (torrents and not getattr(self, "torrents", None)):
+                if batch_timer[0]:
+                    GLib.source_remove(batch_timer[0])
+                    batch_timer[0] = None
+                process_batch()
+            elif not batch_timer[0]:
+                batch_timer[0] = GLib.timeout_add(300, process_batch)
+
+        if getattr(self, '_auto_play_next', False) or getattr(self, '_auto_play_on_streams_loaded', False):
+            def _fallback_autoplay_check():
+                if not self._is_current_details_page() or getattr(self, '_fetch_gen', 0) != current_gen:
+                    return False
+                if (getattr(self, '_auto_play_next', False) or getattr(self, '_auto_play_on_streams_loaded', False)) and getattr(self, 'torrents', None):
+                    self._auto_play_next = False
+                    self._auto_play_on_streams_loaded = False
+                    playback_trace("fallback auto-play after 2.5s wait", f"cards={len(self.torrents)}")
+                    GLib.idle_add(self.on_watch_clicked, None)
+                return False
+            GLib.timeout_add(2500, _fallback_autoplay_check)
+
+        def fetch():
+            playback_trace("stream fetch worker start", f"force={force} background={background}")
+            try:
+                if current_abort_event and current_abort_event.is_set():
+                    print(f"[STREAM DEBUG] worker not started generation={current_gen}: already cancelled")
+                    return
+                from . import api
+                print(f"[STREAM DEBUG] worker calling API generation={current_gen} id={item_id!r}")
+                api.get_torrents_streamed(
+                    item_id,
+                    req_media_type,
+                    sel_season,
+                    sel_episode,
+                    callback=lambda t, is_cached=False, is_complete=False: GLib.idle_add(on_stream_batch, t, is_cached, is_complete),
+                    title=target_title,
+                    abort_event=current_abort_event,
+                    ep_title=ep_title,
+                    force_refresh=force,
+                    provider_scope=provider_scope,
+                    source_scope=source_scope,
+                    known_tmdb_id=known_tmdb_id,
+                    expected_year=expected_year,
+                    catalog_title=catalog_title,
+                    custom_plugin_route_id=custom_plugin_route_id,
+                    catalog_plugin_id=catalog_plugin_id,
+                )
+                print(f"[STREAM DEBUG] worker API returned generation={current_gen}")
+            except RuntimeError as e:
+                if "shutdown" in str(e).lower() or "interpreter" in str(e).lower():
+                    return
+                raise
+            except Exception as e:
+                import traceback
+                print(f"[STREAM DEBUG] worker failed generation={current_gen}: {type(e).__name__}: {e}")
+                traceback.print_exc()
+                debug_log(f"Stream fetch error: {e}")
+                if not current_abort_event.is_set():
+                    fallback_streams = previous_streams if same_stream_item else []
+                    GLib.idle_add(on_stream_batch, fallback_streams, bool(fallback_streams), True)
+        threading.Thread(target=fetch, daemon=True).start()
+
+    def update_quality_dropdown(self):
+        while child := self.quality_button_box.get_first_child():
+            self.quality_button_box.remove(child)
+            
+        self.update_provider_dropdown_model()
+            
+        all_torrents = getattr(self, 'torrents', []) or []
+
+        # Check if trailer button needs activating from discovered stream addons (e.g. Streailer).
+        # Guard with _fetch_gen so stale stream batches can't corrupt a newly loaded page.
+        if not self.is_channel and not getattr(self, 'trailer_url', None) and all_torrents:
+            current_fetch_gen = getattr(self, '_fetch_gen', 0)
+            found_yt = None
+            for t in all_torrents:
+                if t.get("is_trailer") or any("trailer" in str(a).lower() or "streailer" in str(a).lower() for a in t.get("addon_names", [])):
+                    t_yt = t.get("ytId")
+                    t_url = t.get("url") or ""
+                    if t_yt:
+                        found_yt = t_yt
+                        break
+                    elif "youtube.com" in t_url.lower() or "youtu.be" in t_url.lower():
+                        found_yt = t_url
+                        break
+            if found_yt and getattr(self, '_fetch_gen', 0) == current_fetch_gen:
+                # Use _apply_trailer_url for race-safe connection management
+                self._apply_trailer_url(found_yt, self._details_fetch_id)
+
+        if not all_torrents:
+            self.current_t_list = []
+            self.selected_torrent = None
+            self.quality_row_box.set_visible(False)
+            if hasattr(self, 'row3_box'): self.row3_box.set_visible(False)
+            if hasattr(self, 'search_online_btn'):
+                self.search_online_btn.set_visible(True)
+                self.search_online_btn.add_css_class("suggested-action")
+            self.render_streams_list()
+            return
+
+        source_idx = getattr(self, 'source_idx', 0)
+        if source_idx == 1:
+            filtered_torrents = [t for t in all_torrents if is_direct_stream(t)]
+        elif source_idx == 2:
+            filtered_torrents = [t for t in all_torrents if is_torrent_stream(t)]
+        else:
+            filtered_torrents = list(all_torrents)
+
+        sel_prov_name = "All Providers"
+        if hasattr(self, 'provider_dropdown'):
+            model = self.provider_dropdown.get_model()
+            sel_idx = self.provider_dropdown.get_selected()
+            if model and sel_idx != Gtk.INVALID_LIST_POSITION and sel_idx < model.get_n_items():
+                sel_prov_name = model.get_string(sel_idx)
+
+        if sel_prov_name != "All Providers":
+            filtered_torrents = [t for t in filtered_torrents if _stream_matches_provider(t, sel_prov_name)]
+            provider_present = any(_stream_matches_provider(t, sel_prov_name) for t in all_torrents)
+            if not filtered_torrents and all_torrents and not provider_present and not getattr(self, '_fetching_streams', False):
+                # The selected provider produced nothing for this item at all
+                # (disabled, cooling down or not a source here). Drop the filter
+                # so available streams stay shown instead of blanking the list.
+                # An empty result caused only by the source filter keeps the
+                # provider selection, since switching it would add no streams.
+                print(f"[STREAM DEBUG] provider filter {sel_prov_name!r} matched no streams; resetting to All Providers")
+                self._ignore_provider_signals = True
+                try:
+                    self.provider_dropdown.set_selected(0)
+                finally:
+                    self._ignore_provider_signals = False
+                sel_prov_name = "All Providers"
+                if source_idx == 1:
+                    filtered_torrents = [t for t in all_torrents if is_direct_stream(t)]
+                elif source_idx == 2:
+                    filtered_torrents = [t for t in all_torrents if is_torrent_stream(t)]
+                else:
+                    filtered_torrents = list(all_torrents)
+
+        sel_s = getattr(self, 'selected_season', None) if self.media_type in ["series", "anime", "tv"] and not self.is_channel else None
+        sel_e = getattr(self, 'selected_episode', None) if self.media_type in ["series", "anime", "tv"] and not self.is_channel else None
+        sel_v = getattr(self, 'selected_video', None)
+        ep_t = (sel_v.get("title") or sel_v.get("name")) if isinstance(sel_v, dict) else None
+
+        if sel_s is not None and sel_e is not None:
+            from . import api
+            episode_torrents = [
+                t for t in filtered_torrents
+                if api.match_stream_to_episode(t, sel_s, sel_e, ep_t) != api.MATCH_MISMATCH
+            ]
+            if filtered_torrents and not episode_torrents:
+                # Loaded streams belong to a different episode; ask for the
+                # active one instead of leaving the sidebar empty.
+                sel_vid = sel_v.get("id") if isinstance(sel_v, dict) else None
+                expected_key = f"{sel_vid}_{sel_s}_{sel_e}" if sel_vid else None
+                if (
+                    expected_key
+                    and getattr(self, "_stream_item_key", None) != expected_key
+                    and not getattr(self, '_fetching_streams', False)
+                ):
+                    print(f"[STREAM DEBUG] streams loaded for another episode; refetching key={expected_key!r}")
+                    GLib.idle_add(self._refetch_for_selected_episode)
+            filtered_torrents = episode_torrents
+        else:
+            m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
+            if m_title:
+                from . import api
+                filtered_torrents = [
+                    t for t in filtered_torrents
+                    if api.match_stream_to_movie(t, target_title=m_title) != api.MATCH_MISMATCH
+                ]
+
+        if not filtered_torrents:
+            self.current_t_list = []
+            self.selected_torrent = None
+            self.quality_row_box.set_visible(True)
+            self.quality_button_box.set_visible(False)
+            if hasattr(self, 'row3_box'): self.row3_box.set_visible(True)
+            if sel_s is not None and sel_e is not None and getattr(self, '_fetching_streams', False):
+                empty_msg = f"Searching streams for S{sel_s}E{sel_e}..."
+            elif sel_s is not None and sel_e is not None:
+                empty_msg = _("No streams available for selected episode")
+            else:
+                empty_msg = "No streams available for selected source filter"
+            self.file_dropdown.set_model(Gtk.StringList.new([empty_msg]))
+            self.file_dropdown.set_selected(0)
+            self.render_streams_list()
+            return
+
+        self.quality_row_box.set_visible(True)
+        self.quality_button_box.set_visible(True)
+        if hasattr(self, 'row3_box'): self.row3_box.set_visible(True)
+        if hasattr(self, 'search_online_btn'):
+            self.search_online_btn.set_visible(True)
+            self.search_online_btn.remove_css_class("suggested-action")
+        
+        quality_groups = {"All": list(filtered_torrents), "4K": [], "1080p": [], "720p": [], "More": []}
+        for t in filtered_torrents:
+            q_norm = _normalize_stream_quality(t)
+            if q_norm in quality_groups and q_norm != "All":
+                quality_groups[q_norm].append(t)
+            else:
+                quality_groups["More"].append(t)
+            
+        self.quality_buttons = []
+        while child := self.quality_button_box.get_first_child():
+            self.quality_button_box.remove(child)
+
+        pref_prov = getattr(self, 'preferred_direct_provider', None)
+        rem_st = self._pinned_stream()
+
+        def _stream_sort_key_all(t):
+            return stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st)
+
+        for q_label in ["All", "4K", "1080p", "720p", "More"]:
+            if quality_groups[q_label]:
+                quality_groups[q_label].sort(key=_stream_sort_key_all, reverse=True)
+
+        def update_file_dropdown_ui(t_list):
+            if not t_list:
+                self.file_dropdown.set_model(Gtk.StringList.new(["No working streams"]))
+                self.selected_torrent = None
+                self.render_streams_list()
+                return
+            strings = []
+            for t in t_list:
+                addons_str = ", ".join(t.get("addon_names", []))
+                addons_suffix = f" [{addons_str}]" if addons_str else ""
+                
+                raw_title = t.get('stream_title', '').strip() or t.get('size', 'Unknown Size')
+                
+                ping_status = t.get('ping_status')
+                status_prefix = ""
+                if ping_status is True:
+                    status_prefix = "✅ "
+                elif ping_status is False:
+                    status_prefix = "⛔ "
+                    
+                lines = [line.strip() for line in raw_title.splitlines() if line.strip()]
+                seed_str = f" ({t.get('seeders', 0)} seeds)" if not t.get('is_http') and t.get('seeders', 0) > 0 else ""
+                suffix = f"{seed_str}{addons_suffix}"
+                
+                if lines:
+                    lines[0] = f"{status_prefix}{lines[0]}{suffix}"
+                    full_item_str = "\n".join(lines)
+                else:
+                    full_item_str = f"{status_prefix}{raw_title}{suffix}"
+                strings.append(full_item_str)
+            selected_idx = 0
+            curr_sel = getattr(self, 'selected_torrent', None) or getattr(self, 'remembered_working_stream', None)
+            if curr_sel:
+                from . import api
+                if sel_s is not None and sel_e is not None:
+                    if api.match_stream_to_episode(curr_sel, sel_s, sel_e, ep_t) == api.MATCH_MISMATCH:
+                        curr_sel = None
+                else:
+                    m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
+                    if m_title and api.match_stream_to_movie(curr_sel, target_title=m_title) == api.MATCH_MISMATCH:
+                        curr_sel = None
+            user_explicit = getattr(self, '_user_explicitly_selected_stream', False)
+            if curr_sel and t_list:
+                matched_idx = _find_stream_index_exact(curr_sel, t_list)
+                if matched_idx >= 0:
+                    selected_idx = matched_idx
+                else:
+                    selected_idx = 0
+            else:
+                selected_idx = 0
+                
+            self._programmatic_dropdown_switch = True
+            try:
+                self.file_dropdown.set_model(Gtk.StringList.new(strings))
+                self.file_dropdown.set_selected(selected_idx)
+                if t_list and selected_idx < len(t_list):
+                    self.selected_torrent = t_list[selected_idx]
+            finally:
+                self._programmatic_dropdown_switch = False
+            self.render_streams_list()
+            
+        def on_quality_btn_clicked(btn, t_list):
+            self.current_t_list = t_list
+            self._user_interacted_dropdown = False
+            update_file_dropdown_ui(t_list)
+            
+        saved_label = getattr(self, 'user_selected_quality', None)
+        if not saved_label and hasattr(self, 'window') and self.window:
+            saved_label = getattr(self.window, 'user_selected_quality', None)
+        if not saved_label:
+            from . import database
+            item_id = self.movie_stub.get("alias_ids") or self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
+            primary_id = item_id[0] if isinstance(item_id, list) else item_id
+            if primary_id:
+                saved_label = database.get_setting(f"preferred_quality_{primary_id}", None)
+            if not saved_label:
+                saved_label = database.get_setting("preferred_quality", None)
+        if saved_label:
+            saved_label = _normalize_stream_quality(saved_label)
+
+        target_btn = None
+        target_t_list = None
+        
+        base_order = ["All", "1080p", "720p", "4K", "More"]
+        btn_by_label = {}
+        
+        self._programmatic_quality_switch = True
+        try:
+            first_quality_btn = None
+            for q_label in base_order:
+                t_list = quality_groups[q_label]
+                if t_list:
+                    btn = Gtk.ToggleButton(label=q_label)
+                    btn.set_size_request(-1, 32)
+                    if first_quality_btn is None:
+                        first_quality_btn = btn
+                    else:
+                        btn.set_group(first_quality_btn)
+                    
+                    def make_click_cb(b, label, tl):
+                        def cb(*args):
+                            if b.get_active():
+                                is_prog = getattr(self, "_programmatic_quality_switch", False)
+                                self.user_selected_quality = label
+                                if hasattr(self, 'window') and self.window:
+                                    self.window.user_selected_quality = label
+                                if not is_prog:
+                                    from . import database
+                                    item_id = self.movie_stub.get("alias_ids") or self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
+                                    primary_id = item_id[0] if isinstance(item_id, list) else item_id
+                                    settings_updates = {"preferred_quality": label}
+                                    if primary_id:
+                                        settings_updates[f"preferred_quality_{primary_id}"] = label
+                                    database.set_settings_batch(settings_updates)
+                                on_quality_btn_clicked(b, tl)
+                        return cb
+                        
+                    btn.connect("toggled", make_click_cb(btn, q_label, t_list))
+                    self.quality_buttons.append(btn)
+                    self.quality_button_box.append(btn)
+                    btn_by_label[q_label] = (btn, t_list)
+
+            # Determine which quality button should be active:
+            user_choice = getattr(self, 'user_selected_quality', None)
+            if not user_choice and hasattr(self, 'window') and self.window:
+                user_choice = getattr(self.window, 'user_selected_quality', None)
+            if user_choice:
+                user_choice = _normalize_stream_quality(user_choice)
+
+            if user_choice and user_choice in btn_by_label:
+                target_btn, target_t_list = btn_by_label[user_choice]
+            elif source_idx == 0:
+                # "All" tab: default to "All" quality so all streams across all providers and resolutions are shown
+                if "All" in btn_by_label:
+                    target_btn, target_t_list = btn_by_label["All"]
+            elif saved_label and saved_label in btn_by_label:
+                target_btn, target_t_list = btn_by_label[saved_label]
+            elif "All" in btn_by_label:
+                target_btn, target_t_list = btn_by_label["All"]
+
+            # Fallback if still not chosen:
+            if not target_btn:
+                for q in ["All", "1080p", "720p", "4K", "More"]:
+                    if q in btn_by_label:
+                        target_btn, target_t_list = btn_by_label[q]
+                        break
+
+            # If remembered working stream exists, match it inside target_t_list for selection
+            if getattr(self, "remembered_working_stream", None) and target_t_list:
+                idx = _find_stream_index_exact(self.remembered_working_stream, target_t_list)
+                if idx >= 0:
+                    self.selected_torrent = target_t_list[idx]
+
+            if target_btn and target_t_list:
+                if not target_btn.get_active():
+                    target_btn.set_active(True)
+                else:
+                    on_quality_btn_clicked(target_btn, target_t_list)
+        finally:
+            self._programmatic_quality_switch = False
+
+    def on_watch_clicked(self, btn=None):
+        playback_trace_step("watch clicked", begin_source="watch clicked")
+        from . import database, api
+        if getattr(self, "_is_content_filtered", False) or (database.is_adult_content_hidden() and (api.is_adult_item(self.movie_stub) or api.is_adult_item(getattr(self, "movie_details", {})) or api.is_content_filtered(self.movie_stub) or api.is_content_filtered(getattr(self, "movie_details", {})))):
+            print("[SAFE SEARCH] Playback blocked for filtered content")
+            self._lockdown_filtered_content()
+            return
+        # Abort trailer and live check background work, but keep stream discovery running for failover
+        if hasattr(self, 'page_abort_event') and self.page_abort_event:
+            self.page_abort_event.set()
+        if hasattr(self, '_live_check_abort_event') and self._live_check_abort_event:
+            self._live_check_abort_event.set()
+        if hasattr(self, '_trailer_fast_abort') and self._trailer_fast_abort:
+            self._trailer_fast_abort.set()
+        if self.window and hasattr(self.window, "_cancel_all_background_fetching"):
+            self.window._cancel_all_background_fetching(cancel_streams=False)
+
+        ready_st = getattr(self, 'selected_torrent', None) or getattr(self, 'remembered_working_stream', None)
+        if ready_st and isinstance(ready_st, dict):
+            st_url = ready_st.get("url") or ready_st.get("magnet")
+            if st_url:
+                from . import api
+                st_saved = ready_st.get("saved_at") or ready_st.get("created_at") or ready_st.get("timestamp")
+                if api.is_provider_in_cooldown(st_url) or api.is_stream_url_expired(st_url, buffer_seconds=30, saved_at=st_saved):
+                    ready_st = None
+        # If streams have not populated yet and no stream is ready, wait for streams to populate and auto-play
+        if not getattr(self, 'torrents', None) and not ready_st:
+            media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+            self._auto_play_on_streams_loaded = True
+            if hasattr(self, 'progress_label') and self.progress_label:
+                self.progress_label.set_text(_("Loading streams to play..."))
+            if self.window:
+                self.window.show_player_loading(_("Loading streams to play..."), media_title)
+            playback_trace("waiting for streams (auto-play armed)")
+            if not getattr(self, '_fetching_streams', False):
+                self.fetch_torrents_async(force=False)
+
+            current_gen = getattr(self, '_fetch_gen', 0)
+            def _fallback_wait_check():
+                if not self._is_current_details_page() or getattr(self, '_fetch_gen', 0) != current_gen:
+                    return False
+                if getattr(self, '_auto_play_on_streams_loaded', False):
+                    if getattr(self, 'torrents', None):
+                        self._auto_play_on_streams_loaded = False
+                        playback_trace("fallback auto-play from wait check", f"cards={len(self.torrents)}")
+                        GLib.idle_add(self.on_watch_clicked, None)
+                    elif not getattr(self, '_fetching_streams', False):
+                        self._auto_play_on_streams_loaded = False
+                        if self.window:
+                            self.window.hide_player_loading()
+                            self.window._next_episode_transition_in_progress = False
+                        if hasattr(self, 'progress_label') and self.progress_label:
+                            self.progress_label.set_text(_("No streams available."))
+                return False
+            GLib.timeout_add(3000, _fallback_wait_check)
+            return
+
+        raw_t_list = getattr(self, 'current_t_list', []) or []
+        
+        sel_prov_name = "All Providers"
+        if hasattr(self, 'provider_dropdown'):
+            model = self.provider_dropdown.get_model()
+            sel_idx = self.provider_dropdown.get_selected()
+            if model and sel_idx != Gtk.INVALID_LIST_POSITION and sel_idx < model.get_n_items():
+                sel_prov_name = model.get_string(sel_idx)
+
+        if sel_prov_name != "All Providers":
+            raw_t_list = [t for t in raw_t_list if _stream_matches_provider(t, sel_prov_name)]
+
+        t_list = raw_t_list
+        source_idx = getattr(self, 'source_idx', 0)
+        if source_idx == 1:
+            t_list = [t for t in t_list if is_direct_stream(t)]
+        elif source_idx == 2:
+            t_list = [t for t in t_list if is_torrent_stream(t)]
+
+        sel_s = getattr(self, 'selected_season', None) if self.media_type in ["series", "anime", "tv"] and not self.is_channel else None
+        sel_e = getattr(self, 'selected_episode', None) if self.media_type in ["series", "anime", "tv"] and not self.is_channel else None
+        sel_v = getattr(self, 'selected_video', None)
+        ep_t = (sel_v.get("title") or sel_v.get("name")) if isinstance(sel_v, dict) else None
+
+        if sel_s is not None and sel_e is not None:
+            from . import api
+            t_list = [t for t in t_list if api.match_stream_to_episode(t, sel_s, sel_e, ep_t) != api.MATCH_MISMATCH]
+            raw_t_list = [t for t in raw_t_list if api.match_stream_to_episode(t, sel_s, sel_e, ep_t) != api.MATCH_MISMATCH]
+        else:
+            m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
+            if m_title:
+                from . import api
+                t_list = [t for t in t_list if api.match_stream_to_movie(t, target_title=m_title) != api.MATCH_MISMATCH]
+                raw_t_list = [t for t in raw_t_list if api.match_stream_to_movie(t, target_title=m_title) != api.MATCH_MISMATCH]
+
+        user_explicit = getattr(self, '_user_explicitly_selected_stream', False)
+        selected = getattr(self, 'selected_torrent', None)
+        if selected and not user_explicit:
+            from . import api
+            if sel_s is not None and sel_e is not None:
+                if api.match_stream_to_episode(selected, sel_s, sel_e, ep_t) == api.MATCH_MISMATCH:
+                    selected = None
+                    self.selected_torrent = None
+            else:
+                m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
+                if m_title and api.match_stream_to_movie(selected, target_title=m_title) == api.MATCH_MISMATCH:
+                    selected = None
+                    self.selected_torrent = None
+
+        is_all_providers = (source_idx == 0 and sel_prov_name == "All Providers")
+
+        if user_explicit and getattr(self, 'selected_torrent', None):
+            self.remembered_working_stream = self.selected_torrent
+        elif is_all_providers and not user_explicit:
+            pref_prov = getattr(self, 'preferred_direct_provider', None)
+            rem_st = getattr(self, 'remembered_working_stream', None)
+            sort_all_fn = lambda t: stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st)
+            if t_list:
+                t_list_sorted = sorted(t_list, key=sort_all_fn, reverse=True)
+                self.selected_torrent = t_list_sorted[0]
+            elif raw_t_list:
+                user_q = getattr(self, 'user_selected_quality', 'All')
+                if user_q and user_q != 'All':
+                    raw_matching = [t for t in raw_t_list if _normalize_stream_quality(t) == user_q]
+                    if raw_matching:
+                        raw_sorted = sorted(raw_matching, key=sort_all_fn, reverse=True)
+                        self.selected_torrent = raw_sorted[0]
+                    else:
+                        raw_sorted = sorted(raw_t_list, key=sort_all_fn, reverse=True)
+                        self.selected_torrent = raw_sorted[0]
+                else:
+                    raw_sorted = sorted(raw_t_list, key=sort_all_fn, reverse=True)
+                    self.selected_torrent = raw_sorted[0]
+            elif rem_st:
+                self.selected_torrent = rem_st
+            else:
+                self.selected_torrent = None
+        elif not user_explicit and t_list:
+            # Source/provider filtered view: follow the best-ranked stream too,
+            # instead of keeping whatever was auto-picked from an earlier batch.
+            pref_prov = getattr(self, 'preferred_direct_provider', None)
+            rem_st = getattr(self, 'remembered_working_stream', None)
+            self.selected_torrent = max(
+                t_list,
+                key=lambda t: stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st),
+            )
+        elif selected:
+            sel_ident = _stream_identity(selected)
+            exact_match = next((t for t in t_list if _stream_identity(t) == sel_ident), None) if sel_ident and sel_ident[0] != "object" else None
+            if exact_match:
+                self.selected_torrent = exact_match
+            elif any(_streams_match(selected, t) for t in t_list):
+                self.selected_torrent = next(t for t in t_list if _streams_match(selected, t))
+            else:
+                self.selected_torrent = selected
+        else:
+            working_stream = getattr(self, "remembered_working_stream", None)
+            if working_stream:
+                from . import api
+                if sel_s is not None and sel_e is not None:
+                    if api.match_stream_to_episode(working_stream, sel_s, sel_e, ep_t) == api.MATCH_MISMATCH:
+                        working_stream = None
+                        self.remembered_working_stream = None
+                else:
+                    m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
+                    if m_title and api.match_stream_to_movie(working_stream, target_title=m_title) == api.MATCH_MISMATCH:
+                        working_stream = None
+                        self.remembered_working_stream = None
+            if not working_stream:
+                from . import database
+                item_id = (
+                    getattr(self, "movie_details", {}).get("imdb_id")
+                    or getattr(self, "movie_details", {}).get("id")
+                    or self.movie_stub.get("imdb_id")
+                    or self.movie_stub.get("id")
+                )
+                season = getattr(self, "selected_season", None)
+                episode = getattr(self, "selected_episode", None)
+                working_stream = database.get_working_stream(item_id, season, episode)
+                if working_stream:
+                    self.remembered_working_stream = working_stream
+
+            if working_stream and isinstance(working_stream, dict) and any(_streams_match(working_stream, t) for t in t_list):
+                matching_items = [t for t in t_list if _streams_match(working_stream, t)]
+                self.selected_torrent = matching_items[0]
+            elif t_list:
+                active_bg = getattr(self, "active_binge_group", None) or (getattr(self.window, "active_binge_group", None) if self.window else None)
+                if not active_bg and self.movie_stub:
+                    from . import database
+                    m_id = self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
+                    if m_id:
+                        active_bg = database.get_setting(f"active_binge_group_{m_id}", None)
+
+                from . import api
+                bg_matches = [t for t in t_list if api.stream_matches_binge_group(t, active_bg)] if active_bg else []
+                if bg_matches:
+                    self.selected_torrent = bg_matches[0]
+                else:
+                    pref_prov = getattr(self, 'preferred_direct_provider', None)
+                    pref_matches = [t for t in t_list if t.get('is_http') and _stream_matches_provider(t, pref_prov)] if pref_prov else []
+                    if not pref_matches:
+                        gen_prov = getattr(self, 'preferred_provider', None)
+                        if gen_prov:
+                            pref_matches = [t for t in t_list if _stream_matches_provider(t, gen_prov)]
+                    if pref_matches:
+                        self.selected_torrent = pref_matches[0]
+                    else:
+                        self.selected_torrent = t_list[0]
+            elif raw_t_list and source_idx == 0:
+                pref_prov = getattr(self, 'preferred_direct_provider', None)
+                pref_matches = [t for t in raw_t_list if t.get('is_http') and _stream_matches_provider(t, pref_prov)] if pref_prov else []
+                if not pref_matches:
+                    gen_prov = getattr(self, 'preferred_provider', None)
+                    if gen_prov:
+                        pref_matches = [t for t in raw_t_list if _stream_matches_provider(t, gen_prov)]
+                if pref_matches:
+                    self.selected_torrent = pref_matches[0]
+                else:
+                    self.selected_torrent = raw_t_list[0]
+            elif ready_st:
+                self.selected_torrent = ready_st
+            else:
+                if not getattr(self, 'torrents', None):
+                    media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+                    self._auto_play_on_streams_loaded = True
+                    if hasattr(self, 'progress_label') and self.progress_label:
+                        self.progress_label.set_text("Loading streams to play...")
+                    if self.window:
+                        self.window.show_player_loading("Loading streams to play...", media_title)
+                    playback_trace("waiting for streams (auto-play armed)")
+                    return
+                else:
+                    if self.window and hasattr(self.window, '_show_toast'):
+                        self.window._show_toast("No streams match active filter.")
+                    return
+
+        if not getattr(self, 'selected_torrent', None):
+            if getattr(self, '_fetching_streams', False):
+                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+                self._auto_play_on_streams_loaded = True
+                if hasattr(self, 'progress_label') and self.progress_label:
+                    self.progress_label.set_text(_("Loading streams to play..."))
+                if self.window:
+                    self.window.show_player_loading(_("Loading streams to play..."), media_title)
+                return
+            if self.window:
+                self.window.hide_player_loading()
+                if hasattr(self.window, '_show_toast'):
+                    self.window._show_toast(_("No playable stream available."))
+            return
+
+        playback_trace("stream chosen", str(self.selected_torrent.get("title") or self.selected_torrent.get("name") or "")[:80])
+
+        # Remember the stream and playback preferences without making the Play
+        # click wait for several fsync-backed JSON database writes.
+        from . import database
+        primary_id = (
+            getattr(self, "movie_details", {}).get("imdb_id")
+            or getattr(self, "movie_details", {}).get("id")
+            or self.movie_stub.get("imdb_id")
+            or self.movie_stub.get("id")
+        )
+        self.remembered_working_stream = self.selected_torrent
+        stream_snapshot = dict(self.selected_torrent)
+        stream_season = getattr(self, "selected_season", None)
+        stream_episode = getattr(self, "selected_episode", None)
+        prefs_to_save = []
+
+        # Remember stream provider for subsequent episodes
+        selected_bg = self.selected_torrent.get("binge_group") or (self.selected_torrent.get("behaviorHints") or {}).get("bingeGroup")
+        if selected_bg and selected_bg != "trailer":
+            self.active_binge_group = selected_bg
+            if self.window:
+                self.window.active_binge_group = selected_bg
+            if primary_id:
+                prefs_to_save.append((f"active_binge_group_{primary_id}", selected_bg))
+
+        addon_names = self.selected_torrent.get("addon_names", [])
+        prov = addon_names[0] if addon_names else self.selected_torrent.get("addon_name")
+        if prov:
+            if self.selected_torrent.get("is_http"):
+                self.preferred_direct_provider = prov
+                if self.window:
+                    self.window.preferred_direct_provider = prov
+                if primary_id:
+                    prefs_to_save.append((f"preferred_direct_provider_{primary_id}", prov))
+                prefs_to_save.append(("last_direct_provider", prov))
+            if self.window:
+                self.window.preferred_provider = prov
+            self.preferred_provider = prov
+            if primary_id:
+                prefs_to_save.append((f"preferred_provider_{primary_id}", prov))
+            prefs_to_save.append(("last_provider", prov))
+
+        # Remember quality for subsequent episodes
+        chosen_q = _normalize_stream_quality(self.selected_torrent) or getattr(self, 'user_selected_quality', None)
+        if chosen_q:
+            self.user_selected_quality = chosen_q
+            if self.window:
+                self.window.user_selected_quality = chosen_q
+            if primary_id:
+                prefs_to_save.append((f"preferred_quality_{primary_id}", chosen_q))
+            prefs_to_save.append(("preferred_quality", chosen_q))
+
+        def _persist_playback_preferences():
+            database.save_playback_preferences(
+                primary_id,
+                stream_season,
+                stream_episode,
+                stream_snapshot,
+                dict(prefs_to_save),
+            )
+
+        threading.Thread(
+            target=_persist_playback_preferences,
+            daemon=True,
+            name="PlaybackPreferenceSave",
+        ).start()
+
+        media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+        if self.media_type in ["series", "anime", "tv"] and not self.is_channel and getattr(self, "selected_season", None) is not None:
+            try:
+                s_int = int(self.selected_season)
+                e_int = int(self.selected_episode)
+                media_title = f"{media_title} (S{s_int:02d}E{e_int:02d})"
+            except (ValueError, TypeError):
+                media_title = f"{media_title} (S{self.selected_season}E{self.selected_episode})"
+            
+        is_direct = is_direct_stream(self.selected_torrent)
+        if self.selected_torrent.get("is_external") or (self.selected_torrent.get("url") and any(d in str(self.selected_torrent.get("url")).lower() for d in ["vidfast.pro", "vidfast.vc", "vidsrc.", "embed"])):
+            if self.window:
+                self.window._show_toast(_("Web page streams cannot be played."))
+            return
+
+        all_matching = getattr(self, 'torrents', []) or []
+        if sel_prov_name != "All Providers":
+            all_matching = [t for t in all_matching if _stream_matches_provider(t, sel_prov_name)]
+        if source_idx == 1:
+            all_matching = [t for t in all_matching if is_direct_stream(t)]
+        elif source_idx == 2:
+            all_matching = [t for t in all_matching if is_torrent_stream(t)]
+        elif is_direct:
+            all_matching = [t for t in all_matching if is_direct_stream(t)]
+        else:
+            all_matching = [t for t in all_matching if is_torrent_stream(t)]
+
+        # Direct streams must ONLY fail over to direct streams; torrents to torrents
+        if is_direct:
+            cand_pool = [t for t in (t_list + all_matching) if is_direct_stream(t)]
+        else:
+            cand_pool = [t for t in (t_list + all_matching) if is_torrent_stream(t)]
+
+        pref_prov = getattr(self, 'preferred_direct_provider', None)
+        pref_q = getattr(self, 'user_selected_quality', None)
+
+        active_bg = getattr(self, "active_binge_group", None) or (getattr(self.window, "active_binge_group", None) if self.window else None)
+
+        def _queue_sort_priority(t):
+            t_http = bool(t.get("is_http"))
+            t_q = _normalize_stream_quality(t)
+            from . import api
+            is_yt = 1 if is_youtube_stream(t) else 0
+            same_bg = 1 if (active_bg and api.stream_matches_binge_group(t, active_bg)) else 0
+            same_q = 1 if (pref_q and t_q == pref_q) else 0
+            same_prov = 1 if (t_http and pref_prov and _stream_matches_provider(t, pref_prov)) else 0
+
+            if t_http:
+                if same_bg and same_q:
+                    tier = -2
+                elif same_bg:
+                    tier = -1
+                elif same_prov and same_q:
+                    tier = 0
+                elif same_prov:
+                    tier = 1
+                elif same_q:
+                    tier = 2
+                else:
+                    tier = 3
+                return (is_yt, tier, -int(t.get("ping_status") is True), -float(t.get("size_gb") or 0.0))
+            else:
+                seeds = int(t.get("seeders") or 0)
+                if same_bg:
+                    tier = 2
+                elif seeds > 0:
+                    tier = 4 if same_q else 5
+                else:
+                    tier = 8 if same_q else 9
+                return (is_yt, tier, -seeds, -float(t.get("size_gb") or 0.0))
+
+        sel_ident = _stream_identity(self.selected_torrent)
+        candidates = []
+        seen_identities = {sel_ident} if sel_ident and sel_ident[0] != "object" else set()
+        from . import api
+        for t in cand_pool:
+            t_ident = _stream_identity(t)
+            if t_ident and t_ident[0] != "object":
+                if t_ident in seen_identities:
+                    continue
+                seen_identities.add(t_ident)
+            elif _streams_match(t, self.selected_torrent) or any(_streams_match(t, c) for c in candidates):
+                continue
+            if sel_s is not None and sel_e is not None:
+                if api.match_stream_to_episode(t, sel_s, sel_e, ep_t) == api.MATCH_MISMATCH:
+                    continue
+            else:
+                m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name") or media_title
+                if m_title and api.match_stream_to_movie(t, target_title=m_title) == api.MATCH_MISMATCH:
+                    continue
+            candidates.append(t)
+
+        if is_direct or pref_prov or pref_q:
+            candidates.sort(key=_queue_sort_priority)
+
+        queue = [self.selected_torrent] + candidates
+        init_idx = 0
+
+        # Subtitle fetching is handled by play_stream_with_failover — do NOT call it here too
+        if self.window and hasattr(self.window, 'play_stream_with_failover'):
+            imdb_id = (
+                getattr(self, "movie_details", {}).get("imdb_id")
+                or getattr(self, "movie_details", {}).get("id")
+                or self.movie_stub.get("imdb_id")
+                or self.movie_stub.get("id")
+            )
+            req_media_type = self.media_type
+            if self.is_collection or str(imdb_id).startswith("ctmdb.") or self.is_channel:
+                sel_v = getattr(self, 'selected_video', None)
+                if sel_v and isinstance(sel_v, dict) and sel_v.get("id"):
+                    imdb_id = sel_v.get("id")
+                    if not self.is_channel:
+                        req_media_type = "movie"
+                    v_title = sel_v.get("title") or sel_v.get("name")
+                    if v_title:
+                        media_title = v_title
+            stream_subs = self.selected_torrent.get("subtitles") if hasattr(self, "selected_torrent") and isinstance(self.selected_torrent, dict) else None
+            playback_trace("failover queue ready", f"{len(queue)} streams")
+            self.window.play_stream_with_failover(
+                queue,
+                initial_index=init_idx,
+                title=media_title,
+                previous_page="details",
+                season=getattr(self, "selected_season", None),
+                episode=getattr(self, "selected_episode", None),
+                imdb_id=imdb_id,
+                media_type=req_media_type,
+                stream_subtitles=stream_subs
+            )
+        else:
+            torrent = self.selected_torrent
+            magnet = torrent.get("url") or torrent.get("magnet")
+            sources = torrent.get("sources") if isinstance(torrent, dict) else None
+            if not magnet and torrent.get("hash"):
+                from . import api
+                t_name = torrent.get("stream_title") or torrent.get("filename") or torrent.get("name") or torrent.get("title") or self.movie_stub.get("title", "")
+                magnet = api.build_magnet(torrent.get("hash"), t_name, sources=sources)
+            elif magnet and sources:
+                from . import api
+                magnet = api.add_trackers_to_magnet(magnet, sources=sources)
+            file_index = torrent.get("file_index")
+            self._start_streaming(magnet, file_index)
+
+    def _download_stream_item(self, torrent):
+        if not torrent: return
+        if hasattr(self, 'stream_abort_event') and self.stream_abort_event:
+            self.stream_abort_event.set()
+        self._fetching_streams = False
+        if hasattr(self, '_set_provider_spinner_active'):
+            try: self._set_provider_spinner_active(False)
+            except Exception: pass
+        if self.window and hasattr(self.window, "_cancel_all_background_fetching"):
+            self.window._cancel_all_background_fetching()
+
+        url = torrent.get("url") or torrent.get("magnet")
+        sources = torrent.get("sources") if isinstance(torrent, dict) else None
+        if not url and torrent.get("hash"):
+            from . import api
+            t_name = torrent.get("stream_title") or torrent.get("filename") or torrent.get("name") or torrent.get("title") or self.movie_stub.get("title", "")
+            url = api.build_magnet(torrent.get("hash"), t_name, sources=sources)
+        elif url and sources:
+            from . import api
+            url = api.add_trackers_to_magnet(url, sources=sources)
+            
+        if not url:
+            return
+
+        media_title = (
+            getattr(self, "movie_details", {}).get("title")
+            or self.movie_stub.get("title")
+            or self.movie_stub.get("name")
+            or "video"
+        )
+        season = getattr(self, "selected_season", None)
+        if season is None:
+            season = self.movie_stub.get("season")
+        episode = getattr(self, "selected_episode", None)
+        if episode is None:
+            episode = self.movie_stub.get("episode")
+
+        if season is not None and episode is not None:
+            try:
+                clean_title = f"{media_title} S{int(season):02d}E{int(episode):02d}"
+            except (ValueError, TypeError):
+                clean_title = f"{media_title} S{season}E{episode}"
+        else:
+            clean_title = media_title
+
+        from . import api
+        headers = api.extract_stream_headers(torrent, url=url)
+        bh = torrent.get("behaviorHints", {}) if isinstance(torrent, dict) else {}
+        is_direct_http = torrent.get("is_http") or (isinstance(url, str) and url.startswith(("http://", "https://")))
+        is_external = bool(
+            torrent.get("is_external")
+            or torrent.get("externalUrl")
+            or (isinstance(url, str) and any(d in url.lower() for d in ["vidfast.pro", "vidfast.vc", "vidsrc.", "embed"]))
+        )
+
+        if is_direct_http and not is_external:
+            from . import http_downloader
+            item_id = self.movie_stub.get("id") or self.movie_stub.get("imdb_id") if hasattr(self, "movie_stub") and isinstance(self.movie_stub, dict) else None
+            http_downloader.start_http_download(
+                url,
+                torrent=torrent,
+                headers=headers,
+                clean_title=clean_title,
+                item_id=item_id,
+                media_type=self.media_type,
+                season=season,
+                episode=episode,
+                window=self.window if hasattr(self, "window") else self,
+            )
+            return
+
+        if is_external:
+            if self.window and hasattr(self.window, "_show_toast"):
+                self.window._show_toast(_("Web page streams cannot be downloaded."))
+            return
+
+        # Handle torrent streams via PopcornBox's background torrent downloader
+        from .libtorrent_stream import info_hash_from_magnet
+        from . import player, database
+
+        info_hash = info_hash_from_magnet(url) if url else None
+        if info_hash:
+            file_index = torrent.get("file_index")
+            item_id = self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
+            media_type = self.media_type
+            t_name = clean_title or torrent.get("stream_title") or torrent.get("name") or "Torrent Download"
+
+            database.add_download(info_hash, t_name, url, file_index, item_id, media_type, season, episode)
+            player.download_magnet_background(url, file_index, item_id, media_type, season, episode)
+            if self.window and hasattr(self.window, "_show_toast"):
+                self.window._show_toast(_(f"Downloading {t_name} in background..."), timeout=6)
+            elif hasattr(self, 'progress_label') and self.progress_label:
+                self.progress_label.set_text(f"Downloading {t_name} in background...")
+            return
+
+        try:
+            open_uri(url, self.window)
+        except Exception as e:
+            print("Open URL error:", e)
+        if hasattr(self, 'progress_label') and self.progress_label:
+            self.progress_label.set_text("Opening stream URL...")
+
+    def _download_http_stream(self, url, torrent, headers, clean_title=None):
+        """Download a direct HTTP stream to the sandboxed downloads area."""
+        from . import http_downloader
+        item_id = self.movie_stub.get("id") or self.movie_stub.get("imdb_id") if hasattr(self, "movie_stub") and isinstance(self.movie_stub, dict) else None
+        media_type = getattr(self, "media_type", None)
+        season = getattr(self, "selected_season", None)
+        episode = getattr(self, "selected_episode", None)
+        return http_downloader.start_http_download(
+            url,
+            torrent=torrent,
+            headers=headers,
+            clean_title=clean_title,
+            item_id=item_id,
+            media_type=media_type,
+            season=season,
+            episode=episode,
+            window=self.window if hasattr(self, "window") else self,
+        )
+
+    def _copy_stream_url(self, torrent):
+        if not torrent: return
+        url = torrent.get("url") or torrent.get("magnet")
+        sources = torrent.get("sources") if isinstance(torrent, dict) else None
+        if not url and torrent.get("hash"):
+            from . import api
+            t_name = torrent.get("stream_title") or torrent.get("filename") or torrent.get("name") or torrent.get("title") or self.movie_stub.get("title", "")
+            url = api.build_magnet(torrent.get("hash"), t_name, sources=sources)
+        elif url and sources:
+            from . import api
+            url = api.add_trackers_to_magnet(url, sources=sources)
+            
+        if url:
+            try:
+                display = Gdk.Display.get_default()
+                clipboard = display.get_clipboard()
+                clipboard.set(url)
+                
+                toast = Adw.Toast.new("Stream URL copied to clipboard")
+                toast.set_timeout(2)
+                if hasattr(self.window, 'toast_overlay'):
+                    self.window.toast_overlay.add_toast(toast)
+                elif hasattr(self, 'toast_overlay'):
+                    self.toast_overlay.add_toast(toast)
+            except Exception as e:
+                print("Copy stream URL error:", e)
+
+    def on_download_clicked(self, btn=None):
+        t_list = getattr(self, 'current_t_list', []) or []
+        if not getattr(self, 'selected_torrent', None):
+            if t_list:
+                self.selected_torrent = t_list[0]
+            else:
+                if hasattr(self, 'progress_label') and self.progress_label:
+                    self.progress_label.set_text("Please select a stream first.")
+                return
+
+        self._download_stream_item(self.selected_torrent)
+
+    def _start_streaming(self, magnet, file_index):
+        if not magnet: return
+        playback_trace_step("streaming selected stream", begin_source="stream row click")
+        if hasattr(self, 'stream_abort_event') and self.stream_abort_event:
+            self.stream_abort_event.set()
+        self._fetching_streams = False
+        if hasattr(self, '_set_provider_spinner_active'):
+            try: self._set_provider_spinner_active(False)
+            except Exception: pass
+        if self.window and hasattr(self.window, "_cancel_all_background_fetching"):
+            self.window._cancel_all_background_fetching()
+        
+        media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+        if self.media_type in ["series", "anime", "tv"] and not self.is_channel and getattr(self, "selected_season", None) is not None:
+            try:
+                s_int = int(self.selected_season)
+                e_int = int(self.selected_episode)
+                media_title = f"{media_title} (S{s_int:02d}E{e_int:02d})"
+            except (ValueError, TypeError):
+                media_title = f"{media_title} (S{self.selected_season}E{self.selected_episode})"
+            
+        from . import database
+        primary_id = (
+            getattr(self, "movie_details", {}).get("imdb_id")
+            or getattr(self, "movie_details", {}).get("id")
+            or self.movie_stub.get("imdb_id")
+            or self.movie_stub.get("id")
+        )
+        season = getattr(self, "selected_season", None)
+        episode = getattr(self, "selected_episode", None)
+        st_obj = dict(self.selected_torrent) if getattr(self, "selected_torrent", None) else {
+            "magnet": magnet,
+            "url": magnet,
+            "file_index": file_index,
+            "title": media_title,
+            "stream_title": media_title,
+        }
+        # Check if the stream is a trailer (from Streailer, YouTube, or labeled as trailer)
+        is_trailer = False
+        if st_obj:
+            if st_obj.get("ytId") or st_obj.get("behaviorHints", {}).get("bingeGroup") == "trailer":
+                is_trailer = True
+            if any("trailer" in str(a).lower() or "streailer" in str(a).lower() for a in st_obj.get("addon_names", [])):
+                is_trailer = True
+            if any(k in str(st_obj.get("title", "")).lower() or k in str(st_obj.get("name", "")).lower() or k in str(st_obj.get("stream_title", "")).lower() for k in ["🎬 trailer", "trailer"]):
+                is_trailer = True
+            if "youtube.com" in str(magnet).lower() or "youtu.be" in str(magnet).lower():
+                is_trailer = True
+
+        if not is_trailer:
+            database.save_working_stream(primary_id, season, episode, st_obj)
+            playback_trace("saved working stream (sync)")
+            self.remembered_working_stream = st_obj
+
+            if self.window:
+                import time
+                details = getattr(self, "movie_details", {}) or {}
+                cover = details.get("medium_cover_image") or self.movie_stub.get("medium_cover_image") or details.get("poster") or self.movie_stub.get("poster")
+                self.window._current_playing_item = {
+                    "id": primary_id,
+                    "imdb_id": primary_id,
+                    "title": media_title,
+                    "type": self.media_type,
+                    "medium_cover_image": cover,
+                    "season": season,
+                    "episode": episode,
+                    "magnet": magnet,
+                    "file_index": file_index,
+                    "stream_title": media_title,
+                    "last_watched": int(time.time()),
+                    "progress": 0.01,
+                    "position": 0.0,
+                    "selected_torrent": st_obj,
+                    "is_trailer": False,
+                }
+                # Clicking a stream row starts that title from the beginning;
+                # do not carry a resume point from an earlier request.
+                self.window._pending_seek_position = None
+                self.window._request_seek_position = None
+                self.window._stream_media_started = False
+                database.save_continue_watching(self.window._current_playing_item)
+                playback_trace("saved continue watching (sync)")
+                self.update_continue_btn()
+        elif self.window:
+            self.window._current_playing_item = {
+                "is_trailer": True,
+                "title": media_title,
+            }
+
+        if magnet and any(d in magnet.lower() for d in ["vidfast.pro", "vidfast.vc", "vidsrc.", "embed"]):
+            if self.window:
+                self.window.hide_player_loading()
+                self.window._show_toast(_("Web page streams cannot be played."))
+            return
+
+        if not (magnet.startswith("http://") or magnet.startswith("https://")):
+            from . import api
+            from .libtorrent_stream import info_hash_from_magnet
+            hash_val = (self.selected_torrent.get("hash") or self.selected_torrent.get("infoHash")) if isinstance(getattr(self, "selected_torrent", None), dict) else None
+            if not hash_val:
+                hash_val = info_hash_from_magnet(magnet)
+            sources = self.selected_torrent.get("sources") if isinstance(getattr(self, "selected_torrent", None), dict) else None
+            if not magnet and hash_val:
+                t_name = self.selected_torrent.get("filename") or self.selected_torrent.get("stream_title") or self.selected_torrent.get("name") or self.selected_torrent.get("title") or media_title or ""
+                magnet = api.build_magnet(hash_val, t_name, sources=sources)
+            elif magnet and sources:
+                magnet = api.add_trackers_to_magnet(magnet, sources=sources)
+
+        if magnet.startswith("http://") or magnet.startswith("https://"):
+            if self.window:
+                self.window.show_player_loading("Opening direct stream...", media_title)
+                imdb_id = (
+                    getattr(self, "movie_details", {}).get("imdb_id")
+                    or getattr(self, "movie_details", {}).get("id")
+                    or self.movie_stub.get("imdb_id")
+                    or self.movie_stub.get("id")
+                )
+                season = getattr(self, "selected_season", None)
+                episode = getattr(self, "selected_episode", None)
+                stream_subs = self.selected_torrent.get("subtitles") if hasattr(self, "selected_torrent") and isinstance(self.selected_torrent, dict) else None
+
+                if not is_trailer and hasattr(self.window, "play_stream_with_failover"):
+                    queue = [self.selected_torrent]
+                    cand_pool = getattr(self, "torrent_list", []) or []
+                    candidates = []
+                    from . import api
+                    m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or media_title
+                    for t in cand_pool:
+                        if t == self.selected_torrent or not t.get("is_http"):
+                            continue
+                        if season is not None and episode is not None:
+                            if api.match_stream_to_episode(t, season, episode) == api.MATCH_MISMATCH:
+                                continue
+                        else:
+                            if m_title and api.match_stream_to_movie(t, target_title=m_title) == api.MATCH_MISMATCH:
+                                continue
+                        candidates.append(t)
+                    queue.extend(candidates)
+                    self.window.play_stream_with_failover(
+                        queue,
+                        initial_index=0,
+                        title=media_title,
+                        previous_page="details",
+                        season=season,
+                        episode=episode,
+                        imdb_id=imdb_id,
+                        media_type=self.media_type,
+                        stream_subtitles=stream_subs
+                    )
+                else:
+                    if hasattr(self.window, "_pending_subtitle_request") or hasattr(self.window, "fetch_and_add_subtitles"):
+                        self.window._pending_subtitle_request = {
+                            "imdb_id": imdb_id,
+                            "media_type": self.media_type,
+                            "season": season,
+                            "episode": episode,
+                            "stream_subtitles": stream_subs,
+                            "stream_title": media_title,
+                        }
+                        self.window._subtitles_configured_for_file = False
+                    from . import api
+                    headers = api.extract_stream_headers(self.selected_torrent, url=magnet)
+                    self.window._play_stream(magnet, media_title, headers=headers)
+        else:
+            from . import player
+            if self.window:
+                self.window.show_player_loading("Fetching metadata...", media_title)
+                stream_subs = self.selected_torrent.get("subtitles") if hasattr(self, "selected_torrent") and isinstance(self.selected_torrent, dict) else None
+                self.window._pending_subtitle_request = {
+                    "imdb_id": self.movie_stub.get("id"),
+                    "media_type": self.media_type,
+                    "season": getattr(self, "selected_season", None),
+                    "episode": getattr(self, "selected_episode", None),
+                    "stream_subtitles": stream_subs,
+                    "stream_title": media_title,
+                }
+                self.window._subtitles_configured_for_file = False
+                
+            def progress_callback(stats):
+                url = stats.get("url") if isinstance(stats, dict) else None
+                if url and self.window:
+                    display_title = media_title
+                    if isinstance(stats, dict) and stats.get("filePath"):
+                        import os
+                        display_title = os.path.basename(stats.get("filePath"))
+                    if getattr(self.window, "_current_playing_item", None):
+                        self.window._current_playing_item["stream_url"] = url
+                    self.window._play_stream(url, display_title)
+                    GLib.idle_add(self.update_continue_btn)
+                elif isinstance(stats, dict):
+                    status_msg = stats.get("status", "Buffering...")
+                    if hasattr(self, 'progress_label') and self.progress_label:
+                        self.progress_label.set_text(status_msg)
+                        
+                    if self.window:
+                        full_text = self.window.format_stream_stats(stats)
+                        self.window.update_player_loading(full_text)
+                        
+            player.play_magnet(
+                magnet,
+                progress_callback=progress_callback,
+                file_index=file_index,
+                item_id=self.movie_stub.get("id"),
+                media_type=self.media_type,
+                season=getattr(self, "selected_season", None),
+                episode=getattr(self, "selected_episode", None)
+            )

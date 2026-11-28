@@ -1,0 +1,601 @@
+# window_common.py
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Constants, stream-ranking helpers, the horizontal carousel wrapper and GL entry points shared by the main window modules."""
+
+import gi
+import ctypes
+from .utils import (
+    logger,
+)
+from . import api
+gi.require_version("Adw", "1")
+gi.require_version("Gio", "2.0")
+gi.require_version("Gdk", "4.0")
+gi.require_version("GLib", "2.0")
+gi.require_version("Gtk", "4.0")
+gi.require_version("GObject", "2.0")
+from gi.repository import GLib, Gtk
+
+
+DISCOVER_ROW_CARD_LIMIT = 30
+MAX_ADDON_SEARCH_PAGES = 500
+
+STREAM_LOADING_TIMEOUT_SECONDS = 20
+# Torrents must find peers before any bytes arrive, so metadata discovery
+# routinely outlasts the HTTP-oriented 20s window.
+TORRENT_LOADING_TIMEOUT_SECONDS = 180
+
+# Resuming only a few seconds in skips the intro, and since the position is
+# saved every few seconds an aborted start makes the next attempt resume even
+# later. Only a substantive position is worth resuming from.
+RESUME_MIN_POSITION_SECONDS = 10
+
+HOME_ALLOWED_MEDIA_TYPES = {
+    "movie", "movies", "film", "films",
+    "series", "tvshow", "tv_series", "tvshows",
+    "anime",
+}
+
+HOME_EXCLUDED_MEDIA_TYPES = {
+    "tv", "channel", "channels", "tvchannel", "tvchannels",
+    "live", "livetv", "iptv",
+    "music", "radio", "radios", "podcast", "podcasts", "audio",
+}
+
+def sanitize_stream_url(url):
+    """Sanitize HTTP/HTTPS stream URLs by percent-encoding spaces, brackets and control characters in path."""
+    if not url or not isinstance(url, str):
+        return url
+    if not url.startswith(("http://", "https://")):
+        return url
+    try:
+        import urllib.parse
+        parts = urllib.parse.urlsplit(url)
+        clean_path = urllib.parse.unquote(parts.path)
+        quoted_path = urllib.parse.quote(clean_path, safe="/:@&=+$,;~*()!'")
+        clean_query = parts.query.replace(" ", "%20") if parts.query else ""
+        return urllib.parse.urlunsplit((parts.scheme, parts.netloc, quoted_path, clean_query, parts.fragment))
+    except Exception:
+        return url.replace(" ", "%20")
+
+def _streams_match(s1, s2):
+    return api.streams_match(s1, s2)
+
+def _stream_identity(stream):
+    if not isinstance(stream, dict):
+        return None
+    link = stream.get("url") or stream.get("magnet")
+    if link:
+        import urllib.parse
+        norm_link = urllib.parse.unquote(str(link)).strip().rstrip("/")
+        return ("link", norm_link)
+    hash_value = stream.get("hash") or stream.get("infoHash")
+    if hash_value:
+        file_index = stream.get("file_index")
+        if file_index is None:
+            file_index = stream.get("fileIdx")
+        return ("hash", str(hash_value).lower(), str(file_index or ""))
+    fallback_id = stream.get("ytId") or stream.get("externalUrl")
+    if fallback_id:
+        return ("id", str(fallback_id).strip().lower())
+    return ("object", id(stream))
+
+def _is_torrent_stream(stream):
+    if not isinstance(stream, dict):
+        return False
+    url = stream.get("url") or stream.get("magnet")
+    if isinstance(url, str) and url.startswith(("http://", "https://")):
+        return False
+    return bool(url or stream.get("hash") or stream.get("infoHash"))
+
+def _is_event_set(event):
+    if event is None:
+        return False
+    fn = getattr(event, "is_set", None)
+    if callable(fn):
+        return fn() is True
+    return False
+
+def _wrap_horizontal_carousel(scrolled_window):
+    """Hide horizontal scrollbar and wrap a ScrolledWindow with < and > nav buttons."""
+    scrolled_window.set_policy(Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.NEVER)
+    h_sb = scrolled_window.get_hscrollbar()
+    if h_sb:
+        h_sb.set_visible(False)
+
+    overlay = Gtk.Overlay()
+    overlay.set_hexpand(True)
+    overlay.set_vexpand(False)
+    overlay.set_child(scrolled_window)
+
+    left_btn = Gtk.Button(icon_name="go-previous-symbolic")
+    left_btn.add_css_class("circular")
+    left_btn.add_css_class("carousel-nav-btn")
+    left_btn.set_halign(Gtk.Align.START)
+    left_btn.set_valign(Gtk.Align.CENTER)
+    left_btn.set_margin_start(6)
+    left_btn.set_tooltip_text("Scroll Left")
+    left_btn.set_visible(False)
+
+    right_btn = Gtk.Button(icon_name="go-next-symbolic")
+    right_btn.add_css_class("circular")
+    right_btn.add_css_class("carousel-nav-btn")
+    right_btn.set_halign(Gtk.Align.END)
+    right_btn.set_valign(Gtk.Align.CENTER)
+    right_btn.set_margin_end(6)
+    right_btn.set_tooltip_text("Scroll Right")
+    right_btn.set_visible(False)
+
+    overlay.add_overlay(left_btn)
+    overlay.add_overlay(right_btn)
+
+    hadj = scrolled_window.get_hadjustment()
+
+    def _update_nav_buttons(*_args):
+        val = hadj.get_value()
+        page_size = hadj.get_page_size()
+        upper = hadj.get_upper()
+        left_btn.set_visible(val > 2.0)
+        right_btn.set_visible(
+            page_size > 0
+            and upper > page_size + 2.0
+            and (val + page_size) < (upper - 2.0)
+        )
+
+    def _scroll_carousel(direction):
+        anim_id = getattr(overlay, "_carousel_anim_id", 0)
+        if anim_id:
+            try:
+                GLib.source_remove(anim_id)
+            except Exception:
+                pass
+            overlay._carousel_anim_id = 0
+
+        start_val = hadj.get_value()
+        page_size = hadj.get_page_size()
+        max_val = max(0.0, hadj.get_upper() - page_size)
+        step = max(180.0, page_size * 0.75)
+        target_val = max(0.0, min(max_val, start_val + direction * step))
+        if abs(target_val - start_val) < 1.0:
+            _update_nav_buttons()
+            return
+
+        duration_ms = 220.0
+        start_us = GLib.get_monotonic_time()
+
+        def _tick():
+            elapsed_ms = (GLib.get_monotonic_time() - start_us) / 1000.0
+            t = min(1.0, elapsed_ms / duration_ms)
+            eased = 1.0 - ((1.0 - t) ** 3)
+            hadj.set_value(start_val + (target_val - start_val) * eased)
+            if t >= 1.0:
+                hadj.set_value(target_val)
+                overlay._carousel_anim_id = 0
+                return False
+            return True
+
+        overlay._carousel_anim_id = GLib.timeout_add(16, _tick)
+
+    hadj.connect("value-changed", _update_nav_buttons)
+    hadj.connect("changed", _update_nav_buttons)
+    left_btn.connect("clicked", lambda _b: _scroll_carousel(-1))
+    right_btn.connect("clicked", lambda _b: _scroll_carousel(1))
+    overlay._carousel_left_btn = left_btn
+    overlay._carousel_right_btn = right_btn
+    overlay._carousel_scroll = scrolled_window
+    overlay._update_carousel_nav = _update_nav_buttons
+    return overlay
+
+
+def _find_stream_index(stream, stream_list):
+    if not stream or not stream_list: return 0
+    idx = _find_stream_index_exact(stream, stream_list)
+    return max(0, idx)
+
+def _find_stream_index_exact(stream, stream_list):
+    if not stream or not stream_list: return -1
+    target_ident = _stream_identity(stream)
+    if target_ident and target_ident[0] != "object":
+        for idx, item in enumerate(stream_list):
+            if _stream_identity(item) == target_ident:
+                return idx
+    for idx, item in enumerate(stream_list):
+        if _streams_match(stream, item):
+            return idx
+    return -1
+
+def _stream_matches_provider(stream, provider_name):
+    return api.stream_matches_provider(stream, provider_name)
+
+def _merge_stream_lists(*stream_lists):
+    """Merge parsed stream lists, keeping the first entry for duplicates."""
+    merged = []
+    seen = set()
+    for stream_list in stream_lists:
+        for stream in stream_list or []:
+            if not isinstance(stream, dict):
+                continue
+            key = (
+                str(stream.get("hash") or stream.get("infoHash") or stream.get("url") or ""),
+                str(stream.get("stream_title") or stream.get("title") or ""),
+            )
+            if key in seen:
+                continue
+            seen.add(key)
+            merged.append(stream)
+    return merged
+
+def _discover_item_release_sort_key(item):
+    """Return the most precise release value available for newest-first Discover ordering."""
+    if not isinstance(item, dict):
+        return ""
+    from . import api
+    if api.is_future_item(item):
+        return ""
+    for key in ("release_date", "first_air_date", "released", "releaseInfo", "release_info", "year"):
+        value = item.get(key)
+        if value is not None:
+            value = str(value).strip()
+            if value and value.lower() not in ("unknown", "n/a", "none"):
+                return value
+    return ""
+
+def _is_plugin_catalog_url(url) -> bool:
+    """Nuvio and custom plugin catalogs use virtual URLs instead of manifests."""
+    return str(url or "").startswith(("custom://", "nuvio://"))
+
+
+def _selected_plugin_search_catalogs(filter_addon, section_scope, media_type):
+    """Search targets of the plugin picked in Discover's catalog dropdown.
+
+    Plugin catalogs are slow, so global search skips them; they are searched
+    only once the user narrows Discover to that plugin (or one of its sections).
+    Custom plugins are not part of api.get_available_search_catalogs, so their
+    searchable sections are listed here directly.
+    """
+    if not _is_plugin_catalog_url(filter_addon):
+        return []
+    entries = []
+    try:
+        if str(filter_addon).startswith("custom://"):
+            from . import custom_plugins
+            for cat in custom_plugins.get_catalogs(media_type):
+                if cat.get("manifest_url") != filter_addon:
+                    continue
+                if "search" not in (cat.get("extraSupported") or []):
+                    continue
+                cat_type = str(cat.get("type") or "").lower()
+                if media_type in ("movie", "series", "anime") and cat_type not in ("", "all", media_type):
+                    continue
+                entries.append(cat)
+    except Exception as e:
+        logger.debug(f"Unable to list custom plugin search catalogs: {e}")
+    if isinstance(section_scope, dict) and section_scope.get("catalog_id"):
+        scoped_id = str(section_scope.get("catalog_id"))
+        entries = [c for c in entries if str(c.get("catalog_id")) == scoped_id]
+    return entries
+
+
+def _extract_active_discover_query(win) -> str:
+    q_fn = getattr(win, "_discover_result_search_query", None)
+    if callable(q_fn):
+        try:
+            res = q_fn()
+            if isinstance(res, str) and res.strip():
+                return res.strip()
+        except Exception:
+            pass
+    cur_q = getattr(win, "current_discover_search_query", None)
+    if isinstance(cur_q, str) and cur_q.strip():
+        return cur_q.strip()
+    return ""
+
+def _find_best_matching_stream(target_stream, candidate_streams, preferred_provider=None, preferred_quality=None):
+    return api.find_best_matching_stream(target_stream, candidate_streams, preferred_provider=preferred_provider, preferred_quality=preferred_quality)
+
+def _filter_items_from_available_addons(items):
+    """Drop saved items whose source addon was removed or disabled.
+
+    History/favorites/continue-watching rows store the whole item dict,
+    including the manifest URL of the catalog that supplied it, so they
+    otherwise keep showing content from addons the user just turned off.
+    Items without an addon origin (local files, builtin catalogs) are kept.
+    """
+    if not items:
+        return []
+    from . import database
+    addon_state = {}
+    for addon in database.get_addons():
+        url = str(addon.get("manifest_url") or "").strip()
+        if url:
+            addon_state[url] = bool(addon.get("enabled", True))
+    kept = []
+    for item in items:
+        if not isinstance(item, dict):
+            kept.append(item)
+            continue
+        url = str(item.get("manifest_url") or "").strip()
+        if not url or url.startswith("builtin:") or addon_state.get(url, False):
+            kept.append(item)
+    return kept
+
+def is_torrent_stream(stream):
+    """Determine if a stream dictionary represents a torrent stream."""
+    if not isinstance(stream, dict):
+        return False
+    if stream.get("is_torrent") is True or stream.get("stream_type") == "torrent":
+        return True
+    if stream.get("infoHash") or stream.get("info_hash"):
+        return True
+    url = str(stream.get("url") or stream.get("stream_url") or stream.get("magnet") or "").strip()
+    url_l = url.lower()
+    if url_l.startswith("magnet:"):
+        return True
+    if url_l.split("?", 1)[0].endswith(".torrent"):
+        return True
+    if stream.get("is_http") is False and (int(stream.get("seeders") or 0) > 0 or int(stream.get("seeds") or 0) > 0):
+        return True
+    return False
+
+
+def is_direct_stream(stream):
+    """Determine if a stream dictionary represents a direct (HTTP/HLS/DASH/live) stream."""
+    if not isinstance(stream, dict):
+        return False
+    if is_torrent_stream(stream):
+        return False
+    if stream.get("is_http") is True or stream.get("stream_type") in ("direct", "hls", "dash", "live"):
+        return True
+    url = str(stream.get("url") or stream.get("stream_url") or "").strip().lower()
+    if url.startswith(("http://", "https://")):
+        return True
+    return False
+
+
+def is_youtube_stream(stream):
+    """Determine if a stream dictionary represents a YouTube video/stream."""
+    return api.is_youtube_stream(stream)
+
+
+def _fresh_stream_candidates(refreshed, fresh_queue, previous, failed_identities=None):
+    """Return newly fetched playable links, excluding known dead links."""
+    previous_identity = _stream_identity(previous)
+    failed_set = set(failed_identities or ())
+    if previous_identity:
+        failed_set.add(previous_identity)
+    is_direct = is_direct_stream(previous) if previous else False
+    is_torrent = is_torrent_stream(previous) if previous else False
+    candidates = []
+    seen = set()
+    ordered = []
+    if _stream_link_changed(refreshed, previous):
+        ordered.append(refreshed)
+    if isinstance(fresh_queue, (list, tuple)):
+        ordered.extend(fresh_queue)
+    for stream in ordered:
+        if not isinstance(stream, dict):
+            continue
+        if is_direct and not is_direct_stream(stream):
+            continue
+        if is_torrent and not is_torrent_stream(stream):
+            continue
+        identity = _stream_identity(stream)
+        if identity is None or identity in failed_set or identity in seen:
+            continue
+        seen.add(identity)
+        stream["_refreshed"] = True
+        candidates.append(stream)
+    return candidates
+
+
+def _merge_fresh_stream_queue(primary, fallback=(), exclude_streams=(), failed_identities=None):
+    excluded = {_stream_identity(stream) for stream in (exclude_streams or ())}
+    if failed_identities:
+        excluded.update(failed_identities)
+    target_stream = None
+    for s in list(primary or ()) + list(fallback or ()):
+        if isinstance(s, dict):
+            target_stream = s
+            break
+    is_direct = is_direct_stream(target_stream) if target_stream else False
+    is_torrent = is_torrent_stream(target_stream) if target_stream else False
+
+    merged = []
+    seen = set()
+    for stream in list(primary or ()) + list(fallback or ()):
+        if not isinstance(stream, dict):
+            continue
+        if is_direct and not is_direct_stream(stream):
+            continue
+        if is_torrent and not is_torrent_stream(stream):
+            continue
+        identity = _stream_identity(stream)
+        if identity is not None and (identity in excluded or identity in seen):
+            continue
+        if identity is not None:
+            seen.add(identity)
+        merged.append(stream)
+    return merged
+
+def _stream_link_changed(refreshed, previous):
+    """True when a refresh actually produced a different playable link."""
+    if not isinstance(refreshed, dict) or not refreshed:
+        return False
+    old = previous if isinstance(previous, dict) else {}
+    import urllib.parse
+    r_link = urllib.parse.unquote(str(refreshed.get("url") or refreshed.get("magnet") or "")).strip().rstrip("/")
+    o_link = urllib.parse.unquote(str(old.get("url") or old.get("magnet") or "")).strip().rstrip("/")
+    return bool(r_link and r_link != o_link)
+
+
+def _normalize_stream_quality(stream):
+    if not stream:
+        return None
+    if isinstance(stream, str):
+        raw = stream.strip()
+    elif isinstance(stream, dict):
+        raw = (
+            stream.get("quality")
+            or stream.get("stream_quality")
+            or stream.get("stream_title")
+            or stream.get("title")
+            or stream.get("name")
+            or ""
+        )
+    else:
+        return None
+
+    raw_upper = str(raw).upper()
+    if raw_upper == "ALL":
+        return "All"
+    elif "4K" in raw_upper or "2160" in raw_upper:
+        return "4K"
+    elif "1080" in raw_upper:
+        return "1080p"
+    elif "720" in raw_upper:
+        return "720p"
+    elif any(k in raw_upper for k in ["480", "360", "SD", "CAM", "DVD", "MORE"]):
+        return "More"
+    elif isinstance(stream, str) and stream in ["All", "4K", "1080p", "720p", "More"]:
+        return stream
+    # Non-standard labels ("1600p", "3840x1600", "1440p") from cropped widescreen
+    # variants: map to the nearest standard tier instead of leaving them unknown.
+    from . import api
+    _label, q_val = api._extract_quality(raw)
+    if _label:
+        return {4: "4K", 3: "1080p", 2: "720p"}.get(q_val, "More")
+    return None
+
+
+def get_stream_priority_tier(stream):
+    """Calculate stream priority tier for 'All Providers' / 'All Resolution'.
+
+    Priority rules:
+    1080p -> direct (tier 120)
+    1080p -> torrents with > 50 seeds (tier 110)
+    720p -> direct (tier 100)
+    720p -> torrents with > 50 seeds (tier 90)
+    More -> direct (tier 80)
+    More -> torrents with > 50 seeds (tier 70)
+    4K -> direct (tier 60)
+    4K -> torrents with > 50 seeds (tier 50)
+
+    Fallbacks for torrents with <= 50 seeds:
+    1080p -> torrents <= 50 seeds (tier 40)
+    720p -> torrents <= 50 seeds (tier 30)
+    More -> torrents <= 50 seeds (tier 20)
+    4K -> torrents <= 50 seeds (tier 15)
+
+    YouTube streams (ranked below other stream results):
+    1080p (tier 14), 720p (tier 13), More (tier 12), 4K (tier 11)
+
+    Dead / zero-seed torrents:
+    1080p (tier 10), 720p (tier 9), More (tier 8), 4K (tier 5)
+    """
+    if not isinstance(stream, dict):
+        return 0
+
+    if is_youtube_stream(stream):
+        q = _normalize_stream_quality(stream)
+        if q == "1080p":
+            return 14
+        elif q == "720p":
+            return 13
+        elif q != "4K":
+            return 12
+        else:
+            return 11
+
+    is_direct = is_direct_stream(stream)
+    seeds = int(stream.get("seeders") or stream.get("seeds") or 0)
+    q = _normalize_stream_quality(stream)
+
+    if q == "1080p":
+        if is_direct:
+            return 120
+        elif seeds > 50:
+            return 110
+        elif seeds > 0:
+            return 40
+        else:
+            return 10
+    elif q == "720p":
+        if is_direct:
+            return 100
+        elif seeds > 50:
+            return 90
+        elif seeds > 0:
+            return 30
+        else:
+            return 9
+    elif q != "4K":
+        # "More" / other resolutions (480p, 360p, SD, etc.)
+        if is_direct:
+            return 80
+        elif seeds > 50:
+            return 70
+        elif seeds > 0:
+            return 20
+        else:
+            return 8
+    else:
+        # "4K" / 2160p
+        if is_direct:
+            return 60
+        elif seeds > 50:
+            return 50
+        elif seeds > 0:
+            return 15
+        else:
+            return 5
+
+
+def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, rem_st=None):
+    from . import api
+    is_yt = 1 if is_youtube_stream(t) else 0
+    not_yt = 1 - is_yt
+    is_http = 1 if is_direct_stream(t) or t.get('is_http') else 0
+    seeds = int(t.get('seeders') or t.get('seeds') or 0)
+    has_seeds = 1 if (is_http or seeds > 0) else 0
+    ep_m = api.match_stream_to_episode(t, sel_s, sel_e, ep_t) if (sel_s is not None and sel_e is not None) else 0
+    is_remembered = 1 if (rem_st and _streams_match(t, rem_st)) else 0
+    tier = get_stream_priority_tier(t)
+    ping_ok = 1 if t.get('ping_status') is True else 0
+    is_pref = 1 if (pref_prov and is_http and _stream_matches_provider(t, pref_prov)) else 0
+    size = float(t.get('size_gb') or 0.0)
+    is_under_4gb = 1 if ((0 < size < 4.0) or (size == 0.0)) else 0
+    # Trust order (see api.stream_trust_key): the opened catalog's provider,
+    # ID-based custom plugins, ID-backed catalogs, ID lookups, full-title matches,
+    # so a mismatched result from a title search sinks to the bottom.
+    return (is_remembered, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, tier, ping_ok, is_pref, is_under_4gb, seeds, size)
+
+
+
+libegl = ctypes.CDLL("libEGL.so.1")
+egl_get_proc_address = libegl.eglGetProcAddress
+egl_get_proc_address.restype = ctypes.c_void_p
+egl_get_proc_address.argtypes = [ctypes.c_char_p]
+
+GL_FRAMEBUFFER_BINDING = 0x8CA6
+libgl = ctypes.CDLL("libGL.so.1")
+glGetIntegerv = libgl.glGetIntegerv
+glGetIntegerv.argtypes = [ctypes.c_uint, ctypes.POINTER(ctypes.c_int)]
+
+gtk_setts: Gtk.Settings | None = Gtk.Settings.get_default()
+
+DEFAULT_WIDTH, DEFAULT_HEIGHT = 1120, 630

@@ -848,7 +848,7 @@ class TestNextEpisodePrefetch(unittest.TestCase):
         self.win.stream_queue = [external_stream]
         self.win.stream_queue_index = 0
 
-        with patch("src.window.open_uri") as mock_open_uri, \
+        with patch("src.utils.open_uri") as mock_open_uri, \
              patch("src.window.settings.get_boolean", return_value=True):
             self.win._play_current_stream_from_queue(1)
 

@@ -2,6 +2,8 @@
 # Please keep this file sorted alphabetically.
 data/io.github.fastrizwaan.PopcornBox.desktop.in
 data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in
+src/details_page.py
+src/details_streams.py
 src/history.blp
 src/history.py
 src/main.py
@@ -16,5 +18,22 @@ src/save_session.py
 src/shortcuts-dialog.blp
 src/shortcuts.py
 src/utils.py
-src/window.py
 src/window.blp
+src/window.py
+src/window_addons.py
+src/window_catalogs.py
+src/window_common.py
+src/window_content.py
+src/window_discover.py
+src/window_discover_filters.py
+src/window_menus.py
+src/window_navigation.py
+src/window_next_episode.py
+src/window_playback.py
+src/window_player_input.py
+src/window_player_ui.py
+src/window_plugins.py
+src/window_search.py
+src/window_subtitles.py
+src/window_tracks.py
+src/window_unique.py
