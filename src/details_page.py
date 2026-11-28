@@ -336,6 +336,13 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.g_btn.add_css_class("circular")
         action_hbox.append(self.g_btn)
 
+        self.share_btn = Gtk.MenuButton(icon_name="folder-publicshare-symbolic")
+        self.share_btn.set_tooltip_text(_("Share"))
+        self.share_btn.add_css_class("flat")
+        self.share_btn.add_css_class("circular")
+        self._setup_share_actions()
+        action_hbox.append(self.share_btn)
+
         self.continue_btn = Gtk.Button()
         self.continue_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.continue_icon = Gtk.Image.new_from_icon_name("media-playback-start-symbolic")
@@ -1503,6 +1510,84 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         return False
 
+    def _setup_share_actions(self):
+        """Register the share.* actions; they read self.movie_details when run."""
+        group = Gio.SimpleActionGroup()
+
+        def current():
+            return getattr(self, "movie_details", None) or self.movie_stub or {}
+
+        def on_open(_action, param):
+            from . import share_links
+            url = share_links.share_url(param.get_string(), current(), self.media_type)
+            if url:
+                open_uri(url, self.window)
+
+        def copy_action(name, build, message):
+            def on_copy(*_):
+                value = build(current(), self.media_type)
+                if not value:
+                    return
+                try:
+                    Gdk.Display.get_default().get_clipboard().set(value)
+                    if self.window and hasattr(self.window, "_show_toast"):
+                        self.window._show_toast(message, timeout=2)
+                except Exception as e:
+                    print(f"Failed to copy to clipboard: {e}")
+            act = Gio.SimpleAction.new(name, None)
+            act.connect("activate", on_copy)
+            group.add_action(act)
+
+        open_act = Gio.SimpleAction.new("open", GLib.VariantType.new("s"))
+        open_act.connect("activate", on_open)
+        group.add_action(open_act)
+
+        from . import share_links
+        copy_action("copy-text", share_links.share_text, _("Message copied"))
+        copy_action("copy-imdb", share_links.imdb_link, _("IMDb link copied"))
+        copy_action("copy-tmdb", share_links.tmdb_link, _("TMDB link copied"))
+        copy_action("copy-stremio", share_links.stremio_link, _("Stremio link copied"))
+        copy_action("copy-stremio-app", share_links.stremio_app_link, _("Stremio app link copied"))
+        copy_action("copy-nuvio", share_links.nuvio_link, _("Nuvio link copied"))
+        self.insert_action_group("share", group)
+
+    def _update_share_menu(self, details):
+        """A "Share via" submenu and Copy Message, then one copy entry per link."""
+        from . import share_links
+        mt = self.media_type
+        has_link = bool(share_links.item_link(details, mt))
+
+        services = Gio.Menu()
+        for target, label in share_links.SHARE_TARGETS:
+            if target in ("facebook", "reddit") and not has_link:
+                continue
+            item = Gio.MenuItem.new(_(label), None)
+            item.set_action_and_target_value("share.open", GLib.Variant.new_string(target))
+            services.append_item(item)
+
+        top = Gio.Menu()
+        top.append_submenu(_("Share via"), services)
+        top.append(_("Copy Message"), "share.copy-text")
+
+        copies = Gio.Menu()
+        if share_links.imdb_link(details, mt):
+            copies.append(_("Copy IMDb"), "share.copy-imdb")
+        if share_links.tmdb_link(details, mt):
+            copies.append(_("Copy TMDB"), "share.copy-tmdb")
+        if share_links.stremio_link(details, mt):
+            stremio = Gio.Menu()
+            stremio.append(_("Web Link"), "share.copy-stremio")
+            stremio.append(_("App Link (stremio://)"), "share.copy-stremio-app")
+            copies.append_submenu(_("Copy Stremio Link"), stremio)
+        if share_links.nuvio_link(details, mt):
+            copies.append(_("Copy Nuvio Link"), "share.copy-nuvio")
+
+        menu = Gio.Menu()
+        menu.append_section(None, top)
+        if copies.get_n_items():
+            menu.append_section(None, copies)
+        self.share_btn.set_menu_model(menu)
+
     def toggle_favorite(self, details):
         from . import database
         if database.is_favorite(details):
@@ -1843,6 +1928,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             query = f'"{title}" {year} watch online stream' if year else f'"{title}" watch online stream'
             open_uri(f"https://www.google.com/search?q={urllib.parse.quote(query)}", self.window)
         self._g_btn_hid = self.g_btn.connect("clicked", on_g_clicked)
+        self._update_share_menu(details)
         
         meta_parts = []
         if details.get("year"):

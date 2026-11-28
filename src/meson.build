@@ -86,6 +86,7 @@ popcornbox_sources = [
   'window.py',
   'details_page.py',
   'details_streams.py',
+  'share_links.py',
   'window_addons.py',
   'window_catalogs.py',
   'window_common.py',
