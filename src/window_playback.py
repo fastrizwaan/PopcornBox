@@ -41,9 +41,9 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Adw, GLib
 from .window_common import (
-    STREAM_LOADING_TIMEOUT_SECONDS,
-    TORRENT_LOADING_TIMEOUT_SECONDS,
-    RESUME_MIN_POSITION_SECONDS,
+    stream_loading_timeout_seconds,
+    torrent_loading_timeout_seconds,
+    resume_min_position_seconds,
     sanitize_stream_url,
     _stream_identity,
     _is_torrent_stream,
@@ -168,9 +168,9 @@ class PlaybackMixin:
         if isinstance(queue, list) and isinstance(idx, int) and 0 <= idx < len(queue):
             current = queue[idx]
         timeout = (
-            TORRENT_LOADING_TIMEOUT_SECONDS
+            torrent_loading_timeout_seconds()
             if _is_torrent_stream(current)
-            else STREAM_LOADING_TIMEOUT_SECONDS
+            else stream_loading_timeout_seconds()
         )
         self._stream_loading_watchdog_id = GLib.timeout_add_seconds(
             timeout,
@@ -188,7 +188,9 @@ class PlaybackMixin:
                 pass
             self._stream_loading_watchdog_id = None
 
-    def _on_stream_loading_timeout(self, request_id, timeout=STREAM_LOADING_TIMEOUT_SECONDS):
+    def _on_stream_loading_timeout(self, request_id, timeout=None):
+        if timeout is None:
+            timeout = stream_loading_timeout_seconds()
         self._stream_loading_watchdog_id = None
         if request_id != getattr(self, "stream_request_id", 0):
             return GLib.SOURCE_REMOVE
@@ -789,13 +791,13 @@ class PlaybackMixin:
             # current media actually reached.
             pos = float(self._current_playing_item.get("position") or 0.0)
             prog = float(self._current_playing_item.get("progress") or 0.0)
-            if pos > RESUME_MIN_POSITION_SECONDS and prog < 0.92:
+            if pos > resume_min_position_seconds() and prog < 0.92:
                 seek_target = pos
         if seek_target is None:
             # Otherwise only the position frozen when the request started can
             # be trusted; live state may still describe the previous media.
             request_seek = getattr(self, "_request_seek_position", None)
-            if isinstance(request_seek, (int, float)) and float(request_seek) > RESUME_MIN_POSITION_SECONDS:
+            if isinstance(request_seek, (int, float)) and float(request_seek) > resume_min_position_seconds():
                 seek_target = float(request_seek)
 
         is_hls = bool(
@@ -1217,13 +1219,13 @@ class PlaybackMixin:
         pending_seek = getattr(self, "_pending_seek_position", None)
         if pending_seek is not None:
             saved_pos = max(saved_pos, float(pending_seek))
-        elif saved_pos > RESUME_MIN_POSITION_SECONDS:
+        elif saved_pos > resume_min_position_seconds():
             self._pending_seek_position = saved_pos
         # Freeze the resume point for this request: `_current_playing_item`
         # keeps receiving the previous media's ticks while a torrent engine is
         # starting, so `_play_stream` may only seek to this snapshot.
         self._request_seek_position = (
-            saved_pos if saved_pos > RESUME_MIN_POSITION_SECONDS else None
+            saved_pos if saved_pos > resume_min_position_seconds() else None
         )
 
         import time

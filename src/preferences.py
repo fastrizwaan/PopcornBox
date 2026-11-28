@@ -33,6 +33,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gdk, Gio, Gtk, GLib
 from .utils import logger, CONFIG_DIR, display, has_host_permission, is_flatpak, LAST_PLAYLIST_FILE
 from . import database
+from .preferences_defaults import PreferencesDefaultsMixin
 
 settings = Gio.Settings.new("io.github.fastrizwaan.PopcornBox")
 
@@ -203,7 +204,7 @@ class StremioLoginDialog(Adw.Dialog):
 
 
 @Gtk.Template(resource_path="/io/github/fastrizwaan/PopcornBox/preferences.ui")
-class Preferences(Adw.Dialog):
+class Preferences(PreferencesDefaultsMixin, Adw.PreferencesDialog):
     __gtype_name__ = "Preferences"
 
     warning_header_btn: Gtk.Button = Gtk.Template.Child()
@@ -253,6 +254,36 @@ class Preferences(Adw.Dialog):
     stremio_sync_now_row: Adw.ActionRow = Gtk.Template.Child()
     stremio_sync_now_btn: Gtk.Button = Gtk.Template.Child()
     doh_switch_row: Adw.SwitchRow = Gtk.Template.Child()
+    permissions_row: Adw.ActionRow = Gtk.Template.Child()
+    # Pages (per-page "Reset to Defaults") and groups filled from app_prefs.
+    general_page: Adw.PreferencesPage = Gtk.Template.Child()
+    playback_page: Adw.PreferencesPage = Gtk.Template.Child()
+    streams_page: Adw.PreferencesPage = Gtk.Template.Child()
+    subtitles_page: Adw.PreferencesPage = Gtk.Template.Child()
+    downloads_page: Adw.PreferencesPage = Gtk.Template.Child()
+    content_page: Adw.PreferencesPage = Gtk.Template.Child()
+    addons_page: Adw.PreferencesPage = Gtk.Template.Child()
+    storage_page: Adw.PreferencesPage = Gtk.Template.Child()
+    account_page: Adw.PreferencesPage = Gtk.Template.Child()
+    playback_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    quality_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    streams_ranking_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    streams_timeouts_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    subtitles_download_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    downloads_exit_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    downloads_speed_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    downloads_network_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    downloads_startup_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    content_library_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    storage_cache_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    addon_priority_row: Adw.ActionRow = Gtk.Template.Child()
+    catalog_order_row: Adw.ActionRow = Gtk.Template.Child()
+    image_cache_row: Adw.ActionRow = Gtk.Template.Child()
+    image_cache_clear_btn: Gtk.Button = Gtk.Template.Child()
+    api_cache_row: Adw.ActionRow = Gtk.Template.Child()
+    api_cache_clear_btn: Gtk.Button = Gtk.Template.Child()
+    catalog_cache_row: Adw.ActionRow = Gtk.Template.Child()
+    catalog_cache_clear_btn: Gtk.Button = Gtk.Template.Child()
 
     def __init__(self, window, **kwargs):
         super().__init__(**kwargs)
@@ -327,6 +358,9 @@ class Preferences(Adw.Dialog):
             doh_active = bool(database.get_setting("doh_enabled", True))
             self.doh_switch_row.set_active(doh_active)
             self.doh_switch_row.connect("notify::active", self._on_doh_toggled)
+
+        self.permissions_row.set_visible(is_flatpak)
+        self._setup_defaults_prefs()
 
         self.connect("closed", self._disconnect_settings)
 

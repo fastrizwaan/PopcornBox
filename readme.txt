@@ -98,7 +98,21 @@ Key Source Files (`src/`):
   BitTorrent sequential streaming engine: peer exchange, piece prioritizing,
   smart buffer management, and automated disk cleanup.
 - `src/preferences.py` & `src/preferences.blp`:
-  Preferences dialog for addon management, scrapers, players, and download dirs.
+  `Adw.PreferencesDialog` with pages (General, Playback, Streams, Subtitles,
+  Downloads, Content, Addons, Storage, Account). Recompile `preferences.ui`
+  after editing the `.blp`.
+- `src/app_prefs.py` & `src/preferences_defaults.py`:
+  Registry of user-changeable behaviour defaults (quality order, exit cleanup,
+  subtitle auto-download, torrent limits, timeouts, history size, cache budget,
+  addon/catalog order). Values live in the JSON settings (`database.get_setting`),
+  so they are cheap to read from workers/atexit and included in backups. EVERY
+  DEFAULT EQUALS THE OLD HARD-CODED VALUE; read prefs at call time with
+  `app_prefs.get()` instead of copying them into module constants. The old
+  constants (`TORRENT_METADATA_TIMEOUT_SECONDS`, `RESUME_MIN_POSITION_SECONDS`,
+  ...) remain only as the documented defaults. To add a preference: register
+  it with `_p(...)` in `app_prefs.py`, list its key in `GROUP_KEYS` of
+  `preferences_defaults.py` (a row is generated), read it where the behaviour
+  lives, and cover it in `tests/test_app_prefs.py`.
 - `src/tmdb_helper.py`:
   TMDB metadata enrichment (posters, backdrops, episode descriptions, cast/crew).
 - `src/plugins.py` & `src/nuvio_runner.bundle.js`:

@@ -75,6 +75,8 @@ popcornbox_sources = [
   'custom_plugins.py',
   'custom_plugins_runner.py',
   'preferences.py',
+  'preferences_defaults.py',
+  'app_prefs.py',
   'save_session.py',
   'shortcuts.py',
   'stremio_sync.py',

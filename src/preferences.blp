@@ -1,520 +1,710 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $Preferences: Adw.Dialog {
+// Rows marked "filled in preferences.py" are generated from the registry in
+// src/app_prefs.py so every hard-coded default has exactly one definition.
+template $Preferences: Adw.PreferencesDialog {
 	title: _("Preferences");
 	name: "preferences";
-	content-width: 514;
+	search-enabled: true;
+	content-width: 640;
+	content-height: 720;
 
-	Adw.ToolbarView {
-		[top]
-		Adw.HeaderBar {
-			[start]
-			MenuButton warning_header_btn {
-				map => $_on_warning_header_btn_map();
-				tooltip-text: _("About Permissions");
-				icon-name: "info-outline-symbolic";
+	// ------------------------------------------------------------------ General
+	Adw.PreferencesPage general_page {
+		title: _("General");
+		icon-name: "popcornbox-options-symbolic";
 
-				styles [
-					"warning-header-btn",
-					"flat",
-				]
+		Adw.PreferencesGroup {
+			Adw.SwitchRow open_new_row {
+				title: _("Open New Window for New Files");
+			}
 
-				popover: Popover {
-					closed => $_on_warning_popover_closed();
+			Adw.ActionRow {
+				title: _("Restore Saved Session");
+				subtitle: _("Pick up where you left off after saving from the menu");
+				activatable-widget: save_session_switch;
 
-					ScrolledWindow {
-						propagate-natural-width: true;
-						propagate-natural-height: true;
-						margin-top: 6;
-						margin-start: 6;
-						margin-end: 6;
+				[suffix]
+				MenuButton {
+					map => $_on_btn_warning_map();
+					icon-name: "info-outline-symbolic";
+					valign: center;
 
-						Box {
-							orientation: vertical;
-							halign: center;
-							spacing: 8;
+					styles [
+						"flat",
+					]
 
-							Label about_permissions_label {
-								halign: start;
-								justify: fill;
-								max-width-chars: 58;
-								wrap: true;
-								natural-wrap-mode: none;
-								wrap-mode: word_char;
-							}
+					popover: Popover {
+						Label {
+							max-width-chars: 35;
+							label: _("Requires flatpak permission to read the folder where the video is stored");
+							wrap: true;
+							justify: center;
 
-							Label cmd_label {
-								label: "flatpak override --filesystem=host io.github.fastrizwaan.PopcornBox --user";
-								max-width-chars: 66;
-								wrap: true;
+							styles [
+								"warning",
+							]
+						}
+					};
+				}
 
-								styles [
-									"warning-command",
-								]
-							}
+				[suffix]
+				Switch save_session_switch {
+					valign: center;
+				}
 
-							Button copy_cmd_button {
-								label: _("Copy");
+				[suffix]
+				Button clear_session_btn {
+					valign: center;
+					icon-name: "user-trash-symbolic";
+					tooltip-text: _("Clear Saved Session");
+					margin-start: 8;
+
+					styles [
+						"circular",
+						"flat",
+					]
+				}
+			}
+
+			Adw.ActionRow {
+				title: _("Save Video Position on Close");
+				subtitle: _("Also save options like brightness, subtitle delay, etc.");
+				activatable-widget: save_position_switch;
+
+				[suffix]
+				MenuButton {
+					map => $_on_btn_warning_map();
+					icon-name: "info-outline-symbolic";
+					valign: center;
+
+					styles [
+						"flat",
+					]
+
+					popover: Popover {
+						Label {
+							max-width-chars: 35;
+							label: _("Requires flatpak permission to read the folder where the video is stored");
+							wrap: true;
+							justify: center;
+
+							styles [
+								"warning",
+							]
+						}
+					};
+				}
+
+				[suffix]
+				Switch save_position_switch {
+					valign: center;
+				}
+			}
+
+			Adw.ActionRow permissions_row {
+				title: _("Folder Permissions");
+				subtitle: _("Features that need access to the folder of a video");
+
+				[suffix]
+				MenuButton warning_header_btn {
+					map => $_on_warning_header_btn_map();
+					tooltip-text: _("About Permissions");
+					icon-name: "info-outline-symbolic";
+					valign: center;
+
+					styles [
+						"warning-header-btn",
+						"flat",
+					]
+
+					popover: Popover {
+						closed => $_on_warning_popover_closed();
+
+						ScrolledWindow {
+							propagate-natural-width: true;
+							propagate-natural-height: true;
+							margin-top: 6;
+							margin-start: 6;
+							margin-end: 6;
+
+							Box {
+								orientation: vertical;
 								halign: center;
-								valign: center;
-								margin-top: 4;
-								margin-bottom: 6;
+								spacing: 8;
 
-								styles [
-									"suggested-action",
-								]
+								Label about_permissions_label {
+									halign: start;
+									justify: fill;
+									max-width-chars: 58;
+									wrap: true;
+									natural-wrap-mode: none;
+									wrap-mode: word_char;
+								}
 
-								clicked => $_on_copy_cmd_btn_clicked();
+								Label cmd_label {
+									label: "flatpak override --filesystem=host io.github.fastrizwaan.PopcornBox --user";
+									max-width-chars: 66;
+									wrap: true;
+
+									styles [
+										"warning-command",
+									]
+								}
+
+								Button copy_cmd_button {
+									label: _("Copy");
+									halign: center;
+									valign: center;
+									margin-top: 4;
+									margin-bottom: 6;
+
+									styles [
+										"suggested-action",
+									]
+
+									clicked => $_on_copy_cmd_btn_clicked();
+								}
 							}
 						}
-					}
+					};
+				}
+			}
+		}
+
+		Adw.PreferencesGroup {
+			title: _("Mouse");
+
+			Adw.ComboRow primary_click_row {
+				title: _("Primary Click");
+
+				model: StringList {
+					strings [
+						_("Play/Pause"),
+						_("Focus/Play/Pause"),
+						_("Bypass"),
+					]
+				};
+			}
+
+			Adw.ComboRow secondary_click_row {
+				title: _("Secondary Click");
+
+				model: StringList {
+					strings [
+						_("Play/Pause"),
+						_("Context Menu"),
+						_("Bypass"),
+					]
 				};
 			}
 		}
 
-		content: Adw.PreferencesPage prefs_page {
-			title: _("Preferences");
+		Adw.PreferencesGroup {
+			title: _("Navigation Buttons");
 
-			Adw.PreferencesGroup {
-				Adw.SwitchRow open_new_row {
-					title: _("Open New Window for New Files");
+			Adw.SwitchRow show_movies_button_row {
+				title: _("Show Movies Button");
+			}
+
+			Adw.SwitchRow show_series_button_row {
+				title: _("Show Series Button");
+			}
+
+			Adw.SwitchRow show_anime_button_row {
+				title: _("Show Anime Button");
+			}
+		}
+	}
+
+	// ----------------------------------------------------------------- Playback
+	Adw.PreferencesPage playback_page {
+		title: _("Playback");
+		icon-name: "popcornbox-playback-start-symbolic";
+
+		Adw.PreferencesGroup playback_group {
+			Adw.SwitchRow auto_play_next_row {
+				title: _("Auto Play Next Episode");
+				subtitle: _("Show prompt and automatically play the next episode when reaching the end");
+			}
+
+			Adw.SwitchRow skip_segments_row {
+				title: _("Skip Intro &amp; Credits Button");
+				subtitle: _("Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, AniSkip and file chapters");
+			}
+
+			Adw.SwitchRow thumb_preview_row {
+				title: _("Progress Bar Thumbnail");
+			}
+
+			// resume threshold: filled in preferences.py
+		}
+
+		Adw.PreferencesGroup {
+			title: _("Audio &amp; Video");
+
+			Adw.SwitchRow normalize_volume_row {
+				title: _("Normalize Volume");
+			}
+
+			Adw.SwitchRow hwdec_row {
+				title: _("Hardware Acceleration");
+				subtitle: _("Use GPU for video decoding when available");
+			}
+
+			Adw.EntryRow audio_lang_row {
+				title: _("Preferred Audio Languages");
+				tooltip-text: _("Example: en,es,pt");
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ Streams
+	Adw.PreferencesPage streams_page {
+		title: _("Streams");
+		icon-name: "popcornbox-video-symbolic";
+
+		Adw.PreferencesGroup quality_group {
+			title: _("Quality Priority");
+			description: _("Streams are ranked by this order; move your preferred quality to the top");
+			// quality rows: filled in preferences.py
+		}
+
+		Adw.PreferencesGroup streams_ranking_group {
+			title: _("Ranking");
+			// filled in preferences.py
+		}
+
+		Adw.PreferencesGroup streams_timeouts_group {
+			title: _("Providers &amp; Timeouts");
+			description: _("Control how long stream providers can take to respond and how often transient failures are retried");
+
+			Adw.SpinRow stream_provider_timeout_row {
+				title: _("Provider Request Timeout");
+				subtitle: _("Seconds to wait for each provider response");
+
+				adjustment: Adjustment {
+					lower: 5;
+					upper: 30;
+					step-increment: 1;
+				};
+			}
+
+			Adw.SpinRow stream_provider_retries_row {
+				title: _("Retry Transient Failures");
+				subtitle: _("Retries per provider for timeouts and temporary server errors");
+
+				adjustment: Adjustment {
+					lower: 0;
+					upper: 2;
+					step-increment: 1;
+				};
+			}
+
+			// start/metadata/stall timeouts: filled in preferences.py
+		}
+	}
+
+	// ---------------------------------------------------------------- Subtitles
+	Adw.PreferencesPage subtitles_page {
+		title: _("Subtitles");
+		icon-name: "popcornbox-subtitles-symbolic";
+
+		Adw.PreferencesGroup subtitles_download_group {
+			title: _("Automatic Subtitles");
+
+			Adw.EntryRow subtitle_lang_row {
+				title: _("Preferred Subtitle Languages");
+				tooltip-text: _("Example: en,es,pt");
+			}
+
+			// auto download / prefer embedded / count: filled in preferences.py
+		}
+
+		Adw.PreferencesGroup {
+			title: _("Appearance");
+
+			Adw.ActionRow sub_color_row {
+				title: _("Subtitle Color");
+				activatable: true;
+				activatable-widget: sub_color_btn;
+
+				[suffix]
+				ColorDialogButton sub_color_btn {
+					valign: center;
 				}
 
-				Adw.SwitchRow hide_adult_content_row {
-					title: _("Hide 18+ / Explicit Content");
-					subtitle: _("Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and catalogs");
-				}
+				[suffix]
+				Button reset_sub_color {
+					valign: center;
+					icon-name: "edit-undo-symbolic";
+					tooltip-text: _("Reset");
+					margin-start: 8;
 
-				Adw.SwitchRow kids_mode_row {
-					title: _("Kids Safe Mode (Under 16)");
-					subtitle: _("Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) using TMDB &amp; IMDb ratings");
-				}
-
-				Adw.SwitchRow auto_play_next_row {
-					title: _("Auto Play Next Episode");
-					subtitle: _("Show prompt and automatically play the next episode when reaching the end");
-				}
-
-				Adw.SwitchRow skip_segments_row {
-					title: _("Skip Intro &amp; Credits Button");
-					subtitle: _("Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, AniSkip and file chapters");
-				}
-
-				Adw.SwitchRow thumb_preview_row {
-					title: _("Progress Bar Thumbnail");
-				}
-
-				Adw.SwitchRow normalize_volume_row {
-					title: _("Normalize Volume");
-				}
-
-				Adw.SwitchRow hwdec_row {
-					title: _("Hardware Acceleration");
-					subtitle: _("Use GPU for video decoding when available");
-				}
-
-				Adw.ActionRow {
-					title: _("Restore Saved Session");
-					subtitle: _("Pick up where you left off after saving from the menu");
-					activatable-widget: save_session_switch;
-
-					[suffix]
-					MenuButton {
-						map => $_on_btn_warning_map();
-						icon-name: "info-outline-symbolic";
-						valign: center;
-
-						styles [
-							"flat",
-						]
-
-						popover: Popover {
-							Label {
-								max-width-chars: 35;
-								label: _("Requires flatpak permission to read the folder where the video is stored");
-								wrap: true;
-								justify: center;
-
-								styles [
-									"warning",
-								]
-							}
-						};
-					}
-
-					[suffix]
-					Switch save_session_switch {
-						valign: center;
-					}
-
-					[suffix]
-					Button clear_session_btn {
-						valign: center;
-						icon-name: "user-trash-symbolic";
-						tooltip-text: _("Clear Saved Session");
-						margin-start: 8;
-
-						styles [
-							"circular",
-							"flat",
-						]
-					}
-				}
-
-				Adw.ActionRow {
-					title: _("Save Video Position on Close");
-					subtitle: _("Also save options like brightness, subtitle delay, etc.");
-					activatable-widget: save_position_switch;
-
-					[suffix]
-					MenuButton {
-						map => $_on_btn_warning_map();
-						icon-name: "info-outline-symbolic";
-						valign: center;
-
-						styles [
-							"flat",
-						]
-
-						popover: Popover {
-							Label {
-								max-width-chars: 35;
-								label: _("Requires flatpak permission to read the folder where the video is stored");
-								wrap: true;
-								justify: center;
-
-								styles [
-									"warning",
-								]
-							}
-						};
-					}
-
-					[suffix]
-					Switch save_position_switch {
-						valign: center;
-					}
+					styles [
+						"circular",
+					]
 				}
 			}
 
-			Adw.PreferencesGroup {
-				title: _("Stream Providers");
-				description: _("Control how long stream providers can take to respond and how often transient failures are retried");
+			Adw.ActionRow font_row {
+				title: _("Subtitle Font");
+				activatable: true;
 
-				Adw.SpinRow stream_provider_timeout_row {
-					title: _("Provider Request Timeout");
-					subtitle: _("Seconds to wait for each provider response");
-					adjustment: Adjustment {
-						lower: 5;
-						upper: 30;
-						step-increment: 1;
+				MenuButton {
+					icon-name: "info-outline-symbolic";
+					valign: center;
+
+					styles [
+						"flat",
+					]
+
+					popover: Popover {
+						Label {
+							label: _("Some fonts may not work");
+
+							styles [
+								"warning",
+							]
+						}
 					};
 				}
 
-				Adw.SpinRow stream_provider_retries_row {
-					title: _("Retry Transient Failures");
-					subtitle: _("Retries per provider for timeouts and temporary server errors");
-					adjustment: Adjustment {
-						lower: 0;
-						upper: 2;
-						step-increment: 1;
-					};
+				[suffix]
+				Label font_label {
+					label: "$FONT";
+					wrap: true;
+					natural-wrap-mode: none;
+
+					styles [
+						"heading",
+					]
 				}
 
-				Adw.ActionRow prefs_nuvio_plugins_row {
-					title: _("Plugins (Nuvio)");
-					subtitle: _("Manage plugin repositories and stream providers");
-					activatable: true;
+				Button reset_sub_font {
+					valign: center;
+					icon-name: "edit-undo-symbolic";
+					tooltip-text: _("Reset");
+					margin-start: 8;
 
-					[suffix]
-					Image {
-						icon-name: "go-next-symbolic";
-						valign: center;
-					}
-				}
-
-				Adw.ActionRow prefs_custom_plugins_row {
-					title: _("Custom Plugins");
-					subtitle: _("Manage local drop-in Python scrapers and plugins");
-					activatable: true;
-
-					[suffix]
-					Image {
-						icon-name: "go-next-symbolic";
-						valign: center;
-					}
+					styles [
+						"circular",
+					]
 				}
 			}
 
-			Adw.PreferencesGroup {
-				title: _("Navigation Buttons");
+			Adw.SpinRow subtitle_scale_row {
+				title: _("Subtitle Scale");
+				digits: 2;
 
-				Adw.SwitchRow show_movies_button_row {
-					title: _("Show Movies Button");
+				adjustment: Adjustment {
+					lower: 0.1;
+					upper: 3;
+					step-increment: 0.05;
+				};
+			}
+
+			Adw.ActionRow {
+				title: _("Subtitle Background");
+				activatable-widget: subtitle_bg_switch;
+
+				[suffix]
+				ColorDialogButton sub_bg_color_btn {
+					valign: center;
+					sensitive: bind subtitle_bg_switch.active;
 				}
 
-				Adw.SwitchRow show_series_button_row {
-					title: _("Show Series Button");
+				[suffix]
+				Switch subtitle_bg_switch {
+					valign: center;
+					margin-start: 8;
 				}
+			}
+		}
+	}
 
-				Adw.SwitchRow show_anime_button_row {
-					title: _("Show Anime Button");
+	// ---------------------------------------------------------------- Downloads
+	Adw.PreferencesPage downloads_page {
+		title: _("Downloads");
+		icon-name: "folder-download-symbolic";
+
+		Adw.PreferencesGroup downloads_exit_group {
+			title: _("Torrent Data");
+			// exit policy: filled in preferences.py
+		}
+
+		Adw.PreferencesGroup downloads_speed_group {
+			title: _("Speed");
+			description: _("Applies to torrents started after the change");
+			// filled in preferences.py
+		}
+
+		Adw.PreferencesGroup downloads_network_group {
+			title: _("Peers");
+			description: _("Applies to torrents started after the change");
+
+			Adw.ActionRow {
+				title: _("BitTorrent P2P Privacy Notice");
+				subtitle: _("Streaming torrents connects directly to peer swarms, making your IP address visible to peers. Use a VPN if you require privacy.");
+			}
+
+			// filled in preferences.py
+		}
+
+		Adw.PreferencesGroup downloads_startup_group {
+			title: _("Startup");
+			// filled in preferences.py
+		}
+	}
+
+	// ------------------------------------------------------------------ Content
+	Adw.PreferencesPage content_page {
+		title: _("Content");
+		icon-name: "view-grid-symbolic";
+
+		Adw.PreferencesGroup {
+			title: _("Content Filters");
+
+			Adw.SwitchRow hide_adult_content_row {
+				title: _("Hide 18+ / Explicit Content");
+				subtitle: _("Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and catalogs");
+			}
+
+			Adw.SwitchRow kids_mode_row {
+				title: _("Kids Safe Mode (Under 16)");
+				subtitle: _("Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) using TMDB &amp; IMDb ratings");
+			}
+		}
+
+		Adw.PreferencesGroup content_library_group {
+			title: _("Catalogs &amp; Library");
+			// filled in preferences.py
+		}
+	}
+
+	// ------------------------------------------------------------------- Addons
+	Adw.PreferencesPage addons_page {
+		title: _("Addons");
+		icon-name: "application-x-addon-symbolic";
+
+		Adw.PreferencesGroup {
+			title: _("Priority");
+			description: _("Changes apply to Home and Discover when this dialog closes");
+
+			Adw.ActionRow addon_priority_row {
+				title: _("Addon Priority");
+				subtitle: _("Order addons for Home rows and, optionally, stream ranking");
+				activatable: true;
+
+				[suffix]
+				Image {
+					icon-name: "go-next-symbolic";
+					valign: center;
 				}
 			}
 
-			Adw.PreferencesGroup stremio_group {
-				title: _("Stremio Account");
-				description: _("Sync library, watchlist, and continue watching with Stremio and Nuvio");
+			Adw.ActionRow catalog_order_row {
+				title: _("Home &amp; Discover Catalogs");
+				subtitle: _("Reorder catalog rows and choose which ones are shown");
+				activatable: true;
 
-				Adw.ActionRow stremio_account_row {
-					title: _("Account");
-					subtitle: _("Not connected");
-
-					[suffix]
-					Button stremio_login_btn {
-						label: _("Log In");
-						valign: center;
-
-						styles [
-							"suggested-action",
-						]
-					}
-
-					[suffix]
-					Button stremio_logout_btn {
-						label: _("Log Out");
-						valign: center;
-						visible: false;
-
-						styles [
-							"destructive-action",
-						]
-					}
+				[suffix]
+				Image {
+					icon-name: "go-next-symbolic";
+					valign: center;
 				}
+			}
+		}
 
-				Adw.SwitchRow stremio_sync_switch_row {
-					title: _("Sync Library &amp; Continue Watching");
-					subtitle: _("Automatically keep playback progress and favorites in sync");
-					sensitive: false;
-				}
+		Adw.PreferencesGroup {
+			title: _("Plugins");
 
-				Adw.SwitchRow stremio_sync_addons_switch_row {
-					title: _("Sync Installed Addons");
-					subtitle: _("Synchronize installed addons with Stremio and Nuvio");
-					sensitive: false;
-				}
+			Adw.ActionRow prefs_nuvio_plugins_row {
+				title: _("Plugins (Nuvio)");
+				subtitle: _("Manage plugin repositories and stream providers");
+				activatable: true;
 
-				Adw.ActionRow stremio_sync_now_row {
-					title: _("Sync Now");
-					subtitle: _("Last synced: Never");
-					activatable-widget: stremio_sync_now_btn;
-					sensitive: false;
-
-					[suffix]
-					Button stremio_sync_now_btn {
-						icon-name: "view-refresh-symbolic";
-						valign: center;
-						tooltip-text: _("Sync Now");
-
-						styles [
-							"flat",
-							"circular",
-						]
-					}
+				[suffix]
+				Image {
+					icon-name: "go-next-symbolic";
+					valign: center;
 				}
 			}
 
-			Adw.PreferencesGroup {
-				Adw.ActionRow sub_color_row {
-					title: _("Subtitle Color");
-					activatable: true;
-					activatable-widget: sub_color_btn;
+			Adw.ActionRow prefs_custom_plugins_row {
+				title: _("Custom Plugins");
+				subtitle: _("Manage local drop-in Python scrapers and plugins");
+				activatable: true;
 
-					[suffix]
-					ColorDialogButton sub_color_btn {
-						valign: center;
-					}
-
-					[suffix]
-					Button reset_sub_color {
-						valign: center;
-						icon-name: "edit-undo-symbolic";
-						tooltip-text: _("Reset");
-						margin-start: 8;
-
-						styles [
-							"circular",
-						]
-					}
+				[suffix]
+				Image {
+					icon-name: "go-next-symbolic";
+					valign: center;
 				}
+			}
+		}
+	}
 
-				Adw.ActionRow font_row {
-					title: _("Subtitle Font");
-					activatable: true;
+	// ---------------------------------------------------------------- Storage
+	Adw.PreferencesPage storage_page {
+		title: _("Storage");
+		icon-name: "drive-harddisk-symbolic";
 
-					MenuButton {
-						icon-name: "info-outline-symbolic";
-						valign: center;
+		Adw.PreferencesGroup storage_cache_group {
+			title: _("Cache");
 
-						styles [
-							"flat",
-						]
+			Adw.ActionRow image_cache_row {
+				title: _("Poster &amp; Image Cache");
+				subtitle: "…";
 
-						popover: Popover {
-							Label {
-								label: _("Some fonts may not work");
-
-								styles [
-									"warning",
-								]
-							}
-						};
-					}
-
-					[suffix]
-					Label font_label {
-						label: "$FONT";
-						wrap: true;
-						natural-wrap-mode: none;
-
-						styles [
-							"heading",
-						]
-					}
-
-					Button reset_sub_font {
-						valign: center;
-						icon-name: "edit-undo-symbolic";
-						tooltip-text: _("Reset");
-						margin-start: 8;
-
-						styles [
-							"circular",
-						]
-					}
-				}
-
-				Adw.SpinRow subtitle_scale_row {
-					title: _("Subtitle Scale");
-					digits: 2;
-
-					adjustment: Adjustment {
-						lower: 0.1;
-						upper: 3;
-						step-increment: 0.05;
-					};
-				}
-
-				Adw.ActionRow {
-					title: _("Subtitle Background");
-					activatable-widget: subtitle_bg_switch;
-
-					[suffix]
-					ColorDialogButton sub_bg_color_btn {
-						valign: center;
-						sensitive: bind subtitle_bg_switch.active;
-					}
-
-					[suffix]
-					Switch subtitle_bg_switch {
-						valign: center;
-						margin-start: 8;
-					}
+				[suffix]
+				Button image_cache_clear_btn {
+					label: _("Clear");
+					valign: center;
 				}
 			}
 
-			Adw.PreferencesGroup {
-				Adw.ComboRow primary_click_row {
-					title: _("Primary Click");
+			Adw.ActionRow api_cache_row {
+				title: _("Network Response Cache");
+				subtitle: "…";
 
-					model: StringList {
-						strings [
-							_("Play/Pause"),
-							_("Focus/Play/Pause"),
-							_("Bypass"),
-						]
-					};
-				}
-
-				Adw.ComboRow secondary_click_row {
-					title: _("Secondary Click");
-
-					model: StringList {
-						strings [
-							_("Play/Pause"),
-							_("Context Menu"),
-							_("Bypass"),
-						]
-					};
+				[suffix]
+				Button api_cache_clear_btn {
+					label: _("Clear");
+					valign: center;
 				}
 			}
 
-			Adw.PreferencesGroup {
-				Adw.EntryRow subtitle_lang_row {
-					title: _("Preferred Subtitle Languages");
-					tooltip-text: _("Example: en,es,pt");
-				}
+			Adw.ActionRow catalog_cache_row {
+				title: _("Catalog Cache");
+				subtitle: _("Saved catalog rows and search results");
 
-				Adw.EntryRow audio_lang_row {
-					title: _("Preferred Audio Languages");
-					tooltip-text: _("Example: en,es,pt");
-				}
-			}
-
-			Adw.PreferencesGroup {
-				title: _("Network &amp; DNS");
-
-				Adw.SwitchRow doh_switch_row {
-					title: _("DNS-over-HTTPS (DoH)");
-					subtitle: _("Resolve domains securely via Cloudflare and Google to bypass ISP censorship and DNS poisoning");
-					active: true;
-				}
-
-				Adw.ActionRow {
-					title: _("BitTorrent P2P Privacy Notice");
-					subtitle: _("Streaming torrents connects directly to peer swarms, making your IP address visible to peers. Use a VPN if you require privacy.");
+				[suffix]
+				Button catalog_cache_clear_btn {
+					label: _("Clear");
+					valign: center;
 				}
 			}
 
-			Adw.PreferencesGroup {
-				title: _("Backup &amp; Restore");
-				description: _("Backup or restore addons, plugins, and library data");
+			// cache size limit: filled in preferences.py
+		}
 
-				Adw.ActionRow backup_config_row {
-					title: _("Backup Configuration");
-					subtitle: _("Save addons, plugins, history, and favorites to a backup file");
-					activatable-widget: backup_config_btn;
+		Adw.PreferencesGroup {
+			title: _("Network &amp; DNS");
 
-					[suffix]
-					Button backup_config_btn {
-						label: _("Backup…");
-						valign: center;
-						clicked => $_on_backup_config_clicked();
-					}
-				}
+			Adw.SwitchRow doh_switch_row {
+				title: _("DNS-over-HTTPS (DoH)");
+				subtitle: _("Resolve domains securely via Cloudflare and Google to bypass ISP censorship and DNS poisoning");
+				active: true;
+			}
+		}
 
-				Adw.ActionRow restore_config_row {
-					title: _("Restore Configuration");
-					subtitle: _("Restore addons, plugins, history, and favorites from a backup file");
-					activatable-widget: restore_config_btn;
+		Adw.PreferencesGroup {
+			title: _("Backup &amp; Restore");
+			description: _("Backup or restore addons, plugins, and library data");
 
-					[suffix]
-					Button restore_config_btn {
-						label: _("Restore…");
-						valign: center;
-						clicked => $_on_restore_config_clicked();
-					}
+			Adw.ActionRow backup_config_row {
+				title: _("Backup Configuration");
+				subtitle: _("Save addons, plugins, history, and favorites to a backup file");
+				activatable-widget: backup_config_btn;
+
+				[suffix]
+				Button backup_config_btn {
+					label: _("Backup…");
+					valign: center;
+					clicked => $_on_backup_config_clicked();
 				}
 			}
 
-			Adw.PreferencesGroup {
-				Adw.ButtonRow open_config_row {
-					title: _("Open Config Folder");
-					end-icon-name: "pan-end-symbolic";
-					activated => $_on_open_config_dir();
+			Adw.ActionRow restore_config_row {
+				title: _("Restore Configuration");
+				subtitle: _("Restore addons, plugins, history, and favorites from a backup file");
+				activatable-widget: restore_config_btn;
+
+				[suffix]
+				Button restore_config_btn {
+					label: _("Restore…");
+					valign: center;
+					clicked => $_on_restore_config_clicked();
 				}
 			}
-		};
+		}
+
+		Adw.PreferencesGroup {
+			Adw.ButtonRow open_config_row {
+				title: _("Open Config Folder");
+				end-icon-name: "pan-end-symbolic";
+				activated => $_on_open_config_dir();
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ Account
+	Adw.PreferencesPage account_page {
+		title: _("Account");
+		icon-name: "avatar-default-symbolic";
+
+		Adw.PreferencesGroup stremio_group {
+			title: _("Stremio Account");
+			description: _("Sync library, watchlist, and continue watching with Stremio and Nuvio");
+
+			Adw.ActionRow stremio_account_row {
+				title: _("Account");
+				subtitle: _("Not connected");
+
+				[suffix]
+				Button stremio_login_btn {
+					label: _("Log In");
+					valign: center;
+
+					styles [
+						"suggested-action",
+					]
+				}
+
+				[suffix]
+				Button stremio_logout_btn {
+					label: _("Log Out");
+					valign: center;
+					visible: false;
+
+					styles [
+						"destructive-action",
+					]
+				}
+			}
+
+			Adw.SwitchRow stremio_sync_switch_row {
+				title: _("Sync Library &amp; Continue Watching");
+				subtitle: _("Automatically keep playback progress and favorites in sync");
+				sensitive: false;
+			}
+
+			Adw.SwitchRow stremio_sync_addons_switch_row {
+				title: _("Sync Installed Addons");
+				subtitle: _("Synchronize installed addons with Stremio and Nuvio");
+				sensitive: false;
+			}
+
+			Adw.ActionRow stremio_sync_now_row {
+				title: _("Sync Now");
+				subtitle: _("Last synced: Never");
+				activatable-widget: stremio_sync_now_btn;
+				sensitive: false;
+
+				[suffix]
+				Button stremio_sync_now_btn {
+					icon-name: "view-refresh-symbolic";
+					valign: center;
+					tooltip-text: _("Sync Now");
+
+					styles [
+						"flat",
+						"circular",
+					]
+				}
+			}
+		}
 	}
 }
