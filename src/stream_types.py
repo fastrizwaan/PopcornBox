@@ -1,0 +1,128 @@
+# stream_types.py
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Classifying a stream as torrent, direct or YouTube, and remembering which addons serve torrents."""
+
+
+
+def is_torrent_stream(stream):
+    """Determine if a stream dictionary represents a torrent stream."""
+    if not isinstance(stream, dict):
+        return False
+    if stream.get("is_torrent") is True or stream.get("stream_type") == "torrent":
+        return True
+    if stream.get("infoHash") or stream.get("info_hash"):
+        return True
+    url = str(stream.get("url") or stream.get("stream_url") or stream.get("magnet") or "").strip()
+    url_l = url.lower()
+    if url_l.startswith("magnet:"):
+        return True
+    if url_l.split("?", 1)[0].endswith(".torrent"):
+        return True
+    if stream.get("is_http") is False and (int(stream.get("seeders") or 0) > 0 or int(stream.get("seeds") or 0) > 0):
+        return True
+    return False
+
+
+def is_direct_stream(stream):
+    """Determine if a stream dictionary represents a direct (HTTP/HLS/DASH/live) stream."""
+    if not isinstance(stream, dict):
+        return False
+    if is_torrent_stream(stream):
+        return False
+    if stream.get("is_http") is True or stream.get("stream_type") in ("direct", "hls", "dash", "live"):
+        return True
+    url = str(stream.get("url") or stream.get("stream_url") or "").strip().lower()
+    if url.startswith(("http://", "https://")):
+        return True
+    return False
+
+
+def is_youtube_stream(stream):
+    """Determine if a stream dictionary represents a YouTube video/stream."""
+    if not isinstance(stream, dict):
+        return False
+    if stream.get("is_youtube") is True:
+        return True
+    if stream.get("custom_plugin_id") == "custom.youtube":
+        return True
+    if stream.get("ytId") or stream.get("youtube_id"):
+        return True
+    url = str(stream.get("url") or stream.get("stream_url") or stream.get("externalUrl") or "").strip().lower()
+    if url and ("youtube.com" in url or "youtu.be" in url or "googlevideo.com" in url):
+        return True
+    addon_names = list(stream.get("addon_names") or [])
+    if stream.get("addon_name"):
+        addon_names.append(stream.get("addon_name"))
+    for an in addon_names:
+        an_lower = str(an).strip().lower()
+        if an_lower in ("youtube", "youtubeprovider", "custom.youtube") or an_lower.startswith("youtube "):
+            return True
+    s_name = str(stream.get("name") or "").strip().lower()
+    if s_name == "youtube" or s_name.startswith("youtube [") or s_name.startswith("youtube •") or s_name.startswith("youtube/"):
+        return True
+    return False
+
+
+_known_torrent_addons = set()
+
+
+def mark_addon_as_torrent(addon_identifier):
+    """Dynamically register an addon as a torrent provider."""
+    if addon_identifier:
+        _known_torrent_addons.add(str(addon_identifier).lower())
+
+
+def is_torrent_addon(addon):
+    """Determine if an addon dictionary represents a torrent provider."""
+    if not isinstance(addon, dict):
+        return False
+    name = str(addon.get("name") or "").lower()
+    addon_id = str(addon.get("id") or "").lower()
+    desc = str(addon.get("description") or "").lower()
+    manifest_url = str(addon.get("manifest_url") or "").lower()
+
+    if any(k in _known_torrent_addons for k in (name, addon_id, manifest_url) if k):
+        return True
+
+    torrent_keywords = (
+        "torrent", "torrentio", "knightcrawler", "torrentclaw", "yts",
+        "piratebay", "1337x", "eztv", "p2p", "jackett", "prowlarr",
+        "annatar", "mediafusion", "debrid", "comet", "bitsearch",
+        "torlock", "kickass", "rarbg", "solidtorrents", "limetorrents",
+        "pipe", "boringways", "seeders", "peers", "magnet", "webtorrent",
+    )
+    for kw in torrent_keywords:
+        if kw in name or kw in addon_id or kw in manifest_url:
+            return True
+    if any(k in desc for k in ("torrent", "p2p", "seeders", "peers", "magnet")):
+        return True
+
+    # Try inspecting any base64 encoded URL component in manifest_url
+    if "/" in manifest_url:
+        import base64
+        for part in manifest_url.split("/"):
+            part_clean = part.split(".")[0]
+            if len(part_clean) >= 8 and len(part_clean) % 4 in (0, 2, 3):
+                try:
+                    padded = part_clean + "=" * ((4 - len(part_clean) % 4) % 4)
+                    decoded = base64.b64decode(padded).decode("utf-8", errors="ignore").lower()
+                    if any(k in decoded for k in ("seeders", "torrent", "magnet", "peers")):
+                        return True
+                except Exception:
+                    pass
+    return False

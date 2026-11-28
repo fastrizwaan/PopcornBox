@@ -1,0 +1,964 @@
+# content_filters.py
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Media-type, kids-safe, mature/adult and genre/country filtering of catalog items."""
+
+from . import database
+from .tmdb_helper import TMDB_GENRES
+import re
+
+
+def is_type_match(type1, type2):
+    if not type1 or not type2:
+        return False
+    t1 = str(type1).lower().strip()
+    t2 = str(type2).lower().strip()
+    if t1 == t2:
+        return True
+    if t1 in ("movie_series", "movies_series", "movie+series", "movies+series"):
+        return is_type_match(t2, "movie") or is_type_match(t2, "series")
+    if t2 in ("movie_series", "movies_series", "movie+series", "movies+series"):
+        return is_type_match(t1, "movie") or is_type_match(t1, "series")
+    movie_group = {"movie", "movies", "film", "films"}
+    if t1 in movie_group and t2 in movie_group:
+        return True
+    series_group = {"series", "tvshow", "tv_series", "tvshows"}
+    if t1 in series_group and t2 in series_group:
+        return True
+    tv_group = {"tv", "channel", "tvchannel", "channels"}
+    if t1 in tv_group and t2 in tv_group:
+        return True
+    music_group = {"music", "radio"}
+    if t1 in music_group and t2 in music_group:
+        return True
+    return False
+
+
+def is_catalog_type_match(cat, media_type, addon_name=""):
+    """
+    Check if a catalog object matches the requested media_type ('movie', 'series', 'anime', 'tv', etc.).
+    Supports addons with custom catalog types (e.g. 'HdHub', 'BollywoodX') where the catalog name or id
+    identifies the media category.
+    """
+    if not cat or not media_type or media_type in ("all", "all_types"):
+        return True
+    tgt = str(media_type).strip().lower()
+    if tgt in ("movie_series", "movies_series", "movie+series", "movies+series"):
+        return is_catalog_type_match(cat, "movie", addon_name) or is_catalog_type_match(cat, "series", addon_name)
+    c_type = str(cat.get("type") or "").strip().lower()
+    if is_type_match(c_type, tgt):
+        return True
+
+    c_id = str(cat.get("id") or "").strip().lower()
+    c_name = str(cat.get("name") or c_id).strip().lower()
+    a_name = str(addon_name or "").strip().lower()
+
+    if tgt == "anime":
+        return "anime" in c_type or "anime" in c_name or "anime" in c_id or "anime" in a_name
+    elif tgt == "movie":
+        if is_type_match(c_type, "series") or is_type_match(c_type, "tv"):
+            return False
+        return "movie" in c_type or "movie" in c_name or "movie" in c_id or "film" in c_name or "film" in c_id
+    elif tgt == "series":
+        if is_type_match(c_type, "movie"):
+            return False
+        # A catalog declared as `tv` is a live TV/channel catalog, not a TV
+        # series. Only explicit series metadata or labels belong here.
+        if is_type_match(c_type, "tv"):
+            return False
+        return "series" in c_type or "series" in c_name or "series" in c_id
+    elif tgt in ("tv", "channel"):
+        return is_type_match(c_type, "tv") or "tv" in c_name or "channel" in c_name or "iptv" in a_name
+
+    return False
+
+
+def is_item_type_compatible(item, expected_type, cached_meta=None):
+    """
+    Check if an item matches the expected media type ('movie', 'series', 'anime', etc.).
+    Strictly ensures TV series do not leak into movies, and movies do not leak into series.
+    """
+    if not item or not expected_type or expected_type in ("all", "all_types"):
+        return True
+
+    expected = str(expected_type).strip().lower()
+    if expected in ("movie_series", "movies_series", "movie+series", "movies+series"):
+        itype = item.get("type") or item.get("media_type")
+        if not itype and cached_meta:
+            itype = cached_meta.get("type") or cached_meta.get("media_type")
+        if not itype:
+            if item.get("seriesInfo") or item.get("seasons") or item.get("episode"):
+                itype = "series"
+        if not itype:
+            return True
+        itype = str(itype).strip().lower()
+        if itype in ("movie", "movies", "film", "films", "series", "tvshow", "tv_series", "tvshows"):
+            return True
+        if itype in ("tv", "channel", "tvchannel", "channels", "live", "music", "radio", "podcast"):
+            return False
+        return is_type_match(itype, "movie") or is_type_match(itype, "series")
+    if expected in ("collections", "other", "catalog", "channels", "channel", "live", "tv", "music", "radio", "podcast"):
+        return True
+
+    itype = item.get("type") or item.get("media_type")
+    if not itype and cached_meta:
+        itype = cached_meta.get("type") or cached_meta.get("media_type")
+
+    if not itype:
+        from . import database
+        item_id = item.get("id") or item.get("imdb_id")
+        if item_id:
+            cm = cached_meta or database.get_cached_metadata(item_id)
+            if cm:
+                itype = cm.get("type") or cm.get("media_type")
+                if not itype:
+                    if cm.get("seriesInfo") or cm.get("seasons"):
+                        itype = "series"
+                    elif cm.get("videos"):
+                        vids = cm.get("videos")
+                        if isinstance(vids, list) and any(isinstance(v, dict) and (v.get("season") or v.get("episode")) for v in vids):
+                            itype = "series"
+
+    if not itype:
+        if item.get("seriesInfo") or item.get("seasons") or item.get("episode"):
+            itype = "series"
+
+    if not itype:
+        return True
+
+    itype = str(itype).strip().lower()
+
+    if expected == "movie":
+        if itype in ("series", "tvshow", "tv_series", "tvshows"):
+            return False
+        return True
+    elif expected == "series":
+        if itype in ("movie", "movies", "film", "films"):
+            return False
+        return True
+    elif expected == "anime":
+        return True
+    elif expected not in ("movie", "series", "anime", "tv", "channel"):
+        return True
+
+    return is_type_match(itype, expected)
+
+
+ADULT_GENRES_TAGS = {
+    "adult", "erotica", "erotic", "ecchi", "hentai", "softcore", "pinku eiga",
+    "pink film", "sex", "sexuality", "sexual", "porn", "porno", "pornography", "pornographic",
+    "nudity", "explicit nudity", "nsfw", "sploitation", "bdsm", "sm", "r18", "r-18",
+    "blowjob", "brazzers", "creampie", "cum in mouth", "deep throat",
+    "doggystyle", "face sitting", "facial", "gangbang", "handjob",
+    "masturbation", "milf", "dilf", "pov", "squirt", "threesome", "foursome", "big dick",
+    "bubble butt", "cowgirl", "mofos", "missionary", "piss", "pussy licking",
+    "pussy fingering", "pervert", "perverted", "sukebe", "jav", "uncensored",
+    "sex comedy"
+}
+
+
+ADULT_RATINGS = {
+    "18", "18+", "R18", "R-18", "R18+", "NC-17", "XXX", "XX", "X",
+    "RX", "AV", "ADULT", "PORN", "R21", "OVER 18", "AO", "FSK 18", "18A",
+    "UNRATED (ADULT)", "NOT RATED (ADULT)", "RESTRICTED 18",
+    "NR", "NOT RATED", "UNRATED"
+}
+
+
+MATURE_RATINGS = {
+    # US MPAA
+    "R", "NC-17", "NC17", "AO", "X", "XX", "XXX", "RX", "AV", "ADULT", "PORN",
+    # US TV Parental
+    "TV-MA", "TVMA",
+    # BBFC (UK)
+    "15", "15+", "MA15+", "MA 15+", "15A", "BBFC 15",
+    "16", "16+", "16A", "BBFC 16", "FSK 16", "FSK16", "C16", "K-16", "NC16", "-16",
+    # 18+ ratings
+    "18", "18+", "18A", "R18", "R-18", "R18+", "FSK 18", "FSK18", "C18", "K-18", "-18",
+    "BBFC 18", "R21", "21", "21+", "OVER 18", "RESTRICTED 18", "CAT III", "CAT 3", "M18"
+}
+
+
+MATURE_GENRES = {
+    "adult", "erotica", "erotic", "ecchi", "hentai", "softcore", "sexuality", "sexual",
+    "sploitation", "pinku eiga", "pink film", "porn", "porno", "pornography", "pornographic",
+    "sex comedy"
+}
+
+
+ADULT_KEYWORD_REGEX = re.compile(
+    r'\b('
+    r'18\+|xxx+|hentai|ecchi|erotica?|erotism|softcore|pinku\s+eiga|pink\s+film|'
+    r'sex\s+(?:video|tape|movie|film|scenes?|act|zanmai|comedy)|sexual|sexuality|sexed[- ]up|'
+    r'eating\s+out|full\s+frontal|'
+    r'jav|adult\s+(?:movie|film|video|content|only)|nude|nudity|naked|topless|bare\s+breast|uncensored|'
+    r'hatsuj[ôo]|dirty\s+(?:couple|movie)|horny\s+couple|groper(?:\s+train)?|'
+    r'futariecch?i|incha\s+couple|blowjob|brazzers|bangbros|creampie|cum|cumshot|'
+    r'deepthroat|deep\s+throat|doggystyle|masturbat(?:ion|e)|milf|dilf|pov|squirt(?:ing)?|'
+    r'threesome|foursome|pussy|cock|penis|vagina|anal\s+sex|tits|boobs|'
+    r'pervert(?:ed|s|ion)?|porno?(?:graphy|graphic|s)?|sukebe|chikan|shishunki\s+sex|'
+    r'swinger[s]?|playboy|penthouse|hustler|mofos|gangbang|orgy|striptease|stripper|'
+    r'fetish|voyeur(?:ism)?|bdsm|trimmed\s+bush|hairy\s+bush|rape|'
+    r'asses?|deep\s+inside|pure\s+evil|pure\s+pink|bikini\s+car\s+wash|sexploitation'
+    r')\b',
+    re.IGNORECASE
+)
+
+
+KIDS_SAFE_RATINGS = {
+    # US MPAA
+    "G", "PG", "PG-13", "PG13",
+    # US TV Parental
+    "TV-Y", "TV-Y7", "TV-Y7-FV", "TV-G", "TV-PG", "TV-14", "TV14",
+    # UK / International
+    "U", "PG", "12", "12A", "12+", "PG12", "FSK 0", "FSK 6", "FSK 12", "FSK0", "FSK6", "FSK12",
+    "6", "6+", "0", "0+", "7", "7+", "10", "10+", "14", "14+", "14A", "ALL", "FAMILY",
+    # India CBFC
+    "U", "UA", "U/A", "U/A 7+", "U/A 13+", "UA 7+", "UA 13+",
+    # Latin America / Europe (Apto / Tous publics / All ages)
+    "ATP", "TP", "L", "SU", "TE", "APTO"
+}
+
+
+def is_kids_safe_certification(cert):
+    """
+    Returns True if certification/content rating is explicitly rated kids safe (<16 suitable).
+    """
+    if not cert:
+        return False
+    c = str(cert).strip().upper()
+    if not c or is_mature_certification(c):
+        return False
+    if c in KIDS_SAFE_RATINGS:
+        return True
+    if any(k in c for k in ("PG-13", "TV-14", "TV-PG", "TV-G", "TV-Y", "PG", "FSK 12", "FSK 6", "FSK 0", "U/A", "UA")):
+        return True
+    return False
+
+
+def is_mature_certification(cert):
+    """
+    Returns True if certification/content rating is intended for mature audiences (under 16 unsuitable).
+    """
+    if not cert:
+        return False
+    c = str(cert).strip().upper()
+    if not c:
+        return False
+    # Explicit kids / general audience safe ratings are never mature.
+    # Note: "A" in Spain, Mexico, Macau, Latin America stands for "Apto para todos los públicos" (All Ages).
+    if c in ("A", "U", "UA", "U/A", "U/A 7+", "U/A 13+", "UA 7+", "UA 13+", "G", "PG", "PG-13", "PG13",
+             "TV-Y", "TV-Y7", "TV-G", "TV-PG", "TV-14", "ATP", "TP", "L", "SU", "TE", "APTO"):
+        return False
+    if c in ("NR", "NOT RATED", "UNRATED"):
+        return False
+    if c in MATURE_RATINGS or c in ADULT_RATINGS:
+        return True
+    if any(k in c for k in ("TV-MA", "TVMA", "NC-17", "NC17", "FSK 16", "FSK 18", "MA 15+", "MA15+", "R18", "R-18", "R21", "CAT III", "CAT 3", "ADULT", "MATURE")):
+        return True
+    if re.search(r'\b(R|NC-17|TV-MA|AO|R18|R21)\b', c):
+        if not re.search(r'\b(NR|PG|TV-PG|G|U)\b', c) or c == "R":
+            return True
+    # Check numeric age ratings >= 15/16 (e.g. 15, 16, 16+, 18, 18+, 21+, +16, M/16)
+    if re.search(r'(?:^|[^\d])(1[5-9]|2\d)\+?(?:$|[^\d])', c):
+        return True
+    return False
+
+
+def is_mature_item(item, check_cache=True):
+    """
+    Returns True if item is mature/erotic/adult and should be blocked under Kids Safe Mode (<16).
+    """
+    if not item or not isinstance(item, dict):
+        return False
+
+    # 1. Any adult item is mature
+    if is_adult_item(item, check_cache=False, check_kids_mode=False):
+        return True
+
+    # 2. Check certification / content rating
+    cert = str(
+        item.get("certification")
+        or item.get("contentRating")
+        or item.get("rating")
+        or item.get("mpaa")
+        or item.get("ageRating")
+        or item.get("certification_badge")
+        or ""
+    ).strip().upper()
+    if is_mature_certification(cert):
+        return True
+
+    # If certification is "A" (CBFC A in India = 18+), only classify as mature if
+    # origin is Indian and it is NOT an animated/family/kids title.
+    if cert in ("A", "CBFC A", "CBFC: A"):
+        genres = item.get("genres") or item.get("genre") or []
+        if isinstance(genres, str):
+            genre_list = [g.strip().lower() for g in genres.split(",")]
+        elif isinstance(genres, list):
+            genre_list = [str(g).strip().lower() for g in genres]
+        else:
+            genre_list = []
+        is_family_or_kids = any(g in ("animation", "family", "kids", "children") for g in genre_list)
+        if not is_family_or_kids:
+            country = str(item.get("country") or "").lower()
+            lang = str(item.get("language") or item.get("language_code") or "").lower()
+            is_indian = "india" in country or lang in ("hindi", "hi", "tamil", "ta", "telugu", "te", "malayalam", "ml", "kannada", "kn", "bengali", "bn", "marathi", "mr")
+            if is_indian:
+                return True
+
+    for ac in (item.get("all_certifications") or []):
+        if is_mature_certification(ac):
+            return True
+
+    # 3. Check mature genres
+    genres = item.get("genres") or item.get("genre") or []
+    if isinstance(genres, str):
+        genre_list = [g.strip().lower() for g in genres.split(",")]
+    elif isinstance(genres, list):
+        genre_list = [str(g).strip().lower() for g in genres]
+    else:
+        genre_list = []
+    if any(g in MATURE_GENRES for g in genre_list):
+        return True
+    if any(g in ("horror", "slasher", "gore") for g in genre_list):
+        if not is_kids_safe_certification(cert):
+            return True
+
+    # 4. Check cache for resolved metadata
+    if check_cache:
+        item_id = item.get("id") or item.get("imdb_id")
+        if item_id:
+            try:
+                cached = database.get_cached_metadata(item_id)
+                if cached and isinstance(cached, dict):
+                    return is_mature_item(cached, check_cache=False)
+            except Exception:
+                pass
+
+    return False
+
+
+def is_content_filtered(item, check_cache=True):
+    """
+    Returns True if content should be filtered based on current user preferences:
+    - If Kids Safe Mode is active: filters mature and adult content.
+    - If Hide Adult Content is active: filters adult/18+ content.
+    """
+    if not item or not isinstance(item, dict):
+        return False
+    if database.is_kids_safe_mode():
+        return is_mature_item(item, check_cache=check_cache)
+    if database.is_adult_content_hidden():
+        return is_adult_item(item, check_cache=check_cache)
+    return False
+
+
+def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30):
+    """
+    Ensures that when Kids Safe Mode (<16) or Hide Adult Content is enabled,
+    no mature or unverified mature items pass through into catalog rows or grids.
+    Pre-resolves missing certifications using local SQLite cache and fast TMDb batch lookups.
+    """
+    if not items or not isinstance(items, list):
+        return items
+
+    if not database.is_adult_content_hidden() and not database.is_kids_safe_mode():
+        return items
+
+    # 1. Immediate local SQLite cache pass (0ms)
+    try:
+        database.hydrate_items_from_metadata(items, media_type=media_type)
+    except Exception:
+        pass
+
+    # 2. Fast filter out any items already confirmed to be adult or mature
+    initial_clean = [it for it in items if isinstance(it, dict) and not (is_adult_item(it) or is_content_filtered(it))]
+
+    # If Kids Safe Mode is not active (only Hide 18+ is active), initial filter is sufficient
+    if not database.is_kids_safe_mode():
+        items[:] = initial_clean
+        return items
+
+    # 3. Kids Safe Mode is active: check items lacking certification
+    unresolved = [
+        it for it in initial_clean
+        if not it.get("certification") and not it.get("contentRating") and not it.get("rating")
+    ]
+
+    if unresolved:
+        def _resolve_worker(it):
+            try:
+                from . import tmdb_helper
+                iid = it.get("id") or it.get("imdb_id")
+                if not iid:
+                    return
+                mtype = it.get("type") or media_type
+                title = it.get("title") or it.get("name")
+                res = tmdb_helper.fetch_title_language_and_genres(iid, media_type=mtype, title=title)
+                if res and isinstance(res, dict):
+                    cert = res.get("certification")
+                    if cert:
+                        it["certification"] = cert
+                    if res.get("adult"):
+                        it["adult"] = True
+                    if res.get("genres") and not it.get("genres"):
+                        it["genres"] = list(res["genres"])
+            except Exception:
+                pass
+
+        to_resolve = unresolved[:max_resolve]
+        if len(to_resolve) == 1:
+            _resolve_worker(to_resolve[0])
+        elif len(to_resolve) > 1:
+            import concurrent.futures
+            workers = min(len(to_resolve), 8)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+                list(executor.map(_resolve_worker, to_resolve))
+
+    # 4. Strict kids-safe filtering pass
+    final_items = []
+    for it in initial_clean:
+        if is_adult_item(it) or is_content_filtered(it):
+            continue
+
+        genres = it.get("genres") or it.get("genre") or []
+        if isinstance(genres, str):
+            g_list = [g.strip().lower() for g in genres.split(",")]
+        elif isinstance(genres, list):
+            g_list = [str(g).strip().lower() for g in genres]
+        else:
+            g_list = []
+
+        if any(g in MATURE_GENRES for g in g_list):
+            continue
+        if any(g in ("horror", "slasher", "gore") for g in g_list):
+            cert = str(it.get("certification") or it.get("contentRating") or it.get("rating") or "").strip().upper()
+            if not is_kids_safe_certification(cert):
+                continue
+
+        final_items.append(it)
+
+    items[:] = final_items
+    return items
+
+
+def is_adult_item(item, check_cache=True, check_kids_mode=True):
+    if not item or not isinstance(item, dict):
+        return False
+
+    if check_kids_mode and database.is_kids_safe_mode():
+        return is_mature_item(item, check_cache=check_cache)
+
+    if item.get("adult") is True or item.get("isAdult") is True:
+        return True
+
+    item_type = str(item.get("type") or "").strip().lower()
+    if item_type in ("adult", "nsfw", "18+"):
+        return True
+
+    rating = str(item.get("certification") or item.get("contentRating") or item.get("rating") or item.get("mpaa") or "").strip().upper()
+    if rating in ADULT_RATINGS or any(r in rating for r in ["R18", "NC-17", "XXX", "18+", "ADULT", "PORN"]):
+        if rating in ("NR", "NOT RATED", "UNRATED"):
+            # When rating is NR / UNRATED, it indicates the absence of an MPAA rating.
+            # Erotic films and sex comedies (e.g. Eating Out: Drama Camp) released unrated
+            # must be filtered as adult, while non-adult unrated genres (documentaries, musicals,
+            # concerts, family, kids, animation, biography, history, news) remain safe.
+            genres = item.get("genres") or item.get("genre") or []
+            if isinstance(genres, str):
+                genre_list = [g.strip().lower() for g in genres.split(",")]
+            elif isinstance(genres, list):
+                genre_list = [str(g).strip().lower() for g in genres]
+            else:
+                genre_list = []
+
+            safe_unrated_genres = {
+                "documentary", "music", "musical", "family", "kids", "children",
+                "animation", "biography", "history", "news"
+            }
+            title = str(item.get("name") or item.get("title") or "")
+            desc = str(item.get("description") or item.get("overview") or "")
+            genres_str = " ".join(genre_list)
+
+            has_adult_signal = bool(
+                ADULT_KEYWORD_REGEX.search(title)
+                or ADULT_KEYWORD_REGEX.search(desc)
+                or ADULT_KEYWORD_REGEX.search(genres_str)
+                or any(g in ADULT_GENRES_TAGS for g in genre_list)
+                or any(g in MATURE_GENRES for g in genre_list)
+            )
+
+            if has_adult_signal:
+                return True
+
+            if any(g in safe_unrated_genres for g in genre_list):
+                return False
+        return True
+
+    genres = item.get("genres") or item.get("genre") or []
+    if isinstance(genres, str):
+        genre_list = [g.strip().lower() for g in genres.split(",")]
+    elif isinstance(genres, list):
+        genre_list = [str(g).strip().lower() for g in genres]
+    else:
+        genre_list = []
+
+    for g in genre_list:
+        if g in ADULT_GENRES_TAGS:
+            return True
+
+    title = str(item.get("name") or item.get("title") or "")
+    desc = str(item.get("description") or item.get("overview") or "")
+
+    if ADULT_KEYWORD_REGEX.search(title) or ADULT_KEYWORD_REGEX.search(desc):
+        return True
+
+    genres_str = " ".join(genre_list)
+    if ADULT_KEYWORD_REGEX.search(genres_str):
+        return True
+
+    # Fast check of local SQLite metadata cache for already resolved adult flags/metadata
+    if check_cache:
+        item_id = item.get("id") or item.get("imdb_id")
+        if item_id:
+            try:
+                cached = database.get_cached_metadata(item_id)
+                if cached and isinstance(cached, dict):
+                    return is_adult_item(cached, check_cache=False)
+            except Exception:
+                pass
+
+    return False
+
+
+def does_genre_match_filter(candidate_genre, target_genre):
+    """
+    Checks if a candidate genre (e.g. from catalog options or item genres)
+    matches the target filter genre, supporting aliases, numeric IDs, and compound genres like 'Action & Adventure'.
+    """
+    if not candidate_genre or not target_genre:
+        return False
+
+    cand_str = str(candidate_genre).strip().lower()
+    tgt = str(target_genre).strip().lower()
+
+    # Translate numeric TMDB genre IDs if candidate is numeric
+    if cand_str.isdigit():
+        gid = int(cand_str)
+        if gid in TMDB_GENRES:
+            cand_str = TMDB_GENRES[gid].lower()
+            if gid == 10759 and tgt in ("action", "adventure"):
+                return True
+            elif gid == 10765 and tgt in ("sci-fi", "science fiction", "fantasy"):
+                return True
+            elif gid == 10762 and tgt in ("kids", "family"):
+                return True
+            elif gid == 10768 and tgt in ("war", "politics"):
+                return True
+
+    if cand_str == tgt:
+        return True
+
+    # Language code and name mapping
+    from . import database
+    if database.is_language_genre(tgt):
+        tgt_code = database.get_language_code(tgt)
+        cand_code = database.get_language_code(cand_str)
+        if tgt_code and cand_code and tgt_code == cand_code:
+            return True
+        if tgt_code and cand_str == tgt_code:
+            return True
+        if cand_code and tgt == cand_code:
+            return True
+
+    # Compound and alias mappings
+    if tgt in ("action & adventure", "action and adventure"):
+        return "action" in cand_str or "adventure" in cand_str
+    if tgt in ("sci-fi & fantasy", "sci-fi and fantasy", "science fiction & fantasy"):
+        return "sci-fi" in cand_str or "science fiction" in cand_str or "fantasy" in cand_str
+    if tgt in ("war & politics", "war and politics"):
+        return "war" in cand_str or "politics" in cand_str
+    if cand_str in ("action & adventure", "action and adventure"):
+        return "action" in tgt or "adventure" in tgt
+    if cand_str in ("sci-fi & fantasy", "sci-fi and fantasy", "science fiction & fantasy"):
+        return "sci-fi" in tgt or "science fiction" in tgt or "fantasy" in tgt
+    if cand_str in ("war & politics", "war and politics"):
+        return "war" in tgt or "politics" in tgt
+    if tgt == "action":
+        return "action" in cand_str
+    if tgt == "adventure":
+        return "adventure" in cand_str
+    if tgt in ("animation", "anime"):
+        return "animation" in cand_str or "anime" in cand_str or "animated" in cand_str
+    if tgt in ("sci-fi", "science fiction"):
+        return "sci-fi" in cand_str or "science fiction" in cand_str
+    if tgt in ("reality", "reality-tv"):
+        return "reality" in cand_str
+    if tgt in ("talk", "talk-show"):
+        return "talk" in cand_str
+    if tgt in ("tv movie", "tv-movie"):
+        return "tv movie" in cand_str or "tv-movie" in cand_str
+    if tgt in ("game-show", "game show"):
+        return "game-show" in cand_str or "game show" in cand_str
+    if tgt in ("film-noir", "film noir", "noir"):
+        return "film-noir" in cand_str or "film noir" in cand_str or "noir" in cand_str
+    if tgt in ("family", "kids", "children"):
+        return "family" in cand_str or "kids" in cand_str or "children" in cand_str
+    if tgt in ("romance", "romantic"):
+        return "romance" in cand_str or "romantic" in cand_str
+    if tgt in ("music", "musical"):
+        return "music" in cand_str or "musical" in cand_str
+    if tgt in ("history", "historical"):
+        return "history" in cand_str or "historical" in cand_str
+    if tgt in ("biography", "biographical"):
+        return "biography" in cand_str or "biographical" in cand_str
+    if tgt == "comedy":
+        return "comedy" in cand_str
+    if tgt == "drama":
+        return "drama" in cand_str
+    if tgt == "horror":
+        return "horror" in cand_str
+    if tgt == "thriller":
+        return "thriller" in cand_str or "suspense" in cand_str
+    if tgt == "mystery":
+        return "mystery" in cand_str
+    if tgt == "crime":
+        return "crime" in cand_str
+    if tgt == "documentary":
+        return "documentary" in cand_str or "docuseries" in cand_str
+    if tgt == "fantasy":
+        return "fantasy" in cand_str
+    if tgt == "war":
+        return "war" in cand_str
+    if tgt == "western":
+        return "western" in cand_str
+
+    # Word boundary match as fallback
+    if re.search(r'\b' + re.escape(tgt) + r'\b', cand_str):
+        return True
+    return False
+
+
+def filter_items_by_genre(items, genre, media_type=None):
+    """
+    Strictly filter items by the specified IMDb genre or language genre and media type.
+    Items with known genres or language (from response or cache) that do NOT match are excluded.
+    Items incompatible with media_type are excluded.
+    """
+    if not items:
+        return []
+
+    from . import database
+
+    # If no genre filtering requested, still enforce media_type compatibility if provided
+    if not genre or genre in ("All", "All Genres", "Genre", "all"):
+        if media_type and media_type != "all":
+            return [it for it in items if is_item_type_compatible(it, media_type)]
+        return items or []
+
+    g_norm = str(genre).strip().lower()
+
+    # If the filter is a 4-digit year, filter by release year, NOT narrative genre
+    if g_norm.isdigit() and len(g_norm) == 4:
+        filtered = []
+        for item in items:
+            if media_type and media_type not in ("all", "discover"):
+                if not is_item_type_compatible(item, media_type):
+                    continue
+            y = database.extract_clean_year(item)
+            if not y:
+                item_id = item.get("id") or item.get("imdb_id")
+                if item_id:
+                    c_meta = database.get_cached_metadata(item_id, media_type or item.get("type"))
+                    if c_meta:
+                        y = database.extract_clean_year(c_meta)
+            if not y or y == g_norm:
+                filtered.append(item)
+        return filtered
+
+    filtered = []
+    is_lang_filter = database.is_language_genre(g_norm)
+
+    for item in items:
+        # Prefer the catalog response first. SQLite metadata is a fallback for
+        # items whose response does not include genre/language information.
+        has_item_genres = bool(item.get("genres") or item.get("genre") or item.get("genre_ids"))
+        has_item_lang = bool(item.get("language"))
+        cached_meta = None
+        item_id = item.get("id") or item.get("imdb_id")
+        metadata_checked = False
+
+        # Extract and normalize all genre signals
+        item_genres = set()
+
+        def _add_genre_entry(v):
+            if not v:
+                return
+            if isinstance(v, (int, float)):
+                gid = int(v)
+                if gid in TMDB_GENRES:
+                    item_genres.add(TMDB_GENRES[gid].lower())
+                    if gid == 10759:
+                        item_genres.add("action")
+                        item_genres.add("adventure")
+                    elif gid == 10765:
+                        item_genres.add("sci-fi")
+                        item_genres.add("fantasy")
+                    elif gid == 10762:
+                        item_genres.add("kids")
+                        item_genres.add("family")
+                    elif gid == 10768:
+                        item_genres.add("war")
+                        item_genres.add("politics")
+                return
+            if isinstance(v, dict):
+                if v.get("name"):
+                    _add_genre_entry(v["name"])
+                if v.get("id"):
+                    _add_genre_entry(v["id"])
+                return
+            s = str(v).strip().lower()
+            if not s:
+                return
+            if s.isdigit():
+                gid = int(s)
+                if gid in TMDB_GENRES:
+                    item_genres.add(TMDB_GENRES[gid].lower())
+                    if gid == 10759:
+                        item_genres.add("action")
+                        item_genres.add("adventure")
+                    elif gid == 10765:
+                        item_genres.add("sci-fi")
+                        item_genres.add("fantasy")
+                    elif gid == 10762:
+                        item_genres.add("kids")
+                        item_genres.add("family")
+                    elif gid == 10768:
+                        item_genres.add("war")
+                        item_genres.add("politics")
+                return
+            for sub in re.split(r'[,/|]+', s):
+                sub_clean = sub.strip()
+                if sub_clean:
+                    # Normalize language names/codes separately so values
+                    # such as "en-US" compare as the canonical English label.
+                    lang_value = sub_clean.split("-", 1)[0] if "-" in sub_clean else sub_clean
+                    normalized_lang = database.normalize_imdb_genre(lang_value)
+                    if normalized_lang and database.is_language_genre(normalized_lang):
+                        item_genres.add(normalized_lang.lower())
+                    else:
+                        item_genres.add(sub_clean)
+
+        for src in (item,):
+            if not src or not isinstance(src, dict):
+                continue
+            for k in ("genres", "genre", "genre_ids"):
+                raw = src.get(k)
+                if isinstance(raw, list):
+                    for elem in raw:
+                        _add_genre_entry(elem)
+                elif raw is not None:
+                    _add_genre_entry(raw)
+            for k in ("language", "languages", "original_language", "spoken_languages"):
+                raw = src.get(k)
+                if isinstance(raw, list):
+                    for elem in raw:
+                        _add_genre_entry(elem)
+                elif raw is not None:
+                    _add_genre_entry(raw)
+            if src.get("country"):
+                c_str = str(src.get("country")).lower()
+                if "india" in c_str:
+                    _add_genre_entry("Hindi")
+                elif "japan" in c_str:
+                    _add_genre_entry("Japanese")
+                elif "korea" in c_str:
+                    _add_genre_entry("Korean")
+
+        # Consult cached metadata only when the item response cannot answer
+        # the genre/language question. This avoids one SQLite lookup for every
+        # fully described item while preserving the DB fallback.
+        if (not item_genres or (is_lang_filter and not has_item_lang)) and item_id:
+            metadata_checked = True
+            metadata_ids = [item_id]
+            seen_metadata_ids = {str(item_id)}
+            for candidate_id in [item.get("imdb_id")] + list(item.get("alias_ids") or []):
+                if candidate_id and str(candidate_id) not in seen_metadata_ids:
+                    seen_metadata_ids.add(str(candidate_id))
+                    metadata_ids.append(candidate_id)
+            cached_meta = database.get_cached_metadata(metadata_ids, media_type or item.get("type"))
+            if cached_meta and isinstance(cached_meta, dict):
+                for key in ("genres", "genre", "genre_ids", "language", "original_language", "spoken_languages"):
+                    raw = cached_meta.get(key)
+                    if isinstance(raw, list):
+                        for elem in raw:
+                            _add_genre_entry(elem)
+                    elif raw is not None:
+                        _add_genre_entry(raw)
+                if cached_meta.get("country"):
+                    c_str = str(cached_meta.get("country")).lower()
+                    if "india" in c_str:
+                        _add_genre_entry("Hindi")
+                    elif "japan" in c_str:
+                        _add_genre_entry("Japanese")
+                    elif "korea" in c_str:
+                        _add_genre_entry("Korean")
+        # Check media type after the optional metadata fallback so an item
+        # without a type does not trigger a second metadata lookup internally.
+        if media_type and media_type != "all" and not (metadata_checked and not cached_meta and not (item.get("type") or item.get("media_type"))):
+            if not is_item_type_compatible(item, media_type, cached_meta=cached_meta):
+                continue
+
+        # Check if type is anime
+        itype = str(item.get("type") or (cached_meta.get("type") if cached_meta else "")).strip().lower()
+        if itype == "anime":
+            item_genres.add("anime")
+            item_genres.add("animation")
+            item_genres.add("japanese")
+
+        if is_lang_filter:
+            known_languages = set()
+            for value in item_genres:
+                normalized = database.normalize_imdb_genre(value)
+                if normalized and database.is_language_genre(normalized):
+                    known_languages.add(normalized.lower())
+            if not known_languages:
+                title = (item.get("title") or item.get("name") or "")
+                if re.search(r'[\u0900-\u097F]', title):
+                    known_languages.add("hindi")
+                elif re.search(r'[\u0B80-\u0BFF]', title):
+                    known_languages.add("tamil")
+                elif re.search(r'[\u0C00-\u0C7F]', title):
+                    known_languages.add("telugu")
+                elif re.search(r'[\u0C80-\u0CFF]', title):
+                    known_languages.add("kannada")
+                elif re.search(r'[\u0D00-\u0D7F]', title):
+                    known_languages.add("malayalam")
+                elif re.search(r'[\u3040-\u30FF\u31F0-\u31FF]', title):
+                    known_languages.add("japanese")
+                elif re.search(r'[\uAC00-\uD7AF]', title):
+                    known_languages.add("korean")
+                # Latin-script titles do not prove that a title is English:
+                # many Hindi and other-language titles are transliterated. Keep
+                # unknown-language items instead of guessing that they are English.
+            if not known_languages or any(does_genre_match_filter(language, g_norm) for language in known_languages):
+                filtered.append(item)
+            continue
+
+        if item_genres:
+            if any(does_genre_match_filter(ig, g_norm) for ig in item_genres):
+                filtered.append(item)
+            # If item has known genres and did NOT match, discard it!
+        else:
+            # If genres are not yet known, keep the item (its media type is already verified)
+            filtered.append(item)
+
+    return filtered
+
+
+def filter_items_by_country(items, country, media_type=None):
+    """
+    Strictly filter items by the specified country and media type.
+    Items with known country from response or cache that do NOT match are excluded.
+    Items incompatible with media_type are excluded.
+    """
+    if not items:
+        return []
+
+    from . import database
+
+    if not country or country in ("All", "All Countries", "Country", "all"):
+        if media_type and media_type != "all":
+            return [it for it in items if is_item_type_compatible(it, media_type)]
+        return items or []
+
+    c_norm = database.normalize_country_name(country).lower()
+    filtered = []
+
+    # Providers label most non-US titles by language only, so an item's language
+    # stands in for its country when no country field exists. A country such as
+    # India spans ten cinemas, hence the per-country language lists in database.
+    def _add_language_guess(val):
+        if not val:
+            return
+        for guessed in database.get_countries_for_language(val):
+            item_countries.add(guessed)
+
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        if media_type and media_type not in ("all", "discover"):
+            if not is_item_type_compatible(item, media_type):
+                continue
+
+        item_countries = set()
+
+        def _add_country_val(val):
+            if not val:
+                return
+            if isinstance(val, str):
+                for part in val.split(","):
+                    norm = database.normalize_country_name(part).lower()
+                    if norm:
+                        item_countries.add(norm)
+            elif isinstance(val, list):
+                for elem in val:
+                    if isinstance(elem, str):
+                        for part in elem.split(","):
+                            norm = database.normalize_country_name(part).lower()
+                            if norm:
+                                item_countries.add(norm)
+                    elif isinstance(elem, dict):
+                        c_name = elem.get("name") or elem.get("iso_3166_1")
+                        if c_name:
+                            norm = database.normalize_country_name(c_name).lower()
+                            if norm:
+                                item_countries.add(norm)
+
+        for k in ("country", "countries", "origin_country", "production_countries"):
+            _add_country_val(item.get(k))
+
+        if not item_countries:
+            _add_language_guess(item.get("language") or item.get("original_language"))
+
+        item_id = item.get("id") or item.get("imdb_id")
+        if not item_countries and item_id:
+            c_meta = database.get_cached_metadata(item_id, media_type or item.get("type"))
+            if c_meta and isinstance(c_meta, dict):
+                for k in ("country", "countries", "origin_country", "production_countries"):
+                    _add_country_val(c_meta.get(k))
+                if not item_countries:
+                    _add_language_guess(c_meta.get("language") or c_meta.get("original_language"))
+
+        if not item_countries and item_id:
+            try:
+                with database._cache_db_lock:
+                    conn = database._get_cache_db()
+                    cursor = conn.cursor()
+                    cursor.execute("SELECT country FROM item_countries WHERE item_id = ?", (str(item_id),))
+                    for row in cursor.fetchall():
+                        if row and row[0]:
+                            norm = database.normalize_country_name(row[0]).lower()
+                            if norm:
+                                item_countries.add(norm)
+            except Exception:
+                pass
+
+        if c_norm in item_countries or any(c_norm in x or x in c_norm for x in item_countries):
+            filtered.append(item)
+
+    return filtered
