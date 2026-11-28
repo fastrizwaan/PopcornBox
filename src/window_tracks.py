@@ -25,6 +25,7 @@ from gettext import gettext as _
 from .utils import (
     logger,
     idle_add_once,
+    playback_trace,
 )
 import threading
 from . import api
@@ -262,6 +263,9 @@ class TracksMixin:
             return
         if getattr(self, "_tracks_restored_for_file", False) is True:
             return
+        if getattr(self, "_preselect_hook_installed", False) and not getattr(self, "_mpv_file_loaded", False):
+            # The on_preloaded hook chooses the tracks; by file-loaded it has.
+            return
         tracks = track_list if track_list is not None else (getattr(self.mpv, "track_list", []) or [])
         if not tracks:
             return
@@ -269,57 +273,25 @@ class TracksMixin:
             
         item = getattr(self, "_current_playing_item", None)
         
-        # 1. Restore Audio Track
+        # 1. Restore Audio Track. Normally the on_preloaded hook already chose
+        # it before decoding and set _tracks_restored_for_file; this is the
+        # fallback when the hook is unavailable, and switching here costs a
+        # refetch, so it only switches when the choice differs.
         if getattr(self, "_user_selected_audio", False) is not True:
-            audio_pref = self._get_saved_audio_preference(item)
-            audio_tracks = [t for t in tracks if t.get("type") == "audio"]
-            if audio_pref and audio_pref.get("disabled"):
-                try:
-                    self._set_audio_track(0)
-                except Exception:
-                    pass
-            elif audio_tracks:
-                from . import api
-                matched_track = None
-                if audio_pref:
-                    p_lang = (audio_pref.get("lang") or "").lower()
-                    p_title = (audio_pref.get("title") or "").lower()
-                    p_id = audio_pref.get("track_id")
-                    
-                    if p_lang and p_title:
-                        matched_track = next((t for t in audio_tracks if api.languages_match(t.get("lang"), p_lang) and p_title in (t.get("title") or "").lower()), None)
-                    if not matched_track and p_lang and p_id is not None:
-                        matched_track = next((t for t in audio_tracks if api.languages_match(t.get("lang"), p_lang) and int(t.get("id", -1)) == int(p_id)), None)
-                    if not matched_track and p_lang:
-                        matched_track = next((t for t in audio_tracks if api.languages_match(t.get("lang"), p_lang)), None)
-                    if not matched_track and p_title:
-                        matched_track = next((t for t in audio_tracks if p_title in (t.get("title") or "").lower()), None)
-
-                if not matched_track:
-                    # No saved item preference or saved preference not found in tracks:
-                    # Select the best audio track based on user's priority order (e.g. en, hi -> en over hi)
-                    matched_track = api.find_best_audio_track(audio_tracks)
-
-                fallback_lang = getattr(self, "_hls_fallback_audio_lang", None)
-                if not matched_track and fallback_lang:
-                    # Routed HLS master (see _on_hls_prepared): its video segments also
-                    # carry an untagged audio track, so pick the declared default rendition.
-                    matched_track = next(
-                        (t for t in audio_tracks if api.languages_match(t.get("lang"), fallback_lang)), None
-                    )
-
-                if not matched_track and audio_tracks:
-                    # Absolute fallback: always ensure audio is active if audio tracks exist
-                    matched_track = next((t for t in audio_tracks if t.get("default")), audio_tracks[0])
-                        
-                if matched_track:
-                    t_id = int(matched_track.get("id", 0))
-                    try:
-                        if self._current_audio_track_id() != t_id:
-                            self._set_audio_track(t_id)
-                            logger.info(f"[AUDIO] Set audio track: id={t_id}, lang={matched_track.get('lang')}, title={matched_track.get('title')}")
-                    except Exception as e:
-                        logger.debug(f"[AUDIO] Error setting aid {t_id}: {e}")
+            from . import track_selection, media_languages
+            plan = getattr(self, "_track_plan", None) or {}
+            try:
+                t_id = track_selection.choose_audio_track(
+                    tracks,
+                    self._get_saved_audio_preference(item),
+                    media_languages._parse_preferred_audio_languages(),
+                    plan.get("fallback_audio_lang") or getattr(self, "_hls_fallback_audio_lang", None),
+                )
+                if t_id is not None and self._current_audio_track_id() != t_id:
+                    self._set_audio_track(t_id)
+                    playback_trace("audio track switched after load", f"aid={t_id}")
+            except Exception as e:
+                logger.debug(f"[AUDIO] Error restoring audio track: {e}")
 
         # 2. Restore Subtitle Track & Visibility
         if getattr(self, "_user_selected_subtitle", False) is not True:
@@ -682,6 +654,8 @@ class TracksMixin:
         rc = backend.mpv_hook_add(event_handle, 0, b"on_preloaded", 50)
         if rc < 0:
             logger.warning(f"[AUDIO] mpv_hook_add(on_preloaded) failed: {rc}")
+        else:
+            self._preselect_hook_installed = True
 
     def _maybe_reload_through_seek_proxy(self, continue_hook):
         """Called inside on_preloaded. When the stream mpv just opened is not
@@ -719,6 +693,7 @@ class TracksMixin:
                     # part waits for the download instead of timing out.
                     self.mpv["http-proxy"] = ""
                     self.mpv["network-timeout"] = 0
+                    self._arm_track_plan(proxy_url)
                     start = cand.get("start")
                     if start:
                         self.mpv.command("loadfile", proxy_url, "replace", -1, f"start={start:.2f}")
@@ -741,28 +716,80 @@ class TracksMixin:
         threading.Thread(target=worker, daemon=True, name="SeekProxyReload").start()
         return True
 
+    # --- Track choice before decoding ----------------------------------------
+    # Selecting an audio or subtitle track after playback started makes mpv
+    # refetch the stream from the current position: seconds of silence, or a
+    # frozen picture until the subtitle packets arrive. So the automatic
+    # choice is made in on_preloaded, where mpv has opened the file but not
+    # yet selected tracks. The preferences it needs are resolved beforehand
+    # on the GTK thread (_prepare_track_plan), since the hook blocks loading.
+
+    def _prepare_track_plan(self, is_trailer=False):
+        """Resolve remembered and preferred tracks for the stream about to load.
+        Call on the GTK thread before loadfile."""
+        self._track_plan = None
+        if is_trailer:
+            return
+        try:
+            from . import app_prefs, media_languages
+            item = getattr(self, "_current_playing_item", None)
+            saved_external = self._get_saved_external_subtitle(item)
+            saved_path = str((saved_external or {}).get("path") or "")
+            self._track_plan = {
+                "paths": set(),
+                "audio_pref": self._get_saved_audio_preference(item),
+                "sub_pref": self._get_saved_subtitle_preference(item),
+                "has_saved_external": bool(saved_path) and (
+                    saved_path.startswith(("http://", "https://")) or os.path.exists(saved_path)),
+                "embedded_wins": bool(app_prefs.get("subtitles_prefer_embedded")
+                                      or not app_prefs.get("subtitles_auto_download")),
+                "audio_langs": media_languages._parse_preferred_audio_languages(),
+                "sub_langs": api._parse_preferred_languages(),
+                "fallback_audio_lang": None,
+            }
+        except Exception as e:
+            logger.warning(f"[TRACKS] could not prepare track preferences: {e}")
+            self._track_plan = None
+
+    def _arm_track_plan(self, url):
+        """Mark a URL the app is about to load as one the plan applies to, so a
+        playlist entry mpv opens on its own never inherits this stream's choice."""
+        plan = getattr(self, "_track_plan", None)
+        if plan is not None and url:
+            plan["paths"].add(str(url))
+
     def _on_audio_preloaded_hook(self):
-        """Runs on the mpv event thread after a file opens, before decoding."""
+        """Runs on the mpv event thread after a file opens, before decoding:
+        chooses the audio and embedded subtitle tracks for it."""
         graph = None
+        audio_choice = None
         try:
             tracks = self.mpv.track_list or []
             audio_tracks = [t for t in tracks if t.get("type") == "audio"]
+            plan = getattr(self, "_track_plan", None)
+            if plan is None:
+                playback_trace("tracks left to mpv", "no track plan")
+            elif str(self.mpv.path or "") not in plan["paths"]:
+                playback_trace("tracks left to mpv", "file not loaded by this request")
+                plan = None
+            if plan is not None:
+                audio_choice = self._preselect_tracks(tracks, plan)
             # Through the seek proxy an MKV may still lack its index (Cues sit
             # at the end of the file), and an aid switch needs an indexed
             # refresh seek, so keep the graph there too.
             needs_graph = self.mpv.seekable is False or seek_proxy.is_proxy_url(self.mpv.path)
             if len(audio_tracks) > 1 and needs_graph:
                 ids = [int(t.get("id", 0)) for t in audio_tracks]
-                initial = None
-                try:
-                    best = api.find_best_audio_track(audio_tracks)
-                    if best:
-                        initial = int(best.get("id", 0))
-                except Exception:
-                    pass
+                initial = audio_choice if audio_choice else None
+                if initial not in ids:
+                    try:
+                        from . import track_selection
+                        initial = track_selection.choose_audio_track(tracks)
+                    except Exception:
+                        initial = None
                 if initial not in ids:
                     initial = next((int(t.get("id", 0)) for t in audio_tracks if t.get("default")), ids[0])
-                graph = {"ids": ids, "selected": initial, "muted": False}
+                graph = {"ids": ids, "selected": initial, "muted": audio_choice == 0}
         except Exception as e:
             logger.debug(f"[AUDIO] could not inspect tracks for audio graph: {e}")
             graph = None
@@ -782,7 +809,40 @@ class TracksMixin:
         if self._audio_graph:
             logger.info(f"[AUDIO] Non-seekable or proxied stream with {len(graph['ids'])} audio tracks; "
                         f"using audio graph (selected aid={graph['selected']})")
+        elif audio_choice is not None:
+            try:
+                self.mpv["aid"] = audio_choice if audio_choice > 0 else "no"
+            except Exception as e:
+                logger.debug(f"[AUDIO] could not preselect aid={audio_choice}: {e}")
         idle_add_once(self._sync_audio_track_ui)
+
+    def _preselect_tracks(self, tracks, plan):
+        """Choose this file's tracks from the plan (mpv event thread, inside
+        on_preloaded). Sets sid here; returns the audio choice (track id, 0 for
+        off, None for mpv's own) for the caller to apply as aid or graph."""
+        from . import track_selection
+        # A manual choice made during this request is in plan["audio_pref"]
+        # (see _on_audio_selected), so a reload keeps it.
+        audio_choice = track_selection.choose_audio_track(
+            tracks, plan.get("audio_pref"), plan.get("audio_langs"), plan.get("fallback_audio_lang"))
+
+        if getattr(self, "_user_selected_subtitle", False) is not True:
+            sub_choice = track_selection.choose_subtitle_track(
+                tracks, plan.get("sub_pref"), plan.get("embedded_wins"),
+                plan.get("has_saved_external"), plan.get("sub_langs"))
+            if sub_choice is not None:
+                self.mpv["sid"] = sub_choice
+                self.mpv["sub-visibility"] = "no" if sub_choice == "no" else "yes"
+                # The file-loaded path must neither download subtitles nor
+                # switch to another track for this file.
+                self._subtitles_configured_for_file = True
+                idle_add_once(self._cancel_external_subtitle_fetch)
+        else:
+            sub_choice = "user"
+        playback_trace("tracks chosen before decoding", f"aid={audio_choice} sid={sub_choice}")
+        # The late (post file-loaded) audio restore must not switch again.
+        self._tracks_restored_for_file = True
+        return audio_choice
 
     @staticmethod
     def _build_audio_graph(graph):
@@ -793,50 +853,15 @@ class TracksMixin:
         return f"{inputs} astreamselect=inputs={len(ids)}:map={idx}{mute} [ao]"
 
     def _collapse_hls_variant_audio(self, track_list):
-        """Audio tracks for the menu, without HLS quality-variant duplicates.
-
-        When MPV opens a master playlist whose variants each mux their own audio,
-        every variant's copy is listed as a separate track (one per HLS program),
-        although they are the same soundtrack. Tracks that live in a program with
-        a video track and share language, title, codec and layout are shown once:
-        the copy in the playing video's program, else the selected one."""
-        audio = [t for t in track_list if t.get("type") == "audio"]
-        video_programs = {
-            t.get("program-id") for t in track_list
-            if t.get("type") == "video" and t.get("program-id") is not None
-        }
-        selected_video_program = next(
-            (t.get("program-id") for t in track_list if t.get("type") == "video" and t.get("selected")),
-            None,
+        """Audio tracks for the menu, without HLS quality-variant duplicates
+        (see track_selection.collapse_variant_audio). The playing copy is the
+        one shown, so the menu's radio state always matches a listed entry."""
+        from . import track_selection
+        return track_selection.collapse_variant_audio(
+            track_list or [],
+            track_selection.hls_playing_program(track_list or []),
+            self._current_audio_track_id(),
         )
-        cur_aid = self._current_audio_track_id()
-
-        def variant_key(t):
-            if t.get("external") or t.get("hls-bitrate") is None or t.get("program-id") not in video_programs:
-                return None
-            return (
-                (t.get("lang") or "").strip().lower(), (t.get("title") or "").strip(),
-                t.get("codec"), t.get("demux-channel-count"), t.get("demux-samplerate"),
-            )
-
-        groups = {}
-        for t in audio:
-            key = variant_key(t)
-            if key is not None:
-                groups.setdefault(key, []).append(t)
-
-        keep = set()
-        for members in groups.values():
-            if len({m.get("program-id") for m in members}) < 2:
-                keep.update(id(m) for m in members)
-                continue
-            best = (
-                next((m for m in members if m.get("program-id") == selected_video_program), None)
-                or next((m for m in members if m.get("selected") or int(m.get("id", 0)) == cur_aid), None)
-                or members[0]
-            )
-            keep.add(id(best))
-        return [t for t in audio if variant_key(t) is None or id(t) in keep]
 
     def _current_audio_track_id(self):
         """Selected audio track id, 0 when audio is off."""
@@ -903,6 +928,8 @@ class TracksMixin:
                 item["audio_track_title"] = title
                 item["audio_disabled"] = False
             self._remember_audio_preference(pref, item_context=item)
+            if getattr(self, "_track_plan", None) is not None:
+                self._track_plan["audio_pref"] = pref
             try:
                 if selected_track:
                     audio_label = self._format_audio_label(selected_track, 1)
@@ -925,6 +952,8 @@ class TracksMixin:
                 item["audio_track_id"] = 0
                 item["audio_disabled"] = True
             self._remember_audio_preference(pref, item_context=item)
+            if getattr(self, "_track_plan", None) is not None:
+                self._track_plan["audio_pref"] = pref
             try:
                 self.mpv.show_text(_("Audio: Off"))
             except Exception:

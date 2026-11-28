@@ -82,6 +82,7 @@ popcornbox_sources = [
   'stremio_sync.py',
   'subtitle_search_dialog.py',
   'tmdb_helper.py',
+  'track_selection.py',
   'utils.py',
   'window.py',
   'details_page.py',

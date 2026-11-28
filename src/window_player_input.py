@@ -105,6 +105,7 @@ class PlayerInputMixin:
         self._hls_time_offset = target_val
         new_url = hls_proxy.get_sliced_url(self._hls_session_id, offset=target_val)
         self._mpv_file_loaded = False
+        self._arm_track_plan(new_url)
         try:
             self.mpv.command("loadfile", new_url, "replace")
         except Exception as e:
