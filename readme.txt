@@ -16,9 +16,45 @@ via MPV (python-mpv).
 
 Key Source Files (`src/`):
 - `src/window.py`:
-  Core application window (`PopcornBoxWindow`). Manages view stacks, navigation routing,
-  Discover catalog rows, Continue Watching carousels, category menus, search,
-  and playback transitions.
+  Core application window (`PopcornBoxWindow`): the GTK template class with its
+  `Template.Child` widgets, `@Gtk.Template.Callback` handlers, `__init__`,
+  actions, widget setup, mpv observers and `do_close_request`. Everything else
+  is inherited from feature mixins (plain Python classes listed before
+  `Adw.ApplicationWindow` in the bases), one module each:
+    `window_player_ui.py`     fullscreen/OSD, track menus, open dialogs, seek preview, progress
+    `window_tracks.py`        audio/subtitle preferences, external subtitles, sub delay, audio switching
+    `window_player_input.py`  play/pause, seeking, loop/shuffle, drag-and-drop, keys/mouse, GL render area
+    `window_catalogs.py`      initial catalog load, background refresh triggers, fetch cancellation
+    `window_discover_filters.py` library sort/genre dropdowns and the Discover filter toolbar
+    `window_unique.py`        the deduplicated Unique view
+    `window_content.py`       See All grid, Continue Watching activation, flowbox, opening details
+    `window_discover.py`      Home/Discover feed rows and batches
+    `window_menus.py`         category menu models
+    `window_playback.py`      stream loading/watchdogs, starting streams, failover queue, closing the player
+    `window_subtitles.py`     subtitle discovery and injection during playback
+    `window_next_episode.py`  next-episode banner/autoplay/prefetch, skip segments, EOF
+    `window_addons.py`        Addons page
+    `window_plugins.py`       Nuvio and custom plugin pages
+    `window_navigation.py`    back navigation, import/export, backup/restore, local library pages
+    `window_search.py`        header and Discover search
+  `window_common.py` holds the module-level constants, stream-ranking helpers and
+  GL entry points; `window.py` re-exports them so `src.window.<name>` still works.
+- `src/details_page.py` & `src/details_streams.py`:
+  `MovieDetailsPage` (re-exported from `window.py`). `details_streams.py` is its
+  `DetailsStreamsMixin`: provider dropdown, stream fetching/ranking, quality
+  filter, Watch/Download and starting playback.
+- MODULE LAYOUT RULES (window mixins):
+  - Template children, template callbacks, `__init__` (the only `super()` user),
+    GObject vfuncs (`do_*`) and class constants stay on `PopcornBoxWindow`.
+  - Put a new method in the mixin for its feature; keep each module under
+    ~2.5k lines and split by feature when one grows past that.
+  - Explicit class calls that tests rely on (`Mixin._x(self)`) name the owning
+    mixin; across modules use `from . import window_x` + `window_x.XMixin._x(self)`
+    (attribute access at call time, so mixin modules can import each other).
+  - Patch names where they are looked up: e.g. a test of a `window_unique`
+    method patches `src.window_unique.cancel_pending_image_downloads`.
+  - Every new module goes in `popcornbox_sources` (`src/meson.build`) and, if
+    it has `_()` strings, in `po/POTFILES.in`.
 - `src/window.blp` & `src/window.ui`:
   Main UI layout declared in Blueprint (`.blp`) and compiled to GtkBuilder XML (`.ui`).
   Contains headerbars, search bars, `library_stack`, details views, and controls.
@@ -27,8 +63,25 @@ Key Source Files (`src/`):
 - `src/style.css`:
   Global GTK4 CSS stylesheets (dark theme, cards, headers, buttons, player OSD).
 - `src/api.py`:
-  Stremio protocol client: fetches addon manifests, queries catalog items, resolves
-  media streams, and queries subtitle providers asynchronously.
+  Stremio protocol client and the app's single API entry point: request cache
+  and host pacing, provider cooldowns, addon manifests and health, catalog and
+  search fetching, metadata, stream resolution and subtitle providers. Pure,
+  state-free helpers live in their own modules and are re-exported by `api.py`,
+  so callers keep using `api.<name>`:
+    `net_utils.py`            TLS context, chunked decoding, Retry-After, URL checks, capped decompression
+    `content_filters.py`      media-type, kids-safe/mature/adult, genre and country filtering
+    `catalog_capabilities.py` what a catalog declares it supports (extras, genres, languages, pagination)
+    `stream_types.py`         torrent/direct/YouTube classification, torrent-addon registry
+    `stream_matching.py`      title/year/episode matching of streams against the request
+    `stream_processing.py`    `process_raw_streams()` and stream identity/expiry/magnet helpers
+    `media_languages.py`      subtitle/audio language matching and track selection
+    `metadata_utils.py`       metadata validation/merging, trailer IDs, hydration listeners
+  Code that tests patch through `src.api.<name>` (`_get_cached_request`,
+  `fetch_items`, `get_torrents_streamed`, addon health, ...) and code that owns
+  shared mutable state (caches, cooldowns, queues) stays in `api.py`. Only move
+  a function out if it is not patched via `src.api`, never rebinds a `global`,
+  and depends only on code that moves with it; otherwise a test's patch would
+  stop reaching it.
 - `src/database.py`:
   JSON database (`data.json`) and SQLite cache (`metadata.db`) for user state:
   history, watched status, continue watching queue, favorites, downloaded items,
