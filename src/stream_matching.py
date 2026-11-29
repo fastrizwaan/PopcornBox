@@ -483,12 +483,15 @@ def get_stream_url_filename(url):
         return ""
     exts = (".mkv", ".mp4", ".avi", ".webm", ".m4v", ".ts", ".iso", ".mov", ".flv", ".wmv")
     try:
-        clean_url = url.split("?")[0].split("#")[0]
-        unquoted = urllib.parse.unquote(clean_url)
+        # Only the path: a host such as "pixel.hubcloud.mov" is not a file
+        # name, though it ends in ".mov" (it used to be read as one, and
+        # every link on that host counted as naming another film).
+        path = urllib.parse.urlsplit(url).path
+        unquoted = urllib.parse.unquote(path)
         if "%" in unquoted:
             unquoted = urllib.parse.unquote(unquoted)
         last_seg = unquoted.rstrip("/").rsplit("/", 1)[-1]
-        if any(last_seg.lower().endswith(ext) for ext in exts):
+        if last_seg and any(last_seg.lower().endswith(ext) for ext in exts):
             return last_seg
     except Exception:
         pass
@@ -571,6 +574,11 @@ def is_opaque_identifier(s):
     if any(s_lower.startswith(p) for p in ("master.", "index.", "playlist.", "manifest.")):
         return True
     s_clean = s.rsplit(".", 1)[0]
+    # Short random ids ("D4fr3.mp4", "x7Kq2"): a few characters with no word
+    # separators name no film. Without this they counted as another title.
+    if len(s_clean) < 8 and not re.search(r"[\s._\-()\[\]]", s_clean) and re.search(r"[a-z]", s_clean) \
+            and re.search(r"[A-Z0-9]", s_clean):
+        return True
     # Hex hashes (MD5, SHA1, SHA256)
     if re.fullmatch(r"[0-9a-fA-F]{16,64}", s_clean):
         return True
