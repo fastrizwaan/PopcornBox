@@ -110,6 +110,8 @@ from .window_common import (
     gtk_setts,  # noqa: F401
     DEFAULT_WIDTH,  # noqa: F401
     DEFAULT_HEIGHT,  # noqa: F401
+    LIBRARY_HEIGHT,
+    LIBRARY_WIDTH,
 )
 from .details_page import MovieDetailsPage  # noqa: F401  (re-exported)
 from .window_player_ui import PlayerUiMixin
@@ -907,7 +909,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         history_dialog.present(self)
 
     def _setup_widgets(self):
-        self.set_default_size(DEFAULT_WIDTH, DEFAULT_HEIGHT)
+        self.set_default_size(LIBRARY_WIDTH, LIBRARY_HEIGHT)
 
         for widget in [
             self.controls_wrap_box,

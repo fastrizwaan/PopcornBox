@@ -72,13 +72,12 @@ class TestDecisions(unittest.TestCase):
         self.assertEqual(hero_header.content_top_margin(0, 91, under_hero=True), 0)
         self.assertEqual(hero_header.content_top_margin(0, 91), 91)
         self.assertEqual(hero_header.content_top_margin(8, 47), 55)
-        # Under the hero: frosted only once rows reach the bar.
-        self.assertFalse(hero_header.is_solid(0, True, 414, 47))
-        self.assertFalse(hero_header.is_solid(360, True, 414, 47))
-        self.assertTrue(hero_header.is_solid(400, True, 414, 47))
-        # Elsewhere: see-through at the top, frosted once anything scrolls under.
-        self.assertFalse(hero_header.is_solid(0, False, 414, 47))
-        self.assertTrue(hero_header.is_solid(1, False, 414, 47))
+        # Frosted as soon as anything (the hero too) scrolls under the bar.
+        self.assertFalse(hero_header.is_solid(0))
+        self.assertTrue(hero_header.is_solid(1))
+        # The hero keeps rotating until it has scrolled away.
+        self.assertFalse(hero_header.hero_out_of_view(360, 414, 47))
+        self.assertTrue(hero_header.hero_out_of_view(400, 414, 47))
 
 
 class TestLayout(unittest.TestCase):

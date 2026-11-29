@@ -19,7 +19,7 @@ gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gtk
 
-from .hero_header import content_top_margin, scroll_content
+from .hero_header import content_top_margin, inset_scrollbar, scroll_content
 
 # main_stack pages laid out as a header bar above a scrolled list.
 LOCAL_PAGES = ("favorites", "history", "watched", "continue_watching", "downloads")
@@ -72,6 +72,7 @@ def float_header(header, scrolled):
         margin = content_top_margin(content._float_base_top, height)
         if content.get_margin_top() != margin:
             content.set_margin_top(margin)
+        inset_scrollbar(scrolled, height)
 
     def frost(adj):
         if adj.get_value() > 0:
