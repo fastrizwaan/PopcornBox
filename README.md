@@ -90,7 +90,7 @@ PopcornBox is developed with the help of AI coding assistants, which were used f
 
 - Claude Opus 5.5
 - Gemini Flash 3.8
-- Gemini Hyderogen
+- Gemini Hydrogen
 - DeepSeek 4.1
 - Qwen 3.7
 
