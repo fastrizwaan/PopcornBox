@@ -131,10 +131,6 @@ DIM_ALPHA = 0.76
 class BackdropSlice(Gtk.Widget):
     """The part of the window backdrop under this widget, drawn on it.
 
-    For the floating Home header once content scrolls under it: it shows the
-    same blurred, dimmed image the rest of the window shows there, so it
-    looks see-through while hiding the rows beneath.
-
     With ``fade`` (a share of its height) only that bottom part is drawn,
     fading in from transparent to opaque: laid over a Home hero slide, the
     banner dissolves into exactly what the window shows below it, no seam.

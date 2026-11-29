@@ -79,6 +79,7 @@ popcornbox_sources = [
   'app_prefs.py',
   'appearance.py',
   'hero_header.py',
+  'floating_header.py',
   'home_hero.py',
   'title_logos.py',
   'window_backdrop.py',

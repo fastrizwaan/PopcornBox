@@ -1,21 +1,20 @@
 # hero_header.py
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Home hero under the header bar.
+"""The library page's header bar floats over its content.
 
-On Home with the hero banner, the header bar and the Home search toolbar
-float over the content (a Gtk.Overlay), transparent with a dark top
-gradient, so the hero artwork runs from the top of the window. The hero is
-full-bleed there and fades into the window background. Once content scrolls
-under the bar it turns solid again. Every other library view keeps the
-normal stacked layout (bar above content).
+The header bar and the search/filter toolbar sit in one top bar laid over
+the library views (a Gtk.Overlay), and each view's scrolled content starts
+below it (a top inset). Rows and grids scroll *under* the bar, which then
+turns to frosted glass: a backdrop blur of what is beneath, heavily tinted
+(appearance.build_css). At the top it stays see-through.
 
-The library page's top-level box holds ``header_stack``,
-``discover_options_revealer`` and ``library_stack``. ``install`` moves the
-first two into one top-bar box and puts ``library_stack`` in an overlay;
-``_apply`` moves the top bar between "above the overlay" and "over it".
-Mode changes run on idle: they are often triggered by clicks on the header's
-own buttons, which must not be reparented mid-click.
+On Home with the hero banner the hero itself runs under the bar instead
+(no inset), full-bleed, with a dark top fade for legibility.
+
+``install`` moves ``header_stack`` and ``discover_options_revealer`` into
+the top bar and floats it once; nothing is reparented afterwards, so focus
+in the search entry is never disturbed.
 """
 
 import gi
@@ -27,13 +26,20 @@ from gi.repository import Gdk, GLib, Gtk
 # Pixels per wheel notch when forwarding scrolls from the floating bar.
 WHEEL_STEP = 60
 
+# library_stack page -> the window attribute of its scroller.
+LIBRARY_SCROLLERS = {
+    "discover": "discover_scrolled",
+    "content": "content_scrolled",
+    "unique": "unique_scrolled",
+    "search_results": "search_scrolled",
+}
+
 
 def wants_hero_mode(win):
     """Hero mode: Home's feed is showing in the library page with a hero.
 
     Deliberately not tied to the hero's visibility: typing in the Home
-    search hides the hero, and flipping the layout then would move the
-    search entry and drop its focus after the first keystroke.
+    search hides the hero, and the layout must not change under the entry.
     """
     main = getattr(win, "main_stack", None)
     if main is not None and main.get_visible_child_name() not in (None, "library"):
@@ -51,19 +57,29 @@ def wants_hero_mode(win):
     return getattr(box, "_home_hero", None) is not None
 
 
-def content_top_margin(hero_visible, topbar_height):
-    """Top margin for the Home feed in hero mode: none under the visible hero
-    (it runs under the bar on purpose), the bar's height when the hero is
-    hidden so the first row is not covered."""
-    return 0 if hero_visible else max(0, int(topbar_height))
+def content_top_margin(base, topbar_height, under_hero=False):
+    """Top margin for a view's scrolled content: its own margin plus the
+    floating bar's height, so the first row starts below the bar. None under
+    the visible Home hero (it runs under the bar on purpose)."""
+    if under_hero:
+        return 0
+    return max(0, int(base)) + max(0, int(topbar_height))
 
 
 def is_solid(scroll_value, hero_visible, hero_height, topbar_height):
-    """Whether the floating bar needs its solid background: as soon as
-    content other than the hero would show under it."""
+    """Whether the floating bar turns frosted: as soon as content other than
+    the hero is under it."""
     if not hero_visible:
-        return True
+        return scroll_value > 0
     return scroll_value > max(0, hero_height - topbar_height - 1)
+
+
+def scroll_content(scrolled):
+    """The widget a ScrolledWindow scrolls (inside its Viewport, if any)."""
+    child = scrolled.get_child() if scrolled is not None else None
+    if isinstance(child, Gtk.Viewport):
+        child = child.get_child()
+    return child
 
 
 def install(win):
@@ -83,28 +99,23 @@ def install(win):
         page.remove(widget)
     topbar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     topbar.add_css_class("library-topbar")
+    topbar.add_css_class("floating")
     topbar.append(header_stack)
     topbar.append(revealer)
+    topbar.set_valign(Gtk.Align.START)
     overlay = Gtk.Overlay()
     overlay.set_child(lib)
+    overlay.add_overlay(topbar)
     lib.set_vexpand(True)
-    page.append(topbar)
     page.append(overlay)
 
     win._library_page_box = page
     win._library_topbar = topbar
     win._library_overlay = overlay
     win._hero_mode = False
-    # Behind the floating bar once rows scroll under it: the window's blurred
-    # backdrop, so the bar keeps looking see-through (window_backdrop.py).
-    from .window_backdrop import BackdropSlice
-    slice_ = BackdropSlice(win)
-    slice_.set_valign(Gtk.Align.START)
-    slice_.set_visible(False)
-    overlay.add_overlay(slice_)
-    win._library_topbar_slice = slice_
+    _move_back_bar_into_grid(win)
 
-    # Wheel/touchpad scrolling over the floating bar still scrolls the feed.
+    # Wheel/touchpad scrolling over the floating bar still scrolls the view.
     scroll = Gtk.EventControllerScroll.new(Gtk.EventControllerScrollFlags.VERTICAL)
     scroll.connect("scroll", lambda c, dx, dy: _forward_scroll(win, c, dy))
     topbar.add_controller(scroll)
@@ -124,17 +135,68 @@ def install(win):
         obj = getattr(win, attr, None)
         if obj is not None:
             obj.connect(signal, queue)
-    adj = win.discover_scrolled.get_vadjustment() if getattr(win, "discover_scrolled", None) else None
-    if adj is not None:
-        adj.connect("value-changed", lambda *_a: update_solid(win))
+    for attr in LIBRARY_SCROLLERS.values():
+        scrolled = getattr(win, attr, None)
+        if scrolled is not None:
+            scrolled.get_vadjustment().connect("value-changed", lambda *_a: update_solid(win))
+    # The toolbar slides in and out: keep the insets following it.
+    revealer.connect("notify::reveal-child", lambda *_a: _follow_reveal(win))
     revealer.connect("notify::child-revealed", queue)
+    topbar.connect("map", queue)
     queue_update(win)
 
 
+def _move_back_bar_into_grid(win):
+    """The See All page's back/title bar sits above its grid; move it into
+    the grid's scroller so the grid can scroll under the floating bar."""
+    back = getattr(win, "discover_back_box", None)
+    scrolled = getattr(win, "content_scrolled", None)
+    grid = scroll_content(scrolled)
+    if back is None or grid is None or back.get_parent() is None:
+        return
+    back.get_parent().remove(back)
+    holder = grid.get_parent()
+    if isinstance(holder, Gtk.Viewport):
+        holder.set_child(None)
+    else:
+        scrolled.set_child(None)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    box.append(back)
+    box.append(grid)
+    scrolled.set_child(box)
+
+
+def _follow_reveal(win):
+    """Update the insets every frame while the toolbar slides, so the first
+    row moves with it instead of jumping at the end."""
+    topbar = win._library_topbar
+    revealer = win.discover_options_revealer
+    if getattr(win, "_hero_header_tick", 0):
+        return
+
+    def tick(*_a):
+        update_margins(win)
+        done = revealer.get_child_revealed() == revealer.get_reveal_child()
+        if done:
+            win._hero_header_tick = 0
+            update_solid(win)
+            return GLib.SOURCE_REMOVE
+        return GLib.SOURCE_CONTINUE
+
+    win._hero_header_tick = topbar.add_tick_callback(tick)
+
+
+def _visible_scroller(win):
+    lib = getattr(win, "library_stack", None)
+    name = lib.get_visible_child_name() if lib is not None else None
+    return getattr(win, LIBRARY_SCROLLERS.get(name, ""), None)
+
+
 def _forward_scroll(win, controller, dy):
-    if not getattr(win, "_hero_mode", False):
+    scrolled = _visible_scroller(win)
+    if scrolled is None:
         return False
-    adj = win.discover_scrolled.get_vadjustment()
+    adj = scrolled.get_vadjustment()
     step = dy if controller.get_unit() == Gdk.ScrollUnit.SURFACE else dy * WHEEL_STEP
     adj.set_value(adj.get_value() + step)
     return True
@@ -154,51 +216,21 @@ def queue_update(win):
 
 
 def _apply(win, on):
+    """Hero styling on or off (the bar itself always floats)."""
     topbar = getattr(win, "_library_topbar", None)
     if topbar is None:
         return
     hero = getattr(getattr(win, "discover_box", None), "_home_hero", None)
-    if on != getattr(win, "_hero_mode", False):
-        # Keep keyboard focus (e.g. the search entry) across the move.
-        focus = win.get_focus() if hasattr(win, "get_focus") else None
-        keep_focus = focus is not None and focus.is_ancestor(topbar)
-        cursor = focus.get_position() if keep_focus and isinstance(focus, Gtk.Editable) else None
-        page, overlay = win._library_page_box, win._library_overlay
-        if on:
-            page.remove(topbar)
-            topbar.set_valign(Gtk.Align.START)
-            overlay.add_overlay(topbar)
-            topbar.add_css_class("over-hero")
-            win.library_header.add_css_class("details-headerbar")
-        else:
-            overlay.remove_overlay(topbar)
-            topbar.set_valign(Gtk.Align.FILL)
-            page.prepend(topbar)
-            topbar.remove_css_class("over-hero")
-            topbar.remove_css_class("solid")
-            win.library_header.remove_css_class("details-headerbar")
-        win._hero_mode = on
-        if keep_focus:
-            _restore_focus(focus, cursor)
+    if on:
+        topbar.add_css_class("over-hero")
+        win.library_header.add_css_class("details-headerbar")
+    else:
+        topbar.remove_css_class("over-hero")
+        win.library_header.remove_css_class("details-headerbar")
+    win._hero_mode = on
     _style_hero(win, hero, on)
     update_margins(win)
     update_solid(win)
-
-
-def _restore_focus(widget, cursor):
-    """Give focus back after a move, as if it never left.
-
-    Plain ``grab_focus()`` on an entry selects all of its text, so the next
-    keystroke replaced what had been typed ("app" + "le" -> "le" when the
-    search kicked in after three letters). Done right away rather than on
-    idle, so no keystroke lands while nothing has focus.
-    """
-    if hasattr(widget, "grab_focus_without_selecting"):
-        widget.grab_focus_without_selecting()
-    else:
-        widget.grab_focus()
-    if cursor is not None and isinstance(widget, Gtk.Editable):
-        widget.set_position(cursor)
 
 
 def _style_hero(win, hero, on):
@@ -219,46 +251,44 @@ def _style_hero(win, hero, on):
 
 
 def update_margins(win):
-    box = getattr(win, "discover_box", None)
-    hero = getattr(box, "_home_hero", None)
-    if box is None or hero is None:
+    """Inset every library view's scrolled content by the bar's height."""
+    topbar = getattr(win, "_library_topbar", None)
+    if topbar is None:
         return
-    if getattr(win, "_hero_mode", False):
-        topbar = win._library_topbar
-        width = topbar.get_width()
-        height = topbar.measure(Gtk.Orientation.VERTICAL, width if width > 0 else -1)[1]
-        box.set_margin_top(content_top_margin(hero.get_visible(), height))
-    else:
-        box.set_margin_top(0)
+    width = topbar.get_width()
+    height = topbar.measure(Gtk.Orientation.VERTICAL, width if width > 0 else -1)[1]
+    hero = getattr(getattr(win, "discover_box", None), "_home_hero", None)
+    for attr in LIBRARY_SCROLLERS.values():
+        content = scroll_content(getattr(win, attr, None))
+        if content is None:
+            continue
+        if not hasattr(content, "_float_base_top"):
+            content._float_base_top = content.get_margin_top()
+        base = 0 if getattr(content, "_home_hero", None) is not None else content._float_base_top
+        under_hero = (content is getattr(win, "discover_box", None) and hero is not None
+                      and getattr(win, "_hero_mode", False) and hero.get_visible())
+        margin = content_top_margin(base, height, under_hero)
+        if content.get_margin_top() != margin:
+            content.set_margin_top(margin)
 
 
 def update_solid(win):
-    """Once rows scroll under the floating bar, cover them: with the blurred
-    backdrop slice when there is a backdrop, else a solid fill. The hero
-    stops rotating meanwhile, so the backdrop keeps the last image seen."""
+    """Frost the floating bar once content is under it. On Home the hero
+    stops rotating meanwhile, so the window backdrop keeps the last image
+    seen."""
     topbar = getattr(win, "_library_topbar", None)
-    slice_ = getattr(win, "_library_topbar_slice", None)
     if topbar is None:
         return
-    if not getattr(win, "_hero_mode", False):
-        topbar.remove_css_class("solid")
-        if slice_ is not None:
-            slice_.set_visible(False)
-        return
+    scrolled = _visible_scroller(win)
+    value = scrolled.get_vadjustment().get_value() if scrolled is not None else 0
     hero = getattr(getattr(win, "discover_box", None), "_home_hero", None)
-    adj = win.discover_scrolled.get_vadjustment()
-    covered = is_solid(adj.get_value(), bool(hero and hero.get_visible()),
-                       hero.get_height() if hero else 0, topbar.get_height())
+    hero_mode = getattr(win, "_hero_mode", False)
+    hero_visible = bool(hero_mode and hero is not None and hero.get_visible())
+    covered = is_solid(value, hero_visible, hero.get_height() if hero_visible else 0,
+                       topbar.get_height())
     if hero is not None and hasattr(hero, "set_paused"):
-        hero.set_paused(covered)
-    layer = getattr(win, "_backdrop_layer", None)
-    use_slice = covered and slice_ is not None and layer is not None and layer.get_visible()
-    if slice_ is not None:
-        if use_slice:
-            slice_.set_size_request(-1, topbar.get_height())
-            slice_.queue_draw()
-        slice_.set_visible(use_slice)
-    if covered and not use_slice:
+        hero.set_paused(hero_mode and covered)
+    if covered:
         topbar.add_css_class("solid")
     else:
         topbar.remove_css_class("solid")

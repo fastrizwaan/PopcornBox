@@ -69,23 +69,28 @@ class TestDecisions(unittest.TestCase):
         self.assertTrue(hero_header.wants_hero_mode(win))
 
     def test_margin_and_solid(self):
-        self.assertEqual(hero_header.content_top_margin(True, 91), 0)
-        self.assertEqual(hero_header.content_top_margin(False, 91), 91)
+        self.assertEqual(hero_header.content_top_margin(0, 91, under_hero=True), 0)
+        self.assertEqual(hero_header.content_top_margin(0, 91), 91)
+        self.assertEqual(hero_header.content_top_margin(8, 47), 55)
+        # Under the hero: frosted only once rows reach the bar.
         self.assertFalse(hero_header.is_solid(0, True, 414, 47))
         self.assertFalse(hero_header.is_solid(360, True, 414, 47))
         self.assertTrue(hero_header.is_solid(400, True, 414, 47))
-        self.assertTrue(hero_header.is_solid(0, False, 414, 47))
+        # Elsewhere: see-through at the top, frosted once anything scrolls under.
+        self.assertFalse(hero_header.is_solid(0, False, 414, 47))
+        self.assertTrue(hero_header.is_solid(1, False, 414, 47))
 
 
-class TestLayoutSwitch(unittest.TestCase):
-    def test_top_bar_moves_over_content_and_back(self):
+class TestLayout(unittest.TestCase):
+    def test_bar_floats_once_and_hero_styling_toggles(self):
         win = _Win()
         hero_header.install(win)
         topbar = win._library_topbar
         self.assertIs(win.header_stack.get_parent(), topbar)
         self.assertIs(win.discover_options_revealer.get_parent(), topbar)
         self.assertIs(win.library_stack.get_parent(), win._library_overlay)
-        self.assertIs(topbar.get_parent(), win.page)
+        self.assertIs(topbar.get_parent(), win._library_overlay)
+        self.assertTrue(topbar.has_css_class("floating"))
 
         hero_header._apply(win, True)
         self.assertIs(topbar.get_parent(), win._library_overlay)
@@ -95,12 +100,49 @@ class TestLayoutSwitch(unittest.TestCase):
         self.assertEqual(win.hero.get_margin_start(), 0)
 
         hero_header._apply(win, False)
-        self.assertIs(topbar.get_parent(), win.page)
-        self.assertIs(win.page.get_first_child(), topbar)
+        self.assertIs(topbar.get_parent(), win._library_overlay)  # never moved
         self.assertFalse(topbar.has_css_class("over-hero"))
         self.assertFalse(win.library_header.has_css_class("details-headerbar"))
         self.assertFalse(win.hero.has_css_class("full-bleed"))
         self.assertGreater(win.hero.get_margin_start(), 0)
+
+    def test_views_are_inset_below_the_bar(self):
+        win = _Win()
+        grid = Gtk.FlowBox()
+        grid.set_margin_top(8)
+        win.unique_scrolled = Gtk.ScrolledWindow(child=grid)
+        win.discover_scrolled.set_child(win.discover_box)
+        win.header_stack.get_visible_child().set_size_request(-1, 47)
+        hero_header.install(win)
+        height = win._library_topbar.measure(Gtk.Orientation.VERTICAL, -1)[1]
+        self.assertGreaterEqual(height, 47)
+        hero_header._apply(win, True)
+        self.assertEqual(win.discover_box.get_margin_top(), 0)  # hero runs under the bar
+        self.assertEqual(grid.get_margin_top(), 8 + height)
+        win.hero.set_visible(False)
+        hero_header.update_margins(win)
+        self.assertEqual(win.discover_box.get_margin_top(), height)
+        hero_header.update_margins(win)  # idempotent: no growing margins
+        self.assertEqual(grid.get_margin_top(), 8 + height)
+
+
+class TestFloatingLocalHeader(unittest.TestCase):
+    def test_local_page_header_floats_over_its_list(self):
+        from src import floating_header
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        header = Adw.HeaderBar()
+        listbox = Gtk.Box()
+        listbox.set_margin_top(12)
+        scrolled = Gtk.ScrolledWindow(child=listbox)
+        page.append(header)
+        page.append(scrolled)
+        overlay = floating_header.float_header(header, scrolled)
+        self.assertIs(overlay.get_parent(), page)
+        self.assertIs(header.get_parent(), overlay)
+        self.assertIs(scrolled.get_parent(), overlay)
+        self.assertTrue(header.has_css_class("floating-header"))
+        height = header.measure(Gtk.Orientation.VERTICAL, -1)[1]
+        self.assertEqual(listbox.get_margin_top(), 12 + height)
 
 
 if __name__ == "__main__":
