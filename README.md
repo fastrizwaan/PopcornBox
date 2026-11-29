@@ -84,6 +84,16 @@ flatpak build-bundle ~/.local/share/flatpak/repo io.github.fastrizwaan.PopcornBo
 
 Addon catalogs and streams are provided by the addons you choose to install. Availability and metadata can vary between providers.
 
+## AI assistance
+
+PopcornBox is developed with the help of AI coding assistants, which were used for writing, refactoring, debugging, testing and reviewing code:
+
+- Claude Opus 5.5
+- Gemini Flash 3.8
+- Gemini Hyderogen
+- DeepSeek 4.1
+- Qwen 3.7
+
 ## Links
 
 - [Source code](https://github.com/fastrizwaan/PopcornBox)
