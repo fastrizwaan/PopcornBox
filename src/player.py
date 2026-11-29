@@ -673,6 +673,15 @@ def plan_startup_resume(downloads, max_downloads, max_seeding):
     return unfinished[:max(0, int(max_downloads))] + seeding[:max(0, int(max_seeding))]
 
 
+def plan_http_resume(downloads, limit):
+    """Stream (HTTP) downloads interrupted by closing the app: still marked
+    "downloading" with no worker. Ones the user paused, finished or failed
+    are left alone."""
+    out = [d for d in downloads
+           if d.get("is_http") and d.get("status") == "downloading" and not d.get("paused", False)]
+    return out[:max(0, int(limit))]
+
+
 def _wait_until_started(info_hash, timeout=RESUME_START_TIMEOUT):
     """Block (worker thread) until a background launch has registered or
     given up, so torrents start one after another, not all at once."""
@@ -713,6 +722,22 @@ def init_background_downloads():
             h = info_hash_from_magnet(d["magnet"])
             if h:
                 _wait_until_started(h)
+            time.sleep(RESUME_GAP_SECONDS)
+
+        # Then stream downloads the app was closed in the middle of.
+        from . import http_downloader
+        for d in plan_http_resume(database.get_downloads(),
+                                  app_prefs.get("torrent_max_resumed_downloads")):
+            while True:
+                with _engines_lock:
+                    streaming = _streaming_hash is not None
+                if not streaming:
+                    break
+                time.sleep(5.0)
+            try:
+                http_downloader.resume_http_download(d)
+            except Exception as e:
+                logging.getLogger(__name__).warning(f"Could not resume download {d.get('info_hash')}: {e}")
             time.sleep(RESUME_GAP_SECONDS)
 
     threading.Thread(target=_init, name="ResumeDownloads", daemon=True).start()
