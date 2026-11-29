@@ -131,6 +131,9 @@ class PlaybackMixin:
                 ul_txt = f"{spd_ul:.1f} KB/s"
                 
             metric_str += f" - ↓ {dl_txt} | ↑ {ul_txt}"
+        elif "checking" in str(stats.get("status", "")).lower():
+            # Verifying data already on disk, not downloading it.
+            metric_str += " - Checking downloaded data..."
         else:
             metric_str += " - Connecting..."
             

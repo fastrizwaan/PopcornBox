@@ -245,6 +245,8 @@ class DownloadItemRow(Gtk.Box):
             status_text = f"{prog*100:.1f}%"
             if speed_dl > 0 or speed_ul > 0:
                 status_text += f" - D: {speed_dl:.1f} KiB/s | U: {speed_ul:.1f} KiB/s"
+            elif prog < 1.0 and "checking" in str(stats.get("status", "")).lower():
+                status_text += " - Checking downloaded data..."
             elif prog < 1.0:
                 status_text += " - Connecting..."
                 

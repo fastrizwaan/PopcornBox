@@ -534,11 +534,18 @@ class TorrentStreamEngine:
             from . import database
             last_save_time = time.time()
             last_stats_save_time = time.time()
+            saved_finished = False
             while not self.stopped.is_set():
                 try:
                     stats = self.stats()
                     if stats.get("progress", 0) >= 1.0:
                         database.set_download_finished(self.info_hash, True)
+                        if not saved_finished:
+                            # Save as soon as it is complete (or has just been
+                            # re-checked), so the next start skips checking.
+                            saved_finished = True
+                            self._save_resume_data(timeout=2)
+                            last_save_time = time.time()
 
                     # Persist upload/download totals every 30 s for ratio persistence
                     now = time.time()
@@ -1160,11 +1167,25 @@ class TorrentStreamEngine:
         with self._resume_lock:
             self._save_resume_data_locked(timeout)
 
+    def _save_resume_flags(self):
+        """The save_info_dict flag (keep the metadata in the resume file).
+        libtorrent 2.0 has it on torrent_handle; older bindings on
+        save_resume_flags_t. Looking it up on a name that does not exist
+        used to abort every save, so no torrent ever had resume data and each
+        restart re-checked all of its files."""
+        lt = self.lt
+        for owner, name in ((getattr(lt, "torrent_handle", None), "save_info_dict"),
+                            (getattr(lt, "save_resume_flags_t", None), "save_info_dict")):
+            flag = getattr(owner, name, None) if owner is not None else None
+            if flag is not None:
+                return flag
+        return 0
+
     def _save_resume_data_locked(self, timeout):
         try:
-            flags = getattr(self.lt.resume_data_flags_t, "save_info_dict", 1)
-            self.handle.save_resume_data(flags)
-        except Exception:
+            self.handle.save_resume_data(self._save_resume_flags())
+        except Exception as exc:
+            print(f"Failed to request fast-resume data: {exc}")
             return
 
         end_time = time.time() + timeout
