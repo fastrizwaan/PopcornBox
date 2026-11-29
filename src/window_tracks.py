@@ -810,25 +810,55 @@ class TracksMixin:
         """While a proxied stream waits for its download to reach the playing
         position (a resume or a seek past the cached part), show how far it
         has got instead of a frozen picture."""
+        state = {"shown": False}
+
+        def show(pct):
+            # The player's own loading overlay (spinner + label), not mpv's
+            # OSD text.
+            box = getattr(self, "player_loading_box", None)
+            label = getattr(self, "player_buffering_label", None)
+            if box is None or label is None:
+                return
+            head = GLib.markup_escape_text(_("Downloading to this point · {pct}%").format(pct=pct))
+            note = GLib.markup_escape_text(_("This link can't skip ahead, so it downloads up to here first"))
+            label.set_markup(f"{head}\n<span size='small' weight='normal' alpha='75%'>{note}</span>")
+            box.set_visible(True)
+            if hasattr(self, "spinner"):
+                self.spinner.set_visible(True)
+            state["shown"] = True
+
+        def clear():
+            if state["shown"]:
+                state["shown"] = False
+                label = getattr(self, "player_buffering_label", None)
+                if label is not None:
+                    label.set_text(_("Buffering..."))
+                if not getattr(self, "is_loading_stream", False) and hasattr(self, "hide_player_loading"):
+                    self.hide_player_loading()
+
         def tick():
             try:
                 if (request_id != getattr(self, "stream_request_id", 0)
                         or not seek_proxy.is_proxy_url(self.mpv.path)):
+                    clear()
                     return False
                 progress = seek_proxy.active_progress()
                 if not progress:
+                    clear()
                     return False
                 downloaded, size = progress
                 if downloaded >= size:
+                    clear()
                     return False  # all cached: every seek is instant now
                 pos = self.mpv.time_pos or 0.0
                 need = seek_proxy.bytes_needed_for(pos, self.mpv.duration or 0.0, size)
                 waiting = bool(self.mpv.paused_for_cache) or (bool(self.mpv.core_idle) and not self.mpv.pause)
                 if waiting and need > downloaded:
-                    pct = min(99, int(downloaded * 100 / need))
-                    self.mpv.command("show-text", _("Downloading up to this point… {pct}%").format(pct=pct)
-                                     + "\n" + _("This link can't skip ahead"), 1500)
+                    show(min(99, int(downloaded * 100 / need)))
+                else:
+                    clear()
             except Exception:
+                clear()
                 return False
             return True
 

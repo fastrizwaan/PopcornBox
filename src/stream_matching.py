@@ -481,17 +481,77 @@ def get_stream_url_filename(url):
         except Exception:
             pass
         return ""
+    exts = (".mkv", ".mp4", ".avi", ".webm", ".m4v", ".ts", ".iso", ".mov", ".flv", ".wmv")
     try:
         clean_url = url.split("?")[0].split("#")[0]
         unquoted = urllib.parse.unquote(clean_url)
         if "%" in unquoted:
             unquoted = urllib.parse.unquote(unquoted)
         last_seg = unquoted.rstrip("/").rsplit("/", 1)[-1]
-        exts = (".mkv", ".mp4", ".avi", ".webm", ".m4v", ".ts", ".iso", ".mov", ".flv", ".wmv")
         if any(last_seg.lower().endswith(ext) for ext in exts):
             return last_seg
     except Exception:
         pass
+    # Signed CDN links (S3/R2 and the like) often have an opaque path but name
+    # the real file in a download parameter:
+    # ...?response-content-disposition=attachment; filename="Movie (2022) 720p.mkv"
+    try:
+        return query_filename(url, exts)
+    except Exception:
+        return ""
+
+
+def same_file_signature(stream):
+    """(provider, exact size) identifying one file a provider offers through
+    several hosts, or None when the size is unknown. Mirrors of one upload
+    share it: when one mirror names a different movie, the others hold the
+    same file."""
+    if not isinstance(stream, dict) or stream.get("is_torrent") or str(stream.get("url") or "").startswith("magnet:"):
+        return None
+    names = stream.get("addon_names") or [stream.get("addon_name")]
+    provider = str((names[0] if names else "") or "").strip().lower()
+    size = str(stream.get("size") or "").strip().lower()
+    if not size:
+        m = re.search(r"(\d+(?:\.\d+)?)\s*(gb|mb|gib|mib)\b", str(stream.get("stream_title") or ""), re.I)
+        size = f"{m.group(1)} {m.group(2).lower()}" if m else ""
+    if not provider or not size:
+        return None
+    return provider, size
+
+
+def drop_same_file_siblings(accepted, rejected):
+    """``accepted`` without streams that share a same_file_signature with a
+    ``rejected`` (different-movie) stream."""
+    bad = {sig for sig in (same_file_signature(s) for s in rejected or []) if sig}
+    if not bad:
+        return list(accepted)
+    return [s for s in accepted if same_file_signature(s) not in bad]
+
+
+_FILENAME_IN_DISPOSITION_RE = re.compile(r"""filename\*?=(?:UTF-8'')?["']?([^"';]+)""", re.I)
+
+
+def query_filename(url, exts=(".mkv", ".mp4", ".avi", ".webm", ".m4v", ".ts", ".mov")):
+    """A video file name carried in a URL's query (content-disposition or a
+    filename/name parameter), or ""."""
+    query = urllib.parse.urlsplit(url).query
+    if not query:
+        return ""
+    params = urllib.parse.parse_qs(query)
+    candidates = []
+    for key, values in params.items():
+        lk = key.lower()
+        for value in values:
+            if "disposition" in lk:
+                m = _FILENAME_IN_DISPOSITION_RE.search(urllib.parse.unquote(value))
+                if m:
+                    candidates.append(m.group(1))
+            elif lk in ("filename", "file", "name", "title", "fn"):
+                candidates.append(value)
+    for cand in candidates:
+        cand = urllib.parse.unquote(cand).strip().strip('"').rsplit("/", 1)[-1]
+        if any(cand.lower().endswith(ext) for ext in exts):
+            return cand
     return ""
 
 

@@ -1427,6 +1427,9 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                     sync_debug.describe_video(self.mpv, "file-loaded")
                     sync_debug.describe_subtitle_tracks(self.mpv, getattr(self, "_subtitle_meta", None), "file-loaded")
                     sync_debug.start_sampler(self.mpv, "after file-loaded", 40)
+                    # A stream named right can still hold another film.
+                    if hasattr(self, "_check_wrong_file"):
+                        self._check_wrong_file()
 
                     if settings.get_boolean("thumbnail-preview"):
                         self.thumb_preview.props.visible = True

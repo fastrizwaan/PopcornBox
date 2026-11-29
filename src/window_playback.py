@@ -99,6 +99,94 @@ class PlaybackMixin:
             self.title_widget.set_visible(True)
             self._show_ui()
 
+    # --- A stream that holds a different movie (wrong_file_check) -----------
+
+    def _check_wrong_file(self):
+        """Compare the opened file with the movie it should be: its title
+        tag and running time (looked up off the main thread when the page
+        did not have it)."""
+        from . import wrong_file_check
+        item = getattr(self, "_current_playing_item", None) or {}
+        media = str(item.get("type") or "movie").lower()
+        if (item.get("is_trailer") or item.get("season") is not None or media not in ("movie", "")
+                or getattr(self, "is_local_path", False)):
+            return
+        request_id = getattr(self, "stream_request_id", 0)
+        path = self.mpv.path
+        try:
+            duration = float(self.mpv.duration or 0)
+        except Exception:
+            duration = 0.0
+        try:
+            meta = self.mpv.metadata or {}
+            container_title = next((v for k, v in meta.items() if str(k).lower() == "title"), "")
+        except Exception:
+            container_title = ""
+        title = item.get("title") or ""
+        expected = item.get("expected_runtime")
+
+        def worker():
+            runtime = expected
+            if not runtime:
+                try:
+                    from . import hero_details
+                    facts = hero_details.fetch({"id": item.get("imdb_id") or item.get("id"), "type": "movie",
+                                                "title": title})
+                    runtime = facts.get("runtime_min")
+                except Exception:
+                    runtime = None
+            verdict, detail = wrong_file_check.judge(title, runtime, duration, container_title)
+            if verdict:
+                GLib.idle_add(lambda: self._on_wrong_file(request_id, path, verdict, detail, title) and False)
+
+        threading.Thread(target=worker, daemon=True, name="WrongFileCheck").start()
+
+    def _on_wrong_file(self, request_id, path, verdict, detail, title):
+        from . import wrong_file_check
+        if request_id != getattr(self, "stream_request_id", 0) or self.mpv.path != path:
+            return
+        has_next = getattr(self, "stream_queue_index", 0) + 1 < len(getattr(self, "stream_queue", None) or [])
+        logger.warning(f"[STREAM] Opened file looks like a different movie ({verdict}: {detail}) for {title!r}")
+        if verdict == wrong_file_check.VERDICT_TITLE:
+            if has_next:
+                self._show_toast(_("This link holds a different movie (“{name}”). Trying another stream…").format(name=detail), timeout=6)
+                self._skip_wrong_file(request_id)
+            else:
+                self._show_toast(_("This link holds a different movie (“{name}”).").format(name=detail), timeout=8)
+            return
+        actual, expected = (detail.split("|") + [""])[:2]
+        msg = _("This file runs {actual}, but {title} runs {expected}. It may be a different movie.").format(
+            actual=actual, title=title, expected=expected)
+        overlay = getattr(self, "toast_overlay", None)
+        if overlay is None or not has_next:
+            self._show_toast(msg, timeout=8)
+            return
+        toast = Adw.Toast.new(msg)
+        toast.set_timeout(12)
+        toast.set_button_label(_("Try Another Stream"))
+        toast.connect("button-clicked", lambda *_a: self._skip_wrong_file(request_id))
+        overlay.add_toast(toast)
+
+    def _skip_wrong_file(self, request_id):
+        """Leave a stream that holds the wrong film: not remembered as the
+        working stream, and playback moves to the next one in the queue."""
+        if request_id != getattr(self, "stream_request_id", 0):
+            return
+        queue = getattr(self, "stream_queue", None) or []
+        idx = getattr(self, "stream_queue_index", 0)
+        item = getattr(self, "_current_playing_item", None) or {}
+        if 0 <= idx < len(queue):
+            try:
+                from . import database
+                database.clear_working_stream(item.get("id") or item.get("imdb_id"), item.get("season"),
+                                              item.get("episode"), failed_stream=queue[idx])
+            except Exception:
+                pass
+        if idx + 1 >= len(queue):
+            return
+        self.stream_queue_index = idx + 1
+        self._play_current_stream_from_queue(request_id)
+
     def format_stream_stats(self, stats):
         if not isinstance(stats, dict):
             return str(stats)
@@ -1339,6 +1427,8 @@ class PlaybackMixin:
         self._current_playing_item = {
             "id": target_id,
             "imdb_id": imdb_id or details.get("imdb_id") or stub.get("imdb_id") or target_id,
+            # The film's running time, to notice a link holding another film.
+            "expected_runtime": details.get("runtime") or stub.get("runtime"),
             "title": item_title,
             "type": media_type or (getattr(page, 'media_type', 'movie') if page else 'movie'),
             "medium_cover_image": cover,
