@@ -29,7 +29,8 @@ import gi
 gi.require_version("Gdk", "4.0")
 gi.require_version("Graphene", "1.0")
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gdk, GLib, Graphene, Gtk
+gi.require_version("Gsk", "4.0")
+from gi.repository import Gdk, GLib, Graphene, Gsk, Gtk
 
 from .home_hero import hero_backdrop_url
 from .movie_widget import _landscape_image_url, load_image_into_picture
@@ -133,13 +134,40 @@ class BackdropSlice(Gtk.Widget):
     For the floating Home header once content scrolls under it: it shows the
     same blurred, dimmed image the rest of the window shows there, so it
     looks see-through while hiding the rows beneath.
+
+    With ``fade`` (a share of its height) only that bottom part is drawn,
+    fading in from transparent to opaque: laid over a Home hero slide, the
+    banner dissolves into exactly what the window shows below it, no seam.
     """
 
-    def __init__(self, win):
+    def __init__(self, win, fade=0.0):
         super().__init__()
         self._win = win
+        # Share of the height (from the bottom) the fade covers; 0 = no fade.
+        self._fade = fade
+        self._watch = None
         self.set_overflow(Gtk.Overflow.HIDDEN)
         self.set_can_target(False)
+        # Repaint when the backdrop image changes, while on screen.
+        self.connect("map", lambda *_a: self._follow(True))
+        self.connect("unmap", lambda *_a: self._follow(False))
+
+    def _follow(self, on):
+        for obj, handler in self._watch or ():
+            obj.disconnect(handler)
+        self._watch = None
+        if not on:
+            return
+        redraw = lambda *_a: self.queue_draw()
+        self._watch = [
+            (obj, obj.connect(signal, redraw))
+            for obj, signal in (
+                (getattr(self._win, "_backdrop_picture", None), "notify::paintable"),
+                (getattr(self._win, "_backdrop_layer", None), "notify::visible"),
+            )
+            if obj is not None
+        ]
+        self.queue_draw()
 
     def do_snapshot(self, snapshot):
         win = self._win
@@ -154,6 +182,14 @@ class BackdropSlice(Gtk.Widget):
         ok, origin = self.compute_point(layer, Graphene.Point().init(0, 0))
         if not ok or lw <= 0 or lh <= 0 or iw <= 0 or ih <= 0:
             return
+        top = h * (1 - self._fade) if self._fade else 0
+        bounds = Graphene.Rect().init(0, top, w, h - top)
+        if self._fade:
+            snapshot.push_mask(Gsk.MaskMode.ALPHA)
+            snapshot.append_linear_gradient(
+                bounds, Graphene.Point().init(0, top), Graphene.Point().init(0, h), fade_stops())
+            snapshot.pop()
+        snapshot.push_clip(bounds)
         # Same placement as the backdrop picture (cover, centred on the layer).
         scale = max(lw / iw, lh / ih)
         dw, dh = iw * scale, ih * scale
@@ -163,7 +199,48 @@ class BackdropSlice(Gtk.Widget):
         snapshot.restore()
         dim = Gdk.RGBA()
         dim.parse(f"rgba(0, 0, 0, {DIM_ALPHA})")
-        snapshot.append_color(dim, Graphene.Rect().init(0, 0, w, h))
+        snapshot.append_color(dim, bounds)
+        snapshot.pop()
+        if self._fade:
+            snapshot.pop()
+
+
+# Mask for the hero's bottom fade: eased (smoothstep), so neither end of the
+# fade shows a visible edge.
+FADE_STEPS = 8
+
+
+def fade_alphas(steps=FADE_STEPS):
+    """(offset, alpha) pairs from transparent (top) to opaque (bottom)."""
+    out = []
+    for i in range(steps + 1):
+        t = i / steps
+        out.append((t, t * t * (3 - 2 * t)))
+    return out
+
+
+def fade_stops():
+    stops = []
+    for offset, alpha in fade_alphas():
+        stop = Gsk.ColorStop()
+        stop.offset = offset
+        color = Gdk.RGBA()
+        color.parse(f"rgba(0, 0, 0, {alpha:.4f})")
+        stop.color = color
+        stops.append(stop)
+    return stops
+
+
+# Share of the hero's height the bottom fade covers.
+HERO_FADE_FRACTION = 0.4
+
+
+def hero_fade(win):
+    """The fade laid over each Home hero slide (above its scrim, below its
+    text): the banner's bottom dissolves into the window backdrop."""
+    fade = BackdropSlice(win, fade=HERO_FADE_FRACTION)
+    fade.add_css_class("home-hero-fade")
+    return fade
 
 
 def install(win):
@@ -196,9 +273,6 @@ def install(win):
     parent.set_child(overlay)
 
     win._backdrop_host = overlay
-    # Slices (the floating Home header) repaint when the image changes.
-    win._backdrop_slices = [s for s in (getattr(win, "_library_topbar_slice", None),) if s is not None]
-    picture.connect("notify::paintable", lambda *_a: [s.queue_draw() for s in win._backdrop_slices])
     win._backdrop_layer = layer
     win._backdrop_picture = picture
     win._backdrop_assigned = {}
