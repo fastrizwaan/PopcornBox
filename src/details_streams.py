@@ -285,17 +285,18 @@ class DetailsStreamsMixin:
             row_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             row_box.add_css_class("stream-card-row")
 
+            # Only a stream the user picked is highlighted. Without a pick,
+            # Play uses the best-ranked stream (direct over torrent, preferred
+            # quality, size limit: stream_sort_key_all), never simply the row
+            # that happened to arrive first.
             is_selected = False
-            if getattr(self, 'selected_torrent', None):
+            if getattr(self, 'selected_torrent', None) and getattr(self, '_user_explicitly_selected_stream', False):
                 target_ident = _stream_identity(self.selected_torrent)
                 t_ident = _stream_identity(t)
                 if target_ident and t_ident and target_ident[0] != "object":
                     is_selected = (t_ident == target_ident)
                 else:
                     is_selected = _streams_match(t, self.selected_torrent)
-            elif idx == 0:
-                is_selected = True
-                self.selected_torrent = t
 
             if is_selected:
                 row_box.add_css_class("selected")

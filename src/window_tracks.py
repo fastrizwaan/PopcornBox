@@ -39,6 +39,50 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import GLib
 
+# Resuming further in than this on a host that ignores HTTP Range tries the
+# next queued stream instead of downloading everything up to that point.
+DEEP_RESUME_SECONDS = 60
+RANGE_IGNORING_HOSTS_KEY = "range_ignoring_hosts"
+
+
+def _host(url):
+    import urllib.parse
+    try:
+        return (urllib.parse.urlsplit(url).netloc or "").lower()
+    except Exception:
+        return ""
+
+
+def remember_range_ignoring_host(url):
+    """Note a host that ignores HTTP Range (kept across restarts)."""
+    from . import database
+    host = _host(url)
+    if not host:
+        return
+    hosts = list(database.get_setting(RANGE_IGNORING_HOSTS_KEY, []) or [])
+    if host not in hosts:
+        database.set_setting(RANGE_IGNORING_HOSTS_KEY, (hosts + [host])[-50:])
+
+
+def is_range_ignoring_url(url):
+    from . import database
+    host = _host(url) if isinstance(url, str) else ""
+    return bool(host) and host in (database.get_setting(RANGE_IGNORING_HOSTS_KEY, []) or [])
+
+
+def order_for_deep_resume(queue, start):
+    """For a resume past DEEP_RESUME_SECONDS, streams on hosts known to ignore
+    Range go after the others (order otherwise unchanged)."""
+    if not start or start <= DEEP_RESUME_SECONDS:
+        return list(queue)
+
+    def url_of(s):
+        return (s.get("url") or s.get("magnet") or "") if isinstance(s, dict) else ""
+    slow = [s for s in queue if is_range_ignoring_url(url_of(s))]
+    if not slow or len(slow) == len(queue):
+        return list(queue)
+    return [s for s in queue if s not in slow] + slow
+
 
 class TracksMixin:
     """Audio and subtitle tracks: remembered preferences, external subtitle files, subtitle delay and audio-track switching."""
@@ -705,6 +749,20 @@ class TracksMixin:
         def worker():
             try:
                 result, proxy_url = seek_proxy.prepare(cand["url"], cand["headers"])
+                if result == seek_proxy.RESULT_PROXIED:
+                    remember_range_ignoring_host(cand["url"])
+                start = cand.get("start") or 0
+                if (result == seek_proxy.RESULT_PROXIED and is_current()
+                        and start > DEEP_RESUME_SECONDS and self._has_next_stream_candidate()):
+                    # Resuming deep into a host that cannot jump ahead means
+                    # downloading everything before that point first (often
+                    # gigabytes). Try the next stream at the same position;
+                    # the abandoned file stays paused so it never plays from 0.
+                    seek_proxy.close_all()
+                    self.mpv.pause = True
+                    logger.info(f"[STREAM] Host ignores Range and resume is at {start:.0f}s; trying the next stream")
+                    GLib.idle_add(self._skip_range_ignoring_stream, cand["request_id"])
+                    return
                 if result == seek_proxy.RESULT_PROXIED and is_current():
                     # localhost needs no proxy, and a seek past the cached
                     # part waits for the download instead of timing out.
@@ -717,6 +775,7 @@ class TracksMixin:
                     else:
                         self.mpv.command("loadfile", proxy_url, "replace")
                     logger.info("[STREAM] Host ignores Range; playing through the local caching proxy for seeking")
+                    GLib.idle_add(self._watch_seek_proxy_progress, cand["request_id"])
                     return
                 if result == seek_proxy.RESULT_PROXIED:
                     seek_proxy.close_all()  # playback moved on meanwhile
@@ -732,6 +791,49 @@ class TracksMixin:
 
         threading.Thread(target=worker, daemon=True, name="SeekProxyReload").start()
         return True
+
+    def _has_next_stream_candidate(self):
+        queue = getattr(self, "stream_queue", None) or []
+        return getattr(self, "stream_queue_index", 0) + 1 < len(queue)
+
+    def _skip_range_ignoring_stream(self, request_id):
+        """Move on to the next queued stream, keeping the resume position
+        (the request's frozen _request_seek_position)."""
+        if request_id != getattr(self, "stream_request_id", 0) or not self._has_next_stream_candidate():
+            return False
+        self.stream_queue_index += 1
+        self._show_toast(_("This link can't skip to where you left off; trying another stream"))
+        self._play_current_stream_from_queue(request_id)
+        return False
+
+    def _watch_seek_proxy_progress(self, request_id):
+        """While a proxied stream waits for its download to reach the playing
+        position (a resume or a seek past the cached part), show how far it
+        has got instead of a frozen picture."""
+        def tick():
+            try:
+                if (request_id != getattr(self, "stream_request_id", 0)
+                        or not seek_proxy.is_proxy_url(self.mpv.path)):
+                    return False
+                progress = seek_proxy.active_progress()
+                if not progress:
+                    return False
+                downloaded, size = progress
+                if downloaded >= size:
+                    return False  # all cached: every seek is instant now
+                pos = self.mpv.time_pos or 0.0
+                need = seek_proxy.bytes_needed_for(pos, self.mpv.duration or 0.0, size)
+                waiting = bool(self.mpv.paused_for_cache) or (bool(self.mpv.core_idle) and not self.mpv.pause)
+                if waiting and need > downloaded:
+                    pct = min(99, int(downloaded * 100 / need))
+                    self.mpv.command("show-text", _("Downloading up to this point… {pct}%").format(pct=pct)
+                                     + "\n" + _("This link can't skip ahead"), 1500)
+            except Exception:
+                return False
+            return True
+
+        GLib.timeout_add(1000, tick)
+        return False
 
     # --- Track choice before decoding ----------------------------------------
     # Selecting an audio or subtitle track after playback started makes mpv

@@ -308,6 +308,24 @@ def _ensure_server() -> int:
         return _port
 
 
+def active_progress():
+    """(downloaded, size) of the stream being cached, or None."""
+    with _lock:
+        sessions = [s for s in _sessions.values() if not s.closed]
+    if not sessions:
+        return None
+    s = sessions[-1]
+    return s.downloaded, s.size
+
+
+def bytes_needed_for(position: float, duration: float, size: int) -> int:
+    """Rough byte offset of ``position`` seconds into a ``duration`` second
+    file of ``size`` bytes (constant bitrate estimate)."""
+    if not duration or duration <= 0 or size <= 0:
+        return 0
+    return int(size * min(1.0, max(0.0, position / duration)))
+
+
 def is_proxy_url(url) -> bool:
     return isinstance(url, str) and url.startswith("http://127.0.0.1:") and "/seek/" in url
 

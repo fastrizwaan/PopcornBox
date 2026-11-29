@@ -129,6 +129,62 @@ class TestEpisodeStreamReliability(unittest.TestCase):
                 child = child.get_next_sibling()
             self.assertEqual(child_count, 55)
 
+    def test_no_stream_is_highlighted_until_the_user_picks_one(self):
+        """The first stream to arrive must not become the selection: with no
+        pick, nothing is highlighted and Play uses the ranked best."""
+        movie_stub = {"id": "tt39281887", "title": "Jaadugar", "type": "movie"}
+        with patch("src.database.get_addons", return_value=[]), \
+             patch("src.api.get_torrents_streamed"), \
+             patch.object(MovieDetailsPage, "load_details_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+            streams = [
+                {"title": "First torrent", "stream_title": "Jaadugar 2160p", "url": "magnet:?xt=urn:btih:" + "a" * 40,
+                 "seeders": 3, "addon_names": ["Addon One"]},
+                {"title": "Direct", "stream_title": "Jaadugar 1080p", "is_http": True,
+                 "url": "https://example.com/1.mp4", "addon_names": ["Addon One"]},
+            ]
+            page.torrents = streams
+            page.current_t_list = streams
+            page.selected_torrent = None
+            page._user_explicitly_selected_stream = False
+            page.update_provider_dropdown_model()
+            page.render_streams_list()
+
+            highlighted = []
+            child = page.streams_list_box.get_first_child()
+            while child is not None:
+                stack = [child]
+                while stack:
+                    w = stack.pop()
+                    if w.has_css_class("selected"):
+                        highlighted.append(w)
+                    c = w.get_first_child()
+                    while c is not None:
+                        stack.append(c)
+                        c = c.get_next_sibling()
+                child = child.get_next_sibling()
+            self.assertEqual(highlighted, [])
+            self.assertIsNone(page.selected_torrent, "rendering must not pick the first row")
+
+            # A user pick is highlighted.
+            page.selected_torrent = streams[1]
+            page._user_explicitly_selected_stream = True
+            page.render_streams_list()
+            rows = []
+            child = page.streams_list_box.get_first_child()
+            while child is not None:
+                stack = [child]
+                while stack:
+                    w = stack.pop()
+                    if w.has_css_class("selected"):
+                        rows.append(w)
+                    c = w.get_first_child()
+                    while c is not None:
+                        stack.append(c)
+                        c = c.get_next_sibling()
+                child = child.get_next_sibling()
+            self.assertEqual(len(rows), 1)
+
     def test_render_streams_list_shows_loading_while_fetching(self):
         """render_streams_list must not show 'No streams available' prematurely while streams are in-flight."""
         movie_stub = {
