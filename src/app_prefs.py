@@ -171,7 +171,7 @@ _p("home_show_catalog_type", "bool", True, "appearance",
    _("Show Catalog Type"), _("Show the type suffix next to catalog names (Movie/Series)"))
 _p("home_hide_unreleased", "bool", True, "appearance",
    _("Hide Unreleased Content"), _("Hide movies and shows that haven't been released yet"))
-_p("poster_card_width", "int", 180, "appearance",
+_p("poster_card_width", "int", 150, "appearance",
    _("Card Width"), "", minimum=96, maximum=180)
 _p("poster_card_radius", "int", 8, "appearance",
    _("Corner Radius"), "", minimum=0, maximum=24)
@@ -195,7 +195,7 @@ _p("poster_hover_play", "bool", False, "appearance",
    _("Play Button on Hover"), _("Show a play button when hovering a card with hidden labels"))
 _p("poster_card_tooltips", "bool", False, "appearance",
    _("Card Tooltips"), _("Show title details in a tooltip when hovering a card"))
-_p("poster_depth_effect", "bool", True, "appearance",
+_p("poster_depth_effect", "bool", False, "appearance",
    _("Card Depth Effect"),
    _("Adds a lit top edge and a soft sheen to image cards for a subtle sense of depth"))
 

@@ -318,16 +318,16 @@ class TestSubtitlePreferences(_TempDbCase):
 class TestAppearancePreferences(_TempDbCase):
     def test_default_home_layout(self):
         from src import appearance
-        # Extra Large portrait posters with labels hidden; Continue Watching wide.
-        self.assertEqual(appearance.card_metrics(), (180, 270, 270, False, False))
-        self.assertEqual(appearance.cw_card_metrics()[:4], (295, 166, 166, True))
+        # Large portrait posters with labels hidden; Continue Watching wide.
+        self.assertEqual(appearance.card_metrics(), (150, 225, 225, False, False))
+        self.assertEqual(appearance.cw_card_metrics()[:4], (245, 138, 138, True))
         self.assertIsNone(appearance.accent())
         css = appearance.build_css()
         self.assertIn(".pt-card-poster, .pt-card-sheen { border-radius: 8px; }", css)
         self.assertNotIn("--accent-bg-color", css)
         self.assertTrue(app_prefs.get("home_show_catalog_type"))
         self.assertFalse(app_prefs.get("poster_title_only"))
-        self.assertTrue(app_prefs.get("poster_depth_effect"))
+        self.assertFalse(app_prefs.get("poster_depth_effect"))
         self.assertTrue(app_prefs.get("home_show_hero"))
         self.assertTrue(app_prefs.get("home_hide_unreleased"))
         self.assertTrue(app_prefs.get("poster_title_image"))

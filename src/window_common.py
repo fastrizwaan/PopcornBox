@@ -593,3 +593,8 @@ glGetIntegerv.argtypes = [ctypes.c_uint, ctypes.POINTER(ctypes.c_int)]
 gtk_setts: Gtk.Settings | None = Gtk.Settings.get_default()
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = 1120, 630
+
+# The library window opens at 16:10, wide enough for seven Large (150 px)
+# cards in a row and in the grids: 7 x 150 + 6 x 10 gaps + 2 x 12 margins
+# = 1134 px. (DEFAULT_* above stay the player's base size.)
+LIBRARY_WIDTH, LIBRARY_HEIGHT = 1136, 710

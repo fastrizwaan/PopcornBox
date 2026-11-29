@@ -1268,8 +1268,10 @@ class DiscoverFeedMixin:
         cancel_pending_image_downloads()
         
         new_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        new_box.set_margin_top(12)
-        new_box.set_margin_bottom(24)
+        # Same insets as Home everywhere: no gap under the floating header
+        # (hero_header.py insets by its height), 8px at the bottom.
+        new_box.set_margin_top(0)
+        new_box.set_margin_bottom(8)
         # No side margin: rows scroll to the window edge; headers, rows and
         # the hero inset themselves by 12px (style.css / home_hero.py).
         new_box.set_margin_start(0)

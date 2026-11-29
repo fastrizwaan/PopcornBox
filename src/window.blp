@@ -469,8 +469,8 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                   Box discover_box {
                     orientation: vertical;
                     spacing: 0;
-                    margin-top: 12; margin-bottom: 24;
-                    margin-start: 16; margin-end: 16;
+                    margin-top: 0; margin-bottom: 8;
+                    margin-start: 0; margin-end: 0;
                   }
                 };
               }
@@ -484,7 +484,7 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                   Box discover_back_box {
                     orientation: horizontal;
                     spacing: 8;
-                    margin-start: 16; margin-end: 16; margin-top: 12; margin-bottom: 4;
+                    margin-start: 8; margin-end: 8; margin-top: 0; margin-bottom: 4;
                     visible: false;
                     
                     Button back_to_discover_btn {
@@ -504,8 +504,9 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                     hscrollbar-policy: never;
                     vscrollbar-policy: automatic;
                     FlowBox content_flowbox {
-                      // 8px: room for the cards' 1.04 hover zoom.
-                      margin-top: 8; margin-bottom: 24; margin-start: 12; margin-end: 12;
+                      // Same insets as Home (appearance.EDGE_INSET); the top
+                      // gap is the floating header's (hero_header.py).
+                      margin-top: 0; margin-bottom: 8; margin-start: 8; margin-end: 8;
                       max-children-per-line: 20;
                       min-children-per-line: 2;
                       selection-mode: none;
@@ -525,9 +526,9 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                   hscrollbar-policy: never;
                   vscrollbar-policy: automatic;
                   FlowBox unique_flowbox {
-                    // 8px: room for the cards' 1.04 hover zoom (~6px at the
-                    // tallest card size), which the scroller would cut off.
-                    margin-top: 8; margin-bottom: 24; margin-start: 12; margin-end: 12;
+                    // Same insets as Home (appearance.EDGE_INSET); the top
+                    // gap is the floating header's (hero_header.py).
+                    margin-top: 0; margin-bottom: 8; margin-start: 8; margin-end: 8;
                     max-children-per-line: 20;
                     min-children-per-line: 2;
                     selection-mode: none;
@@ -546,7 +547,7 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                   vscrollbar-policy: automatic;
                   Box {
                     orientation: vertical;
-                    margin-top: 12; margin-bottom: 12; margin-start: 12; margin-end: 12;
+                    margin-top: 0; margin-bottom: 8; margin-start: 8; margin-end: 8;
 
                     Box search_movies_section {
                       orientation: vertical;
@@ -556,7 +557,7 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                         styles ["title-2"]
                         halign: start;
                         margin-bottom: 8;
-                        margin-start: 12;
+                        margin-start: 0;
                       }
                       Separator { margin-bottom: 12; }
                       FlowBox search_movies_flowbox {
@@ -574,7 +575,7 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                         label: _("Series");
                         styles ["title-2"]
                         halign: start;
-                        margin-top: 16; margin-bottom: 8; margin-start: 12;
+                        margin-top: 16; margin-bottom: 8; margin-start: 0;
                       }
                       Separator { margin-bottom: 12; }
                       FlowBox search_series_flowbox {
@@ -592,7 +593,7 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                         label: _("Anime");
                         styles ["title-2"]
                         halign: start;
-                        margin-top: 16; margin-bottom: 8; margin-start: 12;
+                        margin-top: 16; margin-bottom: 8; margin-start: 0;
                       }
                       Separator { margin-bottom: 12; }
                       FlowBox search_anime_flowbox {
@@ -610,7 +611,7 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                         label: _("TV Channels");
                         styles ["title-2"]
                         halign: start;
-                        margin-top: 16; margin-bottom: 8; margin-start: 12;
+                        margin-top: 16; margin-bottom: 8; margin-start: 0;
                       }
                       Separator { margin-bottom: 12; }
                       FlowBox search_tv_flowbox {
@@ -684,14 +685,14 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                 Revealer fav_search_revealer {
                   reveal-child: bind fav_search_btn.active;
                   SearchEntry fav_search_entry {
-                    margin-top: 12; margin-bottom: 0; margin-start: 12; margin-end: 12;
+                    margin-top: 0; margin-bottom: 0; margin-start: 8; margin-end: 8;
                     placeholder-text: _("Search Favorites...");
                   }
                 }
                 Box favorites_box {
                   orientation: vertical;
                   spacing: 12;
-                  margin-top: 12; margin-bottom: 12; margin-start: 12; margin-end: 12;
+                  margin-top: 0; margin-bottom: 8; margin-start: 8; margin-end: 8;
                 }
               }
             }
@@ -754,14 +755,14 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                 Revealer hist_search_revealer {
                   reveal-child: bind hist_search_btn.active;
                   SearchEntry hist_search_entry {
-                    margin-top: 12; margin-bottom: 0; margin-start: 12; margin-end: 12;
+                    margin-top: 0; margin-bottom: 0; margin-start: 8; margin-end: 8;
                     placeholder-text: _("Search History...");
                   }
                 }
                 Box history_box {
                   orientation: vertical;
                   spacing: 12;
-                  margin-top: 12; margin-bottom: 12; margin-start: 12; margin-end: 12;
+                  margin-top: 0; margin-bottom: 8; margin-start: 8; margin-end: 8;
                 }
               }
             }
@@ -824,14 +825,14 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                 Revealer watch_search_revealer {
                   reveal-child: bind watch_search_btn.active;
                   SearchEntry watch_search_entry {
-                    margin-top: 12; margin-bottom: 0; margin-start: 12; margin-end: 12;
+                    margin-top: 0; margin-bottom: 0; margin-start: 8; margin-end: 8;
                     placeholder-text: _("Search Watched...");
                   }
                 }
                 Box watched_box {
                   orientation: vertical;
                   spacing: 12;
-                  margin-top: 12; margin-bottom: 12; margin-start: 12; margin-end: 12;
+                  margin-top: 0; margin-bottom: 8; margin-start: 8; margin-end: 8;
                 }
               }
             }
@@ -894,14 +895,14 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                 Revealer cw_search_revealer {
                   reveal-child: bind cw_search_btn.active;
                   SearchEntry cw_search_entry {
-                    margin-top: 12; margin-bottom: 0; margin-start: 12; margin-end: 12;
+                    margin-top: 0; margin-bottom: 0; margin-start: 8; margin-end: 8;
                     placeholder-text: _("Search Continue Watching...");
                   }
                 }
                 Box continue_watching_box {
                   orientation: vertical;
                   spacing: 12;
-                  margin-top: 12; margin-bottom: 12; margin-start: 12; margin-end: 12;
+                  margin-top: 0; margin-bottom: 8; margin-start: 8; margin-end: 8;
                 }
               }
             }
@@ -943,7 +944,7 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
             ScrolledWindow downloads_scrolled {
               vexpand: true;
               ListBox downloads_listbox {
-                margin-top: 12; margin-bottom: 12; margin-start: 12; margin-end: 12;
+                margin-top: 0; margin-bottom: 8; margin-start: 8; margin-end: 8;
                 selection-mode: none; halign: fill;
               }
             }

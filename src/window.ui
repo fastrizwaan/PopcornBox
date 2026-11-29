@@ -644,10 +644,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                       <object class="GtkBox" id="discover_box">
                                         <property name="orientation">1</property>
                                         <property name="spacing">0</property>
-                                        <property name="margin-top">12</property>
-                                        <property name="margin-bottom">24</property>
-                                        <property name="margin-start">16</property>
-                                        <property name="margin-end">16</property>
+                                        <property name="margin-top">0</property>
+                                        <property name="margin-bottom">8</property>
+                                        <property name="margin-start">0</property>
+                                        <property name="margin-end">0</property>
                                       </object>
                                     </child>
                                   </object>
@@ -666,9 +666,9 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                       <object class="GtkBox" id="discover_back_box">
                                         <property name="orientation">0</property>
                                         <property name="spacing">8</property>
-                                        <property name="margin-start">16</property>
-                                        <property name="margin-end">16</property>
-                                        <property name="margin-top">12</property>
+                                        <property name="margin-start">8</property>
+                                        <property name="margin-end">8</property>
+                                        <property name="margin-top">0</property>
                                         <property name="margin-bottom">4</property>
                                         <property name="visible">false</property>
                                         <child>
@@ -698,10 +698,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                         <property name="vscrollbar-policy">1</property>
                                         <child>
                                           <object class="GtkFlowBox" id="content_flowbox">
-                                            <property name="margin-top">8</property>
-                                            <property name="margin-bottom">24</property>
-                                            <property name="margin-start">12</property>
-                                            <property name="margin-end">12</property>
+                                            <property name="margin-top">0</property>
+                                            <property name="margin-bottom">8</property>
+                                            <property name="margin-start">8</property>
+                                            <property name="margin-end">8</property>
                                             <property name="max-children-per-line">20</property>
                                             <property name="min-children-per-line">2</property>
                                             <property name="selection-mode">0</property>
@@ -728,10 +728,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                     <property name="vscrollbar-policy">1</property>
                                     <child>
                                       <object class="GtkFlowBox" id="unique_flowbox">
-                                        <property name="margin-top">8</property>
-                                        <property name="margin-bottom">24</property>
-                                        <property name="margin-start">12</property>
-                                        <property name="margin-end">12</property>
+                                        <property name="margin-top">0</property>
+                                        <property name="margin-bottom">8</property>
+                                        <property name="margin-start">8</property>
+                                        <property name="margin-end">8</property>
                                         <property name="max-children-per-line">20</property>
                                         <property name="min-children-per-line">2</property>
                                         <property name="selection-mode">0</property>
@@ -756,10 +756,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                     <child>
                                       <object class="GtkBox">
                                         <property name="orientation">1</property>
-                                        <property name="margin-top">12</property>
-                                        <property name="margin-bottom">12</property>
-                                        <property name="margin-start">12</property>
-                                        <property name="margin-end">12</property>
+                                        <property name="margin-top">0</property>
+                                        <property name="margin-bottom">8</property>
+                                        <property name="margin-start">8</property>
+                                        <property name="margin-end">8</property>
                                         <child>
                                           <object class="GtkBox" id="search_movies_section">
                                             <property name="orientation">1</property>
@@ -772,7 +772,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                                 </style>
                                                 <property name="halign">1</property>
                                                 <property name="margin-bottom">8</property>
-                                                <property name="margin-start">12</property>
+                                                <property name="margin-start">0</property>
                                               </object>
                                             </child>
                                             <child>
@@ -806,7 +806,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                                 <property name="halign">1</property>
                                                 <property name="margin-top">16</property>
                                                 <property name="margin-bottom">8</property>
-                                                <property name="margin-start">12</property>
+                                                <property name="margin-start">0</property>
                                               </object>
                                             </child>
                                             <child>
@@ -840,7 +840,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                                 <property name="halign">1</property>
                                                 <property name="margin-top">16</property>
                                                 <property name="margin-bottom">8</property>
-                                                <property name="margin-start">12</property>
+                                                <property name="margin-start">0</property>
                                               </object>
                                             </child>
                                             <child>
@@ -874,7 +874,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                                 <property name="halign">1</property>
                                                 <property name="margin-top">16</property>
                                                 <property name="margin-bottom">8</property>
-                                                <property name="margin-start">12</property>
+                                                <property name="margin-start">0</property>
                                               </object>
                                             </child>
                                             <child>
@@ -1053,10 +1053,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                     <property name="reveal-child" bind-source="fav_search_btn" bind-property="active" bind-flags="sync-create"/>
                                     <child>
                                       <object class="GtkSearchEntry" id="fav_search_entry">
-                                        <property name="margin-top">12</property>
+                                        <property name="margin-top">0</property>
                                         <property name="margin-bottom">0</property>
-                                        <property name="margin-start">12</property>
-                                        <property name="margin-end">12</property>
+                                        <property name="margin-start">8</property>
+                                        <property name="margin-end">8</property>
                                         <property name="placeholder-text" translatable="yes">Search Favorites...</property>
                                       </object>
                                     </child>
@@ -1066,10 +1066,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                   <object class="GtkBox" id="favorites_box">
                                     <property name="orientation">1</property>
                                     <property name="spacing">12</property>
-                                    <property name="margin-top">12</property>
-                                    <property name="margin-bottom">12</property>
-                                    <property name="margin-start">12</property>
-                                    <property name="margin-end">12</property>
+                                    <property name="margin-top">0</property>
+                                    <property name="margin-bottom">8</property>
+                                    <property name="margin-start">8</property>
+                                    <property name="margin-end">8</property>
                                   </object>
                                 </child>
                               </object>
@@ -1226,10 +1226,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                     <property name="reveal-child" bind-source="hist_search_btn" bind-property="active" bind-flags="sync-create"/>
                                     <child>
                                       <object class="GtkSearchEntry" id="hist_search_entry">
-                                        <property name="margin-top">12</property>
+                                        <property name="margin-top">0</property>
                                         <property name="margin-bottom">0</property>
-                                        <property name="margin-start">12</property>
-                                        <property name="margin-end">12</property>
+                                        <property name="margin-start">8</property>
+                                        <property name="margin-end">8</property>
                                         <property name="placeholder-text" translatable="yes">Search History...</property>
                                       </object>
                                     </child>
@@ -1239,10 +1239,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                   <object class="GtkBox" id="history_box">
                                     <property name="orientation">1</property>
                                     <property name="spacing">12</property>
-                                    <property name="margin-top">12</property>
-                                    <property name="margin-bottom">12</property>
-                                    <property name="margin-start">12</property>
-                                    <property name="margin-end">12</property>
+                                    <property name="margin-top">0</property>
+                                    <property name="margin-bottom">8</property>
+                                    <property name="margin-start">8</property>
+                                    <property name="margin-end">8</property>
                                   </object>
                                 </child>
                               </object>
@@ -1399,10 +1399,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                     <property name="reveal-child" bind-source="watch_search_btn" bind-property="active" bind-flags="sync-create"/>
                                     <child>
                                       <object class="GtkSearchEntry" id="watch_search_entry">
-                                        <property name="margin-top">12</property>
+                                        <property name="margin-top">0</property>
                                         <property name="margin-bottom">0</property>
-                                        <property name="margin-start">12</property>
-                                        <property name="margin-end">12</property>
+                                        <property name="margin-start">8</property>
+                                        <property name="margin-end">8</property>
                                         <property name="placeholder-text" translatable="yes">Search Watched...</property>
                                       </object>
                                     </child>
@@ -1412,10 +1412,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                   <object class="GtkBox" id="watched_box">
                                     <property name="orientation">1</property>
                                     <property name="spacing">12</property>
-                                    <property name="margin-top">12</property>
-                                    <property name="margin-bottom">12</property>
-                                    <property name="margin-start">12</property>
-                                    <property name="margin-end">12</property>
+                                    <property name="margin-top">0</property>
+                                    <property name="margin-bottom">8</property>
+                                    <property name="margin-start">8</property>
+                                    <property name="margin-end">8</property>
                                   </object>
                                 </child>
                               </object>
@@ -1572,10 +1572,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                     <property name="reveal-child" bind-source="cw_search_btn" bind-property="active" bind-flags="sync-create"/>
                                     <child>
                                       <object class="GtkSearchEntry" id="cw_search_entry">
-                                        <property name="margin-top">12</property>
+                                        <property name="margin-top">0</property>
                                         <property name="margin-bottom">0</property>
-                                        <property name="margin-start">12</property>
-                                        <property name="margin-end">12</property>
+                                        <property name="margin-start">8</property>
+                                        <property name="margin-end">8</property>
                                         <property name="placeholder-text" translatable="yes">Search Continue Watching...</property>
                                       </object>
                                     </child>
@@ -1585,10 +1585,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                   <object class="GtkBox" id="continue_watching_box">
                                     <property name="orientation">1</property>
                                     <property name="spacing">12</property>
-                                    <property name="margin-top">12</property>
-                                    <property name="margin-bottom">12</property>
-                                    <property name="margin-start">12</property>
-                                    <property name="margin-end">12</property>
+                                    <property name="margin-top">0</property>
+                                    <property name="margin-bottom">8</property>
+                                    <property name="margin-start">8</property>
+                                    <property name="margin-end">8</property>
                                   </object>
                                 </child>
                               </object>
@@ -1677,10 +1677,10 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                             <property name="vexpand">true</property>
                             <child>
                               <object class="GtkListBox" id="downloads_listbox">
-                                <property name="margin-top">12</property>
-                                <property name="margin-bottom">12</property>
-                                <property name="margin-start">12</property>
-                                <property name="margin-end">12</property>
+                                <property name="margin-top">0</property>
+                                <property name="margin-bottom">8</property>
+                                <property name="margin-start">8</property>
+                                <property name="margin-end">8</property>
                                 <property name="selection-mode">0</property>
                                 <property name="halign">0</property>
                               </object>

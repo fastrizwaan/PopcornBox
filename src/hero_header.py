@@ -66,11 +66,15 @@ def content_top_margin(base, topbar_height, under_hero=False):
     return max(0, int(base)) + max(0, int(topbar_height))
 
 
-def is_solid(scroll_value, hero_visible, hero_height, topbar_height):
-    """Whether the floating bar turns frosted: as soon as content other than
-    the hero is under it."""
-    if not hero_visible:
-        return scroll_value > 0
+def is_solid(scroll_value):
+    """Whether the floating bar turns frosted: as soon as anything scrolls
+    under it, the hero included."""
+    return scroll_value > 0
+
+
+def hero_out_of_view(scroll_value, hero_height, topbar_height):
+    """Whether the hero has scrolled away under the bar (it stops rotating,
+    so the window backdrop keeps the last image seen)."""
     return scroll_value > max(0, hero_height - topbar_height - 1)
 
 
@@ -270,12 +274,20 @@ def update_margins(win):
         margin = content_top_margin(base, height, under_hero)
         if content.get_margin_top() != margin:
             content.set_margin_top(margin)
+        inset_scrollbar(getattr(win, attr, None), height)
+
+
+def inset_scrollbar(scrolled, height):
+    """Start the vertical scrollbar below the floating bar, not under it."""
+    bar = scrolled.get_vscrollbar() if scrolled is not None else None
+    if bar is not None and bar.get_margin_top() != height:
+        bar.set_margin_top(max(0, int(height)))
 
 
 def update_solid(win):
-    """Frost the floating bar once content is under it. On Home the hero
-    stops rotating meanwhile, so the window backdrop keeps the last image
-    seen."""
+    """Frost the floating bar once anything scrolls under it. On Home the
+    hero stops rotating once scrolled away, so the window backdrop keeps the
+    last image seen."""
     topbar = getattr(win, "_library_topbar", None)
     if topbar is None:
         return
@@ -284,10 +296,9 @@ def update_solid(win):
     hero = getattr(getattr(win, "discover_box", None), "_home_hero", None)
     hero_mode = getattr(win, "_hero_mode", False)
     hero_visible = bool(hero_mode and hero is not None and hero.get_visible())
-    covered = is_solid(value, hero_visible, hero.get_height() if hero_visible else 0,
-                       topbar.get_height())
+    covered = is_solid(value)
     if hero is not None and hasattr(hero, "set_paused"):
-        hero.set_paused(hero_mode and covered)
+        hero.set_paused(hero_visible and hero_out_of_view(value, hero.get_height(), topbar.get_height()))
     if covered:
         topbar.add_css_class("solid")
     else:
