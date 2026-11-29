@@ -60,7 +60,10 @@ class TestRegistry(_TempDbCase):
         self.assertEqual(app_prefs.quality_order(), ["1080p", "720p", "More", "4K"])
         self.assertEqual(app_prefs.get("stream_healthy_seed_threshold"), 50)
         self.assertEqual(app_prefs.get("stream_preferred_max_size_gb"), 4.0)
-        self.assertEqual(app_prefs.get("torrent_exit_cleanup"), app_prefs.EXIT_CLEANUP_DELETE_ALL)
+        # Finished torrents and stream downloads are kept for a week.
+        self.assertEqual(app_prefs.get("torrent_exit_cleanup"), app_prefs.EXIT_CLEANUP_KEEP_COMPLETED)
+        self.assertEqual(app_prefs.get("torrent_keep_days"), 7)
+        self.assertEqual(app_prefs.get("torrent_min_free_gb"), 5)
         self.assertEqual(app_prefs.get("torrent_background_limit_kbps") * 1024, 2 * 1024 * 1024)
         self.assertEqual(app_prefs.get("stream_loading_timeout_seconds"), window.STREAM_LOADING_TIMEOUT_SECONDS)
         self.assertEqual(app_prefs.get("torrent_loading_timeout_seconds"), window.TORRENT_LOADING_TIMEOUT_SECONDS)
@@ -79,7 +82,7 @@ class TestRegistry(_TempDbCase):
         database.set_setting("stream_healthy_seed_threshold", 10**9)
         database.set_setting("stream_quality_order", ["4K", "4K", "junk"])
         self.assertTrue(app_prefs.get("stream_prefer_direct"))
-        self.assertEqual(app_prefs.get("torrent_exit_cleanup"), app_prefs.EXIT_CLEANUP_DELETE_ALL)
+        self.assertEqual(app_prefs.get("torrent_exit_cleanup"), app_prefs.EXIT_CLEANUP_KEEP_COMPLETED)
         self.assertEqual(app_prefs.get("stream_healthy_seed_threshold"), 1000)
         self.assertEqual(app_prefs.quality_order(), ["4K", "1080p", "720p", "More"])
 
@@ -166,6 +169,16 @@ class TestExitCleanupPolicy(_TempDbCase):
              patch("src.database.clear_all_cached_streams_async"):
             player.cleanup_torrents_and_cache_on_exit()
 
+    def test_stream_downloads_stay_listed_under_every_policy(self):
+        for policy in (app_prefs.EXIT_CLEANUP_DELETE_ALL, app_prefs.EXIT_CLEANUP_KEEP_COMPLETED):
+            database.add_download("http_abc", "Stream", is_http=True, url="https://x/v.mkv",
+                                  file_path=os.path.join(self.temp_dir, "v.mkv"), status="paused")
+            app_prefs.set("torrent_exit_cleanup", policy)
+            player._cleanup_performed = False
+            self._run_cleanup()
+            hashes = [d["info_hash"] for d in database.get_downloads()]
+            self.assertIn("http_abc", hashes, policy)
+
     def test_keep_completed_expires_old_downloads(self):
         app_prefs.set("torrent_exit_cleanup", app_prefs.EXIT_CLEANUP_KEEP_COMPLETED)
         app_prefs.set("torrent_keep_days", 7)
@@ -190,7 +203,14 @@ class TestExitCleanupPolicy(_TempDbCase):
         self.assertEqual(os.listdir(player.DOWNLOAD_BASE), ["donehash"])
         self.assertEqual([d["info_hash"] for d in database.get_downloads()], ["donehash"])
 
-    def test_delete_all_is_default(self):
+    def test_default_keeps_finished_for_a_week(self):
+        # Default: finished downloads kept, partial torrent data dropped.
+        self._run_cleanup()
+        self.assertEqual(os.listdir(player.DOWNLOAD_BASE), ["donehash"])
+        self.assertEqual([d["info_hash"] for d in database.get_downloads()], ["donehash"])
+
+    def test_delete_all_drops_every_torrent(self):
+        app_prefs.set("torrent_exit_cleanup", app_prefs.EXIT_CLEANUP_DELETE_ALL)
         self._run_cleanup()
         self.assertEqual(os.listdir(player.DOWNLOAD_BASE), [])
         self.assertEqual(database.get_downloads(), [])

@@ -99,7 +99,7 @@ _p("subtitles_download_count", "int", 3, "subtitles",
    minimum=1, maximum=10)
 
 # --- Torrents & downloads ----------------------------------------------------
-_p("torrent_exit_cleanup", "choice", EXIT_CLEANUP_DELETE_ALL, "downloads",
+_p("torrent_exit_cleanup", "choice", EXIT_CLEANUP_KEEP_COMPLETED, "downloads",
    _("On Exit"),
    _("What to do with torrent data when PopcornBox closes. Kept torrents resume or seed "
      "in the background on the next launch (see Startup below)"),
@@ -108,13 +108,15 @@ _p("torrent_exit_cleanup", "choice", EXIT_CLEANUP_DELETE_ALL, "downloads",
        (EXIT_CLEANUP_KEEP_COMPLETED, _("Keep Completed Downloads")),
        (EXIT_CLEANUP_KEEP_ALL, _("Keep Everything")),
    ))
-_p("torrent_keep_days", "int", 0, "downloads",
-   _("Delete Kept Torrents After (Days)"),
-   _("Kept torrents older than this are deleted at startup and on exit; 0 keeps them until you delete them"),
+_p("torrent_keep_days", "int", 7, "downloads",
+   _("Delete Downloads After (Days)"),
+   _("Kept torrents and finished downloads older than this are deleted at startup and on exit; "
+     "0 keeps them until you delete them"),
    minimum=0, maximum=99)
 _p("torrent_min_free_gb", "int", 5, "downloads",
    _("Keep Free Disk Space (GB)"),
-   _("When free space drops below this, the oldest kept torrents are deleted; 0 turns this off"),
+   _("When free space drops below this, the oldest kept torrents and finished downloads are deleted; "
+     "0 turns this off"),
    minimum=0, maximum=500)
 _p("torrent_background_limit_kbps", "int", 2048, "downloads",
    _("Background Download Limit (KiB/s)"),

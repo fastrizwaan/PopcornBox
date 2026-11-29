@@ -1602,6 +1602,8 @@ def update_http_download_status(info_hash, status=None, file_path=None, download
             if d.get("info_hash") == info_hash:
                 if status is not None:
                     d["status"] = status
+                    if status == "finished" and not d.get("finished_at"):
+                        d["finished_at"] = time.time()
                 if file_path is not None:
                     d["file_path"] = file_path
                 if downloaded_bytes is not None:
