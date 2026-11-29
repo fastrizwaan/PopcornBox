@@ -1031,7 +1031,8 @@ class DiscoverFeedMixin:
         cw_container._cw_card_width = cw_layout
         cw_scroll._cw_item_ids = new_cw_ids
         cw_scroll._cw_card_width = cw_layout
-        cw_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        from . import appearance
+        cw_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=appearance.CARD_GAP)
         cw_row.add_css_class("discover-row-box")
         cw_scroll.set_child(cw_row)
         
@@ -1081,8 +1082,9 @@ class DiscoverFeedMixin:
         if width <= 0:
             return 15, card_width
 
-        usable_width = max(1, width - 48)
-        visible_count = max(1, min(DISCOVER_ROW_CARD_LIMIT, int((usable_width + 12) // (card_width + 12))))
+        gap = appearance.CARD_GAP
+        usable_width = max(1, width - 2 * appearance.EDGE_INSET)
+        visible_count = max(1, min(DISCOVER_ROW_CARD_LIMIT, int((usable_width + gap) // (card_width + gap))))
         return visible_count, card_width
 
     def _fit_discover_row_card(self, card):
@@ -2193,7 +2195,8 @@ class DiscoverFeedMixin:
         sec_scroll.add_css_class("discover-row-scroll")
         sec_carousel = _wrap_horizontal_carousel(sec_scroll)
 
-        sec_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        from . import appearance
+        sec_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=appearance.CARD_GAP)
         sec_row.add_css_class("discover-row-box")
         sec_row._is_discover_row_box = True
 
@@ -2285,9 +2288,10 @@ class DiscoverFeedMixin:
     # The hero fills the first screen together with the section right below
     # it (Continue Watching, else the first catalog row), so no half-cut row
     # or stray section title shows at the bottom: the next section starts
-    # exactly at the bottom edge, and the visible padding under the row is
-    # the row's own bottom padding. Clamped so a small window keeps a usable
-    # banner and a maximized one is not huge.
+    # exactly at the bottom edge (its header has no top margin, so any extra
+    # space would show its title). The visible gap under the row is the row's
+    # own bottom padding (12px for Continue Watching, see style.css). Clamped
+    # so a small window keeps a usable banner and a maximized one is not huge.
     HOME_HERO_MIN = 300
     HOME_HERO_MAX = 720
     HOME_HERO_BOTTOM_PAD = 0

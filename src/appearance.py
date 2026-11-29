@@ -50,6 +50,14 @@ RADIUS_PRESETS = (
     (_("Pill"), 16),
 )
 
+# Home layout: inset from the window's left/right edges and the gap below
+# the hero and below Continue Watching. style.css uses the same 8px for
+# .discover-section-header margins and .discover-row-box padding.
+EDGE_INSET = 8
+# Gap between cards in a Home row; the same as the grid views'
+# FlowBox column-spacing (window.blp).
+CARD_GAP = 10
+
 # Room under the poster for the title and the year/rating line.
 LABELS_HEIGHT = 45
 # Landscape cards are wider than portrait ones (same ratio as Nuvio).

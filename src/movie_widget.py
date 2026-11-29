@@ -1286,11 +1286,26 @@ class MovieWidget(Gtk.Box):
 
         self.meta_box.set_visible(bool(year_str or rating_str))
         self.append(self.meta_box)
+        # "Title Only Labels" (default): the title alone under the card,
+        # centred on up to two lines (Stremio style), with year and rating in
+        # the hover overlay. Off: the classic one-line title with the year and
+        # rating row under the card and no hover overlay.
+        from . import app_prefs
+        title_only = show_labels and bool(app_prefs.get("poster_title_only"))
+        if title_only:
+            self.title_label.set_wrap(True)
+            self.title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+            self.title_label.set_lines(2)
+            self.title_label.set_justify(Gtk.Justification.CENTER)
+            self.title_label.set_xalign(0.5)
+            self.title_label.add_css_class("pt-card-title-2line")
         if self._landscape:
             self._add_landscape_logo(card_w, poster_h, show_labels)
-        if not show_labels:
-            # Artwork only; title, year and rating appear over it on hover.
-            self._build_hover_overlay(show_bookmark=not on_remove_clicked)
+        # Year and rating (and the favourite toggle) appear over the artwork on
+        # hover; with hidden labels the title does too.
+        if not show_labels or title_only:
+            self._build_hover_overlay(show_bookmark=not on_remove_clicked,
+                                      include_title=not show_labels)
 
         cat_name = movie_data.get("catalog_name")
         addon_name = movie_data.get("addon_name")
@@ -1371,7 +1386,7 @@ class MovieWidget(Gtk.Box):
         self._landscape_logo = _add_title_logo_overlay(
             self, self.overlay, self.movie_data, card_w, poster_h, show_text=not show_labels)
 
-    def _build_hover_overlay(self, show_bookmark=True):
+    def _build_hover_overlay(self, show_bookmark=True, include_title=True):
         """Hover layer for cards with hidden labels: a dark gradient with a
         play button, the title and a year + accent-coloured rating line, and
         a favourite toggle in the top corner. The title and meta widgets are
@@ -1412,10 +1427,12 @@ class MovieWidget(Gtk.Box):
             hover.append(play_btn)
             self.hover_play_btn = play_btn
 
-        for widget in (self.title_label, self.meta_box):
+        moved = (self.title_label, self.meta_box) if include_title else (self.meta_box,)
+        for widget in moved:
             self.remove(widget)
             hover.append(widget)
-        self.title_label.add_css_class("pt-card-hover-title")
+        if include_title:
+            self.title_label.add_css_class("pt-card-hover-title")
         self.year_label.add_css_class("pt-card-hover-year")
         self.year_label.set_hexpand(False)
         self.rating_label.add_css_class("pt-card-hover-rating")
@@ -1424,10 +1441,11 @@ class MovieWidget(Gtk.Box):
         self.rating_label.set_halign(Gtk.Align.END)
         self.rating_label.set_xalign(1.0)
         self.meta_box.set_spacing(10)
-        if landscape:
+        if landscape and include_title:
             # Wide cards name the title over the backdrop (artwork or text);
             # the hover adds only year and rating, bottom-right.
             self.title_label.set_visible(False)
+        if landscape:
             self.meta_box.set_hexpand(False)
             self.meta_box.set_halign(Gtk.Align.END)
 

@@ -25,6 +25,7 @@ _POSTER_KEYS = (
     "poster_landscape",
     "continue_watching_landscape",
     "poster_hide_labels",
+    "poster_title_only",
     "poster_title_image",
     "poster_text_title",
     "poster_hover_play",
@@ -293,6 +294,7 @@ class PreferencesAppearanceMixin:
             row = self._make_pref_row(key)
             row.connect("notify::active", lambda *_a: self._update_poster_preview())
             group.add(row)
+        group.add(self._make_pref_row("poster_title_only"))
         group.add(self._make_pref_row("poster_title_image"))
         group.add(self._make_pref_row("poster_text_title"))
         group.add(self._make_pref_row("poster_hover_play"))
