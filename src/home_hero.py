@@ -131,20 +131,32 @@ def _dot():
     return dot
 
 
-class _HeroFacts(Gtk.Box):
-    """The banner's two fact lines; refilled when the details arrive."""
+class HeroFacts(Gtk.Box):
+    """The banner's two fact lines; refilled when the details arrive. The
+    details page shows them too: there ``rating_url(source)`` gives the
+    page for the rating ("IMDb"/"TMDB") and ``open_url(url)`` opens it, so
+    the rating is a link."""
 
-    def __init__(self, item):
+    def __init__(self, item, rating_url=None, open_url=None):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         # Gaps above and between the lines come from style.css.
         self.add_css_class("home-hero-facts")
         self._item = item
+        self._facts = {}
+        self._rating_url = rating_url
+        self._open_url = open_url
         self.update({})
 
+    def set_item(self, item, facts=None):
+        """Show another title (or the same one with fuller data)."""
+        self._item = item
+        self.update(facts if facts is not None else self._facts)
+
     def update(self, facts):
+        self._facts = dict(facts or {})
         while (child := self.get_first_child()) is not None:
             self.remove(child)
-        meta = hero_meta(self._item, facts)
+        meta = hero_meta(self._item, self._facts)
         if meta["line1"]:
             line1 = Gtk.Label(label="  •  ".join(meta["line1"]), xalign=0)
             line1.add_css_class("home-hero-meta")
@@ -173,6 +185,14 @@ class _HeroFacts(Gtk.Box):
             val.add_css_class("home-hero-rating-value")
             rating.append(src)
             rating.append(val)
+            url = self._rating_url(meta["rating_source"]) if callable(self._rating_url) else None
+            if url and callable(self._open_url):
+                link = Gtk.Button(child=rating, valign=Gtk.Align.CENTER)
+                link.add_css_class("flat")
+                link.add_css_class("home-hero-rating-link")
+                link.set_tooltip_text(url)
+                link.connect("clicked", lambda *_a, u=url: self._open_url(u))
+                rating = link
             pieces.append(rating)
         if meta["language"]:
             lang = Gtk.Label(label=meta["language"])
@@ -332,7 +352,7 @@ class HomeHero(Gtk.Overlay):
             load_title_logo(item, logo, *HERO_SIZES[-1][2], on_missing=lambda t=title: t.set_visible(True))
         info.append(title)
 
-        facts = _HeroFacts(item)
+        facts = HeroFacts(item)
         self._facts_widgets.setdefault(id(item), []).append(facts)
         info.append(facts)
 

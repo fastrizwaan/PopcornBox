@@ -508,12 +508,21 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.ep_info_overview.add_css_class("details-synopsis")
         self.ep_info_box.append(self.ep_info_overview)
 
+        # Kept for older callers; the fact lines below replaced it on screen.
         self.genre_label = Gtk.Label(label="")
         self.genre_label.set_halign(Gtk.Align.START)
         self.genre_label.set_wrap(True)
         self.genre_label.add_css_class("details-genres")
         self.genre_label.set_visible(False)
-        meta_detail_vbox.append(self.genre_label)
+
+        # The Home banner's two fact lines (Movie • Genre • 2h 39m • 2026 and
+        # [PG-13 | RELEASED] • IMDb 7.7 • EN); the rating links to its site.
+        from .home_hero import HeroFacts
+        self.hero_facts = HeroFacts(self._facts_item({}), rating_url=self._rating_page_url,
+                                    open_url=lambda url: open_uri(url, self.window))
+        self.hero_facts.add_css_class("details-hero-facts")
+        self.hero_facts.set_halign(Gtk.Align.START)
+        meta_detail_vbox.append(self.hero_facts)
 
         # Empty space between title + genres (top) and the rest (bottom), so
         # the hero fills the first screen and the cast starts below the fold.
@@ -546,7 +555,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         meta_hbox.append(self.tmdb_btn)
         self._tmdb_btn_hid = None
 
-        meta_detail_vbox.append(meta_hbox)
+        # Not on screen any more: the fact lines under the title show the
+        # year, runtime and rating. The widgets stay for the code that fills them.
 
         self.catalog_source_label = Gtk.Label(label="")
         self.catalog_source_label.set_halign(Gtk.Align.START)
@@ -562,7 +572,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.desc_label.set_max_width_chars(80)
         self.desc_label.add_css_class("details-synopsis")
         # Hidden while an episode's own details are shown.
-        self._series_info_widgets = [self.genre_label, self.meta_hbox, self.catalog_source_label, self.desc_label]
+        self._series_info_widgets = [self.hero_facts, self.catalog_source_label, self.desc_label]
         meta_detail_vbox.append(self.desc_label)
 
         self.cast_label = Gtk.Label(label="")
@@ -2354,6 +2364,11 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                                f"https://www.imdb.com/title/{imdb_id}/" if imdb_id else None, "_imdb_btn_hid")
         self._set_rating_badge(self.tmdb_btn, self.tmdb_value_label, tmdb_rating,
                                f"https://www.themoviedb.org/{tmdb_kind}/{tmdb_id}" if tmdb_id else None, "_tmdb_btn_hid")
+        self._rating_links = {
+            "IMDb": f"https://www.imdb.com/title/{imdb_id.split(':')[0]}/" if imdb_id else None,
+            "TMDB": f"https://www.themoviedb.org/{tmdb_kind}/{tmdb_id}" if tmdb_id else None,
+        }
+        self._refresh_hero_facts(details, imdb_rating=imdb_rating, tmdb_rating=tmdb_rating)
 
         if details.get("logo"):
             self._set_title_logo(details.get("logo"))
@@ -2830,6 +2845,77 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.title_hbox.set_visible(not loaded)
         self._queue_hero_fit()
 
+    # --- fact lines under the title (home_hero.HeroFacts) -----------------------
+
+    def _rating_links_dict(self):
+        if not isinstance(getattr(self, "_rating_links", None), dict):
+            self._rating_links = {}
+        return self._rating_links
+
+    def _rating_page_url(self, source):
+        return self._rating_links_dict().get(source)
+
+    def _facts_item(self, details):
+        """The catalog-style item HeroFacts reads: stub plus loaded details."""
+        item = dict(self.movie_stub or {})
+        item.update({k: v for k, v in (details or {}).items() if v not in (None, "", [])})
+        item["type"] = self.media_type or item.get("type") or "movie"
+        genres = item.get("genre") or item.get("genres") or []
+        if isinstance(genres, str):
+            genres = [g for g in re.split(r"\s*,\s*", genres) if g]
+        item["genres"] = [str(g).strip() for g in genres if g and str(g).strip()]
+        return item
+
+    def _refresh_hero_facts(self, details, imdb_rating=None, tmdb_rating=None):
+        """Fill the fact lines from ``details`` now, then from the same TMDB /
+        Cinemeta lookup the Home banner uses (cached, usually instant)."""
+        if not hasattr(self, "_hero_facts_extra"):
+            self._hero_facts_extra = {}
+        if imdb_rating:
+            self._hero_facts_extra["imdb_rating"] = str(imdb_rating)
+        if tmdb_rating:
+            self._hero_facts_extra["tmdb_rating"] = str(tmdb_rating)
+        item = self._facts_item(details)
+        if self._hero_facts_extra.get("tmdb_rating"):
+            # hero_meta shows the item's rating as TMDB's when IMDb has none.
+            item["rating"] = self._hero_facts_extra["tmdb_rating"]
+        else:
+            # Not TMDB's (often IMDb's under another key): never label it TMDB.
+            item.pop("rating", None)
+            item.pop("vote_average", None)
+        facts = {}
+        for key in ("certification", "runtime"):
+            if details.get(key):
+                facts[key] = str(details[key])
+        facts.update(getattr(self, "_hero_lookup_facts", None) or {})
+        if self._hero_facts_extra.get("imdb_rating"):
+            facts["imdb_rating"] = self._hero_facts_extra["imdb_rating"]
+        self.hero_facts.set_item(item, facts)
+        if not getattr(self, "_hero_lookup_started", False):
+            self._hero_lookup_started = True
+            self._start_hero_facts_lookup(item)
+
+    def _start_hero_facts_lookup(self, item):
+        from . import database, hero_details
+        if database._is_testing():
+            return  # no network lookups from unit tests
+
+        def worker():
+            facts = hero_details.fetch(dict(item))
+
+            def apply():
+                if getattr(self, "_destroyed", False) or not facts:
+                    return False
+                found = dict(facts)
+                if self._hero_facts_extra.get("imdb_rating"):
+                    found.pop("imdb_rating", None)  # the page's own rating wins
+                self._hero_lookup_facts = found
+                self._refresh_hero_facts(getattr(self, "movie_details", None) or {})
+                return False
+            GLib.idle_add(apply)
+
+        threading.Thread(target=worker, daemon=True, name="DetailsFacts").start()
+
     def _apply_tmdb_extras(self, cc):
         if not cc or getattr(self, "_destroyed", False):
             return
@@ -2841,12 +2927,18 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                                            *(self.movie_stub.get("alias_ids") or [])) if i and str(i).startswith("tt")), None)
             self._set_rating_badge(self.imdb_btn, self.imdb_value_label, cc["imdb_rating"],
                                    f"https://www.imdb.com/title/{tt_id.split(':')[0]}/" if tt_id else None, "_imdb_btn_hid")
+            if tt_id:
+                self._rating_links_dict()["IMDb"] = f"https://www.imdb.com/title/{tt_id.split(':')[0]}/"
         if cc.get("tmdb_rating") and cc.get("tmdb_id"):
             kind = "tv" if self.media_type in ("series", "anime", "tv") else "movie"
             self._set_rating_badge(self.tmdb_btn, self.tmdb_value_label, cc["tmdb_rating"],
                                    f"https://www.themoviedb.org/{kind}/{cc['tmdb_id']}", "_tmdb_btn_hid")
             details["tmdb_rating"] = cc["tmdb_rating"]
             details.setdefault("tmdb_id", cc["tmdb_id"])
+            self._rating_links_dict()["TMDB"] = f"https://www.themoviedb.org/{kind}/{cc['tmdb_id']}"
+        if cc.get("imdb_rating") or cc.get("tmdb_rating"):
+            self._hero_facts_extra.update({k: cc[k] for k in ("imdb_rating", "tmdb_rating") if cc.get(k)})
+            self._refresh_hero_facts(details)
         self.render_more_like_this(cc.get("recommendations") or [])
 
     def render_more_like_this(self, items):
