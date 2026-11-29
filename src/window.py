@@ -507,9 +507,12 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         # segmented control: see .category-switcher in style.css.
         self.category_btn_stack.add_css_class("category-switcher")
         self._disable_section_dropdowns()
-        # On Home with the hero, the header bar and search toolbar float over it.
+        # The header bar and search toolbar float over the library views.
         from . import hero_header
         hero_header.install(self)
+        # So do the local pages' header bars (Favorites, History, ...).
+        from . import floating_header
+        floating_header.install(self)
         # Blurred, dimmed artwork behind pages without their own.
         from . import window_backdrop
         window_backdrop.install(self)

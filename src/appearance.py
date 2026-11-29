@@ -54,6 +54,10 @@ RADIUS_PRESETS = (
 # the hero and below Continue Watching. style.css uses the same 8px for
 # .discover-section-header margins and .discover-row-box padding.
 EDGE_INSET = 8
+
+# Frosted floating headers (hero_header.py, floating_header.py): blur radius and dark tint.
+FROST_BLUR = 8
+FROST_TINT = 0.7
 # Gap between cards in a Home row; the same as the grid views'
 # FlowBox column-spacing (window.blp).
 CARD_GAP = 10
@@ -172,10 +176,12 @@ def build_css():
         f".home-hero {{ border-radius: {min(radius * 2, 24)}px; }}",
         # Under the header bar the hero runs edge to edge (hero_header.py).
         ".home-hero.full-bleed { border-radius: 0; }",
-        # The floating Home top bar turns solid once content is under it. Here
-        # rather than in style.css so it outranks the static stylesheet.
-        ".library-topbar.over-hero.solid {"
-        " background-color: @headerbar_bg_color; background-image: none; }",
+        # Floating header bars turn to frosted glass once content is
+        # under it: GTK's backdrop blur of whatever is beneath, heavily tinted.
+        # Here rather than in style.css so it outranks the static stylesheet.
+        ".library-topbar.floating.solid, headerbar.floating-header.solid {"
+        f" background-color: rgba(0, 0, 0, {FROST_TINT}); background-image: none;"
+        f" backdrop-filter: blur({FROST_BLUR}px); }}",
         section_spacing_css(),
     ]
 
