@@ -11,15 +11,6 @@
         "--device=dri",
         "--socket=wayland",
         "--socket=pulseaudio",
-        "--filesystem=xdg-pictures/PopcornBox Screenshots:create",
-        "--filesystem=/media:ro",
-        "--filesystem=/mnt:ro",
-        "--filesystem=/var/mnt:ro",
-        "--filesystem=/run/media:ro",
-        "--filesystem=xdg-run/pipewire-0:ro",
-        "--filesystem=xdg-run/gvfs",
-        "--filesystem=xdg-run/gvfsd",
-        "--talk-name=org.gtk.vfs.*",
         "--env=LC_NUMERIC=C"
     ],
     "cleanup": [
