@@ -48,10 +48,18 @@ class TestPlan(unittest.TestCase):
 class TestPrune(unittest.TestCase):
     def setUp(self):
         self.base = tempfile.mkdtemp(prefix="pbx-prune-")
+        self.http_dir = tempfile.mkdtemp(prefix="pbx-prune-http-")
         self.prefs = {"torrent_keep_days": 7, "torrent_min_free_gb": 0}
 
     def tearDown(self):
         shutil.rmtree(self.base, ignore_errors=True)
+        shutil.rmtree(self.http_dir, ignore_errors=True)
+
+    def _stream_file(self, name, folder=None):
+        path = os.path.join(folder or self.http_dir, name)
+        with open(path, "wb") as f:
+            f.write(b"v" * 2048)
+        return path
 
     def _torrent(self, h, age_days):
         path = os.path.join(self.base, h)
@@ -62,17 +70,21 @@ class TestPrune(unittest.TestCase):
         os.utime(path, (stamp, stamp))
         return path
 
-    def _run(self, records, exclude=(), engines=None, free=100 * GB):
+    def _run(self, records, exclude=(), engines=None, free=100 * GB, active_http=None):
+        from src import http_downloader
         Usage = namedtuple("Usage", "total used free")
         removed = []
-        with patch.object(player, "DOWNLOAD_BASE", self.base), \
+        with patch.object(http_downloader, "get_downloads_dir", lambda: self.http_dir), \
+             patch.object(http_downloader, "_active_downloads", active_http or {}), \
+             patch("src.http_downloader.database.remove_download", removed.append), \
+             patch.object(player, "DOWNLOAD_BASE", self.base), \
              patch.object(player, "_torrent_dirs", lambda: [self.base]), \
              patch.object(player, "_engines", engines or {}), \
              patch("src.app_prefs.get", lambda k: self.prefs[k]), \
              patch("src.database.get_downloads", lambda: records), \
              patch("src.database.remove_download", removed.append), \
              patch.object(player.shutil, "disk_usage", lambda _p: Usage(0, 0, free)):
-            deleted = player.prune_kept_torrents(exclude=exclude)
+            deleted = player.prune_kept_downloads(exclude=exclude)
         return deleted, removed
 
     def test_old_record_deleted_new_kept(self):
@@ -116,6 +128,49 @@ class TestPrune(unittest.TestCase):
         self._torrent("old", 300)
         deleted, _removed = self._run([], free=0)
         self.assertEqual(deleted, [])
+
+    def test_old_finished_stream_download_is_deleted(self):
+        now = time.time()
+        old = self._stream_file("old.mkv")
+        new = self._stream_file("new.mkv")
+        records = [
+            {"info_hash": "http_old", "is_http": True, "status": "finished", "file_path": old,
+             "finished_at": now - 10 * DAY},
+            {"info_hash": "http_new", "is_http": True, "status": "finished", "file_path": new,
+             "finished_at": now - 1 * DAY},
+        ]
+        deleted, removed = self._run(records)
+        self.assertEqual(deleted, ["http_old"])
+        self.assertEqual(removed, ["http_old"])
+        self.assertFalse(os.path.exists(old))
+        self.assertTrue(os.path.exists(new))
+
+    def test_stream_downloads_in_progress_or_unfinished_are_kept(self):
+        old = time.time() - 30 * DAY
+        running = self._stream_file("running.mkv")
+        partial = self._stream_file("partial.mkv")
+        records = [
+            {"info_hash": "http_run", "is_http": True, "status": "finished", "file_path": running,
+             "finished_at": old},
+            {"info_hash": "http_part", "is_http": True, "status": "paused", "file_path": partial,
+             "added_at": old},
+        ]
+        deleted, _removed = self._run(records, active_http={"http_run": {"status": "downloading"}})
+        self.assertEqual(deleted, [])
+        self.assertTrue(os.path.exists(running))
+        self.assertTrue(os.path.exists(partial))
+
+    def test_files_outside_the_downloads_folder_are_never_deleted(self):
+        outside_dir = tempfile.mkdtemp(prefix="pbx-prune-outside-")
+        try:
+            path = self._stream_file("mine.mkv", folder=outside_dir)
+            records = [{"info_hash": "http_x", "is_http": True, "status": "finished", "file_path": path,
+                        "finished_at": time.time() - 30 * DAY}]
+            deleted, _removed = self._run(records)
+            self.assertEqual(deleted, [])
+            self.assertTrue(os.path.exists(path))
+        finally:
+            shutil.rmtree(outside_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":

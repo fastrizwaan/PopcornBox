@@ -344,7 +344,7 @@ def cleanup_torrents_and_cache_on_exit():
     if policy == app_prefs.EXIT_CLEANUP_KEEP_ALL:
         # Keep torrent data and download records; startup resumes them. Stream
         # URL caches can hold expiring tokens and are cleared regardless.
-        prune_kept_torrents()
+        prune_kept_downloads()
         try:
             from . import api
             api.clear_stream_url_cache()
@@ -362,7 +362,9 @@ def cleanup_torrents_and_cache_on_exit():
         keep_hashes = _completed_download_hashes()
         try:
             from . import database
-            kept = [d for d in database.get_downloads() if d.get("info_hash") in keep_hashes]
+            # Stream downloads are not torrent data: always listed, files kept.
+            kept = [d for d in database.get_downloads()
+                    if d.get("is_http") or d.get("info_hash") in keep_hashes]
             database.clear_downloads()
             if kept:
                 database.add_downloads_batch(kept)
@@ -388,8 +390,7 @@ def cleanup_torrents_and_cache_on_exit():
                 pass
 
     # Kept downloads past their age limit, or eating the last free space, go too.
-    if policy == app_prefs.EXIT_CLEANUP_KEEP_COMPLETED:
-        prune_kept_torrents()
+    prune_kept_downloads()
 
     # 3. Clear temporary stream url cache (keep persistent images and api caches intact)
     try:
@@ -402,7 +403,12 @@ def cleanup_torrents_and_cache_on_exit():
     try:
         from . import database
         if policy != app_prefs.EXIT_CLEANUP_KEEP_COMPLETED:
+            # Torrent records go with their data; stream downloads (finished
+            # or resumable) keep theirs, as their files stay on disk.
+            streams = [d for d in database.get_downloads() if d.get("is_http")]
             database.clear_downloads()
+            if streams:
+                database.add_downloads_batch(streams)
         database.clear_all_cached_streams_async()
     except Exception:
         pass
@@ -454,10 +460,11 @@ def _dir_size(path):
     return total
 
 
-def prune_kept_torrents(exclude=()):
-    """Delete kept torrent data that is too old or that the disk needs
-    (Preferences > Downloads). Torrents in ``exclude`` and running engines
-    are never touched. Returns the deleted hashes."""
+def prune_kept_downloads(exclude=()):
+    """Delete kept torrent data and finished stream downloads that are too
+    old or that the disk needs (Preferences > Downloads). Anything in
+    ``exclude``, running torrent engines and stream downloads in progress are
+    never touched. Returns the deleted hashes."""
     from . import app_prefs, database
     try:
         if database._is_testing() and not DOWNLOAD_BASE.startswith(tempfile.gettempdir()):
@@ -496,6 +503,13 @@ def prune_kept_torrents(exclude=()):
                     continue
             paths.setdefault(item, []).append(path)
             entries.append({"hash": item, "time": float(stamp), "size": _dir_size(path)})
+    http_files = _finished_http_downloads(records, busy)
+    for h, (path, stamp) in http_files.items():
+        try:
+            size = os.path.getsize(path)
+        except OSError:
+            continue
+        entries.append({"hash": h, "time": float(stamp), "size": size})
     if not entries:
         return []
     try:
@@ -504,14 +518,48 @@ def prune_kept_torrents(exclude=()):
         free = min_free
     doomed = plan_torrent_pruning(entries, time.time(), keep_days, free, min_free)
     for h in dict.fromkeys(doomed):
-        for path in paths.get(h, []):
-            shutil.rmtree(path, ignore_errors=True)
-        try:
-            database.remove_download(h)
-        except Exception:
-            pass
-        logging.getLogger(__name__).info("Deleted kept torrent %s (age or low disk space)", h)
+        if h in http_files:
+            from . import http_downloader
+            http_downloader.delete_http_download(h, http_files[h][0])
+        else:
+            for path in paths.get(h, []):
+                shutil.rmtree(path, ignore_errors=True)
+            try:
+                database.remove_download(h)
+            except Exception:
+                pass
+        logging.getLogger(__name__).info("Deleted kept download %s (age or low disk space)", h)
     return list(dict.fromkeys(doomed))
+
+
+def _finished_http_downloads(records, busy=()):
+    """{hash: (file path, time)} for finished stream (HTTP) downloads whose
+    file is in PopcornBox's downloads folder; never one still downloading."""
+    from . import http_downloader
+    try:
+        root = os.path.realpath(http_downloader.get_downloads_dir())
+    except Exception:
+        return {}
+    with http_downloader._downloads_lock:
+        active = {h for h, t in http_downloader._active_downloads.items() if t.get("status") == "downloading"}
+    out = {}
+    for h, rec in records.items():
+        if not rec.get("is_http") or h in busy or h in active:
+            continue
+        if rec.get("status") != "finished" and not rec.get("finished"):
+            continue
+        path = rec.get("file_path") or ""
+        real = os.path.realpath(path) if path else ""
+        if not real or not os.path.isfile(real) or os.path.commonpath([root, real]) != root:
+            continue
+        stamp = rec.get("finished_at") or rec.get("added_at")
+        if not stamp:
+            try:
+                stamp = os.path.getmtime(real)
+            except OSError:
+                continue
+        out[h] = (path, stamp)
+    return out
 
 
 def _completed_download_hashes():
@@ -558,38 +606,106 @@ def exit_player():
 
 atexit.register(exit_player)
 
-def init_background_downloads():
-    def _init():
-        with _engines_lock:
-            if _streaming_hash is not None:
-                return
-                
-        from . import database
-        # Expired or space-hungry kept torrents go before anything resumes.
-        prune_kept_torrents()
-        downloads = database.get_downloads()
-        
-        active_count = 0
-        from . import app_prefs
-        max_auto_start = app_prefs.get("torrent_max_resumed_downloads")
-        finished_count = 0
-        max_seeding = app_prefs.get("torrent_max_seeding")
-        
-        for d in downloads:
-            if d.get("is_http") or not str(d.get("magnet", "")).startswith("magnet:"):
-                continue
-            if not d.get("paused", False):
-                if d.get("finished", False):
-                    if finished_count < max_seeding:
-                        download_magnet_background(d["magnet"], d.get("file_index"), d.get("item_id"), d.get("media_type"), d.get("season"), d.get("episode"))
-                        finished_count += 1
-                        time.sleep(1.0)
-                elif active_count < max_auto_start:
-                    download_magnet_background(d["magnet"], d.get("file_index"), d.get("item_id"), d.get("media_type"), d.get("season"), d.get("episode"))
-                    active_count += 1
-                    time.sleep(1.0)
+# Startup resume waits for the app to be ready: at least this long after
+# the window shows, then until ``is_ready()`` holds (Home built), at most
+# STARTUP_RESUME_MAX_WAIT.
+STARTUP_RESUME_MIN_DELAY = 5
+STARTUP_RESUME_MAX_WAIT = 60
+_resume_scheduled = False
 
-    threading.Thread(target=_init, daemon=True).start()
+
+def schedule_background_resume(is_ready=None):
+    """Start init_background_downloads() once the app is ready (main thread;
+    polls cheaply every 2 s). Only the first call counts."""
+    global _resume_scheduled
+    if _resume_scheduled:
+        return
+    _resume_scheduled = True
+    waited = [0]
+
+    def check():
+        waited[0] += 2
+        if waited[0] < STARTUP_RESUME_MIN_DELAY:
+            return GLib.SOURCE_CONTINUE
+        ready = True
+        if callable(is_ready):
+            try:
+                ready = bool(is_ready())
+            except Exception:
+                ready = True
+        if ready or waited[0] >= STARTUP_RESUME_MAX_WAIT:
+            init_background_downloads()
+            return GLib.SOURCE_REMOVE
+        return GLib.SOURCE_CONTINUE
+
+    GLib.timeout_add_seconds(2, check)
+
+
+# Startup resume (see schedule_background_resume): seconds between one
+# torrent finishing its start-up and the next one starting, and how long to
+# wait for a torrent to start before moving on.
+RESUME_GAP_SECONDS = 3.0
+RESUME_START_TIMEOUT = 60.0
+
+
+def plan_startup_resume(downloads, max_downloads, max_seeding):
+    """Torrents to resume at startup, in order: unfinished downloads first
+    (up to ``max_downloads``), then finished ones to seed (``max_seeding``).
+    Paused ones and stream (HTTP) downloads are left alone."""
+    unfinished, seeding = [], []
+    for d in downloads:
+        if d.get("is_http") or d.get("paused", False):
+            continue
+        if not str(d.get("magnet", "")).startswith("magnet:"):
+            continue
+        (seeding if d.get("finished", False) else unfinished).append(d)
+    return unfinished[:max(0, int(max_downloads))] + seeding[:max(0, int(max_seeding))]
+
+
+def _wait_until_started(info_hash, timeout=RESUME_START_TIMEOUT):
+    """Block (worker thread) until a background launch has registered or
+    given up, so torrents start one after another, not all at once."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        with _engines_lock:
+            if info_hash in _engines or info_hash not in _launching_engines:
+                return
+        time.sleep(0.5)
+
+
+def init_background_downloads():
+    """Resume kept torrents in the background, one at a time.
+
+    Runs on a worker thread: first the cleanup pass (expired downloads, low
+    disk space), then each torrent is started and given time to settle
+    before the next. While something is streaming, resuming waits.
+    """
+    def _init():
+        from . import app_prefs, database
+        # Expired or space-hungry kept downloads go before anything resumes.
+        prune_kept_downloads()
+        queue = plan_startup_resume(database.get_downloads(),
+                                    app_prefs.get("torrent_max_resumed_downloads"),
+                                    app_prefs.get("torrent_max_seeding"))
+        for d in queue:
+            while True:
+                with _engines_lock:
+                    streaming = _streaming_hash is not None
+                if not streaming:
+                    break
+                time.sleep(5.0)
+            current = {x.get("info_hash"): x for x in database.get_downloads()}.get(d.get("info_hash"))
+            if current is None or current.get("paused", False):
+                continue  # deleted or paused meanwhile
+            download_magnet_background(d["magnet"], d.get("file_index"), d.get("item_id"),
+                                       d.get("media_type"), d.get("season"), d.get("episode"))
+            h = info_hash_from_magnet(d["magnet"])
+            if h:
+                _wait_until_started(h)
+            time.sleep(RESUME_GAP_SECONDS)
+
+    threading.Thread(target=_init, name="ResumeDownloads", daemon=True).start()
+
 
 def get_player_cmd():
     import shutil
@@ -988,7 +1104,7 @@ def play_magnet(magnet_link, player="mpv", progress_callback=None, file_index=No
             if progress_callback: GLib.idle_add(progress_callback, {"status": f"Initializing stream engine (Attempt {attempt})..."})
             if attempt == 1:
                 # Make room for the new torrent if the disk is nearly full.
-                prune_kept_torrents(exclude=(info_hash,))
+                prune_kept_downloads(exclude=(info_hash,))
             engine = TorrentStreamEngine(magnet_link, DOWNLOAD_BASE, file_index, item_id, media_type, season, episode)
             if is_download:
                 engine.is_download_only = True

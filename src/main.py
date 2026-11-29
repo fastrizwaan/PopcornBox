@@ -65,6 +65,22 @@ def _is_sidecar_file(name):
 
 
 
+def _home_ready(win):
+    """Home's feed is built (its first rows are in place), or the user has
+    already moved on to another page (playing a file, details...)."""
+    stack = getattr(win, "main_stack", None)
+    if stack is not None and stack.get_visible_child_name() not in (None, "library"):
+        return True
+    box = getattr(win, "discover_box", None)
+    if box is None or not getattr(box, "_is_home_feed", False):
+        return False
+    count, child = 0, box.get_first_child()
+    while child is not None and count < 3:
+        count += 1
+        child = child.get_next_sibling()
+    return count >= 3
+
+
 class PopcornBoxApplication(Adw.Application):
     """The main application singleton class."""
 
@@ -125,6 +141,10 @@ class PopcornBoxApplication(Adw.Application):
         debug_log("PopcornBoxApplication.do_activate - PopcornBoxWindow created, calling win.present()")
         win.present()
         debug_log("PopcornBoxApplication.do_activate DONE - win.present() finished")
+        # Kept torrents resume (and old ones are cleaned up) in the background,
+        # one at a time, once Home has loaded.
+        from . import player
+        player.schedule_background_resume(lambda: _home_ready(win))
 
     def _open_app_links(self, links):
         """Open parsed stremio:// / nuvio:// detail links in the browsing UI."""
