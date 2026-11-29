@@ -325,7 +325,9 @@ class TestAppearancePreferences(_TempDbCase):
         css = appearance.build_css()
         self.assertIn(".pt-card-poster, .pt-card-sheen { border-radius: 8px; }", css)
         self.assertNotIn("--accent-bg-color", css)
-        self.assertFalse(app_prefs.get("home_show_catalog_type"))
+        self.assertTrue(app_prefs.get("home_show_catalog_type"))
+        self.assertFalse(app_prefs.get("poster_title_only"))
+        self.assertTrue(app_prefs.get("poster_depth_effect"))
         self.assertTrue(app_prefs.get("home_show_hero"))
         self.assertTrue(app_prefs.get("home_hide_unreleased"))
         self.assertTrue(app_prefs.get("poster_title_image"))
@@ -504,11 +506,38 @@ class TestAppearancePreferences(_TempDbCase):
         self.assertIn("margin-top: 13px", css)
         self.assertIn("font-size: 14px", css)
 
-    def test_visible_labels_have_no_hover_layer(self):
+    def test_visible_labels_show_two_line_title_and_hover_meta(self):
         from src.movie_widget import MovieWidget
         app_prefs.set("poster_hide_labels", False)
-        card = MovieWidget({"id": "tt1234567", "title": "X", "type": "movie"}, lambda *_a, **_k: None)
+        app_prefs.set("poster_title_only", True)
+        item = {"id": "tt1234567", "title": "The Hunger Games: The Ballad", "type": "movie",
+                "year": "2023", "rating": 7.1}
+        card = MovieWidget(dict(item), lambda *_a, **_k: None)
+        # Under the card: the title only, centred on up to two lines.
         self.assertIs(card.title_label.get_parent(), card)
+        self.assertEqual(card.title_label.get_lines(), 2)
+        self.assertTrue(card.title_label.get_wrap())
+        self.assertEqual(card.title_label.get_xalign(), 0.5)
+        # Year and rating moved to the hover overlay, as with hidden labels.
+        self.assertIs(card.meta_box.get_parent(), card._hover_layer)
+        self.assertFalse(card._hover_layer.get_visible())
+        self.assertEqual(card.rating_label.get_label(), "★ 7.1")
+        card._set_hover_layer(True)
+        self.assertTrue(card._hover_layer.get_visible())
+        card._apply_resolved_meta(None, "2024", None, rating=8.0)
+        self.assertEqual(card.year_label.get_label(), "2024")
+
+    def test_title_only_labels_off_restores_classic_row(self):
+        from src.movie_widget import MovieWidget
+        self.assertFalse(app_prefs.get("poster_title_only"))  # the default
+        app_prefs.set("poster_hide_labels", False)
+        card = MovieWidget({"id": "tt1234567", "title": "X", "type": "movie",
+                            "year": "2023", "rating": 7.1}, lambda *_a, **_k: None)
+        # One-line title with the year/rating row under the card, no hover layer.
+        self.assertIs(card.title_label.get_parent(), card)
+        self.assertIs(card.meta_box.get_parent(), card)
+        self.assertTrue(card.meta_box.get_visible())
+        self.assertEqual(card.title_label.get_lines(), 1)
         self.assertFalse(hasattr(card, "_hover_layer"))
 
     def test_hide_unreleased_toggle(self):

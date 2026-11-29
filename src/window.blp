@@ -504,7 +504,8 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                     hscrollbar-policy: never;
                     vscrollbar-policy: automatic;
                     FlowBox content_flowbox {
-                      margin-top: 4; margin-bottom: 24; margin-start: 12; margin-end: 12;
+                      // 8px: room for the cards' 1.04 hover zoom.
+                      margin-top: 8; margin-bottom: 24; margin-start: 12; margin-end: 12;
                       max-children-per-line: 20;
                       min-children-per-line: 2;
                       selection-mode: none;
@@ -524,7 +525,9 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                   hscrollbar-policy: never;
                   vscrollbar-policy: automatic;
                   FlowBox unique_flowbox {
-                    margin-top: 12; margin-bottom: 24; margin-start: 12; margin-end: 12;
+                    // 8px: room for the cards' 1.04 hover zoom (~6px at the
+                    // tallest card size), which the scroller would cut off.
+                    margin-top: 8; margin-bottom: 24; margin-start: 12; margin-end: 12;
                     max-children-per-line: 20;
                     min-children-per-line: 2;
                     selection-mode: none;

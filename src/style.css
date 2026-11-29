@@ -324,15 +324,23 @@ flowboxchild:selected {
   color: #ffffff;
 }
 
+/* Title under the card: centred, up to two lines, no year/rating row. */
+.pt-card-title-2line {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
 .pt-card-year {
   font-size: 11px;
   color: rgba(255, 255, 255, 0.5);
 }
 
+/* Same muted colour as the year: the rating stays readable without the
+   bright yellow drawing the eye across every row. */
 .pt-card-rating {
   font-size: 11px;
   font-weight: 600;
-  color: #f5c518;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .pt-card-meta-row {
@@ -405,11 +413,12 @@ button.continue-play-btn:active {
   background-color: #3584e4;
 }
 
+/* 8px sides = appearance.EDGE_INSET. */
 .discover-section-header {
   margin-top: 16px;
   margin-bottom: 4px;
-  margin-left: 12px;
-  margin-right: 12px;
+  margin-left: 8px;
+  margin-right: 8px;
 }
 
 .discover-section-header:first-child,
@@ -462,8 +471,14 @@ button.continue-play-btn:active {
 .discover-row-box {
   padding-top: 6px;
   padding-bottom: 8px;
-  padding-left: 12px;
-  padding-right: 12px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+/* Under Continue Watching the gap matches the 8px side inset
+   (Home's first screen ends right below this row). */
+.continue-watching-scroll .discover-row-box {
+  padding-bottom: 8px;
 }
 
 button.carousel-nav-btn {

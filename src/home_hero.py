@@ -83,11 +83,13 @@ class HomeHero(Gtk.Overlay):
 
         self.add_css_class("home-hero")
         # Widget margins (not CSS) so Home's fit-to-window maths can read them.
-        # Even, compact inset: 12px at the sides, 8px above and below.
-        self.set_margin_start(12)
-        self.set_margin_end(12)
-        self.set_margin_top(8)
-        self.set_margin_bottom(8)
+        # Same inset at the sides and below. No top margin: the header bar
+        # leaves enough room.
+        from . import appearance
+        self.set_margin_start(appearance.EDGE_INSET)
+        self.set_margin_end(appearance.EDGE_INSET)
+        self.set_margin_top(0)
+        self.set_margin_bottom(appearance.EDGE_INSET)
         self.set_hexpand(True)
         self.set_size_request(-1, HERO_HEIGHT)
         self.set_overflow(Gtk.Overflow.HIDDEN)

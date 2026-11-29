@@ -70,6 +70,7 @@ LIVE_HOME_KEYS = (
     "home_show_catalog_type", "home_show_hero", "poster_card_width",
     "poster_landscape", "continue_watching_landscape", "poster_hide_labels",
     "poster_hover_play", "poster_card_tooltips", "poster_title_image", "poster_text_title",
+    "poster_title_only",
 )
 
 PAGE_RESETS = {

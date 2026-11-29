@@ -167,7 +167,7 @@ _p("appearance_amoled", "bool", False, "appearance",
    _("AMOLED Black"), _("Use pure black backgrounds for OLED screens"))
 _p("home_show_hero", "bool", True, "appearance",
    _("Hero Banner"), _("Show a rotating featured title with its backdrop at the top of Home"))
-_p("home_show_catalog_type", "bool", False, "appearance",
+_p("home_show_catalog_type", "bool", True, "appearance",
    _("Show Catalog Type"), _("Show the type suffix next to catalog names (Movie/Series)"))
 _p("home_hide_unreleased", "bool", True, "appearance",
    _("Hide Unreleased Content"), _("Hide movies and shows that haven't been released yet"))
@@ -182,6 +182,9 @@ _p("continue_watching_landscape", "bool", True, "appearance",
    _("Show Continue Watching cards as wide backdrops, separately from catalog rows"))
 _p("poster_hide_labels", "bool", True, "appearance",
    _("Hide Labels"), _("Show only the artwork, without title, year and rating"))
+_p("poster_title_only", "bool", False, "appearance",
+   _("Title Only Labels"),
+   _("Show just the title under cards, on up to two lines; year and rating appear on hover"))
 _p("poster_title_image", "bool", True, "appearance",
    _("Use Image Title"),
    _("Show the title artwork on wide cards and the Home banner"))
@@ -192,7 +195,7 @@ _p("poster_hover_play", "bool", False, "appearance",
    _("Play Button on Hover"), _("Show a play button when hovering a card with hidden labels"))
 _p("poster_card_tooltips", "bool", False, "appearance",
    _("Card Tooltips"), _("Show title details in a tooltip when hovering a card"))
-_p("poster_depth_effect", "bool", False, "appearance",
+_p("poster_depth_effect", "bool", True, "appearance",
    _("Card Depth Effect"),
    _("Adds a lit top edge and a soft sheen to image cards for a subtle sense of depth"))
 
