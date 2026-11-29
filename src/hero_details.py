@@ -69,6 +69,7 @@ def parse_tmdb_details(data, c_type):
         runtime = (data.get("episode_run_time") or [None])[0]
     out = {
         "runtime": format_runtime(runtime),
+        "runtime_min": int(runtime) if isinstance(runtime, (int, float)) and runtime > 0 else None,
         "certification": pick_certification(data, c_type),
         "status": str(data.get("status") or "").strip(),
         "imdb_id": (data.get("external_ids") or {}).get("imdb_id") or data.get("imdb_id") or "",

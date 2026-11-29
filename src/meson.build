@@ -82,6 +82,7 @@ popcornbox_sources = [
   'floating_header.py',
   'home_hero.py',
   'hero_details.py',
+  'wrong_file_check.py',
   'title_logos.py',
   'window_backdrop.py',
   'stall_watch.py',

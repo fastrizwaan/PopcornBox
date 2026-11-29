@@ -4963,6 +4963,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
         if not title:
             return filtered_list
         accepted = []
+        wrong_movie = []  # a different film: drop its other mirrors as well
         for stream in filtered_list:
             if not isinstance(stream, dict):
                 accepted.append(stream)
@@ -4979,8 +4980,12 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                     continue
             elif match_stream_to_movie(stream, target_title=title, expected_year=expected_year) == MATCH_MISMATCH:
                 print(f"[STREAM DEBUG] discarded mismatched stream title={title!r} url={(stream.get('url') or '')[:80]}")
+                wrong_movie.append(stream)
                 continue
             accepted.append(stream)
+        if wrong_movie:
+            from .stream_matching import drop_same_file_siblings
+            accepted = drop_same_file_siblings(accepted, wrong_movie)
         return accepted
 
     print(
