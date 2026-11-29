@@ -338,9 +338,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         # Title artwork (TMDB/Cinemeta logo). Hidden until it has loaded; the
         # text title stays visible until then and whenever there is no logo.
-        self.title_logo = Gtk.Picture()
-        self.title_logo.set_can_shrink(True)
-        self.title_logo.set_content_fit(Gtk.ContentFit.CONTAIN)
+        # Sized to the artwork fitted into TITLE_LOGO_MAX, whatever resolution
+        # it was decoded at (it is decoded at 2x for sharpness).
+        from .title_logos import LogoPicture
+        self.title_logo = LogoPicture(*self.TITLE_LOGO_MAX)
         self.title_logo.set_halign(Gtk.Align.START)
         self.title_logo.set_valign(Gtk.Align.START)
         self.title_logo.set_visible(False)
@@ -2764,10 +2765,15 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         if not url or url == self._title_logo_url:
             return
         self._title_logo_url = url
-        # Fitted into the display box when decoded, so the picture's natural
-        # size is the artwork's own and it sits flush left.
+        # Decoded at 2x the display box for HiDPI, from the largest artwork
+        # (TMDB's original rather than its 500px copy), and only ever shrunk,
+        # so it is resized once and stays crisp. LogoPicture shows it at the
+        # box size.
+        from .title_logos import sized_logo_url
         max_w, max_h = self.TITLE_LOGO_MAX
-        load_image_into_picture(url, self.title_logo, width=max_w, height=max_h, crop=False, is_priority=True)
+        load_image_into_picture(sized_logo_url(url, max_w * 2), self.title_logo,
+                                width=max_w * 2, height=max_h * 2, crop=False,
+                                upscale=False, is_priority=True)
 
     # Gap between title + genres and the rest of the hero: it stretches so the
     # hero fills the first screen and the next section starts below the fold
@@ -2818,12 +2824,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         paintable = picture.get_paintable()
         loaded = paintable is not None
         if loaded:
-            w, h = paintable.get_intrinsic_width(), paintable.get_intrinsic_height()
-            if w > 0 and h > 0:
-                max_w, max_h = self.TITLE_LOGO_MAX
-                scale = min(max_w / w, max_h / h)
-                # Sized to the artwork itself so it sits flush left.
-                picture.set_size_request(int(w * scale), int(h * scale))
+            # LogoPicture measures itself from the new artwork.
+            picture.queue_resize()
         picture.set_visible(loaded)
         self.title_hbox.set_visible(not loaded)
         self._queue_hero_fit()

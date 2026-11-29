@@ -151,6 +151,19 @@ def direct_logo_urls(item):
     return urls
 
 
+_TMDB_LOGO_SIZE_RE = re.compile(r"(image\.tmdb\.org/t/p/)w\d+/")
+# Widest TMDB logo size below "original".
+_TMDB_LOGO_MAX_W = 500
+
+
+def sized_logo_url(url, decode_w):
+    """``url``, switched to TMDB's original artwork when the picture is
+    decoded wider than TMDB's largest fixed size (so it is never enlarged)."""
+    if url and decode_w > _TMDB_LOGO_MAX_W:
+        return _TMDB_LOGO_SIZE_RE.sub(r"\1original/", url)
+    return url
+
+
 def _pick_tmdb_logo(logos):
     def rank(lg):
         lang = lg.get("iso_639_1")
@@ -191,7 +204,7 @@ def fetch_tmdb_logo(item):
     return url
 
 
-class _LogoPicture(Gtk.Picture):
+class LogoPicture(Gtk.Picture):
     """Picture whose size is the artwork scaled to fit ``max_w`` x ``max_h``.
 
     A plain Gtk.Picture asks for the image's pixel size (decoded at 2x for
@@ -235,7 +248,7 @@ class _LogoPicture(Gtk.Picture):
 
 def make_logo_picture(max_w, max_h, halign=Gtk.Align.START):
     """A hidden picture that shows itself, sized to the artwork, once loaded."""
-    picture = _LogoPicture(max_w, max_h)
+    picture = LogoPicture(max_w, max_h)
     picture.set_visible(False)
     picture.set_halign(halign)
     picture.add_css_class("title-logo")
@@ -246,8 +259,11 @@ def make_logo_picture(max_w, max_h, halign=Gtk.Align.START):
         pic.queue_resize()
         pic.set_visible(True)
         # Loaded: remember which source had the artwork.
-        remember_logo(getattr(pic, "_title_logo_key", ""),
-                      getattr(pic, "_popcornbox_image_url", "") or "")
+        # Stored at the fixed size, so a small card never fetches the
+        # original artwork a large banner asked for.
+        url = getattr(pic, "_popcornbox_image_url", "") or ""
+        url = url.replace("image.tmdb.org/t/p/original/", f"image.tmdb.org/t/p/w{_TMDB_LOGO_MAX_W}/")
+        remember_logo(getattr(pic, "_title_logo_key", ""), url)
 
     picture.connect("notify::paintable", on_paintable)
     return picture
@@ -288,15 +304,16 @@ def load_title_logo(item, picture, max_w, max_h, on_missing=None):
 
     def apply_tmdb(url):
         if url and url not in tried:
-            load_image_into_picture(url, picture, width=w, height=h, crop=False,
-                                    on_error=missing, is_priority=True)
+            load_image_into_picture(sized_logo_url(url, w), picture, width=w, height=h, crop=False,
+                                    upscale=False, on_error=missing, is_priority=True)
         else:
             missing()
         return False
 
     def step(index):
         if index < len(tried):
-            load_image_into_picture(tried[index], picture, width=w, height=h, crop=False,
+            load_image_into_picture(sized_logo_url(tried[index], w), picture, width=w, height=h,
+                                    crop=False, upscale=False,
                                     on_error=lambda: step(index + 1), is_priority=True)
         else:
             try_tmdb()

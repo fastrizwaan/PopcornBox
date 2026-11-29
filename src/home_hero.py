@@ -31,9 +31,9 @@ HERO_LOGO_MAX = (380, 120)
 # The text block grows with the banner: (minimum banner height, CSS class,
 # title artwork box, line spacing, description width in characters).
 HERO_SIZES = (
-    (0, "", HERO_LOGO_MAX, 10, 70),
-    (480, "size-l", (470, 150), 13, 76),
-    (620, "size-xl", (560, 180), 16, 82),
+    (0, "", HERO_LOGO_MAX, 10, 62),
+    (480, "size-l", (470, 150), 13, 66),
+    (620, "size-xl", (560, 180), 16, 70),
 )
 
 
@@ -46,12 +46,17 @@ def hero_size_for(height):
     return chosen
 
 _TMDB_SIZE_RE = re.compile(r"(image\.tmdb\.org/t/p/)w\d+/")
+_METAHUB_SIZE_RE = re.compile(r"(images\.metahub\.space/background/)(?:small|medium)/")
 
 
 def hero_backdrop_url(item):
-    """Backdrop URL for the banner (TMDB images bumped to w1280), or ``""``."""
+    """Backdrop URL for the banner (TMDB images bumped to w1280, Metahub ones
+    to their large size), or ``""``."""
     url = _landscape_image_url(item)
-    return _TMDB_SIZE_RE.sub(r"\1w1280/", url) if url else ""
+    if not url:
+        return ""
+    url = _TMDB_SIZE_RE.sub(r"\1w1280/", url)
+    return _METAHUB_SIZE_RE.sub(r"\1large/", url)
 
 
 def pick_hero_items(items, limit=HERO_MAX_ITEMS):
@@ -130,7 +135,9 @@ class _HeroFacts(Gtk.Box):
     """The banner's two fact lines; refilled when the details arrive."""
 
     def __init__(self, item):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        # Gaps above and between the lines come from style.css.
+        self.add_css_class("home-hero-facts")
         self._item = item
         self.update({})
 
@@ -143,6 +150,8 @@ class _HeroFacts(Gtk.Box):
             line1.add_css_class("home-hero-meta")
             self.append(line1)
         row = Gtk.Box(spacing=8)
+        if meta["line1"]:
+            row.add_css_class("home-hero-facts-second")
         pieces = []
         if meta["certification"] or meta["status"]:
             badge = Gtk.Box(spacing=0, valign=Gtk.Align.CENTER)
@@ -285,7 +294,9 @@ class HomeHero(Gtk.Overlay):
         backdrop.set_hexpand(True)
         backdrop.set_vexpand(True)
         backdrop.add_css_class("home-hero-backdrop")
-        load_image_into_picture(hero_backdrop_url(item), backdrop, width=1280, height=720, is_priority=True)
+        # Decoded at full size, like the details page: a 16:9 crop here would
+        # be cropped again by the much wider banner and scaled up (blurry).
+        load_image_into_picture(hero_backdrop_url(item), backdrop, is_priority=True)
         slide.set_child(backdrop)
 
         scrim = Gtk.Box()
@@ -336,7 +347,7 @@ class HomeHero(Gtk.Overlay):
             info.append(desc)
 
         buttons = Gtk.Box(spacing=10)
-        buttons.set_margin_top(6)
+        buttons.add_css_class("home-hero-buttons")
         play = Gtk.Button()
         play.set_child(Adw.ButtonContent(icon_name="media-playback-start-symbolic", label=_("Play")))
         play.add_css_class("pill")

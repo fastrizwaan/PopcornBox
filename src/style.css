@@ -1389,6 +1389,14 @@ button.entry-filter-btn {
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
 }
+/* About a blank line between the title artwork and the facts, and between
+   the two fact lines (home_hero._HeroFacts). */
+.home-hero-facts { margin-top: 10px; }
+.home-hero-facts-second { margin-top: 20px; }
+.home-hero.size-l .home-hero-facts { margin-top: 12px; }
+.home-hero.size-l .home-hero-facts-second { margin-top: 22px; }
+.home-hero.size-xl .home-hero-facts { margin-top: 14px; }
+.home-hero.size-xl .home-hero-facts-second { margin-top: 24px; }
 /* Second fact line: [R | RELEASED] • IMDb 7.8 • EN (home_hero._HeroFacts) */
 .home-hero-cert {
   border: 1px solid rgba(255, 255, 255, 0.75);
@@ -1429,9 +1437,16 @@ button.entry-filter-btn {
   color: rgba(255, 255, 255, 0.7);
   font-weight: 700;
 }
+/* A blank line's worth of air above the synopsis and the buttons, and an
+   open line height so the synopsis reads as a paragraph, not a block. */
 .home-hero-overview {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.78);
+  font-size: 15px;
+  line-height: 1.45;
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.82);
+}
+.home-hero-buttons {
+  margin-top: 12px;
 }
 /* Larger banners (home_hero.HERO_SIZES) get a larger text block. */
 .home-hero.size-l .home-hero-info { margin: 0 0 30px 48px; }
@@ -1440,14 +1455,16 @@ button.entry-filter-btn {
 .home-hero.size-l .home-hero-rating-value { font-size: 16px; }
 .home-hero.size-l .home-hero-cert-text { font-size: 13px; }
 .home-hero.size-l .home-hero-rating-src { font-size: 12px; }
-.home-hero.size-l .home-hero-overview { font-size: 15px; }
+.home-hero.size-l .home-hero-overview { font-size: 16px; margin-top: 12px; }
+.home-hero.size-l .home-hero-buttons { margin-top: 14px; }
 .home-hero.size-xl .home-hero-info { margin: 0 0 36px 56px; }
 .home-hero.size-xl .home-hero-title { font-size: 46px; }
 .home-hero.size-xl .home-hero-meta,
 .home-hero.size-xl .home-hero-rating-value { font-size: 18px; }
 .home-hero.size-xl .home-hero-cert-text { font-size: 14px; padding: 1px 8px; }
 .home-hero.size-xl .home-hero-rating-src { font-size: 13px; padding: 1px 5px; }
-.home-hero.size-xl .home-hero-overview { font-size: 16.5px; line-height: 1.35; }
+.home-hero.size-xl .home-hero-overview { font-size: 17.5px; margin-top: 14px; }
+.home-hero.size-xl .home-hero-buttons { margin-top: 16px; }
 .home-hero.size-xl button.home-hero-play,
 .home-hero.size-xl button.home-hero-details { font-size: 16px; padding: 10px 24px; }
 
