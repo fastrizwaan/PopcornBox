@@ -1590,6 +1590,8 @@ def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, me
             "status": status or ("downloading" if is_http else None),
             "total_bytes": total_bytes or 0,
             "downloaded_bytes": downloaded_bytes or 0,
+            # When it was added: kept torrents expire by age (player.py).
+            "added_at": time.time(),
         })
         _write_db(db)
 
@@ -1623,6 +1625,8 @@ def set_download_finished(info_hash, finished):
         for d in db.get("downloads", []):
             if d.get("info_hash") == info_hash:
                 d["finished"] = finished
+                if finished and not d.get("finished_at"):
+                    d["finished_at"] = time.time()
         _write_db(db)
 
 def update_download_stats(info_hash, all_time_upload, all_time_download):
