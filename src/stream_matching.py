@@ -978,18 +978,18 @@ def stream_year_mismatch(stream, expected_year, target_title=None):
     return False
 
 
-def match_stream_to_movie(stream, target_title=None, expected_year=None, extra_ignored_words=None):
-    """
-    Evaluates whether a stream corresponds to the requested movie title.
-    With expected_year (from TMDB), a release name stating a different year (+-1 allowed) is a mismatch.
-    Returns:
-        MATCH_UNKNOWN (0): Stream appears compatible or is ambiguous.
-        MATCH_MISMATCH (-1): Explicit indicator of a different title.
+def _movie_mismatch_source(stream, target_title, expected_year=None, extra_ignored_words=None):
+    """Which of the stream's names shows a different film, or None:
+
+    "year"  - a release name states another year (+-1 allowed);
+    "file"  - the file name (in the URL, its download parameters, the
+              behaviorHints or the stream's filename) names another title;
+    "label" - a release title line names another title.
     """
     if not isinstance(stream, dict) or not target_title:
-        return MATCH_UNKNOWN
+        return None
     if expected_year and stream_year_mismatch(stream, expected_year, target_title):
-        return MATCH_MISMATCH
+        return "year"
 
     provider_words = set()
     for p_src in (stream.get("addon_name"), stream.get("name"), *(stream.get("addon_names") or [])):
@@ -998,29 +998,25 @@ def match_stream_to_movie(stream, target_title=None, expected_year=None, extra_i
     if extra_ignored_words:
         provider_words.update(str(w).lower() for w in extra_ignored_words if w)
     # Never ignore words that are part of the target title itself
-    target_tokens = set(_tokenize_clean_words(target_title))
-    provider_words -= target_tokens
+    provider_words -= set(_tokenize_clean_words(target_title))
 
-    # 1. URL filename or magnet dn (represents the physical file on the server/CDN)
+    def differs(text):
+        return check_movie_title_mismatch(target_title, text, extra_ignored_words=provider_words)
+
+    # 1. File names: the physical file on the server/CDN.
     url = stream.get("url") or stream.get("externalUrl") or stream.get("magnet")
     url_fn = get_stream_url_filename(url)
-    if url_fn and not is_opaque_identifier(url_fn):
-        if check_movie_title_mismatch(target_title, url_fn, extra_ignored_words=provider_words):
-            return MATCH_MISMATCH
-
-    # 2. behaviorHints or explicit filename
+    if url_fn and not is_opaque_identifier(url_fn) and differs(url_fn):
+        return "file"
     bh = stream.get("behaviorHints") or {}
     bh_fn = bh.get("filename") or bh.get("videoFilename") if isinstance(bh, dict) else ""
-    if bh_fn and isinstance(bh_fn, str) and not is_opaque_identifier(bh_fn):
-        if check_movie_title_mismatch(target_title, bh_fn, extra_ignored_words=provider_words):
-            return MATCH_MISMATCH
-
+    if bh_fn and isinstance(bh_fn, str) and not is_opaque_identifier(bh_fn) and differs(bh_fn):
+        return "file"
     s_fn = stream.get("filename")
-    if s_fn and isinstance(s_fn, str) and s_fn != bh_fn and not is_opaque_identifier(s_fn):
-        if check_movie_title_mismatch(target_title, s_fn, extra_ignored_words=provider_words):
-            return MATCH_MISMATCH
+    if s_fn and isinstance(s_fn, str) and s_fn != bh_fn and not is_opaque_identifier(s_fn) and differs(s_fn):
+        return "file"
 
-    # 3. Release / stream display titles across raw Nuvio (`title`) and parsed (`stream_title`) formats
+    # 2. Release / stream display titles across raw Nuvio (`title`) and parsed (`stream_title`) formats
     checked = set()
     for field_name in ("stream_title", "title", "description"):
         val = stream.get(field_name)
@@ -1029,19 +1025,105 @@ def match_stream_to_movie(stream, target_title=None, expected_year=None, extra_i
         lines = [ln.strip() for ln in val.splitlines() if ln.strip()]
         if not lines:
             continue
-        first_line = lines[0]
-        if first_line not in checked:
-            checked.add(first_line)
-            if check_movie_title_mismatch(target_title, first_line, extra_ignored_words=provider_words):
-                return MATCH_MISMATCH
-        if len(lines) >= 2:
-            two_lines = f"{first_line} {lines[1]}"
-            if two_lines not in checked:
-                checked.add(two_lines)
-                if check_movie_title_mismatch(target_title, two_lines, extra_ignored_words=provider_words):
-                    return MATCH_MISMATCH
+        forms = [lines[0]] + ([f"{lines[0]} {lines[1]}"] if len(lines) >= 2 else [])
+        for form in forms:
+            if form in checked:
+                continue
+            checked.add(form)
+            if differs(form):
+                return "label"
+    return None
 
+
+def match_stream_to_movie(stream, target_title=None, expected_year=None, extra_ignored_words=None):
+    """
+    Evaluates whether a stream corresponds to the requested movie title.
+    With expected_year (from TMDB), a release name stating a different year (+-1 allowed) is a mismatch.
+    Returns:
+        MATCH_UNKNOWN (0): Stream appears compatible or is ambiguous.
+        MATCH_MISMATCH (-1): Explicit indicator of a different title.
+    """
+    if _movie_mismatch_source(stream, target_title, expected_year, extra_ignored_words):
+        return MATCH_MISMATCH
     return MATCH_UNKNOWN
+
+
+# --- One verdict per stream ---------------------------------------------------
+#
+# Every place that asks "is this stream the requested movie?" goes through
+# movie_stream_verdict(): the stream is judged once (classify_movie_stream) and
+# the verdict is kept on the stream dict, keyed by the title and year it was
+# judged for. Filters, the details page and playback read it instead of each
+# re-running their own variant of the checks.
+
+TITLE_VERDICT_KEY = "_title_verdict"
+
+
+def _verdict_key(target_title, expected_year, strict):
+    words = _tokenize_strict_title_words(target_title or "")
+    return f"{' '.join(words)}|{str(expected_year or '')[:4]}|{'strict' if strict else 'evidence'}"
+
+
+def classify_movie_stream(stream, target_title, expected_year=None, strict=False):
+    """(verdict, proof) for one movie stream.
+
+    verdict is MATCH_MISMATCH or MATCH_UNKNOWN. proof is True when a file name
+    or the year shows the other film; mirrors of such a file are dropped too.
+
+    1. Evidence: the year, file names and release title lines
+       (_movie_mismatch_source).
+    2. strict (raw addon/plugin results, as they arrive): direct links not
+       found by IMDb/TMDB ID must also name the title in their release text
+       (strict_stream_title_mismatch), so title-search guesses that do not
+       say which film they are stay out. Rebuilt stream entries are judged
+       on evidence only; the strict pass has already run on their raw form.
+    """
+    if not isinstance(stream, dict) or not target_title:
+        return MATCH_UNKNOWN, False
+    source = _movie_mismatch_source(stream, target_title, expected_year)
+    if source:
+        return MATCH_MISMATCH, source in ("file", "year")
+    if strict and strict_stream_title_mismatch(stream, target_title) == MATCH_MISMATCH:
+        return MATCH_MISMATCH, False
+    return MATCH_UNKNOWN, False
+
+
+def movie_stream_verdict(stream, target_title, expected_year=None, strict=False):
+    """The stream's verdict for this title and year, judged once and cached."""
+    if not isinstance(stream, dict) or not target_title:
+        return MATCH_UNKNOWN
+    key = _verdict_key(target_title, expected_year, strict)
+    cached = stream.get(TITLE_VERDICT_KEY)
+    if isinstance(cached, dict) and cached.get("key") == key:
+        return cached.get("verdict", MATCH_UNKNOWN)
+    verdict, proof = classify_movie_stream(stream, target_title, expected_year, strict)
+    stream[TITLE_VERDICT_KEY] = {"key": key, "verdict": verdict, "proof": proof}
+    return verdict
+
+
+def filter_movie_streams(streams, target_title, expected_year=None, strict=False):
+    """(kept, rejected): streams judged to be another film are rejected, and so
+    are other mirrors (same provider, same exact size) of a file proven to be
+    another film."""
+    if not target_title:
+        return list(streams or []), []
+    kept, rejected = [], []
+    for stream in streams or []:
+        if isinstance(stream, dict) and movie_stream_verdict(stream, target_title, expected_year, strict) == MATCH_MISMATCH:
+            rejected.append(stream)
+        else:
+            kept.append(stream)
+    proven = [s for s in rejected if (s.get(TITLE_VERDICT_KEY) or {}).get("proof")]
+    if proven:
+        survivors = drop_same_file_siblings(kept, proven)
+        key = _verdict_key(target_title, expected_year, strict)
+        for stream in kept:
+            if stream not in survivors and isinstance(stream, dict):
+                stream[TITLE_VERDICT_KEY] = {"key": key, "verdict": MATCH_MISMATCH, "proof": False,
+                                            "mirror_of_wrong_file": True}
+                rejected.append(stream)
+        kept = survivors
+    return kept, rejected
 
 
 _CANONICAL_ID_PATTERNS = (

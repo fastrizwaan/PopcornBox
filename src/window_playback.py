@@ -1266,13 +1266,16 @@ class PlaybackMixin:
         page = self.details_box.get_first_child() if hasattr(self, 'details_box') else None
         target_m_title = title or (getattr(page, 'movie_details', {}) or {}).get('title') or (getattr(page, 'movie_stub', {}) or {}).get('title')
         from . import api
+        page_details = (getattr(page, 'movie_details', {}) or {}) if page else {}
+        target_year = str(page_details.get('year') or '')[:4] or None
         filtered_queue = []
         for s in self.stream_queue:
             if season is not None and episode is not None:
                 if api.match_stream_to_episode(s, season, episode) == api.MATCH_MISMATCH:
                     continue
             else:
-                if target_m_title and api.match_stream_to_movie(s, target_title=target_m_title) == api.MATCH_MISMATCH:
+                # The shared verdict (stream_matching.movie_stream_verdict).
+                if target_m_title and api.movie_stream_verdict(s, target_m_title, target_year) == api.MATCH_MISMATCH:
                     continue
             filtered_queue.append(s)
         # Deduplicate queue by stream identity while preserving order

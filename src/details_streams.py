@@ -52,6 +52,16 @@ from .window_common import (
 class DetailsStreamsMixin:
     """Stream list of a details page: provider dropdown, fetching and ranking streams, quality filter, Watch/Download and starting playback."""
 
+    def _movie_verdict(self, stream, m_title):
+        """Whether ``stream`` is this movie: the one shared verdict
+        (stream_matching.movie_stream_verdict, cached on the stream), judged
+        with the movie's year like the stream search did."""
+        from . import api
+        details = getattr(self, "movie_details", {}) or {}
+        stub = getattr(self, "movie_stub", {}) or {}
+        year = str(details.get("year") or stub.get("year") or "")[:4] or None
+        return api.movie_stream_verdict(stream, m_title, year)
+
     def run_live_stream_check(self):
         t_list = getattr(self, 'current_t_list', []) or []
         http_streams = [t for t in t_list if t.get('is_http')]
@@ -149,7 +159,7 @@ class DetailsStreamsMixin:
                 try:
                     streams = [
                         stream for stream in streams
-                        if api.match_stream_to_movie(stream, target_title=m_title)
+                        if self._movie_verdict(stream, m_title)
                         != api.MATCH_MISMATCH
                     ]
                 except Exception:
@@ -840,7 +850,7 @@ class DetailsStreamsMixin:
                         m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
                         if m_title:
                             from . import api
-                            filtered_new = [t for t in filtered_new if api.match_stream_to_movie(t, target_title=m_title) != api.MATCH_MISMATCH]
+                            filtered_new = [t for t in filtered_new if self._movie_verdict(t, m_title) != api.MATCH_MISMATCH]
                     source_idx = getattr(self, 'source_idx', 0)
                     if source_idx == 1:
                         filtered_new = [t for t in filtered_new if is_direct_stream(t)]
@@ -1089,7 +1099,7 @@ class DetailsStreamsMixin:
                 from . import api
                 filtered_torrents = [
                     t for t in filtered_torrents
-                    if api.match_stream_to_movie(t, target_title=m_title) != api.MATCH_MISMATCH
+                    if self._movie_verdict(t, m_title) != api.MATCH_MISMATCH
                 ]
 
         if not filtered_torrents:
@@ -1177,7 +1187,7 @@ class DetailsStreamsMixin:
                         curr_sel = None
                 else:
                     m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
-                    if m_title and api.match_stream_to_movie(curr_sel, target_title=m_title) == api.MATCH_MISMATCH:
+                    if m_title and self._movie_verdict(curr_sel, m_title) == api.MATCH_MISMATCH:
                         curr_sel = None
             user_explicit = getattr(self, '_user_explicitly_selected_stream', False)
             if curr_sel and t_list:
@@ -1388,8 +1398,8 @@ class DetailsStreamsMixin:
             m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
             if m_title:
                 from . import api
-                t_list = [t for t in t_list if api.match_stream_to_movie(t, target_title=m_title) != api.MATCH_MISMATCH]
-                raw_t_list = [t for t in raw_t_list if api.match_stream_to_movie(t, target_title=m_title) != api.MATCH_MISMATCH]
+                t_list = [t for t in t_list if self._movie_verdict(t, m_title) != api.MATCH_MISMATCH]
+                raw_t_list = [t for t in raw_t_list if self._movie_verdict(t, m_title) != api.MATCH_MISMATCH]
 
         user_explicit = getattr(self, '_user_explicitly_selected_stream', False)
         selected = getattr(self, 'selected_torrent', None)
@@ -1401,7 +1411,7 @@ class DetailsStreamsMixin:
                     self.selected_torrent = None
             else:
                 m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
-                if m_title and api.match_stream_to_movie(selected, target_title=m_title) == api.MATCH_MISMATCH:
+                if m_title and self._movie_verdict(selected, m_title) == api.MATCH_MISMATCH:
                     selected = None
                     self.selected_torrent = None
 
@@ -1461,7 +1471,7 @@ class DetailsStreamsMixin:
                         self.remembered_working_stream = None
                 else:
                     m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
-                    if m_title and api.match_stream_to_movie(working_stream, target_title=m_title) == api.MATCH_MISMATCH:
+                    if m_title and self._movie_verdict(working_stream, m_title) == api.MATCH_MISMATCH:
                         working_stream = None
                         self.remembered_working_stream = None
             if not working_stream:
@@ -1703,7 +1713,7 @@ class DetailsStreamsMixin:
                     continue
             else:
                 m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name") or media_title
-                if m_title and api.match_stream_to_movie(t, target_title=m_title) == api.MATCH_MISMATCH:
+                if m_title and self._movie_verdict(t, m_title) == api.MATCH_MISMATCH:
                     continue
             candidates.append(t)
 
@@ -2052,7 +2062,7 @@ class DetailsStreamsMixin:
                             if api.match_stream_to_episode(t, season, episode) == api.MATCH_MISMATCH:
                                 continue
                         else:
-                            if m_title and api.match_stream_to_movie(t, target_title=m_title) == api.MATCH_MISMATCH:
+                            if m_title and self._movie_verdict(t, m_title) == api.MATCH_MISMATCH:
                                 continue
                         candidates.append(t)
                     queue.extend(candidates)
