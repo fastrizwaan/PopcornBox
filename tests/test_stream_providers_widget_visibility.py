@@ -319,6 +319,46 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             self.assertEqual(page2.imdb_value_label.get_text(), "9.3")
             self.assertTrue(page2.more_section_box.get_visible())
 
+    def test_details_fact_lines(self):
+        """The Home banner's fact lines sit under the title; the rating links to IMDb."""
+        from src.window import MovieDetailsPage
+
+        def texts(widget):
+            out, child = [], widget.get_first_child()
+            while child is not None:
+                if isinstance(child, Gtk.Label):
+                    out.append(child.get_text())
+                out.extend(texts(child))
+                child = child.get_next_sibling()
+            return out
+
+        def links(widget):
+            out, child = [], widget.get_first_child()
+            while child is not None:
+                if child.has_css_class("home-hero-rating-link"):
+                    out.append(child.get_tooltip_text())
+                out.extend(links(child))
+                child = child.get_next_sibling()
+            return out
+
+        movie_stub = {"id": "tt0111161", "title": "The Shawshank Redemption", "type": "movie"}
+        with patch("src.database.get_addons", return_value=list(self.catalog_addons)), \
+             patch("src.plugins.is_plugins_enabled", return_value=False), \
+             patch("src.custom_plugins.is_custom_plugins_enabled", return_value=False), \
+             patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+            page.build_ui({"id": "tt0111161", "title": "The Shawshank Redemption", "type": "movie",
+                           "year": "1994", "genres": ["Drama", "Crime"], "runtime": "2h 22m",
+                           "certification": "R", "imdbRating": "9.3", "tmdb_id": 278})
+            shown = texts(page.hero_facts)
+            self.assertIn("Movie  •  Drama  •  2h 22m  •  1994", shown)
+            self.assertIn("R", shown)
+            self.assertIn("IMDb", shown)
+            self.assertIn("9.3", shown)
+            self.assertEqual(links(page.hero_facts), ["https://www.imdb.com/title/tt0111161/"])
+            self.assertIsNone(page.meta_hbox.get_parent())
+
     def test_horizontal_carousel_hides_scrollbar_and_toggles_nav_arrows(self):
         """Horizontal carousels hide scrollbars, show > when scrollable, and toggle < with scroll position."""
         from gi.repository import Gtk
