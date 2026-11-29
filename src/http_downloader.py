@@ -39,6 +39,30 @@ def get_downloads_dir():
     return d
 
 
+_VIDEO_EXT_SWAP = {".mp4": ".mkv", ".mkv": ".mp4"}
+
+
+def path_variants(file_path):
+    """The recorded path and its .mp4/.mkv twin: the worker renames the file
+    to match the server's Content-Type once the download starts."""
+    if not file_path:
+        return []
+    root, ext = os.path.splitext(file_path)
+    out = [file_path]
+    twin = _VIDEO_EXT_SWAP.get(ext.lower())
+    if twin:
+        out.append(root + twin)
+    return out
+
+
+def find_existing(file_path):
+    """(final file, partial .part file) that exist on disk for a recorded
+    path, checking the .mp4/.mkv twin too; None where missing."""
+    final = next((p for p in path_variants(file_path) if os.path.isfile(p)), None)
+    part = next((p + ".part" for p in path_variants(file_path) if os.path.isfile(p + ".part")), None)
+    return final, part
+
+
 def get_http_download_stats(info_hash):
     """
     Return statistics for an HTTP download matching the shape expected by DownloadItemRow.
@@ -68,9 +92,10 @@ def get_http_download_stats(info_hash):
     # If not active in memory, check database and disk
     for d in database.get_downloads():
         if d.get("info_hash") == info_hash:
-            file_path = d.get("file_path")
             title = d.get("name") or "Download"
-            if file_path and os.path.exists(file_path):
+            final, part = find_existing(d.get("file_path"))
+            file_path = final or (part[:-5] if part else d.get("file_path"))
+            if final:
                 size = os.path.getsize(file_path)
                 return {
                     "name": title,
@@ -83,8 +108,10 @@ def get_http_download_stats(info_hash):
                     "status": "finished",
                     "error": None,
                 }
-            elif file_path and os.path.exists(file_path + ".part"):
-                size = os.path.getsize(file_path + ".part")
+            elif part:
+                # Not running: stopped by the user, or interrupted when the
+                # app closed (startup resumes those). Either way, not moving.
+                size = os.path.getsize(part)
                 tot = d.get("total_bytes") or 0
                 prog = (size / tot) if tot > 0 else 0.0
                 return {
@@ -107,7 +134,8 @@ def get_http_download_stats(info_hash):
                     "progress": 0.0,
                     "downloadSpeed": 0.0,
                     "uploadSpeed": 0.0,
-                    "status": d.get("status") or "not_downloaded",
+                    "status": ("paused" if d.get("status") == "downloading"
+                               else d.get("status") or "not_downloaded"),
                     "error": None,
                 }
     return None
@@ -241,9 +269,11 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
 
     def _worker():
         task = _active_downloads.get(info_hash)
-        part_path = dest_path + ".part"
-        target_dest_path = dest_path
-        disp_name = os.path.basename(dest_path)
+        # Resume from whichever partial file exists (.mp4/.mkv twin).
+        _final, existing_part = find_existing(dest_path)
+        part_path = existing_part or dest_path + ".part"
+        target_dest_path = part_path[:-5]
+        disp_name = os.path.basename(target_dest_path)
         try:
             ssl_ctx = getattr(api, "_SSL_CONTEXT", None)
             req_headers = dict(all_headers)
@@ -277,6 +307,7 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
             final_url = resp.geturl() or url
 
             # Align extension with server Content-Type if necessary
+            old_part_path = part_path
             if ("matroska" in content_type or "mkv" in content_type) and target_dest_path.endswith(".mp4"):
                 target_dest_path = target_dest_path[:-4] + ".mkv"
                 part_path = target_dest_path + ".part"
@@ -288,6 +319,12 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
 
             if task:
                 task["file_path"] = target_dest_path
+            if part_path != old_part_path and os.path.exists(old_part_path):
+                # Keep what is already downloaded under the new name.
+                os.replace(old_part_path, part_path)
+            # Record the real path now: after a crash or app exit the
+            # Downloads list must still find the partial file.
+            database.update_http_download_status(info_hash, file_path=target_dest_path)
 
             if ".m3u8" in final_url.lower() or "mpegurl" in content_type:
                 resp.close()
@@ -349,6 +386,8 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
 
                 if task:
                     task["total_length"] = total_length
+                if total_length:
+                    database.update_http_download_status(info_hash, total_bytes=total_length)
 
                 mode = "ab" if (initial_bytes > 0 and resp.status == 206) else "wb"
                 downloaded = initial_bytes if mode == "ab" else 0
