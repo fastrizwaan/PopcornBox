@@ -1280,6 +1280,17 @@ class PlaybackMixin:
         self._request_seek_position = (
             saved_pos if saved_pos > resume_min_position_seconds() else None
         )
+        # Resuming deep in: links on hosts known to ignore HTTP Range would
+        # have to download everything up to the resume point first, so try
+        # the other streams before them (window_tracks.order_for_deep_resume).
+        from .window_tracks import order_for_deep_resume
+        if self.stream_queue and self._request_seek_position:
+            idx = self.stream_queue_index
+            rest = order_for_deep_resume(self.stream_queue[idx:], self._request_seek_position)
+            if rest != self.stream_queue[idx:]:
+                logger.info("[STREAM] Deep resume: trying links that can skip ahead first")
+                self.stream_queue = self.stream_queue[:idx] + rest
+                current_stream = self.stream_queue[idx]
 
         import time
         self._last_marked_stream_idx = None
