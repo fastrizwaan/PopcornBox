@@ -285,6 +285,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
     custom_plugin_url_row: Adw.EntryRow = Gtk.Template.Child()
     custom_plugin_refresh_btn: Gtk.Button = Gtk.Template.Child()
     custom_plugin_listbox: Gtk.ListBox = Gtk.Template.Child()
+    custom_plugin_search_entry: Gtk.SearchEntry = Gtk.Template.Child()
     video_overlay: Gtk.Overlay = Gtk.Template.Child()
     start_page: Adw.StatusPage = Gtk.Template.Child()
     revealer_icon_indicator: Gtk.Revealer = Gtk.Template.Child()

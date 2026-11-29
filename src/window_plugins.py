@@ -606,6 +606,12 @@ class PluginsMixin:
         self.custom_plugin_import_row.connect("activated", self._on_custom_plugin_import_clicked)
         self.custom_plugin_url_row.connect("apply", self._on_custom_plugin_url_apply)
         self.custom_plugin_refresh_btn.connect("clicked", self._on_custom_plugin_refresh_clicked)
+        # Same filter as the Plugins page's provider list.
+        search = getattr(self, "custom_plugin_search_entry", None)
+        if search is not None:
+            search.connect("search-changed", lambda *a: self.custom_plugin_listbox.invalidate_filter())
+            search.connect("activate", lambda *a: self.custom_plugin_listbox.invalidate_filter())
+            self.custom_plugin_listbox.set_filter_func(self._custom_plugin_filter_func)
         # Plugins load in the background at startup; rebuild catalog lists once they are ready.
         custom_plugins.add_load_listener(lambda _scrapers: GLib.idle_add(self._on_custom_plugins_loaded))
 
@@ -667,6 +673,11 @@ class PluginsMixin:
             row.set_title(f"<b>{escaped_name}</b>")
             if escaped_desc:
                 row.set_subtitle(escaped_desc)
+            # Matched by the "Filter providers..." entry.
+            row._filter_text = " ".join(
+                str(x) for x in (s_name, s_desc, filename, s_id, *media_types,
+                                 *(scraper.get("capabilities") or [])) if x
+            ).lower()
 
             pfx = Gtk.Image.new_from_icon_name("text-x-script-symbolic")
             pfx.set_pixel_size(18)
@@ -728,6 +739,18 @@ class PluginsMixin:
 
             row.add_suffix(sfx)
             self.custom_plugin_listbox.append(row)
+
+    def _custom_plugin_filter_func(self, row):
+        """Rows whose name, description, file, media types or capabilities
+        contain every word typed in the filter (empty filter: all rows)."""
+        entry = getattr(self, "custom_plugin_search_entry", None)
+        text = entry.get_text().strip().lower() if entry is not None else ""
+        if not text:
+            return True
+        haystack = getattr(row, "_filter_text", None)
+        if haystack is None:
+            return True  # the "no plugins" placeholder
+        return all(word in haystack for word in text.split())
 
     def _on_custom_plugin_enable_globally_toggled(self, row, _pspec):
         if getattr(self, "_syncing_custom_plugin_switches", False):

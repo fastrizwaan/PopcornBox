@@ -1328,6 +1328,10 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                             hexpand: true;
                             styles ["heading", "dim-label"]
                           }
+                          SearchEntry custom_plugin_search_entry {
+                            placeholder-text: _("Filter providers...");
+                            width-request: 220;
+                          }
                           Button custom_plugin_refresh_btn {
                             icon-name: "view-refresh-symbolic";
                             tooltip-text: _("Refresh Plugins");
