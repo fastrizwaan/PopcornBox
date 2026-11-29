@@ -121,6 +121,8 @@ from .stream_matching import (
     _release_name_year,  # noqa: F401
     stream_year_mismatch,  # noqa: F401
     match_stream_to_movie,  # noqa: F401
+    movie_stream_verdict,  # noqa: F401
+    filter_movie_streams,  # noqa: F401
     _CANONICAL_ID_PATTERNS,  # noqa: F401
     canonical_id_kind,  # noqa: F401
     stream_full_title_match,  # noqa: F401
@@ -4962,8 +4964,15 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
         filtered_list = filter_non_media_html_streams(streams, allow_network_probe=allow_html_probe)
         if not title:
             return filtered_list
+        if season is None or episode is None:
+            # Movies: one verdict per stream (stream_matching.filter_movie_streams).
+            from .stream_matching import filter_movie_streams
+            accepted, rejected = filter_movie_streams(filtered_list, title, expected_year, strict=True)
+            for stream in rejected:
+                print(f"[STREAM DEBUG] discarded stream of another title title={title!r} url={(stream.get('url') or '')[:80]}")
+            return accepted
+        # Episodes: the series title, then the season/episode.
         accepted = []
-        wrong_movie = []  # a different film: drop its other mirrors as well
         for stream in filtered_list:
             if not isinstance(stream, dict):
                 accepted.append(stream)
@@ -4974,18 +4983,10 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
             ):
                 print(f"[STREAM DEBUG] discarded direct stream without exact title sequence title={title!r} url={(stream.get('url') or '')[:80]}")
                 continue
-            if season is not None and episode is not None:
-                if match_stream_to_episode(stream, season, episode, ep_title=ep_title, series_title=title) == MATCH_MISMATCH:
-                    print(f"[STREAM DEBUG] discarded episode/movie-mismatched stream title={title!r} url={(stream.get('url') or '')[:80]}")
-                    continue
-            elif match_stream_to_movie(stream, target_title=title, expected_year=expected_year) == MATCH_MISMATCH:
-                print(f"[STREAM DEBUG] discarded mismatched stream title={title!r} url={(stream.get('url') or '')[:80]}")
-                wrong_movie.append(stream)
+            if match_stream_to_episode(stream, season, episode, ep_title=ep_title, series_title=title) == MATCH_MISMATCH:
+                print(f"[STREAM DEBUG] discarded episode/movie-mismatched stream title={title!r} url={(stream.get('url') or '')[:80]}")
                 continue
             accepted.append(stream)
-        if wrong_movie:
-            from .stream_matching import drop_same_file_siblings
-            accepted = drop_same_file_siblings(accepted, wrong_movie)
         return accepted
 
     print(

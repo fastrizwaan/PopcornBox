@@ -25,7 +25,7 @@ import hashlib
 import socket
 import re
 from .content_filters import ADULT_KEYWORD_REGEX
-from .stream_matching import MATCH_MISMATCH, MATCH_UNKNOWN, _STREAM_ADULT_MARKERS_RE, _extract_quality, match_stream_to_episode, match_stream_to_movie, stream_full_title_match, stream_has_adult_markers, stream_trust_key
+from .stream_matching import MATCH_MISMATCH, MATCH_UNKNOWN, TITLE_VERDICT_KEY, _STREAM_ADULT_MARKERS_RE, _extract_quality, drop_same_file_siblings, match_stream_to_episode, match_stream_to_movie, movie_stream_verdict, stream_full_title_match, stream_has_adult_markers, stream_trust_key
 from .stream_types import is_direct_stream, is_torrent_stream, is_youtube_stream, mark_addon_as_torrent
 
 
@@ -598,8 +598,9 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
             stream_entry["ep_match"] = ep_match
         else:
             if title:
-                movie_match = match_stream_to_movie(stream_entry, target_title=title, expected_year=expected_year)
-                if movie_match == MATCH_MISMATCH:
+                # The one verdict (stream_matching.movie_stream_verdict), cached
+                # on the entry for every later reader.
+                if movie_stream_verdict(stream_entry, title, expected_year) == MATCH_MISMATCH:
                     seen_keys[dedup_key] = None
                     wrong_movie.append(stream_entry)
                     continue
@@ -680,9 +681,9 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
     # Marked on the stream itself so the details page keeps this order when it re-sorts.
     for entry in valid_streams:
         entry["from_opened_catalog"] = bool(preferred_provider and stream_matches_provider(entry, preferred_provider))
-    if wrong_movie:
-        from .stream_matching import drop_same_file_siblings
-        valid_streams = drop_same_file_siblings(valid_streams, wrong_movie)
+    proven_wrong = [s for s in wrong_movie if (s.get(TITLE_VERDICT_KEY) or {}).get("proof")]
+    if proven_wrong:
+        valid_streams = drop_same_file_siblings(valid_streams, proven_wrong)
     valid_streams.sort(key=_rank_key, reverse=True)
     return valid_streams
 
