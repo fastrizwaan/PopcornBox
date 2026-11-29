@@ -659,10 +659,16 @@ class PlaybackMixin:
             or (url and isinstance(url, str) and any(d in url.lower() for d in ("dailymotion.com/video/", "dai.ly/", "twitch.tv/")) and not url.lower().endswith((".m3u8", ".mp4", ".mkv", ".webm")))
         )
 
+        # YouTube (watch URLs and resolved googlevideo URLs) plays without the
+        # DoH proxy: with googlevideo behind its CONNECT tunnel, FFmpeg never
+        # opens the new connection a seek needs, so only sequential playback
+        # worked.
+        is_youtube_media = bool(is_youtube_raw_url or is_youtube_trailer)
+
         # Route MPV through local DoH proxy if DoH is enabled to prevent DNS poisoning on stream CDNs
         try:
             from . import doh
-            if doh.is_global_doh_enabled():
+            if doh.is_global_doh_enabled() and not is_youtube_media:
                 doh_proxy = doh.get_doh_proxy_url()
                 self.mpv["http-proxy"] = doh_proxy or ""
             else:
