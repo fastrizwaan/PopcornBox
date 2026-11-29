@@ -165,15 +165,20 @@ def _extract_all_item_ids(item_or_id):
         if s_val:
             ids.add(s_val)
 
-    # Strip prefixes / episode parts (e.g. 'tt12345:1:2' -> 'tt12345', 'cinemeta:tt12345' -> 'tt12345')
+    # Strip prefixes / episode parts (e.g. 'tt12345:1:2' -> 'tt12345',
+    # 'cinemeta:tt12345' -> 'tt12345', 'tmdb:123' -> '123'). Never add a bare
+    # prefix ('tmdb', 'https', 'kitsu') or a lone season/episode number: those
+    # are shared by unrelated titles, so every TMDB title matched every other
+    # one (history kept a single TMDB title, favourites/seen bled across).
     base_ids = set()
     for i in list(ids):
         if ":" in i:
             parts = i.split(":")
             for part in parts:
-                if part.startswith("tt") or part.isdigit():
+                if part.startswith("tt") and part[2:].isdigit():
                     base_ids.add(part)
-            base_ids.add(parts[0])
+            if parts[0].lower() == "tmdb" and len(parts) > 1 and parts[1].isdigit():
+                base_ids.add(parts[1])
     ids.update(base_ids)
     return ids
 
