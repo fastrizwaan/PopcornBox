@@ -147,9 +147,10 @@ class TestEpisodeStreamReliability(unittest.TestCase):
             first_child = page.streams_list_box.get_first_child()
             self.assertIsNotNone(first_child)
             self.assertIsInstance(first_child, Gtk.Box)
-            spinner = first_child.get_first_child()
-            self.assertIsInstance(spinner, Gtk.Spinner)
-            self.assertTrue(spinner.get_spinning())
+            # Progress shows as the panel's loading line; the list says why it is empty.
+            status = first_child.get_first_child()
+            self.assertIsInstance(status, Gtk.Label)
+            self.assertIn("Searching streams", status.get_text())
 
             # Now mark fetching complete with empty list
             page._fetching_streams = False

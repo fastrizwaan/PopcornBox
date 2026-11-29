@@ -259,9 +259,7 @@ class DetailsStreamsMixin:
                 loading_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
                 loading_box.set_margin_top(40)
                 loading_box.set_halign(Gtk.Align.CENTER)
-                spinner = Gtk.Spinner(spinning=True)
-                spinner.set_size_request(28, 28)
-                loading_box.append(spinner)
+                # The panel's loading line shows progress; no second spinner.
                 lbl_text = getattr(self, '_stream_loading_status', None) or _("Searching streams...")
                 loading_lbl = Gtk.Label(label=lbl_text)
                 loading_lbl.add_css_class("dim-label")
@@ -304,6 +302,8 @@ class DetailsStreamsMixin:
 
             badge_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
             badge_vbox.set_valign(Gtk.Align.CENTER)
+            # Fixed width keeps the stream titles in one column.
+            badge_vbox.set_size_request(88, -1)
 
             if t.get("size"):
                 sz_lbl = Gtk.Label(label=t.get("size"))
@@ -331,6 +331,11 @@ class DetailsStreamsMixin:
                 if len(addons_list) > 1:
                     a_lbl.set_tooltip_text(", ".join(addons_list))
                 a_lbl.add_css_class("addon-badge")
+                # Long provider names would widen the column and misalign titles.
+                a_lbl.set_max_width_chars(9)
+                a_lbl.set_ellipsize(Pango.EllipsizeMode.END)
+                if not a_lbl.get_tooltip_text():
+                    a_lbl.set_tooltip_text(badge_text)
                 badge_vbox.append(a_lbl)
 
             if is_torrent_stream(t) and t.get("seeders", 0) > 0:

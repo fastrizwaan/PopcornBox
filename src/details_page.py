@@ -34,7 +34,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
-from gi.repository import Adw, Gio, Gdk, GLib, Gtk, Pango
+from gi.repository import Adw, Gio, Gdk, GLib, GObject, Gtk, Pango
 from .window_common import (
     _is_event_set,
     _wrap_horizontal_carousel,
@@ -44,6 +44,36 @@ from .window_common import (
     _normalize_stream_quality,
 )
 from .details_streams import DetailsStreamsMixin
+
+
+class _LoadingLine(Gtk.ProgressBar):
+    """Indeterminate progress line. Fades instead of hiding, so the panel's
+    layout does not jump when loading starts or stops."""
+
+    def __init__(self):
+        super().__init__()
+        self.add_css_class("loading-line")
+        self.set_pulse_step(0.06)
+        self.set_opacity(0)
+        self.set_can_target(False)
+        self._timer = None
+        self.connect("unrealize", lambda *_a: self.stop())
+
+    def set_visible(self, visible):
+        self.set_opacity(1 if visible else 0)
+
+    def start(self):
+        if self._timer is None:
+            self._timer = GLib.timeout_add(50, self._tick)
+
+    def stop(self):
+        if self._timer is not None:
+            GLib.source_remove(self._timer)
+            self._timer = None
+
+    def _tick(self):
+        self.pulse()
+        return True
 
 
 class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
@@ -183,13 +213,19 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         if not self.user_selected_quality:
             self.user_selected_quality = "All"
         
+        self.add_css_class("details-page")
         self.backdrop_pic = Gtk.Picture()
         self.backdrop_pic.set_can_shrink(True)
-        self.backdrop_pic.set_opacity(0.3)
         self.backdrop_pic.set_content_fit(Gtk.ContentFit.COVER)
         self.backdrop_pic.set_hexpand(True)
         self.backdrop_pic.set_vexpand(True)
         self.set_child(self.backdrop_pic)
+        # Full backdrop under a dark gradient (Stremio style): readable text
+        # on the left, artwork visible on the right.
+        self.backdrop_scrim = Gtk.Box()
+        self.backdrop_scrim.add_css_class("details-scrim")
+        self.backdrop_scrim.set_can_target(False)
+        self.add_overlay(self.backdrop_scrim)
         
         self.main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         self.add_overlay(self.main_box)
@@ -283,8 +319,12 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.info_vbox.set_margin_end(12)
         left_scroll.set_child(self.info_vbox)
 
+        # Hero: title logo (or title text), genres, actions, ratings, synopsis.
+        # The poster is no longer shown (the backdrop carries the artwork);
+        # the widget is kept because image loading still targets it.
         left_meta_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
-        
+        left_meta_hbox.add_css_class("details-hero")
+
         self.poster = Gtk.Picture()
         self.poster.set_can_shrink(True)
         self.poster.set_content_fit(Gtk.ContentFit.CONTAIN)
@@ -292,15 +332,30 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.poster.set_halign(Gtk.Align.START)
         self.poster.set_margin_top(12)
 
-        meta_detail_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        meta_detail_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         meta_detail_vbox.set_hexpand(True)
+        meta_detail_vbox.set_margin_top(24)
+
+        # Title artwork (TMDB/Cinemeta logo). Hidden until it has loaded; the
+        # text title stays visible until then and whenever there is no logo.
+        self.title_logo = Gtk.Picture()
+        self.title_logo.set_can_shrink(True)
+        self.title_logo.set_content_fit(Gtk.ContentFit.CONTAIN)
+        self.title_logo.set_halign(Gtk.Align.START)
+        self.title_logo.set_valign(Gtk.Align.START)
+        self.title_logo.set_visible(False)
+        self.title_logo.add_css_class("details-title-logo")
+        self._title_logo_url = None
+        self.title_logo.connect("notify::paintable", self._on_title_logo_loaded)
 
         title_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         title_hbox.set_valign(Gtk.Align.START)
+        self.title_hbox = title_hbox
         
         title_str = self.movie_stub.get("title", "")
         self.title_label = Gtk.Label(label=title_str if title_str else "Loading...")
         self.title_label.add_css_class("title-1")
+        self.title_label.add_css_class("details-title")
         self.title_label.set_halign(Gtk.Align.START)
         self.title_label.set_wrap(True)
         title_hbox.append(self.title_label)
@@ -314,31 +369,34 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         self.copy_btn = Gtk.Button(icon_name="edit-copy-symbolic")
         self.copy_btn.set_tooltip_text("Copy Title")
-        self.copy_btn.add_css_class("flat")
+        self.copy_btn.add_css_class("details-osd-btn")
         self.copy_btn.add_css_class("circular")
         action_hbox.append(self.copy_btn)
 
         self.detail_fav_btn = Gtk.Button(icon_name="non-starred-symbolic")
         self.detail_fav_btn.set_tooltip_text("Add to Favorites")
-        self.detail_fav_btn.add_css_class("flat")
+        self.detail_fav_btn.add_css_class("details-osd-btn")
         self.detail_fav_btn.add_css_class("circular")
         action_hbox.append(self.detail_fav_btn)
 
         self.detail_seen_btn = Gtk.Button(icon_name="eye-closed-symbolic")
         self.detail_seen_btn.set_tooltip_text("Mark as Seen")
-        self.detail_seen_btn.add_css_class("flat")
+        self.detail_seen_btn.add_css_class("details-osd-btn")
         self.detail_seen_btn.add_css_class("circular")
+        # Gold star / green eye while on; the icon is what the code toggles.
+        self.detail_fav_btn.connect("notify::icon-name", self._sync_toggle_highlight, "starred-symbolic", "is-fav")
+        self.detail_seen_btn.connect("notify::icon-name", self._sync_toggle_highlight, "eye-open-negative-filled-symbolic", "is-seen")
         action_hbox.append(self.detail_seen_btn)
 
         self.g_btn = Gtk.Button(icon_name="goa-account-google-symbolic")
         self.g_btn.set_tooltip_text("Search Online")
-        self.g_btn.add_css_class("flat")
+        self.g_btn.add_css_class("details-osd-btn")
         self.g_btn.add_css_class("circular")
         action_hbox.append(self.g_btn)
 
         self.share_btn = Gtk.MenuButton(icon_name="folder-publicshare-symbolic")
         self.share_btn.set_tooltip_text(_("Share"))
-        self.share_btn.add_css_class("flat")
+        self.share_btn.add_css_class("details-osd-btn")
         self.share_btn.add_css_class("circular")
         self._setup_share_actions()
         action_hbox.append(self.share_btn)
@@ -353,8 +411,30 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.continue_btn.add_css_class("continue-details-btn")
         self.continue_btn.set_tooltip_text("Continue Watching")
         self.continue_btn.set_visible(False)
-        action_hbox.append(self.continue_btn)
         self._continue_btn_hid = None
+
+        # Split button: Continue, plus a dropdown (only while Continue resumes
+        # partway) offering the same episode from 0:00. Built from two buttons
+        # because Adw.SplitButton cannot hide its arrow.
+        menu = Gio.Menu()
+        menu.append(_("Play from Beginning"), "details.play-from-beginning")
+        self.continue_menu_btn = Gtk.MenuButton(icon_name="pan-down-symbolic")
+        self.continue_menu_btn.set_menu_model(menu)
+        self.continue_menu_btn.set_tooltip_text(_("More playback options"))
+        self.continue_menu_btn.add_css_class("continue-menu-btn")
+        self.continue_menu_btn.set_visible(False)
+        actions = Gio.SimpleActionGroup()
+        restart_action = Gio.SimpleAction.new("play-from-beginning", None)
+        restart_action.connect("activate", lambda *_a: self._on_restart_clicked(None))
+        actions.add_action(restart_action)
+        self.continue_split = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self.continue_split.add_css_class("continue-split")
+        self.continue_split.insert_action_group("details", actions)
+        self.continue_split.append(self.continue_btn)
+        self.continue_split.append(self.continue_menu_btn)
+        # Hiding Continue (done in many places) hides the whole split button.
+        self.continue_btn.bind_property("visible", self.continue_split, "visible", GObject.BindingFlags.SYNC_CREATE)
+        action_hbox.append(self.continue_split)
 
         self.trailer_btn = Gtk.Button()
         self.trailer_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
@@ -367,40 +447,101 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.trailer_box.append(self.trailer_label)
         self.trailer_btn.set_child(self.trailer_box)
         self.trailer_btn.add_css_class("trailer-btn")
+        self.trailer_btn.add_css_class("details-osd-btn")
         self.trailer_btn.set_tooltip_text("Watch Trailer")
         action_hbox.append(self.trailer_btn)
 
-        title_flowbox = Gtk.FlowBox()
-        title_flowbox.set_selection_mode(Gtk.SelectionMode.NONE)
-        title_flowbox.set_column_spacing(6)
-        title_flowbox.set_row_spacing(8)
-        title_flowbox.set_valign(Gtk.Align.START)
-        title_flowbox.set_halign(Gtk.Align.START)
-        
-        # In a FlowBox, children wrap based on their natural sizes.
-        # We append both the title and action boxes to it.
-        title_flowbox.append(title_hbox)
-        title_flowbox.append(action_hbox)
-        
-        meta_detail_vbox.append(title_flowbox)
+        # Own row: directly in the vertical box the logo is measured at the
+        # full column width, gets extra height and floats away from the genres.
+        logo_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        logo_row.append(self.title_logo)
+        # Fixed-height title slot, sized for the logo. The text title sits at
+        # its bottom, so swapping text for the logo moves nothing below it.
+        self.title_area = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.title_area.set_size_request(-1, self.TITLE_LOGO_MAX[1])
+        # Explicit: the filler's expand flag would otherwise spread to the
+        # slot, which would then take part of the hero's gap.
+        self.title_area.set_vexpand(False)
+        title_top_fill = Gtk.Box()
+        title_top_fill.set_vexpand(True)
+        self.title_area.append(title_top_fill)
+        self.title_area.append(logo_row)
+        self.title_area.append(title_hbox)
+        meta_detail_vbox.append(self.title_area)
 
-        meta_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        # Picked episode (shown instead of the series overview, as Stremio does)
+        self.ep_info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.ep_info_box.add_css_class("details-episode-info")
+        self.ep_info_box.set_visible(False)
+        self.ep_info_box.set_margin_top(0)
+        self.ep_info_thumb = Gtk.Picture()
+        self.ep_info_thumb.set_can_shrink(True)
+        self.ep_info_thumb.set_content_fit(Gtk.ContentFit.COVER)
+        self.ep_info_thumb.set_size_request(256, 144)
+        self.ep_info_thumb.set_halign(Gtk.Align.START)
+        self.ep_info_thumb.set_overflow(Gtk.Overflow.HIDDEN)
+        self.ep_info_thumb.add_css_class("details-episode-thumb")
+        # In a horizontal box the still keeps its own size; directly in the
+        # vertical box it is measured at the full column width and grows.
+        thumb_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        thumb_row.append(self.ep_info_thumb)
+        self.ep_info_box.append(thumb_row)
+        self.ep_info_title = Gtk.Label(label="")
+        self.ep_info_title.set_halign(Gtk.Align.START)
+        self.ep_info_title.set_wrap(True)
+        self.ep_info_title.add_css_class("details-episode-title")
+        self.ep_info_box.append(self.ep_info_title)
+        self.ep_info_meta = Gtk.Label(label="")
+        self.ep_info_meta.set_halign(Gtk.Align.START)
+        self.ep_info_meta.add_css_class("details-meta")
+        self.ep_info_box.append(self.ep_info_meta)
+        self.ep_info_overview = Gtk.Label(label="")
+        self.ep_info_overview.set_halign(Gtk.Align.START)
+        self.ep_info_overview.set_xalign(0)
+        self.ep_info_overview.set_wrap(True)
+        self.ep_info_overview.set_max_width_chars(80)
+        self.ep_info_overview.set_lines(4)
+        self.ep_info_overview.set_ellipsize(Pango.EllipsizeMode.END)
+        self.ep_info_overview.add_css_class("details-synopsis")
+        self.ep_info_box.append(self.ep_info_overview)
+
+        self.genre_label = Gtk.Label(label="")
+        self.genre_label.set_halign(Gtk.Align.START)
+        self.genre_label.set_wrap(True)
+        self.genre_label.add_css_class("details-genres")
+        self.genre_label.set_visible(False)
+        meta_detail_vbox.append(self.genre_label)
+
+        # Empty space between title + genres (top) and the rest (bottom), so
+        # the hero fills the first screen and the cast starts below the fold.
+        self.hero_spacer = Gtk.Box()
+        self.hero_spacer.set_vexpand(True)
+        meta_detail_vbox.append(self.hero_spacer)
+        meta_detail_vbox.append(self.ep_info_box)
+
+        action_hbox.set_margin_start(0)
+        action_hbox.set_halign(Gtk.Align.START)
+        self.action_hbox = action_hbox
+        meta_detail_vbox.append(action_hbox)
+
+        meta_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         meta_hbox.set_valign(Gtk.Align.CENTER)
+        self.meta_hbox = meta_hbox
 
         year_str = self.movie_stub.get("year", "")
         self.meta_label = Gtk.Label(label=str(year_str) if year_str else "")
         self.meta_label.set_halign(Gtk.Align.START)
-        self.meta_label.set_wrap(True)
-        self.meta_label.add_css_class("dim-label")
+        self.meta_label.add_css_class("details-meta")
         meta_hbox.append(self.meta_label)
 
+        # Kept for older callers; the rating badges replaced the dot.
         self.meta_dot = Gtk.Label(label="•")
-        self.meta_dot.add_css_class("dim-label")
-        meta_hbox.append(self.meta_dot)
 
-        self.imdb_btn = Gtk.Button(label="IMDb 0.0")
-        self.imdb_btn.add_css_class("flat")
+        self.imdb_btn, self.imdb_value_label = self._build_rating_badge("IMDb", "rating-badge-imdb")
         meta_hbox.append(self.imdb_btn)
+        self.tmdb_btn, self.tmdb_value_label = self._build_rating_badge("TMDB", "rating-badge-tmdb")
+        meta_hbox.append(self.tmdb_btn)
+        self._tmdb_btn_hid = None
 
         meta_detail_vbox.append(meta_hbox)
 
@@ -416,7 +557,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.desc_label.set_wrap(True)
         self.desc_label.set_halign(Gtk.Align.START)
         self.desc_label.set_max_width_chars(80)
-        self.desc_label.set_margin_top(4)
+        self.desc_label.add_css_class("details-synopsis")
+        # Hidden while an episode's own details are shown.
+        self._series_info_widgets = [self.genre_label, self.meta_hbox, self.catalog_source_label, self.desc_label]
         meta_detail_vbox.append(self.desc_label)
 
         self.cast_label = Gtk.Label(label="")
@@ -425,7 +568,6 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.cast_label.set_max_width_chars(80)
         self.cast_label.add_css_class("dim-label")
         self.cast_label.set_visible(False)
-        meta_detail_vbox.append(self.cast_label)
 
         action_row2 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         action_row2.set_margin_top(4)
@@ -435,13 +577,25 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         from .preferences import settings
         settings.bind("auto-play-next", self.play_next_check, "active", Gio.SettingsBindFlags.DEFAULT)
         self.play_next_check.set_visible(self.media_type in ["series", "anime"])
+        # Not shown: auto play is in Preferences and on the player's Next
+        # Episode pill.
         action_row2.append(self.play_next_check)
 
-        meta_detail_vbox.append(action_row2)
-        meta_detail_vbox.append(self.poster)
-
-        left_meta_hbox.append(meta_detail_vbox)
+        meta_detail_vbox.set_margin_bottom(28)
+        # Readable width for the synopsis on wide windows.
+        self.hero_clamp = Adw.Clamp(maximum_size=680, tightening_threshold=680)
+        self.hero_clamp.set_halign(Gtk.Align.START)
+        self.hero_clamp.set_hexpand(True)
+        self.hero_clamp.set_child(meta_detail_vbox)
+        self.hero_detail_vbox = meta_detail_vbox
+        left_meta_hbox.append(self.hero_clamp)
         self.info_vbox.append(left_meta_hbox)
+        self.hero_box = left_meta_hbox
+        # The gap under the genres follows the visible height of the column.
+        self._left_vadjustment = left_scroll.get_vadjustment()
+        self._left_vadjustment.connect("notify::page-size", lambda *a: self._queue_hero_fit())
+        self._left_vadjustment.connect("changed", self._on_left_adjustment_changed)
+        self._left_vadjustment.connect("value-changed", self._on_left_scrolled)
 
         # Cast Section Box (Horizontal Scroll)
         self.cast_section_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -457,7 +611,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.cast_scrolled.set_vexpand(False)
         self.cast_scrolled.add_css_class("details-horizontal-scroll")
 
-        self.cast_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        self.cast_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self.cast_hbox.set_margin_top(6)
         self.cast_hbox.set_margin_bottom(8)
         self.cast_hbox.set_margin_start(6)
@@ -481,7 +635,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.crew_scrolled.set_vexpand(False)
         self.crew_scrolled.add_css_class("details-horizontal-scroll")
 
-        self.crew_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        self.crew_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self.crew_hbox.set_margin_top(6)
         self.crew_hbox.set_margin_bottom(8)
         self.crew_hbox.set_margin_start(6)
@@ -516,103 +670,131 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.prod_section_box.append(self.prod_carousel)
         self.info_vbox.append(self.prod_section_box)
 
+        # More Like This (TMDB recommendations) closes the page.
+        self.more_section_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.more_section_box.set_margin_top(14)
+        self.more_section_box.set_margin_bottom(24)
+        self.more_section_box.set_visible(False)
+        more_title = Gtk.Label(label=_("More Like This"))
+        more_title.set_halign(Gtk.Align.START)
+        more_title.add_css_class("details-section-title")
+        self.more_section_box.append(more_title)
+        self.more_scrolled = Gtk.ScrolledWindow()
+        self.more_scrolled.set_vexpand(False)
+        self.more_scrolled.add_css_class("details-horizontal-scroll")
+        self.more_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        self.more_hbox.set_margin_top(6)
+        self.more_hbox.set_margin_bottom(8)
+        self.more_hbox.set_margin_start(2)
+        self.more_hbox.set_margin_end(6)
+        self.more_scrolled.set_child(self.more_hbox)
+        self.more_section_box.append(_wrap_horizontal_carousel(self.more_scrolled))
+        self.info_vbox.append(self.more_section_box)
+
         self.split_hbox.append(left_scroll)
 
         # Right Column (Fixed Glassmorphism Sidebar)
         self.sidebar_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self.sidebar_box.set_size_request(420, -1)
         self.sidebar_box.set_margin_end(14)
         self.sidebar_box.set_hexpand(False)
         self.sidebar_box.set_vexpand(True)
         self.sidebar_box.add_css_class("details-sidebar")
-        self.split_hbox.append(self.sidebar_box)
+        # Fixed-width slot: in a plain box the panel took its content's
+        # natural width, so it resized as dropdown labels and stream titles
+        # arrived. With an external (invisible) horizontal scrollbar its width
+        # no longer follows the content.
+        self.sidebar_holder = Gtk.ScrolledWindow()
+        self.sidebar_holder.set_policy(Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.NEVER)
+        self.sidebar_holder.set_size_request(self.SIDEBAR_WIDTH, -1)
+        self.sidebar_holder.set_hexpand(False)
+        self.sidebar_holder.set_vexpand(True)
+        self.sidebar_holder.set_child(self.sidebar_box)
+        self.sidebar_box.bind_property("visible", self.sidebar_holder, "visible", GObject.BindingFlags.SYNC_CREATE)
+        self.split_hbox.append(self.sidebar_holder)
 
         self.sidebar_stack = Gtk.Stack()
         self.sidebar_stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
         self.sidebar_stack.set_transition_duration(250)
         self.sidebar_box.append(self.sidebar_stack)
 
-        # Page 1: Episodes Browser
+        # Page 1: episodes / videos / collection movies (Stremio style:
+        # season switcher, search, compact rows).
         self.episodes_page_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.sidebar_stack.add_named(self.episodes_page_vbox, "episodes")
 
-        # Season Nav Box
         self.season_nav_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.season_nav_box.add_css_class("season-nav-box")
 
         self.prev_season_btn = Gtk.Button(icon_name="go-previous-symbolic")
         self.prev_season_btn.set_tooltip_text("Previous Season")
         self.prev_season_btn.add_css_class("circular")
-        self.prev_season_btn.add_css_class("flat")
+        self.prev_season_btn.add_css_class("panel-round-btn")
         self.prev_season_btn.connect("clicked", lambda b: self._change_season_delta(-1))
         self.season_nav_box.append(self.prev_season_btn)
 
         self.season_dropdown = Gtk.DropDown.new_from_strings([])
         self.season_dropdown.set_valign(Gtk.Align.CENTER)
         self.season_dropdown.set_hexpand(True)
+        self.season_dropdown.add_css_class("panel-dropdown")
         self.season_nav_box.append(self.season_dropdown)
 
         self.next_season_btn = Gtk.Button(icon_name="go-next-symbolic")
         self.next_season_btn.set_tooltip_text("Next Season")
         self.next_season_btn.add_css_class("circular")
-        self.next_season_btn.add_css_class("flat")
+        self.next_season_btn.add_css_class("panel-round-btn")
         self.next_season_btn.connect("clicked", lambda b: self._change_season_delta(1))
         self.season_nav_box.append(self.next_season_btn)
-
         self.episodes_page_vbox.append(self.season_nav_box)
 
-        # Search Entry for Episodes
+        # One season (Stremio): a small "SEASON 1" caption instead of the switcher.
+        self.season_single_label = Gtk.Label(label="")
+        self.season_single_label.set_halign(Gtk.Align.START)
+        self.season_single_label.add_css_class("season-single-label")
+        self.season_single_label.set_visible(False)
+        self.episodes_page_vbox.append(self.season_single_label)
+
         self.ep_search_entry = Gtk.SearchEntry()
-        self.ep_search_entry.set_placeholder_text("Search videos / episodes...")
+        self.ep_search_entry.set_placeholder_text(_("search videos"))
         self.ep_search_entry.add_css_class("ep-search-entry")
         self.ep_search_entry.connect("search-changed", lambda e: self.render_episodes_list())
         self.episodes_page_vbox.append(self.ep_search_entry)
 
-        # Episodes List Scrolled Box
         episodes_scroll = Gtk.ScrolledWindow()
         episodes_scroll.set_vexpand(True)
         episodes_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        self.episodes_list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.episodes_list_box.set_margin_top(4)
+        self.episodes_list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.episodes_list_box.set_margin_top(2)
         self.episodes_list_box.set_margin_bottom(4)
-        self.episodes_list_box.set_margin_start(4)
-        self.episodes_list_box.set_margin_end(2)
+        self.episodes_list_box.set_margin_end(8)
         episodes_scroll.set_child(self.episodes_list_box)
         self.episodes_page_vbox.append(episodes_scroll)
 
-        self.streams_page_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        # Page 2: streams for the movie or the picked episode
+        self.streams_page_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.sidebar_stack.add_named(self.streams_page_vbox, "streams")
 
-        # Set default visible stack child based on initial media_type
-        if self.media_type in ["series", "anime"]:
-            self.sidebar_stack.set_visible_child_name("episodes")
-        else:
-            self.sidebar_stack.set_visible_child_name("streams")
-
-        # Streams Header
-        self.stream_header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        self.stream_header_box.set_valign(Gtk.Align.CENTER)
-
+        # "< S1 E1 · Pilot": back to the episode list
+        self.stream_nav_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.stream_back_btn = Gtk.Button(icon_name="go-previous-symbolic")
-        self.stream_back_btn.set_tooltip_text("Back to Episodes" if self.media_type in ["series", "anime"] else "Back to Movies")
-        self.stream_back_btn.add_css_class("circular")
+        self.stream_back_btn.set_tooltip_text(_("Back to episodes"))
         self.stream_back_btn.add_css_class("flat")
-        def on_stream_back_clicked(b):
-            self._user_navigated_to_streams = False
-            if hasattr(self, 'stream_ep_title_label'):
-                self.stream_ep_title_label.set_visible(False)
-            self.sidebar_stack.set_visible_child_name("episodes")
-        self.stream_back_btn.connect("clicked", on_stream_back_clicked)
-        self.stream_header_box.append(self.stream_back_btn)
-
-        self.streams_page_vbox.append(self.stream_header_box)
+        self.stream_back_btn.add_css_class("circular")
+        self.stream_back_btn.connect("clicked", lambda b: self._close_streams_panel())
+        self.stream_nav_box.append(self.stream_back_btn)
 
         self.stream_ep_title_label = Gtk.Label(label="")
         self.stream_ep_title_label.add_css_class("stream-ep-title")
         self.stream_ep_title_label.set_halign(Gtk.Align.START)
-        self.stream_ep_title_label.set_wrap(True)
+        self.stream_ep_title_label.set_hexpand(True)
+        self.stream_ep_title_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.stream_ep_title_label.set_visible(False)
-        self.streams_page_vbox.append(self.stream_ep_title_label)
+        self.stream_nav_box.append(self.stream_ep_title_label)
+        self.streams_page_vbox.append(self.stream_nav_box)
+
+        # Filters: [Stream Type] [Resolution] [Providers] dropdowns
+        self.stream_header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self.stream_header_box.set_valign(Gtk.Align.CENTER)
+        self.streams_page_vbox.append(self.stream_header_box)
 
         # Source Filter Toggle Box (All / Direct / Torrents)
         self.source_segmented_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
@@ -621,8 +803,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.source_segmented_box.set_halign(Gtk.Align.START)
 
         self.source_all_btn = Gtk.ToggleButton(label="All")
-        self.source_direct_btn = Gtk.ToggleButton(label="⚡ Direct")
-        self.source_torrent_btn = Gtk.ToggleButton(label="🧲 Torrents")
+        self.source_direct_btn = Gtk.ToggleButton(label="Direct")
+        self.source_torrent_btn = Gtk.ToggleButton(label="Torrents")
         self.source_direct_btn.set_group(self.source_all_btn)
         self.source_torrent_btn.set_group(self.source_all_btn)
 
@@ -700,11 +882,30 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.source_direct_btn.connect("toggled", on_source_toggled)
         self.source_torrent_btn.connect("toggled", on_source_toggled)
 
-        self.stream_header_box.append(self.source_segmented_box)
+        # The toggles stay as the backing state (other code sets them); the
+        # visible control is this dropdown, kept in sync by _sync_filter_dropdowns.
+        self._source_labels = [_("All Types"), _("Direct"), _("Torrents")]
+        self.source_type_dropdown = Gtk.DropDown.new_from_strings(self._source_labels)
+        self.source_type_dropdown.set_tooltip_text(_("Stream type"))
+        self.source_type_dropdown.add_css_class("panel-dropdown")
+        self.source_type_dropdown.set_hexpand(True)
+        self.source_type_dropdown.set_selected(self.source_idx if 0 <= self.source_idx <= 2 else 0)
+        self.source_type_dropdown.connect("notify::selected", self._on_source_type_dropdown_changed)
+        self.stream_header_box.append(self.source_type_dropdown)
+
+        self.quality_dropdown = Gtk.DropDown.new_from_strings([_("All Resolutions")])
+        self.quality_dropdown.set_tooltip_text(_("Resolution"))
+        self.quality_dropdown.add_css_class("panel-dropdown")
+        self.quality_dropdown.set_hexpand(True)
+        self.quality_dropdown.connect("notify::selected", self._on_quality_dropdown_changed)
+        self.stream_header_box.append(self.quality_dropdown)
 
         # Provider Filter Dropdown
         self.provider_dropdown = Gtk.DropDown.new_from_strings(["All Providers"])
         self.provider_dropdown.set_valign(Gtk.Align.CENTER)
+        self.provider_dropdown.set_tooltip_text(_("Stream providers"))
+        self.provider_dropdown.add_css_class("panel-dropdown")
+        self.provider_dropdown.set_hexpand(True)
 
         def on_provider_changed(dd, pspec):
             if getattr(self, '_ignore_provider_signals', False):
@@ -739,11 +940,13 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         self.provider_dropdown.connect("notify::selected", on_provider_changed)
         self.stream_header_box.append(self.provider_dropdown)
-        self.provider_spinner = Gtk.Spinner()
-        self.provider_spinner.set_size_request(16, 16)
-        self.provider_spinner.set_valign(Gtk.Align.CENTER)
-        self.provider_spinner.set_visible(False)
-        self.stream_header_box.append(self.provider_spinner)
+        # Thin looping line under the filter dropdowns while providers are
+        # searched (replaces the
+        # spinner; same start/stop/set_visible interface).
+        self.provider_spinner = _LoadingLine()
+        self.streams_page_vbox.insert_child_after(self.provider_spinner, self.stream_header_box)
+        # The "< S1 E1 · Pilot" row only exists for episodes.
+        self.stream_back_btn.bind_property("visible", self.stream_nav_box, "visible", GObject.BindingFlags.SYNC_CREATE)
         self.update_provider_dropdown_model()
 
         # Quality Row Box (Quality Pills & Check Live Button)
@@ -752,9 +955,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.quality_row_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.quality_row_hbox.set_valign(Gtk.Align.CENTER)
 
+        # Backing quality toggles (built by update_quality_dropdown); shown
+        # through self.quality_dropdown instead.
         self.quality_button_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.quality_button_box.add_css_class("linked")
-        self.quality_row_hbox.append(self.quality_button_box)
 
         self.check_live_btn = Gtk.Button(label="⚡ Check Direct")
         self.check_live_btn.add_css_class("pill")
@@ -780,11 +984,11 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         streams_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
 
         self.streams_list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        self.streams_list_box.set_margin_top(4)
+        self.streams_list_box.set_margin_top(0)
         self.streams_list_box.set_margin_bottom(4)
-        self.streams_list_box.set_margin_start(4)
-        # Keep the revealed overlay scrollbar clear of the play/download buttons.
-        self.streams_list_box.set_margin_end(16)
+        # Flush with the filter row on both sides.
+        self.streams_list_box.set_margin_start(0)
+        self.streams_list_box.set_margin_end(0)
         streams_scroll.set_child(self.streams_list_box)
         self.streams_page_vbox.append(streams_scroll)
 
@@ -801,12 +1005,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             or self.movie_stub.get("type") == "collections"
             or "collection" in (self.movie_stub.get("title") or self.movie_stub.get("name") or "").lower()
         )
-        if is_multi_item:
-            self.sidebar_stack.set_visible_child_name("episodes")
-            self.stream_back_btn.set_visible(True)
-        else:
-            self.sidebar_stack.set_visible_child_name("streams")
-            self.stream_back_btn.set_visible(False)
+        self.stream_back_btn.set_visible(is_multi_item)
+        self.sidebar_stack.set_visible_child_name("episodes" if is_multi_item else "streams")
+        self.update_sidebar_visibility()
 
         # Initial Metadata Loading
         self.update_continue_btn()
@@ -994,13 +1195,15 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             
             thumb_pic = Gtk.Picture()
             thumb_pic.set_can_shrink(True)
-            thumb_pic.set_size_request(130, 75)
+            thumb_pic.set_size_request(128, 72)
             thumb_pic.set_content_fit(Gtk.ContentFit.COVER)
             thumb_pic.add_css_class("ep-card-thumb")
+            thumb_pic.set_overflow(Gtk.Overflow.HIDDEN)
 
             thumb_url = ep.get("thumbnail") or backdrop_cover
             if thumb_url:
-                load_image_into_picture(thumb_url, thumb_pic, width=130, height=75)
+                # Display size: a Gtk.Picture's natural size is the image's own.
+                load_image_into_picture(thumb_url, thumb_pic, width=128, height=72)
 
             hbox.append(thumb_pic)
 
@@ -1012,7 +1215,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             if self.is_channel:
                 card_title_text = ep_title
             elif self.media_type in ["series", "anime"]:
-                card_title_text = f"Ep {ep_num}. {ep_title}"
+                card_title_text = f"{ep_num}. {ep_title}"
             else:
                 card_title_text = f"{ep_num}. {ep_title}"
             ep_name_lbl = Gtk.Label(label=card_title_text)
@@ -1024,25 +1227,27 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
             vid_id = ep.get("id") or f"{item_id}_S{getattr(self, 'selected_season', 1)}E{ep_num}"
             if database.is_watched(vid_id) or database.is_watched(f"{item_id}_S{getattr(self, 'selected_season', 1)}E{ep_num}"):
-                w_badge = Gtk.Label(label="👁 Watched")
+                w_badge = Gtk.Label(label=_("Watched"))
                 w_badge.add_css_class("ep-watched-badge")
                 title_row.append(w_badge)
 
             vbox.append(title_row)
 
             if released:
-                date_lbl = Gtk.Label(label=str(released).split('T')[0])
+                date_text = str(released).split('T')[0]
+                try:
+                    from datetime import datetime
+                    date_text = datetime.strptime(date_text, "%Y-%m-%d").strftime("%b %-d, %Y")
+                except ValueError:
+                    pass
+                date_lbl = Gtk.Label(label=date_text)
                 date_lbl.add_css_class("ep-card-date")
                 date_lbl.set_halign(Gtk.Align.START)
                 vbox.append(date_lbl)
 
+            # Compact rows (Stremio): the synopsis shows on the left once picked.
             if overview:
-                short_ov = overview[:120] + "..." if len(overview) > 120 else overview
-                ov_lbl = Gtk.Label(label=short_ov)
-                ov_lbl.add_css_class("ep-card-overview")
-                ov_lbl.set_halign(Gtk.Align.START)
-                ov_lbl.set_wrap(True)
-                vbox.append(ov_lbl)
+                btn.set_tooltip_text(overview[:300])
 
             hbox.append(vbox)
             if self.is_channel:
@@ -1140,7 +1345,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         if self.is_channel:
                             self.stream_ep_title_label.set_text(f"▶ {this_ep_title}")
                         elif self.media_type in ["series", "anime", "tv"]:
-                            self.stream_ep_title_label.set_text(f"▶ S{s_val}E{episode_num}: {this_ep_title}")
+                            self.stream_ep_title_label.set_text(f"S{s_val} E{episode_num} · {this_ep_title}")
                         else:
                             self.stream_ep_title_label.set_text(f"▶ {this_ep_title}")
                         self.stream_ep_title_label.set_visible(True)
@@ -1160,8 +1365,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         self._auto_play_on_streams_loaded = True
                         self.fetch_torrents_async(force=True)
                     else:
-                        self._user_navigated_to_streams = True
-                        self.sidebar_stack.set_visible_child_name("streams")
+                        self._open_streams_panel()
+                        if self.media_type in ["series", "anime", "tv"]:
+                            self._show_episode_details(episode_item)
                         self.render_episodes_list()
                         self.fetch_torrents_async(force=True)
                 return cb
@@ -1231,8 +1437,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         if not hasattr(self, "sidebar_box"):
             return
 
-        # Multi-item content (series, anime, channel, collections) uses the sidebar
-        # to display episodes/videos. Always keep the sidebar visible for them.
+        # Multi-item content (series, anime, channel, collections) lists its
+        # episodes/videos in the panel, so it is always shown for them.
         is_multi_item = (
             self.media_type in ["series", "anime", "channel"]
             or self.is_channel
@@ -1274,6 +1480,151 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         should_show = bool(has_stream_addons or has_direct_playable)
         self.sidebar_box.set_visible(should_show)
+
+    def _open_streams_panel(self):
+        """Switch the panel from the episode list to the picked episode's streams."""
+        self._user_navigated_to_streams = True
+        self.sidebar_stack.set_visible_child_name("streams")
+        self.update_sidebar_visibility()
+
+    def _close_streams_panel(self):
+        """Back to the episode list; the hero shows the series again."""
+        self._user_navigated_to_streams = False
+        if hasattr(self, 'stream_ep_title_label'):
+            self.stream_ep_title_label.set_visible(False)
+        self.sidebar_stack.set_visible_child_name("episodes")
+        self._show_series_details()
+        self.update_sidebar_visibility()
+
+    # --- Stream filter dropdowns ------------------------------------------
+    # The source toggles and quality toggles remain the state other code
+    # reads and sets; the dropdowns are the visible controls.
+
+    def _on_source_type_dropdown_changed(self, dropdown, _pspec):
+        if getattr(self, "_syncing_filter_dropdowns", False):
+            return
+        idx = dropdown.get_selected()
+        btn = {0: self.source_all_btn, 1: self.source_direct_btn, 2: self.source_torrent_btn}.get(idx)
+        if btn is not None and not btn.get_active():
+            btn.set_active(True)
+
+    def _on_quality_dropdown_changed(self, dropdown, _pspec):
+        if getattr(self, "_syncing_filter_dropdowns", False):
+            return
+        idx = dropdown.get_selected()
+        buttons = list(getattr(self, "quality_buttons", []) or [])
+        if 0 <= idx < len(buttons) and not buttons[idx].get_active():
+            buttons[idx].set_active(True)
+
+    def _sync_filter_dropdowns(self):
+        """Mirror the backing toggles into the Stream Type / Resolution dropdowns."""
+        if not hasattr(self, "quality_dropdown"):
+            return
+        self._syncing_filter_dropdowns = True
+        try:
+            src = 1 if self.source_direct_btn.get_active() else 2 if self.source_torrent_btn.get_active() else 0
+            if self.source_type_dropdown.get_selected() != src:
+                self.source_type_dropdown.set_selected(src)
+            buttons = list(getattr(self, "quality_buttons", []) or [])
+            labels = [(_("All Resolutions") if b.get_label() == "All" else b.get_label()) for b in buttons]
+            model = self.quality_dropdown.get_model()
+            current = [model.get_string(i) for i in range(model.get_n_items())] if model else []
+            if labels and current != labels:
+                self.quality_dropdown.set_model(Gtk.StringList.new(labels))
+            active = next((i for i, b in enumerate(buttons) if b.get_active()), 0)
+            if labels and self.quality_dropdown.get_selected() != active:
+                self.quality_dropdown.set_selected(active)
+            self.quality_dropdown.set_sensitive(bool(labels) and self.quality_button_box.get_visible())
+            # Only the Check Direct button lives in this row now; an empty row
+            # would still add the panel's spacing twice.
+            self.quality_row_box.set_visible(self.check_live_btn.get_visible())
+        finally:
+            self._syncing_filter_dropdowns = False
+
+    def update_quality_dropdown(self):
+        DetailsStreamsMixin.update_quality_dropdown(self)
+        self._sync_filter_dropdowns()
+
+    # --- Episode details in the hero (Stremio style) ------------------------
+
+    def _show_episode_details(self, ep):
+        """Replace the series overview on the left with the picked episode."""
+        from datetime import datetime
+        title = ep.get("title") or ep.get("name") or _("Episode {n}").format(n=ep.get("episode", ""))
+        self.ep_info_title.set_text(title)
+        parts = []
+        released = str(ep.get("released") or ep.get("air_date") or ep.get("firstAired") or "").split("T")[0]
+        if released:
+            try:
+                parts.append(datetime.strptime(released, "%Y-%m-%d").strftime("%b %-d, %Y"))
+            except ValueError:
+                parts.append(released)
+        runtime = ep.get("runtime") or (getattr(self, "movie_details", None) or {}).get("runtime")
+        if runtime:
+            parts.append(f"{runtime} min" if str(runtime).isdigit() else str(runtime))
+        self.ep_info_meta.set_text("      ".join(parts))
+        self.ep_info_meta.set_visible(bool(parts))
+        overview = (ep.get("overview") or ep.get("description") or "").strip()
+        self.ep_info_overview.set_text(overview)
+        self.ep_info_overview.set_visible(bool(overview))
+        thumb = ep.get("thumbnail") or ep.get("still") or ""
+        self.ep_info_thumb.set_visible(bool(thumb))
+        if thumb:
+            # Decoded at display size: a Gtk.Picture takes the image's own size.
+            load_image_into_picture(thumb, self.ep_info_thumb, width=256, height=144, is_priority=True)
+        for w in self._series_info_widgets:
+            w.set_visible(False)
+        self.ep_info_box.set_visible(True)
+        self._queue_hero_fit()
+        # If the buttons end up below the fold (small window, long synopsis),
+        # scroll just enough to show them. Positions settle over several
+        # relayouts, so keep doing it on every size change until the user
+        # scrolls the column themselves.
+        self._auto_reveal_actions = True
+        GLib.timeout_add(80, self._reveal_hero_actions)
+
+    def _on_left_adjustment_changed(self, _adj):
+        # Emitted mid-layout, before the children have their new positions:
+        # measure once the layout has finished.
+        if getattr(self, "_auto_reveal_actions", False) and not getattr(self, "_reveal_queued", False):
+            self._reveal_queued = True
+            GLib.idle_add(self._run_queued_reveal, priority=GLib.PRIORITY_LOW)
+
+    def _run_queued_reveal(self):
+        self._reveal_queued = False
+        return self._reveal_hero_actions()
+
+    def _on_left_scrolled(self, _adj):
+        if not getattr(self, "_revealing_actions", False):
+            self._auto_reveal_actions = False
+
+    def _reveal_hero_actions(self):
+        if getattr(self, "_destroyed", False) or not self.ep_info_box.get_visible():
+            return False
+        ok, bounds = self.action_hbox.compute_bounds(self.info_vbox)
+        if not ok:
+            return False
+        adj = self._left_vadjustment
+        bottom = bounds.get_y() + bounds.get_height() + 16
+        if bottom > adj.get_value() + adj.get_page_size():
+            self._revealing_actions = True
+            try:
+                adj.set_value(bottom - adj.get_page_size())
+            finally:
+                self._revealing_actions = False
+        return False
+
+    def _show_series_details(self):
+        if not hasattr(self, "ep_info_box") or not self.ep_info_box.get_visible():
+            return
+        self.ep_info_box.set_visible(False)
+        for w in self._series_info_widgets:
+            w.set_visible(bool(getattr(w, "_series_had_content", True)))
+        self.genre_label.set_visible(bool(self.genre_label.get_text()))
+        self.catalog_source_label.set_visible(bool(self.catalog_source_label.get_text()) and self.catalog_source_label.get_text() != "")
+        self._queue_hero_fit()
+        self._auto_reveal_actions = False
+        self._left_vadjustment.set_value(0)
 
     def handle_addons_changed(self):
         """Drop provider-dependent state after the addon list/caches change."""
@@ -1358,17 +1709,17 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                                 trailer_lookup_id = f"tmdb:{details['tmdb_id']}"
                             self._start_fast_trailer_fetch(trailer_lookup_id, fetch_id, fast_abort)
                         # Step 3: Automatically fetch/revalidate streams for active movie or series episode
-                        if self.media_type not in ["series", "anime", "tv"] or self.sidebar_stack.get_visible_child_name() == "streams" or getattr(self, '_user_navigated_to_streams', False):
+                        # The streams panel is always the stack's page now, so
+                        # only the user's episode pick decides for series.
+                        if self.media_type not in ["series", "anime", "tv"] or getattr(self, '_user_navigated_to_streams', False):
                             print(
                                 f"[STREAM DEBUG] details refresh triggers stream lookup media={self.media_type!r} "
-                                f"sidebar={self.sidebar_stack.get_visible_child_name()!r} "
                                 f"user_navigated={getattr(self, '_user_navigated_to_streams', False)}"
                             )
                             self.fetch_torrents_async(force=False)
                         else:
                             print(
                                 f"[STREAM DEBUG] details refresh does not trigger stream lookup media={self.media_type!r} "
-                                f"sidebar={self.sidebar_stack.get_visible_child_name()!r} "
                                 f"user_navigated={getattr(self, '_user_navigated_to_streams', False)}"
                             )
                     return False
@@ -1387,11 +1738,32 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         cc = fetch_credits_and_companies(c_id, self.media_type, title=c_title)
                         if self._destroyed or _is_event_set(getattr(self, 'page_abort_event', None)):
                             return
-                        if cc and (cc.get("cast") or cc.get("crew") or cc.get("production_companies") or cc.get("networks")):
+                        cc = cc or {}
+                        if str(details.get("rating_source") or ("TMDB" if str(details.get("metadata_source", "")).lower() == "tmdb" else "IMDb")) == "TMDB":
+                            # TMDB metadata carries no IMDb rating; Cinemeta does.
+                            tt_id = next((str(i) for i in (details.get("imdb_id"), details.get("id"), *(self.movie_stub.get("alias_ids") or []))
+                                          if i and str(i).startswith("tt")), None)
+                            if tt_id:
+                                from . import api as _api
+                                kind = "series" if self.media_type in ("series", "anime", "tv") else "movie"
+                                meta = _api._get_cached_request(
+                                    f"https://v3-cinemeta.strem.io/meta/{kind}/{tt_id.split(':')[0]}.json", max_age_hours=24, timeout=5.0)
+                                rating = ((meta or {}).get("meta") or {}).get("imdbRating")
+                                if rating:
+                                    cc["imdb_rating"] = rating
+                        if not cc.get("logo"):
+                            # Stremio's artwork service when TMDB has no logo.
+                            tt = next((str(i) for i in (details.get("imdb_id"), details.get("id"), *(self.movie_stub.get("alias_ids") or []))
+                                       if i and str(i).startswith("tt")), None)
+                            if tt and not details.get("logo"):
+                                cc["logo"] = f"https://images.metahub.space/logo/medium/{tt.split(':')[0]}/img"
+                        if cc and (cc.get("cast") or cc.get("crew") or cc.get("production_companies") or cc.get("networks")
+                                   or cc.get("logo") or cc.get("recommendations") or cc.get("tmdb_rating") or cc.get("imdb_rating")):
                             details["credits_data"] = cc
                             def apply_credits():
                                 if fetch_id == self._details_fetch_id and self._is_current_details_page() and not _is_event_set(getattr(self, 'page_abort_event', None)):
                                     self.render_cast_and_production(cc)
+                                    self._apply_tmdb_extras(cc)
                                 return False
                             GLib.idle_add(apply_credits)
                     except Exception as e:
@@ -1429,6 +1801,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         if hasattr(self, "continue_btn") and self.continue_btn:
             self.continue_btn.set_visible(False)
             self.continue_btn.set_sensitive(False)
+        self._set_restart_visible(False)
         if hasattr(self, "trailer_btn") and self.trailer_btn:
             self.trailer_btn.set_visible(False)
             self.trailer_btn.set_sensitive(False)
@@ -1628,8 +2001,57 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             self.detail_seen_btn.set_tooltip_text("Marked as Seen")
             self.detail_seen_btn.set_icon_name("eye-open-negative-filled-symbolic")
 
+    def _set_restart_visible(self, visible):
+        """Show the split button's dropdown (Play from Beginning)."""
+        menu_btn = getattr(self, "continue_menu_btn", None)
+        if menu_btn is None:
+            return
+        menu_btn.set_visible(bool(visible))
+        if visible:
+            self.continue_split.add_css_class("has-menu")
+        else:
+            self.continue_split.remove_css_class("has-menu")
+
+    @staticmethod
+    def _sync_toggle_highlight(btn, _pspec, on_icon, css_class):
+        if btn.get_icon_name() == on_icon:
+            btn.add_css_class(css_class)
+        else:
+            btn.remove_css_class(css_class)
+
+    def _playback_ids(self):
+        """Every id the Continue Watching row of this title may be stored under."""
+        ids = []
+        det = getattr(self, "movie_details", None) or {}
+        for src in (self.movie_stub.get("alias_ids") or []) + [
+                self.movie_stub.get("id"), self.movie_stub.get("imdb_id"), det.get("id"), det.get("imdb_id")]:
+            if src and str(src) not in ids:
+                ids.append(str(src))
+        sel_v = getattr(self, "selected_video", None)
+        if isinstance(sel_v, dict):
+            for src in (sel_v.get("id"), sel_v.get("imdb_id")):
+                if src and str(src) not in ids:
+                    ids.append(str(src))
+        return ids
+
+    def _on_restart_clicked(self, btn):
+        """Play what Continue would play, from 0:00 instead of the saved position."""
+        import time
+        is_series = self.media_type in ["series", "anime", "tv"] and not self.is_channel
+        if self.window:
+            self.window._start_from_beginning = {
+                "ids": self._playback_ids(),
+                "season": getattr(self, "selected_season", None) if is_series else None,
+                "episode": getattr(self, "selected_episode", None) if is_series else None,
+                # Streams may still be loading; an abandoned request must not
+                # make some later playback start from 0:00.
+                "until": time.time() + 120,
+            }
+        self.on_watch_clicked(btn)
+
     def update_continue_btn(self, details=None):
         from . import database, api
+        self._set_restart_visible(False)
         if getattr(self, "_is_content_filtered", False) or (database.is_adult_content_hidden() and (api.is_adult_item(self.movie_stub) or api.is_adult_item(details or getattr(self, "movie_details", {})) or api.is_content_filtered(self.movie_stub) or api.is_content_filtered(details or getattr(self, "movie_details", {})))):
             if hasattr(self, "continue_btn") and self.continue_btn:
                 self.continue_btn.set_visible(False)
@@ -1764,6 +2186,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                     if rem_mins > 0:
                         lbl_parts.append(f"({rem_mins}m left)")
                 self.continue_btn.set_tooltip_text("Continue Watching")
+                self._set_restart_visible(True)
             else:
                 lbl_parts.append("Play")
                 lbl_parts.append(f"S{s_label}:E{e_label}")
@@ -1799,6 +2222,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         lbl_parts.append(f"({rem_mins}m left)")
                 self.continue_label.set_text(" ".join(lbl_parts))
                 self.continue_btn.set_tooltip_text("Continue Watching")
+                self._set_restart_visible(True)
             elif self.is_channel:
                 self.continue_label.set_text(_("Watch"))
                 self.continue_btn.set_tooltip_text(_("Watch Live TV"))
@@ -1823,6 +2247,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         lbl_parts.append(f"({rem_mins}m left)")
                 self.continue_label.set_text(" ".join(lbl_parts))
                 self.continue_btn.set_tooltip_text("Continue Watching")
+                self._set_restart_visible(True)
             else:
                 self.continue_label.set_text("Play")
                 self.continue_btn.set_tooltip_text("Play Movie")
@@ -1893,7 +2318,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         # to avoid duplicate callbacks when build_ui() is called a second time.
         for attr in ('_copy_btn_hid', '_g_btn_hid', '_imdb_btn_hid',
                      '_fav_btn_hid', '_seen_btn_hid', '_trailer_btn_hid',
-                     '_continue_btn_hid', '_ep_dropdown_hid', '_season_dropdown_hid'):
+                     '_continue_btn_hid', '_ep_dropdown_hid', '_season_dropdown_hid', '_tmdb_btn_hid'):
             hid = getattr(self, attr, None)
             if hid:
                 try:
@@ -1907,6 +2332,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         '_continue_btn_hid': self.continue_btn,
                         '_ep_dropdown_hid': self.episode_dropdown,
                         '_season_dropdown_hid': self.season_dropdown,
+                        '_tmdb_btn_hid': self.tmdb_btn,
                     }[attr]
                     btn_map.disconnect(hid)
                 except Exception:
@@ -1934,72 +2360,39 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         if details.get("year"):
             meta_parts.append(str(details.get("year")))
         if details.get("certification"):
-            meta_parts.append(f"[{details.get('certification')}]")
+            meta_parts.append(str(details.get("certification")))
         if details.get("runtime"):
             meta_parts.append(str(details.get("runtime")))
-        g_val = details.get("genre")
-        if isinstance(g_val, (list, tuple, set)):
-            g_val = ", ".join(str(g).strip() for g in g_val if g)
-        elif g_val is not None:
-            g_val = str(g_val).strip()
-        if not g_val and details.get("genres"):
-            genres_list = details.get("genres")
-            if isinstance(genres_list, (list, tuple, set)):
-                g_val = ", ".join(str(g).strip() for g in genres_list if g)
-            else:
-                g_val = str(genres_list).strip()
         lang = details.get("language")
         if lang and str(lang).strip().lower() != "english":
-            lang_clean = str(lang).strip()
-            if g_val:
-                g_parts = [x.strip() for x in g_val.split(",") if x.strip()]
-                if not any(x.lower() == lang_clean.lower() for x in g_parts):
-                    g_val = f"{lang_clean}, {g_val}"
-            else:
-                g_val = lang_clean
-        if g_val:
-            meta_parts.append(str(g_val))
-            
-        meta_str = " • ".join(meta_parts) if meta_parts else f"{details.get('year', '')} • {details.get('runtime', '')} • {details.get('genre', '')}"
-        self.meta_label.set_text(meta_str)
-        
-        imdb_id = details.get("imdb_id") or details.get("id")
+            meta_parts.append(str(lang).strip())
+        self.meta_label.set_text("  ·  ".join(meta_parts))
+
+        genres = details.get("genre") or details.get("genres") or []
+        if isinstance(genres, str):
+            genres = [g for g in re.split(r"\s*,\s*", genres) if g]
+        genres = [str(g).strip() for g in genres if g and str(g).strip()]
+        self.genre_label.set_text(" • ".join(genres[:4]))
+        self.genre_label.set_visible(bool(genres))
+
+        # IMDb and TMDB badges. With TMDB metadata, imdbRating holds TMDB's
+        # vote average, so it is shown as TMDB, never labelled IMDb.
+        imdb_id = next((str(i) for i in (details.get("imdb_id"), details.get("id"), self.movie_stub.get("imdb_id"),
+                                          *(self.movie_stub.get("alias_ids") or [])) if i and str(i).startswith("tt")), None)
         tmdb_id = details.get("tmdb_id")
         tmdb_metadata = str(details.get("metadata_source", "")).lower() == "tmdb" and bool(tmdb_id)
         rating_source = details.get("rating_source") or ("TMDB" if tmdb_metadata else "IMDb")
-        rating_uses_tmdb = rating_source == "TMDB" and bool(tmdb_id)
-        rating_page_id = tmdb_id if rating_uses_tmdb else imdb_id
-        rating_page_url = None
-        if rating_page_id:
-            if rating_uses_tmdb:
-                tmdb_kind = "tv" if self.media_type in ("series", "anime", "tv") else "movie"
-                rating_page_url = f"https://www.themoviedb.org/{tmdb_kind}/{rating_page_id}"
-            else:
-                rating_page_url = f"https://www.imdb.com/title/{rating_page_id}/"
-        imdb_rating = details.get("imdbRating") or details.get("rating") or details.get("vote_average") or ""
-        if imdb_rating:
-            try:
-                if isinstance(imdb_rating, float) or (isinstance(imdb_rating, str) and "." in imdb_rating):
-                    imdb_rating = f"{float(imdb_rating):.1f}"
-            except Exception:
-                pass
-        if rating_page_url and imdb_rating:
-            self.imdb_btn.set_label(f"{rating_source} {imdb_rating}")
-            self.imdb_btn.set_visible(True)
-            self.meta_dot.set_visible(True)
-            def on_rating_clicked(btn):
-                open_uri(rating_page_url, self.window)
-            self._imdb_btn_hid = self.imdb_btn.connect("clicked", on_rating_clicked)
-        elif rating_page_url:
-            self.imdb_btn.set_label(rating_source)
-            self.imdb_btn.set_visible(True)
-            self.meta_dot.set_visible(True)
-            def on_rating_clicked(btn):
-                open_uri(rating_page_url, self.window)
-            self._imdb_btn_hid = self.imdb_btn.connect("clicked", on_rating_clicked)
-        else:
-            self.imdb_btn.set_visible(False)
-            self.meta_dot.set_visible(False)
+        raw_rating = details.get("imdbRating") or details.get("rating") or details.get("vote_average") or ""
+        imdb_rating = None if rating_source == "TMDB" else raw_rating
+        tmdb_rating = details.get("tmdb_rating") or (raw_rating if rating_source == "TMDB" else None)
+        tmdb_kind = "tv" if self.media_type in ("series", "anime", "tv") else "movie"
+        self._set_rating_badge(self.imdb_btn, self.imdb_value_label, imdb_rating,
+                               f"https://www.imdb.com/title/{imdb_id}/" if imdb_id else None, "_imdb_btn_hid")
+        self._set_rating_badge(self.tmdb_btn, self.tmdb_value_label, tmdb_rating,
+                               f"https://www.themoviedb.org/{tmdb_kind}/{tmdb_id}" if tmdb_id else None, "_tmdb_btn_hid")
+
+        if details.get("logo"):
+            self._set_title_logo(details.get("logo"))
             
         cat_name = details.get("catalog_name") or self.movie_stub.get("catalog_name")
         addon_name = details.get("addon_name") or self.movie_stub.get("addon_name")
@@ -2024,6 +2417,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             else:
                 self.catalog_source_label.set_visible(False)
 
+        if self.ep_info_box.get_visible():
+            for w in self._series_info_widgets:
+                w.set_visible(False)
+
         new_desc = str(details.get("description") or details.get("overview") or "").strip()
         current_desc = self.desc_label.get_text().strip() if hasattr(self, "desc_label") and self.desc_label else ""
         if not current_desc or current_desc in ("Loading...", "No synopsis available.", "Synopsis temporarily unavailable.", "HD"):
@@ -2034,12 +2431,16 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         cast_str = ", ".join(details.get("cast", []))
         if cast_str and not self.cast_section_box.get_visible():
             self.cast_label.set_text(f"Cast: {cast_str}")
-            self.cast_label.set_visible(True)
+            # Not in the layout: it appeared, then vanished when the cast row
+            # loaded, shifting everything below it.
+            self.cast_label.set_visible(False)
         else:
             self.cast_label.set_visible(False)
 
+        self._queue_hero_fit()
         if details.get("credits_data"):
             self.render_cast_and_production(details["credits_data"])
+            self._apply_tmdb_extras(details["credits_data"])
             
         if database.is_favorite(details):
             self.detail_fav_btn.set_icon_name("starred-symbolic")
@@ -2087,21 +2488,22 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
             self.stream_back_btn.set_visible(has_multiple)
             if self.is_channel:
-                self.stream_back_btn.set_tooltip_text("Back to Videos")
+                self.stream_back_btn.set_tooltip_text(_("Back to videos"))
             elif self.media_type in ["series", "anime"]:
-                self.stream_back_btn.set_tooltip_text("Back to Episodes")
+                self.stream_back_btn.set_tooltip_text(_("Back to episodes"))
             else:
-                self.stream_back_btn.set_tooltip_text("Back to Movies")
+                self.stream_back_btn.set_tooltip_text(_("Back to movies"))
             if has_multiple and not getattr(self, '_user_navigated_to_streams', False):
                 self.sidebar_stack.set_visible_child_name("episodes")
             else:
                 self.sidebar_stack.set_visible_child_name("streams")
+            self.update_sidebar_visibility()
 
             if hasattr(self, 'ep_search_entry'):
                 if self.is_channel:
                     self.ep_search_entry.set_placeholder_text("Search videos...")
                 elif self.media_type in ["series", "anime"]:
-                    self.ep_search_entry.set_placeholder_text("Search videos / episodes...")
+                    self.ep_search_entry.set_placeholder_text(_("search videos"))
                 else:
                     self.ep_search_entry.set_placeholder_text("Search movies in collection...")
 
@@ -2116,9 +2518,14 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 seasons = [1]
             self.seasons = seasons
 
-            show_seasons = not self.is_channel and (len(self.seasons) > 1 or self.media_type in ["series", "anime"])
+            is_episodic = not self.is_channel and (len(self.seasons) > 1 or self.media_type in ["series", "anime"])
+            show_seasons = is_episodic and len(self.seasons) > 1
             if hasattr(self, 'season_nav_box'):
                 self.season_nav_box.set_visible(show_seasons)
+            if hasattr(self, 'season_single_label'):
+                only = self.seasons[0] if self.seasons else 1
+                self.season_single_label.set_text((_("Specials") if only == 0 else _("Season {n}").format(n=only)).upper())
+                self.season_single_label.set_visible(is_episodic and not show_seasons)
             self.season_dropdown.set_model(Gtk.StringList.new([("Specials" if s == 0 else f"Season {s}") for s in self.seasons]))
             self.season_dropdown.set_visible(show_seasons)
             
@@ -2197,7 +2604,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         if self.is_channel:
                             self.stream_ep_title_label.set_text(f"▶ {ep_title}")
                         elif self.media_type in ["series", "anime", "tv"]:
-                            self.stream_ep_title_label.set_text(f"▶ S{s_val}E{self.selected_episode}: {ep_title}")
+                            self.stream_ep_title_label.set_text(f"S{s_val} E{self.selected_episode} · {ep_title}")
                         else:
                             self.stream_ep_title_label.set_text(f"▶ {ep_title}")
                         self.stream_ep_title_label.set_visible(True)
@@ -2326,6 +2733,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                     self._building_series_dropdowns = False
         elif self.media_type in ["series", "anime", "tv"] and not self.is_channel:
             self.sidebar_stack.set_visible_child_name("episodes")
+            self.update_sidebar_visibility()
             self.stream_back_btn.set_visible(False)
             if hasattr(self, 'season_nav_box'):
                 self.season_nav_box.set_visible(False)
@@ -2348,6 +2756,180 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             if self.sidebar_box.get_visible():
                 self.fetch_torrents_async(force=False)
 
+    @staticmethod
+    def _build_rating_badge(source, css_class):
+        """[IMDb 7.4]-style badge button; the value label is returned too."""
+        btn = Gtk.Button()
+        btn.add_css_class("rating-badge")
+        btn.add_css_class(css_class)
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        tag = Gtk.Label(label=source)
+        tag.add_css_class("rating-badge-tag")
+        value = Gtk.Label(label="")
+        value.add_css_class("rating-badge-value")
+        box.append(tag)
+        box.append(value)
+        btn.set_child(box)
+        btn.set_visible(False)
+        return btn, value
+
+    def _set_rating_badge(self, btn, value_label, rating, url, hid_attr):
+        old = getattr(self, hid_attr, None)
+        if old:
+            try:
+                btn.disconnect(old)
+            except Exception:
+                pass
+            setattr(self, hid_attr, None)
+        text = ""
+        if rating not in (None, "", 0, "0", "0.0", "N/A"):
+            try:
+                text = f"{float(rating):.1f}"
+            except (TypeError, ValueError):
+                text = str(rating)
+        if not text:
+            btn.set_visible(False)
+            return
+        value_label.set_text(text)
+        btn.set_tooltip_text(url or "")
+        btn.set_sensitive(bool(url))
+        if url:
+            setattr(self, hid_attr, btn.connect("clicked", lambda b: open_uri(url, self.window)))
+        btn.set_visible(True)
+
+    def _set_title_logo(self, url):
+        if not url or url == self._title_logo_url:
+            return
+        self._title_logo_url = url
+        # Fitted into the display box when decoded, so the picture's natural
+        # size is the artwork's own and it sits flush left.
+        max_w, max_h = self.TITLE_LOGO_MAX
+        load_image_into_picture(url, self.title_logo, width=max_w, height=max_h, crop=False, is_priority=True)
+
+    # Gap between title + genres and the rest of the hero: it stretches so the
+    # hero fills the first screen and the next section starts below the fold
+    # (HERO_FOLD_SLACK past it, covering the section's own top spacing), but
+    # never beyond HERO_GAP_MAX, so very tall screens do not get a huge hole.
+    HERO_GAP_MIN = 32
+    HERO_GAP_MIN_EPISODE = 8   # the picked episode's block is tall
+    HERO_GAP_MAX = 360
+    HERO_FOLD_SLACK = 0
+
+    def _queue_hero_fit(self):
+        if getattr(self, "_hero_fit_pending", False):
+            return
+        self._hero_fit_pending = True
+        GLib.idle_add(self._fit_hero_to_view)
+
+    def _fit_hero_to_view(self):
+        """Pin the hero's bottom group (buttons, ratings, synopsis) to the
+        bottom of the first screen: the hero is one screen tall (plus
+        HERO_FOLD_SLACK) and the gap under the genres absorbs the rest, so
+        content arriving above or below never moves the group. On very tall
+        screens the gap stops at HERO_GAP_MAX."""
+        self._hero_fit_pending = False
+        if getattr(self, "_destroyed", False):
+            return False
+        page = int(self._left_vadjustment.get_page_size())
+        if page <= 0:
+            return False
+        width = self.hero_detail_vbox.get_width() or 600
+        _min, natural, _b1, _b2 = self.hero_detail_vbox.measure(Gtk.Orientation.VERTICAL, width)
+        content = natural + self.hero_detail_vbox.get_margin_top() + self.hero_detail_vbox.get_margin_bottom()
+        height = min(page + self.HERO_FOLD_SLACK, content + self.HERO_GAP_MAX)
+        min_gap = self.HERO_GAP_MIN_EPISODE if self.ep_info_box.get_visible() else self.HERO_GAP_MIN
+        height = max(height, content + min_gap)
+        if height != getattr(self, "_hero_height", None):
+            self._hero_height = height
+            self.hero_box.set_size_request(-1, height)
+        return False
+
+    # Width of the right panel (episodes / streams), including its margin.
+    SIDEBAR_WIDTH = 454
+
+    # Largest box the title artwork is fitted into (keeps its aspect ratio).
+    TITLE_LOGO_MAX = (440, 130)
+
+    def _on_title_logo_loaded(self, picture, _pspec):
+        # Swap the text title for the artwork only once it has loaded.
+        paintable = picture.get_paintable()
+        loaded = paintable is not None
+        if loaded:
+            w, h = paintable.get_intrinsic_width(), paintable.get_intrinsic_height()
+            if w > 0 and h > 0:
+                max_w, max_h = self.TITLE_LOGO_MAX
+                scale = min(max_w / w, max_h / h)
+                # Sized to the artwork itself so it sits flush left.
+                picture.set_size_request(int(w * scale), int(h * scale))
+        picture.set_visible(loaded)
+        self.title_hbox.set_visible(not loaded)
+        self._queue_hero_fit()
+
+    def _apply_tmdb_extras(self, cc):
+        if not cc or getattr(self, "_destroyed", False):
+            return
+        if cc.get("logo"):
+            self._set_title_logo(cc["logo"])
+        details = getattr(self, "movie_details", None) or {}
+        if cc.get("imdb_rating"):
+            tt_id = next((str(i) for i in (details.get("imdb_id"), details.get("id"), self.movie_stub.get("imdb_id"),
+                                           *(self.movie_stub.get("alias_ids") or [])) if i and str(i).startswith("tt")), None)
+            self._set_rating_badge(self.imdb_btn, self.imdb_value_label, cc["imdb_rating"],
+                                   f"https://www.imdb.com/title/{tt_id.split(':')[0]}/" if tt_id else None, "_imdb_btn_hid")
+        if cc.get("tmdb_rating") and cc.get("tmdb_id"):
+            kind = "tv" if self.media_type in ("series", "anime", "tv") else "movie"
+            self._set_rating_badge(self.tmdb_btn, self.tmdb_value_label, cc["tmdb_rating"],
+                                   f"https://www.themoviedb.org/{kind}/{cc['tmdb_id']}", "_tmdb_btn_hid")
+            details["tmdb_rating"] = cc["tmdb_rating"]
+            details.setdefault("tmdb_id", cc["tmdb_id"])
+        self.render_more_like_this(cc.get("recommendations") or [])
+
+    def render_more_like_this(self, items):
+        from . import api, database
+        while child := self.more_hbox.get_first_child():
+            self.more_hbox.remove(child)
+        hide_adult = database.is_adult_content_hidden()
+        shown = 0
+        for item in items:
+            if item.get("adult") and hide_adult:
+                continue
+            if hide_adult and (api.is_adult_item(item) or api.is_content_filtered(item)):
+                continue
+            self.more_hbox.append(self._build_more_card(item))
+            shown += 1
+        self.more_section_box.set_visible(shown > 0)
+
+    def _build_more_card(self, item):
+        btn = Gtk.Button()
+        btn.add_css_class("more-like-card")
+        btn.set_tooltip_text(item.get("title") or "")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        pic = Gtk.Picture()
+        pic.set_size_request(132, 198)
+        pic.set_can_shrink(True)
+        pic.set_content_fit(Gtk.ContentFit.COVER)
+        pic.add_css_class("more-like-poster")
+        pic.set_overflow(Gtk.Overflow.HIDDEN)
+        load_image_into_picture(item.get("poster"), pic, width=264, height=396)
+        box.append(pic)
+        title = Gtk.Label(label=item.get("title") or "")
+        title.set_halign(Gtk.Align.START)
+        title.set_ellipsize(Pango.EllipsizeMode.END)
+        title.set_max_width_chars(16)
+        title.add_css_class("more-like-title")
+        box.append(title)
+        if item.get("year"):
+            year = Gtk.Label(label=str(item["year"]))
+            year.set_halign(Gtk.Align.START)
+            year.add_css_class("more-like-year")
+            box.append(year)
+        btn.set_child(box)
+        def on_clicked(_b, it=dict(item)):
+            if self.window and hasattr(self.window, "_on_movie_clicked"):
+                self.window._on_movie_clicked(it)
+        btn.connect("clicked", on_clicked)
+        return btn
+
     def _build_person_card(self, member, role_text=""):
         from .movie_widget import load_image_into_picture
         card_btn = Gtk.Button()
@@ -2356,8 +2938,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         role_tip = f" ({role_text})" if role_text else ""
         card_btn.set_tooltip_text(f"{name}{role_tip}")
 
-        btn_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        btn_box.set_size_request(104, -1)
+        btn_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        btn_box.set_size_request(88, -1)
 
         circle = Gtk.Box()
         circle.add_css_class("cast-avatar-circle")
@@ -2367,12 +2949,12 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         if member.get("photo"):
             pic = Gtk.Picture()
-            pic.set_size_request(96, 96)
+            pic.set_size_request(76, 76)
             pic.set_can_shrink(True)
             pic.set_content_fit(Gtk.ContentFit.COVER)
             pic.add_css_class("cast-avatar-pic")
             circle.append(pic)
-            load_image_into_picture(member["photo"], pic, width=96, height=96)
+            load_image_into_picture(member["photo"], pic, width=152, height=152)
         else:
             initial = (name[:1] if name else "?").upper()
             init_lbl = Gtk.Label(label=initial)
@@ -2382,9 +2964,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         btn_box.append(circle)
 
         name_lbl = Gtk.Label(label=name)
-        name_lbl.set_lines(2)
+        name_lbl.set_lines(1)
+        name_lbl.set_max_width_chars(11)
         name_lbl.set_ellipsize(Pango.EllipsizeMode.END)
-        name_lbl.set_wrap(True)
         name_lbl.set_halign(Gtk.Align.CENTER)
         name_lbl.set_justify(Gtk.Justification.CENTER)
         name_lbl.add_css_class("cast-member-name")
@@ -2393,6 +2975,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         if role_text:
             role_lbl = Gtk.Label(label=role_text)
             role_lbl.set_lines(1)
+            role_lbl.set_max_width_chars(12)
             role_lbl.set_ellipsize(Pango.EllipsizeMode.END)
             role_lbl.set_halign(Gtk.Align.CENTER)
             role_lbl.set_justify(Gtk.Justification.CENTER)

@@ -1094,6 +1094,24 @@ class PlaybackMixin:
             self._show_toast(msg)
             self._close_player(remove_torrent=False)
 
+    def _consume_start_from_beginning(self, ids, season, episode):
+        """True once when the details page asked to play this title/episode
+        from 0:00 (see MovieDetailsPage._on_restart_clicked)."""
+        import time
+        req = getattr(self, "_start_from_beginning", None)
+        if not req:
+            return False
+        if time.time() > req.get("until", 0):
+            self._start_from_beginning = None
+            return False
+        if not set(map(str, ids or [])) & set(map(str, req.get("ids") or [])):
+            return False
+        if req.get("season") is not None or req.get("episode") is not None:
+            if (str(req.get("season")), str(req.get("episode"))) != (str(season), str(episode)):
+                return False
+        self._start_from_beginning = None
+        return True
+
     def play_stream_with_failover(self, queue, initial_index=0, title="", previous_page=None, season=None, episode=None, imdb_id=None, media_type=None, stream_subtitles=None):
         playback_trace_step("play_stream_with_failover", str(title or "")[:80], begin_source="play_stream_with_failover")
         self._cancel_all_background_fetching(cancel_streams=False)
@@ -1236,6 +1254,12 @@ class PlaybackMixin:
             saved_prog = 0.01
             saved_dur = 0.0
 
+        if self._consume_start_from_beginning(ids_to_check, season, episode) is True:
+            # "Play from the beginning": ignore the saved position. The row
+            # keeps it until playback passes 5 s (save_continue_watching).
+            saved_pos = 0.0
+            saved_prog = 0.01
+            self._pending_seek_position = None
         pending_seek = getattr(self, "_pending_seek_position", None)
         if pending_seek is not None:
             saved_pos = max(saved_pos, float(pending_seek))
