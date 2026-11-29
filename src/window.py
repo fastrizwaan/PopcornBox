@@ -507,6 +507,12 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         # segmented control: see .category-switcher in style.css.
         self.category_btn_stack.add_css_class("category-switcher")
         self._disable_section_dropdowns()
+        # On Home with the hero, the header bar and search toolbar float over it.
+        from . import hero_header
+        hero_header.install(self)
+        # Blurred, dimmed artwork behind pages without their own.
+        from . import window_backdrop
+        window_backdrop.install(self)
 
         self.gl_area: Gtk.GLArea = Gtk.GLArea()
         self.offload: Gtk.GraphicsOffload = Gtk.GraphicsOffload(child=self.gl_area)

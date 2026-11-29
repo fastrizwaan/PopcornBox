@@ -170,6 +170,12 @@ def build_css():
     parts = [
         f".pt-card-poster, .pt-card-sheen {{ border-radius: {radius}px; }}",
         f".home-hero {{ border-radius: {min(radius * 2, 24)}px; }}",
+        # Under the header bar the hero runs edge to edge (hero_header.py).
+        ".home-hero.full-bleed { border-radius: 0; }",
+        # The floating Home top bar turns solid once content is under it. Here
+        # rather than in style.css so it outranks the static stylesheet.
+        ".library-topbar.over-hero.solid {"
+        " background-color: @headerbar_bg_color; background-image: none; }",
         section_spacing_css(),
     ]
 

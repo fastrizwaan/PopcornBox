@@ -2278,6 +2278,13 @@ class DiscoverFeedMixin:
         quick = getattr(self, "_discover_quick_filter_text", None)
         filtering = bool(_extract_active_discover_query(self) or (quick() if callable(quick) else ""))
         hero.set_visible(not filtering)
+        # Header bar over the hero (hero_header.py) follows the new Home box.
+        from . import hero_header, window_backdrop
+        # Home's blurred backdrop follows the hero's slide.
+        hero.on_slide_changed = lambda: window_backdrop.queue_update(self)
+        hero_header.queue_update(self)
+        # Home's blurred backdrop comes from the hero's images, now available.
+        window_backdrop.queue_update(self)
         # Refit whenever the viewport is resized (window resize / maximize).
         scrolled = getattr(self, "discover_scrolled", None)
         if scrolled is not None and not getattr(self, "_home_hero_fit_connected", False):
