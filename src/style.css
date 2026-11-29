@@ -1354,6 +1354,13 @@ entry.search-with-filter {
   padding-right: 30px;
 }
 
+/* Thin focus ring in the Appearance theme colour (--accent-color). */
+entry.search-with-filter:focus-within {
+  outline-width: 1px;
+  outline-offset: -1px;
+  outline-color: rgb(from var(--accent-color) r g b / 0.75);
+}
+
 button.entry-filter-btn {
   min-height: 24px;
   min-width: 24px;
@@ -1519,4 +1526,34 @@ button.pt-card-fav-btn:hover {
 .category-switcher box.linked > button.section-current:hover,
 .category-switcher box.linked > menubutton.section-current > button:hover {
   background-color: alpha(currentColor, 0.15);
+}
+
+/* Home hero under the header bar (hero_header.py): the floating top bar is
+   transparent; its solid state (content scrolled under it) is in
+   appearance.build_css. Legibility comes from a fixed-height fade at the top
+   of the hero (below), so the header looks the same with or without the
+   search row. */
+/* Full-bleed hero fades into the window background at the bottom. */
+.home-hero.full-bleed {
+  background-color: transparent;
+}
+.home-hero.full-bleed .home-hero-scrim {
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0px, rgba(0, 0, 0, 0.18) 90px, rgba(0, 0, 0, 0) 160px),
+    linear-gradient(0deg, @window_bg_color 0%, rgba(0, 0, 0, 0) 32%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.45) 40%, rgba(0, 0, 0, 0) 75%);
+}
+
+/* Blurred artwork behind plain pages (window_backdrop.py): a tiny image
+   stretched over the window, dimmed so it reads as an atmosphere and never
+   as a poster. */
+.window-backdrop-dim {
+  background-color: rgba(0, 0, 0, 0.76);
+}
+/* While it shows, header bars are see-through so it runs behind them too
+   (in these views the header sits above the content, never over it). */
+.window-backdrop-host.has-backdrop headerbar {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
 }

@@ -78,6 +78,11 @@ class HomeHero(Gtk.Overlay):
         self._index = 0
         self._timer_id = 0
         self._hovered = False
+        # Paused while scrolled out of view (hero_header.py), so the blurred
+        # Home backdrop keeps the last image seen.
+        self._paused = False
+        # Called after the slide changes (window_backdrop follows it).
+        self.on_slide_changed = None
         self._dots = []
         self._is_home_hero = True
 
@@ -252,6 +257,15 @@ class HomeHero(Gtk.Overlay):
                 dot.add_css_class("active")
             else:
                 dot.remove_css_class("active")
+        if callable(self.on_slide_changed):
+            self.on_slide_changed()
+
+    def current_item(self):
+        return self._items[self._index] if self._items else None
+
+    def set_paused(self, paused):
+        """Stop rotating (e.g. while scrolled out of view)."""
+        self._paused = bool(paused)
 
     def _step(self, delta):
         self._show(self._index + delta)
@@ -264,7 +278,7 @@ class HomeHero(Gtk.Overlay):
         if not self.get_mapped():
             self._timer_id = 0
             return GLib.SOURCE_REMOVE
-        if not self._hovered:
+        if not self._hovered and not self._paused:
             self._show(self._index + 1)
         return GLib.SOURCE_CONTINUE
 
