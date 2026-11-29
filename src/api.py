@@ -4883,6 +4883,106 @@ def filter_non_media_html_streams(streams: list, allow_network_probe: bool = Tru
     return kept
 
 
+# A film is never this small. MovieBox-style CDNs answer some lookups with a
+# ~1 MB "please upgrade the app" clip (macdn.aoneroom.com/other/...) under the
+# film's name, so only its size gives it away.
+MIN_MOVIE_FILE_BYTES = 20 * 1024 * 1024
+_PROGRESSIVE_FILE_RE = re.compile(r"\.(?:mp4|mkv|webm|m4v|mov|avi)$", re.IGNORECASE)
+_DIRECT_FILE_SIZES = {}  # url -> bytes (0 = unknown), so a URL is measured once per run
+_DIRECT_FILE_SIZES_LOCK = threading.Lock()
+_DIRECT_FILE_PROBE_LIMIT = 8
+
+
+def _is_progressive_file_url(url):
+    if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+        return False
+    return bool(_PROGRESSIVE_FILE_RE.search(urllib.parse.urlsplit(url).path or ""))
+
+
+def _declared_stream_bytes(stream):
+    hints = stream.get("behaviorHints") if isinstance(stream.get("behaviorHints"), dict) else {}
+    for value in (hints.get("videoSize"), stream.get("videoSize")):
+        try:
+            if value and int(value) > 0:
+                return int(value)
+        except (TypeError, ValueError):
+            pass
+    return 0
+
+
+def _probe_direct_file_bytes(url, headers, abort_event=None):
+    """Total size of a direct video file from a 2-byte range request; 0 when unknown."""
+    with _DIRECT_FILE_SIZES_LOCK:
+        if url in _DIRECT_FILE_SIZES:
+            return _DIRECT_FILE_SIZES[url]
+    host = urllib.parse.urlsplit(url).netloc.lower()
+    size = 0
+    # Paced on the host's clock in its own window, so a probe never takes the
+    # slot a stream request is waiting for.
+    with _acquire_provider_slot(host, timeout=3.0, abort_event=abort_event, slot_key=f"{host}#size-probe") as ok:
+        if ok:
+            req_headers = dict(headers or {})
+            if not any(k.lower() == "user-agent" for k in req_headers):
+                req_headers["User-Agent"] = (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+                )
+            req_headers["Range"] = "bytes=0-1"
+            try:
+                req = urllib.request.Request(url, headers=req_headers)
+                with urllib.request.urlopen(req, timeout=3.0, context=_SSL_CONTEXT) as resp:
+                    total = (resp.headers.get("Content-Range") or "").rsplit("/", 1)[-1].strip()
+                    length = str(resp.headers.get("Content-Length") or "").strip()
+                    if total.isdigit():
+                        size = int(total)
+                    elif resp.status == 200 and length.isdigit():
+                        size = int(length)
+            except Exception:
+                size = 0
+    with _DIRECT_FILE_SIZES_LOCK:
+        _DIRECT_FILE_SIZES[url] = size
+    return size
+
+
+def drop_tiny_movie_files(streams, allow_network_probe=True, abort_event=None):
+    """Drop direct video files too small to be a film (promo/notice clips).
+
+    Only progressive files (.mp4, .mkv, ...) are checked: HLS playlists and
+    torrents are left alone. A size the provider declared is used when there is
+    one; otherwise up to a few files per call are measured with a 2-byte range
+    request. Unknown sizes keep the stream. Call this from a provider worker
+    thread, never from the GTK main thread."""
+    if not streams:
+        return list(streams or [])
+    probes = 0
+    kept = []
+    for stream in streams:
+        if not isinstance(stream, dict) or is_torrent_stream(stream):
+            kept.append(stream)
+            continue
+        url = stream.get("url")
+        if not _is_progressive_file_url(url):
+            kept.append(stream)
+            continue
+        size = _declared_stream_bytes(stream)
+        if not size:
+            with _DIRECT_FILE_SIZES_LOCK:
+                size = _DIRECT_FILE_SIZES.get(url, 0)
+        if not size and allow_network_probe and probes < _DIRECT_FILE_PROBE_LIMIT:
+            probes += 1
+            size = _probe_direct_file_bytes(url, extract_stream_headers(stream, url), abort_event=abort_event)
+        if size and size < MIN_MOVIE_FILE_BYTES:
+            print(f"[STREAM DEBUG] discarded {size}-byte clip, too small for a film url={url[:100]}")
+            continue
+        if size and not _declared_stream_bytes(stream):
+            # Keep the measurement with the stream (and so in the stream cache).
+            hints = dict(stream.get("behaviorHints") or {}) if isinstance(stream.get("behaviorHints"), dict) else {}
+            hints["videoSize"] = size
+            stream = dict(stream, behaviorHints=hints)
+        kept.append(stream)
+    return kept
+
+
 def ping_and_filter_streams(streams):
     if not streams:
         return []
@@ -4948,6 +5048,8 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
     is_non_anime_media_request = requested_media_type in (
         "movie", "series", "show", "tvshow", "tv_show", "tv"
     )
+    # Size guard for direct files: a film, not an episode (episodes and shorts can be small).
+    is_movie_request = requested_media_type == "movie" and season is None and episode is None
 
     if not title and imdb_id:
         try:
@@ -5388,6 +5490,10 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
 
     cached = _filter_mismatched_movie_streams(cached)
     cache_candidates = _filter_mismatched_movie_streams(cache_candidates)
+    if is_movie_request:
+        # Cached cards are shown at once, so only sizes already known count here.
+        cached = drop_tiny_movie_files(cached, allow_network_probe=False)
+        cache_candidates = drop_tiny_movie_files(cache_candidates, allow_network_probe=False)
 
     print(
         f"[STREAM DEBUG] cache key={cache_key!r} cards={len(cached or [])} "
@@ -5698,6 +5804,8 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                 dict(s, id_source=id_kind, catalog_backed=catalog_backed) if isinstance(s, dict) else s
                 for s in streams
             ]
+        if streams and is_movie_request:
+            streams = drop_tiny_movie_files(streams, abort_event=abort_event)
         return addon.get("name", "Unknown"), streams
 
     def fetch_from_plugin(scraper_obj, target_tmdb_id):
@@ -5715,6 +5823,8 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
             expected_title=title,
         )
         print(f"[STREAM DEBUG] plugin scraper done scraper={scraper_obj.get('name')!r} raw_cards={len(streams or [])}")
+        if streams and is_movie_request:
+            streams = drop_tiny_movie_files(streams, abort_event=abort_event)
         return provider_name, streams
 
     def fetch_from_custom_plugin(scraper_obj):
@@ -5758,6 +5868,8 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                 timeout=custom_timeout
             )
             print(f"[STREAM DEBUG] custom scraper done scraper={scraper_name!r} raw_cards={len(streams or [])}")
+            if streams and is_movie_request:
+                streams = drop_tiny_movie_files(streams, abort_event=abort_event)
             return scraper_name, streams
         except Exception as e:
             print(f"[STREAM DEBUG] custom scraper failed scraper={scraper_name!r}: {e}")
@@ -5873,17 +5985,10 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                         f"[STREAM DEBUG] No TMDB ID available for plugins: "
                         f"id={imdb_id!r} title={title!r} — plugin scrapers will wait for ID resolver"
                     )
-            if initial_tmdb_id and plugin_scrapers:
-                for scraper in plugin_scrapers:
-                    if abort_event and abort_event.is_set():
-                        return []
-                    print(f"[STREAM DEBUG] direct TMDB ID accepted plugin={scraper.get('name')!r} tmdb_id={initial_tmdb_id!r}")
-                    p_fut = executor.submit(fetch_from_plugin, scraper, initial_tmdb_id)
-                    future_to_addon[p_fut] = (scraper, initial_tmdb_id)
-                    futures.add(p_fut)
-                    plugin_futures.add(p_fut)
-                    queried_plugin_ids.add(scraper.get("id"))
-
+            # Custom plugins and Stremio addons go into the pool before the
+            # Nuvio scrapers: there can be dozens of those, each a Deno
+            # process, and a source queued behind them waits a whole wave of
+            # the pool even when it answers in a second or two.
             # 1b. Custom drop-in Python scrapers
             if enabled_custom_scrapers:
                 for c_scraper in enabled_custom_scrapers:
@@ -5913,6 +6018,18 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                     queried_addon_urls.add(m_url)
                 else:
                     print(f"[STREAM DEBUG] direct ID not supported direct addon={addon.get('name')!r} id={imdb_id!r}")
+
+            # 3. Nuvio plugin scrapers
+            if initial_tmdb_id and plugin_scrapers:
+                for scraper in plugin_scrapers:
+                    if abort_event and abort_event.is_set():
+                        return []
+                    print(f"[STREAM DEBUG] direct TMDB ID accepted plugin={scraper.get('name')!r} tmdb_id={initial_tmdb_id!r}")
+                    p_fut = executor.submit(fetch_from_plugin, scraper, initial_tmdb_id)
+                    future_to_addon[p_fut] = (scraper, initial_tmdb_id)
+                    futures.add(p_fut)
+                    plugin_futures.add(p_fut)
+                    queried_plugin_ids.add(scraper.get("id"))
 
             # 4. Torrent addons staging:
             torrent_addons_submitted = False
