@@ -168,25 +168,156 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             page.handle_addons_changed()
             self.assertFalse(page.sidebar_box.get_visible())
 
-    def test_series_keeps_sidebar_visible_for_episodes(self):
-        """Series details keeps the right sidebar visible to browse seasons and episodes."""
+    def test_series_panel_lists_episodes_then_streams(self):
+        """Stremio layout: the panel lists episodes; picking one shows its
+        streams there and its details on the left; back restores both."""
         from src.window import MovieDetailsPage
 
         series_stub = {
-            "id": "tt0106179",
+            "id": "tt9906179",
             "title": "The X-Files",
             "type": "series",
             "videos": [
-                {"id": "tt0106179:1:1", "season": 1, "episode": 1, "title": "Pilot"},
+                {"id": "tt9906179:1:1", "season": 1, "episode": 1, "title": "Pilot",
+                 "released": "1993-09-10T00:00:00.000Z", "overview": "Mulder and Scully meet."},
+                {"id": "tt9906179:1:2", "season": 1, "episode": 2, "title": "Deep Throat"},
             ]
         }
-        with patch("src.database.get_addons", return_value=list(self.catalog_addons)), \
+        addons_with_stream = list(self.catalog_addons) + [self.stream_addon]
+        with patch("src.database.get_addons", return_value=addons_with_stream), \
              patch("src.plugins.is_plugins_enabled", return_value=False), \
              patch("src.custom_plugins.is_custom_plugins_enabled", return_value=False), \
              patch("src.window.MovieDetailsPage.load_details_async"), \
              patch("src.window.MovieDetailsPage.fetch_torrents_async"):
             page = MovieDetailsPage(series_stub, on_back=lambda: None)
+            page.sidebar_stack.set_transition_type(0)
             self.assertTrue(page.sidebar_box.get_visible())
+            self.assertEqual(page.sidebar_stack.get_visible_child_name(), "episodes")
+            self.assertFalse(page.ep_info_box.get_visible())
+
+            page.current_episodes = series_stub["videos"]
+            page.render_episodes_list()
+            page.episodes_list_box.get_first_child().emit("clicked")
+            self.assertEqual(page.sidebar_stack.get_visible_child_name(), "streams")
+            self.assertEqual(page.selected_episode, 1)
+            self.assertEqual(page.stream_ep_title_label.get_text(), "S1 E1 · Pilot")
+            self.assertTrue(page.ep_info_box.get_visible())
+            self.assertEqual(page.ep_info_title.get_text(), "Pilot")
+            self.assertEqual(page.ep_info_meta.get_text(), "Sep 10, 1993")
+            self.assertEqual(page.ep_info_overview.get_text(), "Mulder and Scully meet.")
+            self.assertFalse(page.desc_label.get_visible())
+
+            page.stream_back_btn.emit("clicked")
+            self.assertEqual(page.sidebar_stack.get_visible_child_name(), "episodes")
+            self.assertFalse(page.ep_info_box.get_visible())
+            self.assertTrue(page.desc_label.get_visible())
+
+    def test_stream_filter_dropdowns_follow_backing_toggles(self):
+        """[Stream Type] [Resolution] [Providers] dropdowns drive and mirror the filters."""
+        from src.window import MovieDetailsPage
+
+        movie_stub = {"id": "tt9911161", "title": "The Shawshank Redemption", "type": "movie"}
+        streams = [
+            {"url": "https://a.example/1.mkv", "is_http": True, "quality": "1080p", "addon_names": ["HDHub"],
+             "stream_title": "The.Shawshank.Redemption.1994.1080p.BluRay.x264", "size": "2 GB"},
+            {"url": "https://a.example/2.mkv", "is_http": True, "quality": "720p", "addon_names": ["Vega"],
+             "stream_title": "The.Shawshank.Redemption.1994.720p.BluRay.x264", "size": "1 GB"},
+            {"magnet": "magnet:?xt=urn:btih:" + "a" * 40, "is_http": False, "quality": "4K",
+             "addon_names": ["CineStream"], "stream_title": "The.Shawshank.Redemption.1994.2160p.UHD.BluRay.x265", "size": "9 GB", "seeders": 5},
+        ]
+        addons_with_stream = list(self.catalog_addons) + [self.stream_addon]
+        with patch("src.database.get_addons", return_value=addons_with_stream), \
+             patch("src.database.set_setting"), patch("src.database.set_settings_batch"), \
+             patch("src.plugins.is_plugins_enabled", return_value=False), \
+             patch("src.custom_plugins.is_custom_plugins_enabled", return_value=False), \
+             patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+            page.user_selected_quality = "All"
+            page.torrents = list(streams)
+            page.update_quality_dropdown()
+
+            def labels(dd):
+                m = dd.get_model()
+                return [m.get_string(i) for i in range(m.get_n_items())]
+
+            self.assertEqual(labels(page.quality_dropdown), ["All Resolutions", "1080p", "720p", "4K"])
+            self.assertEqual(page.quality_dropdown.get_selected(), 0)
+            self.assertEqual(len(page.current_t_list), 3)
+
+            page.quality_dropdown.set_selected(1)          # 1080p
+            self.assertTrue(page.quality_buttons[1].get_active())
+            self.assertEqual([t["quality"] for t in page.current_t_list], ["1080p"])
+
+            page.source_type_dropdown.set_selected(2)      # Torrents
+            self.assertTrue(page.source_torrent_btn.get_active())
+            self.assertEqual(page.source_idx, 2)
+            self.assertTrue(all(not t.get("is_http") for t in page.current_t_list))
+
+            page.source_all_btn.set_active(True)           # set by other code
+            self.assertEqual(page.source_type_dropdown.get_selected(), 0)
+
+    def test_more_like_this_respects_kids_safe_mode(self):
+        from src.window import MovieDetailsPage
+
+        movie_stub = {"id": "tt0111161", "title": "The Shawshank Redemption", "type": "movie"}
+        recs = [
+            {"id": "tmdb:1", "title": "Family Film", "type": "movie", "poster": "", "certification": "PG"},
+            {"id": "tmdb:2", "title": "Grown-up Film", "type": "movie", "poster": "", "certification": "R"},
+            {"id": "tmdb:3", "title": "Adult Film", "type": "movie", "poster": "", "adult": True},
+        ]
+        with patch("src.database.get_addons", return_value=list(self.catalog_addons)), \
+             patch("src.plugins.is_plugins_enabled", return_value=False), \
+             patch("src.custom_plugins.is_custom_plugins_enabled", return_value=False), \
+             patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+
+            def titles():
+                out, child = [], page.more_hbox.get_first_child()
+                while child is not None:
+                    out.append(child.get_tooltip_text())
+                    child = child.get_next_sibling()
+                return out
+
+            with patch("src.database.is_kids_safe_mode", return_value=True):
+                page.render_more_like_this(recs)
+                self.assertEqual(titles(), ["Family Film"])
+            with patch("src.database.is_kids_safe_mode", return_value=False), \
+                 patch("src.database.get_setting", side_effect=lambda k, d=None: True if k == "hide_adult_content" else d):
+                page.render_more_like_this(recs)
+                self.assertEqual(titles(), ["Family Film", "Grown-up Film"])
+
+    def test_rating_badges(self):
+        """IMDb and TMDB badges; a TMDB-sourced rating is never labelled IMDb."""
+        from src.window import MovieDetailsPage
+
+        movie_stub = {"id": "tt0111161", "title": "The Shawshank Redemption", "type": "movie"}
+        with patch("src.database.get_addons", return_value=list(self.catalog_addons)), \
+             patch("src.plugins.is_plugins_enabled", return_value=False), \
+             patch("src.custom_plugins.is_custom_plugins_enabled", return_value=False), \
+             patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+            page.build_ui({"id": "tt0111161", "title": "The Shawshank Redemption", "type": "movie",
+                           "imdbRating": "9.3", "tmdb_id": 278, "tmdb_rating": "8.7"})
+            self.assertTrue(page.imdb_btn.get_visible())
+            self.assertEqual(page.imdb_value_label.get_text(), "9.3")
+            self.assertTrue(page.tmdb_btn.get_visible())
+            self.assertEqual(page.tmdb_value_label.get_text(), "8.7")
+
+            page2 = MovieDetailsPage(dict(movie_stub), on_back=lambda: None)
+            page2.build_ui({"id": "tt0111161", "title": "The Shawshank Redemption", "type": "movie",
+                            "imdbRating": "8.7", "tmdb_id": 278, "metadata_source": "tmdb"})
+            self.assertFalse(page2.imdb_btn.get_visible())
+            self.assertEqual(page2.tmdb_value_label.get_text(), "8.7")
+
+            # Extras from TMDB/Cinemeta fill the IMDb badge and More Like This.
+            page2._apply_tmdb_extras({"imdb_rating": "9.3", "tmdb_rating": "8.7", "tmdb_id": 278,
+                                      "recommendations": [{"id": "tmdb:680", "title": "Pulp Fiction", "year": "1994",
+                                                           "poster": "", "type": "movie"}]})
+            self.assertEqual(page2.imdb_value_label.get_text(), "9.3")
+            self.assertTrue(page2.more_section_box.get_visible())
 
     def test_horizontal_carousel_hides_scrollbar_and_toggles_nav_arrows(self):
         """Horizontal carousels hide scrollbars, show > when scrollable, and toggle < with scroll position."""

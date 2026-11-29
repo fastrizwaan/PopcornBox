@@ -707,56 +707,168 @@ cine-list-view row:last-child>box {
 }
 
 /* Trailer Highlighted Button */
-button.trailer-btn {
+/* Details page action row: borderless soft fill, no shadows, no colour.
+   Continue/Play is the same style, brighter. */
+button.details-osd-btn,
+menubutton.details-osd-btn > button {
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #eeeeee;
-  border-radius: 8px;
-  padding: 4px 10px;
-  font-weight: 600;
-  transition: all 180ms ease-in-out;
-}
-
-button.trailer-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.25);
+  border: none;
   color: #ffffff;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background 150ms ease-in-out;
 }
-
-button.trailer-btn:active {
-  transform: scale(0.96);
+button.details-osd-btn:hover,
+menubutton.details-osd-btn > button:hover,
+menubutton.details-osd-btn > button:checked {
+  background: rgba(255, 255, 255, 0.14);
 }
-
-button.trailer-btn:disabled {
+button.details-osd-btn:active,
+menubutton.details-osd-btn > button:active {
+  background: rgba(255, 255, 255, 0.20);
+}
+button.details-osd-btn:disabled {
   opacity: 0.5;
-  background: rgba(255, 255, 255, 0.05);
-  border-color: transparent;
-  color: rgba(255, 255, 255, 0.3);
+}
+button.details-osd-btn.trailer-btn {
+  border-radius: 999px;
+  padding: 6px 18px 6px 14px;
+}
+button.details-osd-btn.is-fav image {
+  color: #f6d32d;
+}
+button.details-osd-btn.is-seen image {
+  color: #57e389;
 }
 
-/* Continue Watching Button in Details Page */
-button.continue-details-btn {
-  background: #3584e4;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+/* Continue / Play split button: the brighter variant */
+.continue-split > button.continue-details-btn,
+.continue-split > menubutton.continue-menu-btn > button {
+  background: rgba(255, 255, 255, 0.18);
+  border: none;
   color: #ffffff;
-  border-radius: 8px;
-  padding: 4px 12px;
+  font-weight: bold;
+  box-shadow: none;
+  transition: background 150ms ease-in-out;
+}
+.continue-split > button.continue-details-btn {
+  border-radius: 999px;
+  padding: 6px 18px 6px 14px;
+}
+.continue-split.has-menu > button.continue-details-btn {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  padding-right: 12px;
+}
+.continue-split > menubutton.continue-menu-btn > button {
+  border-radius: 0 999px 999px 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 6px 12px 6px 8px;
+}
+.continue-split > button.continue-details-btn:hover,
+.continue-split > menubutton.continue-menu-btn > button:hover,
+.continue-split > menubutton.continue-menu-btn > button:checked {
+  background: rgba(255, 255, 255, 0.26);
+}
+.continue-split > button.continue-details-btn:active,
+.continue-split > menubutton.continue-menu-btn > button:active {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+/* Looping progress line while streams load */
+progressbar.loading-line {
+  min-height: 2px;
+}
+progressbar.loading-line > trough {
+  min-height: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 2px;
+}
+progressbar.loading-line > trough > progress {
+  min-height: 2px;
+  background: rgba(255, 255, 255, 0.55);
+  border: none;
+  border-radius: 2px;
+}
+
+/* Details page: Stremio-like calm palette on a full backdrop */
+.details-page {
+  color: #ffffff;
+}
+.details-scrim {
+  background-image:
+    linear-gradient(to right, rgba(12, 13, 22, 0.94) 0%, rgba(12, 13, 22, 0.78) 38%, rgba(12, 13, 22, 0.35) 70%, rgba(12, 13, 22, 0.55) 100%),
+    linear-gradient(to bottom, rgba(12, 13, 22, 0.15) 0%, rgba(12, 13, 22, 0.0) 35%, rgba(12, 13, 22, 0.85) 100%);
+}
+.details-title {
+  font-weight: 800;
+}
+.details-genres {
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 500;
+}
+.details-meta {
+  color: rgba(255, 255, 255, 0.80);
+  font-weight: 500;
+}
+.details-synopsis {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 15px;
+}
+
+/* IMDb / TMDB rating badges */
+button.rating-badge {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 2px 8px 2px 3px;
+  min-height: 0;
+  box-shadow: none;
+}
+button.rating-badge:hover {
+  background: rgba(255, 255, 255, 0.10);
+}
+.rating-badge-tag {
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-weight: 900;
+}
+button.rating-badge-imdb .rating-badge-tag {
+  background: #f5c518;
+  color: #000000;
+}
+button.rating-badge-tmdb .rating-badge-tag {
+  background: #0d253f;
+  color: #01b4e4;
+}
+.rating-badge-value {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* More Like This */
+button.more-like-card {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 4px;
+  border-radius: 12px;
+}
+button.more-like-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.more-like-poster {
+  border-radius: 10px;
+}
+.more-like-title {
   font-weight: 600;
-  transition: all 180ms ease-in-out;
-  box-shadow: 0 2px 8px rgba(53, 132, 228, 0.4);
+  font-size: 13px;
 }
-
-button.continue-details-btn:hover {
-  background: #1c71d8;
-  border-color: rgba(255, 255, 255, 0.55);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(53, 132, 228, 0.65);
-  transform: scale(1.03);
-}
-
-button.continue-details-btn:active {
-  transform: scale(0.96);
+.more-like-year {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 /* Local Nav Buttons */
@@ -781,7 +893,7 @@ button.category-filter-btn:checked {
    countdown and a cancel button inside. */
 .next-ep-pill {
   background: rgba(20, 20, 24, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: none;
   border-radius: 999px;
   padding: 3px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -807,7 +919,7 @@ button.category-filter-btn:checked {
 /* Skip Intro / Recap / Credits button */
 button.skip-segment-btn {
   background: rgba(20, 20, 24, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: none;
   padding: 10px 20px;
   font-weight: bold;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -818,121 +930,165 @@ button.skip-segment-btn:hover {
 
 /* Details Interactive Sidebar & Panels */
 .details-sidebar {
-  background: rgba(15, 15, 20, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  backdrop-filter: blur(6px);
-  padding: 10px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  /* Neutral and mostly transparent (GTK cannot blur what is behind it). */
+  background: rgba(8, 8, 12, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  padding: 8px 6px 8px 8px;
 }
 
-/* Season Navigation Bar */
+/* Single-season caption (replaces the season switcher) */
+.season-single-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.55);
+  margin: 6px 0 2px 8px;
+}
+
+/* Panel controls: dim rounded pills (season switcher, filters, search) */
 .season-nav-box {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-  padding: 4px;
+  background: transparent;
+  padding: 0;
 }
-
-/* Episode Search Entry */
-.ep-search-entry {
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+button.panel-round-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: rgba(255, 255, 255, 0.75);
+  box-shadow: none;
+  min-width: 38px;
+  min-height: 38px;
+}
+button.panel-round-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
-  padding: 4px 8px;
+}
+dropdown.panel-dropdown > button {
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.88);
+  box-shadow: none;
+  min-height: 38px;
+  padding: 0 14px;
+  font-weight: 500;
+}
+dropdown.panel-dropdown > button:hover,
+dropdown.panel-dropdown > button:checked {
+  background: rgba(255, 255, 255, 0.12);
 }
 
+.ep-search-entry {
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.85);
+  min-height: 38px;
+  padding: 0 14px;
+  box-shadow: none;
+}
 .ep-search-entry:focus-within {
-  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.10);
+  outline: none;
 }
 
-/* Episode Card List Row */
+/* Episode rows (compact, Stremio-like) */
 .ep-card-row {
-  background: rgba(30, 30, 36, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 8px;
-  margin-bottom: 8px;
-  transition: all 180ms ease-in-out;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: none;
+  transition: background 150ms ease-in-out;
 }
-
 .ep-card-row:hover {
-  background: rgba(45, 45, 55, 0.85);
-  border-color: rgba(147, 112, 219, 0.5);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.05);
 }
-
 .ep-card-row.selected {
-  background: rgba(40, 35, 60, 0.9);
-  border: 1.5px solid #8a2be2;
-  box-shadow: 0 0 12px rgba(138, 43, 226, 0.35);
+  background: rgba(255, 255, 255, 0.08);
 }
-
 .ep-card-thumb picture img,
-.ep-card-thumb picture {
-  border-radius: 8px;
+.ep-card-thumb picture,
+.ep-card-thumb {
+  border-radius: 6px;
 }
-
 .ep-card-title {
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
-  color: #f1f1f1;
+  color: rgba(255, 255, 255, 0.88);
 }
-
 .ep-card-date {
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.45);
+}
+.ep-card-overview {
+  font-size: 13px;
+  font-weight: 400;
   color: rgba(255, 255, 255, 0.55);
 }
-
-.ep-card-overview {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.75);
-}
-
 .ep-watched-badge {
-  background: rgba(46, 204, 113, 0.2);
-  color: #2ecc71;
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.65);
+  border-radius: 6px;
   font-size: 11px;
-  padding: 2px 6px;
-  font-weight: 600;
+  padding: 1px 6px;
+  font-weight: 500;
 }
-
 .stream-ep-title {
-  font-weight: 600;
-  font-size: 13px;
-  color: #a78bfa;
-  margin-top: 2px;
-  margin-bottom: 2px;
+  font-weight: 500;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.88);
 }
 
-/* Stream Source Row Cards */
+/* Picked episode on the left */
+.details-episode-thumb {
+  border-radius: 10px;
+}
+.details-episode-title {
+  font-size: 26px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* Stream rows */
 .stream-card-row {
-  background: rgba(26, 26, 32, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-  transition: all 150ms ease;
+  padding: 8px 6px;
+  margin-bottom: 2px;
+  transition: background 150ms ease;
 }
 
 .stream-card-row:hover {
-  background: rgba(42, 42, 54, 0.9);
-  border-color: rgba(255, 255, 255, 0.25);
-  transform: translateX(2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .stream-card-row.selected {
-  background: rgba(30, 45, 75, 0.9);
-  border: 1.5px solid #3b82f6;
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: transparent;
+}
+.stream-card-row .ep-card-title {
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.quality-pill {
-  background: rgba(255, 255, 255, 0.12);
+.stream-card-row button.circular.suggested-action {
+  background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
+  box-shadow: none;
+}
+.stream-card-row button.circular.suggested-action:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.quality-pill,
+.quality-pill.q-4k,
+.quality-pill.q-1080p,
+.quality-pill.q-720p {
+  background: rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.90);
   border-radius: 6px;
   font-size: 11px;
   font-weight: 700;
@@ -940,23 +1096,13 @@ button.skip-segment-btn:hover {
 }
 
 .quality-pill.q-4k {
-  background: linear-gradient(135deg, #e65100, #ff9800);
-  color: #ffffff;
-}
-
-.quality-pill.q-1080p {
-  background: linear-gradient(135deg, #1565c0, #1e88e5);
-  color: #ffffff;
-}
-
-.quality-pill.q-720p {
   background: rgba(255, 255, 255, 0.18);
-  color: #e0e0e0;
+  color: #ffffff;
 }
 
 .addon-badge {
-  background: rgba(138, 43, 226, 0.25);
-  color: #d8b4fe;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.70);
   border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
@@ -964,8 +1110,8 @@ button.skip-segment-btn:hover {
 }
 
 .size-badge {
-  background: rgba(255, 255, 255, 0.08);
-  color: #cccccc;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.65);
   border-radius: 6px;
   font-size: 10px;
   font-weight: 600;
@@ -973,8 +1119,8 @@ button.skip-segment-btn:hover {
 }
 
 .seeders-badge {
-  background: rgba(34, 197, 94, 0.2);
-  color: #4ade80;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(160, 220, 175, 0.9);
   border-radius: 6px;
   font-size: 10px;
   font-weight: 600;
@@ -1011,13 +1157,13 @@ button.skip-segment-btn:hover {
   opacity: 0;
 }
 
-/* Cast & Creator Cards */
+/* Cast & Creator Cards (compact, atlantic.bz-like) */
 .cast-member-btn {
   background: transparent;
   border: none;
   border-radius: 12px;
-  padding: 6px;
-  transition: all 200ms ease-in-out;
+  padding: 4px 2px;
+  transition: background 150ms ease-in-out;
   outline: none;
   box-shadow: none;
 }
@@ -1029,17 +1175,16 @@ button.skip-segment-btn:hover {
 
 .cast-avatar-circle {
   border-radius: 50%;
-  min-width: 96px;
-  min-height: 96px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 2.5px solid transparent;
-  transition: border-color 200ms ease, transform 200ms ease;
+  min-width: 76px;
+  min-height: 76px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid transparent;
+  transition: border-color 150ms ease;
 }
 
 .cast-member-btn:hover .cast-avatar-circle,
 .cast-member-btn:focus .cast-avatar-circle {
-  border-color: #22c55e;
-  transform: scale(1.04);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 .cast-avatar-pic {
@@ -1047,61 +1192,53 @@ button.skip-segment-btn:hover {
 }
 
 .cast-avatar-initials {
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.8);
 }
 
 .cast-member-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
   margin-top: 6px;
 }
 
 .cast-member-role {
   font-size: 11px;
   font-weight: 400;
-  color: #94a3b8;
-  margin-top: 1px;
+  color: rgba(255, 255, 255, 0.50);
 }
 
-/* Production Company & Network Logo Cards */
+/* Production Company & Network Logo Cards: light chips (logos are dark) */
 button.company-logo-card,
 .company-logo-card {
-  background: #ffffff;
-  background-color: #ffffff;
+  background: rgba(240, 242, 246, 0.92);
   background-image: none;
-  border-radius: 10px;
-  min-width: 120px;
-  min-height: 48px;
-  padding: 6px 14px;
-  border: 2px solid transparent;
+  border-radius: 8px;
+  min-width: 100px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
   outline: none;
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: none;
+  transition: background 150ms ease, border-color 150ms ease;
 }
 
 button.company-logo-card:hover,
 .company-logo-card:hover {
-  transform: translateY(-2px) scale(1.03);
-  border-color: #22c55e;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-}
-
-button.company-logo-card:active,
-.company-logo-card:active {
-  transform: translateY(0) scale(0.98);
+  background: #ffffff;
+  border-color: rgba(255, 255, 255, 0.9);
 }
 
 .company-logo-pic {
   min-width: 50px;
-  min-height: 36px;
+  min-height: 30px;
 }
 
 .company-fallback-label {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   color: #1e293b;
 }
 

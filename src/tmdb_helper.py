@@ -705,6 +705,61 @@ def resolve_to_tmdb_id(item_id, media_type="movie", title=None, year=None):
     return None
 
 
+def _tmdb_page_extras(data, c_type, tmdb_id):
+    """Title logo, TMDB rating and recommendations from a details response
+    fetched with append_to_response=images,recommendations."""
+    extras = {"logo": None, "tmdb_rating": None, "tmdb_id": tmdb_id,
+              "tmdb_type": c_type, "recommendations": []}
+    logos = (data.get("images") or {}).get("logos") or []
+    if logos:
+        def logo_rank(lg):
+            lang = lg.get("iso_639_1")
+            # English first, then language-neutral, then anything; best voted.
+            return (0 if lang == "en" else 1 if not lang else 2, -(lg.get("vote_average") or 0))
+        best = sorted(logos, key=logo_rank)[0]
+        if best.get("file_path"):
+            extras["logo"] = f"https://image.tmdb.org/t/p/w500{best['file_path']}"
+    try:
+        vote = float(data.get("vote_average") or 0)
+        if vote > 0 and int(data.get("vote_count") or 0) > 0:
+            extras["tmdb_rating"] = f"{vote:.1f}"
+    except (TypeError, ValueError):
+        pass
+    app_type = "series" if c_type == "tv" else "movie"
+    for entry in ((data.get("recommendations") or {}).get("results") or [])[:20]:
+        rid = entry.get("id")
+        poster_path = entry.get("poster_path")
+        if not rid or not poster_path:
+            continue
+        title = (entry.get("title") or entry.get("name") or "").strip()
+        date = entry.get("release_date") or entry.get("first_air_date") or ""
+        backdrop = entry.get("backdrop_path")
+        try:
+            rating = round(float(entry.get("vote_average") or 0), 1) or None
+        except (TypeError, ValueError):
+            rating = None
+        poster = f"https://image.tmdb.org/t/p/w300{poster_path}"
+        extras["recommendations"].append({
+            "id": f"tmdb:{rid}",
+            "raw_id": rid,
+            "title": title,
+            "name": title,
+            "type": app_type,
+            "media_type": app_type,
+            "poster": poster,
+            "medium_cover_image": poster,
+            "background": f"https://image.tmdb.org/t/p/w780{backdrop}" if backdrop else "",
+            "year": date[:4] if len(date) >= 4 else "",
+            "rating": rating,
+            "overview": (entry.get("overview") or "").strip(),
+            "description": (entry.get("overview") or "").strip(),
+            "adult": bool(entry.get("adult")),
+            "original_language": entry.get("original_language") or "",
+            "genre_ids": entry.get("genre_ids") or [],
+        })
+    return extras
+
+
 def fetch_credits_and_companies(item_id, media_type="movie", title=None):
     """
     Fetches cast members, crew (directors, creators, writers), production companies,
@@ -721,7 +776,10 @@ def fetch_credits_and_companies(item_id, media_type="movie", title=None):
         "cast": [],
         "crew": [],
         "production_companies": [],
-        "networks": []
+        "networks": [],
+        "logo": None,
+        "tmdb_rating": None,
+        "recommendations": [],
     }
 
     tmdb_id = resolve_to_tmdb_id(item_id, media_type, title)
@@ -736,8 +794,12 @@ def fetch_credits_and_companies(item_id, media_type="movie", title=None):
 
     try:
         if c_type == "tv":
-            url = f"https://api.themoviedb.org/3/tv/{tmdb_id}?api_key={api_key}&append_to_response=aggregate_credits,credits"
-            data = _get_cached_request(url, max_age_hours=METADATA_CACHE_HOURS)
+            url = (f"https://api.themoviedb.org/3/tv/{tmdb_id}?api_key={api_key}"
+                   "&append_to_response=aggregate_credits,credits,images,recommendations"
+                   "&include_image_language=en,null")
+            # Credits + every image + recommendations: a big response that a
+            # 3 s timeout cuts off for popular titles. This runs off the UI thread.
+            data = _get_cached_request(url, max_age_hours=METADATA_CACHE_HOURS, timeout=10.0)
             if not data:
                 return empty_result
 
@@ -850,13 +912,18 @@ def fetch_credits_and_companies(item_id, media_type="movie", title=None):
                 "cast": cast,
                 "crew": crew,
                 "production_companies": production_companies,
-                "networks": networks
+                "networks": networks,
+                **_tmdb_page_extras(data, "tv", tmdb_id),
             }
 
         else:
             # Movie credits
-            url = f"https://api.themoviedb.org/3/movie/{tmdb_id}?api_key={api_key}&append_to_response=credits"
-            data = _get_cached_request(url, max_age_hours=METADATA_CACHE_HOURS)
+            url = (f"https://api.themoviedb.org/3/movie/{tmdb_id}?api_key={api_key}"
+                   "&append_to_response=credits,images,recommendations"
+                   "&include_image_language=en,null")
+            # Credits + every image + recommendations: a big response that a
+            # 3 s timeout cuts off for popular titles. This runs off the UI thread.
+            data = _get_cached_request(url, max_age_hours=METADATA_CACHE_HOURS, timeout=10.0)
             if not data:
                 return empty_result
 
@@ -921,7 +988,8 @@ def fetch_credits_and_companies(item_id, media_type="movie", title=None):
                 "cast": cast,
                 "crew": crew,
                 "production_companies": production_companies,
-                "networks": []
+                "networks": [],
+                **_tmdb_page_extras(data, "movie", tmdb_id),
             }
 
     except Exception as e:
