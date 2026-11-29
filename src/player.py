@@ -4,7 +4,9 @@ import threading
 import re
 import atexit
 import shutil
+import tempfile
 import time
+import logging
 import json
 import glob
 
@@ -342,6 +344,7 @@ def cleanup_torrents_and_cache_on_exit():
     if policy == app_prefs.EXIT_CLEANUP_KEEP_ALL:
         # Keep torrent data and download records; startup resumes them. Stream
         # URL caches can hold expiring tokens and are cleared regardless.
+        prune_kept_torrents()
         try:
             from . import api
             api.clear_stream_url_cache()
@@ -367,14 +370,7 @@ def cleanup_torrents_and_cache_on_exit():
             pass
 
     # 2. Delete torrents folder contents (DOWNLOAD_BASE and known data torrents dirs)
-    torrent_dirs = [DOWNLOAD_BASE]
-    flatpak_torrent = os.path.expanduser("~/.var/app/io.github.fastrizwaan.PopcornBox/data/popcorn-box/torrents")
-    local_torrent = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "popcorn-box", "torrents")
-    for d in (flatpak_torrent, local_torrent):
-        if d not in torrent_dirs:
-            torrent_dirs.append(d)
-
-    for t_dir in torrent_dirs:
+    for t_dir in _torrent_dirs():
         if t_dir and os.path.exists(t_dir):
             try:
                 for item in os.listdir(t_dir):
@@ -391,6 +387,10 @@ def cleanup_torrents_and_cache_on_exit():
             except Exception:
                 pass
 
+    # Kept downloads past their age limit, or eating the last free space, go too.
+    if policy == app_prefs.EXIT_CLEANUP_KEEP_COMPLETED:
+        prune_kept_torrents()
+
     # 3. Clear temporary stream url cache (keep persistent images and api caches intact)
     try:
         from . import api
@@ -406,6 +406,112 @@ def cleanup_torrents_and_cache_on_exit():
         database.clear_all_cached_streams_async()
     except Exception:
         pass
+
+
+def _torrent_dirs():
+    dirs = [DOWNLOAD_BASE]
+    flatpak_torrent = os.path.expanduser("~/.var/app/io.github.fastrizwaan.PopcornBox/data/popcorn-box/torrents")
+    local_torrent = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "popcorn-box", "torrents")
+    for d in (flatpak_torrent, local_torrent):
+        if d not in dirs:
+            dirs.append(d)
+    return [d for d in dirs if d and os.path.isdir(d)]
+
+
+def plan_torrent_pruning(entries, now, keep_days, free_bytes, min_free_bytes):
+    """Which kept torrents to delete.
+
+    ``entries``: dicts with ``hash``, ``time`` (when it finished, else was
+    added) and ``size`` in bytes. Torrents older than ``keep_days`` go (0
+    keeps them forever); then, while free space is under ``min_free_bytes``
+    (0: no limit), the oldest of the rest go until there is enough.
+    Returns the hashes to delete, oldest first.
+    """
+    doomed = []
+    rest = sorted(entries, key=lambda e: e["time"])
+    if keep_days > 0:
+        cutoff = now - keep_days * 86400
+        doomed = [e for e in rest if e["time"] <= cutoff]
+        rest = [e for e in rest if e["time"] > cutoff]
+    if min_free_bytes > 0:
+        free = free_bytes + sum(e["size"] for e in doomed)
+        for e in rest:
+            if free >= min_free_bytes:
+                break
+            doomed.append(e)
+            free += e["size"]
+    return [e["hash"] for e in doomed]
+
+
+def _dir_size(path):
+    total = 0
+    for root, _dirs, files in os.walk(path):
+        for name in files:
+            try:
+                total += os.lstat(os.path.join(root, name)).st_size
+            except OSError:
+                pass
+    return total
+
+
+def prune_kept_torrents(exclude=()):
+    """Delete kept torrent data that is too old or that the disk needs
+    (Preferences > Downloads). Torrents in ``exclude`` and running engines
+    are never touched. Returns the deleted hashes."""
+    from . import app_prefs, database
+    try:
+        if database._is_testing() and not DOWNLOAD_BASE.startswith(tempfile.gettempdir()):
+            return []
+    except Exception:
+        pass
+    try:
+        keep_days = int(app_prefs.get("torrent_keep_days"))
+        min_free = int(app_prefs.get("torrent_min_free_gb")) * 1024 ** 3
+    except Exception:
+        return []
+    if keep_days <= 0 and min_free <= 0:
+        return []
+    with _engines_lock:
+        busy = set(_engines) | set(exclude)
+    try:
+        records = {str(d.get("info_hash")): d for d in database.get_downloads() if d.get("info_hash")}
+    except Exception:
+        records = {}
+    entries, paths = [], {}
+    for t_dir in _torrent_dirs():
+        try:
+            items = os.listdir(t_dir)
+        except OSError:
+            continue
+        for item in items:
+            path = os.path.join(t_dir, item)
+            if item in busy or not os.path.isdir(path):
+                continue
+            rec = records.get(item, {})
+            stamp = rec.get("finished_at") or rec.get("added_at")
+            if not stamp:
+                try:
+                    stamp = os.path.getmtime(path)
+                except OSError:
+                    continue
+            paths.setdefault(item, []).append(path)
+            entries.append({"hash": item, "time": float(stamp), "size": _dir_size(path)})
+    if not entries:
+        return []
+    try:
+        free = shutil.disk_usage(DOWNLOAD_BASE).free
+    except OSError:
+        free = min_free
+    doomed = plan_torrent_pruning(entries, time.time(), keep_days, free, min_free)
+    for h in dict.fromkeys(doomed):
+        for path in paths.get(h, []):
+            shutil.rmtree(path, ignore_errors=True)
+        try:
+            database.remove_download(h)
+        except Exception:
+            pass
+        logging.getLogger(__name__).info("Deleted kept torrent %s (age or low disk space)", h)
+    return list(dict.fromkeys(doomed))
 
 
 def _completed_download_hashes():
@@ -459,6 +565,8 @@ def init_background_downloads():
                 return
                 
         from . import database
+        # Expired or space-hungry kept torrents go before anything resumes.
+        prune_kept_torrents()
         downloads = database.get_downloads()
         
         active_count = 0
@@ -878,6 +986,9 @@ def play_magnet(magnet_link, player="mpv", progress_callback=None, file_index=No
         engine = None
         try:
             if progress_callback: GLib.idle_add(progress_callback, {"status": f"Initializing stream engine (Attempt {attempt})..."})
+            if attempt == 1:
+                # Make room for the new torrent if the disk is nearly full.
+                prune_kept_torrents(exclude=(info_hash,))
             engine = TorrentStreamEngine(magnet_link, DOWNLOAD_BASE, file_index, item_id, media_type, season, episode)
             if is_download:
                 engine.is_download_only = True

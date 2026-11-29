@@ -149,6 +149,9 @@ class TestExitCleanupPolicy(_TempDbCase):
         database.set_download_finished("donehash", True)
         database.add_download("partialhash", "Partial", "magnet:?xt=urn:btih:partialhash")
         player._cleanup_performed = False
+        # The free-space rule depends on the test machine's disk; off here
+        # (tests/test_torrent_pruning.py covers it).
+        app_prefs.set("torrent_min_free_gb", 0)
 
     def tearDown(self):
         player.DOWNLOAD_BASE = self.orig_base
@@ -162,6 +165,18 @@ class TestExitCleanupPolicy(_TempDbCase):
              patch.dict(os.environ, {"XDG_DATA_HOME": self.temp_dir}), \
              patch("src.database.clear_all_cached_streams_async"):
             player.cleanup_torrents_and_cache_on_exit()
+
+    def test_keep_completed_expires_old_downloads(self):
+        app_prefs.set("torrent_exit_cleanup", app_prefs.EXIT_CLEANUP_KEEP_COMPLETED)
+        app_prefs.set("torrent_keep_days", 7)
+        db = database._read_db()
+        for d in db["downloads"]:
+            if d["info_hash"] == "donehash":
+                d["finished_at"] = time.time() - 8 * 86400
+        database._write_db(db)
+        self._run_cleanup()
+        self.assertEqual(os.listdir(player.DOWNLOAD_BASE), [])
+        self.assertEqual(database.get_downloads(), [])
 
     def test_keep_all_keeps_data_and_records(self):
         app_prefs.set("torrent_exit_cleanup", app_prefs.EXIT_CLEANUP_KEEP_ALL)

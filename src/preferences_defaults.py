@@ -44,7 +44,7 @@ GROUP_KEYS = {
         "subtitles_prefer_embedded",
         "subtitles_download_count",
     ],
-    "downloads_exit_group": ["torrent_exit_cleanup"],
+    "downloads_exit_group": ["torrent_exit_cleanup", "torrent_keep_days", "torrent_min_free_gb"],
     "downloads_speed_group": [
         "torrent_download_limit_kbps",
         "torrent_upload_limit_kbps",
