@@ -1072,26 +1072,58 @@ def _verdict_key(target_title, expected_year, strict):
     return f"{' '.join(words)}|{str(expected_year or '')[:4]}|{'strict' if strict else 'evidence'}"
 
 
+def stream_names(stream):
+    """(file names, display labels) of a stream for title matching. File
+    names are the actual file: the URL path or its download parameter, the
+    behaviorHints file name, the stream's filename. Opaque ids are left out."""
+    files, labels = [], []
+    hints = stream.get("behaviorHints") if isinstance(stream.get("behaviorHints"), dict) else {}
+    url = stream.get("url") or stream.get("externalUrl") or stream.get("magnet")
+    # YouTube results carry a made-up file name ("<searched title> (year).mp4");
+    # only the video's own title says what it is.
+    youtube = bool(stream.get("is_youtube") or stream.get("ytId")
+                   or re.search(r"(?:youtube\.com|youtu\.be|googlevideo\.com)", str(url or ""), re.I))
+    for value in (get_stream_url_filename(url), hints.get("filename"), hints.get("videoFilename"),
+                  None if youtube else stream.get("filename")):
+        if isinstance(value, str) and value.strip() and not is_opaque_identifier(value) and value not in files:
+            files.append(value)
+    for key in ("stream_title", "title", "description", "name"):
+        value = stream.get(key)
+        if isinstance(value, str) and value.strip() and value not in labels:
+            labels.append(value)
+    return files, labels
+
+
 def classify_movie_stream(stream, target_title, expected_year=None, strict=False):
-    """(verdict, proof) for one movie stream.
+    """(verdict, proof) for one movie stream, by the rule in title_match:
 
-    verdict is MATCH_MISMATCH or MATCH_UNKNOWN. proof is True when a file name
-    or the year shows the other film; mirrors of such a file are dropped too.
+    a release name names this film when its release title (the words before
+    the first year/quality/source tag, or one of its alternative names: "Начало
+    / Inception (2010)", "Incepcja - Inception") equals the film's title. File
+    names decide when one is conclusive; display labels only otherwise.
 
-    1. Evidence: the year, file names and release title lines
-       (_movie_mismatch_source).
-    2. strict (raw addon/plugin results, as they arrive): direct links not
-       found by IMDb/TMDB ID must also name the title in their release text
-       (strict_stream_title_mismatch), so title-search guesses that do not
-       say which film they are stay out. Rebuilt stream entries are judged
-       on evidence only; the strict pass has already run on their raw form.
+    verdict is MATCH_MISMATCH or MATCH_UNKNOWN. proof is True when a file
+    name shows the other film (mirrors of that file are dropped too).
+    strict (raw addon/plugin results, as they arrive): direct links not found
+    by IMDb/TMDB ID must name the film somewhere, so title-search guesses
+    that do not say which film they are stay out.
     """
     if not isinstance(stream, dict) or not target_title:
         return MATCH_UNKNOWN, False
-    source = _movie_mismatch_source(stream, target_title, expected_year)
-    if source:
-        return MATCH_MISMATCH, source in ("file", "year")
-    if strict and strict_stream_title_mismatch(stream, target_title) == MATCH_MISMATCH:
+    from . import title_match
+    files, labels = stream_names(stream)
+    addon_names = stream.get("addon_names") or []
+    if isinstance(addon_names, str):
+        addon_names = [addon_names]
+    providers = [p for p in (stream.get("addon_name"), *addon_names) if isinstance(p, str)]
+    if isinstance(stream.get("name"), str):
+        # Stremio streams use `name` for "Provider quality" ("Torrentio 1080p").
+        providers.append(stream["name"])
+    verdict, from_file = title_match.judge_stream(files, labels, target_title, expected_year, providers)
+    if verdict == title_match.OTHER:
+        return MATCH_MISMATCH, from_file
+    if (strict and verdict != title_match.MATCH and not is_torrent_stream(stream)
+            and not stream.get("id_lookup")):
         return MATCH_MISMATCH, False
     return MATCH_UNKNOWN, False
 

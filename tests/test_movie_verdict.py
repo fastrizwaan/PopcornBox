@@ -21,19 +21,22 @@ def _direct(title, url="https://cdn.example/a1b2c3d4e5f60718.mp4", size="864.97 
 class TestVerdict(unittest.TestCase):
     def test_judged_once_and_cached_per_title_year_and_mode(self):
         s = _direct("Rizwan (2020) 1080p WEB-DL")
-        with patch.object(sm, "_movie_mismatch_source", wraps=sm._movie_mismatch_source) as judge:
+        from src import title_match
+        with patch.object(title_match, "judge_stream", wraps=title_match.judge_stream) as judge:
             for _ in range(3):
                 self.assertEqual(sm.movie_stream_verdict(s, "Rizwan", "2020"), sm.MATCH_UNKNOWN)
             self.assertEqual(judge.call_count, 1)
             sm.movie_stream_verdict(s, "Rizwan", "2019")  # another year: judged again
             self.assertEqual(judge.call_count, 2)
 
-    def test_wrong_year_is_proof(self):
-        s = _direct("Love (2008) 1080p")
-        self.assertEqual(sm.classify_movie_stream(s, "Love", "2015"), (sm.MATCH_MISMATCH, True))
+    def test_wrong_year_is_proof_only_in_a_file_name(self):
+        in_file = _direct("Love 1080p", url="https://cdn.example/Love.2008.1080p.BluRay.mkv")
+        self.assertEqual(sm.classify_movie_stream(in_file, "Love", "2015"), (sm.MATCH_MISMATCH, True))
+        in_label = _direct("Love (2008) 1080p")
+        self.assertEqual(sm.classify_movie_stream(in_label, "Love", "2015"), (sm.MATCH_MISMATCH, False))
 
     def test_strict_mode_needs_the_title_for_title_searched_direct_links(self):
-        label_only = _direct("HubCloud - Instant [1080p] • Some Other Film")
+        label_only = _direct("HubCloud - Instant [1080p]")
         self.assertEqual(sm.movie_stream_verdict(dict(label_only), "Rizwan", None, strict=True), sm.MATCH_MISMATCH)
         # Found by IMDb/TMDB ID: the ID proves the film, labels need not name it.
         by_id = dict(label_only, id_lookup=True)
@@ -62,6 +65,56 @@ class TestVerdict(unittest.TestCase):
                          sm.MATCH_MISMATCH)
         self.assertEqual(sm.match_stream_to_movie(_direct("Love (2015) 1080p"), target_title="Love"),
                          sm.MATCH_UNKNOWN)
+
+
+class TestTitleRule(unittest.TestCase):
+    """The release-name rule (src/title_match.py) on real names from stream
+    searches: correct films the old matcher rejected, and other films."""
+
+    def check(self, title, year, good, bad):
+        from src import title_match as tm
+        for name in good:
+            self.assertEqual(tm.judge_name(name, title, year), tm.MATCH, name)
+        for name in bad:
+            self.assertEqual(tm.judge_name(name, title, year), tm.OTHER, name)
+
+    def test_numbers_and_short_titles(self):
+        self.check("1917", 2019, ["1917.2019.iTA-ENG.Bluray.1080p.x264-CYBER.mkv", "1917 / 1917 (2019) BDRip 1080p",
+                                  "🎬 1917 - (2019)"],
+                   ["[VIDEO] Sega Dreamcast - 1917 (1998) [CD]"])
+        self.check("RRR", 2022, ["RRR (2022)Malayalam 1080p HD AVC", "RRR (Rise Roar Revolt) (2022) 720p",
+                                 "RRR. Рядом ревёт революция / RRR / Rise Roar Revolt (2022) BDRip 720p"], [])
+        self.check("Blade Runner 2049", 2017, ["Blade Runner 2049 (2017) 2160p UHD BluRay"],
+                   ["Blade Runner 2049 BTS interviews.mp4", "Blade Runner (1982) 1080p BluRay"])
+
+    def test_alternative_names_and_spellings(self):
+        self.check("Inception", 2010, ["Начало / Inception (2010) BDRip 1080p", "Incepcja - Inception *2010* [720p]",
+                                       "Inception [iTunes 1080p]"], ["Origen (2010) [BluRay 720p]"])
+        self.check("Deadpool & Wolverine", 2024, ["Deadpool and Wolverine (2024) 1080p", "Deadpool Wolverine (2024) 720p WEBRip"],
+                   ["Deadpool 2 (2018) 1080p BluRay"])
+        self.check("Dune: Part Two", 2024, ["Dune - Part Two - Dune - Parte due (2024) 1080p", "Dune.Part.Two.2024.1080p.WEB-DL"],
+                   ["Dune (2021) 1080p BluRay"])
+        self.check("The Matrix", 1999, ["thematrix.mkv", "The.Matrix.1999.1080p.BluRay.x265.mkv"],
+                   ["The Matrix Reloaded (2003) 1080p", "The Matrix Trilogy (1999-2003) 1080p BluRay",
+                    "Interstellar [EXTRAS ONLY] 2014 1080p"])
+
+    def test_sequels_collections_and_other_films(self):
+        self.check("Iron Man", 2008, ["Iron Man 1 (2008) 720p BRRip", "Iron.Man.2008.1080p.BluRay.x264"],
+                   ["Iron Man 2 (2010) 1080p BluRay", "Iron Man Collection 720p", "Homem de Ferro 2008 [1080p]"])
+        self.check("Family", 2023, ["Family (2023) 1080p WEB-DL"], ["Modern Family S01E01 1080p WEB-DL"])
+        self.check("Rizwan", 2020, ["Rizwan 2020 WebRip 1080p Hindi DD 2.0 x264 ESub.mkv"],
+                   ["Download Three Thousand Years of Longing (2022) WEB-DL English 720p -moviesdrives.com.mkv"])
+
+    def test_youtube_made_up_file_name_is_not_evidence(self):
+        video = {"url": "https://www.youtube.com/watch?v=PuhuMyd0P1M", "filename": "Rizwan (2020).mp4",
+                 "stream_title": "YouTube [1080p] - YouTube • Latest Tamil Movies • 2:03:46 • Police Thriller",
+                 "is_http": True, "addon_name": "YouTube", "addon_names": ["YouTube"]}
+        self.assertEqual(sm.classify_movie_stream(video, "Rizwan", "2020")[0], sm.MATCH_MISMATCH)
+
+    def test_labels_without_a_film_name_say_nothing(self):
+        from src import title_match as tm
+        for label in ("1080p | WEB | 2.85 GB | 👤 17", "HubCloud - Instant [1080p]", "YouTube • Netplex • 2:45:17"):
+            self.assertEqual(tm.judge_name(label, "Jawan", 2023), tm.UNKNOWN, label)
 
 
 if __name__ == "__main__":
