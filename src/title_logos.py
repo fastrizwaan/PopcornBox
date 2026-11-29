@@ -205,6 +205,14 @@ class _LogoPicture(Gtk.Picture):
         self.set_content_fit(Gtk.ContentFit.CONTAIN)
         self.set_can_shrink(True)
 
+    def set_max(self, max_w, max_h):
+        """Change the box the artwork is fitted into (the Home banner grows
+        its title with the window)."""
+        new = (max(1, int(max_w)), max(1, int(max_h)))
+        if new != self._max:
+            self._max = new
+            self.queue_resize()
+
     def fitted_size(self):
         paintable = self.get_paintable()
         if paintable is None:

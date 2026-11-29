@@ -1,0 +1,151 @@
+# hero_details.py
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Extra facts for the Home hero banner: runtime, age rating, release status,
+IMDb rating and language.
+
+Catalog rows only carry the basics (type, year, TMDB rating, genres), so the
+rest is looked up per banner title: one TMDB details request (runtime,
+status, certification, IMDb id) and, for the IMDb rating, the title's
+Cinemeta entry. Both go through api._get_cached_request, which keeps the
+responses on disk, so later launches fill the banner straight from cache.
+"""
+
+import re
+import threading
+
+from gi.repository import GLib
+
+# Preferred region for the age rating: what the banner shows first.
+CERT_COUNTRIES = ("US", "GB")
+DETAILS_CACHE_HOURS = 24 * 7
+
+_memo = {}
+_memo_lock = threading.Lock()
+
+
+def format_runtime(minutes):
+    """109 -> '1h 49m', 45 -> '45m', 120 -> '2h'."""
+    try:
+        minutes = int(minutes)
+    except (TypeError, ValueError):
+        return ""
+    if minutes <= 0:
+        return ""
+    h, m = divmod(minutes, 60)
+    if not h:
+        return f"{m}m"
+    return f"{h}h {m}m" if m else f"{h}h"
+
+
+def pick_certification(data, c_type):
+    """US (else GB, else any) age rating from a TMDB details response."""
+    by_country = {}
+    if c_type == "tv":
+        for r in (data.get("content_ratings") or {}).get("results") or []:
+            if isinstance(r, dict) and r.get("rating"):
+                by_country.setdefault(r.get("iso_3166_1"), str(r["rating"]).strip())
+    else:
+        for r in (data.get("release_dates") or {}).get("results") or []:
+            if not isinstance(r, dict):
+                continue
+            for rd in r.get("release_dates") or []:
+                cert = str((rd or {}).get("certification") or "").strip()
+                if cert:
+                    by_country.setdefault(r.get("iso_3166_1"), cert)
+                    break
+    for country in CERT_COUNTRIES:
+        if by_country.get(country):
+            return by_country[country]
+    return next(iter(by_country.values()), "")
+
+
+def parse_tmdb_details(data, c_type):
+    """The banner's facts from a TMDB /movie or /tv response."""
+    if not isinstance(data, dict):
+        return {}
+    runtime = data.get("runtime")
+    if not runtime and data.get("episode_run_time"):
+        runtime = (data.get("episode_run_time") or [None])[0]
+    out = {
+        "runtime": format_runtime(runtime),
+        "certification": pick_certification(data, c_type),
+        "status": str(data.get("status") or "").strip(),
+        "imdb_id": (data.get("external_ids") or {}).get("imdb_id") or data.get("imdb_id") or "",
+        "language": str(data.get("original_language") or "").strip(),
+    }
+    if c_type == "tv" and data.get("number_of_seasons"):
+        n = int(data["number_of_seasons"])
+        out["seasons"] = f"{n} Season" + ("" if n == 1 else "s")
+    return {k: v for k, v in out.items() if v}
+
+
+def _tmdb_ref(item):
+    """(tmdb id, 'movie'|'tv') for a catalog item, when it names one."""
+    media = str(item.get("type") or item.get("media_type") or "movie").lower()
+    c_type = "tv" if media in ("series", "tv", "anime", "tvshow") else "movie"
+    for key in ("id", "tmdb_id", "raw_id"):
+        value = str(item.get(key) or "")
+        m = re.match(r"^(?:tmdb:)?(\d+)$", value)
+        if m:
+            return m.group(1), c_type
+    return None, c_type
+
+
+def fetch(item):
+    """Blocking (worker thread). The banner facts for ``item``; {} if none."""
+    from . import api, tmdb_helper
+    key = str(item.get("id") or item.get("imdb_id") or item.get("title") or "")
+    with _memo_lock:
+        if key in _memo:
+            return dict(_memo[key])
+    facts = {}
+    tmdb_id, c_type = _tmdb_ref(item)
+    imdb_id = str(item.get("imdb_id") or "")
+    if not tmdb_id and str(item.get("id") or "").startswith("tt"):
+        imdb_id = str(item["id"]).split(":")[0]
+        try:
+            tmdb_id = tmdb_helper.resolve_to_tmdb_id(imdb_id, "series" if c_type == "tv" else "movie",
+                                                     item.get("title") or item.get("name"), year=item.get("year"))
+        except Exception:
+            tmdb_id = None
+    api_key = tmdb_helper.get_tmdb_api_key()
+    if tmdb_id and api_key:
+        url = (f"https://api.themoviedb.org/3/{c_type}/{tmdb_id}?api_key={api_key}"
+               "&append_to_response=external_ids,release_dates,content_ratings")
+        try:
+            facts.update(parse_tmdb_details(api._get_cached_request(url, max_age_hours=DETAILS_CACHE_HOURS,
+                                                                     timeout=5.0), c_type))
+        except Exception:
+            pass
+    imdb_id = facts.get("imdb_id") or imdb_id
+    rating = str(item.get("imdbRating") or "").strip()
+    if not rating and imdb_id.startswith("tt"):
+        kind = "series" if c_type == "tv" else "movie"
+        try:
+            res = api._get_cached_request(f"https://v3-cinemeta.strem.io/meta/{kind}/{imdb_id}.json",
+                                          max_age_hours=DETAILS_CACHE_HOURS, timeout=5.0)
+            rating = str(((res or {}).get("meta") or {}).get("imdbRating") or "").strip()
+        except Exception:
+            rating = ""
+    if rating:
+        facts["imdb_rating"] = rating
+    with _memo_lock:
+        _memo[key] = dict(facts)
+    return facts
+
+
+def fetch_all_async(items, on_ready):
+    """fetch() each item in turn on one worker thread; on_ready(item, facts)
+    runs on the main loop as each one arrives."""
+    from . import database
+    if database._is_testing():
+        return  # no network lookups from unit tests
+
+    def worker():
+        for item in items:
+            facts = fetch(item)
+            if facts:
+                GLib.idle_add(lambda it=item, f=facts: on_ready(it, f) and False)
+
+    threading.Thread(target=worker, daemon=True, name="HeroDetails").start()

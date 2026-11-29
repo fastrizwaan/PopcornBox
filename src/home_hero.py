@@ -28,6 +28,23 @@ HERO_HEIGHT = 360
 # Largest box the title artwork is fitted into (keeps its aspect ratio).
 HERO_LOGO_MAX = (380, 120)
 
+# The text block grows with the banner: (minimum banner height, CSS class,
+# title artwork box, line spacing, description width in characters).
+HERO_SIZES = (
+    (0, "", HERO_LOGO_MAX, 10, 70),
+    (480, "size-l", (470, 150), 13, 76),
+    (620, "size-xl", (560, 180), 16, 82),
+)
+
+
+def hero_size_for(height):
+    """The HERO_SIZES entry for a banner ``height`` pixels tall."""
+    chosen = HERO_SIZES[0]
+    for entry in HERO_SIZES:
+        if height >= entry[0]:
+            chosen = entry
+    return chosen
+
 _TMDB_SIZE_RE = re.compile(r"(image\.tmdb\.org/t/p/)w\d+/")
 
 
@@ -67,6 +84,99 @@ def _meta_line(item):
     return "  •  ".join(parts)
 
 
+def hero_meta(item, facts=None):
+    """What the banner's two fact lines show, from the catalog item plus the
+    looked-up ``facts`` (hero_details.fetch):
+
+    line 1: Movie • Horror • 1h 49m • 2026
+    line 2: [R | RELEASED] • IMDb 7.8 • EN
+    """
+    facts = facts or {}
+    media = str(item.get("type") or item.get("media_type") or "movie").lower()
+    kind = _("Series") if media in ("series", "tv", "tvshow") else (_("Anime") if media == "anime" else _("Movie"))
+    genres = [g for g in (item.get("genres") or []) if isinstance(g, str) and g.strip()]
+    year = str(item.get("year") or item.get("releaseInfo") or "").strip()[:4]
+    length = facts.get("seasons") if media in ("series", "tv", "tvshow", "anime") else facts.get("runtime")
+    line1 = [p for p in (kind, genres[0] if genres else "", length or facts.get("runtime"), year) if p]
+
+    rating_source, rating_value = "", ""
+    if facts.get("imdb_rating"):
+        rating_source, rating_value = "IMDb", str(facts["imdb_rating"])
+    else:
+        try:
+            tmdb = float(item.get("rating") or item.get("vote_average") or 0)
+        except (TypeError, ValueError):
+            tmdb = 0.0
+        if tmdb > 0:
+            rating_source, rating_value = "TMDB", f"{tmdb:.1f}"
+    language = str(facts.get("language") or item.get("original_language") or "").strip().upper()
+    return {
+        "line1": line1,
+        "certification": str(facts.get("certification") or item.get("certification") or "").strip(),
+        "status": str(facts.get("status") or "").strip().upper(),
+        "rating_source": rating_source,
+        "rating_value": rating_value,
+        "language": language if 0 < len(language) <= 3 else "",
+    }
+
+
+def _dot():
+    dot = Gtk.Label(label="•")
+    dot.add_css_class("home-hero-dot-sep")
+    return dot
+
+
+class _HeroFacts(Gtk.Box):
+    """The banner's two fact lines; refilled when the details arrive."""
+
+    def __init__(self, item):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self._item = item
+        self.update({})
+
+    def update(self, facts):
+        while (child := self.get_first_child()) is not None:
+            self.remove(child)
+        meta = hero_meta(self._item, facts)
+        if meta["line1"]:
+            line1 = Gtk.Label(label="  •  ".join(meta["line1"]), xalign=0)
+            line1.add_css_class("home-hero-meta")
+            self.append(line1)
+        row = Gtk.Box(spacing=8)
+        pieces = []
+        if meta["certification"] or meta["status"]:
+            badge = Gtk.Box(spacing=0, valign=Gtk.Align.CENTER)
+            badge.add_css_class("home-hero-cert")
+            for i, text in enumerate(t for t in (meta["certification"], meta["status"]) if t):
+                if i:
+                    sep = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
+                    badge.append(sep)
+                lbl = Gtk.Label(label=text)
+                lbl.add_css_class("home-hero-cert-text")
+                badge.append(lbl)
+            pieces.append(badge)
+        if meta["rating_value"]:
+            rating = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
+            src = Gtk.Label(label=meta["rating_source"])
+            src.add_css_class("home-hero-rating-src")
+            src.add_css_class("imdb" if meta["rating_source"] == "IMDb" else "tmdb")
+            val = Gtk.Label(label=meta["rating_value"])
+            val.add_css_class("home-hero-rating-value")
+            rating.append(src)
+            rating.append(val)
+            pieces.append(rating)
+        if meta["language"]:
+            lang = Gtk.Label(label=meta["language"])
+            lang.add_css_class("home-hero-meta")
+            pieces.append(lang)
+        for i, piece in enumerate(pieces):
+            if i:
+                row.append(_dot())
+            row.append(piece)
+        if pieces:
+            self.append(row)
+
+
 class HomeHero(Gtk.Overlay):
     """Rotating featured-title banner. ``on_open(item, auto_play=False)``
     opens a title's details page (and starts playback with ``auto_play``)."""
@@ -77,6 +187,12 @@ class HomeHero(Gtk.Overlay):
         # the scrim and the text (window_backdrop.hero_fade).
         self._bottom_fade = bottom_fade
         self._items = list(items)
+        # Runtime, age rating, IMDb rating...: looked up per title after the
+        # banner is built (hero_details), filled in as they arrive.
+        self._facts_widgets = {}
+        # Per slide: (info box, title artwork, description) to resize.
+        self._scalables = []
+        self._size = HERO_SIZES[0]
         self._on_open = on_open
         self._index = 0
         self._timer_id = 0
@@ -110,6 +226,8 @@ class HomeHero(Gtk.Overlay):
         for i, item in enumerate(self._items):
             self._stack.add_named(self._build_slide(item), str(i))
         self.set_child(self._stack)
+        from . import hero_details
+        hero_details.fetch_all_async(self._items, self._on_facts)
 
         if len(self._items) > 1:
             self.add_overlay(self._build_nav_button("go-previous-symbolic", Gtk.Align.START, -1))
@@ -128,10 +246,33 @@ class HomeHero(Gtk.Overlay):
         self.connect("destroy", lambda *_a: self._stop_timer())
         self._show(0, animate=False)
 
+    def _on_facts(self, item, facts):
+        for widget in self._facts_widgets.get(id(item), []):
+            widget.update(facts)
+
     def set_hero_height(self, height):
-        """Resize the banner (Home fits it to the window)."""
+        """Resize the banner (Home fits it to the window). The title, facts
+        and description grow with it, so a tall banner is not left with a
+        small text block crammed into its corner."""
         if self.get_size_request()[1] != height:
             self.set_size_request(-1, height)
+        self._apply_size(hero_size_for(height))
+
+    def _apply_size(self, size):
+        if size is self._size:
+            return
+        for entry in HERO_SIZES:
+            if entry[1]:
+                self.remove_css_class(entry[1])
+        if size[1]:
+            self.add_css_class(size[1])
+        self._size = size
+        for info, logo, desc in self._scalables:
+            info.set_spacing(size[3])
+            if logo is not None:
+                logo.set_max(*size[2])
+            if desc is not None:
+                desc.set_max_width_chars(size[4])
 
     # --- building -------------------------------------------------------------
 
@@ -156,7 +297,8 @@ class HomeHero(Gtk.Overlay):
             if fade is not None:
                 slide.add_overlay(fade)
 
-        info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self._size[3])
+        logo = desc = None
         info.add_css_class("home-hero-info")
         info.set_halign(Gtk.Align.START)
         info.set_valign(Gtk.Align.END)
@@ -171,18 +313,17 @@ class HomeHero(Gtk.Overlay):
         if app_prefs.get("poster_title_image"):
             # Title artwork replaces the name; the name shows only if none exists.
             title.set_visible(False)
-            logo = make_logo_picture(*HERO_LOGO_MAX)
+            logo = make_logo_picture(*self._size[2])
             logo.add_css_class("home-hero-logo")
             logo.set_alternative_text(title_text)
             info.append(logo)
-            load_title_logo(item, logo, *HERO_LOGO_MAX, on_missing=lambda t=title: t.set_visible(True))
+            # Decoded for the largest size, so growing the banner stays sharp.
+            load_title_logo(item, logo, *HERO_SIZES[-1][2], on_missing=lambda t=title: t.set_visible(True))
         info.append(title)
 
-        meta = _meta_line(item)
-        if meta:
-            meta_label = Gtk.Label(label=meta, xalign=0)
-            meta_label.add_css_class("home-hero-meta")
-            info.append(meta_label)
+        facts = _HeroFacts(item)
+        self._facts_widgets.setdefault(id(item), []).append(facts)
+        info.append(facts)
 
         overview = (item.get("description") or item.get("overview") or "").strip()
         if overview:
@@ -191,7 +332,7 @@ class HomeHero(Gtk.Overlay):
             desc.set_wrap(True)
             desc.set_lines(3)
             desc.set_ellipsize(Pango.EllipsizeMode.END)
-            desc.set_max_width_chars(70)
+            desc.set_max_width_chars(self._size[4])
             info.append(desc)
 
         buttons = Gtk.Box(spacing=10)
@@ -213,6 +354,7 @@ class HomeHero(Gtk.Overlay):
         info.append(buttons)
 
         slide.add_overlay(info)
+        self._scalables.append((info, logo, desc))
         return slide
 
     def _build_nav_button(self, icon, halign, step):

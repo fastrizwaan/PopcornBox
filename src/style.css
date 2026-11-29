@@ -1389,10 +1389,68 @@ button.entry-filter-btn {
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
 }
+/* Second fact line: [R | RELEASED] • IMDb 7.8 • EN (home_hero._HeroFacts) */
+.home-hero-cert {
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 4px;
+  padding: 1px 0;
+}
+.home-hero-cert separator {
+  background-color: rgba(255, 255, 255, 0.75);
+  min-width: 1px;
+  margin: 3px 0;
+}
+.home-hero-cert-text {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: white;
+  padding: 0 7px;
+}
+.home-hero-rating-src {
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 3px;
+  padding: 0 4px;
+  color: black;
+}
+.home-hero-rating-src.imdb {
+  background-color: #f5c518;
+}
+.home-hero-rating-src.tmdb {
+  background-color: #01b4e4;
+}
+.home-hero-rating-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f5c518;
+}
+.home-hero-dot-sep {
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+}
 .home-hero-overview {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.78);
 }
+/* Larger banners (home_hero.HERO_SIZES) get a larger text block. */
+.home-hero.size-l .home-hero-info { margin: 0 0 30px 48px; }
+.home-hero.size-l .home-hero-title { font-size: 40px; }
+.home-hero.size-l .home-hero-meta,
+.home-hero.size-l .home-hero-rating-value { font-size: 16px; }
+.home-hero.size-l .home-hero-cert-text { font-size: 13px; }
+.home-hero.size-l .home-hero-rating-src { font-size: 12px; }
+.home-hero.size-l .home-hero-overview { font-size: 15px; }
+.home-hero.size-xl .home-hero-info { margin: 0 0 36px 56px; }
+.home-hero.size-xl .home-hero-title { font-size: 46px; }
+.home-hero.size-xl .home-hero-meta,
+.home-hero.size-xl .home-hero-rating-value { font-size: 18px; }
+.home-hero.size-xl .home-hero-cert-text { font-size: 14px; padding: 1px 8px; }
+.home-hero.size-xl .home-hero-rating-src { font-size: 13px; padding: 1px 5px; }
+.home-hero.size-xl .home-hero-overview { font-size: 16.5px; line-height: 1.35; }
+.home-hero.size-xl button.home-hero-play,
+.home-hero.size-xl button.home-hero-details { font-size: 16px; padding: 10px 24px; }
+
 button.home-hero-play {
   background-color: #ffffff;
   color: #111111;
