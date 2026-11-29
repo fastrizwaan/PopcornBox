@@ -2269,7 +2269,9 @@ class DiscoverFeedMixin:
         picks = pick_hero_items(items)
         if not picks:
             return
-        hero = HomeHero(picks, self._on_movie_clicked)
+        from . import window_backdrop
+        hero = HomeHero(picks, self._on_movie_clicked,
+                        bottom_fade=lambda: window_backdrop.hero_fade(self))
         target_box.prepend(hero)
         target_box._home_hero = hero
         # The banner starts right under the header bar, without the feed's top gap.

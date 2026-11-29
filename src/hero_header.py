@@ -103,8 +103,6 @@ def install(win):
     slice_.set_visible(False)
     overlay.add_overlay(slice_)
     win._library_topbar_slice = slice_
-    if hasattr(win, "_backdrop_slices"):
-        win._backdrop_slices.append(slice_)
 
     # Wheel/touchpad scrolling over the floating bar still scrolls the feed.
     scroll = Gtk.EventControllerScroll.new(Gtk.EventControllerScrollFlags.VERTICAL)

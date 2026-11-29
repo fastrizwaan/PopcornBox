@@ -1543,6 +1543,13 @@ button.pt-card-fav-btn:hover {
     linear-gradient(0deg, @window_bg_color 0%, rgba(0, 0, 0, 0) 32%),
     linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.45) 40%, rgba(0, 0, 0, 0) 75%);
 }
+/* Over the blurred window backdrop the bottom fade is window_backdrop's
+   hero fade instead (it dissolves into the backdrop itself, no seam). */
+.window-backdrop-host.has-backdrop .home-hero.full-bleed .home-hero-scrim {
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0px, rgba(0, 0, 0, 0.18) 90px, rgba(0, 0, 0, 0) 160px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.45) 40%, rgba(0, 0, 0, 0) 75%);
+}
 
 /* Blurred artwork behind plain pages (window_backdrop.py): a tiny image
    stretched over the window, dimmed so it reads as an atmosphere and never

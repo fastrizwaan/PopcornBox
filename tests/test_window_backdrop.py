@@ -61,5 +61,41 @@ class TestPickUrl(unittest.TestCase):
         self.assertIsNone(wb.pick_url({}, "movies", [], rng))
 
 
+class TestHeroFade(unittest.TestCase):
+    def test_fade_is_eased_from_clear_to_opaque(self):
+        alphas = wb.fade_alphas()
+        self.assertEqual(alphas[0], (0.0, 0.0))
+        self.assertEqual(alphas[-1], (1.0, 1.0))
+        values = [a for _o, a in alphas]
+        self.assertEqual(values, sorted(values))
+        # Eased: gentle at both ends, so neither edge of the fade shows.
+        self.assertLess(values[1], alphas[1][0])
+        self.assertGreater(values[-2], alphas[-2][0])
+        self.assertEqual(len(wb.fade_stops()), len(alphas))
+
+    def test_hero_slides_get_the_fade_between_scrim_and_text(self):
+        from src.home_hero import HomeHero
+        win = _Win()
+        made = []
+
+        def factory():
+            made.append(wb.hero_fade(win))
+            return made[-1]
+
+        items = [{"id": f"tt{i}", "name": f"T{i}", "background": f"https://x/{i}.jpg"} for i in range(2)]
+        hero = HomeHero(items, lambda *_a, **_k: None, bottom_fade=factory)
+        self.assertEqual(len(made), 2)
+        slide = hero._stack.get_visible_child()
+        kids = []
+        c = slide.get_first_child()
+        while c is not None:
+            kids.append(c)
+            c = c.get_next_sibling()
+        idx = kids.index(next(k for k in kids if isinstance(k, wb.BackdropSlice)))
+        self.assertTrue(kids[idx - 1].has_css_class("home-hero-scrim"))
+        self.assertTrue(kids[idx + 1].has_css_class("home-hero-info"))
+        hero._stop_timer()
+
+
 if __name__ == "__main__":
     unittest.main()

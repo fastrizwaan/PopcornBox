@@ -71,8 +71,11 @@ class HomeHero(Gtk.Overlay):
     """Rotating featured-title banner. ``on_open(item, auto_play=False)``
     opens a title's details page (and starts playback with ``auto_play``)."""
 
-    def __init__(self, items, on_open):
+    def __init__(self, items, on_open, bottom_fade=None):
         super().__init__()
+        # Optional factory for a widget laid over each slide's bottom, between
+        # the scrim and the text (window_backdrop.hero_fade).
+        self._bottom_fade = bottom_fade
         self._items = list(items)
         self._on_open = on_open
         self._index = 0
@@ -148,6 +151,10 @@ class HomeHero(Gtk.Overlay):
         scrim.add_css_class("home-hero-scrim")
         scrim.set_can_target(False)
         slide.add_overlay(scrim)
+        if callable(self._bottom_fade):
+            fade = self._bottom_fade()
+            if fade is not None:
+                slide.add_overlay(fade)
 
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         info.add_css_class("home-hero-info")
