@@ -303,6 +303,7 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
     if not all_streams:
         return []
     valid_streams = []
+    wrong_movie = []  # rejected as a different film; their mirrors go too
     seen_keys = {}  # {dedup_key: index in valid_streams} for O(1) duplicate lookup
     # An adult-marked stream for a non-adult title is a wrong match, never shown.
     # Exceptions: the title itself is adult, or the stream comes from the catalog
@@ -342,6 +343,17 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
 
         is_external = bool(s.get("is_external") or (external_url and not raw_stream_url))
         stream_url = raw_stream_url or external_url
+
+        # A link wrapped in another app's local streaming-server proxy: play
+        # the destination directly with its headers.
+        unwrapped = unwrap_stremio_proxy_url(stream_url)
+        if unwrapped:
+            stream_url, wrapped_headers = unwrapped
+            s = dict(s)
+            s["url"] = stream_url
+            s["headers"] = {**wrapped_headers, **(s.get("headers") if isinstance(s.get("headers"), dict) else {})}
+            if raw_stream_url:
+                raw_stream_url = stream_url
 
         # Stream URLs from addons and scrapers are untrusted. Keep local file
         # URIs and relative paths out of libmpv; local media is opened through
@@ -589,6 +601,7 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
                 movie_match = match_stream_to_movie(stream_entry, target_title=title, expected_year=expected_year)
                 if movie_match == MATCH_MISMATCH:
                     seen_keys[dedup_key] = None
+                    wrong_movie.append(stream_entry)
                     continue
             stream_entry["ep_match"] = MATCH_UNKNOWN
         stream_entry["title_match"] = bool(title and stream_full_title_match(stream_entry, title))
@@ -667,6 +680,9 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
     # Marked on the stream itself so the details page keeps this order when it re-sorts.
     for entry in valid_streams:
         entry["from_opened_catalog"] = bool(preferred_provider and stream_matches_provider(entry, preferred_provider))
+    if wrong_movie:
+        from .stream_matching import drop_same_file_siblings
+        valid_streams = drop_same_file_siblings(valid_streams, wrong_movie)
     valid_streams.sort(key=_rank_key, reverse=True)
     return valid_streams
 
@@ -858,6 +874,36 @@ def find_best_matching_stream(target_stream, candidate_streams, preferred_provid
 
 
 DEFAULT_BROWSER_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+
+
+_STREMIO_PROXY_RE = re.compile(
+    r"^https?://(?:127\.0\.0\.1|localhost|\[::1\]):\d+/proxy/(?P<params>[^/?#]+)(?P<rest>/.*)?$", re.I)
+
+
+def unwrap_stremio_proxy_url(url):
+    """(real URL, headers) for a link wrapped in a Stremio-style streaming
+    server's proxy, or None.
+
+    Such links look like
+    http://127.0.0.1:11470/proxy/d=https%3A%2F%2Fcdn.host&h=Referer%3Ahttps%3A%2F%2Fsite%2F/path/file.mp4?sign=...
+    and only work while that other app's server runs. PopcornBox sends
+    request headers itself, so it plays the destination directly."""
+    if not isinstance(url, str):
+        return None
+    m = _STREMIO_PROXY_RE.match(url.strip())
+    if not m:
+        return None
+    dest, headers = "", {}
+    for key, value in urllib.parse.parse_qsl(m.group("params"), keep_blank_values=True):
+        if key == "d":
+            dest = value
+        elif key == "h" and ":" in value:
+            name, val = value.split(":", 1)
+            if name.strip():
+                headers[name.strip()] = val.strip()
+    if not dest.lower().startswith(("http://", "https://")):
+        return None
+    return dest.rstrip("/") + (m.group("rest") or ""), headers
 
 
 def extract_stream_headers(stream_entry, url=None):
