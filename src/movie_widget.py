@@ -452,7 +452,9 @@ def extract_image_url(m):
                 return url
     return ""
 
-def load_image_into_picture(url, picture_widget, width=None, height=None, on_error=None, is_priority=False, crop=True):
+def load_image_into_picture(url, picture_widget, width=None, height=None, on_error=None, is_priority=False, crop=True, upscale=True):
+    """``upscale=False`` (with ``crop=False``) only ever shrinks the image to
+    fit ``width`` x ``height``: art drawn at its own size stays crisp."""
     if not url or not isinstance(url, str): return
     url = url.strip()
     if url.startswith("//"):
@@ -474,7 +476,7 @@ def load_image_into_picture(url, picture_widget, width=None, height=None, on_err
             return
 
     # 1. Fast in-memory pixbuf cache check
-    mem_key = (url, width, height, crop)
+    mem_key = (url, width, height, crop) if upscale else (url, width, height, crop, "no-upscale")
     cached_pixbuf = _get_memory_cached_pixbuf(mem_key)
     if cached_pixbuf:
         GLib.idle_add(_apply_pixbuf, picture_widget, cached_pixbuf, url)
@@ -714,9 +716,10 @@ def load_image_into_picture(url, picture_widget, width=None, height=None, on_err
                                 pixbuf = pixbuf.scale_simple(width, height, GdkPixbuf.InterpType.BILINEAR)
                         else:
                             scale = min(width / orig_w, height / orig_h)
-                            new_w = max(1, int(orig_w * scale))
-                            new_h = max(1, int(orig_h * scale))
-                            pixbuf = pixbuf.scale_simple(new_w, new_h, GdkPixbuf.InterpType.BILINEAR)
+                            if upscale or scale < 1:
+                                new_w = max(1, int(orig_w * scale))
+                                new_h = max(1, int(orig_h * scale))
+                                pixbuf = pixbuf.scale_simple(new_w, new_h, GdkPixbuf.InterpType.HYPER)
                 elif width or height:
                     orig_w = pixbuf.get_width()
                     orig_h = pixbuf.get_height()

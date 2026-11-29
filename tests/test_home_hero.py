@@ -44,6 +44,18 @@ class TestPickHeroItems(unittest.TestCase):
         self.assertEqual(url, "https://image.tmdb.org/t/p/w1280/abc.jpg")
         self.assertEqual(home_hero.hero_backdrop_url({"poster": "https://x/p.jpg"}), "")
 
+    def test_logo_url_sized_for_decode_width(self):
+        from src import title_logos
+        url = "https://image.tmdb.org/t/p/w500/l.png"
+        self.assertEqual(title_logos.sized_logo_url(url, 360), url)
+        self.assertEqual(title_logos.sized_logo_url(url, 1120), "https://image.tmdb.org/t/p/original/l.png")
+        other = "https://images.metahub.space/logo/medium/tt1/img"
+        self.assertEqual(title_logos.sized_logo_url(other, 1120), other)
+
+    def test_metahub_backdrop_upgraded(self):
+        url = home_hero.hero_backdrop_url({"background": "https://images.metahub.space/background/medium/tt1/img"})
+        self.assertEqual(url, "https://images.metahub.space/background/large/tt1/img")
+
     def test_meta_line(self):
         line = home_hero._meta_line({"year": "2024", "rating": 7.46, "genres": ["Drama", "War", "History", "X"]})
         self.assertEqual(line, "2024  •  ★ 7.5  •  Drama, War, History")
