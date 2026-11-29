@@ -1,0 +1,250 @@
+# appearance.py
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Theme colour, AMOLED black and poster card style.
+
+The values live in ``app_prefs`` (page "appearance"). ``install()`` adds one
+CSS provider to the display, above ``style.css``, and rewrites it whenever one
+of those preferences changes, so open windows restyle immediately. Card sizes
+are read by the card widgets when they are built (``card_metrics()``).
+"""
+
+import re
+from gettext import gettext as _
+
+from . import app_prefs
+
+# (id, label, accent hex, foreground on the accent). "default" keeps the stock
+# look and "custom" uses appearance_custom_color, so neither has a fixed hex.
+THEMES = (
+    ("default", _("Default"), None, None),
+    ("custom", _("Custom"), None, None),
+    ("white", _("White"), "#F5F5F5", "#111111"),
+    ("crimson", _("Crimson"), "#E53935", "#FFFFFF"),
+    ("ocean", _("Ocean"), "#1E88E5", "#FFFFFF"),
+    ("violet", _("Violet"), "#8E24AA", "#FFFFFF"),
+    ("emerald", _("Emerald"), "#43A047", "#FFFFFF"),
+    ("amber", _("Amber"), "#FB8C00", "#FFFFFF"),
+    ("rose", _("Rose"), "#D81B60", "#FFFFFF"),
+)
+_THEME_BY_ID = {t[0]: t for t in THEMES}
+
+# Stock accent used by the default theme's swatch and as a Custom fallback.
+DEFAULT_ACCENT = "#3584E4"
+
+# (label, px). Balanced is the size cards always had.
+WIDTH_PRESETS = (
+    (_("Compact"), 104),
+    (_("Dense"), 112),
+    (_("Standard"), 120),
+    (_("Balanced"), 130),
+    (_("Comfort"), 140),
+    (_("Large"), 150),
+    (_("Extra Large"), 180),
+)
+RADIUS_PRESETS = (
+    (_("Sharp"), 0),
+    (_("Subtle"), 4),
+    (_("Classic"), 8),
+    (_("Rounded"), 12),
+    (_("Pill"), 16),
+)
+
+# Room under the poster for the title and the year/rating line.
+LABELS_HEIGHT = 45
+# Landscape cards are wider than portrait ones (same ratio as Nuvio).
+LANDSCAPE_WIDTH_SCALE = 180 / 110
+
+APPEARANCE_KEYS = (
+    "appearance_theme",
+    "appearance_custom_color",
+    "appearance_amoled",
+    "poster_card_radius",
+    "poster_depth_effect",
+)
+CARD_LAYOUT_KEYS = (
+    "poster_card_width",
+    "poster_landscape",
+    "continue_watching_landscape",
+    "poster_hide_labels",
+)
+
+_HEX_RE = re.compile(r"^#?([0-9A-Fa-f]{6})$")
+
+
+def normalize_hex(value):
+    """``#RRGGBB`` (upper case) for a 6-digit hex colour, else ``None``."""
+    m = _HEX_RE.match(str(value or "").strip())
+    return f"#{m.group(1).upper()}" if m else None
+
+
+def _readable_fg(hex_color):
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    # Relative luminance with sRGB weights; light accents get dark text.
+    return "#111111" if (0.2126 * r + 0.7152 * g + 0.0722 * b) > 160 else "#FFFFFF"
+
+
+def accent():
+    """``(bg, fg)`` hex pair for the current theme, or ``None`` for the default."""
+    theme = app_prefs.get("appearance_theme")
+    if theme == "custom":
+        color = normalize_hex(app_prefs.get("appearance_custom_color")) or DEFAULT_ACCENT
+        return color, _readable_fg(color)
+    entry = _THEME_BY_ID.get(theme)
+    if not entry or entry[2] is None:
+        return None
+    return entry[2], entry[3]
+
+
+def swatch_color(theme_id):
+    """Colour drawn for a theme's swatch in Preferences."""
+    if theme_id == "custom":
+        return normalize_hex(app_prefs.get("appearance_custom_color")) or DEFAULT_ACCENT
+    if theme_id == "default":
+        return DEFAULT_ACCENT
+    return _THEME_BY_ID[theme_id][2]
+
+
+def card_metrics(landscape_ok=True, landscape=None):
+    """Sizes for a poster card.
+
+    Returns ``(card_width, poster_height, card_height, landscape, show_labels)``.
+    ``landscape_ok=False`` forces a portrait card; ``landscape`` overrides the
+    catalog setting (Continue Watching has its own, see ``cw_card_metrics``).
+    """
+    width = app_prefs.get("poster_card_width")
+    if landscape is None:
+        landscape = landscape_ok and app_prefs.get("poster_landscape")
+    if landscape:
+        width = int(round(width * LANDSCAPE_WIDTH_SCALE))
+        poster_h = int(round(width * 9 / 16))
+    else:
+        poster_h = int(round(width * 3 / 2))
+    show_labels = not app_prefs.get("poster_hide_labels")
+    card_h = poster_h + (LABELS_HEIGHT if show_labels else 0)
+    return width, poster_h, card_h, landscape, show_labels
+
+
+def section_spacing_css():
+    """Row and section-header spacing scaled to the card size.
+
+    At the default (Balanced, portrait, labels) this reproduces style.css;
+    smaller or wide cards get a shorter row and a tighter header instead of
+    the fixed 250px row and 16px gap that left holes between sections.
+    """
+    width, _poster_h, card_h, _landscape, _labels = card_metrics()
+    scale = max(0.7, min(1.0, app_prefs.get("poster_card_width") / 130))
+    title_px = round(18 * scale)
+    gap_px = round(16 * scale)
+    see_all_px = max(11, round(13 * scale))
+    cw_card_h = cw_card_metrics()[2]
+    return (
+        f".discover-row-scroll {{ min-height: {card_h + 10}px; }}\n"
+        # Continue Watching has its own card shape (landscape switch).
+        f".continue-watching-scroll .discover-row-scroll,"
+        f" .continue-watching-scroll.discover-row-scroll {{ min-height: {cw_card_h + 10}px; }}\n"
+        f".discover-section-header {{ margin-top: {gap_px}px; margin-bottom: {round(4 * scale)}px; }}\n"
+        ".discover-section-header:first-child,"
+        " .discover-section-header.first-section-header { margin-top: 0px; }\n"
+        f".discover-section-title {{ font-size: {title_px}px; }}\n"
+        f".discover-see-all-btn {{ font-size: {see_all_px}px;"
+        f" padding: {round(4 * scale)}px {round(10 * scale)}px; min-height: 0px; }}"
+    )
+
+
+def cw_card_metrics():
+    """``card_metrics`` for Continue Watching, which has its own landscape switch."""
+    return card_metrics(landscape=bool(app_prefs.get("continue_watching_landscape")))
+
+
+def build_css():
+    radius = int(app_prefs.get("poster_card_radius"))
+    parts = [
+        f".pt-card-poster, .pt-card-sheen {{ border-radius: {radius}px; }}",
+        f".home-hero {{ border-radius: {min(radius * 2, 24)}px; }}",
+        section_spacing_css(),
+    ]
+
+    if app_prefs.get("poster_depth_effect"):
+        parts.append(
+            ".pt-card-poster { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }\n"
+            ".pt-card-sheen {"
+            " border-top: 1px solid rgba(255, 255, 255, 0.30);"
+            " box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);"
+            " background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%,"
+            " rgba(255, 255, 255, 0.03) 35%, rgba(255, 255, 255, 0) 60%); }"
+        )
+
+    if app_prefs.get("appearance_amoled"):
+        parts.append(
+            "@define-color window_bg_color #000000;\n"
+            "@define-color headerbar_bg_color #000000;\n"
+            "@define-color dialog_bg_color #000000;\n"
+            "@define-color popover_bg_color #0A0A0A;\n"
+            ":root, window, dialog { --window-bg-color: #000000; --headerbar-bg-color: #000000;"
+            " --dialog-bg-color: #000000; --popover-bg-color: rgba(10, 10, 10, 0.98); }\n"
+            ".start-page { background: #000000; }"
+        )
+
+    pair = accent()
+    if pair:
+        bg, fg = pair
+        parts.append(f"""
+:root {{ --accent-bg-color: {bg}; --accent-fg-color: {fg}; --accent-color: {bg}; }}
+dialog:not(#playlist) {{ --accent-color: {bg}; }}
+.continue-progress-bar progress,
+progressbar.loading-line > trough > progress {{ background-color: {bg}; }}
+scale highlight {{ background-color: {bg}; }}
+.pt-card .continue-play-circle:hover,
+button.continue-play-btn:hover {{
+  background-color: rgb(from {bg} r g b / 0.55); color: {fg};
+}}
+.ep-card-row.selected,
+.stream-card-row.selected {{ background: rgb(from {bg} r g b / 0.16); }}
+button.local-nav-btn:checked,
+button.category-filter-btn:checked,
+button.person-filter-btn:checked {{ background: rgb(from {bg} r g b / 0.30); color: #ffffff; }}
+.discover-filter-toggle-btn:checked {{
+  background-color: rgb(from {bg} r g b / 0.25); border-color: {bg};
+}}
+""")
+    return "\n".join(parts)
+
+
+_provider = None
+_listening = False
+
+
+def apply():
+    """Rebuild the runtime stylesheet from the current preferences."""
+    if _provider is None:
+        return
+    css = build_css()
+    try:
+        _provider.load_from_string(css)
+    except AttributeError:  # GTK < 4.12
+        _provider.load_from_data(css, -1)
+
+
+def install():
+    """Attach the appearance stylesheet to the default display (once)."""
+    global _provider, _listening
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Gdk", "4.0")
+    from gi.repository import Gdk, Gtk
+
+    display = Gdk.Display.get_default()
+    if display is None:
+        return
+    if _provider is None:
+        _provider = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_display(
+            display, _provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1
+        )
+    if not _listening:
+        # Card layout keys too: section spacing follows the card size.
+        for key in APPEARANCE_KEYS + CARD_LAYOUT_KEYS:
+            app_prefs.connect(key, lambda *_a: apply())
+        _listening = True
+    apply()

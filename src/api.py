@@ -14,7 +14,7 @@ import base64
 from . import database
 from . import tmdb_helper
 from . import plugins
-from .tmdb_helper import resolve_to_imdb_id, resolve_all_provider_ids, TMDB_GENRES, fetch_tmdb_standalone_metadata, is_future_item
+from .tmdb_helper import resolve_to_imdb_id, resolve_all_provider_ids, TMDB_GENRES, fetch_tmdb_standalone_metadata, is_future_item, is_hidden_unreleased
 import concurrent.futures
 import threading
 import queue
@@ -3706,6 +3706,16 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
         release_title = clean_name or raw_catalog_title
 
         cached_route_meta = database.get_cached_metadata(route_id, media_type) if use_cache else None
+        if (
+            cached_route_meta
+            and raw_catalog_title
+            and cached_route_meta.get("description") == raw_catalog_title
+            and clean_name
+            and cached_route_meta.get("title") != clean_name
+        ):
+            # A fallback entry (no TMDB match) saved under an older, badly
+            # cleaned title; rebuild it so TMDB is retried with the clean one.
+            cached_route_meta = None
         if cached_route_meta and is_valid_meta(cached_route_meta):
             if poster and not database.is_scraper_image_url(poster):
                 cached_route_meta["medium_cover_image"] = poster
@@ -5005,6 +5015,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
     # A custom catalog item already has a provider-authored title and route.
     # Prefer that title over a possibly ambiguous TMDB title for stream
     # matching, especially for short films and catalog-only releases.
+    route_title_is_adult = False
     if target_custom_route:
         route_catalog_title = str(catalog_title or "").strip()
         if not route_catalog_title:
@@ -5013,6 +5024,12 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
             route_slug = route_path.rstrip("/").split("/")[-1]
             route_catalog_title = route_slug.replace("-", " ").replace("_", " ").strip()
         if route_catalog_title:
+            # Cleaning drops tags such as "[18+]"; remember them for the
+            # adult-stream check in process_raw_streams.
+            route_title_is_adult = bool(
+                _STREAM_ADULT_MARKERS_RE.search(route_catalog_title)
+                or ADULT_KEYWORD_REGEX.search(route_catalog_title)
+            )
             clean_route_title, route_year = clean_media_title(route_catalog_title)
             if clean_route_title:
                 title = clean_route_title
@@ -5524,7 +5541,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
         if abort_event and abort_event.is_set():
             return []
         if first_streams and callback:
-            parsed_first = process_raw_streams(list(first_streams), season=season, episode=episode, ep_title=ep_title, title=title, expected_year=expected_year, preferred_provider=route_provider_name)
+            parsed_first = process_raw_streams(list(first_streams), season=season, episode=episode, ep_title=ep_title, title=title, expected_year=expected_year, preferred_provider=route_provider_name, title_is_adult=route_title_is_adult)
             first_keys = {(s.get("hash"), s.get("file_index")) for s in parsed_first}
             merged_first = parsed_first + [
                 s for s in usable_cached
@@ -6095,7 +6112,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                     now_mono = time.monotonic()
                     if last_incremental_cb_at == 0.0 or (now_mono - last_incremental_cb_at) >= 0.35:
                         last_incremental_cb_at = now_mono
-                        current_parsed = process_raw_streams(list(all_raw_streams), season=season, episode=episode, ep_title=ep_title, title=title, expected_year=expected_year, preferred_provider=route_provider_name)
+                        current_parsed = process_raw_streams(list(all_raw_streams), season=season, episode=episode, ep_title=ep_title, title=title, expected_year=expected_year, preferred_provider=route_provider_name, title_is_adult=route_title_is_adult)
                         print(f"[STREAM DEBUG] incremental results addon={batch_last_addon!r} raw_total={len(all_raw_streams)} parsed_cards={len(current_parsed)}")
                         if source_scope:
                             current_scope = [s for s in current_parsed if _stream_matches_source_scope(s, source_scope)]
@@ -6120,7 +6137,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
         print(f"[STREAM DEBUG] cache write skipped: request cancelled id={imdb_id!r}")
         return []
 
-    parsed_streams = process_raw_streams(all_raw_streams, season=season, episode=episode, ep_title=ep_title, title=title, expected_year=expected_year, preferred_provider=route_provider_name)
+    parsed_streams = process_raw_streams(all_raw_streams, season=season, episode=episode, ep_title=ep_title, title=title, expected_year=expected_year, preferred_provider=route_provider_name, title_is_adult=route_title_is_adult)
     selected_scope_streams = None
     other_scope_streams = []
     if source_scope:

@@ -1,0 +1,283 @@
+# home_hero.py
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The hero banner at the top of Home.
+
+A wide backdrop of a featured title with its logo (or name), year, rating,
+genres and synopsis, plus Play and Details buttons. It rotates through a few
+titles taken from the first Home catalog row that has backdrops; nothing extra
+is fetched. Shown when the "home_show_hero" preference is on.
+"""
+
+import re
+from gettext import gettext as _
+
+import gi
+
+gi.require_version("Adw", "1")
+gi.require_version("Gtk", "4.0")
+from gi.repository import Adw, GLib, Gtk, Pango
+
+from . import app_prefs
+from .movie_widget import _landscape_image_url, format_card_rating, load_image_into_picture
+from .title_logos import load_title_logo, make_logo_picture
+
+HERO_MAX_ITEMS = 6
+HERO_ROTATE_SECONDS = 8
+HERO_HEIGHT = 360
+# Largest box the title artwork is fitted into (keeps its aspect ratio).
+HERO_LOGO_MAX = (380, 120)
+
+_TMDB_SIZE_RE = re.compile(r"(image\.tmdb\.org/t/p/)w\d+/")
+
+
+def hero_backdrop_url(item):
+    """Backdrop URL for the banner (TMDB images bumped to w1280), or ``""``."""
+    url = _landscape_image_url(item)
+    return _TMDB_SIZE_RE.sub(r"\1w1280/", url) if url else ""
+
+
+def pick_hero_items(items, limit=HERO_MAX_ITEMS):
+    """Up to ``limit`` items that have a backdrop, without duplicate ids."""
+    picked, seen = [], set()
+    for item in items or []:
+        if not isinstance(item, dict) or not hero_backdrop_url(item):
+            continue
+        key = str(item.get("id") or item.get("imdb_id") or item.get("title") or "")
+        if key in seen:
+            continue
+        seen.add(key)
+        picked.append(item)
+        if len(picked) >= limit:
+            break
+    return picked
+
+
+def _meta_line(item):
+    parts = []
+    year = str(item.get("year") or item.get("releaseInfo") or "").strip()
+    if year:
+        parts.append(year)
+    rating = format_card_rating(item)
+    if rating:
+        parts.append(rating)
+    genres = [g for g in (item.get("genres") or []) if isinstance(g, str) and g.strip()]
+    if genres:
+        parts.append(", ".join(genres[:3]))
+    return "  •  ".join(parts)
+
+
+class HomeHero(Gtk.Overlay):
+    """Rotating featured-title banner. ``on_open(item, auto_play=False)``
+    opens a title's details page (and starts playback with ``auto_play``)."""
+
+    def __init__(self, items, on_open):
+        super().__init__()
+        self._items = list(items)
+        self._on_open = on_open
+        self._index = 0
+        self._timer_id = 0
+        self._hovered = False
+        self._dots = []
+        self._is_home_hero = True
+
+        self.add_css_class("home-hero")
+        # Widget margins (not CSS) so Home's fit-to-window maths can read them.
+        # Even, compact inset: 12px at the sides, 8px above and below.
+        self.set_margin_start(12)
+        self.set_margin_end(12)
+        self.set_margin_top(8)
+        self.set_margin_bottom(8)
+        self.set_hexpand(True)
+        self.set_size_request(-1, HERO_HEIGHT)
+        self.set_overflow(Gtk.Overflow.HIDDEN)
+
+        self._stack = Gtk.Stack()
+        self._stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self._stack.set_transition_duration(600)
+        self._stack.set_hhomogeneous(True)
+        self._stack.set_vhomogeneous(True)
+        for i, item in enumerate(self._items):
+            self._stack.add_named(self._build_slide(item), str(i))
+        self.set_child(self._stack)
+
+        if len(self._items) > 1:
+            self.add_overlay(self._build_nav_button("go-previous-symbolic", Gtk.Align.START, -1))
+            self.add_overlay(self._build_nav_button("go-next-symbolic", Gtk.Align.END, 1))
+            self.add_overlay(self._build_dots())
+
+        motion = Gtk.EventControllerMotion()
+        motion.connect("enter", lambda *_a: self._set_hovered(True))
+        motion.connect("leave", lambda *_a: self._set_hovered(False))
+        self.add_controller(motion)
+
+        # Rotate only while the banner is on screen; a hidden Home view or a
+        # dropped one stops its timer instead of ticking in the background.
+        self.connect("map", lambda *_a: self._start_timer())
+        self.connect("unmap", lambda *_a: self._stop_timer())
+        self.connect("destroy", lambda *_a: self._stop_timer())
+        self._show(0, animate=False)
+
+    def set_hero_height(self, height):
+        """Resize the banner (Home fits it to the window)."""
+        if self.get_size_request()[1] != height:
+            self.set_size_request(-1, height)
+
+    # --- building -------------------------------------------------------------
+
+    def _build_slide(self, item):
+        slide = Gtk.Overlay()
+
+        backdrop = Gtk.Picture()
+        backdrop.set_can_shrink(True)
+        backdrop.set_content_fit(Gtk.ContentFit.COVER)
+        backdrop.set_hexpand(True)
+        backdrop.set_vexpand(True)
+        backdrop.add_css_class("home-hero-backdrop")
+        load_image_into_picture(hero_backdrop_url(item), backdrop, width=1280, height=720, is_priority=True)
+        slide.set_child(backdrop)
+
+        scrim = Gtk.Box()
+        scrim.add_css_class("home-hero-scrim")
+        scrim.set_can_target(False)
+        slide.add_overlay(scrim)
+
+        info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        info.add_css_class("home-hero-info")
+        info.set_halign(Gtk.Align.START)
+        info.set_valign(Gtk.Align.END)
+
+        title_text = item.get("title") or item.get("name") or ""
+        title = Gtk.Label(label=title_text, xalign=0)
+        title.add_css_class("home-hero-title")
+        title.set_wrap(True)
+        title.set_lines(2)
+        title.set_ellipsize(Pango.EllipsizeMode.END)
+        title.set_max_width_chars(28)
+        if app_prefs.get("poster_title_image"):
+            # Title artwork replaces the name; the name shows only if none exists.
+            title.set_visible(False)
+            logo = make_logo_picture(*HERO_LOGO_MAX)
+            logo.add_css_class("home-hero-logo")
+            logo.set_alternative_text(title_text)
+            info.append(logo)
+            load_title_logo(item, logo, *HERO_LOGO_MAX, on_missing=lambda t=title: t.set_visible(True))
+        info.append(title)
+
+        meta = _meta_line(item)
+        if meta:
+            meta_label = Gtk.Label(label=meta, xalign=0)
+            meta_label.add_css_class("home-hero-meta")
+            info.append(meta_label)
+
+        overview = (item.get("description") or item.get("overview") or "").strip()
+        if overview:
+            desc = Gtk.Label(label=overview, xalign=0)
+            desc.add_css_class("home-hero-overview")
+            desc.set_wrap(True)
+            desc.set_lines(3)
+            desc.set_ellipsize(Pango.EllipsizeMode.END)
+            desc.set_max_width_chars(70)
+            info.append(desc)
+
+        buttons = Gtk.Box(spacing=10)
+        buttons.set_margin_top(6)
+        play = Gtk.Button()
+        play.set_child(Adw.ButtonContent(icon_name="media-playback-start-symbolic", label=_("Play")))
+        play.add_css_class("pill")
+        play.add_css_class("home-hero-play")
+        play.connect("clicked", lambda *_a, it=item: self._open(it, auto_play=True))
+        details = Gtk.Button()
+        details.set_child(Adw.ButtonContent(icon_name="help-about-symbolic", label=_("Details")))
+        details.add_css_class("pill")
+        details.add_css_class("home-hero-details")
+        details.connect("clicked", lambda *_a, it=item: self._open(it))
+        # A series has no episode picked yet, so it only offers Details.
+        if str(item.get("type") or item.get("media_type") or "movie").lower() == "movie":
+            buttons.append(play)
+        buttons.append(details)
+        info.append(buttons)
+
+        slide.add_overlay(info)
+        return slide
+
+    def _build_nav_button(self, icon, halign, step):
+        btn = Gtk.Button(icon_name=icon)
+        btn.add_css_class("circular")
+        btn.add_css_class("osd")
+        btn.add_css_class("home-hero-nav")
+        btn.set_halign(halign)
+        btn.set_valign(Gtk.Align.CENTER)
+        btn.set_tooltip_text(_("Previous") if step < 0 else _("Next"))
+        btn.connect("clicked", lambda *_a: self._step(step))
+        return btn
+
+    def _build_dots(self):
+        box = Gtk.Box(spacing=6)
+        box.add_css_class("home-hero-dots")
+        box.set_halign(Gtk.Align.END)
+        box.set_valign(Gtk.Align.END)
+        for i in range(len(self._items)):
+            dot = Gtk.Button()
+            dot.add_css_class("home-hero-dot")
+            dot.set_tooltip_text(self._items[i].get("title") or self._items[i].get("name") or "")
+            dot.connect("clicked", lambda *_a, idx=i: (self._show(idx), self._restart_timer()))
+            box.append(dot)
+            self._dots.append(dot)
+        return box
+
+    # --- behaviour --------------------------------------------------------------
+
+    def _open(self, item, auto_play=False):
+        if not callable(self._on_open):
+            return
+        if auto_play:
+            self._on_open(dict(item), auto_play=True)
+        else:
+            self._on_open(dict(item))
+
+    def _show(self, index, animate=True):
+        if not self._items:
+            return
+        self._index = index % len(self._items)
+        if not animate:
+            self._stack.set_transition_type(Gtk.StackTransitionType.NONE)
+        self._stack.set_visible_child_name(str(self._index))
+        if not animate:
+            self._stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        for i, dot in enumerate(self._dots):
+            if i == self._index:
+                dot.add_css_class("active")
+            else:
+                dot.remove_css_class("active")
+
+    def _step(self, delta):
+        self._show(self._index + delta)
+        self._restart_timer()
+
+    def _set_hovered(self, hovered):
+        self._hovered = hovered
+
+    def _tick(self):
+        if not self.get_mapped():
+            self._timer_id = 0
+            return GLib.SOURCE_REMOVE
+        if not self._hovered:
+            self._show(self._index + 1)
+        return GLib.SOURCE_CONTINUE
+
+    def _start_timer(self):
+        if self._timer_id or len(self._items) < 2:
+            return
+        self._timer_id = GLib.timeout_add_seconds(HERO_ROTATE_SECONDS, self._tick)
+
+    def _stop_timer(self):
+        if self._timer_id:
+            GLib.source_remove(self._timer_id)
+            self._timer_id = 0
+
+    def _restart_timer(self):
+        self._stop_timer()
+        if self.get_mapped():
+            self._start_timer()
+

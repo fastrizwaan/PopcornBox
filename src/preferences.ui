@@ -239,6 +239,12 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
       </object>
     </child>
     <child>
+      <object class="AdwPreferencesPage" id="appearance_page">
+        <property name="title" translatable="yes">Appearance</property>
+        <property name="icon-name">popcornbox-image-x-generic-symbolic</property>
+      </object>
+    </child>
+    <child>
       <object class="AdwPreferencesPage" id="playback_page">
         <property name="title" translatable="yes">Playback</property>
         <property name="icon-name">popcornbox-playback-start-symbolic</property>

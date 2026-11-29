@@ -34,6 +34,7 @@ from gi.repository import Adw, Gdk, Gio, Gtk, GLib
 from .utils import logger, CONFIG_DIR, display, has_host_permission, is_flatpak, LAST_PLAYLIST_FILE
 from . import database
 from .preferences_defaults import PreferencesDefaultsMixin
+from .preferences_appearance import PreferencesAppearanceMixin
 
 settings = Gio.Settings.new("io.github.fastrizwaan.PopcornBox")
 
@@ -204,7 +205,7 @@ class StremioLoginDialog(Adw.Dialog):
 
 
 @Gtk.Template(resource_path="/io/github/fastrizwaan/PopcornBox/preferences.ui")
-class Preferences(PreferencesDefaultsMixin, Adw.PreferencesDialog):
+class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.PreferencesDialog):
     __gtype_name__ = "Preferences"
 
     warning_header_btn: Gtk.Button = Gtk.Template.Child()
@@ -257,6 +258,7 @@ class Preferences(PreferencesDefaultsMixin, Adw.PreferencesDialog):
     permissions_row: Adw.ActionRow = Gtk.Template.Child()
     # Pages (per-page "Reset to Defaults") and groups filled from app_prefs.
     general_page: Adw.PreferencesPage = Gtk.Template.Child()
+    appearance_page: Adw.PreferencesPage = Gtk.Template.Child()
     playback_page: Adw.PreferencesPage = Gtk.Template.Child()
     streams_page: Adw.PreferencesPage = Gtk.Template.Child()
     subtitles_page: Adw.PreferencesPage = Gtk.Template.Child()
@@ -360,6 +362,7 @@ class Preferences(PreferencesDefaultsMixin, Adw.PreferencesDialog):
             self.doh_switch_row.connect("notify::active", self._on_doh_toggled)
 
         self.permissions_row.set_visible(is_flatpak)
+        self._setup_appearance_prefs()
         self._setup_defaults_prefs()
 
         self.connect("closed", self._disconnect_settings)
@@ -480,6 +483,8 @@ class Preferences(PreferencesDefaultsMixin, Adw.PreferencesDialog):
                     self.win._refresh_unique_combined_view()
             if hasattr(self.win, "_update_continue_watching_section"):
                 self.win._update_continue_watching_section()
+            if hasattr(self.win, "_reload_details_page_for_content_filter"):
+                self.win._reload_details_page_for_content_filter()
 
     def _on_kids_safe_mode_changed(self, settings, key):
         try:
@@ -514,6 +519,8 @@ class Preferences(PreferencesDefaultsMixin, Adw.PreferencesDialog):
                     self.win._refresh_unique_combined_view()
             if hasattr(self.win, "_update_continue_watching_section"):
                 self.win._update_continue_watching_section()
+            if hasattr(self.win, "_reload_details_page_for_content_filter"):
+                self.win._reload_details_page_for_content_filter()
 
     def _on_sub_color_changed(self, settings, key):
         self.mpv["sub-color"] = settings.get_string(key)

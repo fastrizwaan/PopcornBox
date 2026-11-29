@@ -2066,7 +2066,7 @@ def _normalize_plugin_catalog_item(raw, media_type, provider_name):
                 return None
         except Exception:
             pass
-    if tmdb_helper.is_future_item(raw):
+    if tmdb_helper.is_hidden_unreleased(raw):
         return None
 
     poster = str(

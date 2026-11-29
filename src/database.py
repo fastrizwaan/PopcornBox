@@ -5215,8 +5215,8 @@ def get_cached_catalog(cache_key, max_age_hours=CATALOG_CACHE_HOURS, allow_stale
         if is_adult_content_hidden():
             from . import api
             found_data = api.prefilter_kids_safe_items(found_data)
-        from .api import is_future_item
-        return [it for it in found_data if not is_future_item(it)]
+        from .api import is_hidden_unreleased
+        return [it for it in found_data if not is_hidden_unreleased(it)]
 
     # 2. SQLite cache check
     try:
@@ -5253,8 +5253,8 @@ def get_cached_catalog(cache_key, max_age_hours=CATALOG_CACHE_HOURS, allow_stale
             if is_adult_content_hidden():
                 from . import api
                 data = api.prefilter_kids_safe_items(data)
-            from .api import is_future_item
-            return [it for it in data if not is_future_item(it)]
+            from .api import is_hidden_unreleased
+            return [it for it in data if not is_hidden_unreleased(it)]
     except Exception as e:
         print(f"Error reading catalog cache: {e}")
     return None
@@ -5291,8 +5291,8 @@ def save_cached_catalog(cache_key, items):
     if is_adult_content_hidden():
         from . import api
         items = [it for it in items if not api.is_adult_item(it)]
-    from .api import is_future_item
-    items = [it for it in items if not is_future_item(it)]
+    from .api import is_hidden_unreleased
+    items = [it for it in items if not is_hidden_unreleased(it)]
     if not items:
         return
 

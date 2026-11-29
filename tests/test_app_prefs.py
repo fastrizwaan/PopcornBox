@@ -3,8 +3,10 @@
 Every default must reproduce the behaviour from before the value became a
 preference; changed values must reach the code that used to hard-code them.
 """
+import json
 import os
 import shutil
+import time
 import subprocess
 import sys
 import tempfile
@@ -311,6 +313,217 @@ class TestSubtitlePreferences(_TempDbCase):
         win = self._win(self.EMBEDDED)
         self._run(win)
         win.fetch_and_add_subtitles.assert_called_once()
+
+
+class TestAppearancePreferences(_TempDbCase):
+    def test_default_home_layout(self):
+        from src import appearance
+        # Extra Large portrait posters with labels hidden; Continue Watching wide.
+        self.assertEqual(appearance.card_metrics(), (180, 270, 270, False, False))
+        self.assertEqual(appearance.cw_card_metrics()[:4], (295, 166, 166, True))
+        self.assertIsNone(appearance.accent())
+        css = appearance.build_css()
+        self.assertIn(".pt-card-poster, .pt-card-sheen { border-radius: 8px; }", css)
+        self.assertNotIn("--accent-bg-color", css)
+        self.assertFalse(app_prefs.get("home_show_catalog_type"))
+        self.assertTrue(app_prefs.get("home_show_hero"))
+        self.assertTrue(app_prefs.get("home_hide_unreleased"))
+        self.assertTrue(app_prefs.get("poster_title_image"))
+        self.assertTrue(app_prefs.get("poster_text_title"))
+        self.assertFalse(app_prefs.get("poster_landscape"))
+        self.assertFalse(app_prefs.get("poster_hover_play"))
+        self.assertFalse(app_prefs.get("poster_card_tooltips"))
+
+    def test_theme_and_custom_color(self):
+        from src import appearance
+        app_prefs.set("appearance_theme", "amber")
+        self.assertEqual(appearance.accent(), ("#FB8C00", "#FFFFFF"))
+        self.assertIn("--accent-bg-color: #FB8C00", appearance.build_css())
+        app_prefs.set("appearance_custom_color", "fafafa")
+        app_prefs.set("appearance_theme", "custom")
+        self.assertEqual(appearance.accent(), ("#FAFAFA", "#111111"))
+        app_prefs.set("appearance_custom_color", "not a colour")
+        self.assertEqual(appearance.accent()[0], appearance.DEFAULT_ACCENT)
+
+    def test_card_metrics_follow_style(self):
+        from src import appearance
+        app_prefs.set("poster_card_width", 104)
+        app_prefs.set("poster_hide_labels", True)
+        self.assertEqual(appearance.card_metrics(), (104, 156, 156, False, False))
+        app_prefs.set("poster_landscape", True)
+        width, height, _card_h, landscape, _labels = appearance.card_metrics()
+        self.assertTrue(landscape)
+        self.assertEqual((width, height), (170, 96))
+        # Continue Watching keeps portrait posters.
+        self.assertEqual(appearance.card_metrics(landscape_ok=False)[:2], (104, 156))
+        app_prefs.set("poster_card_radius", 16)
+        self.assertIn("border-radius: 16px", appearance.build_css())
+
+    def test_extra_large_width_preset(self):
+        from src import appearance
+        self.assertIn(180, [px for _n, px in appearance.WIDTH_PRESETS])
+        app_prefs.set("poster_card_width", 180)
+        app_prefs.set("poster_hide_labels", False)
+        self.assertEqual(appearance.card_metrics(), (180, 270, 315, False, True))
+
+    def test_hidden_labels_show_on_hover(self):
+        from unittest.mock import MagicMock
+        from src.movie_widget import MovieWidget
+        app_prefs.set("poster_hide_labels", True)
+        item = {"id": "tt1234567", "title": "Guarding Stars", "type": "movie",
+                "year": "2026", "rating": 6.8}
+        cb = MagicMock()
+        card = MovieWidget(item, cb)
+        # Title and meta live in the hover layer over the poster, hidden until hover.
+        self.assertIs(card.title_label.get_parent(), card._hover_layer)
+        self.assertIs(card.meta_box.get_parent(), card._hover_layer)
+        self.assertFalse(card._hover_layer.get_visible())
+        self.assertEqual(card.rating_label.get_label(), "★ 6.8")
+        self.assertTrue(card.rating_label.has_css_class("pt-card-hover-rating"))
+        card._set_hover_layer(True)
+        self.assertTrue(card._hover_layer.get_visible())
+        self.assertEqual(card.fav_btn.get_icon_name(), "non-starred-symbolic")
+        card._on_fav_clicked(card.fav_btn)
+        self.assertTrue(database.is_favorite(item))
+        self.assertEqual(card.fav_btn.get_icon_name(), "starred-symbolic")
+        card._on_fav_clicked(card.fav_btn)
+        self.assertFalse(database.is_favorite(item))
+        card._on_hover_play_clicked(None)
+        cb.assert_called_once_with(card.movie_data, auto_play=True)
+
+    def test_hover_play_and_tooltips_are_opt_in(self):
+        from src.movie_widget import MovieWidget
+        app_prefs.set("poster_hide_labels", True)
+        item = {"id": "tt1234567", "title": "Guarding Stars", "type": "movie", "year": "2026"}
+        card = MovieWidget(dict(item), lambda *_a, **_k: None)
+        self.assertIsNone(card.hover_play_btn)
+        self.assertIsNone(card.get_tooltip_text())
+        app_prefs.set("poster_hover_play", True)
+        app_prefs.set("poster_card_tooltips", True)
+        card = MovieWidget(dict(item), lambda *_a, **_k: None)
+        self.assertIsNotNone(card.hover_play_btn)
+        self.assertIn("Guarding Stars", card.get_tooltip_text())
+
+    def test_landscape_card_has_title_logo(self):
+        from src.movie_widget import MovieWidget
+        from src import title_logos
+        app_prefs.set("poster_landscape", True)
+        app_prefs.set("poster_hide_labels", True)
+        card = MovieWidget({"id": "tt1234567", "title": "Steps", "type": "movie",
+                            "background": "https://x/b.jpg"}, lambda *_a, **_k: None)
+        self.assertIsNotNone(card._landscape_logo)
+        # The artwork names the title; the text title stays hidden on hover.
+        self.assertFalse(card.title_label.get_visible())
+        self.assertEqual(title_logos.direct_logo_urls({"id": "tt1234567", "logo": "//l/x.png"}),
+                         ["https://l/x.png", "https://images.metahub.space/logo/medium/tt1234567/img"])
+        self.assertEqual(title_logos.direct_logo_urls({"id": "tmdb:5"}), [])
+
+    def test_wide_card_text_title_options(self):
+        from src.movie_widget import MovieWidget
+        app_prefs.set("poster_landscape", True)
+        app_prefs.set("poster_hide_labels", True)
+        item = {"id": "tmdb:1", "title": "Chaar Yaar", "type": "movie", "background": "https://x/b.jpg"}
+        cb = lambda *_a, **_k: None
+        # Default: artwork first, text label waiting for "no artwork".
+        card = MovieWidget(dict(item), cb)
+        self.assertIsNotNone(card._landscape_logo)
+        self.assertEqual(card._overlay_title_label.get_label(), "Chaar Yaar")
+        self.assertFalse(card._overlay_title_label.get_visible())
+        # Image titles off: the text shows straight away.
+        app_prefs.set("poster_title_image", False)
+        card = MovieWidget(dict(item), cb)
+        self.assertIsNone(card._landscape_logo)
+        self.assertTrue(card._overlay_title_label.get_visible())
+        # Both off: nothing over the backdrop.
+        app_prefs.set("poster_text_title", False)
+        card = MovieWidget(dict(item), cb)
+        self.assertIsNone(getattr(card, "_overlay_title_label", None))
+        # Labels shown under the card: no duplicate text over it.
+        app_prefs.set("poster_text_title", True)
+        app_prefs.set("poster_title_image", True)
+        app_prefs.set("poster_hide_labels", False)
+        card = MovieWidget(dict(item), cb)
+        self.assertIsNotNone(card._landscape_logo)
+        self.assertFalse(card._overlay_title_label.get_visible())
+
+    def test_continue_watching_landscape_is_separate(self):
+        from src import appearance
+        from src.movie_widget import ContinueWatchingWidget
+        app_prefs.set("poster_card_width", 130)
+        app_prefs.set("continue_watching_landscape", False)
+        app_prefs.set("poster_landscape", True)
+        self.assertFalse(appearance.cw_card_metrics()[3])
+        app_prefs.set("poster_landscape", False)
+        app_prefs.set("continue_watching_landscape", True)
+        width, height, _h, landscape, _l = appearance.cw_card_metrics()
+        self.assertTrue(landscape)
+        self.assertEqual((width, height), (213, 120))
+        self.assertFalse(appearance.card_metrics()[3])
+        card = ContinueWatchingWidget({"id": "tt1234567", "title": "X", "type": "movie",
+                                       "background": "https://x/b.jpg"}, lambda *_a: None)
+        self.assertTrue(card.has_css_class("landscape"))
+        self.assertEqual(card._card_size, (213, 120))
+
+    def test_title_logo_cache(self):
+        from src import title_logos
+        with patch.object(title_logos, "_STORE_PATH", str(Path(self.temp_dir) / "logos.json")), \
+             patch.object(title_logos, "_store", None):
+            key = title_logos.item_key({"id": "tmdb:5", "type": "series"})
+            self.assertEqual(key, "series:tmdb:5")
+            self.assertIsNone(title_logos.cached_logo(key))
+            title_logos.remember_logo(key, "https://img/l.png")
+            self.assertEqual(title_logos.cached_logo(key), "https://img/l.png")
+            title_logos.remember_logo(key, "")
+            self.assertEqual(title_logos.cached_logo(key), "")
+            # "No artwork" expires so new artwork is picked up later.
+            title_logos._store[key][1] -= title_logos.NEGATIVE_TTL + 1
+            self.assertIsNone(title_logos.cached_logo(key))
+            title_logos._save_store()
+            for _ in range(50):
+                if Path(title_logos._STORE_PATH).exists():
+                    break
+                time.sleep(0.02)
+            self.assertIn(key, json.loads(Path(title_logos._STORE_PATH).read_text()))
+
+    def test_section_spacing_follows_card_size(self):
+        from src import appearance
+        app_prefs.set("poster_card_width", 130)
+        app_prefs.set("poster_hide_labels", False)
+        app_prefs.set("continue_watching_landscape", False)
+        css = appearance.section_spacing_css()
+        # Default reproduces style.css.
+        self.assertIn(".discover-row-scroll { min-height: 250px; }", css)
+        self.assertIn("margin-top: 16px", css)
+        self.assertIn("font-size: 18px", css)
+        app_prefs.set("poster_card_width", 104)
+        app_prefs.set("continue_watching_landscape", True)
+        css = appearance.section_spacing_css()
+        self.assertIn(".discover-row-scroll { min-height: 211px; }", css)
+        # Wide Continue Watching cards get a shorter row of their own (170x96 + labels).
+        self.assertIn(".continue-watching-scroll.discover-row-scroll { min-height: 151px; }", css)
+        self.assertIn("margin-top: 13px", css)
+        self.assertIn("font-size: 14px", css)
+
+    def test_visible_labels_have_no_hover_layer(self):
+        from src.movie_widget import MovieWidget
+        app_prefs.set("poster_hide_labels", False)
+        card = MovieWidget({"id": "tt1234567", "title": "X", "type": "movie"}, lambda *_a, **_k: None)
+        self.assertIs(card.title_label.get_parent(), card)
+        self.assertFalse(hasattr(card, "_hover_layer"))
+
+    def test_hide_unreleased_toggle(self):
+        from src import api
+        future = {"release_date": "2999-01-01"}
+        self.assertTrue(api.is_hidden_unreleased(future))
+        app_prefs.set("home_hide_unreleased", False)
+        self.assertFalse(api.is_hidden_unreleased(future))
+        self.assertTrue(api.is_future_item(future))
+
+    def test_catalog_type_suffix_strip(self):
+        from src.window_discover import _strip_catalog_type_suffix
+        self.assertEqual(_strip_catalog_type_suffix("Popular - Movies", "Movies"), "Popular")
+        self.assertEqual(_strip_catalog_type_suffix("Addon - Top (Series)", "Series"), "Addon - Top")
+        self.assertEqual(_strip_catalog_type_suffix("Movies", "Movies"), "Movies")
 
 
 if __name__ == "__main__":

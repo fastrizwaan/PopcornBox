@@ -24,6 +24,7 @@ from .utils import (
     logger,
     debug_log,
 )
+import collections
 import threading
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
@@ -32,6 +33,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import GLib, Gtk
+from . import app_prefs
 from .window_common import (
     DISCOVER_ROW_CARD_LIMIT,
     HOME_ALLOWED_MEDIA_TYPES,
@@ -46,6 +48,59 @@ from .window_common import (
 )
 
 
+
+
+def _strip_catalog_type_suffix(title, type_display):
+    """Drop a trailing " - Movies" / " (Movies)" type suffix from a row title."""
+    for suffix in (f" - {type_display}", f" ({type_display})"):
+        if type_display and title.endswith(suffix) and len(title) > len(suffix):
+            return title[: -len(suffix)]
+    return title
+
+
+def _first_feed_child(box):
+    """First child of a Home/Discover box, skipping the hero banner."""
+    child = box.get_first_child() if box is not None else None
+    while child is not None and getattr(child, "_is_home_hero", False):
+        child = child.get_next_sibling()
+    return child
+
+
+def _natural_height(widget, width):
+    if widget is None or not widget.get_visible():
+        return 0
+    return widget.measure(Gtk.Orientation.VERTICAL, width)[1]
+
+
+def home_hero_target_height(box, hero, page_height, minimum, maximum, bottom_pad):
+    """Hero height so hero + the section below it + ``bottom_pad`` fill
+    ``page_height``; None while that section has not been built yet."""
+    if page_height <= 0:
+        return None
+    width = box.get_width() or -1
+    below = hero.get_next_sibling()
+    below_h = 0
+    if getattr(below, "_is_cw_header", False):
+        # Continue Watching is a header + carousel pair.
+        below_h = _natural_height(below, width) + _natural_height(below.get_next_sibling(), width)
+    elif getattr(below, "_is_catalog_row", False):
+        below_h = _natural_height(below, width)
+    if below_h <= 0:
+        return None
+    hero_extra = hero.get_margin_top() + hero.get_margin_bottom() + box.get_margin_top()
+    target = page_height - below_h - bottom_pad - hero_extra
+    return max(minimum, min(maximum, int(target)))
+
+
+def _row_cards(row):
+    """MovieWidget children of a row box, in order."""
+    cards = []
+    child = row.get_first_child()
+    while child is not None:
+        if isinstance(getattr(child, "movie_data", None), dict):
+            cards.append(child)
+        child = child.get_next_sibling()
+    return cards
 
 
 def user_catalog_rankers():
@@ -342,6 +397,7 @@ class DiscoverFeedMixin:
                     grouped[group_key] = []
                 grouped[group_key].append(cat)
                 
+            show_catalog_type = app_prefs.get("home_show_catalog_type")
             for g_key, cat_group in grouped.items():
                 sorted_group = sorted(cat_group, key=lambda c: type_priority.get(c.get('type', 'movie'), 99))
                 for cat in sorted_group:
@@ -400,11 +456,16 @@ class DiscoverFeedMixin:
                         row_title = f'{addon_name} - {clean_name}'
                     else:
                         row_title = f'{addon_name} - {clean_name} ({type_display})'
-                        
+                    # Without "Show Catalog Type" the suffix is dropped later,
+                    # only where the shorter title stays unique.
+                    short_title = (row_title if show_catalog_type
+                                   else _strip_catalog_type_suffix(row_title, type_display))
+                    suffix = ""
                     if cur_lang and cur_lang.lower() not in row_title.lower():
-                        row_title = f"{row_title} · {cur_lang}"
+                        suffix += f" · {cur_lang}"
                     if cur_country and cur_country.lower() not in row_title.lower():
-                        row_title = f"{row_title} · {cur_country}"
+                        suffix += f" · {cur_country}"
+                    row_title += suffix
 
                     rows.append({
                         'addon_name': addon_name,
@@ -420,7 +481,8 @@ class DiscoverFeedMixin:
                         'extra': list(cat.get('extra') or []),
                         'extraSupported': list(cat.get('extraSupported') or []),
                         'supports_pagination': api.catalog_supports_pagination(cat),
-                        'title': row_title
+                        'title': row_title,
+                        '_short_title': short_title + suffix,
                     })
 
         # Nuvio plugin providers expose their catalog sections on selection.
@@ -584,6 +646,15 @@ class DiscoverFeedMixin:
             ]
             if tmdb_rows:
                 rows = tmdb_rows
+
+        # "Show Catalog Type" off: use the title without its type suffix unless
+        # another row would end up with the same name ("Popular" for both the
+        # movie and the series catalog keeps "Popular - Movies"/"- Series").
+        short_counts = collections.Counter(row.get("_short_title") or row["title"] for row in rows)
+        for row in rows:
+            short = row.pop("_short_title", None)
+            if short and short_counts[short] == 1:
+                row["title"] = short
 
         # Deduplicate row titles to avoid GTK "duplicate child name" warnings
         seen_titles = {}
@@ -833,6 +904,9 @@ class DiscoverFeedMixin:
             return
             
         debug_log("_update_continue_watching_section START")
+        # Runs after this update (idle): the hero sizes itself to the section below it.
+        if hasattr(self, "_queue_home_hero_fit"):
+            self._queue_home_hero_fit()
         cw_items = _filter_items_from_available_addons(database.get_continue_watching())
         if database.is_adult_content_hidden():
             from . import api
@@ -875,17 +949,20 @@ class DiscoverFeedMixin:
                 target_box.remove(existing_header)
             if existing_scroll and existing_scroll.get_parent() == target_box:
                 target_box.remove(existing_scroll)
-            first_c = target_box.get_first_child()
+            first_c = _first_feed_child(target_box)
             if first_c and first_c.has_css_class("discover-section-header"):
                 first_c.add_css_class("first-section-header")
             debug_log("_update_continue_watching_section DONE (no items to display)")
             return
 
         new_cw_ids = [str(item.get("id") or item.get("imdb_id")) + ":" + str(item.get("last_watched", 0)) for item in display_cw_items]
+        # Rebuild when the poster card style changed (size, labels), not only the width.
+        from . import appearance
+        cw_layout = (card_width, appearance.cw_card_metrics())
         if (
             existing_scroll
             and getattr(existing_scroll, "_cw_item_ids", None) == new_cw_ids
-            and getattr(existing_scroll, "_cw_card_width", None) == card_width
+            and getattr(existing_scroll, "_cw_card_width", None) == cw_layout
             and existing_scroll.get_child()
         ):
             debug_log("_update_continue_watching_section SKIPPED (already rendered matching cw_item_ids)")
@@ -911,9 +988,15 @@ class DiscoverFeedMixin:
             see_all_btn.connect("clicked", lambda *a: self._open_continue_watching_grid())
             cw_header.append(see_all_btn)
             
-            if target_box.get_first_child() and target_box.get_first_child().has_css_class("first-section-header"):
-                target_box.get_first_child().remove_css_class("first-section-header")
-            target_box.prepend(cw_header)
+            first_c = _first_feed_child(target_box)
+            if first_c and first_c.has_css_class("first-section-header"):
+                first_c.remove_css_class("first-section-header")
+            # Continue Watching sits right under the hero banner, if any.
+            hero = getattr(target_box, "_home_hero", None)
+            if hero is not None and hero.get_parent() is target_box:
+                target_box.insert_child_after(cw_header, hero)
+            else:
+                target_box.prepend(cw_header)
             existing_header = cw_header
         else:
             cw_header = existing_header
@@ -945,9 +1028,9 @@ class DiscoverFeedMixin:
             cw_container._is_cw_scroll = True
 
         cw_container._cw_item_ids = new_cw_ids
-        cw_container._cw_card_width = card_width
+        cw_container._cw_card_width = cw_layout
         cw_scroll._cw_item_ids = new_cw_ids
-        cw_scroll._cw_card_width = card_width
+        cw_scroll._cw_card_width = cw_layout
         cw_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         cw_row.add_css_class("discover-row-box")
         cw_scroll.set_child(cw_row)
@@ -993,18 +1076,24 @@ class DiscoverFeedMixin:
         width = viewport.get_width() if viewport and hasattr(viewport, "get_width") else 0
         if width <= 0 and hasattr(self, "get_width"):
             width = self.get_width()
+        from . import appearance
+        card_width = appearance.card_metrics()[0]
         if width <= 0:
-            return 15, 130
+            return 15, card_width
 
         usable_width = max(1, width - 48)
-        visible_count = max(1, min(DISCOVER_ROW_CARD_LIMIT, int((usable_width + 12) // (130 + 12))))
-        return visible_count, 130
+        visible_count = max(1, min(DISCOVER_ROW_CARD_LIMIT, int((usable_width + 12) // (card_width + 12))))
+        return visible_count, card_width
 
     def _fit_discover_row_card(self, card):
-        """Size a row card to the available width while preserving poster ratio."""
-        _visible_count, card_width = self._discover_row_card_metrics()
-        poster_height = int(card_width * 1.5)
-        card.set_size_request(card_width, poster_height + 48)
+        """Size a row card from the poster card style preferences."""
+        from . import appearance
+        # Continue Watching has its own landscape switch.
+        if hasattr(card, "has_css_class") and card.has_css_class("continue-card"):
+            card_width, poster_height, card_height, _landscape, _labels = appearance.cw_card_metrics()
+        else:
+            card_width, poster_height, card_height, _landscape, _labels = appearance.card_metrics()
+        card.set_size_request(card_width, card_height)
         poster = getattr(card, "poster_image", None)
         if poster is not None:
             poster.set_size_request(card_width, poster_height)
@@ -1115,7 +1204,7 @@ class DiscoverFeedMixin:
                         rendered_rows += 1
                     c = c.get_next_sibling()
 
-            has_valid_content = bool(target_box and target_box.get_first_child() and getattr(target_box, "_has_empty_label", False) is not True)
+            has_valid_content = bool(target_box and _first_feed_child(target_box) and getattr(target_box, "_has_empty_label", False) is not True)
             total_catalogs = len(view_data.get("catalog_list", []))
             if rendered_rows == 0 and total_catalogs > 0:
                 view_data["next_row_index"] = 0
@@ -1179,8 +1268,10 @@ class DiscoverFeedMixin:
         new_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         new_box.set_margin_top(12)
         new_box.set_margin_bottom(24)
-        new_box.set_margin_start(16)
-        new_box.set_margin_end(16)
+        # No side margin: rows scroll to the window edge; headers, rows and
+        # the hero inset themselves by 12px (style.css / home_hero.py).
+        new_box.set_margin_start(0)
+        new_box.set_margin_end(0)
         
         if hasattr(self, "discover_scrolled"):
             self.discover_scrolled.set_child(new_box)
@@ -1188,6 +1279,8 @@ class DiscoverFeedMixin:
         
         # Continue Watching Section ONLY on Home feed when no filters are active
         if is_home and (not filter_media_type or filter_media_type in ("all", "movie_series")) and not filter_addon_url and not cur_genre and not cur_lang and not cur_country and not cur_network:
+            # The hero banner is added by the first row that has backdrops.
+            new_box._is_home_feed = True
             self._update_continue_watching_section()
 
         # Setup Sequential Row Loading List
@@ -1422,7 +1515,7 @@ class DiscoverFeedMixin:
                             row_info["tmdb_total_pages"] = total_pages
                             if database.is_adult_content_hidden():
                                 items = api.prefilter_kids_safe_items(items or [], media_type=m_type)
-                            items = [it for it in (items or []) if not api.is_future_item(it)]
+                            items = [it for it in (items or []) if not api.is_hidden_unreleased(it)]
                             debug_log(
                                 f"discover TMDB catalog {c_id} -> {len(items)} items",
                                 f"TMDB reports {total_pages} pages",
@@ -1539,7 +1632,7 @@ class DiscoverFeedMixin:
                             row_info["tmdb_total_pages"] = total_pages
                             if database.is_adult_content_hidden():
                                 items = api.prefilter_kids_safe_items(items or [], media_type=m_type)
-                            items = [it for it in (items or []) if not api.is_future_item(it)]
+                            items = [it for it in (items or []) if not api.is_hidden_unreleased(it)]
                             debug_log(
                                 f"discover TMDb network page {req_page}: {network_name} -> {len(items or [])} items",
                                 f"TMDb reports {total_pages} pages",
@@ -1619,7 +1712,7 @@ class DiscoverFeedMixin:
                                 ]
                             if database.is_adult_content_hidden():
                                 items = api.prefilter_kids_safe_items(items, media_type=m_type)
-                            items = [it for it in items if not api.is_future_item(it)]
+                            items = [it for it in items if not api.is_hidden_unreleased(it)]
                             debug_log(f"discover tmdb page {req_page}: '{req_country or req_lang}' -> {len(items) if items else 0} items", f"TMDb reports {total_pages} pages")
                             return (row_info, items)
 
@@ -1743,7 +1836,7 @@ class DiscoverFeedMixin:
                                     threading.Thread(target=_bg_refresh_provider, daemon=True).start()
                                 if database.is_adult_content_hidden():
                                     cached = api.prefilter_kids_safe_items(cached, media_type=m_type)
-                                cached = [it for it in cached if not api.is_future_item(it)]
+                                cached = [it for it in cached if not api.is_hidden_unreleased(it)]
                                 debug_log(f"discover row CACHE HIT: '{row_title}'", f"{len(cached)} items")
                                 return (row_info, cached)
                         if _is_event_set(abort_ev):
@@ -1795,7 +1888,7 @@ class DiscoverFeedMixin:
                                 items = [it for it in items if str(it.get("year") or it.get("releaseInfo") or "").strip().startswith(current_y)]
                             if database.is_adult_content_hidden():
                                 items = api.prefilter_kids_safe_items(items, media_type=m_type)
-                            items = [it for it in items if not api.is_future_item(it)]
+                            items = [it for it in items if not api.is_hidden_unreleased(it)]
                         debug_log(f"discover row FETCHED from API: '{row_title}'", f"Got {len(items) if items else 0} items")
                         return (row_info, items)
                     except Exception as e:
@@ -2065,7 +2158,7 @@ class DiscoverFeedMixin:
 
         sec_header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         sec_header.add_css_class("discover-section-header")
-        if target_box and target_box.get_first_child() == slot:
+        if target_box and _first_feed_child(target_box) == slot:
             sec_header.add_css_class("first-section-header")
 
         sec_title = Gtk.Label(label=row_title, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
@@ -2105,7 +2198,7 @@ class DiscoverFeedMixin:
         sec_row._is_discover_row_box = True
 
         sort_mode = str(getattr(self, "current_sort", "") or "").strip().lower()
-        items = [it for it in (items or []) if not api.is_future_item(it)]
+        items = [it for it in (items or []) if not api.is_hidden_unreleased(it)]
         row_id = str(row_info.get("catalog_id") or "").lower()
         row_name = str(row_info.get("catalog_name") or row_info.get("title") or "").lower()
         is_date_row = (
@@ -2131,7 +2224,7 @@ class DiscoverFeedMixin:
         for it in display_items:
             if database.is_adult_content_hidden() and (api.is_adult_item(it) or api.is_content_filtered(it)):
                 continue
-            if api.is_future_item(it):
+            if api.is_hidden_unreleased(it):
                 continue
             if not it.get("type"):
                 it["type"] = m_type
@@ -2156,6 +2249,68 @@ class DiscoverFeedMixin:
         slot._is_populated = True
         slot._is_catalog_row = True
         debug_log(f"_populate_discover_row_slot appended row: '{row_title}' ({len(display_items)} cards)")
+        self._maybe_add_home_hero(target_box, [c.movie_data for c in _row_cards(sec_row)])
+        if getattr(target_box, "_home_hero", None) is not None:
+            self._queue_home_hero_fit()
+
+    def _maybe_add_home_hero(self, target_box, items):
+        """Put the hero banner at the top of the Home feed, built from the
+        first row whose (already filtered) items have backdrops."""
+        if target_box is None or not getattr(target_box, "_is_home_feed", False):
+            return
+        if getattr(target_box, "_home_hero", None) is not None:
+            return
+        if not app_prefs.get("home_show_hero"):
+            return
+        from .home_hero import HomeHero, pick_hero_items
+        picks = pick_hero_items(items)
+        if not picks:
+            return
+        hero = HomeHero(picks, self._on_movie_clicked)
+        target_box.prepend(hero)
+        target_box._home_hero = hero
+        # The banner starts right under the header bar, without the feed's top gap.
+        target_box.set_margin_top(0)
+        # Hidden while a Home search/quick filter is narrowing the rows.
+        quick = getattr(self, "_discover_quick_filter_text", None)
+        filtering = bool(_extract_active_discover_query(self) or (quick() if callable(quick) else ""))
+        hero.set_visible(not filtering)
+        # Refit whenever the viewport is resized (window resize / maximize).
+        scrolled = getattr(self, "discover_scrolled", None)
+        if scrolled is not None and not getattr(self, "_home_hero_fit_connected", False):
+            self._home_hero_fit_connected = True
+            scrolled.get_vadjustment().connect("notify::page-size", lambda *_a: self._queue_home_hero_fit())
+        self._queue_home_hero_fit()
+
+    # The hero fills the first screen together with the section right below
+    # it (Continue Watching, else the first catalog row), so no half-cut row
+    # or stray section title shows at the bottom: the next section starts
+    # exactly at the bottom edge, and the visible padding under the row is
+    # the row's own bottom padding. Clamped so a small window keeps a usable
+    # banner and a maximized one is not huge.
+    HOME_HERO_MIN = 300
+    HOME_HERO_MAX = 720
+    HOME_HERO_BOTTOM_PAD = 0
+
+    def _queue_home_hero_fit(self):
+        if getattr(self, "_home_hero_fit_pending", False):
+            return
+        self._home_hero_fit_pending = True
+        GLib.idle_add(self._fit_home_hero)
+
+    def _fit_home_hero(self):
+        self._home_hero_fit_pending = False
+        box = getattr(self, "discover_box", None)
+        hero = getattr(box, "_home_hero", None) if box is not None else None
+        scrolled = getattr(self, "discover_scrolled", None)
+        if hero is None or scrolled is None or hero.get_parent() is not box:
+            return False
+        target = home_hero_target_height(
+            box, hero, int(scrolled.get_vadjustment().get_page_size()),
+            self.HOME_HERO_MIN, self.HOME_HERO_MAX, self.HOME_HERO_BOTTOM_PAD)
+        if target:
+            hero.set_hero_height(target)
+        return False
 
     def _on_discover_scroll(self, adj):
         if hasattr(self, "main_stack") and self.main_stack.get_visible_child_name() != "library":

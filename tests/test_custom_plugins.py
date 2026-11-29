@@ -716,5 +716,40 @@ class TestCustomPluginUrlImport(TestCustomPluginZipImport):
         )
 
 
+
+class TestCleanMediaTitle(unittest.TestCase):
+    def test_leading_tags_removed(self):
+        from src.stream_matching import clean_media_title
+        cases = {
+            "[18+] Sapiosexual (2023) Amazon English ORG Full Movie 1080p | 720p | 480p HDRip ESubs Download":
+                ("Sapiosexual", "2023"),
+            "(Hindi) [Uncut] Some Movie 2021 WEB-DL 720p": ("Some Movie", "2021"),
+            "The Matrix (1999)": ("The Matrix", "1999"),
+            "Movie Name [2020]": ("Movie Name", "2020"),
+            "Title 2026 English Short Film 720p HDRip": ("Title", "2026"),
+            # A title that is itself bracketed keeps its brackets.
+            "[REC] (2007)": ("[REC]", "2007"),
+            "Plain Title": ("Plain Title", None),
+        }
+        for raw, expected in cases.items():
+            self.assertEqual(clean_media_title(raw), expected, raw)
+
+    def test_adult_tag_in_raw_catalog_title_still_filters(self):
+        from src.content_filters import is_adult_item
+        item = {"id": "x", "title": "Sapiosexual", "description": "A drama.",
+                "catalog_title": "[18+] Sapiosexual (2023) Amazon English"}
+        with unittest.mock.patch.object(database, "is_kids_safe_mode", return_value=False):
+            self.assertTrue(is_adult_item(item, check_cache=False))
+            self.assertFalse(is_adult_item(dict(item, catalog_title=""), check_cache=False))
+
+    def test_adult_hint_keeps_adult_streams_for_cleaned_title(self):
+        from src.stream_processing import process_raw_streams
+        streams = [{"name": "Other", "title": "[18+] Sapiosexual 2023 720p WEB-DL",
+                    "url": "https://example.test/a.mp4"}]
+        self.assertEqual(process_raw_streams(list(streams), title="Sapiosexual"), [])
+        kept = process_raw_streams(list(streams), title="Sapiosexual", title_is_adult=True)
+        self.assertEqual(len(kept), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
