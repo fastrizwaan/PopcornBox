@@ -109,7 +109,8 @@ class TestPrune(unittest.TestCase):
     def test_running_and_excluded_torrents_are_never_touched(self):
         self._torrent("playing", 30)
         self._torrent("starting", 30)
-        deleted, _removed = self._run([], exclude=("starting",), engines={"playing": object()})
+        records = [{"info_hash": "playing"}, {"info_hash": "starting"}]
+        deleted, _removed = self._run(records, exclude=("starting",), engines={"playing": object()})
         self.assertEqual(deleted, [])
         self.assertTrue(os.path.exists(os.path.join(self.base, "playing")))
         self.assertTrue(os.path.exists(os.path.join(self.base, "starting")))
@@ -118,7 +119,7 @@ class TestPrune(unittest.TestCase):
         self.prefs = {"torrent_keep_days": 0, "torrent_min_free_gb": 5}
         self._torrent("older", 3)
         self._torrent("newer", 1)
-        deleted, _removed = self._run([], free=1 * GB)
+        deleted, _removed = self._run([{"info_hash": "older"}, {"info_hash": "newer"}], free=1 * GB)
         # Each folder is tiny, so even deleting both cannot reach 5 GB free:
         # everything kept goes, oldest first.
         self.assertEqual(deleted, ["older", "newer"])
@@ -171,6 +172,20 @@ class TestPrune(unittest.TestCase):
             self.assertTrue(os.path.exists(path))
         finally:
             shutil.rmtree(outside_dir, ignore_errors=True)
+
+    def test_folders_unknown_to_this_downloads_list_are_never_deleted(self):
+        # Regression: a second instance (test copy) with other data pruned
+        # the real torrents folder and deleted a download it had no record of.
+        self.prefs = {"torrent_keep_days": 1, "torrent_min_free_gb": 5}
+        self._torrent("someone_elses", 30)
+        deleted, removed = self._run([], free=0)
+        self.assertEqual(deleted, [])
+        self.assertEqual(removed, [])
+        self.assertTrue(os.path.exists(os.path.join(self.base, "someone_elses")))
+
+    def test_only_the_own_download_folder_is_considered(self):
+        with patch.object(player, "DOWNLOAD_BASE", self.base):
+            self.assertEqual(player._torrent_dirs(), [self.base])
 
 
 if __name__ == "__main__":
