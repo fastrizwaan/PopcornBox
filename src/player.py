@@ -415,13 +415,14 @@ def cleanup_torrents_and_cache_on_exit():
 
 
 def _torrent_dirs():
-    dirs = [DOWNLOAD_BASE]
-    flatpak_torrent = os.path.expanduser("~/.var/app/io.github.fastrizwaan.PopcornBox/data/popcorn-box/torrents")
-    local_torrent = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "popcorn-box", "torrents")
-    for d in (flatpak_torrent, local_torrent):
-        if d not in dirs:
-            dirs.append(d)
-    return [d for d in dirs if d and os.path.isdir(d)]
+    """Torrent data folders this app instance owns: only DOWNLOAD_BASE, the
+    folder next to the database whose Downloads list describes it.
+
+    It used to also list the Flatpak's and ~/.local/share's torrents folders
+    by hard-coded path. An instance running with other data (a second
+    profile, a test copy) then cleaned up and pruned the real folder with
+    its own records, deleting downloads it knew nothing about."""
+    return [d for d in (DOWNLOAD_BASE,) if d and os.path.isdir(d)]
 
 
 def plan_torrent_pruning(entries, now, keep_days, free_bytes, min_free_bytes):
@@ -494,7 +495,11 @@ def prune_kept_downloads(exclude=()):
             path = os.path.join(t_dir, item)
             if item in busy or not os.path.isdir(path):
                 continue
-            rec = records.get(item, {})
+            # Only downloads this instance's Downloads list knows about; an
+            # unknown folder is never ours to judge by age or space.
+            rec = records.get(item)
+            if rec is None or rec.get("is_http"):
+                continue
             stamp = rec.get("finished_at") or rec.get("added_at")
             if not stamp:
                 try:
@@ -512,10 +517,16 @@ def prune_kept_downloads(exclude=()):
         entries.append({"hash": h, "time": float(stamp), "size": size})
     if not entries:
         return []
-    try:
-        free = shutil.disk_usage(DOWNLOAD_BASE).free
-    except OSError:
-        free = min_free
+    # Free space where the downloads actually are (torrent folders and
+    # stream files can sit on different disks); the tightest one counts.
+    frees = []
+    for folder in [*{os.path.dirname(p) for ps in paths.values() for p in ps},
+                   *{os.path.dirname(p) for p, _t in http_files.values()}]:
+        try:
+            frees.append(shutil.disk_usage(folder).free)
+        except OSError:
+            pass
+    free = min(frees) if frees else min_free
     doomed = plan_torrent_pruning(entries, time.time(), keep_days, free, min_free)
     for h in dict.fromkeys(doomed):
         if h in http_files:
