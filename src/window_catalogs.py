@@ -560,6 +560,9 @@ class CatalogLoadingMixin:
 
             self._update_sort_dropdown("movie")
             self._update_genre_dropdown("movie")
+            # Only Home shows catalog sections (it unticks Unique for itself);
+            # Movies/Series/Anime always open the deduplicated listing.
+            self._set_unique_checks_silently(True)
             if self._is_unique_mode_active() is True:
                 self.library_stack.set_visible_child_name("unique")
                 self._refresh_unique_combined_view()
@@ -623,6 +626,9 @@ class CatalogLoadingMixin:
 
             self._update_sort_dropdown("series")
             self._update_genre_dropdown("series")
+            # Only Home shows catalog sections (it unticks Unique for itself);
+            # Movies/Series/Anime always open the deduplicated listing.
+            self._set_unique_checks_silently(True)
             if self._is_unique_mode_active() is True:
                 self.library_stack.set_visible_child_name("unique")
                 self._refresh_unique_combined_view()
@@ -691,6 +697,7 @@ class CatalogLoadingMixin:
 
             self._update_sort_dropdown("anime")
             self._update_genre_dropdown("anime")
+            self._set_unique_checks_silently(True)
             if self._is_unique_mode_active() is True:
                 self.library_stack.set_visible_child_name("unique")
                 self._refresh_unique_combined_view()

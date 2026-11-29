@@ -48,7 +48,11 @@ from . import doh
 # Initialize secure DNS-over-HTTPS
 doh.init_doh()
 
-os.environ["GSK_RENDERER"] = "gl"
+# Vulkan renderer: with the GL renderer every new popup surface (menus,
+# dropdowns, popovers) cost ~0.75 s on NVIDIA. The mpv video area is a
+# Gtk.GLArea, which GTK composites under Vulkan as well. GSK_RENDERER set
+# by the user (e.g. GSK_RENDERER=gl as a fallback) still wins.
+os.environ.setdefault("GSK_RENDERER", "vulkan")
 
 # Set the icon shown in gnome sound settings
 os.environ["PIPEWIRE_PROPS"] = '{application.icon-name="io.github.fastrizwaan.PopcornBox"}'
@@ -91,6 +95,16 @@ class PopcornBoxApplication(Adw.Application):
 
         Adw.Application.do_startup(self)
         Adw.StyleManager.get_default().props.color_scheme = Adw.ColorScheme.FORCE_DARK
+        try:
+            from . import stall_watch
+            stall_watch.start()  # only with POPCORNBOX_STALL_LOG=1
+        except Exception as e:
+            logger.warning(f"Could not start the stall logger: {e}")
+        try:
+            from . import appearance
+            appearance.install()
+        except Exception as e:
+            logger.warning(f"Could not apply appearance settings: {e}")
         try:
             from . import api
             api.apply_disk_cache_limit()
@@ -211,6 +225,8 @@ class PopcornBoxApplication(Adw.Application):
                 win.mpv.write_watch_later_config()
             win.mpv.stop()
 
+        if hasattr(win, "_ensure_video_output_ready"):
+            win._ensure_video_output_ready()
         for gfile in files:
             path = gfile.get_path() or gfile.get_uri()
             if path:

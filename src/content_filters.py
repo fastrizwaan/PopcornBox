@@ -201,8 +201,10 @@ MATURE_GENRES = {
 
 
 ADULT_KEYWORD_REGEX = re.compile(
+    # "18+" ends in a non-word character, so it cannot share the closing \b.
+    r'\b18\+(?!\d)|'
     r'\b('
-    r'18\+|xxx+|hentai|ecchi|erotica?|erotism|softcore|pinku\s+eiga|pink\s+film|'
+    r'xxx+|hentai|ecchi|erotica?|erotism|softcore|pinku\s+eiga|pink\s+film|'
     r'sex\s+(?:video|tape|movie|film|scenes?|act|zanmai|comedy)|sexual|sexuality|sexed[- ]up|'
     r'eating\s+out|full\s+frontal|'
     r'jav|adult\s+(?:movie|film|video|content|only)|nude|nudity|naked|topless|bare\s+breast|uncensored|'
@@ -492,10 +494,12 @@ def is_adult_item(item, check_cache=True, check_kids_mode=True):
             }
             title = str(item.get("name") or item.get("title") or "")
             desc = str(item.get("description") or item.get("overview") or "")
+            catalog_title = str(item.get("catalog_title") or "")
             genres_str = " ".join(genre_list)
 
             has_adult_signal = bool(
                 ADULT_KEYWORD_REGEX.search(title)
+                or ADULT_KEYWORD_REGEX.search(catalog_title)
                 or ADULT_KEYWORD_REGEX.search(desc)
                 or ADULT_KEYWORD_REGEX.search(genres_str)
                 or any(g in ADULT_GENRES_TAGS for g in genre_list)
@@ -524,7 +528,12 @@ def is_adult_item(item, check_cache=True, check_kids_mode=True):
     title = str(item.get("name") or item.get("title") or "")
     desc = str(item.get("description") or item.get("overview") or "")
 
-    if ADULT_KEYWORD_REGEX.search(title) or ADULT_KEYWORD_REGEX.search(desc):
+    # Scraper tags such as "[18+]" are removed from the display title but
+    # stay in the raw catalog title.
+    catalog_title = str(item.get("catalog_title") or "")
+
+    if (ADULT_KEYWORD_REGEX.search(title) or ADULT_KEYWORD_REGEX.search(desc)
+            or ADULT_KEYWORD_REGEX.search(catalog_title)):
         return True
 
     genres_str = " ".join(genre_list)

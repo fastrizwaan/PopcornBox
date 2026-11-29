@@ -359,36 +359,38 @@ flowboxchild:selected {
 }
 
 .continue-play-circle {
-  background-color: rgba(18, 18, 24, 0.75);
-  color: #ffffff;
+  background-color: rgba(0, 0, 0, 0.32);
+  color: rgba(255, 255, 255, 0.92);
   border-radius: 9999px;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 42px;
+  min-height: 42px;
   padding: 0;
-  border: 1.5px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  border: none;
+  box-shadow: none;
   transition: all 200ms cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
+/* Hovering the card clears the way so the artwork and title show through. */
 .pt-card:hover .continue-play-circle {
-  background-color: #3584e4;
+  background-color: rgba(0, 0, 0, 0.12);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.7);
-  transform: scale(1.12);
-  box-shadow: 0 4px 18px rgba(53, 132, 228, 0.6);
+  border: none;
+  box-shadow: none;
+  transform: none;
 }
 
 .pt-card .continue-play-circle:hover,
 button.continue-play-btn:hover {
-  background-color: #1c71d8;
-  border-color: #ffffff;
-  transform: scale(1.24);
-  box-shadow: 0 6px 22px rgba(53, 132, 228, 0.85);
+  background-color: rgba(53, 132, 228, 0.55);
+  color: #ffffff;
+  border: none;
+  box-shadow: none;
+  transform: scale(1.08);
 }
 
 .pt-card .continue-play-circle:active,
 button.continue-play-btn:active {
-  transform: scale(1.06);
+  transform: scale(1.0);
 }
 
 .continue-progress-bar trough {
@@ -406,8 +408,8 @@ button.continue-play-btn:active {
 .discover-section-header {
   margin-top: 16px;
   margin-bottom: 4px;
-  margin-left: 8px;
-  margin-right: 8px;
+  margin-left: 12px;
+  margin-right: 12px;
 }
 
 .discover-section-header:first-child,
@@ -460,8 +462,8 @@ button.continue-play-btn:active {
 .discover-row-box {
   padding-top: 6px;
   padding-bottom: 8px;
-  padding-left: 8px;
-  padding-right: 8px;
+  padding-left: 12px;
+  padding-right: 12px;
 }
 
 button.carousel-nav-btn {
@@ -846,29 +848,6 @@ button.rating-badge-tmdb .rating-badge-tag {
 .rating-badge-value {
   font-weight: 700;
   color: #ffffff;
-}
-
-/* More Like This */
-button.more-like-card {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 4px;
-  border-radius: 12px;
-}
-button.more-like-card:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-.more-like-poster {
-  border-radius: 10px;
-}
-.more-like-title {
-  font-weight: 600;
-  font-size: 13px;
-}
-.more-like-year {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
 }
 
 /* Local Nav Buttons */
@@ -1364,4 +1343,128 @@ button.entry-filter-btn {
   min-height: 24px;
   min-width: 24px;
   padding: 0;
+}
+
+/* Home hero banner */
+.home-hero {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+.home-hero-scrim {
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.55) 40%, rgba(0, 0, 0, 0) 75%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 45%);
+}
+.home-hero-info {
+  margin: 0 0 24px 40px;
+}
+.home-hero-title {
+  font-size: 34px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.home-hero-meta {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+.home-hero-overview {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+}
+button.home-hero-play {
+  background-color: #ffffff;
+  color: #111111;
+  font-weight: 700;
+  padding: 8px 22px;
+}
+button.home-hero-play:hover {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+button.home-hero-details {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-weight: 600;
+  padding: 8px 20px;
+}
+button.home-hero-details:hover {
+  background-color: rgba(255, 255, 255, 0.28);
+}
+button.home-hero-nav {
+  margin: 0 12px;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.home-hero:hover button.home-hero-nav {
+  opacity: 1;
+}
+.home-hero-dots {
+  margin: 0 28px 16px 0;
+}
+button.home-hero-dot {
+  min-width: 8px;
+  min-height: 8px;
+  padding: 0;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.4);
+  border: none;
+  box-shadow: none;
+  transition: all 200ms ease;
+}
+button.home-hero-dot.active {
+  min-width: 22px;
+  background-color: #ffffff;
+}
+
+/* Hover layer on cards with hidden labels */
+.pt-card-hover {
+  padding: 8px 10px 10px 10px;
+  background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.55) 35%,
+                                    rgba(0, 0, 0, 0) 62%);
+}
+.pt-card-hover-title {
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 14px;
+}
+.pt-card-hover-year {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+}
+.pt-card-hover-rating {
+  color: var(--accent-color);
+  font-weight: 700;
+  font-size: 12px;
+}
+button.pt-card-hover-play {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  background-color: rgba(255, 255, 255, 0.95);
+  color: #111111;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+button.pt-card-hover-play:hover {
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+}
+button.pt-card-fav-btn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  background-color: rgba(30, 30, 36, 0.75);
+  color: #ffffff;
+}
+button.pt-card-fav-btn:hover {
+  background-color: rgba(60, 60, 70, 0.9);
+}
+
+/* Title artwork on wide (landscape) cards */
+.pt-card-logo-scrim {
+  background-image: linear-gradient(20deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 55%);
+}
+.pt-card-overlay-title {
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 15px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }

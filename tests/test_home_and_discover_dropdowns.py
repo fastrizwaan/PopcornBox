@@ -427,8 +427,12 @@ class TestHomeAndDiscoverDropdowns(unittest.TestCase):
 
     def test_discover_scroll_threshold_requires_scroll(self):
         """Test that _on_discover_scroll only triggers when scrolled near bottom."""
+        # The handler only acts while the Library page shows Discover.
+        self.win.main_stack = MagicMock()
+        self.win.main_stack.get_visible_child_name.return_value = "library"
         self.win.library_stack = MagicMock()
         self.win.library_stack.get_visible_child_name.return_value = "discover"
+        self.win._discover_scroll_parked_rows = None
         self.win._discover_is_loading_rows = False
         self.win._discover_catalog_list = [{"title": f"Cat {i}"} for i in range(20)]
         self.win._discover_next_row_index = 6
@@ -456,7 +460,13 @@ class TestHomeAndDiscoverDropdowns(unittest.TestCase):
         """Test that switching back to a cached discover view does not trigger network fetches."""
         self.win._discover_views = {}
         view_key = PopcornBoxWindow._get_discover_view_key(self.win)
-        cached_box = MagicMock()
+        # A real box: the cache-hit path walks its children until None, and a
+        # MagicMock's get_next_sibling() never returns None (endless loop that
+        # kept allocating mocks until memory ran out).
+        cached_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        row = Gtk.Box()
+        row._is_catalog_row = True
+        cached_box.append(row)
         self.win._discover_views[view_key] = {
             "box": cached_box,
             "catalog_list": [{"title": "Cat 1"}],

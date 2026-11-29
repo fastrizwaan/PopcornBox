@@ -260,7 +260,7 @@ def _discover_item_release_sort_key(item):
     if not isinstance(item, dict):
         return ""
     from . import api
-    if api.is_future_item(item):
+    if api.is_hidden_unreleased(item):
         return ""
     for key in ("release_date", "first_air_date", "released", "releaseInfo", "release_info", "year"):
         value = item.get(key)

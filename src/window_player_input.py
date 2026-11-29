@@ -224,6 +224,9 @@ class PlayerInputMixin:
         elif isinstance(value, str):
             items = [value]
 
+        if items:
+            self._ensure_video_output_ready()
+
         for item in items:
             mode = "replace" if first_file else "append-play"
 
@@ -582,6 +585,32 @@ class PlayerInputMixin:
         separator_hover = bool(sep_motion and getattr(sep_motion, "props", None) and sep_motion.props.contains_pointer)
         hovering = (controls_hover or header_hover) and not separator_hover
         return hovering
+
+    def _ensure_video_output_ready(self):
+        """Create mpv's render context before a local load.
+
+        mpv's libmpv video output needs the render context that
+        ``_on_realize_area`` creates when the video area is realized. The area
+        is hidden while the player is idle, so a file loaded from idle (drop,
+        Open Files/Folder/URL, command line) started before the context existed
+        and mpv gave up with "No render context set" / "no video". Streams were
+        fine because they show the area before loading. Realizing a hidden
+        widget is allowed; the context then stays for the window's lifetime.
+        Returns True when the context exists.
+        """
+        if getattr(self, "fbo", None) is not None:
+            return True
+        area = getattr(self, "gl_area", None)
+        if area is None:
+            return False
+        area.set_visible(True)
+        if area.get_root() is None:
+            return False
+        try:
+            area.realize()
+        except Exception as e:
+            logger.warning(f"Could not prepare the video output: {e}")
+        return getattr(self, "fbo", None) is not None
 
     def _on_realize_area(self, area):
         area.make_current()

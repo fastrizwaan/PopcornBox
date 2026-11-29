@@ -941,6 +941,33 @@ class TestUniqueCombinedView(unittest.TestCase):
         )
 
 
+
+class TestUniqueOnlyOffForHome(unittest.TestCase):
+    def test_set_unique_checks_silently_skips_toggle_handler(self):
+        """Movies/Series/Anime re-tick Unique after Home unticked it, without
+        running the toggle handler or changing the saved preference."""
+        from gi.repository import Gio, GLib, Gtk
+        win = MagicMock()
+        win.unique_check = Gtk.CheckButton()
+        win.library_unique_check = Gtk.CheckButton()
+        action = Gio.SimpleAction.new_stateful("toggle-unique", None, GLib.Variant.new_boolean(False))
+        win.lookup_action = lambda name: action if name == "toggle-unique" else None
+        win._syncing_unique_check = False
+        handler_calls = []
+        for btn in (win.unique_check, win.library_unique_check):
+            btn.connect("toggled", lambda b: handler_calls.append(win._syncing_unique_check))
+
+        PopcornBoxWindow._set_unique_checks_silently(win, True)
+
+        self.assertTrue(win.unique_check.get_active())
+        self.assertTrue(win.library_unique_check.get_active())
+        self.assertTrue(action.get_state().get_boolean())
+        # Toggled while the sync flag was up, so _on_unique_toggled ignores it.
+        self.assertEqual(handler_calls, [True, True])
+        self.assertFalse(win._syncing_unique_check)
+        self.assertTrue(PopcornBoxWindow._is_unique_mode_active(win))
+
+
 if __name__ == "__main__":
     unittest.main()
 

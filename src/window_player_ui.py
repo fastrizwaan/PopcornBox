@@ -513,6 +513,7 @@ class PlayerUiMixin:
 
                 path = folder.get_path()
                 self._clear_stream_failover()
+                self._ensure_video_output_ready()
                 self.mpv.loadfile(path, "append-play")
 
             except GLib.Error as e:
@@ -757,6 +758,7 @@ class PlayerUiMixin:
 
                     def play():
                         dialog.close()
+                        self._ensure_video_output_ready()
                         self.mpv.loadfile(direct_stream, "replace")
                         self.mpv.pause = False
                         return False
@@ -787,6 +789,7 @@ class PlayerUiMixin:
                     self.mpv.audio_add(path)
                 else:
                     self._clear_stream_failover()
+                    self._ensure_video_output_ready()
                     self.mpv.loadfile(path, "append-play")
 
             if mode == "clear-and-add":
@@ -892,6 +895,7 @@ class PlayerUiMixin:
             dialog.close()
             try:
                 self._clear_stream_failover()
+                self._ensure_video_output_ready()
                 self.mpv.loadfile(self.url, mode)
                 if mode == "replace":
                     self.mpv.pause = False

@@ -146,6 +146,56 @@ _p("addon_priority_order", "list", [], "addons")
 _p("catalog_order", "list", [], "addons")
 _p("hidden_catalogs", "list", [], "addons")
 
+# --- Appearance ----------------------------------------------------------------
+# Theme ids match appearance.THEMES; "default" leaves the stock look untouched.
+_p("appearance_theme", "choice", "default", "appearance",
+   _("Theme Color"), _("Accent used for selection, progress bars and switches"),
+   choices=(
+       ("default", _("Default")),
+       ("custom", _("Custom")),
+       ("white", _("White")),
+       ("crimson", _("Crimson")),
+       ("ocean", _("Ocean")),
+       ("violet", _("Violet")),
+       ("emerald", _("Emerald")),
+       ("amber", _("Amber")),
+       ("rose", _("Rose")),
+   ))
+_p("appearance_custom_color", "str", "#F06292", "appearance",
+   _("Custom Theme Color"), _("Accent used when the Custom theme is selected"))
+_p("appearance_amoled", "bool", False, "appearance",
+   _("AMOLED Black"), _("Use pure black backgrounds for OLED screens"))
+_p("home_show_hero", "bool", True, "appearance",
+   _("Hero Banner"), _("Show a rotating featured title with its backdrop at the top of Home"))
+_p("home_show_catalog_type", "bool", False, "appearance",
+   _("Show Catalog Type"), _("Show the type suffix next to catalog names (Movie/Series)"))
+_p("home_hide_unreleased", "bool", True, "appearance",
+   _("Hide Unreleased Content"), _("Hide movies and shows that haven't been released yet"))
+_p("poster_card_width", "int", 180, "appearance",
+   _("Card Width"), "", minimum=96, maximum=180)
+_p("poster_card_radius", "int", 8, "appearance",
+   _("Corner Radius"), "", minimum=0, maximum=24)
+_p("poster_landscape", "bool", False, "appearance",
+   _("Landscape Posters"), _("Show catalog cards as wide backdrops instead of posters"))
+_p("continue_watching_landscape", "bool", True, "appearance",
+   _("Landscape Continue Watching"),
+   _("Show Continue Watching cards as wide backdrops, separately from catalog rows"))
+_p("poster_hide_labels", "bool", True, "appearance",
+   _("Hide Labels"), _("Show only the artwork, without title, year and rating"))
+_p("poster_title_image", "bool", True, "appearance",
+   _("Use Image Title"),
+   _("Show the title artwork on wide cards and the Home banner"))
+_p("poster_text_title", "bool", True, "appearance",
+   _("Show Text Title"),
+   _("Show the title as text on wide cards with hidden labels when there is no artwork, or when image titles are off"))
+_p("poster_hover_play", "bool", False, "appearance",
+   _("Play Button on Hover"), _("Show a play button when hovering a card with hidden labels"))
+_p("poster_card_tooltips", "bool", False, "appearance",
+   _("Card Tooltips"), _("Show title details in a tooltip when hovering a card"))
+_p("poster_depth_effect", "bool", False, "appearance",
+   _("Card Depth Effect"),
+   _("Adds a lit top edge and a soft sheen to image cards for a subtle sense of depth"))
+
 # --- Storage -----------------------------------------------------------------
 _p("disk_cache_max_mb", "int", 1024, "storage",
    _("Network Cache Size Limit (MiB)"),

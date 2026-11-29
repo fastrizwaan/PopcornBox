@@ -359,7 +359,7 @@ class ContentGridMixin:
                     if cached and database.is_adult_content_hidden():
                         cached = api.prefilter_kids_safe_items(cached, media_type=media_type)
                     if cached:
-                        cached = [it for it in cached if not api.is_future_item(it)]
+                        cached = [it for it in cached if not api.is_hidden_unreleased(it)]
                     if cached and not _is_event_set(abort_ev):
                         database.save_cached_catalog(cache_key, cached)
                     c_id = str(catalog.get("catalog_id", "")).lower()
@@ -581,7 +581,7 @@ class ContentGridMixin:
                 if items and database.is_adult_content_hidden():
                     items = api.prefilter_kids_safe_items(items, media_type=media_type)
                 if items:
-                    items = [it for it in items if not api.is_future_item(it)]
+                    items = [it for it in items if not api.is_hidden_unreleased(it)]
                 c_id = str(catalog.get("catalog_id", "")).lower()
                 c_name = str(catalog.get("catalog_name", "") or catalog.get("display_name", "")).lower()
                 is_date_catalog = any(k in c_id or k in c_name for k in ("new", "latest", "recent", "last added", "year"))
@@ -1040,7 +1040,7 @@ class ContentGridMixin:
         for item in items:
             if database.is_adult_content_hidden() and (api.is_adult_item(item) or api.is_content_filtered(item)):
                 continue
-            if api.is_future_item(item):
+            if api.is_hidden_unreleased(item):
                 continue
             item_id = item.get("id") or item.get("imdb_id")
             if seen_ids is not None and item_id:
@@ -1121,6 +1121,54 @@ class ContentGridMixin:
         self.details_box.append(page)
         self.main_stack.set_visible_child_name("details")
         print(f"[CARD CLICK Step 4] Switched main stack to details view.")
+
+    def _reload_details_page_for_content_filter(self):
+        """Rebuild the open details page after a content-filter preference changes.
+
+        A page blocked by the 18+/Kids filter stays locked down (title,
+        backdrop, trailer and streams hidden), so re-running its fetches is not
+        enough; build a fresh page for the same title instead. The main stack
+        is left alone so a details page hidden behind another view does not
+        jump to the front. Kids mode and the 18+ switch toggle each other, so
+        the rebuild is deferred to idle and coalesced into one.
+        """
+        if getattr(self, "_details_filter_reload_pending", False):
+            return
+        self._details_filter_reload_pending = True
+
+        def _run():
+            self._details_filter_reload_pending = False
+            self._rebuild_details_page_for_content_filter()
+            return False
+
+        GLib.idle_add(_run)
+
+    def _rebuild_details_page_for_content_filter(self):
+        details_box = getattr(self, "details_box", None)
+        if details_box is None:
+            return
+        old_page = details_box.get_first_child()
+        if not isinstance(old_page, MovieDetailsPage):
+            return
+        movie_data = dict(old_page.movie_stub or {})
+        if not movie_data:
+            return
+
+        if hasattr(old_page, "destroy_page"):
+            old_page.destroy_page()
+        elif hasattr(old_page, "_destroyed"):
+            old_page._destroyed = True
+        if hasattr(old_page, "_live_check_abort_event"):
+            old_page._live_check_abort_event.set()
+        details_box.remove(old_page)
+
+        def on_back():
+            if hasattr(page, "destroy_page"):
+                page.destroy_page()
+            self._go_back()
+
+        page = MovieDetailsPage(movie_data, on_back, window=self)
+        details_box.append(page)
 
     def open_person_details(self, person_id, person_name="", photo_url=None, push_history=True):
         if push_history:

@@ -299,7 +299,7 @@ _RE_BITRATE = re.compile(
 _RE_SEED = re.compile(r'(?:👤|👥|\b[Ss]eeders?[:\s]*|\b[Ss]eeds?[:\s]*)\s*(\d+)')
 
 
-def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, title=None, expected_year=None, preferred_provider=None):
+def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, title=None, expected_year=None, preferred_provider=None, title_is_adult=False):
     if not all_streams:
         return []
     valid_streams = []
@@ -307,7 +307,9 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
     # An adult-marked stream for a non-adult title is a wrong match, never shown.
     # Exceptions: the title itself is adult, or the stream comes from the catalog
     # provider whose card was opened (e.g. a deliberately browsed adult catalog).
-    title_is_adult = bool(title and (_STREAM_ADULT_MARKERS_RE.search(str(title)) or ADULT_KEYWORD_REGEX.search(str(title))))
+    # ``title_is_adult`` lets the caller pass what the raw catalog title said
+    # ("[18+] Title …") after the display title was cleaned of such tags.
+    title_is_adult = bool(title_is_adult) or bool(title and (_STREAM_ADULT_MARKERS_RE.search(str(title)) or ADULT_KEYWORD_REGEX.search(str(title))))
     for s in all_streams:
         if (
             not title_is_adult

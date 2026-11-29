@@ -65,6 +65,13 @@ GROUP_KEYS = {
 }
 
 # Page id -> (registry page, GSettings keys reset with it).
+# Appearance keys that change how Home cards and rows are built; applied live.
+LIVE_HOME_KEYS = (
+    "home_show_catalog_type", "home_show_hero", "poster_card_width",
+    "poster_landscape", "continue_watching_landscape", "poster_hide_labels",
+    "poster_hover_play", "poster_card_tooltips", "poster_title_image", "poster_text_title",
+)
+
 PAGE_RESETS = {
     "general_page": ("general", [
         "open-new-windows", "save-session", "save-video-position",
@@ -81,6 +88,7 @@ PAGE_RESETS = {
         "subtitle-scale", "subtitle-bg", "subtitle-bg-color",
     ]),
     "downloads_page": ("downloads", []),
+    "appearance_page": ("appearance", []),
     "content_page": ("content", ["hide-adult-content", "kids-safe-mode"]),
     "addons_page": ("addons", []),
     "storage_page": ("storage", []),
@@ -194,10 +202,11 @@ class PreferencesDefaultsMixin:
     """Adds registry-driven rows to the Preferences dialog."""
 
     def _setup_defaults_prefs(self):
-        self._pref_refreshers = {}
+        # The Appearance page may already have registered rows and flags.
+        self._pref_refreshers = getattr(self, "_pref_refreshers", {})
         self._pref_updating = False
-        self._discover_dirty = False
-        self._catalog_cache_dirty = False
+        self._discover_dirty = getattr(self, "_discover_dirty", False)
+        self._catalog_cache_dirty = getattr(self, "_catalog_cache_dirty", False)
 
         for group_id, keys in GROUP_KEYS.items():
             group = getattr(self, group_id, None)
@@ -300,7 +309,16 @@ class PreferencesDefaultsMixin:
         elif key == "tmdb_watch_region":
             self._catalog_cache_dirty = True
             self._discover_dirty = True
+        elif key in LIVE_HOME_KEYS:
+            # Cards and row titles are built once; rebuild Home now (debounced)
+            # so the change is visible while the dialog is still open.
+            self._queue_live_home_refresh()
         elif key in ("addon_priority_order", "catalog_order", "hidden_catalogs"):
+            # Catalog order and visibility apply on close.
+            self._discover_dirty = True
+        elif key == "home_hide_unreleased":
+            # Saved catalogs were filtered when fetched; refetch them.
+            self._catalog_cache_dirty = True
             self._discover_dirty = True
 
     def _refresh_pref_widgets(self, keys):
@@ -314,6 +332,8 @@ class PreferencesDefaultsMixin:
             self._pref_updating = False
         if "stream_quality_order" in keys:
             self._build_quality_list()
+        if hasattr(self, "_refresh_appearance_widgets"):
+            self._refresh_appearance_widgets()
 
     # --- quality order ---------------------------------------------------------
 
@@ -566,19 +586,53 @@ class PreferencesDefaultsMixin:
         if hasattr(self.win, "_show_toast"):
             self.win._show_toast(_("Defaults restored"))
 
-    # --- apply on close ---------------------------------------------------------------
+    # --- apply live / on close ----------------------------------------------------------
+
+    LIVE_REFRESH_DELAY_MS = 400
+
+    def _queue_live_home_refresh(self):
+        """Rebuild Home shortly after a card/layout change; quick successive
+        changes (clicking through width presets) collapse into one rebuild."""
+        timer = getattr(self, "_live_home_timer", 0)
+        if timer:
+            GLib.source_remove(timer)
+
+        def run():
+            self._live_home_timer = 0
+            self._refresh_home_now(clear_catalogs=False)
+            return False
+
+        self._live_home_timer = GLib.timeout_add(self.LIVE_REFRESH_DELAY_MS, run)
 
     def _on_defaults_dialog_closed(self, *_a):
-        win = getattr(self, "win", None)
-        if not win or not (self._discover_dirty or self._catalog_cache_dirty):
+        timer = getattr(self, "_live_home_timer", 0)
+        if timer:
+            # A live rebuild still pending: do it now, together with anything else.
+            GLib.source_remove(timer)
+            self._live_home_timer = 0
+            self._discover_dirty = True
+        if not (self._discover_dirty or self._catalog_cache_dirty):
             return
-        clear_catalogs = self._catalog_cache_dirty
+        self._refresh_home_now(clear_catalogs=self._catalog_cache_dirty)
+        self._discover_dirty = False
+        self._catalog_cache_dirty = False
+
+    def _refresh_home_now(self, clear_catalogs=False):
+        win = getattr(self, "win", None)
+        if not win:
+            return
 
         def refresh():
             cache = getattr(win, "_discover_catalog_list_cache", None)
             if isinstance(cache, dict):
                 cache.clear()
-            if hasattr(win, "_refresh_discover_page"):
+            # Other remembered Home/Discover views were built with the old
+            # settings; drop them so they rebuild when next opened.
+            views = getattr(win, "_discover_views", None)
+            if isinstance(views, dict):
+                active = getattr(win, "_active_discover_view_key", None)
+                for view_key in [k for k in views if k != active]:
+                    views.pop(view_key, None)
                 try:
                     win._refresh_discover_page(
                         filter_media_type=getattr(win, "_current_discover_type", None),
@@ -587,6 +641,11 @@ class PreferencesDefaultsMixin:
                     )
                 except Exception as e:
                     logger.warning(f"Discover refresh after preferences failed: {e}")
+            if hasattr(win, "_update_continue_watching_section"):
+                try:
+                    win._update_continue_watching_section()
+                except Exception as e:
+                    logger.warning(f"Continue Watching refresh after preferences failed: {e}")
             return False
 
         if not clear_catalogs:

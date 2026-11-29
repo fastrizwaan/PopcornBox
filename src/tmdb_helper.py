@@ -105,6 +105,20 @@ def is_future_item(item, today_str=None, current_year=None):
 
     return False
 
+def hide_unreleased_enabled():
+    """User preference "Hide Unreleased Content" (on by default)."""
+    try:
+        from . import app_prefs
+        return bool(app_prefs.get("home_hide_unreleased"))
+    except Exception:
+        return True
+
+
+def is_hidden_unreleased(item, today_str=None, current_year=None):
+    """True when ``item`` is unreleased and the user hides unreleased titles."""
+    return hide_unreleased_enabled() and is_future_item(item, today_str=today_str, current_year=current_year)
+
+
 def get_tmdb_api_key():
     import os
     import time as _time
@@ -1165,7 +1179,7 @@ def fetch_company_details(entity_id, entity_type="company"):
             poster_path = item.get("poster_path")
             if not mid or not poster_path:
                 continue
-            if is_future_item(item, today_str=today):
+            if is_hidden_unreleased(item, today_str=today):
                 continue
             if database.is_adult_content_hidden():
                 from . import api
@@ -1200,7 +1214,7 @@ def fetch_company_details(entity_id, entity_type="company"):
             poster_path = item.get("poster_path")
             if not sid or not poster_path:
                 continue
-            if is_future_item(item, today_str=today):
+            if is_hidden_unreleased(item, today_str=today):
                 continue
             if database.is_adult_content_hidden():
                 from . import api
@@ -1422,7 +1436,8 @@ def fetch_network_catalog_page(network_name, media_type="all", page=1, limit=36,
             "include_adult": "false",
             "page": page,
         }
-        params["primary_release_date.lte" if kind == "movie" else "first_air_date.lte"] = today
+        if hide_unreleased_enabled():
+            params["primary_release_date.lte" if kind == "movie" else "first_air_date.lte"] = today
         if kind == "movie":
             params["with_runtime.gte"] = MIN_TMDB_MOVIE_RUNTIME_MINUTES
         if use_provider_for_kind:
@@ -1467,7 +1482,7 @@ def fetch_network_catalog_page(network_name, media_type="all", page=1, limit=36,
             poster_path = entry.get("poster_path")
             if not tmdb_id or not poster_path:
                 continue
-            if is_future_item(entry, today_str=today):
+            if is_hidden_unreleased(entry, today_str=today):
                 continue
             if database.is_adult_content_hidden():
                 from . import api
@@ -1487,6 +1502,7 @@ def fetch_network_catalog_page(network_name, media_type="all", page=1, limit=36,
                 "media_type": "movie" if kind == "movie" else "series",
                 "poster": poster,
                 "medium_cover_image": poster,
+                "background": f"https://image.tmdb.org/t/p/w780{entry['backdrop_path']}" if entry.get("backdrop_path") else "",
                 "year": released[:4] if len(released) >= 4 else "",
                 "rating": round(float(entry.get("vote_average") or 0), 1),
                 "vote_count": entry.get("vote_count", 0),
@@ -1637,7 +1653,8 @@ def fetch_country_catalog_page(country=None, media_type="all", genre=None, year=
             "include_adult": "false",
             "page": page,
         }
-        params["primary_release_date.lte" if kind == "movie" else "first_air_date.lte"] = today
+        if hide_unreleased_enabled():
+            params["primary_release_date.lte" if kind == "movie" else "first_air_date.lte"] = today
         if kind == "movie":
             params["with_runtime.gte"] = MIN_TMDB_MOVIE_RUNTIME_MINUTES
         if iso and not origin_lang:
@@ -1740,7 +1757,7 @@ def fetch_country_catalog_page(country=None, media_type="all", genre=None, year=
                     continue
                 if skip_ids and f"tmdb:{mid}" in skip_ids:
                     continue
-                if is_future_item(entry, today_str=today):
+                if is_hidden_unreleased(entry, today_str=today):
                     continue
                 if database.is_adult_content_hidden():
                     from . import api
@@ -1921,7 +1938,8 @@ def fetch_default_tmdb_catalog_page(
             "page": page,
             "sort_by": sort_by_param,
         }
-        params["primary_release_date.lte" if kind == "movie" else "first_air_date.lte"] = today
+        if hide_unreleased_enabled():
+            params["primary_release_date.lte" if kind == "movie" else "first_air_date.lte"] = today
         if kind == "movie":
             params["with_runtime.gte"] = MIN_TMDB_MOVIE_RUNTIME_MINUTES
         if sort_mode == "streaming" and not sort_by:
@@ -2005,7 +2023,7 @@ def fetch_default_tmdb_catalog_page(
     for entry in page_data.get("results", []) or []:
         tmdb_id = entry.get("id")
         poster_path = entry.get("poster_path")
-        if not tmdb_id or not poster_path or tmdb_id in seen_ids or is_future_item(entry, today_str=today):
+        if not tmdb_id or not poster_path or tmdb_id in seen_ids or is_hidden_unreleased(entry, today_str=today):
             continue
         if database.is_adult_content_hidden():
             from . import api

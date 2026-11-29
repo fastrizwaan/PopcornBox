@@ -56,6 +56,21 @@ class UniqueViewMixin:
                 return True
         return False
 
+    def _set_unique_checks_silently(self, active):
+        """Tick or untick the Unique checkboxes and the toggle-unique action
+        without running the toggle handler (no refresh, saved preference kept)."""
+        self._syncing_unique_check = True
+        try:
+            for btn_name in ("unique_check", "library_unique_check"):
+                btn = getattr(self, btn_name, None)
+                if btn is not None and hasattr(btn, "set_active"):
+                    btn.set_active(bool(active))
+            act = self.lookup_action("toggle-unique") if hasattr(self, "lookup_action") else None
+            if act:
+                act.set_state(GLib.Variant.new_boolean(bool(active)))
+        finally:
+            self._syncing_unique_check = False
+
     def _is_home_search_active(self):
         return bool(_extract_active_discover_query(self)) and window_discover.DiscoverFeedMixin._is_home_category(self)
 
@@ -681,7 +696,7 @@ class UniqueViewMixin:
                             break
                         child = child.get_next_sibling()
                     for it in chunk:
-                        if api.is_future_item(it):
+                        if api.is_hidden_unreleased(it):
                             continue
                         card = MovieWidget(it, self._on_movie_clicked)
                         if recent_first:
@@ -1037,7 +1052,7 @@ class UniqueViewMixin:
                                 ]
                             if database.is_adult_content_hidden():
                                 filtered = [item for item in filtered if not api.is_adult_item(item)]
-                            filtered = [item for item in filtered if not api.is_future_item(item)]
+                            filtered = [item for item in filtered if not api.is_hidden_unreleased(item)]
                             debug_log(
                                 f"unique TMDb catalog '{c_id}' ({m_type}) -> {len(filtered)} items (page {page})",
                                 f"TMDb reports {cat_info.get('tmdb_total_pages') or '?'} pages",
@@ -1193,7 +1208,7 @@ class UniqueViewMixin:
                                 items = api.filter_items_by_country(items, cur_country, media_type=m_type)
                             if database.is_adult_content_hidden():
                                 items = api.prefilter_kids_safe_items(items, media_type=m_type)
-                            items = [it for it in items if not api.is_future_item(it)]
+                            items = [it for it in items if not api.is_hidden_unreleased(it)]
                             debug_log(f"unique tmdb: '{req_country or req_lang}' -> {len(items)} items (page {page})",
                                       f"TMDb reports {cat_info.get('tmdb_total_pages') or '?'} pages")
                             return (key, page, items, raw_count, False)

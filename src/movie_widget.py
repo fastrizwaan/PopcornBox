@@ -12,6 +12,7 @@ import hashlib
 import json
 import re
 import threading
+from gettext import gettext as _
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from .utils import debug_log
@@ -338,6 +339,95 @@ def cancel_pending_image_downloads():
 def is_image_generation_active(gen_id):
     with _IMAGE_GEN_LOCK:
         return gen_id == _IMAGE_GENERATION_ID
+
+def _style_poster_overlay(overlay):
+    """Clip a card's artwork to the themed corner radius and add the sheen layer.
+
+    The radius and the depth effect come from the appearance stylesheet
+    (``appearance.build_css``); without them both classes draw nothing.
+    """
+    overlay.add_css_class("pt-card-poster")
+    overlay.set_overflow(Gtk.Overflow.HIDDEN)
+    sheen = Gtk.Box()
+    sheen.add_css_class("pt-card-sheen")
+    sheen.set_can_target(False)
+    sheen.set_can_focus(False)
+    overlay.add_overlay(sheen)
+
+
+def _add_title_logo_overlay(card, overlay, item, card_w, poster_h, show_text=True):
+    """Title over a wide card's backdrop, bottom-left: the title artwork
+    ("Use Image Title"), or the name as text ("Show Text Title") when there is
+    no artwork or image titles are off. ``show_text=False`` (labels shown
+    under the card) never adds the text. Returns the artwork picture or None."""
+    from . import app_prefs
+    from .title_logos import load_title_logo, make_logo_picture
+    use_image = bool(app_prefs.get("poster_title_image"))
+    show_text = show_text and bool(app_prefs.get("poster_text_title"))
+    if not use_image and not show_text:
+        return None
+
+    scrim = Gtk.Box()
+    scrim.add_css_class("pt-card-logo-scrim")
+    scrim.set_can_target(False)
+    overlay.add_overlay(scrim)
+
+    text = Gtk.Label(label=item.get("title") or item.get("name") or "", xalign=0)
+    text.add_css_class("pt-card-overlay-title")
+    text.set_ellipsize(Pango.EllipsizeMode.END)
+    text.set_lines(2)
+    text.set_wrap(True)
+    text.set_max_width_chars(1)
+    text.set_size_request(int(card_w * 0.7), -1)
+    text.set_halign(Gtk.Align.START)
+    text.set_valign(Gtk.Align.END)
+    text.set_margin_start(10)
+    text.set_margin_bottom(10)
+    text.set_can_target(False)
+    text.set_visible(show_text and not use_image)
+    overlay.add_overlay(text)
+    card._overlay_title_label = text
+
+    if not use_image:
+        return None
+
+    max_w, max_h = int(card_w * 0.6), int(poster_h * 0.42)
+    logo = make_logo_picture(max_w, max_h)
+    logo.set_valign(Gtk.Align.END)
+    logo.set_margin_start(10)
+    logo.set_margin_bottom(10)
+    logo.set_can_target(False)
+    overlay.add_overlay(logo)
+
+    def on_missing():
+        if show_text:
+            text.set_visible(True)
+
+    state = {"requested": False}
+
+    def on_map(*_a):
+        if not state["requested"]:
+            state["requested"] = True
+            load_title_logo(item, logo, max_w, max_h, on_missing=on_missing)
+
+    card.connect("map", on_map)
+    return logo
+
+
+def _landscape_image_url(m):
+    """Backdrop URL for a wide card, or ``""`` when the item has none."""
+    if not isinstance(m, dict):
+        return ""
+    for key in ("background", "backdrop", "banner"):
+        url = m.get(key)
+        if isinstance(url, str):
+            url = url.strip()
+            if url.startswith("//"):
+                url = "https:" + url
+            if url.startswith(("http://", "https://")):
+                return url
+    return ""
+
 
 def extract_image_url(m):
     if not isinstance(m, dict):
@@ -990,10 +1080,15 @@ class MovieWidget(Gtk.Box):
         self.click_callback = click_callback
         self.remove_btn_ref = None
         
-        self.set_size_request(130, 240)
+        from . import appearance
+        card_w, poster_h, card_h, self._landscape, show_labels = appearance.card_metrics()
+        self._card_size = (card_w, poster_h)
+        self.set_size_request(card_w, card_h)
         self.set_hexpand(True)
         self.set_halign(Gtk.Align.CENTER)
         self.add_css_class("pt-card")
+        if self._landscape:
+            self.add_css_class("landscape")
         
         click = Gtk.GestureClick()
         click.connect("released", self._on_card_released)
@@ -1006,10 +1101,11 @@ class MovieWidget(Gtk.Box):
         self.overlay = Gtk.Overlay()
         self.poster_image = Gtk.Picture()
         self.poster_image.set_can_shrink(True)
-        self.poster_image.set_size_request(130, 195)
+        self.poster_image.set_size_request(card_w, poster_h)
         self.poster_image.set_content_fit(Gtk.ContentFit.COVER)
         
         self.overlay.set_child(self.poster_image)
+        _style_poster_overlay(self.overlay)
         
         if on_remove_clicked:
             remove_btn = Gtk.Button(icon_name="window-close-symbolic")
@@ -1122,8 +1218,8 @@ class MovieWidget(Gtk.Box):
                     item_type,
                     self.poster_image,
                     movie_data.get("title") or movie_data.get("name"),
-                    130,
-                    195,
+                    card_w,
+                    poster_h,
                     self._apply_resolved_meta,
                     task_gen,
                     False,
@@ -1135,8 +1231,19 @@ class MovieWidget(Gtk.Box):
 
         has_title = bool(movie_data.get("title") and movie_data.get("title") != "Unknown")
 
-        if poster_url:
-            load_image_into_picture(poster_url, self.poster_image, width=130, height=195, on_error=trigger_fallback)
+        backdrop_url = _landscape_image_url(movie_data) if self._landscape else ""
+        if backdrop_url:
+            # Wide cards show the backdrop; a broken one falls back to the poster.
+            def _backdrop_failed():
+                if poster_url:
+                    load_image_into_picture(poster_url, self.poster_image, width=card_w, height=poster_h, on_error=trigger_fallback)
+                elif item_id:
+                    trigger_fallback()
+            load_image_into_picture(backdrop_url, self.poster_image, width=card_w, height=poster_h, on_error=_backdrop_failed)
+            if not has_title and item_id:
+                trigger_fallback()
+        elif poster_url:
+            load_image_into_picture(poster_url, self.poster_image, width=card_w, height=poster_h, on_error=trigger_fallback)
             if not has_title and item_id:
                 trigger_fallback()
         elif item_id:
@@ -1179,6 +1286,11 @@ class MovieWidget(Gtk.Box):
 
         self.meta_box.set_visible(bool(year_str or rating_str))
         self.append(self.meta_box)
+        if self._landscape:
+            self._add_landscape_logo(card_w, poster_h, show_labels)
+        if not show_labels:
+            # Artwork only; title, year and rating appear over it on hover.
+            self._build_hover_overlay(show_bookmark=not on_remove_clicked)
 
         cat_name = movie_data.get("catalog_name")
         addon_name = movie_data.get("addon_name")
@@ -1208,7 +1320,7 @@ class MovieWidget(Gtk.Box):
             tooltip_lines.append(f"\nAddon: {addon_name}")
         elif cat_name:
             tooltip_lines.append(f"\nCatalog: {cat_name}")
-        self.set_tooltip_text("\n".join(tooltip_lines))
+        self._set_card_tooltip("\n".join(tooltip_lines))
 
         # Keep the callback path available if metadata hydration is enabled.
         def _on_card_hydrated(t, y, p, *args):
@@ -1248,6 +1360,121 @@ class MovieWidget(Gtk.Box):
     def do_unroot(self):
         Gtk.Box.do_unroot(self)
 
+    def _set_card_tooltip(self, text):
+        """Card tooltips are opt-in (Preferences → Appearance → Card Tooltips)."""
+        from . import app_prefs
+        if app_prefs.get("poster_card_tooltips"):
+            self.set_tooltip_text(text)
+
+    def _add_landscape_logo(self, card_w, poster_h, show_labels):
+        """Title artwork (or text) over the bottom-left of a wide card's backdrop."""
+        self._landscape_logo = _add_title_logo_overlay(
+            self, self.overlay, self.movie_data, card_w, poster_h, show_text=not show_labels)
+
+    def _build_hover_overlay(self, show_bookmark=True):
+        """Hover layer for cards with hidden labels: a dark gradient with a
+        play button, the title and a year + accent-coloured rating line, and
+        a favourite toggle in the top corner. The title and meta widgets are
+        moved here, so later metadata updates still reach them."""
+        hover = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        hover.add_css_class("pt-card-hover")
+        hover.set_visible(False)
+
+        top = Gtk.Box()
+        if show_bookmark:
+            self.fav_btn = Gtk.Button()
+            self.fav_btn.add_css_class("circular")
+            self.fav_btn.add_css_class("pt-card-fav-btn")
+            self.fav_btn.set_can_focus(False)
+            self.fav_btn.set_halign(Gtk.Align.END)
+            self.fav_btn.set_hexpand(True)
+            self.fav_btn.connect("clicked", self._on_fav_clicked)
+            top.append(self.fav_btn)
+        hover.append(top)
+
+        spacer = Gtk.Box()
+        spacer.set_vexpand(True)
+        hover.append(spacer)
+
+        from . import app_prefs
+        landscape = getattr(self, "_landscape", False)
+        end = Gtk.Align.END if landscape else Gtk.Align.START
+        self.hover_play_btn = None
+        if app_prefs.get("poster_hover_play"):
+            play_btn = Gtk.Button(icon_name="media-playback-start-symbolic")
+            play_btn.add_css_class("circular")
+            play_btn.add_css_class("pt-card-hover-play")
+            play_btn.set_can_focus(False)
+            play_btn.set_halign(end)
+            play_btn.set_margin_bottom(6)
+            play_btn.set_tooltip_text(_("Play"))
+            play_btn.connect("clicked", self._on_hover_play_clicked)
+            hover.append(play_btn)
+            self.hover_play_btn = play_btn
+
+        for widget in (self.title_label, self.meta_box):
+            self.remove(widget)
+            hover.append(widget)
+        self.title_label.add_css_class("pt-card-hover-title")
+        self.year_label.add_css_class("pt-card-hover-year")
+        self.year_label.set_hexpand(False)
+        self.rating_label.add_css_class("pt-card-hover-rating")
+        # Year on the left, rating flush right.
+        self.rating_label.set_hexpand(True)
+        self.rating_label.set_halign(Gtk.Align.END)
+        self.rating_label.set_xalign(1.0)
+        self.meta_box.set_spacing(10)
+        if landscape:
+            # Wide cards name the title over the backdrop (artwork or text);
+            # the hover adds only year and rating, bottom-right.
+            self.title_label.set_visible(False)
+            self.meta_box.set_hexpand(False)
+            self.meta_box.set_halign(Gtk.Align.END)
+
+        self.overlay.add_overlay(hover)
+        self._hover_layer = hover
+
+        motion = Gtk.EventControllerMotion()
+        motion.connect("enter", lambda *_a: self._set_hover_layer(True))
+        motion.connect("leave", lambda *_a: self._set_hover_layer(False))
+        self.add_controller(motion)
+
+    def _set_hover_layer(self, shown):
+        if shown and getattr(self, "fav_btn", None) is not None:
+            self._sync_fav_btn()
+        self._hover_layer.set_visible(shown)
+
+    def _sync_fav_btn(self):
+        try:
+            fav = database.is_favorite(self.movie_data)
+        except Exception:
+            fav = False
+        self.fav_btn.set_icon_name("starred-symbolic" if fav else "non-starred-symbolic")
+        self.fav_btn.set_tooltip_text(_("Remove from Favorites") if fav else _("Add to Favorites"))
+
+    def _on_fav_clicked(self, _btn):
+        try:
+            if database.is_favorite(self.movie_data):
+                database.remove_favorite(self.movie_data)
+            else:
+                database.add_favorite(dict(self.movie_data))
+        except Exception as e:
+            print(f"[MovieWidget] favourite toggle failed: {e}")
+        self._sync_fav_btn()
+
+    def _on_hover_play_clicked(self, _btn):
+        if not self.click_callback:
+            return
+        # Movies start playing; a series opens its page to pick an episode.
+        kind = str(self.movie_data.get("type") or self.movie_data.get("media_type") or "movie").lower()
+        if kind == "movie":
+            try:
+                self.click_callback(self.movie_data, auto_play=True)
+                return
+            except TypeError:
+                pass
+        self.click_callback(self.movie_data)
+
     def _apply_resolved_meta(self, title, year, poster_url, is_adult=False, rating=None, *args, **kwargs):
         try:
             from . import api
@@ -1261,6 +1488,8 @@ class MovieWidget(Gtk.Box):
                 self.movie_data["title"] = title
                 if hasattr(self, "title_label") and self.title_label:
                     self.title_label.set_label(title)
+                if getattr(self, "_overlay_title_label", None) is not None:
+                    self._overlay_title_label.set_label(title)
             if year and (not self.movie_data.get("year") or self.movie_data.get("year") != str(year)):
                 self.movie_data["year"] = str(year)
                 if hasattr(self, "year_label") and self.year_label:
@@ -1287,11 +1516,14 @@ class MovieWidget(Gtk.Box):
                 tile_is_blank = self.poster_image.get_paintable() is None
             except Exception:
                 pass
-            if poster_url and poster_url != shown_url and (not shown_url or tile_is_blank):
+            # A landscape card may already show a backdrop while it has no poster.
+            no_poster_shown = not shown_url and not getattr(self, "_landscape", False)
+            if poster_url and poster_url != shown_url and (no_poster_shown or tile_is_blank):
                 self.movie_data["medium_cover_image"] = poster_url
                 self.movie_data["poster"] = poster_url
                 if hasattr(self, "poster_image") and self.poster_image:
-                    load_image_into_picture(poster_url, self.poster_image, width=130, height=195)
+                    w, h = getattr(self, "_card_size", (130, 195))
+                    load_image_into_picture(poster_url, self.poster_image, width=w, height=h)
 
             cat_name = self.movie_data.get("catalog_name")
             addon_name = self.movie_data.get("addon_name")
@@ -1320,7 +1552,7 @@ class MovieWidget(Gtk.Box):
                 t_lines.append(f"\nAddon: {addon_name}")
             elif cat_name:
                 t_lines.append(f"\nCatalog: {cat_name}")
-            self.set_tooltip_text("\n".join(t_lines))
+            self._set_card_tooltip("\n".join(t_lines))
         except Exception:
             pass
 
@@ -1335,6 +1567,9 @@ class MovieWidget(Gtk.Box):
                 return
             if target == self:
                 break
+            # Buttons on the card (hover play / favourite) handle their own click.
+            if isinstance(target, Gtk.Button):
+                return
             target = target.get_parent()
             
         if self.click_callback:
@@ -1355,11 +1590,16 @@ class ContinueWatchingWidget(Gtk.Box):
             if api.is_adult_item(item_data) or api.is_content_filtered(item_data):
                 self.set_visible(False)
         
-        self.set_size_request(130, 240)
+        from . import appearance
+        card_w, poster_h, card_h, self._landscape, show_labels = appearance.cw_card_metrics()
+        self._card_size = (card_w, poster_h)
+        self.set_size_request(card_w, card_h)
         self.set_hexpand(False)
         self.set_halign(Gtk.Align.CENTER)
         self.add_css_class("pt-card")
         self.add_css_class("continue-card")
+        if self._landscape:
+            self.add_css_class("landscape")
         
         click = Gtk.GestureClick()
         click.connect("released", self._on_card_released)
@@ -1372,10 +1612,15 @@ class ContinueWatchingWidget(Gtk.Box):
         self.overlay = Gtk.Overlay()
         self.poster_image = Gtk.Picture()
         self.poster_image.set_can_shrink(True)
-        self.poster_image.set_size_request(130, 195)
+        self.poster_image.set_size_request(card_w, poster_h)
         self.poster_image.set_content_fit(Gtk.ContentFit.COVER)
         
         self.overlay.set_child(self.poster_image)
+        _style_poster_overlay(self.overlay)
+        if self._landscape:
+            # Under the play button and progress bar.
+            _add_title_logo_overlay(self, self.overlay, item_data, card_w, poster_h,
+                                    show_text=not show_labels)
         
         # Center Play Button Overlay
         play_btn = Gtk.Button()
@@ -1470,8 +1715,8 @@ class ContinueWatchingWidget(Gtk.Box):
                     item_type,
                     self.poster_image,
                     item_data.get("title") or item_data.get("name"),
-                    130,
-                    195,
+                    card_w,
+                    poster_h,
                     self._apply_resolved_meta,
                     task_gen,
                     False,
@@ -1483,8 +1728,26 @@ class ContinueWatchingWidget(Gtk.Box):
 
         has_title = bool(item_data.get("title") and item_data.get("title") != "Unknown")
 
-        if poster_url:
-            load_image_into_picture(poster_url, self.poster_image, width=130, height=195, on_error=trigger_fallback)
+        backdrop_url = ""
+        if self._landscape:
+            backdrop_url = _landscape_image_url(item_data)
+            if not backdrop_url and item_id:
+                try:
+                    backdrop_url = _landscape_image_url(database.get_cached_metadata(item_id, item_type) or {})
+                except Exception:
+                    backdrop_url = ""
+        if backdrop_url:
+            # Wide card: the backdrop; a broken one falls back to the poster.
+            def _backdrop_failed():
+                if poster_url:
+                    load_image_into_picture(poster_url, self.poster_image, width=card_w, height=poster_h, on_error=trigger_fallback)
+                elif item_id:
+                    trigger_fallback()
+            load_image_into_picture(backdrop_url, self.poster_image, width=card_w, height=poster_h, on_error=_backdrop_failed)
+            if not has_title and item_id:
+                trigger_fallback()
+        elif poster_url:
+            load_image_into_picture(poster_url, self.poster_image, width=card_w, height=poster_h, on_error=trigger_fallback)
             if not has_title and item_id:
                 trigger_fallback()
         elif item_id:
@@ -1522,7 +1785,9 @@ class ContinueWatchingWidget(Gtk.Box):
             sub_label = Gtk.Label(label=sub_text)
             sub_label.set_halign(Gtk.Align.START)
             sub_label.add_css_class("pt-card-year")
+            sub_label.set_visible(show_labels)
             self.append(sub_label)
+        self.title_label.set_visible(show_labels)
 
     def _apply_resolved_meta(self, title, year, poster_url, is_adult=False, *args, **kwargs):
         try:
@@ -1536,6 +1801,8 @@ class ContinueWatchingWidget(Gtk.Box):
                 updated = True
                 if hasattr(self, "title_label") and self.title_label:
                     self.title_label.set_label(title)
+                if getattr(self, "_overlay_title_label", None) is not None:
+                    self._overlay_title_label.set_label(title)
             if poster_url and not database.is_scraper_image_url(poster_url):
                 if self.item_data.get("medium_cover_image") != poster_url:
                     self.item_data["medium_cover_image"] = poster_url

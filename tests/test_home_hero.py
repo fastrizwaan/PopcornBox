@@ -1,0 +1,167 @@
+"""Home hero banner (src/home_hero.py) and its place in the Home feed."""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+sys.modules.setdefault("mpv", MagicMock())
+
+_schema_dir = tempfile.TemporaryDirectory()
+_schema_path = Path("data/io.github.fastrizwaan.PopcornBox.gschema.xml")
+if _schema_path.exists():
+    _dest = Path(_schema_dir.name) / _schema_path.name
+    _dest.write_text(_schema_path.read_text())
+    subprocess.run(["glib-compile-schemas", _schema_dir.name], check=True)
+    os.environ["GSETTINGS_SCHEMA_DIR"] = _schema_dir.name
+
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Gtk
+
+from src import app_prefs, database, home_hero, window_discover
+
+
+class TestPickHeroItems(unittest.TestCase):
+    def test_needs_backdrop_dedupes_and_limits(self):
+        items = [
+            {"id": "a", "title": "A", "poster": "https://x/p.jpg"},
+            {"id": "b", "title": "B", "background": "https://x/b.jpg"},
+            {"id": "b", "title": "B again", "background": "https://x/b2.jpg"},
+            {"id": "c", "title": "C", "backdrop": "//x/c.jpg"},
+            "junk",
+        ] + [{"id": f"n{i}", "background": f"https://x/{i}.jpg"} for i in range(10)]
+        picked = home_hero.pick_hero_items(items)
+        self.assertEqual([p["id"] for p in picked[:2]], ["b", "c"])
+        self.assertEqual(len(picked), home_hero.HERO_MAX_ITEMS)
+
+    def test_tmdb_backdrop_upgraded(self):
+        url = home_hero.hero_backdrop_url({"background": "https://image.tmdb.org/t/p/w780/abc.jpg"})
+        self.assertEqual(url, "https://image.tmdb.org/t/p/w1280/abc.jpg")
+        self.assertEqual(home_hero.hero_backdrop_url({"poster": "https://x/p.jpg"}), "")
+
+    def test_meta_line(self):
+        line = home_hero._meta_line({"year": "2024", "rating": 7.46, "genres": ["Drama", "War", "History", "X"]})
+        self.assertEqual(line, "2024  •  ★ 7.5  •  Drama, War, History")
+
+
+class TestHomeFeedPlacement(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.mkdtemp()
+        self.patch_db = patch.object(database, "DB_FILE", Path(self.temp_dir) / "data.json")
+        self.patch_db.start()
+        database._json_cache = None
+        database._json_cache_valid = False
+        database._ensure_db()
+
+    def tearDown(self):
+        self.patch_db.stop()
+        database.reset_json_cache()
+        shutil.rmtree(self.temp_dir, ignore_errors=True)
+
+    def _feed(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box._is_home_feed = True
+        row = Gtk.Box()
+        box.append(row)
+        return box, row
+
+    def _host(self):
+        host = MagicMock()
+        host._discover_quick_filter_text = lambda: ""
+        return host
+
+    def test_hero_prepended_once_and_skipped_as_first_child(self):
+        self.assertTrue(app_prefs.get("home_show_hero"))
+        box, row = self._feed()
+        items = [{"id": "a", "title": "A", "background": "https://x/a.jpg"}]
+        with patch.object(window_discover, "_extract_active_discover_query", return_value=""):
+            host = self._host()
+            window_discover.DiscoverFeedMixin._maybe_add_home_hero(host, box, items)
+            hero = box.get_first_child()
+            self.assertIsInstance(hero, home_hero.HomeHero)
+            self.assertIs(box._home_hero, hero)
+            self.assertIs(window_discover._first_feed_child(box), row)
+            window_discover.DiscoverFeedMixin._maybe_add_home_hero(host, box, items)
+        self.assertIs(box.get_first_child().get_next_sibling(), row)
+
+    def test_no_hero_when_off_outside_home_or_without_backdrops(self):
+        items = [{"id": "a", "title": "A", "background": "https://x/a.jpg"}]
+        with patch.object(window_discover, "_extract_active_discover_query", return_value=""):
+            box, row = self._feed()
+            window_discover.DiscoverFeedMixin._maybe_add_home_hero(self._host(), box, [{"id": "a", "poster": "p"}])
+            self.assertIs(box.get_first_child(), row)
+
+            box, row = self._feed()
+            box._is_home_feed = False
+            window_discover.DiscoverFeedMixin._maybe_add_home_hero(self._host(), box, items)
+            self.assertIs(box.get_first_child(), row)
+
+            app_prefs.set("home_show_hero", False)
+            box, row = self._feed()
+            window_discover.DiscoverFeedMixin._maybe_add_home_hero(self._host(), box, items)
+            self.assertIs(box.get_first_child(), row)
+
+
+
+class TestHeroFitsWindow(unittest.TestCase):
+    def _feed(self, below):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        hero = Gtk.Box()
+        hero._is_home_hero = True
+        hero.set_margin_bottom(6)
+        box.append(hero)
+        for w in below:
+            box.append(w)
+        return box, hero
+
+    def _sized(self, h, **flags):
+        w = Gtk.Box()
+        w.set_size_request(-1, h)
+        for k, v in flags.items():
+            setattr(w, k, v)
+        return w
+
+    def test_hero_plus_continue_watching_fill_the_page(self):
+        box, hero = self._feed([self._sized(40, _is_cw_header=True), self._sized(200), self._sized(300, _is_catalog_row=True)])
+        # 800 page - (40 + 200) CW - 16 padding - 6 hero margin
+        self.assertEqual(window_discover.home_hero_target_height(box, hero, 800, 300, 720, 16), 538)
+
+    def test_first_catalog_row_when_no_continue_watching(self):
+        box, hero = self._feed([self._sized(320, _is_catalog_row=True)])
+        self.assertEqual(window_discover.home_hero_target_height(box, hero, 900, 300, 720, 16), 558)
+
+    def test_clamped_and_waits_for_content(self):
+        box, hero = self._feed([self._sized(40, _is_cw_header=True), self._sized(200)])
+        self.assertEqual(window_discover.home_hero_target_height(box, hero, 400, 300, 720, 16), 300)
+        self.assertEqual(window_discover.home_hero_target_height(box, hero, 2000, 300, 720, 16), 720)
+        empty_slot, hero2 = self._feed([Gtk.Box()])
+        self.assertIsNone(window_discover.home_hero_target_height(empty_slot, hero2, 800, 300, 720, 16))
+
+
+
+class TestLogoPictureSize(unittest.TestCase):
+    def test_logo_is_fitted_not_pixel_sized(self):
+        from gi.repository import Gdk, GdkPixbuf
+        from src import title_logos
+        pic = title_logos.make_logo_picture(380, 120)
+        self.assertEqual(pic.measure(Gtk.Orientation.HORIZONTAL, -1)[:2], (0, 0))
+        # A wide logo decoded at 2x (760x240) fits the 380x120 box exactly.
+        pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, 760, 240)
+        pic.set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))
+        self.assertEqual(pic.measure(Gtk.Orientation.HORIZONTAL, -1)[:2], (380, 380))
+        self.assertEqual(pic.measure(Gtk.Orientation.VERTICAL, -1)[:2], (120, 120))
+        self.assertTrue(pic.get_visible())
+        # A tall one is limited by height instead.
+        pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, 200, 400)
+        pic.set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))
+        self.assertEqual(pic.measure(Gtk.Orientation.HORIZONTAL, -1)[1], 60)
+        self.assertEqual(pic.measure(Gtk.Orientation.VERTICAL, -1)[1], 120)
+
+
+if __name__ == "__main__":
+    unittest.main()

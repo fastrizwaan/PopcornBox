@@ -956,6 +956,10 @@ class DiscoverFiltersMixin:
             any_slot_visible = False
             slot = root.get_first_child()
             while slot is not None:
+                if getattr(slot, "_is_home_hero", False):
+                    slot.set_visible(not filtering)
+                    slot = slot.get_next_sibling()
+                    continue
                 if getattr(slot, "_is_empty_box", False):
                     slot = slot.get_next_sibling()
                     continue

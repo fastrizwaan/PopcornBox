@@ -682,7 +682,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.more_scrolled = Gtk.ScrolledWindow()
         self.more_scrolled.set_vexpand(False)
         self.more_scrolled.add_css_class("details-horizontal-scroll")
-        self.more_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        self.more_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self.more_hbox.set_margin_top(6)
         self.more_hbox.set_margin_bottom(8)
         self.more_hbox.set_margin_start(2)
@@ -2858,40 +2858,28 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 continue
             if hide_adult and (api.is_adult_item(item) or api.is_content_filtered(item)):
                 continue
+            if api.is_hidden_unreleased(item):
+                continue
             self.more_hbox.append(self._build_more_card(item))
             shown += 1
         self.more_section_box.set_visible(shown > 0)
 
     def _build_more_card(self, item):
-        btn = Gtk.Button()
-        btn.add_css_class("more-like-card")
-        btn.set_tooltip_text(item.get("title") or "")
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        pic = Gtk.Picture()
-        pic.set_size_request(132, 198)
-        pic.set_can_shrink(True)
-        pic.set_content_fit(Gtk.ContentFit.COVER)
-        pic.add_css_class("more-like-poster")
-        pic.set_overflow(Gtk.Overflow.HIDDEN)
-        load_image_into_picture(item.get("poster"), pic, width=264, height=396)
-        box.append(pic)
-        title = Gtk.Label(label=item.get("title") or "")
-        title.set_halign(Gtk.Align.START)
-        title.set_ellipsize(Pango.EllipsizeMode.END)
-        title.set_max_width_chars(16)
-        title.add_css_class("more-like-title")
-        box.append(title)
-        if item.get("year"):
-            year = Gtk.Label(label=str(item["year"]))
-            year.set_halign(Gtk.Align.START)
-            year.add_css_class("more-like-year")
-            box.append(year)
-        btn.set_child(box)
-        def on_clicked(_b, it=dict(item)):
+        """A Home-style poster card (same size, radius, labels and landscape
+        setting as catalog rows) for one recommendation."""
+        from .movie_widget import MovieWidget
+        it = dict(item)
+        it.setdefault("catalog_name", _("More Like This"))
+        it.setdefault("addon_name", "TMDB")
+
+        def on_clicked(data):
             if self.window and hasattr(self.window, "_on_movie_clicked"):
-                self.window._on_movie_clicked(it)
-        btn.connect("clicked", on_clicked)
-        return btn
+                self.window._on_movie_clicked(data)
+
+        card = MovieWidget(it, on_clicked)
+        card.set_hexpand(False)
+        card.set_valign(Gtk.Align.START)
+        return card
 
     def _build_person_card(self, member, role_text=""):
         from .movie_widget import load_image_into_picture

@@ -46,11 +46,21 @@ def is_custom_plugin_route_id(item_id):
     return ":" in s or s.startswith("custom.")
 
 
+# Bracketed tags in front of a scraper title: "[18+] Title", "(Hindi) Title",
+# "[HQ] [Uncut] Title", optionally followed by a separator.
+_LEADING_TAGS_RE = re.compile(r"^\s*(?:[\[({【][^\]\)}】]{0,40}[\]\)}】][\s\-:|.~]*)+")
+
+
 def clean_media_title(raw_title):
     """Extract a clean display title and optional 4-digit release year from a catalog title."""
     text = str(raw_title or "").strip()
     if not text:
         return "", None
+    # Drop leading tags first; a tag left in place would be cut in half by the
+    # edge stripping below ("[18+] Title (2023) …" became "18+] Title").
+    untagged = _LEADING_TAGS_RE.sub("", text).strip()
+    if untagged:
+        text = untagged
     year_match = re.search(r"[\s(\[-]*((?:19|20)\d{2})[\s)\]-]*$", text)
     if not year_match:
         # Scraper slugs often put the year before release labels rather than at
@@ -75,13 +85,13 @@ def clean_media_title(raw_title):
     extracted_year = year_match.group(1) if year_match else None
     clean_name = text
     if year_match:
-        clean_name = text[:year_match.start(1)].strip(" .-_([")
+        clean_name = text[:year_match.start(1)].rstrip(" .-_([").lstrip(" .-_")
     clean_name = re.sub(
         r"\s*(?:\b(?:4k|2160p|1080p|720p|480p|hdrip|web-?dl|webrip|bluray|dual audio|hindi dubbed)\b.*)$",
         "",
         clean_name,
         flags=re.IGNORECASE,
-    ).strip(" .-_([")
+    ).rstrip(" .-_([").lstrip(" .-_")
     return (clean_name or text), extracted_year
 
 
