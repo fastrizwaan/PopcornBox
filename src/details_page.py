@@ -477,7 +477,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.ep_info_thumb = Gtk.Picture()
         self.ep_info_thumb.set_can_shrink(True)
         self.ep_info_thumb.set_content_fit(Gtk.ContentFit.COVER)
-        self.ep_info_thumb.set_size_request(256, 144)
+        self.ep_info_thumb.set_size_request(224, 126)
         self.ep_info_thumb.set_halign(Gtk.Align.START)
         self.ep_info_thumb.set_overflow(Gtk.Overflow.HIDDEN)
         self.ep_info_thumb.add_css_class("details-episode-thumb")
@@ -500,7 +500,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.ep_info_overview.set_xalign(0)
         self.ep_info_overview.set_wrap(True)
         self.ep_info_overview.set_max_width_chars(80)
-        self.ep_info_overview.set_lines(4)
+        # Two lines keep the buttons on the first screen without scrolling;
+        # the full synopsis is in the tooltip.
+        self.ep_info_overview.set_lines(2)
         self.ep_info_overview.set_ellipsize(Pango.EllipsizeMode.END)
         self.ep_info_overview.add_css_class("details-synopsis")
         self.ep_info_box.append(self.ep_info_overview)
@@ -594,8 +596,6 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         # The gap under the genres follows the visible height of the column.
         self._left_vadjustment = left_scroll.get_vadjustment()
         self._left_vadjustment.connect("notify::page-size", lambda *a: self._queue_hero_fit())
-        self._left_vadjustment.connect("changed", self._on_left_adjustment_changed)
-        self._left_vadjustment.connect("value-changed", self._on_left_scrolled)
 
         # Cast Section Box (Horizontal Scroll)
         self.cast_section_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -1566,53 +1566,17 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.ep_info_meta.set_visible(bool(parts))
         overview = (ep.get("overview") or ep.get("description") or "").strip()
         self.ep_info_overview.set_text(overview)
+        self.ep_info_overview.set_tooltip_text(overview or None)
         self.ep_info_overview.set_visible(bool(overview))
         thumb = ep.get("thumbnail") or ep.get("still") or ""
         self.ep_info_thumb.set_visible(bool(thumb))
         if thumb:
             # Decoded at display size: a Gtk.Picture takes the image's own size.
-            load_image_into_picture(thumb, self.ep_info_thumb, width=256, height=144, is_priority=True)
+            load_image_into_picture(thumb, self.ep_info_thumb, width=224, height=126, is_priority=True)
         for w in self._series_info_widgets:
             w.set_visible(False)
         self.ep_info_box.set_visible(True)
         self._queue_hero_fit()
-        # If the buttons end up below the fold (small window, long synopsis),
-        # scroll just enough to show them. Positions settle over several
-        # relayouts, so keep doing it on every size change until the user
-        # scrolls the column themselves.
-        self._auto_reveal_actions = True
-        GLib.timeout_add(80, self._reveal_hero_actions)
-
-    def _on_left_adjustment_changed(self, _adj):
-        # Emitted mid-layout, before the children have their new positions:
-        # measure once the layout has finished.
-        if getattr(self, "_auto_reveal_actions", False) and not getattr(self, "_reveal_queued", False):
-            self._reveal_queued = True
-            GLib.idle_add(self._run_queued_reveal, priority=GLib.PRIORITY_LOW)
-
-    def _run_queued_reveal(self):
-        self._reveal_queued = False
-        return self._reveal_hero_actions()
-
-    def _on_left_scrolled(self, _adj):
-        if not getattr(self, "_revealing_actions", False):
-            self._auto_reveal_actions = False
-
-    def _reveal_hero_actions(self):
-        if getattr(self, "_destroyed", False) or not self.ep_info_box.get_visible():
-            return False
-        ok, bounds = self.action_hbox.compute_bounds(self.info_vbox)
-        if not ok:
-            return False
-        adj = self._left_vadjustment
-        bottom = bounds.get_y() + bounds.get_height() + 16
-        if bottom > adj.get_value() + adj.get_page_size():
-            self._revealing_actions = True
-            try:
-                adj.set_value(bottom - adj.get_page_size())
-            finally:
-                self._revealing_actions = False
-        return False
 
     def _show_series_details(self):
         if not hasattr(self, "ep_info_box") or not self.ep_info_box.get_visible():
@@ -1623,8 +1587,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.genre_label.set_visible(bool(self.genre_label.get_text()))
         self.catalog_source_label.set_visible(bool(self.catalog_source_label.get_text()) and self.catalog_source_label.get_text() != "")
         self._queue_hero_fit()
-        self._auto_reveal_actions = False
-        self._left_vadjustment.set_value(0)
+
 
     def handle_addons_changed(self):
         """Drop provider-dependent state after the addon list/caches change."""
