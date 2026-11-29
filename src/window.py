@@ -385,6 +385,53 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         image.set_valign(Gtk.Align.CENTER)
         return image
 
+    def _disable_section_dropdowns(self):
+        """The current section's header button is a plain button, not a menu.
+
+        It used to open a dropdown (Home: Home / Unique View; Movies/Series/
+        Anime: catalogs per addon). The catalogs are in the filter toolbar's
+        Catalog dropdown and Unique View moves to the main menu, so clicking
+        the current section now just returns to that section's main view,
+        like the other section buttons. The buttons stay (their visibility
+        follows the "show … button" settings); only the arrow and the popup go.
+        """
+        sections = (
+            ("home_active_btn", "win.switch-to-home"),
+            ("movies_active_btn", "win.switch-to-movies"),
+            ("series_active_btn", "win.switch-to-series"),
+            ("anime_active_btn", "win.switch-to-anime"),
+            ("discover_active_btn", "win.switch-to-discover"),
+        )
+        for attr, action in sections:
+            btn = getattr(self, attr, None)
+            if btn is None:
+                continue
+            # Highlighted as the current section (style.css); Discover's is a
+            # plain Button, the others MenuButtons, so tag them all.
+            btn.add_css_class("section-current")
+            if not isinstance(btn, Gtk.MenuButton):
+                continue
+            btn.set_always_show_arrow(False)
+            # Claim the click before the MenuButton's own toggle sees it, so
+            # the popup never opens; run the section's action instead.
+            click = Gtk.GestureClick()
+            click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+
+            def on_pressed(gesture, _n, _x, _y, action=action):
+                gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+                self.activate_action(action, None)
+
+            click.connect("pressed", on_pressed)
+            btn.add_controller(click)
+
+        # "Unique View" was the Home dropdown's own item: put it in the main menu.
+        model = self.primary_menu_btn.get_menu_model() if getattr(self, "primary_menu_btn", None) else None
+        if isinstance(model, Gio.Menu) and not getattr(model, "_has_unique_item", False):
+            section = Gio.Menu()
+            section.append(_("Unique View"), "win.toggle-unique")
+            model.insert_section(0, None, section)
+            model._has_unique_item = True
+
     def _add_headerbar_app_icons(self):
         """Prefix every "PopcornBox" header bar title with the app icon."""
         app_title = _("PopcornBox")
@@ -456,6 +503,10 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                 fb.set_column_spacing(10)
 
         self._add_headerbar_app_icons()
+        # Section buttons (Home/Movies/Series/Anime/Discover) are styled as one
+        # segmented control: see .category-switcher in style.css.
+        self.category_btn_stack.add_css_class("category-switcher")
+        self._disable_section_dropdowns()
 
         self.gl_area: Gtk.GLArea = Gtk.GLArea()
         self.offload: Gtk.GraphicsOffload = Gtk.GraphicsOffload(child=self.gl_area)
