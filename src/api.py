@@ -1382,7 +1382,7 @@ def _get_cached_request(url, max_age_hours=2, headers=None, cache_only=False, ti
         pending = _REQUEST_INFLIGHT.get(url)
         is_owner = pending is None
         if is_owner:
-            pending = {"event": threading.Event(), "result": None}
+            pending = {"event": threading.Event(), "result": None, "owner_cancelled": False}
             _REQUEST_INFLIGHT[url] = pending
 
     if not is_owner:
@@ -1398,16 +1398,28 @@ def _get_cached_request(url, max_age_hours=2, headers=None, cache_only=False, ti
                     return cached[0]
                 return None
             pending["event"].wait(timeout=min(0.2, remaining))
+        if pending["result"] is None and pending.get("owner_cancelled"):
+            # The owner's caller gave up (its own is_cancelled), not the host:
+            # its None says nothing about this caller's request, so fetch it.
+            if is_cancelled and is_cancelled():
+                return None
+            return _get_cached_request_uncollapsed(
+                url, max_age_hours=max_age_hours, headers=headers,
+                cache_only=False, timeout=timeout, is_cancelled=is_cancelled,
+            )
         return pending["result"]
 
     result = None
     try:
         if is_cancelled and is_cancelled():
+            pending["owner_cancelled"] = True
             return None
         result = _get_cached_request_uncollapsed(
             url, max_age_hours=max_age_hours, headers=headers,
             cache_only=False, timeout=timeout, is_cancelled=is_cancelled,
         )
+        if result is None and is_cancelled and is_cancelled():
+            pending["owner_cancelled"] = True
         return result
     finally:
         with _REQUEST_INFLIGHT_LOCK:
