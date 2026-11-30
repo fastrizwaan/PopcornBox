@@ -17,6 +17,18 @@ window {
   --dialog-bg-color: var(--window-bg-color);
 }
 
+/* Clean rounded window corners over light artwork. GTK clips every layer
+   to the rounded corner on its own, so at the corner's antialiased pixels a
+   light image shows through the translucent layers above it (the frosted
+   header bar, hero scrims, the backdrop's dim) as a light arc. An opacity
+   just under 1 draws the whole content offscreen as one layer, clipped
+   once: keep it below 1, at 1 GTK skips the offscreen and the arc is back.
+   Only while the corners are round, and not over the video (window.py adds
+   .showing-player): it would cost the player its graphics offload. */
+window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom):not(.showing-player) > * {
+  opacity: 0.999;
+}
+
 label.link {
   --accent-color: @accent_color;
 }
