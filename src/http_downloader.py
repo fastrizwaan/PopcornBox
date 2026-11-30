@@ -382,7 +382,9 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                     if m:
                         total_length = int(m.group(1))
                 elif content_length:
-                    total_length = initial_bytes + int(content_length)
+                    # A 200 (Range ignored) sends the whole file from byte 0.
+                    resumed = initial_bytes if resp.status == 206 else 0
+                    total_length = resumed + int(content_length)
 
                 if task:
                     task["total_length"] = total_length
@@ -425,6 +427,11 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                         total_bytes=total_length
                     )
                     return
+                if total_length and downloaded < total_length:
+                    # HTTPResponse.read(n) returns b"" when the server closes
+                    # early instead of raising: keep the .part for a resume
+                    # rather than passing a truncated file off as complete.
+                    raise IOError(f"connection closed after {downloaded} of {total_length} bytes")
 
             if os.path.exists(part_path):
                 if os.path.exists(target_dest_path):

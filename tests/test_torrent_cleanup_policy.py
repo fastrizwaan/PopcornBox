@@ -251,5 +251,15 @@ class TestTorrentCleanupPolicy(unittest.TestCase):
 
         mock_remove_download.assert_not_called()
 
+class TestTorrentDownloadDir(unittest.TestCase):
+    def test_only_a_plain_hash_names_a_folder(self):
+        # An empty hash would name DOWNLOAD_BASE itself: deleting it would
+        # wipe every download.
+        for bad in ("", None, "  ", ".", "..", "../x", "a/b", "a\\b"):
+            self.assertIsNone(player.torrent_download_dir(bad), bad)
+        h = "0123456789abcdef0123456789abcdef01234567"
+        self.assertEqual(player.torrent_download_dir(h), os.path.join(player.DOWNLOAD_BASE, h))
+
+
 if __name__ == "__main__":
     unittest.main()

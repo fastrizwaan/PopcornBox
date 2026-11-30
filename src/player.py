@@ -42,6 +42,16 @@ else:
     DOWNLOAD_BASE = os.path.expanduser("~/.var/app/io.github.fastrizwaan.PopcornBox/data/popcorn-box/torrents")
 os.makedirs(DOWNLOAD_BASE, exist_ok=True)
 
+
+def torrent_download_dir(info_hash):
+    """DOWNLOAD_BASE/<info_hash>, or None when the hash is not one plain
+    folder name. A record without a hash ("" -> DOWNLOAD_BASE itself) or with
+    a path in it must never let a delete reach other downloads."""
+    name = str(info_hash or "").strip()
+    if not name or name in (".", "..") or "/" in name or "\\" in name or "\0" in name:
+        return None
+    return os.path.join(DOWNLOAD_BASE, name)
+
 # Torrents are slower to start than HTTP links: metadata discovery has to find
 # peers before any bytes arrive, and the first pieces can trickle in slowly.
 TORRENT_METADATA_TIMEOUT_SECONDS = 120
@@ -223,8 +233,8 @@ def stop_player(remove_torrent=False, keep_downloading=True, is_series=None, sea
                     def _delete_files():
                         time.sleep(1.5) # Wait for libtorrent to release file locks
                         wait_for_pending_launch(info_hash_to_delete, timeout=15)
-                        path = os.path.join(DOWNLOAD_BASE, info_hash_to_delete)
-                        if os.path.exists(path):
+                        path = torrent_download_dir(info_hash_to_delete)
+                        if path and os.path.exists(path):
                             try:
                                 shutil.rmtree(path, ignore_errors=True)
                             except Exception as e:

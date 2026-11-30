@@ -36,6 +36,22 @@ class _MkvIgnoringRange(BaseHTTPRequestHandler):
         pass
 
 
+class _ClosesEarly(BaseHTTPRequestHandler):
+    """Promises the whole body, sends a third of it, then hangs up."""
+
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Content-Length", str(len(BODY)))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(BODY[: len(BODY) // 3])
+        self.close_connection = True
+
+    def log_message(self, *a):
+        pass
+
+
 class TestHttpDownloadResume(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="pbx-http-resume-")
@@ -47,6 +63,9 @@ class TestHttpDownloadResume(unittest.TestCase):
         os.makedirs(self.dl_dir)
 
     def tearDown(self):
+        # Workers leave their task behind; it would decide the next test's status.
+        with http_downloader._downloads_lock:
+            http_downloader._active_downloads.pop("http_x", None)
         database.BASE_DIR = self.orig_base
         shutil.rmtree(self.tmp, ignore_errors=True)
 
@@ -100,6 +119,29 @@ class TestHttpDownloadResume(unittest.TestCase):
             rec = next(d for d in database.get_downloads() if d["info_hash"] == "http_x")
             self.assertEqual(rec["file_path"], final)
             self.assertEqual(rec["status"], "finished")
+        finally:
+            server.shutdown()
+
+    def test_early_close_is_not_passed_off_as_complete(self):
+        """A server that closes the connection part-way leaves a .part to
+        resume, not a truncated "finished" file."""
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _ClosesEarly)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/v"
+            path = os.path.join(self.dl_dir, "Rizwan.mp4")
+            database.add_download("http_x", "Rizwan", is_http=True, url=url, file_path=path, status="downloading")
+            http_downloader._start_worker_thread("http_x", url, path, clean_title="Rizwan")
+            deadline = time.time() + 10
+            stats = None
+            while time.time() < deadline:
+                stats = http_downloader.get_http_download_stats("http_x")
+                if stats and stats.get("status") in ("finished", "failed"):
+                    break
+                time.sleep(0.05)
+            self.assertEqual(stats.get("status"), "failed")
+            self.assertFalse(os.path.exists(path))
+            self.assertTrue(os.path.exists(path + ".part"))
         finally:
             server.shutdown()
 

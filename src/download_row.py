@@ -274,8 +274,8 @@ class DownloadItemRow(Gtk.Box):
             self.play_btn.set_visible(True)
             self.stop_btn.set_visible(False)
             
-            path = os.path.join(player.DOWNLOAD_BASE, self.info_hash)
-            if os.path.exists(path):
+            path = player.torrent_download_dir(self.info_hash)
+            if path and os.path.exists(path):
                 self.status_label.set_text("Paused" + suffix)
             else:
                 self.status_label.set_text("Not Downloaded" + suffix)
@@ -379,10 +379,10 @@ class DownloadItemRow(Gtk.Box):
             else:
                 path = http_downloader.get_downloads_dir()
         else:
-            path = os.path.join(player.DOWNLOAD_BASE, self.info_hash)
+            path = player.torrent_download_dir(self.info_hash)
             # Never create the torrent directory here: an empty folder would make
             # update_status() report "Paused" for a download that never started.
-            if not os.path.isdir(path):
+            if not path or not os.path.isdir(path):
                 path = player.DOWNLOAD_BASE
         try:
             os.makedirs(path, exist_ok=True)
@@ -430,7 +430,10 @@ class DownloadItemRow(Gtk.Box):
             # _engines yet; wait for it to observe the cancel and stop before
             # removing the directory it would otherwise recreate.
             player.wait_for_pending_launch(self.info_hash, timeout=15)
-            path = os.path.join(player.DOWNLOAD_BASE, self.info_hash)
+            # None for a record without a usable hash: never DOWNLOAD_BASE itself.
+            path = player.torrent_download_dir(self.info_hash)
+            if not path:
+                return
             try:
                 shutil.rmtree(path, ignore_errors=True)
             except Exception as e:
