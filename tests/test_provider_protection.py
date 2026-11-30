@@ -72,6 +72,39 @@ class TestProviderProtection(unittest.TestCase):
         self.assertEqual(single_flight_calls, ["https://single-flight.test/resource"])
         self.assertEqual(results, [{"ok": True}, {"ok": True}])
 
+    def test_waiter_fetches_itself_when_the_owner_was_cancelled(self):
+        """The first caller's cancellation must not hand None to a caller
+        that is still waiting for the same URL."""
+        url = "https://single-flight.test/cancelled-owner"
+        owner_started = threading.Event()
+        owner_cancelled = threading.Event()
+        calls = []
+
+        def fetch(u, **kwargs):
+            calls.append(kwargs.get("is_cancelled"))
+            if len(calls) == 1:
+                owner_started.set()
+                owner_cancelled.wait(2)
+                return None  # the owner's batch was cancelled mid-request
+            return {"ok": True}
+
+        results = {}
+        with patch.object(api, "_get_cached_request_uncollapsed", side_effect=fetch):
+            owner = threading.Thread(target=lambda: results.setdefault(
+                "owner", api._get_cached_request(url, is_cancelled=owner_cancelled.is_set)))
+            owner.start()
+            self.assertTrue(owner_started.wait(2))
+            waiter = threading.Thread(target=lambda: results.setdefault(
+                "waiter", api._get_cached_request(url)))
+            waiter.start()
+            time.sleep(0.1)
+            owner_cancelled.set()
+            owner.join(timeout=3)
+            waiter.join(timeout=3)
+
+        self.assertIsNone(results["owner"])
+        self.assertEqual(results["waiter"], {"ok": True})
+
     def test_provider_host_locks_are_independent(self):
         """A slow request to one host must not block or skip another provider."""
         slow_host = "slow-provider.test"

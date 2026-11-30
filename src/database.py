@@ -9,6 +9,7 @@ import logging
 import re
 import unicodedata
 import atexit
+import copy
 from pathlib import Path
 
 _db_lock = threading.RLock()
@@ -102,6 +103,22 @@ DEFAULT_ADDONS = [
         ]
     }
 ]
+
+def _default_addons():
+    """A private copy of DEFAULT_ADDONS: the user's addon dicts get mutated
+    (enabled flags, catalogs), which must never reach the module constant."""
+    return copy.deepcopy(DEFAULT_ADDONS)
+
+
+class _FallbackDB(dict):
+    """Stand-in returned when data.json could not be read. It holds defaults,
+    not the user's data, so _write_db refuses to save it over data.json."""
+
+
+def _fallback_db():
+    return _FallbackDB({"favorites": [], "watched": [], "history": [], "downloads": [],
+                        "settings": {}, "addons": _default_addons()})
+
 
 def _ensure_db():
     if not CONFIG_DIR.exists():
@@ -245,7 +262,7 @@ def _read_db():
             if "kids_safe_mode" not in data["settings"]:
                 data["settings"]["kids_safe_mode"] = False
             if "addons" not in data:
-                data["addons"] = list(DEFAULT_ADDONS)
+                data["addons"] = _default_addons()
                 migrated = True
             else:
                 # If popcornbox.catalog was previously marked as removed during retirement, restore it
@@ -318,7 +335,7 @@ def _read_db():
                                 migrated = True
                             break
                     if not found:
-                        data["addons"].append(default_addon)
+                        data["addons"].append(copy.deepcopy(default_addon))
                         migrated = True
 
                 # Apply the disabled-by-default change for Cinemeta once to existing installs.
@@ -444,13 +461,15 @@ def _read_db():
                 pass
             _db_corrupted = True
             logging.error("Database recovery failed. Writes are disabled to protect existing data.")
-            return {"favorites": [], "watched": [], "history": [], "downloads": [], "settings": {}, "addons": DEFAULT_ADDONS}
+            return _fallback_db()
         except Exception as e:
             # Transient I/O problems (permissions, disk full, FUSE hiccups) must
             # not permanently disable writes for the whole session; only real
             # corruption latches _db_corrupted above.
+            # The defaults returned here are marked so that a caller's
+            # read-modify-write cannot save them over the real data.json.
             logging.warning(f"Transient database read failure: {e}")
-            return {"favorites": [], "watched": [], "history": [], "downloads": [], "settings": {}, "addons": DEFAULT_ADDONS}
+            return _fallback_db()
 
 _watched_ids_cache = None
 _favorites_ids_cache = None
@@ -618,6 +637,9 @@ def _write_db(data):
     op_started = time.perf_counter()
     if _db_corrupted:
         print("Database read failed previously. Refusing to write to avoid overwriting with defaults.")
+        return False
+    if isinstance(data, _FallbackDB):
+        logging.error("data.json could not be read; refusing to overwrite it with default data.")
         return False
     # Read the destination once. Tests re-point DB_FILE between suites while a
     # writer from an earlier one is still running, and reading it twice made the
@@ -1037,6 +1059,22 @@ def _user_dismissed_continue_watching_ids(db=None):
     return ids
 
 
+def _user_dismissed_continue_watching_list(db):
+    """The dismissals oldest first (canonical field, then the legacy settings
+    copy), without duplicates: trimming to the cap must drop the oldest, not
+    whichever ones a set happens to put last."""
+    settings = db.get("settings", {}) if isinstance(db.get("settings"), dict) else {}
+    ordered = []
+    for values in (db.get("user_dismissed_continue_watching", []), settings.get("user_dismissed_continue_watching", [])):
+        if isinstance(values, (list, tuple)):
+            for value in values:
+                if value and str(value) not in ordered:
+                    ordered.append(str(value))
+        elif isinstance(values, set):
+            ordered.extend(sorted(str(v) for v in values if v and str(v) not in ordered))
+    return ordered
+
+
 def get_continue_watching_dismissals():
     """Return IDs suppressed from Continue Watching, including legacy tombstones."""
     db = _read_db()
@@ -1230,13 +1268,10 @@ def save_continue_watching(item, sync_to_remote=True):
             return
 
         # Remove any matching IDs from removed_continue_watching and user_dismissed_continue_watching
-        removed_set = set(str(value) for value in db.get("removed_continue_watching", []) if value)
-        user_dismissed = _user_dismissed_continue_watching_ids(db)
-        for mid in ids_to_match:
-            removed_set.discard(mid)
-            user_dismissed.discard(mid)
-        db["removed_continue_watching"] = list(removed_set)
-        db["user_dismissed_continue_watching"] = list(user_dismissed)
+        removed_list = [str(value) for value in db.get("removed_continue_watching", []) if value]
+        db["removed_continue_watching"] = [v for v in removed_list if v not in ids_to_match]
+        db["user_dismissed_continue_watching"] = [
+            v for v in _user_dismissed_continue_watching_list(db) if v not in ids_to_match]
         settings = db.get("settings", {})
         legacy_removed = settings.get("removed_continue_watching", [])
         if isinstance(legacy_removed, (list, tuple, set)):
@@ -1408,7 +1443,7 @@ def remove_continue_watching(item_id, blacklist=True, user_action=False, sync_to
                     removed_list.append(mid)
             db["removed_continue_watching"] = removed_list[-200:]
         if user_action:
-            user_dismissed = list(_user_dismissed_continue_watching_ids(db))
+            user_dismissed = _user_dismissed_continue_watching_list(db)
             for mid in dismissed_ids:
                 if mid not in user_dismissed:
                     user_dismissed.append(mid)
@@ -1442,17 +1477,16 @@ def add_continue_watching_batch(items, sync_to_remote=False):
     with _db_lock:
         db = _read_db()
         cw = list(db.get("continue_watching", []))
-        user_dismissed = _user_dismissed_continue_watching_ids(db)
-        removed_set = set(str(v) for v in db.get("removed_continue_watching", []) if v)
+        user_dismissed = _user_dismissed_continue_watching_list(db)
+        removed_list = [str(v) for v in db.get("removed_continue_watching", []) if v]
 
         for item in clean_items:
             ids_to_match = _continue_watching_item_ids(item)
             if not ids_to_match:
                 continue
 
-            for mid in ids_to_match:
-                removed_set.discard(mid)
-                user_dismissed.discard(mid)
+            removed_list = [v for v in removed_list if v not in ids_to_match]
+            user_dismissed = [v for v in user_dismissed if v not in ids_to_match]
 
             existing_idx = None
             for idx, entry in enumerate(cw):
@@ -1505,8 +1539,8 @@ def add_continue_watching_batch(items, sync_to_remote=False):
                     cw[existing_idx] = merged
                     added_count += 1
 
-        db["removed_continue_watching"] = list(removed_set)
-        db["user_dismissed_continue_watching"] = list(user_dismissed)
+        db["removed_continue_watching"] = removed_list
+        db["user_dismissed_continue_watching"] = user_dismissed
         cw_sorted = sorted(cw, key=lambda x: int(x.get("last_watched", 0)), reverse=True)
         db["continue_watching"] = cw_sorted[:100]
         _write_db(db)
@@ -1519,7 +1553,7 @@ def add_continue_watching_dismissals_batch(dismissal_ids):
         return
     with _db_lock:
         db = _read_db()
-        user_dismissed = list(_user_dismissed_continue_watching_ids(db))
+        user_dismissed = _user_dismissed_continue_watching_list(db)
         changed = False
         for mid in dismissal_ids:
             s_mid = str(mid)
@@ -2266,8 +2300,11 @@ def add_addon(addon, sync_to_remote=True):
     with _db_lock:
         db = _read_db()
         addons = db.setdefault("addons", [])
-        # Remove existing addon with same ID or manifest_url
-        addons = [a for a in addons if a.get("id") != addon.get("id") and a.get("manifest_url") != addon.get("manifest_url")]
+        # Remove existing addon with same ID or manifest_url. A missing id or
+        # URL matches nothing: None == None would drop every addon lacking one.
+        new_id, new_url = addon.get("id"), addon.get("manifest_url")
+        addons = [a for a in addons
+                  if not ((new_id and a.get("id") == new_id) or (new_url and a.get("manifest_url") == new_url))]
         addons.append(addon)
         db["addons"] = addons
         # If this default addon was previously removed, unmark it
@@ -2396,7 +2433,10 @@ def clear_cached_catalog_for_url(manifest_url):
         with _cache_db_lock:
             conn = _get_cache_db()
             cursor = conn.cursor()
-            cursor.execute("DELETE FROM catalog_cache WHERE cache_key LIKE ?", (f"%{manifest_url}%",))
+            # '_' is common in URLs and is a LIKE wildcard: escape it so only
+            # this addon's rows go.
+            cursor.execute("DELETE FROM catalog_cache WHERE cache_key LIKE ? ESCAPE '\\'",
+                           (f"%{_escape_like(manifest_url)}%",))
             conn.commit()
     except Exception as e:
         print(f"Error clearing catalog cache for {manifest_url}: {e}")

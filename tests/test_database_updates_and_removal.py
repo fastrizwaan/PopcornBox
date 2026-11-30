@@ -160,5 +160,47 @@ class TestDatabaseUpdatesAndRemoval(unittest.TestCase):
         database.reset_json_cache()
         self.assertEqual(len(database.get_continue_watching()), 0)
 
+    def test_unreadable_database_is_never_overwritten_with_defaults(self):
+        """A transient read error returns defaults; saving them would wipe
+        the user's favourites, history and settings."""
+        database.add_favorite({"id": "tt5550001", "title": "Kept"}, sync_to_remote=False)
+        before = database.DB_FILE.read_bytes()
+        database.reset_json_cache()
+        from unittest.mock import patch
+        with patch("src.database.json.load", side_effect=PermissionError("denied")):
+            database.add_favorite({"id": "tt5550002", "title": "New"}, sync_to_remote=False)
+            database.set_setting("some_key", 1)
+        self.assertEqual(database.DB_FILE.read_bytes(), before)
+        database.reset_json_cache()
+        self.assertTrue(database.is_favorite("tt5550001"))
+
+    def test_user_addon_edits_do_not_reach_default_addons(self):
+        cinemeta = next(a for a in database.DEFAULT_ADDONS if a["id"] == "cinemeta")
+        database.set_addon_enabled("cinemeta", True)
+        self.assertFalse(cinemeta["enabled"])
+        self.assertTrue(next(a for a in database.get_addons() if a["id"] == "cinemeta")["enabled"])
+
+    def test_adding_an_addon_without_id_keeps_the_others(self):
+        database.add_addon({"name": "No URL", "id": "no.url.addon", "resources": ["stream"]}, sync_to_remote=False)
+        database.add_addon({"name": "No id", "manifest_url": "https://x.test/manifest.json",
+                            "resources": ["stream"]}, sync_to_remote=False)
+        database.add_addon({"name": "No id 2", "manifest_url": "https://y.test/manifest.json",
+                            "resources": ["stream"]}, sync_to_remote=False)
+        urls = [a.get("manifest_url") for a in database.get_addons()]
+        ids = [a.get("id") for a in database.get_addons()]
+        self.assertIn("https://x.test/manifest.json", urls)
+        self.assertIn("https://y.test/manifest.json", urls)
+        self.assertIn("no.url.addon", ids)
+
+    def test_dismissal_cap_drops_the_oldest(self):
+        database.add_continue_watching_dismissals_batch([f"tt{i:07d}" for i in range(200)])
+        database.add_continue_watching_dismissals_batch(["tt9999999"])
+        db = database._read_db()
+        kept = db["user_dismissed_continue_watching"]
+        self.assertEqual(len(kept), 200)
+        self.assertNotIn("tt0000000", kept)
+        self.assertEqual(kept[-1], "tt9999999")
+        self.assertIn("tt0000199", kept)
+
 if __name__ == "__main__":
     unittest.main()
