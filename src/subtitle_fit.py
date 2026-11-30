@@ -25,8 +25,9 @@ prove a fit, but it reliably rules out the wrong cut."""
 
 import re
 
+# SRT always writes hours; WebVTT may leave them out ("01:02.500 --> ...").
 _SRT_CUE = re.compile(
-    r"(\d+):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d+):(\d{2}):(\d{2})[,.](\d{1,3})")
+    r"(?:(\d+):)?(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(?:(\d+):)?(\d{2}):(\d{2})[,.](\d{1,3})")
 _ASS_CUE = re.compile(
     r"^Dialogue:\s*[^,]*,(\d+):(\d{2}):(\d{2})\.(\d{2}),(\d+):(\d{2}):(\d{2})\.(\d{2})", re.M)
 
@@ -43,8 +44,8 @@ def subtitle_timeline(path):
         return None
     starts, ends = [], []
     for g in _SRT_CUE.findall(text):
-        starts.append(int(g[0]) * 3600 + int(g[1]) * 60 + int(g[2]) + int(g[3].ljust(3, "0")) / 1000)
-        ends.append(int(g[4]) * 3600 + int(g[5]) * 60 + int(g[6]) + int(g[7].ljust(3, "0")) / 1000)
+        starts.append(int(g[0] or 0) * 3600 + int(g[1]) * 60 + int(g[2]) + int(g[3].ljust(3, "0")) / 1000)
+        ends.append(int(g[4] or 0) * 3600 + int(g[5]) * 60 + int(g[6]) + int(g[7].ljust(3, "0")) / 1000)
     if not starts:
         for g in _ASS_CUE.findall(text):
             starts.append(int(g[0]) * 3600 + int(g[1]) * 60 + int(g[2]) + int(g[3]) / 100)

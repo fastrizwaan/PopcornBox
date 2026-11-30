@@ -32,6 +32,13 @@ class TestSubtitleFit(unittest.TestCase):
         self.assertIsNone(sf.subtitle_timeline("https://x/a.srt"))
         self.assertIsNone(sf.subtitle_timeline(os.path.join(self.dir.name, "missing.srt")))
 
+    def test_webvtt_cues_without_hours(self):
+        vtt = "WEBVTT\n\n00:01.000 --> 00:04.500\nhello\n\n59:58.000 --> 1:00:02.250\nbye\n"
+        tl = sf.subtitle_timeline(self.file("a.vtt", vtt))
+        self.assertEqual(tl["cues"], 2)
+        self.assertAlmostEqual(tl["first"], 1.0, places=2)
+        self.assertAlmostEqual(tl["last"], 3602.25, places=2)
+
     def test_cunk_on_cinema_sources(self):
         # Real case: the iPlayer subtitle (last line 1748.6 s) and a
         # different cut (802.9 s), on the 1768.1 s and the 1624.0 s source.
