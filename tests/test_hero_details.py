@@ -1,7 +1,7 @@
 """Home hero fact lines (src/hero_details.py, home_hero.hero_meta)."""
 import sys
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 sys.modules.setdefault("mpv", MagicMock())
 
@@ -35,8 +35,8 @@ class TestDetails(unittest.TestCase):
 
     def test_movie_details(self):
         facts = hero_details.parse_tmdb_details(TMDB_MOVIE, "movie")
-        self.assertEqual(facts, {"runtime": "1h 49m", "certification": "R", "status": "Released",
-                                 "imdb_id": "tt1234567", "language": "en"})
+        self.assertEqual(facts, {"runtime": "1h 49m", "runtime_min": 109, "certification": "R",
+                                 "status": "Released", "imdb_id": "tt1234567", "language": "en"})
 
     def test_tv_details_prefer_us_then_gb(self):
         facts = hero_details.parse_tmdb_details(TMDB_TV, "tv")
@@ -47,6 +47,28 @@ class TestDetails(unittest.TestCase):
     def test_tmdb_ref(self):
         self.assertEqual(hero_details._tmdb_ref({"id": "tmdb:1726", "type": "movie"}), ("1726", "movie"))
         self.assertEqual(hero_details._tmdb_ref({"id": "tt0371746", "type": "series"}), (None, "tv"))
+
+    def test_tmdb_id_beats_a_numeric_catalog_id(self):
+        # A plugin card's id may be the source site's own number.
+        self.assertEqual(hero_details._tmdb_ref({"id": "12345", "tmdb_id": 278, "type": "movie"}), ("278", "movie"))
+
+    def test_memo_tells_a_movie_from_a_series(self):
+        self.assertNotEqual(hero_details._memo_key({"id": "tmdb:1399", "type": "movie"}),
+                            hero_details._memo_key({"id": "tmdb:1399", "type": "series"}))
+
+    def test_nothing_found_is_asked_again(self):
+        item = {"id": "tmdb:999001", "type": "movie", "title": "Nothing Yet"}
+        try:
+            with patch("src.tmdb_helper.get_tmdb_api_key", return_value="key"), \
+                 patch("src.api._get_cached_request", return_value=None):
+                self.assertEqual(hero_details.fetch(item), {})
+            with patch("src.tmdb_helper.get_tmdb_api_key", return_value="key"), \
+                 patch("src.api._get_cached_request", side_effect=[TMDB_MOVIE, {"meta": {"imdbRating": "7.1"}}]):
+                facts = hero_details.fetch(item)
+            self.assertEqual(facts["runtime"], "1h 49m")
+            self.assertEqual(facts["imdb_rating"], "7.1")
+        finally:
+            hero_details._memo.clear()
 
 
 class TestHeroMeta(unittest.TestCase):
@@ -73,6 +95,20 @@ class TestHeroMeta(unittest.TestCase):
         meta = home_hero.hero_meta({"type": "series", "genres": ["Drama"], "year": "2024"},
                                    {"runtime": "45m", "seasons": "2 Seasons"})
         self.assertEqual(meta["line1"], ["Series", "Drama", "2 Seasons", "2024"])
+
+    def test_placeholder_imdb_rating_falls_back_to_tmdb(self):
+        meta = home_hero.hero_meta(self.item, {"imdb_rating": "N/A"})
+        self.assertEqual((meta["rating_source"], meta["rating_value"]), ("TMDB", "7.7"))
+
+    def test_rating_text(self):
+        for junk in (None, "", 0, "0", "0.0", "N/A", "None", "abc"):
+            self.assertEqual(home_hero.rating_text(junk), "", junk)
+        self.assertEqual(home_hero.rating_text("7.66667"), "7.7")
+        self.assertEqual(home_hero.rating_text(8), "8.0")
+
+    def test_channel_is_neither_movie_nor_series(self):
+        meta = home_hero.hero_meta({"type": "channel", "genres": ["News"]}, {"runtime": "Live"})
+        self.assertEqual(meta["line1"], ["News", "Live"])
 
 
 class TestHeroSize(unittest.TestCase):

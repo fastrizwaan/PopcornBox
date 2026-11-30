@@ -9,6 +9,7 @@ titles taken from the first Home catalog row that has backdrops; nothing extra
 is fetched. Shown when the "home_show_hero" preference is on.
 """
 
+import math
 import re
 from gettext import gettext as _
 
@@ -89,24 +90,48 @@ def _meta_line(item):
     return "  •  ".join(parts)
 
 
+def rating_text(value):
+    """A rating as shown ("7.8"), or "" for a missing or placeholder value
+    (None, 0, "N/A", "None"...)."""
+    if value in (None, "", 0, "0", "0.0", "N/A", "None"):
+        return ""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return ""
+    text = f"{number:.1f}" if math.isfinite(number) and number > 0 else ""
+    return "" if text == "0.0" else text  # 0.04 is no rating either
+
+
 def hero_meta(item, facts=None):
     """What the banner's two fact lines show, from the catalog item plus the
     looked-up ``facts`` (hero_details.fetch):
 
     line 1: Movie • Horror • 1h 49m • 2026
     line 2: [R | RELEASED] • IMDb 7.8 • EN
+
+    Items that are neither films nor series (channels, radio, collections)
+    get no Movie/Series word.
     """
     facts = facts or {}
     media = str(item.get("type") or item.get("media_type") or "movie").lower()
-    kind = _("Series") if media in ("series", "tv", "tvshow") else (_("Anime") if media == "anime" else _("Movie"))
+    if media in ("series", "tv", "tvshow"):
+        kind = _("Series")
+    elif media == "anime":
+        kind = _("Anime")
+    elif media == "movie":
+        kind = _("Movie")
+    else:
+        kind = ""
     genres = [g for g in (item.get("genres") or []) if isinstance(g, str) and g.strip()]
     year = str(item.get("year") or item.get("releaseInfo") or "").strip()[:4]
     length = facts.get("seasons") if media in ("series", "tv", "tvshow", "anime") else facts.get("runtime")
     line1 = [p for p in (kind, genres[0] if genres else "", length or facts.get("runtime"), year) if p]
 
     rating_source, rating_value = "", ""
-    if facts.get("imdb_rating"):
-        rating_source, rating_value = "IMDb", str(facts["imdb_rating"])
+    imdb = rating_text(facts.get("imdb_rating"))
+    if imdb:
+        rating_source, rating_value = "IMDb", imdb
     else:
         try:
             tmdb = float(item.get("rating") or item.get("vote_average") or 0)

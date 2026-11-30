@@ -274,9 +274,11 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             page = MovieDetailsPage(movie_stub, on_back=lambda: None)
 
             def titles():
+                # Home-style poster cards (MovieWidget) carry no tooltip; read
+                # the title from the item each card shows.
                 out, child = [], page.more_hbox.get_first_child()
                 while child is not None:
-                    out.append(child.get_tooltip_text())
+                    out.append((getattr(child, "movie_data", None) or {}).get("title"))
                     child = child.get_next_sibling()
                 return out
 
@@ -358,6 +360,45 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             self.assertIn("9.3", shown)
             self.assertEqual(links(page.hero_facts), ["https://www.imdb.com/title/tt0111161/"])
             self.assertIsNone(page.meta_hbox.get_parent())
+
+    def test_details_fact_lines_follow_fresher_details(self):
+        """A rating the refreshed details no longer carry is dropped, a bare
+        runtime gets units, and a filtered title shows the notice instead."""
+        from src.window import MovieDetailsPage
+
+        def texts(widget):
+            out, child = [], widget.get_first_child()
+            while child is not None:
+                if isinstance(child, Gtk.Label):
+                    out.append(child.get_text())
+                out.extend(texts(child))
+                child = child.get_next_sibling()
+            return out
+
+        movie_stub = {"id": "tt0111161", "title": "The Shawshank Redemption", "type": "movie"}
+        base = {"id": "tt0111161", "title": "The Shawshank Redemption", "type": "movie",
+                "year": "1994", "genres": ["Drama"], "runtime": "142"}
+        with patch("src.database.get_addons", return_value=list(self.catalog_addons)), \
+             patch("src.plugins.is_plugins_enabled", return_value=False), \
+             patch("src.custom_plugins.is_custom_plugins_enabled", return_value=False), \
+             patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+            # The card's score, with no metadata source yet, is taken for IMDb's...
+            page.build_ui(dict(base, rating="7.8"))
+            self.assertIn("IMDb", texts(page.hero_facts))
+            # ...and TMDB metadata says it is TMDB's: the IMDb label must go.
+            page.build_ui(dict(base, imdbRating="7.8", tmdb_id=278, metadata_source="tmdb"))
+            shown = texts(page.hero_facts)
+            self.assertIn("TMDB", shown)
+            self.assertNotIn("IMDb", shown)
+            self.assertIn("Movie  •  Drama  •  2h 22m  •  1994", shown)
+
+            with patch("src.database.is_kids_safe_mode", return_value=True):
+                page._lockdown_filtered_content(badge="R")
+            self.assertFalse(page.hero_facts.get_visible())
+            self.assertTrue(page.filtered_label.get_visible())
+            self.assertEqual(page.filtered_label.get_text(), "Mature Content Filtered (Kids Safe Mode)")
 
     def test_horizontal_carousel_hides_scrollbar_and_toggles_nav_arrows(self):
         """Horizontal carousels hide scrollbars, show > when scrollable, and toggle < with scroll position."""

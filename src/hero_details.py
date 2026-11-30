@@ -82,10 +82,12 @@ def parse_tmdb_details(data, c_type):
 
 
 def _tmdb_ref(item):
-    """(tmdb id, 'movie'|'tv') for a catalog item, when it names one."""
+    """(tmdb id, 'movie'|'tv') for a catalog item, when it names one. An
+    explicit ``tmdb_id`` wins over a numeric catalog ``id``, which may be
+    the source site's own number."""
     media = str(item.get("type") or item.get("media_type") or "movie").lower()
     c_type = "tv" if media in ("series", "tv", "anime", "tvshow") else "movie"
-    for key in ("id", "tmdb_id", "raw_id"):
+    for key in ("tmdb_id", "id", "raw_id"):
         value = str(item.get(key) or "")
         m = re.match(r"^(?:tmdb:)?(\d+)$", value)
         if m:
@@ -93,18 +95,29 @@ def _tmdb_ref(item):
     return None, c_type
 
 
+def _memo_key(item):
+    """Memo key: the same id can name a movie and a series (tmdb:1399), and a
+    fuller item (one that gained TMDB / IMDb ids) deserves a new lookup."""
+    tmdb_id, c_type = _tmdb_ref(item)
+    # A caller's own imdbRating is taken as is (and may be TMDB's score on a
+    # Home card): a caller without one must not be handed that result.
+    return (c_type, str(item.get("id") or item.get("imdb_id") or item.get("title") or ""),
+            str(tmdb_id or ""), str(item.get("imdb_id") or ""), str(item.get("imdbRating") or "").strip())
+
+
 def fetch(item):
     """Blocking (worker thread). The banner facts for ``item``; {} if none."""
     from . import api, tmdb_helper
-    key = str(item.get("id") or item.get("imdb_id") or item.get("title") or "")
+    key = _memo_key(item)
     with _memo_lock:
         if key in _memo:
             return dict(_memo[key])
     facts = {}
     tmdb_id, c_type = _tmdb_ref(item)
     imdb_id = str(item.get("imdb_id") or "")
-    if not tmdb_id and str(item.get("id") or "").startswith("tt"):
-        imdb_id = str(item["id"]).split(":")[0]
+    tt = next((str(v).split(":")[0] for v in (item.get("id"), item.get("imdb_id")) if str(v or "").startswith("tt")), "")
+    if not tmdb_id and tt:
+        imdb_id = tt
         try:
             tmdb_id = tmdb_helper.resolve_to_tmdb_id(imdb_id, "series" if c_type == "tv" else "movie",
                                                      item.get("title") or item.get("name"), year=item.get("year"))
@@ -131,8 +144,10 @@ def fetch(item):
             rating = ""
     if rating:
         facts["imdb_rating"] = rating
-    with _memo_lock:
-        _memo[key] = dict(facts)
+    if facts:
+        # Nothing found (no ids yet, or the lookups failed): ask again next time.
+        with _memo_lock:
+            _memo[key] = dict(facts)
     return facts
 
 

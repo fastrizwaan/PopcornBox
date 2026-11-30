@@ -278,6 +278,11 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 if saved_bg: stub["background"] = saved_bg
                 stub["id"] = primary_id
                 database.save_cached_metadata(primary_id, self.media_type, stub)
+            # The fact lines look their ratings and facts up again too.
+            self._cc_ratings = {}
+            self._cc_rating_links = {}
+            self._hero_lookup_facts = {}
+            self._hero_lookup_key = None
             # Keep the last known streams until the forced lookup succeeds. The
             # fetch path already falls back to this cache when providers fail.
             self._ui_built = False
@@ -359,6 +364,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.title_label.add_css_class("details-title")
         self.title_label.set_halign(Gtk.Align.START)
         self.title_label.set_wrap(True)
+        # Two lines of the 40px title fit the title slot (TITLE_LOGO_MAX
+        # high), so swapping the text for the logo moves nothing below.
+        self.title_label.set_lines(2)
+        self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
         title_hbox.append(self.title_label)
 
         action_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -517,12 +526,32 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         # The Home banner's two fact lines (Movie • Genre • 2h 39m • 2026 and
         # [PG-13 | RELEASED] • IMDb 7.7 • EN); the rating links to its site.
+        # Ratings come from the loaded details (replaced on every build_ui)
+        # and from the TMDB / Cinemeta extras, which win; the rest of the
+        # facts from the same lookup the Home banner uses.
+        self._page_ratings = {}
+        self._cc_ratings = {}
+        self._cc_rating_links = {}  # outlive build_ui, which replaces _rating_links
+        self._hero_lookup_facts = {}
+        self._hero_lookup_key = None
+        self._rating_links = {}
         from .home_hero import HeroFacts
-        self.hero_facts = HeroFacts(self._facts_item({}), rating_url=self._rating_page_url,
+        facts_item, facts = self._hero_facts_inputs({})
+        self.hero_facts = HeroFacts(facts_item, rating_url=self._rating_page_url,
                                     open_url=lambda url: open_uri(url, self.window))
+        self.hero_facts.update(facts)
         self.hero_facts.add_css_class("details-hero-facts")
         self.hero_facts.set_halign(Gtk.Align.START)
         meta_detail_vbox.append(self.hero_facts)
+
+        # Shown instead of the fact lines when the title is filtered (Kids
+        # Safe Mode / Hide 18+).
+        self.filtered_label = Gtk.Label(label="")
+        self.filtered_label.set_halign(Gtk.Align.START)
+        self.filtered_label.set_wrap(True)
+        self.filtered_label.add_css_class("details-meta")
+        self.filtered_label.set_visible(False)
+        meta_detail_vbox.append(self.filtered_label)
 
         # Empty space between title + genres (top) and the rest (bottom), so
         # the hero fills the first screen and the cast starts below the fold.
@@ -1787,6 +1816,12 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             self.backdrop_pic.set_visible(False)
         if hasattr(self, "title_label") and self.title_label:
             self.title_label.set_text(_("Content Filtered"))
+            self.title_label.set_tooltip_text(None)  # never the filtered title's name
+        # The notice replaces the fact lines; they stay hidden (also when the
+        # series view comes back) and are no longer refilled.
+        if hasattr(self, "hero_facts") and self.hero_facts:
+            self.hero_facts._series_had_content = False
+            self.hero_facts.set_visible(False)
         from . import database
         if database.is_kids_safe_mode():
             det = getattr(self, "movie_details", {}) or {}
@@ -1794,13 +1829,16 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             cert_txt = f" (Rated {sub_badge})" if sub_badge else ""
             if hasattr(self, "desc_label") and self.desc_label:
                 self.desc_label.set_text(_(f"This content{cert_txt} is filtered because 'Kids Safe Mode (Under 16)' is enabled in Preferences."))
-            if hasattr(self, "meta_label") and self.meta_label:
-                self.meta_label.set_text(_("Mature Content Filtered (Kids Safe Mode)"))
+            notice = _("Mature Content Filtered (Kids Safe Mode)")
         else:
             if hasattr(self, "desc_label") and self.desc_label:
                 self.desc_label.set_text(_("This content is filtered because 'Hide 18+ / Explicit Content' is enabled in Preferences."))
-            if hasattr(self, "meta_label") and self.meta_label:
-                self.meta_label.set_text(_("18+ / Explicit Content Blocked"))
+            notice = _("18+ / Explicit Content Blocked")
+        if hasattr(self, "meta_label") and self.meta_label:
+            self.meta_label.set_text(notice)
+        if hasattr(self, "filtered_label") and self.filtered_label:
+            self.filtered_label.set_text(notice)
+            self.filtered_label.set_visible(True)
         if hasattr(self, "streams_list_box") and self.streams_list_box:
             self.render_streams_list()
 
@@ -2287,6 +2325,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             
         d_title = details.get("title", "")
         self.title_label.set_text(d_title)
+        # Held to two lines: the full title is in the tooltip.
+        self.title_label.set_tooltip_text(d_title or None)
 
         # Disconnect any previously connected signal handlers before reconnecting
         # to avoid duplicate callbacks when build_ui() is called a second time.
@@ -2368,7 +2408,12 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             "IMDb": f"https://www.imdb.com/title/{imdb_id.split(':')[0]}/" if imdb_id else None,
             "TMDB": f"https://www.themoviedb.org/{tmdb_kind}/{tmdb_id}" if tmdb_id else None,
         }
-        self._refresh_hero_facts(details, imdb_rating=imdb_rating, tmdb_rating=tmdb_rating)
+        # Replaced, not merged: a rating these details no longer carry (say
+        # a card's TMDB score first taken for IMDb's) must not linger.
+        from .home_hero import rating_text
+        self._page_ratings = {k: v for k, v in (("imdb_rating", rating_text(imdb_rating)),
+                                                ("tmdb_rating", rating_text(tmdb_rating))) if v}
+        self._refresh_hero_facts(details)
 
         if details.get("logo"):
             self._set_title_logo(details.get("logo"))
@@ -2853,63 +2898,106 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         return self._rating_links
 
     def _rating_page_url(self, source):
-        return self._rating_links_dict().get(source)
+        url = self._rating_links_dict().get(source) or (getattr(self, "_cc_rating_links", None) or {}).get(source)
+        if not url and source == "IMDb":
+            # The lookup found the IMDb id (TMDB external ids) the details lacked.
+            tt = str((getattr(self, "_hero_lookup_facts", None) or {}).get("imdb_id") or "")
+            if tt.startswith("tt"):
+                url = f"https://www.imdb.com/title/{tt.split(':')[0]}/"
+        return url
 
     def _facts_item(self, details):
         """The catalog-style item HeroFacts reads: stub plus loaded details."""
         item = dict(self.movie_stub or {})
         item.update({k: v for k, v in (details or {}).items() if v not in (None, "", [])})
-        item["type"] = self.media_type or item.get("type") or "movie"
+        # A channel (YouTube, live TV) is neither a Movie nor a Series.
+        item["type"] = "channel" if self.is_channel else (self.media_type or item.get("type") or "movie")
         genres = item.get("genre") or item.get("genres") or []
         if isinstance(genres, str):
             genres = [g for g in re.split(r"\s*,\s*", genres) if g]
         item["genres"] = [str(g).strip() for g in genres if g and str(g).strip()]
+        if not item.get("original_language"):
+            # Details name the language ("Hindi"); the fact line shows its code.
+            from . import database
+            code = database.get_language_code(item.get("language"))
+            if code:
+                item["original_language"] = code
         return item
 
-    def _refresh_hero_facts(self, details, imdb_rating=None, tmdb_rating=None):
-        """Fill the fact lines from ``details`` now, then from the same TMDB /
-        Cinemeta lookup the Home banner uses (cached, usually instant)."""
-        if not hasattr(self, "_hero_facts_extra"):
-            self._hero_facts_extra = {}
-        if imdb_rating:
-            self._hero_facts_extra["imdb_rating"] = str(imdb_rating)
-        if tmdb_rating:
-            self._hero_facts_extra["tmdb_rating"] = str(tmdb_rating)
-        item = self._facts_item(details)
-        if self._hero_facts_extra.get("tmdb_rating"):
-            # hero_meta shows the item's rating as TMDB's when IMDb has none.
-            item["rating"] = self._hero_facts_extra["tmdb_rating"]
-        else:
-            # Not TMDB's (often IMDb's under another key): never label it TMDB.
-            item.pop("rating", None)
-            item.pop("vote_average", None)
-        facts = {}
-        for key in ("certification", "runtime"):
-            if details.get(key):
-                facts[key] = str(details[key])
-        facts.update(getattr(self, "_hero_lookup_facts", None) or {})
-        if self._hero_facts_extra.get("imdb_rating"):
-            facts["imdb_rating"] = self._hero_facts_extra["imdb_rating"]
-        self.hero_facts.set_item(item, facts)
-        if not getattr(self, "_hero_lookup_started", False):
-            self._hero_lookup_started = True
-            self._start_hero_facts_lookup(item)
+    @staticmethod
+    def _fact_runtime(value):
+        """'142', 142 or '142 min' -> '2h 22m', as the Home banner writes it;
+        other text ('2h 22m', 'Live') as is."""
+        from .hero_details import format_runtime
+        text = str(value or "").strip()
+        m = re.fullmatch(r"(\d+)\s*(?:m|min|mins|minutes)?\.?", text, re.IGNORECASE)
+        return format_runtime(int(m.group(1))) if m else text
 
-    def _start_hero_facts_lookup(self, item):
+    def _hero_facts_inputs(self, details):
+        """(item, facts) for HeroFacts from ``details``, the page's ratings
+        (details, then TMDB / Cinemeta extras) and the looked-up facts."""
+        details = details or {}
+        ratings = {**(getattr(self, "_page_ratings", None) or {}), **(getattr(self, "_cc_ratings", None) or {})}
+        item = self._facts_item(details)
+        # imdbRating holds TMDB's score when the metadata is TMDB's, and a
+        # card's rating may be IMDb's: only the ratings above say which.
+        item.pop("imdbRating", None)
+        item.pop("vote_average", None)
+        if ratings.get("tmdb_rating"):
+            item["rating"] = ratings["tmdb_rating"]  # hero_meta reads it as TMDB's
+        else:
+            item.pop("rating", None)
+        facts = {}
+        if str(details.get("certification") or "").strip():
+            facts["certification"] = str(details["certification"]).strip()
+        runtime = self._fact_runtime(details.get("runtime"))
+        if runtime:
+            facts["runtime"] = runtime
+        facts.update(getattr(self, "_hero_lookup_facts", None) or {})
+        if ratings.get("imdb_rating"):
+            facts["imdb_rating"] = ratings["imdb_rating"]  # the page's own rating wins
+        return item, facts
+
+    def _hero_lookup_ref(self, item):
+        """(tmdb id, IMDb id) the fact lookup can go by, or None when there is
+        nothing to look up (no ids, or not a film / series)."""
+        if self.is_channel or self.is_collection or str(item.get("type")) not in ("movie", "series", "anime", "tv"):
+            return None
+        from . import hero_details
+        tmdb_id, _c_type = hero_details._tmdb_ref(item)
+        tt = next((str(i).split(":")[0] for i in (item.get("imdb_id"), item.get("id"), *(item.get("alias_ids") or []))
+                   if i and str(i).startswith("tt")), "")
+        return (tmdb_id or "", tt) if (tmdb_id or tt) else None
+
+    def _refresh_hero_facts(self, details):
+        """Fill the fact lines from ``details`` now, then from the same TMDB /
+        Cinemeta lookup the Home banner uses (cached, usually instant). The
+        lookup runs again when the details bring ids it did not have."""
+        if getattr(self, "_is_content_filtered", False):
+            return
+        item, facts = self._hero_facts_inputs(details)
+        self.hero_facts.set_item(item, facts)
+        ref = self._hero_lookup_ref(item)
+        if ref is not None and ref != self._hero_lookup_key:
+            self._hero_lookup_key = ref
+            self._start_hero_facts_lookup(item, ref)
+
+    def _start_hero_facts_lookup(self, item, ref):
         from . import database, hero_details
         if database._is_testing():
             return  # no network lookups from unit tests
+        lookup_item = dict(item)
+        if ref[1] and not str(lookup_item.get("imdb_id") or "").startswith("tt"):
+            lookup_item["imdb_id"] = ref[1]  # found among alias_ids: fetch() reads imdb_id
 
         def worker():
-            facts = hero_details.fetch(dict(item))
+            facts = hero_details.fetch(lookup_item)
 
             def apply():
-                if getattr(self, "_destroyed", False) or not facts:
-                    return False
-                found = dict(facts)
-                if self._hero_facts_extra.get("imdb_rating"):
-                    found.pop("imdb_rating", None)  # the page's own rating wins
-                self._hero_lookup_facts = found
+                if (getattr(self, "_destroyed", False) or getattr(self, "_is_content_filtered", False)
+                        or ref != self._hero_lookup_key or not facts):
+                    return False  # gone, filtered, or a newer lookup is on its way
+                self._hero_lookup_facts = dict(facts)
                 self._refresh_hero_facts(getattr(self, "movie_details", None) or {})
                 return False
             GLib.idle_add(apply)
@@ -2929,6 +3017,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                                    f"https://www.imdb.com/title/{tt_id.split(':')[0]}/" if tt_id else None, "_imdb_btn_hid")
             if tt_id:
                 self._rating_links_dict()["IMDb"] = f"https://www.imdb.com/title/{tt_id.split(':')[0]}/"
+                self._cc_rating_links["IMDb"] = self._rating_links_dict()["IMDb"]
         if cc.get("tmdb_rating") and cc.get("tmdb_id"):
             kind = "tv" if self.media_type in ("series", "anime", "tv") else "movie"
             self._set_rating_badge(self.tmdb_btn, self.tmdb_value_label, cc["tmdb_rating"],
@@ -2936,8 +3025,13 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             details["tmdb_rating"] = cc["tmdb_rating"]
             details.setdefault("tmdb_id", cc["tmdb_id"])
             self._rating_links_dict()["TMDB"] = f"https://www.themoviedb.org/{kind}/{cc['tmdb_id']}"
+            self._cc_rating_links["TMDB"] = self._rating_links_dict()["TMDB"]
         if cc.get("imdb_rating") or cc.get("tmdb_rating"):
-            self._hero_facts_extra.update({k: cc[k] for k in ("imdb_rating", "tmdb_rating") if cc.get(k)})
+            from .home_hero import rating_text
+            for key in ("imdb_rating", "tmdb_rating"):
+                value = rating_text(cc.get(key))
+                if value:
+                    self._cc_ratings[key] = value
             self._refresh_hero_facts(details)
         self.render_more_like_this(cc.get("recommendations") or [])
 
