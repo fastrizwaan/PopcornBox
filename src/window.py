@@ -519,6 +519,15 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         # Blurred, dimmed artwork behind pages without their own.
         from . import window_backdrop
         window_backdrop.install(self)
+        # Clean rounded corners (style.css) are drawn offscreen, which the
+        # video must not be: tag the window while the player shows.
+        def sync_showing_player(*_a):
+            if self.main_stack.get_visible_child_name() == "player":
+                self.add_css_class("showing-player")
+            else:
+                self.remove_css_class("showing-player")
+        self.main_stack.connect("notify::visible-child-name", sync_showing_player)
+        sync_showing_player()
 
         self.gl_area: Gtk.GLArea = Gtk.GLArea()
         self.offload: Gtk.GraphicsOffload = Gtk.GraphicsOffload(child=self.gl_area)
