@@ -914,7 +914,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         # [Torrents N] [list]. A chip picks the stream type (and opens the
         # list); the list button only shows or hides the full view below
         # (resolution/provider filters and the stream rows of that type).
-        self.stream_summary_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.stream_summary_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         self.stream_summary_box.add_css_class("stream-summary")
 
         chips_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
@@ -1113,8 +1113,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         # spinner; same start/stop/set_visible interface).
         self.provider_spinner = _LoadingLine()
         self.provider_spinner.add_css_class("stream-card-loading")
-        # Outside the full view, so loading still shows while collapsed.
-        self.streams_page_vbox.insert_child_after(self.provider_spinner, self.stream_summary_box)
+        # Outside the full view, so loading still shows while collapsed. In
+        # the chip card (no spacing), so the hidden line adds no height.
+        self.stream_summary_box.append(self.provider_spinner)
         # The "< S1 E1 · Pilot" row only exists for episodes.
         self.stream_back_btn.bind_property("visible", self.stream_nav_box, "visible", GObject.BindingFlags.SYNC_CREATE)
         self.update_provider_dropdown_model()
