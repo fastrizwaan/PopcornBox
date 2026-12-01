@@ -140,9 +140,11 @@ def _tiered_streams():
 class TestStreamTrustTiers(unittest.TestCase):
     def test_full_tier_order(self):
         ranked = api.process_raw_streams(_tiered_streams(), title="Love", expected_year="2015")
-        # The title-searching custom plugin stays below every ID-based result;
-        # it only leads the other full-title matches.
-        self.assertEqual(_providers(ranked), ["CatAddon", "IdAddon", "MyCustom", "Namer", "TitleScraper"])
+        # The title-searching custom plugin stays below every ID-based direct
+        # result; it only leads the other full-title matches. With Prefer
+        # Direct Links (default) the torrent (IdAddon) comes after every
+        # direct stream, whatever its trust.
+        self.assertEqual(_providers(ranked), ["CatAddon", "MyCustom", "Namer", "TitleScraper", "IdAddon"])
 
     def test_id_based_custom_plugin_leads_id_results(self):
         streams = _tiered_streams() + [
@@ -150,7 +152,7 @@ class TestStreamTrustTiers(unittest.TestCase):
              "is_http": True, "is_custom_plugin": True, "id_lookup": True, "addon_names": ["IdCustom"]},
         ]
         ranked = api.process_raw_streams(streams, title="Love", expected_year="2015")
-        self.assertEqual(_providers(ranked), ["IdCustom", "CatAddon", "IdAddon", "MyCustom", "Namer", "TitleScraper"])
+        self.assertEqual(_providers(ranked), ["IdCustom", "CatAddon", "MyCustom", "Namer", "TitleScraper", "IdAddon"])
 
     def test_opened_catalog_card_leads(self):
         ranked = api.process_raw_streams(_tiered_streams(), title="Love", expected_year="2015", preferred_provider="TitleScraper")
@@ -159,7 +161,7 @@ class TestStreamTrustTiers(unittest.TestCase):
     def test_without_custom_plugins_id_results_lead(self):
         streams = [s for s in _tiered_streams() if not s.get("is_custom_plugin")]
         ranked = api.process_raw_streams(streams, title="Love", expected_year="2015")
-        self.assertEqual(_providers(ranked), ["CatAddon", "IdAddon", "Namer", "TitleScraper"])
+        self.assertEqual(_providers(ranked), ["CatAddon", "Namer", "TitleScraper", "IdAddon"])
 
     def test_details_page_sort_keeps_tiers(self):
         from src.window import stream_sort_key_all
