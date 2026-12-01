@@ -1013,6 +1013,18 @@ dropdown.panel-dropdown > button:checked {
 }
 
 /* Compact streams card: Direct/Torrents counts, Show all toggle */
+/* Details overview scrollbar at the window's right edge: Adwaita's overlay
+   indicator look; faded out unless scrolling or hovered (.shown). */
+scrollbar.details-edge-scrollbar {
+  background: none;
+  border: none;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+scrollbar.details-edge-scrollbar.shown {
+  opacity: 1;
+}
+
 .stream-summary {
   padding: 4px 2px 2px 0;
 }
