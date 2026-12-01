@@ -141,5 +141,23 @@ class TestStallFailover(unittest.TestCase):
 
 
 
+class TestStreamSaysHls(unittest.TestCase):
+    """pengu.uk/play/... links are HLS masters without saying so in the URL."""
+
+    URL = "https://pengu.uk/play/5Myvb79GHVRU"
+
+    def test_label_in_title_or_filename(self):
+        says = window_playback._stream_says_hls
+        self.assertTrue(says({"url": self.URL, "stream_title": "PenguPlay 1080p - Show S01E01 \u2022 1080p \u2022 HLS \u2022"}, self.URL))
+        self.assertTrue(says({"url": self.URL, "filename": "HLS"}, self.URL))
+        self.assertFalse(says({"url": self.URL, "stream_title": "Show 1080p MP4 BluRay"}, self.URL))
+        self.assertFalse(says({"url": self.URL, "stream_title": "Flashlight.S01E01"}, self.URL))
+
+    def test_only_for_the_stream_being_played(self):
+        stream = {"url": "https://pengu.uk/play/other", "stream_title": "\u2022 HLS \u2022"}
+        self.assertFalse(window_playback._stream_says_hls(stream, self.URL))
+        self.assertFalse(window_playback._stream_says_hls(None, self.URL))
+
+
 if __name__ == "__main__":
     unittest.main()

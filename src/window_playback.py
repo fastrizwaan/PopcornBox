@@ -60,6 +60,25 @@ from .window_common import (
 _BETTER_QUALITY_GRACE_SECONDS = 10
 
 
+def _stream_says_hls(stream, url):
+    """True when the stream being played labels itself HLS (title/filename).
+
+    Only for the queue entry of this exact URL, so a stale entry cannot mark
+    another link. A wrong label is harmless: the proxy plays a non-playlist
+    response through the direct URL.
+    """
+    if not isinstance(stream, dict) or not url:
+        return False
+    if (stream.get("url") or "") != url:
+        return False
+    bh = stream.get("behaviorHints") if isinstance(stream.get("behaviorHints"), dict) else {}
+    text = " ".join(str(v or "") for v in (
+        stream.get("stream_title"), stream.get("title"), stream.get("name"),
+        stream.get("filename"), bh.get("filename"),
+    ))
+    return bool(re.search(r"(?<![a-z])HLS(?![a-z])", text))
+
+
 class PlaybackMixin:
     """Stream playback: loading overlay and watchdogs, starting streams, YouTube safe mode, the failover queue and closing the player."""
 
@@ -924,6 +943,12 @@ class PlaybackMixin:
             url and isinstance(url, str)
             and any(x in url.lower() for x in [".m3u8", "/hls/", "manifest.m3u8"])
         )
+        if not is_hls and not is_trailer and _stream_says_hls(self._current_queue_stream(), url):
+            # Links such as pengu.uk/play/... redirect to an HLS master without
+            # saying so in the URL. Through the proxy its master is trimmed to
+            # one variant and audio group (hls_proxy._trim_master_renditions);
+            # opened directly, FFmpeg probed every rendition for 40 s or more.
+            is_hls = True
 
         self._hls_prep_url = url if is_hls else None
         self._hls_fallback_audio_lang = None
@@ -1016,6 +1041,9 @@ class PlaybackMixin:
                         return
                     self._seek_after_loaded = None
                     playback_trace("loadfile issue (hls proxy)")
+                    # Preparing the playlist ate into the loading timeout; the
+                    # file itself gets the full timeout from here.
+                    self._start_stream_loading_watchdog(req_id)
                     self._snapshot_external_subtitles()
                     self._mpv_file_loaded = False
                     reloaded = True
@@ -1058,6 +1086,7 @@ class PlaybackMixin:
                         pass
                     else:
                         playback_trace("loadfile issue (hls)", str(target_url)[:100])
+                        self._start_stream_loading_watchdog(req_id)
                         self._snapshot_external_subtitles()
                         self._mpv_file_loaded = False
                         reloaded = True
