@@ -1110,6 +1110,10 @@ def classify_movie_stream(stream, target_title, expected_year=None, strict=False
     """
     if not isinstance(stream, dict) or not target_title:
         return MATCH_UNKNOWN, False
+    if stream.get("own_page"):
+        # From the opened catalog card's own page on its plugin: that page is
+        # this title, whatever the host calls the file.
+        return MATCH_UNKNOWN, False
     from . import title_match
     files, labels = stream_names(stream)
     addon_names = stream.get("addon_names") or []
