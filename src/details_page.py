@@ -3536,7 +3536,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             elif stats.get("closed") or stats.get("error"):
                 self.reset_trailer_btn_ui()
                 if self.window:
-                    self.window.hide_player_loading()
+                    self.window._return_from_empty_player()
                     if stats.get("status"):
                         self.window._show_toast(stats.get("status"))
             elif stats.get("status") and self.window:

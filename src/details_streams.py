@@ -937,8 +937,7 @@ class DetailsStreamsMixin:
             elif is_complete and not self.torrents and getattr(self, '_auto_play_on_streams_loaded', False):
                 self._auto_play_on_streams_loaded = False
                 if self.window:
-                    self.window.hide_player_loading()
-                    self.window._next_episode_transition_in_progress = False
+                    self.window._return_from_empty_player()
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text("No streams available.")
             elif ready_for_auto_play and getattr(self, '_auto_play_next', False):
@@ -947,8 +946,7 @@ class DetailsStreamsMixin:
             elif is_complete and not self.torrents and getattr(self, '_auto_play_next', False):
                 self._auto_play_next = False
                 if self.window:
-                    self.window.hide_player_loading()
-                    self.window._next_episode_transition_in_progress = False
+                    self.window._return_from_empty_player()
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text("No streams available.")
             return False
@@ -1452,8 +1450,7 @@ class DetailsStreamsMixin:
                     elif not getattr(self, '_fetching_streams', False):
                         self._auto_play_on_streams_loaded = False
                         if self.window:
-                            self.window.hide_player_loading()
-                            self.window._next_episode_transition_in_progress = False
+                            self.window._return_from_empty_player()
                         if hasattr(self, 'progress_label') and self.progress_label:
                             self.progress_label.set_text(_("No streams available."))
                 return False
@@ -1646,7 +1643,7 @@ class DetailsStreamsMixin:
                     self.window.show_player_loading(_("Loading streams to play..."), media_title)
                 return
             if self.window:
-                self.window.hide_player_loading()
+                self.window._return_from_empty_player()
                 if hasattr(self.window, '_show_toast'):
                     self.window._show_toast(_("No playable stream available."))
             return
@@ -2106,7 +2103,7 @@ class DetailsStreamsMixin:
 
         if magnet and any(d in magnet.lower() for d in ["vidfast.pro", "vidfast.vc", "vidsrc.", "embed"]):
             if self.window:
-                self.window.hide_player_loading()
+                self.window._return_from_empty_player()
                 self.window._show_toast(_("Web page streams cannot be played."))
             return
 

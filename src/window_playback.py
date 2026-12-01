@@ -2448,6 +2448,10 @@ class PlaybackMixin:
             if hasattr(self, "_populate_local_db_page"):
                 self._populate_local_db_page("continue_watching")
 
+        self._leave_player_page()
+
+    def _leave_player_page(self):
+        """Go back to the page the player was opened from."""
         restored = False
         if hasattr(self, "nav_stack") and self.nav_stack:
             while self.nav_stack and self.nav_stack[-1].get("main_page") == "player":
@@ -2471,3 +2475,29 @@ class PlaybackMixin:
                     self.main_stack.set_visible_child_name("library")
 
         self.previous_page_before_player = None
+
+    def _return_from_empty_player(self):
+        """Playback gave up before any media started: leave the player screen.
+
+        The loading screen opens the player page before a stream is chosen. If
+        no stream turns up, hiding the loading screen alone left a blank
+        player; go back to the page it was opened from instead (normally the
+        details page). Nothing to save: no media ever played.
+        """
+        self.hide_player_loading()
+        self._next_episode_transition_in_progress = False
+        if not hasattr(self, "main_stack") or self.main_stack.get_visible_child_name() != "player":
+            return
+        # Something is still playing (not idle and, with keep-open, not parked
+        # on the last frame of a finished file): stay on the player.
+        mpv_player = getattr(self, "mpv", None)
+        try:
+            if (
+                mpv_player is not None
+                and getattr(mpv_player, "idle_active", True) is False
+                and not getattr(mpv_player, "eof_reached", False)
+            ):
+                return
+        except Exception:
+            pass
+        self._leave_player_page()
