@@ -1149,6 +1149,31 @@ class PlayerUiMixin:
     def _set_time_margin(self):
         self.time_elapsed_label.props.margin_end = 3 if self.show_remaining else 0
 
+    def _update_buffered(self, cache_end):
+        """Show how far mpv has buffered as the seek bar's fill level.
+
+        ``cache_end`` is mpv's demuxer-cache-time: the media timestamp the
+        read-ahead cache reaches. Local files and live streams report none (or
+        have no duration), so the buffered range is hidden for them.
+        """
+        scale = getattr(self, "video_progress_scale", None)
+        if scale is None:
+            return
+        try:
+            end = float(cache_end) if cache_end is not None else 0.0
+        except (TypeError, ValueError):
+            end = 0.0
+        if getattr(self, "_is_hls_proxy_active", False):
+            end += float(getattr(self, "_hls_time_offset", 0.0) or 0.0)
+        upper = float(self.video_progress_adj.props.upper or 0.0)
+        if end <= 0 or upper <= 0:
+            if scale.get_show_fill_level():
+                scale.set_show_fill_level(False)
+            return
+        scale.set_fill_level(min(end, upper))
+        if not scale.get_show_fill_level():
+            scale.set_show_fill_level(True)
+
     def _update_progress(self, curr_time, update_bar=True):
         try:
             if getattr(self, "_is_hls_proxy_active", False):
