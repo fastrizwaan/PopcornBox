@@ -919,7 +919,7 @@ class ContentGridMixin:
         elif magnet or (stream_url and str(stream_url).startswith(("http://", "https://", "magnet:"))):
             target = stream_url or magnet
             if target and any(d in str(target).lower() for d in ["sitebc.pro", "sitebc.vc", "siteaw.", "embed"]):
-                self.hide_player_loading()
+                self._return_from_empty_player()
                 self._show_toast(_("Web page streams cannot be played."))
                 return
             if str(target).startswith("magnet:"):
