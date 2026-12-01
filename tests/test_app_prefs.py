@@ -132,13 +132,17 @@ class TestStreamRanking(_TempDbCase):
             {"name": "Alpha", "manifest_url": "https://alpha/manifest.json"},
             {"name": "Beta", "manifest_url": "https://beta/manifest.json"},
         ]
-        a = {"quality": "720p", "url": "https://a/x.mkv", "addon_name": "Alpha"}
-        b = {"quality": "1080p", "url": "https://b/x.mkv", "addon_name": "Beta"}
+        # Same resolution: Beta's larger file wins until addon priority is on.
+        a = {"quality": "1080p", "url": "https://a/x.mkv", "addon_name": "Alpha", "size_gb": 1.0}
+        b = {"quality": "1080p", "url": "https://b/x.mkv", "addon_name": "Beta", "size_gb": 2.0}
+        a_720 = dict(a, quality="720p", url="https://a/720.mkv")
         app_prefs.set("addon_priority_order", ["https://alpha/manifest.json", "https://beta/manifest.json"])
         with patch("src.database.get_addons", return_value=addons):
             self.assertIs(sorted([a, b], key=window.stream_sort_key_all, reverse=True)[0], b)
             app_prefs.set("stream_sort_by_addon_priority", True)
             self.assertIs(sorted([b, a], key=window.stream_sort_key_all, reverse=True)[0], a)
+            # Addon priority never beats the preferred resolution.
+            self.assertIs(sorted([a_720, b], key=window.stream_sort_key_all, reverse=True)[0], b)
 
 
 class TestExitCleanupPolicy(_TempDbCase):

@@ -25,6 +25,7 @@ from .utils import (
     open_uri,
 )
 import threading
+import time
 from .movie_widget import (
     load_image_into_picture,
 )
@@ -61,6 +62,11 @@ class _LoadingLine(Gtk.ProgressBar):
 
     def set_visible(self, visible):
         self.set_opacity(1 if visible else 0)
+        # Lets CSS give the line room only while it is showing.
+        if visible:
+            self.add_css_class("showing")
+        else:
+            self.remove_css_class("showing")
 
     def start(self):
         if self._timer is None:
@@ -190,12 +196,14 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             self.remembered_working_stream = database.get_working_stream(lookup_ids, self.selected_season, self.selected_episode)
             if self.remembered_working_stream:
                 self.selected_torrent = self.remembered_working_stream
-                if self.remembered_working_stream.get("quality"):
-                    self.user_selected_quality = _normalize_stream_quality(self.remembered_working_stream)
+            # The resolution filter opens on a quality only when the user
+            # picked it for this title. The quality of the stream played last
+            # (a 720p failover, say) must not narrow the list: Preferences >
+            # Quality Priority ranks the streams instead.
             if primary_id:
                 self.preferred_direct_provider = database.get_setting(f"preferred_direct_provider_{primary_id}", None)
                 if not self.user_selected_quality:
-                    self.user_selected_quality = database.get_setting(f"preferred_quality_{primary_id}", None)
+                    self.user_selected_quality = database.get_setting(f"quality_filter_{primary_id}", None)
         if not self.preferred_direct_provider and hasattr(self, "window") and self.window:
             self.preferred_direct_provider = getattr(self.window, "preferred_direct_provider", None)
         if not self.preferred_direct_provider:
@@ -208,8 +216,6 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             self.user_selected_quality = _normalize_stream_quality(self.movie_stub)
         if not self.user_selected_quality and hasattr(self, "window") and self.window:
             self.user_selected_quality = getattr(self.window, "user_selected_quality", None)
-        if not self.user_selected_quality:
-            self.user_selected_quality = database.get_setting("preferred_quality", None)
         if not self.user_selected_quality:
             self.user_selected_quality = "All"
         
@@ -444,7 +450,6 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.continue_split.append(self.continue_menu_btn)
         # Hiding Continue (done in many places) hides the whole split button.
         self.continue_btn.bind_property("visible", self.continue_split, "visible", GObject.BindingFlags.SYNC_CREATE)
-        action_hbox.append(self.continue_split)
 
         self.trailer_btn = Gtk.Button()
         self.trailer_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
@@ -459,7 +464,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.trailer_btn.add_css_class("trailer-btn")
         self.trailer_btn.add_css_class("details-osd-btn")
         self.trailer_btn.set_tooltip_text("Watch Trailer")
+        # Trailer first, then Play/Continue at the end of the row.
         action_hbox.append(self.trailer_btn)
+        action_hbox.append(self.continue_split)
 
         # Own row: directly in the vertical box the logo is measured at the
         # full column width, gets extra height and floats away from the genres.
@@ -831,10 +838,64 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.stream_nav_box.append(self.stream_ep_title_label)
         self.streams_page_vbox.append(self.stream_nav_box)
 
+        # Compact summary (default): one row of [All N] [Direct N]
+        # [Torrents N] [list]. A chip picks the stream type (and opens the
+        # list); the list button only shows or hides the full view below
+        # (resolution/provider filters and the stream rows of that type).
+        self.stream_summary_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.stream_summary_box.add_css_class("stream-summary")
+
+        chips_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+
+        def _make_chip(title, tooltip):
+            btn = Gtk.Button()
+            inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+            inner.set_halign(Gtk.Align.CENTER)
+            inner.append(Gtk.Label(label=title))
+            count = Gtk.Label(label="…")
+            count.add_css_class("stream-chip-count")
+            inner.append(count)
+            btn.set_child(inner)
+            btn.set_hexpand(True)
+            btn.add_css_class("stream-chip")
+            btn.set_tooltip_text(tooltip)
+            btn._count_label = count
+            chips_row.append(btn)
+            return btn
+
+        self.stream_all_chip = _make_chip(_("All"), "")
+        self.stream_direct_chip = _make_chip(_("Direct"), "")
+        self.stream_torrent_chip = _make_chip(_("Torrents"), "")
+        self.stream_all_chip.connect("clicked", lambda b: self._on_stream_chip_clicked(0))
+        self.stream_direct_chip.connect("clicked", lambda b: self._on_stream_chip_clicked(1))
+        self.stream_torrent_chip.connect("clicked", lambda b: self._on_stream_chip_clicked(2))
+
+        self.stream_expand_btn = Gtk.ToggleButton(icon_name="view-list-bullet-symbolic")
+        self.stream_expand_btn.add_css_class("circular")
+        self.stream_expand_btn.add_css_class("panel-round-btn")
+        self.stream_expand_btn.set_valign(Gtk.Align.CENTER)
+        chips_row.append(self.stream_expand_btn)
+        self.stream_summary_box.append(chips_row)
+        self.streams_page_vbox.append(self.stream_summary_box)
+
+        # Full view: filters and the stream list. Only this
+        # wrapper is shown/hidden, since update_quality_dropdown keeps setting
+        # the inner rows visible on every stream batch.
+        self.stream_full_revealer = Gtk.Revealer()
+        self.stream_full_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
+        self.stream_full_revealer.set_transition_duration(200)
+        self.stream_full_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.stream_full_revealer.set_child(self.stream_full_box)
+        self.streams_page_vbox.append(self.stream_full_revealer)
+        # Hidden once fully collapsed, so it adds no box spacing under the card.
+        self.stream_full_revealer.connect(
+            "notify::child-revealed",
+            lambda r, _p: r.set_visible(r.get_child_revealed() or r.get_reveal_child()))
+
         # Filters: [Stream Type] [Resolution] [Providers] dropdowns
         self.stream_header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.stream_header_box.set_valign(Gtk.Align.CENTER)
-        self.streams_page_vbox.append(self.stream_header_box)
+        self.stream_full_box.append(self.stream_header_box)
 
         # Source Filter Toggle Box (All / Direct / Torrents)
         self.source_segmented_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
@@ -880,9 +941,6 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             from . import database
             database.set_setting("default_source_idx", self.source_idx)
             
-            if hasattr(self, 'check_live_btn'):
-                self.check_live_btn.set_visible(self.source_idx == 1)
-
             # Reset provider filter to 'All Providers' when clicking All tab
             if self.source_idx == 0:
                 if hasattr(self, 'provider_dropdown'):
@@ -971,8 +1029,6 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                             try:
                                 self.source_idx = 0
                                 self.source_all_btn.set_active(True)
-                                if hasattr(self, 'check_live_btn'):
-                                    self.check_live_btn.set_visible(False)
                             finally:
                                 self._ignore_source_toggle_signals = False
 
@@ -984,12 +1040,16 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         # searched (replaces the
         # spinner; same start/stop/set_visible interface).
         self.provider_spinner = _LoadingLine()
-        self.streams_page_vbox.insert_child_after(self.provider_spinner, self.stream_header_box)
+        self.provider_spinner.add_css_class("stream-card-loading")
+        # Outside the full view, so loading still shows while collapsed.
+        self.streams_page_vbox.insert_child_after(self.provider_spinner, self.stream_summary_box)
         # The "< S1 E1 · Pilot" row only exists for episodes.
         self.stream_back_btn.bind_property("visible", self.stream_nav_box, "visible", GObject.BindingFlags.SYNC_CREATE)
         self.update_provider_dropdown_model()
 
-        # Quality Row Box (Quality Pills & Check Live Button)
+        # Holder for the backing quality toggles. Not shown: the resolution
+        # dropdown stands in for them, and the manual "Check Direct" button is
+        # gone (streams are checked and switched automatically).
         self.quality_row_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
 
         self.quality_row_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -1000,18 +1060,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.quality_button_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.quality_button_box.add_css_class("linked")
 
-        self.check_live_btn = Gtk.Button(label="⚡ Check Direct")
-        self.check_live_btn.add_css_class("pill")
-        self.check_live_btn.set_valign(Gtk.Align.CENTER)
-        self.check_live_btn.set_size_request(-1, 32)
-        self.check_live_btn.set_visible(False)
-        self.check_live_btn.set_tooltip_text("Verify live availability of direct HTTP stream links")
-        self.check_live_btn.connect("clicked", lambda b: self.run_live_stream_check())
-        self.quality_row_hbox.append(self.check_live_btn)
-
         self.quality_row_box.append(self.quality_row_hbox)
-
-        self.streams_page_vbox.append(self.quality_row_box)
 
         # Dropdown compatibility placeholders
         self.file_dropdown = Gtk.DropDown.new_from_strings([])
@@ -1030,12 +1079,17 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.streams_list_box.set_margin_start(0)
         self.streams_list_box.set_margin_end(0)
         streams_scroll.set_child(self.streams_list_box)
-        self.streams_page_vbox.append(streams_scroll)
+        self.stream_full_box.append(streams_scroll)
 
         # Status / Buffering Label
         self.progress_label = Gtk.Label(label="")
         self.progress_label.set_halign(Gtk.Align.START)
         self.progress_label.add_css_class("dim-label")
+        # Only takes space with a message: an empty label still reserved a
+        # text line (plus box spacing) under the collapsed stream card.
+        self.progress_label.set_visible(False)
+        self.progress_label.connect(
+            "notify::label", lambda lbl, _p: lbl.set_visible(bool(lbl.get_label())))
         self.streams_page_vbox.append(self.progress_label)
 
         # Set default stack page based on media_type / collections
@@ -1047,6 +1101,12 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         )
         self.stream_back_btn.set_visible(is_multi_item)
         self.sidebar_stack.set_visible_child_name("episodes" if is_multi_item else "streams")
+        # Pages differ in height (the compact streams card is short).
+        self.sidebar_stack.set_vhomogeneous(False)
+        self.sidebar_stack.connect("notify::visible-child-name", lambda *_a: self._apply_streams_expanded())
+        self.stream_expand_btn.set_active(bool(database.get_setting("streams_panel_expanded", False)))
+        self.stream_expand_btn.connect("toggled", self._on_stream_expand_toggled)
+        self._apply_streams_expanded()
         self.update_sidebar_visibility()
 
         # Initial Metadata Loading
@@ -1415,16 +1475,21 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             btn.connect("clicked", make_ep_cb(ep, ep_num))
             return btn
 
-        batch_size = 10
+        # Cards are added in slices of ~8 ms (at least one card), so clicks
+        # and redraws get in between; a fixed 10 cards per slice blocked the
+        # UI for long stretches on a long season.
         def append_batch(start_idx):
             if render_gen != getattr(self, '_ep_render_gen', 0) or getattr(self, '_destroyed', False):
                 return False
-            end_idx = min(start_idx + batch_size, len(filtered_eps))
-            for i in range(start_idx, end_idx):
-                card = build_ep_card(filtered_eps[i])
-                self.episodes_list_box.append(card)
-            if end_idx < len(filtered_eps):
-                GLib.idle_add(append_batch, end_idx)
+            deadline = time.perf_counter() + 0.008
+            i = start_idx
+            while i < len(filtered_eps):
+                self.episodes_list_box.append(build_ep_card(filtered_eps[i]))
+                i += 1
+                if time.perf_counter() >= deadline:
+                    break
+            if i < len(filtered_eps):
+                GLib.idle_add(append_batch, i)
             return False
 
         append_batch(0)
@@ -1527,6 +1592,40 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.sidebar_stack.set_visible_child_name("streams")
         self.update_sidebar_visibility()
 
+    # --- Compact streams summary --------------------------------------------
+
+    def _on_stream_expand_toggled(self, btn):
+        from . import database
+        database.set_setting("streams_panel_expanded", bool(btn.get_active()))
+        self._apply_streams_expanded()
+
+    def _on_stream_chip_clicked(self, source_idx):
+        """All / Direct / Torrents chip: pick that stream type (the same as
+        the type dropdown) and show the full list."""
+        btn = (self.source_all_btn, self.source_direct_btn, self.source_torrent_btn)[source_idx]
+        btn.set_active(True)
+        if not self.stream_expand_btn.get_active():
+            self.stream_expand_btn.set_active(True)
+
+    def _apply_streams_expanded(self):
+        """Show or hide the full stream view. Collapsed on the streams page,
+        the panel shrinks to the compact card instead of a tall empty pane."""
+        if not hasattr(self, "stream_expand_btn"):
+            return
+        expanded = self.stream_expand_btn.get_active()
+        if expanded:
+            self.stream_full_revealer.set_visible(True)
+        self.stream_full_revealer.set_reveal_child(expanded)
+        if not expanded and not self.stream_full_revealer.get_child_revealed():
+            # Already collapsed (first load): no transition will end to hide it.
+            self.stream_full_revealer.set_visible(False)
+        self.stream_full_revealer.set_vexpand(expanded)
+        self.stream_expand_btn.set_tooltip_text(
+            _("Hide stream list") if expanded else _("Show all streams and filters")
+        )
+        on_streams = self.sidebar_stack.get_visible_child_name() == "streams"
+        self.sidebar_box.set_valign(Gtk.Align.START if (on_streams and not expanded) else Gtk.Align.FILL)
+
     def _close_streams_panel(self):
         """Back to the episode list; the hero shows the series again."""
         self._user_navigated_to_streams = False
@@ -1575,9 +1674,6 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             if labels and self.quality_dropdown.get_selected() != active:
                 self.quality_dropdown.set_selected(active)
             self.quality_dropdown.set_sensitive(bool(labels) and self.quality_button_box.get_visible())
-            # Only the Check Direct button lives in this row now; an empty row
-            # would still add the panel's spacing twice.
-            self.quality_row_box.set_visible(self.check_live_btn.get_visible())
         finally:
             self._syncing_filter_dropdowns = False
 

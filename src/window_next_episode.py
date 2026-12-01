@@ -626,24 +626,14 @@ class NextEpisodeMixin:
                 from . import database
                 database.set_setting(f"preferred_provider_{primary_id}", gen_prov)
 
-        # Carry over preferred resolution/quality
+        # Carry over a resolution filter the user picked. The current
+        # stream's quality is not carried: a 720p failover must not make the
+        # next episode 720p too (Preferences > Quality Priority decides).
         cur_q = (getattr(valid_page, 'user_selected_quality', None) if valid_page else None) or getattr(self, 'user_selected_quality', None)
-        if not cur_q and getattr(self, 'stream_queue', None) and self.stream_queue_index < len(self.stream_queue):
-            cur_st = self.stream_queue[self.stream_queue_index]
-            if isinstance(cur_st, dict):
-                cur_q = _normalize_stream_quality(cur_st)
         if cur_q:
             self.user_selected_quality = cur_q
             if valid_page:
                 valid_page.user_selected_quality = cur_q
-            primary_id = (
-                (valid_page.movie_stub.get("alias_ids") or [valid_page.movie_stub.get("id") or valid_page.movie_stub.get("imdb_id")])[0]
-                if valid_page and getattr(valid_page, "movie_stub", None) else None
-            ) or ((getattr(self, "_current_playing_item", None) or {}).get("id"))
-            if primary_id:
-                from . import database
-                database.set_setting(f"preferred_quality_{primary_id}", cur_q)
-                database.set_setting("preferred_quality", cur_q)
         
         primary_id = (
             (valid_page.movie_stub.get("alias_ids") or [valid_page.movie_stub.get("id") or valid_page.movie_stub.get("imdb_id")])[0]
@@ -898,33 +888,25 @@ class NextEpisodeMixin:
             from . import database
             provider = database.get_setting("last_direct_provider", None) or database.get_setting("last_provider", None)
 
-        quality = getattr(self, "user_selected_quality", None)
-        if not quality:
-            cur_item = getattr(self, "_current_playing_item", None) or {}
-            quality = cur_item.get("quality") or cur_item.get("stream_quality")
-        if not quality and getattr(self, "stream_queue", None) and self.stream_queue_index < len(self.stream_queue):
-            cur_st = self.stream_queue[self.stream_queue_index]
-            if isinstance(cur_st, dict):
-                quality = _normalize_stream_quality(cur_st)
-        if not quality:
-            page = self.details_box.get_first_child() if hasattr(self, 'details_box') else None
-            if page and (self._is_page_for_current_item(page) or not getattr(self, "_current_playing_item", None)):
-                quality = getattr(page, "user_selected_quality", None)
-        if not quality:
-            from . import database
-            quality = database.get_setting("preferred_quality", None)
+        # A resolution the user picked in the filter wins; otherwise the
+        # Preferences quality order. Resolution comes before the release
+        # group and provider of the episode playing now.
+        from .window_common import stream_quality_rank, stream_provider_rank
+        quality = _normalize_stream_quality(getattr(self, "user_selected_quality", None))
+        if quality == "All":
+            quality = None
 
         def _rank(stream):
-            score = 0
-            if api.is_youtube_stream(stream):
-                score += 100
-            if binge_group and api.stream_matches_binge_group(stream, binge_group):
-                score -= 10
-            if provider and _stream_matches_provider(stream, provider):
-                score -= 2
-            if quality and _normalize_stream_quality(stream) == quality:
-                score -= 1
-            return score
+            same_bg = bool(binge_group and api.stream_matches_binge_group(stream, binge_group))
+            same_prov = bool(provider and _stream_matches_provider(stream, provider))
+            return (
+                1 if api.is_youtube_stream(stream) else 0,
+                0 if (not quality or _normalize_stream_quality(stream) == quality) else 1,
+                stream_quality_rank(stream),
+                -stream_provider_rank(stream),
+                0 if same_bg else 1,
+                0 if same_prov else 1,
+            )
 
         return sorted(direct, key=_rank)
 

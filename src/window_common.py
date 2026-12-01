@@ -536,6 +536,61 @@ def get_stream_priority_tier(stream):
     return (10, 9, 8, 5)[rank]
 
 
+def stream_quality_rank(stream):
+    """Position of the stream's resolution in the user's quality order
+    (Preferences), 0 being the first choice."""
+    from . import app_prefs
+    q = _normalize_stream_quality(stream)
+    tier_name = q if q in ("1080p", "720p", "4K") else "More"
+    order = app_prefs.quality_order()
+    return order.index(tier_name) if tier_name in order else len(order)
+
+
+def is_first_choice_quality(stream):
+    """True when the stream is in the user's first-choice resolution."""
+    return isinstance(stream, dict) and stream_quality_rank(stream) == 0
+
+
+def stream_provider_rank(stream):
+    """Score from Preferences > Provider Priority: higher is better, 0 when
+    the stream's provider is not listed."""
+    from . import app_prefs
+    order = app_prefs.provider_priority()
+    for i, name in enumerate(order):
+        if _stream_matches_provider(stream, name):
+            return len(order) - i
+    return 0
+
+
+def stream_type_rank(stream):
+    """0 when the stream is of the user's default stream type (the Direct /
+    Torrents choice on the details page), 1 otherwise."""
+    from . import database
+    try:
+        source_idx = int(database.get_setting("default_source_idx", 0) or 0)
+    except (TypeError, ValueError):
+        source_idx = 0
+    if source_idx == 1:
+        return 0 if is_direct_stream(stream) or stream.get("is_http") else 1
+    if source_idx == 2:
+        return 0 if is_torrent_stream(stream) else 1
+    return 0
+
+
+def order_resume_queue(streams, remembered=None):
+    """Order streams for resuming playback: the user's stream type first, then
+    resolution, then Provider Priority, and only then the stream played
+    before. The remembered stream therefore stays first only while it matches
+    the preferences; a remembered 720p link must not beat a saved 1080p one."""
+    items = [s for s in streams or [] if isinstance(s, dict)]
+
+    def key(s):
+        is_rem = 1 if (remembered and _streams_match(s, remembered)) else 0
+        return (stream_type_rank(s), stream_quality_rank(s), -stream_provider_rank(s), -is_rem)
+
+    return sorted(items, key=key)
+
+
 def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, rem_st=None):
     from . import api
     is_yt = 1 if is_youtube_stream(t) else 0
@@ -545,6 +600,9 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     has_seeds = 1 if (is_http or seeds > 0) else 0
     ep_m = api.match_stream_to_episode(t, sel_s, sel_e, ep_t) if (sel_s is not None and sel_e is not None) else 0
     is_remembered = 1 if (rem_st and _streams_match(t, rem_st)) else 0
+    # The stream played before only jumps the queue while it is in the
+    # first-choice resolution; otherwise it just wins ties within its tier.
+    pinned = 1 if (is_remembered and is_first_choice_quality(t)) else 0
     tier = get_stream_priority_tier(t)
     ping_ok = 1 if t.get('ping_status') is True else 0
     is_pref = 1 if (pref_prov and is_http and _stream_matches_provider(t, pref_prov)) else 0
@@ -557,7 +615,10 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     # ID-based custom plugins, ID-backed catalogs, ID lookups, full-title matches,
     # so a mismatched result from a title search sinks to the bottom. Addon
     # priority only reorders within the same trust/episode match.
-    return (is_remembered, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, addon_rank, tier, ping_ok, is_pref, is_under_max, seeds, size)
+    # Resolution (tier, which also weighs direct vs torrent) comes before
+    # Provider Priority and addon priority: those only break ties.
+    provider_rank = stream_provider_rank(t)
+    return (pinned, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
 
 
 def _stream_addon_rank(stream):
