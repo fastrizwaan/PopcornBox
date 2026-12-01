@@ -1742,6 +1742,118 @@ class PlaybackMixin:
         else:
             self._try_next_stream_in_queue()
 
+    # Mid-playback stall failover: a direct stream whose host delivers less
+    # than its bitrate pauses for cache over and over. Switch to the next
+    # stream at the same position instead of buffering for the whole title.
+    STALL_SINGLE_SECONDS = 20
+    STALL_WINDOW_SECONDS = 180
+    STALL_COUNT_LIMIT = 4
+    STALL_TOTAL_SECONDS = 30
+    STALL_MIN_COUNTED_SECONDS = 1.0
+    STALL_AFTER_SEEK_SECONDS = 3.0
+
+    def _reset_stall_monitor(self):
+        timer = getattr(self, "_stall_timer_id", None)
+        if timer:
+            try:
+                GLib.source_remove(timer)
+            except Exception:
+                pass
+        self._stall_timer_id = None
+        self._stall_started_at = None
+        self._stall_history = []
+
+    def _current_queue_stream(self):
+        queue = getattr(self, "stream_queue", None) or []
+        idx = getattr(self, "stream_queue_index", 0)
+        if isinstance(idx, int) and 0 <= idx < len(queue) and isinstance(queue[idx], dict):
+            return queue[idx]
+        return None
+
+    def _stall_failover_possible(self):
+        """Playing a direct stream with somewhere better to go."""
+        if getattr(self, "is_loading_stream", False):
+            return False  # startup is the loading watchdog's job
+        if self._is_playing_trailer():
+            return False
+        current = self._current_queue_stream()
+        if current is None or not is_direct_stream(current) or is_torrent_stream(current):
+            return False
+        queue = getattr(self, "stream_queue", None) or []
+        if getattr(self, "stream_queue_index", 0) + 1 >= len(queue):
+            return False  # nothing else to try: keep buffering
+        try:
+            duration = float(getattr(self.mpv, "duration", 0) or 0)
+        except Exception:
+            duration = 0.0
+        return duration > 0  # live streams have no duration
+
+    def _on_cache_stall_change(self, paused):
+        now = time.monotonic()
+        if paused:
+            if not self._stall_failover_possible():
+                return
+            self._stall_started_at = now
+            last_seek = getattr(self, "_last_seek_at", None)
+            self._stall_after_seek = bool(
+                last_seek is not None and now - last_seek <= self.STALL_AFTER_SEEK_SECONDS
+            )
+            if getattr(self, "_stall_timer_id", None):
+                GLib.source_remove(self._stall_timer_id)
+            request_id = getattr(self, "stream_request_id", 0)
+            self._stall_timer_id = GLib.timeout_add_seconds(
+                self.STALL_SINGLE_SECONDS, self._on_long_stall, request_id
+            )
+            return
+        timer = getattr(self, "_stall_timer_id", None)
+        if timer:
+            GLib.source_remove(timer)
+            self._stall_timer_id = None
+        started = getattr(self, "_stall_started_at", None)
+        self._stall_started_at = None
+        if started is None:
+            return
+        length = now - started
+        if length < self.STALL_MIN_COUNTED_SECONDS or getattr(self, "_stall_after_seek", False):
+            # Short refills and the one a seek causes are normal; only a
+            # 20s stall (the timer above) counts after a seek.
+            return
+        history = [
+            (t, d) for t, d in (getattr(self, "_stall_history", None) or [])
+            if now - t <= self.STALL_WINDOW_SECONDS
+        ]
+        history.append((now, length))
+        self._stall_history = history
+        total = sum(d for _t, d in history)
+        if len(history) >= self.STALL_COUNT_LIMIT or total >= self.STALL_TOTAL_SECONDS:
+            self._switch_from_slow_stream(
+                f"{len(history)} stalls, {total:.0f}s buffering in {self.STALL_WINDOW_SECONDS}s"
+            )
+
+    def _on_long_stall(self, request_id):
+        self._stall_timer_id = None
+        if request_id == getattr(self, "stream_request_id", 0) and getattr(self, "_stall_started_at", None) is not None:
+            self._switch_from_slow_stream(f"buffering for {self.STALL_SINGLE_SECONDS}s")
+        return GLib.SOURCE_REMOVE
+
+    def _switch_from_slow_stream(self, reason):
+        if not self._stall_failover_possible():
+            return
+        current = self._current_queue_stream()
+        logger.warning(f"[FAILOVER] Stream too slow ({reason}); switching to the next stream")
+        self._reset_stall_monitor()
+        item = getattr(self, "_current_playing_item", None) or {}
+        p_id = item.get("id") or item.get("imdb_id") or getattr(self, "stream_queue_item_id", None)
+        if p_id and current:
+            from . import database
+            database.clear_working_stream(p_id, item.get("season"), item.get("episode"), failed_stream=current)
+        self._last_stream_error = f"Stream too slow ({reason})"
+        self._show_toast(_("Stream is buffering too much, switching to another one…"))
+        # Straight to the next stream: a refreshed link from the same slow
+        # host would buffer just the same. Playback resumes at the position
+        # reached (_play_stream seeks there while media has started).
+        self._advance_to_next_stream_in_queue(getattr(self, "stream_request_id", 0), current)
+
     def _try_next_stream_in_queue(self):
         request_id = getattr(self, "stream_request_id", 0)
         if not getattr(self, 'stream_queue', None):
