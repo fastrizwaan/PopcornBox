@@ -5248,7 +5248,12 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
     route_title_is_adult = False
     if target_custom_route:
         route_catalog_title = str(catalog_title or "").strip()
-        if not route_catalog_title:
+        route_owned_by_addon = any(
+            addon_owns_item_id(a, target_custom_route) for a in database.get_addons() if a.get("enabled", True)
+        )
+        if not route_catalog_title and not route_owned_by_addon:
+            # Plugin routes carry a URL slug ("vegamovies:https://.../title-2022/");
+            # an addon's own id ("cnc:<base64>") has no title in it.
             route_data = target_custom_route.split(":", 1)[1] if ":" in target_custom_route else ""
             route_path = urllib.parse.urlsplit(route_data).path
             route_slug = route_path.rstrip("/").split("/")[-1]
@@ -5383,6 +5388,11 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                     f"route={target_custom_route[:80]!r} imdb={resolved_route_imdb!r} tmdb={known_tmdb_id!r}"
                 )
                 imdb_id = resolved_route_imdb
+                if str(media_type or "").strip().lower() not in ("movie", "series", "tv", "show", "anime"):
+                    # Addon catalogs label films "other" (CNCVerse); resolved to
+                    # an IMDb film, it is a movie, so movie-only addons such as
+                    # PenguPlay are asked too, as Stremio does.
+                    media_type = "movie"
 
     initial_custom_streams = []
     catalog_first_done = False

@@ -51,6 +51,42 @@ def is_custom_plugin_route_id(item_id):
 _LEADING_TAGS_RE = re.compile(r"^\s*(?:[\[({【][^\]\)}】]{0,40}[\]\)}】][\s\-:|.~]*)+")
 
 
+# A language or dub tag after a title: "Thiruchitrambalam [Hindi]",
+# "Asuran (Hindi Dubbed)", "Title [Hindi + Tamil]".
+_TRAILING_LANGUAGE_PAREN_RE = re.compile(
+    r"\s*\((?:\s*(?:hindi|tamil|telugu|malayalam|kannada|bengali|marathi|punjabi|gujarati|"
+    r"urdu|english|korean|japanese|chinese|org\.?|original|dubbed|dub|dual\s+audio|multi\s+audio|"
+    r"audio|\+|&|,|-)\s*)+\)\s*$",
+    re.IGNORECASE,
+)
+_TRAILING_SQUARE_TAG_RE = re.compile(r"\s*\[[^\[\]]{1,60}\]\s*$")
+
+
+# "S1" / "S01" only: a bare "Season 2" can be the title ("Open Season 2").
+_TRAILING_SEASON_RE = re.compile(r"\s+S\d{1,2}\s*$")
+_TRAILING_SEASON_PAREN_RE = re.compile(r"\s*[\[(]\s*season\s*\d{1,2}\s*[\])]\s*$", re.IGNORECASE)
+
+
+def _strip_trailing_tags(text):
+    """Drop trailing [..] tags, (..) language/dub tags and season markers
+    ("Hai Taubba [Hindi] S1"); a year in them is left for the year parsing
+    that follows."""
+    while True:
+        m = _TRAILING_SEASON_RE.search(text) or _TRAILING_SEASON_PAREN_RE.search(text)
+        if m and m.start() > 0:
+            text = text[:m.start()].rstrip()
+            continue
+        m = _TRAILING_SQUARE_TAG_RE.search(text)
+        if m and not re.search(r"(?:19|20)\d{2}", m.group(0)) and m.start() > 0:
+            text = text[:m.start()].rstrip()
+            continue
+        m = _TRAILING_LANGUAGE_PAREN_RE.search(text)
+        if m and m.start() > 0:
+            text = text[:m.start()].rstrip()
+            continue
+        return text
+
+
 def clean_media_title(raw_title):
     """Extract a clean display title and optional 4-digit release year from a catalog title."""
     text = str(raw_title or "").strip()
@@ -61,6 +97,9 @@ def clean_media_title(raw_title):
     untagged = _LEADING_TAGS_RE.sub("", text).strip()
     if untagged:
         text = untagged
+    # And trailing ones: "Thiruchitrambalam [Hindi]" searched TMDb with the
+    # tag, found nothing, and IMDb-only addons (PenguPlay) were never asked.
+    text = _strip_trailing_tags(text) or text
     year_match = re.search(r"[\s(\[-]*((?:19|20)\d{2})[\s)\]-]*$", text)
     if not year_match:
         # Scraper slugs often put the year before release labels rather than at

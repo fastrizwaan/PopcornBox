@@ -83,6 +83,20 @@ class TestRouteOwnerAddonMeta(unittest.TestCase):
             # Scraper-plugin routes ("vegamovies:https://...") are not addon ids.
             self.assertIsNone(api._route_owner_addon_meta("vegamovies:https://v.example/x", "movie"))
 
+    def no_tmdb_match(item_id, media_type="movie", title=None, poster=None, year=None):
+            seen_years.append(year)
+            return None
+
+        with patch.object(api, "_get_cached_request", return_value={"meta": owner}), \
+             patch.object(api.tmdb_helper, "fetch_tmdb_standalone_metadata", side_effect=no_tmdb_match), \
+             patch.object(api, "_save_and_return_meta", side_effect=lambda res, *a, **k: res):
+            meta = api.fetch_movie_details(
+                "cnc:LR", media_type="other", use_cache=False,
+                title="Lovely Runner (2025) Season 1 Dual Audio (Hindi + Korean) K-Drama Series 480p | 720p | 1080p WEB-DL")
+        self.assertEqual(set(seen_years), {"2024"})
+        self.assertEqual(meta["year"], "2024")
+        self.assertEqual(len(meta["videos"]), 16)
+
     def test_addon_year_used_and_addon_details_kept_without_tmdb_match(self):
         seen_years = []
 
@@ -123,6 +137,29 @@ class TestAddonOwnsItemId(unittest.TestCase):
         title = "The Detective Is Already Dead [Hindi]"
         kept, _ = filter_movie_streams([dict(stream, own_page=True)], title, "2021", strict=True)
         self.assertEqual(len(kept), 1)
+
+
+
+class TestTrailingTitleTags(unittest.TestCase):
+    """"Thiruchitrambalam [Hindi]" searched TMDb with the tag, found nothing,
+    so the card never got an IMDb id and PenguPlay (IMDb ids only) was never
+    asked for streams."""
+
+    def test_trailing_language_tags_dropped(self):
+        from src.stream_matching import clean_media_title
+        self.assertEqual(clean_media_title("Thiruchitrambalam [Hindi]"), ("Thiruchitrambalam", None))
+        self.assertEqual(clean_media_title("Asuran (Hindi Dubbed)"), ("Asuran", None))
+        self.assertEqual(clean_media_title("Cult (2026) [Hindi ORG. + Kannada]"), ("Cult", "2026"))
+        self.assertEqual(
+            clean_media_title("Thiruchitrambalam (2022) [Hindi ORG. + Tamil + Telugu + Malayalam + Kannada]"),
+            ("Thiruchitrambalam", "2022"))
+
+    def test_real_titles_kept(self):
+        from src.stream_matching import clean_media_title
+        self.assertEqual(clean_media_title("[REC]")[0], "[REC]")
+        self.assertEqual(clean_media_title("Title (Extended)")[0], "Title (Extended)")
+        self.assertEqual(clean_media_title("Mission: Impossible (1996)"), ("Mission: Impossible", "1996"))
+
 
 
 if __name__ == "__main__":
