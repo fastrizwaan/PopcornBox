@@ -354,7 +354,7 @@ def get_gpu_vendor(libgl):
                 except Exception:
                     pass
     except Exception as e:
-        logger.error(f"get_gpu_vendor error: {e}", exc_info=True)
+        logger.warning(f"Could not detect the GPU vendor: {e}")
         return None
 
 

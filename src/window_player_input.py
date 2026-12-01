@@ -46,7 +46,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
-from gi.repository import Gio, Gdk, GLib, Gtk, GObject
+from gi.repository import Adw, Gio, Gdk, GLib, Gtk, GObject
 from .window_common import (
     egl_get_proc_address,
     GL_FRAMEBUFFER_BINDING,
@@ -612,7 +612,38 @@ class PlayerInputMixin:
             logger.warning(f"Could not prepare the video output: {e}")
         return getattr(self, "fbo", None) is not None
 
+    def _show_video_output_error(self, area, detail):
+        """Explain that video can't be shown, instead of GTK's raw GL error.
+
+        This happens when the graphics driver can't be loaded, most often in
+        the Flatpak after a host NVIDIA driver update, before the matching
+        org.freedesktop.Platform.GL.nvidia-* extension is installed.
+        """
+        logger.error(f"Video output unavailable: {detail}")
+        # GtkGLArea paints its error text ("No EGL configuration available")
+        # over the video; the notice below replaces it.
+        area.set_error(None)
+        if getattr(self, "_video_error_page", None) is not None:
+            return
+        page = Adw.StatusPage(
+            icon_name="dialog-warning-symbolic",
+            title=_("Can't Show Video"),
+            description=_(
+                "Your graphics driver couldn't be loaded. Update your system "
+                "(for the Flatpak, run <b>flatpak update</b>), then restart "
+                "Popcorn Box."
+            ),
+        )
+        page.add_css_class("compact")
+        # Let hover and clicks reach the player controls underneath.
+        page.set_can_target(False)
+        self.video_overlay.add_overlay(page)
+        self._video_error_page = page
+
     def _on_realize_area(self, area):
+        if error := area.get_error():
+            self._show_video_output_error(area, error.message)
+            return
         area.make_current()
 
         proc_address_fn = mpv.MpvGlGetProcAddressFn(
@@ -621,14 +652,19 @@ class PlayerInputMixin:
 
         display_param = get_display_param()
 
-        self.mpv_ctx = mpv.MpvRenderContext(
-            self.mpv,
-            "opengl",
-            opengl_init_params={
-                "get_proc_address": proc_address_fn,
-            },
-            **display_param,
-        )
+        try:
+            self.mpv_ctx = mpv.MpvRenderContext(
+                self.mpv,
+                "opengl",
+                opengl_init_params={
+                    "get_proc_address": proc_address_fn,
+                },
+                **display_param,
+            )
+        except Exception as e:
+            self.mpv_ctx = None
+            self._show_video_output_error(area, e)
+            return
 
         self.mpv_ctx.update_cb = lambda: idle_add_once(self.gl_area.queue_render)
 
