@@ -105,6 +105,70 @@ class TestProviderProtection(unittest.TestCase):
         self.assertIsNone(results["owner"])
         self.assertEqual(results["waiter"], {"ok": True})
 
+    def test_background_waiter_outlasts_an_owner_queued_for_the_host(self):
+        """An owner that queues for the host window before its request can
+        take longer than timeout + 1 s; a background waiter must still get
+        its answer instead of giving up with None."""
+        url = "https://single-flight.test/slow-owner"
+        owner_started = threading.Event()
+
+        def fetch(u, **kwargs):
+            owner_started.set()
+            time.sleep(1.5)  # host-window queue + request, past timeout + 1 s
+            return {"ok": True}
+
+        results = {}
+        with patch.object(api, "_get_cached_request_uncollapsed", side_effect=fetch):
+            owner = threading.Thread(target=lambda: results.setdefault(
+                "owner", api._get_cached_request(url, timeout=0.1)))
+            owner.start()
+            self.assertTrue(owner_started.wait(2))
+            with patch.object(api, "_CATALOG_SLOT_WAIT", 1.0):
+                waiter = threading.Thread(target=lambda: results.setdefault(
+                    "waiter", api._get_cached_request(url, timeout=0.1)))
+                waiter.start()
+                waiter.join(timeout=3)
+            owner.join(timeout=3)
+
+        self.assertEqual(results["waiter"], {"ok": True})
+
+    def test_waiter_that_gives_up_serves_the_stored_response(self):
+        """A waiter that runs out of time answers like a failed direct fetch:
+        with the stored response, of any age."""
+        url = "https://single-flight.test/stale-fallback"
+        cache_dir = tempfile.mkdtemp(prefix="pbx-waiter-cache-")
+        cache_file = os.path.join(cache_dir, hashlib.md5(url.encode()).hexdigest())
+        with open(cache_file, "w", encoding="utf-8") as f:
+            json.dump({"stale": True}, f)
+        owner_started = threading.Event()
+        release = threading.Event()
+
+        def fetch(u, **kwargs):
+            owner_started.set()
+            release.wait(3)
+            return None
+
+        results = {}
+        try:
+            with patch.object(api, "CACHE_DIR", cache_dir), \
+                 patch.object(api, "_CATALOG_SLOT_WAIT", 0.0), \
+                 patch.object(api, "_get_cached_request_uncollapsed", side_effect=fetch):
+                owner = threading.Thread(target=lambda: api._get_cached_request(url, timeout=0.1))
+                owner.start()
+                self.assertTrue(owner_started.wait(2))
+                waiter = threading.Thread(target=lambda: results.setdefault(
+                    "waiter", api._get_cached_request(url, timeout=0.1)))
+                waiter.start()
+                waiter.join(timeout=3)
+                release.set()
+                owner.join(timeout=3)
+        finally:
+            release.set()
+            import shutil
+            shutil.rmtree(cache_dir, ignore_errors=True)
+
+        self.assertEqual(results["waiter"], {"stale": True})
+
     def test_provider_host_locks_are_independent(self):
         """A slow request to one host must not block or skip another provider."""
         slow_host = "slow-provider.test"

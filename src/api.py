@@ -1386,7 +1386,13 @@ def _get_cached_request(url, max_age_hours=2, headers=None, cache_only=False, ti
             _REQUEST_INFLIGHT[url] = pending
 
     if not is_owner:
-        wait_deadline = time.time() + max(0.1, timeout) + 1.0
+        # Off the main thread, wait as long as the owner can take: a queue for
+        # the host window, the request itself and a DoH retry. The main thread
+        # keeps the short wait so the UI never stalls behind a slow host.
+        wait = max(0.1, timeout) + 1.0
+        if threading.current_thread() is not threading.main_thread():
+            wait += _CATALOG_SLOT_WAIT + max(0.1, timeout)
+        wait_deadline = time.time() + wait
         while not pending["event"].is_set():
             if is_cancelled and is_cancelled():
                 return None
@@ -1396,7 +1402,10 @@ def _get_cached_request(url, max_age_hours=2, headers=None, cache_only=False, ti
                     cached = _MEM_CACHE.get(url)
                 if cached and (max_age_hours is None or time.time() - cached[1] < max_age_hours * 3600):
                     return cached[0]
-                return None
+                # Same answer a direct fetch gives when the network fails:
+                # the stored response, of any age.
+                return _read_cached_response_json(
+                    os.path.join(CACHE_DIR, hashlib.md5(url.encode()).hexdigest()))
             pending["event"].wait(timeout=min(0.2, remaining))
         if pending["result"] is None and pending.get("owner_cancelled"):
             # The owner's caller gave up (its own is_cancelled), not the host:
