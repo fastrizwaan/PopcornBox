@@ -540,6 +540,23 @@ class DetailsStreamsMixin:
 
         GLib.timeout_add(400, _run)
 
+    def _stream_title_ids(self, movie_details=None):
+        """Every ID this page's title is known by (tt…, tmdb:…, provider IDs)."""
+        ids = set()
+        for src in (getattr(self, "movie_stub", None), movie_details or getattr(self, "movie_details", None)):
+            if not isinstance(src, dict):
+                continue
+            for key in ("id", "imdb_id"):
+                if src.get(key):
+                    ids.add(str(src[key]))
+            if src.get("tmdb_id"):
+                tmdb = str(src["tmdb_id"])
+                ids.add(tmdb if tmdb.startswith("tmdb:") else f"tmdb:{tmdb}")
+            for alias in src.get("alias_ids") or []:
+                if alias:
+                    ids.add(str(alias))
+        return ids
+
     def fetch_torrents_async(self, force=False, source_scope_override=None, background=False):
         selected_video = getattr(self, 'selected_video', None)
         if not selected_video and hasattr(self, 'current_episodes') and self.current_episodes:
@@ -642,6 +659,19 @@ class DetailsStreamsMixin:
             return
 
         key_item_id = item_id[0] if isinstance(item_id, (list, tuple)) and item_id else item_id
+        # Opening a TMDb card starts a lookup under tmdb:<id>; the details load
+        # then resolves the IMDb ID and asks again under tt<id>. Same title, so
+        # keep the first key: a new key would abort the running lookup, whose
+        # provider request keeps holding its host slot, so the replacement
+        # request for that host is skipped and the page ends with no streams.
+        prev_key_item_id = getattr(self, "_stream_key_item_id", None)
+        if (
+            req_media_type == "movie"
+            and prev_key_item_id
+            and str(prev_key_item_id) != str(key_item_id)
+            and {str(prev_key_item_id), str(key_item_id)} <= self._stream_title_ids(movie_details)
+        ):
+            key_item_id = prev_key_item_id
         stream_item_key = f"{key_item_id}_{sel_season}_{sel_episode}"
         same_stream_item = getattr(self, "_stream_item_key", None) == stream_item_key
         if force:
@@ -694,6 +724,7 @@ class DetailsStreamsMixin:
             print(f"[STREAM DEBUG] automatic fetch coalesced with active manual refresh key={fetch_key!r}")
             return
         self._last_fetch_key = fetch_key
+        self._stream_key_item_id = key_item_id
 
         self._fetching_streams = True
         self._active_stream_force = bool(force)
