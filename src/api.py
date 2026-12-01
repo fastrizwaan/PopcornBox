@@ -3806,11 +3806,13 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             media_type = "series"
 
         clean_name, extracted_year = clean_media_title(raw_catalog_title)
-        owner_meta = None
-        if not (expected_year or extracted_year):
-            owner_meta = _route_owner_addon_meta(route_id, media_type)
+        # The addon that issued this id (CNCVerse "cnc:") knows the title's
+        # year and episodes. Its year beats one in the release name, which is
+        # often the dub's ("Lovely Runner (2025) ... Hindi" is the 2024 show):
+        # with 2025 TMDb had no match and the series fell back to one episode.
+        owner_meta = _route_owner_addon_meta(route_id, media_type)
         owner_year = (owner_meta or {}).get("year") or (owner_meta or {}).get("releaseInfo")
-        year_text_match = re.search(r"\b((?:18|19|20)\d{2})\b", str(expected_year or extracted_year or owner_year or ""))
+        year_text_match = re.search(r"\b((?:18|19|20)\d{2})\b", str(expected_year or owner_year or extracted_year or ""))
         year_text = year_text_match.group(1) if year_text_match else None
         release_title = clean_name or raw_catalog_title
 

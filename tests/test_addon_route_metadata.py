@@ -83,7 +83,15 @@ class TestRouteOwnerAddonMeta(unittest.TestCase):
             # Scraper-plugin routes ("vegamovies:https://...") are not addon ids.
             self.assertIsNone(api._route_owner_addon_meta("vegamovies:https://v.example/x", "movie"))
 
-    def no_tmdb_match(item_id, media_type="movie", title=None, poster=None, year=None):
+    def test_series_keeps_addon_year_and_all_episodes(self):
+        """'Lovely Runner (2025) Season 1 ... (Hindi + Korean)' is the 2024 show:
+        the release year missed TMDb and the page fell back to one episode."""
+        videos = [{"id": f"cnc:LR{e}", "season": 1, "episode": e, "title": f"Episode {e}"} for e in range(1, 17)]
+        owner = {"id": "cnc:LR", "name": "Lovely Runner", "releaseInfo": "2024", "videos": videos,
+                 "description": "A fan travels back in time to save her idol."}
+        seen_years = []
+
+        def no_tmdb_match(item_id, media_type="movie", title=None, poster=None, year=None):
             seen_years.append(year)
             return None
 
