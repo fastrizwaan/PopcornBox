@@ -437,13 +437,15 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.continue_btn.set_visible(False)
         self._continue_btn_hid = None
 
-        # Split button: Continue, plus a dropdown (only while Continue resumes
-        # partway) offering the same episode from 0:00. Built from two buttons
-        # because Adw.SplitButton cannot hide its arrow.
-        menu = Gio.Menu()
-        menu.append(_("Play from Beginning"), "details.play-from-beginning")
+        # Split button: Continue, plus a dropdown with Play from Beginning
+        # (while Continue resumes partway) and Play Best Stream (while Continue
+        # uses a remembered link). Built from two buttons because
+        # Adw.SplitButton cannot hide its arrow.
+        self._continue_menu = Gio.Menu()
+        self._restart_available = False
+        self._best_stream_available = False
         self.continue_menu_btn = Gtk.MenuButton(icon_name="pan-down-symbolic")
-        self.continue_menu_btn.set_menu_model(menu)
+        self.continue_menu_btn.set_menu_model(self._continue_menu)
         self.continue_menu_btn.set_tooltip_text(_("More playback options"))
         self.continue_menu_btn.add_css_class("continue-menu-btn")
         self.continue_menu_btn.set_visible(False)
@@ -451,6 +453,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         restart_action = Gio.SimpleAction.new("play-from-beginning", None)
         restart_action.connect("activate", lambda *_a: self._on_restart_clicked(None))
         actions.add_action(restart_action)
+        best_action = Gio.SimpleAction.new("play-best-stream", None)
+        best_action.connect("activate", lambda *_a: self._on_play_best_clicked(None))
+        actions.add_action(best_action)
         self.continue_split = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.continue_split.add_css_class("continue-split")
         self.continue_split.insert_action_group("details", actions)
@@ -2199,15 +2204,47 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             self.detail_seen_btn.set_icon_name("eye-open-negative-filled-symbolic")
 
     def _set_restart_visible(self, visible):
-        """Show the split button's dropdown (Play from Beginning)."""
+        """Offer Play from Beginning in the split button's dropdown."""
+        self._restart_available = bool(visible)
+        self._refresh_continue_menu()
+
+    def _set_best_stream_visible(self, visible):
+        """Offer Play Best Stream: Continue plays the remembered link, this
+        picks one by the ranking rules (Preferences > Streams) instead."""
+        self._best_stream_available = bool(visible)
+        self._refresh_continue_menu()
+
+    def _refresh_continue_menu(self):
         menu_btn = getattr(self, "continue_menu_btn", None)
-        if menu_btn is None:
+        menu = getattr(self, "_continue_menu", None)
+        if menu_btn is None or menu is None:
             return
-        menu_btn.set_visible(bool(visible))
+        menu.remove_all()
+        if getattr(self, "_restart_available", False):
+            menu.append(_("Play from Beginning"), "details.play-from-beginning")
+        if getattr(self, "_best_stream_available", False):
+            menu.append(_("Play Best Stream"), "details.play-best-stream")
+        visible = menu.get_n_items() > 0
+        menu_btn.set_visible(visible)
         if visible:
             self.continue_split.add_css_class("has-menu")
         else:
             self.continue_split.remove_css_class("has-menu")
+
+    def _on_continue_clicked(self, btn):
+        """Continue with the remembered link (the one that last played)."""
+        self._play_mode = "remembered"
+        self.on_watch_clicked(btn)
+
+    def _on_play_best_clicked(self, btn):
+        """Play the stream the ranking rules pick, ignoring a remembered link
+        and any stream picked in the list."""
+        self._play_mode = "rules"
+        self._user_explicitly_selected_stream = False
+        self.selected_torrent = None
+        if hasattr(self, "_clear_stream_row_highlight"):
+            self._clear_stream_row_highlight()
+        self.on_watch_clicked(btn)
 
     @staticmethod
     def _sync_toggle_highlight(btn, _pspec, on_icon, css_class):
@@ -2244,11 +2281,12 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 # make some later playback start from 0:00.
                 "until": time.time() + 120,
             }
-        self.on_watch_clicked(btn)
+        self._on_continue_clicked(btn)
 
     def update_continue_btn(self, details=None):
         from . import database, api
         self._set_restart_visible(False)
+        self._set_best_stream_visible(False)
         if getattr(self, "_is_content_filtered", False) or (database.is_adult_content_hidden() and (api.is_adult_item(self.movie_stub) or api.is_adult_item(details or getattr(self, "movie_details", {})) or api.is_content_filtered(self.movie_stub) or api.is_content_filtered(details or getattr(self, "movie_details", {})))):
             if hasattr(self, "continue_btn") and self.continue_btn:
                 self.continue_btn.set_visible(False)
@@ -2325,6 +2363,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 self.remembered_working_stream = working_stream
                 if not getattr(self, "selected_torrent", None):
                     self.selected_torrent = working_stream
+        self._set_best_stream_visible(bool(working_stream))
 
         # Disconnect existing click handler if any
         if hasattr(self, '_continue_btn_hid') and self._continue_btn_hid:
@@ -2393,10 +2432,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             self.continue_label.set_text(lbl_text)
             self.continue_btn.set_visible(True)
 
-            def on_continue_clicked(btn):
-                self.on_watch_clicked(btn)
-
-            self._continue_btn_hid = self.continue_btn.connect("clicked", on_continue_clicked)
+            self._continue_btn_hid = self.continue_btn.connect("clicked", self._on_continue_clicked)
         elif self.is_collection or self.is_channel:
             if cw_item and hasattr(self, 'videos') and self.videos:
                 cw_id = str(cw_item.get("id") or cw_item.get("imdb_id") or "")
@@ -2429,10 +2465,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 self.continue_btn.set_tooltip_text(lbl_text)
             self.continue_btn.set_visible(True)
 
-            def on_play_clicked(btn):
-                self.on_watch_clicked(btn)
-
-            self._continue_btn_hid = self.continue_btn.connect("clicked", on_play_clicked)
+            self._continue_btn_hid = self.continue_btn.connect("clicked", self._on_continue_clicked)
         else:
             pos = float((cw_item or {}).get("position") or 0.0)
             dur = float((cw_item or {}).get("duration") or 0.0)
@@ -2450,10 +2483,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 self.continue_btn.set_tooltip_text("Play Movie")
             self.continue_btn.set_visible(True)
 
-            def on_play_clicked(btn):
-                self.on_watch_clicked(btn)
-
-            self._continue_btn_hid = self.continue_btn.connect("clicked", on_play_clicked)
+            self._continue_btn_hid = self.continue_btn.connect("clicked", self._on_continue_clicked)
 
     def build_ui(self, details, is_refresh=False):
         if not details: return
