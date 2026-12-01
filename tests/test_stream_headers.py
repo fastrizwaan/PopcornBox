@@ -546,6 +546,9 @@ class TestStreamHeaders(unittest.TestCase):
         win._is_playing_trailer.return_value = False
         win.stream_request_id = 1
 
+        # A film, not a live channel (a bare MagicMock page reads as one).
+        win.details_box.get_first_child.return_value.is_channel = False
+
         hls_url = "https://ggplay-gf.vercel.app/hls/manifest.m3u8?url=https%3A%2F%2Fnebula.bright67.online%2Fplaylist.jpg"
         mock_prepared_url = "http://127.0.0.1:9999/hls/sess123/playlist.m3u8?offset=96.00"
 
