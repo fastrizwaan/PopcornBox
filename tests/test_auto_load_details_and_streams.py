@@ -168,5 +168,60 @@ class TestAutoLoadDetailsAndStreams(unittest.TestCase):
             page.fetch_torrents_async(force=False)
             self.assertEqual(get_streams.call_count, 1)
 
+    def test_resolved_imdb_id_joins_running_tmdb_lookup(self):
+        """A TMDb card's lookup is not restarted when details resolve the IMDb ID.
+
+        Restarting aborted the running lookup while its provider request kept
+        the host slot, so the replacement request was skipped and the page
+        ended with no streams.
+        """
+        from src.window import MovieDetailsPage
+
+        movie_stub = {"id": "tmdb:1817736", "title": "Dasher", "type": "movie"}
+        with patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+
+        release = threading.Event()
+        started = threading.Event()
+
+        def slow_fetch(*args, **kwargs):
+            started.set()
+            release.wait(timeout=5)
+            return []
+
+        try:
+            with patch("src.api.get_torrents_streamed", side_effect=slow_fetch) as get_streams:
+                page.fetch_torrents_async(force=False)
+                self.assertTrue(started.wait(timeout=2))
+                first_abort = page.stream_abort_event
+
+                # Details resolved: same title, now known by its IMDb ID.
+                page.movie_details = {
+                    "id": "tt37232950", "imdb_id": "tt37232950", "tmdb_id": 1817736,
+                    "metadata_source": "tmdb", "title": "Dasher",
+                }
+                page.fetch_torrents_async(force=False)
+
+                self.assertEqual(get_streams.call_count, 1)
+                self.assertIs(page.stream_abort_event, first_abort)
+                self.assertFalse(first_abort.is_set())
+        finally:
+            release.set()
+
+    def test_other_title_id_still_starts_a_new_lookup(self):
+        """Only aliases of the page's own title share the running lookup."""
+        from src.window import MovieDetailsPage
+
+        movie_stub = {"id": "tmdb:1817736", "title": "Dasher", "type": "movie"}
+        with patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+        page._stream_key_item_id = "tmdb:1817736"
+        ids = page._stream_title_ids({"imdb_id": "tt37232950", "tmdb_id": 1817736})
+        self.assertIn("tmdb:1817736", ids)
+        self.assertIn("tt37232950", ids)
+        self.assertNotIn("tt0000001", ids)
+
 if __name__ == "__main__":
     unittest.main()
