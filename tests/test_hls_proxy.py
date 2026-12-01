@@ -457,5 +457,102 @@ class TestHlsVariantCorrection(unittest.TestCase):
         self.assertFalse(session.variants_corrected)
 
 
+
+# A provider master (pengu.uk) with two identical 1080p variants that differ
+# only in their audio group, each group holding two renditions.
+TWO_GROUP_MASTER = """#EXTM3U
+#EXT-X-VERSION:7
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXT-X-MEDIA:TYPE=AUDIO,LANGUAGE="en",GROUP-ID="audio_aac",NAME="English",DEFAULT=YES,AUTOSELECT=YES,CHANNELS="2",URI="https://cdn.example/a_aac_1.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,LANGUAGE="es",GROUP-ID="audio_aac",NAME="Spanish",DEFAULT=NO,AUTOSELECT=YES,CHANNELS="2",URI="https://cdn.example/a_aac_2.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,LANGUAGE="en",GROUP-ID="audio_ec3",NAME="English",DEFAULT=YES,AUTOSELECT=YES,CHANNELS="6",URI="https://cdn.example/a_ec3_1.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,LANGUAGE="es",GROUP-ID="audio_ec3",NAME="Spanish",DEFAULT=NO,AUTOSELECT=YES,CHANNELS="6",URI="https://cdn.example/a_ec3_2.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=3396711,RESOLUTION=1920x1080,AUDIO="audio_ec3",CODECS="avc1.4d4028,ec-3"
+https://cdn.example/v_ec3.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=3396711,RESOLUTION=1920x1080,AUDIO="audio_aac",CODECS="avc1.4d4028,mp4a.40.2"
+https://cdn.example/v_aac.m3u8
+"""
+
+
+class TestHlsMasterTrimming(unittest.TestCase):
+    """FFmpeg probes every variant and rendition before a master loads; on a
+    slow host six playlists took 40 s+, past the loading timeout."""
+
+    def test_keeps_one_variant_and_its_whole_audio_group(self):
+        trimmed = hls_proxy._trim_master_renditions(TWO_GROUP_MASTER)
+        self.assertIsNotNone(trimmed)
+        self.assertEqual(trimmed.count("#EXT-X-STREAM-INF"), 1)
+        self.assertIn("https://cdn.example/v_aac.m3u8", trimmed)  # AAC wins the tie
+        self.assertNotIn("v_ec3.m3u8", trimmed)
+        self.assertIn("a_aac_1.m3u8", trimmed)
+        self.assertIn("a_aac_2.m3u8", trimmed)  # other languages stay
+        self.assertNotIn("audio_ec3", trimmed)
+
+    def test_quality_ladder_left_alone(self):
+        # Different pictures are real quality choices, each with its own
+        # audio group still in use: nothing to drop.
+        master = TWO_GROUP_MASTER.replace(
+            'BANDWIDTH=3396711,RESOLUTION=1920x1080,AUDIO="audio_aac"',
+            'BANDWIDTH=1396711,RESOLUTION=1280x720,AUDIO="audio_aac"')
+        self.assertIsNone(hls_proxy._trim_master_renditions(master))
+        self.assertIsNone(hls_proxy._trim_master_renditions(DECOY_MASTER))
+
+    def test_single_variant_single_group_unchanged(self):
+        master = """#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="English",DEFAULT=YES,URI="audio-en/playlist.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=6577000,AUDIO="audio"
+1080p/playlist.m3u8
+"""
+        self.assertIsNone(hls_proxy._trim_master_renditions(master))
+
+    def test_session_serves_trimmed_master_and_skips_height_probe(self):
+        from unittest.mock import MagicMock, patch
+        resp = MagicMock()
+        resp.read.side_effect = io.BytesIO(TWO_GROUP_MASTER.encode()).read
+        resp.geturl.return_value = "https://pengu.example/direct/external/abc"
+        resp.__enter__.return_value = resp
+        resp.__exit__.return_value = False
+        with patch("urllib.request.urlopen", return_value=resp), \
+             patch.object(hls_proxy.HlsSession, "_probe_variant_height") as probe, \
+             patch.object(hls_proxy.HlsSession, "_master_segments_disguised", return_value=False):
+            session = hls_proxy.HlsSession("trim", "https://pengu.example/play/xyz").fetch_and_parse()
+        probe.assert_not_called()  # same picture, different audio: no probing
+        self.assertTrue(session.renditions_trimmed)
+        self.assertTrue(session.is_master_proxy)
+        self.assertEqual(session.master_sanitized_text.count("#EXT-X-STREAM-INF"), 1)
+        hls_proxy._sessions["trim"] = session
+        try:
+            # A fast-started raw master must switch to the trimmed one.
+            self.assertTrue(hls_proxy.session_has_corrected_variants("trim"))
+        finally:
+            hls_proxy._sessions.pop("trim", None)
+
+    def test_relative_uris_resolve_against_final_url(self):
+        from unittest.mock import MagicMock, patch
+        master = TWO_GROUP_MASTER.replace("https://cdn.example/", "")
+        resp = MagicMock()
+        resp.read.side_effect = io.BytesIO(master.encode()).read
+        resp.geturl.return_value = "https://cdn.example/path/master"
+        resp.__enter__.return_value = resp
+        resp.__exit__.return_value = False
+        with patch("urllib.request.urlopen", return_value=resp), \
+             patch.object(hls_proxy.HlsSession, "_master_segments_disguised", return_value=False):
+            session = hls_proxy.HlsSession("rel", "https://redirector.example/play/xyz").fetch_and_parse()
+        self.assertIn("https://cdn.example/path/v_aac.m3u8", session.master_sanitized_text)
+        self.assertNotIn("redirector.example", session.master_sanitized_text)
+
+    def test_non_playlist_response_stops_at_first_chunk(self):
+        reads = []
+
+        class VideoFile:
+            def read(self, count):
+                reads.append(count)
+                return b"\x00\x00\x00 ftypisom" + b"\x00" * 100
+
+        with self.assertRaises(ValueError):
+            hls_proxy._read_playlist_text(VideoFile())
+        self.assertEqual(len(reads), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

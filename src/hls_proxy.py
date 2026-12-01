@@ -82,6 +82,10 @@ def _read_playlist_text(response) -> str:
         chunk = response.read(min(64 * 1024, MAX_PLAYLIST_BYTES + 1 - len(data)))
         if not chunk:
             break
+        if not data and not chunk.lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"#EXTM3U"):
+            # A video file behind a link labelled HLS: stop at the first chunk
+            # (the caller then plays the direct URL) instead of reading 8 MB.
+            raise ValueError("Response is not an HLS playlist")
         data.extend(chunk)
     if len(data) > MAX_PLAYLIST_BYTES:
         raise ValueError(f"HLS playlist exceeds {MAX_PLAYLIST_BYTES} bytes")
@@ -346,8 +350,61 @@ def _keep_only_variant(master_text: str, variant_pin: str) -> str | None:
     return "\n".join(line for i, line in enumerate(lines) if i not in drop)
 
 
+def _trim_master_renditions(master_text: str) -> str | None:
+    """
+    Drop variants that only duplicate another one's picture with a different
+    audio group, and the audio groups no remaining variant uses.
+
+    FFmpeg's HLS demuxer opens and probes every variant and every audio
+    rendition before mpv reports the file as loaded. A master with the same
+    1080p video twice, once per audio group (AAC and E-AC-3 copies of the same
+    tracks), is six playlists; on a slow provider that took 40 s or more, past
+    the loading timeout, so a stream that plays fine was abandoned. Among
+    duplicates the AAC variant stays (then the first listed); every language
+    in its audio group stays, so the preferred audio language can still be
+    chosen. A normal quality ladder (different resolutions) is left alone.
+    Returns None when there is nothing to remove.
+    """
+    variants = _parse_master_variants(master_text)
+    if not variants:
+        return None
+    lines = master_text.splitlines()
+
+    def _attr(v, name):
+        m = re.search(name + r'="([^"]+)"', lines[v["inf_index"]])
+        return m.group(1) if m else ""
+
+    by_picture = {}
+    for v in variants:
+        by_picture.setdefault((v["height"], v["bandwidth"]), []).append(v)
+    kept = []
+    drop = set()
+    for same in by_picture.values():
+        keep = max(same, key=lambda v: ("mp4a" in _attr(v, "CODECS"), -v["inf_index"]))
+        kept.append(keep)
+        for v in same:
+            if v is keep:
+                continue
+            drop.add(v["inf_index"])
+            j = v["inf_index"] + 1
+            while j < len(lines) and (not lines[j].strip() or lines[j].startswith("#")):
+                j += 1
+            drop.add(j)
+    used_groups = {_attr(v, "AUDIO") for v in kept}
+    for i, line in enumerate(lines):
+        if line.startswith("#EXT-X-MEDIA:") and re.search(r"TYPE=AUDIO", line, re.IGNORECASE):
+            group = re.search(r'GROUP-ID="([^"]+)"', line)
+            if group and group.group(1) not in used_groups:
+                drop.add(i)
+    if not drop:
+        return None
+    return "\n".join(line for i, line in enumerate(lines) if i not in drop)
+
+
 class HlsSession:
     """Represents a parsed HLS VOD playlist session."""
+
+    renditions_trimmed = False
 
     def __init__(self, session_id: str, url: str, headers: dict = None, variant_pin: str = None):
         self.session_id = session_id
@@ -388,6 +445,11 @@ class HlsSession:
                 req = _remote_request(current_url, headers=req_headers)
                 with urllib.request.urlopen(req, timeout=timeout) as resp:
                     text = _read_playlist_text(resp)
+                    # Relative URIs resolve against where the playlist was
+                    # served from, not the redirecting link (pengu.uk/play/...).
+                    final_url = resp.geturl() if hasattr(resp, "geturl") else None
+                    if isinstance(final_url, str) and final_url:
+                        current_url = final_url
                 break
             except urllib.error.HTTPError as he:
                 if he.code in (402, 429):
@@ -430,12 +492,16 @@ class HlsSession:
                     if corrected != text:
                         text = corrected
                         self.variants_corrected = True
+                trimmed = _trim_master_renditions(text)
+                if trimmed:
+                    text = trimmed
+                    self.renditions_trimmed = True
                 default_audio = re.search(
                     r'#EXT-X-MEDIA:(?=[^\n]*TYPE=AUDIO)(?=[^\n]*DEFAULT=YES)[^\n]*LANGUAGE="([^"]+)"', text
                 )
                 self.default_audio_language = default_audio.group(1) if default_audio else ""
                 disguised = self._master_segments_disguised(text, current_url, req_headers)
-                if self.extracted_subtitles or self.variants_corrected or self.variant_pinned or disguised:
+                if self.extracted_subtitles or self.variants_corrected or self.variant_pinned or self.renditions_trimmed or disguised:
                     self.master_sanitized_text = self._strip_subtitles_from_master(text, current_url)
                     if disguised:
                         self.master_sanitized_text = self._route_master_media(self.master_sanitized_text)
@@ -445,6 +511,7 @@ class HlsSession:
                     logger.info(
                         f"[HLSProxy] Serving sanitized master (subtitles={len(self.extracted_subtitles)}, "
                         f"variants_corrected={self.variants_corrected}, pinned={self.variant_pin if self.variant_pinned else None}, "
+                        f"renditions_trimmed={self.renditions_trimmed}, "
                         f"routed_media={len(self.routed_media)}): {current_url}"
                     )
                     return self
@@ -667,6 +734,10 @@ class HlsSession:
     def _correct_mislabeled_variants(self, master_text: str, base_url: str, req_headers: dict) -> str:
         variants = _parse_master_variants(master_text)
         if not 2 <= len(variants) <= _VARIANT_PROBE_MAX:
+            return master_text
+        if len({(v["height"], v["bandwidth"]) for v in variants}) == 1:
+            # Same picture, different audio groups: nothing to re-rank, and
+            # probing would download segments from every variant.
             return master_text
         urls = [_resolve_relative_url(base_url, v["uri"]) for v in variants]
         heights = [0] * len(variants)
@@ -1062,7 +1133,10 @@ def session_has_corrected_variants(session_id: str | None) -> bool:
     """Return True if the session's master differs in its variants from the original
     (mislabeled variants re-ranked, or a single quality pinned)."""
     session = _sessions.get(session_id) if session_id else None
-    return bool(session and (session.variants_corrected or session.variant_pinned or session.routed_media))
+    return bool(session and (
+        session.variants_corrected or session.variant_pinned or session.routed_media
+        or session.renditions_trimmed
+    ))
 
 
 def session_default_audio_language(session_id: str | None) -> str:
