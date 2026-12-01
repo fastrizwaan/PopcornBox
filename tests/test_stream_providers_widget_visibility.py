@@ -257,6 +257,112 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             page.source_all_btn.set_active(True)           # set by other code
             self.assertEqual(page.source_type_dropdown.get_selected(), 0)
 
+    def test_compact_stream_card_counts_and_reveals_full_list(self):
+        """Collapsed by default: Continue/Play sits in the card row beside the
+        Direct/Torrents counts; a chip
+        filters to its type and reveals the full list, clicking it again
+        clears the filter. Counts ignore the hidden filters."""
+        from src.window import MovieDetailsPage
+
+        movie_stub = {"id": "tt9911161", "title": "The Shawshank Redemption", "type": "movie"}
+        streams = [
+            {"url": "https://a.example/1.mkv", "is_http": True, "quality": "1080p", "addon_names": ["HDHub"],
+             "stream_title": "The.Shawshank.Redemption.1994.1080p.BluRay.x264", "size": "2 GB"},
+            {"url": "https://a.example/2.mkv", "is_http": True, "quality": "720p", "addon_names": ["Vega"],
+             "stream_title": "The.Shawshank.Redemption.1994.720p.BluRay.x264", "size": "1 GB"},
+            {"magnet": "magnet:?xt=urn:btih:" + "a" * 40, "is_http": False, "quality": "4K",
+             "addon_names": ["CineStream"], "stream_title": "The.Shawshank.Redemption.1994.2160p.UHD.BluRay.x265", "size": "9 GB", "seeders": 5},
+        ]
+        addons_with_stream = list(self.catalog_addons) + [self.stream_addon]
+        settings = {"default_source_idx": 0}
+        with patch("src.database.get_addons", return_value=addons_with_stream), \
+             patch("src.database.get_setting", side_effect=lambda k, d=None: settings.get(k, d)), \
+             patch("src.database.set_setting", side_effect=lambda k, v: settings.__setitem__(k, v)), \
+             patch("src.database.set_settings_batch"), \
+             patch("src.plugins.is_plugins_enabled", return_value=False), \
+             patch("src.custom_plugins.is_custom_plugins_enabled", return_value=False), \
+             patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"), \
+             patch("src.window.MovieDetailsPage.on_watch_clicked") as mock_watch:
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+            self.assertFalse(page.stream_expand_btn.get_active())
+            self.assertFalse(page.stream_full_revealer.get_reveal_child())
+
+            page.user_selected_quality = "All"
+            page.torrents = list(streams)
+            page.update_quality_dropdown()
+            self.assertEqual(page.stream_direct_chip._count_label.get_text(), "2")
+            self.assertEqual(page.stream_torrent_chip._count_label.get_text(), "1")
+
+            # Continue/Play stays in the hero action row, not the streams card.
+            self.assertFalse(page.continue_split.is_ancestor(page.stream_summary_box))
+            # ...after the Trailer button; the manual Check Direct button is gone.
+            self.assertIs(page.trailer_btn.get_next_sibling(), page.continue_split)
+            self.assertFalse(hasattr(page, "check_live_btn"))
+            page.update_continue_btn()
+            page.continue_btn.emit("clicked")
+            mock_watch.assert_called_once()
+
+            self.assertEqual(page.stream_all_chip._count_label.get_text(), "3")
+            self.assertTrue(page.stream_all_chip.has_css_class("active"))
+
+            page.stream_torrent_chip.emit("clicked")
+            self.assertEqual(page.source_idx, 2)
+            self.assertTrue(page.stream_full_revealer.get_reveal_child())
+            self.assertTrue(settings["streams_panel_expanded"])
+            self.assertTrue(page.stream_torrent_chip.has_css_class("active"))
+            self.assertFalse(page.stream_all_chip.has_css_class("active"))
+            # Hidden filters never change the counts.
+            self.assertEqual(page.stream_direct_chip._count_label.get_text(), "2")
+
+            page.stream_torrent_chip.emit("clicked")       # active chip stays selected
+            self.assertEqual(page.source_idx, 2)
+
+            # The list button only hides/shows; the type stays Torrents.
+            page.stream_expand_btn.set_active(False)
+            self.assertFalse(page.stream_full_revealer.get_reveal_child())
+            self.assertFalse(settings["streams_panel_expanded"])
+            page.stream_expand_btn.set_active(True)
+            self.assertEqual(page.source_idx, 2)
+            self.assertTrue(page.stream_full_revealer.get_reveal_child())
+
+            page.stream_all_chip.emit("clicked")
+            self.assertEqual(page.source_idx, 0)
+            self.assertTrue(page.stream_all_chip.has_css_class("active"))
+            self.assertFalse(page.stream_torrent_chip.has_css_class("active"))
+
+    def test_remembered_720p_stream_does_not_filter_list_to_720p(self):
+        """The resolution filter opens on "All" when only the remembered
+        stream is 720p (no per-title choice): Play takes the 1080p stream."""
+        from src.window import MovieDetailsPage
+
+        movie_stub = {"id": "tt9561862", "title": "Love, Death & Robots", "type": "movie"}
+        s720 = {"url": "https://c.example/720/index.m3u8", "is_http": True, "quality": "720p",
+                "addon_names": ["Castle"], "stream_title": "Love, Death & Robots 720p"}
+        s1080 = {"url": "https://s.example/1080.m3u8", "is_http": True, "quality": "1080p",
+                 "addon_names": ["StreamIMDB"], "stream_title": "Love, Death & Robots 1080p"}
+        addons_with_stream = list(self.catalog_addons) + [self.stream_addon]
+        settings = {"default_source_idx": 1, "preferred_quality": "720p", "preferred_quality_tt9561862": "720p"}
+        with patch("src.database.get_addons", return_value=addons_with_stream), \
+             patch("src.database.get_setting", side_effect=lambda k, d=None: settings.get(k, d)), \
+             patch("src.database.set_setting", side_effect=lambda k, v: settings.__setitem__(k, v)), \
+             patch("src.database.set_settings_batch", side_effect=lambda d: settings.update(d)), \
+             patch("src.database.get_working_stream", return_value=s720), \
+             patch("src.plugins.is_plugins_enabled", return_value=False), \
+             patch("src.custom_plugins.is_custom_plugins_enabled", return_value=False), \
+             patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+            # Old automatic preferred_quality values are not a filter choice.
+            self.assertEqual(page.user_selected_quality, "All")
+            page.torrents = [s720, s1080]
+            page.update_quality_dropdown()
+            self.assertEqual({t["quality"] for t in page.current_t_list}, {"720p", "1080p"})
+            with patch.object(page, "window", None):
+                page.on_watch_clicked(None)
+            self.assertEqual(page.selected_torrent["quality"], "1080p")
+            self.assertEqual(settings["preferred_quality"], "720p")  # untouched by playing
+
     def test_more_like_this_respects_kids_safe_mode(self):
         from src.window import MovieDetailsPage
 

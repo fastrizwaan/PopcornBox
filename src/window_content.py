@@ -41,7 +41,7 @@ from .window_common import (
     _extract_active_discover_query,
     _fresh_stream_candidates,
     _merge_fresh_stream_queue,
-    _normalize_stream_quality,
+    order_resume_queue,
 )
 from .details_page import MovieDetailsPage
 
@@ -791,7 +791,8 @@ class ContentGridMixin:
                         old_stream=cur_ws,
                         provider=target_prov
                     )
-                    fresh_candidates = _fresh_stream_candidates(refreshed, fresh_queue, cur_ws)
+                    fresh_candidates = order_resume_queue(
+                        _fresh_stream_candidates(refreshed, fresh_queue, cur_ws))
                     if fresh_candidates:
                         cur_ws = fresh_candidates[0]
                         database.save_working_stream(p_id, season, episode, cur_ws)
@@ -837,17 +838,23 @@ class ContentGridMixin:
             t_name = item_data.get("stream_title") or title
             magnet = api.build_magnet(item_data.get("hash"), t_name)
 
-        cw_q = _normalize_stream_quality(working_stream) or _normalize_stream_quality(item_data)
-        if cw_q:
-            self.user_selected_quality = cw_q
-            if p_id:
-                database.set_setting(f"preferred_quality_{p_id}", cw_q)
-            database.set_setting("preferred_quality", cw_q)
-            page = self.details_box.get_first_child() if hasattr(self, 'details_box') else None
-            if page:
-                page.user_selected_quality = cw_q
-
+        # A resume is not a quality choice: the stream played last time (maybe
+        # a 720p failover) must not overwrite the user's preferred quality.
         if working_stream and isinstance(working_stream, dict):
+            ws_key = working_stream.get("url") or working_stream.get("magnet")
+            saved = [s for s in (stream_queue or []) if isinstance(s, dict) and s != working_stream
+                     and (s.get("url") or s.get("magnet")) != ws_key]
+            # Stream type, resolution and Provider Priority from Preferences
+            # come first; the stream played before wins only among equals.
+            stream_queue = order_resume_queue([working_stream] + saved, remembered=working_stream)
+            item_data["stream_queue"] = stream_queue
+            item_data["stream_queue_index"] = 0
+            first = stream_queue[0]
+            item_data["selected_torrent"] = first
+            if first is not working_stream:
+                logger.info("[RESUME] Saved stream is not the preferred type/resolution; "
+                            f"starting with {first.get('stream_title') or first.get('title') or ''!r}")
+                working_stream = first
             anames = working_stream.get("addon_names", [])
             prov = anames[0] if anames else working_stream.get("addon_name")
             if prov:
@@ -866,15 +873,6 @@ class ContentGridMixin:
                         page.preferred_direct_provider = prov
                     page.preferred_provider = prov
 
-            item_data["selected_torrent"] = working_stream
-            if stream_queue and len(stream_queue) > 0:
-                stream_queue = [working_stream] + [s for s in stream_queue if s != working_stream and (s.get("url") or s.get("magnet")) != (working_stream.get("url") or working_stream.get("magnet"))]
-                item_data["stream_queue"] = stream_queue
-                item_data["stream_queue_index"] = 0
-            else:
-                stream_queue = [working_stream]
-                item_data["stream_queue"] = stream_queue
-                item_data["stream_queue_index"] = 0
             if working_stream.get("url"):
                 stream_url = working_stream["url"]
                 item_data["stream_url"] = stream_url

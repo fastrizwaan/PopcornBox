@@ -55,6 +55,10 @@ from .window_common import (
     _normalize_stream_quality,
 )
 
+# After a fallback search finds its first playable stream, how long it waits
+# for one in the user's first-choice resolution before playing the best found.
+_BETTER_QUALITY_GRACE_SECONDS = 10
+
 
 class PlaybackMixin:
     """Stream playback: loading overlay and watchdogs, starting streams, YouTube safe mode, the failover queue and closing the player."""
@@ -364,12 +368,51 @@ class PlaybackMixin:
         if request_id != getattr(self, "stream_request_id", 0):
             return GLib.SOURCE_REMOVE
         if getattr(self, "_waiting_for_more_streams", False):
-            self._waiting_for_more_streams = False
             if self.stream_queue_index >= len(self.stream_queue or []):
+                self._waiting_for_more_streams = False
                 self._handle_all_streams_exhausted()
+            else:
+                # Discovery held what it found for a better resolution: play
+                # the best of it now.
+                self._resume_waiting_queue()
         return GLib.SOURCE_REMOVE
 
-    def _extend_stream_queue(self, new_streams):
+    def _stream_queue_priority(self, t):
+        """Sort key for streams joining the queue: the user's quality order
+        (Preferences) first, then Provider Priority, then the provider played
+        before (or the torrent release group), then size / seeders."""
+        from . import api
+        from .window_common import stream_quality_rank, stream_provider_rank
+        q_rank = stream_quality_rank(t)
+        prov_rank = stream_provider_rank(t)
+        pref_prov = getattr(self, "preferred_direct_provider", None) or getattr(self, "preferred_provider", None)
+        same_prov = 1 if (pref_prov and _stream_matches_provider(t, pref_prov)) else 0
+        if t.get("is_http"):
+            return (0, q_rank, -prov_rank, 0 if same_prov else 1, -float(t.get("size_gb") or 0.0))
+        active_bg = getattr(self, "active_binge_group", None)
+        same_bg = 1 if (active_bg and api.stream_matches_binge_group(t, active_bg)) else 0
+        seeds = int(t.get("seeders") or 0)
+        tier = 0 if same_bg else (1 if seeds > 0 else 2)
+        return (1, q_rank, -prov_rank, tier, -seeds)
+
+    def _stream_is_top_quality(self, t):
+        """True for a stream in the user's first-choice resolution."""
+        from .window_common import is_first_choice_quality
+        return is_first_choice_quality(t)
+
+    def _resume_waiting_queue(self):
+        """Play the best not-yet-tried stream after a wait for more."""
+        self._cancel_stream_waiting_watchdog()
+        self._waiting_for_more_streams = False
+        idx = self.stream_queue_index
+        rest = sorted(self.stream_queue[idx:], key=self._stream_queue_priority)
+        self.stream_queue[idx:] = rest
+        if getattr(self, "_current_playing_item", None) and isinstance(self._current_playing_item, dict):
+            self._current_playing_item["stream_queue"] = list(self.stream_queue)
+        logger.info(f"[FAILOVER] Resuming playback from extended queue at index {idx} ({len(self.stream_queue)} candidate streams available)...")
+        self._play_current_stream_from_queue()
+
+    def _extend_stream_queue(self, new_streams, resume=True):
         if getattr(self, "stream_queue", None) is None or not isinstance(new_streams, (list, tuple)):
             return
         # Do not pollute direct stream queues with torrents or vice versa!
@@ -408,26 +451,7 @@ class PlaybackMixin:
         if not to_add:
             return
 
-        pref_prov = getattr(self, "preferred_direct_provider", None) or getattr(self, "preferred_provider", None)
-        pref_q = getattr(self, "user_selected_quality", None)
-        active_bg = getattr(self, "active_binge_group", None)
-
-        def _prio(t):
-            t_http = bool(t.get("is_http"))
-            t_q = _normalize_stream_quality(t)
-            from . import api
-            same_bg = 1 if (active_bg and api.stream_matches_binge_group(t, active_bg)) else 0
-            same_q = 1 if (pref_q and t_q == pref_q) else 0
-            same_prov = 1 if (pref_prov and _stream_matches_provider(t, pref_prov)) else 0
-            if t_http:
-                tier = 0 if (same_prov and same_q) else (1 if same_prov else (2 if same_q else 3))
-                return (0, tier, -float(t.get("size_gb") or 0.0))
-            else:
-                seeds = int(t.get("seeders") or 0)
-                tier = 0 if same_bg else (1 if (seeds > 0 and same_q) else (2 if seeds > 0 else 3))
-                return (1, tier, -seeds)
-
-        to_add.sort(key=_prio)
+        to_add.sort(key=self._stream_queue_priority)
         self.stream_queue.extend(to_add)
 
         if getattr(self, "_current_playing_item", None) and isinstance(self._current_playing_item, dict):
@@ -435,11 +459,8 @@ class PlaybackMixin:
 
         logger.info(f"[FAILOVER] Appended {len(to_add)} new streams to queue (total: {len(self.stream_queue)})")
 
-        if getattr(self, "_waiting_for_more_streams", False):
-            self._cancel_stream_waiting_watchdog()
-            self._waiting_for_more_streams = False
-            logger.info(f"[FAILOVER] Resuming playback from extended queue at index {self.stream_queue_index} ({len(self.stream_queue)} candidate streams available)...")
-            self._play_current_stream_from_queue()
+        if resume and getattr(self, "_waiting_for_more_streams", False):
+            self._resume_waiting_queue()
 
     def hide_player_loading(self):
         self._cancel_stream_loading_watchdog()
@@ -1419,13 +1440,12 @@ class PlaybackMixin:
         if not cur_prov:
             cur_prov = getattr(self, "preferred_direct_provider", None) or getattr(self, "preferred_provider", None)
 
+        # Recorded on the playing item only, not as a quality preference.
         cur_q = _normalize_stream_quality(current_stream) or getattr(self, "user_selected_quality", None)
         if cur_prov:
             if isinstance(current_stream, dict) and current_stream.get("is_http"):
                 self.preferred_direct_provider = cur_prov
             self.preferred_provider = cur_prov
-        if cur_q:
-            self.user_selected_quality = cur_q
 
         self._current_playing_item = {
             "id": target_id,
@@ -2044,10 +2064,37 @@ class PlaybackMixin:
                             existing_keys.add(norm_k)
                         cached_cands.append(s)
 
+                # Found streams are held until one in the user's first-choice
+                # resolution arrives, the search finishes, or a short grace
+                # after the first usable one: playing the first batch would
+                # start a 480p link a moment before the 1080p one shows up.
+                grace = {"id": None}
+
+                def _maybe_resume(final=False):
+                    if request_id != getattr(self, "stream_request_id", 0):
+                        return
+                    if not getattr(self, "_waiting_for_more_streams", False):
+                        return
+                    pending = (self.stream_queue or [])[self.stream_queue_index:]
+                    if not pending:
+                        return
+                    if final or any(self._stream_is_top_quality(s) for s in pending):
+                        if grace["id"] is not None:
+                            GLib.source_remove(grace["id"])
+                            grace["id"] = None
+                        self._resume_waiting_queue()
+                    elif grace["id"] is None:
+                        def _grace_over():
+                            grace["id"] = None
+                            _maybe_resume(final=True)
+                            return GLib.SOURCE_REMOVE
+                        grace["id"] = GLib.timeout_add_seconds(_BETTER_QUALITY_GRACE_SECONDS, _grace_over)
+
                 if cached_cands:
                     def _apply_cached():
                         if request_id == getattr(self, "stream_request_id", 0) and getattr(self, "_waiting_for_more_streams", False):
-                            self._extend_stream_queue(cached_cands)
+                            self._extend_stream_queue(cached_cands, resume=False)
+                            _maybe_resume()
                     GLib.idle_add(_apply_cached)
 
                 # 2. Fetch fresh streams from addons via api.get_torrents_streamed
@@ -2074,7 +2121,8 @@ class PlaybackMixin:
                             existing_keys.add(norm_k)
                         new_streams.append(s)
                     if new_streams:
-                        self._extend_stream_queue(new_streams)
+                        self._extend_stream_queue(new_streams, resume=False)
+                    _maybe_resume(final=is_complete)
                     if is_complete and getattr(self, "_waiting_for_more_streams", False):
                         if self.stream_queue_index >= len(self.stream_queue or []):
                             self._cancel_stream_waiting_watchdog()
@@ -2087,7 +2135,9 @@ class PlaybackMixin:
                         media_type,
                         season,
                         episode,
-                        callback=lambda b, c=False, comp=False: GLib.idle_add(_on_addon_batch, b, c, comp),
+                        # api calls back with is_cached= / is_complete= keywords.
+                        callback=lambda b, is_cached=False, is_complete=False: GLib.idle_add(
+                            _on_addon_batch, b, is_cached, is_complete),
                         title=title,
                         force_refresh=True,
                         source_scope=source_scope,
@@ -2153,14 +2203,9 @@ class PlaybackMixin:
             if hasattr(page, 'update_continue_btn'):
                 page.update_continue_btn()
 
+        # A working stream's quality is not a preference (see
+        # Preferences > Quality Priority); saving it made failovers sticky.
         working_q = _normalize_stream_quality(working_stream)
-        if working_q:
-            self.user_selected_quality = working_q
-            if p_id:
-                settings_to_save[f"preferred_quality_{p_id}"] = working_q
-            settings_to_save["preferred_quality"] = working_q
-            if page:
-                page.user_selected_quality = working_q
 
         if p_id or settings_to_save:
             database.save_playback_preferences(p_id, season, episode, working_stream, settings_to_save)

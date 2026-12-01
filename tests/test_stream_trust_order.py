@@ -72,11 +72,22 @@ class TestStreamTrustOrder(unittest.TestCase):
         self.assertEqual(api.strict_stream_title_mismatch(dict(s, id_lookup=True), "M3GAN 2.0"), api.MATCH_UNKNOWN)
 
     def test_remembered_stream_still_wins(self):
+        """A remembered stream in the first-choice resolution (1080p by
+        default) beats the trust order."""
+        from src.window import stream_sort_key_all
+        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="9kMovies")
+        remembered = next(s for s in ranked if s["addon_names"][0] == "NuvioThing")
+        resorted = sorted(ranked, key=lambda t: stream_sort_key_all(t, rem_st=remembered), reverse=True)
+        self.assertEqual(_providers(resorted)[0], "NuvioThing")
+
+    def test_remembered_lower_resolution_stream_is_not_pinned(self):
+        """A remembered 4K torrent (last in the default quality order) keeps
+        its normal place instead of jumping to the top."""
         from src.window import stream_sort_key_all
         ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="9kMovies")
         remembered = next(s for s in ranked if s["addon_names"][0] == "SomeAddon")
         resorted = sorted(ranked, key=lambda t: stream_sort_key_all(t, rem_st=remembered), reverse=True)
-        self.assertEqual(_providers(resorted)[0], "SomeAddon")
+        self.assertNotEqual(_providers(resorted)[0], "SomeAddon")
 
     def test_auto_picked_stream_is_not_pinned(self):
         """A stream auto-selected before the catalog's own streams arrived must not stay on top."""

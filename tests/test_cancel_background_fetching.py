@@ -210,6 +210,11 @@ class TestCancelBackgroundFetching(unittest.TestCase):
         win._waiting_for_more_streams = True
         win._stream_waiting_watchdog_id = 42
         win._current_playing_item = {}
+        win.preferred_direct_provider = None
+        win.preferred_provider = None
+        win.active_binge_group = None
+        for name in ("_stream_queue_priority", "_resume_waiting_queue"):
+            setattr(win, name, getattr(PopcornBoxWindow, name).__get__(win))
 
         new_streams = [
             {"url": "http://example.com/stream1.mp4", "is_http": True, "addon_name": "Vidlink"},

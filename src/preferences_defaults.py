@@ -220,6 +220,7 @@ class PreferencesDefaultsMixin:
 
         self._build_quality_list()
         self.addon_priority_row.connect("activated", lambda *_a: self._open_addon_priority_page())
+        self._add_provider_priority_row()
         self.catalog_order_row.connect("activated", lambda *_a: self._open_catalog_order_page())
         self._setup_cache_rows()
 
@@ -393,6 +394,139 @@ class PreferencesDefaultsMixin:
         else:
             group.add(Adw.ActionRow(title=_("No addons installed")))
         self._push_list_subpage(_("Addon Priority"), group)
+
+    # --- provider priority subpage ---------------------------------------------
+
+    def _add_provider_priority_row(self):
+        group = getattr(self, "streams_ranking_group", None)
+        if group is None:
+            return
+        pref = app_prefs.PREFS["stream_provider_priority"]
+        self.provider_priority_row = Adw.ActionRow(title=pref.title, activatable=True)
+        self.provider_priority_row.add_suffix(Gtk.Image.new_from_icon_name("go-next-symbolic"))
+        self.provider_priority_row.connect("activated", lambda *_a: self._open_provider_priority_page())
+        self._refresh_provider_priority_subtitle()
+        self._pref_refreshers["stream_provider_priority"] = lambda _v: self._refresh_provider_priority_subtitle()
+        group.add(self.provider_priority_row)
+
+    def _refresh_provider_priority_subtitle(self):
+        order = app_prefs.provider_priority()
+        if order:
+            text = ", ".join(order[:3]) + (" …" if len(order) > 3 else "")
+        else:
+            text = _("None: providers rank by resolution and stream health only")
+        self.provider_priority_row.set_subtitle(GLib.markup_escape_text(text))
+
+    @staticmethod
+    def _known_stream_providers():
+        """Names of providers that can return streams: stream addons, Nuvio
+        plugins, custom plugins, and providers already played from."""
+        from . import database
+        names = []
+        try:
+            for addon in database.get_addons():
+                resources = addon.get("resources") or []
+                if any((r == "stream") or (isinstance(r, dict) and r.get("name") == "stream") for r in resources):
+                    names.append(addon.get("name"))
+        except Exception as e:
+            logger.debug(f"[PREFS] addon providers: {e}")
+        try:
+            names.extend(sc.get("name") for sc in database.get_plugin_scrapers())
+        except Exception as e:
+            logger.debug(f"[PREFS] plugin providers: {e}")
+        try:
+            from . import custom_plugins
+            names.extend(sc.get("name") for sc in custom_plugins.get_all_custom_scrapers()
+                         if sc.get("stream_enabled", True))
+        except Exception as e:
+            logger.debug(f"[PREFS] custom plugin providers: {e}")
+        try:
+            for k, v in (database.get_all_settings() or {}).items():
+                if str(k).startswith(("preferred_provider_", "preferred_direct_provider_", "last_provider",
+                                      "last_direct_provider")) and isinstance(v, str):
+                    names.append(v)
+        except Exception as e:
+            logger.debug(f"[PREFS] played providers: {e}")
+        seen, result = set(), []
+        for n in names:
+            n = str(n or "").strip()
+            if n and n.lower() not in seen:
+                seen.add(n.lower())
+                result.append(n)
+        return sorted(result, key=lambda n: re.sub(r"^\W+", "", n).lower())
+
+    def _open_provider_priority_page(self):
+        page = Adw.PreferencesPage()
+        chosen_group = Adw.PreferencesGroup(
+            title=_("Provider Priority"),
+            description=_("Streams from these providers are tried first. Stream type and "
+                          "resolution still come first: a preferred provider's 720p stream "
+                          "does not beat another provider's 1080p one."),
+        )
+        reset = Gtk.Button(label=_("Reset"), valign=Gtk.Align.CENTER)
+        reset.add_css_class("flat")
+        chosen_group.set_header_suffix(reset)
+        other_group = Adw.PreferencesGroup(title=_("Add Providers"))
+        page.add(chosen_group)
+        page.add(other_group)
+        known = self._known_stream_providers()
+        rows = {"chosen": [], "other": []}
+
+        def _set(order):
+            app_prefs.set("stream_provider_priority", list(order))
+            self._refresh_provider_priority_subtitle()
+
+        def _rebuild():
+            for grp, key in ((chosen_group, "chosen"), (other_group, "other")):
+                for row in rows[key]:
+                    grp.remove(row)
+                rows[key] = []
+            order = app_prefs.provider_priority()
+            if order:
+                reorder = _ReorderList(_set)
+                items = []
+                for name in order:
+                    row = Adw.ActionRow(title=GLib.markup_escape_text(name))
+                    remove = Gtk.Button(icon_name="list-remove-symbolic", valign=Gtk.Align.CENTER,
+                                        tooltip_text=_("Remove"))
+                    remove.add_css_class("flat")
+                    remove.connect("clicked", lambda _b, n=name: (
+                        _set([x for x in app_prefs.provider_priority() if x != n]), _rebuild()))
+                    row.add_suffix(remove)
+                    items.append((name, row))
+                reorder.set_items(items)
+                chosen_group.add(reorder.listbox)
+                rows["chosen"].append(reorder.listbox)
+            else:
+                empty = Adw.ActionRow(title=_("No preferred providers"),
+                                      subtitle=_("Add providers from the list below"))
+                chosen_group.add(empty)
+                rows["chosen"].append(empty)
+            chosen = {n.lower() for n in order}
+            for name in known:
+                if name.lower() in chosen:
+                    continue
+                row = Adw.ActionRow(title=GLib.markup_escape_text(name))
+                add = Gtk.Button(icon_name="list-add-symbolic", valign=Gtk.Align.CENTER,
+                                 tooltip_text=_("Add to Provider Priority"))
+                add.add_css_class("flat")
+                add.connect("clicked", lambda _b, n=name: (
+                    _set(app_prefs.provider_priority() + [n]), _rebuild()))
+                row.add_suffix(add)
+                other_group.add(row)
+                rows["other"].append(row)
+
+        def _reset(*_a):
+            app_prefs.reset(["stream_provider_priority"])
+            self._refresh_provider_priority_subtitle()
+            _rebuild()
+        reset.connect("clicked", _reset)
+
+        _rebuild()
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(Adw.HeaderBar())
+        toolbar.set_content(page)
+        self.push_subpage(Adw.NavigationPage(title=_("Provider Priority"), child=toolbar))
 
     # --- catalog order subpage ------------------------------------------------
 

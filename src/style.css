@@ -969,13 +969,15 @@ button.skip-segment-btn:hover {
   background: transparent;
   padding: 0;
 }
+/* Sized like the hero's action row: round buttons 34px, pills 36px. */
 button.panel-round-btn {
   background: rgba(255, 255, 255, 0.06);
   border: none;
   color: rgba(255, 255, 255, 0.75);
   box-shadow: none;
-  min-width: 38px;
-  min-height: 38px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
 }
 button.panel-round-btn:hover {
   background: rgba(255, 255, 255, 0.12);
@@ -987,8 +989,8 @@ dropdown.panel-dropdown > button {
   border-radius: 999px;
   color: rgba(255, 255, 255, 0.88);
   box-shadow: none;
-  min-height: 38px;
-  padding: 0 14px;
+  min-height: 24px;
+  padding: 6px 14px;
   font-weight: 500;
 }
 dropdown.panel-dropdown > button:hover,
@@ -1001,13 +1003,65 @@ dropdown.panel-dropdown > button:checked {
   border: none;
   border-radius: 999px;
   color: rgba(255, 255, 255, 0.85);
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 14px;
   box-shadow: none;
 }
 .ep-search-entry:focus-within {
   background: rgba(255, 255, 255, 0.10);
   outline: none;
+}
+
+/* Compact streams card: Direct/Torrents counts, Show all toggle */
+.stream-summary {
+  padding: 4px 2px 2px 0;
+}
+/* The loading line under the chips takes no box spacing, so the collapsed
+   card's bottom gap equals its top gap. */
+progressbar.loading-line.stream-card-loading {
+  margin-top: -6px;
+}
+/* While loading, a little air between the chips and the line. */
+progressbar.loading-line.stream-card-loading.showing {
+  margin-top: 4px;
+  margin-bottom: 2px;
+}
+/* Same dim pills as the season switcher and search; the selected one uses
+   the Continue button's brighter fill. */
+button.stream-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.88);
+  box-shadow: none;
+  min-height: 24px;
+  padding: 6px 14px;
+  font-weight: 500;
+  transition: background 150ms ease-in-out;
+}
+button.stream-chip:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+button.stream-chip.active,
+button.panel-round-btn:checked {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-weight: bold;
+}
+button.stream-chip.active:hover,
+button.panel-round-btn:checked:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+button.stream-chip:disabled {
+  color: rgba(255, 255, 255, 0.35);
+}
+/* Plain number beside the label, not a pill inside the pill */
+.stream-chip-count {
+  opacity: 0.6;
+  font-feature-settings: "tnum";
+}
+button.stream-chip.active .stream-chip-count {
+  opacity: 0.85;
 }
 
 /* Episode rows (compact, Stremio-like) */

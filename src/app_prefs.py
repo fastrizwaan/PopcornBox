@@ -49,6 +49,9 @@ PREFS: dict[str, Pref] = {}
 # --- Streams & quality ---------------------------------------------------
 _p("stream_quality_order", "list", list(QUALITY_TIERS), "streams",
    _("Quality Priority"), _("Order used to rank streams; the first entry is preferred"))
+_p("stream_provider_priority", "list", [], "streams",
+   _("Provider Priority"),
+   _("Preferred stream providers, best first; they win ties within the same resolution"))
 _p("stream_prefer_direct", "bool", True, "streams",
    _("Prefer Direct Links over Torrents"),
    _("Rank direct HTTP streams above torrents of the same quality"))
@@ -340,6 +343,16 @@ def quality_order() -> list[str]:
     for q in QUALITY_TIERS:
         if q not in seen:
             seen.append(q)
+    return seen
+
+
+def provider_priority() -> list[str]:
+    """Preferred provider names, best first (empty: no preference)."""
+    seen = []
+    for name in get("stream_provider_priority") or []:
+        name = str(name).strip()
+        if name and name not in seen:
+            seen.append(name)
     return seen
 
 

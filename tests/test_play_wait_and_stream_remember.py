@@ -3,6 +3,7 @@ import tempfile
 import os
 import sys
 import time
+import threading
 import subprocess
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -95,8 +96,9 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         self.assertIsNotNone(res3)
         self.assertEqual(res3.get("url"), stream["url"])
 
-    def test_stream_sort_key_all_prioritizes_remembered_stream(self):
-        """Verify stream_sort_key_all ranks the remembered stream above generic higher-tier streams."""
+    def test_stream_sort_key_all_remembered_does_not_beat_preferred_resolution(self):
+        """A remembered 720p stream must not outrank a 1080p one (the default
+        first choice); it still wins against other 720p streams."""
         from src.window import stream_sort_key_all
 
         remembered = {
@@ -106,7 +108,6 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
             "is_http": True,
             "addon_names": ["ProviderB"]
         }
-
         higher_tier_other = {
             "stream_title": "Generic 1080p Stream",
             "quality": "1080p",
@@ -114,13 +115,72 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
             "is_http": True,
             "addon_names": ["ProviderA"]
         }
+        other_720 = dict(higher_tier_other, quality="720p", stream_title="Generic 720p Stream",
+                         url="https://prov-a.com/720.mp4")
 
-        # Sorting key for both streams
-        k_rem = stream_sort_key_all(remembered, pref_prov="ProviderA", rem_st=remembered)
-        k_other = stream_sort_key_all(higher_tier_other, pref_prov="ProviderA", rem_st=remembered)
+        def key(t):
+            return stream_sort_key_all(t, pref_prov="ProviderA", rem_st=remembered)
 
-        # The remembered stream must sort ahead of the higher tier other stream
-        self.assertGreater(k_rem, k_other)
+        self.assertGreater(key(higher_tier_other), key(remembered))
+        self.assertGreater(key(remembered), key(other_720))
+
+    def test_stream_sort_key_all_pins_remembered_first_choice_stream(self):
+        """A remembered stream in the first-choice resolution stays on top."""
+        from src.window import stream_sort_key_all
+        remembered = {"stream_title": "Mine 1080p", "quality": "1080p", "url": "https://b/1.mp4",
+                      "is_http": True, "addon_names": ["ProviderB"], "size_gb": 1.0}
+        bigger = {"stream_title": "Big 1080p", "quality": "1080p", "url": "https://a/1.mp4",
+                  "is_http": True, "addon_names": ["ProviderA"], "size_gb": 3.0}
+        ranked = sorted([bigger, remembered], key=lambda t: stream_sort_key_all(t, rem_st=remembered), reverse=True)
+        self.assertIs(ranked[0], remembered)
+
+    def test_provider_priority_breaks_ties_within_a_resolution_only(self):
+        from src.window import stream_sort_key_all
+        from src import app_prefs
+        a_1080 = {"stream_title": "A 1080p", "quality": "1080p", "url": "https://a/1.mp4", "is_http": True, "addon_names": ["Alpha"]}
+        b_1080 = {"stream_title": "B 1080p", "quality": "1080p", "url": "https://b/1.mp4", "is_http": True, "addon_names": ["🏰 Beta"]}
+        b_720 = {"stream_title": "B 720p", "quality": "720p", "url": "https://b/7.mp4", "is_http": True, "addon_names": ["🏰 Beta"]}
+        prefs = {"stream_provider_priority": ["🏰 Beta"]}
+        with patch.object(app_prefs, "get", side_effect=lambda k: prefs.get(k, app_prefs.default(k))):
+            ranked = sorted([a_1080, b_720, b_1080], key=stream_sort_key_all, reverse=True)
+        self.assertEqual([t["stream_title"] for t in ranked], ["B 1080p", "A 1080p", "B 720p"])
+
+    def test_resume_queue_follows_type_resolution_then_remembered(self):
+        from src.window_common import order_resume_queue
+        rem_720 = {"url": "https://r/720.m3u8", "quality": "720p", "is_http": True, "addon_names": ["Castle"]}
+        saved_1080 = {"url": "https://s/1080.m3u8", "quality": "1080p", "is_http": True, "addon_names": ["StreamIMDB"]}
+        torrent_1080 = {"magnet": "magnet:?xt=urn:btih:" + "c" * 40, "quality": "1080p", "seeders": 90, "addon_names": ["Torrentio"]}
+        settings = {"default_source_idx": 1}
+        with patch("src.database.get_setting", side_effect=lambda k, d=None: settings.get(k, d)):
+            ordered = order_resume_queue([rem_720, torrent_1080, saved_1080], remembered=rem_720)
+            self.assertEqual(ordered, [saved_1080, rem_720, torrent_1080])
+            rem_1080 = dict(saved_1080, url="https://r/1080.m3u8", addon_names=["Castle"])
+            ordered = order_resume_queue([saved_1080, rem_1080], remembered=rem_1080)
+            self.assertIs(ordered[0], rem_1080)
+
+    def test_continue_watching_resume_keeps_preferred_quality_and_plays_1080p(self):
+        """Resuming from Continue Watching starts with the saved 1080p stream
+        over the remembered 720p one, and does not rewrite preferred_quality."""
+        from src.window import PopcornBoxWindow
+        rem_720 = {"url": "https://r/720.m3u8", "quality": "720p", "is_http": True, "addon_names": ["Castle"]}
+        saved_1080 = {"url": "https://s/1080.m3u8", "quality": "1080p", "is_http": True, "addon_names": ["StreamIMDB"]}
+        item = {"id": "tt9561862", "type": "movie", "title": "LDR", "position": 600,
+                "stream_url": rem_720["url"], "stream_queue": [rem_720, saved_1080], "stream_queue_index": 1}
+        win = PopcornBoxWindow.__new__(PopcornBoxWindow)
+        win.play_stream_with_failover = MagicMock()
+        win._push_current_nav_state = MagicMock()
+        win.details_box = MagicMock(get_first_child=MagicMock(return_value=None))
+        win.main_stack = MagicMock(get_visible_child_name=MagicMock(return_value="library"))
+        settings = {"default_source_idx": 1, "preferred_quality": "1080p"}
+        with patch("src.database.get_setting", side_effect=lambda k, d=None: settings.get(k, d)), \
+             patch("src.database.set_setting", side_effect=lambda k, v: settings.__setitem__(k, v)):
+            PopcornBoxWindow._finish_continue_watching_play(win, item, rem_720, "LDR", "tt9561862", 600)
+        queue = win.play_stream_with_failover.call_args[0][0]
+        self.assertEqual(queue[0]["url"], saved_1080["url"])
+        self.assertEqual(win.play_stream_with_failover.call_args.kwargs["initial_index"], 0)
+        self.assertEqual(settings["preferred_quality"], "1080p")
+        self.assertNotIn("preferred_quality_tt9561862", settings)
+        self.assertEqual(settings["preferred_direct_provider_tt9561862"], "StreamIMDB")
 
     def test_on_watch_clicked_waits_when_streams_not_loaded(self):
         """Verify clicking play before streams load arms auto-play and shows loading without failing."""
@@ -321,7 +381,7 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         import urllib.error
 
         results = []
-        def _cb(is_fmp4, session_id, playback_url, total_dur, actual_offset, is_blocked):
+        def _cb(is_fmp4, session_id, playback_url, total_dur, actual_offset, is_blocked, extracted_subtitles=None):
             results.append({
                 "is_fmp4": is_fmp4,
                 "session_id": session_id,
@@ -395,6 +455,100 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
             win._start_stream_waiting_watchdog.assert_called_once_with(1)
             time.sleep(0.1)
             mock_streamed.assert_called_once()
+
+    def _discovery_window(self):
+        """A stand-in window whose fallback search has run out of streams;
+        the queue helpers are the real ones."""
+        from src.window import CineWindow
+
+        win = MagicMock(spec=CineWindow)
+        win.stream_request_id = 1
+        win.stream_queue = [{"url": "https://dead1.com/v.m3u8", "is_http": True}]
+        win.stream_queue_index = 1  # Exhausted
+        win.stream_queue_item_id = "tt8806456"
+        win.stream_queue_media_type = "series"
+        win.stream_queue_season = 1
+        win.stream_queue_episode = 2
+        win.stream_queue_title = "Aladdin"
+        win.details_box = MagicMock()
+        win.details_box.get_first_child.return_value = None
+        win._waiting_for_more_streams = False
+        win._failed_stream_identities = set()
+        win.preferred_direct_provider = None
+        win.preferred_provider = None
+        win.active_binge_group = None
+        win._current_playing_item = None
+        win._stream_waiting_watchdog_id = None
+        for name in ("_extend_stream_queue", "_stream_queue_priority",
+                     "_stream_is_top_quality", "_resume_waiting_queue"):
+            setattr(win, name, getattr(CineWindow, name).__get__(win))
+        return win
+
+    def _run_discovery(self, win, batches, after_batch=None):
+        """Run the fallback search with ``api`` answering ``batches``:
+        (streams, is_complete) pairs, sent with api's keyword arguments.
+        ``after_batch(i)`` runs after each one."""
+        from src.window import CineWindow
+        from src import window_playback
+
+        done = threading.Event()
+
+        def fake_streamed(*args, callback=None, **kwargs):
+            for i, (streams, complete) in enumerate(batches):
+                callback(streams, is_cached=False, is_complete=complete)
+                if after_batch:
+                    after_batch(i)
+            done.set()
+
+        with patch("src.api.get_torrents_streamed", side_effect=fake_streamed), \
+             patch("src.database.get_cached_streams", return_value=None), \
+             patch("src.api.is_provider_in_cooldown", return_value=False), \
+             patch.object(window_playback.GLib, "idle_add", side_effect=lambda fn, *a: fn(*a)), \
+             patch.object(window_playback.GLib, "timeout_add_seconds", return_value=7) as timer, \
+             patch.object(window_playback.GLib, "source_remove"):
+            CineWindow._handle_streams_exhausted_or_discover(win, request_id=1)
+            self.assertTrue(done.wait(2))
+        return timer
+
+    def test_failover_discovery_accepts_api_keyword_callbacks(self):
+        """api calls back with is_cached= / is_complete= keywords; streams
+        found that way must reach the queue and play, not crash the search."""
+        win = self._discovery_window()
+        fresh = {"url": "https://fresh.example/v.m3u8", "is_http": True, "quality": "1080p"}
+        self._run_discovery(win, [([fresh], False), ([fresh], True)])
+
+        self.assertEqual(win.stream_queue[1:], [fresh])
+        win._play_current_stream_from_queue.assert_called_once()
+        win._handle_all_streams_exhausted.assert_not_called()
+
+    def test_failover_discovery_waits_for_the_preferred_resolution(self):
+        """A 480p link found first is held, not played; the 1080p one that
+        arrives next plays first, then 720p, then 480p (default order)."""
+        win = self._discovery_window()
+        sd = {"url": "https://a.example/480.m3u8", "is_http": True, "quality": "480p"}
+        hd = {"url": "https://b.example/720.m3u8", "is_http": True, "quality": "720p"}
+        fhd = {"url": "https://c.example/1080.m3u8", "is_http": True, "quality": "1080p"}
+
+        plays = []
+        timer = self._run_discovery(
+            win, [([sd], False), ([hd, fhd], False)],
+            after_batch=lambda i: plays.append(win._play_current_stream_from_queue.call_count))
+
+        self.assertEqual(plays, [0, 1])  # held after the 480p, played on the 1080p
+        timer.assert_called_once()  # the grace wait started by the 480p
+        self.assertEqual(win.stream_queue[1:], [fhd, hd, sd])
+
+    def test_failover_discovery_plays_the_best_found_when_search_ends(self):
+        """No link in the first-choice resolution: the finished search plays
+        the best it has (720p before 480p) without waiting out the grace."""
+        win = self._discovery_window()
+        sd = {"url": "https://a.example/480.m3u8", "is_http": True, "quality": "480p"}
+        hd = {"url": "https://b.example/720.m3u8", "is_http": True, "quality": "720p"}
+
+        self._run_discovery(win, [([sd], False), ([hd], True)])
+        win._play_current_stream_from_queue.assert_called_once()
+        self.assertEqual(win.stream_queue[1:], [hd, sd])
+        win._handle_all_streams_exhausted.assert_not_called()
 
     def test_sanitize_stream_url(self):
         """Verify sanitize_stream_url encodes spaces and brackets without double-encoding."""

@@ -46,6 +46,7 @@ from .window_common import (
     is_youtube_stream,
     _normalize_stream_quality,
     stream_sort_key_all,
+    is_first_choice_quality,
 )
 
 
@@ -62,61 +63,6 @@ class DetailsStreamsMixin:
         year = str(details.get("year") or stub.get("year") or "")[:4] or None
         return api.movie_stream_verdict(stream, m_title, year)
 
-    def run_live_stream_check(self):
-        t_list = getattr(self, 'current_t_list', []) or []
-        http_streams = [t for t in t_list if t.get('is_http')]
-        if not http_streams:
-            if hasattr(self, 'progress_label') and self.progress_label:
-                self.progress_label.set_text("No direct streams available to check.")
-            return
-
-        if hasattr(self, 'check_live_btn'):
-            self.check_live_btn.set_sensitive(False)
-            self.check_live_btn.set_label("⏳ Checking...")
-        self._set_provider_spinner_active(True)
-
-        if hasattr(self, '_live_check_abort_event'):
-            self._live_check_abort_event.set()
-        self._live_check_abort_event = threading.Event()
-        abort_event = self._live_check_abort_event
-
-        def live_check():
-            from . import api
-            import concurrent.futures
-
-            def check_stream(t):
-                if _is_event_set(abort_event): return
-                res = api._ping_stream_url(dict(t))
-                t['ping_status'] = res.get('is_working', False)
-
-            try:
-                with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
-                    futures = [executor.submit(check_stream, t) for t in http_streams]
-                    concurrent.futures.wait(futures)
-            except (RuntimeError, Exception):
-                self._set_provider_spinner_active(False)
-                return
-
-            if _is_event_set(abort_event) or not self._is_current_details_page():
-                self._set_provider_spinner_active(False)
-                return
-
-            def on_complete():
-                self._set_provider_spinner_active(False)
-                if hasattr(self, 'check_live_btn'):
-                    self.check_live_btn.set_sensitive(True)
-                    self.check_live_btn.set_label("⚡ Check Direct")
-                t_list.sort(key=lambda x: (
-                    1 if is_youtube_stream(x) else 0,
-                    0 if (x.get('is_http') and x.get('ping_status') is True) else (1 if x.get('is_http') and x.get('ping_status') is None else (2 if x.get('is_http') else 3))
-                ))
-                self.render_streams_list()
-                return False
-
-            GLib.idle_add(on_complete)
-
-        threading.Thread(target=live_check, daemon=True).start()
-
     def _set_provider_spinner_active(self, active: bool):
         def _apply():
             spinner = getattr(self, "provider_spinner", None)
@@ -127,11 +73,67 @@ class DetailsStreamsMixin:
                     spinner.start()
                 else:
                     spinner.stop()
+            # Every list render and fetch start/stop passes through here.
+            self._update_stream_summary()
             return False
         if threading.current_thread() is threading.main_thread():
             _apply()
         else:
             GLib.idle_add(_apply)
+
+    def _streams_for_current_item(self, streams):
+        """``streams`` that may belong to the shown movie / picked episode
+        (the same match update_quality_dropdown applies)."""
+        from . import api
+        is_series = self.media_type in ["series", "anime", "tv"] and not getattr(self, "is_channel", False)
+        sel_s = getattr(self, "selected_season", None) if is_series else None
+        sel_e = getattr(self, "selected_episode", None) if is_series else None
+        if sel_s is not None and sel_e is not None:
+            sel_v = getattr(self, "selected_video", None)
+            ep_t = (sel_v.get("title") or sel_v.get("name")) if isinstance(sel_v, dict) else None
+            return [t for t in streams if api.match_stream_to_episode(t, sel_s, sel_e, ep_t) != api.MATCH_MISMATCH]
+        m_title = (
+            (getattr(self, "movie_details", {}) or {}).get("title")
+            or self.movie_stub.get("title")
+            or self.movie_stub.get("name")
+        )
+        if not m_title:
+            return list(streams)
+        return [t for t in streams if self._movie_verdict(t, m_title) != api.MATCH_MISMATCH]
+
+    def _update_stream_summary(self):
+        """Refresh the compact card: Direct/Torrents counts (independent of
+        the hidden filters) and their blocked state. Continue/Play is kept up
+        to date by update_continue_btn."""
+        if not hasattr(self, "stream_direct_chip") or getattr(self, "_destroyed", False):
+            return
+        from . import database, api
+        blocked = getattr(self, "_is_content_filtered", False) or (
+            database.is_adult_content_hidden() and (
+                api.is_adult_item(self.movie_stub)
+                or api.is_adult_item(getattr(self, "movie_details", {}))
+                or api.is_content_filtered(self.movie_stub)
+                or api.is_content_filtered(getattr(self, "movie_details", {}))
+            )
+        )
+        matched = [] if blocked else self._streams_for_current_item(getattr(self, "torrents", []) or [])
+        fetching = bool(getattr(self, "_fetching_streams", False))
+        counts = {
+            1: sum(1 for t in matched if is_direct_stream(t)),
+            2: sum(1 for t in matched if is_torrent_stream(t)),
+        }
+        counts[0] = counts[1] + counts[2]
+        source_idx = getattr(self, "source_idx", 0)
+        tips = {0: _("Show all stream types"), 1: _("Show direct streams"), 2: _("Show torrent streams")}
+        for idx, chip in ((0, self.stream_all_chip), (1, self.stream_direct_chip), (2, self.stream_torrent_chip)):
+            n = counts[idx]
+            chip._count_label.set_text("…" if (fetching and not n) else str(n))
+            chip.set_sensitive(not blocked and (n > 0 or source_idx == idx))
+            chip.set_tooltip_text(tips[idx])
+            if source_idx == idx:
+                chip.add_css_class("active")
+            else:
+                chip.remove_css_class("active")
 
     def update_provider_dropdown_model(self):
         if not hasattr(self, 'provider_dropdown'): return
@@ -1222,9 +1224,7 @@ class DetailsStreamsMixin:
             item_id = self.movie_stub.get("alias_ids") or self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
             primary_id = item_id[0] if isinstance(item_id, list) else item_id
             if primary_id:
-                saved_label = database.get_setting(f"preferred_quality_{primary_id}", None)
-            if not saved_label:
-                saved_label = database.get_setting("preferred_quality", None)
+                saved_label = database.get_setting(f"quality_filter_{primary_id}", None)
         if saved_label:
             saved_label = _normalize_stream_quality(saved_label)
 
@@ -1258,10 +1258,10 @@ class DetailsStreamsMixin:
                                     from . import database
                                     item_id = self.movie_stub.get("alias_ids") or self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
                                     primary_id = item_id[0] if isinstance(item_id, list) else item_id
-                                    settings_updates = {"preferred_quality": label}
+                                    # Only a resolution the user clicks is
+                                    # remembered, and only for this title.
                                     if primary_id:
-                                        settings_updates[f"preferred_quality_{primary_id}"] = label
-                                    database.set_settings_batch(settings_updates)
+                                        database.set_settings_batch({f"quality_filter_{primary_id}": label})
                                 on_quality_btn_clicked(b, tl)
                         return cb
                         
@@ -1334,6 +1334,12 @@ class DetailsStreamsMixin:
                 st_saved = ready_st.get("saved_at") or ready_st.get("created_at") or ready_st.get("timestamp")
                 if api.is_provider_in_cooldown(st_url) or api.is_stream_url_expired(st_url, buffer_seconds=30, saved_at=st_saved):
                     ready_st = None
+            # A remembered stream in a lower resolution than the user's first
+            # choice is not played before the stream list is in: a 1080p one
+            # may be there. A stream the user picked by hand is always ready.
+            if (ready_st is not None and not getattr(self, '_user_explicitly_selected_stream', False)
+                    and not is_first_choice_quality(ready_st)):
+                ready_st = None
         # If streams have not populated yet and no stream is ready, wait for streams to populate and auto-play
         if not getattr(self, 'torrents', None) and not ready_st:
             media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
@@ -1600,15 +1606,8 @@ class DetailsStreamsMixin:
                 prefs_to_save.append((f"preferred_provider_{primary_id}", prov))
             prefs_to_save.append(("last_provider", prov))
 
-        # Remember quality for subsequent episodes
-        chosen_q = _normalize_stream_quality(self.selected_torrent) or getattr(self, 'user_selected_quality', None)
-        if chosen_q:
-            self.user_selected_quality = chosen_q
-            if self.window:
-                self.window.user_selected_quality = chosen_q
-            if primary_id:
-                prefs_to_save.append((f"preferred_quality_{primary_id}", chosen_q))
-            prefs_to_save.append(("preferred_quality", chosen_q))
+        # The played stream's quality is not saved as a preference: one 720p
+        # pick or failover would otherwise filter later plays to 720p.
 
         def _persist_playback_preferences():
             database.save_playback_preferences(
