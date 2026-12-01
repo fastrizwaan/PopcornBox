@@ -120,6 +120,41 @@ class TestHomeFeedPlacement(unittest.TestCase):
 
 
 
+class TestHeroPlayButton(unittest.TestCase):
+    """Play only appears when an addon or plugin can actually serve a stream."""
+
+    ITEMS = [
+        {"id": "m", "title": "M", "type": "movie", "background": "https://x/m.jpg"},
+        {"id": "s", "title": "S", "type": "series", "background": "https://x/s.jpg"},
+    ]
+
+    def _hero(self, can_play):
+        with patch.object(home_hero, "_has_stream_source", return_value=can_play), \
+                patch("src.hero_details.fetch_all_async"):
+            return home_hero.HomeHero(self.ITEMS, lambda *_a, **_k: None)
+
+    def test_play_shown_for_movies_with_a_stream_source(self):
+        hero = self._hero(True)
+        self.assertEqual(len(hero._play_buttons), 1)
+        self.assertTrue(hero._play_buttons[0].get_visible())
+
+    def test_play_hidden_without_stream_source(self):
+        hero = self._hero(False)
+        self.assertFalse(hero._play_buttons[0].get_visible())
+
+    def test_play_follows_addons_installed_later(self):
+        hero = self._hero(False)
+        with patch.object(home_hero, "_has_stream_source", return_value=True):
+            hero._show(1)
+        self.assertTrue(hero._play_buttons[0].get_visible())
+
+    def test_has_stream_source_counts_installed_not_reachable(self):
+        from src import api
+        with patch.object(api, "has_stream_addons", return_value=False) as has:
+            self.assertFalse(home_hero._has_stream_source())
+        has.assert_called_once_with(media_type="movie", only_working=False)
+
+
 class TestHeroFitsWindow(unittest.TestCase):
     def _feed(self, below):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
