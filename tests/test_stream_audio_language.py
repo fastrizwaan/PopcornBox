@@ -55,5 +55,61 @@ class StreamAudioLanguageTests(unittest.TestCase):
         self.assertEqual(best["url"], "http://a/2")
 
 
+class TmdbOriginalLanguageTests(unittest.TestCase):
+    def test_spoken_language_beats_wrong_original_language(self):
+        from src.tmdb_helper import tmdb_original_language
+        # TMDB's entry for "Guardián de mi vida" (tv/320315).
+        data = {"original_language": "en", "languages": ["es"],
+                "spoken_languages": [{"iso_639_1": "es", "english_name": "Spanish"}]}
+        self.assertEqual(tmdb_original_language(data), "es")
+
+    def test_original_language_kept_when_spoken(self):
+        from src.tmdb_helper import tmdb_original_language
+        data = {"original_language": "en",
+                "spoken_languages": [{"iso_639_1": "en"}, {"iso_639_1": "fr"}]}
+        self.assertEqual(tmdb_original_language(data), "en")
+        self.assertEqual(tmdb_original_language({"original_language": "hi"}), "hi")
+
+    def test_correction_filters_catalog_results(self):
+        from src import tmdb_helper
+        data = {"id": 320315, "name": "Guardián de mi vida", "first_air_date": "2026-01-01",
+                "original_language": "en", "languages": ["es"],
+                "spoken_languages": [{"iso_639_1": "es"}], "external_ids": {"imdb_id": "tt40588829"}}
+        self.assertEqual(tmdb_helper.tmdb_original_language(data), "es")
+        items = [
+            {"id": "tmdb:320315", "type": "series", "language": "English", "original_language": "en"},
+            {"id": "tmdb:1", "type": "series", "language": "English", "original_language": "en"},
+            # A movie with the same number is a different title.
+            {"id": "tmdb:320315", "type": "movie", "language": "English", "original_language": "en"},
+        ]
+        kept = tmdb_helper._apply_language_fixes([dict(i) for i in items], "en")
+        self.assertEqual([(i["id"], i["type"]) for i in kept],
+                         [("tmdb:1", "series"), ("tmdb:320315", "movie")])
+        fixed = tmdb_helper._apply_language_fixes([dict(items[0])])
+        self.assertEqual((fixed[0]["original_language"], fixed[0]["language"]), ("es", "Spanish"))
+
+
+class SingleAudioTrackGuessTests(unittest.TestCase):
+    def _guess(self, tracks, stream, details=None):
+        return ml.guess_single_audio_language(tracks, stream, (details or {}).get("language"))
+
+    def test_blank_mp4_english_on_spanish_title_shows_spanish(self):
+        stream = {"title": "Peachify · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}
+        self.assertEqual(self._guess([{"type": "audio", "lang": "eng"}], stream, {"language": "Spanish"}), "Spanish")
+
+    def test_english_kept_when_stream_says_english_or_title_is_english(self):
+        stream = {"title": "Movie 1080p English", "is_http": True}
+        self.assertEqual(self._guess([{"lang": "eng"}], stream, {"language": "Spanish"}), "english")
+        self.assertEqual(self._guess([{"lang": "eng"}], {"title": "x", "is_http": True}, {"language": "English"}), "")
+
+    def test_torrent_tags_trusted(self):
+        stream = {"title": "Movie 1080p", "is_torrent": True}
+        self.assertEqual(self._guess([{"lang": "eng"}], stream, {"language": "Spanish"}), "")
+
+    def test_untagged_track_uses_stream_language(self):
+        self.assertEqual(self._guess([{"lang": ""}], {"title": "Show S01E01 Hindi"}), "hindi")
+        self.assertEqual(self._guess([{"lang": ""}, {"lang": ""}], {"title": "Show Hindi"}), "")
+
+
 if __name__ == "__main__":
     unittest.main()

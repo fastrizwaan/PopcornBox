@@ -186,12 +186,19 @@ class PlayerUiMixin:
             base += f" ({_('Track')} {track_id})"
         return base
 
+    def _guess_single_audio_language(self, audio_tracks):
+        """See media_languages.guess_single_audio_language."""
+        from .media_languages import guess_single_audio_language
+        details = getattr(self, "movie_details", None) or {}
+        return guess_single_audio_language(
+            audio_tracks, getattr(self, "selected_torrent", None), details.get("language"))
+
     def _format_audio_label(self, track, same_lang_count=1, guessed_lang=""):
         from . import api
         track_id = int(track.get("id", 0))
-        # An untagged track takes the language the stream's name gives
-        # (passed in only when that is unambiguous).
-        lang = str(track.get("lang") or "").strip() or guessed_lang
+        # guessed_lang (see _guess_single_audio_language) replaces a
+        # missing or untrustworthy tag.
+        lang = guessed_lang or str(track.get("lang") or "").strip()
         title = str(track.get("title") or "").strip()
         lang_name = api.get_language_name(lang) if lang else ""
 
@@ -378,16 +385,7 @@ class PlayerUiMixin:
             if l.strip()
         ] or ["en", "hi"]
 
-        # Files often leave the audio language untagged; when there is a
-        # single such track and the stream's name gives exactly one
-        # language, that is the track's language.
-        guessed_lang = ""
-        untagged = [t for t in audio_tracks if not (t.get("lang") or "").strip()]
-        if len(untagged) == 1 and len(audio_tracks) == 1:
-            from .media_languages import stream_audio_languages
-            named = stream_audio_languages(getattr(self, "selected_torrent", None))
-            if len(named) == 1:
-                guessed_lang = named[0]
+        guessed_lang = self._guess_single_audio_language(audio_tracks)
 
         def is_audio_track_preferred(t):
             if t.get("external") or t.get("external-filename") or t.get("external_filename"):

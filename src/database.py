@@ -2621,6 +2621,17 @@ def _get_cache_db():
             db_path = _test_cache_dir / "cache.db"
         _cache_conn = sqlite3.connect(str(db_path), check_same_thread=False)
         _cache_conn.execute("PRAGMA journal_mode=WAL;")
+        # Titles whose TMDB original_language contradicts their spoken
+        # languages (see tmdb_helper.tmdb_original_language), keyed
+        # "tv:<id>" / "movie:<id>". Kept apart from metadata_cache, which
+        # catalog saves overwrite with TMDB's list data.
+        _cache_conn.execute("""
+            CREATE TABLE IF NOT EXISTS tmdb_language_fix (
+                tmdb_key TEXT PRIMARY KEY,
+                language TEXT,
+                updated_at REAL
+            )
+        """)
         _cache_conn.execute("""
             CREATE TABLE IF NOT EXISTS metadata_cache (
                 id TEXT PRIMARY KEY,
@@ -3066,6 +3077,51 @@ def extract_clean_year(val_or_dict):
     if len(y) >= 4 and y[:4].isdigit():
         return y[:4]
     return ""
+
+def record_tmdb_language_fix(kind, tmdb_id, wrong_code, right_code, item_ids=()):
+    """Remember a title's real original language (TMDB listed it as
+    wrong_code) and drop the wrong language tag from item_genres, so
+    language filters stop listing it."""
+    if not tmdb_id or not right_code:
+        return
+    key = f"{'tv' if kind == 'tv' else 'movie'}:{tmdb_id}"
+    wrong_name = LANGUAGE_CODE_MAP.get(str(wrong_code or "").lower())
+    ids = [f"tmdb:{tmdb_id}", *[str(i) for i in item_ids if i]]
+    try:
+        with _cache_db_lock:
+            conn = _get_cache_db()
+            row = conn.execute("SELECT language FROM tmdb_language_fix WHERE tmdb_key = ?", (key,)).fetchone()
+            if row and row[0] == right_code:
+                return
+            conn.execute(
+                "INSERT OR REPLACE INTO tmdb_language_fix (tmdb_key, language, updated_at) VALUES (?, ?, ?)",
+                (key, str(right_code), time.time()))
+            if wrong_name:
+                conn.executemany(
+                    "DELETE FROM item_genres WHERE item_id = ? AND lower(genre) = lower(?)",
+                    [(i, wrong_name) for i in ids])
+            conn.commit()
+    except Exception as e:
+        logging.debug(f"record_tmdb_language_fix failed: {e}")
+
+
+def get_tmdb_language_fixes(keys):
+    """{"tv:<id>": code} for those of keys with a recorded fix."""
+    keys = [str(k) for k in keys or () if k]
+    if not keys:
+        return {}
+    out = {}
+    try:
+        with _cache_db_lock:
+            conn = _get_cache_db()
+            for i in range(0, len(keys), 500):
+                chunk = keys[i:i + 500]
+                q = "SELECT tmdb_key, language FROM tmdb_language_fix WHERE tmdb_key IN (%s)" % ",".join("?" * len(chunk))
+                out.update({k: v for k, v in conn.execute(q, chunk).fetchall() if v})
+    except Exception as e:
+        logging.debug(f"get_tmdb_language_fixes failed: {e}")
+    return out
+
 
 def get_cached_metadata(item_id, media_type=None):
     if not item_id:
