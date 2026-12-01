@@ -893,8 +893,13 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
         logging.info(f"[Provider Protection] Addon '{addon.get('name')}' ({host}) is in cooldown for {rem}s. Skipping request.")
         return []
 
-    # 3. Acquire host slot (concurrency limit + polite delay of 600ms)
-    with _acquire_provider_slot(host, min_interval=0.6, timeout=timeout, abort_event=abort_event) as acquired:
+    # 3. Acquire host slot (concurrency limit + polite delay of 600ms). Wait up
+    # to the request timeout, not the default 4 s: a superseded lookup's HTTP
+    # call (a series card first fetched as a film, then for S1E1) keeps the
+    # slot until it answers, and giving up left the page with no streams.
+    # That call ends within `timeout`; an abort still ends the wait at once.
+    with _acquire_provider_slot(host, min_interval=0.6, timeout=timeout, abort_event=abort_event,
+                                max_wait=timeout) as acquired:
         if not acquired:
             print(f"[STREAM DEBUG] request skipped addon={addon_name!r} host={host!r}: host slot unavailable or cancelled")
             return []
@@ -3713,6 +3718,24 @@ def addon_owns_item_id(addon, item_id):
     return False
 
 
+def route_owner_own_id(route_id, season=None, episode=None):
+    """The id to ask the addon that owns `route_id` with: the card id itself,
+    or for an episode the matching id from the addon's own episode list
+    (CNCVerse: "cnc:<base64 of '...|1|1'>"). None when there is none."""
+    if not isinstance(route_id, str) or not route_id:
+        return None
+    if season is None or episode is None:
+        return route_id
+    meta = _route_owner_addon_meta(route_id, "series") or {}
+    for video in meta.get("videos") or []:
+        try:
+            if int(video.get("season")) == int(season) and int(video.get("episode") or video.get("number")) == int(episode):
+                return video.get("id") or None
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
 def _route_owner_addon_meta(route_id, media_type="movie"):
     """Metadata for `route_id` from the installed addon that declares its id
     prefix (e.g. CNCVerse's "cnc:"), or None.
@@ -5201,6 +5224,10 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
             if not isinstance(stream, dict):
                 accepted.append(stream)
                 continue
+            if stream.get("own_page"):
+                # Asked for by the owning addon's own episode id: this episode.
+                accepted.append(stream)
+                continue
             if (
                 not is_torrent_stream(stream)
                 and strict_stream_title_mismatch(stream, title) == MATCH_MISMATCH
@@ -6160,6 +6187,18 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                     queried_addon_urls.add(m_url)
                 else:
                     print(f"[STREAM DEBUG] direct ID not supported direct addon={addon.get('name')!r} id={imdb_id!r}")
+                # A card resolved to IMDb is asked by its IMDb id; the addon
+                # that owns the card also has streams under its own id
+                # (CNCVerse's MovieBox episodes are only there), so ask it
+                # with that id as well.
+                if target_custom_route and addon_owns_item_id(addon, target_custom_route) \
+                        and not addon_owns_item_id(addon, str(imdb_id)):
+                    own_id = route_owner_own_id(target_custom_route, season, episode)
+                    if own_id and own_id != imdb_id:
+                        print(f"[STREAM DEBUG] owner own ID accepted direct addon={addon.get('name')!r} id={own_id[:60]!r}")
+                        o_fut = executor.submit(fetch_from_addon, addon, own_id)
+                        future_to_addon[o_fut] = (addon, own_id)
+                        futures.add(o_fut)
 
             # 3. Nuvio plugin scrapers
             if initial_tmdb_id and plugin_scrapers:

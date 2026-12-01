@@ -162,5 +162,33 @@ class TestTrailingTitleTags(unittest.TestCase):
 
 
 
+class TestOwnerEpisodeStreams(unittest.TestCase):
+    """"Hai Taubba [Hindi] S1": once resolved to IMDb the addon was asked only
+    by tt id (nothing there); its streams live under its own episode ids, and
+    their files ("Hai.Taubba.1080p.Hindi...") name no episode."""
+
+    VIDEOS = [{"id": "cnc:EP11", "season": 1, "episode": 1}, {"id": "cnc:EP12", "season": 1, "episode": 2}]
+
+    def test_owner_own_id(self):
+        self.assertEqual(api.route_owner_own_id("cnc:CARD"), "cnc:CARD")
+        with patch.object(api, "_route_owner_addon_meta", return_value={"videos": self.VIDEOS}):
+            self.assertEqual(api.route_owner_own_id("cnc:CARD", 1, 2), "cnc:EP12")
+            self.assertIsNone(api.route_owner_own_id("cnc:CARD", 2, 1))
+
+    def test_trailing_season_marker_dropped(self):
+        from src.stream_matching import clean_media_title
+        self.assertEqual(clean_media_title("Hai Taubba [Hindi] S1")[0], "Hai Taubba")
+        self.assertEqual(clean_media_title("Hai Taubba (Season 1)")[0], "Hai Taubba")
+        self.assertEqual(clean_media_title("Open Season 2")[0], "Open Season 2")
+
+    def test_own_episode_streams_survive_parsing(self):
+        from src.stream_processing import process_raw_streams
+        raw = [{"url": f"https://cdn.example/hai.{q}.mp4", "is_http": True, "addon_name": "CNCVerse",
+                "behaviorHints": {"filename": f"Hai.Taubba.{q}.Hindi-MovieBoxIN.mp4"}}
+               for q in ("1080p", "720p", "480p")]
+        own = process_raw_streams([dict(s, own_page=True) for s in raw], season=1, episode=1, title="Hai Taubba")
+        self.assertEqual(len(own), 3)
+
+
 if __name__ == "__main__":
     unittest.main()

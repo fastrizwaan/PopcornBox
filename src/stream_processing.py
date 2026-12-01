@@ -593,7 +593,12 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
         }
 
         if season is not None and episode is not None:
-            ep_match = match_stream_to_episode(stream_entry, season, episode, ep_title, series_title=title)
+            # Streams the owning addon returned for its own episode id are that
+            # episode; their files often carry no SxxEyy ("Hai.Taubba.1080p...").
+            ep_match = (
+                MATCH_UNKNOWN if stream_entry.get("own_page")
+                else match_stream_to_episode(stream_entry, season, episode, ep_title, series_title=title)
+            )
             # Filter out streams that explicitly belong to a different episode or season!
             if ep_match == MATCH_MISMATCH:
                 seen_keys[dedup_key] = None
