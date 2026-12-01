@@ -1061,6 +1061,17 @@ button.stream-chip.active:hover,
 button.panel-round-btn:checked:hover {
   background: rgba(255, 255, 255, 0.26);
 }
+/* The expand toggle's arrow already says open or closed; checked, it keeps
+   its resting fill so it does not read as a second selected chip. */
+button.panel-round-btn.stream-expand-btn:checked {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: normal;
+}
+button.panel-round-btn.stream-expand-btn:checked:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
 button.stream-chip:disabled {
   color: rgba(255, 255, 255, 0.35);
 }
