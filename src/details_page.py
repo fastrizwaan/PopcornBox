@@ -495,7 +495,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         meta_detail_vbox.append(self.title_area)
 
         # Picked episode (shown instead of the series overview, as Stremio does)
-        self.ep_info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.ep_info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.ep_info_box.add_css_class("details-episode-info")
         self.ep_info_box.set_visible(False)
         self.ep_info_box.set_margin_top(0)
@@ -506,28 +506,34 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.ep_info_thumb.set_halign(Gtk.Align.START)
         self.ep_info_thumb.set_overflow(Gtk.Overflow.HIDDEN)
         self.ep_info_thumb.add_css_class("details-episode-thumb")
+        # Title and date above the still.
+        self.ep_info_title = Gtk.Label(label="")
+        self.ep_info_title.set_halign(Gtk.Align.START)
+        self.ep_info_title.set_xalign(0)
+        self.ep_info_title.set_wrap(True)
+        self.ep_info_title.set_lines(2)
+        self.ep_info_title.set_ellipsize(Pango.EllipsizeMode.END)
+        self.ep_info_title.add_css_class("details-episode-title")
+        self.ep_info_meta = Gtk.Label(label="")
+        self.ep_info_meta.set_halign(Gtk.Align.START)
+        self.ep_info_meta.add_css_class("details-meta")
+        ep_heading = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        ep_heading.append(self.ep_info_title)
+        ep_heading.append(self.ep_info_meta)
+        self.ep_info_box.append(ep_heading)
         # In a horizontal box the still keeps its own size; directly in the
         # vertical box it is measured at the full column width and grows.
         thumb_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         thumb_row.append(self.ep_info_thumb)
         self.ep_info_box.append(thumb_row)
-        self.ep_info_title = Gtk.Label(label="")
-        self.ep_info_title.set_halign(Gtk.Align.START)
-        self.ep_info_title.set_wrap(True)
-        self.ep_info_title.add_css_class("details-episode-title")
-        self.ep_info_box.append(self.ep_info_title)
-        self.ep_info_meta = Gtk.Label(label="")
-        self.ep_info_meta.set_halign(Gtk.Align.START)
-        self.ep_info_meta.add_css_class("details-meta")
-        self.ep_info_box.append(self.ep_info_meta)
         self.ep_info_overview = Gtk.Label(label="")
         self.ep_info_overview.set_halign(Gtk.Align.START)
         self.ep_info_overview.set_xalign(0)
         self.ep_info_overview.set_wrap(True)
         self.ep_info_overview.set_max_width_chars(80)
-        # Two lines keep the buttons on the first screen without scrolling;
-        # the full synopsis is in the tooltip.
-        self.ep_info_overview.set_lines(2)
+        # Six lines still keep the buttons on the first screen; anything
+        # longer is in the tooltip.
+        self.ep_info_overview.set_lines(6)
         self.ep_info_overview.set_ellipsize(Pango.EllipsizeMode.END)
         self.ep_info_overview.add_css_class("details-synopsis")
         self.ep_info_box.append(self.ep_info_overview)
@@ -1754,6 +1760,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         from datetime import datetime
         title = ep.get("title") or ep.get("name") or _("Episode {n}").format(n=ep.get("episode", ""))
         self.ep_info_title.set_text(title)
+        self.ep_info_title.set_tooltip_text(title)
         parts = []
         released = str(ep.get("released") or ep.get("air_date") or ep.get("firstAired") or "").split("T")[0]
         if released:

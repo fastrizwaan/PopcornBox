@@ -845,17 +845,12 @@ progressbar.loading-line > trough > progress {
   color: rgba(255, 255, 255, 0.80);
   font-weight: 500;
 }
-/* Same size and line height as the Home banner's largest synopsis. */
+/* Same size and line height as the Home banner's synopsis; used for both
+   the series and the episode overview. */
 .details-synopsis {
   color: rgba(255, 255, 255, 0.88);
   font-size: 17.5px;
-  line-height: 1.45;
-}
-/* The picked episode's overview keeps its smaller size: it is held to two
-   lines so the buttons stay on the first screen. */
-.details-episode-info .details-synopsis {
-  font-size: 15px;
-  line-height: inherit;
+  line-height: 1.4;
 }
 
 /* IMDb / TMDB rating badges */
@@ -1544,8 +1539,8 @@ button.home-hero-rating-link {
 /* A blank line's worth of air above the synopsis and the buttons, and an
    open line height so the synopsis reads as a paragraph, not a block. */
 .home-hero-overview {
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: 17.5px;
+  line-height: 1.4;
   margin-top: 10px;
   color: rgba(255, 255, 255, 0.82);
 }
@@ -1559,7 +1554,7 @@ button.home-hero-rating-link {
 .home-hero.size-l .home-hero-rating-value { font-size: 16px; }
 .home-hero.size-l .home-hero-cert-text { font-size: 13px; }
 .home-hero.size-l .home-hero-rating-src { font-size: 12px; }
-.home-hero.size-l .home-hero-overview { font-size: 16px; margin-top: 12px; }
+.home-hero.size-l .home-hero-overview { margin-top: 12px; }
 .home-hero.size-l .home-hero-buttons { margin-top: 14px; }
 .home-hero.size-xl .home-hero-info { margin: 0 0 36px 56px; }
 .home-hero.size-xl .home-hero-title { font-size: 46px; }
@@ -1567,7 +1562,7 @@ button.home-hero-rating-link {
 .home-hero.size-xl .home-hero-rating-value { font-size: 18px; }
 .home-hero.size-xl .home-hero-cert-text { font-size: 14px; padding: 1px 8px; }
 .home-hero.size-xl .home-hero-rating-src { font-size: 13px; padding: 1px 5px; }
-.home-hero.size-xl .home-hero-overview { font-size: 17.5px; margin-top: 14px; }
+.home-hero.size-xl .home-hero-overview { margin-top: 14px; }
 .home-hero.size-xl .home-hero-buttons { margin-top: 16px; }
 .home-hero.size-xl button.home-hero-play,
 .home-hero.size-xl button.home-hero-details { font-size: 16px; padding: 10px 24px; }
