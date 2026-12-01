@@ -1,0 +1,106 @@
+"""Cards from addons with opaque ids (CNCVerse "cnc:...") keep their own film.
+
+'#Cult' (Telugu) and 'Cult' (Kannada) both matched 'Cult', and TMDb's order
+picked the Telugu one; five different 'My Lucky Star' films all became the
+2013 Chinese one because the year lived only in the addon's own metadata.
+"""
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from src import api, database, tmdb_helper
+
+CULT_RESULTS = [
+    {"id": 1637705, "title": "#Cult", "original_title": "#కల్ట్", "original_language": "te", "release_date": "2026-10-30"},
+    {"id": 393345, "title": "Cult of Chucky", "original_language": "en", "release_date": "2017-10-12"},
+    {"id": 1622354, "title": "Cult", "original_title": "ಕಲ್ಟ್", "original_language": "kn", "release_date": "2026-01-25"},
+]
+
+
+class TestTitleLanguageHints(unittest.TestCase):
+    def test_release_name_languages(self):
+        self.assertEqual(tmdb_helper._title_language_hints("Cult (2026) Dual Audio [Hindi + Kannada] WeB-DL"), {"hi", "kn"})
+        self.assertIn("cn", tmdb_helper._title_language_hints("My Lucky Stars (1985) [Hindi + Chinese]"))
+        self.assertEqual(tmdb_helper._title_language_hints("Cult"), set())
+
+    def test_two_letter_words_are_not_codes(self):
+        self.assertEqual(tmdb_helper._title_language_hints("It Is In Me"), set())
+
+
+class TestExactTitleRanking(unittest.TestCase):
+    def _exact(self):
+        return [r for r in CULT_RESULTS if r["id"] != 393345]
+
+    def test_literal_spelling_beats_punctuation_only_match(self):
+        ranked = tmdb_helper._rank_exact_title_results(self._exact(), "Cult", set())
+        self.assertEqual(ranked[0]["id"], 1622354)
+
+    def test_listed_language_wins(self):
+        ranked = tmdb_helper._rank_exact_title_results(self._exact(), "Cult", {"hi", "kn"})
+        self.assertEqual(ranked[0]["id"], 1622354)
+        # A Hindi dub of the Telugu film names Telugu: language beats spelling.
+        ranked = tmdb_helper._rank_exact_title_results(self._exact(), "Cult", {"hi", "te"})
+        self.assertEqual(ranked[0]["id"], 1637705)
+
+    def test_resolve_picks_kannada_cult(self):
+        with patch.object(tmdb_helper, "get_tmdb_api_key", return_value="k"), \
+             patch.object(tmdb_helper, "_get_cached_request", return_value={"results": CULT_RESULTS}):
+            # The route branch passes the cleaned name ("Cult"), as here.
+            self.assertEqual(tmdb_helper.resolve_to_tmdb_id(None, "movie", title="Cult"), "1622354")
+
+
+class TestRouteOwnerAddonMeta(unittest.TestCase):
+    ADDON = {
+        "id": "com.cncverse.test", "name": "CNCVerse", "enabled": True,
+        "manifest_url": "https://cnc.example/u/x/manifest.json",
+        "resources": ["catalog", "meta", "stream"], "types": ["movie", "series", "other"],
+        "idPrefixes": ["cnc:", "tt", "tmdb:"], "catalogs": [],
+    }
+    MLS_2024 = {"id": "cnc:MLS2024", "name": "My Lucky Star", "releaseInfo": "2024",
+                "description": "A romantic drama set against the backdrop of power.",
+                "poster": "https://pbcdn.example/p.jpg"}
+
+    def setUp(self):
+        self.temp_dir = tempfile.mkdtemp()
+        self.patch_db = patch.object(database, "DB_FILE", Path(self.temp_dir) / "data.json")
+        self.patch_db.start()
+        database._json_cache = None
+        database._json_cache_valid = False
+        database._ensure_db()
+        database.add_addon(dict(self.ADDON), sync_to_remote=False)
+
+    def tearDown(self):
+        self.patch_db.stop()
+        database.reset_json_cache()
+        shutil.rmtree(self.temp_dir, ignore_errors=True)
+
+    def test_owner_meta_found_by_prefix_only(self):
+        with patch.object(api, "_get_cached_request", return_value={"meta": self.MLS_2024}) as get:
+            self.assertEqual(api._route_owner_addon_meta("cnc:MLS2024", "other")["releaseInfo"], "2024")
+            self.assertIn("/meta/other/cnc:MLS2024.json", get.call_args[0][0])
+            # Scraper-plugin routes ("vegamovies:https://...") are not addon ids.
+            self.assertIsNone(api._route_owner_addon_meta("vegamovies:https://v.example/x", "movie"))
+
+    def test_addon_year_used_and_addon_details_kept_without_tmdb_match(self):
+        seen_years = []
+
+        def no_tmdb_match(item_id, media_type="movie", title=None, poster=None, year=None):
+            seen_years.append(year)
+            return None
+
+        with patch.object(api, "_get_cached_request", return_value={"meta": self.MLS_2024}), \
+             patch.object(api.tmdb_helper, "fetch_tmdb_standalone_metadata", side_effect=no_tmdb_match), \
+             patch.object(api, "_save_and_return_meta", side_effect=lambda res, *a, **k: res):
+            meta = api.fetch_movie_details("cnc:MLS2024", media_type="other", title="My Lucky Star", use_cache=False)
+        self.assertIn("2024", seen_years)  # TMDb asked for the 2024 film only
+        self.assertEqual(meta["title"], "My Lucky Star")
+        self.assertEqual(meta["year"], "2024")
+        self.assertTrue(meta["description"].startswith("A romantic drama"))
+        self.assertEqual(meta["poster"], "https://pbcdn.example/p.jpg")
+
+
+
+if __name__ == "__main__":
+    unittest.main()

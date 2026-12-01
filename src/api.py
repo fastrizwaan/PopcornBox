@@ -3558,7 +3558,8 @@ def _save_and_return_meta(res, imdb_id, media_type="movie", title=None, poster=N
                 try:
                     c_type = "tv" if media_type in ["series", "anime", "tv"] else "movie"
                     from .tmdb_helper import resolve_to_tmdb_id, get_tmdb_api_key
-                    t_id = resolve_to_tmdb_id(imdb_id, media_type=media_type, title=effective_title)
+                    t_id = resolve_to_tmdb_id(imdb_id, media_type=media_type, title=effective_title,
+                                              year=expected_year or res.get("year") or None)
                     if t_id:
                         api_key = get_tmdb_api_key()
                         if api_key:
@@ -3691,6 +3692,64 @@ def _save_and_return_meta(res, imdb_id, media_type="movie", title=None, poster=N
     return res
 
 
+# Id schemes many addons share: an addon listing one of these does not own
+# the title behind it.
+_SHARED_ID_PREFIXES = ("tt", "imdb", "tmdb", "tvdb", "kitsu", "mal", "anilist", "anidb", "tvmaze", "trakt")
+
+
+def addon_owns_item_id(addon, item_id):
+    """True when `item_id` uses an id prefix only this addon issues (e.g.
+    CNCVerse's "cnc:"). Its streams for that id are the opened card's own,
+    whatever the host calls the files."""
+    if not isinstance(addon, dict) or not isinstance(item_id, str):
+        return False
+    for prefix in addon.get("idPrefixes") or []:
+        if not isinstance(prefix, str) or len(prefix) < 3:
+            continue
+        if prefix.rstrip(":").casefold() in _SHARED_ID_PREFIXES:
+            continue
+        if item_id.startswith(prefix):
+            return True
+    return False
+
+
+def _route_owner_addon_meta(route_id, media_type="movie"):
+    """Metadata for `route_id` from the installed addon that declares its id
+    prefix (e.g. CNCVerse's "cnc:"), or None.
+
+    Ids with a colon are handled as scraper-plugin routes, which only know the
+    catalog card's name. A Stremio addon behind such an id has its own meta
+    with the year, so same-named films ("My Lucky Star": 2003, 2007, 2023,
+    2024) are not all matched to whichever one TMDb lists first.
+    """
+    from . import database
+    rid = str(route_id or "")
+    for addon in database.get_addons():
+        if not addon.get("enabled", True):
+            continue
+        if not addon_owns_item_id(addon, rid):
+            continue
+        if not has_meta_resource(addon, item_id=rid):
+            continue
+        m_url = addon.get("manifest_url", "")
+        if not m_url or m_url.startswith("builtin:"):
+            continue
+        base_url = m_url.rsplit("manifest.json", 1)[0] if "manifest.json" in m_url else m_url
+        if not base_url.endswith("/"):
+            base_url += "/"
+        types = [media_type] + [t for t in (addon.get("types") or []) if t != media_type]
+        for m_type in types[:4]:
+            meta_url = f"{base_url}meta/{m_type}/{urllib.parse.quote(rid, safe=':')}.json"
+            try:
+                data = _get_cached_request(meta_url, max_age_hours=METADATA_CACHE_HOURS, timeout=4.0)
+            except Exception:
+                data = None
+            meta = (data or {}).get("meta") if isinstance(data, dict) else None
+            if isinstance(meta, dict) and meta.get("name"):
+                return meta
+    return None
+
+
 def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True, poster=None, prefer_tmdb=False, expected_year=None):
     if isinstance(imdb_id, list):
         if not imdb_id: return {}
@@ -3724,7 +3783,11 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             media_type = "series"
 
         clean_name, extracted_year = clean_media_title(raw_catalog_title)
-        year_text_match = re.search(r"\b((?:18|19|20)\d{2})\b", str(expected_year or extracted_year or ""))
+        owner_meta = None
+        if not (expected_year or extracted_year):
+            owner_meta = _route_owner_addon_meta(route_id, media_type)
+        owner_year = (owner_meta or {}).get("year") or (owner_meta or {}).get("releaseInfo")
+        year_text_match = re.search(r"\b((?:18|19|20)\d{2})\b", str(expected_year or extracted_year or owner_year or ""))
         year_text = year_text_match.group(1) if year_text_match else None
         release_title = clean_name or raw_catalog_title
 
@@ -3787,6 +3850,36 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
 
         # Standalone fallback metadata so movie details page always renders cleanly
         fallback_title = clean_name or raw_catalog_title or "Media Item"
+        if owner_meta:
+            # No TMDb match for this title and year: show the addon's own
+            # details rather than another film's.
+            owner_poster = owner_meta.get("poster") or poster or ""
+            owner_genres = [g for g in (owner_meta.get("genres") or owner_meta.get("genre") or []) if isinstance(g, str)]
+            owner_res = {
+                "id": route_id,
+                "title": clean_media_title(owner_meta.get("name") or "")[0] or fallback_title,
+                "year": str(year_text or ""),
+                "medium_cover_image": owner_poster,
+                "poster": owner_poster,
+                "background": owner_meta.get("background") or owner_poster,
+                "description": (owner_meta.get("description") or "").strip() or raw_catalog_title or "No synopsis available.",
+                "runtime": owner_meta.get("runtime") or "",
+                "genre": ", ".join(owner_genres),
+                "genres": owner_genres,
+                "imdbRating": owner_meta.get("imdbRating") or "",
+                "cast": owner_meta.get("cast") or [],
+                "trailer": None,
+                "type": media_type,
+                "is_custom_plugin": True,
+                "catalog_title": raw_catalog_title,
+                "original_title": raw_catalog_title,
+                "videos": owner_meta.get("videos") if media_type in ("series", "anime", "tv") and owner_meta.get("videos") else [],
+            }
+            if is_valid_meta(owner_res):
+                return _save_and_return_meta(
+                    owner_res, route_id, media_type, title=owner_res["title"],
+                    poster=owner_poster, expected_year=year_text,
+                )
         fallback_meta = {
             "id": route_id,
             "title": fallback_title,

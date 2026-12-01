@@ -275,7 +275,9 @@ def enrich_metadata_with_language_and_genres(res, imdb_id, media_type="movie", t
     item_title = res.get("title") or title
     try:
         from . import tmdb_helper
-        lang_info = tmdb_helper.fetch_title_language_and_genres(item_id, media_type, item_title)
+        # The year keeps same-named films apart ("My Lucky Star" is five films).
+        lang_info = tmdb_helper.fetch_title_language_and_genres(
+            item_id, media_type, item_title, year=res.get("year") or None)
         if lang_info:
             if lang_info.get("adult"):
                 res["adult"] = True
