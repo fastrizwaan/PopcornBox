@@ -269,6 +269,7 @@ class TestRuntimeDefectFixes(unittest.TestCase):
 
         row = SimpleNamespace(
             info_hash="c" * 40,
+            is_http=False,
             on_destroy=MagicMock(),
             get_parent=MagicMock(return_value=None),
         )
