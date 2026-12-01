@@ -153,7 +153,9 @@ def _wrap_horizontal_carousel(scrolled_window):
     right_btn.add_css_class("carousel-nav-btn")
     right_btn.set_halign(Gtk.Align.END)
     right_btn.set_valign(Gtk.Align.CENTER)
-    right_btn.set_margin_end(6)
+    # Clears the page's vertical overlay scrollbar, which floats over the
+    # rows' right edge (about 14 px wide while hovered).
+    right_btn.set_margin_end(18)
     right_btn.set_tooltip_text("Scroll Right")
     right_btn.set_visible(False)
 
