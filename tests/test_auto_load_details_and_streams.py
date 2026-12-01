@@ -209,6 +209,37 @@ class TestAutoLoadDetailsAndStreams(unittest.TestCase):
         finally:
             release.set()
 
+    def test_play_before_episode_list_waits_and_then_plays(self):
+        """Play on a series before its episodes load must not abort the page.
+
+        Aborting stopped the episode list from loading, so nothing could be
+        played and the player sat on an empty loading screen.
+        """
+        from src.window import MovieDetailsPage
+
+        movie_stub = {"id": "tt0903747", "title": "Breaking Bad", "type": "series"}
+        with patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+        self.assertIsNone(page.selected_season)
+        abort_event = page.page_abort_event
+
+        with patch("src.window.MovieDetailsPage.fetch_torrents_async") as fetch_streams:
+            page.on_watch_clicked(None)
+            fetch_streams.assert_not_called()
+        self.assertTrue(page._play_when_episode_ready)
+        self.assertFalse(abort_event.is_set())
+        self.assertFalse(page.continue_btn.get_sensitive())
+
+        # The episode list arrives and selects S1E1.
+        page.selected_season, page.selected_episode = 1, 1
+        with patch.object(page, "_is_current_details_page", return_value=True), \
+             patch("src.details_streams.GLib.idle_add") as idle_add:
+            page._play_pending_episode()
+        idle_add.assert_called_once_with(page.on_watch_clicked, None)
+        self.assertFalse(page._play_when_episode_ready)
+        self.assertTrue(page.continue_btn.get_sensitive())
+
     def test_other_title_id_still_starts_a_new_lookup(self):
         """Only aliases of the page's own title share the running lookup."""
         from src.window import MovieDetailsPage

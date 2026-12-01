@@ -2928,6 +2928,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                     on_season_changed(self.season_dropdown)
                 finally:
                     self._building_series_dropdowns = False
+                # Play was clicked before the list existed: play now.
+                self._play_pending_episode()
         elif self.media_type in ["series", "anime", "tv"] and not self.is_channel:
             self.sidebar_stack.set_visible_child_name("episodes")
             self.update_sidebar_visibility()
