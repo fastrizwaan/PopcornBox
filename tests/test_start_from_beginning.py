@@ -72,11 +72,14 @@ class TestStartFromBeginning(unittest.TestCase):
         page.movie_details = {"imdb_id": "tt1"}
         page.selected_video = None
         page._playback_ids = MovieDetailsPage._playback_ids.__get__(page, MovieDetailsPage)
+        page._on_continue_clicked = MovieDetailsPage._on_continue_clicked.__get__(page, MovieDetailsPage)
         MovieDetailsPage._on_restart_clicked(page, None)
         req = page.window._start_from_beginning
         self.assertEqual(set(req["ids"]), {"tmdb:9", "tt1", "slug:x"})
         self.assertEqual((req["season"], req["episode"]), (1, 3))
         page.on_watch_clicked.assert_called_once()
+        # From 0:00 on the same link Continue would use.
+        self.assertEqual(page._play_mode, "remembered")
 
 
 if __name__ == "__main__":

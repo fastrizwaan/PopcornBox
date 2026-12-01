@@ -360,6 +360,7 @@ class DetailsStreamsMixin:
 
             mid_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             mid_vbox.set_hexpand(True)
+            mid_vbox.set_valign(Gtk.Align.CENTER)
 
             raw_title = t.get("stream_title", "").strip() or t.get("filename", "") or t.get("title", "")
             ping_status = t.get("ping_status")
@@ -439,17 +440,21 @@ class DetailsStreamsMixin:
 
             def make_row_click_cb(stream_item, curr_row_box):
                 def on_pressed(gesture, n_press, x, y):
+                    # The row's own Play / Download buttons act on their own.
+                    picked = curr_row_box.pick(x, y, Gtk.PickFlags.DEFAULT)
+                    if picked is not None and (isinstance(picked, Gtk.Button)
+                                               or picked.get_ancestor(Gtk.Button) is not None):
+                        return
+                    if n_press == 1 and curr_row_box.has_css_class("selected"):
+                        # Clicking the picked stream again unpicks it: Play
+                        # goes back to the remembered link or the best-ranked one.
+                        self._unselect_stream_rows()
+                        return
                     self._user_explicitly_selected_stream = True
                     self.selected_torrent = stream_item
                     self.remembered_working_stream = stream_item
                     if not curr_row_box.has_css_class("selected"):
-                        child = self.streams_list_box.get_first_child()
-                        while child:
-                            child.remove_css_class("selected")
-                            if hasattr(child, '_actions_vbox'):
-                                child._actions_vbox.set_visible(False)
-                            child = child.get_next_sibling()
-
+                        self._clear_stream_row_highlight()
                         curr_row_box.add_css_class("selected")
                         if hasattr(curr_row_box, '_actions_vbox'):
                             curr_row_box._actions_vbox.set_visible(True)
@@ -477,6 +482,46 @@ class DetailsStreamsMixin:
             return False
 
         _append_stream_slice(0)
+
+    def _remembered_stream_to_continue(self, t_list, raw_t_list):
+        """The remembered (last working) link for Continue: its fresh copy from
+        the stream list when it is there, else the saved one unless its URL
+        has expired. None when there is nothing usable to continue with."""
+        rem = getattr(self, "remembered_working_stream", None)
+        if not isinstance(rem, dict):
+            return None
+        for streams in (t_list or [], raw_t_list or []):
+            match = next((t for t in streams if _streams_match(t, rem)), None)
+            if match:
+                return match
+        url = rem.get("url") or rem.get("magnet")
+        if not url:
+            return None
+        from . import api
+        saved = rem.get("saved_at") or rem.get("created_at") or rem.get("timestamp")
+        if api.is_provider_in_cooldown(url) or api.is_stream_url_expired(url, buffer_seconds=30, saved_at=saved):
+            return None
+        return rem
+
+    def _clear_stream_row_highlight(self):
+        child = self.streams_list_box.get_first_child()
+        while child:
+            child.remove_css_class("selected")
+            if hasattr(child, '_actions_vbox'):
+                child._actions_vbox.set_visible(False)
+            child = child.get_next_sibling()
+
+    def _unselect_stream_rows(self):
+        """Drop the user's stream pick; the remembered link counts again."""
+        self._clear_stream_row_highlight()
+        self._user_explicitly_selected_stream = False
+        self.selected_torrent = None
+        from . import database
+        ids = self._playback_ids() if hasattr(self, "_playback_ids") else []
+        is_series = self.media_type in ["series", "anime", "tv"] and not self.is_channel
+        season = getattr(self, "selected_season", None) if is_series else None
+        episode = getattr(self, "selected_episode", None) if is_series else None
+        self.remembered_working_stream = database.get_working_stream(ids, season, episode) if ids else None
 
     def _fallback_to_all_providers(self):
         """Replace a provider filter that yields no streams with All Providers."""
@@ -1423,7 +1468,9 @@ class DetailsStreamsMixin:
             # A remembered stream in a lower resolution than the user's first
             # choice is not played before the stream list is in: a 1080p one
             # may be there. A stream the user picked by hand is always ready.
+            # Continue plays the remembered link whatever its quality.
             if (ready_st is not None and not getattr(self, '_user_explicitly_selected_stream', False)
+                    and getattr(self, "_play_mode", None) != "remembered"
                     and not is_first_choice_quality(ready_st)):
                 ready_st = None
         # If streams have not populated yet and no stream is ready, wait for streams to populate and auto-play
@@ -1507,9 +1554,16 @@ class DetailsStreamsMixin:
                     self.selected_torrent = None
 
         is_all_providers = (source_idx == 0 and sel_prov_name == "All Providers")
+        remembered_pick = (
+            self._remembered_stream_to_continue(t_list, raw_t_list)
+            if not user_explicit and getattr(self, "_play_mode", None) == "remembered" else None
+        )
 
         if user_explicit and getattr(self, 'selected_torrent', None):
             self.remembered_working_stream = self.selected_torrent
+        elif remembered_pick:
+            # Continue: the link that last played, not a re-ranked pick.
+            self.selected_torrent = remembered_pick
         elif is_all_providers and not user_explicit:
             pref_prov = getattr(self, 'preferred_direct_provider', None)
             rem_st = getattr(self, 'remembered_working_stream', None)
@@ -1649,6 +1703,7 @@ class DetailsStreamsMixin:
             return
 
         playback_trace("stream chosen", str(self.selected_torrent.get("title") or self.selected_torrent.get("name") or "")[:80])
+        self._play_mode = None
 
         # Remember the stream and playback preferences without making the Play
         # click wait for several fsync-backed JSON database writes.
