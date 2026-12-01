@@ -806,6 +806,9 @@ class PlaybackMixin:
         except Exception:
             pass
 
+        # Per-file options for this stream's loadfile; mpv drops them when the
+        # file ends, so nothing leaks into the next file.
+        live_file_opts = {}
         if is_web_media_url:
             # Let MPV's ytdl_hook.lua handle raw web video URLs (YouTube, Dailymotion, Twitch)
             if is_trailer:
@@ -863,6 +866,18 @@ class PlaybackMixin:
                     # VOD buffering gate so a live channel starts immediately.
                     self.mpv["cache-pause-wait"] = 1.0
                     self.mpv["cache-pause-initial"] = "no"
+                    # Timeshift buffer: keep downloading for as long as the
+                    # user pauses, and keep what was watched for seeking back.
+                    # A live playlist lists only its last few segments; once
+                    # the cache stopped reading, the ones it needed next
+                    # expired, FFmpeg skipped ahead and playback jumped 5-10 s
+                    # at that gap. Packets go to an unlinked temp file, not RAM.
+                    live_file_opts = {
+                        "cache-on-disk": "yes",
+                        "demuxer-readahead-secs": "36000",
+                        "demuxer-max-bytes": "1GiB",
+                        "demuxer-max-back-bytes": "1GiB",
+                    }
                 else:
                     # Marginal hosts underrun mpv's default 1 s resume
                     # threshold constantly, causing stop/start buffering. A
@@ -1049,7 +1064,7 @@ class PlaybackMixin:
                     reloaded = True
                     self._arm_track_plan(playback_url)
                     try:
-                        self.mpv.loadfile(playback_url, "replace")
+                        self.mpv.loadfile(playback_url, "replace", **live_file_opts)
                     except Exception as e:
                         logger.warning(f"Error loading HLS proxy stream: {e}")
                 else:
@@ -1098,11 +1113,11 @@ class PlaybackMixin:
                         self._arm_track_plan(target_url)
                         if pos > 5.0:
                             try:
-                                self.mpv.command("loadfile", target_url, "replace", -1, f"start={pos:.2f}")
+                                self.mpv.loadfile(target_url, "replace", start=f"{pos:.2f}", **live_file_opts)
                             except Exception:
-                                self.mpv.loadfile(target_url, "replace")
+                                self.mpv.loadfile(target_url, "replace", **live_file_opts)
                         else:
-                            self.mpv.loadfile(target_url, "replace")
+                            self.mpv.loadfile(target_url, "replace", **live_file_opts)
 
                 if self._extracted_hls_subtitles:
                     self._apply_extracted_hls_subtitles(self._extracted_hls_subtitles)
@@ -1113,7 +1128,7 @@ class PlaybackMixin:
                 self._seek_after_loaded = None
                 playback_trace("loadfile issue (hls fast start)", str(url)[:100])
                 self._arm_track_plan(url)
-                self.mpv.loadfile(url, "replace")
+                self.mpv.loadfile(url, "replace", **live_file_opts)
             playback_trace("hls prepare start", str(url)[:100])
             hls_proxy.prepare_hls_stream_async(
                 url,
