@@ -559,7 +559,8 @@ class NavigationMixin:
             
             flowbox = Gtk.FlowBox(
                 max_children_per_line=20, min_children_per_line=2, 
-                selection_mode=Gtk.SelectionMode.NONE, halign=Gtk.Align.START,
+                # Centred like the See All grid (content_flowbox).
+                selection_mode=Gtk.SelectionMode.NONE, halign=Gtk.Align.CENTER,
                 valign=Gtk.Align.START,
                 row_spacing=12, column_spacing=10
             )
