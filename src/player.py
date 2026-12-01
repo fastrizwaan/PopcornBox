@@ -435,14 +435,16 @@ def _torrent_dirs():
     return [d for d in (DOWNLOAD_BASE,) if d and os.path.isdir(d)]
 
 
-def plan_torrent_pruning(entries, now, keep_days, free_bytes, min_free_bytes):
+def plan_torrent_pruning(entries, now, keep_days, max_total_bytes, free_bytes=0, min_free_bytes=0):
     """Which kept torrents to delete.
 
     ``entries``: dicts with ``hash``, ``time`` (when it finished, else was
     added) and ``size`` in bytes. Torrents older than ``keep_days`` go (0
-    keeps them forever); then, while free space is under ``min_free_bytes``
-    (0: no limit), the oldest of the rest go until there is enough.
-    Returns the hashes to delete, oldest first.
+    keeps them forever); then, while the rest together use more than
+    ``max_total_bytes`` (0: no limit) or the drive has less than
+    ``min_free_bytes`` free (0: no floor), the oldest go. The newest is
+    always kept, so a download larger than the limit on its own survives
+    until a newer one replaces it. Returns the hashes to delete, oldest first.
     """
     doomed = []
     rest = sorted(entries, key=lambda e: e["time"])
@@ -450,14 +452,37 @@ def plan_torrent_pruning(entries, now, keep_days, free_bytes, min_free_bytes):
         cutoff = now - keep_days * 86400
         doomed = [e for e in rest if e["time"] <= cutoff]
         rest = [e for e in rest if e["time"] > cutoff]
-    if min_free_bytes > 0:
-        free = free_bytes + sum(e["size"] for e in doomed)
-        for e in rest:
-            if free >= min_free_bytes:
-                break
-            doomed.append(e)
-            free += e["size"]
+    total = sum(e["size"] for e in rest)
+    free = free_bytes + sum(e["size"] for e in doomed)
+    for e in rest[:-1]:
+        over_limit = max_total_bytes > 0 and total > max_total_bytes
+        low_disk = min_free_bytes > 0 and free < min_free_bytes
+        if not (over_limit or low_disk):
+            break
+        doomed.append(e)
+        total -= e["size"]
+        free += e["size"]
     return [e["hash"] for e in doomed]
+
+
+def storage_limit_bytes(folders):
+    """The Preferences > Downloads storage limit in bytes (0: no limit).
+    A percentage is of the smallest drive among ``folders``."""
+    from . import app_prefs
+    mode = app_prefs.get("torrent_storage_limit")
+    if mode == app_prefs.STORAGE_LIMIT_SIZE:
+        return int(app_prefs.get("torrent_storage_limit_gb")) * 1024 ** 3
+    if mode != app_prefs.STORAGE_LIMIT_PERCENT:
+        return 0
+    totals = []
+    for folder in folders:
+        try:
+            totals.append(shutil.disk_usage(folder).total)
+        except OSError:
+            pass
+    if not totals:
+        return 0
+    return int(min(totals) * int(app_prefs.get("torrent_storage_limit_percent")) / 100)
 
 
 def _dir_size(path):
@@ -484,10 +509,11 @@ def prune_kept_downloads(exclude=()):
         pass
     try:
         keep_days = int(app_prefs.get("torrent_keep_days"))
-        min_free = int(app_prefs.get("torrent_min_free_gb")) * 1024 ** 3
+        limited = app_prefs.get("torrent_storage_limit") != app_prefs.STORAGE_LIMIT_OFF
+        min_free = int(app_prefs.get("torrent_keep_free_gb")) * 1024 ** 3
     except Exception:
         return []
-    if keep_days <= 0 and min_free <= 0:
+    if keep_days <= 0 and not limited and min_free <= 0:
         return []
     with _engines_lock:
         busy = set(_engines) | set(exclude)
@@ -527,17 +553,23 @@ def prune_kept_downloads(exclude=()):
         entries.append({"hash": h, "time": float(stamp), "size": size})
     if not entries:
         return []
-    # Free space where the downloads actually are (torrent folders and
-    # stream files can sit on different disks); the tightest one counts.
+    # Torrent folders and stream files can sit on different drives; a
+    # percentage limit uses the smallest of them.
+    folders = [*{os.path.dirname(p) for ps in paths.values() for p in ps},
+               *{os.path.dirname(p) for p, _t in http_files.values()}]
+    try:
+        max_total = storage_limit_bytes(folders) if limited else 0
+    except Exception:
+        max_total = 0
+    # Free space where the downloads are; the tightest drive counts.
     frees = []
-    for folder in [*{os.path.dirname(p) for ps in paths.values() for p in ps},
-                   *{os.path.dirname(p) for p, _t in http_files.values()}]:
+    for folder in folders:
         try:
             frees.append(shutil.disk_usage(folder).free)
         except OSError:
             pass
     free = min(frees) if frees else min_free
-    doomed = plan_torrent_pruning(entries, time.time(), keep_days, free, min_free)
+    doomed = plan_torrent_pruning(entries, time.time(), keep_days, max_total, free, min_free)
     for h in dict.fromkeys(doomed):
         if h in http_files:
             from . import http_downloader
@@ -549,7 +581,7 @@ def prune_kept_downloads(exclude=()):
                 database.remove_download(h)
             except Exception:
                 pass
-        logging.getLogger(__name__).info("Deleted kept download %s (age or low disk space)", h)
+        logging.getLogger(__name__).info("Deleted kept download %s (age, storage limit or low disk space)", h)
     return list(dict.fromkeys(doomed))
 
 

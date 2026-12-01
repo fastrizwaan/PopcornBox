@@ -84,6 +84,15 @@ def order_for_deep_resume(queue, start):
     return [s for s in queue if s not in slow] + slow
 
 
+def _subtitles_enabled():
+    """Preferences > Subtitles > Show Subtitles (on by default)."""
+    try:
+        from . import app_prefs
+        return bool(app_prefs.get("subtitles_enabled"))
+    except Exception:
+        return True
+
+
 class TracksMixin:
     """Audio and subtitle tracks: remembered preferences, external subtitle files, subtitle delay and audio-track switching."""
 
@@ -209,6 +218,10 @@ class TracksMixin:
             item["sub_is_external"] = pref.get("is_external", False)
 
     def _get_saved_subtitle_preference(self, item=None):
+        if not _subtitles_enabled():
+            # Preferences > Subtitles > Show Subtitles is off: every video
+            # starts without subtitles, and none are downloaded.
+            return {"track_id": 0, "sub_visibility": "no", "disabled": True}
         item = item if isinstance(item, dict) else getattr(self, "_current_playing_item", None)
         if isinstance(item, dict) and (item.get("sub_track_lang") or item.get("sub_track_title") or item.get("sub_disabled") or item.get("sub_visibility")):
             return {
@@ -269,7 +282,11 @@ class TracksMixin:
             cur_sid = getattr(self.mpv, "sid", None)
             sub_vis = getattr(self.mpv, "sub_visibility", None)
             if sub_tracks and cur_sid is not False and cur_sid is not None:
-                if cur_sid == "no" or sub_vis == "no":
+                if (cur_sid == "no" or sub_vis == "no") and not _subtitles_enabled():
+                    # Off because of the global switch, not a choice for this
+                    # title: turning the switch back on restores subtitles.
+                    pass
+                elif cur_sid == "no" or sub_vis == "no":
                     item["sub_track_id"] = 0
                     item["sub_visibility"] = "no"
                     item["sub_disabled"] = True

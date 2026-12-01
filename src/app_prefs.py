@@ -21,6 +21,10 @@ EXIT_CLEANUP_DELETE_ALL = "delete_all"
 EXIT_CLEANUP_KEEP_COMPLETED = "keep_completed"
 EXIT_CLEANUP_KEEP_ALL = "keep_all"
 
+STORAGE_LIMIT_PERCENT = "percent"
+STORAGE_LIMIT_SIZE = "size"
+STORAGE_LIMIT_OFF = "off"
+
 
 @dataclass(frozen=True)
 class Pref:
@@ -90,6 +94,10 @@ _p("resume_min_position_seconds", "int", 10, "playback",
    minimum=0, maximum=600, step=5)
 
 # --- Subtitles ---------------------------------------------------------------
+_p("subtitles_enabled", "bool", True, "subtitles",
+   _("Show Subtitles"),
+   _("Turn subtitles on when a video starts: the video's own track (SDH too) or a downloaded one. "
+     "When off, videos start without subtitles; you can still pick one from the player menu"))
 _p("subtitles_auto_download", "bool", True, "subtitles",
    _("Download Subtitles Automatically"),
    _("Fetch subtitles in your preferred languages from subtitle addons when playback starts"))
@@ -116,10 +124,26 @@ _p("torrent_keep_days", "int", 7, "downloads",
    _("Kept torrents and finished downloads older than this are deleted at startup and on exit; "
      "0 keeps them until you delete them"),
    minimum=0, maximum=99)
-_p("torrent_min_free_gb", "int", 5, "downloads",
+_p("torrent_storage_limit", "choice", STORAGE_LIMIT_SIZE, "downloads",
+   _("Storage Limit"),
+   _("When kept torrents and finished downloads use more than this, the oldest are deleted. "
+     "The newest is always kept, even if it is larger"),
+   choices=(
+       (STORAGE_LIMIT_SIZE, _("Fixed Size")),
+       (STORAGE_LIMIT_PERCENT, _("Percent of Disk")),
+       (STORAGE_LIMIT_OFF, _("No Limit")),
+   ))
+_p("torrent_storage_limit_percent", "int", 10, "downloads",
+   _("Maximum Storage (% of Disk)"),
+   _("Share of the drive that holds the downloads"),
+   minimum=1, maximum=90)
+_p("torrent_storage_limit_gb", "int", 10, "downloads",
+   _("Maximum Storage (GB)"),
+   minimum=1, maximum=10000)
+_p("torrent_keep_free_gb", "int", 5, "downloads",
    _("Keep Free Disk Space (GB)"),
-   _("When free space drops below this, the oldest kept torrents and finished downloads are deleted; "
-     "0 turns this off"),
+   _("When the drive has less free space than this, the oldest kept torrents and finished downloads "
+     "are deleted, even under the storage limit; 0 turns this off"),
    minimum=0, maximum=500)
 _p("torrent_background_limit_kbps", "int", 2048, "downloads",
    _("Background Download Limit (KiB/s)"),

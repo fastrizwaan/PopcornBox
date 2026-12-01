@@ -63,7 +63,12 @@ class TestRegistry(_TempDbCase):
         # Finished torrents and stream downloads are kept for a week.
         self.assertEqual(app_prefs.get("torrent_exit_cleanup"), app_prefs.EXIT_CLEANUP_KEEP_COMPLETED)
         self.assertEqual(app_prefs.get("torrent_keep_days"), 7)
-        self.assertEqual(app_prefs.get("torrent_min_free_gb"), 5)
+        # Kept downloads may use up to 10 GB, and 5 GB of the drive stays free.
+        self.assertEqual(app_prefs.get("torrent_storage_limit"), app_prefs.STORAGE_LIMIT_SIZE)
+        self.assertEqual(app_prefs.get("torrent_storage_limit_gb"), 10)
+        self.assertEqual(app_prefs.get("torrent_storage_limit_percent"), 10)
+        self.assertEqual(app_prefs.get("torrent_keep_free_gb"), 5)
+        self.assertTrue(app_prefs.get("subtitles_enabled"))
         self.assertEqual(app_prefs.get("torrent_background_limit_kbps") * 1024, 2 * 1024 * 1024)
         self.assertEqual(app_prefs.get("stream_loading_timeout_seconds"), window.STREAM_LOADING_TIMEOUT_SECONDS)
         self.assertEqual(app_prefs.get("torrent_loading_timeout_seconds"), window.TORRENT_LOADING_TIMEOUT_SECONDS)
@@ -156,9 +161,10 @@ class TestExitCleanupPolicy(_TempDbCase):
         database.set_download_finished("donehash", True)
         database.add_download("partialhash", "Partial", "magnet:?xt=urn:btih:partialhash")
         player._cleanup_performed = False
-        # The free-space rule depends on the test machine's disk; off here
+        # The storage limit depends on the test machine's disk; off here
         # (tests/test_torrent_pruning.py covers it).
-        app_prefs.set("torrent_min_free_gb", 0)
+        app_prefs.set("torrent_storage_limit", app_prefs.STORAGE_LIMIT_OFF)
+        app_prefs.set("torrent_keep_free_gb", 0)
 
     def tearDown(self):
         player.DOWNLOAD_BASE = self.orig_base
