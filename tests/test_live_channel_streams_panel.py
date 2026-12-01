@@ -1,8 +1,8 @@
-"""A live TV channel keeps its stream links in the panel.
+"""A live TV channel's card opens its stream links.
 
 api gives every "tv" item a placeholder S1E1 video (id ``<item id>:1:1``).
-For a live channel that is not a video list: listing it hid the links
-behind one row that only auto-plays.
+For a live channel that card used to only auto-play, so no other link
+could be picked; it now opens the stream list like an episode does.
 """
 import sys
 import unittest
