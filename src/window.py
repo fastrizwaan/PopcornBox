@@ -1852,6 +1852,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
             idle_add_once(self._sync_inhibit)
             idle_add_once(self._update_play_pause_icon, paused)
+            idle_add_once(self._on_user_pause_change, bool(paused))
 
         @self.mpv.property_observer("idle-active")
         def on_idle_change(_name, is_idle):

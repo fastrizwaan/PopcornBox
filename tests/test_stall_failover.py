@@ -51,6 +51,7 @@ class Host:
     _on_cache_stall_change = W._on_cache_stall_change
     _on_long_stall = W._on_long_stall
     _switch_from_slow_stream = W._switch_from_slow_stream
+    _on_user_pause_change = W._on_user_pause_change
 
     def __init__(self, queue=None, duration=1465.0):
         self.stream_queue = list(queue if queue is not None else [DIRECT, NEXT])
@@ -138,6 +139,44 @@ class TestStallFailover(unittest.TestCase):
             for _ in range(6):
                 self._stall(host, 5)
             host._advance_to_next_stream_in_queue.assert_not_called()
+
+    def test_live_hls_with_growing_duration_does_not_switch(self):
+        # mpv reports a live HLS duration that grows with what was read;
+        # switching would reconnect at the live edge and drop the buffer.
+        host = Host(duration=8.0)
+        host.mpv.file_format = "hls"
+        host.mpv.seekable = False
+        for _ in range(6):
+            self._stall(host, 5)
+        host._advance_to_next_stream_in_queue.assert_not_called()
+
+    def test_vod_hls_still_switches(self):
+        host = Host()
+        host.mpv.file_format = "hls"
+        host.mpv.seekable = True
+        for _ in range(4):
+            self._stall(host, 3)
+        host._advance_to_next_stream_in_queue.assert_called_once()
+
+    def test_user_pause_stops_timing_the_stall(self):
+        # People pause a slow stream to let the buffer fill.
+        host = Host()
+        host._on_cache_stall_change(True)
+        _seconds, fn, args = self.timers[-1]
+        host._on_user_pause_change(True)
+        self.clock[0] += 60
+        fn(*args)  # a timer that already fired before removal
+        host._on_cache_stall_change(False)
+        host._advance_to_next_stream_in_queue.assert_not_called()
+        self.assertEqual(getattr(host, "_stall_history", []), [])
+
+    def test_resume_while_refilling_times_a_new_stall(self):
+        host = Host()
+        host.mpv.paused_for_cache = True
+        host._on_user_pause_change(False)
+        _seconds, fn, args = self.timers[-1]
+        fn(*args)
+        host._advance_to_next_stream_in_queue.assert_called_once_with(7, DIRECT)
 
 
 
