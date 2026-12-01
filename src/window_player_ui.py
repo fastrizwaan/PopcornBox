@@ -186,10 +186,12 @@ class PlayerUiMixin:
             base += f" ({_('Track')} {track_id})"
         return base
 
-    def _format_audio_label(self, track, same_lang_count=1):
+    def _format_audio_label(self, track, same_lang_count=1, guessed_lang=""):
         from . import api
         track_id = int(track.get("id", 0))
-        lang = str(track.get("lang") or "").strip()
+        # An untagged track takes the language the stream's name gives
+        # (passed in only when that is unambiguous).
+        lang = str(track.get("lang") or "").strip() or guessed_lang
         title = str(track.get("title") or "").strip()
         lang_name = api.get_language_name(lang) if lang else ""
 
@@ -371,9 +373,21 @@ class PlayerUiMixin:
             name = api.get_language_name(lang) if lang else "Unknown"
             audio_lang_counts[name] += 1
 
-        pref_audio_langs = api.get_user_preferred_audio_languages() or []
-        if not pref_audio_langs:
-            pref_audio_langs = ["en", "hi"]
+        pref_audio_langs = [
+            l.strip() for l in (api.get_user_preferred_audio_languages() or "").replace(";", ",").split(",")
+            if l.strip()
+        ] or ["en", "hi"]
+
+        # Files often leave the audio language untagged; when there is a
+        # single such track and the stream's name gives exactly one
+        # language, that is the track's language.
+        guessed_lang = ""
+        untagged = [t for t in audio_tracks if not (t.get("lang") or "").strip()]
+        if len(untagged) == 1 and len(audio_tracks) == 1:
+            from .media_languages import stream_audio_languages
+            named = stream_audio_languages(getattr(self, "selected_torrent", None))
+            if len(named) == 1:
+                guessed_lang = named[0]
 
         def is_audio_track_preferred(t):
             if t.get("external") or t.get("external-filename") or t.get("external_filename"):
@@ -405,7 +419,7 @@ class PlayerUiMixin:
             track_id = int(track.get("id", 0))
             lang = (track.get("lang") or "").strip()
             name = api.get_language_name(lang) if lang else "Unknown"
-            label = self._format_audio_label(track, audio_lang_counts[name])
+            label = self._format_audio_label(track, audio_lang_counts[name], guessed_lang)
             item = Gio.MenuItem.new(label, None)
             item.set_action_and_target_value("win.select-audio", GLib.Variant("i", track_id))
             audio_tracks_section.append_item(item)
@@ -416,7 +430,7 @@ class PlayerUiMixin:
                 track_id = int(track.get("id", 0))
                 lang = (track.get("lang") or "").strip()
                 name = api.get_language_name(lang) if lang else "Unknown"
-                label = self._format_audio_label(track, audio_lang_counts[name])
+                label = self._format_audio_label(track, audio_lang_counts[name], guessed_lang)
                 item = Gio.MenuItem.new(label, None)
                 item.set_action_and_target_value("win.select-audio", GLib.Variant("i", track_id))
                 other_audio_section.append_item(item)
