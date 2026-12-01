@@ -942,9 +942,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.stream_direct_chip.connect("clicked", lambda b: self._on_stream_chip_clicked(1))
         self.stream_torrent_chip.connect("clicked", lambda b: self._on_stream_chip_clicked(2))
 
-        self.stream_expand_btn = Gtk.ToggleButton(icon_name="view-list-bullet-symbolic")
+        self.stream_expand_btn = Gtk.ToggleButton(icon_name="pan-down-symbolic")
         self.stream_expand_btn.add_css_class("circular")
         self.stream_expand_btn.add_css_class("panel-round-btn")
+        self.stream_expand_btn.add_css_class("stream-expand-btn")
         self.stream_expand_btn.set_valign(Gtk.Align.CENTER)
         chips_row.append(self.stream_expand_btn)
         self.stream_summary_box.append(chips_row)
@@ -1156,7 +1157,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         # Status / Buffering Label
         self.progress_label = Gtk.Label(label="")
-        self.progress_label.set_halign(Gtk.Align.START)
+        self.progress_label.set_halign(Gtk.Align.CENTER)
+        self.progress_label.set_justify(Gtk.Justification.CENTER)
         self.progress_label.add_css_class("dim-label")
         # Only takes space with a message: an empty label still reserved a
         # text line (plus box spacing) under the collapsed stream card.
@@ -1696,6 +1698,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.stream_expand_btn.set_tooltip_text(
             _("Hide stream list") if expanded else _("Show all streams and filters")
         )
+        self.stream_expand_btn.set_icon_name("pan-up-symbolic" if expanded else "pan-down-symbolic")
         on_streams = self.sidebar_stack.get_visible_child_name() == "streams"
         self.sidebar_box.set_valign(Gtk.Align.START if (on_streams and not expanded) else Gtk.Align.FILL)
 
@@ -3262,12 +3265,20 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             pic.set_can_shrink(True)
             pic.set_content_fit(Gtk.ContentFit.COVER)
             pic.add_css_class("cast-avatar-pic")
-            circle.append(pic)
+            # A Gtk.Picture's natural width is the loaded image's (152px), so
+            # the circle grew to the card's width and the photo sat off
+            # centre; the clamp holds it to the circle's 76px.
+            pic_clamp = Adw.Clamp(maximum_size=76, tightening_threshold=76)
+            pic_clamp.set_child(pic)
+            circle.append(pic_clamp)
             load_image_into_picture(member["photo"], pic, width=152, height=152)
         else:
             initial = (name[:1] if name else "?").upper()
             init_lbl = Gtk.Label(label=initial)
             init_lbl.add_css_class("cast-avatar-initials")
+            # Homogeneous: the one child gets the circle's full width, so the
+            # letter is centred. (hexpand would spread up and stretch the card.)
+            circle.set_homogeneous(True)
             circle.append(init_lbl)
 
         btn_box.append(circle)
