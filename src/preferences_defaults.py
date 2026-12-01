@@ -40,11 +40,19 @@ GROUP_KEYS = {
         "torrent_buffer_stall_timeout_seconds",
     ],
     "subtitles_download_group": [
+        "subtitles_enabled",
         "subtitles_auto_download",
         "subtitles_prefer_embedded",
         "subtitles_download_count",
     ],
-    "downloads_exit_group": ["torrent_exit_cleanup", "torrent_keep_days", "torrent_min_free_gb"],
+    "downloads_exit_group": [
+        "torrent_exit_cleanup",
+        "torrent_keep_days",
+        "torrent_storage_limit",
+        "torrent_storage_limit_percent",
+        "torrent_storage_limit_gb",
+        "torrent_keep_free_gb",
+    ],
     "downloads_speed_group": [
         "torrent_download_limit_kbps",
         "torrent_upload_limit_kbps",
@@ -205,6 +213,7 @@ class PreferencesDefaultsMixin:
     def _setup_defaults_prefs(self):
         # The Appearance page may already have registered rows and flags.
         self._pref_refreshers = getattr(self, "_pref_refreshers", {})
+        self._pref_rows = getattr(self, "_pref_rows", {})
         self._pref_updating = False
         self._discover_dirty = getattr(self, "_discover_dirty", False)
         self._catalog_cache_dirty = getattr(self, "_catalog_cache_dirty", False)
@@ -217,6 +226,8 @@ class PreferencesDefaultsMixin:
                 row = self._make_pref_row(key)
                 if row is not None:
                     group.add(row)
+                    self._pref_rows[key] = row
+        self._sync_dependent_pref_rows()
 
         self._build_quality_list()
         self.addon_priority_row.connect("activated", lambda *_a: self._open_addon_priority_page())
@@ -301,7 +312,22 @@ class PreferencesDefaultsMixin:
         app_prefs.set(key, value)
         self._apply_pref_side_effects(key)
 
+    def _sync_dependent_pref_rows(self):
+        """Rows that only matter for another setting's current value."""
+        rows = getattr(self, "_pref_rows", {})
+        mode = app_prefs.get("torrent_storage_limit")
+        if "torrent_storage_limit_percent" in rows:
+            rows["torrent_storage_limit_percent"].set_visible(mode == app_prefs.STORAGE_LIMIT_PERCENT)
+        if "torrent_storage_limit_gb" in rows:
+            rows["torrent_storage_limit_gb"].set_visible(mode == app_prefs.STORAGE_LIMIT_SIZE)
+        subtitles_on = bool(app_prefs.get("subtitles_enabled"))
+        for key in ("subtitles_auto_download", "subtitles_prefer_embedded", "subtitles_download_count"):
+            if key in rows:
+                rows[key].set_sensitive(subtitles_on)
+
     def _apply_pref_side_effects(self, key):
+        if key in ("torrent_storage_limit", "subtitles_enabled"):
+            self._sync_dependent_pref_rows()
         if key == "disk_cache_max_mb":
             try:
                 from . import api
@@ -332,6 +358,7 @@ class PreferencesDefaultsMixin:
                     refresh(app_prefs.get(key))
         finally:
             self._pref_updating = False
+        self._sync_dependent_pref_rows()
         if "stream_quality_order" in keys:
             self._build_quality_list()
         if hasattr(self, "_refresh_appearance_widgets"):

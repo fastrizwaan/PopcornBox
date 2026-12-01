@@ -1,4 +1,4 @@
-"""Kept torrents expire by age and make room when the disk is low (src/player.py)."""
+"""Kept torrents expire by age and stay under the storage limit (src/player.py)."""
 import os
 import shutil
 import sys
@@ -25,31 +25,64 @@ class TestPlan(unittest.TestCase):
 
     def test_age_limit(self):
         entries = [_e("old", 10), _e("new", 2), _e("edge", 7)]
-        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 7, 100 * GB, 0), ["old", "edge"])
+        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 7, 0), ["old", "edge"])
 
     def test_zero_days_keeps_forever(self):
         entries = [_e("ancient", 900)]
-        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 0, 100 * GB, 0), [])
+        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 0, 0), [])
 
-    def test_low_disk_deletes_oldest_until_enough(self):
+    def test_over_limit_deletes_oldest_until_under(self):
         entries = [_e("a", 1, 2), _e("b", 5, 2), _e("c", 3, 2)]
-        # 1 GB free, want 4: the two oldest (b, then c) free 4 GB -> 5 GB.
-        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 0, 1 * GB, 4 * GB), ["b", "c"])
+        # 6 GB used, limit 3: the oldest (b, then c) go -> 2 GB.
+        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 0, 3 * GB), ["b", "c"])
 
-    def test_enough_space_deletes_nothing(self):
+    def test_under_limit_deletes_nothing(self):
         entries = [_e("a", 1), _e("b", 5)]
-        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 0, 50 * GB, 5 * GB), [])
+        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 0, 5 * GB), [])
 
-    def test_expired_count_towards_free_space(self):
-        entries = [_e("old", 30, 3), _e("new", 1, 3)]
-        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 7, 3 * GB, 5 * GB), ["old"])
+    def test_newest_is_kept_even_when_larger_than_the_limit(self):
+        entries = [_e("older", 3, 1), _e("film", 1, 8)]
+        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 0, 5 * GB), ["older"])
+        self.assertEqual(player.plan_torrent_pruning([_e("film", 1, 8)], self.now, 0, 5 * GB), [])
+
+    def test_low_disk_deletes_oldest_even_under_the_limit(self):
+        entries = [_e("a", 1, 2), _e("b", 5, 2), _e("c", 3, 2)]
+        # 6 GB used, 10 GB limit, but only 1 GB free of the 4 wanted.
+        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 0, 10 * GB, 1 * GB, 4 * GB), ["b", "c"])
+
+    def test_low_disk_still_keeps_the_newest(self):
+        entries = [_e("old", 2, 1), _e("new", 1, 1)]
+        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 0, 0, 0, 50 * GB), ["old"])
+
+    def test_expired_do_not_count_towards_the_limit(self):
+        entries = [_e("old", 30, 3), _e("mid", 2, 3), _e("new", 1, 3)]
+        self.assertEqual(player.plan_torrent_pruning(entries, self.now, 7, 6 * GB), ["old"])
+
+
+class TestStorageLimit(unittest.TestCase):
+    def _limit(self, prefs, total=500 * GB):
+        Usage = namedtuple("Usage", "total used free")
+        with patch("src.app_prefs.get", lambda k: prefs[k]), \
+             patch.object(player.shutil, "disk_usage", lambda _p: Usage(total, 0, 0)):
+            return player.storage_limit_bytes(["/downloads"])
+
+    def test_percent_of_disk(self):
+        prefs = {"torrent_storage_limit": "percent", "torrent_storage_limit_percent": 10}
+        self.assertEqual(self._limit(prefs), 50 * GB)
+
+    def test_fixed_size(self):
+        prefs = {"torrent_storage_limit": "size", "torrent_storage_limit_gb": 5}
+        self.assertEqual(self._limit(prefs), 5 * GB)
+
+    def test_no_limit(self):
+        self.assertEqual(self._limit({"torrent_storage_limit": "off"}), 0)
 
 
 class TestPrune(unittest.TestCase):
     def setUp(self):
         self.base = tempfile.mkdtemp(prefix="pbx-prune-")
         self.http_dir = tempfile.mkdtemp(prefix="pbx-prune-http-")
-        self.prefs = {"torrent_keep_days": 7, "torrent_min_free_gb": 0}
+        self.prefs = {"torrent_keep_days": 7, "torrent_storage_limit": "off", "torrent_keep_free_gb": 0}
 
     def tearDown(self):
         shutil.rmtree(self.base, ignore_errors=True)
@@ -115,17 +148,33 @@ class TestPrune(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(self.base, "playing")))
         self.assertTrue(os.path.exists(os.path.join(self.base, "starting")))
 
+    def test_over_the_limit_frees_the_oldest_and_keeps_the_newest(self):
+        # Each folder holds 1 KiB; a 1 KiB limit leaves room for one.
+        self.prefs = {"torrent_keep_days": 0, "torrent_storage_limit": "size", "torrent_storage_limit_gb": 1, "torrent_keep_free_gb": 0}
+        now = time.time()
+        self._torrent("oldest", 0)
+        self._torrent("older", 0)
+        self._torrent("newest", 0)
+        records = [{"info_hash": "oldest", "finished_at": now - 3 * DAY},
+                   {"info_hash": "older", "finished_at": now - 2 * DAY},
+                   {"info_hash": "newest", "finished_at": now - 1 * DAY}]
+        with patch.object(player, "storage_limit_bytes", lambda _f: 1024):
+            deleted, _removed = self._run(records)
+        self.assertEqual(deleted, ["oldest", "older"])
+        self.assertTrue(os.path.exists(os.path.join(self.base, "newest")))
+
     def test_low_disk_frees_the_oldest(self):
-        self.prefs = {"torrent_keep_days": 0, "torrent_min_free_gb": 5}
-        self._torrent("older", 3)
-        self._torrent("newer", 1)
-        deleted, _removed = self._run([{"info_hash": "older"}, {"info_hash": "newer"}], free=1 * GB)
-        # Each folder is tiny, so even deleting both cannot reach 5 GB free:
-        # everything kept goes, oldest first.
-        self.assertEqual(deleted, ["older", "newer"])
+        self.prefs = {"torrent_keep_days": 0, "torrent_storage_limit": "off", "torrent_keep_free_gb": 5}
+        now = time.time()
+        self._torrent("older", 0)
+        self._torrent("newer", 0)
+        records = [{"info_hash": "older", "finished_at": now - 2 * DAY},
+                   {"info_hash": "newer", "finished_at": now - 1 * DAY}]
+        deleted, _removed = self._run(records, free=1 * GB)
+        self.assertEqual(deleted, ["older"])
 
     def test_both_off_does_nothing(self):
-        self.prefs = {"torrent_keep_days": 0, "torrent_min_free_gb": 0}
+        self.prefs = {"torrent_keep_days": 0, "torrent_storage_limit": "off", "torrent_keep_free_gb": 0}
         self._torrent("old", 300)
         deleted, _removed = self._run([], free=0)
         self.assertEqual(deleted, [])
@@ -176,7 +225,7 @@ class TestPrune(unittest.TestCase):
     def test_folders_unknown_to_this_downloads_list_are_never_deleted(self):
         # Regression: a second instance (test copy) with other data pruned
         # the real torrents folder and deleted a download it had no record of.
-        self.prefs = {"torrent_keep_days": 1, "torrent_min_free_gb": 5}
+        self.prefs = {"torrent_keep_days": 1, "torrent_storage_limit": "size", "torrent_storage_limit_gb": 1, "torrent_keep_free_gb": 5}
         self._torrent("someone_elses", 30)
         deleted, removed = self._run([], free=0)
         self.assertEqual(deleted, [])
