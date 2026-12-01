@@ -806,7 +806,13 @@ class AddonsMixin:
                 target_row = row
 
         if target_row:
-            GLib.idle_add(target_row.grab_focus)
+            # grab_focus() returns True on success, which would keep this idle
+            # source alive and steal focus back on every tick, so the URL entry
+            # could no longer be clicked after an install. Run it once.
+            def _focus_once(row=target_row):
+                row.grab_focus()
+                return GLib.SOURCE_REMOVE
+            GLib.idle_add(_focus_once)
         self.addons_listbox.invalidate_filter()
 
     def _load_addon_catalog(self, source):
