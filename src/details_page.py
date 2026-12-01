@@ -1436,7 +1436,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
             hbox.append(vbox)
             if self.is_channel:
-                play_icon = Gtk.Image.new_from_icon_name("media-playback-start-symbolic")
+                opens_streams = getattr(self, "_channel_card_opens_streams", False)
+                play_icon = Gtk.Image.new_from_icon_name(
+                    "go-next-symbolic" if opens_streams else "media-playback-start-symbolic")
                 play_icon.add_css_class("dim-label")
                 play_icon.set_valign(Gtk.Align.CENTER)
                 play_icon.set_margin_end(8)
@@ -1542,7 +1544,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                             self.episode_dropdown.set_selected(ep_idx)
                             self._ignore_dropdown_changes = False
                     self.update_continue_btn()
-                    if self.is_channel:
+                    if self.is_channel and not getattr(self, "_channel_card_opens_streams", False):
                         self.render_episodes_list()
                         media_title = episode_item.get("title") or episode_item.get("name") or "Video"
                         if self.window:
@@ -1551,7 +1553,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         self.fetch_torrents_async(force=True)
                     else:
                         self._open_streams_panel()
-                        if self.media_type in ["series", "anime", "tv"]:
+                        if self.media_type in ["series", "anime", "tv"] and not self.is_channel:
                             self._show_episode_details(episode_item)
                         self.render_episodes_list()
                         self.fetch_torrents_async(force=True)
@@ -2692,11 +2694,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             videos = details.get("videos")
             self.videos = videos
             has_multiple = len(videos) > 1 or self.media_type in ["series", "anime", "channel"] or self.is_channel or self.is_collection
-            if self._is_placeholder_channel_video(videos, details):
-                # A live TV channel has no videos of its own; api adds a
-                # placeholder S1E1 for every "tv" item. Listing it hid the
-                # channel's links behind one row that only auto-plays.
-                has_multiple = False
+            # A live TV channel has no videos of its own; api adds a
+            # placeholder S1E1 for every "tv" item. Its card opens the
+            # channel's links, like an episode, instead of auto-playing one.
+            self._channel_card_opens_streams = self._is_placeholder_channel_video(videos, details)
 
             self.stream_back_btn.set_visible(has_multiple)
             if self.is_channel:
