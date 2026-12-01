@@ -3998,10 +3998,15 @@ def get_country_iso_code(name):
     if not name:
         return None
     clean = str(name).strip()
+    norm = normalize_country_name(clean)
+    code = _ISO_CODE_BY_NAME.get(str(norm).strip().lower())
+    if code:
+        return code
+    # Two-letter aliases such as "UK" resolve through the name table above
+    # (TMDb wants GB); any other two letters are taken as an ISO code.
     if len(clean) == 2 and clean.isalpha():
         return clean.upper()
-    norm = normalize_country_name(clean)
-    return _ISO_CODE_BY_NAME.get(str(norm).strip().lower())
+    return None
 
 
 # Canonical country -> ISO 639-1 codes of the languages its films and series are
