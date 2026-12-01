@@ -1309,6 +1309,12 @@ class MovieWidget(Gtk.Box):
         if not show_labels or title_only:
             self._build_hover_overlay(show_bookmark=not on_remove_clicked,
                                       include_title=not show_labels)
+        # Overlays stack in the order they're added; the hover layer and the
+        # landscape logo came after the remove button and would swallow its
+        # clicks, so lift it back to the top.
+        if self.remove_btn_ref is not None:
+            self.overlay.remove_overlay(self.remove_btn_ref)
+            self.overlay.add_overlay(self.remove_btn_ref)
 
         cat_name = movie_data.get("catalog_name")
         addon_name = movie_data.get("addon_name")
