@@ -246,6 +246,12 @@ scale trough {
   background-color: rgba(255, 255, 255, 0.3);
 }
 
+/* Buffered part of the player's seek bar (GtkRange fill level): a lighter
+   tone of the played part. appearance.py tints it with the theme colour. */
+scale > trough > fill {
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
 popover trough {
   background-color: rgb(from var(--popover-fg-color) r g b / calc(alpha * 0.3));
 }

@@ -215,6 +215,7 @@ dialog:not(#playlist) {{ --accent-color: {bg}; }}
 .continue-progress-bar progress,
 progressbar.loading-line > trough > progress {{ background-color: {bg}; }}
 scale highlight {{ background-color: {bg}; }}
+scale > trough > fill {{ background-color: hsl(from {bg} h s calc(l + 18%) / 0.6); }}
 .pt-card .continue-play-circle:hover,
 button.continue-play-btn:hover {{
   background-color: rgb(from {bg} r g b / 0.55); color: {fg};

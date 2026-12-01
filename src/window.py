@@ -1006,6 +1006,12 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         key_controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         self.add_controller(key_controller)
 
+        # Buffered range: drawn as the scale's fill level. GTK otherwise only
+        # lets the slider move inside the filled part, which would block
+        # seeking past what is buffered.
+        self.video_progress_scale.set_restrict_to_fill_level(False)
+        self.video_progress_scale.set_show_fill_level(False)
+
         progress_hover = Gtk.EventControllerMotion()
         progress_hover.connect("motion", self._on_progress_motion)
         progress_hover.connect("leave", lambda *a: self.time_popover.popdown())
@@ -1657,6 +1663,10 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                 if getattr(self, "is_loading_stream", False):
                     idle_add_once(self.hide_player_loading)
             idle_add_once(self._update_progress, float(value or 0))
+
+        @self.mpv.property_observer("demuxer-cache-time")
+        def on_cache_time_change(_name, value):
+            idle_add_once(self._update_buffered, value)
 
         @self.mpv.property_observer("seeking")
         def on_seeking_change(_name, _is_seeking):
