@@ -961,8 +961,11 @@ def extract_stream_headers(stream_entry, url=None):
             pass
 
     if target_url and isinstance(target_url, str) and "hakunaymatata.com" in target_url.lower():
-        # hakunaymatata.com rejects Mozilla browser User-Agents with HTTP 428 and external Referers with HTTP 429
-        headers = {k: v for k, v in headers.items() if k.lower() not in ("user-agent", "referer")}
+        # hakunaymatata.com needs the headers its streams carry: 429 without
+        # their Referer, 403 on DASH links without X-MB-Token and on MP4 links
+        # with FFmpeg's own User-Agent. Pass them as given; only no default
+        # User-Agent is added when a stream supplies none.
+        pass
     elif not any(k.lower() == "user-agent" for k in headers):
         # Default to standard browser User-Agent for all direct HTTP streams (prevents Cloudflare/CDN bot blocks and stalls)
         is_http_url = isinstance(target_url, str) and target_url.startswith(("http://", "https://"))
