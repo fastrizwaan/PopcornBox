@@ -1243,6 +1243,16 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 return True
         return False
 
+    def _is_placeholder_channel_video(self, videos, details=None):
+        """The channel's only "video" is the S1E1 stand-in api synthesizes
+        (id ``<item id>:1:1``), not a real video of the channel."""
+        if not self.is_channel or not isinstance(videos, list) or len(videos) != 1:
+            return False
+        video = videos[0] if isinstance(videos[0], dict) else {}
+        stub = getattr(self, "movie_stub", {}) or {}
+        owners = {stub.get("id"), stub.get("imdb_id"), (details or {}).get("id")}
+        return str(video.get("id") or "") in {f"{o}:1:1" for o in owners if o}
+
     @property
     def is_channel(self):
         mtype = str(getattr(self, "media_type", "")).lower()
@@ -2682,6 +2692,11 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             videos = details.get("videos")
             self.videos = videos
             has_multiple = len(videos) > 1 or self.media_type in ["series", "anime", "channel"] or self.is_channel or self.is_collection
+            if self._is_placeholder_channel_video(videos, details):
+                # A live TV channel has no videos of its own; api adds a
+                # placeholder S1E1 for every "tv" item. Listing it hid the
+                # channel's links behind one row that only auto-plays.
+                has_multiple = False
 
             self.stream_back_btn.set_visible(has_multiple)
             if self.is_channel:
