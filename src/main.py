@@ -128,7 +128,7 @@ class PopcornBoxApplication(Adw.Application):
             pass
 
         self._create_action("new-window", lambda *a: self.activate(), ["<primary>n"])
-        self._create_action("quit", lambda *a: self.quit(), ["<primary>q"])
+        self._create_action("quit", lambda *a: self._quit_via_windows(), ["<primary>q"])
         self._create_action("about", self._on_about_action)
         self._create_action(
             "preferences", self.on_preferences_action, ["<primary>comma"]
@@ -148,7 +148,7 @@ class PopcornBoxApplication(Adw.Application):
 
     def _open_app_links(self, links):
         """Open parsed stremio:// / nuvio:// detail links in the browsing UI."""
-        win = cast(PopcornBoxWindow, self.props.active_window)
+        win = cast(PopcornBoxWindow, self._live_window())
         if not win:
             win = PopcornBoxWindow(application=self, is_activate=True)
         win.present()
@@ -179,12 +179,12 @@ class PopcornBoxApplication(Adw.Application):
         if app_links:
             self._open_app_links(app_links)
         if not media_files:
-            if not app_links and not self.props.active_window:
+            if not app_links and not self._live_window():
                 self.activate()
             return
         files = media_files
 
-        win: PopcornBoxWindow = cast(PopcornBoxWindow, self.props.active_window)
+        win: PopcornBoxWindow = cast(PopcornBoxWindow, self._live_window())
         open_new = settings.get_boolean("open-new-windows") or not win
 
         if open_new:
@@ -373,6 +373,26 @@ class PopcornBoxApplication(Adw.Application):
         if shortcuts:
             self.set_accels_for_action(f"app.{name}", shortcuts)
 
+    def _live_window(self):
+        """The active window, unless it is closing: a closed window hides
+        first and cleans up for a few seconds, so it must not be reused."""
+        win = self.props.active_window
+        if win is not None and getattr(win, "_close_scheduled", False):
+            win = next((w for w in self.get_windows()
+                        if not getattr(w, "_close_scheduled", False)), None)
+        return win
+
+    def _quit_via_windows(self):
+        """Close the windows instead of stopping the main loop at once: a
+        window hides first and then cleans up, and the app ends with its last
+        window."""
+        windows = list(self.get_windows())
+        if not windows:
+            self.quit()
+            return
+        for win in windows:
+            win.close()
+
     def _on_shutdown(self, *args):
         for win in self.get_windows():
             # Cleanly shut down background thread pools if initialized
@@ -390,6 +410,7 @@ class PopcornBoxApplication(Adw.Application):
                     except Exception:
                         pass
             try:
+                win._close_sync = True
                 win.close()
             except Exception:
                 pass

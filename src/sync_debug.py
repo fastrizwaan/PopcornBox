@@ -204,32 +204,53 @@ def sample(mpv, tag="sample"):
         milestone("subtitle on screen", f"pos={_fmt(pos)} cue={_fmt(sub_start, 2)}-{_fmt(sub_end, 2)}")
 
 
-def start_sampler(mpv, reason, seconds=30.0):
-    """Sample every 0.5 s for the first 6 s, then every 2 s, for `seconds`.
-    A new call replaces the running sampler. Call on the GTK thread."""
+def run_async(fn, *args):
+    """Run a describe_* call on a worker thread, never on the GTK thread.
+
+    The GTK thread is mpv's render thread. While mpv reconfigures video
+    (a new file, a hwdec change) its core waits for that thread to render,
+    so a property read there (hwdec-current, video-params, ...) blocks
+    forever and the whole app hangs."""
     if not enabled():
         return
-    from gi.repository import GLib
+
+    def run():
+        try:
+            fn(*args)
+        except Exception:
+            pass
+
+    threading.Thread(target=run, daemon=True, name="SyncDebug").start()
+
+
+def start_sampler(mpv, reason, seconds=30.0):
+    """Sample every 0.5 s for the first 6 s, then every 2 s, for `seconds`.
+    A new call replaces the running sampler. Samples run on a worker
+    thread (see run_async for why not on the GTK thread)."""
+    if not enabled():
+        return
     with _lock:
         _sampler["gen"] += 1
         gen = _sampler["gen"]
     began = time.perf_counter()
     log(f"sampling sync for {seconds:.0f}s ({reason})")
 
-    def tick():
-        if gen != _sampler["gen"]:
-            return False
-        elapsed = time.perf_counter() - began
-        try:
-            if _get(mpv, "idle-active"):
-                return False
-            sample(mpv)
-        except Exception:
-            return False
-        if elapsed >= seconds:
-            log(f"sampling done ({reason})")
-            return False
-        GLib.timeout_add(500 if elapsed < 6 else 2000, tick)
-        return False
+    def run():
+        delay = 0.5
+        while True:
+            time.sleep(delay)
+            if gen != _sampler["gen"]:
+                return
+            elapsed = time.perf_counter() - began
+            try:
+                if _get(mpv, "idle-active"):
+                    return
+                sample(mpv)
+            except Exception:
+                return
+            if elapsed >= seconds:
+                log(f"sampling done ({reason})")
+                return
+            delay = 0.5 if elapsed < 6 else 2.0
 
-    GLib.timeout_add(500, tick)
+    threading.Thread(target=run, daemon=True, name="SyncDebugSampler").start()
