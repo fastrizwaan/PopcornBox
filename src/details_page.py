@@ -318,13 +318,21 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.split_hbox.set_margin_bottom(14)
         self.split_hbox.set_vexpand(True)
         self.split_hbox.set_hexpand(True)
-        self.main_box.append(self.split_hbox)
+        # Overlay so the overview's scrollbar can float at the window's right
+        # edge without taking layout space.
+        self.split_overlay = Gtk.Overlay()
+        self.split_overlay.set_vexpand(True)
+        self.split_overlay.set_child(self.split_hbox)
+        self.main_box.append(self.split_overlay)
 
         # Left Overview Column inside ScrolledWindow
         left_scroll = Gtk.ScrolledWindow()
         left_scroll.set_hexpand(True)
         left_scroll.set_vexpand(True)
-        left_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        # EXTERNAL: still scrolls (wheel, touchpad, keyboard) but draws no bar
+        # of its own; its scrollbar sits at the window's right edge instead
+        # of between the overview and the sidebar (see edge_scrollbar below).
+        left_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.EXTERNAL)
 
         self.info_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.info_vbox.set_margin_end(12)
@@ -758,6 +766,64 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.sidebar_holder.set_child(self.sidebar_box)
         self.sidebar_box.bind_property("visible", self.sidebar_holder, "visible", GObject.BindingFlags.SYNC_CREATE)
         self.split_hbox.append(self.sidebar_holder)
+
+        # The overview's scrollbar, floating at the window's right edge, with
+        # GTK's overlay-scrollbar look (thin indicator, wider on hover) and
+        # behaviour (shown while scrolling or hovered, then fades out).
+        left_vadj = left_scroll.get_vadjustment()
+        bar = Gtk.Scrollbar(orientation=Gtk.Orientation.VERTICAL, adjustment=left_vadj)
+        bar.add_css_class("overlay-indicator")
+        bar.add_css_class("details-edge-scrollbar")
+        bar.set_halign(Gtk.Align.END)
+        bar.set_valign(Gtk.Align.FILL)
+        bar.set_margin_top(self.split_hbox.get_margin_top())
+        bar.set_margin_bottom(self.split_hbox.get_margin_bottom())
+        bar.set_visible(False)
+        self.edge_scrollbar = bar
+        self._edge_bar_hide_id = 0
+        self._edge_bar_hovered = False
+
+        def _hide_later():
+            if self._edge_bar_hide_id:
+                GLib.source_remove(self._edge_bar_hide_id)
+
+            def hide():
+                self._edge_bar_hide_id = 0
+                if not self._edge_bar_hovered:
+                    bar.remove_css_class("shown")
+                return False
+
+            self._edge_bar_hide_id = GLib.timeout_add(1000, hide)
+
+        def _flash(*_a):
+            bar.add_css_class("shown")
+            _hide_later()
+
+        def _sync_needed(adj, *_a):
+            bar.set_visible(adj.get_upper() - adj.get_page_size() > 1)
+
+        def _on_enter(*_a):
+            self._edge_bar_hovered = True
+            bar.add_css_class("hovering")
+            bar.add_css_class("shown")
+
+        def _on_leave(*_a):
+            self._edge_bar_hovered = False
+            bar.remove_css_class("hovering")
+            _hide_later()
+
+        motion = Gtk.EventControllerMotion()
+        motion.connect("enter", _on_enter)
+        motion.connect("leave", _on_leave)
+        bar.add_controller(motion)
+        left_vadj.connect("changed", _sync_needed)
+        left_vadj.connect("notify::page-size", _sync_needed)
+        left_vadj.connect("value-changed", _flash)
+        # Hovering the overview shows the bar too, like a ScrolledWindow.
+        left_motion = Gtk.EventControllerMotion()
+        left_motion.connect("motion", _flash)
+        left_scroll.add_controller(left_motion)
+        self.split_overlay.add_overlay(bar)
 
         self.sidebar_stack = Gtk.Stack()
         self.sidebar_stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
