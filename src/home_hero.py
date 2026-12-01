@@ -150,6 +150,19 @@ def hero_meta(item, facts=None):
     }
 
 
+def _has_stream_source():
+    """True when an enabled stream addon or stream plugin can serve a movie.
+
+    Counts installed sources, not reachable ones: an addon that is briefly
+    offline should not make Play flicker away.
+    """
+    try:
+        from . import api
+        return api.has_stream_addons(media_type="movie", only_working=False)
+    except Exception:
+        return True
+
+
 def _dot():
     dot = Gtk.Label(label="•")
     dot.add_css_class("home-hero-dot-sep")
@@ -277,6 +290,12 @@ class HomeHero(Gtk.Overlay):
         self._stack.set_transition_duration(600)
         self._stack.set_hhomogeneous(True)
         self._stack.set_vhomogeneous(True)
+        # Play needs somewhere to get a stream from: an enabled stream addon or
+        # a Nuvio/custom stream plugin. Without one it could only fail, so the
+        # slides offer Details alone. Re-read on every slide change, since a
+        # cached Home view keeps this banner after an addon is installed.
+        self._can_play = _has_stream_source()
+        self._play_buttons = []
         for i, item in enumerate(self._items):
             self._stack.add_named(self._build_slide(item), str(i))
         self.set_child(self._stack)
@@ -405,6 +424,8 @@ class HomeHero(Gtk.Overlay):
         details.connect("clicked", lambda *_a, it=item: self._open(it))
         # A series has no episode picked yet, so it only offers Details.
         if str(item.get("type") or item.get("media_type") or "movie").lower() == "movie":
+            play.set_visible(self._can_play)
+            self._play_buttons.append(play)
             buttons.append(play)
         buttons.append(details)
         info.append(buttons)
@@ -452,6 +473,11 @@ class HomeHero(Gtk.Overlay):
         if not self._items:
             return
         self._index = index % len(self._items)
+        can_play = _has_stream_source()
+        if can_play != self._can_play:
+            self._can_play = can_play
+            for play in self._play_buttons:
+                play.set_visible(can_play)
         if not animate:
             self._stack.set_transition_type(Gtk.StackTransitionType.NONE)
         self._stack.set_visible_child_name(str(self._index))
