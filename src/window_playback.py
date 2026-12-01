@@ -1813,9 +1813,31 @@ class PlaybackMixin:
             return False  # nothing else to try: keep buffering
         try:
             duration = float(getattr(self.mpv, "duration", 0) or 0)
+            # Live HLS reports a duration that grows with what was read, but
+            # is never seekable. Switching would reconnect at the live edge,
+            # dropping the buffered part: playback jumps ahead and rebuffers.
+            is_live = self.mpv.file_format == "hls" and not self.mpv.seekable
         except Exception:
-            duration = 0.0
-        return duration > 0  # live streams have no duration
+            duration, is_live = 0.0, False
+        return duration > 0 and not is_live
+
+    def _on_user_pause_change(self, paused):
+        """Buffering while the user has paused is not the stream's fault:
+        people pause slow streams to let the buffer fill. Stop timing the
+        stall on pause; if mpv is still refilling on resume, time it anew."""
+        if paused:
+            timer = getattr(self, "_stall_timer_id", None)
+            if timer:
+                GLib.source_remove(timer)
+                self._stall_timer_id = None
+            self._stall_started_at = None
+            return
+        try:
+            refilling = bool(self.mpv.paused_for_cache)
+        except Exception:
+            refilling = False
+        if refilling:
+            self._on_cache_stall_change(True)
 
     def _on_cache_stall_change(self, paused):
         now = time.monotonic()
