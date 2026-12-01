@@ -18,6 +18,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
+import time
 import gi
 import mpv
 if not hasattr(mpv, "ShutdownError") or not (isinstance(getattr(mpv, "ShutdownError", None), type) and issubclass(mpv.ShutdownError, BaseException)):
@@ -1415,6 +1416,10 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             self._file_load_seq = int(getattr(self, "_file_load_seq", 0) or 0) + 1
             self._subtitles_configured_for_file = False
             self._stream_media_started = True
+            # First time-pos of this file: a resume reports the start offset
+            # before any frame is decoded (see on_time_change).
+            self._time_pos_baseline = None
+            idle_add_once(self._reset_stall_monitor)
 
         @self.mpv.event_callback("playback-restart")
         def on_playback_restart(_event):
@@ -1443,7 +1448,17 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                         return
                     self._mpv_file_loaded = True
                     self._next_episode_transition_in_progress = False
-                    self.hide_player_loading()
+                    if getattr(self, "is_loading_stream", False) and getattr(self, "stream_queue", None):
+                        # The file opened, but a slow host can take a minute
+                        # to deliver the first frame (more at a resume
+                        # offset). Keep the loading screen and give the first
+                        # frame its own timeout, so a stream that cannot keep
+                        # up fails over instead of sitting on a frozen frame.
+                        # playback-restart hides it once a frame is shown.
+                        self.update_player_loading(_("Buffering..."))
+                        self._start_stream_loading_watchdog(getattr(self, "stream_request_id", 0))
+                    else:
+                        self.hide_player_loading()
                     self._start_skip_segment_lookup()
                     self.spinner.set_visible(False)
                     if hasattr(self, "gl_area"):
@@ -1661,7 +1676,13 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         def on_time_change(_name, value):
             if value and float(value) > 0.05:
                 if getattr(self, "is_loading_stream", False):
-                    idle_add_once(self.hide_player_loading)
+                    # A resume reports its start offset before any frame is
+                    # decoded; only movement away from it means playback.
+                    baseline = getattr(self, "_time_pos_baseline", None)
+                    if baseline is None:
+                        self._time_pos_baseline = float(value)
+                    elif abs(float(value) - baseline) > 0.05:
+                        idle_add_once(self.hide_player_loading)
             idle_add_once(self._update_progress, float(value or 0))
 
         @self.mpv.property_observer("demuxer-cache-time")
@@ -1670,6 +1691,10 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
         @self.mpv.property_observer("seeking")
         def on_seeking_change(_name, _is_seeking):
+            if _is_seeking:
+                # A refill right after a seek is expected; the stall monitor
+                # does not count it against the stream (window_playback).
+                self._last_seek_at = time.monotonic()
             idle_add_once(self.app_mpris._emit_seeked)
 
         @self.mpv.property_observer("duration")
@@ -1678,6 +1703,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
         @self.mpv.property_observer("paused-for-cache")
         def on_paused_for_cache(_name, paused):
+            idle_add_once(self._on_cache_stall_change, bool(paused))
             def update():
                 if paused:
                     if hasattr(self, "player_loading_box"):

@@ -1,0 +1,145 @@
+"""A direct stream that keeps pausing for cache is swapped for the next one."""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+sys.modules["mpv"] = MagicMock()
+
+schema_temp_dir = tempfile.TemporaryDirectory()
+schema_path = Path("data/io.github.fastrizwaan.PopcornBox.gschema.xml")
+if schema_path.exists():
+    dest = Path(schema_temp_dir.name) / "io.github.fastrizwaan.PopcornBox.gschema.xml"
+    dest.write_text(schema_path.read_text())
+    subprocess.run(["glib-compile-schemas", schema_temp_dir.name], check=True)
+    os.environ["GSETTINGS_SCHEMA_DIR"] = schema_temp_dir.name
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Gio
+
+res_file = Path("build-dir/files/share/popcorn-box/popcornbox.gresource")
+if res_file.exists():
+    try:
+        Gio.resources_register(Gio.Resource.load(str(res_file)))
+    except Exception:
+        pass
+
+from src import window_playback  # noqa: E402
+from src.window import PopcornBoxWindow as W  # noqa: E402
+
+DIRECT = {"url": "https://pengu.uk/play/a", "is_http": True, "addon_name": "PenguPlay"}
+NEXT = {"url": "https://cdn.example/b.mp4", "is_http": True, "addon_name": "Other"}
+TORRENT = {"magnet": "magnet:?xt=urn:btih:abc", "infoHash": "abc", "is_torrent": True}
+
+
+class Host:
+    STALL_SINGLE_SECONDS = W.STALL_SINGLE_SECONDS
+    STALL_WINDOW_SECONDS = W.STALL_WINDOW_SECONDS
+    STALL_COUNT_LIMIT = W.STALL_COUNT_LIMIT
+    STALL_TOTAL_SECONDS = W.STALL_TOTAL_SECONDS
+    STALL_MIN_COUNTED_SECONDS = W.STALL_MIN_COUNTED_SECONDS
+    STALL_AFTER_SEEK_SECONDS = W.STALL_AFTER_SEEK_SECONDS
+    _reset_stall_monitor = W._reset_stall_monitor
+    _current_queue_stream = W._current_queue_stream
+    _stall_failover_possible = W._stall_failover_possible
+    _on_cache_stall_change = W._on_cache_stall_change
+    _on_long_stall = W._on_long_stall
+    _switch_from_slow_stream = W._switch_from_slow_stream
+
+    def __init__(self, queue=None, duration=1465.0):
+        self.stream_queue = list(queue if queue is not None else [DIRECT, NEXT])
+        self.stream_queue_index = 0
+        self.stream_request_id = 7
+        self.is_loading_stream = False
+        self.mpv = MagicMock(duration=duration)
+        self._current_playing_item = {"id": "tt0121955", "season": 1, "episode": 1}
+        self._is_playing_trailer = MagicMock(return_value=False)
+        self._show_toast = MagicMock()
+        self._advance_to_next_stream_in_queue = MagicMock()
+
+
+class TestStallFailover(unittest.TestCase):
+    def setUp(self):
+        self.clock = [1000.0]
+        self.timers = []
+        patches = [
+            patch.object(window_playback.time, "monotonic", side_effect=lambda: self.clock[0]),
+            patch.object(window_playback.GLib, "timeout_add_seconds",
+                         side_effect=lambda s, fn, *a: self.timers.append((s, fn, a)) or len(self.timers)),
+            patch.object(window_playback.GLib, "source_remove"),
+            patch("src.database.clear_working_stream"),
+        ]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+
+    def _stall(self, host, seconds):
+        host._on_cache_stall_change(True)
+        self.clock[0] += seconds
+        host._on_cache_stall_change(False)
+        self.clock[0] += 10
+
+    def test_repeated_stalls_switch_stream(self):
+        host = Host()
+        for _ in range(3):
+            self._stall(host, 3)
+        host._advance_to_next_stream_in_queue.assert_not_called()
+        self._stall(host, 3)
+        host._advance_to_next_stream_in_queue.assert_called_once_with(7, DIRECT)
+        host._show_toast.assert_called_once()
+
+    def test_total_buffering_time_switches_stream(self):
+        host = Host()
+        self._stall(host, 16)
+        self._stall(host, 15)
+        host._advance_to_next_stream_in_queue.assert_called_once()
+
+    def test_one_long_stall_switches_stream(self):
+        host = Host()
+        host._on_cache_stall_change(True)
+        seconds, fn, args = self.timers[-1]
+        self.assertEqual(seconds, W.STALL_SINGLE_SECONDS)
+        fn(*args)
+        host._advance_to_next_stream_in_queue.assert_called_once_with(7, DIRECT)
+
+    def test_short_and_old_stalls_do_not_count(self):
+        host = Host()
+        for _ in range(6):
+            self._stall(host, 0.5)  # quick refills
+        self._stall(host, 3)
+        self.clock[0] += W.STALL_WINDOW_SECONDS + 1  # ages out
+        for _ in range(3):
+            self._stall(host, 3)
+        host._advance_to_next_stream_in_queue.assert_not_called()
+
+    def test_stall_after_seek_does_not_count(self):
+        host = Host()
+        for _ in range(5):
+            host._last_seek_at = self.clock[0]
+            self._stall(host, 5)
+        host._advance_to_next_stream_in_queue.assert_not_called()
+
+    def test_no_switch_without_alternative_torrent_live_or_loading(self):
+        cases = [
+            Host(queue=[DIRECT]),                 # nothing else to try
+            Host(queue=[TORRENT, NEXT]),          # torrents ramp up slowly
+            Host(duration=0),                     # live stream
+        ]
+        loading = Host()
+        loading.is_loading_stream = True          # startup: loading watchdog
+        cases.append(loading)
+        for host in cases:
+            for _ in range(6):
+                self._stall(host, 5)
+            host._advance_to_next_stream_in_queue.assert_not_called()
+
+
+
+if __name__ == "__main__":
+    unittest.main()
