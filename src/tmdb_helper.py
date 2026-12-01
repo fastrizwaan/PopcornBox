@@ -677,6 +677,42 @@ def resolve_all_provider_ids(item_id, media_type="movie", title=None):
     return result_list
 
 
+def _title_language_hints(title):
+    """ISO 639-1 codes of the languages a release name lists, e.g.
+    'Cult (2026) Dual Audio [Hindi + Kannada]' -> {'hi', 'kn'}. Full names
+    only: two-letter words in a title are not taken as codes."""
+    codes = set()
+    for word in re.findall(r"[A-Za-z]{3,}", str(title or "")):
+        code = database.LANGUAGE_NAME_TO_CODE.get(word.casefold())
+        if code:
+            codes.add(code)
+    if "zh" in codes:
+        codes.add("cn")  # TMDb tags Cantonese films "cn"
+    return codes
+
+
+def _rank_exact_title_results(results, wanted_title, language_hints):
+    """Order equal-looking TMDb matches for one title.
+
+    `title_key` drops punctuation, so '#Cult' (Telugu) and 'Cult' (Kannada)
+    both match 'Cult' and TMDb's order (popularity) picked the wrong film. A
+    language the release name lists comes first (a Hindi dub of '#Cult' would
+    say Telugu), then the literal spelling, then TMDb's order.
+    """
+    wanted = str(wanted_title or "").strip().casefold()
+
+    def key(item):
+        index, result = item
+        lang_ok = bool(language_hints) and result.get("original_language") in language_hints
+        literal = any(
+            str(result.get(k) or "").strip().casefold() == wanted
+            for k in ("title", "name", "original_title", "original_name")
+        )
+        return (not lang_ok, not literal, index)
+
+    return [r for _i, r in sorted(enumerate(results), key=key)]
+
+
 def resolve_to_tmdb_id(item_id, media_type="movie", title=None, year=None):
     """
     Resolves an item_id (IMDB tt..., raw digits, tmdb:..., ctmdb....) or title to a numeric TMDB ID.
@@ -751,6 +787,7 @@ def resolve_to_tmdb_id(item_id, media_type="movie", title=None, year=None):
     # Search by title as fallback with title variants. Prefer exact title/year
     # results and reject known year mismatches before considering fuzzy matches.
     if title and title != "Loading..." and api_key:
+        language_hints = _title_language_hints(title)
         variants = normalize_title_variants(title)
         for v in variants:
             try:
@@ -763,7 +800,7 @@ def resolve_to_tmdb_id(item_id, media_type="movie", title=None, year=None):
                         if title_key(result.get("name") or result.get("title")) == title_key(v)
                         and (not expected_year or not result_year(result) or result_year(result) == expected_year)
                     ]
-                    for res0 in exact_results:
+                    for res0 in _rank_exact_title_results(exact_results, v, language_hints):
                         if res0.get("id"):
                             return str(res0["id"])
                     for res0 in results:
@@ -2662,7 +2699,7 @@ def extract_tmdb_certification(details_dict, c_type="movie", preferred_country=N
     return all_certs[0] if all_certs else ""
 
 
-def fetch_title_language_and_genres(item_id, media_type="movie", title=None, force_refresh=False):
+def fetch_title_language_and_genres(item_id, media_type="movie", title=None, force_refresh=False, year=None):
     """
     Fetch title language (e.g. 'Hindi') and canonical genres (e.g. ['Thriller', 'Crime', 'Drama'])
     from TMDB.
@@ -2709,7 +2746,7 @@ def fetch_title_language_and_genres(item_id, media_type="movie", title=None, for
             pass
 
     if not result_item:
-        tmdb_id = resolve_to_tmdb_id(item_id, media_type, title)
+        tmdb_id = resolve_to_tmdb_id(item_id, media_type, title, year=year)
         if tmdb_id:
             try:
                 tm_type = "tv" if c_type == "tv" else "movie"
