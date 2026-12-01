@@ -1030,7 +1030,19 @@ class UniqueViewMixin:
                             if _is_event_set(abort_ev):
                                 return None
                             items = items or []
+                            # TMDb applied the country as with_origin_country, so
+                            # every result is from it. Pages cached before the
+                            # fetcher tagged items carry no country, and both the
+                            # country filter below and _is_unique_item would drop
+                            # every card.
+                            country_tag = (
+                                database.normalize_country_name(cur_country)
+                                if cur_country and database.get_country_iso_code(cur_country) else ""
+                            )
                             for item in items:
+                                if country_tag and not (item.get("country") or item.get("countries")):
+                                    item["country"] = country_tag
+                                    item["countries"] = [country_tag]
                                 item.setdefault("addon_name", a_name or "TMDB")
                                 item.setdefault("catalog_name", c_name)
                                 item.setdefault("catalog_id", c_id)

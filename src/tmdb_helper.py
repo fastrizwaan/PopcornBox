@@ -2079,6 +2079,14 @@ def fetch_default_tmdb_catalog_page(
     except (TypeError, ValueError):
         total_pages = 0
 
+    # A country filter went to TMDb as with_origin_country, so every result is
+    # from that country. Record it on the items: discover results carry no
+    # country field, and the local country filter drops items it cannot place.
+    country_tag = (
+        database.normalize_country_name(country)
+        if country and database.get_country_iso_code(country) else ""
+    )
+
     items = []
     seen_ids = set()
     for entry in page_data.get("results", []) or []:
@@ -2123,8 +2131,8 @@ def fetch_default_tmdb_catalog_page(
             "release_date": release_date,
             "overview": (entry.get("overview") or "").strip(),
             "description": (entry.get("overview") or "").strip(),
-            "country": "",
-            "countries": [],
+            "country": country_tag,
+            "countries": [country_tag] if country_tag else [],
             "language": database.LANGUAGE_CODE_MAP.get(str(entry.get("original_language") or "").lower()) or "",
             "genres": [TMDB_GENRES[gid] for gid in genre_ids],
             "genre_ids": genre_ids,
