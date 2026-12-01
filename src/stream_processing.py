@@ -617,7 +617,13 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
 
         seen_keys[dedup_key] = len(valid_streams)
         valid_streams.append(stream_entry)
-    
+
+    try:
+        from . import app_prefs
+        prefer_direct = bool(app_prefs.get("stream_prefer_direct"))
+    except Exception:
+        prefer_direct = True
+
     def _rank_key(x):
         is_yt = 1 if (x.get("is_youtube") or is_youtube_stream(x)) else 0
         not_yt = 1 - is_yt
@@ -684,7 +690,10 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
         # Trust order first (opened catalog, ID-based custom plugins, ID-backed
         # catalogs, ID lookups, full-title matches), so a mismatched result sinks to the
         # bottom; quality and seeds only order streams of equal trust.
-        return (*stream_trust_key(x), not_yt, has_seeds, ep_m, tier, seeders, size_gb)
+        # Prefer Direct Links puts every direct stream before every torrent
+        # (window_common.stream_sort_key_all does the same for Play).
+        direct_first = 1 if (is_http and not is_yt and prefer_direct) else 0
+        return (direct_first, *stream_trust_key(x), not_yt, has_seeds, ep_m, tier, seeders, size_gb)
 
     # Marked on the stream itself so the details page keeps this order when it re-sorts.
     for entry in valid_streams:

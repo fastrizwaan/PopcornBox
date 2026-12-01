@@ -627,7 +627,14 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     # Preferences > Audio Languages outranks resolution: a 720p English
     # release beats a 1080p one in a language the user didn't ask for.
     lang_score = stream_language_score(t)
-    return (pinned, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, lang_score, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
+    # Prefer Direct Links: every direct stream ranks above every torrent,
+    # whatever their trust or language labels. ID-based torrent addons
+    # otherwise outranked title-searched direct providers, so a torrent
+    # played (and asked for the P2P notice) while direct links were listed.
+    # Among direct streams the order below (trust, language, resolution)
+    # still applies; torrents are only reached once direct links run out.
+    direct_first = 1 if (is_http and not is_yt and app_prefs.get("stream_prefer_direct")) else 0
+    return (direct_first, pinned, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, lang_score, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
 
 
 def _stream_addon_rank(stream):
