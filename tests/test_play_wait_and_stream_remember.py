@@ -273,7 +273,7 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         self.assertIn("User-Agent", headers)
         self.assertEqual(headers["User-Agent"], api.DEFAULT_BROWSER_USER_AGENT)
 
-        # 2. hakunaymatata.com -> strips User-Agent to bypass 428/429
+        # 2. hakunaymatata.com without stream headers -> no default User-Agent added
         hakuna_stream = {
             "url": "https://hakunaymatata.com/stream/file.mp4",
             "is_http": True

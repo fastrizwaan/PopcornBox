@@ -4745,7 +4745,11 @@ def _ping_stream_url(stream):
                 return stream
         except urllib.error.HTTPError as e:
             is_hakuna = isinstance(url, str) and "hakunaymatata.com" in url.lower()
-            if e.code in (428, 429) or is_hakuna:
+            if is_hakuna:
+                # That CDN rejects requests without the stream's own Referer
+                # and User-Agent (429/403); retrying without them cannot help.
+                pass
+            elif e.code in (428, 429):
                 headers = {k: v for k, v in headers.items() if k.lower() not in ('user-agent', 'referer')}
             elif e.code in (401, 403) and not any(k.lower() == 'user-agent' for k in headers):
                 headers = dict(headers)
@@ -4768,7 +4772,11 @@ def _ping_stream_url(stream):
                 return stream
         except urllib.error.HTTPError as e:
             is_hakuna = isinstance(url, str) and "hakunaymatata.com" in url.lower()
-            if e.code in (428, 429) or is_hakuna:
+            if is_hakuna:
+                # That CDN rejects requests without the stream's own Referer
+                # and User-Agent (429/403); retrying without them cannot help.
+                pass
+            elif e.code in (428, 429):
                 headers = {k: v for k, v in headers.items() if k.lower() not in ('user-agent', 'referer')}
             elif e.code in (401, 403) and not any(k.lower() == 'user-agent' for k in headers):
                 headers = dict(headers)

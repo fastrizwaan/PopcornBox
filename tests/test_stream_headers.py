@@ -174,7 +174,9 @@ class TestStreamHeaders(unittest.TestCase):
         self.assertEqual(mpv_props.get("user-agent"), "")
         self.assertEqual(mpv_props.get("referrer"), "")
 
-    def test_hakunaymatata_strips_mozilla_user_agent(self):
+    def test_hakunaymatata_passes_stream_user_agent(self):
+        # The CDN rejects FFmpeg's default User-Agent (403), so a User-Agent
+        # the stream supplies is sent as given.
         from src.window import PopcornBoxWindow
         win = MagicMock()
         win.main_stack = MagicMock()
@@ -189,7 +191,53 @@ class TestStreamHeaders(unittest.TestCase):
             title="Hakuna Stream",
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0"}
         )
-        self.assertEqual(mpv_props.get("user-agent"), "")
+        self.assertEqual(mpv_props.get("user-agent"), "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0")
+
+    # CNCVerse/MovieBox streams: the CDN answers 429 without the stream's own
+    # Referer, 403 on DASH links without X-MB-Token and on MP4 links with
+    # FFmpeg's default User-Agent.
+    HAKUNA_DASH = {
+        "url": "https://sbcdnw.hakunaymatata.com/dash/322_0_0_1080_h265_334/index_web.mpd",
+        "is_http": True,
+        "behaviorHints": {"proxyHeaders": {"request": {
+            "Origin": "https://movie-box.co",
+            "Referer": "https://movie-box.co/movies/dasher",
+            "User-Agent": "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/154.0 Mobile Safari/537.36",
+            "X-MB-Token": "Edge-Cache-Cookie=urlprefix=abc:sign=def:t=1",
+        }}},
+    }
+
+    def test_hakunaymatata_keeps_stream_headers(self):
+        headers = api.extract_stream_headers(dict(self.HAKUNA_DASH))
+        self.assertEqual(headers.get("Referer"), "https://movie-box.co/movies/dasher")
+        self.assertEqual(headers.get("X-MB-Token"), "Edge-Cache-Cookie=urlprefix=abc:sign=def:t=1")
+        self.assertEqual(headers.get("Origin"), "https://movie-box.co")
+        self.assertTrue(headers.get("User-Agent", "").startswith("Mozilla/5.0 (Linux; Android 15"))
+
+    def test_hakunaymatata_without_headers_gets_no_default_user_agent(self):
+        headers = api.extract_stream_headers({"url": "https://bcdnxw.hakunaymatata.com/cms/x.mp4", "is_http": True})
+        self.assertNotIn("User-Agent", headers)
+
+    def test_hakunaymatata_play_sends_stream_headers_to_mpv(self):
+        from src.window import PopcornBoxWindow
+        win = MagicMock()
+        win.main_stack = MagicMock()
+        mpv_props = {}
+        win.mpv.__setitem__.side_effect = lambda k, v: mpv_props.__setitem__(k, v)
+        win.mpv.__getitem__.side_effect = lambda k: mpv_props.get(k)
+        win._is_playing_trailer.return_value = False
+
+        stream = dict(self.HAKUNA_DASH)
+        PopcornBoxWindow._play_stream(
+            win,
+            url=stream["url"],
+            title="Dasher",
+            headers=api.extract_stream_headers(stream),
+        )
+        self.assertEqual(mpv_props.get("referrer"), "https://movie-box.co/movies/dasher")
+        self.assertTrue(mpv_props.get("user-agent", "").startswith("Mozilla/5.0 (Linux; Android 15"))
+        fields = mpv_props.get("http-header-fields") or []
+        self.assertIn("X-MB-Token: Edge-Cache-Cookie=urlprefix=abc:sign=def:t=1", fields)
 
     def test_streams_match_different_quality_does_not_match(self):
         s1 = {

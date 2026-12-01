@@ -756,9 +756,6 @@ class PlaybackMixin:
             v_clean = str(v).strip()
             if not k_clean or not v_clean:
                 continue
-            if is_hakuna and k_clean.lower() in ("user-agent", "referer"):
-                # hakunaymatata.com rejects Mozilla browser User-Agents with HTTP 428 and external Referers with HTTP 429
-                continue
             if k_clean.lower() == "user-agent":
                 user_agent = v_clean
             elif k_clean.lower() == "referer":
@@ -1812,7 +1809,9 @@ class PlaybackMixin:
                         fallback_headers['User-Agent'] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
                         self._play_stream(magnet, self.stream_queue_title or "Stream", headers=fallback_headers, preserve_queue=True)
                         return
-                elif any(k.lower() in ('user-agent', 'referer') for k in st_headers):
+                elif not is_hakuna and any(k.lower() in ('user-agent', 'referer') for k in st_headers):
+                    # Not for hakunaymatata.com: it rejects requests without the
+                    # stream's own Referer and User-Agent (429/403).
                     logger.info("[FAILOVER] Retrying stream without User-Agent/Referer (bypass 428/429 bot blocks)")
                     self._start_stream_loading_watchdog(request_id)
                     fallback_headers = {k: v for k, v in st_headers.items() if k.lower() not in ('user-agent', 'referer')}
