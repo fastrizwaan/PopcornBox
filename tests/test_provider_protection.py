@@ -295,7 +295,7 @@ class TestProviderProtection(unittest.TestCase):
         depth = {"active": 0, "max": 0}
 
         @contextlib.contextmanager
-        def fake_slot(host, min_interval=0.4, timeout=4.0, abort_event=None):
+        def fake_slot(host, min_interval=0.4, timeout=4.0, abort_event=None, max_wait=None):
             depth["active"] += 1
             depth["max"] = max(depth["max"], depth["active"])
             try:
