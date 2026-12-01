@@ -102,5 +102,28 @@ class TestRouteOwnerAddonMeta(unittest.TestCase):
 
 
 
+class TestAddonOwnsItemId(unittest.TestCase):
+    """Streams an addon returns for its own id are the opened card's: a card
+    named "The Detective Is Already Dead [Hindi]" lost all 15 CNCVerse streams
+    (files "The.Detective.Is.Already.Dead.1080p.Hindi...") to the title check."""
+
+    CNC = {"idPrefixes": ["cnc:", "tt", "tmdb:", "tvdb:", "mal:", "kitsu:", "anilist:", "anidb:", "tvmaze:"]}
+
+    def test_own_prefix_only(self):
+        self.assertTrue(api.addon_owns_item_id(self.CNC, "cnc:TW92aWVCb3hJTjo6"))
+        for shared in ("tt0903747", "tmdb:1622354", "tvdb:1", "mal:5", "kitsu:9", "anilist:2", "anidb:3", "tvmaze:4"):
+            self.assertFalse(api.addon_owns_item_id(self.CNC, shared), shared)
+        self.assertFalse(api.addon_owns_item_id({}, "cnc:x"))
+        self.assertFalse(api.addon_owns_item_id(self.CNC, None))
+
+    def test_own_page_streams_pass_the_title_check(self):
+        from src.stream_matching import filter_movie_streams
+        stream = {"url": "https://cdn.example/a.mp4", "is_http": True,
+                  "filename": "The.Detective.Is.Already.Dead.1080p.Hindi-MovieBoxIN.mp4"}
+        title = "The Detective Is Already Dead [Hindi]"
+        kept, _ = filter_movie_streams([dict(stream, own_page=True)], title, "2021", strict=True)
+        self.assertEqual(len(kept), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

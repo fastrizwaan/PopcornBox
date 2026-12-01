@@ -6338,6 +6338,16 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                                         f"[STREAM DEBUG] removed direct output from anime-only Nuvio scraper "
                                         f"provider={addon_name!r} count={before_type_filter - len(streams)}"
                                     )
+                            requested_id = addon_orig_info[1] if addon_orig_info else None
+                            if streams and addon_owns_item_id(addon_obj, requested_id):
+                                # Asked for its own id (CNCVerse "cnc:..."): these
+                                # are this card's streams. The title check would
+                                # drop them for a card named "Title [Hindi]" when
+                                # the files read "Title.1080p.Hindi".
+                                streams = [
+                                    dict(s, own_page=True) if isinstance(s, dict) else s
+                                    for s in streams
+                                ]
                             if streams and addon_obj and addon_obj.get("id"):
                                 streams = _filter_mismatched_movie_streams(streams, allow_html_probe=True)
                             else:
