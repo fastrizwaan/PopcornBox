@@ -64,6 +64,7 @@ def parse_tmdb_details(data, c_type):
     """The banner's facts from a TMDB /movie or /tv response."""
     if not isinstance(data, dict):
         return {}
+    from .tmdb_helper import tmdb_original_language
     runtime = data.get("runtime")
     if not runtime and data.get("episode_run_time"):
         runtime = (data.get("episode_run_time") or [None])[0]
@@ -73,7 +74,7 @@ def parse_tmdb_details(data, c_type):
         "certification": pick_certification(data, c_type),
         "status": str(data.get("status") or "").strip(),
         "imdb_id": (data.get("external_ids") or {}).get("imdb_id") or data.get("imdb_id") or "",
-        "language": str(data.get("original_language") or "").strip(),
+        "language": tmdb_original_language(data),
     }
     if c_type == "tv" and data.get("number_of_seasons"):
         n = int(data["number_of_seasons"])

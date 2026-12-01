@@ -119,6 +119,65 @@ def is_hidden_unreleased(item, today_str=None, current_year=None):
     return hide_unreleased_enabled() and is_future_item(item, today_str=today_str, current_year=current_year)
 
 
+def tmdb_original_language(data):
+    """TMDB's original_language, unless the title's spoken languages say
+    otherwise: some entries carry a wrong original_language (a Univision
+    telenovela listed as "en" with only Spanish spoken), so when it is not
+    among spoken_languages / languages, the first spoken one wins."""
+    if not isinstance(data, dict):
+        return ""
+    orig = str(data.get("original_language") or "").strip().lower()
+    spoken = []
+    for sl in data.get("spoken_languages") or []:
+        code = sl.get("iso_639_1") if isinstance(sl, dict) else None
+        if code and code.lower() not in spoken:
+            spoken.append(code.lower())
+    for code in data.get("languages") or []:
+        if isinstance(code, str) and code.strip() and code.strip().lower() not in spoken:
+            spoken.append(code.strip().lower())
+    if spoken and orig not in spoken:
+        _record_language_fix(data, orig, spoken[0])
+        return spoken[0]
+    return orig
+
+
+def _record_language_fix(data, wrong, right):
+    """Store a corrected original language so catalog pages (which only see
+    TMDB's list data) can use it too."""
+    tmdb_id = data.get("id")
+    if not tmdb_id:
+        return
+    kind = "tv" if ("first_air_date" in data or "number_of_seasons" in data or "name" in data and "title" not in data) else "movie"
+    imdb = (data.get("external_ids") or {}).get("imdb_id") or data.get("imdb_id")
+    try:
+        database.record_tmdb_language_fix(kind, tmdb_id, wrong, right, [imdb] if imdb else [])
+    except Exception:
+        pass
+
+
+def _apply_language_fixes(items, lang_code=None):
+    """Give catalog items their corrected original language, and drop those
+    that a language filter (lang_code) no longer matches."""
+    keys = {}
+    for it in items:
+        iid = str(it.get("id") or "")
+        if iid.startswith("tmdb:"):
+            kind = "tv" if it.get("type") == "series" else "movie"
+            keys[f"{kind}:{iid[5:]}"] = it
+    fixes = database.get_tmdb_language_fixes(list(keys)) if keys else {}
+    if not fixes:
+        return items
+    dropped = set()
+    for key, code in fixes.items():
+        it = keys[key]
+        if lang_code and code != str(lang_code).lower():
+            dropped.add(id(it))
+            continue
+        it["original_language"] = code
+        it["language"] = database.LANGUAGE_CODE_MAP.get(code) or it.get("language") or ""
+    return [it for it in items if id(it) not in dropped]
+
+
 def get_tmdb_api_key():
     import os
     import time as _time
@@ -1516,6 +1575,7 @@ def fetch_network_catalog_page(network_name, media_type="all", page=1, limit=36,
         items.sort(key=lambda item: str(item.get("release_date") or ""), reverse=True)
     else:
         items.sort(key=lambda item: item.get("popularity", 0), reverse=True)
+    items = _apply_language_fixes(items, database.get_language_code(language) if language else None)
     return items[:max(1, int(limit or 36))], min(total_pages, _MAX_NETWORK_PAGES)
 
 _TMDB_MOVIE_GENRES = {
@@ -1813,6 +1873,7 @@ def fetch_country_catalog_page(country=None, media_type="all", genre=None, year=
         items.sort(key=lambda it: str(it.get("release_date") or ""), reverse=True)
     else:
         items.sort(key=lambda it: (it.get("popularity", 0.0), it.get("vote_count", 0)), reverse=True)
+    items = _apply_language_fixes(items, lang_code)
     return items[:limit], total_pages
 
 
@@ -2086,6 +2147,7 @@ def fetch_default_tmdb_catalog_page(
         items.sort(key=lambda item: (item.get("rating") or 0.0, item.get("vote_count", 0)), reverse=True)
     else:
         items.sort(key=lambda item: (item.get("popularity", 0.0), item.get("vote_count", 0)), reverse=True)
+    items = _apply_language_fixes(items, database.get_language_code(language) if language else None)
     return items[:limit], total_pages
 
 
@@ -2651,7 +2713,7 @@ def fetch_title_language_and_genres(item_id, media_type="movie", title=None, for
     if not result_item:
         return None
 
-    orig_lang = result_item.get("original_language")
+    orig_lang = tmdb_original_language(result_item)
     lang_name = None
     if orig_lang:
         lang_name = database.LANGUAGE_CODE_MAP.get(orig_lang.lower())
@@ -3001,7 +3063,7 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
             if norm_c and norm_c not in countries:
                 countries.append(norm_c)
     primary_country = countries[0] if countries else None
-    orig_lang = data.get("original_language")
+    orig_lang = tmdb_original_language(data)
     lang_name = database.LANGUAGE_CODE_MAP.get(orig_lang.lower()) if orig_lang else None
 
     certification = extract_tmdb_certification(data, c_type)

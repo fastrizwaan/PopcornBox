@@ -483,3 +483,30 @@ def preferred_audio_rank_sets():
     sets = _build_language_rank_sets(raw) if raw else []
     _pref_audio_cache[:] = [now, sets]
     return sets
+
+
+def guess_single_audio_language(audio_tracks, stream, title_language=""):
+    """Language for a stream's only audio track when its tag is missing or
+    can't be trusted, else "".
+
+    Files often leave the audio language untagged; then a single language
+    named by the stream wins. MP4 / HLS files with a blank language field
+    read as "eng" (QuickTime code 0 is English), so for a direct stream an
+    "English" track on a title in another language, whose stream doesn't
+    say English, takes the title's language instead."""
+    if not audio_tracks or len(audio_tracks) != 1:
+        return ""
+    named = stream_audio_languages(stream)
+    tag = str(audio_tracks[0].get("lang") or "").strip()
+    if not tag:
+        return named[0] if len(named) == 1 else ""
+    if not languages_match(tag, "en") or not isinstance(stream, dict):
+        return ""
+    if stream.get("is_torrent") or not (stream.get("is_http") or stream.get("stream_type") == "hls"):
+        return ""
+    if named:
+        return named[0] if len(named) == 1 else ""
+    title_language = str(title_language or "").strip()
+    if title_language and not languages_match(title_language, "en"):
+        return title_language
+    return ""
