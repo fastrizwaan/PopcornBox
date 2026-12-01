@@ -1472,7 +1472,8 @@ def fetch_network_catalog_page(network_name, media_type="all", page=1, limit=36,
 
     from datetime import date
     today = date.today().isoformat()
-    recent_first = sort_mode is None or str(sort_mode).strip().lower() in ("recent", "new", "latest")
+    # Popular unless newest is asked for, matching Discover's default sort.
+    recent_first = str(sort_mode or "").strip().lower() in ("recent", "new", "latest")
     items = []
     total_pages = 0
     for kind in kinds:
@@ -1697,7 +1698,8 @@ def fetch_country_catalog_page(country=None, media_type="all", genre=None, year=
 
     from datetime import date
     today = date.today().isoformat()
-    recent_first = sort_mode is None or str(sort_mode).strip().lower() in ("recent", "new", "latest")
+    # Popular unless newest is asked for, matching Discover's default sort.
+    recent_first = str(sort_mode or "").strip().lower() in ("recent", "new", "latest")
 
     def _sort_by(kind):
         if recent_first:
