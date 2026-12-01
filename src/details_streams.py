@@ -1340,12 +1340,69 @@ class DetailsStreamsMixin:
         finally:
             self._programmatic_quality_switch = False
 
+    EPISODE_WAIT_SECONDS = 30
+
+    def _wait_for_episode_then_play(self):
+        """Hold a Play click until the series' episode list picks an episode."""
+        if getattr(self, "_play_when_episode_ready", False):
+            return
+        self._play_when_episode_ready = True
+        playback_trace("waiting for episode list before playing")
+        btn = getattr(self, "continue_btn", None)
+        if btn is not None:
+            btn.set_sensitive(False)
+        label = getattr(self, "continue_label", None)
+        if label is not None:
+            label.set_text(_("Loading episodes…"))
+
+        def _give_up():
+            if not getattr(self, "_play_when_episode_ready", False):
+                return False
+            self._play_when_episode_ready = False
+            if btn is not None:
+                btn.set_sensitive(True)
+            if hasattr(self, "update_continue_btn"):
+                self.update_continue_btn()
+            if hasattr(self, "progress_label") and self.progress_label:
+                self.progress_label.set_text(_("Episodes could not be loaded."))
+            return False
+
+        GLib.timeout_add_seconds(self.EPISODE_WAIT_SECONDS, _give_up)
+
+    def _play_pending_episode(self):
+        """Run a held Play click once an episode is selected (series build)."""
+        if not getattr(self, "_play_when_episode_ready", False):
+            return
+        if getattr(self, "selected_season", None) is None or getattr(self, "selected_episode", None) is None:
+            return
+        self._play_when_episode_ready = False
+        btn = getattr(self, "continue_btn", None)
+        if btn is not None:
+            btn.set_sensitive(True)
+        if not self._is_current_details_page():
+            return
+        playback_trace("episode resolved, playing held click",
+                       f"S{self.selected_season}E{self.selected_episode}")
+        GLib.idle_add(self.on_watch_clicked, None)
+
     def on_watch_clicked(self, btn=None):
         playback_trace_step("watch clicked", begin_source="watch clicked")
         from . import database, api
         if getattr(self, "_is_content_filtered", False) or (database.is_adult_content_hidden() and (api.is_adult_item(self.movie_stub) or api.is_adult_item(getattr(self, "movie_details", {})) or api.is_content_filtered(self.movie_stub) or api.is_content_filtered(getattr(self, "movie_details", {})))):
             print("[SAFE SEARCH] Playback blocked for filtered content")
             self._lockdown_filtered_content()
+            return
+        # A series clicked before its episode list loaded has no episode to
+        # play yet, and aborting the page work below would also stop that list
+        # from ever loading: the player opened on an empty loading screen and
+        # stayed there. Wait on the details page; the series build plays the
+        # selected episode once it is resolved (_play_pending_episode).
+        if (
+            self.media_type in ["series", "anime", "tv"]
+            and not self.is_channel
+            and (getattr(self, "selected_season", None) is None or getattr(self, "selected_episode", None) is None)
+        ):
+            self._wait_for_episode_then_play()
             return
         # Abort trailer and live check background work, but keep stream discovery running for failover
         if hasattr(self, 'page_abort_event') and self.page_abort_event:
