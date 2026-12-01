@@ -405,9 +405,10 @@ class TestUniqueCombinedView(unittest.TestCase):
         win.mpv.playlist = []
         win.inhibit_cookie = 0
 
+        win._close_cleanup_done = False
+
         # Should not raise AttributeError when _search_pool is None
-        ret = PopcornBoxWindow.do_close_request(win)
-        self.assertFalse(ret)
+        PopcornBoxWindow._run_close_cleanup(win)
         self.assertTrue(win._unique_abort_event.is_set())
         self.assertTrue(win._discover_abort_event.is_set())
 
@@ -425,11 +426,49 @@ class TestUniqueCombinedView(unittest.TestCase):
         win.mpv.playlist = []
         win.inhibit_cookie = 0
 
-        ret = PopcornBoxWindow.do_close_request(win)
-        self.assertFalse(ret)
+        win._close_cleanup_done = False
+
+        PopcornBoxWindow._run_close_cleanup(win)
         search_pool.shutdown.assert_called_with(wait=False, cancel_futures=True)
         unique_pool.shutdown.assert_called_with(wait=False, cancel_futures=True)
         discover_pool.shutdown.assert_called_with(wait=False, cancel_futures=True)
+
+    def test_close_request_hides_first_and_cleans_up_later(self):
+        win = MagicMock()
+        win._close_cleanup_done = False
+        win._close_sync = False
+        win._close_scheduled = False
+        with patch("src.window.GLib.timeout_add") as timeout_add:
+            ret = PopcornBoxWindow.do_close_request(win)
+        self.assertTrue(ret)  # window stays until the cleanup ran
+        win.set_visible.assert_called_with(False)
+        win._run_close_cleanup.assert_not_called()
+        finish = timeout_add.call_args[0][1]
+        finish()
+        win._run_close_cleanup.assert_called_once()
+        win.close.assert_called_once()
+
+    def test_close_request_on_app_shutdown_cleans_up_at_once(self):
+        win = MagicMock()
+        win._close_cleanup_done = False
+        win._close_sync = True
+        self.assertFalse(PopcornBoxWindow.do_close_request(win))
+        win._run_close_cleanup.assert_called_once()
+
+    def test_render_context_freed_before_mpv_quits(self):
+        win = MagicMock()
+        win._close_cleanup_done = False
+        win._search_pool = win._unique_active_pool = win._discover_active_pool = None
+        win._current_playing_item = None
+        win.preview_player = None
+        win.mpv.playlist = []
+        win.inhibit_cookie = 0
+        order = []
+        win._free_render_context.side_effect = lambda: order.append("free")
+        win.mpv.quit.side_effect = lambda *a: order.append("quit")
+        win.mpv.quit_watch_later.side_effect = lambda *a: order.append("quit")
+        PopcornBoxWindow._run_close_cleanup(win)
+        self.assertEqual(order[:2], ["free", "quit"])
 
     def test_unique_scrolled_policy_never_horizontal(self):
         # Verify unique_scrolled in window.ui has hscrollbar-policy=2 (NEVER) and vscrollbar-policy=1 (AUTOMATIC)

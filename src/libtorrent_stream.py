@@ -47,6 +47,58 @@ def _pref(key, fallback):
     except Exception:
         return fallback
 
+# Destroying a libtorrent session shuts its network down while holding the
+# GIL: about 2.7 s in which no Python thread runs, the GTK UI included (menus
+# and clicks froze whenever an engine stopped). A stopped engine parks its
+# session here, empty and paused, and the next engine reuses it, so sessions
+# are only destroyed when the process exits. The pool never grows past the
+# most engines that ran at once; the cap is a safety net.
+_session_pool = []
+_session_pool_lock = threading.Lock()
+_SESSION_POOL_MAX = 6
+
+
+def _park_session(session, handle=None):
+    """Empty and pause a session and keep it for reuse. False when the pool
+    is full (the caller then lets it go)."""
+    try:
+        if handle is not None and handle.is_valid():
+            session.remove_torrent(handle)
+    except Exception:
+        pass
+    try:
+        for h in session.get_torrents():
+            session.remove_torrent(h)
+    except Exception:
+        pass
+    try:
+        session.pause()
+    except Exception:
+        pass
+    try:
+        session.pop_alerts()
+    except Exception:
+        pass
+    with _session_pool_lock:
+        if len(_session_pool) < _SESSION_POOL_MAX:
+            _session_pool.append(session)
+            return True
+    return False
+
+
+def _take_parked_session():
+    with _session_pool_lock:
+        session = _session_pool.pop() if _session_pool else None
+    if session is None:
+        return None
+    try:
+        session.pop_alerts()  # nothing of the previous engine's
+        session.resume()
+    except Exception:
+        return None
+    return session
+
+
 class TorrentStreamEngine:
     def __init__(self, magnet_link, download_base, file_index=None, item_id=None, media_type=None, season=None, episode=None):
         self.magnet_link = magnet_link
@@ -131,11 +183,14 @@ class TorrentStreamEngine:
             except Exception:
                 pass
         if self.session:
-            try:
-                self.session.pause()
-            except Exception:
-                pass
-            self.session = None
+            session, self.session = self.session, None
+            # Parked for the next engine instead of destroyed: see _park_session.
+            if not _park_session(session, self.handle):
+                try:
+                    session.pause()
+                except Exception:
+                    pass
+            del session
         self.lt = None
 
     def pause(self):
@@ -266,6 +321,13 @@ class TorrentStreamEngine:
                 "seed_time_ratio_limit": 0.0,
                 "stop_tracker_timeout": 1,
             }
+            parked = _take_parked_session()
+            if parked is not None:
+                try:
+                    parked.apply_settings(settings)
+                    return parked
+                except Exception:
+                    pass
             session = lt.session(settings)
             for host, port in [
                 ("router.bittorrent.com", 6881),

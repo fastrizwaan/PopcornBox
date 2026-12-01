@@ -575,8 +575,11 @@ def _write_db_file(target, payload):
     temp_file = target.with_name(f"data{unique_suffix}")
     dump_started = time.perf_counter()
     try:
+        # dumps uses the C encoder (dump does not): about half the time, so
+        # the worker holds the GIL for less while the UI is running.
+        text = json.dumps(clean_data, indent=2, default=str)
         with open(temp_file, "w") as f:
-            json.dump(clean_data, f, indent=2, default=str)
+            f.write(text)
             f.flush()
             written = f.tell()
             os.fsync(f.fileno())

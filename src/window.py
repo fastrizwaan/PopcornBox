@@ -1209,6 +1209,49 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         self._set_loop_state("file", button.props.active)
 
     def do_close_request(self) -> bool:
+        if getattr(self, "_close_cleanup_done", False):
+            return False
+        if getattr(self, "_close_sync", False):
+            # App shutdown (Ctrl+Q): the main loop will not run again, so the
+            # cleanup has to happen now.
+            self._run_close_cleanup()
+            return False
+        if not getattr(self, "_close_scheduled", False):
+            # Hide first so closing feels instant; the cleanup below waits on
+            # mpv, Stremio sync and torrent engines for a few seconds.
+            self._close_scheduled = True
+            self._destroyed = True
+            self.set_visible(False)
+
+            def finish():
+                try:
+                    self._run_close_cleanup()
+                finally:
+                    self.close()
+                return False
+
+            GLib.timeout_add(30, finish)
+        return True
+
+    def _free_render_context(self):
+        """Free mpv's render context before the core quits. While it is
+        alive mpv cannot shut its video output down, so quitting waited out
+        its whole timeout."""
+        ctx = getattr(self, "mpv_ctx", None)
+        area = getattr(self, "gl_area", None)
+        if ctx is None or area is None or not area.get_realized():
+            return
+        try:
+            area.make_current()
+            ctx.free()
+        except Exception as e:
+            logger.debug(f"Freeing the mpv render context failed: {e}")
+        self.mpv_ctx = None
+
+    def _run_close_cleanup(self):
+        if getattr(self, "_close_cleanup_done", False):
+            return
+        self._close_cleanup_done = True
         self._destroyed = True
 
         # Signal all abort events to stop background threads immediately
@@ -1284,6 +1327,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             if getattr(self, "preview_player", None):
                 self.preview_player.terminate()
                 self.preview_player = None
+            self._free_render_context()
             if hasattr(self, "mpv") and self.mpv:
                 same_playlist = is_same_playlist(self.mpv.playlist)
                 save_pos = settings.get_boolean("save-video-position")
@@ -1307,8 +1351,6 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             player.cleanup_torrents_and_cache_on_exit()
         except Exception:
             pass
-
-        return False
 
     def _splice_playlist(self):
         self.playlist_debounce_id = 0
@@ -1382,7 +1424,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         @self.mpv.event_callback("video-reconfig")
         def on_video_reconfig(_event):
             playback_trace("mpv video-reconfig")
-            idle_add_once(sync_debug.describe_video, self.mpv, "video-reconfig")
+            sync_debug.run_async(sync_debug.describe_video, self.mpv, "video-reconfig")
 
         @self.mpv.event_callback("file-loaded")
         def on_files_loaded(_event):
@@ -1433,8 +1475,9 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
                     self._restore_carried_subtitles()
 
-                    sync_debug.describe_video(self.mpv, "file-loaded")
-                    sync_debug.describe_subtitle_tracks(self.mpv, getattr(self, "_subtitle_meta", None), "file-loaded")
+                    sync_debug.run_async(sync_debug.describe_video, self.mpv, "file-loaded")
+                    sync_debug.run_async(sync_debug.describe_subtitle_tracks, self.mpv,
+                                         getattr(self, "_subtitle_meta", None), "file-loaded")
                     sync_debug.start_sampler(self.mpv, "after file-loaded", 40)
                     # A stream named right can still hold another film.
                     if hasattr(self, "_check_wrong_file"):
@@ -1744,8 +1787,8 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             if sub_sig != getattr(self, "_sync_debug_sub_sig", None):
                 self._sync_debug_sub_sig = sub_sig
                 if track_list:
-                    idle_add_once(sync_debug.describe_subtitle_tracks, self.mpv,
-                                  getattr(self, "_subtitle_meta", None), "subtitle tracks changed")
+                    sync_debug.run_async(sync_debug.describe_subtitle_tracks, self.mpv,
+                                         getattr(self, "_subtitle_meta", None), "subtitle tracks changed")
             idle_add_once(self._update_track_menus, track_list)
             if getattr(self, "_subtitles_configured_for_file", False) is not True and getattr(self, "_user_selected_subtitle", False) is not True:
                 idle_add_once(self._on_track_list_for_subtitles, track_list)

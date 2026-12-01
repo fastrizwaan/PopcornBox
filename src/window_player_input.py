@@ -635,6 +635,8 @@ class PlayerInputMixin:
         self.fbo = ctypes.c_int()
 
     def _on_render_area(self, area, _context):
+        if getattr(self, "mpv_ctx", None) is None:
+            return True
         try:
             glGetIntegerv(GL_FRAMEBUFFER_BINDING, self.fbo)
 
