@@ -892,6 +892,8 @@ class NextEpisodeMixin:
         # Preferences quality order. Resolution comes before the release
         # group and provider of the episode playing now.
         from .window_common import stream_quality_rank, stream_provider_rank
+        from .media_languages import stream_language_score, preferred_audio_rank_sets
+        lang_sets = preferred_audio_rank_sets()
         quality = _normalize_stream_quality(getattr(self, "user_selected_quality", None))
         if quality == "All":
             quality = None
@@ -902,6 +904,7 @@ class NextEpisodeMixin:
             return (
                 1 if api.is_youtube_stream(stream) else 0,
                 0 if (not quality or _normalize_stream_quality(stream) == quality) else 1,
+                -stream_language_score(stream, lang_sets),
                 stream_quality_rank(stream),
                 -stream_provider_rank(stream),
                 0 if same_bg else 1,

@@ -363,3 +363,123 @@ def find_best_audio_track(tracks, preferred_langs=None):
 
     candidates.sort(key=lambda x: x[0])
     return candidates[0][1]
+
+
+# Audio language of a stream, read from its release name / addon text.
+# Full language names are matched as words; three-letter codes only in
+# capitals (ENG, HIN) or in a pair like "Hin-Eng", so ordinary words and
+# release groups don't count as languages.
+_STREAM_LANG_ALIASES = {
+    "vostfr": "french", "truefrench": "french", "vff": "french", "vf": "french",
+    "latino": "spanish", "castellano": "spanish",
+}
+_STREAM_LANG_CODES = {
+    "ENG": "english", "HIN": "hindi", "TAM": "tamil", "TEL": "telugu",
+    "MAL": "malayalam", "KAN": "kannada", "BEN": "bengali", "ITA": "italian",
+    "FRE": "french", "FRA": "french", "GER": "german", "DEU": "german",
+    "SPA": "spanish", "ESP": "spanish", "RUS": "russian", "JPN": "japanese",
+    "KOR": "korean", "CHI": "chinese", "POR": "portuguese", "ARA": "arabic",
+    "TUR": "turkish", "PUN": "punjabi", "URD": "urdu", "MAR": "marathi",
+}
+_STREAM_LANG_FLAGS = {
+    "🇬🇧": "english", "🇺🇸": "english", "🇮🇳": "hindi", "🇪🇸": "spanish",
+    "🇲🇽": "spanish", "🇫🇷": "french", "🇩🇪": "german", "🇮🇹": "italian",
+    "🇯🇵": "japanese", "🇰🇷": "korean", "🇨🇳": "chinese", "🇷🇺": "russian",
+    "🇵🇹": "portuguese", "🇧🇷": "portuguese", "🇹🇷": "turkish", "🇸🇦": "arabic",
+    "🇵🇱": "polish", "🇳🇱": "dutch", "🇺🇦": "ukrainian", "🇹🇭": "thai",
+}
+_STREAM_LANG_NAMES = sorted(
+    {n.lower() for n in SUBTITLE_LANGUAGE_NAMES.values() if " " not in n and "(" not in n}
+    | {"marathi"}
+)
+_STREAM_LANG_NAME_RE = re.compile(
+    r"(?<![a-z])(" + "|".join(map(re.escape, _STREAM_LANG_NAMES + list(_STREAM_LANG_ALIASES))) + r")(?![a-z])"
+)
+_STREAM_LANG_CODE_RE = re.compile(
+    r"(?<![A-Za-z])(" + "|".join(_STREAM_LANG_CODES) + r")(?![A-Za-z])"
+)
+_STREAM_LANG_PAIR_RE = re.compile(
+    r"(?<![a-z])(" + "|".join(c.lower() for c in _STREAM_LANG_CODES) + r")"
+    r"\s*[-/+&|]\s*(" + "|".join(c.lower() for c in _STREAM_LANG_CODES) + r")(?![a-z])"
+)
+
+
+def _stream_text(stream):
+    hints = stream.get("behaviorHints") if isinstance(stream.get("behaviorHints"), dict) else {}
+    parts = [stream.get(k) for k in ("stream_title", "title", "name", "description", "filename")]
+    parts.append(hints.get("filename"))
+    return "\n".join(str(p) for p in parts if p)
+
+
+def stream_audio_languages(stream):
+    """Languages a stream's text names (lower-case English names, in the
+    order they first appear); empty when it names none, as most English
+    releases don't."""
+    if not isinstance(stream, dict):
+        return []
+    text = _stream_text(stream)
+    if not text:
+        return []
+    found = []
+
+    def add(name):
+        if name and name not in found:
+            found.append(name)
+
+    hits = []
+    low = text.lower()
+    for m in _STREAM_LANG_NAME_RE.finditer(low):
+        word = m.group(1)
+        hits.append((m.start(), _STREAM_LANG_ALIASES.get(word, word)))
+    for m in _STREAM_LANG_CODE_RE.finditer(text):
+        hits.append((m.start(), _STREAM_LANG_CODES[m.group(1)]))
+    for m in _STREAM_LANG_PAIR_RE.finditer(low):
+        hits.append((m.start(1), _STREAM_LANG_CODES[m.group(1).upper()]))
+        hits.append((m.start(2), _STREAM_LANG_CODES[m.group(2).upper()]))
+    for flag, name in _STREAM_LANG_FLAGS.items():
+        pos = text.find(flag)
+        if pos >= 0:
+            hits.append((pos, name))
+    for _pos, name in sorted(hits):
+        add(name)
+    return found
+
+
+def stream_language_score(stream, rank_sets=None):
+    """How well a stream's audio fits Preferences > Audio Languages, higher
+    is better: a stream naming the first choice, then one naming no
+    language (usually the original audio), then later choices in order, and
+    last a stream naming only other languages. 0 for every stream when no
+    preference is set."""
+    if rank_sets is None:
+        rank_sets = preferred_audio_rank_sets()
+    if not rank_sets:
+        return 0
+    langs = stream_audio_languages(stream)
+    if not langs:
+        return 50
+    best = None
+    for idx, rset in enumerate(rank_sets):
+        if any(l in rset for l in langs):
+            best = idx
+            break
+    if best is None:
+        return 0
+    return 100 if best == 0 else 49 - best
+
+
+_pref_audio_cache = [0.0, None]
+
+
+def preferred_audio_rank_sets():
+    """Rank sets for the audio languages the user set, or [] when unset.
+    Cached for a second: stream sorting asks once per stream."""
+    import time
+    now = time.monotonic()
+    if _pref_audio_cache[1] is not None and now - _pref_audio_cache[0] < 1.0:
+        return _pref_audio_cache[1]
+    pref = get_user_preferred_audio_languages()
+    raw = [l.strip().lower() for l in pref.replace(";", ",").split(",") if l.strip()]
+    sets = _build_language_rank_sets(raw) if raw else []
+    _pref_audio_cache[:] = [now, sets]
+    return sets

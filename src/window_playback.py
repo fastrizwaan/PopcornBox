@@ -383,17 +383,19 @@ class PlaybackMixin:
         before (or the torrent release group), then size / seeders."""
         from . import api
         from .window_common import stream_quality_rank, stream_provider_rank
+        from .media_languages import stream_language_score
         q_rank = stream_quality_rank(t)
         prov_rank = stream_provider_rank(t)
+        lang = -stream_language_score(t)
         pref_prov = getattr(self, "preferred_direct_provider", None) or getattr(self, "preferred_provider", None)
         same_prov = 1 if (pref_prov and _stream_matches_provider(t, pref_prov)) else 0
         if t.get("is_http"):
-            return (0, q_rank, -prov_rank, 0 if same_prov else 1, -float(t.get("size_gb") or 0.0))
+            return (0, lang, q_rank, -prov_rank, 0 if same_prov else 1, -float(t.get("size_gb") or 0.0))
         active_bg = getattr(self, "active_binge_group", None)
         same_bg = 1 if (active_bg and api.stream_matches_binge_group(t, active_bg)) else 0
         seeds = int(t.get("seeders") or 0)
         tier = 0 if same_bg else (1 if seeds > 0 else 2)
-        return (1, q_rank, -prov_rank, tier, -seeds)
+        return (1, lang, q_rank, -prov_rank, tier, -seeds)
 
     def _stream_is_top_quality(self, t):
         """True for a stream in the user's first-choice resolution."""

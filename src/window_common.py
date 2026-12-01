@@ -23,6 +23,7 @@ from .utils import (
     logger,
 )
 from . import api
+from .media_languages import stream_language_score, preferred_audio_rank_sets
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gdk", "4.0")
@@ -586,7 +587,10 @@ def order_resume_queue(streams, remembered=None):
 
     def key(s):
         is_rem = 1 if (remembered and _streams_match(s, remembered)) else 0
-        return (stream_type_rank(s), stream_quality_rank(s), -stream_provider_rank(s), -is_rem)
+        return (stream_type_rank(s), -stream_language_score(s, lang_sets), stream_quality_rank(s),
+                -stream_provider_rank(s), -is_rem)
+
+    lang_sets = preferred_audio_rank_sets()
 
     return sorted(items, key=key)
 
@@ -618,7 +622,10 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     # Resolution (tier, which also weighs direct vs torrent) comes before
     # Provider Priority and addon priority: those only break ties.
     provider_rank = stream_provider_rank(t)
-    return (pinned, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
+    # Preferences > Audio Languages outranks resolution: a 720p English
+    # release beats a 1080p one in a language the user didn't ask for.
+    lang_score = stream_language_score(t)
+    return (pinned, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, lang_score, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
 
 
 def _stream_addon_rank(stream):
