@@ -453,6 +453,8 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
                     vs["is_nuvio_plugin"] = True
                 if s.get("id_lookup"):
                     vs["id_lookup"] = True
+                if s.get("own_page"):
+                    vs["own_page"] = True
                 # The same file found by an ID lookup is confirmed by that ID,
                 # even when a title-searched source also returned it.
                 if s.get("id_source") and not vs.get("id_source"):
@@ -581,6 +583,7 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
             "is_custom_plugin": bool(s.get("is_custom_plugin")),
             "custom_plugin_id": s.get("custom_plugin_id"),
             "id_lookup": bool(s.get("id_lookup")),
+            "own_page": bool(s.get("own_page")),
             "id_source": str(s.get("id_source") or ""),
             "catalog_backed": bool(s.get("catalog_backed")),
             "is_youtube": bool(s.get("is_youtube") or is_youtube_stream(s) or yt_id or ("youtube.com" in stream_url_lower or "youtu.be" in stream_url_lower or "googlevideo.com" in stream_url_lower)),

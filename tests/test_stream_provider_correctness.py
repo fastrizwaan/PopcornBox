@@ -867,5 +867,29 @@ class TestAddonPluginCoexistence(unittest.TestCase):
         self.assertEqual(entry.get("plugin_scraper_tmdb_id"), "603")
 
 
+class TestCatalogOwnPageStreams(unittest.TestCase):
+    """A catalog plugin's streams for its own card page are kept even when
+    the host label does not name the film (e.g. "StreamTape 720p")."""
+
+    STREAM = {
+        "name": "StreamTape",
+        "title": "StreamTape 720p",
+        "url": "https://streamtape.to/get_video?id=abc123&expires=1",
+        "addon_name": "9KMovies",
+        "is_custom_plugin": True,
+    }
+
+    def test_title_search_stream_without_film_name_is_dropped(self):
+        from src.stream_matching import filter_movie_streams
+        kept, _rejected = filter_movie_streams([dict(self.STREAM)], "Dhunu Juni Viral Video", "2026", strict=True)
+        self.assertEqual(kept, [])
+
+    def test_own_page_stream_is_kept(self):
+        from src.stream_matching import filter_movie_streams
+        stream = dict(self.STREAM, own_page=True)
+        kept, _rejected = filter_movie_streams([stream], "Dhunu Juni Viral Video", "2026", strict=True)
+        self.assertEqual(kept, [stream])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5220,6 +5220,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
         and not (abort_event and abort_event.is_set())
     ):
         catalog_lookup_id = target_custom_route or imdb_id
+        catalog_by_own_route = bool(target_custom_route)
         catalog_title_for_lookup = title
         catalog_year_for_lookup = expected_year
         catalog_tmdb_for_lookup = known_tmdb_id
@@ -5243,6 +5244,14 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                 stream for stream in c_streams
                 if strict_stream_title_mismatch(stream, catalog_title_for_lookup) != MATCH_MISMATCH
             ]
+            if catalog_by_own_route:
+                # Found on the plugin's own page for this card, not by a title
+                # search, so the title checks keep links that do not name the
+                # film (a host label such as "StreamTape 720p").
+                c_streams = [
+                    dict(stream, own_page=True) if isinstance(stream, dict) else stream
+                    for stream in c_streams
+                ]
             print(f"[STREAM DEBUG] catalog plugin first lookup returned {len(c_streams)} stream(s)")
             return c_streams
 
@@ -5929,6 +5938,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                 "id_lookup": bool(c.get("id_lookup")),
                 "id_source": c.get("id_source") or "",
                 "catalog_backed": bool(c.get("catalog_backed")),
+                "own_page": bool(c.get("own_page")),
                 "is_youtube": bool(c.get("is_youtube") or is_youtube_stream(c)),
             }
             all_raw_streams.append(raw)
