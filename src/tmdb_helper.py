@@ -1673,6 +1673,18 @@ def _tmdb_genre_id(genre_name, kind):
     return None
 
 
+def tmdb_can_filter_genre(genre, media_type):
+    """True when a TMDb discover request for ``media_type`` can filter by
+    ``genre`` (a genre id or a keyword stands for it). TV has no History,
+    Horror, Romance, Thriller... genre: a movie genre on a series catalog
+    would come back unfiltered."""
+    kind = "tv" if str(media_type or "").strip().lower() in ("series", "tv", "show", "shows", "tvshow") else "movie"
+    if _tmdb_genre_id(genre, kind):
+        return True
+    kw_table = _TMDB_TV_KEYWORDS if kind == "tv" else _TMDB_EXTRA_KEYWORDS
+    return str(genre or "").strip().lower() in kw_table
+
+
 def fetch_country_catalog(country, media_type="all", genre=None, year=None,
                           sort_mode=None, language=None, limit=36, page=1):
     """Fetch country-specific titles from TMDb's discover endpoint.

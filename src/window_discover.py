@@ -306,13 +306,20 @@ class DiscoverFeedMixin:
             and popcorn_addon.get("catalogs_enabled", True)
         )
         is_builtin_tmdb_selection = filter_addon_url == tmdb_helper.TMDB_BUILTIN_MANIFEST_URL
+        # TMDb filters by genre and year itself, so its rows stay for those.
+        # Without them a genre showed only addon catalogs that list it plus
+        # locally cached titles: with PopcornBox Catalog as the only catalog,
+        # Family, Fantasy and most genres came up empty. Language, country and
+        # network get dedicated TMDb rows below instead.
         if (
             (popcorn_enabled or is_builtin_tmdb_selection)
             and (not filter_addon_url or is_builtin_tmdb_selection)
-            and (is_builtin_tmdb_selection or not (cur_genre or cur_year or cur_lang or cur_country or cur_network))
+            and (is_builtin_tmdb_selection or not (cur_lang or cur_country or cur_network))
         ):
             for cat in tmdb_helper.get_default_tmdb_catalogs(filter_media_type or "all"):
                 c_type = cat.get("media_type", "movie")
+                if cur_genre and not tmdb_helper.tmdb_can_filter_genre(cur_genre, c_type):
+                    continue  # e.g. Horror on series: TMDb TV has no such genre
                 row_key = (cat.get("manifest_url"), cat.get("catalog_id"), c_type)
                 if row_key in seen_row_keys:
                     continue
