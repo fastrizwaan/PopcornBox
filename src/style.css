@@ -1765,3 +1765,11 @@ button.pt-card-fav-btn:hover {
   background-image: none;
   box-shadow: none;
 }
+/* Preferences page: the backdrop runs behind the sidebar and sections too. */
+.window-backdrop-host.has-backdrop .preferences-view navigation-view,
+.window-backdrop-host.has-backdrop .preferences-view navigation-view > *,
+.window-backdrop-host.has-backdrop .preferences-view toolbarview,
+.window-backdrop-host.has-backdrop .preferences-view .navigation-sidebar {
+  background-color: transparent;
+  background-image: none;
+}

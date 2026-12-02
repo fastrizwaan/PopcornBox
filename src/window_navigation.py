@@ -177,6 +177,8 @@ class NavigationMixin:
         elif main_page in ["favorites", "history", "watched", "downloads", "continue_watching"]:
             self.main_stack.set_visible_child_name(main_page)
             self._populate_local_db_page(main_page)
+        elif main_page == "preferences":
+            self._open_preferences(push_history=False)
         elif main_page == "addons":
             self._populate_addons()
             if hasattr(self, "plugins_sub_stack") and self.plugins_sub_stack:
@@ -291,6 +293,43 @@ class NavigationMixin:
             self.main_stack.set_visible_child_name("library")
             if getattr(self, "_addons_dirty", False):
                 self._refresh_active_library_view()
+
+    def _open_preferences(self, *args, push_history=True):
+        """Preferences as a page of this window (preferences_page)."""
+        from .preferences_page import PAGE_NAME, PreferencesView
+        if self.main_stack.get_visible_child_name() == PAGE_NAME:
+            return
+        if push_history:
+            self._push_current_nav_state()
+        self._drop_preferences_view()
+        view = PreferencesView(self)
+        self._preferences_view = view
+        self.main_stack.add_named(view, PAGE_NAME)
+        if not getattr(self, "_preferences_leave_hooked", False):
+            self._preferences_leave_hooked = True
+            self.main_stack.connect("notify::visible-child-name", self._on_main_page_changed_for_prefs)
+        self.main_stack.set_visible_child_name(PAGE_NAME)
+
+    def _on_main_page_changed_for_prefs(self, stack, _pspec):
+        from .preferences_page import PAGE_NAME
+        view = getattr(self, "_preferences_view", None)
+        if view is not None and stack.get_visible_child_name() != PAGE_NAME:
+            # Left the page: apply as closing the dialog did. The page is
+            # rebuilt on the next visit, so it is dropped once hidden.
+            view.finish()
+            GLib.idle_add(self._drop_preferences_view, view)
+
+    def _drop_preferences_view(self, view=None):
+        current = getattr(self, "_preferences_view", None)
+        target = view or current
+        if target is None:
+            return False
+        target.finish()
+        if target.get_parent() is self.main_stack:
+            self.main_stack.remove(target)
+        if target is current:
+            self._preferences_view = None
+        return False
 
     def _open_addons(self, *args):
         self._open_plugins(initial_tab="addons")

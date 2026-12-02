@@ -5,7 +5,7 @@
 
 Instead of a flat black window, pages without their own artwork (the
 Movies/Series/Anime/Discover grids, search results, See All, Continue
-Watching, Favorites, History, Watched, Downloads, Addons) sit on a heavily
+Watching, Favorites, History, Watched, Downloads, Addons, Preferences) sit on a heavily
 blurred, dark backdrop:
 
 - Home search results use the hero's current image;
@@ -39,7 +39,7 @@ from .movie_widget import _landscape_image_url, load_image_into_picture
 BLUR_SIZE = (128, 72)
 
 # main_stack pages that get a backdrop of their own (besides "library").
-LOCAL_PAGES = ("continue_watching", "favorites", "history", "watched", "downloads", "plugins")
+LOCAL_PAGES = ("continue_watching", "favorites", "history", "watched", "downloads", "plugins", "preferences")
 
 
 def backdrop_key(win):
