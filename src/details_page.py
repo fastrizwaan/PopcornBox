@@ -946,6 +946,16 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.stream_all_chip.connect("clicked", lambda b: self._on_stream_chip_clicked(0))
         self.stream_direct_chip.connect("clicked", lambda b: self._on_stream_chip_clicked(1))
         self.stream_torrent_chip.connect("clicked", lambda b: self._on_stream_chip_clicked(2))
+        # Stands in for the three chips once a search found nothing; a click
+        # searches again.
+        self.stream_none_pill = Gtk.Button(label=_("No Streams"))
+        self.stream_none_pill.set_hexpand(True)
+        self.stream_none_pill.add_css_class("stream-chip")
+        self.stream_none_pill.add_css_class("stream-none-pill")
+        self.stream_none_pill.set_tooltip_text(_("Search for streams again"))
+        self.stream_none_pill.set_visible(False)
+        self.stream_none_pill.connect("clicked", lambda b: self.fetch_torrents_async(force=True))
+        chips_row.append(self.stream_none_pill)
 
         self.stream_expand_btn = Gtk.ToggleButton(icon_name="pan-down-symbolic")
         self.stream_expand_btn.add_css_class("circular")
