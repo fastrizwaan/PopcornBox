@@ -535,10 +535,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.ep_info_overview.set_halign(Gtk.Align.START)
         self.ep_info_overview.set_xalign(0)
         self.ep_info_overview.set_wrap(True)
-        self.ep_info_overview.set_max_width_chars(80)
-        # Six lines still keep the buttons on the first screen; anything
+        self.ep_info_overview.set_max_width_chars(105)
+        # Five lines still keep the buttons on the first screen; anything
         # longer is in the tooltip.
-        self.ep_info_overview.set_lines(6)
+        self.ep_info_overview.set_lines(5)
         self.ep_info_overview.set_ellipsize(Pango.EllipsizeMode.END)
         self.ep_info_overview.add_css_class("details-synopsis")
         self.ep_info_box.append(self.ep_info_overview)
@@ -624,7 +624,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.desc_label = Gtk.Label(label="")
         self.desc_label.set_wrap(True)
         self.desc_label.set_halign(Gtk.Align.START)
-        self.desc_label.set_max_width_chars(80)
+        self.desc_label.set_max_width_chars(105)
         self.desc_label.add_css_class("details-synopsis")
         # Hidden while an episode's own details are shown.
         self._series_info_widgets = [self.hero_facts, self.catalog_source_label, self.desc_label]
@@ -651,7 +651,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         meta_detail_vbox.set_margin_bottom(28)
         # Readable width for the synopsis on wide windows.
-        self.hero_clamp = Adw.Clamp(maximum_size=680, tightening_threshold=680)
+        self.hero_clamp = Adw.Clamp(maximum_size=820, tightening_threshold=820)
         self.hero_clamp.set_halign(Gtk.Align.START)
         self.hero_clamp.set_hexpand(True)
         self.hero_clamp.set_child(meta_detail_vbox)
