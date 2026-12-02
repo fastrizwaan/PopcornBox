@@ -719,7 +719,7 @@ class PreferencesDefaultsMixin:
         dialog.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
         dialog.connect("response", lambda _d, resp: resp == "reset" and self._reset_page(page_name, gsettings_keys))
-        dialog.present(self)
+        dialog.present(self._dialog_parent())
 
     def _reset_page(self, page_name, gsettings_keys):
         from .preferences import settings

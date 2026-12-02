@@ -367,6 +367,11 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
 
         self.connect("closed", self._disconnect_settings)
 
+    def _dialog_parent(self):
+        """Where dialogs opened from Preferences are shown: the main window
+        when Preferences is a page of it (preferences_page), else this dialog."""
+        return self.win if getattr(self, "_hosted_view", None) is not None else self
+
     def _on_doh_toggled(self, row, _pspec):
         from . import doh
         active = bool(row.get_active())
@@ -877,7 +882,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
 
     def _on_stremio_login_clicked(self, _button):
         dialog = StremioLoginDialog(self.win, on_success=self._on_stremio_login_success)
-        dialog.present(self)
+        dialog.present(self._dialog_parent())
 
     def _on_stremio_login_success(self, user_info):
         self._update_stremio_ui()

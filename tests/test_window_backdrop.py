@@ -24,7 +24,7 @@ def _stack(*names, visible):
 
 class _Win:
     def __init__(self, page="library", lib="discover", cat="home", hero=True):
-        self.main_stack = _stack("library", "continue_watching", "favorites", "details", "player", visible=page)
+        self.main_stack = _stack("library", "continue_watching", "favorites", "preferences", "details", "player", visible=page)
         self.library_stack = _stack("discover", "unique", "content", visible=lib)
         self.category_btn_stack = _stack("home", "movies", "series", "discover", visible=cat)
         self.discover_box = Gtk.Box()
@@ -39,6 +39,7 @@ class TestBackdropKey(unittest.TestCase):
         self.assertEqual(wb.backdrop_key(_Win(lib="unique", cat="discover")), "discover")
         self.assertEqual(wb.backdrop_key(_Win(page="continue_watching")), "continue_watching")
         self.assertEqual(wb.backdrop_key(_Win(page="favorites")), "favorites")
+        self.assertEqual(wb.backdrop_key(_Win(page="preferences")), "preferences")
         self.assertIsNone(wb.backdrop_key(_Win(page="details")))
         self.assertIsNone(wb.backdrop_key(_Win(page="player")))
         home_search = _Win(lib="unique")

@@ -234,7 +234,8 @@ class PreferencesAppearanceMixin:
             _refresh_swatch_css()
             self._update_swatches()
 
-        root = self.get_root() if hasattr(self, "get_root") else None
+        parent = self._dialog_parent() if hasattr(self, "_dialog_parent") else self
+        root = parent.get_root() if hasattr(parent, "get_root") else None
         dialog.choose_rgba(root if isinstance(root, Gtk.Window) else None, rgba, None, _done)
 
     # --- display ----------------------------------------------------------------

@@ -341,8 +341,13 @@ class PopcornBoxApplication(Adw.Application):
 
     def on_preferences_action(self, *args):
         """Callback for the app.preferences action."""
-        preferences = Preferences(self.props.active_window)
-        preferences.present(self.props.active_window)
+        win = self.props.active_window
+        if hasattr(win, "_open_preferences"):
+            # A page of the main window, sections listed on the left.
+            win._open_preferences()
+            return
+        preferences = Preferences(win)
+        preferences.present(win)
 
     def _on_about_action(self, *args):
         """Callback for the app.about action."""
