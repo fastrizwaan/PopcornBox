@@ -520,7 +520,7 @@ _MEM_CACHE_MAX_ITEMS = 1000
 _OFFLINE_HOSTS = {}
 _OFFLINE_HOST_FAIL_COUNT = {}
 _OFFLINE_HOSTS_LOCK = threading.Lock()
-_OFFLINE_HOST_COOLDOWN = 60 # 1 minute circuit breaker for offline addons
+_OFFLINE_HOST_COOLDOWN = 15 # Short circuit breaker for offline hosts
 _OFFLINE_HOST_MAX_FAILS = 2 # Trip breaker only after consecutive failures
 
 
@@ -1079,6 +1079,17 @@ def _is_host_marked_offline(host, now=None):
     return last_fail is not None and (now or time.time()) - last_fail < _OFFLINE_HOST_COOLDOWN
 
 
+def _record_offline_host_failure(host):
+    """Increment consecutive failure count and trip the host breaker once threshold is reached."""
+    if not host:
+        return
+    with _OFFLINE_HOSTS_LOCK:
+        cnt = _OFFLINE_HOST_FAIL_COUNT.get(host, 0) + 1
+        _remember_bounded_host_state(_OFFLINE_HOST_FAIL_COUNT, host, cnt)
+        if cnt >= _OFFLINE_HOST_MAX_FAILS:
+            _remember_bounded_host_state(_OFFLINE_HOSTS, host, time.time())
+
+
 def _read_cached_response_json(cache_file):
     """Return a stored response of any age, or None when there is nothing to serve."""
     if not cache_file or not os.path.exists(cache_file):
@@ -1290,11 +1301,7 @@ def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_on
                                       reason="HTTP 429 Too Many Requests")
                 logging.warning(f"[Provider Protection] {parsed_host} returned HTTP 429 for a catalog request. Backing off {cooldown_secs}s.")
             elif parsed_host and e.code in [500, 502, 503, 504]:
-                with _OFFLINE_HOSTS_LOCK:
-                    cnt = _OFFLINE_HOST_FAIL_COUNT.get(parsed_host, 0) + 1
-                    _remember_bounded_host_state(_OFFLINE_HOST_FAIL_COUNT, parsed_host, cnt)
-                    if cnt >= _OFFLINE_HOST_MAX_FAILS:
-                        _remember_bounded_host_state(_OFFLINE_HOSTS, parsed_host, time.time())
+                _record_offline_host_failure(parsed_host)
             logging.debug(f"HTTP Error {e.code} fetching from {url}")
             try:
                 if hasattr(e, "close"):
@@ -1341,26 +1348,12 @@ def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_on
                                     return data
                 except Exception:
                     pass
-            if parsed_host:
-                is_timeout = isinstance(e.reason, (socket.timeout, TimeoutError)) or "timed out" in str(e.reason).lower()
-                with _OFFLINE_HOSTS_LOCK:
-                    if is_timeout:
-                        cnt = _OFFLINE_HOST_FAIL_COUNT.get(parsed_host, 0) + 1
-                        _remember_bounded_host_state(_OFFLINE_HOST_FAIL_COUNT, parsed_host, cnt)
-                        if cnt >= _OFFLINE_HOST_MAX_FAILS:
-                            _remember_bounded_host_state(_OFFLINE_HOSTS, parsed_host, time.time())
-                    else:
-                        _remember_bounded_host_state(_OFFLINE_HOSTS, parsed_host, time.time())
+            _record_offline_host_failure(parsed_host)
             logging.debug(f"URL/SSL Error fetching from {url}: {e.reason}")
         except json.JSONDecodeError as e:
             logging.debug(f"JSON decode error from {url}: {e}")
         except Exception as e:
-            if parsed_host:
-                with _OFFLINE_HOSTS_LOCK:
-                    cnt = _OFFLINE_HOST_FAIL_COUNT.get(parsed_host, 0) + 1
-                    _remember_bounded_host_state(_OFFLINE_HOST_FAIL_COUNT, parsed_host, cnt)
-                    if cnt >= _OFFLINE_HOST_MAX_FAILS:
-                        _remember_bounded_host_state(_OFFLINE_HOSTS, parsed_host, time.time())
+            _record_offline_host_failure(parsed_host)
             logging.debug(f"Error fetching items from {url}: {e}")
         
     # Return stale cache if network fails. Do not put it into _MEM_CACHE:

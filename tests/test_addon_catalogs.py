@@ -411,21 +411,61 @@ class TestAddonCatalogs(unittest.TestCase):
         worker.join(timeout=15)
         return out[0] if out else None
 
-    def test_get_cached_request_urlerror_marks_host_offline_without_raising(self):
-        """A URLError (DNS/refused/SSL) must be handled gracefully and mark the host
-        offline instead of propagating a NameError from the circuit breaker code."""
+    def test_get_cached_request_urlerror_needs_two_consecutive_failures(self):
+        """A single non-timeout URLError (e.g. No route to host / refused) must not
+        trip the host circuit breaker; a second consecutive failure must."""
+        import errno
         import urllib.error
         host = "urlerror-test.invalid"
         url = f"http://{host}/catalog.json"
         api._OFFLINE_HOSTS.pop(host, None)
         api._OFFLINE_HOST_FAIL_COUNT.pop(host, None)
         try:
-            with patch("src.api.urllib.request.urlopen", side_effect=urllib.error.URLError(ConnectionRefusedError("refused"))):
+            err = urllib.error.URLError(OSError(errno.EHOSTUNREACH, "No route to host"))
+            with patch("src.api.urllib.request.urlopen", side_effect=err):
                 self.assertIsNone(self._fetch_from_worker(url, timeout=0.2))
-            self.assertIn(host, api._OFFLINE_HOSTS)
+                self.assertNotIn(host, api._OFFLINE_HOSTS)
+                self.assertEqual(api._OFFLINE_HOST_FAIL_COUNT.get(host), 1)
+                self.assertIsNone(self._fetch_from_worker(url, timeout=0.2))
+                self.assertIn(host, api._OFFLINE_HOSTS)
         finally:
             api._OFFLINE_HOSTS.pop(host, None)
             api._OFFLINE_HOST_FAIL_COUNT.pop(host, None)
+
+    def test_get_cached_request_success_resets_offline_fail_count(self):
+        """A successful request after one transient URLError clears the failure count."""
+        import errno
+        import io
+        import urllib.error
+        host = "urlerror-recover.invalid"
+        url = f"http://{host}/catalog.json"
+        api._OFFLINE_HOSTS.pop(host, None)
+        api._OFFLINE_HOST_FAIL_COUNT.pop(host, None)
+        api._MEM_CACHE.pop(url, None)
+
+        class _FakeResp(io.BytesIO):
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                self.close()
+
+        try:
+            err = urllib.error.URLError(OSError(errno.EHOSTUNREACH, "No route to host"))
+            with patch(
+                "src.api.urllib.request.urlopen",
+                side_effect=[err, _FakeResp(b'{"metas": [{"id": "tt1"}]}')],
+            ):
+                self.assertIsNone(self._fetch_from_worker(url, timeout=0.2))
+                self.assertNotIn(host, api._OFFLINE_HOSTS)
+                self.assertEqual(api._OFFLINE_HOST_FAIL_COUNT.get(host), 1)
+                data = self._fetch_from_worker(url, timeout=0.2)
+                self.assertEqual(data, {"metas": [{"id": "tt1"}]})
+                self.assertNotIn(host, api._OFFLINE_HOSTS)
+                self.assertNotIn(host, api._OFFLINE_HOST_FAIL_COUNT)
+        finally:
+            api._OFFLINE_HOSTS.pop(host, None)
+            api._OFFLINE_HOST_FAIL_COUNT.pop(host, None)
+            api._MEM_CACHE.pop(url, None)
 
     def test_get_cached_request_timeout_needs_two_consecutive_failures(self):
         """A single timeout must not trip the host circuit breaker; a second consecutive
