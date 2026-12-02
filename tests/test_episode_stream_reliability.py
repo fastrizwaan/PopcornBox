@@ -186,7 +186,9 @@ class TestEpisodeStreamReliability(unittest.TestCase):
             self.assertEqual(len(rows), 1)
 
     def test_render_streams_list_shows_loading_while_fetching(self):
-        """render_streams_list must not show 'No streams available' prematurely while streams are in-flight."""
+        """While streams are searched only the loading line shows (no text);
+        a search that found nothing shows the "No Streams" pill in place of
+        the All / Direct / Torrents chips."""
         movie_stub = {
             "id": "tt39281887",
             "title": "Jaadugar",
@@ -197,23 +199,30 @@ class TestEpisodeStreamReliability(unittest.TestCase):
              patch.object(MovieDetailsPage, "load_details_async"):
             page = MovieDetailsPage(movie_stub, on_back=lambda: None)
             page.current_t_list = []
+            page.torrents = []
             page._fetching_streams = True
             page.render_streams_list()
+            page._update_stream_summary()
+            self.assertIsNone(page.streams_list_box.get_first_child())
+            self.assertFalse(page.stream_none_pill.get_visible())
+            self.assertTrue(page.stream_all_chip.get_visible())
 
-            first_child = page.streams_list_box.get_first_child()
-            self.assertIsNotNone(first_child)
-            self.assertIsInstance(first_child, Gtk.Box)
-            # Progress shows as the panel's loading line; the list says why it is empty.
-            status = first_child.get_first_child()
-            self.assertIsInstance(status, Gtk.Label)
-            self.assertIn("Searching streams", status.get_text())
-
-            # Now mark fetching complete with empty list
+            # Search finished with nothing.
             page._fetching_streams = False
             page.render_streams_list()
-            child_after = page.streams_list_box.get_first_child()
-            self.assertIsInstance(child_after, Gtk.Label)
-            self.assertEqual(child_after.get_text(), "No streams available")
+            page._update_stream_summary()
+            self.assertIsNone(page.streams_list_box.get_first_child())
+            self.assertTrue(page.stream_none_pill.get_visible())
+            for chip in (page.stream_all_chip, page.stream_direct_chip, page.stream_torrent_chip):
+                self.assertFalse(chip.get_visible())
+
+            # Streams arrive (e.g. after searching again): the chips return.
+            page.torrents = [{"url": "https://cdn.example/v.m3u8", "is_http": True, "title": "Jaadugar 1080p"}]
+            # Only the chip/pill swap is checked here, not episode matching.
+            page._streams_for_current_item = lambda streams: list(streams)
+            page._update_stream_summary()
+            self.assertFalse(page.stream_none_pill.get_visible())
+            self.assertTrue(page.stream_direct_chip.get_visible())
 
 if __name__ == "__main__":
     unittest.main()

@@ -125,7 +125,14 @@ class DetailsStreamsMixin:
         counts[0] = counts[1] + counts[2]
         source_idx = getattr(self, "source_idx", 0)
         tips = {0: _("Show all stream types"), 1: _("Show direct streams"), 2: _("Show torrent streams")}
+        # Search finished with nothing: one "No Streams" pill instead of
+        # three empty chips.
+        none_found = not blocked and not fetching and counts[0] == 0
+        pill = getattr(self, "stream_none_pill", None)
+        if pill is not None:
+            pill.set_visible(none_found)
         for idx, chip in ((0, self.stream_all_chip), (1, self.stream_direct_chip), (2, self.stream_torrent_chip)):
+            chip.set_visible(not none_found)
             n = counts[idx]
             chip._count_label.set_text("…" if (fetching and not n) else str(n))
             chip.set_sensitive(not blocked and (n > 0 or source_idx == idx))
@@ -268,18 +275,12 @@ class DetailsStreamsMixin:
 
         if not t_list:
             if getattr(self, '_fetching_streams', False):
-                loading_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-                loading_box.set_margin_top(40)
-                loading_box.set_halign(Gtk.Align.CENTER)
-                # The panel's loading line shows progress; no second spinner.
-                lbl_text = getattr(self, '_stream_loading_status', None) or _("Searching streams...")
-                loading_lbl = Gtk.Label(label=lbl_text)
-                loading_lbl.add_css_class("dim-label")
-                loading_box.append(loading_lbl)
-                self.streams_list_box.append(loading_box)
+                # The panel's loading line shows the search; no text.
                 return
-
-            empty_message = f"No streams from {sel_prov_name}" if sel_prov_name != "All Providers" else _("No streams available")
+            if sel_prov_name == "All Providers":
+                # The "No Streams" pill in the chip row says it.
+                return
+            empty_message = f"No streams from {sel_prov_name}"
             no_s_lbl = Gtk.Label(label=empty_message)
             no_s_lbl.add_css_class("dim-label")
             no_s_lbl.set_margin_top(16)
@@ -782,7 +783,8 @@ class DetailsStreamsMixin:
                 if search_parts else _("Searching streams...")
             )
             if hasattr(self, 'progress_label') and self.progress_label:
-                self.progress_label.set_text("Loading streams...")
+                # The loading line shows the search; no text.
+                self.progress_label.set_text("")
         
         previous_streams = list(getattr(self, "torrents", []) or [])
         self._stream_item_key = stream_item_key
@@ -851,8 +853,8 @@ class DetailsStreamsMixin:
                 self._background_fetch = False
                 self._set_provider_spinner_active(False)
                 if not background and hasattr(self, 'progress_label') and self.progress_label:
-                    if not torrents: self.progress_label.set_text("No streams available.")
-                    else: self.progress_label.set_text("")
+                    # Nothing found shows as the "No Streams" pill.
+                    self.progress_label.set_text("")
                 if not background and not torrents and provider_scope:
                     # The selected provider returned nothing (disabled, cooling
                     # down or simply empty). Fall back to all providers instead
@@ -874,7 +876,7 @@ class DetailsStreamsMixin:
                     self._pending_forced_stream_refresh = False
             elif is_cached:
                 if not background and hasattr(self, 'progress_label') and self.progress_label:
-                    self.progress_label.set_text("Loaded cached streams... (Updating)")
+                    self.progress_label.set_text("")
 
             had_torrents = bool(getattr(self, "torrents", None))
             new_streams = torrents or []

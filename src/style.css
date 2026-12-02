@@ -1081,6 +1081,10 @@ button.panel-round-btn.stream-expand-btn:checked:hover {
 button.stream-chip:disabled {
   color: rgba(255, 255, 255, 0.35);
 }
+/* Shown instead of the chips when a search found nothing. */
+button.stream-chip.stream-none-pill {
+  color: rgba(255, 255, 255, 0.6);
+}
 /* Plain number beside the label, not a pill inside the pill */
 .stream-chip-count {
   opacity: 0.6;
