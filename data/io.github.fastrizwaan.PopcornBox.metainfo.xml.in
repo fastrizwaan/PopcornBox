@@ -70,6 +70,15 @@
   </requires>
 
   <releases>
+    <release version="3.1" date="2026-12-04">
+      <description translate="no">
+        <ul>
+          <li>Redesigned Preferences as an in-window page with sidebar navigation and backdrop styling</li>
+          <li>Improved HTTP and HLS download progress reporting, startup resume across app restarts, and automatic retries</li>
+          <li>Updated the application version to 3.1</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.0" date="2026-11-27">
       <description translate="no">
         <ul>
