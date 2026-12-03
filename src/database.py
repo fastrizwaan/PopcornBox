@@ -617,14 +617,19 @@ def _enqueue_db_write(target, payload):
         _db_writer_cv.notify()
 
 
-def _flush_db_writes(timeout=5.0):
-    global _db_writer_stop
+def flush_writes(timeout=5.0):
+    """Wait until queued background DB writes have been flushed to disk."""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         with _db_writer_cv:
             if not _db_writer_queue and not _db_writer_busy:
                 break
         time.sleep(0.02)
+
+
+def _flush_db_writes(timeout=5.0):
+    global _db_writer_stop
+    flush_writes(timeout=timeout)
     with _db_writer_cv:
         _db_writer_stop = True
         _db_writer_cv.notify_all()
@@ -1572,7 +1577,7 @@ def add_continue_watching_dismissals_batch(dismissal_ids):
 def get_downloads():
     return _read_db().get("downloads", [])
 
-def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, media_type=None, season=None, episode=None, is_http=False, url=None, file_path=None, status=None, total_bytes=None, downloaded_bytes=None):
+def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, media_type=None, season=None, episode=None, is_http=False, url=None, file_path=None, status=None, total_bytes=None, downloaded_bytes=None, headers=None, is_download_only=None):
     with _db_lock:
         db = _read_db()
         downloads = db.setdefault("downloads", [])
@@ -1603,6 +1608,10 @@ def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, me
                     d["total_bytes"] = total_bytes
                 if downloaded_bytes is not None:
                     d["downloaded_bytes"] = downloaded_bytes
+                if isinstance(headers, dict) and headers:
+                    d["headers"] = dict(headers)
+                if is_download_only is not None:
+                    d["is_download_only"] = bool(is_download_only)
                 
                 # Move the updated download to the top of the list
                 downloads.remove(d)
@@ -1611,7 +1620,7 @@ def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, me
                 _write_db(db)
                 return
 
-        downloads.insert(0, {
+        entry = {
             "info_hash": info_hash,
             "name": name,
             "magnet": magnet or "",
@@ -1629,7 +1638,12 @@ def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, me
             "downloaded_bytes": downloaded_bytes or 0,
             # When it was added: kept torrents expire by age (player.py).
             "added_at": time.time(),
-        })
+        }
+        if isinstance(headers, dict) and headers:
+            entry["headers"] = dict(headers)
+        if is_download_only is not None:
+            entry["is_download_only"] = bool(is_download_only)
+        downloads.insert(0, entry)
         _write_db(db)
 
 def update_http_download_status(info_hash, status=None, file_path=None, downloaded_bytes=None, total_bytes=None):
@@ -1694,6 +1708,17 @@ def clear_downloads():
         db = _read_db()
         db["downloads"] = []
         _write_db(db)
+
+
+def retain_downloads(predicate):
+    """Atomically keep only download records matching ``predicate``."""
+    with _db_lock:
+        db = _read_db()
+        downloads = db.get("downloads", [])
+        kept = [d for d in downloads if predicate(d)]
+        if len(kept) != len(downloads):
+            db["downloads"] = kept
+            _write_db(db)
 
 def add_downloads_batch(items):
     """Add multiple download records in a single database transaction."""

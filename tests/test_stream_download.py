@@ -292,6 +292,56 @@ class TestStreamDownload(unittest.TestCase):
         downloads = database.get_downloads()
         self.assertNotIn("http_del_test", [d.get("info_hash") for d in downloads])
 
+    def test_download_row_http_progress_display(self):
+        """Verify DownloadItemRow updates fraction, percentage, and pulse for HTTP/HLS downloads."""
+        dl = {
+            "info_hash": "http_prog_test",
+            "name": "Progress Movie",
+            "is_http": True,
+            "file_path": os.path.join(http_downloader.get_downloads_dir(), "Progress Movie.mp4"),
+        }
+        row = DownloadItemRow(dl)
+        try:
+            with patch("src.http_downloader.get_http_download_stats", return_value={
+                "status": "downloading",
+                "downloaded": 50 * 1024 * 1024,
+                "totalLength": 200 * 1024 * 1024,
+                "progress": 0.25,
+                "downloadSpeed": 2 * 1024 * 1024,
+                "filePath": dl["file_path"],
+            }):
+                row.update_status()
+                self.assertAlmostEqual(row.progress_bar.get_fraction(), 0.25)
+                self.assertIn("25.0%", row.status_label.get_text())
+                self.assertIn("50.0 MB / 200.0 MB", row.status_label.get_text())
+
+            # HLS-style progress (fraction known, totalLength unknown)
+            with patch("src.http_downloader.get_http_download_stats", return_value={
+                "status": "downloading",
+                "downloaded": 50 * 1024 * 1024,
+                "totalLength": 0,
+                "progress": 0.40,
+                "downloadSpeed": 1024 * 1024,
+                "filePath": dl["file_path"],
+            }):
+                row.update_status()
+                self.assertAlmostEqual(row.progress_bar.get_fraction(), 0.40)
+                self.assertIn("40.0%", row.status_label.get_text())
+
+            # Indeterminate stream (neither totalLength nor progress known yet) pulses
+            with patch("src.http_downloader.get_http_download_stats", return_value={
+                "status": "downloading",
+                "downloaded": 1024 * 1024,
+                "totalLength": 0,
+                "progress": 0.0,
+                "downloadSpeed": 512 * 1024,
+                "filePath": dl["file_path"],
+            }), patch.object(row.progress_bar, "pulse") as mock_pulse:
+                row.update_status()
+                mock_pulse.assert_called_once()
+        finally:
+            row.on_destroy()
+
 
 if __name__ == "__main__":
     unittest.main()

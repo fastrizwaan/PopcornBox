@@ -65,14 +65,16 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
             f.write(b"image")
 
         with patch("src.player.database._is_testing", return_value=False), \
-             patch("src.player.database.clear_downloads") as mock_clear_dl, \
-             patch("src.player.database.clear_all_cached_streams_async") as mock_clear_streams:
+             patch("src.app_prefs.get", return_value="delete_all"), \
+             patch("src.player.database.retain_downloads") as mock_retain_dl, \
+             patch("src.player.database.clear_all_cached_streams_async") as mock_clear_streams, \
+             patch("src.player.database.flush_writes"):
 
             # Patch cache_dirs in player to point to our test cache_dir
             with patch("src.api.BASE_DIR", self.cache_dir):
                 player.cleanup_torrents_and_cache_on_exit()
 
-        # Torrents folder must be emptied
+        # Torrents folder must be emptied under delete_all
         self.assertEqual(len(os.listdir(player.DOWNLOAD_BASE)), 0)
         self.assertFalse(os.path.exists(torrent_hash_dir))
 
@@ -80,7 +82,7 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(self.cache_dir, "api", "cached_resp.json")))
         self.assertTrue(os.path.exists(os.path.join(self.cache_dir, "images", "poster.jpg")))
 
-        mock_clear_dl.assert_called_once()
+        mock_retain_dl.assert_called_once()
         mock_clear_streams.assert_called_once()
 
     def test_stream_priority_tiers(self):

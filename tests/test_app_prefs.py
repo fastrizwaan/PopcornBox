@@ -61,7 +61,7 @@ class TestRegistry(_TempDbCase):
         self.assertEqual(app_prefs.get("stream_healthy_seed_threshold"), 50)
         self.assertEqual(app_prefs.get("stream_preferred_max_size_gb"), 4.0)
         # Finished torrents and stream downloads are kept for a week.
-        self.assertEqual(app_prefs.get("torrent_exit_cleanup"), app_prefs.EXIT_CLEANUP_KEEP_COMPLETED)
+        self.assertEqual(app_prefs.get("torrent_exit_cleanup"), app_prefs.EXIT_CLEANUP_KEEP_ALL)
         self.assertEqual(app_prefs.get("torrent_keep_days"), 7)
         # Kept downloads may use up to 10 GB, and 5 GB of the drive stays free.
         self.assertEqual(app_prefs.get("torrent_storage_limit"), app_prefs.STORAGE_LIMIT_SIZE)
@@ -87,7 +87,7 @@ class TestRegistry(_TempDbCase):
         database.set_setting("stream_healthy_seed_threshold", 10**9)
         database.set_setting("stream_quality_order", ["4K", "4K", "junk"])
         self.assertTrue(app_prefs.get("stream_prefer_direct"))
-        self.assertEqual(app_prefs.get("torrent_exit_cleanup"), app_prefs.EXIT_CLEANUP_KEEP_COMPLETED)
+        self.assertEqual(app_prefs.get("torrent_exit_cleanup"), app_prefs.EXIT_CLEANUP_KEEP_ALL)
         self.assertEqual(app_prefs.get("stream_healthy_seed_threshold"), 1000)
         self.assertEqual(app_prefs.quality_order(), ["4K", "1080p", "720p", "More"])
 
@@ -213,11 +213,34 @@ class TestExitCleanupPolicy(_TempDbCase):
         self.assertEqual(os.listdir(player.DOWNLOAD_BASE), ["donehash"])
         self.assertEqual([d["info_hash"] for d in database.get_downloads()], ["donehash"])
 
-    def test_default_keeps_finished_for_a_week(self):
-        # Default: finished downloads kept, partial torrent data dropped.
+    def test_default_keeps_downloads_for_expiry_limits(self):
+        # Default: both completed and in-progress downloads survive exit so
+        # startup resumes them and preferences expiry limits manage cleanup.
         self._run_cleanup()
-        self.assertEqual(os.listdir(player.DOWNLOAD_BASE), ["donehash"])
-        self.assertEqual([d["info_hash"] for d in database.get_downloads()], ["donehash"])
+        self.assertEqual(sorted(os.listdir(player.DOWNLOAD_BASE)), ["donehash", "partialhash"])
+        self.assertEqual({d["info_hash"] for d in database.get_downloads()}, {"donehash", "partialhash"})
+
+    def test_keep_completed_marks_finished_live_engine_before_stopping(self):
+        app_prefs.set("torrent_exit_cleanup", app_prefs.EXIT_CLEANUP_KEEP_COMPLETED)
+        mock_engine = MagicMock()
+        mock_engine.is_alive.return_value = True
+        mock_engine.stats.return_value = {
+            "progress": 1.0,
+            "filePath": "Movie.mkv",
+            "totalLength": 1024,
+            "downloaded": 1024,
+        }
+        mock_engine.target = {"index": 0, "path": "Movie.mkv", "size": 1024}
+        mock_engine._target_downloaded.return_value = 1024
+        with player._engines_lock:
+            player._engines["partialhash"] = mock_engine
+        try:
+            self._run_cleanup()
+        finally:
+            with player._engines_lock:
+                player._engines.clear()
+        self.assertEqual(sorted(os.listdir(player.DOWNLOAD_BASE)), ["donehash", "partialhash"])
+        self.assertEqual({d["info_hash"] for d in database.get_downloads()}, {"donehash", "partialhash"})
 
     def test_delete_all_drops_every_torrent(self):
         app_prefs.set("torrent_exit_cleanup", app_prefs.EXIT_CLEANUP_DELETE_ALL)

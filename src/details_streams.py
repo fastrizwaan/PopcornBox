@@ -1996,7 +1996,7 @@ class DetailsStreamsMixin:
             media_type = self.media_type
             t_name = clean_title or torrent.get("stream_title") or torrent.get("name") or "Torrent Download"
 
-            database.add_download(info_hash, t_name, url, file_index, item_id, media_type, season, episode)
+            database.add_download(info_hash, t_name, url, file_index, item_id, media_type, season, episode, is_download_only=True)
             player.download_magnet_background(url, file_index, item_id, media_type, season, episode)
             if self.window and hasattr(self.window, "_show_toast"):
                 self.window._show_toast(_(f"Downloading {t_name} in background..."), timeout=6)

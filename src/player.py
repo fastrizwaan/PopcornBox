@@ -36,10 +36,7 @@ _trailer_process = None
 _trailer_lock = threading.Lock()
 
 
-if os.environ.get("FLATPAK_ID"):
-    DOWNLOAD_BASE = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "popcorn-box", "torrents")
-else:
-    DOWNLOAD_BASE = os.path.expanduser("~/.var/app/io.github.fastrizwaan.PopcornBox/data/popcorn-box/torrents")
+DOWNLOAD_BASE = os.path.join(str(database.BASE_DIR), "torrents")
 os.makedirs(DOWNLOAD_BASE, exist_ok=True)
 
 
@@ -66,6 +63,54 @@ def _timeout_pref(key, fallback):
     except Exception:
         return fallback
 
+def _is_engine_completed(stream_hash, engine, stats=None, dl_record=None):
+    """Return True if a running torrent engine or its target file is complete."""
+    if stats is None:
+        try:
+            stats = engine.stats()
+        except Exception:
+            stats = {}
+    prog = stats.get("progress", 0)
+    if isinstance(prog, (int, float)) and prog >= 1.0:
+        return True
+
+    if hasattr(engine, "target") and isinstance(engine.target, dict):
+        t_size = engine.target.get("size", 0)
+        if isinstance(t_size, (int, float)) and t_size > 0 and hasattr(engine, "_target_downloaded"):
+            try:
+                t_dl = engine._target_downloaded()
+                if isinstance(t_dl, (int, float)) and t_dl >= t_size:
+                    return True
+            except Exception:
+                pass
+
+    if hasattr(engine, "_status"):
+        try:
+            st = engine._status()
+            is_seed = getattr(st, "is_seeding", False)
+            st_prog = getattr(st, "progress", 0)
+            if (is_seed is True) or (isinstance(st_prog, (int, float)) and st_prog >= 1.0):
+                return True
+        except Exception:
+            pass
+
+    if dl_record is not None and dl_record.get("finished", False):
+        return True
+
+    if stats.get("filePath"):
+        try:
+            hash_dir = os.path.join(DOWNLOAD_BASE, stream_hash)
+            target_path = os.path.join(hash_dir, stats.get("filePath"))
+            tot_len = stats.get("totalLength", 0)
+            if isinstance(tot_len, (int, float)) and tot_len > 0 and os.path.exists(target_path):
+                if os.path.getsize(target_path) >= tot_len:
+                    return True
+        except Exception:
+            pass
+
+    return False
+
+
 def stop_player(remove_torrent=False, keep_downloading=True, is_series=None, season=None, info_hash=None):
     """Stop the currently streaming video, unless it's fully downloaded, keep_downloading is True, or it's part of a season.
 
@@ -85,54 +130,17 @@ def stop_player(remove_torrent=False, keep_downloading=True, is_series=None, sea
                 prog = stats.get("progress", 0)
                 is_dl_only = getattr(engine, 'is_download_only', False)
 
-                # 1. Determine if the torrent or current target file is completed
-                is_completed = False
-                if isinstance(prog, (int, float)) and prog >= 1.0:
-                    is_completed = True
-
-                if not is_completed and hasattr(engine, 'target') and isinstance(engine.target, dict):
-                    t_size = engine.target.get("size", 0)
-                    if isinstance(t_size, (int, float)) and t_size > 0:
-                        if hasattr(engine, '_target_downloaded'):
-                            try:
-                                t_dl = engine._target_downloaded()
-                                if isinstance(t_dl, (int, float)) and t_dl >= t_size:
-                                    is_completed = True
-                            except Exception:
-                                pass
-
-                if not is_completed and hasattr(engine, '_status'):
-                    try:
-                        st = engine._status()
-                        is_seed = getattr(st, "is_seeding", False)
-                        st_prog = getattr(st, "progress", 0)
-                        if (is_seed is True) or (isinstance(st_prog, (int, float)) and st_prog >= 1.0):
-                            is_completed = True
-                    except Exception:
-                        pass
-
                 dl_record = None
                 try:
                     for d in database.get_downloads():
                         if d.get("info_hash") == stream_hash:
                             dl_record = d
-                            if d.get("finished", False):
-                                is_completed = True
                             break
                 except Exception:
                     pass
 
-                # Check on disk if target file exists and has full expected length
-                if not is_completed and stats.get("filePath"):
-                    try:
-                        hash_dir = os.path.join(DOWNLOAD_BASE, stream_hash)
-                        target_path = os.path.join(hash_dir, stats.get("filePath"))
-                        tot_len = stats.get("totalLength", 0)
-                        if isinstance(tot_len, (int, float)) and tot_len > 0 and os.path.exists(target_path):
-                            if os.path.getsize(target_path) >= tot_len:
-                                is_completed = True
-                    except Exception:
-                        pass
+                # 1. Determine if the torrent or current target file is completed
+                is_completed = _is_engine_completed(stream_hash, engine, stats=stats, dl_record=dl_record)
 
                 if is_completed:
                     database.set_download_finished(stream_hash, True)
@@ -328,60 +336,88 @@ def cleanup_torrents_and_cache_on_exit():
     except Exception:
         pass
 
-    from . import app_prefs
+    from . import app_prefs, database
     try:
         policy = app_prefs.get("torrent_exit_cleanup")
     except Exception:
-        policy = app_prefs.EXIT_CLEANUP_DELETE_ALL
+        policy = app_prefs.EXIT_CLEANUP_KEEP_ALL
 
-    # 1. Stop all active torrent engines cleanly
-    threads = []
+    # 1. Stop active HTTP/HTTPS downloads cleanly before pruning/saving DB so
+    # partial files are flushed and remain resumable on next launch.
+    try:
+        from . import http_downloader
+        http_downloader.stop_all_http_downloads_on_exit(timeout=2.5)
+    except Exception:
+        pass
+
+    # 2. Persist engine stats/completion and stop all active torrent engines cleanly
     with _engines_lock:
-        for info_hash, engine in list(_engines.items()):
-            try:
-                t = threading.Thread(target=engine.stop, kwargs={"save_timeout": 0.5}, daemon=True)
-                t.start()
-                threads.append(t)
-            except Exception:
-                pass
+        active_engines = list(_engines.items())
         _engines.clear()
 
-    deadline = time.time() + 1.0
+    threads = []
+    for info_hash, engine in active_engines:
+        try:
+            if hasattr(engine, "_status"):
+                status = engine._status()
+                ul = getattr(status, "all_time_upload", 0) or 0
+                dl = getattr(status, "all_time_download", 0) or 0
+                if (isinstance(ul, (int, float)) and ul > 0) or (isinstance(dl, (int, float)) and dl > 0):
+                    database.update_download_stats(info_hash, ul, dl)
+        except Exception:
+            pass
+        try:
+            if engine.is_alive() and _is_engine_completed(info_hash, engine):
+                database.set_download_finished(info_hash, True)
+        except Exception:
+            pass
+        try:
+            t = threading.Thread(target=engine.stop, kwargs={"save_timeout": 1.0}, daemon=True)
+            t.start()
+            threads.append(t)
+        except Exception:
+            pass
+
+    deadline = time.time() + 2.5
     for t in threads:
         remaining = max(0.0, deadline - time.time())
         t.join(timeout=remaining)
 
-    if policy == app_prefs.EXIT_CLEANUP_KEEP_ALL:
-        # Keep torrent data and download records; startup resumes them. Stream
-        # URL caches can hold expiring tokens and are cleared regardless.
-        prune_kept_downloads()
+    def _clear_stream_caches_and_flush():
         try:
             from . import api
             api.clear_stream_url_cache()
         except Exception:
             pass
         try:
-            from . import database
             database.clear_all_cached_streams_async()
         except Exception:
             pass
+        try:
+            if not database._is_testing():
+                database.flush_writes(timeout=5.0)
+        except Exception:
+            pass
+
+    if policy == app_prefs.EXIT_CLEANUP_KEEP_ALL:
+        # Keep torrent data and download records; startup resumes them.
+        # Preferences expiry/storage limits still prune old or oversized items.
+        prune_kept_downloads()
+        _clear_stream_caches_and_flush()
         return
 
     keep_hashes = set()
     if policy == app_prefs.EXIT_CLEANUP_KEEP_COMPLETED:
         keep_hashes = _completed_download_hashes()
         try:
-            from . import database
-            # Stream downloads are not torrent data: always listed, files kept.
-            kept = [d for d in database.get_downloads()
-                    if d.get("is_http") or d.get("info_hash") in keep_hashes]
-            database.clear_downloads()
-            if kept:
-                database.add_downloads_batch(kept)
+            # Stream downloads and completed torrents stay listed.
+            database.retain_downloads(
+                lambda d: bool(d.get("is_http")) or d.get("info_hash") in keep_hashes
+            )
         except Exception:
             pass
 
-    # 2. Delete torrents folder contents (DOWNLOAD_BASE and known data torrents dirs)
+    # 3. Delete torrents folder contents according to exit policy
     for t_dir in _torrent_dirs():
         if t_dir and os.path.exists(t_dir):
             try:
@@ -402,26 +438,15 @@ def cleanup_torrents_and_cache_on_exit():
     # Kept downloads past their age limit, or eating the last free space, go too.
     prune_kept_downloads()
 
-    # 3. Clear temporary stream url cache (keep persistent images and api caches intact)
+    # 4. Drop non-kept torrent records on delete_all, clear stream caches, and flush DB
     try:
-        from . import api
-        api.clear_stream_url_cache()
-    except Exception:
-        pass
-
-    # 4. Clear temporary downloads recorded in database
-    try:
-        from . import database
         if policy != app_prefs.EXIT_CLEANUP_KEEP_COMPLETED:
             # Torrent records go with their data; stream downloads (finished
             # or resumable) keep theirs, as their files stay on disk.
-            streams = [d for d in database.get_downloads() if d.get("is_http")]
-            database.clear_downloads()
-            if streams:
-                database.add_downloads_batch(streams)
-        database.clear_all_cached_streams_async()
+            database.retain_downloads(lambda d: bool(d.get("is_http")))
     except Exception:
         pass
+    _clear_stream_caches_and_flush()
 
 
 def _torrent_dirs():
@@ -831,6 +856,7 @@ def download_magnet_background(magnet_link, file_index=None, item_id=None, media
     with _engines_lock:
         engine = _engines.get(info_hash)
         if engine and engine.is_alive():
+            engine.is_download_only = True
             database.set_download_paused(info_hash, False)
             if hasattr(engine, 'resume'):
                 engine.resume()
