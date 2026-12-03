@@ -127,6 +127,7 @@ class DownloadItemRow(Gtk.Box):
         self.append(action_box)
         
         self.is_active = True
+        self._was_parented = False
         self.poll_id = GLib.timeout_add(1000, self.update_status)
         self.update_status()
         
@@ -144,7 +145,12 @@ class DownloadItemRow(Gtk.Box):
                 pass
             
     def update_status(self):
-        if not self.is_active or not self.get_parent():
+        if not self.is_active:
+            return False
+        parent = self.get_parent()
+        if parent is not None:
+            self._was_parented = True
+        elif self._was_parented:
             return False
             
         suffix = ""
@@ -156,9 +162,10 @@ class DownloadItemRow(Gtk.Box):
         if self.is_http:
             stats = http_downloader.get_http_download_stats(self.info_hash)
 
-            file_path = self.download.get("file_path")
+            file_path = (stats.get("filePath") if stats else None) or self.download.get("file_path")
             if file_path:
-                display_filename = os.path.basename(file_path)
+                clean_fp = file_path[:-5] if file_path.endswith(".part") else file_path
+                display_filename = os.path.basename(clean_fp)
                 if display_filename and display_filename != self.display_title:
                     suffix += f" | {display_filename}"
 
@@ -173,8 +180,12 @@ class DownloadItemRow(Gtk.Box):
             status_desc = stats.get("status", "")
             dl = stats.get("downloaded", 0) or 0
             tot = stats.get("totalLength", 0) or 0
-            prog = stats.get("progress", 0.0) or 0.0
-            self.progress_bar.set_fraction(prog)
+            prog = max(0.0, min(1.0, stats.get("progress", 0.0) or 0.0))
+
+            if status_desc == "downloading" and tot <= 0 and prog <= 0.0:
+                self.progress_bar.pulse()
+            else:
+                self.progress_bar.set_fraction(prog)
 
             if status_desc == "finished":
                 mb = dl / (1024 * 1024)
@@ -192,6 +203,8 @@ class DownloadItemRow(Gtk.Box):
                 
                 if tot > 0:
                     status_text = f"{prog * 100:.1f}% - D: {speed_str} ({dl / (1024*1024):.1f} MB / {tot / (1024*1024):.1f} MB)"
+                elif prog > 0.0:
+                    status_text = f"{prog * 100:.1f}% - D: {speed_str} ({dl / (1024*1024):.1f} MB)"
                 else:
                     status_text = f"Downloading... - D: {speed_str} ({dl / (1024*1024):.1f} MB)"
                 self.status_label.set_text(status_text + suffix)
@@ -307,11 +320,8 @@ class DownloadItemRow(Gtk.Box):
 
         if self.is_http:
             file_path = self.download.get("file_path")
-            target_file = None
-            if file_path and os.path.exists(file_path):
-                target_file = file_path
-            elif file_path and os.path.exists(file_path + ".part"):
-                target_file = file_path + ".part"
+            final, part = http_downloader.find_existing(file_path)
+            target_file = final or part
             if target_file:
                 idle_add_once(
                     window._play_stream,

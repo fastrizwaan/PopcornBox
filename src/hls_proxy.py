@@ -82,6 +82,8 @@ def _read_playlist_text(response) -> str:
         chunk = response.read(min(64 * 1024, MAX_PLAYLIST_BYTES + 1 - len(data)))
         if not chunk:
             break
+        if not isinstance(chunk, (bytes, bytearray)):
+            raise ValueError("Invalid playlist response chunk")
         if not data and not chunk.lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"#EXTM3U"):
             # A video file behind a link labelled HLS: stop at the first chunk
             # (the caller then plays the direct URL) instead of reading 8 MB.

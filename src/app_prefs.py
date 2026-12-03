@@ -110,7 +110,7 @@ _p("subtitles_download_count", "int", 3, "subtitles",
    minimum=1, maximum=10)
 
 # --- Torrents & downloads ----------------------------------------------------
-_p("torrent_exit_cleanup", "choice", EXIT_CLEANUP_KEEP_COMPLETED, "downloads",
+_p("torrent_exit_cleanup", "choice", EXIT_CLEANUP_KEEP_ALL, "downloads",
    _("On Exit"),
    _("What to do with torrent data when PopcornBox closes. Kept torrents resume or seed "
      "in the background on the next launch (see Startup below)"),

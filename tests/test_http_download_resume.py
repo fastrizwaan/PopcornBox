@@ -157,6 +157,241 @@ class TestHttpDownloadResume(unittest.TestCase):
         self.assertEqual([d["info_hash"] for d in player.plan_http_resume(downloads, 5)], ["a", "f"])
         self.assertEqual([d["info_hash"] for d in player.plan_http_resume(downloads, 1)], ["a"])
 
+    def test_stop_on_exit_flushes_partial_and_keeps_downloading_status_for_resume(self):
+        first_chunk_written = threading.Event()
+        stop_server = threading.Event()
+
+        class _SlowStream(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Type", "video/mp4")
+                self.send_header("Content-Length", str(len(BODY)))
+                self.end_headers()
+                pos = 0
+                while pos < len(BODY) and not stop_server.is_set():
+                    end = min(len(BODY), pos + 16384)
+                    try:
+                        self.wfile.write(BODY[pos:end])
+                        self.wfile.flush()
+                    except OSError:
+                        break
+                    pos = end
+                    first_chunk_written.set()
+                    time.sleep(0.05)
+
+            def log_message(self, *a):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _SlowStream)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/v"
+            path = os.path.join(self.dl_dir, "Rizwan.mp4")
+            database.add_download("http_x", "Rizwan", is_http=True, url=url, file_path=path, status="downloading")
+            http_downloader._start_worker_thread("http_x", url, path, clean_title="Rizwan")
+            self.assertTrue(first_chunk_written.wait(timeout=5))
+            time.sleep(0.1)
+            http_downloader.stop_all_http_downloads_on_exit(timeout=3.0)
+
+            self.assertTrue(os.path.exists(path + ".part"))
+            self.assertGreater(os.path.getsize(path + ".part"), 0)
+            rec = next(d for d in database.get_downloads() if d["info_hash"] == "http_x")
+            self.assertEqual(rec["status"], "downloading")
+            self.assertGreater(rec["downloaded_bytes"], 0)
+            self.assertEqual([d["info_hash"] for d in player.plan_http_resume(database.get_downloads(), 5)], ["http_x"])
+        finally:
+            stop_server.set()
+            server.shutdown()
+
+    def test_headers_persisted_and_reused_on_resume(self):
+        seen_headers = []
+
+        class _RequireReferer(BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen_headers.append(self.headers.get("Referer"))
+                if self.headers.get("Referer") != "https://ref.example/":
+                    self.send_response(403)
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "video/mp4")
+                self.send_header("Content-Length", "10")
+                self.end_headers()
+                self.wfile.write(b"0123456789")
+
+            def log_message(self, *a):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _RequireReferer)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/v"
+            with patch.object(http_downloader, "_start_worker_thread") as mock_start:
+                info_hash = http_downloader.start_http_download(
+                    url,
+                    headers={"Referer": "https://ref.example/"},
+                    clean_title="Rizwan",
+                )
+                self.assertTrue(mock_start.called)
+            rec = next(d for d in database.get_downloads() if d["info_hash"] == info_hash)
+            self.assertEqual(rec.get("headers"), {"Referer": "https://ref.example/"})
+
+            self.assertTrue(http_downloader.resume_http_download(rec))
+            deadline = time.time() + 5
+            while time.time() < deadline:
+                stats = http_downloader.get_http_download_stats(info_hash)
+                if stats and stats.get("status") == "finished":
+                    break
+                time.sleep(0.05)
+            with http_downloader._downloads_lock:
+                http_downloader._active_downloads.pop(info_hash, None)
+            self.assertEqual(seen_headers, ["https://ref.example/"])
+            self.assertEqual(stats.get("status"), "finished")
+        finally:
+            server.shutdown()
+
+    def test_resume_direct_http_uses_range_and_preserves_initial_progress(self):
+        range_headers = []
+        first_chunk = threading.Event()
+        release_rest = threading.Event()
+
+        class _RangeServer(BaseHTTPRequestHandler):
+            def do_GET(self):
+                rng = self.headers.get("Range")
+                range_headers.append(rng)
+                start = 0
+                if rng and rng.startswith("bytes="):
+                    start = int(rng[6:].split("-", 1)[0])
+                    if start >= len(BODY):
+                        self.send_response(416)
+                        self.send_header("Content-Range", f"bytes */{len(BODY)}")
+                        self.end_headers()
+                        return
+                    self.send_response(206)
+                    self.send_header("Content-Range", f"bytes {start}-{len(BODY) - 1}/{len(BODY)}")
+                else:
+                    self.send_response(200)
+                self.send_header("Content-Type", "video/mp4")
+                self.send_header("Content-Length", str(len(BODY) - start))
+                self.end_headers()
+                pos = start
+                if start == 0:
+                    mid = len(BODY) // 2
+                    self.wfile.write(BODY[pos:mid])
+                    self.wfile.flush()
+                    first_chunk.set()
+                    release_rest.wait(timeout=5)
+                    return
+                self.wfile.write(BODY[start:])
+                self.wfile.flush()
+
+            def log_message(self, *a):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _RangeServer)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/video.mp4"
+            info_hash = http_downloader.start_http_download(url, clean_title="ResumeTest")
+            self.assertTrue(first_chunk.wait(timeout=5))
+            time.sleep(0.1)
+            http_downloader.stop_all_http_downloads_on_exit(timeout=3.0)
+            release_rest.set()
+
+            with http_downloader._downloads_lock:
+                http_downloader._active_downloads.pop(info_hash, None)
+
+            rec = next(d for d in database.get_downloads() if d["info_hash"] == info_hash)
+            self.assertEqual(rec["status"], "downloading")
+            saved_bytes = rec["downloaded_bytes"]
+            self.assertGreater(saved_bytes, 0)
+            self.assertLess(saved_bytes, len(BODY))
+
+            # Resuming should immediately report saved progress (never reset to 0)
+            self.assertTrue(http_downloader.resume_http_download(rec))
+            immediate_stats = http_downloader.get_http_download_stats(info_hash)
+            self.assertGreaterEqual(immediate_stats["downloaded"], saved_bytes)
+            self.assertEqual(immediate_stats["totalLength"], len(BODY))
+            self.assertGreater(immediate_stats["progress"], 0.0)
+
+            deadline = time.time() + 10
+            stats = None
+            while time.time() < deadline:
+                stats = http_downloader.get_http_download_stats(info_hash)
+                if stats and stats.get("status") == "finished":
+                    break
+                time.sleep(0.05)
+
+            self.assertEqual(stats.get("status"), "finished")
+            self.assertEqual(range_headers[0], None)
+            self.assertEqual(range_headers[1], f"bytes={saved_bytes}-")
+            with open(stats["filePath"], "rb") as f:
+                self.assertEqual(f.read(), BODY)
+        finally:
+            release_rest.set()
+            with http_downloader._downloads_lock:
+                for k in list(http_downloader._active_downloads):
+                    if k != "http_x":
+                        http_downloader._active_downloads.pop(k, None)
+            server.shutdown()
+
+    def test_wildcard_content_range_falls_back_to_content_length_and_416_finalizes(self):
+        class _WildcardAnd416(BaseHTTPRequestHandler):
+            def do_GET(self):
+                rng = self.headers.get("Range")
+                if rng and rng == f"bytes={len(BODY)}-":
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{len(BODY)}")
+                    self.end_headers()
+                    return
+                start = int(rng[6:].split("-", 1)[0]) if rng else 0
+                self.send_response(206 if rng else 200)
+                if rng:
+                    self.send_header("Content-Range", f"bytes {start}-{len(BODY) - 1}/*")
+                self.send_header("Content-Type", "video/mp4")
+                self.send_header("Content-Length", str(len(BODY) - start))
+                self.end_headers()
+                self.wfile.write(BODY[start:])
+
+            def log_message(self, *a):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _WildcardAnd416)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/v.mp4"
+            path = os.path.join(self.dl_dir, "Wild.mp4")
+            database.add_download("http_x", "Wild", is_http=True, url=url, file_path=path, status="downloading")
+            with open(path + ".part", "wb") as f:
+                f.write(BODY[:1000])
+            http_downloader._start_worker_thread("http_x", url, path, clean_title="Wild")
+            deadline = time.time() + 10
+            stats = None
+            while time.time() < deadline:
+                stats = http_downloader.get_http_download_stats("http_x")
+                if stats and stats.get("status") == "finished":
+                    break
+                time.sleep(0.05)
+            self.assertEqual(stats.get("status"), "finished")
+            self.assertEqual(stats.get("totalLength"), len(BODY))
+
+            # Now test 416 when .part already contains the entire file
+            os.remove(path)
+            with open(path + ".part", "wb") as f:
+                f.write(BODY)
+            database.add_download("http_x", "Wild", is_http=True, url=url, file_path=path, status="downloading")
+            http_downloader._start_worker_thread("http_x", url, path, clean_title="Wild")
+            deadline = time.time() + 10
+            while time.time() < deadline:
+                stats = http_downloader.get_http_download_stats("http_x")
+                if stats and stats.get("status") == "finished":
+                    break
+                time.sleep(0.05)
+            self.assertEqual(stats.get("status"), "finished")
+            self.assertEqual(os.path.getsize(path), len(BODY))
+        finally:
+            server.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()
