@@ -369,8 +369,26 @@ def _probe_hls_duration(session, req_headers):
     return 0.0
 
 
-def _concat_media_files(part_path, extra_path, out_fmt, timeout=15):
-    """Append ``extra_path`` onto ``part_path`` with FFmpeg concat demuxer."""
+class _MergeRetryError(RuntimeError):
+    """Raised when a resumed HLS continuation could not be merged cleanly."""
+
+
+def _is_transient_download_error(exc):
+    """True for network/FFmpeg errors worth retrying automatically."""
+    if isinstance(exc, _MergeRetryError):
+        return True
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in (408, 429, 500, 502, 503, 504)
+    if isinstance(exc, (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError)):
+        return True
+    if isinstance(exc, RuntimeError) and "requires ffmpeg" not in str(exc):
+        return True
+    return False
+
+
+def _concat_media_files(part_path, extra_path, out_fmt, timeout=300):
+    """Append ``extra_path`` onto ``part_path`` with FFmpeg concat demuxer,
+    falling back to MPEG-TS remuxing if container metadata differs."""
     if not os.path.isfile(extra_path) or os.path.getsize(extra_path) <= 0:
         try:
             if os.path.exists(extra_path):
@@ -382,8 +400,22 @@ def _concat_media_files(part_path, extra_path, out_fmt, timeout=15):
         os.replace(extra_path, part_path)
         return True
 
+    part_dur = _probe_media_duration(part_path)
+    extra_dur = _probe_media_duration(extra_path)
+    if extra_dur <= 0.05 and part_dur > 0.05:
+        try:
+            os.remove(extra_path)
+        except OSError:
+            pass
+        return True
+    if part_dur <= 0.05 and extra_dur > 0.05:
+        os.replace(extra_path, part_path)
+        return True
+
     list_path = part_path + ".concat.txt"
     merged_path = part_path + ".merged"
+    ts1_path = part_path + ".ts1"
+    ts2_path = part_path + ".ts2"
     try:
         def _esc(p):
             return p.replace("'", "'\\''")
@@ -399,7 +431,8 @@ def _concat_media_files(part_path, extra_path, out_fmt, timeout=15):
                 merged_path,
             ],
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
             timeout=timeout,
         )
         if res.returncode == 0 and os.path.isfile(merged_path) and os.path.getsize(merged_path) > 0:
@@ -409,10 +442,39 @@ def _concat_media_files(part_path, extra_path, out_fmt, timeout=15):
             except OSError:
                 pass
             return True
+
+        # Fallback for MP4/MOV: remux both halves through MPEG-TS so differing
+        # container timebases or parameter sets concatenate cleanly.
+        if out_fmt in ("mp4", "mov", "mpegts"):
+            r1 = subprocess.run(
+                ["ffmpeg", "-y", "-i", part_path, "-c", "copy", "-f", "mpegts", ts1_path],
+                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=timeout,
+            )
+            r2 = subprocess.run(
+                ["ffmpeg", "-y", "-i", extra_path, "-c", "copy", "-f", "mpegts", ts2_path],
+                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=timeout,
+            )
+            if r1.returncode == 0 and r2.returncode == 0:
+                r3 = subprocess.run(
+                    ["ffmpeg", "-y", "-i", f"concat:{ts1_path}|{ts2_path}", "-c", "copy", "-f", out_fmt, merged_path],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=timeout,
+                )
+                if r3.returncode == 0 and os.path.isfile(merged_path) and os.path.getsize(merged_path) > 0:
+                    os.replace(merged_path, part_path)
+                    try:
+                        os.remove(extra_path)
+                    except OSError:
+                        pass
+                    return True
+                logger.warning(f"HLS TS concat fallback failed: {(r3.stderr or '')[-300:].strip()}")
+            else:
+                logger.warning(f"HLS concat failed: {(res.stderr or '')[-300:].strip()}")
+        else:
+            logger.warning(f"HLS concat failed: {(res.stderr or '')[-300:].strip()}")
     except Exception as e:
-        logger.debug(f"Could not concat HLS resume segment: {e}")
+        logger.warning(f"Could not concat HLS resume segment: {e}")
     finally:
-        for tmp in (list_path, merged_path):
+        for tmp in (list_path, merged_path, ts1_path, ts2_path):
             try:
                 if os.path.exists(tmp):
                     os.remove(tmp)
@@ -516,347 +578,237 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
             prev_task["abort_event"].set()
         _active_downloads[info_hash] = task
 
-    def _worker():
-        if prev_task:
-            prev_thread = prev_task.get("thread")
-            if prev_thread and prev_thread.is_alive() and prev_thread is not threading.current_thread():
-                prev_thread.join(timeout=3.0)
-
+    def _run_attempt():
         # Resume from whichever partial file exists (.mp4/.mkv twin).
         _final, existing_part = find_existing(dest_path)
         part_path = existing_part or dest_path + ".part"
         target_dest_path = part_path[:-5]
         disp_name = os.path.basename(target_dest_path)
         clean_url, variant_pin = hls_proxy.split_variant_pin(url)
+
+        ssl_ctx = getattr(api, "_SSL_CONTEXT", None)
+        req_headers = dict(all_headers)
+
+        disk_part_bytes = os.path.getsize(part_path) if os.path.exists(part_path) else 0
+        # Never send a large byte Range when fetching an .m3u8 playlist:
+        # the playlist text itself is only a few KB, so the server would
+        # answer 416 and wipe initial_bytes.
+        is_hls_url = hls_proxy.is_hls_stream(clean_url)
+        initial_bytes = 0 if is_hls_url else disk_part_bytes
+        if initial_bytes > 0:
+            req_headers["Range"] = f"bytes={initial_bytes}-"
+
+        req = urllib.request.Request(clean_url, headers=req_headers)
         try:
-            ssl_ctx = getattr(api, "_SSL_CONTEXT", None)
-            req_headers = dict(all_headers)
-
-            disk_part_bytes = os.path.getsize(part_path) if os.path.exists(part_path) else 0
-            # Never send a large byte Range when fetching an .m3u8 playlist:
-            # the playlist text itself is only a few KB, so the server would
-            # answer 416 and wipe initial_bytes.
-            is_hls_url = hls_proxy.is_hls_stream(clean_url)
-            initial_bytes = 0 if is_hls_url else disk_part_bytes
-            if initial_bytes > 0:
-                req_headers["Range"] = f"bytes={initial_bytes}-"
-
-            req = urllib.request.Request(clean_url, headers=req_headers)
-            try:
+            resp = urllib.request.urlopen(req, timeout=30, context=ssl_ctx)
+        except urllib.error.HTTPError as he:
+            if he.code == 416 and initial_bytes > 0:
+                cr = (he.headers.get("Content-Range") or "") if he.headers else ""
+                m_416 = re.search(r'/(\d+)', cr)
+                total_416 = int(m_416.group(1)) if m_416 else known_total
+                if total_416 > 0 and initial_bytes == total_416:
+                    _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_name, window)
+                    return
+                # Range not satisfiable; reset and retry full download
+                req_headers.pop("Range", None)
+                initial_bytes = 0
+                req = urllib.request.Request(clean_url, headers=req_headers)
                 resp = urllib.request.urlopen(req, timeout=30, context=ssl_ctx)
-            except urllib.error.HTTPError as he:
-                if he.code == 416 and initial_bytes > 0:
-                    cr = (he.headers.get("Content-Range") or "") if he.headers else ""
-                    m_416 = re.search(r'/(\d+)', cr)
-                    total_416 = int(m_416.group(1)) if m_416 else known_total
-                    if total_416 > 0 and initial_bytes == total_416:
-                        _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_name, window)
-                        return
-                    # Range not satisfiable; reset and retry full download
-                    req_headers.pop("Range", None)
-                    initial_bytes = 0
-                    req = urllib.request.Request(clean_url, headers=req_headers)
-                    resp = urllib.request.urlopen(req, timeout=30, context=ssl_ctx)
-                elif he.code == 428 and any(k.lower() == 'user-agent' for k in req_headers):
-                    req_headers = {k: v for k, v in req_headers.items() if k.lower() != 'user-agent'}
-                    req = urllib.request.Request(clean_url, headers=req_headers)
-                    resp = urllib.request.urlopen(req, timeout=30, context=ssl_ctx)
-                elif he.code in (401, 403):
-                    req_headers = {k: v for k, v in req_headers.items() if k.lower() != 'user-agent'}
-                    req_headers['User-Agent'] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-                    req = urllib.request.Request(clean_url, headers=req_headers)
-                    resp = urllib.request.urlopen(req, timeout=30, context=ssl_ctx)
-                else:
-                    raise
+            elif he.code == 428 and any(k.lower() == 'user-agent' for k in req_headers):
+                req_headers = {k: v for k, v in req_headers.items() if k.lower() != 'user-agent'}
+                req = urllib.request.Request(clean_url, headers=req_headers)
+                resp = urllib.request.urlopen(req, timeout=30, context=ssl_ctx)
+            elif he.code in (401, 403):
+                req_headers = {k: v for k, v in req_headers.items() if k.lower() != 'user-agent'}
+                req_headers['User-Agent'] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+                req = urllib.request.Request(clean_url, headers=req_headers)
+                resp = urllib.request.urlopen(req, timeout=30, context=ssl_ctx)
+            else:
+                raise
 
-            content_type = (resp.headers.get("Content-Type") or "").lower()
-            final_url, _ = hls_proxy.split_variant_pin(resp.geturl() or clean_url)
+        content_type = (resp.headers.get("Content-Type") or "").lower()
+        final_url, _ = hls_proxy.split_variant_pin(resp.geturl() or clean_url)
 
-            # Align extension with server Content-Type if necessary
-            old_part_path = part_path
-            if ("matroska" in content_type or "mkv" in content_type) and target_dest_path.endswith(".mp4"):
-                target_dest_path = target_dest_path[:-4] + ".mkv"
-                part_path = target_dest_path + ".part"
-                disp_name = os.path.basename(target_dest_path)
-            elif ("mp4" in content_type) and target_dest_path.endswith(".mkv"):
-                target_dest_path = target_dest_path[:-4] + ".mp4"
-                part_path = target_dest_path + ".part"
-                disp_name = os.path.basename(target_dest_path)
+        # Align extension with server Content-Type if necessary
+        old_part_path = part_path
+        if ("matroska" in content_type or "mkv" in content_type) and target_dest_path.endswith(".mp4"):
+            target_dest_path = target_dest_path[:-4] + ".mkv"
+            part_path = target_dest_path + ".part"
+            disp_name = os.path.basename(target_dest_path)
+        elif ("mp4" in content_type) and target_dest_path.endswith(".mkv"):
+            target_dest_path = target_dest_path[:-4] + ".mp4"
+            part_path = target_dest_path + ".part"
+            disp_name = os.path.basename(target_dest_path)
 
-            if task:
-                task["file_path"] = target_dest_path
-            if part_path != old_part_path and os.path.exists(old_part_path):
-                # Keep what is already downloaded under the new name.
-                os.replace(old_part_path, part_path)
-                if os.path.isfile(old_part_path + ".resume"):
-                    os.replace(old_part_path + ".resume", part_path + ".resume")
-            # Record the real path now: after a crash or app exit the
-            # Downloads list must still find the partial file.
-            database.update_http_download_status(info_hash, file_path=target_dest_path)
+        if task:
+            task["file_path"] = target_dest_path
+        if part_path != old_part_path and os.path.exists(old_part_path):
+            # Keep what is already downloaded under the new name.
+            os.replace(old_part_path, part_path)
+            if os.path.isfile(old_part_path + ".resume"):
+                os.replace(old_part_path + ".resume", part_path + ".resume")
+        # Record the real path now: after a crash or app exit the
+        # Downloads list must still find the partial file.
+        database.update_http_download_status(info_hash, file_path=target_dest_path)
 
-            if ".m3u8" in clean_url.lower() or ".m3u8" in final_url.lower() or "mpegurl" in content_type:
-                resp.close()
-                if shutil.which("ffmpeg"):
-                    out_fmt = _ffmpeg_output_format(target_dest_path)
-                    resume_temp = part_path + ".resume"
-                    if os.path.isfile(resume_temp):
-                        _concat_media_files(part_path, resume_temp, out_fmt)
-
-                    upstream_headers = {k: v for k, v in req_headers.items() if k.lower() != "range"}
-                    headers_arg = "".join(f"{k}: {v}\r\n" for k, v in upstream_headers.items())
-                    ffmpeg_input = final_url
-                    hls_session_id = None
-                    session = None
-                    if isinstance(resp, http.client.HTTPResponse):
+        if ".m3u8" in clean_url.lower() or ".m3u8" in final_url.lower() or "mpegurl" in content_type:
+            resp.close()
+            if shutil.which("ffmpeg"):
+                out_fmt = _ffmpeg_output_format(target_dest_path)
+                resume_temp = part_path + ".resume"
+                if os.path.isfile(resume_temp):
+                    if not _concat_media_files(part_path, resume_temp, out_fmt, timeout=300):
                         try:
-                            sid = hls_proxy.new_session_id()
-                            session = hls_proxy.HlsSession(
-                                sid,
-                                final_url,
-                                headers=upstream_headers,
-                                variant_pin=variant_pin,
-                            ).fetch_and_parse(timeout=10.0)
-                        except Exception as hls_err:
-                            logger.debug(f"HLS proxy prep fallback to direct URL: {hls_err}")
-                            session = None
+                            os.remove(resume_temp)
+                        except OSError:
+                            pass
 
-                    total_duration = _probe_hls_duration(session, upstream_headers)
-                    part_duration = _probe_media_duration(part_path)
-                    if total_duration > 0 and part_duration >= total_duration - 1.5 and part_duration > 1.0:
-                        _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_name, window)
-                        return
-
-                    resuming_hls = part_duration > 1.0
-                    write_path = resume_temp if resuming_hls else part_path
-                    base_bytes = os.path.getsize(part_path) if resuming_hls and os.path.exists(part_path) else 0
-                    base_secs = part_duration if resuming_hls else 0.0
-                    ss_before_input = None
-                    ss_after_input = None
-
-                    if session is not None:
-                        if session.is_master_proxy:
-                            hls_proxy._sessions[sid] = session
-                            hls_session_id = sid
-                            ffmpeg_input = hls_proxy.get_master_proxy_url(sid)
-                            if resuming_hls:
-                                ss_before_input = part_duration
-                        elif (session.is_fmp4 or session.is_segment_proxy or resuming_hls) and session.segments:
-                            hls_proxy._sessions[sid] = session
-                            hls_session_id = sid
-                            ffmpeg_input = hls_proxy.get_sliced_url(sid, offset=part_duration if resuming_hls else 0.0)
-                            if resuming_hls:
-                                _body, actual_off = session.slice_manifest(part_duration)
-                                trim_secs = part_duration - actual_off
-                                if trim_secs > 0.15:
-                                    ss_after_input = trim_secs
-                        elif session.url:
-                            ffmpeg_input = session.url
-                            if resuming_hls:
-                                ss_before_input = part_duration
-                    elif resuming_hls:
-                        ss_before_input = part_duration
-
-                    cmd = [
-                        "ffmpeg", "-y",
-                        "-allowed_extensions", "ALL",
-                        "-protocol_whitelist", "http,https,httpproxy,tcp,tls,crypto",
-                    ]
-                    if headers_arg:
-                        cmd += ["-headers", headers_arg]
-                    if ss_before_input is not None:
-                        cmd += ["-ss", f"{ss_before_input:.3f}"]
-                    cmd += ["-i", ffmpeg_input]
-                    if ss_after_input is not None:
-                        cmd += ["-ss", f"{ss_after_input:.3f}"]
-                    cmd += [
-                        "-c", "copy",
-                        "-progress", "pipe:1",
-                        "-nostats",
-                        "-f", out_fmt,
-                        write_path,
-                    ]
-                    # Keep stderr out of an unread pipe: once the pipe fills,
-                    # FFmpeg blocks while the worker waits for it to exit.
-                    out_time_us = [0]
-                    proc = None
+                upstream_headers = {k: v for k, v in req_headers.items() if k.lower() != "range"}
+                headers_arg = "".join(f"{k}: {v}\r\n" for k, v in upstream_headers.items())
+                ffmpeg_input = final_url
+                hls_session_id = None
+                session = None
+                if isinstance(resp, http.client.HTTPResponse):
                     try:
-                        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-                        reader = threading.Thread(
-                            target=_parse_ffmpeg_progress,
-                            args=(proc.stdout, lambda us: out_time_us.__setitem__(0, us)),
-                            daemon=True,
-                        )
-                        reader.start()
+                        sid = hls_proxy.new_session_id()
+                        session = hls_proxy.HlsSession(
+                            sid,
+                            final_url,
+                            headers=upstream_headers,
+                            variant_pin=variant_pin,
+                        ).fetch_and_parse(timeout=10.0)
+                    except Exception as hls_err:
+                        logger.debug(f"HLS proxy prep fallback to direct URL: {hls_err}")
+                        session = None
 
-                        last_sample_t = time.monotonic()
-                        last_sample_bytes = base_bytes
-                        if total_duration > 0 and base_secs > 0:
-                            init_prog = max(0.0, min(0.999, base_secs / total_duration))
-                            task["progress"] = init_prog
-                            if base_bytes > 0 and init_prog >= 0.01:
-                                task["total_length"] = int(base_bytes / init_prog)
-                        task["downloaded"] = base_bytes
+                total_duration = _probe_hls_duration(session, upstream_headers)
+                part_duration = _probe_media_duration(part_path)
+                if total_duration > 0 and part_duration >= total_duration - 1.5 and part_duration > 1.0:
+                    _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_name, window)
+                    return
 
-                        while proc.poll() is None:
-                            if abort_event.is_set():
-                                proc.terminate()
+                resuming_hls = part_duration > 1.0
+                write_path = resume_temp if resuming_hls else part_path
+                base_bytes = os.path.getsize(part_path) if resuming_hls and os.path.exists(part_path) else 0
+                base_secs = part_duration if resuming_hls else 0.0
+                ss_before_input = None
+
+                if session is not None:
+                    if session.is_master_proxy:
+                        hls_proxy._sessions[sid] = session
+                        hls_session_id = sid
+                        ffmpeg_input = hls_proxy.get_master_proxy_url(sid)
+                        if resuming_hls:
+                            ss_before_input = part_duration
+                    elif (session.is_fmp4 or session.is_segment_proxy or resuming_hls) and session.segments:
+                        hls_proxy._sessions[sid] = session
+                        hls_session_id = sid
+                        ffmpeg_input = hls_proxy.get_sliced_url(sid, offset=part_duration if resuming_hls else 0.0)
+                    elif session.url:
+                        ffmpeg_input = session.url
+                        if resuming_hls:
+                            ss_before_input = part_duration
+                elif resuming_hls:
+                    ss_before_input = part_duration
+
+                cmd = [
+                    "ffmpeg", "-y",
+                    "-allowed_extensions", "ALL",
+                    "-protocol_whitelist", "http,https,httpproxy,tcp,tls,crypto",
+                ]
+                if headers_arg:
+                    cmd += ["-headers", headers_arg]
+                if ss_before_input is not None:
+                    cmd += ["-ss", f"{ss_before_input:.3f}"]
+                cmd += [
+                    "-i", ffmpeg_input,
+                    "-c", "copy",
+                    "-progress", "pipe:1",
+                    "-nostats",
+                    "-f", out_fmt,
+                    write_path,
+                ]
+                # Keep stderr out of an unread pipe: once the pipe fills,
+                # FFmpeg blocks while the worker waits for it to exit.
+                out_time_us = [0]
+                proc = None
+                try:
+                    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                    reader = threading.Thread(
+                        target=_parse_ffmpeg_progress,
+                        args=(proc.stdout, lambda us: out_time_us.__setitem__(0, us)),
+                        daemon=True,
+                    )
+                    reader.start()
+
+                    last_sample_t = time.monotonic()
+                    last_sample_bytes = base_bytes
+                    if total_duration > 0 and base_secs > 0:
+                        init_prog = max(0.0, min(0.999, base_secs / total_duration))
+                        task["progress"] = init_prog
+                        if base_bytes > 0 and init_prog >= 0.01:
+                            task["total_length"] = int(base_bytes / init_prog)
+                    task["downloaded"] = base_bytes
+
+                    while proc.poll() is None:
+                        if abort_event.is_set():
+                            proc.terminate()
+                            try:
+                                proc.wait(timeout=1.5)
+                            except Exception:
+                                try:
+                                    proc.kill()
+                                except Exception:
+                                    pass
                                 try:
                                     proc.wait(timeout=1.5)
                                 except Exception:
-                                    try:
-                                        proc.kill()
-                                    except Exception:
-                                        pass
-                                    try:
-                                        proc.wait(timeout=1.5)
-                                    except Exception:
-                                        pass
-                                break
-                            cur_bytes = os.path.getsize(write_path) if os.path.exists(write_path) else 0
-                            total_dl = base_bytes + cur_bytes
-                            now = time.monotonic()
-                            dt = now - last_sample_t
-                            if dt >= 0.5:
-                                task["speed"] = max(0.0, (total_dl - last_sample_bytes) / dt)
-                                last_sample_t = now
-                                last_sample_bytes = total_dl
-                            task["downloaded"] = total_dl
-                            if total_duration > 0:
-                                cur_secs = base_secs + (out_time_us[0] / 1_000_000.0)
-                                prog = max(0.0, min(0.999, cur_secs / total_duration))
-                                task["progress"] = prog
-                                if prog >= 0.01 and total_dl > 0:
-                                    task["total_length"] = int(total_dl / prog)
-                            abort_event.wait(0.5)
-                        reader.join(timeout=1.0)
-                    finally:
-                        try:
-                            if proc and getattr(proc, "stdout", None):
-                                proc.stdout.close()
-                        except Exception:
-                            pass
-                        if hls_session_id:
-                            hls_proxy.close_session(hls_session_id)
-
-                    if abort_event.is_set():
-                        if resuming_hls and os.path.isfile(write_path) and os.path.getsize(write_path) > 0:
-                            _concat_media_files(
-                                part_path, write_path, out_fmt,
-                                timeout=2.0 if task.get("exiting") else 15,
-                            )
-                        dl_size = os.path.getsize(part_path) if os.path.exists(part_path) else 0
-                        if resuming_hls and os.path.isfile(write_path):
-                            dl_size += os.path.getsize(write_path)
-                        est_total = task.get("total_length") or 0
-                        if _is_current_task(info_hash, task):
-                            task["downloaded"] = dl_size
-                            if task.get("exiting"):
-                                database.update_http_download_status(
-                                    info_hash,
-                                    file_path=target_dest_path,
-                                    downloaded_bytes=dl_size,
-                                    total_bytes=est_total or None,
-                                )
-                            else:
-                                task["status"] = "paused"
-                                database.update_http_download_status(
-                                    info_hash,
-                                    status="paused",
-                                    file_path=target_dest_path,
-                                    downloaded_bytes=dl_size,
-                                    total_bytes=est_total or None,
-                                )
-                        return
-
-                    if proc.returncode != 0:
-                        raise RuntimeError(f"FFmpeg exited with status {proc.returncode}")
-                    if resuming_hls and os.path.isfile(write_path):
-                        if not _concat_media_files(part_path, write_path, out_fmt):
-                            raise RuntimeError("Failed to merge resumed HLS segment")
-                else:
-                    raise RuntimeError("HLS (.m3u8) stream requires ffmpeg to download")
-            else:
-                # Direct HTTP stream
-                content_range = resp.headers.get("Content-Range")
-                content_length = resp.headers.get("Content-Length")
-                total_length = 0
-                if content_range:
-                    # bytes start-end/total
-                    m = re.search(r'/(\d+)', content_range)
-                    if m:
-                        total_length = int(m.group(1))
-                if not total_length and content_length:
+                                    pass
+                            break
+                        cur_bytes = os.path.getsize(write_path) if os.path.exists(write_path) else 0
+                        total_dl = base_bytes + cur_bytes
+                        now = time.monotonic()
+                        dt = now - last_sample_t
+                        if dt >= 0.5:
+                            task["speed"] = max(0.0, (total_dl - last_sample_bytes) / dt)
+                            last_sample_t = now
+                            last_sample_bytes = total_dl
+                        task["downloaded"] = total_dl
+                        if total_duration > 0:
+                            cur_secs = base_secs + (out_time_us[0] / 1_000_000.0)
+                            prog = max(0.0, min(0.999, cur_secs / total_duration))
+                            task["progress"] = prog
+                            if prog >= 0.01 and total_dl > 0:
+                                task["total_length"] = int(total_dl / prog)
+                        abort_event.wait(0.5)
+                    reader.join(timeout=1.0)
+                finally:
                     try:
-                        cl = int(content_length)
-                    except (TypeError, ValueError):
-                        cl = 0
-                    if cl > 0:
-                        # A 200 (Range ignored) sends the whole file from byte 0.
-                        resumed = initial_bytes if resp.status == 206 else 0
-                        total_length = resumed + cl
-                if not total_length and known_total > 0:
-                    total_length = known_total
-
-                task["total_length"] = total_length
-                task["progress"] = None
-                if total_length:
-                    database.update_http_download_status(info_hash, total_bytes=total_length)
-
-                mode = "ab" if (initial_bytes > 0 and resp.status == 206) else "wb"
-                downloaded = initial_bytes if mode == "ab" else 0
-                task["downloaded"] = downloaded
-
-                chunk_size = 256 * 1024
-                speed_window_start = time.time()
-                bytes_since_window = 0
-                use_read1 = isinstance(resp, http.client.HTTPResponse) and hasattr(resp, "read1")
-
-                def _abort_io():
-                    try:
-                        fp = getattr(resp, "fp", None)
-                        raw = getattr(fp, "raw", None)
-                        sock = getattr(raw, "_sock", None)
-                        if sock is not None:
-                            sock.shutdown(socket.SHUT_RDWR)
+                        if proc and getattr(proc, "stdout", None):
+                            proc.stdout.close()
                     except Exception:
                         pass
-
-                task["abort_io"] = _abort_io
-                try:
-                    with resp, open(part_path, mode) as out_f:
-                        while not abort_event.is_set():
-                            try:
-                                chunk = resp.read1(chunk_size) if use_read1 else resp.read(chunk_size)
-                            except OSError:
-                                if abort_event.is_set():
-                                    break
-                                raise
-                            if not chunk:
-                                break
-                            out_f.write(chunk)
-                            downloaded += len(chunk)
-                            bytes_since_window += len(chunk)
-                            task["downloaded"] = downloaded
-                            now = time.time()
-                            elapsed = now - speed_window_start
-                            if elapsed >= 0.5:
-                                out_f.flush()
-                                task["speed"] = bytes_since_window / elapsed
-                                bytes_since_window = 0
-                                speed_window_start = now
-                        out_f.flush()
-                finally:
-                    task["abort_io"] = None
+                    if hls_session_id:
+                        hls_proxy.close_session(hls_session_id)
 
                 if abort_event.is_set():
+                    if resuming_hls and os.path.isfile(write_path) and os.path.getsize(write_path) > 0:
+                        _concat_media_files(
+                            part_path, write_path, out_fmt,
+                            timeout=2.0 if task.get("exiting") else 60,
+                        )
+                    dl_size = os.path.getsize(part_path) if os.path.exists(part_path) else 0
+                    if resuming_hls and os.path.isfile(write_path):
+                        dl_size += os.path.getsize(write_path)
+                    est_total = task.get("total_length") or 0
                     if _is_current_task(info_hash, task):
-                        task["downloaded"] = downloaded
+                        task["downloaded"] = dl_size
                         if task.get("exiting"):
                             database.update_http_download_status(
                                 info_hash,
                                 file_path=target_dest_path,
-                                downloaded_bytes=downloaded,
-                                total_bytes=total_length,
+                                downloaded_bytes=dl_size,
+                                total_bytes=est_total or None,
                             )
                         else:
                             task["status"] = "paused"
@@ -864,35 +816,190 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                                 info_hash,
                                 status="paused",
                                 file_path=target_dest_path,
-                                downloaded_bytes=downloaded,
-                                total_bytes=total_length,
+                                downloaded_bytes=dl_size,
+                                total_bytes=est_total or None,
                             )
                     return
-                if total_length and downloaded < total_length:
-                    # HTTPResponse.read(n) returns b"" when the server closes
-                    # early instead of raising: keep the .part for a resume
-                    # rather than passing a truncated file off as complete.
-                    raise IOError(f"connection closed after {downloaded} of {total_length} bytes")
 
-            _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_name, window)
+                if proc.returncode != 0:
+                    raise RuntimeError(f"FFmpeg exited with status {proc.returncode}")
+                if resuming_hls and os.path.isfile(write_path):
+                    if not _concat_media_files(part_path, write_path, out_fmt, timeout=300):
+                        for p_tmp in (write_path, part_path):
+                            try:
+                                if os.path.exists(p_tmp):
+                                    os.remove(p_tmp)
+                            except OSError:
+                                pass
+                        raise _MergeRetryError("Failed to merge resumed HLS segment")
+            else:
+                raise RuntimeError("HLS (.m3u8) stream requires ffmpeg to download")
+        else:
+            # Direct HTTP stream
+            content_range = resp.headers.get("Content-Range")
+            content_length = resp.headers.get("Content-Length")
+            total_length = 0
+            if content_range:
+                # bytes start-end/total
+                m = re.search(r'/(\d+)', content_range)
+                if m:
+                    total_length = int(m.group(1))
+            if not total_length and content_length:
+                try:
+                    cl = int(content_length)
+                except (TypeError, ValueError):
+                    cl = 0
+                if cl > 0:
+                    # A 200 (Range ignored) sends the whole file from byte 0.
+                    resumed = initial_bytes if resp.status == 206 else 0
+                    total_length = resumed + cl
+            if not total_length and known_total > 0:
+                total_length = known_total
 
-        except Exception as e:
+            task["total_length"] = total_length
+            task["progress"] = None
+            if total_length:
+                database.update_http_download_status(info_hash, total_bytes=total_length)
+
+            mode = "ab" if (initial_bytes > 0 and resp.status == 206) else "wb"
+            downloaded = initial_bytes if mode == "ab" else 0
+            task["downloaded"] = downloaded
+
+            chunk_size = 256 * 1024
+            speed_window_start = time.time()
+            bytes_since_window = 0
+            use_read1 = isinstance(resp, http.client.HTTPResponse) and hasattr(resp, "read1")
+
+            def _abort_io():
+                try:
+                    fp = getattr(resp, "fp", None)
+                    raw = getattr(fp, "raw", None)
+                    sock = getattr(raw, "_sock", None)
+                    if sock is not None:
+                        sock.shutdown(socket.SHUT_RDWR)
+                except Exception:
+                    pass
+
+            task["abort_io"] = _abort_io
+            try:
+                with resp, open(part_path, mode) as out_f:
+                    while not abort_event.is_set():
+                        try:
+                            chunk = resp.read1(chunk_size) if use_read1 else resp.read(chunk_size)
+                        except OSError:
+                            if abort_event.is_set():
+                                break
+                            raise
+                        if not chunk:
+                            break
+                        out_f.write(chunk)
+                        downloaded += len(chunk)
+                        bytes_since_window += len(chunk)
+                        task["downloaded"] = downloaded
+                        now = time.time()
+                        elapsed = now - speed_window_start
+                        if elapsed >= 0.5:
+                            out_f.flush()
+                            task["speed"] = bytes_since_window / elapsed
+                            bytes_since_window = 0
+                            speed_window_start = now
+                    out_f.flush()
+            finally:
+                task["abort_io"] = None
+
             if abort_event.is_set():
-                if not _is_current_task(info_hash, task) or task.get("exiting"):
-                    return
-                task["status"] = "paused"
-                task["speed"] = 0.0
-                database.update_http_download_status(info_hash, status="paused")
+                if _is_current_task(info_hash, task):
+                    task["downloaded"] = downloaded
+                    if task.get("exiting"):
+                        database.update_http_download_status(
+                            info_hash,
+                            file_path=target_dest_path,
+                            downloaded_bytes=downloaded,
+                            total_bytes=total_length,
+                        )
+                    else:
+                        task["status"] = "paused"
+                        database.update_http_download_status(
+                            info_hash,
+                            status="paused",
+                            file_path=target_dest_path,
+                            downloaded_bytes=downloaded,
+                            total_bytes=total_length,
+                        )
                 return
-            logger.error(f"HTTP download failed: {e}")
-            if _is_current_task(info_hash, task):
-                task["status"] = "failed"
-                task["error"] = str(e)
-                task["speed"] = 0.0
-                database.update_http_download_status(info_hash, status="failed")
-            if window and hasattr(window, "_show_toast"):
-                err_msg = str(e)
-                GLib.idle_add(lambda: window._show_toast(f"Download failed: {err_msg}", timeout=6))
+            if total_length and downloaded < total_length:
+                # HTTPResponse.read(n) returns b"" when the server closes
+                # early instead of raising: keep the .part for a resume
+                # rather than passing a truncated file off as complete.
+                raise IOError(f"connection closed after {downloaded} of {total_length} bytes")
+
+        _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_name, window)
+
+    def _worker():
+        if prev_task:
+            prev_thread = prev_task.get("thread")
+            if prev_thread and prev_thread.is_alive() and prev_thread is not threading.current_thread():
+                prev_thread.join(timeout=3.0)
+
+        transient_failures = 0
+        merge_retries = 0
+        total_attempts = 0
+        _f0, part0 = find_existing(dest_path)
+        last_disk_bytes = os.path.getsize(part0) if part0 and os.path.exists(part0) else 0
+
+        while not abort_event.is_set():
+            total_attempts += 1
+            try:
+                _run_attempt()
+                return
+            except Exception as e:
+                if abort_event.is_set():
+                    if not _is_current_task(info_hash, task) or task.get("exiting"):
+                        return
+                    task["status"] = "paused"
+                    task["speed"] = 0.0
+                    database.update_http_download_status(info_hash, status="paused")
+                    return
+
+                _f, cur_part = find_existing(dest_path)
+                cur_bytes = os.path.getsize(cur_part) if cur_part and os.path.exists(cur_part) else 0
+                made_progress = cur_bytes > last_disk_bytes
+                last_disk_bytes = cur_bytes
+
+                if isinstance(e, _MergeRetryError):
+                    merge_retries += 1
+                    if merge_retries <= 1 and total_attempts < 6:
+                        logger.warning(f"HLS merge failed; retrying fresh download: {e}")
+                        task["speed"] = 0.0
+                        task["downloaded"] = 0
+                        task["progress"] = None
+                        if abort_event.wait(0.5):
+                            continue
+                        continue
+                elif _is_transient_download_error(e) and total_attempts < 6:
+                    if made_progress:
+                        transient_failures = 0
+                    else:
+                        transient_failures += 1
+                    max_no_progress = 1 if (isinstance(e, IOError) and cur_bytes > 0) else 2
+                    if transient_failures <= max_no_progress:
+                        backoff = min(3.0, 0.5 * (2 ** max(0, transient_failures - 1)))
+                        logger.warning(f"HTTP download interrupted ({e}); retrying in {backoff:.1f}s")
+                        task["speed"] = 0.0
+                        if abort_event.wait(backoff):
+                            continue
+                        continue
+
+                logger.error(f"HTTP download failed: {e}")
+                if _is_current_task(info_hash, task):
+                    task["status"] = "failed"
+                    task["error"] = str(e)
+                    task["speed"] = 0.0
+                    database.update_http_download_status(info_hash, status="failed")
+                if window and hasattr(window, "_show_toast"):
+                    err_msg = str(e)
+                    GLib.idle_add(lambda: window._show_toast(f"Download failed: {err_msg}", timeout=6))
+                return
 
     t = threading.Thread(target=_worker, name=f"HttpDownload-{info_hash}", daemon=True)
     with _downloads_lock:

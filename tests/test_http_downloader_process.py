@@ -268,6 +268,105 @@ class TestHttpDownloaderProcess(unittest.TestCase):
                 database.BASE_DIR = orig_base
                 server.shutdown()
 
+    def test_hls_merge_failure_auto_retries_cleanly(self):
+        import os
+        import shutil
+        import subprocess
+        import threading
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from src import database
+
+        if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+            self.skipTest("ffmpeg/ffprobe not installed")
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            seg_path = Path(temp_dir) / "seg0.ts"
+            gen = subprocess.run(
+                [
+                    "ffmpeg", "-y", "-f", "lavfi", "-i", "sine=duration=3",
+                    "-c:a", "aac", "-f", "mpegts", str(seg_path),
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            if gen.returncode != 0 or not seg_path.exists():
+                self.skipTest("could not generate sample TS segment")
+
+            seg_bytes = seg_path.read_bytes()
+            media_m3u8 = (
+                "#EXTM3U\n"
+                "#EXT-X-VERSION:3\n"
+                "#EXT-X-TARGETDURATION:3\n"
+                "#EXTINF:3.0,\n"
+                "seg0.ts\n"
+                "#EXTINF:3.0,\n"
+                "seg0.ts\n"
+                "#EXT-X-ENDLIST\n"
+            ).encode()
+
+            class _HlsServer(BaseHTTPRequestHandler):
+                def do_GET(self):
+                    if self.path == "/index.m3u8":
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/vnd.apple.mpegurl")
+                        self.send_header("Content-Length", str(len(media_m3u8)))
+                        self.end_headers()
+                        self.wfile.write(media_m3u8)
+                    elif self.path == "/seg0.ts":
+                        self.send_response(200)
+                        self.send_header("Content-Type", "video/mp2t")
+                        self.send_header("Content-Length", str(len(seg_bytes)))
+                        self.end_headers()
+                        self.wfile.write(seg_bytes)
+                    else:
+                        self.send_response(404)
+                        self.end_headers()
+
+                def log_message(self, *a):
+                    pass
+
+            server = ThreadingHTTPServer(("127.0.0.1", 0), _HlsServer)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            orig_base = database.BASE_DIR
+            try:
+                database.BASE_DIR = Path(temp_dir) / "db"
+                os.makedirs(database.BASE_DIR, exist_ok=True)
+                database.clear_downloads()
+                dl_dir = http_downloader.get_downloads_dir()
+                dest = os.path.join(dl_dir, "AutoRetryHLS.mp4")
+                # Seed an existing 2s .part file so resume path triggers _concat_media_files
+                subprocess.run(
+                    ["ffmpeg", "-y", "-f", "lavfi", "-i", "sine=duration=2", "-c:a", "aac", "-f", "mp4", dest + ".part"],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                url = f"http://127.0.0.1:{server.server_address[1]}/index.m3u8"
+                database.add_download("http_hls_retry", "AutoRetryHLS", is_http=True, url=url, file_path=dest, status="downloading")
+
+                # Force _concat_media_files to fail once to verify automatic fresh retry
+                orig_concat = http_downloader._concat_media_files
+                calls = [0]
+
+                def _fail_once(*a, **kw):
+                    calls[0] += 1
+                    if calls[0] == 1:
+                        return False
+                    return orig_concat(*a, **kw)
+
+                with patch.object(http_downloader, "_concat_media_files", side_effect=_fail_once):
+                    http_downloader._start_worker_thread("http_hls_retry", url, dest, clean_title="AutoRetryHLS")
+                    worker = http_downloader._active_downloads["http_hls_retry"]["thread"]
+                    worker.join(timeout=15)
+
+                stats = http_downloader.get_http_download_stats("http_hls_retry")
+                self.assertEqual(stats["status"], "finished", stats)
+                self.assertTrue(os.path.isfile(dest))
+                self.assertGreater(http_downloader._probe_media_duration(dest), 5.0)
+            finally:
+                with http_downloader._downloads_lock:
+                    http_downloader._active_downloads.pop("http_hls_retry", None)
+                database.BASE_DIR = orig_base
+                server.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

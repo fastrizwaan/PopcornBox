@@ -392,6 +392,55 @@ class TestHttpDownloadResume(unittest.TestCase):
         finally:
             server.shutdown()
 
+    def test_transient_early_close_auto_retries_with_range(self):
+        attempts = [0]
+
+        class _DropOnceThenRange(BaseHTTPRequestHandler):
+            def do_GET(self):
+                attempts[0] += 1
+                rng = self.headers.get("Range")
+                start = int(rng[6:].split("-", 1)[0]) if rng else 0
+                if attempts[0] == 1:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "video/mp4")
+                    self.send_header("Content-Length", str(len(BODY)))
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.wfile.write(BODY[: len(BODY) // 2])
+                    self.close_connection = True
+                    return
+                self.send_response(206 if rng else 200)
+                if rng:
+                    self.send_header("Content-Range", f"bytes {start}-{len(BODY) - 1}/{len(BODY)}")
+                self.send_header("Content-Type", "video/mp4")
+                self.send_header("Content-Length", str(len(BODY) - start))
+                self.end_headers()
+                self.wfile.write(BODY[start:])
+
+            def log_message(self, *a):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _DropOnceThenRange)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/v.mp4"
+            path = os.path.join(self.dl_dir, "DropOnce.mp4")
+            database.add_download("http_x", "DropOnce", is_http=True, url=url, file_path=path, status="downloading")
+            http_downloader._start_worker_thread("http_x", url, path, clean_title="DropOnce")
+            deadline = time.time() + 10
+            stats = None
+            while time.time() < deadline:
+                stats = http_downloader.get_http_download_stats("http_x")
+                if stats and stats.get("status") in ("finished", "failed"):
+                    break
+                time.sleep(0.05)
+            self.assertEqual(stats.get("status"), "finished")
+            self.assertEqual(attempts[0], 2)
+            with open(path, "rb") as f:
+                self.assertEqual(f.read(), BODY)
+        finally:
+            server.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()
