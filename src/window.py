@@ -1977,6 +1977,10 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         def on_sub_delay_step(delta="0"):
             idle_add_once(self._on_sub_delay_step, delta)
 
+        @self.mpv.message_handler("popcornbox-sub-step")
+        def on_sub_step(step="0"):
+            idle_add_once(self._on_sub_step, step)
+
         @self.mpv.property_observer("vid")
         def on_vid_change(_name, value):
             idle_add_once(self.audio_only_icon.set_visible, not bool(value))
