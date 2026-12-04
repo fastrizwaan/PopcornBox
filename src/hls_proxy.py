@@ -827,12 +827,16 @@ class HlsSession:
                     s_req = _remote_request(sub_uri, headers=req_headers)
                     with urllib.request.urlopen(s_req, timeout=5.0) as resp:
                         s_text = _read_playlist_text(resp)
-                    for s_line in s_text.splitlines():
-                        s_line = s_line.strip()
-                        if not s_line or s_line.startswith("#"):
-                            continue
-                        resolved_vtt = _resolve_relative_url(sub_uri, s_line)
-                        break
+                    seg_lines = [
+                        s_line.strip()
+                        for s_line in s_text.splitlines()
+                        if s_line.strip() and not s_line.strip().startswith("#")
+                    ]
+                    if len(seg_lines) == 1:
+                        resolved_vtt = _resolve_relative_url(sub_uri, seg_lines[0])
+                    elif len(seg_lines) > 1:
+                        # Segmented WebVTT playlist: keep the playlist URL so all segments play.
+                        resolved_vtt = sub_uri
                 except Exception as e:
                     logger.warning(f"[HLSProxy] Could not fetch inner subtitle playlist {sub_uri}: {e}")
                     resolved_vtt = sub_uri
@@ -893,14 +897,29 @@ class HlsSession:
             i += 1
         return "\n".join(out)
 
-    def slice_manifest(self, offset: float, local_port: int = None) -> tuple[bytes, float]:
+    def slice_start_index(self, offset: float) -> int:
         if not self.segments or offset <= 0:
-            start_idx = 0
-            actual_offset = 0.0
-        else:
-            idx = bisect.bisect_right(self.cumulative_times, offset) - 1
-            start_idx = max(0, min(idx, len(self.segments) - 1))
-            actual_offset = self.cumulative_times[start_idx]
+            return 0
+        # Tolerance prevents floating-point or URL formatting rounding from snapping back a segment.
+        idx = bisect.bisect_right(self.cumulative_times, float(offset) + 1e-4) - 1
+        return max(0, min(idx, len(self.segments) - 1))
+
+    def actual_offset_for(self, offset: float) -> float:
+        if not self.segments or not self.cumulative_times or offset <= 0:
+            return 0.0
+        return float(self.cumulative_times[self.slice_start_index(offset)])
+
+    def next_segment_offset(self, offset: float) -> float | None:
+        if not self.segments or not self.cumulative_times:
+            return None
+        next_idx = self.slice_start_index(offset) + 1
+        if next_idx < len(self.cumulative_times):
+            return float(self.cumulative_times[next_idx])
+        return None
+
+    def slice_manifest(self, offset: float, local_port: int = None) -> tuple[bytes, float]:
+        start_idx = self.slice_start_index(offset)
+        actual_offset = float(self.cumulative_times[start_idx]) if self.cumulative_times else 0.0
 
         sliced = self.segments[start_idx:]
         out = []
@@ -1098,7 +1117,23 @@ def is_hls_stream(url: str) -> bool:
 def get_sliced_url(session_id: str, offset: float = 0.0) -> str:
     """Get the local HTTP URL for a sliced HLS playlist."""
     port = start_proxy_port()
-    return f"http://127.0.0.1:{port}/hls/{session_id}/playlist.m3u8?offset={offset:.2f}"
+    return f"http://127.0.0.1:{port}/hls/{session_id}/playlist.m3u8?offset={float(offset or 0.0):.6f}"
+
+
+def get_actual_offset(session_id: str | None, offset: float) -> float:
+    """Return the exact segment boundary start time that slice_manifest(offset) uses."""
+    session = _sessions.get(session_id) if session_id else None
+    if session is None:
+        return max(0.0, float(offset or 0.0))
+    return session.actual_offset_for(float(offset or 0.0))
+
+
+def get_next_segment_offset(session_id: str | None, offset: float) -> float | None:
+    """Return the start time of the segment following the one containing `offset`, or None."""
+    session = _sessions.get(session_id) if session_id else None
+    if session is None:
+        return None
+    return session.next_segment_offset(float(offset or 0.0))
 
 
 def get_master_proxy_url(session_id: str) -> str:
@@ -1183,11 +1218,12 @@ def prepare_hls_stream_async(url: str, headers: dict = None, seek_target: float 
                 return
             elif (session.is_fmp4 or session.is_segment_proxy) and session.segments:
                 _sessions[session_id] = session
-                sliced_url = get_sliced_url(session_id, offset=seek_target)
+                actual_offset = session.actual_offset_for(seek_target)
+                sliced_url = get_sliced_url(session_id, offset=actual_offset)
                 kind = "fMP4" if session.is_fmp4 else "segment-proxy"
-                logger.info(f"[HLSProxy] Prepared {kind} HLS session {session_id}: {len(session.segments)} segs, dur={session.total_duration:.1f}s")
+                logger.info(f"[HLSProxy] Prepared {kind} HLS session {session_id}: {len(session.segments)} segs, dur={session.total_duration:.1f}s, offset={actual_offset:.2f}s")
                 if callback:
-                    GLib.idle_add(callback, True, session_id, sliced_url, session.total_duration, seek_target, False, session.extracted_subtitles)
+                    GLib.idle_add(callback, True, session_id, sliced_url, session.total_duration, actual_offset, False, session.extracted_subtitles)
                 return
             else:
                 effective_playback_url = session.url or url

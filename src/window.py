@@ -747,8 +747,8 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             sub_auto="fuzzy",
             sub_file_paths="sub:subs:subtitles:Sub:Subs:Subtitles:srt:srts:Srt:Srts",
             demuxer_mkv_subtitle_preroll="yes",
-            demuxer_mkv_subtitle_preroll_secs=5.0,
-            sub_clear_on_seek=True,
+            demuxer_mkv_subtitle_preroll_secs=15.0,
+            sub_clear_on_seek=False,
             sub_border_size=2,
             sub_shadow_offset=0.6,
             sub_border_color="#B6000000",
@@ -800,6 +800,8 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         self.mpv.command("change-list", "watch-later-options", "remove", "aid")
         self.mpv.command("change-list", "watch-later-options", "remove", "volume")
         self.mpv.command("change-list", "watch-later-options", "remove", "sub-scale")
+        self.mpv.command("change-list", "watch-later-options", "remove", "sub-delay")
+        self.mpv.command("change-list", "watch-later-options", "remove", "sub-speed")
 
         debug_log("window action setup START")
         self._setup_actions()
@@ -1420,6 +1422,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             idle_add_once(self.spinner.set_visible, True)
             self.loaded_path = str(self.mpv.path)
             self._mpv_file_loaded = False
+            self._hls_clock_checked = False
             self._file_load_seq = int(getattr(self, "_file_load_seq", 0) or 0) + 1
             self._subtitles_configured_for_file = False
             self._stream_media_started = True
@@ -1455,6 +1458,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                     if int(getattr(self, "_file_load_seq", 0) or 0) != load_seq:
                         return
                     self._mpv_file_loaded = True
+                    self._hls_loading_target = None
                     self._next_episode_transition_in_progress = False
                     if getattr(self, "is_loading_stream", False) and getattr(self, "stream_queue", None):
                         # The file opened, but a slow host can take a minute
@@ -1504,6 +1508,9 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                         self._try_add_pending_subtitles()
 
                     self._restore_carried_subtitles()
+
+                    if hasattr(self, "_sync_mpv_sub_delay"):
+                        self._sync_mpv_sub_delay()
 
                     sync_debug.run_async(sync_debug.describe_video, self.mpv, "file-loaded")
                     sync_debug.run_async(sync_debug.describe_subtitle_tracks, self.mpv,
@@ -1683,6 +1690,12 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
         @self.mpv.property_observer("time-pos")
         def on_time_change(_name, value):
+            if value is not None and getattr(self, "_mpv_file_loaded", False) and not getattr(self, "_hls_clock_checked", False):
+                self._hls_clock_checked = True
+                if getattr(self, "_is_hls_proxy_active", False):
+                    offset = float(getattr(self, "_hls_time_offset", 0.0) or 0.0)
+                    if offset > 10.0 and float(value) >= offset - 4.0:
+                        idle_add_once(self._reconcile_non_rebased_hls_clock, float(value))
             if value and float(value) > 0.05:
                 if getattr(self, "is_loading_stream", False):
                     # A resume reports its start offset before any frame is

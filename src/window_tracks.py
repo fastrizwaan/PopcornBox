@@ -578,21 +578,74 @@ class TracksMixin:
         player = self.__dict__.get("mpv")
         if player is None:
             return
+        if "_user_sub_delay_value" not in self.__dict__:
+            try:
+                cur = player["sub-delay"]
+                self.__dict__["_user_sub_delay_value"] = (
+                    float(cur) + old if isinstance(cur, (int, float)) else 0.0
+                )
+            except Exception:
+                self.__dict__["_user_sub_delay_value"] = 0.0
+        self._sync_mpv_sub_delay(force=True)
+        logger.info(f"[SUBS] stream sliced at {new:.2f}s: subtitle timeline shifted by {-(new - old):+.2f}s")
+
+    def _sync_mpv_sub_delay(self, force=False):
+        """Ensure mpv sub-delay equals user delay minus the active HLS slice offset."""
+        player = self.__dict__.get("mpv")
+        if player is None:
+            return
+        user_delay = float(self.__dict__.get("_user_sub_delay_value", 0.0) or 0.0)
+        hls_offset = self._hls_time_offset if getattr(self, "_is_hls_proxy_active", True) else 0.0
+        target = round(user_delay - hls_offset, 4)
         try:
-            player["sub-delay"] = float(player["sub-delay"] or 0.0) - (new - old)
-            logger.info(f"[SUBS] stream sliced at {new:.2f}s: subtitle timeline shifted by {-(new - old):+.2f}s")
+            cur = player["sub-delay"]
+            if not force and isinstance(cur, (int, float)) and abs(float(cur) - target) <= 1e-4:
+                return
+            player["sub-delay"] = target
         except Exception as e:
-            logger.debug(f"[SUBS] could not shift sub-delay for HLS offset: {e}")
+            logger.debug(f"[SUBS] could not sync sub-delay: {e}")
+
+    def _reset_subtitle_timing(self):
+        """Reset both HLS slice offset and user subtitle delay/speed for a fresh video."""
+        self.__dict__["_hls_time_offset_value"] = 0.0
+        self.__dict__["_user_sub_delay_value"] = 0.0
+        player = self.__dict__.get("mpv")
+        if player is None:
+            return
+        try:
+            player["sub-delay"] = 0.0
+        except Exception:
+            pass
+        try:
+            player["sub-speed"] = 1.0
+        except Exception:
+            pass
+
+    def _reconcile_non_rebased_hls_clock(self, first_time_pos):
+        """If mpv kept original stream PTS (time-pos ~= slice offset instead of 0),
+        zero _hls_time_offset so sub-delay and progress stay aligned."""
+        offset = float(self.__dict__.get("_hls_time_offset_value", 0.0) or 0.0)
+        if offset > 10.0 and float(first_time_pos) >= offset - 4.0:
+            logger.info(
+                f"[SUBS] sliced HLS clock stayed at {first_time_pos:.2f}s (slice offset {offset:.2f}s); "
+                "clearing HLS sub-delay offset"
+            )
+            self._hls_time_offset = 0.0
 
     def get_user_sub_delay(self):
         """The subtitle delay the user chose, without the HLS slice offset."""
+        if "_user_sub_delay_value" in self.__dict__:
+            return round(float(self.__dict__["_user_sub_delay_value"] or 0.0), 4)
         try:
-            return round(float(self.mpv["sub-delay"] or 0.0) + self._hls_time_offset, 4)
+            cur = self.mpv["sub-delay"]
+            val = float(cur) if isinstance(cur, (int, float)) else 0.0
+            return round(val + self._hls_time_offset, 4)
         except Exception:
             return 0.0
 
     def set_user_sub_delay(self, value):
-        self.mpv["sub-delay"] = float(value) - self._hls_time_offset
+        self.__dict__["_user_sub_delay_value"] = float(value or 0.0)
+        self._sync_mpv_sub_delay(force=True)
 
     def _on_sub_delay_step(self, delta):
         """Shortcut: nudge the user's subtitle delay and show it (main thread)."""
