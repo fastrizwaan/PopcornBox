@@ -414,6 +414,27 @@ def _add_title_logo_overlay(card, overlay, item, card_w, poster_h, show_text=Tru
     return logo
 
 
+def _apply_widget_card_metrics(card, metrics):
+    """Resize an existing MovieWidget or ContinueWatchingWidget without rebuilding it."""
+    card_w, poster_h, card_h, _landscape, _show_labels = metrics
+    if getattr(card, "_card_size", None) == (card_w, poster_h):
+        return False
+    card._card_size = (card_w, poster_h)
+    card.set_size_request(card_w, card_h)
+    poster = getattr(card, "poster_image", None)
+    if poster is not None:
+        poster.set_size_request(card_w, poster_h)
+    overlay_lbl = getattr(card, "_overlay_title_label", None)
+    if overlay_lbl is not None:
+        overlay_lbl.set_size_request(int(card_w * 0.7), -1)
+    logo = getattr(card, "_landscape_logo", None)
+    if logo is not None and hasattr(logo, "max_w"):
+        logo.max_w = int(card_w * 0.6)
+        logo.max_h = int(poster_h * 0.42)
+        logo.queue_resize()
+    return True
+
+
 def _landscape_image_url(m):
     """Backdrop URL for a wide card, or ``""`` when the item has none."""
     if not isinstance(m, dict):
@@ -1384,6 +1405,13 @@ class MovieWidget(Gtk.Box):
     def do_unroot(self):
         Gtk.Box.do_unroot(self)
 
+    def apply_card_metrics(self, metrics=None):
+        """Update card dimensions from ``appearance.card_metrics()`` in place."""
+        if metrics is None:
+            from . import appearance
+            metrics = appearance.card_metrics()
+        return _apply_widget_card_metrics(self, metrics)
+
     def _set_card_tooltip(self, text):
         """Card tooltips are opt-in (Preferences → Appearance → Card Tooltips)."""
         from . import app_prefs
@@ -1644,10 +1672,11 @@ class ContinueWatchingWidget(Gtk.Box):
         
         self.overlay.set_child(self.poster_image)
         _style_poster_overlay(self.overlay)
+        self._landscape_logo = None
         if self._landscape:
             # Under the play button and progress bar.
-            _add_title_logo_overlay(self, self.overlay, item_data, card_w, poster_h,
-                                    show_text=not show_labels)
+            self._landscape_logo = _add_title_logo_overlay(
+                self, self.overlay, item_data, card_w, poster_h, show_text=not show_labels)
         
         # Center Play Button Overlay
         play_btn = Gtk.Button()
@@ -1815,6 +1844,13 @@ class ContinueWatchingWidget(Gtk.Box):
             sub_label.set_visible(show_labels)
             self.append(sub_label)
         self.title_label.set_visible(show_labels)
+
+    def apply_card_metrics(self, metrics=None):
+        """Update Continue Watching card dimensions from ``appearance.cw_card_metrics()`` in place."""
+        if metrics is None:
+            from . import appearance
+            metrics = appearance.cw_card_metrics()
+        return _apply_widget_card_metrics(self, metrics)
 
     def _apply_resolved_meta(self, title, year, poster_url, is_adult=False, *args, **kwargs):
         try:

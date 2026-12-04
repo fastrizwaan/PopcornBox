@@ -1079,13 +1079,15 @@ class DiscoverFeedMixin:
             GLib.timeout_add(750, _refresh_cw_layout)
 
     def _discover_row_card_metrics(self):
-        """Return a responsive row count and fixed poster width."""
+        """Return a responsive row count and poster width."""
         viewport = getattr(self, "discover_scrolled", None)
         width = viewport.get_width() if viewport and hasattr(viewport, "get_width") else 0
         if width <= 0 and hasattr(self, "get_width"):
             width = self.get_width()
         from . import appearance
-        card_width = appearance.card_metrics()[0]
+        if width > 0:
+            appearance.set_viewport_width(width)
+        card_width = appearance.card_metrics(viewport_width=width if width > 0 else None)[0]
         if width <= 0:
             return 15, card_width
 
@@ -1099,13 +1101,148 @@ class DiscoverFeedMixin:
         from . import appearance
         # Continue Watching has its own landscape switch.
         if hasattr(card, "has_css_class") and card.has_css_class("continue-card"):
-            card_width, poster_height, card_height, _landscape, _labels = appearance.cw_card_metrics()
+            metrics = appearance.cw_card_metrics()
         else:
-            card_width, poster_height, card_height, _landscape, _labels = appearance.card_metrics()
+            metrics = appearance.card_metrics()
+        if hasattr(card, "apply_card_metrics"):
+            card.apply_card_metrics(metrics)
+            return
+        card_width, poster_height, card_height, _landscape, _labels = metrics
         card.set_size_request(card_width, card_height)
         poster = getattr(card, "poster_image", None)
         if poster is not None:
             poster.set_size_request(card_width, poster_height)
+
+    def _setup_auto_card_resize(self):
+        """Watch library viewport width changes so Auto Card Size refits cards."""
+        if getattr(self, "_auto_card_resize_connected", False):
+            return
+        self._auto_card_resize_connected = True
+
+        for attr in ("discover_scrolled", "content_scrolled", "unique_scrolled", "search_scrolled"):
+            sc = getattr(self, attr, None)
+            if sc is not None and hasattr(sc, "get_hadjustment"):
+                sc.get_hadjustment().connect("notify::page-size", self._on_viewport_width_maybe_changed)
+
+        for box_attr in ("favorites_box", "history_box", "watched_box", "continue_watching_box"):
+            box = getattr(self, box_attr, None)
+            if box is not None and hasattr(box, "get_ancestor"):
+                sc = box.get_ancestor(Gtk.ScrolledWindow)
+                if sc is not None and hasattr(sc, "get_hadjustment"):
+                    sc.get_hadjustment().connect("notify::page-size", self._on_viewport_width_maybe_changed)
+
+        for sig in ("notify::default-width", "notify::maximized", "notify::fullscreened", "map"):
+            if hasattr(self, "connect"):
+                self.connect(sig, self._on_viewport_width_maybe_changed)
+
+        for stack_attr in ("main_stack", "library_stack"):
+            st = getattr(self, stack_attr, None)
+            if st is not None and hasattr(st, "connect"):
+                st.connect("notify::visible-child-name", self._on_viewport_width_maybe_changed)
+
+    def _current_library_viewport_width(self):
+        for attr in ("discover_scrolled", "content_scrolled", "unique_scrolled", "search_scrolled"):
+            sc = getattr(self, attr, None)
+            if sc is not None and hasattr(sc, "get_mapped") and sc.get_mapped():
+                w = sc.get_width()
+                if w > 0:
+                    return w
+        if hasattr(self, "get_width"):
+            w = self.get_width()
+            if w > 0:
+                return w
+        return 0
+
+    def _on_viewport_width_maybe_changed(self, *_args):
+        width = self._current_library_viewport_width()
+        if width <= 0:
+            return
+        from . import appearance, app_prefs
+        if not appearance.set_viewport_width(width):
+            return
+        if not app_prefs.get("poster_card_auto"):
+            return
+        self._queue_auto_card_relayout()
+
+    def _queue_auto_card_relayout(self):
+        timer = getattr(self, "_auto_card_relayout_timer", 0)
+        if timer:
+            GLib.source_remove(timer)
+        self._auto_card_relayout_timer = GLib.timeout_add(60, self._apply_auto_card_relayout)
+
+    def _apply_auto_card_relayout(self):
+        self._auto_card_relayout_timer = 0
+        from . import appearance, app_prefs
+        if not app_prefs.get("poster_card_auto"):
+            return False
+        metrics_key = (appearance.card_metrics(), appearance.cw_card_metrics())
+        if getattr(self, "_last_auto_layout_metrics", None) == metrics_key:
+            return False
+        self._last_auto_layout_metrics = metrics_key
+        appearance.apply()
+        self._sync_visible_cards_to_appearance()
+        if hasattr(self, "_queue_home_hero_fit"):
+            self._queue_home_hero_fit()
+        return False
+
+    def _sync_cards_in_container(self, root, card_metrics=None, cw_metrics=None):
+        """Resize all MovieWidget / ContinueWatchingWidget descendants inside ``root``."""
+        if root is None:
+            return
+        from . import appearance
+        if card_metrics is None:
+            card_metrics = appearance.card_metrics()
+        if cw_metrics is None:
+            cw_metrics = appearance.cw_card_metrics()
+        cw_layout = (card_metrics[0], cw_metrics)
+        container_types = (
+            Gtk.Box, Gtk.FlowBox, Gtk.FlowBoxChild,
+            Gtk.ScrolledWindow, Gtk.Viewport, Gtk.Overlay,
+        )
+        stack = [root]
+        while stack:
+            w = stack.pop()
+            if getattr(w, "_is_home_hero", False):
+                continue
+            if getattr(w, "_is_cw_scroll", False) or (hasattr(w, "_cw_card_width") and isinstance(w, (Gtk.Overlay, Gtk.ScrolledWindow))):
+                w._cw_card_width = cw_layout
+            if hasattr(w, "apply_card_metrics"):
+                is_cw = bool(
+                    getattr(w, "_is_cw_card", False)
+                    or (hasattr(w, "has_css_class") and w.has_css_class("continue-card"))
+                )
+                w.apply_card_metrics(cw_metrics if is_cw else card_metrics)
+                continue
+            if isinstance(w, container_types):
+                child = w.get_first_child()
+                while child is not None:
+                    stack.append(child)
+                    child = child.get_next_sibling()
+
+    def _sync_visible_cards_to_appearance(self):
+        """Sync every currently populated card grid/row to the active appearance metrics."""
+        from . import appearance
+        card_metrics = appearance.card_metrics()
+        cw_metrics = appearance.cw_card_metrics()
+        self._last_auto_layout_metrics = (card_metrics, cw_metrics)
+        for attr in (
+            "discover_box",
+            "content_flowbox",
+            "unique_flowbox",
+            "search_movies_flowbox",
+            "search_series_flowbox",
+            "search_anime_flowbox",
+            "search_tv_flowbox",
+            "favorites_box",
+            "history_box",
+            "watched_box",
+            "continue_watching_box",
+            "details_box",
+            "person_box",
+        ):
+            widget = getattr(self, attr, None)
+            if widget is not None:
+                self._sync_cards_in_container(widget, card_metrics, cw_metrics)
 
     def _get_discover_view_key(self):
         cat_btn = "home"
@@ -1227,6 +1364,7 @@ class DiscoverFeedMixin:
                 if hasattr(self, "discover_scrolled") and self.discover_scrolled.get_child() != target_box:
                     self.discover_scrolled.set_child(target_box)
                 self.discover_box = target_box
+                self._sync_cards_in_container(target_box)
                 self._on_discover_results_search_changed()
                 
                 if is_home and self._current_discover_type in ("all", "movie_series") and not self._current_discover_addon and not cur_genre and not cur_lang and not cur_country and not cur_network:

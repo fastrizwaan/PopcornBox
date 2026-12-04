@@ -403,6 +403,7 @@ class TestAppearancePreferences(_TempDbCase):
         self.assertFalse(app_prefs.get("poster_landscape"))
         self.assertFalse(app_prefs.get("poster_hover_play"))
         self.assertFalse(app_prefs.get("poster_card_tooltips"))
+        self.assertTrue(app_prefs.get("poster_card_auto"))
 
     def test_theme_and_custom_color(self):
         from src import appearance
@@ -621,6 +622,85 @@ class TestAppearancePreferences(_TempDbCase):
         self.assertEqual(_strip_catalog_type_suffix("Popular - Movies", "Movies"), "Popular")
         self.assertEqual(_strip_catalog_type_suffix("Addon - Top (Series)", "Series"), "Addon - Top")
         self.assertEqual(_strip_catalog_type_suffix("Movies", "Movies"), "Movies")
+
+    def test_auto_card_size_fits_window_fully(self):
+        from src import appearance
+        self.addCleanup(appearance.set_viewport_width, 0)
+        self.assertTrue(app_prefs.get("poster_card_auto"))
+
+        # Fixed mode ignores viewport width.
+        app_prefs.set("poster_card_auto", False)
+        appearance.set_viewport_width(800)
+        self.assertEqual(appearance.card_metrics()[0], 150)
+
+        # Auto mode fits an integer number of full cards for every window width.
+        app_prefs.set("poster_card_auto", True)
+        for vp_w in (332, 400, 800, 1136, 1280, 1920):
+            appearance.set_viewport_width(vp_w)
+            for landscape in (False, True):
+                app_prefs.set("poster_landscape", landscape)
+                card_w, cols = appearance.auto_card_metrics(landscape=landscape)
+                m_w, m_ph, m_ch, m_land, _lbl = appearance.card_metrics()
+                self.assertEqual(m_w, card_w)
+                self.assertEqual(m_land, landscape)
+                usable = vp_w - 2 * appearance.EDGE_INSET
+                row_used = cols * card_w + (cols - 1) * appearance.CARD_GAP
+                self.assertLessEqual(row_used, usable)
+                # Leftover space is strictly smaller than adding another card + gap.
+                self.assertLess(usable - row_used, card_w + appearance.CARD_GAP)
+                if landscape:
+                    self.assertEqual(m_ph, int(round(card_w * 9 / 16)))
+                else:
+                    self.assertEqual(m_ph, int(round(card_w * 3 / 2)))
+                self.assertEqual(m_ch, m_ph)
+
+        # Unset viewport falls back cleanly to target width.
+        app_prefs.set("poster_landscape", False)
+        appearance.set_viewport_width(0)
+        self.assertEqual(appearance.card_metrics()[0], 150)
+
+    def test_auto_card_resizes_existing_cards_in_place(self):
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk
+        from src import appearance
+        from src.movie_widget import ContinueWatchingWidget, MovieWidget
+        from src.window_discover import DiscoverFeedMixin
+
+        self.addCleanup(appearance.set_viewport_width, 0)
+        app_prefs.set("poster_card_auto", True)
+        app_prefs.set("poster_hide_labels", True)
+        appearance.set_viewport_width(800)
+
+        card = MovieWidget({"id": "tt1234567", "title": "A", "type": "movie"}, lambda *_a: None)
+        cw_card = ContinueWatchingWidget(
+            {"id": "tt7654321", "title": "B", "type": "movie", "background": "https://x/b.jpg"},
+            lambda *_a: None,
+        )
+        cw_card._is_cw_card = True
+        w_800 = appearance.card_metrics()[0]
+        cw_800 = appearance.cw_card_metrics()[0]
+        self.assertEqual(card._card_size[0], w_800)
+        self.assertEqual(cw_card._card_size[0], cw_800)
+
+        flowbox = Gtk.FlowBox()
+        flowbox.append(card)
+        row_box = Gtk.Box()
+        row_box.append(cw_card)
+
+        host = DiscoverFeedMixin.__new__(DiscoverFeedMixin)
+        host.discover_box = row_box
+        host.content_flowbox = flowbox
+
+        appearance.set_viewport_width(1100)
+        host._sync_visible_cards_to_appearance()
+        w_1100 = appearance.card_metrics()[0]
+        cw_1100 = appearance.cw_card_metrics()[0]
+        self.assertNotEqual(w_800, w_1100)
+        self.assertEqual(card._card_size[0], w_1100)
+        self.assertEqual(card.poster_image.get_size_request()[0], w_1100)
+        self.assertEqual(cw_card._card_size[0], cw_1100)
+        self.assertEqual(cw_card.poster_image.get_size_request()[0], cw_1100)
 
 
 if __name__ == "__main__":

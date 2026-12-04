@@ -208,6 +208,9 @@ _p("home_show_catalog_type", "bool", True, "appearance",
    _("Show Catalog Type"), _("Show the type suffix next to catalog names (Movie/Series)"))
 _p("home_hide_unreleased", "bool", True, "appearance",
    _("Hide Unreleased Content"), _("Hide movies and shows that haven't been released yet"))
+_p("poster_card_auto", "bool", True, "appearance",
+   _("Auto Card Size"),
+   _("Adjust card width to window size so full cards fit each row"))
 _p("poster_card_width", "int", 150, "appearance",
    _("Card Width"), "", minimum=96, maximum=180)
 _p("poster_card_radius", "int", 8, "appearance",

@@ -499,12 +499,14 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             self.library_stack.set_hhomogeneous(False)
             self.library_stack.set_vhomogeneous(False)
 
-        for name in ['content_flowbox', 'search_movies_flowbox', 'search_series_flowbox', 'search_anime_flowbox', 'search_tv_flowbox']:
+        for name in ['content_flowbox', 'unique_flowbox', 'search_movies_flowbox', 'search_series_flowbox', 'search_anime_flowbox', 'search_tv_flowbox']:
             if hasattr(self, name):
                 fb = getattr(self, name)
                 fb.set_valign(Gtk.Align.START)
                 fb.set_row_spacing(12)
                 fb.set_column_spacing(10)
+                fb.set_min_children_per_line(1)
+                fb.set_max_children_per_line(40)
 
         self._add_headerbar_app_icons()
         # Section buttons (Home/Movies/Series/Anime/Discover) are styled as one
@@ -921,6 +923,9 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
     def _setup_widgets(self):
         self.set_default_size(LIBRARY_WIDTH, LIBRARY_HEIGHT)
+        from . import appearance
+        appearance.set_viewport_width(LIBRARY_WIDTH)
+        self._setup_auto_card_resize()
 
         for widget in [
             self.controls_wrap_box,

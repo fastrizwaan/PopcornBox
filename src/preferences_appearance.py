@@ -20,6 +20,7 @@ from gi.repository import Adw, Gdk, Gtk
 from . import app_prefs, appearance
 
 _POSTER_KEYS = (
+    "poster_card_auto",
     "poster_card_width",
     "poster_card_radius",
     "poster_landscape",
@@ -100,12 +101,18 @@ def _preset_row(title, presets, current, on_selected):
     box.append(group)
     row.set_child(box)
 
-    state = {"updating": False}
+    state = {"updating": False, "title": title, "value": current}
     names = dict((str(v), n) for n, v in presets)
 
     def _update_title(value):
+        state["value"] = value
         name = names.get(str(value))
-        label.set_label(f"{title} ({name})" if name else f"{title} ({value}px)")
+        t = state["title"]
+        label.set_label(f"{t} ({name})" if name else f"{t} ({value}px)")
+
+    def set_title(new_title):
+        state["title"] = new_title
+        _update_title(state["value"])
 
     def set_value(value):
         state["updating"] = True
@@ -129,6 +136,7 @@ def _preset_row(title, presets, current, on_selected):
 
     group.connect("notify::active-name", _on_active)
     set_value(current)
+    row._set_preset_title = set_title
     return row, set_value
 
 
@@ -137,6 +145,7 @@ class PreferencesAppearanceMixin:
 
     def _setup_appearance_prefs(self):
         self._pref_refreshers = getattr(self, "_pref_refreshers", {})
+        self._pref_rows = getattr(self, "_pref_rows", {})
         self._pref_updating = False
         self._discover_dirty = getattr(self, "_discover_dirty", False)
         self._catalog_cache_dirty = getattr(self, "_catalog_cache_dirty", False)
@@ -280,12 +289,24 @@ class PreferencesAppearanceMixin:
 
         group.add(self._build_poster_preview())
 
+        auto_row = self._make_pref_row("poster_card_auto")
+        self._pref_rows["poster_card_auto"] = auto_row
         width_row, set_width = _preset_row(
-            _("Width"), appearance.WIDTH_PRESETS, app_prefs.get("poster_card_width"),
+            _("Target Width") if app_prefs.get("poster_card_auto") else _("Width"),
+            appearance.WIDTH_PRESETS, app_prefs.get("poster_card_width"),
             lambda v: self._set_appearance_pref("poster_card_width", v))
+        self._width_preset_row = width_row
+
+        def _on_auto_toggled(*_a):
+            self._sync_auto_width_title()
+            self._update_poster_preview()
+
+        auto_row.connect("notify::active", _on_auto_toggled)
+
         radius_row, set_radius = _preset_row(
             _("Corner Radius"), appearance.RADIUS_PRESETS, app_prefs.get("poster_card_radius"),
             lambda v: self._set_appearance_pref("poster_card_radius", v))
+        group.add(auto_row)
         group.add(width_row)
         group.add(radius_row)
         self._pref_refreshers["poster_card_width"] = lambda v: (set_width(v), self._update_poster_preview())
@@ -310,7 +331,7 @@ class PreferencesAppearanceMixin:
 
         # Fixed-size slot so the dialog does not jump while the preview resizes.
         slot = Gtk.Box(valign=Gtk.Align.START, halign=Gtk.Align.START)
-        widest = max(px for _name, px in appearance.WIDTH_PRESETS)
+        widest = max(max(px for _name, px in appearance.WIDTH_PRESETS), appearance.AUTO_MAX_WIDTH)
         slot.set_size_request(int(widest * appearance.LANDSCAPE_WIDTH_SCALE) + 2, 0)
         self._poster_preview = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.START)
         self._poster_preview.add_css_class("pt-card-poster")
@@ -334,13 +355,21 @@ class PreferencesAppearanceMixin:
         row.set_child(box)
         return row
 
+    def _sync_auto_width_title(self):
+        row = getattr(self, "_width_preset_row", None)
+        if row is not None and hasattr(row, "_set_preset_title"):
+            row._set_preset_title(
+                _("Target Width") if app_prefs.get("poster_card_auto") else _("Width")
+            )
+
     def _update_poster_preview(self):
         if not hasattr(self, "_poster_preview"):
             return
         width, poster_h, _card_h, landscape, _labels = appearance.card_metrics()
         self._poster_preview.set_size_request(width, poster_h)
         radius = app_prefs.get("poster_card_radius")
-        self._poster_preview_size.set_label(_("Width: {px}px").format(px=width))
+        size_fmt = _("Width: {px}px (Auto)") if app_prefs.get("poster_card_auto") else _("Width: {px}px")
+        self._poster_preview_size.set_label(size_fmt.format(px=width))
         self._poster_preview_radius.set_label(_("Corner radius: {px}px").format(px=radius))
         self._poster_preview_height.set_label(
             (_("Height: {px}px (landscape)") if landscape else _("Height: {px}px")).format(px=poster_h))
@@ -358,6 +387,7 @@ class PreferencesAppearanceMixin:
     def _refresh_appearance_widgets(self):
         _refresh_swatch_css()
         self._update_swatches()
+        self._sync_auto_width_title()
         self._update_poster_preview()
 
     # --- depth --------------------------------------------------------------------

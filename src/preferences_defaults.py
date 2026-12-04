@@ -75,7 +75,7 @@ GROUP_KEYS = {
 # Page id -> (registry page, GSettings keys reset with it).
 # Appearance keys that change how Home cards and rows are built; applied live.
 LIVE_HOME_KEYS = (
-    "home_show_catalog_type", "home_show_hero", "poster_card_width",
+    "home_show_catalog_type", "home_show_hero", "poster_card_auto", "poster_card_width",
     "poster_landscape", "continue_watching_landscape", "poster_hide_labels",
     "poster_hover_play", "poster_card_tooltips", "poster_title_image", "poster_text_title",
     "poster_title_only",
@@ -808,6 +808,11 @@ class PreferencesDefaultsMixin:
                     win._update_continue_watching_section()
                 except Exception as e:
                     logger.warning(f"Continue Watching refresh after preferences failed: {e}")
+            if hasattr(win, "_sync_visible_cards_to_appearance"):
+                try:
+                    win._sync_visible_cards_to_appearance()
+                except Exception as e:
+                    logger.warning(f"Card resize after preferences failed: {e}")
             return False
 
         if not clear_catalogs:
