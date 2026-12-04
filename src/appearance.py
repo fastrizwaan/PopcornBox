@@ -79,8 +79,15 @@ CARD_LAYOUT_KEYS = (
     "poster_card_width",
     "poster_landscape",
     "continue_watching_landscape",
+    "live_tv_landscape",
     "poster_hide_labels",
 )
+
+LIVE_TV_MEDIA_TYPES = frozenset({
+    "tv", "channel", "channels", "tvchannel", "tvchannels",
+    "live", "livetv", "iptv",
+    "music", "radio", "radios", "podcast", "podcasts", "audio",
+})
 
 AUTO_MIN_WIDTH = 96
 AUTO_MAX_WIDTH = 200
@@ -219,11 +226,15 @@ def section_spacing_css():
     gap_px = round(16 * scale)
     see_all_px = max(11, round(13 * scale))
     cw_card_h = cw_card_metrics()[2]
+    live_card_h = live_tv_card_metrics()[2]
     return (
         f".discover-row-scroll {{ min-height: {card_h + 10}px; }}\n"
         # Continue Watching has its own card shape (landscape switch).
         f".continue-watching-scroll .discover-row-scroll,"
         f" .continue-watching-scroll.discover-row-scroll {{ min-height: {cw_card_h + 10}px; }}\n"
+        # Live TV & Radio rows have their own card shape (landscape switch).
+        f".live-tv-scroll .discover-row-scroll,"
+        f" .live-tv-scroll.discover-row-scroll {{ min-height: {live_card_h + 10}px; }}\n"
         f".discover-section-header {{ margin-top: {gap_px}px; margin-bottom: {round(4 * scale)}px; }}\n"
         ".discover-section-header:first-child,"
         " .discover-section-header.first-section-header { margin-top: 0px; }\n"
@@ -233,9 +244,34 @@ def section_spacing_css():
     )
 
 
-def cw_card_metrics():
+def cw_card_metrics(viewport_width=None):
     """``card_metrics`` for Continue Watching, which has its own landscape switch."""
-    return card_metrics(landscape=bool(app_prefs.get("continue_watching_landscape")))
+    return card_metrics(
+        landscape=bool(app_prefs.get("continue_watching_landscape")),
+        viewport_width=viewport_width,
+    )
+
+
+def is_live_tv_or_radio_type(media_type):
+    """Return ``True`` when ``media_type`` is a Live TV, channel, or Radio/audio type."""
+    return str(media_type or "").strip().lower() in LIVE_TV_MEDIA_TYPES
+
+
+def live_tv_card_metrics(viewport_width=None):
+    """``card_metrics`` for Live TV and Radio cards, which have their own landscape switch."""
+    return card_metrics(
+        landscape=bool(app_prefs.get("live_tv_landscape")),
+        viewport_width=viewport_width,
+    )
+
+
+def item_card_metrics(item_data=None, media_type=None, viewport_width=None):
+    """``card_metrics`` for an item, honoring the Live TV & Radio switch."""
+    if media_type is None and isinstance(item_data, dict):
+        media_type = item_data.get("type") or item_data.get("media_type")
+    if is_live_tv_or_radio_type(media_type):
+        return live_tv_card_metrics(viewport_width=viewport_width)
+    return card_metrics(viewport_width=viewport_width)
 
 
 def build_css():

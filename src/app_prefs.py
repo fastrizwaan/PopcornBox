@@ -220,6 +220,9 @@ _p("poster_landscape", "bool", False, "appearance",
 _p("continue_watching_landscape", "bool", True, "appearance",
    _("Landscape Continue Watching"),
    _("Show Continue Watching cards as wide backdrops, separately from catalog rows"))
+_p("live_tv_landscape", "bool", True, "appearance",
+   _("Landscape Live TV & Radio"),
+   _("Show Live TV and Radio cards in a wide landscape layout, separately from poster catalogs"))
 _p("poster_hide_labels", "bool", True, "appearance",
    _("Hide Labels"), _("Show only the artwork, without title, year and rating"))
 _p("poster_title_only", "bool", False, "appearance",

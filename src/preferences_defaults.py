@@ -73,13 +73,15 @@ GROUP_KEYS = {
 }
 
 # Page id -> (registry page, GSettings keys reset with it).
-# Appearance keys that change how Home cards and rows are built; applied live.
-LIVE_HOME_KEYS = (
-    "home_show_catalog_type", "home_show_hero", "poster_card_auto", "poster_card_width",
-    "poster_landscape", "continue_watching_landscape", "poster_hide_labels",
-    "poster_hover_play", "poster_card_tooltips", "poster_title_image", "poster_text_title",
-    "poster_title_only",
+# Appearance keys that restyle existing cards in place vs. rebuild Home rows.
+CARD_STYLE_KEYS = (
+    "poster_card_auto", "poster_card_width",
+    "poster_landscape", "continue_watching_landscape", "live_tv_landscape",
+    "poster_hide_labels", "poster_hover_play", "poster_card_tooltips",
+    "poster_title_image", "poster_text_title", "poster_title_only",
 )
+HOME_STRUCTURE_KEYS = ("home_show_catalog_type", "home_show_hero")
+LIVE_HOME_KEYS = HOME_STRUCTURE_KEYS + CARD_STYLE_KEYS
 
 PAGE_RESETS = {
     "general_page": ("general", [
@@ -254,9 +256,11 @@ class PreferencesDefaultsMixin:
     def _make_pref_row(self, key):
         pref = app_prefs.PREFS[key]
         value = app_prefs.get(key)
+        title_markup = GLib.markup_escape_text(pref.title or "")
+        subtitle_markup = GLib.markup_escape_text(pref.subtitle or "") if pref.subtitle else ""
 
         if pref.kind == "bool":
-            row = Adw.SwitchRow(title=pref.title, subtitle=pref.subtitle)
+            row = Adw.SwitchRow(title=title_markup, subtitle=subtitle_markup)
             row.set_active(value)
             row.connect("notify::active", lambda r, _p: self._on_pref_widget_changed(key, r.get_active()))
             self._pref_refreshers[key] = lambda v, r=row: r.set_active(v)
@@ -264,9 +268,9 @@ class PreferencesDefaultsMixin:
 
         if pref.kind in ("int", "float"):
             row = Adw.SpinRow.new_with_range(pref.minimum, pref.maximum, pref.step)
-            row.set_title(pref.title)
-            if pref.subtitle:
-                row.set_subtitle(pref.subtitle)
+            row.set_title(title_markup)
+            if subtitle_markup:
+                row.set_subtitle(subtitle_markup)
             row.set_digits(pref.digits)
             row.set_value(value)
             cast = int if pref.kind == "int" else float
@@ -276,7 +280,7 @@ class PreferencesDefaultsMixin:
 
         if pref.kind == "choice":
             values = [c[0] for c in pref.choices]
-            row = Adw.ComboRow(title=pref.title, subtitle=pref.subtitle)
+            row = Adw.ComboRow(title=title_markup, subtitle=subtitle_markup)
             row.set_model(Gtk.StringList.new([c[1] for c in pref.choices]))
             row.set_selected(values.index(value) if value in values else 0)
             row.connect("notify::selected", lambda r, _p: self._on_pref_widget_changed(key, values[r.get_selected()]))
@@ -284,7 +288,7 @@ class PreferencesDefaultsMixin:
             return row
 
         if pref.kind == "str":
-            row = Adw.EntryRow(title=pref.title)
+            row = Adw.EntryRow(title=title_markup)
             if pref.subtitle:
                 row.set_tooltip_text(pref.subtitle)
             row.set_show_apply_button(True)
@@ -337,10 +341,15 @@ class PreferencesDefaultsMixin:
         elif key == "tmdb_watch_region":
             self._catalog_cache_dirty = True
             self._discover_dirty = True
-        elif key in LIVE_HOME_KEYS:
-            # Cards and row titles are built once; rebuild Home now (debounced)
-            # so the change is visible while the dialog is still open.
-            self._queue_live_home_refresh()
+        elif key in CARD_STYLE_KEYS:
+            # Restyle all existing cards across Home/Discover/Library tabs in place.
+            self._queue_live_card_restyle()
+        elif key in HOME_STRUCTURE_KEYS:
+            win = getattr(self, "win", None)
+            if win is not None and self._is_win_discover_visible(win):
+                self._queue_live_home_refresh()
+            else:
+                self._discover_dirty = True
         elif key in ("addon_priority_order", "catalog_order", "hidden_catalogs"):
             # Catalog order and visibility apply on close.
             self._discover_dirty = True
@@ -751,6 +760,61 @@ class PreferencesDefaultsMixin:
     # --- apply live / on close ----------------------------------------------------------
 
     LIVE_REFRESH_DELAY_MS = 400
+    LIVE_RESTYLE_DELAY_MS = 60
+
+    @staticmethod
+    def _is_win_discover_visible(win):
+        ms = getattr(win, "main_stack", None)
+        if ms is not None and hasattr(ms, "get_visible_child_name"):
+            name = ms.get_visible_child_name()
+            if isinstance(name, str) and name != "library":
+                return False
+        ls = getattr(win, "library_stack", None)
+        if ls is not None and hasattr(ls, "get_visible_child_name"):
+            name = ls.get_visible_child_name()
+            if isinstance(name, str) and name != "discover":
+                return False
+        return True
+
+    def _queue_live_card_restyle(self):
+        """Restyle existing cards shortly after an appearance setting changes."""
+        timer = getattr(self, "_live_card_timer", 0)
+        if timer:
+            GLib.source_remove(timer)
+
+        def run():
+            self._live_card_timer = 0
+            self._apply_live_card_restyle()
+            return False
+
+        self._live_card_timer = GLib.timeout_add(self.LIVE_RESTYLE_DELAY_MS, run)
+
+    def _apply_live_card_restyle(self):
+        try:
+            from . import appearance
+            appearance.apply()
+        except Exception as e:
+            logger.warning(f"Appearance CSS apply failed: {e}")
+
+        win = getattr(self, "win", None)
+        targets = [win] if win is not None else []
+        try:
+            from gi.repository import Gio
+            app = Gio.Application.get_default()
+            if app is not None and hasattr(app, "get_windows"):
+                for w in app.get_windows():
+                    if w is not win and w not in targets:
+                        targets.append(w)
+        except Exception:
+            pass
+        for target in targets:
+            if hasattr(target, "_sync_visible_cards_to_appearance"):
+                try:
+                    target._sync_visible_cards_to_appearance(restyle=True)
+                except TypeError:
+                    target._sync_visible_cards_to_appearance()
+                except Exception as e:
+                    logger.warning(f"Card restyle after preferences failed: {e}")
 
     def _queue_live_home_refresh(self):
         """Rebuild Home shortly after a card/layout change; quick successive
@@ -767,6 +831,11 @@ class PreferencesDefaultsMixin:
         self._live_home_timer = GLib.timeout_add(self.LIVE_REFRESH_DELAY_MS, run)
 
     def _on_defaults_dialog_closed(self, *_a):
+        card_timer = getattr(self, "_live_card_timer", 0)
+        if card_timer:
+            GLib.source_remove(card_timer)
+            self._live_card_timer = 0
+            self._apply_live_card_restyle()
         timer = getattr(self, "_live_home_timer", 0)
         if timer:
             # A live rebuild still pending: do it now, together with anything else.
@@ -788,31 +857,36 @@ class PreferencesDefaultsMixin:
             cache = getattr(win, "_discover_catalog_list_cache", None)
             if isinstance(cache, dict):
                 cache.clear()
-            # Other remembered Home/Discover views were built with the old
-            # settings; drop them so they rebuild when next opened.
             views = getattr(win, "_discover_views", None)
-            if isinstance(views, dict):
-                active = getattr(win, "_active_discover_view_key", None)
-                for view_key in [k for k in views if k != active]:
-                    views.pop(view_key, None)
-                try:
-                    win._refresh_discover_page(
-                        filter_media_type=getattr(win, "_current_discover_type", None),
-                        filter_addon_url=getattr(win, "_current_discover_addon", None),
-                        force_refresh=True,
-                    )
-                except Exception as e:
-                    logger.warning(f"Discover refresh after preferences failed: {e}")
-            if hasattr(win, "_update_continue_watching_section"):
-                try:
-                    win._update_continue_watching_section()
-                except Exception as e:
-                    logger.warning(f"Continue Watching refresh after preferences failed: {e}")
-            if hasattr(win, "_sync_visible_cards_to_appearance"):
-                try:
-                    win._sync_visible_cards_to_appearance()
-                except Exception as e:
-                    logger.warning(f"Card resize after preferences failed: {e}")
+            if self._is_win_discover_visible(win):
+                # Other remembered Home/Discover views were built with the old
+                # settings; drop them so they rebuild when next opened.
+                if isinstance(views, dict):
+                    active = getattr(win, "_active_discover_view_key", None)
+                    for view_key in [k for k in views if k != active]:
+                        views.pop(view_key, None)
+                    try:
+                        win._refresh_discover_page(
+                            filter_media_type=getattr(win, "_current_discover_type", None),
+                            filter_addon_url=getattr(win, "_current_discover_addon", None),
+                            force_refresh=True,
+                        )
+                    except Exception as e:
+                        logger.warning(f"Discover refresh after preferences failed: {e}")
+                if hasattr(win, "_update_continue_watching_section"):
+                    try:
+                        win._update_continue_watching_section()
+                    except Exception as e:
+                        logger.warning(f"Continue Watching refresh after preferences failed: {e}")
+            else:
+                # Discover is hidden (e.g. returning to Content/Favorites/Details):
+                # drop cached Discover views so the next visit rebuilds fresh
+                # instead of leaving an aborted empty box.
+                if isinstance(views, dict):
+                    views.clear()
+                if hasattr(win, "_active_discover_view_key"):
+                    win._active_discover_view_key = None
+            self._apply_live_card_restyle()
             return False
 
         if not clear_catalogs:

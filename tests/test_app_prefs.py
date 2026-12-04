@@ -702,6 +702,131 @@ class TestAppearancePreferences(_TempDbCase):
         self.assertEqual(cw_card._card_size[0], cw_1100)
         self.assertEqual(cw_card.poster_image.get_size_request()[0], cw_1100)
 
+    def test_live_tv_landscape_is_separate_and_applies_to_tv_radio_cards(self):
+        from src import appearance
+        from src.movie_widget import MovieWidget
+
+        app_prefs.set("poster_card_auto", False)
+        app_prefs.set("poster_card_width", 130)
+        app_prefs.set("poster_landscape", False)
+        self.assertTrue(app_prefs.default("live_tv_landscape"))
+        self.assertTrue(app_prefs.get("live_tv_landscape"))
+
+        movie_card = MovieWidget({"id": "tt1234567", "title": "Film", "type": "movie"}, lambda *_a: None)
+        tv_card = MovieWidget({"id": "ch1", "title": "News TV", "type": "tv"}, lambda *_a: None)
+        radio_card = MovieWidget({"id": "rad1", "title": "Jazz FM", "type": "radio"}, lambda *_a: None)
+
+        self.assertFalse(movie_card._landscape)
+        self.assertFalse(movie_card.has_css_class("landscape"))
+        self.assertEqual(movie_card._card_size, (130, 195))
+
+        for live_card in (tv_card, radio_card):
+            self.assertTrue(live_card._landscape)
+            self.assertTrue(live_card.has_css_class("landscape"))
+            self.assertEqual(live_card._card_size, (213, 120))
+
+        self.assertIn(".live-tv-scroll.discover-row-scroll { min-height: 130px; }", appearance.section_spacing_css())
+
+        # Toggling poster_landscape on while live_tv_landscape is off keeps TV/Radio portrait.
+        app_prefs.set("live_tv_landscape", False)
+        app_prefs.set("poster_landscape", True)
+        movie_card.apply_card_appearance()
+        tv_card.apply_card_appearance()
+        radio_card.apply_card_appearance()
+        self.assertTrue(movie_card._landscape)
+        self.assertTrue(movie_card.has_css_class("landscape"))
+        self.assertFalse(tv_card._landscape)
+        self.assertFalse(tv_card.has_css_class("landscape"))
+        self.assertFalse(radio_card._landscape)
+        self.assertFalse(radio_card.has_css_class("landscape"))
+
+    def test_sync_visible_cards_restyles_existing_cards_in_place(self):
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk
+        from src.movie_widget import ContinueWatchingWidget, MovieWidget
+        from src.window_discover import DiscoverFeedMixin
+
+        app_prefs.set("poster_card_auto", False)
+        app_prefs.set("poster_card_width", 130)
+        app_prefs.set("poster_landscape", False)
+        app_prefs.set("live_tv_landscape", False)
+        app_prefs.set("continue_watching_landscape", False)
+        app_prefs.set("poster_hide_labels", False)
+        app_prefs.set("poster_title_only", False)
+        app_prefs.set("poster_hover_play", False)
+        app_prefs.set("poster_card_tooltips", False)
+
+        movie_card = MovieWidget(
+            {"id": "tt1234567", "title": "Sample Film", "type": "movie", "year": "2024", "rating": 8.2,
+             "background": "https://x/b.jpg"},
+            lambda *_a: None,
+        )
+        tv_card = MovieWidget(
+            {"id": "ch2", "title": "Radio One", "type": "radio"},
+            lambda *_a: None,
+        )
+        cw_card = ContinueWatchingWidget(
+            {"id": "tt7654321", "title": "CW Show", "type": "series", "background": "https://x/c.jpg"},
+            lambda *_a: None,
+        )
+        cw_card._is_cw_card = True
+
+        self.assertFalse(hasattr(movie_card, "_hover_layer"))
+        self.assertIsNone(movie_card.get_tooltip_text())
+
+        flowbox = Gtk.FlowBox()
+        flowbox.append(movie_card)
+        cached_box = Gtk.Box()
+        cached_box.append(tv_card)
+        cw_box = Gtk.Box()
+        cw_box.append(cw_card)
+
+        host = DiscoverFeedMixin.__new__(DiscoverFeedMixin)
+        host.discover_box = cw_box
+        host._discover_views = {"tv|all|...": {"box": cached_box}}
+        host.content_flowbox = flowbox
+
+        # Flip card appearance preferences and restyle in place.
+        app_prefs.set("poster_landscape", True)
+        app_prefs.set("live_tv_landscape", True)
+        app_prefs.set("continue_watching_landscape", True)
+        app_prefs.set("poster_hide_labels", True)
+        app_prefs.set("poster_hover_play", True)
+        app_prefs.set("poster_card_tooltips", True)
+
+        host._sync_visible_cards_to_appearance(restyle=True)
+
+        self.assertTrue(movie_card._landscape)
+        self.assertTrue(movie_card.has_css_class("landscape"))
+        self.assertTrue(hasattr(movie_card, "_hover_layer"))
+        self.assertIsNotNone(movie_card.hover_play_btn)
+        self.assertIn("Sample Film", movie_card.get_tooltip_text())
+        self.assertIs(movie_card.title_label.get_parent(), movie_card._hover_layer)
+        self.assertTrue(tv_card._landscape)
+        self.assertTrue(tv_card.has_css_class("landscape"))
+        self.assertTrue(cw_card._landscape)
+        self.assertTrue(cw_card.has_css_class("landscape"))
+        self.assertFalse(cw_card.title_label.get_visible())
+
+        # Restyle back to classic labels without hover overlay or tooltips.
+        app_prefs.set("poster_landscape", False)
+        app_prefs.set("poster_hide_labels", False)
+        app_prefs.set("poster_title_only", False)
+        app_prefs.set("poster_hover_play", False)
+        app_prefs.set("poster_card_tooltips", False)
+
+        host._sync_visible_cards_to_appearance(restyle=True)
+
+        self.assertFalse(movie_card._landscape)
+        self.assertFalse(movie_card.has_css_class("landscape"))
+        self.assertFalse(hasattr(movie_card, "_hover_layer"))
+        self.assertIsNone(movie_card.hover_play_btn)
+        self.assertIsNone(movie_card.get_tooltip_text())
+        self.assertIs(movie_card.title_label.get_parent(), movie_card)
+        self.assertIs(movie_card.meta_box.get_parent(), movie_card)
+        self.assertTrue(movie_card.meta_box.get_visible())
+
 
 if __name__ == "__main__":
     unittest.main()
