@@ -1148,12 +1148,21 @@ class DiscoverFeedMixin:
                 if w > 0:
                     return w
         if hasattr(self, "get_width"):
-            w = self.get_width()
+            try:
+                w = self.get_width()
+            except (TypeError, AttributeError, RuntimeError):
+                w = 0
             if w > 0:
                 return w
         return 0
 
     def _on_viewport_width_maybe_changed(self, *_args):
+        if getattr(self, "_window_resize_animating", False):
+            return
+        main_stack = getattr(self, "main_stack", None)
+        if main_stack is not None and hasattr(main_stack, "get_visible_child_name"):
+            if main_stack.get_visible_child_name() == "player":
+                return
         width = self._current_library_viewport_width()
         if width <= 0:
             return

@@ -280,6 +280,119 @@ class TestPlayerNavigation(unittest.TestCase):
         self.win._close_player(remove_torrent=True)
         self.assertEqual(self.win.main_stack.get_visible_child_name(), "details")
 
+    def test_compute_video_window_size_respects_current_window(self):
+        from src.window_player_input import compute_video_window_size
+        # 16:9 inside default 1136x710 library window -> shrinks height to remove black bars
+        self.assertEqual(compute_video_window_size(1920, 1080, 1136, 710), (1136, 639))
+        # 21:9 ultrawide inside 1136x710 -> shrinks height
+        self.assertEqual(compute_video_window_size(1920, 800, 1136, 710), (1136, 473))
+        # 4:3 inside 1136x710 -> shrinks width
+        self.assertEqual(compute_video_window_size(1440, 1080, 1136, 710), (947, 710))
+        # 9:16 vertical inside 1136x710 -> shrinks width
+        self.assertEqual(compute_video_window_size(1080, 1920, 1136, 710), (399, 710))
+        # Scales proportionally to larger or smaller user window sizes
+        self.assertEqual(compute_video_window_size(1920, 1080, 1600, 1000), (1600, 900))
+        self.assertEqual(compute_video_window_size(1920, 1080, 800, 500), (800, 450))
+        # Enforces minimum window dimensions
+        self.assertEqual(compute_video_window_size(2560, 400, 400, 300), (400, 187))
+
+    def test_video_playback_resizes_and_restores_with_animation(self):
+        """Playback resizes window to video aspect ratio relative to current window, and Back animates back."""
+        sizes = []
+        anim_calls = []
+        cur_size = [1400, 900]
+        is_fs = [False]
+
+        self.win.get_width = lambda: cur_size[0]
+        self.win.get_height = lambda: cur_size[1]
+        self.win.get_default_size = lambda: tuple(cur_size)
+        self.win.get_mapped = lambda: True
+        self.win.is_fullscreen = lambda: is_fs[0]
+        self.win.is_maximized = lambda: False
+        self.win.set_default_size = lambda w, h: (cur_size.__setitem__(0, w), cur_size.__setitem__(1, h), sizes.append((w, h)))
+        self.win._animate_window_size = lambda w, h, duration_ms=220, on_done=None: (
+            anim_calls.append((w, h)),
+            cur_size.__setitem__(0, w),
+            cur_size.__setitem__(1, h),
+            on_done() if callable(on_done) else None,
+        )
+
+        # 1. Start loading from details (captures 1400x900)
+        self.win.main_stack.set_visible_child_name("details")
+        self.win._show_player_loading_ui("Loading...", "Movie")
+        self.assertEqual(self.win._pre_playback_window_size, (1400, 900))
+
+        # 2. Video loads at 1920x1080 -> resizes to 1400x788 with animation
+        self.win.mpv = MagicMock()
+        self.win.mpv.__getitem__ = lambda _s, k: False if k == "fullscreen" else None
+        props = {"vid": 1, "video-params/dw": 1920, "video-params/dh": 1080}
+        self.win.mpv._get_property = lambda k: props.get(k)
+        self.win._fit_window_to_video()
+        self.assertEqual(anim_calls[-1], (1400, 788))
+        self.assertEqual(tuple(cur_size), (1400, 788))
+
+        # 3. Same-aspect reconfig (e.g. 720p adaptive switch) does not re-animate
+        count_before = len(anim_calls)
+        props["video-params/dw"], props["video-params/dh"] = 1280, 720
+        self.win._fit_window_to_video()
+        self.assertEqual(len(anim_calls), count_before)
+
+        # 4. Fullscreen playback does not resize
+        is_fs[0] = True
+        props["video-params/dw"], props["video-params/dh"] = 1440, 1080
+        self.win._fit_window_to_video(force=True)
+        self.assertEqual(len(anim_calls), count_before)
+        is_fs[0] = False
+
+        # 5. Next episode with 4:3 aspect still scales relative to original 1400x900
+        props["video-params/dw"], props["video-params/dh"] = 1440, 1080
+        self.win._fit_window_to_video()
+        self.assertEqual(anim_calls[-1], (1200, 900))
+        self.assertEqual(self.win._pre_playback_window_size, (1400, 900))
+
+        # 6. Closing player animates back to 1400x900 and clears state
+        self.win.nav_stack = [{"main_page": "details"}]
+        self.win._close_player(remove_torrent=True)
+        self.assertEqual(anim_calls[-1], (1400, 900))
+        self.assertEqual(tuple(cur_size), (1400, 900))
+        self.assertIsNone(self.win._pre_playback_window_size)
+
+    def test_animate_window_size_uses_timed_animation_when_mapped(self):
+        from gi.repository import Adw
+        from src.window import PopcornBoxWindow
+
+        win = Adw.ApplicationWindow()
+        self.addCleanup(win.destroy)
+        cur_size = [1136, 710]
+        applied = []
+        created_anims = []
+        win.get_width = lambda: cur_size[0]
+        win.get_height = lambda: cur_size[1]
+        win.get_default_size = lambda: tuple(cur_size)
+        win.get_mapped = lambda: True
+        win.is_fullscreen = lambda: False
+        win.is_maximized = lambda: False
+        win.set_default_size = lambda w, h: applied.append((w, h))
+        win._safe_window_call = PopcornBoxWindow._safe_window_call.__get__(win, Adw.ApplicationWindow)
+        win._is_window_fullscreen_or_maximized = PopcornBoxWindow._is_window_fullscreen_or_maximized.__get__(win, Adw.ApplicationWindow)
+        win._current_or_default_window_size = PopcornBoxWindow._current_or_default_window_size.__get__(win, Adw.ApplicationWindow)
+
+        orig_new = Adw.TimedAnimation.new
+
+        def _spy_new(*args, **kwargs):
+            anim = orig_new(*args, **kwargs)
+            created_anims.append(anim)
+            return anim
+
+        with patch.object(Adw.TimedAnimation, "new", side_effect=_spy_new):
+            PopcornBoxWindow._animate_window_size(win, 1136, 639, duration_ms=150)
+
+        self.assertEqual(len(created_anims), 1)
+        self.assertIsInstance(created_anims[0], Adw.TimedAnimation)
+        self.assertEqual(created_anims[0].get_easing(), Adw.Easing.EASE_OUT_CUBIC)
+        self.assertFalse(win._window_resize_animating)
+        self.assertEqual(applied[-1], (1136, 639))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -480,6 +480,9 @@ class NextEpisodeMixin:
         # observer may still deliver the old episode's clock. Block a second
         # auto-advance in that window so an episode cannot be skipped.
         self._next_episode_transition_in_progress = True
+        if getattr(self, "main_stack", None) and self.main_stack.get_visible_child_name() != "player":
+            if hasattr(self, "_capture_pre_playback_window_size"):
+                self._capture_pre_playback_window_size()
         self.main_stack.set_visible_child_name("player")
         self.show_player_loading(load_msg)
         if hasattr(self, 'mpv'):

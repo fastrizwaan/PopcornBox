@@ -875,6 +875,8 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             self._cancel_all_background_fetching()
             curr_page = self.main_stack.get_visible_child_name() if hasattr(self, "main_stack") else None
             if curr_page and curr_page != "player":
+                if hasattr(self, "_capture_pre_playback_window_size"):
+                    self._capture_pre_playback_window_size()
                 self.previous_page_before_player = curr_page
                 self._push_current_nav_state()
             self.main_stack.set_visible_child_name("player")
@@ -1441,6 +1443,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         def on_video_reconfig(_event):
             playback_trace("mpv video-reconfig")
             sync_debug.run_async(sync_debug.describe_video, self.mpv, "video-reconfig")
+            idle_add_once(self._fit_window_to_video)
 
         @self.mpv.event_callback("file-loaded")
         def on_files_loaded(_event):
@@ -1466,6 +1469,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                         self.hide_player_loading()
                     self._start_skip_segment_lookup()
                     self.spinner.set_visible(False)
+                    self._fit_window_to_video()
                     if hasattr(self, "gl_area"):
                         self.gl_area.queue_render()
                     if hasattr(self, 'details_box') and self.details_box.get_first_child():
