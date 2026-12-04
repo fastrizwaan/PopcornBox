@@ -75,6 +75,29 @@ class TestPreferencesPage(unittest.TestCase):
         self.view.finish()
         self.assertEqual(closed, [True])
 
+    def test_auto_card_size_updates_preview_and_width_title(self):
+        from unittest.mock import patch
+        from src import app_prefs, appearance, database
+        with tempfile.TemporaryDirectory() as tmpdir:
+            temp_db = Path(tmpdir) / "data.json"
+            with patch.object(database, "DB_FILE", temp_db):
+                database.reset_json_cache()
+                database._ensure_db()
+                appearance.set_viewport_width(800)
+                self.addCleanup(database.reset_json_cache)
+                self.addCleanup(appearance.set_viewport_width, 0)
+                row = self.view.prefs._pref_rows["poster_card_auto"]
+                self.assertTrue(app_prefs.get("poster_card_auto"))
+                self.assertTrue(row.get_active())
+                self.view.prefs._update_poster_preview()
+                self.assertIn("(Auto)", self.view.prefs._poster_preview_size.get_label())
+                row.set_active(False)
+                self.assertFalse(app_prefs.get("poster_card_auto"))
+                self.assertNotIn("(Auto)", self.view.prefs._poster_preview_size.get_label())
+                row.set_active(True)
+                self.assertTrue(app_prefs.get("poster_card_auto"))
+                self.assertIn("(Auto)", self.view.prefs._poster_preview_size.get_label())
+
 
 @unittest.skipUnless(_res_file.exists(), "needs the built resources (Preferences template)")
 class TestPreferencesNavigation(unittest.TestCase):

@@ -75,11 +75,35 @@ APPEARANCE_KEYS = (
     "poster_depth_effect",
 )
 CARD_LAYOUT_KEYS = (
+    "poster_card_auto",
     "poster_card_width",
     "poster_landscape",
     "continue_watching_landscape",
     "poster_hide_labels",
 )
+
+AUTO_MIN_WIDTH = 96
+AUTO_MAX_WIDTH = 200
+
+_viewport_width = 0
+
+
+def set_viewport_width(width):
+    """Record the active library viewport width (px) for Auto card sizing.
+
+    Returns ``True`` when the recorded width changes.
+    """
+    global _viewport_width
+    w = max(0, int(width or 0))
+    if w == _viewport_width:
+        return False
+    _viewport_width = w
+    return True
+
+
+def get_viewport_width():
+    """Return the last recorded library viewport width (px), or ``0`` if unset."""
+    return _viewport_width
 
 _HEX_RE = re.compile(r"^#?([0-9A-Fa-f]{6})$")
 
@@ -117,18 +141,58 @@ def swatch_color(theme_id):
     return _THEME_BY_ID[theme_id][2]
 
 
-def card_metrics(landscape_ok=True, landscape=None):
+def auto_card_metrics(viewport_width=None, target_width=None, landscape=False):
+    """Compute ``(card_width, columns)`` so ``columns`` cards fit ``viewport_width`` fully.
+
+    Uses ``target_width`` (defaults to ``poster_card_width``) as the preferred
+    portrait width, scaled by ``LANDSCAPE_WIDTH_SCALE`` when ``landscape`` is
+    True. Falls back to the scaled target width when ``viewport_width`` is <= 0.
+    """
+    if target_width is None:
+        target_width = app_prefs.get("poster_card_width")
+    scaled_target = int(round(target_width * LANDSCAPE_WIDTH_SCALE)) if landscape else int(target_width)
+    vp_w = _viewport_width if viewport_width is None else max(0, int(viewport_width or 0))
+    if vp_w <= 0:
+        return scaled_target, 1
+
+    gap = CARD_GAP
+    usable = max(1, vp_w - 2 * EDGE_INSET)
+    min_w = int(round(AUTO_MIN_WIDTH * LANDSCAPE_WIDTH_SCALE)) if landscape else AUTO_MIN_WIDTH
+    max_w = int(round(AUTO_MAX_WIDTH * LANDSCAPE_WIDTH_SCALE)) if landscape else AUTO_MAX_WIDTH
+    min_count = 2 if usable >= (2 * min_w + gap) else 1
+    n_lo = max(min_count, (usable + gap) // (scaled_target + gap))
+    candidates = []
+    for n in (n_lo, n_lo + 1):
+        if n < min_count:
+            continue
+        w = (usable - (n - 1) * gap) // n
+        if w >= 1:
+            candidates.append((n, w))
+    if not candidates:
+        w = max(1, (usable - (min_count - 1) * gap) // min_count)
+        return w, min_count
+    valid = [(n, w) for n, w in candidates if min_w <= w <= max_w]
+    pool = valid if valid else candidates
+    best_n, best_w = min(pool, key=lambda nw: (abs(nw[1] - scaled_target), -nw[0]))
+    return best_w, best_n
+
+
+def card_metrics(landscape_ok=True, landscape=None, viewport_width=None):
     """Sizes for a poster card.
 
     Returns ``(card_width, poster_height, card_height, landscape, show_labels)``.
     ``landscape_ok=False`` forces a portrait card; ``landscape`` overrides the
     catalog setting (Continue Watching has its own, see ``cw_card_metrics``).
     """
-    width = app_prefs.get("poster_card_width")
     if landscape is None:
         landscape = landscape_ok and app_prefs.get("poster_landscape")
+    if app_prefs.get("poster_card_auto"):
+        width, _cols = auto_card_metrics(viewport_width=viewport_width, landscape=bool(landscape))
+    else:
+        width = app_prefs.get("poster_card_width")
+        if landscape:
+            width = int(round(width * LANDSCAPE_WIDTH_SCALE))
     if landscape:
-        width = int(round(width * LANDSCAPE_WIDTH_SCALE))
         poster_h = int(round(width * 9 / 16))
     else:
         poster_h = int(round(width * 3 / 2))
@@ -145,7 +209,12 @@ def section_spacing_css():
     the fixed 250px row and 16px gap that left holes between sections.
     """
     width, _poster_h, card_h, _landscape, _labels = card_metrics()
-    scale = max(0.7, min(1.0, app_prefs.get("poster_card_width") / 130))
+    base_w = (
+        card_metrics(landscape_ok=False)[0]
+        if app_prefs.get("poster_card_auto")
+        else app_prefs.get("poster_card_width")
+    )
+    scale = max(0.7, min(1.0, base_w / 130))
     title_px = round(18 * scale)
     gap_px = round(16 * scale)
     see_all_px = max(11, round(13 * scale))
