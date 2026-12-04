@@ -25,6 +25,7 @@ _POSTER_KEYS = (
     "poster_card_radius",
     "poster_landscape",
     "continue_watching_landscape",
+    "live_tv_landscape",
     "poster_hide_labels",
     "poster_title_only",
     "poster_title_image",
@@ -312,7 +313,12 @@ class PreferencesAppearanceMixin:
         self._pref_refreshers["poster_card_width"] = lambda v: (set_width(v), self._update_poster_preview())
         self._pref_refreshers["poster_card_radius"] = lambda v: (set_radius(v), self._update_poster_preview())
 
-        for key in ("poster_landscape", "continue_watching_landscape", "poster_hide_labels"):
+        for key in (
+            "poster_landscape",
+            "continue_watching_landscape",
+            "live_tv_landscape",
+            "poster_hide_labels",
+        ):
             row = self._make_pref_row(key)
             row.connect("notify::active", lambda *_a: self._update_poster_preview())
             group.add(row)

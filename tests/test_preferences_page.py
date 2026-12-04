@@ -98,6 +98,60 @@ class TestPreferencesPage(unittest.TestCase):
                 self.assertTrue(app_prefs.get("poster_card_auto"))
                 self.assertIn("(Auto)", self.view.prefs._poster_preview_size.get_label())
 
+    def test_appearance_card_changes_sync_immediately_without_clearing_hosted_discover(self):
+        from unittest.mock import patch
+        from gi.repository import GLib
+        from src import app_prefs, database
+        from src.movie_widget import MovieWidget
+        from src.window_discover import DiscoverFeedMixin
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            temp_db = Path(tmpdir) / "data.json"
+            with patch.object(database, "DB_FILE", temp_db):
+                database.reset_json_cache()
+                database._ensure_db()
+                self.addCleanup(database.reset_json_cache)
+
+                class HostWin(DiscoverFeedMixin):
+                    pass
+
+                win = HostWin()
+                win.main_stack = Adw.ViewStack()
+                win.main_stack.add_named(Gtk.Label(), "library")
+                win.main_stack.add_named(Gtk.Label(), "preferences")
+                win.main_stack.set_visible_child_name("preferences")
+                win.library_stack = Adw.ViewStack()
+                win.library_stack.add_named(Gtk.Label(), "discover")
+                win.library_stack.set_visible_child_name("discover")
+
+                card = MovieWidget({"id": "tt1234567", "title": "Demo", "type": "movie"}, lambda *_a: None)
+                win.discover_box = Gtk.Box()
+                win.discover_box.append(card)
+                win._discover_views = {"home": {"box": win.discover_box}}
+                win._refresh_discover_page = MagicMock()
+
+                self.view.prefs.win = win
+                self.assertIn("live_tv_landscape", self.view.prefs._pref_refreshers)
+
+                self.view.prefs._on_pref_widget_changed("poster_landscape", True)
+                # Flush the short restyle debounce and verify discover_box wasn't wiped.
+                self.view.prefs._apply_live_card_restyle()
+                self.assertTrue(card._landscape)
+                win._refresh_discover_page.assert_not_called()
+
+                # Structure change while Preferences page is open defers until close.
+                self.view.prefs._on_pref_widget_changed("home_show_hero", False)
+                self.assertTrue(self.view.prefs._discover_dirty)
+                win._refresh_discover_page.assert_not_called()
+
+                # Closing Preferences after returning to library applies the deferred rebuild.
+                win.main_stack.set_visible_child_name("library")
+                self.view.finish()
+                ctx = GLib.MainContext.default()
+                while ctx.pending():
+                    ctx.iteration(False)
+                win._refresh_discover_page.assert_called_once()
+
 
 @unittest.skipUnless(_res_file.exists(), "needs the built resources (Preferences template)")
 class TestPreferencesNavigation(unittest.TestCase):

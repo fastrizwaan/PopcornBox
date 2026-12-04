@@ -1059,6 +1059,13 @@ class ContentGridMixin:
         slices = [valid_items[i:i + SLICE_SIZE] for i in range(0, len(valid_items), SLICE_SIZE)]
         req_id = getattr(self, "content_request_id", 0)
         abort_ev = getattr(self, "_content_abort_event", None)
+        content_type = (
+            getattr(self, "current_media_type", None)
+            if flowbox is getattr(self, "content_flowbox", None)
+            else None
+        )
+        if content_type in ("all", "discover", "movie_series", None):
+            content_type = None
 
         def _deliver_next_slice(slice_idx):
             if req_id != getattr(self, "content_request_id", 0) or _is_event_set(abort_ev):
@@ -1066,6 +1073,8 @@ class ContentGridMixin:
             if slice_idx < len(slices):
                 chunk = slices[slice_idx]
                 for it in chunk:
+                    if content_type and isinstance(it, dict) and not it.get("type"):
+                        it["type"] = content_type
                     w = MovieWidget(it, self._on_movie_clicked, on_remove_clicked=on_remove_clicked)
                     w._load_index = getattr(flowbox, "_next_load_index", 0)
                     flowbox._next_load_index = w._load_index + 1

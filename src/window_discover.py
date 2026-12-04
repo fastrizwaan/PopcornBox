@@ -1099,9 +1099,11 @@ class DiscoverFeedMixin:
     def _fit_discover_row_card(self, card):
         """Size a row card from the poster card style preferences."""
         from . import appearance
-        # Continue Watching has its own landscape switch.
+        # Continue Watching and Live TV/Radio have their own landscape switches.
         if hasattr(card, "has_css_class") and card.has_css_class("continue-card"):
             metrics = appearance.cw_card_metrics()
+        elif hasattr(card, "movie_data"):
+            metrics = appearance.item_card_metrics(card.movie_data)
         else:
             metrics = appearance.card_metrics()
         if hasattr(card, "apply_card_metrics"):
@@ -1184,7 +1186,11 @@ class DiscoverFeedMixin:
         from . import appearance, app_prefs
         if not app_prefs.get("poster_card_auto"):
             return False
-        metrics_key = (appearance.card_metrics(), appearance.cw_card_metrics())
+        metrics_key = (
+            appearance.card_metrics(),
+            appearance.cw_card_metrics(),
+            appearance.live_tv_card_metrics(),
+        )
         if getattr(self, "_last_auto_layout_metrics", None) == metrics_key:
             return False
         self._last_auto_layout_metrics = metrics_key
@@ -1194,8 +1200,15 @@ class DiscoverFeedMixin:
             self._queue_home_hero_fit()
         return False
 
-    def _sync_cards_in_container(self, root, card_metrics=None, cw_metrics=None):
-        """Resize all MovieWidget / ContinueWatchingWidget descendants inside ``root``."""
+    def _sync_cards_in_container(
+        self,
+        root,
+        card_metrics=None,
+        cw_metrics=None,
+        live_metrics=None,
+        restyle=False,
+    ):
+        """Resize (and optionally restyle) all card descendants inside ``root``."""
         if root is None:
             return
         from . import appearance
@@ -1203,24 +1216,46 @@ class DiscoverFeedMixin:
             card_metrics = appearance.card_metrics()
         if cw_metrics is None:
             cw_metrics = appearance.cw_card_metrics()
+        if live_metrics is None:
+            live_metrics = appearance.live_tv_card_metrics()
         cw_layout = (card_metrics[0], cw_metrics)
         container_types = (
             Gtk.Box, Gtk.FlowBox, Gtk.FlowBoxChild,
             Gtk.ScrolledWindow, Gtk.Viewport, Gtk.Overlay,
+            Gtk.Revealer, Gtk.Frame, Gtk.Stack,
         )
+        try:
+            gi.require_version("Adw", "1")
+            from gi.repository import Adw as _Adw
+            container_types = container_types + (_Adw.Clamp, _Adw.Bin, _Adw.ViewStack)
+        except Exception:
+            pass
         stack = [root]
         while stack:
             w = stack.pop()
             if getattr(w, "_is_home_hero", False):
+                if restyle and hasattr(w, "sync_title_image"):
+                    w.sync_title_image()
                 continue
             if getattr(w, "_is_cw_scroll", False) or (hasattr(w, "_cw_card_width") and isinstance(w, (Gtk.Overlay, Gtk.ScrolledWindow))):
                 w._cw_card_width = cw_layout
-            if hasattr(w, "apply_card_metrics"):
+            if hasattr(w, "apply_card_metrics") or hasattr(w, "apply_card_appearance"):
                 is_cw = bool(
                     getattr(w, "_is_cw_card", False)
                     or (hasattr(w, "has_css_class") and w.has_css_class("continue-card"))
                 )
-                w.apply_card_metrics(cw_metrics if is_cw else card_metrics)
+                if is_cw:
+                    metrics = cw_metrics
+                elif appearance.is_live_tv_or_radio_type(
+                    (getattr(w, "movie_data", None) or {}).get("type")
+                ):
+                    metrics = live_metrics
+                else:
+                    metrics = card_metrics
+                if restyle and hasattr(w, "apply_card_appearance"):
+                    w.apply_card_appearance(metrics)
+                elif hasattr(w, "apply_card_metrics"):
+                    w.apply_card_metrics(metrics)
                 continue
             if isinstance(w, container_types):
                 child = w.get_first_child()
@@ -1228,12 +1263,15 @@ class DiscoverFeedMixin:
                     stack.append(child)
                     child = child.get_next_sibling()
 
-    def _sync_visible_cards_to_appearance(self):
+    def _sync_visible_cards_to_appearance(self, restyle=False):
         """Sync every currently populated card grid/row to the active appearance metrics."""
         from . import appearance
         card_metrics = appearance.card_metrics()
         cw_metrics = appearance.cw_card_metrics()
-        self._last_auto_layout_metrics = (card_metrics, cw_metrics)
+        live_metrics = appearance.live_tv_card_metrics()
+        self._last_auto_layout_metrics = (card_metrics, cw_metrics, live_metrics)
+        visited = set()
+        roots = []
         for attr in (
             "discover_box",
             "content_flowbox",
@@ -1250,8 +1288,26 @@ class DiscoverFeedMixin:
             "person_box",
         ):
             widget = getattr(self, attr, None)
-            if widget is not None:
-                self._sync_cards_in_container(widget, card_metrics, cw_metrics)
+            if widget is not None and id(widget) not in visited:
+                visited.add(id(widget))
+                roots.append(widget)
+        views = getattr(self, "_discover_views", None)
+        if isinstance(views, dict):
+            for view_data in views.values():
+                box = view_data.get("box") if isinstance(view_data, dict) else None
+                if box is not None and id(box) not in visited:
+                    visited.add(id(box))
+                    roots.append(box)
+        for widget in roots:
+            self._sync_cards_in_container(
+                widget,
+                card_metrics=card_metrics,
+                cw_metrics=cw_metrics,
+                live_metrics=live_metrics,
+                restyle=restyle,
+            )
+        if restyle and hasattr(self, "_queue_home_hero_fit"):
+            self._queue_home_hero_fit()
 
     def _get_discover_view_key(self):
         cat_btn = "home"
@@ -2352,6 +2408,9 @@ class DiscoverFeedMixin:
         sec_carousel = _wrap_horizontal_carousel(sec_scroll)
 
         from . import appearance
+        if appearance.is_live_tv_or_radio_type(m_type):
+            sec_carousel.add_css_class("live-tv-scroll")
+            sec_carousel._is_live_tv_scroll = True
         sec_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=appearance.CARD_GAP)
         sec_row.add_css_class("discover-row-box")
         sec_row._is_discover_row_box = True

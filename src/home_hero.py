@@ -259,6 +259,8 @@ class HomeHero(Gtk.Overlay):
         self._facts_widgets = {}
         # Per slide: (info box, title artwork, description) to resize.
         self._scalables = []
+        # Per slide: {item, title, logo, missing, requested} for live title/logo toggling.
+        self._title_slots = []
         self._size = HERO_SIZES[0]
         self._on_open = on_open
         self._index = 0
@@ -385,16 +387,22 @@ class HomeHero(Gtk.Overlay):
         title.set_lines(2)
         title.set_ellipsize(Pango.EllipsizeMode.END)
         title.set_max_width_chars(28)
-        if app_prefs.get("poster_title_image"):
-            # Title artwork replaces the name; the name shows only if none exists.
-            title.set_visible(False)
-            logo = make_logo_picture(*self._size[2])
-            logo.add_css_class("home-hero-logo")
-            logo.set_alternative_text(title_text)
-            info.append(logo)
-            # Decoded for the largest size, so growing the banner stays sharp.
-            load_title_logo(item, logo, *HERO_SIZES[-1][2], on_missing=lambda t=title: t.set_visible(True))
+
+        logo = make_logo_picture(*self._size[2])
+        logo.add_css_class("home-hero-logo")
+        logo.set_alternative_text(title_text)
+        info.append(logo)
         info.append(title)
+
+        slot = {
+            "item": item,
+            "title": title,
+            "logo": logo,
+            "missing": False,
+            "requested": False,
+        }
+        self._title_slots.append(slot)
+        self._apply_title_slot(slot)
 
         facts = HeroFacts(item)
         self._facts_widgets.setdefault(id(item), []).append(facts)
@@ -497,6 +505,35 @@ class HomeHero(Gtk.Overlay):
     def set_paused(self, paused):
         """Stop rotating (e.g. while scrolled out of view)."""
         self._paused = bool(paused)
+
+    def _apply_title_slot(self, slot):
+        use_image = bool(app_prefs.get("poster_title_image"))
+        logo = slot["logo"]
+        title = slot["title"]
+        if not use_image:
+            logo.set_visible(False)
+            title.set_visible(True)
+            return
+        if slot["missing"]:
+            logo.set_visible(False)
+            title.set_visible(True)
+            return
+        logo.set_visible(True)
+        title.set_visible(False)
+        if not slot["requested"]:
+            slot["requested"] = True
+
+            def _on_missing(s=slot):
+                s["missing"] = True
+                s["logo"].set_visible(False)
+                s["title"].set_visible(True)
+
+            load_title_logo(slot["item"], logo, *HERO_SIZES[-1][2], on_missing=_on_missing)
+
+    def sync_title_image(self):
+        """Apply the ``poster_title_image`` setting to existing hero slides."""
+        for slot in self._title_slots:
+            self._apply_title_slot(slot)
 
     def _step(self, delta):
         self._show(self._index + delta)
