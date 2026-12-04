@@ -555,6 +555,11 @@ class PlaybackMixin:
             self._pending_seek_position = None
             self._request_seek_position = None
             self._stream_media_started = False
+            if hasattr(self, "_reset_subtitle_timing"):
+                self._reset_subtitle_timing()
+        if hasattr(self, "_cancel_hls_seek_debounce"):
+            self._cancel_hls_seek_debounce()
+        self._hls_loading_target = None
         self._seek_proxy_candidate = None
         seek_proxy.close_all()
         if getattr(self, "_is_hls_proxy_active", False):
@@ -859,7 +864,7 @@ class PlaybackMixin:
             try:
                 self.mpv["network-timeout"] = 10.0
                 self.mpv["demuxer-lavf-o"] = "allowed_segment_extensions=ALL,extension_picky=0"
-                self.mpv["sub-clear-on-seek"] = "yes"
+                self.mpv["sub-clear-on-seek"] = "no"
                 is_live_hls_channel = is_channel_context and str(url).split("?", 1)[0].lower().endswith(".m3u8")
                 if is_live_hls_channel:
                     # Live HLS playlists refresh continuously and benefit from
@@ -896,7 +901,7 @@ class PlaybackMixin:
                     self.mpv["demuxer-max-bytes"] = 256 * 1024 * 1024
                     self.mpv["demuxer-max-back-bytes"] = 64 * 1024 * 1024
                     self.mpv["demuxer-mkv-subtitle-preroll"] = "yes"
-                    self.mpv["demuxer-mkv-subtitle-preroll-secs"] = 5.0
+                    self.mpv["demuxer-mkv-subtitle-preroll-secs"] = 15.0
                     self.mpv["cache-pause-wait"] = 2.0
                     self.mpv["cache-pause-initial"] = "no"
                 self.mpv["cache"] = "yes"
@@ -1060,6 +1065,12 @@ class PlaybackMixin:
                         # Direct playback is already running; keep the session
                         # so the first seek switches to the sliced playlist.
                         playback_trace("hls proxy attached for seeks")
+                        if (
+                            getattr(self, "_mpv_file_loaded", False) is True
+                            and getattr(self, "_subtitles_configured_for_file", False) is False
+                            and hasattr(self, "_check_and_configure_subtitles")
+                        ):
+                            self._check_and_configure_subtitles()
                         return
                     self._seek_after_loaded = None
                     playback_trace("loadfile issue (hls proxy)")
@@ -2576,6 +2587,12 @@ class PlaybackMixin:
                             database.save_continue_watching_async(self._current_playing_item)
                 except Exception as e:
                     logger.debug(f"Error saving progress on close player: {e}")
+
+        if hasattr(self, "_cancel_hls_seek_debounce"):
+            self._cancel_hls_seek_debounce()
+        self._hls_loading_target = None
+        if hasattr(self, "_reset_subtitle_timing"):
+            self._reset_subtitle_timing()
 
         # Ensure MPV watch later config is written before stopping playback
         if hasattr(self, 'mpv'):

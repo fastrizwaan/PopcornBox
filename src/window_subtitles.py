@@ -803,6 +803,8 @@ class SubtitlesMixin:
             if added_count > 0:
                 logger.info(f"[SUBS] Subtitles loaded ({added_count})")
                 playback_trace("external subtitles added", str(added_count))
+                if hasattr(self, "_sync_mpv_sub_delay"):
+                    self._sync_mpv_sub_delay()
                 if not user_disabled:
                     try:
                         self.mpv["sub-visibility"] = "yes"

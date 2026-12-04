@@ -1196,8 +1196,12 @@ class PlayerUiMixin:
             if update_bar and curr_time == self.prev_prog_time:
                 return
 
-            if update_bar and getattr(self, "_seek_debounce_id", None) is not None:
-                # User is actively dragging the seek slider, do not jump back
+            if update_bar and (
+                getattr(self, "_seek_debounce_id", None) is not None
+                or getattr(self, "_hls_seek_debounce_id", None) is not None
+                or getattr(self, "_hls_loading_target", None) is not None
+            ):
+                # User is seeking or sliced stream is still reloading, do not jump back
                 return
 
             if update_bar:

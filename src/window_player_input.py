@@ -122,19 +122,124 @@ class PlayerInputMixin:
 
         self.time_elapsed_label.set_width_chars(chars)
 
+    _HLS_RELATIVE_SEEK_DELTAS = {
+        "left": -5.0,
+        "right": 5.0,
+        "wheel_left": -5.0,
+        "wheel_right": 5.0,
+        "shift+wheel_down": -5.0,
+        "shift+wheel_up": 5.0,
+        "j": -10.0,
+        "l": 10.0,
+    }
+
+    @classmethod
+    def _hls_relative_seek_delta(cls, combo: str | None) -> float | None:
+        if not combo:
+            return None
+        return cls._HLS_RELATIVE_SEEK_DELTAS.get(combo.lower())
+
+    def _cancel_hls_seek_debounce(self):
+        wid = getattr(self, "_hls_seek_debounce_id", None)
+        if wid is not None:
+            try:
+                GLib.source_remove(wid)
+            except Exception:
+                pass
+            self._hls_seek_debounce_id = None
+        self._hls_pending_seek_target = None
+
     def _seek_hls_proxy(self, target_val: float):
         if not getattr(self, "_is_hls_proxy_active", False) or not getattr(self, "_hls_session_id", None):
             return
         from . import hls_proxy
+        self._cancel_hls_seek_debounce()
+        actual_offset = hls_proxy.get_actual_offset(self._hls_session_id, target_val)
         self._snapshot_external_subtitles()
-        self._hls_time_offset = target_val
-        new_url = hls_proxy.get_sliced_url(self._hls_session_id, offset=target_val)
+        self._hls_loading_target = actual_offset
+        self._hls_time_offset = actual_offset
+        new_url = hls_proxy.get_sliced_url(self._hls_session_id, offset=actual_offset)
         self._mpv_file_loaded = False
         self._arm_track_plan(new_url)
         try:
             self.mpv.command("loadfile", new_url, "replace")
         except Exception as e:
             logger.warning(f"Error seeking via HLS proxy: {e}")
+
+    def _queue_hls_relative_seek(self, delta: float):
+        """Accumulate and debounce relative seeks (LEFT/RIGHT/j/l/wheel) on sliced HLS streams."""
+        from . import hls_proxy
+        pending = getattr(self, "_hls_pending_seek_target", None)
+        if pending is not None:
+            base = float(pending)
+        elif getattr(self, "_mpv_file_loaded", True) is False and getattr(self, "_hls_loading_target", None) is not None:
+            base = float(self._hls_loading_target)
+        else:
+            try:
+                raw_pos = float(getattr(self.mpv, "time_pos", 0.0) or 0.0)
+            except Exception:
+                raw_pos = 0.0
+            base = raw_pos + float(getattr(self, "_hls_time_offset", 0.0) or 0.0)
+
+        try:
+            mpv_dur = float(getattr(self.mpv, "duration", 0.0) or 0.0)
+        except Exception:
+            mpv_dur = 0.0
+        dur = getattr(self, "_hls_total_duration", None) or mpv_dur or 999999.0
+        target_val = max(0.0, min(float(dur), base + float(delta)))
+        self._hls_pending_seek_target = target_val
+
+        wid = getattr(self, "_hls_seek_debounce_id", None)
+        if wid is not None:
+            try:
+                GLib.source_remove(wid)
+            except Exception:
+                pass
+            self._hls_seek_debounce_id = None
+
+        try:
+            arrow = "⯈⯈" if delta > 0 else "⯇⯇"
+            self.mpv.command_async("show-text", f"{arrow} {format_time(target_val)}")
+        except Exception:
+            pass
+
+        if hasattr(self, "video_progress_adj") and hasattr(self, "_on_progress_adjusted"):
+            try:
+                self.video_progress_adj.handler_block_by_func(self._on_progress_adjusted)
+                self.video_progress_adj.props.value = target_val
+                self.video_progress_adj.handler_unblock_by_func(self._on_progress_adjusted)
+            except Exception:
+                pass
+        if hasattr(self, "time_elapsed_label"):
+            try:
+                if getattr(self, "show_remaining", False):
+                    rem = max(0.0, float(dur) - target_val)
+                    self.time_elapsed_label.props.label = f"-{format_time(rem)}"
+                else:
+                    self.time_elapsed_label.props.label = format_time(target_val)
+            except Exception:
+                pass
+
+        cur_offset = float(getattr(self, "_hls_time_offset", 0.0) or 0.0)
+        sid = getattr(self, "_hls_session_id", None)
+        net_forward = delta > 0
+
+        def _do_hls_seek():
+            self._hls_seek_debounce_id = None
+            seek_target = self._hls_pending_seek_target
+            self._hls_pending_seek_target = None
+            if seek_target is None:
+                return False
+            if net_forward and sid and seek_target > cur_offset:
+                snapped = hls_proxy.get_actual_offset(sid, seek_target)
+                if snapped <= cur_offset:
+                    next_off = hls_proxy.get_next_segment_offset(sid, seek_target)
+                    if next_off is not None and next_off < float(dur):
+                        seek_target = next_off
+            self._seek_hls_proxy(seek_target)
+            return False
+
+        self._hls_seek_debounce_id = GLib.timeout_add(150, _do_hls_seek)
 
     def _on_progress_adjusted(self, adjustment):
         target_val = float(adjustment.props.value)
@@ -413,21 +518,11 @@ class PlayerInputMixin:
             self.space_holding = False
             return True
 
-        if getattr(self, "_is_hls_proxy_active", False) and event_type == "keypress":
-            delta = None
-            if combo in ("LEFT", "WHEEL_LEFT"):
-                delta = -5.0
-            elif combo in ("RIGHT", "WHEEL_RIGHT"):
-                delta = 5.0
-            elif combo == "j":
-                delta = -10.0
-            elif combo == "l":
-                delta = 10.0
+        if getattr(self, "_is_hls_proxy_active", False):
+            delta = self._hls_relative_seek_delta(combo)
             if delta is not None:
-                cur_pos = float(self.mpv.time_pos or 0.0) + getattr(self, "_hls_time_offset", 0.0)
-                dur = getattr(self, "_hls_total_duration", None) or float(self.mpv.duration or 0.0) or 999999.0
-                target_val = max(0.0, min(dur, cur_pos + delta))
-                self._seek_hls_proxy(target_val)
+                if event_type == "keypress":
+                    self._queue_hls_relative_seek(delta)
                 return True
 
         try:
@@ -578,6 +673,11 @@ class PlayerInputMixin:
 
         if wheel:
             combo = "+".join(mods + [wheel])
+            if getattr(self, "_is_hls_proxy_active", False):
+                delta = self._hls_relative_seek_delta(combo)
+                if delta is not None:
+                    self._queue_hls_relative_seek(delta)
+                    return True
             self.mpv.command_async("keypress", combo)
 
         return True
