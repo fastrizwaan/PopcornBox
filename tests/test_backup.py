@@ -8,7 +8,7 @@ from pathlib import Path
 # Ensure testing flag is set before imports
 os.environ["POPCORN_TEST"] = "1"
 
-from src import database, backup
+from src import database, backup, custom_plugins
 
 
 class TestBackupRestore(unittest.TestCase):
@@ -17,20 +17,33 @@ class TestBackupRestore(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_dir.cleanup)
         # Point database to temp directory
+        self.orig_base_dir = getattr(database, "BASE_DIR", None)
         self.orig_config_dir = database.CONFIG_DIR
         self.orig_db_file = database.DB_FILE
         self.temp_config_dir = Path(self.temp_dir.name) / "config"
         self.temp_config_dir.mkdir(parents=True, exist_ok=True)
+        database.BASE_DIR = Path(self.temp_dir.name)
         database.CONFIG_DIR = self.temp_config_dir
         database.DB_FILE = self.temp_config_dir / "data.json"
         database.reset_json_cache()
+        custom_plugins._LOADED_SCRAPERS.clear()
+        custom_plugins._LOADED_MODULES.clear()
+        custom_plugins._SCRAPERS_LOADED = False
+        custom_plugins._LOADED_BASE_DIR = ""
+        custom_plugins._LOADED_COUNT = 0
 
 
     def tearDown(self):
         database.reset_json_cache()
+        database.BASE_DIR = self.orig_base_dir
         database.CONFIG_DIR = self.orig_config_dir
         database.DB_FILE = self.orig_db_file
         database.reset_json_cache()
+        custom_plugins._LOADED_SCRAPERS.clear()
+        custom_plugins._LOADED_MODULES.clear()
+        custom_plugins._SCRAPERS_LOADED = False
+        custom_plugins._LOADED_BASE_DIR = ""
+        custom_plugins._LOADED_COUNT = 0
 
     def test_backup_and_restore_zip(self):
         # 1. Setup sample data
@@ -349,6 +362,140 @@ class TestBackupRestore(unittest.TestCase):
         self.assertTrue(success, msg)
         self.assertNotIn("cloudstream_repos_count", summary)
         self.assertFalse(hasattr(database, "get_cloudstream_repositories"))
+
+    def test_backup_and_restore_custom_plugins_zip_and_json(self):
+        p_dir = custom_plugins.get_custom_plugins_dir()
+        plugin_one = '''
+class Scraper:
+    id = "custom.backup_one"
+    name = "Backup Plugin One"
+    version = "1.2.3"
+    media_types = ["movie"]
+    catalog_sections = [{"id": "latest", "name": "Latest", "type": "movie"}]
+    def get_streams(self, *a, **k): return []
+    def get_catalog_items(self, *a, **k): return []
+'''
+        plugin_two = '''
+class Scraper:
+    id = "custom.backup_two"
+    name = "Backup Plugin Two"
+    version = "2.0.0"
+    media_types = ["series"]
+    def get_streams(self, *a, **k): return []
+'''
+        (p_dir / "backup_one.py").write_text(plugin_one, encoding="utf-8")
+        (p_dir / "backup_two.py").write_text(plugin_two, encoding="utf-8")
+        (p_dir / "_ignored_helper.py").write_text("X = 1\n", encoding="utf-8")
+
+        custom_plugins.load_all_custom_scrapers(force_reload=True)
+        custom_plugins.set_custom_plugins_enabled(False)
+        custom_plugins.toggle_scraper("custom.backup_two", False)
+        custom_plugins.toggle_capability("custom.backup_one", "catalog", False)
+
+        # Create ZIP and JSON backups
+        backup_zip = Path(self.temp_dir.name) / "custom_plugins_backup.zip"
+        ok, msg, summary = backup.create_backup(backup_zip)
+        self.assertTrue(ok, msg)
+        self.assertEqual(summary["custom_plugins_count"], 2)
+        self.assertIn("2 custom plugins", msg)
+
+        with zipfile.ZipFile(backup_zip, "r") as zf:
+            names = zf.namelist()
+            self.assertIn("backup.json", names)
+            self.assertIn("custom_plugins/backup_one.py", names)
+            self.assertIn("custom_plugins/backup_two.py", names)
+            self.assertNotIn("custom_plugins/_ignored_helper.py", names)
+
+        backup_json = Path(self.temp_dir.name) / "custom_plugins_backup.json"
+        ok_j, msg_j, summary_j = backup.create_backup(backup_json)
+        self.assertTrue(ok_j, msg_j)
+        self.assertEqual(summary_j["custom_plugins_count"], 2)
+
+        # Wipe custom plugins and settings to simulate fresh install
+        for f in p_dir.glob("*.py"):
+            f.unlink()
+        custom_plugins.set_custom_plugins_enabled(True)
+        database.set_setting("disabled_custom_scrapers", [])
+        database.set_setting("disabled_custom_scraper_capabilities", {})
+        custom_plugins.load_all_custom_scrapers(force_reload=True)
+        self.assertEqual(len(custom_plugins.get_all_custom_scrapers()), 0)
+
+        # Restore from ZIP
+        res_ok, res_msg, res_summary = backup.restore_backup(backup_zip)
+        self.assertTrue(res_ok, res_msg)
+        self.assertEqual(res_summary["custom_plugins_count"], 2)
+        self.assertIn("2 custom plugins", res_msg)
+
+        self.assertTrue((p_dir / "backup_one.py").is_file())
+        self.assertTrue((p_dir / "backup_two.py").is_file())
+        self.assertFalse((p_dir / "_ignored_helper.py").exists())
+        self.assertFalse(custom_plugins.is_custom_plugins_enabled())
+        self.assertFalse(custom_plugins.is_scraper_enabled("custom.backup_two"))
+        self.assertTrue(custom_plugins.is_scraper_enabled("custom.backup_one"))
+        self.assertFalse(custom_plugins.is_capability_enabled("custom.backup_one", "catalog"))
+        self.assertTrue(custom_plugins.is_capability_enabled("custom.backup_one", "stream"))
+
+        loaded_ids = {s["id"] for s in custom_plugins.get_all_custom_scrapers()}
+        self.assertEqual(loaded_ids, {"custom.backup_one", "custom.backup_two"})
+
+        # Wipe again and verify JSON restore also restores custom plugin files and state
+        for f in p_dir.glob("*.py"):
+            f.unlink()
+        custom_plugins.set_custom_plugins_enabled(True)
+        database.set_setting("disabled_custom_scrapers", [])
+        database.set_setting("disabled_custom_scraper_capabilities", {})
+        custom_plugins.load_all_custom_scrapers(force_reload=True)
+
+        res_ok_j, res_msg_j, res_summary_j = backup.restore_backup(backup_json)
+        self.assertTrue(res_ok_j, res_msg_j)
+        self.assertEqual(res_summary_j["custom_plugins_count"], 2)
+        self.assertFalse(custom_plugins.is_custom_plugins_enabled())
+        self.assertFalse(custom_plugins.is_scraper_enabled("custom.backup_two"))
+        self.assertFalse(custom_plugins.is_capability_enabled("custom.backup_one", "catalog"))
+        loaded_ids_j = {s["id"] for s in custom_plugins.get_all_custom_scrapers()}
+        self.assertEqual(loaded_ids_j, {"custom.backup_one", "custom.backup_two"})
+
+    def test_restore_zip_custom_plugins_rejects_unsafe_paths(self):
+        zip_path = Path(self.temp_dir.name) / "unsafe_plugins.zip"
+        payload = {
+            "format": "popcornbox_backup",
+            "version": 3,
+            "addons": [],
+            "custom_plugins": {
+                "files": [
+                    {"filename": "../escape.py", "code": "x = 1"},
+                    {"filename": "_private.py", "code": "x = 2"},
+                ]
+            },
+        }
+        with zipfile.ZipFile(zip_path, "w") as zf:
+            zf.writestr("backup.json", json.dumps(payload))
+            zf.writestr("custom_plugins/../../evil.py", "x = 3")
+            zf.writestr("custom_plugins/good.py", "class Scraper:\n    id = 'custom.good'\n    def get_streams(self, *a, **k): return []\n")
+
+        ok, msg, summary = backup.restore_backup(zip_path)
+        self.assertTrue(ok, msg)
+        self.assertEqual(summary["custom_plugins_count"], 1)
+        p_dir = custom_plugins.get_custom_plugins_dir()
+        self.assertTrue((p_dir / "good.py").is_file())
+        self.assertFalse((p_dir / "_private.py").exists())
+        self.assertFalse((Path(self.temp_dir.name) / "escape.py").exists())
+        self.assertFalse((Path(self.temp_dir.name) / "evil.py").exists())
+
+    def test_restore_preserves_removed_default_addons(self):
+        database.remove_addon(addon_id="cinemeta", sync_to_remote=False)
+        backup_zip = Path(self.temp_dir.name) / "removed_default.zip"
+        ok, msg, _ = backup.create_backup(backup_zip)
+        self.assertTrue(ok, msg)
+
+        # Fresh DB has cinemeta again
+        database.reset_json_cache()
+        database.DB_FILE.unlink()
+        self.assertTrue(any(a.get("id") == "cinemeta" for a in database.get_addons()))
+
+        res_ok, res_msg, _ = backup.restore_backup(backup_zip)
+        self.assertTrue(res_ok, res_msg)
+        self.assertFalse(any(a.get("id") == "cinemeta" for a in database.get_addons()))
 
 if __name__ == "__main__":
     unittest.main()

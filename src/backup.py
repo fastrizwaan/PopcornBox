@@ -4,6 +4,7 @@
 # Backs up and restores:
 #   - Stremio Addons (installed addons, custom URLs, manifests, default addon state)
 #   - Nuvio Plugins (repositories, scrapers, settings, enabled state)
+#   - Custom Python Plugins (.py plugin files, enabled/disabled state, capabilities)
 #   - Library data: Favorites, Watched items, Watch history, Continue Watching
 #   - Downloads queue and history
 #   - User playback preferences, stream info, and application settings
@@ -11,13 +12,71 @@
 import datetime
 import json
 import logging
+import os
 import zipfile
 from pathlib import Path
 
 logger = logging.getLogger("PopcornBox.Backup")
 
 BACKUP_FORMAT_NAME = "popcornbox_backup"
-BACKUP_FORMAT_VERSION = 2
+BACKUP_FORMAT_VERSION = 3
+
+
+def _custom_plugins_candidate_dir():
+    from . import database
+    base = getattr(database, "BASE_DIR", None) or (Path.home() / ".local/share/popcorn-box")
+    return Path(base) / "custom_plugins"
+
+
+def _can_access_custom_plugins_dir():
+    from . import database
+    candidate = _custom_plugins_candidate_dir()
+    return not (database._is_testing() and database._under_user_data(candidate))
+
+
+def _get_safe_custom_plugins_dir(create=False):
+    """Return custom_plugins directory unless running unpatched under tests."""
+    from . import custom_plugins
+    if not _can_access_custom_plugins_dir():
+        return None
+    if create:
+        return custom_plugins.get_custom_plugins_dir()
+    candidate = _custom_plugins_candidate_dir()
+    return candidate if candidate.is_dir() else None
+
+
+def _safe_plugin_filename(raw_name):
+    """Validate a custom plugin filename as a plain .py basename (no paths/hidden/private)."""
+    if not isinstance(raw_name, str):
+        return None
+    name = raw_name.strip()
+    if not name or "/" in name or "\\" in name or name in (".", ".."):
+        return None
+    if not name.lower().endswith(".py") or name.startswith("_") or name.startswith("."):
+        return None
+    return name
+
+
+def _collect_custom_plugin_files():
+    """Read all valid .py plugin files from the custom_plugins directory."""
+    from . import custom_plugins
+    plugins_dir = _get_safe_custom_plugins_dir(create=False)
+    if not plugins_dir:
+        return []
+    files = []
+    for filepath in sorted(plugins_dir.glob("*.py")):
+        filename = _safe_plugin_filename(filepath.name)
+        if not filename:
+            continue
+        try:
+            if filepath.stat().st_size > custom_plugins.MAX_PLUGIN_FILE_BYTES:
+                logger.warning(f"Skipping oversized custom plugin in backup: {filename}")
+                continue
+            code = filepath.read_text(encoding="utf-8")
+            files.append({"filename": filename, "code": code})
+        except Exception as e:
+            logger.warning(f"Failed to read custom plugin {filename} for backup: {e}")
+    return files
 
 
 def get_default_backup_filename():
@@ -39,6 +98,15 @@ def create_backup_data():
     nuvio_settings = database.get_setting("plugins_scraper_settings", {}) or {}
     nuvio_enabled = database.get_setting("plugins_enabled", True)
     nuvio_group_by = database.get_setting("plugins_group_by_repository", False)
+
+    custom_plugins_enabled = database.get_setting("custom_plugins_enabled", True)
+    disabled_custom_scrapers = database.get_setting("disabled_custom_scrapers", [])
+    if not isinstance(disabled_custom_scrapers, list):
+        disabled_custom_scrapers = []
+    disabled_custom_capabilities = database.get_setting("disabled_custom_scraper_capabilities", {})
+    if not isinstance(disabled_custom_capabilities, dict):
+        disabled_custom_capabilities = {}
+    custom_plugin_files = _collect_custom_plugin_files()
 
     favorites = database.get_favorites()
     watched = database.get_watched()
@@ -79,6 +147,12 @@ def create_backup_data():
             "scrapers": nuvio_scrapers,
             "scraper_settings": nuvio_settings,
         },
+        "custom_plugins": {
+            "enabled": bool(custom_plugins_enabled),
+            "disabled_scrapers": list(disabled_custom_scrapers),
+            "disabled_capabilities": dict(disabled_custom_capabilities),
+            "files": custom_plugin_files,
+        },
         "favorites": favorites,
         "watched": watched,
         "history": history,
@@ -105,6 +179,11 @@ def create_backup(output_path):
             with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
                 json_str = json.dumps(data, indent=2, ensure_ascii=False)
                 zf.writestr("backup.json", json_str)
+                for pf in data.get("custom_plugins", {}).get("files", []):
+                    fname = pf.get("filename")
+                    code = pf.get("code")
+                    if fname and isinstance(code, str):
+                        zf.writestr(f"custom_plugins/{fname}", code.encode("utf-8"))
             logger.info(f"Created ZIP backup at {output_path}")
         else:
             with open(output_path, "w", encoding="utf-8") as f:
@@ -115,6 +194,7 @@ def create_backup(output_path):
             "addons_count": len(data.get("addons", [])),
             "nuvio_repos_count": len(data.get("nuvio", {}).get("repositories", [])),
             "nuvio_scrapers_count": len(data.get("nuvio", {}).get("scrapers", [])),
+            "custom_plugins_count": len(data.get("custom_plugins", {}).get("files", [])),
             "favorites_count": len(data.get("favorites", [])),
             "watched_count": len(data.get("watched", [])),
             "history_count": len(data.get("history", [])),
@@ -135,6 +215,10 @@ def create_backup(output_path):
             parts.append(f"{summary['watched_count']} watched")
         if summary['nuvio_repos_count']:
             parts.append(f"{summary['nuvio_repos_count']} Nuvio repos")
+        elif summary['nuvio_scrapers_count']:
+            parts.append(f"{summary['nuvio_scrapers_count']} Nuvio scrapers")
+        if summary['custom_plugins_count']:
+            parts.append(f"{summary['custom_plugins_count']} custom plugins")
         msg = f"Backup created: {', '.join(parts)}"
         return True, msg, summary
     except Exception as e:
@@ -156,7 +240,9 @@ def restore_backup(input_path):
         return False, f"File not found: {input_path}", {}
 
     try:
+        from . import custom_plugins
         payload = None
+        zip_custom_plugins = {}
 
         if zipfile.is_zipfile(input_path):
             with zipfile.ZipFile(input_path, "r") as zf:
@@ -170,6 +256,20 @@ def restore_backup(input_path):
 
                 with zf.open(target_json) as jf:
                     payload = json.loads(jf.read().decode("utf-8"))
+
+                for info in zf.infolist():
+                    if info.is_dir():
+                        continue
+                    parts = info.filename.replace("\\", "/").split("/")
+                    if len(parts) != 2 or parts[0] != "custom_plugins":
+                        continue
+                    fname = _safe_plugin_filename(parts[1])
+                    if not fname or info.file_size > custom_plugins.MAX_PLUGIN_FILE_BYTES:
+                        continue
+                    try:
+                        zip_custom_plugins[fname] = zf.read(info).decode("utf-8")
+                    except Exception as e:
+                        logger.warning(f"Skipping unreadable custom plugin {info.filename} in zip: {e}")
         else:
             with open(input_path, "r", encoding="utf-8") as f:
                 payload = json.load(f)
@@ -184,13 +284,28 @@ def restore_backup(input_path):
         # 1. Restore Addons
         addons = payload.get("addons", [])
         restored_addons = 0
+        restored_addon_ids = set()
         if isinstance(addons, list):
             for a in addons:
                 if isinstance(a, dict) and (a.get("manifest_url") or a.get("id")):
                     database.add_addon(a, sync_to_remote=False)
+                    if a.get("id"):
+                        restored_addon_ids.add(str(a["id"]))
                     restored_addons += 1
 
-        # 2. Restore Nuvio Plugins
+        # 2. Restore settings before plugin-specific sections so explicit
+        # plugin sections remain authoritative if edited or present.
+        settings = payload.get("settings", {})
+        if isinstance(settings, dict):
+            safe_settings = {k: v for k, v in settings.items() if k != "stremio_auth_key"}
+            database.set_settings_batch(safe_settings)
+            removed_defaults = safe_settings.get("removed_default_addons", [])
+            if isinstance(removed_defaults, list):
+                for def_id in removed_defaults:
+                    if def_id and str(def_id) not in restored_addon_ids:
+                        database.remove_addon(addon_id=def_id, sync_to_remote=False)
+
+        # 3. Restore Nuvio Plugins
         nuvio = payload.get("nuvio", {})
         restored_nuvio_repos = 0
         restored_nuvio_scrapers = 0
@@ -214,11 +329,42 @@ def restore_backup(input_path):
             if "group_by_repository" in nuvio:
                 database.set_setting("plugins_group_by_repository", bool(nuvio["group_by_repository"]))
 
-        # 4. Restore settings
-        settings = payload.get("settings", {})
-        if isinstance(settings, dict):
-            safe_settings = {k: v for k, v in settings.items() if k != "stremio_auth_key"}
-            database.set_settings_batch(safe_settings)
+        # 4. Restore Custom Python Plugins
+        cp_data = payload.get("custom_plugins", {})
+        files_to_restore = {}
+        if isinstance(cp_data, dict):
+            for entry in cp_data.get("files", []):
+                if not isinstance(entry, dict):
+                    continue
+                fname = _safe_plugin_filename(entry.get("filename"))
+                code = entry.get("code")
+                if fname and isinstance(code, str):
+                    if len(code.encode("utf-8")) <= custom_plugins.MAX_PLUGIN_FILE_BYTES:
+                        files_to_restore[fname] = code
+
+            if "enabled" in cp_data:
+                database.set_setting("custom_plugins_enabled", bool(cp_data["enabled"]))
+            if isinstance(cp_data.get("disabled_scrapers"), list):
+                database.set_setting("disabled_custom_scrapers", list(cp_data["disabled_scrapers"]))
+            if isinstance(cp_data.get("disabled_capabilities"), dict):
+                database.set_setting("disabled_custom_scraper_capabilities", dict(cp_data["disabled_capabilities"]))
+
+        for fname, code in zip_custom_plugins.items():
+            if fname not in files_to_restore:
+                files_to_restore[fname] = code
+
+        restored_custom_plugins = 0
+        if files_to_restore:
+            plugins_dir = _get_safe_custom_plugins_dir(create=True)
+            if plugins_dir is not None:
+                for fname, code in files_to_restore.items():
+                    tmp = plugins_dir / f".{fname}.tmp"
+                    tmp.write_text(code, encoding="utf-8")
+                    os.replace(tmp, plugins_dir / fname)
+                    restored_custom_plugins += 1
+
+        if _can_access_custom_plugins_dir() and (restored_custom_plugins > 0 or isinstance(cp_data, dict)):
+            custom_plugins.load_all_custom_scrapers(force_reload=True)
 
         # 5. Restore Favorites
         favorites = payload.get("favorites", [])
@@ -263,11 +409,17 @@ def restore_backup(input_path):
         # 11. Clear stream & catalog caches
         database.clear_all_cached_streams_async()
         database.clear_all_cached_catalogs()
+        try:
+            from . import api
+            api.invalidate_catalogs_cache()
+        except Exception:
+            pass
 
         summary = {
             "addons_count": restored_addons,
             "nuvio_repos_count": restored_nuvio_repos,
             "nuvio_scrapers_count": restored_nuvio_scrapers,
+            "custom_plugins_count": restored_custom_plugins,
             "favorites_count": restored_favorites,
             "watched_count": restored_watched,
             "history_count": restored_history,
@@ -286,6 +438,10 @@ def restore_backup(input_path):
             parts.append(f"{restored_watched} watched")
         if restored_nuvio_repos:
             parts.append(f"{restored_nuvio_repos} Nuvio repos")
+        elif restored_nuvio_scrapers:
+            parts.append(f"{restored_nuvio_scrapers} Nuvio scrapers")
+        if restored_custom_plugins:
+            parts.append(f"{restored_custom_plugins} custom plugins")
         msg = f"Restored {', '.join(parts)}"
         logger.info(f"Restore complete: {msg}")
         return True, msg, summary

@@ -742,6 +742,8 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
                                 self.win._populate_addons()
                             if hasattr(self.win, "_populate_plugins"):
                                 self.win._populate_plugins()
+                            if hasattr(self.win, "_populate_custom_plugins"):
+                                self.win._populate_custom_plugins()
                             if hasattr(self.win, "_on_addons_changed"):
                                 self.win._on_addons_changed()
                             if hasattr(self.win, "_ensure_all_menus_built"):

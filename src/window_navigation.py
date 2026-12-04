@@ -465,6 +465,8 @@ class NavigationMixin:
                                 self._populate_addons()
                             if hasattr(self, "_populate_plugins"):
                                 self._populate_plugins()
+                            if hasattr(self, "_populate_custom_plugins"):
+                                self._populate_custom_plugins()
                             if hasattr(self, "_on_addons_changed"):
                                 self._on_addons_changed()
                             if hasattr(self, "_ensure_all_menus_built"):
