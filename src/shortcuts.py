@@ -65,6 +65,8 @@ Ctrl+WHEEL_UP    script-binding positioning/cursor-centric-zoom 0.05
 Ctrl+WHEEL_DOWN  script-binding positioning/cursor-centric-zoom -0.05
 ,                script-message popcornbox-sub-delay -0.1 #{_("Decrease Subtitle Delay")}
 .                script-message popcornbox-sub-delay 0.1 #{_("Increase Subtitle Delay")}
+Ctrl+Shift+LEFT  script-message popcornbox-sub-step -1 #{_("Display Previous Subtitle")}
+Ctrl+Shift+RIGHT script-message popcornbox-sub-step 1 #{_("Display Next Subtitle")}
 PGUP             add sub-pos -1; show-text "{_("Subtitle Position")}: ${{sub-pos}}" #{_("Move Subtitles Up")}
 PGDWN            add sub-pos +1; show-text "{_("Subtitle Position")}: ${{sub-pos}}" #{_("Move Subtitles Down")}
 G                add sub-scale +0.05; show-text "{_("Subtitle Scale")}: ${{sub-scale}}" #{_("Increase Subtitle Scale")}

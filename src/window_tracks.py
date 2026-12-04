@@ -657,6 +657,34 @@ class TracksMixin:
             logger.debug(f"[SUBS] subtitle delay step failed: {e}")
         return False
 
+    def _capture_user_sub_delay_from_mpv(self):
+        """Sync _user_sub_delay_value from mpv's live sub-delay (e.g. after sub-step)."""
+        player = self.__dict__.get("mpv")
+        if player is None:
+            return
+        try:
+            cur = player["sub-delay"]
+            if not isinstance(cur, (int, float)):
+                return
+            hls_offset = self._hls_time_offset if getattr(self, "_is_hls_proxy_active", True) else 0.0
+            self.__dict__["_user_sub_delay_value"] = round(float(cur) + hls_offset, 4)
+        except Exception as e:
+            logger.debug(f"[SUBS] could not capture sub-delay from mpv: {e}")
+
+    def _on_sub_step(self, step):
+        """Shortcut: shift subtitle timing to the previous/next subtitle cue."""
+        try:
+            step_int = int(float(step))
+            if step_int == 0:
+                return False
+            self.mpv.command("sub-step", step_int)
+            self._capture_user_sub_delay_from_mpv()
+            value = self.get_user_sub_delay()
+            self.mpv.command("show-text", _("Subtitle Delay") + f": {value:+.2f} s")
+        except Exception as e:
+            logger.debug(f"[SUBS] subtitle step failed: {e}")
+        return False
+
     def _on_subtitle_selected(self, action, parameter):
         track_id = parameter.get_int32()
         self._subtitles_configured_for_file = True
