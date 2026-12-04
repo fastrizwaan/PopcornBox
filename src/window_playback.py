@@ -94,6 +94,8 @@ class PlaybackMixin:
         playback_trace("background fetching cancelled")
         curr_page = self.main_stack.get_visible_child_name() if hasattr(self, "main_stack") else None
         if curr_page and curr_page != "player":
+            if hasattr(self, "_capture_pre_playback_window_size"):
+                self._capture_pre_playback_window_size()
             self.previous_page_before_player = curr_page
             self._push_current_nav_state()
         GLib.idle_add(self._show_player_loading_ui, text, title)
@@ -102,6 +104,8 @@ class PlaybackMixin:
         playback_trace("loading screen shown (idle latency)")
         curr_page = self.main_stack.get_visible_child_name() if hasattr(self, "main_stack") else None
         if curr_page and curr_page != "player":
+            if hasattr(self, "_capture_pre_playback_window_size"):
+                self._capture_pre_playback_window_size()
             self.previous_page_before_player = curr_page
             self._push_current_nav_state()
         self.is_loading_stream = True
@@ -727,6 +731,9 @@ class PlaybackMixin:
                     }
                 self._subtitles_configured_for_file = False
 
+        if getattr(self, "main_stack", None) and self.main_stack.get_visible_child_name() != "player":
+            if hasattr(self, "_capture_pre_playback_window_size"):
+                self._capture_pre_playback_window_size()
         self.main_stack.set_visible_child_name("player")
 
         raw_stream_url = str(url or "")
@@ -2653,6 +2660,8 @@ class PlaybackMixin:
                     self.main_stack.set_visible_child_name("library")
 
         self.previous_page_before_player = None
+        if hasattr(self, "_restore_pre_playback_window_size"):
+            self._restore_pre_playback_window_size()
 
     def _return_from_empty_player(self):
         """Playback gave up before any media started: leave the player screen.

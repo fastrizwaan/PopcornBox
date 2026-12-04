@@ -51,8 +51,33 @@ from .window_common import (
     egl_get_proc_address,
     GL_FRAMEBUFFER_BINDING,
     glGetIntegerv,
-    DEFAULT_HEIGHT,
+    LIBRARY_WIDTH,
+    LIBRARY_HEIGHT,
 )
+
+
+def compute_video_window_size(
+    video_width,
+    video_height,
+    ref_width,
+    ref_height,
+    min_width=332,
+    min_height=187,
+):
+    """Fit ``video_width x video_height`` inside ``ref_width x ref_height`` with no black bars."""
+    if not video_width or not video_height or not ref_width or not ref_height:
+        return None
+    if video_width <= 0 or video_height <= 0 or ref_width <= 0 or ref_height <= 0:
+        return None
+    aspect_ratio = video_width / video_height
+    ref_ratio = ref_width / ref_height
+    if aspect_ratio >= ref_ratio:
+        new_w = int(ref_width)
+        new_h = int(round(ref_width / aspect_ratio))
+    else:
+        new_h = int(ref_height)
+        new_w = int(round(ref_height * aspect_ratio))
+    return max(min_width, new_w), max(min_height, new_h)
 
 
 class PlayerInputMixin:
@@ -689,27 +714,200 @@ class PlayerInputMixin:
             logger.error(f"Render error: {e}", exc_info=True)
             return False
 
-    def _set_window_size(self, width, height):
-        if width <= 0 or height <= 0:
+    def _safe_window_call(self, attr, default=None):
+        fn = getattr(self, attr, None)
+        if not callable(fn):
+            return default
+        try:
+            return fn()
+        except (TypeError, AttributeError, RuntimeError):
+            return default
+
+    def _is_window_fullscreen_or_maximized(self):
+        if self._safe_window_call("is_fullscreen", False):
+            return True
+        if self._safe_window_call("is_maximized", False):
+            return True
+        mpv_inst = getattr(self, "mpv", None)
+        if mpv_inst is not None:
+            try:
+                if bool(mpv_inst["fullscreen"]):
+                    return True
+            except Exception:
+                pass
+        return False
+
+    def _current_or_default_window_size(self):
+        cur_w = self._safe_window_call("get_width", 0) or 0
+        cur_h = self._safe_window_call("get_height", 0) or 0
+        if cur_w > 0 and cur_h > 0:
+            return int(cur_w), int(cur_h)
+        default_sz = self._safe_window_call("get_default_size", None)
+        if isinstance(default_sz, tuple) and len(default_sz) == 2:
+            dw, dh = default_sz
+            if dw and dh and dw > 0 and dh > 0:
+                return int(dw), int(dh)
+        return LIBRARY_WIDTH, LIBRARY_HEIGHT
+
+    def _capture_pre_playback_window_size(self):
+        if getattr(self, "_pre_playback_window_size", None) is not None:
+            return
+        if self._is_window_fullscreen_or_maximized():
+            return
+        stack = getattr(self, "main_stack", None)
+        if stack is not None and hasattr(stack, "get_visible_child_name"):
+            if stack.get_visible_child_name() == "player":
+                return
+        self._pre_playback_window_size = self._current_or_default_window_size()
+
+    def _animate_window_size(self, target_w, target_h, duration_ms=220, on_done=None):
+        target_w = max(332, int(target_w))
+        target_h = max(187, int(target_h))
+
+        prev_anim = getattr(self, "_window_resize_anim", None)
+        if prev_anim is not None:
+            self._window_resize_anim = None
+            try:
+                prev_anim.pause()
+            except Exception:
+                pass
+
+        if self._is_window_fullscreen_or_maximized():
+            self._window_resize_animating = False
+            if callable(on_done):
+                on_done()
             return
 
-        aspect_ratio = width / height
-        base_size = DEFAULT_HEIGHT
+        cur_w, cur_h = self._current_or_default_window_size()
+        if abs(cur_w - target_w) <= 1 and abs(cur_h - target_h) <= 1:
+            self._window_resize_animating = False
+            if (cur_w, cur_h) != (target_w, target_h):
+                try:
+                    self.set_default_size(target_w, target_h)
+                except (TypeError, AttributeError, RuntimeError):
+                    pass
+            if callable(on_done):
+                on_done()
+            return
 
-        if aspect_ratio < 1:
-            new_h = int(base_size / aspect_ratio)
-            new_w = base_size
+        mapped = bool(self._safe_window_call("get_mapped", False))
+        if not mapped:
+            self._window_resize_animating = False
+            try:
+                self.set_default_size(target_w, target_h)
+            except (TypeError, AttributeError, RuntimeError):
+                pass
+            if callable(on_done):
+                on_done()
+            return
+
+        self._window_resize_animating = True
+
+        def _on_tick(progress):
+            if getattr(self, "_window_resize_anim", None) is not anim:
+                return
+            w = max(332, int(round(cur_w + (target_w - cur_w) * progress)))
+            h = max(187, int(round(cur_h + (target_h - cur_h) * progress)))
+            try:
+                self.set_default_size(w, h)
+            except (TypeError, AttributeError, RuntimeError):
+                pass
+
+        def _on_finished(_anim):
+            if getattr(self, "_window_resize_anim", None) is not anim:
+                return
+            self._window_resize_anim = None
+            self._window_resize_animating = False
+            if not self._is_window_fullscreen_or_maximized():
+                try:
+                    self.set_default_size(target_w, target_h)
+                except (TypeError, AttributeError, RuntimeError):
+                    pass
+            if callable(on_done):
+                on_done()
+
+        try:
+            target = Adw.CallbackAnimationTarget.new(_on_tick)
+            anim = Adw.TimedAnimation.new(self, 0.0, 1.0, duration_ms, target)
+            anim.set_easing(Adw.Easing.EASE_OUT_CUBIC)
+            anim.connect("done", _on_finished)
+            self._window_resize_anim = anim
+            anim.play()
+        except (TypeError, AttributeError, RuntimeError):
+            self._window_resize_animating = False
+            try:
+                self.set_default_size(target_w, target_h)
+            except (TypeError, AttributeError, RuntimeError):
+                pass
+            if callable(on_done):
+                on_done()
+
+    def _set_window_size(self, width, height, animate=True):
+        if width <= 0 or height <= 0:
+            return
+        if self._is_window_fullscreen_or_maximized():
+            return
+        self._capture_pre_playback_window_size()
+        ref_w, ref_h = getattr(self, "_pre_playback_window_size", None) or self._current_or_default_window_size()
+        fitted = compute_video_window_size(width, height, ref_w, ref_h)
+        if not fitted:
+            return
+        new_w, new_h = fitted
+        if animate:
+            self._animate_window_size(new_w, new_h)
         else:
-            new_w = int(base_size * aspect_ratio)
-            new_h = base_size
+            try:
+                self.set_default_size(new_w, new_h)
+            except (TypeError, AttributeError, RuntimeError):
+                pass
 
-        MAX_W, MAX_H = 1280, 720
-        if new_w > MAX_W or new_h > MAX_H:
-            scale = min(MAX_W / new_w, MAX_H / new_h)
-            new_w = int(new_w * scale)
-            new_h = int(new_h * scale)
+    def _fit_window_to_video(self, force=False):
+        if getattr(self, "_mpv_shutting_down", False):
+            return
+        stack = getattr(self, "main_stack", None)
+        if stack is not None and hasattr(stack, "get_visible_child_name"):
+            if stack.get_visible_child_name() != "player":
+                return
+        if self._is_window_fullscreen_or_maximized():
+            return
+        mpv_inst = getattr(self, "mpv", None)
+        if mpv_inst is None:
+            return
+        try:
+            vid = mpv_inst._get_property("vid")
+            if not vid or vid == "no":
+                return
+            dw = mpv_inst._get_property("video-params/dw") or mpv_inst._get_property("video-params/w")
+            dh = mpv_inst._get_property("video-params/dh") or mpv_inst._get_property("video-params/h")
+        except Exception:
+            return
+        if not dw or not dh or dw <= 0 or dh <= 0:
+            return
+        aspect_key = round(float(dw) / float(dh), 4)
+        if not force and getattr(self, "_last_fitted_video_aspect", None) == aspect_key:
+            return
+        self._last_fitted_video_aspect = aspect_key
+        self._set_window_size(int(dw), int(dh), animate=True)
 
-        self.set_default_size(new_w, new_h)
+    def _restore_pre_playback_window_size(self, animate=True):
+        prev = getattr(self, "_pre_playback_window_size", None)
+        self._pre_playback_window_size = None
+        self._last_fitted_video_aspect = None
+        if not prev or self._is_window_fullscreen_or_maximized():
+            return
+
+        def _after_restore():
+            if hasattr(self, "_on_viewport_width_maybe_changed"):
+                self._on_viewport_width_maybe_changed()
+
+        if animate:
+            self._animate_window_size(prev[0], prev[1], on_done=_after_restore)
+        else:
+            try:
+                self.set_default_size(prev[0], prev[1])
+            except (TypeError, AttributeError, RuntimeError):
+                pass
+            _after_restore()
 
     def _sync_inhibit(self):
         try:
