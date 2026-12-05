@@ -62,6 +62,33 @@ def _ffmpeg_output_format(dest_path):
     return _FFMPEG_FORMAT_BY_EXT.get(ext, "mp4")
 
 
+_FFMPEG_HLS_EXTRA_FLAGS = {}
+
+
+def _ffmpeg_hls_demuxer_flags(ffmpeg_bin):
+    """Return FFmpeg 8+ HLS demuxer flags needed for extensionless/disguised segments."""
+    key = str(ffmpeg_bin or "")
+    if key in _FFMPEG_HLS_EXTRA_FLAGS:
+        return list(_FFMPEG_HLS_EXTRA_FLAGS[key])
+    flags = []
+    if key:
+        try:
+            out = subprocess.check_output(
+                [key, "-h", "demuxer=hls"],
+                stderr=subprocess.STDOUT,
+                text=True,
+                timeout=3,
+            )
+            if "allowed_segment_extensions" in out:
+                flags += ["-allowed_segment_extensions", "ALL"]
+            if "extension_picky" in out:
+                flags += ["-extension_picky", "0"]
+        except Exception:
+            pass
+    _FFMPEG_HLS_EXTRA_FLAGS[key] = flags
+    return list(flags)
+
+
 def path_variants(file_path):
     """The recorded path and its .mp4/.mkv twin: the worker renames the file
     to match the server's Content-Type once the download starts."""
@@ -653,7 +680,8 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
 
         if ".m3u8" in clean_url.lower() or ".m3u8" in final_url.lower() or "mpegurl" in content_type:
             resp.close()
-            if shutil.which("ffmpeg"):
+            ffmpeg_bin = shutil.which("ffmpeg")
+            if ffmpeg_bin:
                 out_fmt = _ffmpeg_output_format(target_dest_path)
                 resume_temp = part_path + ".resume"
                 if os.path.isfile(resume_temp):
@@ -714,6 +742,7 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                 cmd = [
                     "ffmpeg", "-y",
                     "-allowed_extensions", "ALL",
+                    *_ffmpeg_hls_demuxer_flags(ffmpeg_bin),
                     "-protocol_whitelist", "http,https,httpproxy,tcp,tls,crypto",
                 ]
                 if headers_arg:

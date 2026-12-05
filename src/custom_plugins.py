@@ -884,7 +884,8 @@ def execute_custom_scraper(
 
 def test_custom_scraper(scraper_id: str) -> tuple[bool, int, str]:
     """
-    Tests a custom scraper with a known media item (Inception or Game of Thrones).
+    Tests a custom scraper with a known media item (scraper.test_item, or
+    Inception / Game of Thrones by default).
     Returns (success: bool, count: int, message: str).
     """
     scrapers = {s.id: s for s in load_all_custom_scrapers()}
@@ -895,32 +896,40 @@ def test_custom_scraper(scraper_id: str) -> tuple[bool, int, str]:
     m_types = [t.lower() for t in getattr(scraper, "media_types", ["movie"])]
     is_series = "series" in m_types and "movie" not in m_types
 
-    try:
-        if is_series:
-            # Test Game of Thrones S01E01
-            streams = execute_custom_scraper(
-                scraper,
-                imdb_id="tt0944947",
-                media_type="series",
-                season=1,
-                episode=1,
-                title="Game of Thrones",
-                year="2011",
-                tmdb_id="1399",
-                timeout=20.0
-            )
-        else:
-            # Test Inception (2010)
-            streams = execute_custom_scraper(
-                scraper,
-                imdb_id="tt1375666",
-                media_type="movie",
-                title="Inception",
-                year="2010",
-                tmdb_id="27205",
-                timeout=20.0
-            )
+    test_item = getattr(scraper, "test_item", None)
+    if isinstance(test_item, dict) and (test_item.get("imdb_id") or test_item.get("tmdb_id")):
+        params = {
+            "imdb_id": str(test_item.get("imdb_id") or ""),
+            "media_type": str(test_item.get("media_type") or ("series" if is_series else "movie")),
+            "season": test_item.get("season"),
+            "episode": test_item.get("episode"),
+            "title": test_item.get("title"),
+            "year": test_item.get("year"),
+            "tmdb_id": test_item.get("tmdb_id"),
+        }
+    elif is_series:
+        # Test Game of Thrones S01E01
+        params = {
+            "imdb_id": "tt0944947",
+            "media_type": "series",
+            "season": 1,
+            "episode": 1,
+            "title": "Game of Thrones",
+            "year": "2011",
+            "tmdb_id": "1399",
+        }
+    else:
+        # Test Inception (2010)
+        params = {
+            "imdb_id": "tt1375666",
+            "media_type": "movie",
+            "title": "Inception",
+            "year": "2010",
+            "tmdb_id": "27205",
+        }
 
+    try:
+        streams = execute_custom_scraper(scraper, timeout=20.0, **params)
         count = len(streams)
         return True, count, f"Found {count} stream(s)"
     except Exception as e:

@@ -367,6 +367,88 @@ class TestHttpDownloaderProcess(unittest.TestCase):
                 database.BASE_DIR = orig_base
                 server.shutdown()
 
+    def test_ffmpeg_hls_demuxer_flags_and_extensionless_segments(self):
+        import os
+        import shutil
+        import subprocess
+        import threading
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from src import database
+
+        with patch.dict(http_downloader._FFMPEG_HLS_EXTRA_FLAGS, {}, clear=True):
+            with patch("src.http_downloader.subprocess.check_output", return_value="  -allowed_segment_extensions ...\n  -extension_picky ...\n"):
+                flags = http_downloader._ffmpeg_hls_demuxer_flags("/fake/ffmpeg8")
+                self.assertEqual(flags, ["-allowed_segment_extensions", "ALL", "-extension_picky", "0"])
+            with patch("src.http_downloader.subprocess.check_output", return_value="  -allowed_extensions ...\n"):
+                flags_old = http_downloader._ffmpeg_hls_demuxer_flags("/fake/ffmpeg6")
+                self.assertEqual(flags_old, [])
+
+        if not shutil.which("ffmpeg"):
+            self.skipTest("ffmpeg not installed")
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            ts_path = os.path.join(temp_dir, "seg.ts")
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-f", "lavfi", "-i", "sine=duration=1",
+                    "-c:a", "aac", "-f", "mpegts", ts_path,
+                ],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            with open(ts_path, "rb") as f:
+                ts_bytes = f.read()
+
+            class Handler(BaseHTTPRequestHandler):
+                def log_message(self, *args):
+                    pass
+
+                def do_GET(self):
+                    if self.path.startswith("/m/master"):
+                        body = (
+                            "#EXTM3U\n"
+                            "#EXT-X-VERSION:3\n"
+                            "#EXT-X-TARGETDURATION:2\n"
+                            "#EXTINF:1.0,\n"
+                            f"http://127.0.0.1:{self.server.server_address[1]}/s/opaque_token_no_ext\n"
+                            "#EXT-X-ENDLIST\n"
+                        ).encode("utf-8")
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/vnd.apple.mpegurl")
+                        self.send_header("Content-Length", str(len(body)))
+                        self.end_headers()
+                        self.wfile.write(body)
+                    elif self.path.startswith("/s/opaque_token_no_ext"):
+                        self.send_response(200)
+                        self.send_header("Content-Type", "video/mp2t")
+                        self.send_header("Content-Length", str(len(ts_bytes)))
+                        self.end_headers()
+                        self.wfile.write(ts_bytes)
+                    else:
+                        self.send_response(404)
+                        self.end_headers()
+
+            server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            orig_base = database.BASE_DIR
+            database.BASE_DIR = Path(temp_dir)
+            dest = os.path.join(temp_dir, "extensionless.mp4")
+            try:
+                url = f"http://127.0.0.1:{server.server_address[1]}/m/master?f=.m3u8"
+                database.add_download("http_extless", "Extless", is_http=True, url=url, file_path=dest, status="downloading")
+                http_downloader._start_worker_thread("http_extless", url, dest, clean_title="Extless")
+                worker = http_downloader._active_downloads["http_extless"]["thread"]
+                worker.join(timeout=15)
+
+                stats = http_downloader.get_http_download_stats("http_extless")
+                self.assertEqual(stats["status"], "finished", stats)
+                self.assertTrue(os.path.isfile(dest))
+                self.assertGreater(os.path.getsize(dest), 0)
+            finally:
+                with http_downloader._downloads_lock:
+                    http_downloader._active_downloads.pop("http_extless", None)
+                database.BASE_DIR = orig_base
+                server.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()
