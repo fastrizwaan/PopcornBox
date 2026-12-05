@@ -71,6 +71,15 @@ class TestTmdbLinks(unittest.TestCase):
         meta = home_hero.hero_meta(item)
         self.assertEqual(meta["ratings"], [("TMDB", "7.7")])
 
+    def test_new_title_without_scores_still_links_both(self):
+        # The Twist (2026): tt43651031 / TMDB movie 1810464, no ratings yet.
+        meta = home_hero.hero_meta({"type": "movie"}, {"imdb_id": "tt43651031", "tmdb_id": "1810464"})
+        self.assertEqual(meta["ratings"], [("IMDb", ""), ("TMDB", "")])
+        self.assertEqual((meta["rating_source"], meta["rating_value"]), ("", ""))
+        meta = home_hero.hero_meta({"type": "movie"}, {"imdb_id": "tt43651031", "tmdb_rating": "6.1"})
+        self.assertEqual(meta["ratings"], [("IMDb", ""), ("TMDB", "6.1")])
+        self.assertEqual((meta["rating_source"], meta["rating_value"]), ("TMDB", "6.1"))
+
 
 class TestReleaseLanguage(unittest.TestCase):
     def test_other_language_release_is_another_film(self):
