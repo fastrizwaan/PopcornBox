@@ -159,6 +159,18 @@ def run_get_catalog_items(file_path: str, class_name: str, kwargs: dict) -> list
     return instance.get_catalog_items(**bound_kwargs) or []
 
 
+def run_get_item_ids(file_path: str, class_name: str, kwargs: dict):
+    """Instantiates the scraper and calls its optional get_item_ids(item_id)."""
+    module = _load_module(file_path)
+    classes = _find_scraper_classes(module, class_name)
+    if not classes:
+        raise ValueError(f"No scraper class found in {file_path}")
+    instance = classes[0]()
+    if not callable(getattr(instance, "get_item_ids", None)):
+        return None
+    return instance.get_item_ids(kwargs.get("item_id"))
+
+
 def main():
     try:
         raw_input = sys.stdin.read()
@@ -182,6 +194,8 @@ def main():
             data = run_get_streams(file_path, class_name, kwargs)
         elif action == "get_catalog_items":
             data = run_get_catalog_items(file_path, class_name, kwargs)
+        elif action == "get_item_ids":
+            data = run_get_item_ids(file_path, class_name, kwargs)
         else:
             sys.stderr.write(f"Unknown action: {action}\n")
             sys.exit(1)
