@@ -137,6 +137,14 @@ class Scraper:
         # Return a list of streams (format in section 3).
         return []
 
+    def get_item_ids(self, item_id):
+        # Optional. item_id is one of this plugin's own catalog IDs. Return
+        # the IDs its page names, {"imdb_id": "tt...", "tmdb_id": "123",
+        # "type": "movie" or "series"} (either ID may be missing), or {}.
+        # PopcornBox uses them for the card's details. Without this method
+        # it reads the page itself for a single imdb.com/title/tt... link.
+        return {}
+
 
 ## 3. Data formats
 
@@ -1301,10 +1309,68 @@ _ROUTE_PAGE_IMDB = {}
 _ROUTE_PAGE_IMDB_LOCK = threading.Lock()
 
 
+def _route_owner(route_id):
+    """The loaded plugin whose card ids start with route_id's prefix
+    ("<plugin id without custom.>:" or "<name, lowercase, no spaces>:")."""
+    prefix = str(route_id or "").split(":", 1)[0].strip().lower()
+    if not prefix or prefix in ("http", "https"):
+        return None
+    for scraper in load_all_custom_scrapers():
+        sid = str(getattr(scraper, "id", "") or "").lower().replace("custom.", "", 1)
+        name = str(getattr(scraper, "name", "") or "").lower().replace(" ", "")
+        if prefix in (sid, name):
+            return scraper
+    return None
+
+
+def _plugin_item_ids(scraper, route_id, timeout: float = 15.0):
+    """Ask a plugin for the ids of one of its own cards (optional hook
+    get_item_ids(item_id) -> {"imdb_id", "tmdb_id", "type"}). The plugin
+    fetches with its own network code (DNS-over-HTTPS for blocked sites).
+    {} when the plugin names none, None on a failure."""
+    file_path = getattr(scraper, "_file_path", None)
+    runner_path = get_runner_path()
+    try:
+        if file_path and os.path.isfile(file_path) and runner_path and os.path.isfile(runner_path):
+            payload = {"action": "get_item_ids", "file_path": str(file_path),
+                       "class_name": getattr(scraper, "_class_name", None), "kwargs": {"item_id": route_id}}
+            proc = subprocess.run([sys.executable, "-s", runner_path], input=json.dumps(payload),
+                                  capture_output=True, text=True, timeout=timeout)
+            data = json.loads(proc.stdout or "null") if proc.returncode == 0 else None
+        else:
+            data = scraper.get_item_ids(route_id)
+    except Exception as e:
+        logger.debug(f"get_item_ids failed for {str(route_id)[:100]}: {e}")
+        return None
+    return data if isinstance(data, dict) else ({} if data is None else None)
+
+
+def _owner_route_imdb(scraper, route_id):
+    """IMDb id of a plugin card from the plugin's get_item_ids hook; a
+    TMDB-only answer is turned into IMDb through TMDB. "" for none, None
+    on a failure."""
+    ids = _plugin_item_ids(scraper, route_id)
+    if ids is None:
+        return None
+    tt = str(ids.get("imdb_id") or "").strip()
+    if re.fullmatch(r"tt\d{7,9}", tt):
+        return tt
+    tmdb_id = str(ids.get("tmdb_id") or "").strip()
+    if tmdb_id.isdigit():
+        from . import tmdb_helper
+        kind = "tv" if str(ids.get("type") or "").lower() in ("series", "tv") else "movie"
+        tt = str(tmdb_helper._tmdb_id_to_imdb(tmdb_id, kind) or "")
+        if re.fullmatch(r"tt\d{7,9}", tt):
+            return tt
+    return ""
+
+
 def route_page_imdb_id(route_id, timeout: float = 8.0):
     """The IMDb id a plugin card's post page links to, or None.
 
-    Sites such as HDHub4u link the film's IMDb page from each post
+    A plugin with a get_item_ids hook is asked first (it can reach sites
+    blocked by the system DNS). Otherwise the page is read: sites such as
+    HDHub4u link the film's IMDb page from each post
     ("imdb.com/title/tt42481138"). Only a page that links exactly one IMDb
     title counts; pages linking several (lists, "you may also like") say
     nothing. One fetch per route per run.
@@ -1319,6 +1385,14 @@ def route_page_imdb_id(route_id, timeout: float = 8.0):
     with _ROUTE_PAGE_IMDB_LOCK:
         if url in _ROUTE_PAGE_IMDB:
             return _ROUTE_PAGE_IMDB[url]
+    owner = _route_owner(route)
+    if owner is not None and callable(getattr(owner, "get_item_ids", None)):
+        found = _owner_route_imdb(owner, route)
+        if found is None:
+            return None  # not remembered: a network error may pass
+        with _ROUTE_PAGE_IMDB_LOCK:
+            _ROUTE_PAGE_IMDB[url] = found or None
+        return found or None
     found = None
     try:
         import urllib.request

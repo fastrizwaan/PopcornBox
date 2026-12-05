@@ -77,6 +77,29 @@ class TestRoutePageImdb(unittest.TestCase):
         self.assertIsNone(self.lookup("no links", "hdhub4u:https://site/b/"))
         self.assertIsNone(self.lookup(two, "cnc:12345"))  # not a page
 
+    def test_plugin_hook_names_the_ids(self):
+        # A plugin with get_item_ids answers for its own cards (its site may be
+        # blocked for the system DNS); a TMDB-only answer goes through TMDB.
+        owner = type("S", (), {"get_item_ids": lambda self, item_id: {}})()
+        from src import tmdb_helper
+        for ids, expected in (({"imdb_id": "tt46076619", "tmdb_id": "1773286", "type": "movie"}, "tt46076619"),
+                              ({"tmdb_id": "259909", "type": "series"}, "tt33043892"),
+                              ({}, None)):
+            custom_plugins._ROUTE_PAGE_IMDB.clear()
+            with patch("src.database._is_testing", return_value=False), \
+                    patch.object(custom_plugins, "_route_owner", return_value=owner), \
+                    patch.object(custom_plugins, "_plugin_item_ids", return_value=ids), \
+                    patch.object(tmdb_helper, "_tmdb_id_to_imdb",
+                                 side_effect=lambda i, k: "tt33043892" if (i, k) == ("259909", "tv") else None), \
+                    patch("urllib.request.urlopen", side_effect=AssertionError("page fetched")):
+                self.assertEqual(custom_plugins.route_page_imdb_id("streamimdb:https://site/x"), expected, ids)
+        custom_plugins._ROUTE_PAGE_IMDB.clear()
+        with patch("src.database._is_testing", return_value=False), \
+                patch.object(custom_plugins, "_route_owner", return_value=owner), \
+                patch.object(custom_plugins, "_plugin_item_ids", return_value=None):
+            self.assertIsNone(custom_plugins.route_page_imdb_id("streamimdb:https://site/x"))
+        self.assertNotIn("https://site/x", custom_plugins._ROUTE_PAGE_IMDB)  # a failure is not remembered
+
     def test_page_imdb_must_agree_with_the_card_title(self):
         from src import api
         tmdb = {"title": "BOMBAY STORIES", "original_title": "BOMBAY STORIES"}
