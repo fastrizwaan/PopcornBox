@@ -6351,14 +6351,17 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                                     resolved_tmdb = known_tmdb_id or tmdb_helper.resolve_to_tmdb_id(
                                         imdb_id, actual_media, title, year=expected_year
                                     )
-                                if resolved_tmdb:
+                                plugin_target_id = resolved_tmdb or (
+                                    imdb_id if isinstance(imdb_id, str) and imdb_id.startswith("tt") else None
+                                )
+                                if plugin_target_id:
                                     for scraper in plugin_scrapers:
                                         if scraper.get("id") not in queried_plugin_ids:
                                             if abort_event and abort_event.is_set():
                                                 return []
-                                            print(f"[STREAM DEBUG] resolved TMDB ID accepted plugin={scraper.get('name')!r} tmdb_id={resolved_tmdb!r}")
-                                            new_fut = executor.submit(fetch_from_plugin, scraper, resolved_tmdb)
-                                            future_to_addon[new_fut] = (scraper, resolved_tmdb)
+                                            print(f"[STREAM DEBUG] resolved ID accepted plugin={scraper.get('name')!r} target_id={plugin_target_id!r}")
+                                            new_fut = executor.submit(fetch_from_plugin, scraper, plugin_target_id)
+                                            future_to_addon[new_fut] = (scraper, plugin_target_id)
                                             queried_plugin_ids.add(scraper.get("id"))
                                             futures.add(new_fut)
                                             plugin_futures.add(new_fut)
