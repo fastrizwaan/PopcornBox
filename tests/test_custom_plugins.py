@@ -522,6 +522,49 @@ sys.exit(99)
             self.assertEqual(len(legit_movie), 1)
             self.assertEqual(legit_movie[0]["url"], "https://www.youtube.com/watch?v=rev_legit")
 
+    def test_custom_scraper_uses_test_item_when_declared(self):
+        p_dir = custom_plugins.get_custom_plugins_dir()
+        regional_code = '''
+class Scraper:
+    id = "custom.regional_test"
+    name = "Regional"
+    media_types = ["movie", "series"]
+    test_item = {
+        "imdb_id": "tt1187043",
+        "media_type": "movie",
+        "title": "3 Idiots",
+        "year": "2009",
+        "tmdb_id": "20453",
+    }
+
+    def get_streams(self, imdb_id, media_type="movie", **kwargs):
+        if imdb_id == "tt1187043":
+            return [{"name": "Regional 1080p", "title": "3 Idiots", "url": "https://example.test/3idiots.mp4"}]
+        return []
+'''
+        default_code = '''
+class Scraper:
+    id = "custom.default_test"
+    name = "Default"
+    media_types = ["movie"]
+
+    def get_streams(self, imdb_id, media_type="movie", **kwargs):
+        if imdb_id == "tt1375666":
+            return [{"name": "Default 1080p", "title": "Inception", "url": "https://example.test/inception.mp4"}]
+        return []
+'''
+        (p_dir / "regional_test.py").write_text(regional_code, encoding="utf-8")
+        (p_dir / "default_test.py").write_text(default_code, encoding="utf-8")
+        custom_plugins.load_all_custom_scrapers(force_reload=True)
+
+        ok, count, _msg = custom_plugins.test_custom_scraper("custom.regional_test")
+        self.assertTrue(ok)
+        self.assertEqual(count, 1)
+
+        ok2, count2, _msg2 = custom_plugins.test_custom_scraper("custom.default_test")
+        self.assertTrue(ok2)
+        self.assertEqual(count2, 1)
+
 
 
 
