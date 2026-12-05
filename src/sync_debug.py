@@ -19,7 +19,7 @@
 subtitle load, the video frame rate, each subtitle file's frame rate and
 timeline, and periodic A/V and subtitle sync samples.
 
-On by default; set POPCORNBOX_SYNC_DEBUG=0 to silence it. Times are seconds
+Off by default; set POPCORNBOX_SYNC_DEBUG=1 to turn it on. Times are seconds
 since the playback request (the Watch click)."""
 
 import os
@@ -40,7 +40,7 @@ _KNOWN_FPS = (23.976, 24.0, 25.0, 29.97, 30.0, 50.0, 59.94, 60.0)
 def enabled():
     if "unittest" in sys.modules or "pytest" in sys.modules:
         return False
-    return os.environ.get("POPCORNBOX_SYNC_DEBUG", "1") != "0"
+    return os.environ.get("POPCORNBOX_SYNC_DEBUG", "0") == "1"
 
 
 def mark_start(title=""):
