@@ -3146,7 +3146,12 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
     def _rating_page_url(self, source):
         url = self._rating_links_dict().get(source) or (getattr(self, "_cc_rating_links", None) or {}).get(source)
-        facts = getattr(self, "_hero_lookup_facts", None) or {}
+        facts = dict(getattr(self, "_hero_lookup_facts", None) or {})
+        if not url:
+            # Ids the loaded details already carry (a new title has no rating
+            # links yet, but its IMDb / TMDB pages exist).
+            for key, value in self._details_ids(getattr(self, "movie_details", None)).items():
+                facts.setdefault(key, value)
         if not url and source == "IMDb":
             # The lookup found the IMDb id (TMDB external ids) the details lacked.
             tt = str(facts.get("imdb_id") or "")
@@ -3212,9 +3217,24 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             facts["imdb_rating"] = ratings["imdb_rating"]  # the page's own rating wins
         if ratings.get("tmdb_rating"):
             facts["tmdb_rating"] = ratings["tmdb_rating"]
-        if str(details.get("tmdb_id") or "").isdigit():
-            facts.setdefault("tmdb_id", str(details["tmdb_id"]))
+        for key, value in self._details_ids(details).items():
+            facts.setdefault(key, value)  # links even before the title has a rating
         return item, facts
+
+    @staticmethod
+    def _details_ids(details):
+        """{"imdb_id", "tmdb_id", "tmdb_type"} the loaded details carry."""
+        details = details if isinstance(details, dict) else {}
+        ids = {}
+        tt = next((str(i).split(":")[0] for i in (details.get("imdb_id"), *(details.get("alias_ids") or []))
+                   if i and str(i).startswith("tt")), "")
+        if tt:
+            ids["imdb_id"] = tt
+        if str(details.get("tmdb_id") or "").isdigit():
+            ids["tmdb_id"] = str(details["tmdb_id"])
+            if details.get("tmdb_type") in ("movie", "tv"):
+                ids["tmdb_type"] = details["tmdb_type"]
+        return ids
 
     def _hero_lookup_ref(self, item):
         """(tmdb id, IMDb id) the fact lookup can go by, or None when there is

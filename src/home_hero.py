@@ -133,6 +133,8 @@ def hero_meta(item, facts=None):
     imdb = rating_text(facts.get("imdb_rating"))
     if imdb:
         ratings.append(("IMDb", imdb))
+    elif str(facts.get("imdb_id") or "").startswith("tt"):
+        ratings.append(("IMDb", ""))  # no score yet (a new title): still a link to its IMDb page
     # The looked-up TMDB score wins; a card's own rating may be IMDb's, so it
     # stands for TMDB only when no IMDb rating is shown.
     tmdb = rating_text(facts.get("tmdb_rating"))
@@ -140,9 +142,9 @@ def hero_meta(item, facts=None):
         tmdb = rating_text(item.get("rating") or item.get("vote_average"))
     if tmdb:
         ratings.append(("TMDB", tmdb))
-    elif imdb and str(facts.get("tmdb_id") or "").isdigit():
+    elif str(facts.get("tmdb_id") or "").isdigit():
         ratings.append(("TMDB", ""))  # no score yet: still a link to the TMDB page
-    rating_source, rating_value = ratings[0] if ratings else ("", "")
+    rating_source, rating_value = next(((s, v) for s, v in ratings if v), ("", ""))
     language = str(facts.get("language") or item.get("original_language") or "").strip().upper()
     return {
         "line1": line1,
