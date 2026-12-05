@@ -1405,3 +1405,57 @@ def stream_has_adult_markers(stream):
         isinstance(t, str) and _STREAM_ADULT_MARKERS_RE.search(t.replace(".", " ").replace("_", " ").replace("-", " "))
         for t in texts
     )
+
+
+# --- Release language vs. the film's original language ------------------------
+
+# Full language words in release names, as ISO 639-1 codes. Three-letter
+# abbreviations ("mal", "tam") are left out: they clash with title words.
+_RELEASE_LANGUAGE_WORDS = {
+    "korean": "ko", "japanese": "ja", "chinese": "zh", "mandarin": "zh", "cantonese": "zh",
+    "thai": "th", "indonesian": "id", "vietnamese": "vi", "filipino": "tl", "tagalog": "tl",
+    "tamil": "ta", "telugu": "te", "malayalam": "ml", "kannada": "kn", "bengali": "bn",
+    "marathi": "mr", "punjabi": "pa", "gujarati": "gu", "hindi": "hi", "urdu": "ur",
+    "english": "en", "french": "fr", "spanish": "es", "german": "de", "italian": "it",
+    "portuguese": "pt", "russian": "ru", "turkish": "tr", "arabic": "ar", "persian": "fa",
+    "polish": "pl", "dutch": "nl", "swedish": "sv", "danish": "da", "norwegian": "no",
+    "finnish": "fi", "greek": "el", "hebrew": "he", "czech": "cs", "hungarian": "hu",
+    "romanian": "ro", "ukrainian": "uk",
+}
+# Indian languages dub each other routinely, often without saying "dubbed".
+_INDIAN_LANGUAGES = {"hi", "ta", "te", "ml", "kn", "bn", "mr", "pa", "gu", "ur"}
+# Tags that are as often a dub as the original: never proof of another film.
+_DUB_PRONE_LANGUAGES = {"en", "hi"}
+_RE_DUB_OR_SUB_MARKER = re.compile(
+    r"\b(?:dub|dubs|dubbed|dual|multi|audios?|sub|subs|subbed|esubs?|subtitles?|vostfr)\b", re.IGNORECASE)
+
+
+def stream_language_mismatch(stream, original_language):
+    """The language a movie stream's release name tags when it shows another
+    film than the one asked for, else "".
+
+    A release tagged with a language the film was not made in, and not a
+    dub, is a same-name film from elsewhere: "Oh.My.Ghost.2022.KOREAN" is not
+    the 2022 Tamil "Oh My Ghost". Kept: names that also tag the film's own
+    language, dub / dual / multi-audio / subtitle releases, English and Hindi
+    tags (often unmarked dubs), and one Indian language for another.
+    """
+    orig = str(original_language or "").strip().lower()[:2]
+    if not isinstance(stream, dict) or not orig or stream.get("own_page"):
+        return ""
+    files, labels = stream_names(stream)
+    for text in files + labels:
+        name = re.sub(r"[._]+", " ", html.unescape(str(text)))
+        if _RE_DUB_OR_SUB_MARKER.search(name):
+            continue
+        tagged = {_RELEASE_LANGUAGE_WORDS[w] for w in re.findall(r"[a-z]+", name.lower())
+                  if w in _RELEASE_LANGUAGE_WORDS}
+        if not tagged or orig in tagged:
+            continue
+        for lang in sorted(tagged):
+            if lang in _DUB_PRONE_LANGUAGES:
+                continue
+            if lang in _INDIAN_LANGUAGES and orig in _INDIAN_LANGUAGES:
+                continue
+            return lang
+    return ""

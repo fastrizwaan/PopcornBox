@@ -128,17 +128,21 @@ def hero_meta(item, facts=None):
     length = facts.get("seasons") if media in ("series", "tv", "tvshow", "anime") else facts.get("runtime")
     line1 = [p for p in (kind, genres[0] if genres else "", length or facts.get("runtime"), year) if p]
 
-    rating_source, rating_value = "", ""
+    # IMDb and TMDB side by side: TMDB always goes with IMDb when it has a score.
+    ratings = []
     imdb = rating_text(facts.get("imdb_rating"))
     if imdb:
-        rating_source, rating_value = "IMDb", imdb
-    else:
-        try:
-            tmdb = float(item.get("rating") or item.get("vote_average") or 0)
-        except (TypeError, ValueError):
-            tmdb = 0.0
-        if tmdb > 0:
-            rating_source, rating_value = "TMDB", f"{tmdb:.1f}"
+        ratings.append(("IMDb", imdb))
+    # The looked-up TMDB score wins; a card's own rating may be IMDb's, so it
+    # stands for TMDB only when no IMDb rating is shown.
+    tmdb = rating_text(facts.get("tmdb_rating"))
+    if not tmdb and not imdb:
+        tmdb = rating_text(item.get("rating") or item.get("vote_average"))
+    if tmdb:
+        ratings.append(("TMDB", tmdb))
+    elif imdb and str(facts.get("tmdb_id") or "").isdigit():
+        ratings.append(("TMDB", ""))  # no score yet: still a link to the TMDB page
+    rating_source, rating_value = ratings[0] if ratings else ("", "")
     language = str(facts.get("language") or item.get("original_language") or "").strip().upper()
     return {
         "line1": line1,
@@ -146,6 +150,7 @@ def hero_meta(item, facts=None):
         "status": str(facts.get("status") or "").strip().upper(),
         "rating_source": rating_source,
         "rating_value": rating_value,
+        "ratings": ratings,
         "language": language if 0 < len(language) <= 3 else "",
     }
 
@@ -214,16 +219,19 @@ class HeroFacts(Gtk.Box):
                 lbl.add_css_class("home-hero-cert-text")
                 badge.append(lbl)
             pieces.append(badge)
-        if meta["rating_value"]:
+        for rating_source, rating_value in meta["ratings"]:
+            url = self._rating_url(rating_source) if callable(self._rating_url) else None
+            if not rating_value and not (url and callable(self._open_url)):
+                continue  # a bare "TMDB" is only worth showing as a link
             rating = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
-            src = Gtk.Label(label=meta["rating_source"])
+            src = Gtk.Label(label=rating_source)
             src.add_css_class("home-hero-rating-src")
-            src.add_css_class("imdb" if meta["rating_source"] == "IMDb" else "tmdb")
-            val = Gtk.Label(label=meta["rating_value"])
-            val.add_css_class("home-hero-rating-value")
+            src.add_css_class("imdb" if rating_source == "IMDb" else "tmdb")
             rating.append(src)
-            rating.append(val)
-            url = self._rating_url(meta["rating_source"]) if callable(self._rating_url) else None
+            if rating_value:
+                val = Gtk.Label(label=rating_value)
+                val.add_css_class("home-hero-rating-value")
+                rating.append(val)
             if url and callable(self._open_url):
                 link = Gtk.Button(child=rating, valign=Gtk.Align.CENTER)
                 link.add_css_class("flat")
