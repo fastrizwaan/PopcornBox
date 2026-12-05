@@ -70,6 +70,22 @@
   </requires>
 
   <releases>
+    <release version="3.2" date="2026-12-06">
+      <description translate="no">
+        <ul>
+          <li>TMDB links and ids now keep TMDB's own movie or TV kind, and TMDB shows next to IMDb wherever titles are shown, also for titles without ratings yet</li>
+          <li>Streams tagged with another language than the film's are filtered out</li>
+          <li>Custom plugin catalogs show clean titles, read IMDb ids from post pages and find reused posts again</li>
+          <li>Custom plugins can report their cards' IMDb/TMDB ids themselves (get_item_ids)</li>
+          <li>HLS streams that need their access token on every playlist play through the proxy</li>
+          <li>Streams with many audio tracks open in seconds instead of close to a minute, with every language still selectable</li>
+          <li>Subtitle timing stays synced on playback and seeking, with shortcuts to step to the previous or next cue</li>
+          <li>Window resizes to the video's aspect ratio; Auto Card Size and a landscape Live TV and Radio option in Appearance</li>
+          <li>Backups include custom Python plugins; per-plugin test items and FFmpeg 8 HLS flags for downloads</li>
+          <li>Updated the application version to 3.2</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.1" date="2026-12-04">
       <description translate="no">
         <ul>
