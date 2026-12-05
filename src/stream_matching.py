@@ -87,11 +87,68 @@ def _strip_trailing_tags(text):
         return text
 
 
-def clean_media_title(raw_title):
+# Words that only describe a release (language, source, quality, packaging).
+# A run of them at the end of a catalog title is not part of the title:
+# "Single Papa (Season 01) Hindi NF WEBSeries", "Panchayat S04 Complete AMZN".
+_RELEASE_TAIL_WORDS = {
+    "hindi", "tamil", "telugu", "malayalam", "kannada", "bengali", "marathi", "punjabi", "gujarati",
+    "urdu", "english", "korean", "japanese", "chinese", "eng", "hin", "tam", "tel", "kor", "jap",
+    "dual", "multi", "audio", "audios", "dub", "dubbed", "org", "original", "esub", "esubs", "msub",
+    "msubs", "sub", "subs", "subbed", "nf", "netflix", "amzn", "amazon", "zee5", "hs", "dsnp",
+    "hotstar", "jc", "jiocinema", "jiohotstar", "sonyliv", "mx", "altbalaji", "ullu", "voot",
+    "web", "dl", "webdl", "webrip", "hdrip", "bluray", "brrip", "bdrip", "dvdrip", "hdtv", "hdts",
+    "hdtc", "hdcam", "camrip", "cam", "predvd", "webseries", "series", "complete",
+    "episodes", "episode", "added", "hq", "uncut", "unrated", "proper", "repack", "4k", "uhd",
+    "2160p", "1080p", "720p", "480p", "360p", "x264", "x265", "h264", "h265", "hevc", "10bit",
+    "aac", "ddp", "dd", "atmos", "download", "and", "with",
+}
+_SEASON_TAIL_WORDS = {"season", "seasons", "s", "ep", "eps", "vol", "volume", "part", "chapter"}
+
+
+def _release_tail_start(text, series=False):
+    """Index where a trailing run of release words begins (see
+    _RELEASE_TAIL_WORDS), or None. Season markers ("Season 01", "S04") only
+    count for series: "Open Season 2" is a film's title. The run must hold
+    at least one release word, so a bare number or year is never cut."""
+    tokens = list(re.finditer(r"[^\W_]+", text))
+    start = None
+    strong = False
+    for i in range(len(tokens) - 1, 0, -1):
+        word = tokens[i].group(0).lower()
+        if word in _RELEASE_TAIL_WORDS or re.fullmatch(r"\d{3,4}p|\d+(?:gb|mb)|ddp?\d*|h26[45]", word):
+            strong = True
+        elif re.fullmatch(r"(?:19|20)\d{2}", word):
+            pass
+        elif series and (word in _SEASON_TAIL_WORDS or re.fullmatch(r"s\d{1,2}(?:e\d{1,3})?|e\d{1,3}|\d{1,2}", word)):
+            pass
+        else:
+            break
+        start = tokens[i].start()
+    if start is None or not strong:
+        return None
+    # Take an opening bracket or separator that led into the run with it.
+    while start > 0 and text[start - 1] in " ([{-–—|:._,+":
+        start -= 1
+    return start if start > 0 else None
+
+
+def clean_media_title(raw_title, media_type=None):
     """Extract a clean display title and optional 4-digit release year from a catalog title."""
     text = str(raw_title or "").strip()
     if not text:
         return "", None
+    text = re.sub(r"^\s*download\s+", "", text, flags=re.IGNORECASE) or text
+    # "| Full Movie", "Full Series": release phrases, not title words.
+    text = re.sub(r"[\s|:–—-]*\bfull\s+(?:movie|series|web\s*series)\b", " ", text,
+                  flags=re.IGNORECASE).strip() or text
+    series = str(media_type or "").lower() in ("series", "tv", "anime", "show")
+    tail_year = None
+    cut = _release_tail_start(text, series)
+    if cut:
+        # A year in the cut run is still the release year.
+        tail_years = re.findall(r"(?<!\d)((?:19|20)\d{2})(?!\d)", text[cut:])
+        tail_year = tail_years[0] if tail_years else None
+        text = text[:cut].rstrip(" ([{-–—|:._,+")
     # Drop leading tags first; a tag left in place would be cut in half by the
     # edge stripping below ("[18+] Title (2023) …" became "18+] Title").
     untagged = _LEADING_TAGS_RE.sub("", text).strip()
@@ -131,7 +188,19 @@ def clean_media_title(raw_title):
         clean_name,
         flags=re.IGNORECASE,
     ).rstrip(" .-_([").lstrip(" .-_")
-    return (clean_name or text), extracted_year
+    if series:
+        # "Stranger Things – Season 5", "The Family Man Season 3": the season
+        # is the show's, not its title.
+        clean_name = re.sub(r"\s*(?:[-–—:|]\s*)?\(?\s*(?:season|s)\s*\d{1,2}\s*\)?\s*$", "", clean_name,
+                            flags=re.IGNORECASE).strip() or clean_name
+    year = extracted_year or tail_year
+    if series and year:
+        # Next to "Season 3" the year is that season's, not the show's
+        # (The Family Man started in 2019): TMDb's year check would fail.
+        seasons = [int(n) for n in re.findall(r"\b(?:season\s*|s)(\d{1,2})\b", str(raw_title), re.IGNORECASE)]
+        if seasons and max(seasons) > 1:
+            year = None
+    return (clean_name or text), year
 
 
 def find_matching_file_index(files, season=None, episode=None, title=None, strict=False):

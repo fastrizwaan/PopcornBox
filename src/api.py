@@ -3765,6 +3765,40 @@ def _route_owner_addon_meta(route_id, media_type="movie"):
     return None
 
 
+def _verified_route_imdb(route_id, title=None, media_type="movie"):
+    """The IMDb id a custom plugin card's post page links to, when TMDB's
+    title for it agrees with the card's: a reused post (the saved link now
+    holds another title) must not relabel the card. None otherwise."""
+    from . import custom_plugins
+    try:
+        tt = custom_plugins.route_page_imdb_id(route_id)
+    except Exception:
+        tt = None
+    if not tt:
+        return None
+    want = clean_media_title(title or "", media_type)[0] if title else ""
+    if not want:
+        return tt
+    try:
+        tmdb_id, kind = tmdb_helper.resolve_tmdb_ref(tt, media_type)
+        api_key = tmdb_helper.get_tmdb_api_key()
+        data = _get_cached_request(f"https://api.themoviedb.org/3/{kind}/{tmdb_id}?api_key={api_key}",
+                                   max_age_hours=METADATA_CACHE_HOURS, timeout=5.0) if tmdb_id and api_key else None
+    except Exception:
+        data = None
+    if not isinstance(data, dict):
+        return tt  # TMDB does not know it yet: the page's own link stands
+    names = [data.get(k) for k in ("title", "name", "original_title", "original_name") if data.get(k)]
+
+    def key(value):
+        return " ".join(re.findall(r"[^\W_]+", str(value or "").casefold()))
+
+    if any(key(n) == key(want) or tmdb_helper.is_similar_title(want, n) for n in names):
+        return tt
+    print(f"[METADATA] route page links {tt} ({names[:1]}), not {want!r}: ignored")
+    return None
+
+
 def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True, poster=None, prefer_tmdb=False, expected_year=None):
     if isinstance(imdb_id, list):
         if not imdb_id: return {}
@@ -3797,7 +3831,7 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
         ):
             media_type = "series"
 
-        clean_name, extracted_year = clean_media_title(raw_catalog_title)
+        clean_name, extracted_year = clean_media_title(raw_catalog_title, media_type)
         # The addon that issued this id (CNCVerse "cnc:") knows the title's
         # year and episodes. Its year beats one in the release name, which is
         # often the dub's ("Lovely Runner (2025) ... Hindi" is the 2024 show):
@@ -3819,6 +3853,13 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             # A fallback entry (no TMDB match) saved under an older, badly
             # cleaned title; rebuild it so TMDB is retried with the clean one.
             cached_route_meta = None
+        page_imdb = None
+        if not (cached_route_meta and str(cached_route_meta.get("imdb_id") or "").startswith("tt")):
+            # The post page names the title's IMDb id: metadata by that id
+            # beats a title search (and fixes a cached title-only guess).
+            page_imdb = _verified_route_imdb(route_id, clean_name or raw_catalog_title, media_type)
+            if page_imdb:
+                cached_route_meta = None
         if cached_route_meta and is_valid_meta(cached_route_meta):
             if poster and not database.is_scraper_image_url(poster):
                 cached_route_meta["medium_cover_image"] = poster
@@ -3833,6 +3874,26 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             title_candidates.append(raw_catalog_title)
 
         clean_poster = None if database.is_scraper_image_url(poster) else poster
+        if page_imdb:
+            try:
+                imdb_meta = tmdb_helper.fetch_tmdb_standalone_metadata(
+                    page_imdb, media_type=media_type, title=release_title, poster=clean_poster)
+            except Exception as e:
+                print(f"[TMDB] Custom plugin IMDb resolution failed for {page_imdb!r}: {e}")
+                imdb_meta = None
+            if imdb_meta and is_valid_meta(imdb_meta):
+                # TMDB's own movie / tv kind: the card's may be a guess.
+                imdb_meta["type"] = imdb_meta.get("type") or media_type
+                imdb_meta["imdb_id"] = page_imdb
+                imdb_meta["id"] = route_id
+                imdb_meta["custom_plugin_route_id"] = route_id
+                imdb_meta["is_custom_plugin"] = True
+                imdb_meta["alias_ids"] = list(dict.fromkeys([*(imdb_meta.get("alias_ids") or []), page_imdb]))
+                if raw_catalog_title:
+                    imdb_meta["catalog_title"] = raw_catalog_title
+                    imdb_meta["original_title"] = raw_catalog_title
+                return _save_and_return_meta(imdb_meta, route_id, imdb_meta["type"], title=release_title,
+                                             poster=poster, expected_year=imdb_meta.get("year") or year_text)
         for search_title in title_candidates:
             if not search_title:
                 continue
@@ -3874,7 +3935,7 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             owner_genres = [g for g in (owner_meta.get("genres") or owner_meta.get("genre") or []) if isinstance(g, str)]
             owner_res = {
                 "id": route_id,
-                "title": clean_media_title(owner_meta.get("name") or "")[0] or fallback_title,
+                "title": clean_media_title(owner_meta.get("name") or "", media_type)[0] or fallback_title,
                 "year": str(year_text or ""),
                 "medium_cover_image": owner_poster,
                 "poster": owner_poster,
@@ -5394,10 +5455,33 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
             ) or []
             # The card is this plugin's own, but still drop streams that name
             # a different title outright.
+            raw_count = len(c_streams)
             c_streams = [
                 stream for stream in c_streams
                 if strict_stream_title_mismatch(stream, catalog_title_for_lookup) != MATCH_MISMATCH
             ]
+            if catalog_by_own_route and raw_count and not c_streams and catalog_title_for_lookup:
+                # Every file on the saved post is another title: the site
+                # reused the post. Find where this title lives now and ask again.
+                try:
+                    moved_route = custom_plugins.find_route_by_title(
+                        str(getattr(catalog_scraper, "id", "")), catalog_title_for_lookup, media_type,
+                        year=catalog_year_for_lookup, exclude_id=catalog_lookup_id,
+                    )
+                except Exception as e:
+                    print(f"[STREAM DEBUG] catalog plugin title re-lookup failed: {e}")
+                    moved_route = None
+                if moved_route:
+                    print(f"[STREAM DEBUG] saved post {str(catalog_lookup_id)[:100]!r} now holds another title; "
+                          f"retrying {catalog_title_for_lookup!r} at {moved_route[:100]!r}")
+                    c_streams = [
+                        stream for stream in (custom_plugins.execute_custom_scraper(
+                            catalog_scraper, imdb_id=moved_route, media_type=media_type, season=season,
+                            episode=episode, title=catalog_title_for_lookup, year=catalog_year_for_lookup,
+                            tmdb_id=catalog_tmdb_for_lookup, timeout=12.0,
+                        ) or [])
+                        if strict_stream_title_mismatch(stream, catalog_title_for_lookup) != MATCH_MISMATCH
+                    ]
             if catalog_by_own_route:
                 # Found on the plugin's own page for this card, not by a title
                 # search, so the title checks keep links that do not name the
@@ -5416,9 +5500,16 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
             route_tmdb_id = known_tmdb_id
             resolved_route_imdb = None
             try:
-                if not route_tmdb_id and title:
+                # The post page's own IMDb link beats a TMDB title search.
+                resolved_route_imdb = _verified_route_imdb(target_custom_route, title, media_type)
+                if resolved_route_imdb and not route_tmdb_id:
+                    route_tmdb_id = tmdb_helper.resolve_tmdb_id_for_kind(resolved_route_imdb, media_type)
+            except Exception as e:
+                print(f"[STREAM DEBUG] custom route page IMDb lookup failed: {e}")
+            try:
+                if not resolved_route_imdb and not route_tmdb_id and title:
                     route_tmdb_id = tmdb_helper.resolve_to_tmdb_id(None, media_type, title, year=expected_year)
-                if route_tmdb_id:
+                if route_tmdb_id and not resolved_route_imdb:
                     is_tv_route = str(media_type or "").lower() in ("series", "tv", "show", "anime")
                     for _attempt in range(2):  # the TMDB lookup has a short timeout; retry once
                         resolved_route_imdb = tmdb_helper._tmdb_id_to_imdb(route_tmdb_id, "tv" if is_tv_route else "movie")

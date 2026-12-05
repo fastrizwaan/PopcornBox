@@ -1297,6 +1297,86 @@ def get_catalogs(media_type: str = "all") -> list[dict]:
     return catalogs
 
 
+_ROUTE_PAGE_IMDB = {}
+_ROUTE_PAGE_IMDB_LOCK = threading.Lock()
+
+
+def route_page_imdb_id(route_id, timeout: float = 8.0):
+    """The IMDb id a plugin card's post page links to, or None.
+
+    Sites such as HDHub4u link the film's IMDb page from each post
+    ("imdb.com/title/tt42481138"). Only a page that links exactly one IMDb
+    title counts; pages linking several (lists, "you may also like") say
+    nothing. One fetch per route per run.
+    """
+    route = str(route_id or "").strip()
+    url = route.split(":", 1)[1].strip() if ":" in route and not route.startswith("http") else route
+    if not url.startswith(("http://", "https://")):
+        return None
+    from . import database
+    if database._is_testing():
+        return None  # no page fetches from unit tests
+    with _ROUTE_PAGE_IMDB_LOCK:
+        if url in _ROUTE_PAGE_IMDB:
+            return _ROUTE_PAGE_IMDB[url]
+    found = None
+    try:
+        import urllib.request
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                          "Chrome/124.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml",
+        })
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            page = resp.read(3_000_000).decode("utf-8", errors="ignore")
+        ids = set(re.findall(r"imdb\.com/title/(tt\d{7,9})", page))
+        found = ids.pop() if len(ids) == 1 else None
+    except Exception as e:
+        logger.debug(f"Route page IMDb lookup failed for {url[:100]}: {e}")
+        return None  # not remembered: a network error may pass
+    with _ROUTE_PAGE_IMDB_LOCK:
+        _ROUTE_PAGE_IMDB[url] = found
+    return found
+
+
+def find_route_by_title(plugin_id: str, title: str, media_type: str = "movie", year=None,
+                        exclude_id: str = None, timeout: float = 12.0):
+    """Another catalog item of ``plugin_id`` whose title is exactly ``title``
+    (and ``year`` when both are known), or None.
+
+    Sites reuse posts: a saved card's link can come to hold another title
+    ("Bombay Stories" saved on a post that now is "Friends Sex and Games").
+    The plugin's own search finds where the title lives now.
+    """
+    from .stream_matching import clean_media_title
+    want, want_year = clean_media_title(title, media_type)
+
+    def key(value):
+        return " ".join(re.findall(r"[^\W_]+", str(value or "").casefold()))
+
+    want_key = key(want)
+    want_year = str(year or want_year or "")[:4]
+    if not want_key:
+        return None
+    scraper = next((s for s in load_all_custom_scrapers() if str(s.id) == str(plugin_id)), None)
+    sections = [sec for sec in (getattr(scraper, "catalog_sections", None) or []) if isinstance(sec, dict)]
+    catalog_id = next((str(sec.get("id")) for sec in sections if sec.get("supports_search", True) and sec.get("id")), "")
+    if not scraper or not catalog_id:
+        return None
+    for item in fetch_catalog_items(plugin_id, catalog_id, query=want, timeout=timeout) or []:
+        item_id = str(item.get("id") or "")
+        if not item_id or item_id == str(exclude_id or ""):
+            continue
+        name, name_year = clean_media_title(item.get("catalog_title") or item.get("title"), item.get("type"))
+        if key(name) != want_key:
+            continue
+        item_year = str(item.get("year") or name_year or "")[:4]
+        if want_year and item_year and item_year != want_year:
+            continue
+        return item_id
+    return None
+
+
 def fetch_catalog_items(
     plugin_id: str,
     catalog_id: str,
@@ -1432,14 +1512,22 @@ def fetch_catalog_items(
         title = it.get("title")
         if not item_id or not title:
             continue
+        # Plugins hand over the site's post title ("Single Papa (Season 01)
+        # Hindi NF WEBSeries"); cards show the title alone, for every plugin.
+        item_type = it.get("type", "movie")
+        from .stream_matching import clean_media_title
+        clean_title, title_year = clean_media_title(title, item_type)
 
         formatted_items.append({
             "id": str(item_id),
-            "title": str(title),
-            "year": str(it.get("year", "")),
+            "title": clean_title or str(title),
+            "catalog_title": str(title),
+            **({"imdb_id": str(it.get("imdb_id") or it.get("imdb_code"))}
+               if re.fullmatch(r"tt\d{7,9}", str(it.get("imdb_id") or it.get("imdb_code") or "")) else {}),
+            "year": str(it.get("year") or title_year or ""),
             "medium_cover_image": it.get("medium_cover_image") or it.get("poster", ""),
             "background": it.get("background") or it.get("backdrop", ""),
-            "type": it.get("type", "movie"),
+            "type": item_type,
             "genres": it.get("genres", []),
             "rating": str(it.get("rating", "")),
             # Which plugin's catalog the card came from: its streams are asked
