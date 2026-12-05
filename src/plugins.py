@@ -654,7 +654,14 @@ def _normalize_manifest_resources(raw_resources):
 
 
 _RE_JS_INSPECT_INDICATOR = re.compile(
-    r"\b(?:getCatalog|getHome|getCatalogs|onSettings|manifest)\b|\.(?:catalog|getCatalog|getHome|onSettings|manifest)\b"
+    r"\b(?:getCatalog|getHome|getCatalogs|onSettings|manifest)\b|"
+    r"\.(?:catalog|getCatalog|getHome|onSettings|manifest|search)\b|"
+    r"\bsearch\s*:\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z0-9_$]+\s*=>)"
+)
+_RE_SEARCH_EXPORT = re.compile(
+    r"(?:exports\.search\s*=|global(?:This)?\.search\s*=|"
+    r"(?:^|[;\n])\s*(?:async\s+)?function\s+search\s*\(|"
+    r"\bsearch\s*:\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z0-9_$]+\s*=>))"
 )
 _RE_CATALOG_DEF = re.compile(
     r"(?:(?:async\s+)?function\s+(?P<fname>getCatalog|getHome)\s*\([^)]*\)|"
@@ -717,10 +724,18 @@ def _static_inspect_js(code):
             resources = found
             break
 
+    has_search = bool(_RE_SEARCH_EXPORT.search(text))
+    if not has_search:
+        exp_m = re.search(r"\bmodule\.exports\s*=\s*\{", text)
+        if exp_m:
+            exp_block = _extract_js_brace_block(text, exp_m.end() - 1, limit=2000)
+            if re.search(r"\bsearch\b", exp_block):
+                has_search = True
+
     return {
         "hasGetStreams": "getStreams" in text,
         "hasGetCatalog": has_catalog,
-        "hasSearch": bool(re.search(r"\bsearch\s*[:=(]", text)),
+        "hasSearch": has_search,
         "hasOnSettings": bool(_RE_ON_SETTINGS_DEF.search(text)),
         "isCatalogStub": bool(has_catalog and all_stubs),
         "isSearchStub": False,
@@ -868,7 +883,7 @@ def scraper_has_search(scraper):
         return False
 
     caps = scraper.get("capabilities")
-    if isinstance(caps, dict) and "hasSearch" in caps:
+    if isinstance(caps, dict) and "hasSearch" in caps and "exports" in caps:
         return bool(caps.get("hasSearch")) and not bool(caps.get("isSearchStub"))
     return bool(_static_inspect_js(code).get("hasSearch"))
 

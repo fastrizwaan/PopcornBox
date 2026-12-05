@@ -455,7 +455,12 @@ class PluginsMixin:
                             has_plugin_fields = True
                         continue
 
-                    val = current.get(f_key, field.get("default"))
+                    if f_key in current:
+                        val = current[f_key]
+                    elif "default" in field:
+                        val = field.get("default")
+                    else:
+                        val = field.get("defaultValue")
                     options = field.get("options") if isinstance(field.get("options"), list) else []
 
                     if options or f_type in ("select", "dropdown", "enum", "choice"):

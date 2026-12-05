@@ -337,6 +337,60 @@ class TestNuvioCatalogsRobustnessAndUI(unittest.TestCase):
             display_names = [it["display_name"] for it in fake_win._discover_catalog_items]
             self.assertIn("AllAnime (Nuvio)", display_names)
 
+    def test_plugin_settings_dialog_respects_default_value(self):
+        fields = [
+            {"type": "header", "label": "Language Preferences"},
+            {"type": "toggle", "key": "langHindi", "label": "Enable Hindi", "defaultValue": True},
+            {"type": "toggle", "key": "langTamil", "label": "Enable Tamil", "defaultValue": False},
+        ]
+        fake_win = MagicMock()
+        captured_dialogs = []
+
+        class _FakeDialog:
+            def __init__(self, **kwargs):
+                self.child = None
+                self._closed_cbs = []
+                captured_dialogs.append(self)
+
+            def set_child(self, w):
+                self.child = w
+
+            def connect(self, sig, cb):
+                if sig == "closed":
+                    self._closed_cbs.append(cb)
+
+            def present(self, parent):
+                pass
+
+            def close(self):
+                pass
+
+        with patch.object(plugins, "get_scraper_on_settings", return_value=fields), \
+             patch.object(plugins, "get_scraper_settings", return_value={}), \
+             patch("src.window_plugins.Adw.Dialog", side_effect=_FakeDialog), \
+             patch("src.window_plugins.GLib.idle_add", side_effect=lambda fn, *a: fn(*a)), \
+             patch("src.window_plugins.threading.Thread") as mock_thread:
+            PopcornBoxWindow._on_plugin_settings_clicked(fake_win, "repo:einthusan", "Einthusan")
+            worker_fn = mock_thread.call_args.kwargs["target"]
+            worker_fn()
+
+        toolbar = captured_dialogs[0].child
+        page = toolbar.get_content()
+        self.assertIsInstance(page, Adw.PreferencesPage)
+        # Walk widgets inside the PreferencesPage to verify SwitchRow states
+        switches = []
+        stack = [page]
+        while stack:
+            w = stack.pop()
+            if isinstance(w, Adw.SwitchRow):
+                switches.append((w.get_title(), w.get_active()))
+            child = w.get_first_child() if hasattr(w, "get_first_child") else None
+            while child is not None:
+                stack.append(child)
+                child = child.get_next_sibling()
+        self.assertIn(("Enable Hindi", True), switches)
+        self.assertIn(("Enable Tamil", False), switches)
+
 
 if __name__ == "__main__":
     unittest.main()

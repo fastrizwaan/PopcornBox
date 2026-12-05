@@ -76,7 +76,7 @@ def _stream_says_hls(stream, url):
         stream.get("stream_title"), stream.get("title"), stream.get("name"),
         stream.get("filename"), bh.get("filename"),
     ))
-    return bool(re.search(r"(?<![a-z])HLS(?![a-z])", text))
+    return bool(re.search(r"(?<![a-z])(?:HLS|M3U8)(?![a-z0-9])", text))
 
 
 class PlaybackMixin:
@@ -576,7 +576,7 @@ class PlaybackMixin:
             self._hls_total_duration = None
         if url and isinstance(url, str) and url.startswith(("http://", "https://")):
             url = sanitize_stream_url(url)
-        if url and isinstance(url, str) and any(d in url.lower() for d in ["vidfast.pro", "vidfast.vc", "vidsrc.", "embed"]):
+        if url and isinstance(url, str) and any(d in url.lower() for d in ["vidfast.pro", "vidfast.vc", "vidsrc.", "/embed/"]):
             self.hide_player_loading()
             if getattr(self, "stream_queue", None) and self.stream_queue_index < len(self.stream_queue) - 1:
                 self._try_next_stream_in_queue()

@@ -613,10 +613,13 @@ def is_opaque_identifier(s):
     if any(s_lower.startswith(p) for p in ("master.", "index.", "playlist.", "manifest.")):
         return True
     s_clean = s.rsplit(".", 1)[0]
-    # Short random ids ("D4fr3.mp4", "x7Kq2"): a few characters with no word
-    # separators name no film. Without this they counted as another title.
-    if len(s_clean) < 8 and not re.search(r"[\s._\-()\[\]]", s_clean) and re.search(r"[a-z]", s_clean) \
-            and re.search(r"[A-Z0-9]", s_clean):
+    # Short random ids ("D4fr3.mp4", "x7Kq2") and short CDN asset codes
+    # ("D0449.mp4", "V1234.mp4"): a few characters with no word separators name
+    # no film. Without this they counted as another title.
+    if len(s_clean) < 8 and not re.search(r"[\s._\-()\[\]]", s_clean) and (
+        (re.search(r"[a-z]", s_clean) and re.search(r"[A-Z0-9]", s_clean))
+        or re.fullmatch(r"[A-Z]{1,2}\d{3,}", s_clean)
+    ):
         return True
     # Hex hashes (MD5, SHA1, SHA256)
     if re.fullmatch(r"[0-9a-fA-F]{16,64}", s_clean):
@@ -1165,8 +1168,11 @@ def classify_movie_stream(stream, target_title, expected_year=None, strict=False
     verdict, from_file = title_match.judge_stream(files, labels, target_title, expected_year, providers)
     if verdict == title_match.OTHER:
         return MATCH_MISMATCH, from_file
+    # Nuvio plugins are invoked by TMDB ID; when a stream label omits the film
+    # title (verdict == UNKNOWN) without naming another film, keep it.
+    is_id_queried_nuvio = bool(stream.get("is_nuvio_plugin") and stream.get("plugin_scraper_tmdb_id"))
     if (strict and verdict != title_match.MATCH and not is_torrent_stream(stream)
-            and not stream.get("id_lookup")):
+            and not stream.get("id_lookup") and not is_id_queried_nuvio):
         return MATCH_MISMATCH, False
     return MATCH_UNKNOWN, False
 
@@ -1299,7 +1305,7 @@ def strict_stream_title_mismatch(stream, target_title):
     """
     if not isinstance(stream, dict) or not target_title or is_torrent_stream(stream):
         return MATCH_UNKNOWN
-    if stream.get("id_lookup"):
+    if stream.get("id_lookup") or (stream.get("is_nuvio_plugin") and stream.get("plugin_scraper_tmdb_id")):
         # Found by IMDb/TMDB ID: the ID proves the film, so a label without the
         # title (e.g. "Auto | Cinejoy") is not evidence of a different one.
         # match_stream_to_movie still rejects explicitly different titles/years.

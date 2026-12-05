@@ -381,6 +381,70 @@ class TestNuvioPlugins(unittest.TestCase):
             self.assertEqual(plugins.refresh_due_repositories(), 0)
         refresh.assert_not_called()
 
+    def test_einthusan_asset_filename_and_id_queried_nuvio_matching(self):
+        from src import stream_matching as sm
+        self.assertTrue(sm.is_opaque_identifier("D0449.mp4"))
+        self.assertFalse(sm.is_opaque_identifier("M3GAN.mkv"))
+
+        einthusan_stream = {
+            "name": "Einthusan | 480p | Hindi",
+            "title": "🎦 3 Idiots - (2009)\n💎 480p | 🗣️ Hindi\n🎞️ MP4",
+            "url": "https://cdn1.einthusan.io/etv/content/D0449.mp4?e=1796469365",
+            "addon_name": "Einthustan",
+            "is_nuvio_plugin": True,
+            "plugin_scraper_tmdb_id": "20453",
+        }
+        kept, rejected = sm.filter_movie_streams([einthusan_stream], "3 Idiots", "2009", strict=True)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(rejected, [])
+
+        dooflix_stream = {
+            "name": "DooFlix",
+            "title": "DooFlix - Server",
+            "url": "https://cdn.example.com/stream.m3u8",
+            "addon_name": "DooFlix",
+            "is_nuvio_plugin": True,
+            "plugin_scraper_tmdb_id": "603",
+        }
+        wrong_movie_stream = {
+            "name": "DooFlix",
+            "title": "Wrong Film (2018) 1080p",
+            "url": "https://cdn.example.com/wrong.m3u8",
+            "addon_name": "DooFlix",
+            "is_nuvio_plugin": True,
+            "plugin_scraper_tmdb_id": "603",
+        }
+        kept, rejected = sm.filter_movie_streams(
+            [dooflix_stream, wrong_movie_stream], "The Matrix", "1999", strict=True
+        )
+        self.assertEqual(kept, [dooflix_stream])
+        self.assertEqual(rejected, [wrong_movie_stream])
+        self.assertEqual(sm.strict_stream_title_mismatch(dooflix_stream, "Breaking Bad"), sm.MATCH_UNKNOWN)
+
+    def test_static_inspect_avoids_false_positive_search_on_graphql_vars(self):
+        scraper = {
+            "id": "repo:vidnest-anime",
+            "name": "VidnestAnime",
+            "code": (
+                "function mapAnime(title) {\n"
+                "  const q = `query ($search: String) { Media(search: $search) { id } }`;\n"
+                "  return { query: q, variables: { search: title } };\n"
+                "}\n"
+                "async function getStreams(tmdbId, mediaType) { return []; }\n"
+                "module.exports = { getStreams };\n"
+            ),
+            "capabilities": {"hasGetStreams": True, "hasSearch": True},
+        }
+        self.assertFalse(plugins.scraper_has_search(scraper))
+
+    def test_stream_says_hls_recognizes_m3u8_label(self):
+        from src.window_playback import _stream_says_hls
+        s = {
+            "url": "https://planetaryodyssey.xyz/movie/abc",
+            "title": "The Matrix (1999)\n1080p | M3U8 | Nova",
+        }
+        self.assertTrue(_stream_says_hls(s, s["url"]))
+
 
 if __name__ == "__main__":
     unittest.main()
