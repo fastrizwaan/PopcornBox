@@ -1637,9 +1637,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
     def update_sidebar_visibility(self):
         """Update visibility of the right sidebar / stream providers widget.
 
-        When there are really no stream addons or plugins installed (and no direct
-        playable streams), do not show the stream providers widget on the right of
-        movie details.
+        When no stream addon or plugin is installed or switched on (and the item
+        is not playable by itself), do not show the stream providers widget on
+        the right of movie details. See _can_play_streams.
         """
         if not hasattr(self, "sidebar_box"):
             return
@@ -1672,21 +1672,36 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         working_stream = database.get_working_stream(lookup_ids, self.selected_season, self.selected_episode) if lookup_ids else None
         cw_item = database.get_continue_watching_item(lookup_ids) if lookup_ids else None
         details = getattr(self, "movie_details", None) or {}
-        has_direct_playable = bool(
-            working_stream
-            or (cw_item and (cw_item.get("stream_url") or cw_item.get("magnet") or cw_item.get("stream_queue")))
-            or getattr(self, "torrents", None)
-            or (self.movie_stub.get("stream_url") or self.movie_stub.get("magnet"))
-            or (details.get("stream_url") or details.get("magnet"))
-        )
-
-        has_stream_addons = has_direct_playable or (
-            api.has_stream_addons(self.media_type, primary_id, only_working=False)
-            or api.has_stream_addons(self.media_type, None, only_working=False)
-        )
-
-        should_show = bool(has_stream_addons or has_direct_playable)
+        should_show = self._can_play_streams(primary_id, details, working_stream, cw_item)
         self.sidebar_box.set_visible(should_show)
+
+    @staticmethod
+    def _is_local_media(value):
+        """A downloaded file on this computer (plays without any stream source)."""
+        if isinstance(value, dict):
+            value = value.get("url") or value.get("stream_url") or value.get("file_path")
+        text = str(value or "")
+        return text.startswith(("/", "file://")) and not text.startswith("//")
+
+    def _can_play_streams(self, primary_id, details=None, working_stream=None, cw_item=None):
+        """Whether the stream panel and the Play button have anything to offer.
+
+        An enabled stream source (Stremio addon with streams on, Nuvio scraper,
+        custom plugin with its stream role on) is needed: with every source
+        switched off the page looks as it does with none installed. Cached
+        streams, a remembered working stream or a Continue Watching queue from
+        those sources do not count. The exceptions play without a source: the
+        item's own stream (a channel, a direct link) and a downloaded file.
+        """
+        from . import api
+        details = details or {}
+        if (self.movie_stub.get("stream_url") or self.movie_stub.get("magnet")
+                or details.get("stream_url") or details.get("magnet")):
+            return True
+        if self._is_local_media(working_stream) or self._is_local_media((cw_item or {}).get("stream_url")):
+            return True
+        return bool(api.has_stream_addons(self.media_type, primary_id, only_working=False)
+                    or api.has_stream_addons(self.media_type, None, only_working=False))
 
     def _open_streams_panel(self):
         """Switch the panel from the episode list to the picked episode's streams."""
@@ -2399,20 +2414,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         elif working_stream:
             has_progress = True
 
-        has_direct_playable = bool(
-            working_stream
-            or has_progress
-            or (self.movie_stub.get("stream_url") or self.movie_stub.get("magnet"))
-            or (details and (details.get("stream_url") or details.get("magnet")))
-            or getattr(self, "torrents", None)
-        )
-        has_stream_provider = has_direct_playable or (
-            api.has_stream_addons(self.media_type, primary_id, only_working=False)
-            or api.has_stream_addons(self.media_type, None, only_working=False)
-        )
-
-        if not has_stream_provider and not has_direct_playable:
+        if not self._can_play_streams(primary_id, details, working_stream, cw_item):
+            # Every stream source is off (or none is installed): no Play button.
             self.continue_btn.set_visible(False)
+            self._set_best_stream_visible(False)
             return
 
         sel_season = getattr(self, "selected_season", None)
