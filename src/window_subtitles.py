@@ -654,7 +654,7 @@ class SubtitlesMixin:
 
     # At most this many extra downloads per video while searching for a
     # subtitle that fits; the candidate list holds every release.
-    FIT_SEARCH_MAX_DOWNLOADS = 10
+    FIT_SEARCH_MAX_DOWNLOADS = 3
 
     def _start_fitting_subtitle_search(self, files, lang, duration):
         """No downloaded subtitle fits this video (another source is often
