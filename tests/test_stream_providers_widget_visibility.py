@@ -143,6 +143,34 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             page = MovieDetailsPage(movie_stub, on_back=lambda: None)
             self.assertTrue(page.sidebar_box.get_visible())
 
+    def test_sources_switched_off_hide_widget_and_play_despite_leftovers(self):
+        """Every stream source switched off looks like none installed: cached
+        streams, a remembered working stream and a Continue Watching queue from
+        those sources do not bring the panel or the Play button back. A
+        downloaded file still plays."""
+        from src.window import MovieDetailsPage
+
+        movie_stub = {"id": "tt0106179", "title": "Iron Man", "type": "movie"}
+        off_addon = dict(self.stream_addon, streams_enabled=False)
+        remembered = {"url": "https://cdn.example/old.m3u8", "name": "Torrentio 1080p"}
+        resume = {"id": "tt0106179", "position": 120.0, "stream_queue": [remembered]}
+        with patch("src.database.get_addons", return_value=list(self.catalog_addons) + [off_addon]), \
+             patch("src.plugins.is_plugins_enabled", return_value=True), \
+             patch("src.plugins.get_enabled_scrapers_for_type", return_value=[]), \
+             patch("src.custom_plugins.is_custom_plugins_enabled", return_value=True), \
+             patch("src.custom_plugins.get_enabled_scrapers_for_type", return_value=[]), \
+             patch("src.database.get_working_stream", return_value=remembered), \
+             patch("src.database.get_continue_watching_item", return_value=resume), \
+             patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+            page.torrents = [{"name": "Torrentio 1080p", "infoHash": "a" * 40}]  # cached cards
+            page.update_sidebar_visibility()
+            self.assertFalse(page.sidebar_box.get_visible())
+            self.assertFalse(page._can_play_streams("tt0106179", {}, remembered, resume))
+            # A downloaded file plays without any source.
+            self.assertTrue(page._can_play_streams("tt0106179", {}, {"url": "/home/u/Downloads/iron.mkv"}, resume))
+
     def test_handle_addons_changed_toggles_widget_visibility(self):
         """Installing an addon dynamically updates the widget visibility."""
         from src.window import MovieDetailsPage
