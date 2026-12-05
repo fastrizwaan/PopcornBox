@@ -186,12 +186,11 @@ def fetch_tmdb_logo(item):
             return _TMDB_LOGOS[key]
     url = ""
     try:
-        tmdb_id = tmdb_helper.resolve_to_tmdb_id(
+        tmdb_id, path = tmdb_helper.resolve_tmdb_ref(
             item_id, media_type=kind, title=item.get("title") or item.get("name"),
             year=item.get("year"))
         api_key = tmdb_helper.get_tmdb_api_key() if tmdb_id else None
         if tmdb_id and api_key:
-            path = "tv" if kind == "series" else "movie"
             data = tmdb_helper._get_cached_request(
                 f"https://api.themoviedb.org/3/{path}/{tmdb_id}/images"
                 f"?api_key={api_key}&include_image_language=en,null",

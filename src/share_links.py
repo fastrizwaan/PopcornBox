@@ -69,7 +69,10 @@ def tmdb_link(details, media_type=None):
     tmdb = _tmdb_id(details)
     if not tmdb:
         return None
-    kind = "tv" if _is_series(details, media_type) else "movie"
+    # TMDB's own kind wins: an IMDb id opened as a series may be a TMDB movie.
+    kind = str(details.get("tmdb_type") or "").lower()
+    if kind not in ("movie", "tv"):
+        kind = "tv" if _is_series(details, media_type) else "movie"
     return f"https://www.themoviedb.org/{kind}/{tmdb}"
 
 

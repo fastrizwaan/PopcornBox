@@ -464,7 +464,9 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             self.assertIn("R", shown)
             self.assertIn("IMDb", shown)
             self.assertIn("9.3", shown)
-            self.assertEqual(links(page.hero_facts), ["https://www.imdb.com/title/tt0111161/"])
+            # TMDB goes with IMDb: a known TMDB id links even without a TMDB score.
+            self.assertEqual(links(page.hero_facts), ["https://www.imdb.com/title/tt0111161/",
+                                                      "https://www.themoviedb.org/movie/278"])
             self.assertIsNone(page.meta_hbox.get_parent())
 
     def test_details_fact_lines_follow_fresher_details(self):

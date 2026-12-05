@@ -731,7 +731,7 @@ def execute_custom_scraper(
     if not tmdb_id and imdb_id:
         try:
             from . import tmdb_helper
-            resolved = tmdb_helper.resolve_to_tmdb_id(imdb_id, media_type, title, year=year)
+            resolved = tmdb_helper.resolve_tmdb_id_for_kind(imdb_id, media_type, title, year=year)
             if resolved:
                 tmdb_id = str(resolved).strip()
         except Exception:

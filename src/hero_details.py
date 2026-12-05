@@ -60,6 +60,14 @@ def pick_certification(data, c_type):
     return next(iter(by_country.values()), "")
 
 
+def _tmdb_vote(data):
+    try:
+        vote = float(data.get("vote_average") or 0)
+    except (TypeError, ValueError):
+        return ""
+    return f"{vote:.1f}" if vote > 0 else ""
+
+
 def parse_tmdb_details(data, c_type):
     """The banner's facts from a TMDB /movie or /tv response."""
     if not isinstance(data, dict):
@@ -75,6 +83,7 @@ def parse_tmdb_details(data, c_type):
         "status": str(data.get("status") or "").strip(),
         "imdb_id": (data.get("external_ids") or {}).get("imdb_id") or data.get("imdb_id") or "",
         "language": tmdb_original_language(data),
+        "tmdb_rating": _tmdb_vote(data),
     }
     if c_type == "tv" and data.get("number_of_seasons"):
         n = int(data["number_of_seasons"])
@@ -120,8 +129,9 @@ def fetch(item):
     if not tmdb_id and tt:
         imdb_id = tt
         try:
-            tmdb_id = tmdb_helper.resolve_to_tmdb_id(imdb_id, "series" if c_type == "tv" else "movie",
-                                                     item.get("title") or item.get("name"), year=item.get("year"))
+            # TMDB says whether the IMDb id is a movie or a series.
+            tmdb_id, c_type = tmdb_helper.resolve_tmdb_ref(imdb_id, "series" if c_type == "tv" else "movie",
+                                                           item.get("title") or item.get("name"), year=item.get("year"))
         except Exception:
             tmdb_id = None
     api_key = tmdb_helper.get_tmdb_api_key()
@@ -129,8 +139,12 @@ def fetch(item):
         url = (f"https://api.themoviedb.org/3/{c_type}/{tmdb_id}?api_key={api_key}"
                "&append_to_response=external_ids,release_dates,content_ratings")
         try:
-            facts.update(parse_tmdb_details(api._get_cached_request(url, max_age_hours=DETAILS_CACHE_HOURS,
-                                                                     timeout=5.0), c_type))
+            parsed = parse_tmdb_details(api._get_cached_request(url, max_age_hours=DETAILS_CACHE_HOURS,
+                                                                 timeout=5.0), c_type)
+            if parsed:
+                facts.update(parsed)
+                facts["tmdb_id"] = str(tmdb_id)
+                facts["tmdb_type"] = c_type
         except Exception:
             pass
     imdb_id = facts.get("imdb_id") or imdb_id

@@ -1935,10 +1935,16 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                     try:
                         from .tmdb_helper import fetch_credits_and_companies
                         c_id = details.get("id") or item_id
+                        c_media = self.media_type
                         if str(details.get("metadata_source", "")).lower() == "tmdb" and details.get("tmdb_id"):
                             c_id = f"tmdb:{details['tmdb_id']}"
+                            c_media = "series" if self._tmdb_kind(details) == "tv" else "movie"
+                        elif not str(c_id).startswith("tt"):
+                            # Provider ids (bollyflix:...) resolve best through their IMDb alias.
+                            c_id = next((str(i) for i in (details.get("imdb_id"), *(self.movie_stub.get("alias_ids") or []))
+                                         if i and str(i).startswith("tt")), c_id)
                         c_title = details.get("title") or self.movie_stub.get("title")
-                        cc = fetch_credits_and_companies(c_id, self.media_type, title=c_title)
+                        cc = fetch_credits_and_companies(c_id, c_media, title=c_title)
                         if self._destroyed or _is_event_set(getattr(self, 'page_abort_event', None)):
                             return
                         cc = cc or {}
@@ -2624,7 +2630,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         raw_rating = details.get("imdbRating") or details.get("rating") or details.get("vote_average") or ""
         imdb_rating = None if rating_source == "TMDB" else raw_rating
         tmdb_rating = details.get("tmdb_rating") or (raw_rating if rating_source == "TMDB" else None)
-        tmdb_kind = "tv" if self.media_type in ("series", "anime", "tv") else "movie"
+        tmdb_kind = self._tmdb_kind(details)
         self._set_rating_badge(self.imdb_btn, self.imdb_value_label, imdb_rating,
                                f"https://www.imdb.com/title/{imdb_id}/" if imdb_id else None, "_imdb_btn_hid")
         self._set_rating_badge(self.tmdb_btn, self.tmdb_value_label, tmdb_rating,
@@ -3128,13 +3134,30 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             self._rating_links = {}
         return self._rating_links
 
+    def _tmdb_kind(self, details=None):
+        """'movie' or 'tv' for TMDB links: TMDB's own kind when known (an IMDb
+        id opened as a series may be a TMDB movie), else the page's type."""
+        details = details or {}
+        kind = str(details.get("tmdb_type") or "").lower()
+        if kind in ("movie", "tv"):
+            return kind
+        media = details.get("type") or self.media_type
+        return "tv" if media in ("series", "anime", "tv") else "movie"
+
     def _rating_page_url(self, source):
         url = self._rating_links_dict().get(source) or (getattr(self, "_cc_rating_links", None) or {}).get(source)
+        facts = getattr(self, "_hero_lookup_facts", None) or {}
         if not url and source == "IMDb":
             # The lookup found the IMDb id (TMDB external ids) the details lacked.
-            tt = str((getattr(self, "_hero_lookup_facts", None) or {}).get("imdb_id") or "")
+            tt = str(facts.get("imdb_id") or "")
             if tt.startswith("tt"):
                 url = f"https://www.imdb.com/title/{tt.split(':')[0]}/"
+        if not url and source == "TMDB":
+            # The lookup resolved the TMDB title (and its kind) from the IMDb id.
+            tmdb_id = str(facts.get("tmdb_id") or "")
+            if tmdb_id.isdigit():
+                kind = facts.get("tmdb_type") if facts.get("tmdb_type") in ("movie", "tv") else self._tmdb_kind()
+                url = f"https://www.themoviedb.org/{kind}/{tmdb_id}"
         return url
 
     def _facts_item(self, details):
@@ -3187,6 +3210,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         facts.update(getattr(self, "_hero_lookup_facts", None) or {})
         if ratings.get("imdb_rating"):
             facts["imdb_rating"] = ratings["imdb_rating"]  # the page's own rating wins
+        if ratings.get("tmdb_rating"):
+            facts["tmdb_rating"] = ratings["tmdb_rating"]
+        if str(details.get("tmdb_id") or "").isdigit():
+            facts.setdefault("tmdb_id", str(details["tmdb_id"]))
         return item, facts
 
     def _hero_lookup_ref(self, item):
@@ -3229,7 +3256,15 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         or ref != self._hero_lookup_key or not facts):
                     return False  # gone, filtered, or a newer lookup is on its way
                 self._hero_lookup_facts = dict(facts)
-                self._refresh_hero_facts(getattr(self, "movie_details", None) or {})
+                details = getattr(self, "movie_details", None) or {}
+                tmdb_id = str(facts.get("tmdb_id") or "")
+                if details and tmdb_id.isdigit() and not str(details.get("tmdb_id") or "").strip():
+                    # Resolved from the IMDb id: the share menu gains its TMDB link.
+                    details["tmdb_id"] = tmdb_id
+                    if facts.get("tmdb_type") in ("movie", "tv"):
+                        details["tmdb_type"] = facts["tmdb_type"]
+                    self._update_share_menu(details)
+                self._refresh_hero_facts(details)
                 return False
             GLib.idle_add(apply)
 
@@ -3249,14 +3284,22 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             if tt_id:
                 self._rating_links_dict()["IMDb"] = f"https://www.imdb.com/title/{tt_id.split(':')[0]}/"
                 self._cc_rating_links["IMDb"] = self._rating_links_dict()["IMDb"]
-        if cc.get("tmdb_rating") and cc.get("tmdb_id"):
-            kind = "tv" if self.media_type in ("series", "anime", "tv") else "movie"
-            self._set_rating_badge(self.tmdb_btn, self.tmdb_value_label, cc["tmdb_rating"],
-                                   f"https://www.themoviedb.org/{kind}/{cc['tmdb_id']}", "_tmdb_btn_hid")
-            details["tmdb_rating"] = cc["tmdb_rating"]
-            details.setdefault("tmdb_id", cc["tmdb_id"])
-            self._rating_links_dict()["TMDB"] = f"https://www.themoviedb.org/{kind}/{cc['tmdb_id']}"
-            self._cc_rating_links["TMDB"] = self._rating_links_dict()["TMDB"]
+        if cc.get("tmdb_id"):
+            # TMDB goes with IMDb everywhere: the link (and the share menu's
+            # Copy TMDB) needs only the id, which the credits lookup resolved
+            # from the IMDb id, with TMDB's own movie / tv kind.
+            kind = cc.get("tmdb_type") if cc.get("tmdb_type") in ("movie", "tv") else self._tmdb_kind(details)
+            if not str(details.get("tmdb_id") or "").strip() or str(details.get("tmdb_id")) == str(cc["tmdb_id"]):
+                details["tmdb_id"] = str(cc["tmdb_id"])
+                details["tmdb_type"] = kind
+            url = f"https://www.themoviedb.org/{kind}/{cc['tmdb_id']}"
+            if cc.get("tmdb_rating"):
+                self._set_rating_badge(self.tmdb_btn, self.tmdb_value_label, cc["tmdb_rating"], url, "_tmdb_btn_hid")
+                details["tmdb_rating"] = cc["tmdb_rating"]
+            self._rating_links_dict()["TMDB"] = url
+            self._cc_rating_links["TMDB"] = url
+            if details:
+                self._update_share_menu(details)
         if cc.get("imdb_rating") or cc.get("tmdb_rating"):
             from .home_hero import rating_text
             for key in ("imdb_rating", "tmdb_rating"):

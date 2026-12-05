@@ -141,6 +141,28 @@ def tmdb_original_language(data):
     return orig
 
 
+def original_language_for(item_id, media_type="movie", tmdb_id=None):
+    """The title's original language code ("ta") from TMDB, or "".
+    Blocking; cached requests."""
+    api_key = get_tmdb_api_key()
+    if not api_key:
+        return ""
+    kind = tmdb_kind(media_type)
+    tmdb_id = str(tmdb_id or "").strip()
+    if tmdb_id.startswith("tmdb:"):
+        tmdb_id = tmdb_id[5:].split(":", 1)[0]
+    if not tmdb_id.isdigit():
+        tmdb_id, kind = resolve_tmdb_ref(item_id, media_type)
+        if not tmdb_id:
+            return ""
+    try:
+        data = _get_cached_request(f"https://api.themoviedb.org/3/{kind}/{tmdb_id}?api_key={api_key}",
+                                   max_age_hours=METADATA_CACHE_HOURS, timeout=5.0)
+    except Exception:
+        return ""
+    return tmdb_original_language(data) if isinstance(data, dict) else ""
+
+
 def _record_language_fix(data, wrong, right):
     """Store a corrected original language so catalog pages (which only see
     TMDB's list data) can use it too."""
@@ -588,9 +610,12 @@ def resolve_all_provider_ids(item_id, media_type="movie", title=None):
             root_tt_id = str(tt_id).split(":")[0] if tt_id else None
             if root_tt_id:
                 try:
-                    direct_tmdb = resolve_to_tmdb_id(root_tt_id, media_type, title)
-                    if direct_tmdb:
-                        res.append(f"tmdb:{direct_tmdb}")
+                    found_id, found_kind = resolve_tmdb_ref(root_tt_id, media_type, title)
+                    if found_id:
+                        # Addons look tmdb:<n> up as the requested kind; the
+                        # other kind's number would be another title.
+                        if found_kind == tmdb_kind(media_type):
+                            res.append(f"tmdb:{found_id}")
                         return res
                 except Exception:
                     pass
@@ -604,7 +629,9 @@ def resolve_all_provider_ids(item_id, media_type="movie", title=None):
                             res.append(str(t_id))
                 except Exception:
                     pass
-            if not res and title and title != "Loading...":
+            # Title searches only without an IMDb id: with one, a same-name
+            # title found by search is not proven to be this one.
+            if not res and not root_tt_id and title and title != "Loading...":
                 try:
                     direct_tmdb = resolve_to_tmdb_id(None, media_type, title)
                     if direct_tmdb:
@@ -713,66 +740,98 @@ def _rank_exact_title_results(results, wanted_title, language_hints):
     return [r for _i, r in sorted(enumerate(results), key=key)]
 
 
-def resolve_to_tmdb_id(item_id, media_type="movie", title=None, year=None):
+def _clean_imdb_id(item_id):
+    """The IMDb ``tt`` id an item id names (``tt123:1:2``, or embedded), else None."""
+    str_id = str(item_id or "").strip()
+    if str_id.startswith("tt"):
+        return str_id.split(":")[0]
+    tt_match = re.search(r'\b(tt\d{7,8})\b', str_id)
+    return tt_match.group(1) if tt_match else None
+
+
+def tmdb_kind(media_type):
+    """'tv' for series-like app types, else 'movie'."""
+    return "tv" if str(media_type or "").lower() in ("series", "anime", "tv", "tvshow") else "movie"
+
+
+def find_tmdb_by_imdb(imdb_id, media_type="movie", max_age_hours=168):
+    """(tmdb id, 'movie'|'tv') for an IMDb id via TMDB /find, else (None, None).
+
+    /find is authoritative: an IMDb id names exactly one TMDB title, so a
+    result of the other kind (the caller thought "series", TMDB says movie)
+    is still the right one and is returned with its real kind.
     """
-    Resolves an item_id (IMDB tt..., raw digits, tmdb:..., ctmdb....) or title to a numeric TMDB ID.
-    Returns string of digits (e.g. '550') or None.
+    clean_tt = _clean_imdb_id(imdb_id)
+    api_key = get_tmdb_api_key()
+    if not clean_tt or not api_key:
+        return None, None
+    try:
+        find_url = f"https://api.themoviedb.org/3/find/{clean_tt}?api_key={api_key}&external_source=imdb_id"
+        data = _get_cached_request(find_url, max_age_hours=max_age_hours)
+    except Exception:
+        data = None
+    if not isinstance(data, dict):
+        return None, None
+    wanted = tmdb_kind(media_type)
+    order = [wanted, "movie" if wanted == "tv" else "tv"]
+    for kind in order:
+        results = data.get(f"{kind}_results") or []
+        if results and results[0].get("id"):
+            return str(results[0]["id"]), kind
+    return None, None
+
+
+def resolve_tmdb_ref(item_id, media_type="movie", title=None, year=None):
+    """(tmdb id, 'movie'|'tv') for an item id (IMDb tt..., raw digits,
+    tmdb:..., ctmdb...., provider ids) or title; (None, kind) if unknown.
+
+    An IMDb id is resolved through TMDB /find across both movie and TV. If
+    that finds nothing, a title search may stand in, but only a candidate
+    whose own IMDb id matches is accepted: a same-name title of the other
+    kind (say the Thai series "Oh My Ghost" for the 2022 Tamil film) must
+    never be taken for it.
     """
+    c_type = tmdb_kind(media_type)
     if not item_id and not title:
-        return None
+        return None, c_type
 
     str_id = str(item_id or "").strip()
     if str_id.startswith("tmdb:"):
         num = str_id.split("tmdb:")[-1].split(":")[0]
         if num.isdigit():
-            return num
+            return num, c_type
     if str_id.startswith("ctmdb."):
         num = str_id.split(".")[-1]
         if num.isdigit():
-            return num
+            return num, c_type
     if (str_id.startswith("bolly:") or str_id.startswith("hub:")) and ":" in str_id:
         num = str_id.split(":")[-1]
         if num.isdigit():
-            return num
+            if ":s:" in str_id:
+                c_type = "tv"
+            elif ":m:" in str_id:
+                c_type = "movie"
+            return num, c_type
     if str_id.isdigit():
-        return str_id
+        return str_id, c_type
 
     custom_info = _decode_provider_item_id(item_id)
     if custom_info:
-        if custom_info.get("tmdb_id"):
-            return str(custom_info["tmdb_id"])
-        if not title and custom_info.get("title"):
-            title = custom_info["title"]
         if custom_info.get("media_type"):
             media_type = custom_info["media_type"]
+            c_type = tmdb_kind(media_type)
+        if custom_info.get("tmdb_id"):
+            kind = custom_info.get("tmdb_type")
+            return str(custom_info["tmdb_id"]), (kind if kind in ("movie", "tv") else c_type)
+        if not title and custom_info.get("title"):
+            title = custom_info["title"]
 
     api_key = get_tmdb_api_key()
-    c_type = "tv" if media_type in ["series", "anime", "tv", "tvshow"] else "movie"
-
-    # If it's an IMDB id (tt...), use TMDB /find endpoint
-    clean_tt = None
-    if str_id.startswith("tt"):
-        clean_tt = str_id.split(":")[0]
-    else:
-        tt_match = re.search(r'\b(tt\d{7,8})\b', str_id)
-        if tt_match:
-            clean_tt = tt_match.group(1)
-
-    if clean_tt and api_key:
-        try:
-            find_url = f"https://api.themoviedb.org/3/find/{clean_tt}?api_key={api_key}&external_source=imdb_id"
-            data = _get_cached_request(find_url, max_age_hours=168)
-            if data:
-                if c_type == "tv" and data.get("tv_results"):
-                    return str(data["tv_results"][0]["id"])
-                elif data.get("movie_results"):
-                    return str(data["movie_results"][0]["id"])
-                elif data.get("tv_results"):
-                    return str(data["tv_results"][0]["id"])
-                elif data.get("id"):
-                    return str(data["id"])
-        except Exception:
-            pass
+    clean_tt = _clean_imdb_id(str_id)
+    if clean_tt:
+        found_id, found_kind = find_tmdb_by_imdb(clean_tt, media_type)
+        if found_id:
+            return found_id, found_kind
 
     year_match = re.search(r"\b((?:18|19|20)\d{2})\b", str(year or ""))
     expected_year = year_match.group(1) if year_match else None
@@ -784,41 +843,86 @@ def resolve_to_tmdb_id(item_id, media_type="movie", title=None, year=None):
     def title_key(value):
         return " ".join(re.findall(r"\w+", str(value or "").casefold()))
 
+    def candidates(kind, v):
+        """Search results for ``v`` in TMDB order of preference: exact title
+        (and year) first, then similar titles of a compatible year."""
+        search_url = f"https://api.themoviedb.org/3/search/{kind}?api_key={api_key}&query={urllib.parse.quote(v)}"
+        data = _get_cached_request(search_url, max_age_hours=METADATA_CACHE_HOURS, timeout=2.5)
+        results = (data or {}).get("results") or []
+        exact_results = [
+            result for result in results
+            if title_key(result.get("name") or result.get("title")) == title_key(v)
+            and (not expected_year or not result_year(result) or result_year(result) == expected_year)
+        ]
+        out = [r for r in _rank_exact_title_results(exact_results, v, _title_language_hints(v)) if r.get("id")]
+        for res0 in results:
+            if not res0.get("id") or res0 in out:
+                continue
+            if expected_year and result_year(res0) and result_year(res0) != expected_year:
+                continue
+            if is_similar_title(v, res0.get("name") or res0.get("title") or ""):
+                out.append(res0)
+        return out
+
     # Search by title as fallback with title variants. Prefer exact title/year
     # results and reject known year mismatches before considering fuzzy matches.
     if title and title != "Loading..." and api_key:
-        language_hints = _title_language_hints(title)
         variants = normalize_title_variants(title)
+        if clean_tt:
+            # The IMDb id is known: either kind may hold it, and a candidate
+            # counts only when TMDB links it back to that same IMDb id.
+            kinds = [c_type, "movie" if c_type == "tv" else "tv"]
+            checked = set()
+            for kind in kinds:
+                for v in variants:
+                    try:
+                        for res0 in candidates(kind, v)[:5]:
+                            key = (kind, str(res0["id"]))
+                            if key in checked:
+                                continue
+                            checked.add(key)
+                            if _tmdb_id_to_imdb(str(res0["id"]), kind) == clean_tt:
+                                return str(res0["id"]), kind
+                    except Exception:
+                        pass
+            return None, c_type
         for v in variants:
             try:
-                search_url = f"https://api.themoviedb.org/3/search/{c_type}?api_key={api_key}&query={urllib.parse.quote(v)}"
-                data = _get_cached_request(search_url, max_age_hours=METADATA_CACHE_HOURS, timeout=2.5)
-                if data and data.get("results"):
-                    results = data["results"]
-                    exact_results = [
-                        result for result in results
-                        if title_key(result.get("name") or result.get("title")) == title_key(v)
-                        and (not expected_year or not result_year(result) or result_year(result) == expected_year)
-                    ]
-                    for res0 in _rank_exact_title_results(exact_results, v, language_hints):
-                        if res0.get("id"):
-                            return str(res0["id"])
-                    for res0 in results:
-                        if expected_year and result_year(res0) and result_year(res0) != expected_year:
-                            continue
-                        r_name = res0.get("name") or res0.get("title") or ""
-                        if is_similar_title(v, r_name):
-                            return str(res0["id"])
+                found = candidates(c_type, v)
+                if found:
+                    return str(found[0]["id"]), c_type
             except Exception:
                 pass
 
-    return None
+    return None, c_type
+
+
+def resolve_tmdb_id_for_kind(item_id, media_type="movie", title=None, year=None):
+    """The TMDB id for a lookup that will be made as ``media_type`` (stream
+    providers take a bare TMDB number plus movie / tv), or None when TMDB
+    files the title under the other kind: tv/<a movie's id> is another title."""
+    tmdb_id, kind = resolve_tmdb_ref(item_id, media_type, title, year=year)
+    if tmdb_id and kind != tmdb_kind(media_type):
+        print(f"[TMDB] {item_id!r} is TMDB {kind}/{tmdb_id}, not a {tmdb_kind(media_type)}: "
+              "no TMDB id for this lookup")
+        return None
+    return tmdb_id
+
+
+def resolve_to_tmdb_id(item_id, media_type="movie", title=None, year=None):
+    """
+    Resolves an item_id (IMDB tt..., raw digits, tmdb:..., ctmdb....) or title to a numeric TMDB ID.
+    Returns string of digits (e.g. '550') or None. The id may be of the
+    other kind than ``media_type`` says (an IMDb id TMDB files as a movie);
+    use resolve_tmdb_ref() when building /movie or /tv URLs.
+    """
+    return resolve_tmdb_ref(item_id, media_type, title, year=year)[0]
 
 
 def _tmdb_page_extras(data, c_type, tmdb_id):
     """Title logo, TMDB rating and recommendations from a details response
     fetched with append_to_response=images,recommendations."""
-    extras = {"logo": None, "tmdb_rating": None, "tmdb_id": tmdb_id,
+    extras = {"logo": None, "tmdb_rating": None, "tmdb_id": tmdb_id, "tmdb_type": c_type,
               "tmdb_type": c_type, "recommendations": []}
     logos = (data.get("images") or {}).get("logos") or []
     if logos:
@@ -892,15 +996,15 @@ def fetch_credits_and_companies(item_id, media_type="movie", title=None):
         "recommendations": [],
     }
 
-    tmdb_id = resolve_to_tmdb_id(item_id, media_type, title)
+    # The kind comes from TMDB itself: an IMDb id the caller opened as a
+    # series may be a movie on TMDB (and vice versa).
+    tmdb_id, c_type = resolve_tmdb_ref(item_id, media_type, title)
     if not tmdb_id:
         return empty_result
 
     api_key = get_tmdb_api_key()
     if not api_key:
         return empty_result
-
-    c_type = "tv" if media_type in ["series", "anime", "tv", "tvshow"] else "movie"
 
     try:
         if c_type == "tv":
@@ -3006,6 +3110,7 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
                 return {
                     "id": meta.get("id") or (f"tmdb:{tmdb_id}" if not str(item_id).startswith("tt") else item_id),
                     "tmdb_id": str(tmdb_id),
+                    "tmdb_type": c_type,
                     "imdb_id": meta.get("imdb_id"),
                     "metadata_source": "tmdb",
                     "rating_source": "IMDb" if meta.get("imdbRating") else "TMDB",
@@ -3132,6 +3237,7 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
         "type": media_type,
         "imdb_id": imdb_id if str(imdb_id).startswith("tt") else None,
         "tmdb_id": str(tmdb_id),
+        "tmdb_type": c_type,
         "metadata_source": "tmdb",
         "rating_source": "TMDB",
         "title": clean_title,

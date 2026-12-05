@@ -3554,10 +3554,9 @@ def _save_and_return_meta(res, imdb_id, media_type="movie", title=None, poster=N
             # Run fallback poster fetchers in parallel with short timeout
             def _fetch_tmdb_poster():
                 try:
-                    c_type = "tv" if media_type in ["series", "anime", "tv"] else "movie"
-                    from .tmdb_helper import resolve_to_tmdb_id, get_tmdb_api_key
-                    t_id = resolve_to_tmdb_id(imdb_id, media_type=media_type, title=effective_title,
-                                              year=expected_year or res.get("year") or None)
+                    from .tmdb_helper import resolve_tmdb_ref, get_tmdb_api_key
+                    t_id, c_type = resolve_tmdb_ref(imdb_id, media_type=media_type, title=effective_title,
+                                                    year=expected_year or res.get("year") or None)
                     if t_id:
                         api_key = get_tmdb_api_key()
                         if api_key:
@@ -4573,7 +4572,7 @@ def refresh_stream(imdb_id, media_type="movie", season=None, episode=None, old_s
                 if plugins.get_scraper_provider_name(s).strip().casefold() == str(target_provider).strip().casefold():
                     try:
                         from . import tmdb_helper
-                        tmdb_id = tmdb_helper.resolve_to_tmdb_id(imdb_id, media_type, None)
+                        tmdb_id = tmdb_helper.resolve_tmdb_id_for_kind(imdb_id, media_type, None)
                         strms = plugins.execute_scraper(s, tmdb_id=tmdb_id, media_type=media_type, season=season, episode=episode)
                         if strms:
                             fresh_streams = process_raw_streams(strms, season=season, episode=episode)
@@ -5201,6 +5200,33 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
         except Exception:
             pass
 
+    film_language = {}
+
+    def _drop_other_language_films(streams):
+        """Drop movie releases tagged with a language the film was not made
+        in (stream_matching.stream_language_mismatch): "Oh.My.Ghost.2022.KOREAN"
+        for the Tamil "Oh My Ghost" (2022)."""
+        from .stream_matching import stream_language_mismatch
+        if not any(isinstance(s, dict) and stream_language_mismatch(s, "xx") for s in streams):
+            return streams  # no release names a language: no TMDB lookup needed
+        if "code" not in film_language:
+            try:
+                film_language["code"] = tmdb_helper.original_language_for(imdb_id, media_type, known_tmdb_id)
+            except Exception:
+                film_language["code"] = ""
+        code = film_language["code"]
+        if not code:
+            return streams
+        kept = []
+        for stream in streams:
+            lang = stream_language_mismatch(stream, code) if isinstance(stream, dict) else ""
+            if lang:
+                print(f"[STREAM DEBUG] discarded {lang!r} release of another film (film language {code!r}) "
+                      f"title={title!r} url={(stream.get('url') or '')[:80]}")
+                continue
+            kept.append(stream)
+        return kept
+
     def _filter_mismatched_movie_streams(streams, allow_html_probe=False):
         """Drop streams belonging to a different title, wrong format, or HTML redirect pages."""
         filtered_list = filter_non_media_html_streams(streams, allow_network_probe=allow_html_probe)
@@ -5212,7 +5238,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
             accepted, rejected = filter_movie_streams(filtered_list, title, expected_year, strict=True)
             for stream in rejected:
                 print(f"[STREAM DEBUG] discarded stream of another title title={title!r} url={(stream.get('url') or '')[:80]}")
-            return accepted
+            return _drop_other_language_films(accepted)
         # Episodes: the series title, then the season/episode.
         accepted = []
         for stream in filtered_list:
@@ -6137,7 +6163,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
             # 1. Plugin scrapers (Nuvio) & Custom drop-in plugins
             initial_tmdb_id = known_tmdb_id
             if not initial_tmdb_id and (plugin_scrapers or enabled_custom_scrapers):
-                initial_tmdb_id = tmdb_helper.resolve_to_tmdb_id(imdb_id, actual_media, title, year=expected_year)
+                initial_tmdb_id = tmdb_helper.resolve_tmdb_id_for_kind(imdb_id, actual_media, title, year=expected_year)
                 if initial_tmdb_id:
                     print(
                         f"[STREAM DEBUG] TMDB ID resolved from title for plugins: "
@@ -6348,7 +6374,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                                         resolved_tmdb = s_cand
                                         break
                                 if not resolved_tmdb:
-                                    resolved_tmdb = known_tmdb_id or tmdb_helper.resolve_to_tmdb_id(
+                                    resolved_tmdb = known_tmdb_id or tmdb_helper.resolve_tmdb_id_for_kind(
                                         imdb_id, actual_media, title, year=expected_year
                                     )
                                 plugin_target_id = resolved_tmdb or (
