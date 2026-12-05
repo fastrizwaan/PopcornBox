@@ -81,22 +81,46 @@ class TestFastOpenTrim(unittest.TestCase):
     master with 3 qualities and 10 audio renditions took ~45 s to open.
     Ordinary ladders (up to 6 playlists) are kept as they are."""
 
+    def test_routed_playlists_are_prefetched_once(self):
+        import threading
+        session = hls_proxy.HlsSession("lean", "https://cdn.example/master.m3u8")
+        session.routed_media = {0: "https://cdn.example/v.m3u8", 1: "https://cdn.example/a.m3u8"}
+        fetched = []
+        gate = threading.Event()
+
+        def fake_fetch(self, timeout=10.0):
+            fetched.append(self.url)
+            gate.wait(2)
+            self.segments = [(1.0, "#EXTINF:1.0,", "https://cdn.example/s0.ts")]
+            return self
+
+        with patch.object(hls_proxy.HlsSession, "fetch_and_parse", fake_fetch):
+            session.prefetch_routed_media()
+            waiter = threading.Thread(target=session.media_child, args=(0,))
+            waiter.start()  # mpv asks while the prefetch is still running
+            gate.set()
+            waiter.join(3)
+            self.assertIsNotNone(session.media_child(1))
+        self.assertEqual(sorted(fetched), ["https://cdn.example/a.m3u8", "https://cdn.example/v.m3u8"])
+        for i in (0, 1):
+            hls_proxy._sessions.pop(f"lean-m{i}", None)
+
     def uris(self, text):
         import re
         return re.findall(r'URI="([^"]+)"', text) + [l for l in text.splitlines() if l.startswith("/m/v")]
 
-    def test_top_variant_default_and_preferred_audio(self):
-        lean = hls_proxy._trim_master_for_fast_open(LADDER, ["ta", "en"])
-        self.assertEqual(self.uris(lean), ["/m/hi6", "/m/ta6", "/m/en2", "/m/v1080"])  # one Tamil only
-        lean = hls_proxy._trim_master_for_fast_open(LADDER, ["fr"])
-        self.assertEqual(self.uris(lean), ["/m/hi6", "/m/v1080"])  # no French: the default stays
+    def test_top_variant_and_one_audio_per_language(self):
+        lean = hls_proxy._trim_master_for_fast_open(LADDER)
+        # Every language stays selectable; only the second Tamil goes.
+        self.assertEqual(self.uris(lean), ["/m/hi6", "/m/ta6", "/m/en2", "/m/te2", "/m/kn2", "/m/v1080"])
+        self.assertIn('NAME="Hindi (5.1)",LANGUAGE="hi",DEFAULT=YES', lean)
 
     def test_small_masters_are_left_alone(self):
         small = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=1920x1080\n/m/v1080\n"
-        self.assertIsNone(hls_proxy._trim_master_for_fast_open(small, ["en"]))
+        self.assertIsNone(hls_proxy._trim_master_for_fast_open(small))
         # An ordinary ladder: 2 qualities and 1 audio track.
         ladder = "\n".join(l for l in LADDER.splitlines() if "TYPE=AUDIO" not in l or "/m/hi6" in l)
-        self.assertIsNone(hls_proxy._trim_master_for_fast_open(ladder, ["en"]))
+        self.assertIsNone(hls_proxy._trim_master_for_fast_open(ladder))
 
 
 if __name__ == "__main__":

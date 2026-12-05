@@ -409,22 +409,16 @@ def _trim_master_renditions(master_text: str) -> str | None:
 _FAST_OPEN_MAX_PLAYLISTS = 6
 
 
-def _preferred_audio_languages():
-    try:
-        from .media_languages import _parse_preferred_audio_languages
-        return _parse_preferred_audio_languages()
-    except Exception:
-        return []
-
-
-def _trim_master_for_fast_open(master_text: str, preferred_langs=None) -> str | None:
+def _trim_master_for_fast_open(master_text: str) -> str | None:
     """
-    Keep only what playback uses, when the master names more playlists than
-    FFmpeg opens quickly: the top variant (FFmpeg plays one and never switches
-    quality) and, in its audio group, the default rendition plus one per
-    preferred audio language. A master with three qualities and ten audio
-    renditions of ~650 KB each (proxy.vidbolt.xyz) took FFmpeg about 30 s to
-    open; this one needs two or three playlists.
+    Keep only what playback can use, when the master names more playlists
+    than FFmpeg opens quickly: the top variant (FFmpeg plays one and never
+    switches quality) and, in its audio group, one rendition per language
+    (the DEFAULT one, else the first listed: "Hindi (5.1)" and "Hindi" are
+    the same language twice). Every language stays selectable. A master with
+    3 qualities and 10 audio renditions of ~650 KB each (proxy.vidbolt.xyz)
+    took FFmpeg ~45 s to open; the playlists left are also served from the
+    proxy, fetched in parallel (HlsSession.prefetch_routed_media).
     Masters of up to _FAST_OPEN_MAX_PLAYLISTS playlists are left alone.
     Returns None when there is nothing to remove.
     """
@@ -459,15 +453,12 @@ def _trim_master_for_fast_open(master_text: str, preferred_langs=None) -> str | 
     if in_group:
         from .media_languages import languages_match
         is_default = lambda i: re.search(r"DEFAULT=YES", lines[i], re.IGNORECASE) is not None
-        keep = {i for i in in_group if is_default(i)}
-        for lang in preferred_langs if preferred_langs is not None else _preferred_audio_languages():
-            if any(languages_match(attr(lines[i], "LANGUAGE"), lang) for i in keep):
-                continue
-            match = next((i for i in in_group if languages_match(attr(lines[i], "LANGUAGE"), lang)), None)
-            if match is not None:
-                keep.add(match)
-        if not keep:
-            keep.add(in_group[0])
+        keep = []
+        for i in sorted(in_group, key=lambda i: (not is_default(i), i)):
+            lang = attr(lines[i], "LANGUAGE") or attr(lines[i], "NAME")
+            if not any(languages_match(lang, attr(lines[k], "LANGUAGE") or attr(lines[k], "NAME"))
+                       or lang == (attr(lines[k], "LANGUAGE") or attr(lines[k], "NAME")) for k in keep):
+                keep.append(i)
         drop.update(i for i in in_group if i not in keep and 'URI="' in lines[i])
     if not drop:
         return None
@@ -505,6 +496,9 @@ class HlsSession:
         # Masters whose segments carry fake image headers get every variant and
         # rendition routed through child sessions: index -> upstream playlist URL.
         self.routed_media = {}
+        self.prefetch_media = False
+        self._media_locks = {}
+        self._media_locks_lock = threading.Lock()
         self.default_audio_language = ""
         self.created_at = time.time()
 
@@ -573,6 +567,7 @@ class HlsSession:
                 if lean:
                     text = lean
                     self.renditions_trimmed = True
+                    self.prefetch_media = True
                 default_audio = re.search(
                     r'#EXT-X-MEDIA:(?=[^\n]*TYPE=AUDIO)(?=[^\n]*DEFAULT=YES)[^\n]*LANGUAGE="([^"]+)"', text
                 )
@@ -584,8 +579,10 @@ class HlsSession:
                 if (self.extracted_subtitles or self.variants_corrected or self.variant_pinned
                         or self.renditions_trimmed or disguised or needs_query):
                     self.master_sanitized_text = self._strip_subtitles_from_master(text, current_url)
-                    if disguised or needs_query:
+                    if disguised or needs_query or self.prefetch_media:
                         self.master_sanitized_text = self._route_master_media(self.master_sanitized_text)
+                    if self.prefetch_media:
+                        self.prefetch_routed_media()
                     self.is_master_proxy = True
                     self.is_fmp4 = False
                     self.is_ready = True
@@ -808,13 +805,32 @@ class HlsSession:
         return "\n".join(out)
 
     def media_child(self, index: int):
-        """Return (creating on first use) the child session for a routed media playlist."""
+        """Return (creating on first use) the child session for a routed media
+        playlist. A request for one still being prefetched waits for it."""
         child_id = f"{self.session_id}-m{index}"
         child = _sessions.get(child_id)
-        if child is None and index in self.routed_media:
-            child = HlsSession(child_id, self.routed_media[index], headers=self.headers).fetch_and_parse(timeout=10.0)
-            _sessions[child_id] = child
+        if child is not None or index not in self.routed_media:
+            return child
+        with self._media_locks_lock:
+            lock = self._media_locks.setdefault(index, threading.Lock())
+        with lock:
+            child = _sessions.get(child_id)
+            if child is None:
+                child = HlsSession(child_id, self.routed_media[index], headers=self.headers).fetch_and_parse(timeout=20.0)
+                _sessions[child_id] = child
         return child
+
+    def prefetch_routed_media(self):
+        """Fetch every routed playlist at once, in the background. FFmpeg
+        reads them one after the other before the first frame; from memory
+        that takes no time, from a slow provider seconds each."""
+        def fetch(index):
+            try:
+                self.media_child(index)
+            except Exception as e:
+                logger.debug(f"[HLSProxy] Prefetch of routed playlist {index} failed: {e}")
+        for index in list(self.routed_media):
+            threading.Thread(target=fetch, args=(index,), daemon=True, name="HlsMediaPrefetch").start()
 
     def _probe_variant_height(self, variant_url: str, req_headers: dict) -> int:
         """Return the real video height of a variant's first MPEG-TS segment, or 0 if unknown."""
