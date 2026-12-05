@@ -403,6 +403,77 @@ def _trim_master_renditions(master_text: str) -> str | None:
     return "\n".join(line for i, line in enumerate(lines) if i not in drop)
 
 
+# FFmpeg reads every variant and audio playlist of a master, one after the
+# other, before the first frame. Up to this many (an ordinary quality ladder
+# with an audio track or two) it is quick enough and the master is kept.
+_FAST_OPEN_MAX_PLAYLISTS = 6
+
+
+def _preferred_audio_languages():
+    try:
+        from .media_languages import _parse_preferred_audio_languages
+        return _parse_preferred_audio_languages()
+    except Exception:
+        return []
+
+
+def _trim_master_for_fast_open(master_text: str, preferred_langs=None) -> str | None:
+    """
+    Keep only what playback uses, when the master names more playlists than
+    FFmpeg opens quickly: the top variant (FFmpeg plays one and never switches
+    quality) and, in its audio group, the default rendition plus one per
+    preferred audio language. A master with three qualities and ten audio
+    renditions of ~650 KB each (proxy.vidbolt.xyz) took FFmpeg about 30 s to
+    open; this one needs two or three playlists.
+    Masters of up to _FAST_OPEN_MAX_PLAYLISTS playlists are left alone.
+    Returns None when there is nothing to remove.
+    """
+    variants = _parse_master_variants(master_text)
+    if not variants:
+        return None
+    lines = master_text.splitlines()
+    audio = [i for i, line in enumerate(lines)
+             if line.startswith("#EXT-X-MEDIA:") and re.search(r"TYPE=AUDIO", line, re.IGNORECASE)]
+    with_uri = [i for i in audio if 'URI="' in lines[i]]
+    if len(variants) + len(with_uri) <= _FAST_OPEN_MAX_PLAYLISTS:
+        return None
+
+    def attr(line, name):
+        m = re.search(name + r'="([^"]*)"', line)
+        return m.group(1) if m else ""
+
+    top = max(variants, key=lambda v: (v["height"], v["bandwidth"], -v["inf_index"]))
+    drop = set()
+    for v in variants:
+        if v is top:
+            continue
+        drop.add(v["inf_index"])
+        j = v["inf_index"] + 1
+        while j < len(lines) and (not lines[j].strip() or lines[j].startswith("#")):
+            j += 1
+        drop.add(j)
+
+    group = attr(lines[top["inf_index"]], "AUDIO")
+    in_group = [i for i in audio if attr(lines[i], "GROUP-ID") == group] if group else []
+    drop.update(i for i in audio if i not in in_group)
+    if in_group:
+        from .media_languages import languages_match
+        is_default = lambda i: re.search(r"DEFAULT=YES", lines[i], re.IGNORECASE) is not None
+        keep = {i for i in in_group if is_default(i)}
+        for lang in preferred_langs if preferred_langs is not None else _preferred_audio_languages():
+            if any(languages_match(attr(lines[i], "LANGUAGE"), lang) for i in keep):
+                continue
+            match = next((i for i in in_group if languages_match(attr(lines[i], "LANGUAGE"), lang)), None)
+            if match is not None:
+                keep.add(match)
+        if not keep:
+            keep.add(in_group[0])
+        drop.update(i for i in in_group if i not in keep and 'URI="' in lines[i])
+    if not drop:
+        return None
+    return "\n".join(line for i, line in enumerate(lines) if i not in drop)
+
+
 class HlsSession:
     """Represents a parsed HLS VOD playlist session."""
 
@@ -498,14 +569,22 @@ class HlsSession:
                 if trimmed:
                     text = trimmed
                     self.renditions_trimmed = True
+                lean = _trim_master_for_fast_open(text)
+                if lean:
+                    text = lean
+                    self.renditions_trimmed = True
                 default_audio = re.search(
                     r'#EXT-X-MEDIA:(?=[^\n]*TYPE=AUDIO)(?=[^\n]*DEFAULT=YES)[^\n]*LANGUAGE="([^"]+)"', text
                 )
                 self.default_audio_language = default_audio.group(1) if default_audio else ""
                 disguised = self._master_segments_disguised(text, current_url, req_headers)
-                if self.extracted_subtitles or self.variants_corrected or self.variant_pinned or self.renditions_trimmed or disguised:
+                needs_query = not disguised and self._master_query_required(text, current_url, req_headers)
+                if needs_query:
+                    logger.info("[HLSProxy] Master's query (token) is required on its playlists: routing them")
+                if (self.extracted_subtitles or self.variants_corrected or self.variant_pinned
+                        or self.renditions_trimmed or disguised or needs_query):
                     self.master_sanitized_text = self._strip_subtitles_from_master(text, current_url)
-                    if disguised:
+                    if disguised or needs_query:
                         self.master_sanitized_text = self._route_master_media(self.master_sanitized_text)
                     self.is_master_proxy = True
                     self.is_fmp4 = False
@@ -671,6 +750,30 @@ class HlsSession:
             return _find_mpegts_sync_offset(sample) > 0
         except Exception as e:
             logger.debug(f"[HLSProxy] Disguised-segment probe of master skipped ({e})")
+            return False
+
+    def _master_query_required(self, master_text: str, base_url: str, req_headers: dict) -> bool:
+        """True when the master URL's query (an access token) must also be on
+        its playlists and segments, which name none: FFmpeg would request them
+        without it and be refused, so they have to go through the proxy, which
+        carries the query over (_resolve_relative_url)."""
+        if not urllib.parse.urlsplit(base_url).query:
+            return False
+        variants = _parse_master_variants(master_text)
+        uri = variants[0]["uri"] if variants else ""
+        if not uri or urllib.parse.urlsplit(uri).query:
+            return False
+        bare = _sanitize_url(urllib.parse.urljoin(base_url, uri))
+        if urllib.parse.urlsplit(bare).netloc != urllib.parse.urlsplit(base_url).netloc:
+            return False
+        try:
+            with urllib.request.urlopen(_remote_request(bare, headers=req_headers), timeout=_VARIANT_PROBE_TIMEOUT) as resp:
+                resp.read(64)
+            return False
+        except urllib.error.HTTPError as e:
+            return e.code in (401, 403)
+        except Exception as e:
+            logger.debug(f"[HLSProxy] Master query probe skipped ({e})")
             return False
 
     def _route_master_media(self, master_text: str) -> str:

@@ -1,0 +1,103 @@
+"""Masters the proxy rewrites for FFmpeg: one whose ?token= is also required
+on its playlists (StreamIMDB's /pla/ playlists; FFmpeg would request them
+without it and get 403), and one naming more playlists than FFmpeg opens
+quickly."""
+
+import unittest
+import urllib.error
+from unittest.mock import MagicMock, patch
+
+from src import hls_proxy
+
+MASTER = (
+    "#EXTM3U\n"
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Audio",DEFAULT=YES,URI="audio.m3u8"\n'
+    '#EXT-X-STREAM-INF:BANDWIDTH=2687311,RESOLUTION=1130x720,AUDIO="aud"\n'
+    "720p.m3u8\n"
+)
+BASE = "https://cdn.example/x/pla/abc/master.m3u8?token=T"
+
+
+def ok(*args, **kwargs):
+    response = MagicMock()
+    response.__enter__.return_value.read.return_value = b"#EXTM3U"
+    return response
+
+
+def forbidden(req, *args, **kwargs):
+    raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+
+
+class TestMasterQueryRequired(unittest.TestCase):
+    def check(self, base, master=MASTER, opener=forbidden):
+        session = hls_proxy.HlsSession("t", base)
+        requested = []
+
+        def urlopen(req, *args, **kwargs):
+            requested.append(req.full_url)
+            return opener(req, *args, **kwargs)
+
+        with patch("urllib.request.urlopen", side_effect=urlopen):
+            return session._master_query_required(master, base, {}), requested
+
+    def test_refused_without_the_token(self):
+        needed, requested = self.check(BASE)
+        self.assertTrue(needed)
+        self.assertEqual(requested, ["https://cdn.example/x/pla/abc/720p.m3u8"])  # asked without the token
+
+    def test_playlists_open_without_the_token(self):
+        self.assertFalse(self.check(BASE, opener=ok)[0])
+
+    def test_nothing_to_carry_over(self):
+        self.assertEqual(self.check("https://cdn.example/x/master.m3u8"), (False, []))  # no query
+        own_query = MASTER.replace("720p.m3u8\n", "720p.m3u8?token=T\n")
+        self.assertEqual(self.check(BASE, master=own_query), (False, []))  # variants name their own
+        other_host = MASTER.replace("720p.m3u8\n", "https://other.example/720p.m3u8\n")
+        self.assertEqual(self.check(BASE, master=other_host), (False, []))
+
+    def test_server_errors_are_not_a_token_problem(self):
+        def bad_gateway(req, *args, **kwargs):
+            raise urllib.error.HTTPError(req.full_url, 502, "Bad Gateway", {}, None)
+        self.assertFalse(self.check(BASE, opener=bad_gateway)[0])
+
+
+LADDER = (
+    "#EXTM3U\n"
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Hindi (5.1)",LANGUAGE="hi",DEFAULT=YES,URI="/m/hi6"\n'
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Tamil (5.1)",LANGUAGE="ta",DEFAULT=NO,URI="/m/ta6"\n'
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="English",LANGUAGE="en",DEFAULT=NO,URI="/m/en2"\n'
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Tamil",LANGUAGE="ta",DEFAULT=NO,URI="/m/ta2"\n'
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Telugu",LANGUAGE="te",DEFAULT=NO,URI="/m/te2"\n'
+    '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Kannada",LANGUAGE="kn",DEFAULT=NO,URI="/m/kn2"\n'
+    '#EXT-X-STREAM-INF:BANDWIDTH=2459726,RESOLUTION=1920x1080,AUDIO="audio"\n'
+    "/m/v1080\n"
+    '#EXT-X-STREAM-INF:BANDWIDTH=1949392,RESOLUTION=1280x720,AUDIO="audio"\n'
+    "/m/v720\n"
+)
+
+
+class TestFastOpenTrim(unittest.TestCase):
+    """FFmpeg reads every playlist of a master before the first frame: a
+    master with 3 qualities and 10 audio renditions took ~45 s to open.
+    Ordinary ladders (up to 6 playlists) are kept as they are."""
+
+    def uris(self, text):
+        import re
+        return re.findall(r'URI="([^"]+)"', text) + [l for l in text.splitlines() if l.startswith("/m/v")]
+
+    def test_top_variant_default_and_preferred_audio(self):
+        lean = hls_proxy._trim_master_for_fast_open(LADDER, ["ta", "en"])
+        self.assertEqual(self.uris(lean), ["/m/hi6", "/m/ta6", "/m/en2", "/m/v1080"])  # one Tamil only
+        lean = hls_proxy._trim_master_for_fast_open(LADDER, ["fr"])
+        self.assertEqual(self.uris(lean), ["/m/hi6", "/m/v1080"])  # no French: the default stays
+
+    def test_small_masters_are_left_alone(self):
+        small = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=1920x1080\n/m/v1080\n"
+        self.assertIsNone(hls_proxy._trim_master_for_fast_open(small, ["en"]))
+        # An ordinary ladder: 2 qualities and 1 audio track.
+        ladder = "\n".join(l for l in LADDER.splitlines() if "TYPE=AUDIO" not in l or "/m/hi6" in l)
+        self.assertIsNone(hls_proxy._trim_master_for_fast_open(ladder, ["en"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
