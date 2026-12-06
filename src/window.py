@@ -1566,7 +1566,9 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                             k in str(self._current_playing_item.get("stream_url", "")).lower() for k in ["youtube.com", "youtu.be", "googlevideo.com"]
                         ))
                     )
-                    is_trailer = is_yt or bool(getattr(self, "_current_playing_item", {}).get("is_trailer"))
+                    # A YouTube plugin's full movie/episode is not a trailer:
+                    # on failure it moves on to the next stream in the queue.
+                    is_trailer = (is_yt and self._is_playing_trailer()) or bool(getattr(self, "_current_playing_item", {}).get("is_trailer"))
 
                     if (
                         not is_trailer

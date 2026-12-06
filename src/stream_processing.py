@@ -26,7 +26,7 @@ import socket
 import re
 from .content_filters import ADULT_KEYWORD_REGEX
 from .stream_matching import MATCH_MISMATCH, MATCH_UNKNOWN, TITLE_VERDICT_KEY, _STREAM_ADULT_MARKERS_RE, _extract_quality, drop_same_file_siblings, match_stream_to_episode, match_stream_to_movie, movie_stream_verdict, stream_full_title_match, stream_has_adult_markers, stream_trust_key
-from .stream_types import is_direct_stream, is_torrent_stream, is_youtube_stream, mark_addon_as_torrent
+from .stream_types import is_direct_stream, is_torrent_stream, is_youtube_full_video, is_youtube_stream, mark_addon_as_torrent
 
 
 DEFAULT_TRACKERS = [
@@ -542,7 +542,7 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
             or (isinstance(behavior_hints, dict) and behavior_hints.get("bingeGroup") == "trailer")
             or any("trailer" in str(a).lower() or "streailer" in str(a).lower() for a in [s.get("addon_name", ""), s.get("name", ""), s.get("title", "")])
             or "youtube.com" in stream_url.lower() or "youtu.be" in stream_url.lower()
-        )
+        ) and not is_youtube_full_video(s)
             
         stream_entry = {
             "hash": raw_id,

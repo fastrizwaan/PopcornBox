@@ -34,6 +34,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
+from .stream_types import is_youtube_full_video
 from .window_common import (
     _streams_match,
     _stream_identity,
@@ -2117,6 +2118,9 @@ class DetailsStreamsMixin:
                 is_trailer = True
             if "youtube.com" in str(magnet).lower() or "youtu.be" in str(magnet).lower():
                 is_trailer = True
+            if is_youtube_full_video(st_obj):
+                # A full movie or episode on YouTube (the YouTube plugin).
+                is_trailer = False
 
         if not is_trailer:
             database.save_working_stream(primary_id, season, episode, st_obj)
