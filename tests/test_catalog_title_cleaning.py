@@ -18,6 +18,11 @@ class TestCleanMediaTitle(unittest.TestCase):
             ("Stranger Things – Season 5 [Hindi-English]", "series", ("Stranger Things", None)),
             ("Mirzapur S03 (2024) Hindi Complete", "series", ("Mirzapur", None)),  # season 3's year
             ("Kota Factory (Season 1 – 3) Hindi", "series", ("Kota Factory", None)),
+            ("Gullak (Season 1 – 4) Hindi", "series", ("Gullak", None)),
+            ("Gullak Season 1-5", "series", ("Gullak", None)),
+            ("Mirzapur Seasons 1 to 3", "series", ("Mirzapur", None)),
+            ("Kota Factory (Season 1 & 2)", "series", ("Kota Factory", None)),
+            ("Panchayat S01-S03 Hindi WEB-DL 720p", "series", ("Panchayat", None)),
             ("Kalki 2898 AD (2024) Hindi HDTS 720p", "movie", ("Kalki 2898 AD", "2024")),
             ("Oh My Ghost (2022) Dual Audio [Hindi + Tamil]", "movie", ("Oh My Ghost", "2022")),
         ]
@@ -32,6 +37,8 @@ class TestCleanMediaTitle(unittest.TestCase):
             ("English Vinglish", "movie", ("English Vinglish", None)),
             ("Movie 43", "movie", ("Movie 43", None)),
             ("BOMBAY STORIES", "series", ("BOMBAY STORIES", None)),
+            ("Ocean's 11", "series", ("Ocean's 11", None)),
+            ("Season of the Witch", "series", ("Season of the Witch", None)),
         ]
         for raw, kind, expected in cases:
             self.assertEqual(clean_media_title(raw, kind), expected, raw)

@@ -189,10 +189,13 @@ def clean_media_title(raw_title, media_type=None):
         flags=re.IGNORECASE,
     ).rstrip(" .-_([").lstrip(" .-_")
     if series:
-        # "Stranger Things – Season 5", "The Family Man Season 3": the season
-        # is the show's, not its title.
-        clean_name = re.sub(r"\s*(?:[-–—:|]\s*)?\(?\s*(?:season|s)\s*\d{1,2}\s*\)?\s*$", "", clean_name,
-                            flags=re.IGNORECASE).strip() or clean_name
+        # "Stranger Things – Season 5", "The Family Man Season 3", "Gullak
+        # (Season 1 – 4)", "Panchayat S01-S03": the seasons are the show's,
+        # not its title.
+        clean_name = re.sub(
+            r"\s*(?:[-–—:|]\s*)?[(\[]?\s*(?<![\w'’])(?:seasons?\s*|s)\d{1,2}"
+            r"(?:\s*(?:[-–—&,+]|\bto\b|\band\b)\s*(?:seasons?\s*|s)?\d{1,2})*\s*[)\]]?\s*$",
+            "", clean_name, flags=re.IGNORECASE).strip() or clean_name
     year = extracted_year or tail_year
     if series and year:
         # Next to "Season 3" the year is that season's, not the show's
