@@ -467,7 +467,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                     <child>
                                       <object class="GtkBox" id="discover_search_column">
                                         <property name="orientation">1</property>
-                                        <property name="spacing">6</property>
+                                        <property name="spacing">0</property>
                                         <property name="margin-top">6</property>
                                         <property name="margin-bottom">6</property>
                                         <property name="margin-start">12</property>
@@ -574,6 +574,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                                 <property name="orientation">0</property>
                                                 <property name="spacing">6</property>
                                                 <property name="margin-end">22</property>
+                                                <property name="margin-top">6</property>
                                                 <child>
                                                   <object class="GtkOverlay">
                                                     <property name="hexpand">true</property>
