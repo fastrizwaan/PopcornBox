@@ -253,6 +253,12 @@ class PreferencesAppearanceMixin:
     def _build_display_group(self):
         group = Adw.PreferencesGroup(title=_("Display"))
         group.add(self._make_pref_row("appearance_amoled"))
+        blur_row = self._make_pref_row("appearance_blur")
+        radius_row = self._make_pref_row("appearance_blur_radius")
+        radius_row.set_sensitive(bool(app_prefs.get("appearance_blur")))
+        blur_row.connect("notify::active", lambda r, _p: radius_row.set_sensitive(r.get_active()))
+        group.add(blur_row)
+        group.add(radius_row)
         return group
 
     # --- home layout --------------------------------------------------------------

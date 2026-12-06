@@ -943,9 +943,14 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
             }
             ScrolledWindow downloads_scrolled {
               vexpand: true;
-              ListBox downloads_listbox {
-                margin-top: 0; margin-bottom: 8; margin-start: 8; margin-end: 8;
-                selection-mode: none; halign: fill;
+              Adw.Clamp {
+                maximum-size: 1000;
+                tightening-threshold: 700;
+                ListBox downloads_listbox {
+                  margin-top: 0; margin-bottom: 16; margin-start: 8; margin-end: 8;
+                  selection-mode: none; halign: fill;
+                  styles ["dl-list"]
+                }
               }
             }
           };

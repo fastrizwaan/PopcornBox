@@ -124,7 +124,7 @@ _p("torrent_keep_days", "int", 7, "downloads",
    _("Kept torrents and finished downloads older than this are deleted at startup and on exit; "
      "0 keeps them until you delete them"),
    minimum=0, maximum=99)
-_p("torrent_storage_limit", "choice", STORAGE_LIMIT_SIZE, "downloads",
+_p("torrent_storage_limit", "choice", STORAGE_LIMIT_PERCENT, "downloads",
    _("Storage Limit"),
    _("When kept torrents and finished downloads use more than this, the oldest are deleted. "
      "The newest is always kept, even if it is larger"),
@@ -202,6 +202,16 @@ _p("appearance_custom_color", "str", "#F06292", "appearance",
    _("Custom Theme Color"), _("Accent used when the Custom theme is selected"))
 _p("appearance_amoled", "bool", False, "appearance",
    _("AMOLED Black"), _("Use pure black backgrounds for OLED screens"))
+_p("appearance_blur", "bool", True, "appearance",
+   _("Blur Effects"),
+   _("Blur what is behind menus, dialogs, tooltips, notifications and floating widgets, and "
+     "show the blurred desktop behind Downloads, Addons, Preferences and other plain pages. "
+     "Off uses the standard GNOME colours"))
+_p("appearance_blur_radius", "int", 12, "appearance",
+   _("Blur Amount"),
+   _("Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
+     "the desktop's own blur"),
+   minimum=1, maximum=40)
 _p("home_show_hero", "bool", True, "appearance",
    _("Hero Banner"), _("Show a rotating featured title with its backdrop at the top of Home"))
 _p("home_show_catalog_type", "bool", True, "appearance",

@@ -5,20 +5,57 @@ import threading
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Pango', '1.0')
+from gettext import gettext as _
+
 from gi.repository import Gtk, GLib, Pango, Gdk
 from . import player
 from . import database
 from . import http_downloader
 from .utils import idle_add_once
 
+# Artwork size on a download card (16:9).
+THUMB_SIZE = (128, 72)
+
+# State badge: (css class, label) per state; style.css colours them.
+STATES = {
+    "downloading": ("dl-state-active", _("Downloading")),
+    "seeding": ("dl-state-done", _("Seeding")),
+    "completed": ("dl-state-done", _("Completed")),
+    "paused": ("dl-state-paused", _("Paused")),
+    "checking": ("dl-state-active", _("Checking")),
+    "connecting": ("dl-state-active", _("Connecting")),
+    "failed": ("dl-state-failed", _("Failed")),
+    "idle": ("dl-state-paused", _("Not Downloaded")),
+}
+
+
+def _artwork_url(download):
+    """Backdrop (or poster) of the title a download belongs to, from the
+    metadata cache; ``""`` when it is not cached."""
+    item_id = download.get("item_id")
+    if not item_id:
+        return ""
+    try:
+        meta = database.get_cached_metadata(item_id, download.get("media_type")) or {}
+    except Exception:
+        return ""
+    for key in ("background", "backdrop", "banner", "poster"):
+        url = meta.get(key)
+        if isinstance(url, str) and url.strip():
+            url = url.strip()
+            return "https:" + url if url.startswith("//") else url
+    return ""
+
+
 class DownloadItemRow(Gtk.Box):
     def __init__(self, download):
-        super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
-        self.set_margin_start(16)
-        self.set_margin_end(16)
-        self.set_margin_top(8)
-        self.set_margin_bottom(8)
+        super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        self.set_margin_start(8)
+        self.set_margin_end(8)
+        self.set_margin_top(5)
+        self.set_margin_bottom(5)
         self.add_css_class('dl-row')
+        self.add_css_class('dl-card')
         
         self.download = download
         self.info_hash = download.get("info_hash") or ""
@@ -28,22 +65,46 @@ class DownloadItemRow(Gtk.Box):
         
         self.display_title = download.get("name") or "Unknown"
         self.actual_filename = download.get("name") or ""
-        
-        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self._state = None
+
+        self.append(self._build_thumb(download))
+
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         vbox.set_hexpand(True)
-        
+        vbox.set_valign(Gtk.Align.CENTER)
+
+        badges = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self.state_badge = Gtk.Label()
+        self.state_badge.add_css_class('dl-badge')
+        badges.append(self.state_badge)
+        kind = Gtk.Label(label=_("Direct") if self.is_http else _("Torrent"))
+        kind.add_css_class('dl-badge')
+        kind.add_css_class('dl-kind')
+        badges.append(kind)
+        vbox.append(badges)
+
         self.title_label = Gtk.Label(label=self.display_title)
         self.title_label.set_halign(Gtk.Align.START)
-        self.title_label.add_css_class('title-2')
+        self.title_label.add_css_class('dl-title')
         self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self.title_label.set_tooltip_text(self.display_title)
         vbox.append(self.title_label)
+
+        # Episode and file name.
+        self.subtitle_label = Gtk.Label()
+        self.subtitle_label.set_halign(Gtk.Align.START)
+        self.subtitle_label.add_css_class('dl-subtitle')
+        self.subtitle_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        self.subtitle_label.set_visible(False)
+        vbox.append(self.subtitle_label)
         
         self.progress_bar = Gtk.ProgressBar()
+        self.progress_bar.add_css_class('dl-progress')
         vbox.append(self.progress_bar)
         
         self.status_label = Gtk.Label(label="Checking...")
         self.status_label.set_halign(Gtk.Align.START)
-        self.status_label.add_css_class('dim-label')
+        self.status_label.add_css_class('dl-status')
         self.status_label.set_ellipsize(Pango.EllipsizeMode.END)
         vbox.append(self.status_label)
         
@@ -118,10 +179,30 @@ class DownloadItemRow(Gtk.Box):
         
         self.popover.set_child(pop_box)
         
+        # The common actions, one click away (the menu keeps them too).
+        def inline(icon, tooltip, handler, *classes):
+            btn = Gtk.Button(icon_name=icon, tooltip_text=tooltip, valign=Gtk.Align.CENTER)
+            btn.add_css_class('circular')
+            btn.add_css_class('dl-action')
+            for c in classes:
+                btn.add_css_class(c)
+            btn.connect("clicked", handler)
+            action_box.append(btn)
+            return btn
+
+        self.inline_watch_btn = inline("media-playback-start-symbolic", _("Play"),
+                                       self.on_watch_clicked, 'dl-action-play')
+        self.inline_resume_btn = inline("folder-download-symbolic", _("Resume Download"), self.on_play_clicked)
+        self.inline_pause_btn = inline("media-playback-pause-symbolic", _("Pause Download"),
+                                       self.on_stop_clicked)
+
         menu_btn = Gtk.MenuButton()
         menu_btn.set_icon_name("view-more-symbolic")
         menu_btn.set_popover(self.popover)
         menu_btn.set_tooltip_text("Options")
+        menu_btn.set_valign(Gtk.Align.CENTER)
+        menu_btn.add_css_class('flat')
+        menu_btn.add_css_class('circular')
         action_box.append(menu_btn)
         
         self.append(action_box)
@@ -144,7 +225,65 @@ class DownloadItemRow(Gtk.Box):
             except Exception:
                 pass
             
+    def _build_thumb(self, download):
+        frame = Gtk.Overlay()
+        frame.add_css_class('dl-thumb')
+        frame.set_size_request(*THUMB_SIZE)
+        frame.set_valign(Gtk.Align.CENTER)
+        frame.set_overflow(Gtk.Overflow.HIDDEN)
+        icon = Gtk.Image.new_from_icon_name(
+            "video-x-generic-symbolic")
+        icon.set_pixel_size(28)
+        icon.add_css_class('dl-thumb-icon')
+        frame.set_child(icon)
+        url = _artwork_url(download)
+        if url:
+            picture = Gtk.Picture()
+            picture.set_content_fit(Gtk.ContentFit.COVER)
+            picture.set_can_shrink(True)
+            frame.add_overlay(picture)
+            try:
+                from .movie_widget import load_image_into_picture
+                load_image_into_picture(url, picture, width=THUMB_SIZE[0], height=THUMB_SIZE[1])
+            except Exception:
+                pass
+        return frame
+
+    def _set_state(self, state):
+        if state == self._state:
+            return
+        old = STATES.get(self._state)
+        if old:
+            self.state_badge.remove_css_class(old[0])
+        css, label = STATES.get(state, STATES["idle"])
+        self.state_badge.add_css_class(css)
+        self.state_badge.set_label(label)
+        self._state = state
+        for name in ("dl-active", "dl-finished"):
+            self.remove_css_class(name)
+        if css == "dl-state-active":
+            self.add_css_class("dl-active")
+        elif css == "dl-state-done":
+            self.add_css_class("dl-finished")
+
+    def _set_subtitle(self, suffix):
+        parts = [p.strip() for p in suffix.split("|") if p.strip()]
+        text = " \u00b7 ".join(parts)
+        self.subtitle_label.set_text(text)
+        self.subtitle_label.set_visible(bool(text))
+
+    def _sync_inline_buttons(self):
+        self.inline_watch_btn.set_visible(self.watch_btn.get_visible())
+        self.inline_resume_btn.set_visible(self.play_btn.get_visible())
+        self.inline_pause_btn.set_visible(self.stop_btn.get_visible())
+
     def update_status(self):
+        keep = self._update_status()
+        if keep is not False:
+            self._sync_inline_buttons()
+        return keep
+
+    def _update_status(self):
         if not self.is_active:
             return False
         parent = self.get_parent()
@@ -169,8 +308,10 @@ class DownloadItemRow(Gtk.Box):
                 if display_filename and display_filename != self.display_title:
                     suffix += f" | {display_filename}"
 
+            self._set_subtitle(suffix)
             if not stats:
-                self.status_label.set_text("Not Downloaded" + suffix)
+                self._set_state("idle")
+                self.status_label.set_text("Not Downloaded")
                 self.progress_bar.set_fraction(0.0)
                 self.play_btn.set_visible(True)
                 self.stop_btn.set_visible(False)
@@ -188,12 +329,14 @@ class DownloadItemRow(Gtk.Box):
                 self.progress_bar.set_fraction(prog)
 
             if status_desc == "finished":
+                self._set_state("completed")
                 mb = dl / (1024 * 1024)
-                self.status_label.set_text(f"Completed ({mb:.1f} MB)" + suffix)
+                self.status_label.set_text(f"Completed ({mb:.1f} MB)")
                 self.play_btn.set_visible(False)
                 self.stop_btn.set_visible(False)
                 self.watch_btn.set_visible(True)
             elif status_desc == "downloading":
+                self._set_state("downloading")
                 speed_bytes = stats.get("downloadSpeed", 0) or 0
                 speed_kib = speed_bytes / 1024
                 if speed_kib >= 1024:
@@ -207,27 +350,30 @@ class DownloadItemRow(Gtk.Box):
                     status_text = f"{prog * 100:.1f}% - D: {speed_str} ({dl / (1024*1024):.1f} MB)"
                 else:
                     status_text = f"Downloading... - D: {speed_str} ({dl / (1024*1024):.1f} MB)"
-                self.status_label.set_text(status_text + suffix)
+                self.status_label.set_text(status_text )
                 self.play_btn.set_visible(False)
                 self.stop_btn.set_visible(True)
                 self.watch_btn.set_visible(True)
             elif status_desc == "paused":
+                self._set_state("paused")
                 mb = dl / (1024 * 1024)
                 if tot > 0:
-                    self.status_label.set_text(f"Paused ({mb:.1f} MB / {tot / (1024*1024):.1f} MB)" + suffix)
+                    self.status_label.set_text(f"Paused ({mb:.1f} MB / {tot / (1024*1024):.1f} MB)")
                 else:
-                    self.status_label.set_text(f"Paused ({mb:.1f} MB)" + suffix)
+                    self.status_label.set_text(f"Paused ({mb:.1f} MB)")
                 self.play_btn.set_visible(True)
                 self.stop_btn.set_visible(False)
                 self.watch_btn.set_visible(dl > 0)
             elif status_desc == "failed":
+                self._set_state("failed")
                 err = stats.get("error") or "Download failed"
-                self.status_label.set_text(f"Failed: {err}" + suffix)
+                self.status_label.set_text(f"Failed: {err}")
                 self.play_btn.set_visible(True)
                 self.stop_btn.set_visible(False)
                 self.watch_btn.set_visible(False)
             else:
-                self.status_label.set_text("Not Downloaded" + suffix)
+                self._set_state("idle")
+                self.status_label.set_text("Not Downloaded")
                 self.play_btn.set_visible(True)
                 self.stop_btn.set_visible(False)
                 self.watch_btn.set_visible(False)
@@ -246,6 +392,7 @@ class DownloadItemRow(Gtk.Box):
             
         if display_filename and display_filename != "Unknown" and display_filename != self.display_title:
             suffix += f" | {display_filename}"
+        self._set_subtitle(suffix)
             
         if stats:
             dl = stats.get("downloaded", 0)
@@ -256,12 +403,16 @@ class DownloadItemRow(Gtk.Box):
             speed_ul = stats.get("uploadSpeed", 0) / 1024
             
             status_text = f"{prog*100:.1f}%"
+            state = "seeding" if prog >= 1.0 else "downloading"
             if speed_dl > 0 or speed_ul > 0:
                 status_text += f" - D: {speed_dl:.1f} KiB/s | U: {speed_ul:.1f} KiB/s"
             elif prog < 1.0 and "checking" in str(stats.get("status", "")).lower():
                 status_text += " - Checking downloaded data..."
+                state = "checking"
             elif prog < 1.0:
                 status_text += " - Connecting..."
+                state = "connecting"
+            self._set_state(state)
                 
             if tot > 0:
                 status_text += f" ({dl/(1024*1024):.1f} MB / {tot/(1024*1024):.1f} MB)"
@@ -279,7 +430,7 @@ class DownloadItemRow(Gtk.Box):
             if peers > 0 or seeds > 0:
                 status_text += f" | Peers: {peers} / Seeds: {seeds}"
                 
-            self.status_label.set_text(status_text + suffix)
+            self.status_label.set_text(status_text )
             
             self.play_btn.set_visible(False)
             self.stop_btn.set_visible(True)
@@ -289,9 +440,11 @@ class DownloadItemRow(Gtk.Box):
             
             path = player.torrent_download_dir(self.info_hash)
             if path and os.path.exists(path):
-                self.status_label.set_text("Paused" + suffix)
+                self._set_state("paused")
+                self.status_label.set_text("Paused")
             else:
-                self.status_label.set_text("Not Downloaded" + suffix)
+                self._set_state("idle")
+                self.status_label.set_text("Not Downloaded")
                 self.progress_bar.set_fraction(0.0)
                 
         return True

@@ -16,6 +16,11 @@ blurred, dark backdrop:
 Home has one too, behind its rows (the hero draws over it at the top).
 Details pages and the player keep their own look.
 
+The ``LOCAL_PAGES`` never show artwork: with blur effects on (Appearance)
+the window turns see-through and GNOME 51 blurs the desktop behind it (the
+``window.see-through`` rule in ``appearance.blur_css``); with them off they
+are plain, in the standard GNOME colours.
+
 The blur is cheap: the image is decoded at ``BLUR_SIZE`` and the picture
 stretches it over the window (a linear upscale of a tiny image is a heavy
 blur). A dark layer on top (style.css ``.window-backdrop-dim``) keeps it
@@ -23,6 +28,7 @@ reading as an atmosphere rather than a poster.
 """
 
 import random
+import weakref
 
 import gi
 
@@ -32,6 +38,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Gsk", "4.0")
 from gi.repository import Gdk, GLib, Graphene, Gsk, Gtk
 
+from . import app_prefs
 from .home_hero import hero_backdrop_url
 from .movie_widget import _landscape_image_url, load_image_into_picture
 
@@ -65,6 +72,11 @@ def backdrop_key(win):
             return "hero"
         return "home"
     return category or "home"
+
+
+def see_through(key):
+    """Whether the view ``key`` shows the blurred desktop instead of artwork."""
+    return key in LOCAL_PAGES and bool(app_prefs.get("appearance_blur"))
 
 
 def candidate_urls(win):
@@ -124,8 +136,23 @@ def _hero_current_url(win):
     return hero_backdrop_url(items[getattr(hero, "_index", 0) % len(items)])
 
 
-# Same darkening as .window-backdrop-dim in style.css.
+# Same veil as .window-backdrop-dim in style.css: the window colour (light or
+# dark style) at this opacity.
 DIM_ALPHA = 0.76
+
+
+def dim_color(widget):
+    """The window colour at ``DIM_ALPHA``, as ``.window-backdrop-dim`` draws it."""
+    color = Gdk.RGBA()
+    try:
+        found, color = widget.get_style_context().lookup_color("window_bg_color")
+    except Exception:
+        found = False
+    if not found:
+        color = Gdk.RGBA()
+        color.parse("black")
+    color.alpha = DIM_ALPHA
+    return color
 
 
 class BackdropSlice(Gtk.Widget):
@@ -193,9 +220,7 @@ class BackdropSlice(Gtk.Widget):
         snapshot.translate(Graphene.Point().init((lw - dw) / 2 - origin.x, (lh - dh) / 2 - origin.y))
         paintable.snapshot(snapshot, dw, dh)
         snapshot.restore()
-        dim = Gdk.RGBA()
-        dim.parse(f"rgba(0, 0, 0, {DIM_ALPHA})")
-        snapshot.append_color(dim, bounds)
+        snapshot.append_color(dim_color(self), bounds)
         snapshot.pop()
         if self._fade:
             snapshot.pop()
@@ -283,6 +308,16 @@ def install(win):
             obj.connect("notify::visible-child-name", queue)
     if getattr(win, "discover_scrolled", None) is not None:
         win.discover_scrolled.connect("notify::child", queue)
+
+    # Turning blur effects on or off swaps artwork and see-through window.
+    ref = weakref.ref(win)
+
+    def on_blur_changed(*_a):
+        w = ref()
+        if w is not None:
+            queue_update(w)
+
+    app_prefs.connect("appearance_blur", on_blur_changed)
     queue_update(win)
 
 
@@ -301,8 +336,12 @@ def queue_update(win):
 
 def update(win):
     key = backdrop_key(win)
-    layer = win._backdrop_layer
-    if key is None:
+    clear = see_through(key)
+    _set_see_through(win, clear)
+    if clear:
+        _show(win, True, image=False)
+        return
+    if key is None or key in LOCAL_PAGES:
         _show(win, False)
         return
     if key == "hero":
@@ -321,10 +360,20 @@ def update(win):
     _show(win, True)
 
 
-def _show(win, shown):
+def _set_see_through(win, on):
+    """Make the window itself see-through (blurred desktop behind it)."""
+    if on:
+        win.add_css_class("see-through")
+    else:
+        win.remove_css_class("see-through")
+
+
+def _show(win, shown, image=True):
     """Show or hide the backdrop. While it shows, header bars are
-    transparent (style.css .has-backdrop) so it runs behind them too."""
-    win._backdrop_layer.set_visible(shown)
+    transparent (style.css .has-backdrop) so it runs behind them too.
+    ``image=False`` keeps them transparent without the artwork, so the
+    see-through window shows instead."""
+    win._backdrop_layer.set_visible(shown and image)
     if shown:
         win._backdrop_host.add_css_class("has-backdrop")
     else:

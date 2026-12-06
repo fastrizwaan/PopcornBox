@@ -31,7 +31,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
-from gi.repository import Gio, GLib, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk
 from .window_common import (
     _filter_items_from_available_addons,
 )
@@ -645,11 +645,16 @@ class NavigationMixin:
             listbox.remove(child)
             
         if not items:
-            empty = Gtk.Label(label=_("No downloads yet."))
-            empty.add_css_class("dim-label")
-            empty.set_valign(Gtk.Align.CENTER)
+            empty = Adw.StatusPage(
+                icon_name="folder-download-symbolic",
+                title=_("No Downloads"),
+                description=_("Downloaded movies and episodes, and torrents kept after "
+                              "watching, show up here"),
+            )
+            empty.add_css_class("compact")
             empty.set_vexpand(True)
-            listbox.append(empty)
+            row = Gtk.ListBoxRow(child=empty, activatable=False, selectable=False)
+            listbox.append(row)
             return
 
         http_items = [d for d in items if d.get("is_http")]
@@ -657,15 +662,19 @@ class NavigationMixin:
 
         from .download_row import DownloadItemRow
 
-        def _create_section_header(title):
-            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-            box.set_margin_top(16)
-            box.set_margin_bottom(8)
-            box.set_margin_start(16)
-            box.set_margin_end(16)
+        def _create_section_header(title, count):
+            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            box.add_css_class("dl-section-header")
+            box.set_margin_top(18)
+            box.set_margin_bottom(4)
+            box.set_margin_start(12)
+            box.set_margin_end(12)
             lbl = Gtk.Label(label=title, halign=Gtk.Align.START)
-            lbl.add_css_class("title-3")
+            lbl.add_css_class("dl-section-title")
             box.append(lbl)
+            count_lbl = Gtk.Label(label=str(count), valign=Gtk.Align.CENTER)
+            count_lbl.add_css_class("dl-section-count")
+            box.append(count_lbl)
             row = Gtk.ListBoxRow()
             row.set_child(box)
             row.set_activatable(False)
@@ -673,11 +682,11 @@ class NavigationMixin:
             return row
 
         if http_items:
-            listbox.append(_create_section_header(_("HTTP Downloads")))
+            listbox.append(_create_section_header(_("Direct Downloads"), len(http_items)))
             for dl in http_items:
                 listbox.append(DownloadItemRow(dl))
 
         if torrent_items:
-            listbox.append(_create_section_header(_("Torrents")))
+            listbox.append(_create_section_header(_("Torrents"), len(torrent_items)))
             for dl in torrent_items:
                 listbox.append(DownloadItemRow(dl))

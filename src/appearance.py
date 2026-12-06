@@ -55,9 +55,42 @@ RADIUS_PRESETS = (
 # .discover-section-header margins and .discover-row-box padding.
 EDGE_INSET = 8
 
-# Frosted floating headers (hero_header.py, floating_header.py): blur radius and dark tint.
-FROST_BLUR = 8
+# Frosted floating headers (hero_header.py, floating_header.py): opacity of
+# the window colour behind them. The blur radius is appearance_blur_radius.
 FROST_TINT = 0.7
+# Header tint with blur effects off: denser, so busy artwork does not show
+# through sharp behind the title and buttons.
+FROST_TINT_NO_BLUR = 0.9
+# Entries (search) in the floating bars, over artwork: with and without blur.
+ENTRY_TINT = 0.6
+ENTRY_TINT_NO_BLUR = 0.92
+# Menus (popovers), dialogs and see-through pages with blur effects on: the
+# theme's own colour at this opacity, so the blur behind shows through.
+BLUR_POPOVER_ALPHA = 0.78
+BLUR_DIALOG_ALPHA = 0.8
+# Window on see-through pages (window_backdrop.py): opaque enough for text
+# over a bright wallpaper, clear enough to show the blurred desktop.
+SEE_THROUGH_ALPHA = 0.66
+
+# PopcornBox's own near-black palette. Only with blur effects on: blur off
+# means the standard GNOME (dark) colours.
+DARK_PALETTE_CSS = """
+@define-color window_bg_color rgb(5, 5, 6);
+@define-color window_fg_color #e5e5e5;
+@define-color headerbar_bg_color rgb(5, 5, 6);
+@define-color card_bg_color rgba(60, 60, 62, 0.66);
+@define-color popover_bg_color rgba(25, 25, 27, 0.975);
+@define-color dialog_bg_color rgb(5, 5, 6);
+window {
+  --window-bg-color: rgb(5, 5, 6);
+  --window-fg-color: #e5e5e5;
+  --headerbar-bg-color: rgb(5, 5, 6);
+  --card-bg-color: rgba(60, 60, 62, 0.66);
+  --popover-bg-color: rgba(25, 25, 27, 0.975);
+  --popover-fg-color: #e5e5e5;
+  --dialog-bg-color: rgb(5, 5, 6);
+}"""
+
 # Gap between cards in a Home row; the same as the grid views'
 # FlowBox column-spacing (window.blp).
 CARD_GAP = 10
@@ -71,6 +104,8 @@ APPEARANCE_KEYS = (
     "appearance_theme",
     "appearance_custom_color",
     "appearance_amoled",
+    "appearance_blur",
+    "appearance_blur_radius",
     "poster_card_radius",
     "poster_depth_effect",
 )
@@ -274,8 +309,59 @@ def item_card_metrics(item_data=None, media_type=None, viewport_width=None):
     return card_metrics(viewport_width=viewport_width)
 
 
+def _tint(var, alpha):
+    """``var`` (a theme colour variable) at ``alpha`` opacity."""
+    return f"rgb(from var({var}) r g b / {alpha})"
+
+
+def blur_css():
+    """Frosted glass for menus, dialogs and floating widgets, or ``""`` when
+    blur is off.
+
+    ``backdrop-filter`` blurs what the widget is drawn over. On a popup's own
+    surface (menus, tooltips) and on the window itself, GTK 4.24 (GNOME 51)
+    instead asks the compositor to blur the desktop behind it
+    (ext-background-effect), and the compositor picks that radius; inside the
+    window the radius is the preference. Tints use the theme's own colours.
+    Not on the player's controls or its playlist: a backdrop filter over the
+    video would cost it its graphics offload.
+    """
+    if not app_prefs.get("appearance_blur"):
+        return ""
+    px = int(app_prefs.get("appearance_blur_radius"))
+    blur = f"backdrop-filter: blur({px}px);"
+    return "\n".join((
+        # Plain pages (window_backdrop.LOCAL_PAGES): the desktop, blurred by
+        # the compositor, shows through the window.
+        f"window.see-through {{ background-color: {_tint('--window-bg-color', SEE_THROUGH_ALPHA)}; {blur} }}",
+        f"popover > contents, popover > arrow {{ background-color: {_tint('--popover-bg-color', BLUR_POPOVER_ALPHA)}; }}",
+        f"popover > contents, tooltip.background {{ {blur} }}",
+        "tooltip.background { background-color: rgba(0, 0, 0, 0.6); }",
+        f"toast {{ background-color: rgba(30, 30, 32, 0.72); {blur} }}",
+        # Dialogs: a see-through sheet over the blurred app; what is inside
+        # draws on the sheet instead of its own solid colour.
+        f"dialog-host > dialog:not(#playlist) sheet {{"
+        f" background-color: {_tint('--dialog-bg-color', BLUR_DIALOG_ALPHA)}; {blur} }}",
+        "dialog-host > dialog:not(#playlist) sheet > * {"
+        " --window-bg-color: transparent; --dialog-bg-color: transparent;"
+        " --headerbar-bg-color: transparent; }",
+        f".continue-play-circle, .card-remove-btn, .popcornbox-spinner, .cine-spinner {{ {blur} }}",
+    ))
+
+
 def build_css():
     radius = int(app_prefs.get("poster_card_radius"))
+    blur = bool(app_prefs.get("appearance_blur"))
+    blur_px = int(app_prefs.get("appearance_blur_radius"))
+    if blur:
+        frost = (f"background-color: {_tint('--window-bg-color', FROST_TINT)}; background-image: none;"
+                 f" backdrop-filter: blur({blur_px}px);")
+        entry = (f"background-color: {_tint('--window-bg-color', ENTRY_TINT)};"
+                 f" backdrop-filter: blur({blur_px}px);")
+    else:
+        frost = (f"background-color: {_tint('--window-bg-color', FROST_TINT_NO_BLUR)};"
+                 " background-image: none; backdrop-filter: none;")
+        entry = f"background-color: {_tint('--window-bg-color', ENTRY_TINT_NO_BLUR)};"
     parts = [
         f".pt-card-poster, .pt-card-sheen {{ border-radius: {radius}px; }}",
         f".home-hero {{ border-radius: {min(radius * 2, 24)}px; }}",
@@ -284,11 +370,15 @@ def build_css():
         # Floating header bars turn to frosted glass once content is
         # under it: GTK's backdrop blur of whatever is beneath, heavily tinted.
         # Here rather than in style.css so it outranks the static stylesheet.
-        ".library-topbar.floating.solid, headerbar.floating-header.solid {"
-        f" background-color: rgba(0, 0, 0, {FROST_TINT}); background-image: none;"
-        f" backdrop-filter: blur({FROST_BLUR}px); }}",
+        f".library-topbar.floating.solid, headerbar.floating-header.solid {{ {frost} }}",
+        # Search entries in those bars sit over the hero artwork while the bar
+        # is still clear; the stock faint entry tint left their text unreadable.
+        ".library-topbar.floating entry, headerbar.floating-header entry {"
+        f" {entry} color: var(--window-fg-color); }}",
         section_spacing_css(),
     ]
+    if blur:
+        parts.insert(0, DARK_PALETTE_CSS)
 
     if app_prefs.get("poster_depth_effect"):
         parts.append(
@@ -310,6 +400,10 @@ def build_css():
             " --dialog-bg-color: #000000; --popover-bg-color: rgba(10, 10, 10, 0.98); }\n"
             ".start-page { background: #000000; }"
         )
+
+    # After AMOLED, whose popover colour it makes see-through.
+    if blur:
+        parts.append(blur_css())
 
     pair = accent()
     if pair:
