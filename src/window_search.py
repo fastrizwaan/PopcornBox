@@ -209,7 +209,10 @@ class SearchMixin:
         self._discover_search_restore = {
             "revealed": bool(revealer.get_reveal_child()) if revealer else False,
         }
-        self._set_discover_search_layout(standalone=(category != "discover"))
+        # Discover always shows the dropdowns with search; elsewhere they
+        # stay as they were (shown only if the filter button had them open).
+        filters_open = bool(revealer.get_reveal_child()) if revealer else False
+        self._set_discover_search_layout(standalone=(category != "discover" and not filters_open))
         self._set_header_search_active(True)
         if revealer is not None:
             revealer.set_reveal_child(True)

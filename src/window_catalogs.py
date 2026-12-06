@@ -37,6 +37,70 @@ from gi.repository import Gio, Gdk, GLib, Gtk
 class CatalogLoadingMixin:
     """Initial catalog loading, background addon/plugin/sync refresh triggers and cancellation of background fetching."""
 
+    def _wire_filter_toggles(self):
+        # The filter buttons show whether the dropdowns are shown. Search on
+        # Movies / Series / Anime opens the same revealer for its row alone
+        # (standalone layout): that is not "filters on".
+        def filters_shown():
+            revealer = getattr(self, "discover_options_revealer", None)
+            return bool(revealer is not None and revealer.get_reveal_child()
+                        and not getattr(self, "_discover_search_standalone", False))
+
+        def sync_filter_buttons():
+            shown = filters_shown()
+            self._syncing_filter_buttons = True
+            try:
+                for name in ("filter_toggle_btn", "discover_filter_toggle_btn"):
+                    button = getattr(self, name, None)
+                    if button is not None and button.get_active() != shown:
+                        button.set_active(shown)
+            finally:
+                self._syncing_filter_buttons = False
+
+        def search_row_open():
+            ask = getattr(self, "_discover_search_row_open", None)
+            return bool(ask()) if callable(ask) else False
+
+        def set_filters_shown(shown):
+            revealer = getattr(self, "discover_options_revealer", None)
+            if revealer is None:
+                return
+            if search_row_open():
+                # Search stays open: only the dropdown row comes and goes, and
+                # closing search later keeps the dropdowns as chosen here.
+                self._set_discover_search_layout(standalone=not shown)
+                restore = getattr(self, "_discover_search_restore", None)
+                if isinstance(restore, dict):
+                    restore["revealed"] = bool(shown)
+                if not revealer.get_reveal_child():
+                    revealer.set_reveal_child(True)
+                sync_filter_buttons()
+                return
+            if revealer.get_reveal_child() != shown:
+                revealer.set_reveal_child(shown)
+
+        def on_filter_toggle_toggled(button):
+            if getattr(self, "_syncing_filter_buttons", False):
+                return
+            set_filters_shown(button.get_active())
+        if hasattr(self, "filter_toggle_btn") and self.filter_toggle_btn is not None:
+            self.filter_toggle_btn.connect("toggled", on_filter_toggle_toggled)
+
+        def on_discover_revealer_notify(revealer, pspec):
+            is_revealed = revealer.get_reveal_child()
+            if is_revealed and not getattr(self, "_discover_search_standalone", False):
+                self._set_discover_search_layout(standalone=False)
+            sync_filter_buttons()
+        if hasattr(self, "discover_options_revealer") and self.discover_options_revealer is not None:
+            self.discover_options_revealer.connect("notify::reveal-child", on_discover_revealer_notify)
+
+        def on_discover_filter_toggled(button, pspec):
+            if getattr(self, "_syncing_filter_buttons", False):
+                return
+            set_filters_shown(button.get_active())
+        if hasattr(self, "discover_filter_toggle_btn"):
+            self.discover_filter_toggle_btn.connect("notify::active", on_discover_filter_toggled)
+
     def _load_catalogs(self):
         # Initial stack is library
         self.main_stack.set_visible_child_name("library")
@@ -129,32 +193,7 @@ class CatalogLoadingMixin:
         from . import database
         database.register_genre_listener(self._on_database_genres_updated)
 
-        def on_filter_toggle_toggled(button):
-            is_active = button.get_active()
-            if hasattr(self, "discover_options_revealer") and self.discover_options_revealer:
-                if self.discover_options_revealer.get_reveal_child() != is_active:
-                    self.discover_options_revealer.set_reveal_child(is_active)
-        if hasattr(self, "filter_toggle_btn") and self.filter_toggle_btn is not None:
-            self.filter_toggle_btn.connect("toggled", on_filter_toggle_toggled)
-
-        def on_discover_revealer_notify(revealer, pspec):
-            is_revealed = revealer.get_reveal_child()
-            if is_revealed and not getattr(self, "_discover_search_standalone", False):
-                self._set_discover_search_layout(standalone=False)
-            if hasattr(self, "filter_toggle_btn") and self.filter_toggle_btn is not None:
-                if self.filter_toggle_btn.get_active() != is_revealed:
-                    self.filter_toggle_btn.set_active(is_revealed)
-            if hasattr(self, "discover_filter_toggle_btn") and self.discover_filter_toggle_btn is not None:
-                if self.discover_filter_toggle_btn.get_active() != is_revealed:
-                    self.discover_filter_toggle_btn.set_active(is_revealed)
-        if hasattr(self, "discover_options_revealer") and self.discover_options_revealer is not None:
-            self.discover_options_revealer.connect("notify::reveal-child", on_discover_revealer_notify)
-
-        def on_discover_filter_toggled(button, pspec):
-            is_active = button.get_active()
-            self.discover_options_revealer.set_reveal_child(is_active)
-        if hasattr(self, "discover_filter_toggle_btn"):
-            self.discover_filter_toggle_btn.connect("notify::active", on_discover_filter_toggled)
+        self._wire_filter_toggles()
 
         def on_back_to_discover_clicked(button):
             if self._is_unique_mode_active() is True:

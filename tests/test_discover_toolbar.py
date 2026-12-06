@@ -1209,34 +1209,61 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertIsNotNone(icon_prop)
         self.assertEqual(icon_prop.text, "filter-symbolic")
 
+    def _wire_filters(self):
+        win = self.win
+        win.discover_options_revealer = Gtk.Revealer()
+        win.discover_options_revealer.set_transition_duration(0)
+        win.discover_filter_toggle_btn = Gtk.ToggleButton()
+        win.discover_toolbar = Gtk.Box()
+        win.advanced_search_box = Gtk.Box()
+        win.advanced_search_box.set_visible(False)
+        win._discover_search_standalone = False
+        win._syncing_filter_buttons = False
+        win._set_discover_search_layout = (
+            lambda standalone: PopcornBoxWindow._set_discover_search_layout(win, standalone))
+        PopcornBoxWindow._wire_filter_toggles(win)
+        return win.discover_options_revealer, win.filter_toggle_btn
+
     def test_filter_toggle_btn_revealer_sync(self):
         """Toggling filter_toggle_btn updates discover_options_revealer and vice-versa."""
-        revealer = self.win.discover_options_revealer
-        btn = self.win.filter_toggle_btn
-
-        def on_filter_toggle_toggled(b):
-            is_active = b.get_active()
-            if revealer.get_reveal_child() != is_active:
-                revealer.set_reveal_child(is_active)
-        btn.connect("toggled", on_filter_toggle_toggled)
-
-        def on_revealer_notify(r, pspec):
-            is_rev = r.get_reveal_child()
-            if btn.get_active() != is_rev:
-                btn.set_active(is_rev)
-        revealer.connect("notify::reveal-child", on_revealer_notify)
-
-        # Button toggled on -> reveals toolbar
+        revealer, btn = self._wire_filters()
         btn.set_active(True)
         self.assertTrue(revealer.get_reveal_child())
-
-        # Button toggled off -> hides toolbar
+        self.assertTrue(self.win.discover_filter_toggle_btn.get_active())
         btn.set_active(False)
         self.assertFalse(revealer.get_reveal_child())
-
-        # Revealer updated -> syncs button
         revealer.set_reveal_child(True)
         self.assertTrue(btn.get_active())
+
+    def test_search_alone_does_not_turn_the_filter_on(self):
+        """Movies / Series / Anime: search opens the revealer for its row
+        only; the filter buttons stay off."""
+        revealer, btn = self._wire_filters()
+        self.win._set_discover_search_layout(standalone=True)
+        self.win.advanced_search_box.set_visible(True)
+        revealer.set_reveal_child(True)
+        self.assertFalse(btn.get_active())
+        self.assertFalse(self.win.discover_filter_toggle_btn.get_active())
+        self.assertFalse(self.win.discover_toolbar.get_visible())
+
+    def test_filter_during_search_shows_and_hides_only_the_dropdowns(self):
+        revealer, btn = self._wire_filters()
+        self.win._discover_search_restore = {"revealed": False}
+        self.win._set_discover_search_layout(standalone=True)
+        self.win.advanced_search_box.set_visible(True)
+        revealer.set_reveal_child(True)
+
+        btn.set_active(True)
+        self.assertTrue(revealer.get_reveal_child())
+        self.assertTrue(self.win.discover_toolbar.get_visible())
+        self.assertTrue(self.win.advanced_search_box.get_visible())  # search stays
+        self.assertEqual(self.win._discover_search_restore, {"revealed": True})
+
+        btn.set_active(False)
+        self.assertTrue(revealer.get_reveal_child())  # still holds the search row
+        self.assertFalse(self.win.discover_toolbar.get_visible())
+        self.assertTrue(self.win.advanced_search_box.get_visible())
+        self.assertEqual(self.win._discover_search_restore, {"revealed": False})
 
     def test_filter_toggle_btn_tab_switching_visibility(self):
         """Filter toggle button must be hidden for home & discover, and visible for movies, series, anime."""
