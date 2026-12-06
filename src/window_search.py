@@ -72,19 +72,29 @@ class SearchMixin:
         window has no search row to ask."""
         revealer = getattr(self, "advanced_search_revealer", None)
         if isinstance(revealer, Gtk.Revealer):
+            if getattr(revealer, "_close_pending", False):
+                return False
             return bool(revealer.get_reveal_child())
         box = getattr(self, "advanced_search_box", None)
         if box is None or not hasattr(box, "get_visible"):
             return None
-        try:
-            visible = box.get_visible()
-        except Exception:
-            return None
-        return visible if isinstance(visible, bool) else None
+        return bool(box.get_visible())
+
+    @staticmethod
+    def _reveal_instantly(revealer, reveal):
+        duration = revealer.get_transition_duration()
+        revealer.set_transition_duration(0)
+        revealer.set_reveal_child(reveal)
+        revealer.set_transition_duration(duration)
 
     def _set_discover_search_row_shown(self, shown):
-        """Slide the search row open or closed. Once closed the revealer is
-        hidden too, so the column's spacing leaves no gap under the toolbar."""
+        """Slide the search row open or closed.
+
+        When the dropdown toolbar slides at the same time (Home and the other
+        standalone pages, or Discover with its dropdowns closed), the toolbar's
+        slide carries the row: the row snaps open before it and closes after
+        it, instead of a second slide nested inside the first. Once closed the
+        row is hidden too."""
         shown = bool(shown)
         revealer = getattr(self, "advanced_search_revealer", None)
         box = getattr(self, "advanced_search_box", None)
@@ -100,13 +110,62 @@ class SearchMixin:
                     rev.set_visible(False)
 
             revealer.connect("notify::child-revealed", _hide_when_closed)
+        SearchMixin._cancel_search_row_close(revealer)
         if box is not None and not box.get_visible():
             box.set_visible(True)
+        outer = getattr(self, "discover_options_revealer", None)
+        outer = outer if isinstance(outer, Gtk.Revealer) else None
+
         if shown:
             revealer.set_visible(True)
-        elif not revealer.get_child_revealed():
+            if outer is not None and not outer.get_child_revealed():
+                SearchMixin._reveal_instantly(revealer, True)
+            else:
+                revealer.set_reveal_child(True)
+            return
+
+        if not revealer.get_reveal_child() and not revealer.get_child_revealed():
             revealer.set_visible(False)
-        revealer.set_reveal_child(shown)
+            return
+        # Closing: the caller may close the toolbar right after this (search
+        # exit restores it), so decide once this call chain has finished.
+        revealer._close_pending = True
+
+        def _snap_closed():
+            SearchMixin._cancel_search_row_close(revealer)
+            SearchMixin._reveal_instantly(revealer, False)
+            revealer.set_visible(False)
+
+        def _decide():
+            revealer._close_idle = 0
+            if outer is not None and not outer.get_reveal_child():
+                if not outer.get_child_revealed():
+                    _snap_closed()
+                    return False
+
+                def _outer_closed(o, _pspec):
+                    if not o.get_child_revealed():
+                        _snap_closed()
+
+                revealer._close_outer = (outer, outer.connect("notify::child-revealed", _outer_closed))
+                return False
+            revealer._close_pending = False
+            revealer.set_reveal_child(False)
+            return False
+
+        revealer._close_idle = GLib.idle_add(_decide)
+
+    @staticmethod
+    def _cancel_search_row_close(revealer):
+        revealer._close_pending = False
+        source = getattr(revealer, "_close_idle", 0)
+        if source:
+            GLib.source_remove(source)
+            revealer._close_idle = 0
+        pending = getattr(revealer, "_close_outer", None)
+        if pending:
+            pending[0].disconnect(pending[1])
+            revealer._close_outer = None
 
     def _set_discover_search_layout(self, standalone):
         """Discover: search row under the dropdowns, sharing their width.
@@ -126,6 +185,10 @@ class SearchMixin:
         if box is not None and hasattr(box, "set_margin_end"):
             # In Discover the row stops under the last toolbar button, not the spinner.
             box.set_margin_end(0 if standalone else 22)
+        if box is not None and hasattr(box, "set_margin_top"):
+            # The gap under the dropdowns lives inside the row's revealer so
+            # it slides with it; alone, the row needs none.
+            box.set_margin_top(0 if standalone else 6)
         clamp = getattr(self, "discover_search_clamp", None)
         if clamp is not None and hasattr(clamp, "set_maximum_size"):
             if standalone:

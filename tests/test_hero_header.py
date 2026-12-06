@@ -160,11 +160,12 @@ class TestLayout(unittest.TestCase):
         from src.window_search import SearchMixin
 
         win = _Win()
-        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         win.discover_toolbar = Gtk.Box()
         win.discover_toolbar.set_size_request(-1, 34)
         win.advanced_search_box = Gtk.Box()
         win.advanced_search_box.set_size_request(-1, 34)
+        win.advanced_search_box.set_margin_top(6)  # the gap slides with the row
         win.advanced_search_revealer = Gtk.Revealer(child=win.advanced_search_box)
         win.advanced_search_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
         win.advanced_search_revealer.set_transition_duration(0)
@@ -188,13 +189,82 @@ class TestLayout(unittest.TestCase):
         SearchMixin._set_discover_search_row_shown(win, True)
         settle()
         self.assertTrue(SearchMixin._discover_search_row_open(win))
-        self.assertEqual(grid.get_margin_top(), before + 6 + 34)  # row plus the column spacing
+        self.assertEqual(grid.get_margin_top(), before + 6 + 34)  # row plus its top gap
         SearchMixin._set_discover_search_row_shown(win, False)
         settle()
         self.assertFalse(SearchMixin._discover_search_row_open(win))
         # Closed: hidden as well, so its spacing leaves no gap under the toolbar.
         self.assertFalse(win.advanced_search_revealer.get_visible())
         self.assertEqual(grid.get_margin_top(), before)
+
+
+class TestSearchRowWithToolbar(unittest.TestCase):
+    """When the dropdown toolbar slides too, it carries the search row: no
+    second slide nested inside it."""
+
+    def setUp(self):
+        from src.window_search import SearchMixin
+        self.mixin = SearchMixin
+        win = self.win = type("W", (), {})()
+        win.discover_options_revealer = Gtk.Revealer()
+        win.advanced_search_box = Gtk.Box()
+        win.advanced_search_revealer = Gtk.Revealer(child=win.advanced_search_box)
+        win.advanced_search_revealer.set_visible(False)
+        win.discover_options_revealer.set_child(win.advanced_search_revealer)
+        # Long slides: anything not snapped stays mid-transition (unmapped
+        # revealers jump instantly, so map them in a window).
+        for r in (win.discover_options_revealer, win.advanced_search_revealer):
+            r.set_transition_duration(60000)
+        self.window = Gtk.Window(child=win.discover_options_revealer)
+        self.window.present()
+        self.settle()
+
+    def tearDown(self):
+        self.window.destroy()
+
+    def settle(self):
+        ctx = GLib.MainContext.default()
+        while ctx.pending():
+            ctx.iteration(False)
+
+    def test_row_opens_with_the_toolbar_in_one_slide(self):
+        win, search = self.win, self.win.advanced_search_revealer
+        win.discover_options_revealer.set_reveal_child(True)
+        self.mixin._set_discover_search_row_shown(win, True)
+        self.assertTrue(search.get_child_revealed())  # already full height
+        self.assertEqual(search.get_transition_duration(), 60000)  # restored
+
+    def test_row_closes_after_the_toolbar(self):
+        win, search, outer = self.win, self.win.advanced_search_revealer, self.win.discover_options_revealer
+        outer.set_transition_duration(0)
+        search.set_transition_duration(0)
+        outer.set_reveal_child(True)
+        self.mixin._set_discover_search_row_shown(win, True)  # fully open
+        outer.set_transition_duration(60000)
+        search.set_transition_duration(60000)
+        self.mixin._set_discover_search_row_shown(win, False)
+        outer.set_reveal_child(False)  # search exit restores a closed toolbar
+        self.settle()
+        self.assertFalse(self.mixin._discover_search_row_open(win))
+        self.assertTrue(search.get_child_revealed())  # rides the toolbar's slide
+        outer.set_transition_duration(0)
+        outer.set_reveal_child(True)
+        outer.set_reveal_child(False)
+        self.settle()
+        self.assertFalse(search.get_reveal_child())
+        self.assertFalse(search.get_visible())
+
+    def test_reopening_before_the_toolbar_closes_keeps_the_row(self):
+        win, search, outer = self.win, self.win.advanced_search_revealer, self.win.discover_options_revealer
+        outer.set_transition_duration(0)
+        outer.set_reveal_child(True)
+        self.mixin._set_discover_search_row_shown(win, True)
+        self.mixin._set_discover_search_row_shown(win, False)
+        self.mixin._set_discover_search_row_shown(win, True)
+        self.settle()
+        self.assertTrue(self.mixin._discover_search_row_open(win))
+        self.assertTrue(search.get_reveal_child())
+        self.assertTrue(search.get_visible())
 
 
 class TestFloatingLocalHeader(unittest.TestCase):

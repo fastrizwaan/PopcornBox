@@ -315,7 +315,9 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
 
                   Box discover_search_column {
                     orientation: vertical;
-                    spacing: 6;
+                    // No spacing: the gap above the search row is its own
+                    // margin-top, so it slides with the row instead of jumping.
+                    spacing: 0;
                     margin-top: 6;
                     margin-bottom: 6;
                     margin-start: 12;
@@ -410,6 +412,8 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                         // Spinner width (16) + toolbar spacing (6): in Discover the
                         // row ends under the last button, not under the spinner.
                         margin-end: 22;
+                        // The gap under the dropdowns (0 when the row stands alone).
+                        margin-top: 6;
 
                         // Global title search across the cache and every addon's
                         // search catalogs, narrowed by the Discover dropdowns.
