@@ -71,6 +71,40 @@ class Scraper:
         self.assertTrue(streams[0]["is_custom_plugin"])
         self.assertEqual(streams[0]["custom_plugin_id"], "custom.dummy")
 
+    def _load_language_echo_plugin(self, wants):
+        p_dir = custom_plugins.get_custom_plugins_dir()
+        plugin_code = f'''
+class Scraper:
+    id = "custom.langecho"
+    name = "Lang Echo"
+    media_types = ["series"]
+    wants_title_info = {wants}
+
+    def get_streams(self, imdb_id, media_type="movie", **kwargs):
+        info = kwargs.get("title_info")
+        return [{{"name": "Echo", "title": repr(info),
+                  "url": "https://example.com/v.mp4", "quality": "1080p"}}]
+'''
+        (p_dir / "langecho.py").write_text(plugin_code, encoding="utf-8")
+        return custom_plugins.load_all_custom_scrapers(force_reload=True)[0]
+
+    def test_title_info_reaches_plugins_that_ask_for_it(self):
+        scraper = self._load_language_echo_plugin(True)
+        info = {"original_language": "ur", "origin_country": ["PK"], "networks": ["Geo Entertainment"],
+                "cast": ["Anmol Baloch"], "year": "2023"}
+        with unittest.mock.patch("src.tmdb_helper.title_info_for", return_value=info) as lookup:
+            streams = custom_plugins.execute_custom_scraper(scraper, "tt1234567", "series", 1, 1, title="Sirf Tum")
+        lookup.assert_called_once()
+        self.assertIn("'original_language': 'ur'", streams[0]["title"])
+        self.assertIn("Anmol Baloch", streams[0]["title"])
+
+    def test_title_info_not_fetched_for_other_plugins(self):
+        scraper = self._load_language_echo_plugin(False)
+        with unittest.mock.patch("src.tmdb_helper.title_info_for") as lookup:
+            streams = custom_plugins.execute_custom_scraper(scraper, "tt1234567", "series", 1, 1, title="Sirf Tum")
+        lookup.assert_not_called()
+        self.assertEqual(streams[0]["title"], "None")
+
     def test_toggle_and_filter_scrapers(self):
         p_dir = custom_plugins.get_custom_plugins_dir()
         movie_code = '''
