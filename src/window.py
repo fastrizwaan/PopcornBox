@@ -186,6 +186,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
     search_entry: Gtk.SearchEntry = Gtk.Template.Child()
     search_catalog_dropdown: Gtk.DropDown = Gtk.Template.Child()
     discover_search_btn: Gtk.ToggleButton = Gtk.Template.Child()
+    advanced_search_revealer: Gtk.Revealer = Gtk.Template.Child()
     advanced_search_box: Gtk.Box = Gtk.Template.Child()
     discover_search_entry: Gtk.SearchEntry = Gtk.Template.Child()
     discover_search_clamp: Adw.Clamp = Gtk.Template.Child()

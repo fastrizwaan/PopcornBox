@@ -397,60 +397,67 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                       }
                     }
 
-                    Box advanced_search_box {
-                      orientation: horizontal;
-                      spacing: 6;
-                      // Spinner width (16) + toolbar spacing (6): in Discover the
-                      // row ends under the last button, not under the spinner.
-                      margin-end: 22;
+                    // Slides open under the dropdowns when search is on (window_search);
+                    // reveal-child is the "search row open" state.
+                    Revealer advanced_search_revealer {
+                      transition-type: slide_down;
+                      reveal-child: false;
                       visible: false;
 
-                      // Global title search across the cache and every addon's
-                      // search catalogs, narrowed by the Discover dropdowns.
-                      // The filter toggle sits inside the search entry, after
-                      // its clear icon; the entry's end padding makes room.
-                      Overlay {
-                        hexpand: true;
+                      Box advanced_search_box {
+                        orientation: horizontal;
+                        spacing: 6;
+                        // Spinner width (16) + toolbar spacing (6): in Discover the
+                        // row ends under the last button, not under the spinner.
+                        margin-end: 22;
 
-                        child: SearchEntry discover_search_entry {
+                        // Global title search across the cache and every addon's
+                        // search catalogs, narrowed by the Discover dropdowns.
+                        // The filter toggle sits inside the search entry, after
+                        // its clear icon; the entry's end padding makes room.
+                        Overlay {
                           hexpand: true;
-                          width-request: 180;
-                          placeholder-text: _("Search PopcornBox...");
-                          styles ["search-with-filter"]
-                        };
 
-                        [overlay]
-                        ToggleButton discover_search_btn {
-                          icon-name: "filter-symbolic";
-                          halign: end;
-                          valign: center;
-                          margin-end: 3;
-                          tooltip-text: _("Filter results");
-                          styles ["flat", "circular", "entry-filter-btn"]
+                          child: SearchEntry discover_search_entry {
+                            hexpand: true;
+                            width-request: 180;
+                            placeholder-text: _("Search PopcornBox...");
+                            styles ["search-with-filter"]
+                          };
+
+                          [overlay]
+                          ToggleButton discover_search_btn {
+                            icon-name: "filter-symbolic";
+                            halign: end;
+                            valign: center;
+                            margin-end: 3;
+                            tooltip-text: _("Filter results");
+                            styles ["flat", "circular", "entry-filter-btn"]
+                          }
                         }
-                      }
 
-                      // Quick local filter, shown by the filter button: it only
-                      // hides already loaded cards (title, description, date,
-                      // genre) and never starts a search.
-                      Entry discover_quick_filter_entry {
-                        visible: false;
-                        width-request: 220;
-                        valign: center;
-                        primary-icon-name: "filter-symbolic";
-                        primary-icon-activatable: true;
-                        primary-icon-tooltip-text: _("Close filter");
-                        placeholder-text: _("Filter results...");
-                        tooltip-text: _("Filter the shown results by title, description, date or genre");
-                      }
+                        // Quick local filter, shown by the filter button: it only
+                        // hides already loaded cards (title, description, date,
+                        // genre) and never starts a search.
+                        Entry discover_quick_filter_entry {
+                          visible: false;
+                          width-request: 220;
+                          valign: center;
+                          primary-icon-name: "filter-symbolic";
+                          primary-icon-activatable: true;
+                          primary-icon-tooltip-text: _("Close filter");
+                          placeholder-text: _("Filter results...");
+                          tooltip-text: _("Filter the shown results by title, description, date or genre");
+                        }
 
-                      // Outside Discover the toolbar (and its spinner) is hidden,
-                      // so the search row carries its own loading indicator.
-                      Spinner search_spinner {
-                        valign: center;
-                        spinning: false;
-                        visible: false;
-                        tooltip-text: _("Searching...");
+                        // Outside Discover the toolbar (and its spinner) is hidden,
+                        // so the search row carries its own loading indicator.
+                        Spinner search_spinner {
+                          valign: center;
+                          spinning: false;
+                          visible: false;
+                          tooltip-text: _("Searching...");
+                        }
                       }
                     }
                   }

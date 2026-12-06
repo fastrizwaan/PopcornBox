@@ -92,6 +92,12 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.win.library_unique_check = Gtk.CheckButton()
         self.win.discover_title_only_check = Gtk.CheckButton()
         self.win._is_discover_search_title_only = lambda: PopcornBoxWindow._is_discover_search_title_only(self.win)
+        # The search row's open state (a revealer in the real window; these
+        # fixtures give only advanced_search_box, which the helpers fall back to).
+        self.win.advanced_search_revealer = None
+        self.win._discover_search_row_open = lambda: PopcornBoxWindow._discover_search_row_open(self.win)
+        self.win._set_discover_search_row_shown = (
+            lambda shown: PopcornBoxWindow._set_discover_search_row_shown(self.win, shown))
         self.win.filter_toggle_btn = Gtk.ToggleButton()
 
         self.win._syncing_discover_toolbar = False
@@ -1749,6 +1755,46 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertFalse(self.win.discover_search_btn.get_active())
         # The standalone (Home/Movies/...) row collapses its revealer.
         self.assertFalse(self.win.discover_options_revealer.get_reveal_child())
+
+    def _search_exit_fixture(self, query):
+        self.win.discover_search_entry = Gtk.SearchEntry()
+        self.win.discover_search_entry.set_text(query)
+        self.win.current_discover_search_query = query
+        self.win.discover_quick_filter_entry = Gtk.Entry()
+        self.win.advanced_search_box = Gtk.Box()
+        self.win.advanced_search_box.set_visible(True)
+        self.win.search_btn = Gtk.ToggleButton()
+        self.win.discover_search_btn = Gtk.ToggleButton()
+        self.win.discover_options_revealer = Gtk.Revealer()
+        self.win.discover_options_revealer.set_reveal_child(True)
+        self.win._discover_search_restore = {"revealed": True}
+        self.win._discover_search_standalone = False
+        self.win._discover_search_debounce_timer = None
+        self.win._search_originated_from_discover = False
+        self.win._search_originated_from_content = False
+        self.win._search_originated_from_home = False
+        self.win._is_unique_mode_active = MagicMock(return_value=True)
+        self.win._on_discover_results_search_changed = MagicMock()
+        self.win._refresh_unique_combined_view = MagicMock()
+        self.win.library_stack = Gtk.Stack()
+        self.win.library_stack.add_named(Gtk.Box(), "unique")
+        self.win.library_stack.set_visible_child_name("unique")
+        for name in ("_end_discover_search_query", "_set_discover_results_search_visible",
+                     "_clear_discover_search_on_filter_change", "_clear_discover_quick_filter",
+                     "_set_header_search_active"):
+            setattr(self.win, name, getattr(PopcornBoxWindow, name).__get__(self.win))
+
+    def test_search_toggled_off_without_a_query_keeps_the_grid(self):
+        """Opening and closing search without typing must not refetch the grid
+        (it came back in another order, as if sorted differently)."""
+        self._search_exit_fixture("")
+        PopcornBoxWindow._exit_discover_search_mode(self.win)
+        self.win._refresh_unique_combined_view.assert_not_called()
+
+    def test_search_toggled_off_after_a_query_restores_the_grid(self):
+        self._search_exit_fixture("maid")
+        PopcornBoxWindow._exit_discover_search_mode(self.win)
+        self.win._refresh_unique_combined_view.assert_called_once()
 
     def test_discover_filter_popover_close_refocuses_search_entry(self):
         """A click that dismisses a filter popover is eaten by the popover grab, so closing it over the entry must restore focus."""

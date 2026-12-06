@@ -67,6 +67,47 @@ class SearchMixin:
         else:
             self._exit_discover_search_mode()
 
+    def _discover_search_row_open(self):
+        """Whether the search row is open: True / False, or None when the
+        window has no search row to ask."""
+        revealer = getattr(self, "advanced_search_revealer", None)
+        if isinstance(revealer, Gtk.Revealer):
+            return bool(revealer.get_reveal_child())
+        box = getattr(self, "advanced_search_box", None)
+        if box is None or not hasattr(box, "get_visible"):
+            return None
+        try:
+            visible = box.get_visible()
+        except Exception:
+            return None
+        return visible if isinstance(visible, bool) else None
+
+    def _set_discover_search_row_shown(self, shown):
+        """Slide the search row open or closed. Once closed the revealer is
+        hidden too, so the column's spacing leaves no gap under the toolbar."""
+        shown = bool(shown)
+        revealer = getattr(self, "advanced_search_revealer", None)
+        box = getattr(self, "advanced_search_box", None)
+        if not isinstance(revealer, Gtk.Revealer):
+            if box is not None and hasattr(box, "set_visible"):
+                box.set_visible(shown)
+            return
+        if not getattr(revealer, "_collapse_hides", False):
+            revealer._collapse_hides = True
+
+            def _hide_when_closed(rev, _pspec):
+                if not rev.get_reveal_child() and not rev.get_child_revealed():
+                    rev.set_visible(False)
+
+            revealer.connect("notify::child-revealed", _hide_when_closed)
+        if box is not None and not box.get_visible():
+            box.set_visible(True)
+        if shown:
+            revealer.set_visible(True)
+        elif not revealer.get_child_revealed():
+            revealer.set_visible(False)
+        revealer.set_reveal_child(shown)
+
     def _set_discover_search_layout(self, standalone):
         """Discover: search row under the dropdowns, sharing their width.
         Elsewhere: the search row alone, clamped to a comfortable width."""
@@ -109,7 +150,7 @@ class SearchMixin:
         self._set_header_search_active(True)
         if revealer is not None:
             revealer.set_reveal_child(True)
-        self.advanced_search_box.set_visible(True)
+        self._set_discover_search_row_shown(True)
         self.discover_search_entry.grab_focus()
 
     def _exit_discover_search_mode(self):
@@ -245,6 +286,10 @@ class SearchMixin:
         from_discover = getattr(self, "_search_originated_from_discover", False)
         from_content = getattr(self, "_search_originated_from_content", False)
         from_home = getattr(self, "_search_originated_from_home", False)
+        # Read before the row is closed (that clears the query). Opening and
+        # closing search without typing leaves the grid as it was: no reload,
+        # which used to refetch every catalog while the row slid shut.
+        had_query = bool(str(getattr(self, "current_discover_search_query", "") or "").strip())
         self._set_discover_results_search_visible(False)
         self._on_discover_results_search_changed()
         self._search_originated_from_discover = False
@@ -258,7 +303,7 @@ class SearchMixin:
             if hasattr(self, "library_stack"):
                 self.library_stack.set_visible_child_name("content")
             self._refresh_content()
-        else:
+        elif had_query:
             stack = getattr(self, "library_stack", None)
             vis_page = stack.get_visible_child_name() if stack else ""
             if vis_page == "unique":

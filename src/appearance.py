@@ -61,9 +61,9 @@ FROST_TINT = 0.7
 # Header tint with blur effects off: denser, so busy artwork does not show
 # through sharp behind the title and buttons.
 FROST_TINT_NO_BLUR = 0.9
-# Entries (search) in the floating bars, over artwork: with and without blur.
-ENTRY_TINT = 0.6
-ENTRY_TINT_NO_BLUR = 0.92
+# Entries (search) in the floating bars: solid, the window colour lifted this
+# far toward white, so posters and artwork never show through the text.
+ENTRY_LIFT = "10%"
 # Menus (popovers), dialogs and see-through pages with blur effects on: the
 # theme's own colour at this opacity, so the blur behind shows through.
 BLUR_POPOVER_ALPHA = 0.78
@@ -356,12 +356,11 @@ def build_css():
     if blur:
         frost = (f"background-color: {_tint('--window-bg-color', FROST_TINT)}; background-image: none;"
                  f" backdrop-filter: blur({blur_px}px);")
-        entry = (f"background-color: {_tint('--window-bg-color', ENTRY_TINT)};"
-                 f" backdrop-filter: blur({blur_px}px);")
     else:
         frost = (f"background-color: {_tint('--window-bg-color', FROST_TINT_NO_BLUR)};"
                  " background-image: none; backdrop-filter: none;")
-        entry = f"background-color: {_tint('--window-bg-color', ENTRY_TINT_NO_BLUR)};"
+    entry = (f"background-color: color-mix(in srgb, var(--window-bg-color), white {ENTRY_LIFT});"
+             " backdrop-filter: none;")
     parts = [
         f".pt-card-poster, .pt-card-sheen {{ border-radius: {radius}px; }}",
         f".home-hero {{ border-radius: {min(radius * 2, 24)}px; }}",
@@ -371,8 +370,9 @@ def build_css():
         # under it: GTK's backdrop blur of whatever is beneath, heavily tinted.
         # Here rather than in style.css so it outranks the static stylesheet.
         f".library-topbar.floating.solid, headerbar.floating-header.solid {{ {frost} }}",
-        # Search entries in those bars sit over the hero artwork while the bar
-        # is still clear; the stock faint entry tint left their text unreadable.
+        # Search entries in those bars sit over the hero artwork and the
+        # Discover grid: solid, as see-through ones showed the posters behind
+        # the text (the stock faint tint left it unreadable).
         ".library-topbar.floating entry, headerbar.floating-header entry {"
         f" {entry} color: var(--window-fg-color); }}",
         section_spacing_css(),

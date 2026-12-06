@@ -146,6 +146,20 @@ def install(win):
     # The toolbar slides in and out: keep the insets following it.
     revealer.connect("notify::reveal-child", lambda *_a: _follow_reveal(win))
     revealer.connect("notify::child-revealed", queue)
+    # The search row slides open inside the already revealed toolbar
+    # (window_search): the first row of posters follows it the same way.
+    search_revealer = getattr(win, "advanced_search_revealer", None)
+    if isinstance(search_revealer, Gtk.Revealer):
+        search_revealer.connect("notify::reveal-child", lambda *_a: _follow_reveal(win))
+        search_revealer.connect("notify::child-revealed", queue)
+    # Rows shown or hidden outright (the dropdown row; the search row in
+    # windows without its revealer) change the bar's height too. Measured
+    # once GTK has dropped the old size (on hide, notify::visible comes
+    # before the cached height is cleared).
+    for attr in ("advanced_search_revealer", "advanced_search_box", "discover_toolbar"):
+        widget = getattr(win, attr, None)
+        if widget is not None:
+            widget.connect("notify::visible", queue)
     topbar.connect("map", queue)
     queue_update(win)
 
@@ -171,16 +185,18 @@ def _move_back_bar_into_grid(win):
 
 
 def _follow_reveal(win):
-    """Update the insets every frame while the toolbar slides, so the first
-    row moves with it instead of jumping at the end."""
+    """Update the insets every frame while the toolbar or the search row in
+    it slides (both at once when search opens on Home), so the first row
+    moves with them instead of jumping at the end."""
     topbar = win._library_topbar
-    revealer = win.discover_options_revealer
+    revealers = [r for r in (win.discover_options_revealer, getattr(win, "advanced_search_revealer", None))
+                 if isinstance(r, Gtk.Revealer)]
     if getattr(win, "_hero_header_tick", 0):
         return
 
     def tick(*_a):
         update_margins(win)
-        done = revealer.get_child_revealed() == revealer.get_reveal_child()
+        done = all(r.get_child_revealed() == r.get_reveal_child() for r in revealers)
         if done:
             win._hero_header_tick = 0
             update_solid(win)
