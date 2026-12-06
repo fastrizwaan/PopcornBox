@@ -63,8 +63,8 @@ class TestRegistry(_TempDbCase):
         # Finished torrents and stream downloads are kept for a week.
         self.assertEqual(app_prefs.get("torrent_exit_cleanup"), app_prefs.EXIT_CLEANUP_KEEP_ALL)
         self.assertEqual(app_prefs.get("torrent_keep_days"), 7)
-        # Kept downloads may use up to 10 GB, and 5 GB of the drive stays free.
-        self.assertEqual(app_prefs.get("torrent_storage_limit"), app_prefs.STORAGE_LIMIT_SIZE)
+        # Kept downloads may use up to 10% of the drive, and 5 GB of it stays free.
+        self.assertEqual(app_prefs.get("torrent_storage_limit"), app_prefs.STORAGE_LIMIT_PERCENT)
         self.assertEqual(app_prefs.get("torrent_storage_limit_gb"), 10)
         self.assertEqual(app_prefs.get("torrent_storage_limit_percent"), 10)
         self.assertEqual(app_prefs.get("torrent_keep_free_gb"), 5)
