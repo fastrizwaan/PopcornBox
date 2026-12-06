@@ -70,6 +70,19 @@
   </requires>
 
   <releases>
+    <release version="3.3" date="2026-12-06">
+      <description translate="no">
+        <ul>
+          <li>Blur effects for menus, dialogs, tooltips, notifications and floating header bars, with an on/off switch and blur amount in Appearance</li>
+          <li>Downloads, Addons, Preferences and other plain pages show the blurred desktop when blur is on, and the standard GNOME colours when it is off</li>
+          <li>Search boxes in the floating header bars stay readable over the Home banner</li>
+          <li>Redesigned Downloads page: cards with artwork, status badges, a slim progress bar and one-click Play, Pause and Resume</li>
+          <li>Streams panel and Play are hidden when every stream source is off</li>
+          <li>Storage limit for kept downloads now defaults to a percentage of the disk</li>
+          <li>Updated the application version to 3.3</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.2" date="2026-12-06">
       <description translate="no">
         <ul>
