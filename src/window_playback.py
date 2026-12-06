@@ -40,6 +40,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Adw, GLib
+from .stream_types import is_youtube_full_video
 from .window_common import (
     stream_loading_timeout_seconds,
     torrent_loading_timeout_seconds,
@@ -290,6 +291,10 @@ class PlaybackMixin:
             if _is_torrent_stream(current)
             else stream_loading_timeout_seconds()
         )
+        if is_youtube_full_video(current):
+            # mpv's ytdl hook spends 5-12 s in yt-dlp before the video even
+            # opens; the usual direct-stream limit skipped working videos.
+            timeout = max(int(timeout or 0), 30)
         self._stream_loading_watchdog_id = GLib.timeout_add_seconds(
             timeout,
             self._on_stream_loading_timeout,
@@ -317,6 +322,17 @@ class PlaybackMixin:
         if not getattr(self, "stream_queue", None) or len(self.stream_queue) == 0:
             return GLib.SOURCE_REMOVE
 
+        current = self._current_queue_stream()
+        if (
+            is_youtube_full_video(current)
+            and not getattr(self, "_youtube_safe_mode_active", False)
+            and self._try_youtube_safe_mode()
+        ):
+            # A stalled ytdl hook: resolve the video with yt-dlp directly
+            # once before moving on to the next stream.
+            logger.warning(f"[FAILOVER] YouTube stream did not start within {timeout}s; retrying in safe mode")
+            self._start_stream_loading_watchdog(request_id)
+            return GLib.SOURCE_REMOVE
         logger.warning(
             f"[FAILOVER] Stream loading timed out after {timeout} seconds for stream {self.stream_queue_index + 1}/{len(self.stream_queue)}. Advancing to next stream..."
         )
@@ -629,10 +645,23 @@ class PlaybackMixin:
             self._youtube_safe_mode_url = None
             self._youtube_safe_mode_video_url = None
         is_youtube_trailer = url and isinstance(url, str) and ("googlevideo.com" in url.lower())
-        is_trailer = not is_channel_context and bool(
+        # A full movie or episode from the YouTube plugin, played from the
+        # stream queue (or its safe-mode googlevideo URL), is not a trailer.
+        playing = getattr(self, "_current_playing_item", None)
+        queue_stream = self._current_queue_stream()
+        is_youtube_full = bool(
+            (is_youtube_raw_url or is_youtube_trailer)
+            and is_youtube_full_video(queue_stream)
+            and isinstance(playing, dict) and playing.get("is_trailer") is False
+            and url in (queue_stream.get("url"), getattr(self, "_youtube_safe_mode_video_url", None))
+            and "(trailer)" not in str(title or "").lower()
+        )
+        if is_youtube_full:
+            is_youtube_trailer = False
+        is_trailer = not is_channel_context and not is_youtube_full and bool(
             is_youtube_trailer
             or (title and "(trailer)" in str(title).lower())
-            or (isinstance(getattr(self, "_current_playing_item", None), dict) and self._current_playing_item.get("is_trailer"))
+            or (isinstance(playing, dict) and playing.get("is_trailer"))
             or is_youtube_raw_url
         )
         if is_trailer:
@@ -838,6 +867,17 @@ class PlaybackMixin:
                 self.mpv["referrer"] = ""
                 self.mpv["http-header-fields"] = []
                 self.mpv["demuxer-lavf-o"] = "allowed_segment_extensions=ALL,extension_picky=0"
+                if not is_trailer:
+                    # A full movie or episode: the same read-ahead as other
+                    # on-demand streams, not whatever the last file left on
+                    # the shared mpv instance (a live channel's 10 s).
+                    self.mpv["demuxer-readahead-secs"] = 60
+                    self.mpv["demuxer-max-bytes"] = 256 * 1024 * 1024
+                    self.mpv["demuxer-max-back-bytes"] = 64 * 1024 * 1024
+                    self.mpv["cache-pause-wait"] = 2.0
+                    self.mpv["cache-pause-initial"] = "no"
+                    self.mpv["cache"] = "yes"
+                    self.mpv["cache-pause"] = "yes"
             except Exception:
                 pass
         else:
@@ -970,7 +1010,7 @@ class PlaybackMixin:
             url and isinstance(url, str)
             and any(x in url.lower() for x in [".m3u8", "/hls/", "manifest.m3u8"])
         )
-        if not is_hls and not is_trailer and _stream_says_hls(self._current_queue_stream(), url):
+        if not is_hls and not is_trailer and not is_web_media_url and _stream_says_hls(self._current_queue_stream(), url):
             # Links such as pengu.uk/play/... redirect to an HLS master without
             # saying so in the URL. Through the proxy its master is trimmed to
             # one variant and audio group (hls_proxy._trim_master_renditions);
@@ -1492,7 +1532,7 @@ class PlaybackMixin:
                 or "trailer" in str(current_stream.get("name", "")).lower()
                 or "trailer" in str(current_stream.get("stream_title", "")).lower()
                 or ("youtube.com" in str(current_stream.get("url", "")).lower() or "youtu.be" in str(current_stream.get("url", "")).lower())
-            )
+            ) and not is_youtube_full_video(current_stream)
 
         cur_prov = None
         if isinstance(current_stream, dict):

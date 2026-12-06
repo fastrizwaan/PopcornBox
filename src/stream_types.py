@@ -17,6 +17,7 @@
 
 """Classifying a stream as torrent, direct or YouTube, and remembering which addons serve torrents."""
 
+import re
 
 
 def is_torrent_stream(stream):
@@ -76,6 +77,23 @@ def is_youtube_stream(stream):
     if s_name == "youtube" or s_name.startswith("youtube [") or s_name.startswith("youtube •") or s_name.startswith("youtube/"):
         return True
     return False
+
+
+def is_youtube_full_video(stream):
+    """A YouTube video a stream plugin offers as the movie or episode itself
+    (the YouTube plugin's full uploads), as opposed to a trailer. Any other
+    YouTube link in a stream list is a trailer (Cinemeta/Streailer ytId)."""
+    if not isinstance(stream, dict) or not stream.get("custom_plugin_id"):
+        return False
+    if not is_youtube_stream(stream):
+        return False
+    hints = stream.get("behaviorHints")
+    if isinstance(hints, dict) and hints.get("bingeGroup") == "trailer":
+        return False
+    for key in ("name", "title", "stream_title"):
+        if re.search(r"\btrailer\b", str(stream.get(key) or ""), re.I):
+            return False
+    return True
 
 
 _known_torrent_addons = set()
