@@ -8,7 +8,7 @@ sys.modules.setdefault("mpv", MagicMock())
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, GLib, Gtk
 
 Adw.init()
 
@@ -123,6 +123,78 @@ class TestLayout(unittest.TestCase):
         self.assertEqual(win.discover_box.get_margin_top(), height)
         hero_header.update_margins(win)  # idempotent: no growing margins
         self.assertEqual(grid.get_margin_top(), 8 + height)
+
+    def test_search_row_shown_in_open_toolbar_pushes_the_grid_down(self):
+        # Discover search: the toolbar is already revealed, so only the search
+        # row's visibility changes; the grid must still move below it.
+        win = _Win()
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        win.discover_toolbar = Gtk.Box()
+        win.discover_toolbar.set_size_request(-1, 34)
+        win.advanced_search_box = Gtk.Box()
+        win.advanced_search_box.set_size_request(-1, 34)
+        win.advanced_search_box.set_visible(False)
+        column.append(win.discover_toolbar)
+        column.append(win.advanced_search_box)
+        win.discover_options_revealer.set_child(column)
+        win.discover_options_revealer.set_transition_duration(0)
+        win.discover_options_revealer.set_reveal_child(True)
+        grid = Gtk.FlowBox()
+        win.content_scrolled = Gtk.ScrolledWindow(child=grid)
+        hero_header.install(win)
+        hero_header.update_margins(win)
+        before = grid.get_margin_top()
+        def settle():
+            ctx = GLib.MainContext.default()
+            while ctx.pending():
+                ctx.iteration(False)
+
+        win.advanced_search_box.set_visible(True)
+        settle()
+        self.assertEqual(grid.get_margin_top(), before + 34)
+        win.advanced_search_box.set_visible(False)
+        settle()
+        self.assertEqual(grid.get_margin_top(), before)
+
+    def test_search_row_revealer_slides_the_grid_with_it(self):
+        from src.window_search import SearchMixin
+
+        win = _Win()
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        win.discover_toolbar = Gtk.Box()
+        win.discover_toolbar.set_size_request(-1, 34)
+        win.advanced_search_box = Gtk.Box()
+        win.advanced_search_box.set_size_request(-1, 34)
+        win.advanced_search_revealer = Gtk.Revealer(child=win.advanced_search_box)
+        win.advanced_search_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
+        win.advanced_search_revealer.set_transition_duration(0)
+        win.advanced_search_revealer.set_visible(False)
+        column.append(win.discover_toolbar)
+        column.append(win.advanced_search_revealer)
+        win.discover_options_revealer.set_child(column)
+        win.discover_options_revealer.set_transition_duration(0)
+        win.discover_options_revealer.set_reveal_child(True)
+        grid = Gtk.FlowBox()
+        win.content_scrolled = Gtk.ScrolledWindow(child=grid)
+        hero_header.install(win)
+        hero_header.update_margins(win)
+        before = grid.get_margin_top()
+
+        def settle():
+            ctx = GLib.MainContext.default()
+            while ctx.pending():
+                ctx.iteration(False)
+
+        SearchMixin._set_discover_search_row_shown(win, True)
+        settle()
+        self.assertTrue(SearchMixin._discover_search_row_open(win))
+        self.assertEqual(grid.get_margin_top(), before + 6 + 34)  # row plus the column spacing
+        SearchMixin._set_discover_search_row_shown(win, False)
+        settle()
+        self.assertFalse(SearchMixin._discover_search_row_open(win))
+        # Closed: hidden as well, so its spacing leaves no gap under the toolbar.
+        self.assertFalse(win.advanced_search_revealer.get_visible())
+        self.assertEqual(grid.get_margin_top(), before)
 
 
 class TestFloatingLocalHeader(unittest.TestCase):

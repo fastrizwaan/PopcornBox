@@ -565,60 +565,66 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                           </object>
                                         </child>
                                         <child>
-                                          <object class="GtkBox" id="advanced_search_box">
-                                            <property name="orientation">0</property>
-                                            <property name="spacing">6</property>
-                                            <property name="margin-end">22</property>
+                                          <object class="GtkRevealer" id="advanced_search_revealer">
+                                            <property name="transition-type">5</property>
+                                            <property name="reveal-child">false</property>
                                             <property name="visible">false</property>
-                                            <child>
-                                              <object class="GtkOverlay">
-                                                <property name="hexpand">true</property>
-                                                <property name="child">
-                                                  <object class="GtkSearchEntry" id="discover_search_entry">
+                                            <property name="child">
+                                              <object class="GtkBox" id="advanced_search_box">
+                                                <property name="orientation">0</property>
+                                                <property name="spacing">6</property>
+                                                <property name="margin-end">22</property>
+                                                <child>
+                                                  <object class="GtkOverlay">
                                                     <property name="hexpand">true</property>
-                                                    <property name="width-request">180</property>
-                                                    <property name="placeholder-text" translatable="yes">Search PopcornBox...</property>
-                                                    <style>
-                                                      <class name="search-with-filter"/>
-                                                    </style>
+                                                    <property name="child">
+                                                      <object class="GtkSearchEntry" id="discover_search_entry">
+                                                        <property name="hexpand">true</property>
+                                                        <property name="width-request">180</property>
+                                                        <property name="placeholder-text" translatable="yes">Search PopcornBox...</property>
+                                                        <style>
+                                                          <class name="search-with-filter"/>
+                                                        </style>
+                                                      </object>
+                                                    </property>
+                                                    <child type="overlay">
+                                                      <object class="GtkToggleButton" id="discover_search_btn">
+                                                        <property name="icon-name">filter-symbolic</property>
+                                                        <property name="halign">2</property>
+                                                        <property name="valign">3</property>
+                                                        <property name="margin-end">3</property>
+                                                        <property name="tooltip-text" translatable="yes">Filter results</property>
+                                                        <style>
+                                                          <class name="flat"/>
+                                                          <class name="circular"/>
+                                                          <class name="entry-filter-btn"/>
+                                                        </style>
+                                                      </object>
+                                                    </child>
                                                   </object>
-                                                </property>
-                                                <child type="overlay">
-                                                  <object class="GtkToggleButton" id="discover_search_btn">
-                                                    <property name="icon-name">filter-symbolic</property>
-                                                    <property name="halign">2</property>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkEntry" id="discover_quick_filter_entry">
+                                                    <property name="visible">false</property>
+                                                    <property name="width-request">220</property>
                                                     <property name="valign">3</property>
-                                                    <property name="margin-end">3</property>
-                                                    <property name="tooltip-text" translatable="yes">Filter results</property>
-                                                    <style>
-                                                      <class name="flat"/>
-                                                      <class name="circular"/>
-                                                      <class name="entry-filter-btn"/>
-                                                    </style>
+                                                    <property name="primary-icon-name">filter-symbolic</property>
+                                                    <property name="primary-icon-activatable">true</property>
+                                                    <property name="primary-icon-tooltip-text" translatable="yes">Close filter</property>
+                                                    <property name="placeholder-text" translatable="yes">Filter results...</property>
+                                                    <property name="tooltip-text" translatable="yes">Filter the shown results by title, description, date or genre</property>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkSpinner" id="search_spinner">
+                                                    <property name="valign">3</property>
+                                                    <property name="spinning">false</property>
+                                                    <property name="visible">false</property>
+                                                    <property name="tooltip-text" translatable="yes">Searching...</property>
                                                   </object>
                                                 </child>
                                               </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkEntry" id="discover_quick_filter_entry">
-                                                <property name="visible">false</property>
-                                                <property name="width-request">220</property>
-                                                <property name="valign">3</property>
-                                                <property name="primary-icon-name">filter-symbolic</property>
-                                                <property name="primary-icon-activatable">true</property>
-                                                <property name="primary-icon-tooltip-text" translatable="yes">Close filter</property>
-                                                <property name="placeholder-text" translatable="yes">Filter results...</property>
-                                                <property name="tooltip-text" translatable="yes">Filter the shown results by title, description, date or genre</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkSpinner" id="search_spinner">
-                                                <property name="valign">3</property>
-                                                <property name="spinning">false</property>
-                                                <property name="visible">false</property>
-                                                <property name="tooltip-text" translatable="yes">Searching...</property>
-                                              </object>
-                                            </child>
+                                            </property>
                                           </object>
                                         </child>
                                       </object>

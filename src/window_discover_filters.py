@@ -733,9 +733,8 @@ class DiscoverFiltersMixin:
             child = child.get_next_sibling()
 
     def _on_discover_filter_popover_closed(self, popover):
-        box = getattr(self, "advanced_search_box", None)
         entry = getattr(self, "discover_search_entry", None)
-        if box is None or entry is None or not box.get_visible():
+        if entry is None or not self._discover_search_row_open():
             return
         # The click that dismisses a popover is consumed by its grab, so it
         # never reaches the entry underneath; give the entry the focus the
@@ -797,9 +796,7 @@ class DiscoverFiltersMixin:
         self.current_discover_search_query = ""
 
     def _set_discover_results_search_visible(self, visible):
-        box = getattr(self, "advanced_search_box", None)
-        if box and hasattr(box, "set_visible"):
-            box.set_visible(bool(visible))
+        self._set_discover_search_row_shown(visible)
         if not visible:
             # Navigation closed the search row: drop search mode without
             # restoring anything, and turn both toggles off quietly.
@@ -1029,14 +1026,8 @@ class DiscoverFiltersMixin:
                     root._discover_empty_banner = None
 
     def _discover_result_search_query(self):
-        search_box = getattr(self, "advanced_search_box", None)
-        if search_box is not None and hasattr(search_box, "get_visible"):
-            try:
-                vis = search_box.get_visible()
-                if isinstance(vis, bool) and not vis:
-                    return ""
-            except Exception:
-                pass
+        if self._discover_search_row_open() is False:
+            return ""
         entry = getattr(self, "discover_search_entry", None)
         if entry is not None and hasattr(entry, "get_text"):
             try:
@@ -1057,14 +1048,8 @@ class DiscoverFiltersMixin:
 
     def _discover_quick_filter_text(self) -> str:
         """Text of the local quick filter shown beside the Discover search."""
-        box = getattr(self, "advanced_search_box", None)
-        if box is not None and hasattr(box, "get_visible"):
-            try:
-                vis = box.get_visible()
-                if isinstance(vis, bool) and not vis:
-                    return ""
-            except Exception:
-                pass
+        if self._discover_search_row_open() is False:
+            return ""
         entry = getattr(self, "discover_quick_filter_entry", None)
         if entry is not None and hasattr(entry, "get_text"):
             try:
