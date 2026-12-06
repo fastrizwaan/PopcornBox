@@ -137,6 +137,15 @@ class Scraper:
         # Return a list of streams (format in section 3).
         return []
 
+    # Optional, for plugins that search a site by name. Set
+    #     wants_title_info = True
+    # on the class and get_streams also receives title_info, a dict telling
+    # same-named titles apart (an Indian and a Pakistani drama both named
+    # "Sirf Tum"); any key may be missing or empty:
+    #     {"original_language": "ur", "origin_country": ["PK"],
+    #      "networks": ["Geo Entertainment"], "cast": ["Anmol Baloch", ...],
+    #      "year": "2023"}
+
     def get_item_ids(self, item_id):
         # Optional. item_id is one of this plugin's own catalog IDs. Return
         # the IDs its page names, {"imdb_id": "tt...", "tmdb_id": "123",
@@ -745,6 +754,17 @@ def execute_custom_scraper(
         except Exception:
             pass
 
+    # Plugins that search by name can ask for what tells same-named titles
+    # apart (language, country, network, cast); only they pay for the lookup.
+    title_info = None
+    if getattr(scraper, "wants_title_info", False):
+        try:
+            from . import tmdb_helper
+            title_info = tmdb_helper.title_info_for(imdb_id, media_type, tmdb_id=tmdb_id, title=title, year=year) or {}
+        except Exception as e:
+            logger.debug(f"Title info lookup for '{scraper_name}' failed: {e}")
+            title_info = {}
+
     file_path = getattr(scraper, "_file_path", None)
     class_name = getattr(scraper, "_class_name", None)
     runner_path = get_runner_path()
@@ -765,6 +785,7 @@ def execute_custom_scraper(
                 "title": title,
                 "year": year,
                 "tmdb_id": tmdb_id,
+                **({"title_info": title_info} if title_info is not None else {}),
             },
         }
         proc = None
@@ -824,6 +845,11 @@ def execute_custom_scraper(
                 kwargs["year"] = year
             if "tmdb_id" in params:
                 kwargs["tmdb_id"] = tmdb_id
+            if title_info is not None and (
+                "title_info" in params
+                or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+            ):
+                kwargs["title_info"] = title_info
 
             if not kwargs and len(params) >= 1:
                 return scraper.get_streams(imdb_id)

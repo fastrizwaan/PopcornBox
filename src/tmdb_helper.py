@@ -163,6 +163,53 @@ def original_language_for(item_id, media_type="movie", tmdb_id=None):
     return tmdb_original_language(data) if isinstance(data, dict) else ""
 
 
+def title_info_for(item_id, media_type="movie", tmdb_id=None, title=None, year=None):
+    """What tells this title apart from same-named ones, for stream plugins
+    that search by name (a Pakistani and an Indian drama both called "Sirf
+    Tum"): original language, origin countries, networks, lead cast and the
+    first release year. {} when TMDB doesn't know the title. Blocking;
+    cached requests."""
+    api_key = get_tmdb_api_key()
+    if not api_key:
+        return {}
+    kind = tmdb_kind(media_type)
+    tmdb_id = str(tmdb_id or "").strip()
+    if tmdb_id.startswith("tmdb:"):
+        tmdb_id = tmdb_id[5:].split(":", 1)[0]
+    if not tmdb_id.isdigit():
+        tmdb_id, kind = resolve_tmdb_ref(item_id, media_type, title, year=year)
+        if not tmdb_id:
+            return {}
+    try:
+        data = _get_cached_request(
+            f"https://api.themoviedb.org/3/{kind}/{tmdb_id}?api_key={api_key}&append_to_response=credits",
+            max_age_hours=METADATA_CACHE_HOURS, timeout=5.0)
+    except Exception:
+        return {}
+    if not isinstance(data, dict) or not data.get("id"):
+        return {}
+    countries = []
+    for code in data.get("origin_country") or []:
+        if isinstance(code, str) and code.strip() and code.strip().upper() not in countries:
+            countries.append(code.strip().upper())
+    for pc in data.get("production_countries") or []:
+        code = pc.get("iso_3166_1") if isinstance(pc, dict) else None
+        if code and code.upper() not in countries:
+            countries.append(code.upper())
+    cast = [
+        c["name"] for c in ((data.get("credits") or {}).get("cast") or [])[:8]
+        if isinstance(c, dict) and c.get("name")
+    ]
+    date = str(data.get("first_air_date") or data.get("release_date") or "")
+    return {
+        "original_language": tmdb_original_language(data),
+        "origin_country": countries,
+        "networks": [n["name"] for n in data.get("networks") or [] if isinstance(n, dict) and n.get("name")],
+        "cast": cast,
+        "year": date[:4] if re.fullmatch(r"\d{4}", date[:4]) else "",
+    }
+
+
 def _record_language_fix(data, wrong, right):
     """Store a corrected original language so catalog pages (which only see
     TMDB's list data) can use it too."""
