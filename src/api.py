@@ -5374,7 +5374,7 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
                 _STREAM_ADULT_MARKERS_RE.search(route_catalog_title)
                 or ADULT_KEYWORD_REGEX.search(route_catalog_title)
             )
-            clean_route_title, route_year = clean_media_title(route_catalog_title)
+            clean_route_title, route_year = clean_media_title(route_catalog_title, media_type)
             if clean_route_title:
                 title = clean_route_title
                 if route_year:
