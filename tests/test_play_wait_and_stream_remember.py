@@ -157,6 +157,10 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
             rem_1080 = dict(saved_1080, url="https://r/1080.m3u8", addon_names=["Castle"])
             ordered = order_resume_queue([saved_1080, rem_1080], remembered=rem_1080)
             self.assertIs(ordered[0], rem_1080)
+            # A stream the user picked by hand resumes first, 720p or not.
+            picked = dict(rem_720, user_picked=True)
+            ordered = order_resume_queue([torrent_1080, saved_1080, picked], remembered=picked)
+            self.assertIs(ordered[0], picked)
 
     def test_continue_watching_resume_keeps_preferred_quality_and_plays_1080p(self):
         """Resuming from Continue Watching starts with the saved 1080p stream

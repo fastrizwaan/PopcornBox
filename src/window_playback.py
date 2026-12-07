@@ -54,6 +54,8 @@ from .window_common import (
     _fresh_stream_candidates,
     _merge_fresh_stream_queue,
     _normalize_stream_quality,
+    _streams_match,
+    is_user_picked_stream,
 )
 
 # After a fallback search finds its first playable stream, how long it waits
@@ -2105,6 +2107,12 @@ class PlaybackMixin:
                     )
                     if fresh_candidates:
                         chosen_stream = fresh_candidates[0]
+                        if is_user_picked_stream(failed_st) and _streams_match(chosen_stream, failed_st):
+                            # A fresh link of the stream the user picked
+                            # stays the user's pick for Continue. A copy:
+                            # the refresh cache holds the original.
+                            chosen_stream = dict(chosen_stream, user_picked=True)
+                            fresh_candidates[0] = chosen_stream
                         logger.info(f"[AUTO-HEAL] Using a fresh stream candidate for provider {target_prov}")
                         if p_id:
                             database.save_working_stream(p_id, season, episode, chosen_stream)

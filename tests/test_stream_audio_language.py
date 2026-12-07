@@ -54,6 +54,43 @@ class StreamAudioLanguageTests(unittest.TestCase):
         ml._pref_audio_cache[:] = [0.0, None]
         self.assertEqual(best["url"], "http://a/2")
 
+    def test_preferred_language_lists_above_more_trusted_sources(self):
+        """The list puts the first-choice language on top even when another
+        stream comes from a more trusted (ID-based) source."""
+        from src import window_common
+        english_id = {"title": "Movie 1080p English", "quality": "1080p", "is_http": True,
+                      "url": "http://a/en", "id_lookup": True, "catalog_backed": True}
+        hindi_search = {"title": "Movie 720p Hindi", "quality": "720p", "is_http": True,
+                        "url": "http://a/hi"}
+        trailer = {"title": "Trailer Hindi", "ytId": "abc", "url": "https://youtube.com/watch?v=abc"}
+        streams = [english_id, trailer, hindi_search]
+        with mock.patch.object(ml, "get_user_preferred_audio_languages", return_value="hi, en"):
+            ml._pref_audio_cache[:] = [0.0, None]
+            ranked = sorted(streams, key=window_common.stream_sort_key_all, reverse=True)
+        ml._pref_audio_cache[:] = [0.0, None]
+        self.assertEqual([s["url"] for s in ranked[:2]], ["http://a/hi", "http://a/en"])
+        with mock.patch.object(ml, "get_user_preferred_audio_languages", return_value=""):
+            ml._pref_audio_cache[:] = [0.0, None]
+            ranked = sorted([hindi_search, english_id], key=window_common.stream_sort_key_all, reverse=True)
+        ml._pref_audio_cache[:] = [0.0, None]
+        self.assertEqual(ranked[0]["url"], "http://a/en")
+
+    def test_user_picked_stream_stays_on_top_whatever_its_resolution(self):
+        from src import window_common
+        picked_720 = {"title": "Movie 720p Hindi", "quality": "720p", "is_http": True, "url": "http://a/7"}
+        best_1080 = {"title": "Movie 1080p", "quality": "1080p", "is_http": True, "url": "http://a/1"}
+        saved = dict(picked_720, url="http://a/7?token=old-but-same-path-xxxxxx", user_picked=True)
+        with mock.patch.object(ml, "get_user_preferred_audio_languages", return_value=""):
+            ml._pref_audio_cache[:] = [0.0, None]
+            key = lambda t, rem: window_common.stream_sort_key_all(t, rem_st=rem)
+            top = max([best_1080, picked_720], key=lambda t: key(t, saved))
+            self.assertIs(top, picked_720)
+            auto = dict(saved)
+            auto.pop("user_picked")
+            top = max([best_1080, picked_720], key=lambda t: key(t, auto))
+            self.assertIs(top, best_1080)
+        ml._pref_audio_cache[:] = [0.0, None]
+
 
 class TmdbOriginalLanguageTests(unittest.TestCase):
     def test_spoken_language_beats_wrong_original_language(self):

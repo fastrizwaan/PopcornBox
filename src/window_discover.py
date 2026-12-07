@@ -45,6 +45,8 @@ from .window_common import (
     _filter_items_from_available_addons,
     _fresh_stream_candidates,
     _merge_fresh_stream_queue,
+    _streams_match,
+    is_user_picked_stream,
 )
 
 
@@ -841,6 +843,11 @@ class DiscoverFeedMixin:
                             provider=target_prov
                         )
                         fresh_candidates = _fresh_stream_candidates(refreshed, fresh_queue, working_st)
+                        if is_user_picked_stream(working_st):
+                            # Keep the user's pick: only its own fresh link may
+                            # replace it, never another stream of the title.
+                            own = next((c for c in fresh_candidates if _streams_match(c, working_st)), None)
+                            fresh_candidates = [dict(own, user_picked=True)] if own else []
                         if fresh_candidates:
                             refreshed = fresh_candidates[0]
                             database.save_working_stream(item_id, item.get("season"), item.get("episode"), refreshed)
