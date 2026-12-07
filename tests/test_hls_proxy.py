@@ -2,6 +2,8 @@ import unittest
 import io
 import urllib.request
 import urllib.parse
+from unittest.mock import patch
+
 from src import hls_proxy
 
 SAMPLE_FMP4_PLAYLIST = """#EXTM3U
@@ -552,6 +554,59 @@ class TestHlsMasterTrimming(unittest.TestCase):
         with self.assertRaises(ValueError):
             hls_proxy._read_playlist_text(VideoFile())
         self.assertEqual(len(reads), 1)
+
+
+def _jpeg_wrapped_ts(picture_bytes=139162, packets=40):
+    """A whole JPEG in front of MPEG-TS, as StreamIMDB's /staticp/ segments.
+    The picture holds a few 0x47 bytes 188 apart that are not TS."""
+    picture = bytearray(b"\xff\xd8\xff\xfe" + b"\x00" * (picture_bytes - 4))
+    for pos in (5000, 5188, 5376, 90000, 90188, 90376):
+        picture[pos] = 0x47
+    ts = b"".join(b"\x47" + bytes([i % 256]) * 187 for i in range(packets))
+    return bytes(picture) + ts, picture_bytes
+
+
+class _Body:
+    def __init__(self, data, status=200):
+        self._buf = io.BytesIO(data)
+        self.status = status
+
+    def read(self, n=-1):
+        return self._buf.read(n)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class TestLargeImagePrefix(unittest.TestCase):
+    def test_sync_found_after_whole_jpeg(self):
+        data, offset = _jpeg_wrapped_ts()
+        self.assertEqual(hls_proxy._find_mpegts_sync_offset(data), offset)
+
+    def test_probe_reads_past_picture_when_range_ignored(self):
+        data, offset = _jpeg_wrapped_ts()
+        session = hls_proxy.HlsSession("s", "https://h.example/plp/x?token=T")
+        session.segments = [(5.0, "#EXTINF:5.0,", "https://h.example/staticp/a.jpg?token=T")]
+        with patch.object(hls_proxy.urllib.request, "urlopen", return_value=_Body(data)):
+            session._probe_segment_header({})
+        self.assertTrue(session.is_segment_proxy)
+        self.assertEqual(session._seg_sync_offset, offset)
+
+    def test_probe_refetches_when_range_honoured(self):
+        data, offset = _jpeg_wrapped_ts()
+        session = hls_proxy.HlsSession("s", "https://h.example/plp/x?token=T")
+        session.segments = [(5.0, "#EXTINF:5.0,", "https://h.example/staticp/a.jpg?token=T")]
+        bodies = [_Body(data[:1024], status=206), _Body(data)]
+        with patch.object(hls_proxy.urllib.request, "urlopen", side_effect=lambda *a, **k: bodies.pop(0)):
+            session._probe_segment_header({})
+        self.assertEqual(session._seg_sync_offset, offset)
+
+    def test_plain_ts_is_not_a_disguise(self):
+        ts = b"".join(b"\x47" + b"\x01" * 187 for _ in range(10))
+        self.assertEqual(hls_proxy._find_mpegts_sync_offset(ts), 0)
 
 
 if __name__ == "__main__":

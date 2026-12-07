@@ -39,6 +39,9 @@ _FAKE_IMAGE_PREFIXES = (
     b"BM",
     b"RIFF",
 )
+# How far into a segment that starts with an image the TS packets may begin.
+_DISGUISE_SCAN_BYTES = 1024 * 1024
+_FAR_SYNC_PACKETS = 5
 _DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
@@ -72,7 +75,30 @@ def _find_mpegts_sync_offset(data: bytes) -> int:
                     return offset
             elif has_fake_prefix or offset >= 8:
                 return offset
+    if has_fake_prefix:
+        # Some hosts prepend a whole picture (StreamIMDB: a ~140 KB JPEG).
+        # Past the short scan, five packets in a row rule out image bytes.
+        span = 188 * (_FAR_SYNC_PACKETS - 1)
+        offset = data.find(b"\x47", max_scan + 1)
+        while offset != -1 and offset + span < len(data):
+            if all(data[offset + 188 * k] == 0x47 for k in range(1, _FAR_SYNC_PACKETS)):
+                return offset
+            offset = data.find(b"\x47", offset + 1)
     return 0
+
+
+def _read_past_image_prefix(resp, data: bytearray, cap: int = None) -> int:
+    """Keep reading a segment that starts with an image until its MPEG-TS
+    packets appear (or cap bytes); returns their offset, or 0."""
+    cap = _DISGUISE_SCAN_BYTES if cap is None else cap
+    offset = _find_mpegts_sync_offset(bytes(data))
+    while not offset and bytes(data[:8]).startswith(_FAKE_IMAGE_PREFIXES) and len(data) < cap:
+        piece = resp.read(65536)
+        if not piece:
+            break
+        data.extend(piece)
+        offset = _find_mpegts_sync_offset(bytes(data))
+    return offset
 
 
 def _read_playlist_text(response) -> str:
@@ -713,8 +739,16 @@ class HlsSession:
         try:
             req = _remote_request(first_url, headers=probe_headers)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                sample = resp.read(1024)
-            offset = _find_mpegts_sync_offset(sample)
+                sample = bytearray(resp.read(1024))
+                ranged = resp.status == 206
+                offset = _find_mpegts_sync_offset(bytes(sample))
+                if not offset and not ranged:
+                    offset = _read_past_image_prefix(resp, sample)
+            if not offset and ranged and bytes(sample[:8]).startswith(_FAKE_IMAGE_PREFIXES):
+                # A whole picture can outgrow the ranged probe: read on.
+                with urllib.request.urlopen(_remote_request(first_url, headers=req_headers),
+                                            timeout=timeout) as resp:
+                    offset = _read_past_image_prefix(resp, bytearray(resp.read(65536)))
             if offset > 0:
                 self.is_segment_proxy = True
                 self._seg_sync_offset = offset
@@ -1100,8 +1134,9 @@ class _HlsProxyHandler(BaseHTTPRequestHandler):
                         break
                     first_chunk.extend(piece)
 
+                # Each segment's picture can differ in size from the first's.
+                strip_off = _read_past_image_prefix(resp, first_chunk)
                 raw_first = bytes(first_chunk)
-                strip_off = _find_mpegts_sync_offset(raw_first)
                 payload = raw_first[strip_off:] if strip_off > 0 else raw_first
 
                 self.send_response(200)
