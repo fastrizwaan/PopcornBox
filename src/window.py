@@ -1584,10 +1584,23 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                     idle_add_once(self.spinner.set_visible, False)
                     idle_add_once(self.start_page.set_sensitive, True)
 
-                    # Avoid stopping playback on last file/folder error
+                    has_stream_queue = bool(getattr(self, "stream_queue", None))
+
+                    # Avoid stopping playback on last file/folder error. Not
+                    # for a stream queue: its one-item playlist would reload
+                    # the same dead URL, fail again within a millisecond, and
+                    # spin forever (and the failover below moves on anyway).
                     playlist_count = cast(int, self.mpv.playlist_count)
-                    if curr_pos == playlist_count - 1:
+                    if not has_stream_queue and curr_pos == playlist_count - 1:
                         self.mpv.playlist_pos = 0
+
+                    # One failover per loaded file: repeated end-file events
+                    # for the same load must not skip several streams at once.
+                    load_seq = int(getattr(self, "_file_load_seq", 0) or 0)
+                    if has_stream_queue and getattr(self, "_failover_load_seq", None) == load_seq:
+                        return
+                    if has_stream_queue:
+                        self._failover_load_seq = load_seq
 
                     self.error_count += 1
                     self._last_stream_error = str(error)
