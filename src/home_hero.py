@@ -10,6 +10,7 @@ is fetched. Shown when the "home_show_hero" preference is on.
 """
 
 import math
+import random
 import re
 from gettext import gettext as _
 
@@ -73,6 +74,56 @@ def pick_hero_items(items, limit=HERO_MAX_ITEMS):
         picked.append(item)
         if len(picked) >= limit:
             break
+    return picked
+
+
+# Home rows the banner draws from: Popular and New on streaming, for movies
+# and for series (the built-in catalog's ids, or rows named like them).
+HERO_SOURCE_TYPES = ("movie", "series")
+HERO_SOURCE_IDS = ("popular", "new-on-streaming")
+HERO_SOURCE_NAMES = ("popular", "new on streaming")
+HERO_SOURCE_COUNT = len(HERO_SOURCE_TYPES) * len(HERO_SOURCE_IDS)
+
+
+def hero_source_key(media_type, catalog_id, catalog_name=""):
+    """(type, source) when a Home row feeds the banner, else None."""
+    m_type = str(media_type or "").lower()
+    if m_type not in HERO_SOURCE_TYPES:
+        return None
+    cid = str(catalog_id or "").lower()
+    name = str(catalog_name or "").strip().lower()
+    for source_id, source_name in zip(HERO_SOURCE_IDS, HERO_SOURCE_NAMES):
+        if cid == source_id or name == source_name:
+            return (m_type, source_id)
+    return None
+
+
+def mix_hero_items(groups, limit=HERO_MAX_ITEMS, rng=random):
+    """Up to ``limit`` random items with backdrops, taken in turn from each
+    group (so movies and series, popular and new all get a share), in random
+    order, without duplicate ids."""
+    pools = []
+    for items in groups:
+        pool = [it for it in (items or []) if isinstance(it, dict) and hero_backdrop_url(it)]
+        rng.shuffle(pool)
+        if pool:
+            pools.append(pool)
+    rng.shuffle(pools)
+    picked, seen = [], set()
+    while pools and len(picked) < limit:
+        for pool in list(pools):
+            while pool:
+                item = pool.pop()
+                key = str(item.get("id") or item.get("imdb_id") or item.get("title") or "")
+                if key not in seen:
+                    seen.add(key)
+                    picked.append(item)
+                    break
+            if not pool:
+                pools.remove(pool)
+            if len(picked) >= limit:
+                break
+    rng.shuffle(picked)
     return picked
 
 

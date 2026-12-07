@@ -2467,7 +2467,66 @@ class DiscoverFeedMixin:
         slot._is_populated = True
         slot._is_catalog_row = True
         debug_log(f"_populate_discover_row_slot appended row: '{row_title}' ({len(display_items)} cards)")
-        self._maybe_add_home_hero(target_box, [c.movie_data for c in _row_cards(sec_row)])
+        self._collect_home_hero_row(target_box, m_type, c_id, c_name,
+                                    [c.movie_data for c in _row_cards(sec_row)])
+        if getattr(target_box, "_home_hero", None) is not None:
+            self._queue_home_hero_fit()
+
+    # How long the banner waits for the rest of its source rows after the
+    # first Home row arrives (they usually come in together).
+    HOME_HERO_COLLECT_MS = 800
+    HOME_HERO_COLLECT_RETRIES = 4
+
+    def _collect_home_hero_row(self, target_box, m_type, c_id, c_name, items):
+        """Gather the Home rows the banner picks from (Popular / New on
+        streaming, movies and series); build it once all four are in, or
+        shortly after the first row. Without any of them, the first row with
+        backdrops is used, as before."""
+        if target_box is None or not getattr(target_box, "_is_home_feed", False):
+            return
+        if getattr(target_box, "_home_hero", None) is not None:
+            return
+        from .home_hero import HERO_SOURCE_COUNT, hero_source_key
+        pool = getattr(target_box, "_hero_pool", None)
+        if pool is None:
+            pool = target_box._hero_pool = {}
+        key = hero_source_key(m_type, c_id, c_name)
+        if key is not None:
+            pool[key] = list(items or [])
+        elif getattr(target_box, "_hero_fallback", None) is None and items:
+            target_box._hero_fallback = list(items)
+        if len(pool) >= HERO_SOURCE_COUNT:
+            self._build_home_hero_from_pool(target_box)
+            return
+        if not getattr(target_box, "_hero_collect_pending", False):
+            target_box._hero_collect_pending = True
+
+            tries = [0]
+
+            def _later():
+                # Source rows not in yet (slow network): wait a little longer
+                # before settling for the fallback row.
+                if not getattr(target_box, "_hero_pool", None) and tries[0] < self.HOME_HERO_COLLECT_RETRIES:
+                    tries[0] += 1
+                    return GLib.SOURCE_CONTINUE
+                self._build_home_hero_from_pool(target_box)
+                return GLib.SOURCE_REMOVE
+
+            GLib.timeout_add(self.HOME_HERO_COLLECT_MS, _later)
+
+    def _build_home_hero_from_pool(self, target_box):
+        if getattr(target_box, "_home_hero", None) is not None:
+            return
+        from .home_hero import mix_hero_items
+        pool = getattr(target_box, "_hero_pool", None) or {}
+        items = mix_hero_items([pool[k] for k in sorted(pool)])
+        if not items:
+            items = list(getattr(target_box, "_hero_fallback", None) or [])
+        if not items:
+            # Nothing usable yet: let the next row try again.
+            target_box._hero_collect_pending = False
+            return
+        self._maybe_add_home_hero(target_box, items)
         if getattr(target_box, "_home_hero", None) is not None:
             self._queue_home_hero_fit()
 

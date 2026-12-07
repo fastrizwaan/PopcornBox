@@ -61,6 +61,32 @@ class TestPickHeroItems(unittest.TestCase):
         self.assertEqual(line, "2024  •  ★ 7.5  •  Drama, War, History")
 
 
+class TestHeroSources(unittest.TestCase):
+    def test_source_rows(self):
+        key = home_hero.hero_source_key
+        self.assertEqual(key("movie", "popular"), ("movie", "popular"))
+        self.assertEqual(key("series", "new-on-streaming"), ("series", "new-on-streaming"))
+        self.assertEqual(key("series", "x", "New on streaming"), ("series", "new-on-streaming"))
+        self.assertIsNone(key("movie", "top-rated", "Top Rated"))
+        self.assertIsNone(key("anime", "popular"))
+
+    def test_mix_takes_from_every_group_randomly(self):
+        import random
+        groups = [[{"id": f"{g}{i}", "background": f"https://x/{g}{i}.jpg"} for i in range(10)]
+                  for g in ("mp", "mn", "sp", "sn")]
+        groups[0].append({"id": "noart", "poster": "p"})
+        groups[1].append(dict(groups[0][0]))  # duplicate across rows
+        picked = home_hero.mix_hero_items(groups, rng=random.Random(1))
+        self.assertEqual(len(picked), home_hero.HERO_MAX_ITEMS)
+        ids = [p["id"] for p in picked]
+        self.assertEqual(len(set(ids)), len(ids))
+        self.assertNotIn("noart", ids)
+        self.assertEqual({i[:2] for i in ids}, {"mp", "mn", "sp", "sn"})
+        other = home_hero.mix_hero_items(groups, rng=random.Random(2))
+        self.assertNotEqual(ids, [p["id"] for p in other])
+        self.assertEqual(home_hero.mix_hero_items([[], None]), [])
+
+
 class TestHomeFeedPlacement(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.mkdtemp()
