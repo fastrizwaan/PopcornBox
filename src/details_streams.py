@@ -48,6 +48,7 @@ from .window_common import (
     _normalize_stream_quality,
     stream_sort_key_all,
     is_first_choice_quality,
+    is_user_picked_stream,
 )
 
 
@@ -492,7 +493,9 @@ class DetailsStreamsMixin:
         rem = getattr(self, "remembered_working_stream", None)
         if not isinstance(rem, dict):
             return None
-        for streams in (t_list or [], raw_t_list or []):
+        # The whole stream list too: the remembered stream may sit outside
+        # the quality group shown (a 720p pick while 1080p is selected).
+        for streams in (t_list or [], raw_t_list or [], getattr(self, "torrents", None) or []):
             match = next((t for t in streams if _streams_match(t, rem)), None)
             if match:
                 return match
@@ -977,6 +980,11 @@ class DetailsStreamsMixin:
             if self.torrents:
                 if has_rem_stream or has_bg_stream or has_pref_stream or is_complete or (not pref_prov and not pref_q and not active_bg and not rem_ws):
                     ready_for_auto_play = True
+                if (getattr(self, "_play_mode", None) == "remembered" and isinstance(rem_ws, dict)
+                        and not has_rem_stream and not is_complete):
+                    # Continue waits for the remembered stream (or the end
+                    # of the search) rather than the first preferred one.
+                    ready_for_auto_play = False
 
             if ready_for_auto_play and getattr(self, '_auto_play_on_streams_loaded', False):
                 self._auto_play_on_streams_loaded = False
@@ -1471,9 +1479,11 @@ class DetailsStreamsMixin:
             # A remembered stream in a lower resolution than the user's first
             # choice is not played before the stream list is in: a 1080p one
             # may be there. A stream the user picked by hand is always ready.
-            # Continue plays the remembered link whatever its quality.
+            # Continue plays the remembered link whatever its quality, and so
+            # does a stream the user picked by hand last time.
             if (ready_st is not None and not getattr(self, '_user_explicitly_selected_stream', False)
                     and getattr(self, "_play_mode", None) != "remembered"
+                    and not is_user_picked_stream(ready_st)
                     and not is_first_choice_quality(ready_st)):
                 ready_st = None
         # If streams have not populated yet and no stream is ready, wait for streams to populate and auto-play
@@ -1557,11 +1567,27 @@ class DetailsStreamsMixin:
                     self.selected_torrent = None
 
         is_all_providers = (source_idx == 0 and sel_prov_name == "All Providers")
+        play_mode = getattr(self, "_play_mode", None)
+        rem_before = getattr(self, "remembered_working_stream", None)
         remembered_pick = (
             self._remembered_stream_to_continue(t_list, raw_t_list)
-            if not user_explicit and getattr(self, "_play_mode", None) == "remembered" else None
+            if not user_explicit and play_mode == "remembered" else None
         )
-
+        if (play_mode == "remembered" and not user_explicit and not remembered_pick
+                and isinstance(rem_before, dict) and getattr(self, '_fetching_streams', False)):
+            # Continue after a restart: the saved link has expired and its
+            # fresh copy has not arrived yet. Wait for it instead of playing
+            # whatever ranks best among the streams in so far.
+            media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+            self._auto_play_on_streams_loaded = True
+            if hasattr(self, 'progress_label') and self.progress_label:
+                self.progress_label.set_text(_("Loading streams to play..."))
+            if self.window:
+                self.window.show_player_loading(_("Loading streams to play..."), media_title)
+            playback_trace("waiting for the remembered stream")
+            return
+        # Play Best Stream follows the ranking rules alone.
+        rank_rem = None if play_mode == "rules" else getattr(self, 'remembered_working_stream', None)
         if user_explicit and getattr(self, 'selected_torrent', None):
             self.remembered_working_stream = self.selected_torrent
         elif remembered_pick:
@@ -1569,7 +1595,7 @@ class DetailsStreamsMixin:
             self.selected_torrent = remembered_pick
         elif is_all_providers and not user_explicit:
             pref_prov = getattr(self, 'preferred_direct_provider', None)
-            rem_st = getattr(self, 'remembered_working_stream', None)
+            rem_st = rank_rem
             sort_all_fn = lambda t: stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st)
             if t_list:
                 t_list_sorted = sorted(t_list, key=sort_all_fn, reverse=True)
@@ -1595,7 +1621,7 @@ class DetailsStreamsMixin:
             # Source/provider filtered view: follow the best-ranked stream too,
             # instead of keeping whatever was auto-picked from an earlier batch.
             pref_prov = getattr(self, 'preferred_direct_provider', None)
-            rem_st = getattr(self, 'remembered_working_stream', None)
+            rem_st = rank_rem
             self.selected_torrent = max(
                 t_list,
                 key=lambda t: stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st),
@@ -1706,6 +1732,13 @@ class DetailsStreamsMixin:
             return
 
         playback_trace("stream chosen", str(self.selected_torrent.get("title") or self.selected_torrent.get("name") or "")[:80])
+        # A stream counts as the user's pick when chosen in the list now, or
+        # when any play (Continue, hover Play, ...) lands on the stream that
+        # was chosen by hand before: that keeps the flag across plays.
+        self._stream_user_picked = bool(
+            user_explicit
+            or (is_user_picked_stream(rem_before) and _streams_match(self.selected_torrent, rem_before))
+        )
         self._play_mode = None
 
         # Remember the stream and playback preferences without making the Play
@@ -1719,6 +1752,10 @@ class DetailsStreamsMixin:
         )
         self.remembered_working_stream = self.selected_torrent
         stream_snapshot = dict(self.selected_torrent)
+        if getattr(self, "_stream_user_picked", False):
+            stream_snapshot["user_picked"] = True
+        else:
+            stream_snapshot.pop("user_picked", None)
         stream_season = getattr(self, "selected_season", None)
         stream_episode = getattr(self, "selected_episode", None)
         prefs_to_save = []
@@ -2107,6 +2144,12 @@ class DetailsStreamsMixin:
             "title": media_title,
             "stream_title": media_title,
         }
+        # Continue replays a stream the user picked by hand whatever its
+        # resolution; an automatic pick only by the ranking rules.
+        if getattr(self, "_stream_user_picked", False):
+            st_obj["user_picked"] = True
+        else:
+            st_obj.pop("user_picked", None)
         # Check if the stream is a trailer (from Streailer, YouTube, or labeled as trailer)
         is_trailer = False
         if st_obj:

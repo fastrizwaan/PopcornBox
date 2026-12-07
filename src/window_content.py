@@ -42,6 +42,8 @@ from .window_common import (
     _fresh_stream_candidates,
     _merge_fresh_stream_queue,
     order_resume_queue,
+    is_user_picked_stream,
+    _streams_match,
 )
 from .details_page import MovieDetailsPage
 
@@ -791,11 +793,22 @@ class ContentGridMixin:
                         old_stream=cur_ws,
                         provider=target_prov
                     )
+                    # The fresh copy of a stream the user picked stays first.
                     fresh_candidates = order_resume_queue(
-                        _fresh_stream_candidates(refreshed, fresh_queue, cur_ws))
+                        _fresh_stream_candidates(refreshed, fresh_queue, cur_ws), remembered=cur_ws)
                     if fresh_candidates:
+                        prev_ws = cur_ws
                         cur_ws = fresh_candidates[0]
-                        database.save_working_stream(p_id, season, episode, cur_ws)
+                        keep_pick = is_user_picked_stream(prev_ws)
+                        if keep_pick and _streams_match(cur_ws, prev_ws):
+                            # A copy: the refresh cache holds the original.
+                            cur_ws = dict(cur_ws, user_picked=True)
+                            fresh_candidates[0] = cur_ws
+                            keep_pick = False
+                        # Another stream may play now, but it does not
+                        # replace the user's pick as the one to continue.
+                        if not keep_pick:
+                            database.save_working_stream(p_id, season, episode, cur_ws)
                         cur_item["selected_torrent"] = cur_ws
                         cur_item["stream_url"] = cur_ws.get("url") or cur_ws.get("magnet")
                         if cur_ws.get("magnet"):
@@ -844,8 +857,9 @@ class ContentGridMixin:
             ws_key = working_stream.get("url") or working_stream.get("magnet")
             saved = [s for s in (stream_queue or []) if isinstance(s, dict) and s != working_stream
                      and (s.get("url") or s.get("magnet")) != ws_key]
-            # Stream type, resolution and Provider Priority from Preferences
-            # come first; the stream played before wins only among equals.
+            # A stream the user picked by hand resumes first. Otherwise stream
+            # type, resolution and Provider Priority from Preferences come
+            # first; the stream played before wins only among equals.
             stream_queue = order_resume_queue([working_stream] + saved, remembered=working_stream)
             item_data["stream_queue"] = stream_queue
             item_data["stream_queue_index"] = 0
@@ -960,7 +974,9 @@ class ContentGridMixin:
                 episode=episode,
             )
         else:
-            self._on_movie_clicked(item_data, auto_play=True)
+            # No saved link to resume: open the page and play the remembered
+            # stream once the list has it (Continue, not Play Best Stream).
+            self._on_movie_clicked(item_data, auto_play=True, resume=True)
 
     def _on_remove_continue_watching(self, item_data, widget):
         from . import database
@@ -1086,7 +1102,7 @@ class ContentGridMixin:
         # Deliver first slice synchronously so the viewport fills instantly without delay
         _deliver_next_slice(0)
 
-    def _on_movie_clicked(self, movie_data, push_history=True, auto_play=False):
+    def _on_movie_clicked(self, movie_data, push_history=True, auto_play=False, resume=False):
         if push_history:
             self._push_current_nav_state()
 
@@ -1125,6 +1141,8 @@ class ContentGridMixin:
         if auto_play:
             page._auto_play_on_streams_loaded = True
             page._auto_play_next = True
+            if resume:
+                page._play_mode = "remembered"
         self.details_box.append(page)
         self.main_stack.set_visible_child_name("details")
         print(f"[CARD CLICK Step 4] Switched main stack to details view.")

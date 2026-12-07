@@ -554,6 +554,13 @@ def is_first_choice_quality(stream):
     return isinstance(stream, dict) and stream_quality_rank(stream) == 0
 
 
+def is_user_picked_stream(stream):
+    """True for a remembered stream the user chose by hand in the stream list
+    (saved with ``user_picked``): Continue plays it again whatever its
+    resolution, while an automatic pick still yields to the preferences."""
+    return isinstance(stream, dict) and bool(stream.get("user_picked"))
+
+
 def stream_provider_rank(stream):
     """Score from Preferences > Provider Priority: higher is better, 0 when
     the stream's provider is not listed."""
@@ -581,15 +588,18 @@ def stream_type_rank(stream):
 
 
 def order_resume_queue(streams, remembered=None):
-    """Order streams for resuming playback: the user's stream type first, then
-    resolution, then Provider Priority, and only then the stream played
-    before. The remembered stream therefore stays first only while it matches
-    the preferences; a remembered 720p link must not beat a saved 1080p one."""
+    """Order streams for resuming playback: a stream the user picked by hand
+    first, whatever its resolution or language. Otherwise the user's stream
+    type, then resolution, then Provider Priority, and only then the stream
+    played before: an automatically picked 720p link must not beat a saved
+    1080p one."""
     items = [s for s in streams or [] if isinstance(s, dict)]
+    user_picked = is_user_picked_stream(remembered)
 
     def key(s):
         is_rem = 1 if (remembered and _streams_match(s, remembered)) else 0
-        return (stream_type_rank(s), -stream_language_score(s, lang_sets), stream_quality_rank(s),
+        picked = 0 if (user_picked and is_rem) else 1
+        return (picked, stream_type_rank(s), -stream_language_score(s, lang_sets), stream_quality_rank(s),
                 -stream_provider_rank(s), -is_rem)
 
     lang_sets = preferred_audio_rank_sets()
@@ -607,8 +617,9 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     ep_m = api.match_stream_to_episode(t, sel_s, sel_e, ep_t) if (sel_s is not None and sel_e is not None) else 0
     is_remembered = 1 if (rem_st and _streams_match(t, rem_st)) else 0
     # The stream played before only jumps the queue while it is in the
-    # first-choice resolution; otherwise it just wins ties within its tier.
-    pinned = 1 if (is_remembered and is_first_choice_quality(t)) else 0
+    # first-choice resolution, or when the user picked it by hand; otherwise
+    # it just wins ties within its tier.
+    pinned = 1 if (is_remembered and (is_first_choice_quality(t) or is_user_picked_stream(rem_st))) else 0
     tier = get_stream_priority_tier(t)
     ping_ok = 1 if t.get('ping_status') is True else 0
     is_pref = 1 if (pref_prov and is_http and _stream_matches_provider(t, pref_prov)) else 0
@@ -624,9 +635,13 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     # Resolution (tier, which also weighs direct vs torrent) comes before
     # Provider Priority and addon priority: those only break ties.
     provider_rank = stream_provider_rank(t)
-    # Preferences > Audio Languages outranks resolution: a 720p English
-    # release beats a 1080p one in a language the user didn't ask for.
+    # Preferences > Audio Languages outranks resolution and the trust order:
+    # streams in the first-choice language list on top (a 720p Hindi release
+    # beats a 1080p one in a language the user didn't ask for). Trailers and
+    # dead torrents don't get that lift. Without a language preference every
+    # stream scores 0 and the order is unchanged.
     lang_score = stream_language_score(t)
+    lang_first = lang_score if (not_yt and has_seeds and ep_m >= 0) else 0
     # Prefer Direct Links: every direct stream ranks above every torrent,
     # whatever their trust or language labels. ID-based torrent addons
     # otherwise outranked title-searched direct providers, so a torrent
@@ -634,7 +649,7 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     # Among direct streams the order below (trust, language, resolution)
     # still applies; torrents are only reached once direct links run out.
     direct_first = 1 if (is_http and not is_yt and app_prefs.get("stream_prefer_direct")) else 0
-    return (direct_first, pinned, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, lang_score, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
+    return (direct_first, pinned, lang_first, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, lang_score, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
 
 
 def _stream_addon_rank(stream):

@@ -45,6 +45,11 @@ class TestContinueStream(unittest.TestCase):
     def test_prefers_the_fresh_copy_in_the_list(self):
         self.assertIs(Host()._remembered_stream_to_continue([OTHER, FRESH], []), FRESH)
 
+    def test_finds_the_fresh_copy_outside_the_shown_quality_group(self):
+        host = Host()
+        host.torrents = [OTHER, FRESH]
+        self.assertIs(host._remembered_stream_to_continue([OTHER], [OTHER]), FRESH)
+
     def test_saved_link_when_not_listed_yet(self):
         with patch.object(api, "is_stream_url_expired", return_value=False), \
              patch.object(api, "is_provider_in_cooldown", return_value=False):
