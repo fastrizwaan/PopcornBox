@@ -25,6 +25,7 @@ import re
 import html
 import unicodedata
 from .stream_types import is_torrent_stream
+from .romanization import canon_words
 
 
 _NON_CUSTOM_ROUTE_PREFIXES = (
@@ -771,7 +772,7 @@ def _tokenize_clean_words(text: str) -> list[str]:
     unescaped = html.unescape(str(text))
     nfkc = unicodedata.normalize("NFKC", unescaped).lower()
     normalized = re.sub(r"[\'\u2018\u2019\u02bc\u2032`]", "", nfkc)
-    return re.findall(r"[a-z0-9]+", normalized)
+    return canon_words(re.findall(r"[a-z0-9]+", normalized))
 
 
 def _tokenize_strict_title_words(text: str) -> list[str]:
@@ -784,7 +785,7 @@ def _tokenize_strict_title_words(text: str) -> list[str]:
     without_marks = "".join(char for char in decomposed if not unicodedata.combining(char))
     normalized = re.sub(r"[\'\u2018\u2019\u02bc\u2032`]", "", without_marks)
     normalized = normalized.replace("&", " and ").replace("+", " plus ").replace("#", " sharp ")
-    return re.findall(r"[^\W_]+", normalized, flags=re.UNICODE)
+    return canon_words(re.findall(r"[^\W_]+", normalized, flags=re.UNICODE))
 
 
 def strict_stream_title_matches(target_title, candidate_title, extra_ignored_words=None):
@@ -919,7 +920,7 @@ def check_movie_title_mismatch(target_title, filename, extra_ignored_words=None,
     raw_title_nfkc = unicodedata.normalize("NFKC", html.unescape(str(target_title))).lower()
     possessive_stems = set(re.findall(r"([a-z0-9]+)[\'\u2018\u2019\u02bc\u2032`]s\b", raw_title_nfkc))
     clean_title = re.sub(r"[\'\u2018\u2019\u02bc\u2032`]", "", raw_title_nfkc)
-    target_all_words = re.findall(r"[a-z0-9]+", clean_title)
+    target_all_words = canon_words(re.findall(r"[a-z0-9]+", clean_title))
     title_words = [w for w in target_all_words if w not in MOVIE_STOP_WORDS and len(w) > 0]
     if not title_words:
         title_words = list(target_all_words)

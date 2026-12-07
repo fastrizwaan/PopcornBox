@@ -12,7 +12,8 @@ release tag: a year (not part of the film's title), a resolution, a source
 with no tag uses its whole stem.
 
 The release title is compared with the film's title, both normalised
-(accents stripped, case folded, "&" read as "and", apostrophes dropped; a
+(accents stripped, case folded, "&" read as "and", apostrophes dropped,
+romanized Hindi/Urdu spellings unified ("Main"/"Mein"); a
 leading "the" optional; joined spellings like "M3GAN" or "Dune.Part.Two"
 allowed):
 
@@ -31,6 +32,8 @@ saying "Rizwan" does not outvote a file named after another film.
 import html
 import re
 import unicodedata
+
+from .romanization import canon_words
 
 MATCH, UNKNOWN, OTHER = 1, 0, -1
 
@@ -90,7 +93,8 @@ def words(text):
     text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
     text = text.casefold().replace("&", " and ")
     text = re.sub(r"['‘’ʼ`]", "", text)
-    return re.findall(r"[^\W_]+", text, flags=re.UNICODE)
+    # Romanized Hindi/Urdu spellings ("Main"/"Mein") read as one word.
+    return canon_words(re.findall(r"[^\W_]+", text, flags=re.UNICODE))
 
 
 def _is_tag(word, title_words):
