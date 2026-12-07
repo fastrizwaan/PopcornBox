@@ -458,6 +458,42 @@ class TestHlsVariantCorrection(unittest.TestCase):
             session.fetch_and_parse()
         self.assertFalse(session.variants_corrected)
 
+    def _refusing_cdn(self, segments, ranged_only=False):
+        """``_fake_cdn`` whose segments answer 403 (only to ranged requests
+        when ``ranged_only``), like tokens bound to another network."""
+        inner = self._fake_cdn(segments)
+
+        def urlopen(req, timeout=None):
+            url = req.full_url if hasattr(req, "full_url") else req
+            ranged = hasattr(req, "get_header") and req.get_header("Range")
+            if url.split("?", 1)[0].endswith(".png") and (ranged or not ranged_only):
+                raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+            return inner(req, timeout)
+
+        return urlopen
+
+    def test_refused_segments_fail_preparation(self):
+        from unittest.mock import patch
+        segments = {"tiles": _make_ts(SPS_360), "video_720p": _make_ts(SPS_1080), "video_480p": _make_ts(SPS_720)}
+        with patch("urllib.request.urlopen", side_effect=self._refusing_cdn(segments)):
+            session = hls_proxy.HlsSession(
+                "refused", "https://cdn.example.com/media/master.m3u8#pb-variant=video_480p.m3u8")
+            # The playlists load but no segment ever will: report it at once
+            # (the prepare callback marks the stream blocked and fails over)
+            # instead of letting MPV skip every segment until the timeout.
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                session.fetch_and_parse()
+        self.assertEqual(caught.exception.code, 403)
+
+    def test_segments_refused_only_when_ranged_still_play(self):
+        from unittest.mock import patch
+        segments = {"tiles": _make_ts(SPS_360), "video_720p": _make_ts(SPS_1080), "video_480p": _make_ts(SPS_720)}
+        with patch("urllib.request.urlopen", side_effect=self._refusing_cdn(segments, ranged_only=True)):
+            session = hls_proxy.HlsSession(
+                "ranged", "https://cdn.example.com/media/master.m3u8#pb-variant=video_480p.m3u8")
+            session.fetch_and_parse()
+        self.assertTrue(session.is_master_proxy)
+
 
 
 # A provider master (pengu.uk) with two identical 1080p variants that differ
