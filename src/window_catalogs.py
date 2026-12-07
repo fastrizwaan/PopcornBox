@@ -223,6 +223,13 @@ class CatalogLoadingMixin:
         # Action: Switch to Home (landing feed with hidden dropdowns & unique checkbox)
         action = Gio.SimpleAction.new("switch-to-home", None)
         def on_switch_home(action, parameter):
+            # Works from anywhere (details, person, favorites, preferences...):
+            # leave the current page like the other main-menu pages do, so
+            # Back returns to it.
+            main_stack = getattr(self, "main_stack", None)
+            if main_stack is not None and main_stack.get_visible_child_name() not in (None, "library", "player"):
+                self._push_current_nav_state()
+                main_stack.set_visible_child_name("library")
             curr_cat = self.category_btn_stack.get_visible_child_name() if hasattr(self, "category_btn_stack") else None
             curr_lib = self.library_stack.get_visible_child_name() if hasattr(self, "library_stack") else None
             if curr_cat == "home" and curr_lib == "discover" and getattr(self, "_discover_is_loading_rows", False):
