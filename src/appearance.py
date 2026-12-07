@@ -518,6 +518,20 @@ HOVER_EFFECTS = {
         ".pt-card-poster { transition: filter 200ms ease; }\n"
         ".pt-card:hover .pt-card-poster { filter: brightness(1.15) saturate(1.15); }"
     ),
+    # The whole artwork darkens under a veil (the sheen layer, which sits
+    # below the hover title and buttons, so they stay bright).
+    "dim": (
+        ".pt-card:hover { transform: scale(1.03); }\n"
+        ".pt-card-sheen { transition: background-color 200ms ease; }\n"
+        ".pt-card:hover .pt-card-sheen { background-color: rgba(0, 0, 0, 0.4); }\n"
+        ".pt-card:hover .pt-card-poster { box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5); }"
+    ),
+    # A thin light frame and a soft shadow, lifting the card a little.
+    "outline": (
+        ".pt-card:hover { transform: scale(1.03); }\n"
+        ".pt-card:hover .pt-card-poster { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45),"
+        " 0 8px 18px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.45); }"
+    ),
     "glow": (
         ".pt-card:hover { transform: scale(1.03); }\n"
         f".pt-card:hover .pt-card-poster {{ box-shadow: 0 0 0 2px {_ACCENT},"

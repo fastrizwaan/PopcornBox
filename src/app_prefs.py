@@ -279,6 +279,8 @@ _p("poster_hover_effect", "choice", "zoom", "appearance",
        ("tilt", _("3D Tilt")),
        ("swing", _("Swing")),
        ("brighten", _("Brighten")),
+       ("dim", _("Dim")),
+       ("outline", _("Outline & Shadow")),
        ("glow", _("Accent Glow")),
        ("spotlight", _("Spotlight Dim")),
    ))
