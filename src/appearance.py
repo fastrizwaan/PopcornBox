@@ -9,6 +9,8 @@ of those preferences changes, so open windows restyle immediately. Card sizes
 are read by the card widgets when they are built (``card_metrics()``).
 """
 
+import functools
+import math
 import re
 from gettext import gettext as _
 
@@ -41,6 +43,7 @@ WIDTH_PRESETS = (
     (_("Comfort"), 140),
     (_("Large"), 150),
     (_("Extra Large"), 180),
+    (_("Huge"), 200),
 )
 RADIUS_PRESETS = (
     (_("Sharp"), 0),
@@ -108,6 +111,7 @@ APPEARANCE_KEYS = (
     "appearance_blur_radius",
     "poster_card_radius",
     "poster_depth_effect",
+    "poster_hover_effect",
 )
 CARD_LAYOUT_KEYS = (
     "poster_card_auto",
@@ -183,24 +187,14 @@ def swatch_color(theme_id):
     return _THEME_BY_ID[theme_id][2]
 
 
-def auto_card_metrics(viewport_width=None, target_width=None, landscape=False):
-    """Compute ``(card_width, columns)`` so ``columns`` cards fit ``viewport_width`` fully.
+# Auto mode: how far a preset's cards may drift from its target (as a ratio)
+# and how much drift is worth paying to avoid matching a neighbouring preset.
+AUTO_PRESET_STRETCH = 1.3
+AUTO_DUPLICATE_PENALTY = 0.12
 
-    Uses ``target_width`` (defaults to ``poster_card_width``) as the preferred
-    portrait width, scaled by ``LANDSCAPE_WIDTH_SCALE`` when ``landscape`` is
-    True. Falls back to the scaled target width when ``viewport_width`` is <= 0.
-    """
-    if target_width is None:
-        target_width = app_prefs.get("poster_card_width")
-    scaled_target = int(round(target_width * LANDSCAPE_WIDTH_SCALE)) if landscape else int(target_width)
-    vp_w = _viewport_width if viewport_width is None else max(0, int(viewport_width or 0))
-    if vp_w <= 0:
-        return scaled_target, 1
 
-    gap = CARD_GAP
-    usable = max(1, vp_w - 2 * EDGE_INSET)
-    min_w = int(round(AUTO_MIN_WIDTH * LANDSCAPE_WIDTH_SCALE)) if landscape else AUTO_MIN_WIDTH
-    max_w = int(round(AUTO_MAX_WIDTH * LANDSCAPE_WIDTH_SCALE)) if landscape else AUTO_MAX_WIDTH
+def _auto_pick(usable, scaled_target, min_w, max_w, gap):
+    """``(card_width, columns)`` nearest ``scaled_target`` that fills ``usable``."""
     min_count = 2 if usable >= (2 * min_w + gap) else 1
     n_lo = max(min_count, (usable + gap) // (scaled_target + gap))
     candidates = []
@@ -217,6 +211,77 @@ def auto_card_metrics(viewport_width=None, target_width=None, landscape=False):
     pool = valid if valid else candidates
     best_n, best_w = min(pool, key=lambda nw: (abs(nw[1] - scaled_target), -nw[0]))
     return best_w, best_n
+
+
+@functools.lru_cache(maxsize=64)
+def _auto_preset_columns(usable, targets, min_w, gap):
+    """Column count for each preset target (ascending) in one ``usable`` width.
+
+    Each preset gets the count whose card width is nearest its own target,
+    bigger presets never get smaller cards, and two presets share a size only
+    when telling them apart would cost more than ``AUTO_DUPLICATE_PENALTY``.
+    Without this, close presets (Extra Large and Huge) often rounded to the
+    same column count and looked identical.
+    """
+    max_n = max(1, (usable + gap) // (min_w + gap))
+    min_count = 2 if usable >= (2 * min_w + gap) else 1
+    counts = range(min_count, max(min_count, max_n) + 1)
+    width = {n: (usable - (n - 1) * gap) // n for n in counts}
+    limit = math.log(AUTO_PRESET_STRETCH)
+
+    def cost(target, n):
+        w = width[n]
+        if w < 1:
+            return 1e6
+        err = abs(math.log(w / target))
+        return err + (10 if err > limit or w < min_w else 0)
+
+    # best[n] = (total cost, chosen counts) with the latest preset on n columns.
+    best = {n: (cost(targets[0], n), (n,)) for n in counts}
+    for target in targets[1:]:
+        nxt = {}
+        for n in counts:
+            options = []
+            for prev, (total, path) in best.items():
+                if n > prev:
+                    continue  # more columns would mean smaller cards
+                options.append((total + (AUTO_DUPLICATE_PENALTY if n == prev else 0), path))
+            if options:
+                total, path = min(options)
+                nxt[n] = (total + cost(target, n), path + (n,))
+        best = nxt
+    _total, path = min(best.values())
+    return tuple((width[n], n) for n in path)
+
+
+def auto_card_metrics(viewport_width=None, target_width=None, landscape=False):
+    """Compute ``(card_width, columns)`` so ``columns`` cards fit ``viewport_width`` fully.
+
+    Uses ``target_width`` (defaults to ``poster_card_width``) as the preferred
+    portrait width, scaled by ``LANDSCAPE_WIDTH_SCALE`` when ``landscape`` is
+    True. Falls back to the scaled target width when ``viewport_width`` is <= 0.
+    A width preset is placed among the other presets (``_auto_preset_columns``)
+    so neighbouring presets stay apart where the window allows.
+    """
+    if target_width is None:
+        target_width = app_prefs.get("poster_card_width")
+    scale = LANDSCAPE_WIDTH_SCALE if landscape else 1
+    scaled_target = int(round(target_width * scale))
+    vp_w = _viewport_width if viewport_width is None else max(0, int(viewport_width or 0))
+    if vp_w <= 0:
+        return scaled_target, 1
+
+    gap = CARD_GAP
+    usable = max(1, vp_w - 2 * EDGE_INSET)
+    min_w = int(round(AUTO_MIN_WIDTH * scale))
+    max_w = int(round(AUTO_MAX_WIDTH * scale))
+
+    presets = sorted(px for _name, px in WIDTH_PRESETS)
+    if int(target_width) not in presets:
+        return _auto_pick(usable, scaled_target, min_w, max_w, gap)
+    targets = tuple(int(round(px * scale)) for px in presets)
+    picks = _auto_preset_columns(usable, targets, min_w, gap)
+    return picks[presets.index(int(target_width))]
 
 
 def card_metrics(landscape_ok=True, landscape=None, viewport_width=None):
@@ -349,6 +414,127 @@ def blur_css():
     ))
 
 
+# Card artwork depth styles (poster_depth_effect). ``.pt-card-poster`` is the
+# clipped artwork, so outer shadows sit around it; ``.pt-card-sheen`` is a
+# layer drawn over the image (movie_widget._style_poster_overlay).
+_ACCENT = "var(--accent-bg-color)"
+DEPTH_EFFECTS = {
+    "none": "",
+    # A drop shadow and a lit top edge with a soft sheen.
+    "lifted": (
+        ".pt-card-poster { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }\n"
+        ".pt-card-sheen {"
+        " border-top: 1px solid rgba(255, 255, 255, 0.30);"
+        " box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);"
+        " background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%,"
+        " rgba(255, 255, 255, 0.03) 35%, rgba(255, 255, 255, 0) 60%); }"
+    ),
+    # High off the page. On the near-black window a shadow cannot show, so
+    # the card is lit from below instead: a faint rim and a soft pool of
+    # light under it, with the shadow kept for light themes.
+    "floating": (
+        ".pt-card-poster { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.10),"
+        " 0 14px 22px -10px rgba(255, 255, 255, 0.28),"
+        " 0 22px 40px rgba(0, 0, 0, 0.45); }\n"
+        ".pt-card-sheen { background-image: linear-gradient(180deg,"
+        " rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 30%); }"
+    ),
+    # A pane of glass: bright rim and a diagonal reflection.
+    "glass": (
+        ".pt-card-poster { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.40); }\n"
+        ".pt-card-sheen {"
+        " box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45),"
+        " inset 1px 0 0 rgba(255, 255, 255, 0.18),"
+        " inset 0 0 0 1px rgba(255, 255, 255, 0.12);"
+        " background-image: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%,"
+        " rgba(255, 255, 255, 0.06) 28%, rgba(255, 255, 255, 0) 29%,"
+        " rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.05) 100%); }"
+    ),
+    # Raised tile: light catches the top edge, the bottom falls into shade.
+    "bevel": (
+        ".pt-card-poster { box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); }\n"
+        ".pt-card-sheen {"
+        " box-shadow: inset 0 3px 2px -1px rgba(255, 255, 255, 0.55),"
+        " inset 0 -4px 3px -1px rgba(0, 0, 0, 0.60),"
+        " inset 3px 0 2px -1px rgba(255, 255, 255, 0.22),"
+        " inset -3px 0 2px -1px rgba(0, 0, 0, 0.40); }"
+    ),
+    # A thin light mat around the artwork, like a framed print.
+    "framed": (
+        ".pt-card-poster { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22),"
+        " 0 6px 14px rgba(0, 0, 0, 0.50); }\n"
+        ".pt-card-sheen { box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.55),"
+        " inset 0 0 0 4px rgba(255, 255, 255, 0.14); }"
+    ),
+    # Darkened edges that pull the eye to the middle of the artwork.
+    "cinematic": (
+        ".pt-card-poster { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }\n"
+        ".pt-card-sheen { box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.70); }"
+    ),
+    # A pool of light near the top, as from a lamp above.
+    "spotlight": (
+        ".pt-card-poster { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }\n"
+        ".pt-card-sheen {"
+        " background-image: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.22) 0%,"
+        " rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.25) 100%); }"
+    ),
+    # The theme colour bleeding out from behind the card.
+    "glow": (
+        f".pt-card-poster {{ box-shadow: 0 0 0 1px rgb(from {_ACCENT} r g b / 0.35),"
+        f" 0 6px 24px 2px rgb(from {_ACCENT} r g b / 0.55); }}"
+    ),
+    # A crisp lit rim in the theme colour.
+    "neon": (
+        f".pt-card-poster {{ box-shadow: 0 0 0 1px rgb(from {_ACCENT} r g b / 0.9),"
+        f" 0 0 10px rgb(from {_ACCENT} r g b / 0.55), 0 0 22px rgb(from {_ACCENT} r g b / 0.25); }}\n"
+        f".pt-card-sheen {{ box-shadow: inset 0 0 8px rgb(from {_ACCENT} r g b / 0.35); }}"
+    ),
+}
+
+# Hover effects (poster_hover_effect). These replace style.css's
+# ``.pt-card:hover`` zoom, which "zoom" keeps (``None``: add nothing).
+HOVER_EFFECTS = {
+    "zoom": None,
+    "none": ".pt-card:hover { transform: none; }",
+    "rise": (
+        ".pt-card:hover { transform: translateY(-8px); }\n"
+        ".pt-card:hover .pt-card-poster { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14),"
+        " 0 16px 22px -10px rgba(255, 255, 255, 0.30), 0 18px 28px rgba(0, 0, 0, 0.55); }"
+    ),
+    "pop": (
+        ".pt-card { transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1); }\n"
+        ".pt-card:hover { transform: translateY(-4px) scale(1.07); }\n"
+        ".pt-card:hover .pt-card-poster { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18),"
+        " 0 18px 26px -10px rgba(255, 255, 255, 0.32), 0 20px 36px rgba(0, 0, 0, 0.6); }"
+    ),
+    "tilt": (
+        ".pt-card:hover { transform: perspective(700px) rotateX(6deg) rotateY(-8deg) scale(1.04); }\n"
+        ".pt-card:hover .pt-card-sheen { background-image: linear-gradient(110deg,"
+        " rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0) 70%); }"
+    ),
+    "swing": ".pt-card:hover { transform: rotate(-2deg) scale(1.04); }",
+    "brighten": (
+        ".pt-card:hover { transform: none; }\n"
+        ".pt-card-poster { transition: filter 200ms ease; }\n"
+        ".pt-card:hover .pt-card-poster { filter: brightness(1.15) saturate(1.15); }"
+    ),
+    "glow": (
+        ".pt-card:hover { transform: scale(1.03); }\n"
+        f".pt-card:hover .pt-card-poster {{ box-shadow: 0 0 0 2px {_ACCENT},"
+        f" 0 0 18px rgb(from {_ACCENT} r g b / 0.6); }}"
+    ),
+    # Cards not under the pointer sink back a little, the hovered one stays bright.
+    "spotlight": (
+        ".pt-card:hover { transform: scale(1.03); }\n"
+        ".pt-card-poster { transition: filter 250ms ease; }\n"
+        "flowbox:hover .pt-card .pt-card-poster,"
+        " .discover-row-box:hover .pt-card .pt-card-poster { filter: brightness(0.6); }\n"
+        "flowbox:hover .pt-card:hover .pt-card-poster,"
+        " .discover-row-box:hover .pt-card:hover .pt-card-poster { filter: none; }"
+    ),
+}
+
+
 def build_css():
     radius = int(app_prefs.get("poster_card_radius"))
     blur = bool(app_prefs.get("appearance_blur"))
@@ -380,15 +566,12 @@ def build_css():
     if blur:
         parts.insert(0, DARK_PALETTE_CSS)
 
-    if app_prefs.get("poster_depth_effect"):
-        parts.append(
-            ".pt-card-poster { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }\n"
-            ".pt-card-sheen {"
-            " border-top: 1px solid rgba(255, 255, 255, 0.30);"
-            " box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);"
-            " background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%,"
-            " rgba(255, 255, 255, 0.03) 35%, rgba(255, 255, 255, 0) 60%); }"
-        )
+    depth = DEPTH_EFFECTS.get(app_prefs.get("poster_depth_effect"))
+    if depth:
+        parts.append(depth)
+    hover = HOVER_EFFECTS.get(app_prefs.get("poster_hover_effect"))
+    if hover is not None:
+        parts.append(hover)
 
     if app_prefs.get("appearance_amoled"):
         parts.append(
