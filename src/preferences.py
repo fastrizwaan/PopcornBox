@@ -384,15 +384,21 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
             except Exception:
                 pass
 
-    def _on_nuvio_plugins_activated(self, _row):
-        self.close()
+    def _open_plugins_page(self, initial_tab=None):
+        # As a page of the window, Preferences stays in the Back history:
+        # opening Plugins pushes it, and Back returns here. Closing it first
+        # would pop it (going Back) before Plugins opens. Only the dialog
+        # form closes itself.
+        if getattr(self, "_hosted_view", None) is None:
+            self.close()
         if hasattr(self.win, "_open_plugins"):
-            self.win._open_plugins()
+            self.win._open_plugins(initial_tab=initial_tab)
+
+    def _on_nuvio_plugins_activated(self, _row):
+        self._open_plugins_page()
 
     def _on_custom_plugins_activated(self, _row):
-        self.close()
-        if hasattr(self.win, "_open_plugins"):
-            self.win._open_plugins(initial_tab="custom")
+        self._open_plugins_page(initial_tab="custom")
 
     def _bind_ui(self):
         bindings = [

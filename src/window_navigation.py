@@ -179,6 +179,9 @@ class NavigationMixin:
             self._populate_local_db_page(main_page)
         elif main_page == "preferences":
             self._open_preferences(push_history=False)
+            view = getattr(self, "_preferences_view", None)
+            if view is not None and entry.get("prefs_section"):
+                view.show_section(entry["prefs_section"])
         elif main_page == "addons":
             self._populate_addons()
             if hasattr(self, "plugins_sub_stack") and self.plugins_sub_stack:
@@ -188,6 +191,8 @@ class NavigationMixin:
             self._populate_addons()
             self._populate_plugins()
             self._populate_custom_plugins()
+            if entry.get("plugins_tab") and getattr(self, "plugins_sub_stack", None):
+                self.plugins_sub_stack.set_visible_child_name(entry["plugins_tab"])
             self.main_stack.set_visible_child_name("plugins")
         elif main_page == "player":
             is_active_player = bool(
@@ -255,6 +260,14 @@ class NavigationMixin:
             page = self.person_box.get_first_child() if hasattr(self, "person_box") else None
             if page and hasattr(page, "person_data") and page.person_data:
                 current["person_data"] = page.person_data
+        elif main_page == "preferences":
+            view = getattr(self, "_preferences_view", None)
+            if view is not None and hasattr(view, "current_section"):
+                current["prefs_section"] = view.current_section()
+        elif main_page == "plugins":
+            sub = getattr(self, "plugins_sub_stack", None)
+            if sub is not None and sub.get_visible_child_name():
+                current["plugins_tab"] = sub.get_visible_child_name()
 
         if not self.nav_stack or self.nav_stack[-1] != current:
             self.nav_stack.append(current)

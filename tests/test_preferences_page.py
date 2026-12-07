@@ -210,6 +210,24 @@ class TestPreferencesNavigation(unittest.TestCase):
         self.assertEqual(self.win.main_stack.get_visible_child_name(), "preferences")
         self.assertIsNot(self.win._preferences_view, first)
 
+    def test_back_reopens_the_section_that_was_open(self):
+        self.win._open_preferences()
+        self.win.main_stack.set_visible_child_name("history")
+        self._idle()
+        self.win._restore_nav_entry({"main_page": "preferences", "prefs_section": "addons_page"})
+        self.assertEqual(self.win._preferences_view.current_section(), "addons_page")
+
+    def test_plugins_row_keeps_preferences_in_history(self):
+        """Opening Plugins from Preferences must not go Back first, or Back
+        from Plugins can't return to Preferences."""
+        self.win._open_preferences()
+        prefs = self.win._preferences_view.prefs
+        self.win._go_back = MagicMock()
+        self.win._open_plugins = MagicMock()
+        prefs._on_custom_plugins_activated(None)
+        self.win._go_back.assert_not_called()
+        self.win._open_plugins.assert_called_once_with(initial_tab="custom")
+
 
 if __name__ == "__main__":
     unittest.main()
