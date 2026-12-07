@@ -395,7 +395,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
         It used to open a dropdown (Home: Home / Unique View; Movies/Series/
         Anime: catalogs per addon). The catalogs are in the filter toolbar's
-        Catalog dropdown and Unique View moves to the main menu, so clicking
+        Catalog dropdown (Unique View has its header toggle), so clicking
         the current section now just returns to that section's main view,
         like the other section buttons. The buttons stay (their visibility
         follows the "show … button" settings); only the arrow and the popup go.
@@ -429,13 +429,13 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             click.connect("pressed", on_pressed)
             btn.add_controller(click)
 
-        # "Unique View" was the Home dropdown's own item: put it in the main menu.
+        # The main menu starts with Home.
         model = self.primary_menu_btn.get_menu_model() if getattr(self, "primary_menu_btn", None) else None
-        if isinstance(model, Gio.Menu) and not getattr(model, "_has_unique_item", False):
+        if isinstance(model, Gio.Menu) and not getattr(model, "_has_home_item", False):
             section = Gio.Menu()
-            section.append(_("Unique View"), "win.toggle-unique")
+            section.append(_("Home"), "win.switch-to-home")
             model.insert_section(0, None, section)
-            model._has_unique_item = True
+            model._has_home_item = True
 
     def _add_headerbar_app_icons(self):
         """Prefix every "PopcornBox" header bar title with the app icon."""
