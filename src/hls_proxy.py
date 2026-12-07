@@ -163,6 +163,8 @@ def _resolve_relative_url(base_url: str, relative_url: str) -> str:
 _H264_HIGH_PROFILES = {100, 110, 122, 244, 44, 83, 86, 118, 128, 138, 139, 134, 135}
 _VARIANT_PROBE_BYTES = 256 * 1024
 _VARIANT_PROBE_TIMEOUT = 5.0
+# Answers meaning the request will never be served (not a passing error).
+_REFUSED_CODES = (401, 403, 410)
 _VARIANT_PROBE_MAX = 6
 
 
@@ -773,12 +775,30 @@ class HlsSession:
             first_seg = next((l.strip() for l in playlist.splitlines() if l.strip() and not l.startswith("#")), "")
             if not first_seg:
                 return False
+            seg_url = _resolve_relative_url(variant_url, first_seg)
             probe_headers = dict(req_headers)
             probe_headers["Range"] = "bytes=0-1023"
-            req = _remote_request(_resolve_relative_url(variant_url, first_seg), headers=probe_headers)
-            with urllib.request.urlopen(req, timeout=_VARIANT_PROBE_TIMEOUT) as resp:
-                sample = resp.read(1024)
+            try:
+                req = _remote_request(seg_url, headers=probe_headers)
+                with urllib.request.urlopen(req, timeout=_VARIANT_PROBE_TIMEOUT) as resp:
+                    sample = resp.read(1024)
+            except urllib.error.HTTPError as e:
+                if e.code not in _REFUSED_CODES:
+                    raise
+                # Asked again without the range, in case only that was refused.
+                with urllib.request.urlopen(_remote_request(seg_url, headers=req_headers),
+                                            timeout=_VARIANT_PROBE_TIMEOUT) as resp:
+                    sample = resp.read(1024)
             return _find_mpegts_sync_offset(sample) > 0
+        except urllib.error.HTTPError as e:
+            if e.code in _REFUSED_CODES:
+                # The CDN refuses the segments (e.g. tokens bound to the network
+                # that resolved the link). MPV would skip every one of them and
+                # sit on the loading screen until the timeout: fail now instead.
+                logger.warning(f"[HLSProxy] Master's segments refused (HTTP {e.code}): {base_url[:80]}")
+                raise
+            logger.debug(f"[HLSProxy] Disguised-segment probe of master skipped ({e})")
+            return False
         except Exception as e:
             logger.debug(f"[HLSProxy] Disguised-segment probe of master skipped ({e})")
             return False
