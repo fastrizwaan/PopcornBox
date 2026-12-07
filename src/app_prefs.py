@@ -40,6 +40,9 @@ class Pref:
     digits: int = 0
     # (value, label) pairs for kind == "choice"
     choices: tuple = field(default_factory=tuple)
+    # (old stored value, current value) pairs for values saved by an earlier
+    # version of the pref, e.g. a switch that became a choice.
+    legacy: tuple = field(default_factory=tuple)
 
 
 def _p(*args, **kwargs):
@@ -222,7 +225,7 @@ _p("poster_card_auto", "bool", True, "appearance",
    _("Auto Card Size"),
    _("Adjust card width to window size so full cards fit each row"))
 _p("poster_card_width", "int", 150, "appearance",
-   _("Card Width"), "", minimum=96, maximum=180)
+   _("Card Width"), "", minimum=96, maximum=200)
 _p("poster_card_radius", "int", 8, "appearance",
    _("Corner Radius"), "", minimum=0, maximum=24)
 _p("poster_landscape", "bool", False, "appearance",
@@ -248,9 +251,37 @@ _p("poster_hover_play", "bool", False, "appearance",
    _("Play Button on Hover"), _("Show a play button when hovering a card with hidden labels"))
 _p("poster_card_tooltips", "bool", False, "appearance",
    _("Card Tooltips"), _("Show title details in a tooltip when hovering a card"))
-_p("poster_depth_effect", "bool", False, "appearance",
-   _("Card Depth Effect"),
-   _("Adds a lit top edge and a soft sheen to image cards for a subtle sense of depth"))
+_p("poster_depth_effect", "choice", "none", "appearance",
+   _("Depth Style"),
+   _("How card artwork stands off the page"),
+   choices=(
+       ("none", _("Flat")),
+       ("lifted", _("Lifted")),
+       ("floating", _("Floating")),
+       ("glass", _("Glass")),
+       ("bevel", _("Bevel")),
+       ("framed", _("Framed")),
+       ("cinematic", _("Cinematic Vignette")),
+       ("spotlight", _("Spotlight")),
+       ("glow", _("Accent Glow")),
+       ("neon", _("Neon Edge")),
+   ),
+   # It was an on/off switch; on was the "Lifted" look.
+   legacy=((True, "lifted"), (False, "none")))
+_p("poster_hover_effect", "choice", "zoom", "appearance",
+   _("Hover Effect"),
+   _("What a card does under the pointer"),
+   choices=(
+       ("none", _("None")),
+       ("zoom", _("Zoom")),
+       ("rise", _("Rise")),
+       ("pop", _("Pop Out")),
+       ("tilt", _("3D Tilt")),
+       ("swing", _("Swing")),
+       ("brighten", _("Brighten")),
+       ("glow", _("Accent Glow")),
+       ("spotlight", _("Spotlight Dim")),
+   ))
 
 # --- Storage -----------------------------------------------------------------
 _p("disk_cache_max_mb", "int", 1024, "storage",
@@ -278,6 +309,9 @@ def _coerce(pref: Pref, value):
                 num = type(num)(pref.maximum)
             return num
         if pref.kind == "choice":
+            for old, new in pref.legacy:
+                if type(value) is type(old) and value == old:
+                    return new
             if value in {c[0] for c in pref.choices}:
                 return value
             raise ValueError

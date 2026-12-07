@@ -4,7 +4,7 @@
 """The Appearance page of the Preferences dialog.
 
 Theme colour swatches, AMOLED black, Home layout switches and the poster card
-style (width, corner radius, landscape, labels, depth effect). Values are
+style (width, corner radius, landscape, labels, depth and hover effects). Values are
 stored in ``app_prefs``; ``appearance`` restyles open windows as they change.
 """
 
@@ -349,6 +349,10 @@ class PreferencesAppearanceMixin:
         self._poster_preview.add_css_class("pt-card-poster")
         self._poster_preview.add_css_class("poster-style-preview")
         self._poster_preview.set_overflow(Gtk.Overflow.HIDDEN)
+        # The depth styles draw on this layer, as on the cards' sheen.
+        sheen = Gtk.Box(hexpand=True, vexpand=True)
+        sheen.add_css_class("pt-card-sheen")
+        self._poster_preview.append(sheen)
         slot.append(self._poster_preview)
 
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.START)
@@ -405,8 +409,10 @@ class PreferencesAppearanceMixin:
     # --- depth --------------------------------------------------------------------
 
     def _build_depth_group(self):
-        group = Adw.PreferencesGroup(title=_("Card Depth Effect"))
-        row = self._make_pref_row("poster_depth_effect")
-        row.set_title(_("Enable Depth Effect"))
-        group.add(row)
+        group = Adw.PreferencesGroup(
+            title=_("Card Effects"),
+            description=_("The live preview above shows the depth style"),
+        )
+        for key in ("poster_depth_effect", "poster_hover_effect"):
+            group.add(self._make_pref_row(key))
         return group

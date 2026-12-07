@@ -395,7 +395,8 @@ class TestAppearancePreferences(_TempDbCase):
         self.assertNotIn("--accent-bg-color", css)
         self.assertTrue(app_prefs.get("home_show_catalog_type"))
         self.assertFalse(app_prefs.get("poster_title_only"))
-        self.assertFalse(app_prefs.get("poster_depth_effect"))
+        self.assertEqual(app_prefs.get("poster_depth_effect"), "none")
+        self.assertEqual(app_prefs.get("poster_hover_effect"), "zoom")
         self.assertTrue(app_prefs.get("home_show_hero"))
         self.assertTrue(app_prefs.get("home_hide_unreleased"))
         self.assertTrue(app_prefs.get("poster_title_image"))
@@ -429,6 +430,46 @@ class TestAppearancePreferences(_TempDbCase):
         self.assertEqual(appearance.card_metrics(landscape_ok=False)[:2], (104, 156))
         app_prefs.set("poster_card_radius", 16)
         self.assertIn("border-radius: 16px", appearance.build_css())
+
+    def test_huge_width_preset(self):
+        from src import appearance
+        self.assertIn(200, [px for _n, px in appearance.WIDTH_PRESETS])
+        app_prefs.set("poster_card_auto", False)
+        app_prefs.set("poster_card_width", 200)
+        app_prefs.set("poster_hide_labels", True)
+        self.assertEqual(appearance.card_metrics(), (200, 300, 300, False, False))
+
+    def test_auto_width_presets_stay_apart(self):
+        from src import appearance
+        presets = [px for _n, px in appearance.WIDTH_PRESETS]
+        for vp_w in (900, 1280, 1440, 1920, 2560):
+            widths = [appearance.auto_card_metrics(vp_w, px)[0] for px in presets]
+            # Bigger presets never get smaller cards ...
+            self.assertEqual(widths, sorted(widths))
+            # ... and Huge no longer rounds to the same size as Extra Large.
+            self.assertGreater(widths[-1], widths[-2])
+        # Wide enough windows tell every preset apart.
+        for vp_w in (1600, 1920):
+            widths = [appearance.auto_card_metrics(vp_w, px)[0] for px in presets]
+            self.assertEqual(len(set(widths)), len(widths))
+
+    def test_card_effects(self):
+        from src import appearance, database
+        prefs = app_prefs.PREFS
+        for value, _label in prefs["poster_depth_effect"].choices:
+            self.assertIn(value, appearance.DEPTH_EFFECTS)
+        for value, _label in prefs["poster_hover_effect"].choices:
+            self.assertIn(value, appearance.HOVER_EFFECTS)
+        app_prefs.set("poster_depth_effect", "cinematic")
+        app_prefs.set("poster_hover_effect", "tilt")
+        css = appearance.build_css()
+        self.assertIn(appearance.DEPTH_EFFECTS["cinematic"], css)
+        self.assertIn("rotateY", css)
+        # The old on/off switch maps onto the styles.
+        database.set_setting("poster_depth_effect", True)
+        self.assertEqual(app_prefs.get("poster_depth_effect"), "lifted")
+        database.set_setting("poster_depth_effect", False)
+        self.assertEqual(app_prefs.get("poster_depth_effect"), "none")
 
     def test_extra_large_width_preset(self):
         from src import appearance
