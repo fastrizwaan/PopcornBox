@@ -125,6 +125,9 @@ class PreferencesView(Gtk.Box):
         self.sections.set_visible_child_name(row._section)
         self._root_page.set_title(self.sections.get_visible_child().get_title())
 
+    def current_section(self):
+        return self.sections.get_visible_child_name()
+
     def show_section(self, name):
         for i in range(len(SECTION_ATTRS)):
             row = self.sidebar.get_row_at_index(i)
