@@ -179,6 +179,9 @@ def _app_windows():
     return []
 
 
+LIBRARY_PAGES = ("favorites", "history", "watched", "continue_watching")
+
+
 def refresh_window_for_content_filter(win):
     """Rebuild what ``win`` shows with the current 18+ / Kids filters.
 
@@ -202,6 +205,11 @@ def refresh_window_for_content_filter(win):
             win._on_addons_changed()
         if hasattr(win, "_update_continue_watching_section"):
             win._update_continue_watching_section()
+        # An open Favorites / History / Watched / Continue Watching page.
+        main = getattr(win, "main_stack", None)
+        page = main.get_visible_child_name() if main is not None else None
+        if page in LIBRARY_PAGES and hasattr(win, "_populate_local_db_page"):
+            win._populate_local_db_page(page)
         if hasattr(win, "_reload_details_page_for_content_filter"):
             win._reload_details_page_for_content_filter()
         return False

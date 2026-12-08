@@ -922,9 +922,6 @@ class DiscoverFeedMixin:
         if hasattr(self, "_queue_home_hero_fit"):
             self._queue_home_hero_fit()
         cw_items = _filter_items_from_available_addons(database.get_continue_watching())
-        if database.is_adult_content_hidden():
-            from . import api
-            cw_items = [it for it in cw_items if not (api.is_adult_item(it) or api.is_content_filtered(it))]
         visible_card_count, card_width = self._discover_row_card_metrics()
         display_cw_items = cw_items[:max(DISCOVER_ROW_CARD_LIMIT, visible_card_count)]
         debug_log(f"_update_continue_watching_section DB returned {len(cw_items)} items (displaying {len(display_cw_items)})")

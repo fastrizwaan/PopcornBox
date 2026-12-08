@@ -327,12 +327,15 @@ def _find_best_matching_stream(target_stream, candidate_streams, preferred_provi
     return api.find_best_matching_stream(target_stream, candidate_streams, preferred_provider=preferred_provider, preferred_quality=preferred_quality)
 
 def _filter_items_from_available_addons(items):
-    """Drop saved items whose source addon was removed or disabled.
+    """Saved items to show: drops those whose source addon was removed or
+    disabled, and those the content filters hide (Hide 18+, Hide R-rated,
+    Kids Safe Mode).
 
     History/favorites/continue-watching rows store the whole item dict,
     including the manifest URL of the catalog that supplied it, so they
     otherwise keep showing content from addons the user just turned off.
     Items without an addon origin (local files, builtin catalogs) are kept.
+    The items stay saved; turning a filter off shows them again.
     """
     if not items:
         return []
@@ -350,7 +353,17 @@ def _filter_items_from_available_addons(items):
         url = str(item.get("manifest_url") or "").strip()
         if not url or url.startswith("builtin:") or addon_state.get(url, False):
             kept.append(item)
-    return kept
+    return filter_hidden_library_items(kept)
+
+
+def filter_hidden_library_items(items):
+    """Drop saved items the content filters hide."""
+    from . import database
+    if not items or not database.is_adult_content_hidden():
+        return items
+    from .content_filters import is_adult_item, is_content_filtered
+    return [it for it in items
+            if not (isinstance(it, dict) and (is_adult_item(it) or is_content_filtered(it)))]
 
 def is_torrent_stream(stream):
     """Determine if a stream dictionary represents a torrent stream."""

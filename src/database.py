@@ -1202,13 +1202,8 @@ def get_continue_watching():
                 it.pop("medium_cover_image", None)
                 it.pop("poster", None)
 
-    if is_adult_content_hidden():
-        try:
-            from . import api
-            valid_cw = [it for it in valid_cw if not api.is_adult_item(it)]
-        except Exception:
-            pass
-
+    # Content filters are applied where the list is shown, so backups and
+    # Stremio sync still see every saved item.
     return sorted(valid_cw, key=lambda x: x.get("last_watched", 0), reverse=True)
 
 def get_continue_watching_item(item_id):
