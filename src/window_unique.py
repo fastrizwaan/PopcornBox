@@ -24,6 +24,7 @@ from .utils import (
     debug_log,
 )
 import threading
+import time
 from . import database
 from . import api
 gi.require_version("Adw", "1")
@@ -44,6 +45,9 @@ from .window_common import (
 )
 from . import window_discover
 from . import window_discover_filters
+
+# Unique sources that exist only while a search query is active.
+_SEARCH_SOURCES = frozenset(("query_cache", "catalog_search", "tmdb_search"))
 
 
 class UniqueViewMixin:
@@ -1423,7 +1427,33 @@ class UniqueViewMixin:
                             batch_cats,
                             key=lambda ckp: 0 if ckp[0].get("_source") in ("query_cache", "genre_cache") else 1,
                         )
-                        futures = [pool.submit(_fetch_cat, c, k, p) for c, k, p in batch_cats]
+                        def _fetch_cat_verified(cat_info, key, page):
+                            # Content filters run here, in the pool thread, so a
+                            # title that fails them never becomes a card and its
+                            # poster is never downloaded. Lookups are cached.
+                            res = _fetch_cat(cat_info, key, page)
+                            if not res or not res[2] or not database.is_adult_content_hidden():
+                                return res
+                            # Only search results are verified here. Browse
+                            # sources (Discover, genres, countries) keep their
+                            # own filtering: looking up every card of every
+                            # page queues behind TMDb's request window.
+                            if cat_info.get("_source") not in _SEARCH_SOURCES:
+                                return res
+                            if _is_event_set(abort_ev):
+                                return None
+                            started = time.monotonic()
+                            checked = api.prefilter_kids_safe_items(
+                                list(res[2]), media_type=cat_info.get("media_type") or "movie",
+                                drop_unverified=True)
+                            debug_log(
+                                f"unique content filter {cat_info.get('_source') or 'addon'} "
+                                f"'{cat_info.get('catalog_id') or cat_info.get('query') or ''}'",
+                                f"{len(checked)}/{len(res[2])} kept in {time.monotonic() - started:.2f}s",
+                            )
+                            return (res[0], res[1], checked, res[3], res[4])
+
+                        futures = [pool.submit(_fetch_cat_verified, c, k, p) for c, k, p in batch_cats]
                         # Allow each paginated catalog request time to try both URL forms
                         # before this page can be issued again.
                         for f in concurrent.futures.as_completed(futures, timeout=15.0):
