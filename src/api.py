@@ -6751,6 +6751,63 @@ def find_best_subtitle_track(tracks, preferred_langs=None, only_embedded=False):
     candidates.sort(key=lambda x: x[0])
     return candidates[0][1]
 
+# The bundled OpenSubtitles addon's older endpoints still answer with tracks
+# v3 lacks. They are queried only while that addon is enabled.
+_OPENSUBTITLES_LEGACY_BASES = ("https://subtitles.strem.io", "https://opensubtitles.strem.io")
+
+
+def _is_opensubtitles_addon(addon):
+    return (addon.get("id") == "org.stremio.opensubtitlesv3"
+            or "opensubtitles-v3.strem.io" in str(addon.get("manifest_url", "")).lower())
+
+
+def _subtitle_sources(media_type, item_id, sub_path):
+    """(source name, url) for each enabled addon serving subtitles for this item.
+    Nothing is built in: with every subtitles addon off, nothing is queried."""
+    sources = []
+    seen = set()
+
+    def _add(name, url):
+        if url not in seen:
+            seen.add(url)
+            sources.append((name, url))
+
+    try:
+        addons = database.get_addons()
+    except Exception:
+        return sources
+    for addon in addons:
+        try:
+            if not has_subtitles_resource(addon, media_type=media_type, item_id=item_id):
+                continue
+        except Exception:
+            continue
+        base_url = addon.get("url", "") or addon.get("manifest_url", "")
+        base_url = base_url.rsplit("/manifest.json", 1)[0]
+        if not base_url:
+            continue
+        name = addon.get("name") or "Addon"
+        _add(name, f"{base_url}/subtitles/{sub_path}")
+        if _is_opensubtitles_addon(addon):
+            for legacy in _OPENSUBTITLES_LEGACY_BASES:
+                _add("OpenSubtitles", f"{legacy}/subtitles/{sub_path}")
+    return sources
+
+
+def has_subtitle_addons():
+    """True when at least one enabled addon serves subtitles, online or not:
+    an addon that is merely unreachable is still switched on."""
+    def _serves_subtitles(addon):
+        if not isinstance(addon, dict) or not addon.get("enabled", True):
+            return False
+        return any((r if isinstance(r, str) else (r or {}).get("name", "")) == "subtitles"
+                   for r in addon.get("resources") or [])
+    try:
+        return any(_serves_subtitles(a) for a in database.get_addons())
+    except Exception:
+        return False
+
+
 def get_subtitles(imdb_id, media_type="movie", season=None, episode=None, stream_subtitles=None, title=None):
     all_subs = []
     if stream_subtitles and isinstance(stream_subtitles, list):
@@ -6770,7 +6827,20 @@ def get_subtitles(imdb_id, media_type="movie", season=None, episode=None, stream
     # of the key. Otherwise a list fetched for one language is replayed
     # unfiltered after the preference changes.
     lang_key = re.sub(r"[^a-z0-9._-]+", "_", "-".join(pref_langs)) or "default"
-    cache_key = f"subs_{resolved_imdb or imdb_id}_{actual_media}_{season}_{episode}_{lang_key}"
+
+    urls_to_try = []
+    if resolved_imdb and str(resolved_imdb).startswith("tt"):
+        clean_imdb = str(resolved_imdb).split(":")[0]
+        if actual_media == "series" and season is not None and episode is not None:
+            sub_path = f"series/{clean_imdb}:{int(season)}:{int(episode)}.json"
+        else:
+            sub_path = f"movie/{clean_imdb}.json"
+        urls_to_try = [u for _, u in _subtitle_sources(actual_media, resolved_imdb, sub_path)]
+
+    # The enabled sources are part of the key too, so turning a subtitles
+    # addon off does not keep replaying its tracks from the cache.
+    sources_key = hashlib.sha1("\n".join(sorted(urls_to_try)).encode("utf-8")).hexdigest()[:10]
+    cache_key = f"subs_{resolved_imdb or imdb_id}_{actual_media}_{season}_{episode}_{lang_key}_{sources_key}"
     if not stream_subtitles:
         cached = database.get_cached_subtitles(cache_key, max_age_hours=24)
         if cached is not None:
@@ -6779,30 +6849,7 @@ def get_subtitles(imdb_id, media_type="movie", season=None, episode=None, stream
             if cached:
                 return cached
 
-    if resolved_imdb and str(resolved_imdb).startswith("tt"):
-        clean_imdb = str(resolved_imdb).split(":")[0]
-        if actual_media == "series" and season is not None and episode is not None:
-            sub_path = f"series/{clean_imdb}:{int(season)}:{int(episode)}.json"
-        else:
-            sub_path = f"movie/{clean_imdb}.json"
-            
-        urls_to_try = [
-            f"https://opensubtitles-v3.strem.io/subtitles/{sub_path}",
-            f"https://subtitles.strem.io/subtitles/{sub_path}",
-            f"https://opensubtitles.strem.io/subtitles/{sub_path}"
-        ]
-        try:
-            installed_addons = [a for a in database.get_addons() if has_subtitles_resource(a, media_type=actual_media, item_id=resolved_imdb)]
-            for addon in installed_addons:
-                base_url = addon.get("url", "") or addon.get("manifest_url", "")
-                base_url = base_url.rsplit("/manifest.json", 1)[0]
-                if base_url:
-                    u = f"{base_url}/subtitles/{sub_path}"
-                    if u not in urls_to_try:
-                        urls_to_try.append(u)
-        except Exception:
-            pass
-
+    if urls_to_try:
         def _fetch_sub_url(sub_url):
             try:
                 req = urllib.request.Request(
@@ -6876,7 +6923,8 @@ def get_subtitles(imdb_id, media_type="movie", season=None, episode=None, stream
 
 def search_subtitles_online(query="", imdb_id=None, media_type="movie", season=None, episode=None):
     """
-    Search OpenSubtitles and installed subtitle addons for subtitles without language filtering.
+    Search the enabled subtitle addons (OpenSubtitles is one, on by default)
+    for subtitles without language filtering.
     Returns a list of subtitle dicts with metadata:
     {
         'id': ...,
@@ -6934,24 +6982,10 @@ def search_subtitles_online(query="", imdb_id=None, media_type="movie", season=N
     else:
         sub_path = f"movie/{clean_imdb}.json"
 
-    urls_to_try = [
-        ("OpenSubtitles v3", f"https://opensubtitles-v3.strem.io/subtitles/{sub_path}"),
-        ("OpenSubtitles", f"https://subtitles.strem.io/subtitles/{sub_path}"),
-        ("OpenSubtitles", f"https://opensubtitles.strem.io/subtitles/{sub_path}")
-    ]
-
-    try:
-        installed_addons = [a for a in database.get_addons() if has_subtitles_resource(a, media_type=actual_media, item_id=clean_imdb)]
-        for addon in installed_addons:
-            base_url = addon.get("url", "") or addon.get("manifest_url", "")
-            base_url = base_url.rsplit("/manifest.json", 1)[0]
-            addon_name = addon.get("name", "Addon")
-            if base_url:
-                u = f"{base_url}/subtitles/{sub_path}"
-                if not any(existing_url == u for _, existing_url in urls_to_try):
-                    urls_to_try.append((addon_name, u))
-    except Exception:
-        pass
+    urls_to_try = _subtitle_sources(actual_media, clean_imdb, sub_path)
+    if not urls_to_try:
+        logging.info("No subtitles addon is enabled; skipping the online subtitle search")
+        return []
 
     def _fetch_sub_url(source_name, sub_url):
         try:
@@ -6995,7 +7029,7 @@ def search_subtitles_online(query="", imdb_id=None, media_type="movie", season=N
         release_name = s.get("movieReleaseName") or s.get("name") or file_name or "Subtitle"
         fps = s.get("fpsMilli")
         fps_str = f"{fps / 1000:.3f}".rstrip('0').rstrip('.') + " fps" if fps else ""
-        source = s.get("_source", "OpenSubtitles")
+        source = s.get("_source", "Addon")
 
         results.append({
             "id": s.get("id", str(len(results) + 1)),
