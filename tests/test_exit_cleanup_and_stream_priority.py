@@ -430,6 +430,38 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
         self.assertIn("Torrentio", called_addons)
         self.assertNotIn("DirectAddon", called_addons)
 
+    def test_torrent_scope_asks_custom_torrent_plugins(self):
+        """A torrent-only search asks torrent custom plugins (they may be the
+        only torrent sources installed) and skips direct-only ones."""
+        from types import SimpleNamespace
+        from src import api, custom_plugins
+
+        torrentio = SimpleNamespace(id="custom.torrentio", name="Torrentio", description="", formats=[])
+        direct = SimpleNamespace(id="custom.peachify", name="Peachify", description="", formats=[])
+        called = []
+
+        def fake_exec(scraper, **kwargs):
+            called.append(scraper.name)
+            if scraper is torrentio:
+                return [{"magnet": "magnet:?xt=urn:btih:" + "a" * 40, "infoHash": "a" * 40,
+                         "name": "Torrent Stream", "is_torrent": True, "seeders": 50, "quality": "1080p"}]
+            return [{"url": "https://direct.example/stream.mp4", "name": "Direct", "is_http": True, "quality": "1080p"}]
+
+        with patch("src.api.database.get_addons", return_value=[]), \
+             patch("src.api.database.get_cached_streams", return_value=None), \
+             patch("src.plugins.is_plugins_enabled", return_value=False), \
+             patch("src.tmdb_helper.resolve_all_provider_ids", return_value=[]), \
+             patch("src.api.database.save_cached_streams_full", side_effect=lambda *args, **kwargs: args[3]), \
+             patch("src.api.database.save_cached_streams_partial", side_effect=lambda *args, **kwargs: args[2]), \
+             patch.object(api, "fetch_items", return_value=[]), \
+             patch.object(custom_plugins, "is_custom_plugins_enabled", return_value=True), \
+             patch.object(custom_plugins, "get_enabled_scrapers_for_type", return_value=[torrentio, direct]), \
+             patch.object(custom_plugins, "execute_custom_scraper", side_effect=fake_exec):
+            api.get_torrents_streamed("tt12345", media_type="movie", source_scope="torrent", force_refresh=True)
+
+        self.assertIn("Torrentio", called)
+        self.assertNotIn("Peachify", called)
+
     def test_is_torrent_addon_pipe_and_dynamic_registration(self):
         from src import api
         pipe_addon = {

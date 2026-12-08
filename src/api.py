@@ -5906,22 +5906,28 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     from . import custom_plugins
     enabled_custom_scrapers = (
         custom_plugins.get_enabled_scrapers_for_type(actual_media)
-        if custom_plugins.is_custom_plugins_enabled() and source_scope != "torrent"
+        if custom_plugins.is_custom_plugins_enabled()
         else []
     )
-    if torrents_disabled():
-        # Preferences > Disable Torrents: do not even ask torrent plugins
-        # (e.g. Torrentio, YTS); magnets from any other plugin are dropped
-        # in get_torrents_streamed.
-        enabled_custom_scrapers = [
-            s for s in enabled_custom_scrapers
-            if not plugins.is_torrent_capable_scraper({
-                "raw_id": getattr(s, "id", ""),
-                "name": getattr(s, "name", ""),
-                "description": getattr(s, "description", ""),
-                "formats": getattr(s, "formats", None) or [],
-            })
-        ]
+
+    def _custom_is_torrent(s):
+        return plugins.is_torrent_capable_scraper({
+            "raw_id": getattr(s, "id", ""),
+            "name": getattr(s, "name", ""),
+            "description": getattr(s, "description", ""),
+            "formats": getattr(s, "formats", None) or [],
+        })
+
+    if source_scope == "torrent":
+        # Torrent-only search: custom torrent plugins (e.g. Torrentio, YTS)
+        # may be the only torrent sources installed.
+        enabled_custom_scrapers = [s for s in enabled_custom_scrapers if _custom_is_torrent(s)]
+    elif torrents_disabled():
+        # Preferences > Disable Torrents: do not ask torrent plugins; magnets
+        # from any other plugin are dropped in get_torrents_streamed. A
+        # Direct-only search still asks them all: some (CineStream) return
+        # both kinds, and only their direct links are kept.
+        enabled_custom_scrapers = [s for s in enabled_custom_scrapers if not _custom_is_torrent(s)]
     if provider_scope:
         enabled_custom_scrapers = [
             s for s in enabled_custom_scrapers
