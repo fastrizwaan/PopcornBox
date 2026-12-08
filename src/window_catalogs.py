@@ -877,9 +877,7 @@ class CatalogLoadingMixin:
         GLib.timeout_add_seconds(3600, lambda: (self._trigger_plugin_repository_refresh(), True)[1])
 
         debug_log("PopcornBoxWindow.__init__ ALL DONE")
-        settings.connect("changed::show-movies-button", lambda *a: self.update_category_buttons_visibility())
-        settings.connect("changed::show-series-button", lambda *a: self.update_category_buttons_visibility())
-        settings.connect("changed::show-anime-button", lambda *a: self.update_category_buttons_visibility())
+        # show-*-button changes are applied by settings_sync.connect_window.
 
     def _trigger_background_addon_health_check(self, live=False):
         try:

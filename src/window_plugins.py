@@ -257,7 +257,7 @@ class PluginsMixin:
                     self.plugin_repo_url_entry.set_text("")
                     self.plugin_install_status_label.set_visible(False)
                     self._populate_plugins()
-                    self._refresh_nuvio_catalog_views()
+                    self._on_stream_sources_changed()
                     self._show_toast(msg)
                 else:
                     self.plugin_install_status_label.set_text(msg)
@@ -278,7 +278,7 @@ class PluginsMixin:
 
             def apply_result():
                 self._populate_plugins()
-                self._refresh_nuvio_catalog_views()
+                self._on_stream_sources_changed()
                 self._show_toast(msg)
                 return False
 
@@ -302,7 +302,7 @@ class PluginsMixin:
 
             def apply_result():
                 self._populate_plugins()
-                self._refresh_nuvio_catalog_views()
+                self._on_stream_sources_changed()
                 self._show_toast(_("Refreshed %s repository(s)") % count)
                 return False
 
@@ -314,7 +314,7 @@ class PluginsMixin:
         from . import plugins
         plugins.remove_repository(manifest_url)
         self._populate_plugins()
-        self._refresh_nuvio_catalog_views()
+        self._on_stream_sources_changed()
         self._show_toast(_("Removed '%s'") % repo_name)
 
     def _on_custom_plugins_loaded(self):
@@ -349,6 +349,13 @@ class PluginsMixin:
             self._populate_discover_catalog_dropdown(filter_type)
         if hasattr(self, "_update_supported_media_types"):
             self._update_supported_media_types()
+
+    def _on_stream_sources_changed(self):
+        """Plugins were switched, added or removed: stream lists already
+        fetched (cached or shown on a details page) came from the old set."""
+        from . import settings_sync
+        self._refresh_nuvio_catalog_views()
+        settings_sync.stream_sources_changed()
 
     def _on_test_scraper_clicked(self, scraper_id, scraper_name, test_btn):
         test_btn.set_sensitive(False)
@@ -567,7 +574,7 @@ class PluginsMixin:
     def _on_scraper_switch_toggled(self, switch, scraper_id):
         from . import plugins
         plugins.toggle_scraper(scraper_id, switch.get_active())
-        self._refresh_nuvio_catalog_views()
+        self._on_stream_sources_changed()
 
     def _on_plugin_enable_globally_toggled(self, row, _pspec):
         if getattr(self, "_syncing_plugin_switches", False):
@@ -575,7 +582,7 @@ class PluginsMixin:
         active = row.get_active()
         from . import plugins
         plugins.set_plugins_enabled(active)
-        self._refresh_nuvio_catalog_views()
+        self._on_stream_sources_changed()
         if active:
             self.plugin_badge_status.set_label(_("Plugins enabled"))
             self.plugin_badge_status.remove_css_class("plugin-disabled")
@@ -591,6 +598,7 @@ class PluginsMixin:
         active = row.get_active()
         from . import plugins
         plugins.set_group_by_repository(active)
+        self._on_stream_sources_changed()
 
     # --- Custom Drop-in Plugins UI Support ---
 
@@ -763,7 +771,7 @@ class PluginsMixin:
         active = row.get_active()
         from . import custom_plugins
         custom_plugins.set_custom_plugins_enabled(active)
-        self._refresh_nuvio_catalog_views()
+        self._on_stream_sources_changed()
         if active:
             self.custom_plugin_badge_status.set_label(_("Custom plugins enabled"))
             self.custom_plugin_badge_status.remove_css_class("plugin-disabled")
@@ -815,7 +823,7 @@ class PluginsMixin:
                         def apply():
                             self._populate_custom_plugins()
                             if ok:
-                                self._refresh_nuvio_catalog_views()
+                                self._on_stream_sources_changed()
                             self._show_toast(msg)
                             return False
 
@@ -871,7 +879,7 @@ class PluginsMixin:
                     row.set_sensitive(True)
                     if ok:
                         row.set_text("")
-                        self._refresh_nuvio_catalog_views()
+                        self._on_stream_sources_changed()
                     self._populate_custom_plugins()
                     self._show_toast(msg)
                     return False
@@ -921,7 +929,7 @@ class PluginsMixin:
         scrapers = custom_plugins.get_all_custom_scrapers()
         active_count = len([s for s in scrapers if s.get("enabled")])
         self.custom_plugin_badge_active.set_label(f"{active_count} active")
-        self._refresh_nuvio_catalog_views()
+        self._on_stream_sources_changed()
 
     def _on_custom_scraper_capability_toggled(self, button, scraper_id, capability, row_ctl):
         if row_ctl.get("syncing"):
@@ -937,6 +945,8 @@ class PluginsMixin:
         from . import custom_plugins
         ok, msg = custom_plugins.delete_plugin_file(filename_or_id)
         self._populate_custom_plugins()
+        if ok:
+            self._on_stream_sources_changed()
         self._show_toast(msg)
 
     def _on_test_custom_scraper_clicked(self, scraper_id, scraper_name, btn):

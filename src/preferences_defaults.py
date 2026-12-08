@@ -750,10 +750,10 @@ class PreferencesDefaultsMixin:
             self.sub_color.parse(settings.get_string("subtitle-color"))
             self.sub_color_btn.set_rgba(self.sub_color)
             self.font_label.set_label(settings.get_string("subtitle-font"))
+            self.sub_bg_color = self._subtitle_bg_rgba()
+            self.sub_bg_color_btn.set_rgba(self.sub_bg_color)
         if page_name == "storage" and not self.doh_switch_row.get_active():
             self.doh_switch_row.set_active(True)  # default; the handler applies it
-        if page_name == "content":
-            database.set_adult_content_hidden(settings.get_boolean("hide-adult-content"))
 
         if hasattr(self.win, "_show_toast"):
             self.win._show_toast(_("Defaults restored"))

@@ -292,12 +292,8 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
         self.win = window
         self.mpv = window.mpv
 
+        # Changes apply through settings_sync, which outlives this dialog.
         self._bind_ui()
-        self._setup_mpv_updates()
-        try:
-            database.set_kids_safe_mode(settings.get_boolean("kids-safe-mode"))
-        except Exception:
-            pass
         
         self.clear_session_btn.connect("clicked", self._on_clear_session_clicked)
 
@@ -318,23 +314,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
 
         self.sub_bg_color_btn.connect("notify::rgba", self._on_sub_bg_color_selected)
 
-        bg_hex = settings.get_string("subtitle-bg-color").lstrip("#")
-        self.sub_bg_color = Gdk.RGBA()
-        if len(bg_hex) >= 8:
-            self.sub_bg_color.alpha = int(bg_hex[0:2], 16) / 255
-            self.sub_bg_color.red = int(bg_hex[2:4], 16) / 255
-            self.sub_bg_color.green = int(bg_hex[4:6], 16) / 255
-            self.sub_bg_color.blue = int(bg_hex[6:8], 16) / 255
-        elif len(bg_hex) >= 6:
-            self.sub_bg_color.alpha = 1.0
-            self.sub_bg_color.red = int(bg_hex[0:2], 16) / 255
-            self.sub_bg_color.green = int(bg_hex[2:4], 16) / 255
-            self.sub_bg_color.blue = int(bg_hex[4:6], 16) / 255
-        else:
-            self.sub_bg_color.alpha = 0.6
-            self.sub_bg_color.red = 0.0
-            self.sub_bg_color.green = 0.0
-            self.sub_bg_color.blue = 0.0
+        self.sub_bg_color = self._subtitle_bg_rgba()
 
         self.sub_bg_color_btn.set_dialog(
             Gtk.ColorDialog(title=_("Subtitle Background"), modal=True, with_alpha=True)
@@ -365,7 +345,29 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
         self._setup_appearance_prefs()
         self._setup_defaults_prefs()
 
-        self.connect("closed", self._disconnect_settings)
+
+    @staticmethod
+    def _subtitle_bg_rgba():
+        """The subtitle background setting (#AARRGGBB) as a Gdk.RGBA."""
+        bg_hex = settings.get_string("subtitle-bg-color").lstrip("#")
+        rgba = Gdk.RGBA()
+        try:
+            if len(bg_hex) >= 8:
+                rgba.alpha = int(bg_hex[0:2], 16) / 255
+                rgba.red = int(bg_hex[2:4], 16) / 255
+                rgba.green = int(bg_hex[4:6], 16) / 255
+                rgba.blue = int(bg_hex[6:8], 16) / 255
+                return rgba
+            if len(bg_hex) >= 6:
+                rgba.alpha = 1.0
+                rgba.red = int(bg_hex[0:2], 16) / 255
+                rgba.green = int(bg_hex[2:4], 16) / 255
+                rgba.blue = int(bg_hex[4:6], 16) / 255
+                return rgba
+        except ValueError:
+            pass
+        rgba.alpha, rgba.red, rgba.green, rgba.blue = 0.6, 0.0, 0.0, 0.0
+        return rgba
 
     def _dialog_parent(self):
         """Where dialogs opened from Preferences are shown: the main window
@@ -439,154 +441,13 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
                     self.kids_mode_row.set_active(database.is_kids_safe_mode())
                     self.kids_mode_row.connect("notify::active", lambda w, *_: self._apply_kids_safe_mode(w.get_active()))
 
-    def _setup_mpv_updates(self):
-        handlers = {
-            "hide-adult-content": self._on_hide_adult_content_changed,
-            "kids-safe-mode": self._on_kids_safe_mode_changed,
-            "subtitle-color": self._on_sub_color_changed,
-            "subtitle-scale": self._on_sub_scale_changed,
-            "subtitle-font": self._on_sub_font_changed,
-            "subtitle-languages": self._on_slang_changed,
-            "subtitle-bg-color": self._on_sub_bg_color_changed,
-            "subtitle-bg": self._on_sub_bg_changed,
-            "audio-languages": self._on_alang_changed,
-            "thumbnail-preview": self._on_thumb_preview_changed,
-            "hwdec": self._on_hwdec_changed,
-            "normalize-volume": self._on_norm_volume_changed,
-            "save-video-position": self._on_save_pos_changed,
-        }
-
-        self._setting_ids = []
-        for key, callback in handlers.items():
-            try:
-                cid = settings.connect(f"changed::{key}", callback)
-                self._setting_ids.append(cid)
-            except Exception as e:
-                logger.warning(f"Failed to connect changed::{key}: {e}")
-
-    def _disconnect_settings(self, *a):
-        for connection_id in self._setting_ids:
-            settings.disconnect(connection_id)
-
-    def _on_hide_adult_content_changed(self, settings, key):
-        val = settings.get_boolean(key)
-        from . import database, api
-        database.set_adult_content_hidden(val)
-        if not val and database.is_kids_safe_mode():
-            try:
-                settings.set_boolean("kids-safe-mode", False)
-            except Exception:
-                pass
-            database.set_kids_safe_mode(False)
-            if hasattr(self, "kids_mode_row"):
-                self.kids_mode_row.set_active(False)
-        database.clear_all_cached_catalogs()
-        api.invalidate_catalogs_cache()
-        if hasattr(self, "win") and self.win:
-            if hasattr(self.win, "_discover_catalog_list_cache") and isinstance(self.win._discover_catalog_list_cache, dict):
-                self.win._discover_catalog_list_cache.clear()
-            if hasattr(self.win, "_on_addons_changed"):
-                self.win._on_addons_changed()
-            if hasattr(self.win, "_refresh_discover_page"):
-                self.win._refresh_discover_page(force_refresh=True)
-            if hasattr(self.win, "_is_unique_mode_active") and self.win._is_unique_mode_active() is True:
-                if hasattr(self.win, "_refresh_unique_combined_view"):
-                    self.win._refresh_unique_combined_view()
-            if hasattr(self.win, "_update_continue_watching_section"):
-                self.win._update_continue_watching_section()
-            if hasattr(self.win, "_reload_details_page_for_content_filter"):
-                self.win._reload_details_page_for_content_filter()
-
-    def _on_kids_safe_mode_changed(self, settings, key):
-        try:
-            val = settings.get_boolean(key)
-        except Exception:
-            val = False
-        self._apply_kids_safe_mode(val)
-
     def _apply_kids_safe_mode(self, val: bool):
-        from . import database, api
+        """Kids mode for an installed schema without the key (no binding)."""
+        from . import settings_sync
         database.set_kids_safe_mode(val)
-        if val:
-            try:
-                settings.set_boolean("hide-adult-content", True)
-            except Exception:
-                pass
-            database.set_adult_content_hidden(True)
-            if hasattr(self, "hide_adult_content_row"):
-                self.hide_adult_content_row.set_active(True)
-        database.clear_all_cached_catalogs()
-        database.clear_all_cached_streams_async()
-        api.invalidate_catalogs_cache()
-        if hasattr(self, "win") and self.win:
-            if hasattr(self.win, "_discover_catalog_list_cache") and isinstance(self.win._discover_catalog_list_cache, dict):
-                self.win._discover_catalog_list_cache.clear()
-            if hasattr(self.win, "_on_addons_changed"):
-                self.win._on_addons_changed()
-            if hasattr(self.win, "_refresh_discover_page"):
-                self.win._refresh_discover_page(force_refresh=True)
-            if hasattr(self.win, "_is_unique_mode_active") and self.win._is_unique_mode_active() is True:
-                if hasattr(self.win, "_refresh_unique_combined_view"):
-                    self.win._refresh_unique_combined_view()
-            if hasattr(self.win, "_update_continue_watching_section"):
-                self.win._update_continue_watching_section()
-            if hasattr(self.win, "_reload_details_page_for_content_filter"):
-                self.win._reload_details_page_for_content_filter()
-
-    def _on_sub_color_changed(self, settings, key):
-        self.mpv["sub-color"] = settings.get_string(key)
-
-    def _on_sub_bg_color_changed(self, _settings, key):
-        if settings.get_boolean("subtitle-bg"):
-            self.mpv["sub-back-color"] = settings.get_string(key)
-            self.mpv["sub-border-color"] = settings.get_string(key)
-
-    def _on_sub_scale_changed(self, settings, key):
-        self.mpv["sub-scale"] = settings.get_double(key)
-
-    def _on_sub_font_changed(self, settings, key):
-        self.mpv["sub-font"] = settings.get_string(key)
-
-    def _on_sub_bg_changed(self, settings, key):
-        sub_bg = settings.get_boolean(key)
-        if sub_bg:
-            self.mpv["sub-shadow-offset"] = 8
-            self.mpv["sub-border-style"] = "background-box"
-            self.mpv["sub-back-color"] = settings.get_string("subtitle-bg-color")
-            self.mpv["sub-border-color"] = settings.get_string("subtitle-bg-color")
-        else:
-            self.mpv["sub-shadow-offset"] = 0.6
-            self.mpv["sub-border-style"] = "outline-and-shadow"
-            self.mpv["sub-shadow-color"] = "#97000000"
-
-    def _on_slang_changed(self, settings, key):
-        from . import api
-        self.mpv["slang"] = api.expand_language_codes_for_mpv(settings.get_string(key))
-
-    def _on_alang_changed(self, settings, key):
-        from . import api
-        self.mpv["alang"] = api.expand_language_codes_for_mpv(settings.get_string(key))
-
-    def _on_thumb_preview_changed(self, settings, key):
-        if not settings.get_boolean(key) and self.win.preview_player:
-            self.win.preview_player.terminate()
-            self.win.preview_player = None
-            self.win.thumb_preview.props.visible = False
-        elif not self.mpv.idle_active:
-            self.win.thumb_preview.props.visible = True
-            self.win.setup_preview_player()
-
-    def _on_hwdec_changed(self, settings, key):
-        hwdec_enabled = settings.get_boolean(key)
-        if hwdec_enabled:
-            self.mpv.command_async("vf", "remove", "@hflip")
-            self.mpv.command_async("vf", "remove", "@vflip")
-            self.mpv["hwdec"] = self.win.conf_hwdec + ["auto"]
-        else:
-            self.mpv["hwdec"] = "no"
-
-    def _on_save_pos_changed(self, settings, _key):
-        self.mpv["save-position-on-quit"] = settings.get_boolean("save-video-position")
+        if val and hasattr(self, "hide_adult_content_row"):
+            self.hide_adult_content_row.set_active(True)
+        settings_sync._refresh_all_windows_for_content_filter()
 
     def _on_clear_session_clicked(self, btn):
         from .utils import LAST_PLAYLIST_FILE, CONFIG_DIR
@@ -603,13 +464,6 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
             self.win._show_toast(_("Saved session cleared"))
         except Exception as e:
             logger.error(f"Error clearing session: {e}")
-
-    def _on_norm_volume_changed(self, settings, key):
-        norm_enabled = settings.get_boolean(key)
-        if norm_enabled:
-            self.mpv.command("af", "add", "@popcornbox_loudnorm:lavfi=[loudnorm=I=-20]")
-        else:
-            self.mpv.command("af", "remove", "@popcornbox_loudnorm")
 
     def _on_sub_color_selected(self, color_btn, *arg):
         rgba = color_btn.get_rgba()
@@ -744,6 +598,10 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
                         if hasattr(self.win, "_show_toast"):
                             self.win._show_toast(toast_msg)
                         if success:
+                            from . import app_prefs, settings_sync
+                            settings_sync.after_restore()
+                            if hasattr(self, "_refresh_pref_widgets"):
+                                self._refresh_pref_widgets(list(app_prefs.PREFS))
                             if hasattr(self.win, "_populate_addons"):
                                 self.win._populate_addons()
                             if hasattr(self.win, "_populate_plugins"):
@@ -765,7 +623,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
                             if hasattr(self.win, "update_category_buttons_visibility"):
                                 self.win.update_category_buttons_visibility()
                             if hasattr(self, "doh_switch_row"):
-                                self.doh_switch_row.set_active(database.get_setting("doh_enabled", False))
+                                self.doh_switch_row.set_active(bool(database.get_setting("doh_enabled", True)))
                             self._update_stremio_ui()
                         return False
                     GLib.idle_add(_done)
