@@ -305,6 +305,18 @@ class KidsRatingRuleTests(unittest.TestCase):
             for cert in milder:
                 self.assertFalse(cf.is_adult_item(dict(item, certification=cert), check_cache=False), cert)
 
+    def test_hide_restricted_hides_sex_titles_whatever_the_rating(self):
+        # Sex with P3 (2022): a 15-rated Danish documentary series.
+        item = {"type": "series", "title": "Sex with P3", "genres": ["Documentary"],
+                "certification": "15"}
+        with _Filters(kids=False, hide_adult=True):
+            self.assertFalse(cf.is_adult_item(item, check_cache=False))
+        with _Filters(kids=False, hide_restricted=True):
+            for title in ("Sex with P3", "Sexify", "Lust Stories", "Porn Stars", "18+ Only"):
+                self.assertTrue(cf.is_adult_item(dict(item, title=title), check_cache=False), title)
+            for title in ("Essex Boys", "Middlesex", "Comic Strip", "Swing Kids"):
+                self.assertFalse(cf.is_adult_item(dict(item, title=title), check_cache=False), title)
+
     def test_hide_restricted_hides_unrated_documentaries(self):
         # Indie Sex (2007): an NR documentary series.
         item = {"type": "series", "title": "Indie Sex", "genres": ["Documentary"], "certification": "NR"}

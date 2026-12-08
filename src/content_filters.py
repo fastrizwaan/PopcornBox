@@ -571,6 +571,35 @@ _SIXTEEN_PLUS_RE = re.compile(r'(?:^|[^\d])(1[6-9]|[2-9]\d)\+?(?:$|[^\d])')
 _US_R_RATINGS = frozenset(("R", "RATEDR", "MPAAR", "USR", "RRATED"))
 
 
+# Title words Hide R-rated hides on, whatever the rating says ("Sex with
+# P3" is a 15-rated documentary). Only titles are checked: plot summaries
+# of ordinary films mention sex too often. Whole words, so "Essex" and
+# "Sussex" pass.
+RESTRICTED_TITLE_REGEX = re.compile(
+    r'\b18\+(?!\d)|'
+    r'\b('
+    r'sex|sexy|sexo|sexe|sexify|sexting|sexual(?:ity|ly)?|porn\w*|erotic\w*|erotica|'
+    r'nude|nudes|nudist\w*|nudity|lust\w*|kink\w*|seduc\w*|sensual\w*|'
+    r'orgasm\w*|orgy|orgies|fetish\w*|strip(?:per|pers|tease|club)s?|'
+    r'brothel\w*|hooker\w*|prostitut\w*|escorts?|call\s+girls?|'
+    r'swing(?:er|ers|ing)\s*(?:club|couples?|wives)?|lingerie|steamy|naughty|horny|'
+    r'xxx+|nsfw|playboy|penthouse'
+    r')\b',
+    re.IGNORECASE,
+)
+
+
+def has_restricted_title(item):
+    """True when the item's title names sex, porn, nudity and the like."""
+    if not isinstance(item, dict):
+        return False
+    for key in ("title", "name", "catalog_title", "original_title", "originalTitle"):
+        text = item.get(key)
+        if text and RESTRICTED_TITLE_REGEX.search(str(text)):
+            return True
+    return False
+
+
 def is_restricted_certification(cert, country=None):
     """True for a rating Hide R-rated hides: every 18+ rating, the US "R",
     and any rating naming an age of 16 or more ("16", "FSK 16", "R-16",
@@ -611,6 +640,8 @@ def is_adult_item(item, check_cache=True, check_kids_mode=True):
         return True
     if database.is_restricted_content_hidden():
         if is_restricted_certification(rating, item.get("certification_country")):
+            return True
+        if has_restricted_title(item):
             return True
         # Hide R-rated hides every unrated title, documentaries included.
         if rating in ("NR", "NOT RATED", "UNRATED"):
