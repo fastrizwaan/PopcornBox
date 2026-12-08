@@ -34,6 +34,9 @@ from gi.repository import GLib, Gtk
 
 
 DISCOVER_ROW_CARD_LIMIT = 30
+# Extra catalog pages a Home row may fetch when hidden titles (watched,
+# unreleased, filtered) leave it short.
+DISCOVER_ROW_FILL_PAGES = 3
 MAX_ADDON_SEARCH_PAGES = 500
 
 STREAM_LOADING_TIMEOUT_SECONDS = 20
