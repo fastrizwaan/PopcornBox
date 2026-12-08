@@ -23,10 +23,12 @@ def _tmdb(tmdb_id, title, rating=7.5, **extra):
 class _Filters:
     """Patch the content-filter settings and the local metadata cache."""
 
-    def __init__(self, kids, hide_adult=True):
+    def __init__(self, kids, hide_adult=True, hide_restricted=False):
         self.patches = [
             patch.object(cf.database, "is_kids_safe_mode", return_value=kids),
-            patch.object(cf.database, "is_adult_content_hidden", return_value=hide_adult or kids),
+            patch.object(cf.database, "is_restricted_content_hidden", return_value=hide_restricted),
+            patch.object(cf.database, "is_adult_content_hidden",
+                         return_value=hide_adult or hide_restricted or kids),
             patch.object(cf.database, "hydrate_items_from_metadata", return_value=None),
             patch.object(cf.database, "get_cached_metadata", return_value=None),
         ]
@@ -272,6 +274,19 @@ class KidsRatingRuleTests(unittest.TestCase):
             # In Spain, Mexico and Macau "A" means all ages.
             for iso in ("ES", "MX", "MO", None):
                 self.assertFalse(cf.is_adult_item(dict(item, certification_country=iso), check_cache=False), iso)
+
+    def test_r_rated_is_hidden_only_by_hide_restricted(self):
+        item = {"type": "movie", "title": "Q", "genres": ["Crime"]}
+        restricted = ("R", "Rated R", "MPAA: R", "17", "17+", "M17", "TV-MA", "NC-17", "18")
+        milder = ("PG-13", "R-13", "R-16", "16", "TV-14", "PG")
+        with _Filters(kids=False, hide_adult=True):
+            self.assertFalse(cf.is_adult_item(dict(item, certification="R"), check_cache=False))
+        with _Filters(kids=False, hide_restricted=True):
+            for cert in restricted:
+                self.assertTrue(cf.is_adult_item(dict(item, certification=cert), check_cache=False), cert)
+                self.assertTrue(cf.is_content_filtered(dict(item, certification=cert), check_cache=False), cert)
+            for cert in milder:
+                self.assertFalse(cf.is_adult_item(dict(item, certification=cert), check_cache=False), cert)
 
     def test_discover_params(self):
         self.assertEqual(tmdb_helper.kids_discover_params("movie"),

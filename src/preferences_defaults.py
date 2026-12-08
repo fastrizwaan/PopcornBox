@@ -101,7 +101,7 @@ PAGE_RESETS = {
     ]),
     "downloads_page": ("downloads", []),
     "appearance_page": ("appearance", []),
-    "content_page": ("content", ["hide-adult-content", "kids-safe-mode"]),
+    "content_page": ("content", ["hide-adult-content", "hide-restricted-content", "kids-safe-mode"]),
     "addons_page": ("addons", []),
     "storage_page": ("storage", []),
 }

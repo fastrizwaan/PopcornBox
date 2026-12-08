@@ -51,6 +51,7 @@ SCHEMA = {
     "stream-provider-timeout": ("d", 20.0),
     "stream-provider-retries": ("d", 1.0),
     "hide-adult-content": ("b", True),
+    "hide-restricted-content": ("b", False),
     "kids-safe-mode": ("b", False),
     "show-movies-button": ("b", True),
     "show-series-button": ("b", True),

@@ -1821,13 +1821,21 @@ def set_kids_safe_mode(enabled):
     except Exception:
         pass
 
+def is_restricted_content_hidden():
+    """Hide R / 17+ as well as 18+."""
+    return bool(get_setting("hide_restricted_content", False))
+
 def is_adult_content_hidden():
-    return bool(get_setting("hide_adult_content", True)) or is_kids_safe_mode()
+    return (bool(get_setting("hide_adult_content", True))
+            or is_restricted_content_hidden() or is_kids_safe_mode())
 
 def set_adult_content_hidden(enabled):
     set_setting("hide_adult_content", bool(enabled))
-    if not enabled and is_kids_safe_mode():
-        set_setting("kids_safe_mode", False)
+    if not enabled:
+        if is_kids_safe_mode():
+            set_setting("kids_safe_mode", False)
+        if is_restricted_content_hidden():
+            set_setting("hide_restricted_content", False)
     clear_all_cached_catalogs()
     try:
         from . import api
