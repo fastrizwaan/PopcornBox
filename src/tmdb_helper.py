@@ -2849,7 +2849,14 @@ def extract_tmdb_certification(details_dict, c_type="movie", preferred_country=N
         if clist:
             return _pick(iso)
     details_dict["certification_country"] = ""
-    return all_certs[0] if all_certs else ""
+    if all_certs:
+        return all_certs[0]
+    # TMDb sent its ratings and none has a rating: the title is unrated,
+    # which Hide 18+ treats differently from a rating not yet looked up.
+    block = "content_ratings" if kind == "tv" else "release_dates"
+    if isinstance(details_dict.get(block), dict):
+        return "NR"
+    return ""
 
 
 # Ratings that mark a title as adult content wherever they are given. R18

@@ -409,6 +409,11 @@ def item_age_certification(item):
         return val.upper()
 
 
+def _on_ui_thread():
+    import threading
+    return threading.current_thread() is threading.main_thread()
+
+
 def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_unverified=False):
     """
     Ensures that when Kids Safe Mode (<16) or Hide Adult Content is enabled,
@@ -434,27 +439,22 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
     # 2. Fast filter out any items already confirmed to be adult or mature
     initial_clean = [it for it in items if isinstance(it, dict) and not (is_adult_item(it) or is_content_filtered(it))]
 
-    # Browse rows under Hide 18+ alone keep the cheap local check.
     kids = database.is_kids_safe_mode()
-    if not kids and not drop_unverified:
-        items[:] = initial_clean
-        return items
 
-    # 3. Look up items that carry no age rating. A numeric "rating" is a
-    # vote score (TMDb's vote_average), not an age rating, so it does not
-    # count. Under Kids Safe Mode a search result whose lookup fails is
-    # dropped rather than shown unchecked; Hide 18+ alone keeps it.
-    if drop_unverified:
-        unresolved = [it for it in initial_clean if not item_age_certification(it)]
-    else:
-        # Browse rows keep their old, cheaper rule: an item with any "rating"
-        # (often only a vote score) is not looked up, so rows of many titles
-        # do not queue behind TMDb's request window.
-        unresolved = [
-            it for it in initial_clean
-            if not it.get("certification") and not it.get("contentRating") and not it.get("rating")
-        ]
+    # 3. Look up items that carry no age rating, in rows and search alike:
+    # a title TMDb lists no rating for is unrated (NR), which Hide 18+
+    # hides unless it is a documentary, concert or the like. A numeric
+    # "rating" is a vote score (TMDb's vote_average), not an age rating, so
+    # it does not count. Answers are cached for a week. Under Kids Safe Mode
+    # a search result whose lookup fails is dropped rather than shown
+    # unchecked; otherwise it is kept.
+    unresolved = [it for it in initial_clean if not item_age_certification(it)]
     unverified = set()
+    # Never wait on the network on the UI thread (cached rows are read
+    # there); the worker that loads the row does the lookups.
+    if unresolved and _on_ui_thread():
+        unverified.update(id(it) for it in unresolved)
+        unresolved = []
 
     if unresolved:
         def _resolve_worker(it):
