@@ -314,6 +314,10 @@ class KidsRatingRuleTests(unittest.TestCase):
                 "certification": "NR"}
         with _Filters(kids=False, hide_adult=True):
             self.assertTrue(cf.is_adult_item(item, check_cache=False))
+            # A series TMDb lists no rating for is unrated too.
+            self.assertEqual(tmdb_helper.extract_tmdb_certification(
+                {"content_ratings": {"results": []}}, "series"), "NR")
+            self.assertTrue(cf.is_adult_item(dict(item, type="series"), check_cache=False))
             # Unrated documentaries and concerts stay.
             self.assertFalse(cf.is_adult_item(dict(item, title="K2", genres=["Documentary"]),
                                               check_cache=False))
