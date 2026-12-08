@@ -66,6 +66,9 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         self.win.library_stack.add_named(Gtk.Box(), "discover")
         self.win.library_stack.set_visible_child_name("discover")
 
+        self.win.main_stack = Gtk.Stack()
+        self.win.main_stack.add_named(Gtk.Box(), "library")
+
         self.win.discover_scrolled = Gtk.ScrolledWindow()
         self.win.discover_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.win.discover_scrolled.set_child(self.win.discover_box)
@@ -409,6 +412,80 @@ class TestHomeCatalogPopulation(unittest.TestCase):
             count += 1
             child = child.get_next_sibling()
         self.assertEqual(count, 0)
+
+    def test_superseded_batch_leaves_newer_load_alone(self):
+        """A reload (e.g. after a content filter change) while rows are loading:
+        the old batch finishing must not clear the new load's flag or move its
+        row index, or the new view loads the same catalogs twice."""
+        catalogs = [{"title": f"Cat {i}", "media_type": "movie", "catalog_id": f"c{i}",
+                     "manifest_url": f"https://addon{i}/manifest.json"} for i in range(8)]
+        self.win._discover_catalog_list = catalogs
+        gate = threading.Event()
+
+        def slow_fetch(*args, **kwargs):
+            gate.wait(2)
+            return [{"id": "tt_1", "title": "Movie", "type": "movie"}]
+
+        with patch("src.api.fetch_items", side_effect=slow_fetch), \
+             patch("src.database.get_cached_catalog", return_value=None), \
+             patch("src.database.save_cached_catalog"), \
+             patch("src.api.is_addon_online", return_value=True):
+            PopcornBoxWindow._load_next_discover_batch(self.win, req_id=1, batch_size=4)
+            # The view reloads: a newer request is now loading its first rows.
+            self.win.discover_request_id = 2
+            self.win.discover_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            self.win._discover_is_loading_rows = True
+            self.win._discover_next_row_index = 0
+            gate.set()
+            self._drain_glib(60)
+
+        self.assertTrue(self.win._discover_is_loading_rows)
+        self.assertEqual(self.win._discover_next_row_index, 0)
+
+    def test_tmdb_row_tops_up_hidden_watched_titles_from_next_page(self):
+        """Hiding watched titles must not leave a Home row short: the row
+        fetches the next TMDb page to fill up."""
+        self.win._discover_catalog_list = [{
+            "title": "New on streaming - Movies", "media_type": "movie",
+            "catalog_id": "new-on-streaming", "_source": "tmdb_catalog"}]
+        pages = {p: [{"id": f"tt{p}{j:03d}", "title": f"Movie {p}-{j}", "type": "movie"}
+                     for j in range(30)] for p in (1, 2)}
+        watched = {f"tt1{j:03d}" for j in range(24)}  # 24 of page 1 watched
+        calls = []
+
+        def fetch_page(catalog_id, media_type, page, **kwargs):
+            calls.append(page)
+            return list(pages.get(page, [])), 5
+
+        with patch("src.tmdb_helper.fetch_default_tmdb_catalog_page", side_effect=fetch_page), \
+             patch("src.database.get_cached_catalog", return_value=None), \
+             patch("src.database.save_cached_catalog"), \
+             patch("src.database.is_hidden_watched", side_effect=lambda it: it.get("id") in watched):
+            PopcornBoxWindow._load_next_discover_batch(self.win, req_id=1, batch_size=1)
+            timeout = time.time() + 5.0
+            while time.time() < timeout and self.win._discover_next_row_index < 1:
+                self._drain_glib(10)
+
+        self.assertEqual(calls[:2], [1, 2])
+        row_box = None
+        stack = [self.win.discover_box]
+        while stack and row_box is None:
+            w = stack.pop()
+            if getattr(w, "_is_discover_row_box", False):
+                row_box = w
+                break
+            c = w.get_first_child()
+            while c:
+                stack.append(c)
+                c = c.get_next_sibling()
+        self.assertIsNotNone(row_box)
+        ids = []
+        c = row_box.get_first_child()
+        while c:
+            ids.append(c.movie_data["id"])
+            c = c.get_next_sibling()
+        self.assertEqual(len(ids), 30)
+        self.assertFalse(watched.intersection(ids))
 
 
 if __name__ == "__main__":
