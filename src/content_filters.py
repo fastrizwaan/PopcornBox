@@ -293,15 +293,7 @@ def is_mature_item(item, check_cache=True):
         return True
 
     # 2. Check certification / content rating
-    cert = str(
-        item.get("certification")
-        or item.get("contentRating")
-        or item.get("rating")
-        or item.get("mpaa")
-        or item.get("ageRating")
-        or item.get("certification_badge")
-        or ""
-    ).strip().upper()
+    cert = item_age_certification(item)
     if is_mature_certification(cert):
         return True
 
@@ -370,7 +362,25 @@ def is_content_filtered(item, check_cache=True):
     return False
 
 
-def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30):
+def item_age_certification(item):
+    """The item's age rating (e.g. 'PG-13', 'TV-MA', '16'), or '' when it has
+    none. A bare number in "rating" is a vote score, not an age rating."""
+    if not isinstance(item, dict):
+        return ""
+    for key in ("certification", "contentRating", "mpaa", "ageRating", "certification_badge"):
+        val = str(item.get(key) or "").strip()
+        # "7.0" is a vote score that landed in a rating field; "16" is an age.
+        if val and not re.fullmatch(r"\d+\.\d+", val):
+            return val.upper()
+    val = str(item.get("rating") or "").strip()
+    try:
+        float(val)
+        return ""
+    except ValueError:
+        return val.upper()
+
+
+def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_unverified=False):
     """
     Ensures that when Kids Safe Mode (<16) or Hide Adult Content is enabled,
     no mature or unverified mature items pass through into catalog rows or grids.
@@ -396,45 +406,75 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30):
         items[:] = initial_clean
         return items
 
-    # 3. Kids Safe Mode is active: check items lacking certification
-    unresolved = [
-        it for it in initial_clean
-        if not it.get("certification") and not it.get("contentRating") and not it.get("rating")
-    ]
+    # 3. Kids Safe Mode is active: look up items that carry no age rating.
+    # A numeric "rating" is a vote score (TMDb's vote_average), not an age
+    # rating, so it does not count. With drop_unverified (search results),
+    # an item whose lookup fails is dropped rather than shown unchecked.
+    if drop_unverified:
+        unresolved = [it for it in initial_clean if not item_age_certification(it)]
+    else:
+        # Browse rows keep their old, cheaper rule: an item with any "rating"
+        # (often only a vote score) is not looked up, so rows of many titles
+        # do not queue behind TMDb's request window.
+        unresolved = [
+            it for it in initial_clean
+            if not it.get("certification") and not it.get("contentRating") and not it.get("rating")
+        ]
+    unverified = set()
 
     if unresolved:
         def _resolve_worker(it):
+            # A refused request (the host's polite window was busy) is not a
+            # verdict, so it is asked once more.
+            return _resolve_once(it) or _resolve_once(it)
+
+        def _resolve_once(it):
             try:
                 from . import tmdb_helper
-                iid = it.get("id") or it.get("imdb_id")
+                iid = str(it.get("id") or it.get("imdb_id") or "")
                 if not iid:
-                    return
+                    return False
                 mtype = it.get("type") or media_type
-                title = it.get("title") or it.get("name")
-                res = tmdb_helper.fetch_title_language_and_genres(iid, media_type=mtype, title=title)
-                if res and isinstance(res, dict):
-                    cert = res.get("certification")
-                    if cert:
-                        it["certification"] = cert
-                    if res.get("adult"):
-                        it["adult"] = True
-                    if res.get("genres") and not it.get("genres"):
-                        it["genres"] = list(res["genres"])
+                tmdb_id = it.get("raw_id") if iid.startswith("tmdb:") else None
+                if iid.startswith("tmdb:"):
+                    tmdb_id = tmdb_id or iid.split(":")[1]
+                if tmdb_id and str(tmdb_id).isdigit():
+                    res = tmdb_helper.fetch_tmdb_certification(tmdb_id, media_type=mtype)
+                else:
+                    res = tmdb_helper.fetch_title_language_and_genres(
+                        iid, media_type=mtype, title=it.get("title") or it.get("name"))
+                if not isinstance(res, dict):
+                    return False
+                if res.get("certification"):
+                    it["certification"] = res["certification"]
+                if res.get("all_certifications"):
+                    it["all_certifications"] = list(res["all_certifications"])
+                if res.get("adult"):
+                    it["adult"] = True
+                if res.get("genres") and not it.get("genres"):
+                    it["genres"] = list(res["genres"])
+                return True
             except Exception:
-                pass
+                return False
 
         to_resolve = unresolved[:max_resolve]
+        unverified.update(id(it) for it in unresolved[max_resolve:])
+        from .api import _CATALOG_HOST_PERMITS
         if len(to_resolve) == 1:
-            _resolve_worker(to_resolve[0])
-        elif len(to_resolve) > 1:
+            results = [_resolve_worker(to_resolve[0])]
+        else:
             import concurrent.futures
-            workers = min(len(to_resolve), 8)
+            # No more lookups at once than TMDb's request window admits.
+            workers = min(len(to_resolve), _CATALOG_HOST_PERMITS)
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
-                list(executor.map(_resolve_worker, to_resolve))
+                results = list(executor.map(_resolve_worker, to_resolve))
+        unverified.update(id(it) for it, ok in zip(to_resolve, results) if not ok)
 
     # 4. Strict kids-safe filtering pass
     final_items = []
     for it in initial_clean:
+        if drop_unverified and id(it) in unverified:
+            continue
         if is_adult_item(it) or is_content_filtered(it):
             continue
 
@@ -449,8 +489,7 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30):
         if any(g in MATURE_GENRES for g in g_list):
             continue
         if any(g in ("horror", "slasher", "gore") for g in g_list):
-            cert = str(it.get("certification") or it.get("contentRating") or it.get("rating") or "").strip().upper()
-            if not is_kids_safe_certification(cert):
+            if not is_kids_safe_certification(item_age_certification(it)):
                 continue
 
         final_items.append(it)

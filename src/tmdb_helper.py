@@ -2862,6 +2862,33 @@ def extract_tmdb_certification(details_dict, c_type="movie", preferred_country=N
     return all_certs[0] if all_certs else ""
 
 
+def fetch_tmdb_certification(tmdb_id, media_type="movie", timeout=6.0):
+    """Age rating of a title whose TMDb id is known, in one request.
+
+    Returns {"certification", "all_certifications", "adult"}, or None when
+    TMDb could not be asked (no key, network failure). An empty certification
+    means TMDb answered but lists no rating for the title."""
+    api_key = get_tmdb_api_key()
+    if not api_key or not str(tmdb_id or "").strip().isdigit():
+        return None
+    c_type = "tv" if media_type in ("series", "anime", "tv", "tvshow") else "movie"
+    extra = "content_ratings" if c_type == "tv" else "release_dates"
+    url = (f"https://api.themoviedb.org/3/{c_type}/{tmdb_id}?api_key={api_key}"
+           f"&append_to_response={extra}")
+    try:
+        details = _get_cached_request(url, max_age_hours=168, timeout=timeout)
+    except Exception:
+        details = None
+    if not isinstance(details, dict) or extra not in details:
+        return None
+    certification = extract_tmdb_certification(details, c_type)
+    return {
+        "certification": certification,
+        "all_certifications": list(details.get("all_certifications") or []),
+        "adult": bool(details.get("adult")),
+    }
+
+
 def fetch_title_language_and_genres(item_id, media_type="movie", title=None, force_refresh=False, year=None):
     """
     Fetch title language (e.g. 'Hindi') and canonical genres (e.g. ['Thriller', 'Crime', 'Drama'])

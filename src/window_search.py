@@ -289,6 +289,12 @@ class SearchMixin:
                         if self._current_search_id == current_search_id and batch and not _is_event_set(getattr(self, "_search_abort_event", None)):
                             database.hydrate_items_from_metadata(batch, media_type=media_type)
                             api.hydrate_missing_catalog_items(batch, media_type=media_type)
+                            # Drop what the content filters hide before any card
+                            # (and its poster download) exists.
+                            batch = api.prefilter_kids_safe_items(
+                                list(batch), media_type=media_type, drop_unverified=True)
+                            if not batch:
+                                return
                             def update_ui():
                                 if self._current_search_id != current_search_id or _is_event_set(getattr(self, "_search_abort_event", None)):
                                     return False
