@@ -172,7 +172,7 @@ ADULT_GENRES_TAGS = {
 
 
 ADULT_RATINGS = {
-    "18", "18+", "R18", "R-18", "R18+", "NC-17", "XXX", "XX", "X",
+    "18", "18+", "R18", "R-18", "R18+", "NC-17", "NC17", "NC 17", "XXX", "XX", "X",
     "RX", "AV", "ADULT", "PORN", "R21", "OVER 18", "AO", "FSK 18", "18A",
     "UNRATED (ADULT)", "NOT RATED (ADULT)", "RESTRICTED 18",
     "NR", "NOT RATED", "UNRATED",
@@ -559,7 +559,7 @@ def is_adult_item(item, check_cache=True, check_kids_mode=True):
             return True
 
     rating = str(item.get("certification") or item.get("contentRating") or item.get("rating") or item.get("mpaa") or "").strip().upper()
-    if rating in ADULT_RATINGS or any(r in rating for r in ["R18", "NC-17", "XXX", "18+", "ADULT", "PORN"]):
+    if rating in ADULT_RATINGS or any(r in rating for r in ["R18", "NC-17", "NC17", "NC 17", "XXX", "18+", "ADULT", "PORN"]):
         if rating in ("NR", "NOT RATED", "UNRATED"):
             # When rating is NR / UNRATED, it indicates the absence of an MPAA rating.
             # Erotic films and sex comedies (e.g. Eating Out: Drama Camp) released unrated
