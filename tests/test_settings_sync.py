@@ -35,8 +35,10 @@ if _res_file.exists():
     except Exception:
         pass
 
-from src import app_prefs, database, settings_sync
-from src.preferences import settings
+from gi.repository import GObject
+
+from src import app_prefs, app_settings, backup, database, settings_sync
+from src.app_settings import settings
 
 
 def _drain_idle():
@@ -56,6 +58,7 @@ class _Case(unittest.TestCase):
         for key in ("hide-adult-content", "kids-safe-mode", "subtitle-color"):
             settings.reset(key)
         settings_sync.ensure_app_sync()
+        settings.reload()
         self.windows = []
         self.patch_windows = patch.object(settings_sync, "_app_windows", lambda: list(self.windows))
         self.patch_windows.start()
@@ -91,18 +94,23 @@ class TestContentFilters(_Case):
         win._on_addons_changed.assert_called_once()
         win._reload_details_page_for_content_filter.assert_called_once()
 
-    def test_restore_pushes_database_filters_into_switches(self):
-        database.set_kids_safe_mode(True)
-        settings_sync.after_restore()
-        self.assertTrue(settings.get_boolean("kids-safe-mode"))
-        self.assertTrue(settings.get_boolean("hide-adult-content"))
-
-    def test_startup_sync_follows_the_switches(self):
-        database.set_setting("hide_adult_content", False)
-        settings.set_boolean("hide-adult-content", True)
-        database.set_setting("hide_adult_content", False)  # diverged mirror
-        settings_sync.sync_content_filters_to_database()
+    def test_filters_read_the_switch_itself(self):
+        settings.set_boolean("hide-adult-content", False)
+        self.assertFalse(database.is_adult_content_hidden())
+        settings.set_boolean("kids-safe-mode", True)
+        self.assertTrue(database.is_kids_safe_mode())
         self.assertTrue(database.is_adult_content_hidden())
+
+    def test_restore_announces_changed_values(self):
+        seen = []
+        cid = settings.connect("changed::kids-safe-mode", lambda _s, key: seen.append(key))
+        try:
+            database.set_setting("kids_safe_mode", True)  # as a restore writes it
+            settings_sync.after_restore()
+        finally:
+            settings.disconnect(cid)
+        self.assertEqual(seen, ["kids-safe-mode"])
+        self.assertTrue(settings.get_boolean("hide-adult-content"))
 
 
 class TestWindowSettings(_Case):
@@ -141,6 +149,55 @@ class TestStreamPrefs(_Case):
         _drain_idle()
         page.handle_addons_changed.assert_called_once()
         page.fetch_torrents_async.assert_called_once_with(force=False)
+
+
+class _Row(GObject.Object):
+    active = GObject.Property(type=bool, default=False)
+
+
+class TestStorage(_Case):
+    def test_values_live_in_the_database(self):
+        settings.set_int("volume", 55)
+        self.assertEqual(database.get_setting("volume"), 55)
+        settings.reset("volume")
+        self.assertEqual(settings.get_int("volume"), 100)
+        with self.assertRaises(KeyError):
+            settings.get_boolean("no-such-key")
+
+    def test_bind_is_two_way_and_ends_with_the_widget(self):
+        row = _Row()
+        settings.bind("show-anime-button", row, "active")
+        self.assertTrue(row.props.active)
+        row.props.active = False
+        self.assertFalse(settings.get_boolean("show-anime-button"))
+        settings.set_boolean("show-anime-button", True)
+        self.assertTrue(row.props.active)
+        del row
+        settings.set_boolean("show-anime-button", False)  # binding drops itself
+        settings.reset("show-anime-button")
+
+    def test_backup_includes_every_setting(self):
+        settings.set_string("subtitle-color", "#112233")
+        data = backup.create_backup_data()["settings"]
+        self.assertEqual(data["subtitle_color"], "#112233")
+        for key in app_settings.SCHEMA:
+            self.assertIn(app_settings.db_key(key), data)
+        self.assertNotIn(app_settings.MIGRATED_FLAG, data)
+
+    def test_gsettings_values_are_migrated_once(self):
+        gs = Gio.Settings.new(app_settings.SCHEMA_ID)
+        gs.set_string("subtitle-font", "Serif 20")
+        gs.set_boolean("kids-safe-mode", True)
+        try:
+            app_settings.migrate_from_gsettings()
+            self.assertEqual(settings.get_string("subtitle-font"), "Serif 20")
+            self.assertTrue(database.is_kids_safe_mode())
+            database.set_setting("subtitle_font", "Sans 10")
+            app_settings.migrate_from_gsettings()  # already done: no overwrite
+            self.assertEqual(settings.get_string("subtitle-font"), "Sans 10")
+        finally:
+            gs.reset("subtitle-font")
+            gs.reset("kids-safe-mode")
 
 
 if __name__ == "__main__":

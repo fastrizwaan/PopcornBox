@@ -127,11 +127,12 @@ class PopcornBoxApplication(Adw.Application):
         except Exception:
             pass
         try:
-            # The content filters read a database mirror of the 18+/Kids
-            # switches; make it match what Preferences shows before any
-            # catalog loads, then keep it in step.
-            from . import settings_sync
-            settings_sync.sync_content_filters_to_database()
+            # Settings live in the database now; bring over what was saved
+            # in GSettings, then note current values so later changes made
+            # underneath (a backup restore) can be announced.
+            from . import app_settings, settings_sync
+            app_settings.migrate_from_gsettings()
+            app_settings.settings.reload()
             settings_sync.ensure_app_sync()
         except Exception as e:
             logger.warning(f"Could not set up settings sync: {e}")

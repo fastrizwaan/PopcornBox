@@ -73,7 +73,7 @@ GROUP_KEYS = {
     "storage_cache_group": ["disk_cache_max_mb"],
 }
 
-# Page id -> (registry page, GSettings keys reset with it).
+# Page id -> (registry page, player/UI settings reset with it).
 # Appearance keys that restyle existing cards in place vs. rebuild Home rows.
 CARD_STYLE_KEYS = (
     "poster_card_auto", "poster_card_width",
@@ -741,10 +741,8 @@ class PreferencesDefaultsMixin:
             self._apply_pref_side_effects(key)
         self._refresh_pref_widgets(keys)
 
-        schema = settings.props.settings_schema
         for gkey in gsettings_keys:
-            if schema is None or schema.has_key(gkey):
-                settings.reset(gkey)
+            settings.reset(gkey)
 
         if page_name == "subtitles":
             self.sub_color.parse(settings.get_string("subtitle-color"))

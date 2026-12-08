@@ -120,19 +120,13 @@ def create_backup_data():
     sensitive_keys = {"stremio_auth_key"}
     settings_to_backup = {k: v for k, v in all_settings.items() if k not in sensitive_keys}
 
-    # Ensure baseline settings keys are explicitly present with defaults
-    baseline_defaults = {
-        "hide_adult_content": False,
-        "stream_provider_timeout": 20,
-        "stream_provider_retries": 1,
-        "removed_default_addons": [],
-        "show_movies_button": True,
-        "show_series_button": True,
-        "show_anime_button": True,
-    }
-    for k, v in baseline_defaults.items():
-        if k not in settings_to_backup:
-            settings_to_backup[k] = database.get_setting(k, v)
+    # Every player/UI setting is written out, defaults included, so a restore
+    # reproduces them exactly.
+    from . import app_settings
+    for key in app_settings.SCHEMA:
+        settings_to_backup[app_settings.db_key(key)] = app_settings.settings.get_value(key)
+    settings_to_backup.setdefault("removed_default_addons", database.get_setting("removed_default_addons", []))
+    settings_to_backup.pop(app_settings.MIGRATED_FLAG, None)
 
     payload = {
         "format": BACKUP_FORMAT_NAME,

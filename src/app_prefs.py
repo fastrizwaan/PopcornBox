@@ -8,8 +8,9 @@ so a fresh profile behaves exactly as before. Values live in the JSON database
 settings (``database.get_setting``): those are memory-cached, safe to read from
 worker threads and atexit handlers, and are already included in backups.
 
-The older GSettings keys (subtitle style, player clicks, ...) stay where they
-are; this module only covers what used to be hard-coded.
+The older player/UI keys (subtitle style, player clicks, ...) live in
+app_settings, stored in the same database;
+this module only covers what used to be hard-coded.
 """
 
 from dataclasses import dataclass, field

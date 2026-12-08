@@ -264,7 +264,7 @@ def _get_stream_provider_options():
     timeout_seconds = 20
     retries = 1
     try:
-        from .preferences import settings
+        from .app_settings import settings
         timeout_seconds = settings.get_double("stream-provider-timeout")
         retries = settings.get_double("stream-provider-retries")
     except Exception:

@@ -181,10 +181,7 @@ class NextEpisodeMixin:
     # --- Skip Intro / Recap / Outro ---------------------------------------
 
     def _skip_segments_enabled(self):
-        # GSettings aborts on unknown keys, so check an older compiled schema first.
         try:
-            if not settings.props.settings_schema.has_key("show-skip-segments"):
-                return True
             return bool(settings.get_boolean("show-skip-segments"))
         except Exception:
             return True
