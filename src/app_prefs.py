@@ -225,6 +225,9 @@ _p("home_show_catalog_type", "bool", True, "appearance",
    _("Show Catalog Type"), _("Show the type suffix next to catalog names (Movie/Series)"))
 _p("home_hide_unreleased", "bool", True, "appearance",
    _("Hide Unreleased Content"), _("Hide movies and shows that haven't been released yet"))
+_p("home_hide_watched", "bool", True, "appearance",
+   _("Hide Watched Titles"),
+   _("Hide titles marked as watched from Home, Discover and catalogs; search and your library still show them"))
 _p("poster_card_auto", "bool", True, "appearance",
    _("Auto Card Size"),
    _("Adjust card width to window size so full cards fit each row"))

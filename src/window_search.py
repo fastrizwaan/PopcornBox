@@ -301,7 +301,7 @@ class SearchMixin:
                                 section = getattr(self, section_attr, None)
                                 flowbox = getattr(self, flowbox_attr, None)
                                 if flowbox and section:
-                                    self._append_flowbox(flowbox, batch, None)
+                                    self._append_flowbox(flowbox, batch, None, hide_watched=False)
                                     section.set_visible(True)
                                 return False
                             GLib.idle_add(update_ui)

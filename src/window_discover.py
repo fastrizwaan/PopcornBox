@@ -2448,6 +2448,8 @@ class DiscoverFeedMixin:
                 continue
             if api.is_hidden_unreleased(it):
                 continue
+            if database.is_hidden_watched(it):
+                continue
             if not it.get("type"):
                 it["type"] = m_type
             if not it.get("catalog_name"):
@@ -2459,6 +2461,7 @@ class DiscoverFeedMixin:
             if not it.get("addon_name"):
                 it["addon_name"] = row_info.get("addon_name") or ""
             card = MovieWidget(it, self._on_movie_clicked)
+            card._hide_when_watched = True
             card._discover_base_index = base_item_order.get(id(it), len(base_item_order))
             card.set_hexpand(False)
             self._fit_discover_row_card(card)

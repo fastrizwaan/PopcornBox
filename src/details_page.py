@@ -3355,6 +3355,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 continue
             if api.is_hidden_unreleased(item):
                 continue
+            if database.is_hidden_watched(item):
+                continue
             self.more_hbox.append(self._build_more_card(item))
             shown += 1
         self.more_section_box.set_visible(shown > 0)

@@ -877,6 +877,19 @@ def is_watched(item_or_id):
         return False
     return bool(target_ids.intersection(_get_watched_ids_set()))
 
+def is_hidden_watched(item):
+    """True when ``item`` is watched and the user hides watched titles
+    (Preferences > Appearance > Hide Watched Titles) from catalogs."""
+    if not isinstance(item, dict):
+        return False
+    try:
+        from . import app_prefs
+        if not app_prefs.get("home_hide_watched"):
+            return False
+    except Exception:
+        return False
+    return is_watched(item)
+
 def add_watched_batch(items):
     """Add multiple items to watched efficiently in a single database transaction."""
     if not items or not isinstance(items, (list, tuple)):

@@ -1155,8 +1155,11 @@ class MovieWidget(Gtk.Box):
         self.remove_btn_ref = None
         self.hover_play_btn = None
         self.fav_btn = None
+        self.seen_btn = None
         self._hover_motion = None
         self._show_bookmark = not on_remove_clicked
+        # Catalog cards set this so marking one watched removes it from view.
+        self._hide_when_watched = False
 
         from . import appearance, app_prefs
         card_w, poster_h, card_h, self._landscape, show_labels = appearance.item_card_metrics(movie_data)
@@ -1518,6 +1521,7 @@ class MovieWidget(Gtk.Box):
             self._hover_motion = None
         self.hover_play_btn = None
         self.fav_btn = None
+        self.seen_btn = None
 
         if self.title_label.get_parent() is not self:
             if self.title_label.get_parent() is not None:
@@ -1586,8 +1590,15 @@ class MovieWidget(Gtk.Box):
         hover.add_css_class("pt-card-hover")
         hover.set_visible(False)
 
-        top = Gtk.Box()
+        top = Gtk.Box(spacing=6)
         if show_bookmark:
+            self.seen_btn = Gtk.Button()
+            self.seen_btn.add_css_class("circular")
+            self.seen_btn.add_css_class("pt-card-fav-btn")
+            self.seen_btn.set_can_focus(False)
+            self.seen_btn.set_halign(Gtk.Align.START)
+            self.seen_btn.connect("clicked", self._on_seen_clicked)
+            top.append(self.seen_btn)
             self.fav_btn = Gtk.Button()
             self.fav_btn.add_css_class("circular")
             self.fav_btn.add_css_class("pt-card-fav-btn")
@@ -1653,6 +1664,8 @@ class MovieWidget(Gtk.Box):
     def _set_hover_layer(self, shown):
         if shown and getattr(self, "fav_btn", None) is not None:
             self._sync_fav_btn()
+        if shown and getattr(self, "seen_btn", None) is not None:
+            self._sync_seen_btn()
         self._hover_layer.set_visible(shown)
 
     def _sync_fav_btn(self):
@@ -1672,6 +1685,33 @@ class MovieWidget(Gtk.Box):
         except Exception as e:
             print(f"[MovieWidget] favourite toggle failed: {e}")
         self._sync_fav_btn()
+
+    def _sync_seen_btn(self):
+        try:
+            seen = database.is_watched(self.movie_data)
+        except Exception:
+            seen = False
+        self.seen_btn.set_icon_name("eye-open-negative-filled-symbolic" if seen else "eye-closed-symbolic")
+        self.seen_btn.set_tooltip_text(_("Mark as Unwatched") if seen else _("Mark as Watched"))
+        if seen:
+            self.seen_btn.add_css_class("is-seen")
+        else:
+            self.seen_btn.remove_css_class("is-seen")
+
+    def _on_seen_clicked(self, _btn):
+        try:
+            if database.is_watched(self.movie_data):
+                database.remove_watched(self.movie_data)
+            else:
+                database.add_watched(dict(self.movie_data))
+        except Exception as e:
+            print(f"[MovieWidget] watched toggle failed: {e}")
+        self._sync_seen_btn()
+        if self._hide_when_watched and database.is_hidden_watched(self.movie_data):
+            self.set_visible(False)
+            parent = self.get_parent()
+            if parent is not None and "FlowBoxChild" in type(parent).__name__:
+                parent.set_visible(False)
 
     def _on_hover_play_clicked(self, _btn):
         if not self.click_callback:

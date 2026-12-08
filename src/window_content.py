@@ -1040,7 +1040,7 @@ class ContentGridMixin:
             seen_ids.clear()
         self._append_flowbox(flowbox, items, seen_ids, on_remove_clicked=on_remove_clicked)
 
-    def _append_flowbox(self, flowbox, items, seen_ids=None, on_remove_clicked=None):
+    def _append_flowbox(self, flowbox, items, seen_ids=None, on_remove_clicked=None, hide_watched=None):
         if not items:
             return
         from . import database, api
@@ -1050,11 +1050,16 @@ class ContentGridMixin:
         # Hydrate before filtering so cached mature certifications are checked.
         database.hydrate_items_from_metadata(items)
 
+        # Library pages (they pass a remove handler) list watched titles on purpose.
+        if hide_watched is None:
+            hide_watched = on_remove_clicked is None
         valid_items = []
         for item in items:
             if database.is_adult_content_hidden() and (api.is_adult_item(item) or api.is_content_filtered(item)):
                 continue
             if api.is_hidden_unreleased(item):
+                continue
+            if hide_watched and database.is_hidden_watched(item):
                 continue
             item_id = item.get("id") or item.get("imdb_id")
             if seen_ids is not None and item_id:
@@ -1092,6 +1097,7 @@ class ContentGridMixin:
                     if content_type and isinstance(it, dict) and not it.get("type"):
                         it["type"] = content_type
                     w = MovieWidget(it, self._on_movie_clicked, on_remove_clicked=on_remove_clicked)
+                    w._hide_when_watched = hide_watched
                     w._load_index = getattr(flowbox, "_next_load_index", 0)
                     flowbox._next_load_index = w._load_index + 1
                     flowbox.append(w)
