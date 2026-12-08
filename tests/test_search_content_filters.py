@@ -292,16 +292,26 @@ class KidsRatingRuleTests(unittest.TestCase):
 
     def test_r_rated_is_hidden_only_by_hide_restricted(self):
         item = {"type": "movie", "title": "Q", "genres": ["Crime"]}
-        restricted = ("R", "Rated R", "MPAA: R", "17", "17+", "M17", "TV-MA", "NC-17", "18")
-        milder = ("PG-13", "R-13", "R-16", "16", "TV-14", "PG")
+        restricted = ("R", "Rated R", "MPAA: R", "16", "FSK 16", "R-16", "17", "17+", "M17",
+                      "TV-MA", "NC-17", "18")
+        milder = ("PG-13", "R-13", "15", "TV-14", "PG")
         with _Filters(kids=False, hide_adult=True):
             self.assertFalse(cf.is_adult_item(dict(item, certification="R"), check_cache=False))
+            self.assertFalse(cf.is_adult_item(dict(item, certification="16"), check_cache=False))
         with _Filters(kids=False, hide_restricted=True):
             for cert in restricted:
                 self.assertTrue(cf.is_adult_item(dict(item, certification=cert), check_cache=False), cert)
                 self.assertTrue(cf.is_content_filtered(dict(item, certification=cert), check_cache=False), cert)
             for cert in milder:
                 self.assertFalse(cf.is_adult_item(dict(item, certification=cert), check_cache=False), cert)
+
+    def test_hide_restricted_hides_unrated_documentaries(self):
+        # Indie Sex (2007): an NR documentary series.
+        item = {"type": "series", "title": "Indie Sex", "genres": ["Documentary"], "certification": "NR"}
+        with _Filters(kids=False, hide_adult=True):
+            self.assertFalse(cf.is_adult_item(item, check_cache=False))
+        with _Filters(kids=False, hide_restricted=True):
+            self.assertTrue(cf.is_adult_item(item, check_cache=False))
 
     def test_tmdb_title_with_no_rating_is_unrated(self):
         # Scandalous Sex (2004): TMDb lists only a blank US release.
