@@ -175,7 +175,9 @@ ADULT_RATINGS = {
     "18", "18+", "R18", "R-18", "R18+", "NC-17", "XXX", "XX", "X",
     "RX", "AV", "ADULT", "PORN", "R21", "OVER 18", "AO", "FSK 18", "18A",
     "UNRATED (ADULT)", "NOT RATED (ADULT)", "RESTRICTED 18",
-    "NR", "NOT RATED", "UNRATED"
+    "NR", "NOT RATED", "UNRATED",
+    # Hong Kong Category III: persons aged 18 and over only
+    "III", "CAT III", "CAT 3", "CATEGORY III",
 }
 
 
@@ -189,7 +191,9 @@ MATURE_RATINGS = {
     "16", "16+", "16A", "BBFC 16", "FSK 16", "FSK16", "C16", "K-16", "NC16", "-16",
     # 18+ ratings
     "18", "18+", "18A", "R18", "R-18", "R18+", "FSK 18", "FSK18", "C18", "K-18", "-18",
-    "BBFC 18", "R21", "21", "21+", "OVER 18", "RESTRICTED 18", "CAT III", "CAT 3", "M18"
+    "BBFC 18", "R21", "21", "21+", "OVER 18", "RESTRICTED 18", "CAT III", "CAT 3", "M18",
+    # Hong Kong: IIB is not suitable for young persons and children, III is 18+
+    "IIB", "III", "CATEGORY IIB", "CATEGORY III",
 }
 
 
