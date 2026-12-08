@@ -643,15 +643,12 @@ class UniqueViewMixin:
         """Put Continue Watching items matching the Home search first in the Unique
         grid, as Continue Watching cards with their play button. They are
         registered as seen so the same title is not repeated by search results."""
-        from . import api, database
+        from . import database
         from .movie_widget import ContinueWatchingWidget
         if not hasattr(self, "unique_flowbox"):
             return
         cw_items = _filter_items_from_available_addons(database.get_continue_watching())
-        hide_adult = database.is_adult_content_hidden()
         for item in cw_items:
-            if hide_adult and (api.is_adult_item(item) or api.is_content_filtered(item)):
-                continue
             if not self._discover_result_matches_item(item):
                 continue
             with self._unique_lock:

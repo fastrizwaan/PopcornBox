@@ -112,6 +112,31 @@ class TestContentFilters(_Case):
         self.assertTrue(database.is_kids_safe_mode())
         self.assertTrue(database.is_adult_content_hidden())
 
+    def test_library_lists_follow_the_content_filters(self):
+        from src.window_common import filter_hidden_library_items
+        items = [{"id": "tt1", "type": "movie", "title": "Family Film", "certification": "PG"},
+                 {"id": "tt2", "type": "movie", "title": "Thriller", "certification": "R"},
+                 {"id": "tt3", "type": "series", "title": "Indie Sex", "certification": "NR",
+                  "genres": ["Documentary"]},
+                 {"id": "tt4", "type": "movie", "title": "Adult", "certification": "NC-17"}]
+        titles = lambda out: [it["title"] for it in out]  # noqa: E731
+        with patch.object(database, "get_cached_metadata", return_value=None):
+            settings.set_boolean("hide-adult-content", False)
+            self.assertEqual(len(filter_hidden_library_items(list(items))), 4)
+            settings.set_boolean("hide-adult-content", True)
+            self.assertEqual(titles(filter_hidden_library_items(list(items))),
+                             ["Family Film", "Thriller", "Indie Sex"])
+            settings.set_boolean("hide-restricted-content", True)
+            self.assertEqual(titles(filter_hidden_library_items(list(items))), ["Family Film"])
+
+    def test_filter_change_repopulates_an_open_library_page(self):
+        win = MagicMock(_destroyed=False, _content_filter_refresh_pending=False)
+        win.main_stack.get_visible_child_name.return_value = "favorites"
+        self.windows.append(win)
+        settings.set_boolean("hide-restricted-content", True)
+        _drain_idle()
+        win._populate_local_db_page.assert_called_once_with("favorites")
+
     def test_restore_announces_changed_values(self):
         seen = []
         cid = settings.connect("changed::kids-safe-mode", lambda _s, key: seen.append(key))
