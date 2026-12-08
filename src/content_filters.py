@@ -411,6 +411,10 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
     Ensures that when Kids Safe Mode (<16) or Hide Adult Content is enabled,
     no mature or unverified mature items pass through into catalog rows or grids.
     Pre-resolves missing certifications using local SQLite cache and fast TMDb batch lookups.
+
+    Search results (drop_unverified) are looked up under either filter:
+    TMDb's search answers carry no age rating, so without a lookup an
+    NC-17 or 18 title passes Hide Explicit.
     """
     if not items or not isinstance(items, list):
         return items
@@ -427,15 +431,16 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
     # 2. Fast filter out any items already confirmed to be adult or mature
     initial_clean = [it for it in items if isinstance(it, dict) and not (is_adult_item(it) or is_content_filtered(it))]
 
-    # If Kids Safe Mode is not active (only Hide 18+ is active), initial filter is sufficient
-    if not database.is_kids_safe_mode():
+    # Browse rows under Hide 18+ alone keep the cheap local check.
+    kids = database.is_kids_safe_mode()
+    if not kids and not drop_unverified:
         items[:] = initial_clean
         return items
 
-    # 3. Kids Safe Mode is active: look up items that carry no age rating.
-    # A numeric "rating" is a vote score (TMDb's vote_average), not an age
-    # rating, so it does not count. With drop_unverified (search results),
-    # an item whose lookup fails is dropped rather than shown unchecked.
+    # 3. Look up items that carry no age rating. A numeric "rating" is a
+    # vote score (TMDb's vote_average), not an age rating, so it does not
+    # count. Under Kids Safe Mode a search result whose lookup fails is
+    # dropped rather than shown unchecked; Hide 18+ alone keeps it.
     if drop_unverified:
         unresolved = [it for it in initial_clean if not item_age_certification(it)]
     else:
@@ -501,9 +506,12 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
     # 4. Strict kids-safe filtering pass
     final_items = []
     for it in initial_clean:
-        if drop_unverified and id(it) in unverified:
+        if drop_unverified and kids and id(it) in unverified:
             continue
         if is_adult_item(it) or is_content_filtered(it):
+            continue
+        if not kids:
+            final_items.append(it)
             continue
 
         genres = it.get("genres") or it.get("genre") or []
@@ -539,6 +547,13 @@ def is_adult_item(item, check_cache=True, check_kids_mode=True):
     item_type = str(item.get("type") or "").strip().lower()
     if item_type in ("adult", "nsfw", "18+"):
         return True
+
+    # An explicit rating in any country marks adult content, even when the
+    # chosen rating country gives a milder one.
+    from .tmdb_helper import EXPLICIT_ADULT_CERTIFICATIONS
+    for ac in (item.get("all_certifications") or []):
+        if str(ac).strip().upper() in EXPLICIT_ADULT_CERTIFICATIONS:
+            return True
 
     rating = str(item.get("certification") or item.get("contentRating") or item.get("rating") or item.get("mpaa") or "").strip().upper()
     if rating in ADULT_RATINGS or any(r in rating for r in ["R18", "NC-17", "XXX", "18+", "ADULT", "PORN"]):

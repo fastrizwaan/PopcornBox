@@ -1,9 +1,9 @@
 """Search results pass the content filters before they become cards.
 
-Under Kids Safe Mode a search result without an age rating is looked up
-first (one TMDb request for a tmdb: id). A vote score is not an age rating.
-A search result whose lookup fails is dropped, not shown unchecked; browse
-rows keep their older, cheaper rule.
+A search result without an age rating is looked up first (one TMDb
+request for a tmdb: id), under Kids Safe Mode and under Hide 18+. A vote score is not an age rating.
+Under Kids Safe Mode a search result whose lookup fails is dropped, not
+shown unchecked; browse rows keep their older, cheaper rule.
 """
 import sys
 import unittest
@@ -103,11 +103,28 @@ class SearchPrefilterTests(unittest.TestCase):
         self.assertEqual([it["title"] for it in out], ["Scored", "Unscored"])
         self.assertEqual([c.args[0] for c in fetch.call_args_list], [4, 4])
 
-    def test_hide_adult_only_makes_no_lookups(self):
+    def test_hide_adult_looks_up_search_results(self):
+        # Blonde (2022) is NC-17; TMDb's search answer carries no rating.
+        answers = {
+            5: {"certification": "R", "all_certifications": ["R"], "adult": False},
+            6: {"certification": "NC-17", "all_certifications": ["NC-17"], "adult": False},
+            7: {"certification": "A", "all_certifications": ["A", "NC-17"], "adult": False},
+            8: None,
+        }
+        items = [_tmdb(5, "Deadpool"), _tmdb(6, "Blonde"), _tmdb(7, "Foreign Cut"),
+                 _tmdb(8, "Unknown"), _tmdb(9, "Adult Film", adult=True)]
+        with _Filters(kids=False, hide_adult=True), \
+                patch.object(tmdb_helper, "fetch_tmdb_certification",
+                             side_effect=lambda tid, **k: answers[int(tid)]):
+            out = cf.prefilter_kids_safe_items(list(items), drop_unverified=True)
+        # R is not explicit; a failed lookup is kept, as Hide 18+ did before.
+        self.assertEqual([it["title"] for it in out], ["Deadpool", "Unknown"])
+
+    def test_hide_adult_browse_rows_make_no_lookups(self):
         items = [_tmdb(5, "Film"), _tmdb(6, "Adult Film", adult=True)]
         with _Filters(kids=False, hide_adult=True), \
                 patch.object(tmdb_helper, "fetch_tmdb_certification") as fetch:
-            out = cf.prefilter_kids_safe_items(list(items), drop_unverified=True)
+            out = cf.prefilter_kids_safe_items(list(items))
         self.assertEqual([it["title"] for it in out], ["Film"])
         fetch.assert_not_called()
 
