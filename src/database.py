@@ -1822,8 +1822,9 @@ def set_kids_safe_mode(enabled):
         pass
 
 def is_restricted_content_hidden():
-    """Hide R / 17+ as well as 18+."""
-    return bool(get_setting("hide_restricted_content", False))
+    """Hide R / 16+ and unrated titles as well as 18+. Kids Safe Mode is
+    stricter still, so it includes this."""
+    return bool(get_setting("hide_restricted_content", False)) or is_kids_safe_mode()
 
 def is_adult_content_hidden():
     return (bool(get_setting("hide_adult_content", True))

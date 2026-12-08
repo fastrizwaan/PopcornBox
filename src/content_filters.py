@@ -564,17 +564,17 @@ def is_18_plus_certification(cert, country=None):
     return bool(_EIGHTEEN_PLUS_RE.search(c))
 
 
-_SEVENTEEN_PLUS_RE = re.compile(r'(?:^|[^\d])(1[7-9]|[2-9]\d)\+?(?:$|[^\d])')
+_SIXTEEN_PLUS_RE = re.compile(r'(?:^|[^\d])(1[6-9]|[2-9]\d)\+?(?:$|[^\d])')
 
-# The US "R" however it is written. "R-13", "R-16" (Philippines) carry their
-# own age and are judged by it instead.
+# The US "R" however it is written. "R-13" (Philippines) carries its own
+# age and is judged by it instead.
 _US_R_RATINGS = frozenset(("R", "RATEDR", "MPAAR", "USR", "RRATED"))
 
 
-def is_17_plus_certification(cert, country=None):
-    """True for a rating meant for ages 17 and up: every 18+ rating, the US
-    "R" (under 17 only with a parent), and any rating naming an age of 17 or
-    more ("17", "17+", "M17")."""
+def is_restricted_certification(cert, country=None):
+    """True for a rating Hide R-rated hides: every 18+ rating, the US "R",
+    and any rating naming an age of 16 or more ("16", "FSK 16", "R-16",
+    "17+", "M17")."""
     if is_18_plus_certification(cert, country):
         return True
     c = str(cert or "").strip().upper()
@@ -582,7 +582,7 @@ def is_17_plus_certification(cert, country=None):
         return False
     if re.sub(r"[\s\-_.:]", "", c) in _US_R_RATINGS:
         return True
-    return bool(_SEVENTEEN_PLUS_RE.search(c))
+    return bool(_SIXTEEN_PLUS_RE.search(c))
 
 
 def is_adult_item(item, check_cache=True, check_kids_mode=True):
@@ -609,9 +609,12 @@ def is_adult_item(item, check_cache=True, check_kids_mode=True):
     rating = str(item.get("certification") or item.get("contentRating") or item.get("rating") or item.get("mpaa") or "").strip().upper()
     if is_18_plus_certification(rating, item.get("certification_country")):
         return True
-    if database.is_restricted_content_hidden() and is_17_plus_certification(
-            rating, item.get("certification_country")):
-        return True
+    if database.is_restricted_content_hidden():
+        if is_restricted_certification(rating, item.get("certification_country")):
+            return True
+        # Hide R-rated hides every unrated title, documentaries included.
+        if rating in ("NR", "NOT RATED", "UNRATED"):
+            return True
     if rating in ADULT_RATINGS or any(r in rating for r in ["R18", "NC-17", "NC17", "NC 17", "XXX", "18+", "ADULT", "PORN"]):
         if rating in ("NR", "NOT RATED", "UNRATED"):
             # When rating is NR / UNRATED, it indicates the absence of an MPAA rating.
