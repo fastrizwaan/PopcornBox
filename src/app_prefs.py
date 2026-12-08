@@ -59,6 +59,9 @@ _p("stream_quality_order", "list", list(QUALITY_TIERS), "streams",
 _p("stream_provider_priority", "list", [], "streams",
    _("Provider Priority"),
    _("Preferred stream providers, best first; they win ties within the same resolution"))
+_p("streams_disable_torrents", "bool", False, "streams",
+   _("Disable Torrents"),
+   _("Never search for, list or play torrent and magnet streams; only direct links are used"))
 _p("stream_prefer_direct", "bool", True, "streams",
    _("Prefer Direct Links over Torrents"),
    _("Rank direct HTTP streams above torrents of the same quality"))
