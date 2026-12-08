@@ -2805,6 +2805,29 @@ def _get_cache_db():
     except Exception:
         pass
 
+    # Migration: ratings stored under the old Kids rule (strictest rating in
+    # any country) would keep hiding titles the new rule allows. Forget them;
+    # they are worked out again from cached TMDb responses when needed.
+    try:
+        cur = _cache_conn.cursor()
+        cur.execute("SELECT val FROM cache_meta WHERE key = 'kids_rating_rule_v1'")
+        if not cur.fetchone():
+            cur.execute("SELECT id, data FROM metadata_cache WHERE data LIKE '%certification%'")
+            for r_id, d_str in cur.fetchall():
+                try:
+                    d = json.loads(d_str)
+                    if d.pop("certification", None) is None and d.pop("all_certifications", None) is None:
+                        continue
+                    d.pop("all_certifications", None)
+                    _cache_conn.execute("UPDATE metadata_cache SET data=? WHERE id=?", (json.dumps(d), r_id))
+                except Exception:
+                    pass
+            _cache_conn.execute("DELETE FROM catalog_cache WHERE data LIKE '%certification%'")
+            _cache_conn.execute("INSERT OR REPLACE INTO cache_meta (key, val) VALUES ('kids_rating_rule_v1', '1')")
+            _cache_conn.commit()
+    except Exception:
+        pass
+
     # Migration: Purge temporary scraper poster URLs from canonical IMDb metadata
     try:
         cur = _cache_conn.cursor()

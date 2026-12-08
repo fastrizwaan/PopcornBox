@@ -1400,12 +1400,13 @@ def fetch_company_details(entity_id, entity_type="company"):
         today = date.today().isoformat()
 
         kids_safe = database.is_kids_safe_mode()
-        kids_movie_param = "&certification_country=US&certification.lte=PG-13" if kids_safe else ""
+        kids_movie_param = ("&" + urllib.parse.urlencode(kids_discover_params("movie"))) if kids_safe else ""
+        kids_tv_param = ("&" + urllib.parse.urlencode(kids_discover_params("tv"))) if kids_safe else ""
         movie_url = f"https://api.themoviedb.org/3/discover/movie?api_key={api_key}&with_companies={entity_id}&with_runtime.gte={MIN_TMDB_MOVIE_RUNTIME_MINUTES}&sort_by=popularity.desc&primary_release_date.lte={today}&include_adult=false{kids_movie_param}&page=1"
         if is_network:
-            tv_url = f"https://api.themoviedb.org/3/discover/tv?api_key={api_key}&with_networks={entity_id}&sort_by=popularity.desc&first_air_date.lte={today}&include_adult=false&page=1"
+            tv_url = f"https://api.themoviedb.org/3/discover/tv?api_key={api_key}&with_networks={entity_id}&sort_by=popularity.desc&first_air_date.lte={today}&include_adult=false{kids_tv_param}&page=1"
         else:
-            tv_url = f"https://api.themoviedb.org/3/discover/tv?api_key={api_key}&with_companies={entity_id}&sort_by=popularity.desc&first_air_date.lte={today}&include_adult=false&page=1"
+            tv_url = f"https://api.themoviedb.org/3/discover/tv?api_key={api_key}&with_companies={entity_id}&sort_by=popularity.desc&first_air_date.lte={today}&include_adult=false{kids_tv_param}&page=1"
 
         raw_movies = {}
         raw_tv = {}
@@ -1716,9 +1717,8 @@ def fetch_network_catalog_page(network_name, media_type="all", page=1, limit=36,
             country_code = database.get_country_iso_code(country)
             if country_code:
                 params["with_origin_country"] = country_code
-        if database.is_kids_safe_mode() and kind == "movie":
-            params["certification_country"] = "US"
-            params["certification.lte"] = "PG-13"
+        if database.is_kids_safe_mode():
+            params.update(kids_discover_params(kind))
         payload = _get_cached_request(
             f"https://api.themoviedb.org/3/discover/{kind}?{urllib.parse.urlencode(params)}",
             max_age_hours=24,
@@ -1940,9 +1940,8 @@ def fetch_country_catalog_page(country=None, media_type="all", genre=None, year=
             params["primary_release_year" if kind == "movie" else "first_air_date_year"] = str(year).strip()
         if sort_mode == "Featured":
             params["vote_count.gte"] = 100
-        if database.is_kids_safe_mode() and kind == "movie":
-            params["certification_country"] = "US"
-            params["certification.lte"] = "PG-13"
+        if database.is_kids_safe_mode():
+            params.update(kids_discover_params(kind))
         return f"https://api.themoviedb.org/3/discover/{kind}?" + urllib.parse.urlencode(params)
 
     # Countries whose cinema spans several languages (India, Pakistan, Nigeria)
@@ -2175,8 +2174,9 @@ def fetch_default_tmdb_catalog_page(
 
     has_extra_filters = bool(genre or year or language or country or network or sort_by)
 
-    # Pure trending query with no extra filters can use the dedicated /trending endpoint
-    if sort_mode == "trending" and not has_extra_filters:
+    # Pure trending query with no extra filters can use the dedicated /trending
+    # endpoint. It takes no rating filter, so Kids mode asks /discover instead.
+    if sort_mode == "trending" and not has_extra_filters and not database.is_kids_safe_mode():
         url = f"https://api.themoviedb.org/3/trending/{kind}/week?api_key={api_key}&page={page}"
     else:
         sort_by_param = "popularity.desc"
@@ -2262,12 +2262,9 @@ def fetch_default_tmdb_catalog_page(
                     return [], 0
 
         if database.is_kids_safe_mode():
-            params["certification_country"] = "US"
+            params.update(kids_discover_params(kind))
             if kind == "movie":
-                params["certification.lte"] = "PG-13"
                 params["without_genres"] = "27"
-            elif kind == "tv":
-                params["certification.lte"] = "TV-14"
 
         url = f"https://api.themoviedb.org/3/discover/{kind}?" + urllib.parse.urlencode(params)
 
@@ -2816,50 +2813,82 @@ def extract_tmdb_certification(details_dict, c_type="movie", preferred_country=N
     if not details_dict.get("all_certifications"):
         details_dict["all_certifications"] = list(all_certs)
 
-    # Mature ratings: ignore bare 'A' from Spanish/Latin/Macau/Portuguese regions where A means Apto (All Ages)
-    mature_certs = []
+    kind = "tv" if c_type in ("tv", "series", "anime") else "movie"
+
+    def _pick(iso):
+        details_dict["certification_country"] = iso
+        return certs_by_country[iso][0]
+
+    # 1. An explicit adult rating anywhere (R18, X, AO, ...) wins, so Hide 18+
+    # still catches titles only one country rated as adult.
     for iso, clist in certs_by_country.items():
         for c in clist:
-            if iso in ("MO", "ES", "MX", "CO", "AR", "CL", "PT", "IT") and c == "A":
-                continue
-            if api.is_mature_certification(c):
-                mature_certs.append(c)
+            if c in EXPLICIT_ADULT_CERTIFICATIONS:
+                details_dict["certification_country"] = iso
+                return c
 
-    user_iso = (preferred_country or get_user_country_code() or "US").strip().upper()
-    user_certs = certs_by_country.get(user_iso, [])
+    # 2. The country Kids Safe Mode judges this kind of title by (the user's
+    # region where supported, else the US), so the per-title check agrees
+    # with the rating filter TMDb applies to Kids-mode lists. Then the
+    # user's region for display, then the US and other English regions.
+    # A caller that names a country gets that country's rating first.
+    order = ([str(preferred_country).strip().upper()] if preferred_country else []) + [
+        kids_rating_country(kind),
+        str(get_user_country_code() or "US").strip().upper(),
+        "US", "GB", "CA", "AU", "NZ", "IE"]
+    for iso in order:
+        if certs_by_country.get(iso):
+            return _pick(iso)
 
-    # 1. If any country worldwide rates this title mature, return the mature certification
-    # (so Kids Safe Mode properly filters it).
-    # If user's local country has its own mature rating (e.g. CBFC 'A' in India), prefer local mature rating.
-    if mature_certs:
-        for uc in user_certs:
-            if uc in mature_certs or (user_iso == "IN" and uc == "A"):
-                return uc
-        return mature_certs[0]
-
-    # 2. Prefer the user's local country certification!
-    if user_certs:
-        return user_certs[0]
-
-    # 3. US certification
-    if "US" in certs_by_country and certs_by_country["US"]:
-        return certs_by_country["US"][0]
-
-    # 4. UK certification
-    if "GB" in certs_by_country and certs_by_country["GB"]:
-        return certs_by_country["GB"][0]
-
-    # 5. Major English/international certifications
-    for k in ("CA", "AU", "NZ", "IE"):
-        if k in certs_by_country and certs_by_country[k]:
-            return certs_by_country[k][0]
-
-    # 6. Remaining certifications, preferring non-'A' over bare 'A' from Macau/Spain
-    non_bare_a = [c for c in all_certs if c != "A"]
-    if non_bare_a:
-        return non_bare_a[0]
-
+    # 3. Remaining certifications, preferring non-'A' over bare 'A' from
+    # Macau/Spain/Latin America, where 'A' means all ages.
+    for iso, clist in certs_by_country.items():
+        if clist and clist[0] != "A":
+            return _pick(iso)
+    for iso, clist in certs_by_country.items():
+        if clist:
+            return _pick(iso)
+    details_dict["certification_country"] = ""
     return all_certs[0] if all_certs else ""
+
+
+# Ratings that mark a title as adult content wherever they are given. R18
+# is left out: New Zealand and the Philippines give it to ordinary R films.
+EXPLICIT_ADULT_CERTIFICATIONS = frozenset((
+    "X", "XX", "XXX", "AO", "NC-17", "NC17",
+))
+
+# Kids Safe Mode (<16): the ratings allowed in each rating country. TMDb's
+# /discover filter and the per-title check both read this table.
+KIDS_ALLOWED_CERTIFICATIONS = {
+    ("US", "movie"): ("G", "PG", "PG-13"),
+    ("US", "tv"): ("TV-Y", "TV-Y7", "TV-G", "TV-PG", "TV-14"),
+    ("IN", "movie"): ("U", "UA", "U/A 7+", "U/A 13+"),
+    ("GB", "movie"): ("U", "PG", "12A", "12"),
+}
+
+
+def kids_rating_country(kind="movie"):
+    """Country whose ratings Kids Safe Mode uses for movies or TV: the user's
+    region when its ratings are in the table, else the US. TV always uses US
+    ratings, which TMDb has for far more shows than any other country."""
+    kind = "tv" if kind in ("tv", "series", "anime") else "movie"
+    if kind == "tv":
+        return "US"
+    iso = str(get_user_country_code() or "US").strip().upper()
+    return iso if (iso, "movie") in KIDS_ALLOWED_CERTIFICATIONS else "US"
+
+
+def kids_allowed_certifications(iso, kind="movie"):
+    kind = "tv" if kind in ("tv", "series", "anime") else "movie"
+    return KIDS_ALLOWED_CERTIFICATIONS.get((str(iso or "").upper(), kind))
+
+
+def kids_discover_params(kind="movie"):
+    """TMDb /discover parameters that keep only Kids-safe ratings."""
+    iso = kids_rating_country(kind)
+    allowed = kids_allowed_certifications(iso, kind) or ()
+    return {"certification_country": iso, "certification": "|".join(allowed)}
 
 
 def fetch_tmdb_certification(tmdb_id, media_type="movie", timeout=6.0):
@@ -2884,6 +2913,7 @@ def fetch_tmdb_certification(tmdb_id, media_type="movie", timeout=6.0):
     certification = extract_tmdb_certification(details, c_type)
     return {
         "certification": certification,
+        "certification_country": details.get("certification_country") or "",
         "all_certifications": list(details.get("all_certifications") or []),
         "adult": bool(details.get("adult")),
     }
@@ -3027,6 +3057,7 @@ def fetch_title_language_and_genres(item_id, media_type="movie", title=None, for
         "adult": bool(result_item.get("adult", False)),
         "certification": certification,
         "all_certifications": details.get("all_certifications", []) if isinstance(details, dict) else [],
+        "certification_country": details.get("certification_country", "") if isinstance(details, dict) else "",
         "tmdb_id": result_item.get("id")
     }
 
@@ -3038,6 +3069,7 @@ def fetch_title_language_and_genres(item_id, media_type="movie", title=None, for
                 cached_meta["adult"] = res_dict["adult"]
                 if res_dict.get("all_certifications"):
                     cached_meta["all_certifications"] = res_dict["all_certifications"]
+                cached_meta["certification_country"] = res_dict.get("certification_country") or ""
                 if tmdb_genres and not cached_meta.get("genres"):
                     cached_meta["genres"] = list(tmdb_genres)
                 database.save_cached_metadata(str(item_id), media_type or "movie", cached_meta)
@@ -3328,6 +3360,7 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
         "imdbRating": rating_str,
         "certification": certification,
         "all_certifications": data.get("all_certifications", []) if isinstance(data, dict) else [],
+        "certification_country": data.get("certification_country", "") if isinstance(data, dict) else "",
         "adult": bool(data.get("adult", False)),
         "cast": cast_list,
         "director": director_name,
