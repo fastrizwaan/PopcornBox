@@ -364,13 +364,13 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
         stream is 720p (no per-title choice): Play takes the 1080p stream."""
         from src.window import MovieDetailsPage
 
-        movie_stub = {"id": "tt9561862", "title": "Love, Death & Robots", "type": "movie"}
+        movie_stub = {"id": "tt7000001", "title": "Quiet Harbour", "type": "movie"}
         s720 = {"url": "https://c.example/720/index.m3u8", "is_http": True, "quality": "720p",
-                "addon_names": ["Castle"], "stream_title": "Love, Death & Robots 720p"}
+                "addon_names": ["Castle"], "stream_title": "Quiet Harbour 720p"}
         s1080 = {"url": "https://s.example/1080.m3u8", "is_http": True, "quality": "1080p",
-                 "addon_names": ["StreamIMDB"], "stream_title": "Love, Death & Robots 1080p"}
+                 "addon_names": ["StreamIMDB"], "stream_title": "Quiet Harbour 1080p"}
         addons_with_stream = list(self.catalog_addons) + [self.stream_addon]
-        settings = {"default_source_idx": 1, "preferred_quality": "720p", "preferred_quality_tt9561862": "720p"}
+        settings = {"default_source_idx": 1, "preferred_quality": "720p", "preferred_quality_tt7000001": "720p"}
         with patch("src.database.get_addons", return_value=addons_with_stream), \
              patch("src.database.get_setting", side_effect=lambda k, d=None: settings.get(k, d)), \
              patch("src.database.set_setting", side_effect=lambda k, v: settings.__setitem__(k, v)), \
@@ -379,7 +379,10 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
              patch("src.plugins.is_plugins_enabled", return_value=False), \
              patch("src.custom_plugins.is_custom_plugins_enabled", return_value=False), \
              patch("src.window.MovieDetailsPage.load_details_async"), \
-             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"), \
+             patch("src.movie_widget.fetch_fallback_poster"):
+            # A made-up title, and no poster lookup: the test stays offline and
+            # never picks up a real title's rating (TV-MA counts as 18+).
             page = MovieDetailsPage(movie_stub, on_back=lambda: None)
             # Old automatic preferred_quality values are not a filter choice.
             self.assertEqual(page.user_selected_quality, "All")
@@ -530,8 +533,12 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             self.assertNotIn("IMDb", shown)
             self.assertIn("Movie  •  Drama  •  2h 22m  •  1994", shown)
 
+            import threading
+            page.stream_abort_event = threading.Event()
             with patch("src.database.is_kids_safe_mode", return_value=True):
                 page._lockdown_filtered_content(badge="R")
+            # A stream search already running for the title is stopped.
+            self.assertTrue(page.stream_abort_event.is_set())
             self.assertFalse(page.hero_facts.get_visible())
             self.assertTrue(page.filtered_label.get_visible())
             self.assertEqual(page.filtered_label.get_text(), "Mature Content Filtered (Kids Safe Mode)")
