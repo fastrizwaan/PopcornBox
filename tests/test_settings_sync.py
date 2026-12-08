@@ -137,6 +137,26 @@ class TestContentFilters(_Case):
         _drain_idle()
         win._populate_local_db_page.assert_called_once_with("favorites")
 
+    def test_filter_changed_in_preferences_refreshes_on_return(self):
+        win = MagicMock(_destroyed=False, _content_filter_refresh_pending=False,
+                        _content_filter_return_handler=None)
+        win.main_stack.get_visible_child_name.return_value = "preferences"
+        self.windows.append(win)
+        settings.set_boolean("hide-restricted-content", True)
+        _drain_idle()
+        win._populate_local_db_page.assert_not_called()
+        signal, on_page_changed = win.main_stack.connect.call_args[0]
+        self.assertEqual(signal, "notify::visible-child-name")
+
+        win.main_stack.get_visible_child_name.return_value = "history"
+        win._update_continue_watching_section.reset_mock()
+        on_page_changed(win.main_stack, None)
+        _drain_idle()
+        win._populate_local_db_page.assert_called_once_with("history")
+        win._update_continue_watching_section.assert_called_once()
+        win.main_stack.disconnect.assert_called_once()
+        self.assertIsNone(win._content_filter_return_handler)
+
     def test_restore_announces_changed_values(self):
         seen = []
         cid = settings.connect("changed::kids-safe-mode", lambda _s, key: seen.append(key))
