@@ -249,6 +249,13 @@ class KidsRatingRuleTests(unittest.TestCase):
             self.assertTrue(cf.is_adult_item(dict(item, certification="TVMA"), check_cache=False))
             self.assertFalse(cf.is_adult_item(dict(item, certification="TV-14"), check_cache=False))
 
+    def test_nc17_is_18_plus_however_written(self):
+        item = {"type": "movie", "title": "Blonde", "genres": ["Drama"]}
+        with _Filters(kids=False, hide_adult=True):
+            for cert in ("NC-17", "NC17", "NC 17", "nc-17", "Rated NC-17"):
+                self.assertTrue(cf.is_adult_item(dict(item, certification=cert), check_cache=False), cert)
+            self.assertFalse(cf.is_adult_item(dict(item, certification="R"), check_cache=False))
+
     def test_discover_params(self):
         self.assertEqual(tmdb_helper.kids_discover_params("movie"),
                          {"certification_country": "IN", "certification": "U|UA|U/A 7+|U/A 13+"})
