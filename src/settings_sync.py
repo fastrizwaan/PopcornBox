@@ -212,9 +212,31 @@ def refresh_window_for_content_filter(win):
             win._populate_local_db_page(page)
         if hasattr(win, "_reload_details_page_for_content_filter"):
             win._reload_details_page_for_content_filter()
+        if main is not None and page not in REFRESHED_PAGES:
+            # Filters are usually changed on the Preferences page, where Home's
+            # Continue Watching row and the library pages are not showing and
+            # so are skipped above. Refresh again when one of them is shown.
+            _refresh_when_shown(win, main)
         return False
 
     GLib.idle_add(run)
+
+
+REFRESHED_PAGES = ("library",) + LIBRARY_PAGES
+
+
+def _refresh_when_shown(win, main):
+    if getattr(win, "_content_filter_return_handler", None):
+        return
+
+    def on_page_changed(stack, _pspec):
+        if stack.get_visible_child_name() not in REFRESHED_PAGES:
+            return
+        stack.disconnect(win._content_filter_return_handler)
+        win._content_filter_return_handler = None
+        refresh_window_for_content_filter(win)
+
+    win._content_filter_return_handler = main.connect("notify::visible-child-name", on_page_changed)
 
 
 def _refresh_all_windows_for_content_filter():
