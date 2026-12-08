@@ -355,6 +355,22 @@ class TestKidsSafeMode(unittest.TestCase):
         cached_mature_card = MovieWidget({"id": "tt_sqlite_mature", "title": "Shallow Title"}, lambda x: None)
         self.assertFalse(cached_mature_card.get_visible())
 
+    def test_blocked_title_hides_its_cards(self):
+        """Details found a card's title filtered: every card showing it goes,
+        matched by any of its IDs; other cards stay."""
+        from gi.repository import Gtk
+        from src.movie_widget import MovieWidget, hide_cards_for_item
+        database.set_adult_content_hidden(False)
+        flow = Gtk.FlowBox()
+        blocked = MovieWidget({"id": "tmdb:518244", "title": "Scandalous Sex"}, lambda x: None)
+        other = MovieWidget({"id": "tt2222222", "title": "Finding Nemo"}, lambda x: None)
+        flow.append(blocked)
+        flow.append(other)
+        self.assertEqual(hide_cards_for_item(flow, {"id": "tt0783580", "tmdb_id": "518244"}), 1)
+        self.assertFalse(blocked.get_visible())
+        self.assertFalse(blocked.get_parent().get_visible())
+        self.assertTrue(other.get_visible())
+
     def test_movie_widget_hydration_hiding(self):
         from src.movie_widget import MovieWidget
         database.set_kids_safe_mode(True)

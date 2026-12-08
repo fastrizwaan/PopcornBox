@@ -1147,6 +1147,31 @@ def fetch_fallback_poster(
         except Exception:
             pass
 
+def hide_cards_for_item(root, item):
+    """Hide every card under ``root`` showing ``item`` (any of its IDs)."""
+    target = database._extract_all_item_ids(item) if isinstance(item, dict) else set()
+    if root is None or not target:
+        return 0
+    hidden = 0
+    stack = [root]
+    while stack:
+        w = stack.pop()
+        if isinstance(w, (MovieWidget, ContinueWatchingWidget)):
+            data = getattr(w, "movie_data", None) or getattr(w, "item_data", None)
+            if isinstance(data, dict) and database._extract_all_item_ids(data) & target:
+                w.set_visible(False)
+                parent = w.get_parent()
+                if parent is not None and "FlowBoxChild" in type(parent).__name__:
+                    parent.set_visible(False)
+                hidden += 1
+            continue
+        child = w.get_first_child()
+        while child is not None:
+            stack.append(child)
+            child = child.get_next_sibling()
+    return hidden
+
+
 class MovieWidget(Gtk.Box):
     def __init__(self, movie_data, click_callback, on_remove_clicked=None):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=4)

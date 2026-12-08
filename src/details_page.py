@@ -2025,7 +2025,19 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             self._trailer_fast_abort.set()
         if hasattr(self, '_live_check_abort_event') and self._live_check_abort_event:
             self._live_check_abort_event.set()
+        # A stream search started from the card (before details showed the
+        # title is filtered) listens on its own event; stop it too.
+        stream_abort = getattr(self, "stream_abort_event", None)
+        if stream_abort is not None:
+            stream_abort.set()
         self._fetching_streams = False
+        # The card that opened this page passed the filters only because it
+        # had no rating yet; hide it (and copies in other rows) right away.
+        try:
+            from .movie_widget import hide_cards_for_item
+            hide_cards_for_item(getattr(self, "window", None), self.movie_stub)
+        except Exception as e:
+            print(f"[SAFE SEARCH] hiding filtered cards failed: {e}")
         self.torrents = []
         self._last_torrents_hash = None
         self.current_t_list = []
