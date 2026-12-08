@@ -215,6 +215,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
     copy_cmd_button: Gtk.Button = Gtk.Template.Child()
     open_new_row: Adw.SwitchRow = Gtk.Template.Child()
     hide_adult_content_row: Adw.SwitchRow = Gtk.Template.Child()
+    hide_restricted_content_row: Adw.SwitchRow = Gtk.Template.Child()
     kids_mode_row: Adw.SwitchRow = Gtk.Template.Child()
     auto_play_next_row: Adw.SwitchRow = Gtk.Template.Child()
     skip_segments_row: Adw.SwitchRow = Gtk.Template.Child()
@@ -407,6 +408,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
         bindings = [
             ("open-new-windows", self.open_new_row, "active"),
             ("hide-adult-content", self.hide_adult_content_row, "active"),
+            ("hide-restricted-content", self.hide_restricted_content_row, "active"),
             ("kids-safe-mode", self.kids_mode_row, "active"),
             ("auto-play-next", self.auto_play_next_row, "active"),
             ("show-skip-segments", self.skip_segments_row, "active"),

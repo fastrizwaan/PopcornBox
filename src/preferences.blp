@@ -478,6 +478,11 @@ template $Preferences: Adw.PreferencesDialog {
 				subtitle: _("Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and catalogs");
 			}
 
+			Adw.SwitchRow hide_restricted_content_row {
+				title: _("Hide R-Rated / 17+ Content");
+				subtitle: _("Also filter out R, TV-MA, 17+ and stronger ratings; turning this on hides 18+ too");
+			}
+
 			Adw.SwitchRow kids_mode_row {
 				title: _("Kids Safe Mode (Under 16)");
 				subtitle: _("Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) using TMDB &amp; IMDb ratings");

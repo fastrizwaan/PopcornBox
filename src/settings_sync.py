@@ -228,8 +228,19 @@ def _clear_catalog_caches(streams=False):
 def _on_hide_adult_changed(_settings, key):
     # The filters read this same stored value; only the caches built with
     # the old one and the views need updating.
-    if not settings.get_boolean(key) and settings.get_boolean("kids-safe-mode"):
-        settings.set_boolean("kids-safe-mode", False)  # 18+ shown: Kids mode is off
+    if not settings.get_boolean(key):
+        # 18+ shown: the stricter filters are off too
+        if settings.get_boolean("kids-safe-mode"):
+            settings.set_boolean("kids-safe-mode", False)
+        if settings.get_boolean("hide-restricted-content"):
+            settings.set_boolean("hide-restricted-content", False)
+    _clear_catalog_caches()
+    _refresh_all_windows_for_content_filter()
+
+
+def _on_hide_restricted_changed(_settings, key):
+    if settings.get_boolean(key) and not settings.get_boolean("hide-adult-content"):
+        settings.set_boolean("hide-adult-content", True)  # R hidden: 18+ hidden too
     _clear_catalog_caches()
     _refresh_all_windows_for_content_filter()
 
@@ -368,6 +379,7 @@ def ensure_content_filter_sync():
     if _content_filter_ids:
         return
     for key, handler in (("hide-adult-content", _on_hide_adult_changed),
+                         ("hide-restricted-content", _on_hide_restricted_changed),
                          ("kids-safe-mode", _on_kids_mode_changed)):
         if not _has_key(key):
             continue

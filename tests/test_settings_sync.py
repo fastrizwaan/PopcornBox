@@ -55,7 +55,7 @@ class _Case(unittest.TestCase):
         database._json_cache = None
         database._json_cache_valid = False
         database._ensure_db()
-        for key in ("hide-adult-content", "kids-safe-mode", "subtitle-color"):
+        for key in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "subtitle-color"):
             settings.reset(key)
         settings_sync.ensure_app_sync()
         settings.reload()
@@ -67,7 +67,7 @@ class _Case(unittest.TestCase):
     def tearDown(self):
         _drain_idle()
         self.patch_windows.stop()
-        for key in ("hide-adult-content", "kids-safe-mode", "subtitle-color"):
+        for key in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "subtitle-color"):
             settings.reset(key)
         _drain_idle()
         self.patch_db.stop()
@@ -84,6 +84,17 @@ class TestContentFilters(_Case):
         settings.set_boolean("hide-adult-content", False)
         self.assertFalse(settings.get_boolean("kids-safe-mode"))
         self.assertFalse(database.is_kids_safe_mode())
+        self.assertFalse(database.is_adult_content_hidden())
+
+    def test_hide_restricted_hides_18plus_and_showing_18plus_clears_it(self):
+        settings.set_boolean("hide-adult-content", False)
+        settings.set_boolean("hide-restricted-content", True)
+        self.assertTrue(settings.get_boolean("hide-adult-content"))
+        self.assertTrue(database.is_restricted_content_hidden())
+        self.assertTrue(database.is_adult_content_hidden())
+
+        settings.set_boolean("hide-adult-content", False)
+        self.assertFalse(settings.get_boolean("hide-restricted-content"))
         self.assertFalse(database.is_adult_content_hidden())
 
     def test_change_refreshes_every_window_once(self):
