@@ -678,6 +678,8 @@ class UniqueViewMixin:
         from .movie_widget import MovieWidget
         SLICE_SIZE = 6
         slices = [items[i:i + SLICE_SIZE] for i in range(0, len(items), SLICE_SIZE)]
+        # A Home search still finds watched titles.
+        hide_watched = not _extract_active_discover_query(self)
         recent_first = str(getattr(self, "current_sort", "") or "").strip().lower() in (
             "recent", "new", "latest", "last added", "date"
         )
@@ -699,7 +701,10 @@ class UniqueViewMixin:
                     for it in chunk:
                         if api.is_hidden_unreleased(it):
                             continue
+                        if hide_watched and database.is_hidden_watched(it):
+                            continue
                         card = MovieWidget(it, self._on_movie_clicked)
+                        card._hide_when_watched = hide_watched
                         if recent_first:
                             release_key = _discover_item_release_sort_key(it)
                             card._discover_release_sort_key = release_key
@@ -749,6 +754,8 @@ class UniqueViewMixin:
         from .movie_widget import MovieWidget
         SLICE_SIZE = 6
         slices = [items[i:i + SLICE_SIZE] for i in range(0, len(items), SLICE_SIZE)]
+        # A Home search still finds watched titles.
+        hide_watched = not _extract_active_discover_query(self)
 
         def _deliver_next_slice(slice_idx):
             if req_id != getattr(self, "unique_request_id", 0) or _is_event_set(abort_ev):
@@ -760,7 +767,11 @@ class UniqueViewMixin:
                 chunk = slices[slice_idx]
                 if hasattr(self, "unique_flowbox"):
                     for it in chunk:
-                        self.unique_flowbox.append(MovieWidget(it, self._on_movie_clicked))
+                        if hide_watched and database.is_hidden_watched(it):
+                            continue
+                        card = MovieWidget(it, self._on_movie_clicked)
+                        card._hide_when_watched = hide_watched
+                        self.unique_flowbox.append(card)
                     # Remove empty label if cards are added
                     c = self.unique_flowbox.get_first_child()
                     widget = c.get_child() if (c and hasattr(c, "get_child")) else c

@@ -1669,6 +1669,9 @@ button.pt-card-fav-btn {
 button.pt-card-fav-btn:hover {
   background-color: rgba(60, 60, 70, 0.9);
 }
+button.pt-card-fav-btn.is-seen image {
+  color: #57e389;
+}
 
 /* Title artwork on wide (landscape) cards */
 .pt-card-logo-scrim {

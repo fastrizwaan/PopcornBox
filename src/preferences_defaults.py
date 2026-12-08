@@ -354,6 +354,9 @@ class PreferencesDefaultsMixin:
         elif key in ("addon_priority_order", "catalog_order", "hidden_catalogs"):
             # Catalog order and visibility apply on close.
             self._discover_dirty = True
+        elif key == "home_hide_watched":
+            # Watched titles are dropped when cards are built; rebuild Home.
+            self._discover_dirty = True
         elif key == "home_hide_unreleased":
             # Saved catalogs were filtered when fetched; refetch them.
             self._catalog_cache_dirty = True
