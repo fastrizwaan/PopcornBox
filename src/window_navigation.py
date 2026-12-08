@@ -474,6 +474,8 @@ class NavigationMixin:
                         toast_msg = msg if success else _("Restore failed")
                         self._show_toast(toast_msg)
                         if success:
+                            from . import settings_sync
+                            settings_sync.after_restore()
                             if hasattr(self, "_populate_addons"):
                                 self._populate_addons()
                             if hasattr(self, "_populate_plugins"):
