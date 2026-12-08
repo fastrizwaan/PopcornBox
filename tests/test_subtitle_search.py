@@ -31,12 +31,31 @@ if res_file.exists():
 
 import json
 import io
+import copy
 
 from src import api
 from src.subtitle_search_dialog import SubtitleSearchDialog, SUPPORTED_LANGUAGES
 
 
+def _opensubtitles_addon(enabled=True):
+    from src import database
+    addon = copy.deepcopy(next(a for a in database.DEFAULT_ADDONS
+                               if a["id"] == "org.stremio.opensubtitlesv3"))
+    addon["enabled"] = enabled
+    return addon
+
+
 class TestSubtitleSearch(unittest.TestCase):
+
+    def setUp(self):
+        # Subtitles now come only from enabled addons; pin the addon list so
+        # the tests never read the user's own data.json.
+        patcher = patch("src.api.database.get_addons", return_value=[_opensubtitles_addon()])
+        self.mock_get_addons = patcher.start()
+        self.addCleanup(patcher.stop)
+        online = patch("src.api.is_addon_online", return_value=True)
+        online.start()
+        self.addCleanup(online.stop)
 
     def test_get_language_name(self):
         self.assertEqual(api.get_language_name("eng"), "English")
@@ -147,6 +166,64 @@ class TestSubtitleSearch(unittest.TestCase):
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["file_name"], "Breaking.Bad.S01E01.srt")
         self.assertEqual(results[0]["lang_name"], "English")
+
+    def test_opensubtitles_is_a_default_addon_enabled(self):
+        from src import database
+        addon = next(a for a in database.DEFAULT_ADDONS if a["id"] == "org.stremio.opensubtitlesv3")
+        self.assertTrue(addon["enabled"])
+        self.assertEqual(addon["manifest_url"], "https://opensubtitles-v3.strem.io/manifest.json")
+        self.assertTrue(api.has_subtitles_resource(addon, media_type="movie", item_id="tt1375666"))
+
+    @patch("src.api._get_cached_request")
+    def test_search_queries_enabled_opensubtitles_addon(self, mock_cached_request):
+        mock_cached_request.return_value = {"subtitles": []}
+        api.search_subtitles_online(query="Inception", imdb_id="tt1375666", media_type="movie")
+        urls = {c.args[0] for c in mock_cached_request.call_args_list}
+        self.assertEqual(urls, {
+            "https://opensubtitles-v3.strem.io/subtitles/movie/tt1375666.json",
+            "https://subtitles.strem.io/subtitles/movie/tt1375666.json",
+            "https://opensubtitles.strem.io/subtitles/movie/tt1375666.json",
+        })
+
+    @patch("src.api._get_cached_request")
+    def test_search_skips_opensubtitles_when_disabled(self, mock_cached_request):
+        self.mock_get_addons.return_value = [_opensubtitles_addon(enabled=False)]
+        mock_cached_request.return_value = {"subtitles": [{"id": "1", "url": "https://x/1.srt", "lang": "eng"}]}
+        results = api.search_subtitles_online(query="Inception", imdb_id="tt1375666", media_type="movie")
+        self.assertEqual(results, [])
+        mock_cached_request.assert_not_called()
+        self.assertFalse(api.has_subtitle_addons())
+
+    @patch("src.api.urllib.request.urlopen")
+    @patch("src.api.database.get_cached_subtitles", return_value=None)
+    @patch("src.api.resolve_to_imdb_id", return_value="tt1375666")
+    def test_get_subtitles_skips_opensubtitles_when_disabled(self, _resolve, _cached, mock_urlopen):
+        self.mock_get_addons.return_value = [_opensubtitles_addon(enabled=False)]
+        self.assertEqual(api.get_subtitles("tt1375666", "movie"), [])
+        mock_urlopen.assert_not_called()
+
+    def test_subtitle_cache_key_follows_enabled_sources(self):
+        keys = []
+
+        def remember_key(key, max_age_hours=24):
+            keys.append(key)
+            return None
+
+        with patch("src.api.database.get_cached_subtitles", side_effect=remember_key), \
+             patch("src.api.resolve_to_imdb_id", return_value="tt1375666"), \
+             patch("src.api.urllib.request.urlopen", side_effect=OSError("offline")):
+            api.get_subtitles("tt1375666", "movie")
+            self.mock_get_addons.return_value = [_opensubtitles_addon(enabled=False)]
+            api.get_subtitles("tt1375666", "movie")
+        self.assertEqual(len(keys), 2)
+        self.assertNotEqual(keys[0], keys[1])
+
+    def test_dialog_explains_when_no_subtitle_addon_enabled(self):
+        dialog = SubtitleSearchDialog(window=MagicMock(), title="", imdb_id=None, media_type="movie")
+        dialog._set_empty_reason(False)
+        self.assertEqual(dialog.empty_page.get_title(), "No Subtitle Addons Enabled")
+        dialog._set_empty_reason(True)
+        self.assertEqual(dialog.empty_page.get_title(), "No Subtitles Found")
 
     def test_subtitle_dialog_filter(self):
         # Test client-side filtering logic
@@ -436,7 +513,7 @@ class TestSubtitleSearch(unittest.TestCase):
         mock_resp.__enter__.return_value = mock_resp
         return mock_resp
 
-    @patch("src.database.get_addons", return_value=[])
+    @patch("src.database.get_addons", return_value=[_opensubtitles_addon()])
     @patch("src.database.save_cached_subtitles")
     @patch("src.database.get_cached_subtitles", return_value=None)
     @patch("src.api.get_user_preferred_languages", return_value="en")
@@ -455,9 +532,9 @@ class TestSubtitleSearch(unittest.TestCase):
         # "ben" must not be treated as English by substring matching, and
         # language names must match the "en" preference.
         self.assertEqual([s["id"] for s in subs], ["e1", "e2"])
-        self.assertTrue(mock_save_cache.call_args.args[0].endswith("_en"))
+        self.assertIn("_en_", mock_save_cache.call_args.args[0])
 
-    @patch("src.database.get_addons", return_value=[])
+    @patch("src.database.get_addons", return_value=[_opensubtitles_addon()])
     @patch("src.database.save_cached_subtitles")
     @patch("src.database.get_cached_subtitles", return_value=None)
     @patch("src.api.get_user_preferred_languages", return_value="en")
@@ -475,7 +552,7 @@ class TestSubtitleSearch(unittest.TestCase):
         self.assertEqual(subs, [])
         mock_save_cache.assert_not_called()
 
-    @patch("src.database.get_addons", return_value=[])
+    @patch("src.database.get_addons", return_value=[_opensubtitles_addon()])
     @patch("src.database.save_cached_subtitles")
     @patch("src.database.get_cached_subtitles")
     @patch("src.api.get_user_preferred_languages", return_value="en")
@@ -491,7 +568,7 @@ class TestSubtitleSearch(unittest.TestCase):
 
         self.assertEqual([s["id"] for s in subs], ["e1"])
 
-    @patch("src.database.get_addons", return_value=[])
+    @patch("src.database.get_addons", return_value=[_opensubtitles_addon()])
     @patch("src.database.save_cached_subtitles")
     @patch("src.database.get_cached_subtitles", return_value=None)
     @patch("urllib.request.urlopen")
@@ -506,8 +583,9 @@ class TestSubtitleSearch(unittest.TestCase):
             api.get_subtitles(imdb_id="tt9999995")
 
         keys = [call.args[0] for call in mock_get_cache.call_args_list]
-        self.assertEqual(keys[0], "subs_tt9999995_movie_None_None_en")
-        self.assertEqual(keys[1], "subs_tt9999995_movie_None_None_hi")
+        # The trailing part names the enabled subtitle sources.
+        self.assertTrue(keys[0].startswith("subs_tt9999995_movie_None_None_en_"))
+        self.assertTrue(keys[1].startswith("subs_tt9999995_movie_None_None_hi_"))
 
     def test_fetch_and_add_subtitles_selects_first_successful_download(self):
         from src.window import PopcornBoxWindow

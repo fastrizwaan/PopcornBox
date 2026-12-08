@@ -84,6 +84,21 @@ DEFAULT_ADDONS = [
         ],
     },
     {
+        # Bundled but optional: subtitles come only from enabled addons, so
+        # turning this off (or removing it) stops every OpenSubtitles lookup.
+        "id": "org.stremio.opensubtitlesv3",
+        "name": "OpenSubtitles v3",
+        "version": "1.0.0",
+        "description": "Subtitles for movies and series from OpenSubtitles.",
+        "manifest_url": "https://opensubtitles-v3.strem.io/manifest.json",
+        "enabled": True,
+        "resources": ["subtitles"],
+        "types": ["movie", "series"],
+        "idPrefixes": ["tt"],
+        "catalogs": [],
+        "logo": "https://www.strem.io/images/addons/opensubtitles-logo.png",
+    },
+    {
         "id": "cinemeta",
         "name": "Cinemeta",
         "version": "3.0.0",
@@ -303,7 +318,10 @@ def _read_db():
                         continue
                     found = False
                     for a in data["addons"]:
-                        if a.get("id") == default_addon["id"]:
+                        # Match the URL too: an addon pulled from Stremio may
+                        # carry the same manifest under a different id.
+                        if (a.get("id") == default_addon["id"]
+                                or a.get("manifest_url") == default_addon["manifest_url"]):
                             found = True
                             # Migrate missing resources/types/idPrefixes to existing default addons
                             if "resources" in default_addon and "resources" not in a:

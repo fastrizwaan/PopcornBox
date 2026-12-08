@@ -89,7 +89,7 @@ class SubtitleSearchDialog(Adw.Dialog):
         self.header_bar = Adw.HeaderBar()
         self.window_title = Adw.WindowTitle(
             title=_("Search Subtitles"),
-            subtitle=self.initial_title if self.initial_title else _("OpenSubtitles")
+            subtitle=self.initial_title if self.initial_title else _("Subtitle addons")
         )
         self.header_bar.set_title_widget(self.window_title)
         self.toolbar_view.add_top_bar(self.header_bar)
@@ -175,7 +175,7 @@ class SubtitleSearchDialog(Adw.Dialog):
         loading_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, valign=Gtk.Align.CENTER)
         self.spinner = Adw.Spinner()
         self.spinner.set_size_request(40, 40)
-        self.lbl_loading = Gtk.Label(label=_("Searching OpenSubtitles..."), css_classes=["title-4", "dim-label"])
+        self.lbl_loading = Gtk.Label(label=_("Searching for subtitles..."), css_classes=["title-4", "dim-label"])
         loading_box.append(self.spinner)
         loading_box.append(self.lbl_loading)
         self.stack.add_named(loading_box, "loading")
@@ -209,7 +209,7 @@ class SubtitleSearchDialog(Adw.Dialog):
     def _start_search(self):
         # The button is disabled while searching, but pressing Enter in the
         # entry bypasses that; without this guard each Enter fires another
-        # concurrent OpenSubtitles/addon request.
+        # concurrent subtitle addon request.
         if self._is_searching:
             return
 
@@ -248,12 +248,14 @@ class SubtitleSearchDialog(Adw.Dialog):
             except Exception as e:
                 logger.error(f"[SUB_SEARCH] Error in search_subtitles_online: {e}")
                 subs = []
+            has_sources = bool(subs) or api.has_subtitle_addons()
 
             def on_finish():
                 if current_id != self._search_id:
                     return False
                 self._is_searching = False
                 self.btn_search.set_sensitive(True)
+                self._set_empty_reason(has_sources)
                 self._all_subtitles = subs
                 self._apply_filter()
                 return False
@@ -261,6 +263,14 @@ class SubtitleSearchDialog(Adw.Dialog):
             GLib.idle_add(on_finish)
 
         threading.Thread(target=worker, daemon=True).start()
+
+    def _set_empty_reason(self, has_sources):
+        if has_sources:
+            self.empty_page.set_title(_("No Subtitles Found"))
+            self.empty_page.set_description(_("Try a different search title, season, episode, or language filter."))
+        else:
+            self.empty_page.set_title(_("No Subtitle Addons Enabled"))
+            self.empty_page.set_description(_("Turn on OpenSubtitles v3 or another subtitles addon in Addons to search online."))
 
     def _apply_filter(self):
         selected_idx = self.lang_dropdown.get_selected()
@@ -382,7 +392,8 @@ class SubtitleSearchDialog(Adw.Dialog):
                 if file_path and os.path.exists(file_path) and os.path.getsize(file_path) > 0:
                     try:
                         # In MPV: add subtitle, select it, and turn on sub-visibility
-                        track_title = f"OpenSubtitles ({lang.upper()}) - {clean_name[:35]}"
+                        source = item.get("source") or "Subtitles"
+                        track_title = f"{source} ({lang.upper()}) - {clean_name[:35]}"
                         self.window._apply_external_subtitle(file_path, lang=lang, title=track_title, remember=True, item_context=self.item_context)
                         self.window._show_toast(_("Loaded subtitle: {} ({})").format(clean_name[:30], lang.upper()))
                         logger.info(f"[SUB_SEARCH] Successfully injected subtitle track: {track_title} from {file_path}")
