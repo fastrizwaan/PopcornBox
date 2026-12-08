@@ -256,6 +256,23 @@ class KidsRatingRuleTests(unittest.TestCase):
                 self.assertTrue(cf.is_adult_item(dict(item, certification=cert), check_cache=False), cert)
             self.assertFalse(cf.is_adult_item(dict(item, certification="R"), check_cache=False))
 
+    def test_18_plus_ratings_however_written(self):
+        item = {"type": "movie", "title": "Q", "genres": ["Drama"]}
+        with _Filters(kids=False, hide_adult=True):
+            for cert in ("TV MA", "TV-MA-L", "TV-MA-S", "FSK18", "BBFC 18", "R 18",
+                         "M18", "C18", "K-18", "-18", "R21", "U/A 18+"):
+                self.assertTrue(cf.is_adult_item(dict(item, certification=cert), check_cache=False), cert)
+            for cert in ("16+", "MA 15+", "TV-14", "PG-13", "R", "15", "7.8"):
+                self.assertFalse(cf.is_adult_item(dict(item, certification=cert), check_cache=False), cert)
+
+    def test_india_a_is_adults_only(self):
+        item = {"type": "movie", "title": "Q", "certification": "A", "genres": ["Drama"]}
+        with _Filters(kids=False, hide_adult=True):
+            self.assertTrue(cf.is_adult_item(dict(item, certification_country="IN"), check_cache=False))
+            # In Spain, Mexico and Macau "A" means all ages.
+            for iso in ("ES", "MX", "MO", None):
+                self.assertFalse(cf.is_adult_item(dict(item, certification_country=iso), check_cache=False), iso)
+
     def test_discover_params(self):
         self.assertEqual(tmdb_helper.kids_discover_params("movie"),
                          {"certification_country": "IN", "certification": "U|UA|U/A 7+|U/A 13+"})

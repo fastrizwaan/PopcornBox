@@ -537,6 +537,33 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
     return items
 
 
+# Ratings that only mean 18+ in some countries; elsewhere the same letters
+# mean something milder ("A" is all ages in Spain, Mexico and Macau).
+_ADULT_RATINGS_BY_COUNTRY = {
+    "IN": frozenset(("A",)),  # CBFC: Adults Only
+}
+
+_EIGHTEEN_PLUS_RE = re.compile(r'(?:^|[^\d])(1[89]|[2-9]\d)\+?(?:$|[^\d])')
+
+
+def is_18_plus_certification(cert, country=None):
+    """True for a rating that admits adults only, however it is written:
+    TV-MA in any form (TV MA, TVMA, TV-MA-L), NC-17/NC17/NC 17, and any
+    rating naming an age of 18 or more (18, FSK18, BBFC 18, R 18, M18, C18,
+    K-18, -18, R21). ``country`` adds that country's own adults-only ratings,
+    such as India's "A"."""
+    c = str(cert or "").strip().upper()
+    if not c or c in ("NR", "NOT RATED", "UNRATED"):
+        return False
+    iso = str(country or "").strip().upper()
+    if c in _ADULT_RATINGS_BY_COUNTRY.get(iso, ()):
+        return True
+    compact = re.sub(r"[\s\-_.]", "", c)
+    if compact.startswith("TVMA") or compact.startswith("NC17"):
+        return True
+    return bool(_EIGHTEEN_PLUS_RE.search(c))
+
+
 def is_adult_item(item, check_cache=True, check_kids_mode=True):
     if not item or not isinstance(item, dict):
         return False
@@ -559,6 +586,8 @@ def is_adult_item(item, check_cache=True, check_kids_mode=True):
             return True
 
     rating = str(item.get("certification") or item.get("contentRating") or item.get("rating") or item.get("mpaa") or "").strip().upper()
+    if is_18_plus_certification(rating, item.get("certification_country")):
+        return True
     if rating in ADULT_RATINGS or any(r in rating for r in ["R18", "NC-17", "NC17", "NC 17", "XXX", "18+", "ADULT", "PORN"]):
         if rating in ("NR", "NOT RATED", "UNRATED"):
             # When rating is NR / UNRATED, it indicates the absence of an MPAA rating.
