@@ -178,6 +178,9 @@ ADULT_RATINGS = {
     "NR", "NOT RATED", "UNRATED",
     # Hong Kong Category III: persons aged 18 and over only
     "III", "CAT III", "CAT 3", "CATEGORY III",
+    # US TV Parental: Mature Audience Only (17+), treated as 18+ by most
+    # streaming services and regional mappings
+    "TV-MA", "TVMA",
 }
 
 

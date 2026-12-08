@@ -239,6 +239,16 @@ class KidsRatingRuleTests(unittest.TestCase):
         details = _release_dates(US="R", HK="III", IN="A")
         self.assertEqual(tmdb_helper.extract_tmdb_certification(details, "movie"), "A")
 
+    def test_tv_ma_is_18_plus(self):
+        details = {"content_ratings": {"results": [{"iso_3166_1": "US", "rating": "TV-MA"}]}}
+        cert = tmdb_helper.extract_tmdb_certification(details, "tv")
+        item = {"type": "series", "title": "MobLand", "certification": cert, "genres": ["Crime"]}
+        self.assertEqual(cert, "TV-MA")
+        with _Filters(kids=False, hide_adult=True):
+            self.assertTrue(cf.is_adult_item(item, check_cache=False))
+            self.assertTrue(cf.is_adult_item(dict(item, certification="TVMA"), check_cache=False))
+            self.assertFalse(cf.is_adult_item(dict(item, certification="TV-14"), check_cache=False))
+
     def test_discover_params(self):
         self.assertEqual(tmdb_helper.kids_discover_params("movie"),
                          {"certification_country": "IN", "certification": "U|UA|U/A 7+|U/A 13+"})
