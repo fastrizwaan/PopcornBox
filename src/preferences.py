@@ -36,7 +36,8 @@ from . import database
 from .preferences_defaults import PreferencesDefaultsMixin
 from .preferences_appearance import PreferencesAppearanceMixin
 
-settings = Gio.Settings.new("io.github.fastrizwaan.PopcornBox")
+# Stored in the JSON database; see app_settings.
+from .app_settings import settings  # noqa: E402
 
 
 def sync_mpv_with_settings(window):
@@ -427,27 +428,8 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
             ("stream-provider-retries", self.stream_provider_retries_row, "value"),
         ]
 
-        schema = settings.props.settings_schema
         for key, widget, property in bindings:
-            if schema is not None and not schema.has_key(key):
-                logger.warning(f"Setting {key} missing from installed schema; skipping binding")
-                widget.set_visible(False)
-                continue
-            try:
-                settings.bind(key, widget, property, Gio.SettingsBindFlags.DEFAULT)
-            except Exception as e:
-                logger.warning(f"Failed to bind setting {key}: {e}")
-                if key == "kids-safe-mode":
-                    self.kids_mode_row.set_active(database.is_kids_safe_mode())
-                    self.kids_mode_row.connect("notify::active", lambda w, *_: self._apply_kids_safe_mode(w.get_active()))
-
-    def _apply_kids_safe_mode(self, val: bool):
-        """Kids mode for an installed schema without the key (no binding)."""
-        from . import settings_sync
-        database.set_kids_safe_mode(val)
-        if val and hasattr(self, "hide_adult_content_row"):
-            self.hide_adult_content_row.set_active(True)
-        settings_sync._refresh_all_windows_for_content_filter()
+            settings.bind(key, widget, property)
 
     def _on_clear_session_clicked(self, btn):
         from .utils import LAST_PLAYLIST_FILE, CONFIG_DIR

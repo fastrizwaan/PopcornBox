@@ -6710,21 +6710,12 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
 
 
 def get_user_preferred_languages():
-    """Retrieve user preferred subtitle languages string from GSettings or database."""
-    pref_langs_str = ""
+    """Retrieve user preferred subtitle languages string from settings."""
     try:
-        import gi
-        gi.require_version('Gio', '2.0')
-        from gi.repository import Gio
-        schema_source = Gio.SettingsSchemaSource.get_default()
-        if schema_source and schema_source.lookup("io.github.fastrizwaan.PopcornBox", True):
-            settings = Gio.Settings.new("io.github.fastrizwaan.PopcornBox")
-            pref_langs_str = settings.get_string("subtitle-languages")
+        from .app_settings import settings
+        pref_langs_str = settings.get_string("subtitle-languages")
     except Exception:
-        pass
-        
-    if not pref_langs_str:
-        pref_langs_str = database.get_setting("subtitle-languages", "") or database.get_setting("subtitle_languages", "")
+        pref_langs_str = ""
 
     return pref_langs_str or ""
 

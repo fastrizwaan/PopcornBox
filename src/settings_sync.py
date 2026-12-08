@@ -1,7 +1,7 @@
 # settings_sync.py
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Apply GSettings changes to the running app the moment they happen.
+"""Apply settings changes to the running app the moment they happen.
 
 These handlers used to belong to the Preferences dialog, so they were
 disconnected once it closed: a change made anywhere else (a backup restore,
@@ -9,14 +9,14 @@ another window's Preferences, ``gsettings set``) never reached the player or
 the content filters, and only the window that opened Preferences was updated.
 They now live as long as each window does.
 
-Content filters (18+ / Kids) are app-wide: their database mirror is written
-once, then every open window refreshes its views.
+Content filters (18+ / Kids) are app-wide: caches are cleared once, then
+every open window refreshes its views.
 """
 
 from gi.repository import GLib
 
 from . import database
-from .preferences import settings
+from .app_settings import settings
 from .utils import logger
 
 LOUDNORM_FILTER = "@popcornbox_loudnorm:lavfi=[loudnorm=I=-20]"
@@ -25,8 +25,7 @@ _content_filter_ids = []
 
 
 def _has_key(key):
-    schema = settings.props.settings_schema
-    return schema is None or schema.has_key(key)
+    return settings.has_key(key)
 
 
 # --- per window: player and header -------------------------------------------
@@ -133,7 +132,7 @@ def _window_handlers(win):
 
 
 def connect_window(win):
-    """Keep ``win`` in step with GSettings until it closes."""
+    """Keep ``win`` in step with the settings until it closes."""
     if getattr(win, "_settings_sync_ids", None):
         return
     ids = []
@@ -218,52 +217,28 @@ def _refresh_all_windows_for_content_filter():
             logger.warning(f"Content filter refresh failed: {e}")
 
 
+def _clear_catalog_caches(streams=False):
+    from . import api
+    database.clear_all_cached_catalogs()
+    if streams:
+        database.clear_all_cached_streams_async()
+    api.invalidate_catalogs_cache()
+
+
 def _on_hide_adult_changed(_settings, key):
-    hidden = settings.get_boolean(key)
-    if bool(database.get_setting("hide_adult_content", True)) != hidden or (
-            not hidden and database.is_kids_safe_mode()):
-        database.set_adult_content_hidden(hidden)
-    if not hidden and _has_key("kids-safe-mode") and settings.get_boolean("kids-safe-mode"):
+    # The filters read this same stored value; only the caches built with
+    # the old one and the views need updating.
+    if not settings.get_boolean(key) and settings.get_boolean("kids-safe-mode"):
         settings.set_boolean("kids-safe-mode", False)  # 18+ shown: Kids mode is off
+    _clear_catalog_caches()
     _refresh_all_windows_for_content_filter()
 
 
 def _on_kids_mode_changed(_settings, key):
-    kids = settings.get_boolean(key)
-    if database.is_kids_safe_mode() != kids:
-        database.set_kids_safe_mode(kids)
-    if kids and _has_key("hide-adult-content") and not settings.get_boolean("hide-adult-content"):
+    if settings.get_boolean(key) and not settings.get_boolean("hide-adult-content"):
         settings.set_boolean("hide-adult-content", True)  # Kids mode hides 18+
+    _clear_catalog_caches(streams=True)
     _refresh_all_windows_for_content_filter()
-
-
-def sync_content_filters_to_database():
-    """Make the database mirror (what the filters read) match the switches."""
-    try:
-        if _has_key("kids-safe-mode"):
-            kids = settings.get_boolean("kids-safe-mode")
-            if database.is_kids_safe_mode() != kids:
-                database.set_kids_safe_mode(kids)
-        if _has_key("hide-adult-content"):
-            hidden = settings.get_boolean("hide-adult-content")
-            if bool(database.get_setting("hide_adult_content", True)) != hidden:
-                database.set_adult_content_hidden(hidden)
-    except Exception as e:
-        logger.warning(f"Syncing content filters failed: {e}")
-
-
-def sync_content_filters_from_database():
-    """After the database changed underneath (a backup restore), show its
-    content filters in the switches; the handlers then refresh the views."""
-    try:
-        kids = database.is_kids_safe_mode()
-        hidden = bool(database.get_setting("hide_adult_content", True)) or kids
-        if _has_key("hide-adult-content") and settings.get_boolean("hide-adult-content") != hidden:
-            settings.set_boolean("hide-adult-content", hidden)
-        if _has_key("kids-safe-mode") and settings.get_boolean("kids-safe-mode") != kids:
-            settings.set_boolean("kids-safe-mode", kids)
-    except Exception as e:
-        logger.warning(f"Syncing content filters from the database failed: {e}")
 
 
 # --- app wide: stream sources and ranking -------------------------------------
@@ -414,7 +389,7 @@ def _apply_doh_from_database():
 def after_restore():
     """A backup replaced settings in the database: apply them everywhere now
     rather than at the next start."""
-    for step in (sync_content_filters_from_database, notify_app_prefs_changed,
+    for step in (settings.reload, notify_app_prefs_changed,
                  _apply_doh_from_database, stream_sources_changed):
         try:
             step()

@@ -643,7 +643,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.play_next_check = Gtk.CheckButton(label="Play Next Ep")
         self.play_next_check.set_valign(Gtk.Align.CENTER)
         from .preferences import settings
-        settings.bind("auto-play-next", self.play_next_check, "active", Gio.SettingsBindFlags.DEFAULT)
+        settings.bind("auto-play-next", self.play_next_check, "active")
         self.play_next_check.set_visible(self.media_type in ["series", "anime"])
         # Not shown: auto play is in Preferences and on the player's Next
         # Episode pill.

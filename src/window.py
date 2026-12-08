@@ -826,7 +826,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         self.nonrepeat_keys = parse_nonrepeat_bindings(self.bindings)
 
         sync_mpv_with_settings(self)
-        # Apply later GSettings changes live, for as long as this window lives.
+        # Apply later settings changes live, for as long as this window lives.
         from . import settings_sync
         settings_sync.connect_window(self)
 
