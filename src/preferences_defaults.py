@@ -28,6 +28,7 @@ from .utils import logger
 GROUP_KEYS = {
     "playback_group": ["resume_min_position_seconds"],
     "streams_ranking_group": [
+        "streams_disable_torrents",
         "stream_prefer_direct",
         "stream_healthy_seed_threshold",
         "stream_preferred_max_size_gb",

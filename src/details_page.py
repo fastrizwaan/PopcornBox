@@ -1007,6 +1007,14 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             self.source_idx = int(saved_source)
         except Exception:
             self.source_idx = 0
+        from . import api as _api
+        torrents_off = _api.torrents_disabled()
+        if torrents_off and self.source_idx == 2:
+            # Preferences > Disable Torrents: a saved Torrents choice would
+            # show an empty list. Use All for this page; the saved choice
+            # stays for when torrents are turned back on.
+            self.source_idx = 0
+        self.source_torrent_btn.set_visible(not torrents_off)
 
         self._ignore_source_toggle_signals = True
         if self.source_idx == 1:

@@ -211,6 +211,101 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         # Playback must NOT have proceeded to play_stream_with_failover yet
         page.window.play_stream_with_failover.assert_not_called()
 
+    def _series_page_with_only_torrents(self, fetching):
+        from src.window import MovieDetailsPage
+        page = MovieDetailsPage({"id": "tt0098904", "title": "Some Series", "type": "series"},
+                                on_back=lambda: None, window=MagicMock())
+        page.selected_season, page.selected_episode = 1, 1
+        page.source_idx = 1  # "Direct" filter
+        page.torrents = [{"infoHash": "a" * 40, "magnet": "magnet:?xt=urn:btih:" + "a" * 40,
+                          "stream_title": "Some.Series.S01E01.1080p", "is_http": False}]
+        page.current_t_list = []  # nothing passes the filter
+        page.selected_torrent = None
+        page.remembered_working_stream = None
+        page._fetching_streams = fetching
+        page._auto_play_on_streams_loaded = False
+        return page
+
+    def test_play_keeps_waiting_while_no_stream_matches_filter_yet(self):
+        """Only torrents are in and the source filter is Direct: Play must keep
+        waiting for the search instead of giving up on a blank player."""
+        page = self._series_page_with_only_torrents(fetching=True)
+        with patch("src.database.get_working_stream", return_value=None):
+            page.on_watch_clicked(btn=None)
+        self.assertTrue(page._auto_play_on_streams_loaded)
+        page.window.show_player_loading.assert_called()
+        page.window._return_from_empty_player.assert_not_called()
+        page.window._show_toast.assert_not_called()
+        page.window.play_stream_with_failover.assert_not_called()
+
+    def test_play_leaves_player_when_search_ends_with_no_matching_stream(self):
+        page = self._series_page_with_only_torrents(fetching=False)
+        with patch("src.database.get_working_stream", return_value=None):
+            page.on_watch_clicked(btn=None)
+        self.assertFalse(page._auto_play_on_streams_loaded)
+        page.window._return_from_empty_player.assert_called_once()
+        page.window._show_toast.assert_called_once()
+        page.window.play_stream_with_failover.assert_not_called()
+
+    def _series_page(self, source_idx, streams, fetching):
+        from src.window import MovieDetailsPage
+        page = MovieDetailsPage({"id": "tt0098904", "title": "Some Series", "type": "series"},
+                                on_back=lambda: None, window=MagicMock())
+        page.selected_season, page.selected_episode = 1, 1
+        page.source_idx = source_idx
+        page.torrents = list(streams)
+        page.current_t_list = []  # Play must not depend on the rows shown
+        page.selected_torrent = None
+        page.remembered_working_stream = None
+        page._fetching_streams = fetching
+        page._auto_play_on_streams_loaded = False
+        return page
+
+    _TORRENT = {"infoHash": "b" * 40, "stream_title": "Some.Series.S01E01.1080p.English",
+                "title": "Some.Series.S01E01.1080p.English", "quality": "1080p", "seeders": 500}
+    _DIRECT_HI = {"url": "https://d.example/hi.m3u8", "is_http": True, "quality": "1080p",
+                  "title": "Some Series S01E01 1080p Hindi", "name": "hi"}
+    _DIRECT_EN = {"url": "https://d.example/en.m3u8", "is_http": True, "quality": "720p",
+                  "title": "Some Series S01E01 720p English", "name": "en"}
+
+    def _played_queue(self, page):
+        with patch("src.database.get_working_stream", return_value=None), \
+             patch("src.media_languages.get_user_preferred_audio_languages", return_value="en, hi"):
+            from src import media_languages
+            media_languages._pref_audio_cache[:] = [0.0, None]
+            page.on_watch_clicked(btn=None)
+            media_languages._pref_audio_cache[:] = [0.0, None]
+        call = page.window.play_stream_with_failover.call_args
+        return call.args[0] if call else None
+
+    def test_all_chip_waits_for_direct_while_only_torrents_are_in(self):
+        page = self._series_page(0, [self._TORRENT], fetching=True)
+        self.assertIsNone(self._played_queue(page))
+        self.assertTrue(page._auto_play_on_streams_loaded)
+
+    def test_all_chip_falls_back_to_torrent_when_search_ends(self):
+        page = self._series_page(0, [self._TORRENT], fetching=False)
+        queue = self._played_queue(page)
+        self.assertEqual(queue, [self._TORRENT])
+
+    def test_all_chip_plays_direct_by_language_then_torrents(self):
+        page = self._series_page(0, [self._TORRENT, self._DIRECT_HI, self._DIRECT_EN], fetching=False)
+        queue = self._played_queue(page)
+        self.assertEqual([s.get("name") or "torrent" for s in queue], ["en", "hi", "torrent"])
+        self.assertEqual(page.window.play_stream_with_failover.call_args.kwargs.get("source_idx"), 0)
+
+    def test_torrents_chip_prefers_torrent_then_direct(self):
+        page = self._series_page(2, [self._DIRECT_EN, self._TORRENT], fetching=False)
+        queue = self._played_queue(page)
+        self.assertEqual([s.get("name") or "torrent" for s in queue], ["torrent", "en"])
+
+    def test_torrents_chip_waits_for_torrent_then_falls_back_to_direct(self):
+        page = self._series_page(2, [self._DIRECT_EN], fetching=True)
+        self.assertIsNone(self._played_queue(page))
+        self.assertTrue(page._auto_play_on_streams_loaded)
+        page = self._series_page(2, [self._DIRECT_EN], fetching=False)
+        self.assertEqual(self._played_queue(page), [self._DIRECT_EN])
+
     def test_stream_dropdown_and_selection_keeps_remembered_stream(self):
         """Verify UI stream dropdown keeps remembered stream as selected rather than forcing index 0."""
         from src.window import MovieDetailsPage

@@ -49,6 +49,9 @@ from .window_common import (
     stream_sort_key_all,
     is_first_choice_quality,
     is_user_picked_stream,
+    play_rank_allows,
+    play_rank_key,
+    play_should_wait_for_type,
 )
 
 
@@ -133,8 +136,11 @@ class DetailsStreamsMixin:
         pill = getattr(self, "stream_none_pill", None)
         if pill is not None:
             pill.set_visible(none_found)
+        from . import api as _api
+        torrents_off = _api.torrents_disabled()
         for idx, chip in ((0, self.stream_all_chip), (1, self.stream_direct_chip), (2, self.stream_torrent_chip)):
-            chip.set_visible(not none_found)
+            # No Torrents chip while Preferences > Disable Torrents is on.
+            chip.set_visible(not none_found and not (idx == 2 and torrents_off))
             n = counts[idx]
             chip._count_label.set_text("…" if (fetching and not n) else str(n))
             chip.set_sensitive(not blocked and (n > 0 or source_idx == idx))
@@ -935,11 +941,11 @@ class DetailsStreamsMixin:
                         if m_title:
                             from . import api
                             filtered_new = [t for t in filtered_new if self._movie_verdict(t, m_title) != api.MATCH_MISMATCH]
+                    # Direct takes direct links only; Torrents prefers
+                    # torrents but may fall back to direct links (the queue
+                    # orders them, see play_rank_key).
                     source_idx = getattr(self, 'source_idx', 0)
-                    if source_idx == 1:
-                        filtered_new = [t for t in filtered_new if is_direct_stream(t)]
-                    elif source_idx == 2:
-                        filtered_new = [t for t in filtered_new if is_torrent_stream(t)]
+                    filtered_new = [t for t in filtered_new if play_rank_allows(t, source_idx)]
                     self.window._extend_stream_queue(filtered_new)
                     if is_complete and getattr(self.window, "_waiting_for_more_streams", False):
                         if self.window.stream_queue_index >= len(self.window.stream_queue):
@@ -952,6 +958,11 @@ class DetailsStreamsMixin:
 
             pref_prov = getattr(self, 'preferred_direct_provider', None)
             pref_q = getattr(self, 'user_selected_quality', None)
+            if _normalize_stream_quality(pref_q) == "All":
+                # "All" is no quality filter. No stream normalizes to "All",
+                # so treating it as a preference held auto-play until the
+                # whole search had finished.
+                pref_q = None
 
             has_pref_stream = False
             if pref_prov and pref_q:
@@ -1517,56 +1528,47 @@ class DetailsStreamsMixin:
             GLib.timeout_add(3000, _fallback_wait_check)
             return
 
-        raw_t_list = getattr(self, 'current_t_list', []) or []
-        
         sel_prov_name = "All Providers"
         if hasattr(self, 'provider_dropdown'):
             model = self.provider_dropdown.get_model()
             sel_idx = self.provider_dropdown.get_selected()
             if model and sel_idx != Gtk.INVALID_LIST_POSITION and sel_idx < model.get_n_items():
                 sel_prov_name = model.get_string(sel_idx)
-
-        if sel_prov_name != "All Providers":
-            raw_t_list = [t for t in raw_t_list if _stream_matches_provider(t, sel_prov_name)]
-
-        t_list = raw_t_list
         source_idx = getattr(self, 'source_idx', 0)
-        if source_idx == 1:
-            t_list = [t for t in t_list if is_direct_stream(t)]
-        elif source_idx == 2:
-            t_list = [t for t in t_list if is_torrent_stream(t)]
 
         sel_s = getattr(self, 'selected_season', None) if self.media_type in ["series", "anime", "tv"] and not self.is_channel else None
         sel_e = getattr(self, 'selected_episode', None) if self.media_type in ["series", "anime", "tv"] and not self.is_channel else None
         sel_v = getattr(self, 'selected_video', None)
         ep_t = (sel_v.get("title") or sel_v.get("name")) if isinstance(sel_v, dict) else None
+        m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
 
-        if sel_s is not None and sel_e is not None:
-            from . import api
-            t_list = [t for t in t_list if api.match_stream_to_episode(t, sel_s, sel_e, ep_t) != api.MATCH_MISMATCH]
-            raw_t_list = [t for t in raw_t_list if api.match_stream_to_episode(t, sel_s, sel_e, ep_t) != api.MATCH_MISMATCH]
-        else:
-            m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
-            if m_title:
-                from . import api
-                t_list = [t for t in t_list if self._movie_verdict(t, m_title) != api.MATCH_MISMATCH]
-                raw_t_list = [t for t in raw_t_list if self._movie_verdict(t, m_title) != api.MATCH_MISMATCH]
+        from . import api
+
+        def _is_this_item(t):
+            if sel_s is not None and sel_e is not None:
+                return api.match_stream_to_episode(t, sel_s, sel_e, ep_t) != api.MATCH_MISMATCH
+            return not m_title or self._movie_verdict(t, m_title) != api.MATCH_MISMATCH
+
+        # Play picks from every stream found for this movie/episode, not the
+        # rows the list shows: the quality chip is a view. The provider
+        # dropdown and the stream-type chip still apply. Direct plays direct
+        # links only; All and Torrents may fall back to the other type.
+        found = [t for t in (getattr(self, 'torrents', None) or []) if isinstance(t, dict)]
+        found_ids = {id(t) for t in found}
+        found += [t for t in (getattr(self, 'current_t_list', None) or [])
+                  if isinstance(t, dict) and id(t) not in found_ids]
+        item_streams = [t for t in found if _is_this_item(t)]
+        if sel_prov_name != "All Providers":
+            item_streams = [t for t in item_streams if _stream_matches_provider(t, sel_prov_name)]
+        t_list = [t for t in item_streams if play_rank_allows(t, source_idx)]
+        raw_t_list = t_list
 
         user_explicit = getattr(self, '_user_explicitly_selected_stream', False)
         selected = getattr(self, 'selected_torrent', None)
-        if selected and not user_explicit:
-            from . import api
-            if sel_s is not None and sel_e is not None:
-                if api.match_stream_to_episode(selected, sel_s, sel_e, ep_t) == api.MATCH_MISMATCH:
-                    selected = None
-                    self.selected_torrent = None
-            else:
-                m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
-                if m_title and self._movie_verdict(selected, m_title) == api.MATCH_MISMATCH:
-                    selected = None
-                    self.selected_torrent = None
+        if selected and not user_explicit and not _is_this_item(selected):
+            selected = None
+            self.selected_torrent = None
 
-        is_all_providers = (source_idx == 0 and sel_prov_name == "All Providers")
         play_mode = getattr(self, "_play_mode", None)
         rem_before = getattr(self, "remembered_working_stream", None)
         remembered_pick = (
@@ -1588,133 +1590,47 @@ class DetailsStreamsMixin:
             return
         # Play Best Stream follows the ranking rules alone.
         rank_rem = None if play_mode == "rules" else getattr(self, 'remembered_working_stream', None)
-        if user_explicit and getattr(self, 'selected_torrent', None):
+        pref_prov = getattr(self, 'preferred_direct_provider', None)
+
+        def _play_key(t):
+            return play_rank_key(t, source_idx, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rank_rem)
+
+        if user_explicit and selected:
             self.remembered_working_stream = self.selected_torrent
         elif remembered_pick:
             # Continue: the link that last played, not a re-ranked pick.
             self.selected_torrent = remembered_pick
-        elif is_all_providers and not user_explicit:
-            pref_prov = getattr(self, 'preferred_direct_provider', None)
-            rem_st = rank_rem
-            sort_all_fn = lambda t: stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st)
+        else:
+            ready_ok = isinstance(ready_st, dict) and play_rank_allows(ready_st, source_idx)
+            if (getattr(self, '_fetching_streams', False) and not ready_ok
+                    and play_should_wait_for_type(item_streams, source_idx)):
+                # Nothing of the type the chip prefers yet (e.g. only torrents
+                # under Direct, or under All with Prefer Direct Links). Keep
+                # waiting while the search runs; a torrent is only the
+                # fallback once it ends without a direct link.
+                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+                self._auto_play_on_streams_loaded = True
+                if hasattr(self, 'progress_label') and self.progress_label:
+                    self.progress_label.set_text(_("Loading streams to play..."))
+                if self.window:
+                    self.window.show_player_loading(_("Loading streams to play..."), media_title)
+                playback_trace("waiting for streams (auto-play armed)",
+                               f"cards={len(item_streams)} none of the preferred type yet")
+                return
             if t_list:
-                t_list_sorted = sorted(t_list, key=sort_all_fn, reverse=True)
-                self.selected_torrent = t_list_sorted[0]
-            elif raw_t_list:
-                user_q = getattr(self, 'user_selected_quality', 'All')
-                if user_q and user_q != 'All':
-                    raw_matching = [t for t in raw_t_list if _normalize_stream_quality(t) == user_q]
-                    if raw_matching:
-                        raw_sorted = sorted(raw_matching, key=sort_all_fn, reverse=True)
-                        self.selected_torrent = raw_sorted[0]
-                    else:
-                        raw_sorted = sorted(raw_t_list, key=sort_all_fn, reverse=True)
-                        self.selected_torrent = raw_sorted[0]
-                else:
-                    raw_sorted = sorted(raw_t_list, key=sort_all_fn, reverse=True)
-                    self.selected_torrent = raw_sorted[0]
-            elif rem_st:
-                self.selected_torrent = rem_st
+                self.selected_torrent = max(t_list, key=_play_key)
+            elif ready_ok:
+                self.selected_torrent = ready_st
+            elif item_streams and not getattr(self, '_fetching_streams', False):
+                # The search is over and nothing passes the Direct chip.
+                playback_trace("no stream matches the active filter")
+                if self.window:
+                    self.window._return_from_empty_player()
+                    if hasattr(self.window, '_show_toast'):
+                        self.window._show_toast(_("No streams match active filter."))
+                return
             else:
                 self.selected_torrent = None
-        elif not user_explicit and t_list:
-            # Source/provider filtered view: follow the best-ranked stream too,
-            # instead of keeping whatever was auto-picked from an earlier batch.
-            pref_prov = getattr(self, 'preferred_direct_provider', None)
-            rem_st = rank_rem
-            self.selected_torrent = max(
-                t_list,
-                key=lambda t: stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st),
-            )
-        elif selected:
-            sel_ident = _stream_identity(selected)
-            exact_match = next((t for t in t_list if _stream_identity(t) == sel_ident), None) if sel_ident and sel_ident[0] != "object" else None
-            if exact_match:
-                self.selected_torrent = exact_match
-            elif any(_streams_match(selected, t) for t in t_list):
-                self.selected_torrent = next(t for t in t_list if _streams_match(selected, t))
-            else:
-                self.selected_torrent = selected
-        else:
-            working_stream = getattr(self, "remembered_working_stream", None)
-            if working_stream:
-                from . import api
-                if sel_s is not None and sel_e is not None:
-                    if api.match_stream_to_episode(working_stream, sel_s, sel_e, ep_t) == api.MATCH_MISMATCH:
-                        working_stream = None
-                        self.remembered_working_stream = None
-                else:
-                    m_title = getattr(self, "movie_details", {}).get("title") or getattr(self, "movie_stub", {}).get("title") or getattr(self, "movie_stub", {}).get("name")
-                    if m_title and self._movie_verdict(working_stream, m_title) == api.MATCH_MISMATCH:
-                        working_stream = None
-                        self.remembered_working_stream = None
-            if not working_stream:
-                from . import database
-                item_id = (
-                    getattr(self, "movie_details", {}).get("imdb_id")
-                    or getattr(self, "movie_details", {}).get("id")
-                    or self.movie_stub.get("imdb_id")
-                    or self.movie_stub.get("id")
-                )
-                season = getattr(self, "selected_season", None)
-                episode = getattr(self, "selected_episode", None)
-                working_stream = database.get_working_stream(item_id, season, episode)
-                if working_stream:
-                    self.remembered_working_stream = working_stream
-
-            if working_stream and isinstance(working_stream, dict) and any(_streams_match(working_stream, t) for t in t_list):
-                matching_items = [t for t in t_list if _streams_match(working_stream, t)]
-                self.selected_torrent = matching_items[0]
-            elif t_list:
-                active_bg = getattr(self, "active_binge_group", None) or (getattr(self.window, "active_binge_group", None) if self.window else None)
-                if not active_bg and self.movie_stub:
-                    from . import database
-                    m_id = self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
-                    if m_id:
-                        active_bg = database.get_setting(f"active_binge_group_{m_id}", None)
-
-                from . import api
-                bg_matches = [t for t in t_list if api.stream_matches_binge_group(t, active_bg)] if active_bg else []
-                if bg_matches:
-                    self.selected_torrent = bg_matches[0]
-                else:
-                    pref_prov = getattr(self, 'preferred_direct_provider', None)
-                    pref_matches = [t for t in t_list if t.get('is_http') and _stream_matches_provider(t, pref_prov)] if pref_prov else []
-                    if not pref_matches:
-                        gen_prov = getattr(self, 'preferred_provider', None)
-                        if gen_prov:
-                            pref_matches = [t for t in t_list if _stream_matches_provider(t, gen_prov)]
-                    if pref_matches:
-                        self.selected_torrent = pref_matches[0]
-                    else:
-                        self.selected_torrent = t_list[0]
-            elif raw_t_list and source_idx == 0:
-                pref_prov = getattr(self, 'preferred_direct_provider', None)
-                pref_matches = [t for t in raw_t_list if t.get('is_http') and _stream_matches_provider(t, pref_prov)] if pref_prov else []
-                if not pref_matches:
-                    gen_prov = getattr(self, 'preferred_provider', None)
-                    if gen_prov:
-                        pref_matches = [t for t in raw_t_list if _stream_matches_provider(t, gen_prov)]
-                if pref_matches:
-                    self.selected_torrent = pref_matches[0]
-                else:
-                    self.selected_torrent = raw_t_list[0]
-            elif ready_st:
-                self.selected_torrent = ready_st
-            else:
-                if not getattr(self, 'torrents', None):
-                    media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
-                    self._auto_play_on_streams_loaded = True
-                    if hasattr(self, 'progress_label') and self.progress_label:
-                        self.progress_label.set_text("Loading streams to play...")
-                    if self.window:
-                        self.window.show_player_loading("Loading streams to play...", media_title)
-                    playback_trace("waiting for streams (auto-play armed)")
-                    return
-                else:
-                    if self.window and hasattr(self.window, '_show_toast'):
-                        self.window._show_toast("No streams match active filter.")
-                    return
 
         if not getattr(self, 'selected_torrent', None):
             if getattr(self, '_fetching_streams', False):
@@ -1813,67 +1729,17 @@ class DetailsStreamsMixin:
             except (ValueError, TypeError):
                 media_title = f"{media_title} (S{self.selected_season}E{self.selected_episode})"
             
-        is_direct = is_direct_stream(self.selected_torrent)
         if self.selected_torrent.get("is_external") or (self.selected_torrent.get("url") and any(d in str(self.selected_torrent.get("url")).lower() for d in ["vidfast.pro", "vidfast.vc", "vidsrc.", "embed"])):
             if self.window:
                 self.window._show_toast(_("Web page streams cannot be played."))
             return
 
-        all_matching = getattr(self, 'torrents', []) or []
-        if sel_prov_name != "All Providers":
-            all_matching = [t for t in all_matching if _stream_matches_provider(t, sel_prov_name)]
-        if source_idx == 1:
-            all_matching = [t for t in all_matching if is_direct_stream(t)]
-        elif source_idx == 2:
-            all_matching = [t for t in all_matching if is_torrent_stream(t)]
-        elif is_direct:
-            all_matching = [t for t in all_matching if is_direct_stream(t)]
-        else:
-            all_matching = [t for t in all_matching if is_torrent_stream(t)]
-
-        # Direct streams must ONLY fail over to direct streams; torrents to torrents
-        if is_direct:
-            cand_pool = [t for t in (t_list + all_matching) if is_direct_stream(t)]
-        else:
-            cand_pool = [t for t in (t_list + all_matching) if is_torrent_stream(t)]
-
-        pref_prov = getattr(self, 'preferred_direct_provider', None)
-        pref_q = getattr(self, 'user_selected_quality', None)
-
-        active_bg = getattr(self, "active_binge_group", None) or (getattr(self.window, "active_binge_group", None) if self.window else None)
-
-        def _queue_sort_priority(t):
-            t_http = bool(t.get("is_http"))
-            t_q = _normalize_stream_quality(t)
-            from . import api
-            is_yt = 1 if is_youtube_stream(t) else 0
-            same_bg = 1 if (active_bg and api.stream_matches_binge_group(t, active_bg)) else 0
-            same_q = 1 if (pref_q and t_q == pref_q) else 0
-            same_prov = 1 if (t_http and pref_prov and _stream_matches_provider(t, pref_prov)) else 0
-
-            if t_http:
-                if same_bg and same_q:
-                    tier = -2
-                elif same_bg:
-                    tier = -1
-                elif same_prov and same_q:
-                    tier = 0
-                elif same_prov:
-                    tier = 1
-                elif same_q:
-                    tier = 2
-                else:
-                    tier = 3
-                return (is_yt, tier, -int(t.get("ping_status") is True), -float(t.get("size_gb") or 0.0))
-            else:
-                seeds = int(t.get("seeders") or 0)
-                if same_bg:
-                    tier = 2
-                elif seeds > 0:
-                    tier = 4 if same_q else 5
-                else:
-                    tier = 8 if same_q else 9
-                return (is_yt, tier, -seeds, -float(t.get("size_gb") or 0.0))
+        # Fail over in the same order Play picks in: under the selected chip
+        # (Direct: direct links only; All: direct links, then torrents;
+        # Torrents: torrents, then direct links), then the Preferences order
+        # of audio language and resolution. t_list already holds only this
+        # item's streams that the chip and provider dropdown allow.
+        cand_pool = list(t_list)
 
         sel_ident = _stream_identity(self.selected_torrent)
         candidates = []
@@ -1896,8 +1762,7 @@ class DetailsStreamsMixin:
                     continue
             candidates.append(t)
 
-        if is_direct or pref_prov or pref_q:
-            candidates.sort(key=_queue_sort_priority)
+        candidates.sort(key=_play_key, reverse=True)
 
         queue = [self.selected_torrent] + candidates
         init_idx = 0
@@ -1931,7 +1796,8 @@ class DetailsStreamsMixin:
                 episode=getattr(self, "selected_episode", None),
                 imdb_id=imdb_id,
                 media_type=req_media_type,
-                stream_subtitles=stream_subs
+                stream_subtitles=stream_subs,
+                source_idx=source_idx,
             )
         else:
             torrent = self.selected_torrent

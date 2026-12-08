@@ -421,8 +421,18 @@ class PlaybackMixin:
     def _stream_queue_priority(self, t):
         """Sort key for streams joining the queue: the user's quality order
         (Preferences) first, then Provider Priority, then the provider played
-        before (or the torrent release group), then size / seeders."""
+        before (or the torrent release group), then size / seeders.
+        A queue started from a details page follows that page's stream-type
+        chip and the Preferences order Play picks in (play_rank_key)."""
         from . import api
+        source_idx = getattr(self, "stream_queue_source_idx", None)
+        if isinstance(source_idx, int):
+            from .window_common import play_rank_key
+            return tuple(-v for v in play_rank_key(
+                t, source_idx,
+                sel_s=getattr(self, "selected_season", None),
+                sel_e=getattr(self, "selected_episode", None),
+                pref_prov=getattr(self, "preferred_direct_provider", None)))
         from .window_common import stream_quality_rank, stream_provider_rank
         from .media_languages import stream_language_score
         q_rank = stream_quality_rank(t)
@@ -458,10 +468,20 @@ class PlaybackMixin:
     def _extend_stream_queue(self, new_streams, resume=True):
         if getattr(self, "stream_queue", None) is None or not isinstance(new_streams, (list, tuple)):
             return
-        # Do not pollute direct stream queues with torrents or vice versa!
+        from . import api
+        new_streams = api.drop_torrent_streams(list(new_streams))
+        source_idx = getattr(self, "stream_queue_source_idx", None)
+        if not isinstance(source_idx, int):
+            source_idx = None
         queue_is_direct = any(is_direct_stream(s) for s in self.stream_queue)
         queue_is_torrent = any(is_torrent_stream(s) for s in self.stream_queue)
-        if queue_is_direct and not queue_is_torrent:
+        if source_idx is not None:
+            # The details page's chip: Direct takes direct links only; All
+            # and Torrents take both, ordered by _stream_queue_priority.
+            from .window_common import play_rank_allows
+            new_streams = [s for s in new_streams if play_rank_allows(s, source_idx)]
+        # Without a chip, do not pollute direct stream queues with torrents or vice versa!
+        elif queue_is_direct and not queue_is_torrent:
             new_streams = [s for s in new_streams if is_direct_stream(s)]
         elif queue_is_torrent and not queue_is_direct:
             new_streams = [s for s in new_streams if is_torrent_stream(s)]
@@ -494,8 +514,11 @@ class PlaybackMixin:
         if not to_add:
             return
 
-        to_add.sort(key=self._stream_queue_priority)
-        self.stream_queue.extend(to_add)
+        # Merge into the streams not tried yet instead of appending: a better
+        # link (first-choice language and resolution) found late must not
+        # wait behind worse ones. The stream at the current index stays put.
+        start = min(len(self.stream_queue), self.stream_queue_index + 1)
+        self.stream_queue[start:] = sorted(self.stream_queue[start:] + to_add, key=self._stream_queue_priority)
 
         if getattr(self, "_current_playing_item", None) and isinstance(self._current_playing_item, dict):
             self._current_playing_item["stream_queue"] = list(self.stream_queue)
@@ -1333,8 +1356,20 @@ class PlaybackMixin:
         self._start_from_beginning = None
         return True
 
-    def play_stream_with_failover(self, queue, initial_index=0, title="", previous_page=None, season=None, episode=None, imdb_id=None, media_type=None, stream_subtitles=None):
+    def play_stream_with_failover(self, queue, initial_index=0, title="", previous_page=None, season=None, episode=None, imdb_id=None, media_type=None, stream_subtitles=None, source_idx=None):
         playback_trace_step("play_stream_with_failover", str(title or "")[:80], begin_source="play_stream_with_failover")
+        from . import api
+        if api.torrents_disabled():
+            # Preferences > Disable Torrents: a saved or resumed queue may
+            # still hold torrents/magnets; never start one.
+            current = queue[initial_index] if queue and 0 <= int(initial_index or 0) < len(queue) else None
+            queue = [s for s in (queue or []) if not (isinstance(s, dict) and is_torrent_stream(s))]
+            initial_index = queue.index(current) if current in queue else 0
+            if not queue:
+                playback_trace("torrents disabled: nothing to play")
+                self._show_toast(_("Torrents are disabled in Preferences."))
+                self._return_from_empty_player()
+                return
         self._cancel_all_background_fetching(cancel_streams=False)
         # Mark playback as loading immediately. This prevents the idle-state
         # observer from briefly restoring the player’s Open screen while the
@@ -1351,6 +1386,10 @@ class PlaybackMixin:
         self.stream_queue = list(queue)
         self.stream_queue_index = max(0, min(int(initial_index or 0), len(self.stream_queue) - 1)) if self.stream_queue else 0
         self.stream_queue_title = title
+        # The details page's stream-type chip (0 All, 1 Direct, 2 Torrents)
+        # for streams that join the queue later; None keeps the old rule of
+        # extending a queue with streams of its own type only.
+        self.stream_queue_source_idx = source_idx if isinstance(source_idx, int) else None
 
         curr_page = self.main_stack.get_visible_child_name() if hasattr(self, "main_stack") else None
         if not previous_page:
@@ -1375,8 +1414,18 @@ class PlaybackMixin:
 
         # Merge stream-level subtitles from the current queue entry
         current_stream = self.stream_queue[self.stream_queue_index] if self.stream_queue and self.stream_queue_index < len(self.stream_queue) else {}
-        # Strict stream isolation: direct streams must NEVER fail over to torrents, and torrents must NEVER fail over to direct streams.
-        if current_stream and isinstance(current_stream, dict):
+        # Stream isolation. A queue from the details page follows its
+        # stream-type chip: Direct keeps direct links only; All (direct links,
+        # then torrents) and Torrents (torrents, then direct links) keep both,
+        # already in that order. Without a chip, direct streams never fail
+        # over to torrents and torrents never fail over to direct streams.
+        if isinstance(source_idx, int) and current_stream and isinstance(current_stream, dict):
+            from .window_common import play_rank_allows
+            kept = [s for s in self.stream_queue if play_rank_allows(s, source_idx)]
+            if current_stream in kept:
+                self.stream_queue = kept
+                self.stream_queue_index = kept.index(current_stream)
+        elif current_stream and isinstance(current_stream, dict):
             if is_direct_stream(current_stream):
                 self.stream_queue = [s for s in self.stream_queue if is_direct_stream(s)]
             elif is_torrent_stream(current_stream):

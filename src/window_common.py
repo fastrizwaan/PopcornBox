@@ -574,7 +574,8 @@ def stream_provider_rank(stream):
 
 def stream_type_rank(stream):
     """0 when the stream is of the user's default stream type (the Direct /
-    Torrents choice on the details page), 1 otherwise."""
+    Torrents chip on the details page; under All, direct links when Prefer
+    Direct Links is on), 1 otherwise."""
     from . import database
     try:
         source_idx = int(database.get_setting("default_source_idx", 0) or 0)
@@ -584,6 +585,11 @@ def stream_type_rank(stream):
         return 0 if is_direct_stream(stream) or stream.get("is_http") else 1
     if source_idx == 2:
         return 0 if is_torrent_stream(stream) else 1
+    # All: direct links before torrents when Preferences > Prefer Direct
+    # Links is on, as Play ranks them (play_rank_key).
+    from . import app_prefs
+    if app_prefs.get("stream_prefer_direct"):
+        return 0 if is_direct_stream(stream) or stream.get("is_http") else 1
     return 0
 
 
@@ -650,6 +656,41 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     # still applies; torrents are only reached once direct links run out.
     direct_first = 1 if (is_http and not is_yt and app_prefs.get("stream_prefer_direct")) else 0
     return (direct_first, pinned, lang_first, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, lang_score, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
+
+
+def play_rank_allows(stream, source_idx):
+    """Whether Play may use the stream under the selected stream-type chip:
+    Direct (1) plays direct streams only; All (0) and Torrents (2) play any.
+    With Preferences > Disable Torrents on, no torrent is ever played."""
+    from . import api
+    if api.torrents_disabled() and is_torrent_stream(stream):
+        return False
+    return source_idx != 1 or is_direct_stream(stream)
+
+
+def play_rank_key(stream, source_idx=0, **kwargs):
+    """Sort key (higher is better) for the stream Play picks and the order it
+    fails over in. The selected chip comes first: Torrents (2) prefers
+    torrents and falls back to direct links. Then the Preferences order of
+    stream_sort_key_all: direct before torrents (Prefer Direct Links), audio
+    language order, then Quality Priority. The quality chip and the list's
+    sort are views only; they do not change what Play picks."""
+    prefers_type = 1 if (source_idx == 2 and is_torrent_stream(stream)) else 0
+    return (prefers_type, *stream_sort_key_all(stream, **kwargs))
+
+
+def play_should_wait_for_type(streams, source_idx):
+    """True while the streams found so far hold none of the type the chip
+    prefers, so Play keeps waiting for the search instead of settling for a
+    fallback: a direct link under Direct, or All with Prefer Direct Links on;
+    a torrent under Torrents."""
+    from . import api, app_prefs
+    streams = [s for s in streams or [] if isinstance(s, dict) and not is_youtube_stream(s)]
+    if source_idx == 2 and not api.torrents_disabled():
+        return not any(is_torrent_stream(s) for s in streams)
+    if source_idx == 1 or app_prefs.get("stream_prefer_direct"):
+        return not any(is_direct_stream(s) for s in streams)
+    return not streams
 
 
 def _stream_addon_rank(stream):

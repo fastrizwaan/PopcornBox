@@ -5212,7 +5212,51 @@ _CATALOG_FIRST_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=4, t
 CATALOG_FIRST_HEAD_START = 4.0
 
 
+def torrents_disabled():
+    """Preferences > Disable Torrents: no torrent/magnet stream is searched,
+    listed or played."""
+    try:
+        from . import app_prefs
+        return bool(app_prefs.get("streams_disable_torrents"))
+    except Exception:
+        return False
+
+
+def drop_torrent_streams(streams):
+    """The streams without torrents/magnets while torrents are disabled."""
+    if not torrents_disabled() or not isinstance(streams, list):
+        return streams
+    return [s for s in streams if not (isinstance(s, dict) and is_torrent_stream(s))]
+
+
 def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None):
+    """Collect streams for one title (see _get_torrents_streamed_all).
+
+    With Preferences > Disable Torrents on, the search runs in its direct-only
+    mode, so torrent addons and torrent scrapers are never asked, and any
+    torrent/magnet card a direct source returns is dropped."""
+    if torrents_disabled():
+        if source_scope == "torrent":
+            if callback:
+                callback([], is_cached=False, is_complete=True)
+            return []
+        source_scope = "direct"
+        if callback:
+            deliver = callback
+
+            def callback(streams, *args, **kwargs):
+                return deliver(drop_torrent_streams(streams), *args, **kwargs)
+    result = _get_torrents_streamed_all(
+        imdb_id, media_type, season, episode, callback=callback, title=title,
+        abort_event=abort_event, ep_title=ep_title, force_refresh=force_refresh,
+        provider_scope=provider_scope, source_scope=source_scope,
+        known_tmdb_id=known_tmdb_id, expected_year=expected_year,
+        catalog_title=catalog_title, custom_plugin_route_id=custom_plugin_route_id,
+        catalog_plugin_id=catalog_plugin_id)
+    return drop_torrent_streams(result)
+
+
+def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None):
     """Collect streams for one title from every enabled source.
 
     catalog_plugin_id names the custom plugin whose catalog card was opened
@@ -5865,6 +5909,19 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
         if custom_plugins.is_custom_plugins_enabled() and source_scope != "torrent"
         else []
     )
+    if torrents_disabled():
+        # Preferences > Disable Torrents: do not even ask torrent plugins
+        # (e.g. Torrentio, YTS); magnets from any other plugin are dropped
+        # in get_torrents_streamed.
+        enabled_custom_scrapers = [
+            s for s in enabled_custom_scrapers
+            if not plugins.is_torrent_capable_scraper({
+                "raw_id": getattr(s, "id", ""),
+                "name": getattr(s, "name", ""),
+                "description": getattr(s, "description", ""),
+                "formats": getattr(s, "formats", None) or [],
+            })
+        ]
     if provider_scope:
         enabled_custom_scrapers = [
             s for s in enabled_custom_scrapers
