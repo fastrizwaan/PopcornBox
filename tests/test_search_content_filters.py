@@ -31,6 +31,7 @@ class _Filters:
                          return_value=hide_adult or hide_restricted or kids),
             patch.object(cf.database, "hydrate_items_from_metadata", return_value=None),
             patch.object(cf.database, "get_cached_metadata", return_value=None),
+            patch.object(cf, "_on_ui_thread", return_value=False),
         ]
 
     def __enter__(self):
@@ -96,14 +97,14 @@ class SearchPrefilterTests(unittest.TestCase):
         fast.assert_not_called()
         full.assert_called_once()
 
-    def test_browse_rows_keep_the_old_rule(self):
+    def test_browse_rows_look_up_unrated_items(self):
         items = [_tmdb(3, "Scored"), _tmdb(4, "Unscored", rating=None)]
         with _Filters(kids=True), \
                 patch.object(tmdb_helper, "fetch_tmdb_certification", return_value=None) as fetch:
             out = cf.prefilter_kids_safe_items(list(items))
-        # The scored item is not looked up; a failed lookup is kept, as before.
+        # A vote score is not an age rating; a failed lookup in a row is kept.
         self.assertEqual([it["title"] for it in out], ["Scored", "Unscored"])
-        self.assertEqual([c.args[0] for c in fetch.call_args_list], [4, 4])
+        self.assertEqual(sorted(c.args[0] for c in fetch.call_args_list), [3, 3, 4, 4])
 
     def test_hide_adult_looks_up_search_results(self):
         # Blonde (2022) is NC-17; TMDb's search answer carries no rating.
@@ -122,9 +123,23 @@ class SearchPrefilterTests(unittest.TestCase):
         # R is not explicit; a failed lookup is kept, as Hide 18+ did before.
         self.assertEqual([it["title"] for it in out], ["Deadpool", "Unknown"])
 
-    def test_hide_adult_browse_rows_make_no_lookups(self):
-        items = [_tmdb(5, "Film"), _tmdb(6, "Adult Film", adult=True)]
+    def test_hide_adult_browse_rows_drop_unrated_movies(self):
+        # Another Gay Movie: US NR. Scandalous Sex: TMDb lists no rating.
+        answers = {5: {"certification": "PG-13"}, 6: {"certification": "NR"},
+                   7: {"certification": "NR"}}
+        items = [_tmdb(5, "Film"), _tmdb(6, "Another Gay Movie"), _tmdb(7, "Scandalous Sex"),
+                 _tmdb(8, "Adult Film", adult=True)]
         with _Filters(kids=False, hide_adult=True), \
+                patch.object(tmdb_helper, "fetch_tmdb_certification",
+                             side_effect=lambda tid, **k: answers[int(tid)]) as fetch:
+            out = cf.prefilter_kids_safe_items(list(items))
+        self.assertEqual([it["title"] for it in out], ["Film"])
+        self.assertEqual(fetch.call_count, 3)
+
+    def test_no_lookups_on_the_ui_thread(self):
+        items = [_tmdb(5, "Film")]
+        with _Filters(kids=False, hide_adult=True), \
+                patch.object(cf, "_on_ui_thread", return_value=True), \
                 patch.object(tmdb_helper, "fetch_tmdb_certification") as fetch:
             out = cf.prefilter_kids_safe_items(list(items))
         self.assertEqual([it["title"] for it in out], ["Film"])
@@ -287,6 +302,21 @@ class KidsRatingRuleTests(unittest.TestCase):
                 self.assertTrue(cf.is_content_filtered(dict(item, certification=cert), check_cache=False), cert)
             for cert in milder:
                 self.assertFalse(cf.is_adult_item(dict(item, certification=cert), check_cache=False), cert)
+
+    def test_tmdb_title_with_no_rating_is_unrated(self):
+        # Scandalous Sex (2004): TMDb lists only a blank US release.
+        details = {"release_dates": {"results": [
+            {"iso_3166_1": "US", "release_dates": [{"certification": ""}]}]}}
+        self.assertEqual(tmdb_helper.extract_tmdb_certification(details, "movie"), "NR")
+        # Ratings that were not fetched are still unknown, not unrated.
+        self.assertEqual(tmdb_helper.extract_tmdb_certification({}, "movie"), "")
+        item = {"type": "movie", "title": "Scandalous Sex", "genres": ["Drama", "Romance"],
+                "certification": "NR"}
+        with _Filters(kids=False, hide_adult=True):
+            self.assertTrue(cf.is_adult_item(item, check_cache=False))
+            # Unrated documentaries and concerts stay.
+            self.assertFalse(cf.is_adult_item(dict(item, title="K2", genres=["Documentary"]),
+                                              check_cache=False))
 
     def test_discover_params(self):
         self.assertEqual(tmdb_helper.kids_discover_params("movie"),
