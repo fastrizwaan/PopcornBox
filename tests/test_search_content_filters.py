@@ -206,6 +206,22 @@ class KidsRatingRuleTests(unittest.TestCase):
         self.assertTrue(self._mature({"type": "movie", "certification": "U/A 16+",
                                       "certification_country": "IN", "genres": ["Drama"]}))
 
+    def test_hong_kong_categories(self):
+        # Crazy Love (1993): Hong Kong Category III is its only rating.
+        details = _release_dates(HK="III")
+        cert = tmdb_helper.extract_tmdb_certification(details, "movie")
+        item = {"type": "movie", "title": "Crazy Love", "certification": cert,
+                "certification_country": details["certification_country"], "genres": ["Romance"]}
+        self.assertEqual((cert, item["certification_country"]), ("III", "HK"))
+        self.assertTrue(self._mature(item))
+        with _Filters(kids=False, hide_adult=True):
+            self.assertTrue(cf.is_adult_item(item, check_cache=False))
+        self.assertTrue(self._mature(dict(item, certification="IIB")))
+        self.assertFalse(self._mature(dict(item, certification="IIA")))
+        # A Category III elsewhere does not override a US or regional rating.
+        details = _release_dates(US="R", HK="III", IN="A")
+        self.assertEqual(tmdb_helper.extract_tmdb_certification(details, "movie"), "A")
+
     def test_discover_params(self):
         self.assertEqual(tmdb_helper.kids_discover_params("movie"),
                          {"certification_country": "IN", "certification": "U|UA|U/A 7+|U/A 13+"})
