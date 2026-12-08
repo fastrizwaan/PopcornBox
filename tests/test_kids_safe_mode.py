@@ -4,7 +4,7 @@ import sys
 import tempfile
 import subprocess
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 sys.modules.setdefault("mpv", MagicMock())
 
@@ -130,7 +130,9 @@ class TestKidsSafeMode(unittest.TestCase):
         self.assertFalse(api.is_adult_item(pg13_item, check_cache=False))
 
     def test_extract_tmdb_certification(self):
-        # Movie release dates structure where US is PG-13 but worldwide has mature rating (e.g. Argentina +16)
+        # Kids mode judges a movie by the user's region, else the US, not by
+        # the strictest rating anywhere: US PG-13 stays PG-13 even though
+        # Argentina (+16) and the UK (15) rate it older.
         batman_tmdb = {
             "release_dates": {
                 "results": [
@@ -140,8 +142,10 @@ class TestKidsSafeMode(unittest.TestCase):
                 ]
             }
         }
-        cert = tmdb_helper.extract_tmdb_certification(batman_tmdb, c_type="movie")
-        self.assertTrue(api.is_mature_certification(cert), f"Expected worldwide mature cert, got '{cert}'")
+        with patch.object(tmdb_helper, "get_user_country_code", return_value="US"):
+            cert = tmdb_helper.extract_tmdb_certification(batman_tmdb, c_type="movie")
+        self.assertEqual(cert, "PG-13")
+        self.assertEqual(batman_tmdb["certification_country"], "US")
 
         # Movie release dates structure
         movie_tmdb = {
@@ -163,7 +167,8 @@ class TestKidsSafeMode(unittest.TestCase):
                 ]
             }
         }
-        self.assertEqual(tmdb_helper.extract_tmdb_certification(tv_tmdb, c_type="tv"), "15")
+        # TV is judged by US ratings.
+        self.assertEqual(tmdb_helper.extract_tmdb_certification(tv_tmdb, c_type="tv"), "TV-MA")
 
         # Family / Safe TV content rating
         family_tv = {

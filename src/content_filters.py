@@ -281,6 +281,10 @@ def is_mature_certification(cert):
     return False
 
 
+# Countries where a bare "A" rating means all ages ("Apto").
+_ALL_AGES_A_COUNTRIES = frozenset(("MO", "ES", "MX", "CO", "AR", "CL", "PT", "IT"))
+
+
 def is_mature_item(item, check_cache=True):
     """
     Returns True if item is mature/erotic/adult and should be blocked under Kids Safe Mode (<16).
@@ -294,12 +298,28 @@ def is_mature_item(item, check_cache=True):
 
     # 2. Check certification / content rating
     cert = item_age_certification(item)
+
+    # A rating from a country in the Kids table is judged by that table, the
+    # same one TMDb's Kids-mode list filter uses (so "A" is adults-only in
+    # India but all ages in Spain).
+    cert_country = str(item.get("certification_country") or "").strip().upper()
+    if cert and cert_country:
+        from . import tmdb_helper
+        kind = "tv" if str(item.get("type") or "").lower() in ("series", "tv", "anime") else "movie"
+        allowed = tmdb_helper.kids_allowed_certifications(cert_country, kind)
+        if allowed is not None:
+            if cert not in allowed:
+                return True
+            cert = ""  # an allowed rating; genres below still apply
+        elif cert == "A" and cert_country in _ALL_AGES_A_COUNTRIES:
+            cert = ""
+
     if is_mature_certification(cert):
         return True
 
     # If certification is "A" (CBFC A in India = 18+), only classify as mature if
     # origin is Indian and it is NOT an animated/family/kids title.
-    if cert in ("A", "CBFC A", "CBFC: A"):
+    if cert in ("A", "CBFC A", "CBFC: A") and not cert_country:
         genres = item.get("genres") or item.get("genre") or []
         if isinstance(genres, str):
             genre_list = [g.strip().lower() for g in genres.split(",")]
@@ -315,8 +335,10 @@ def is_mature_item(item, check_cache=True):
             if is_indian:
                 return True
 
+    # Other countries' ratings only count when they mark adult content.
+    from .tmdb_helper import EXPLICIT_ADULT_CERTIFICATIONS
     for ac in (item.get("all_certifications") or []):
-        if is_mature_certification(ac):
+        if str(ac).strip().upper() in EXPLICIT_ADULT_CERTIFICATIONS:
             return True
 
     # 3. Check mature genres
@@ -449,6 +471,8 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
                     it["certification"] = res["certification"]
                 if res.get("all_certifications"):
                     it["all_certifications"] = list(res["all_certifications"])
+                if res.get("certification_country"):
+                    it["certification_country"] = res["certification_country"]
                 if res.get("adult"):
                     it["adult"] = True
                 if res.get("genres") and not it.get("genres"):

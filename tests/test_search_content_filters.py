@@ -141,5 +141,88 @@ class TmdbCertificationLookupTests(unittest.TestCase):
             self.assertIsNone(tmdb_helper.fetch_tmdb_certification(1, "series"))
 
 
+
+def _release_dates(**by_country):
+    return {"release_dates": {"results": [
+        {"iso_3166_1": iso, "release_dates": [{"certification": c}]} for iso, c in by_country.items()]}}
+
+
+class KidsRatingRuleTests(unittest.TestCase):
+    """Kids mode judges a title by one country's rating, the same table the
+    TMDb list filter uses, not by the strictest rating anywhere."""
+
+    def setUp(self):
+        p = patch.object(tmdb_helper, "get_user_country_code", return_value="IN")
+        p.start()
+        self.addCleanup(p.stop)
+
+    def _mature(self, item):
+        with _Filters(kids=True):
+            return cf.is_mature_item(item, check_cache=False)
+
+    def test_region_rating_wins_over_stricter_foreign_ratings(self):
+        details = _release_dates(US="PG-13", IN="U/A 13+", AU="M", DE="12", SG="15+")
+        cert = tmdb_helper.extract_tmdb_certification(details, "movie")
+        self.assertEqual((cert, details["certification_country"]), ("U/A 13+", "IN"))
+        item = {"type": "movie", "certification": cert, "certification_country": "IN",
+                "all_certifications": details["all_certifications"], "genres": ["Science Fiction"]}
+        self.assertFalse(self._mature(item))
+
+    def test_falls_back_to_us_when_region_has_no_rating(self):
+        details = _release_dates(US="R", SG="M18")
+        cert = tmdb_helper.extract_tmdb_certification(details, "movie")
+        self.assertEqual((cert, details["certification_country"]), ("R", "US"))
+
+    def test_tv_uses_us_ratings(self):
+        details = {"content_ratings": {"results": [
+            {"iso_3166_1": "IN", "rating": "U/A 16+"}, {"iso_3166_1": "US", "rating": "TV-PG"}]}}
+        cert = tmdb_helper.extract_tmdb_certification(details, "tv")
+        self.assertEqual((cert, details["certification_country"]), ("TV-PG", "US"))
+
+    def test_explicit_adult_rating_anywhere_still_counts(self):
+        details = _release_dates(US="R", FR="X")
+        self.assertEqual(tmdb_helper.extract_tmdb_certification(details, "movie"), "X")
+        self.assertTrue(self._mature({"type": "movie", "certification": "PG", "certification_country": "US",
+                                      "all_certifications": ["PG", "XXX"]}))
+        # R18 is an ordinary R film in New Zealand.
+        details = _release_dates(US="PG-13", NZ="R18")
+        self.assertEqual(tmdb_helper.extract_tmdb_certification(details, "movie"), "PG-13")
+
+    def test_a_depends_on_its_country(self):
+        self.assertTrue(self._mature({"type": "movie", "certification": "A", "certification_country": "IN",
+                                      "genres": ["Action"]}))
+        self.assertFalse(self._mature({"type": "movie", "certification": "A", "certification_country": "ES",
+                                       "genres": ["Action"]}))
+
+    def test_list_filter_and_title_check_agree(self):
+        for (iso, kind), allowed in tmdb_helper.KIDS_ALLOWED_CERTIFICATIONS.items():
+            item_type = "series" if kind == "tv" else "movie"
+            for cert in allowed:
+                self.assertFalse(self._mature({"type": item_type, "certification": cert,
+                                               "certification_country": iso, "genres": ["Drama"]}),
+                                 (iso, kind, cert))
+        self.assertTrue(self._mature({"type": "series", "certification": "TV-MA",
+                                      "certification_country": "US", "genres": ["Drama"]}))
+        self.assertTrue(self._mature({"type": "movie", "certification": "U/A 16+",
+                                      "certification_country": "IN", "genres": ["Drama"]}))
+
+    def test_discover_params(self):
+        self.assertEqual(tmdb_helper.kids_discover_params("movie"),
+                         {"certification_country": "IN", "certification": "U|UA|U/A 7+|U/A 13+"})
+        self.assertEqual(tmdb_helper.kids_discover_params("series"),
+                         {"certification_country": "US", "certification": "TV-Y|TV-Y7|TV-G|TV-PG|TV-14"})
+        with patch.object(tmdb_helper, "get_user_country_code", return_value="BR"):
+            self.assertEqual(tmdb_helper.kids_discover_params("movie")["certification_country"], "US")
+
+    def test_kids_trending_asks_discover_with_the_rating_filter(self):
+        with patch.object(tmdb_helper, "get_tmdb_api_key", return_value="k"), \
+                patch.object(tmdb_helper.database, "is_kids_safe_mode", return_value=True), \
+                patch.object(tmdb_helper, "_get_cached_request", return_value={"results": []}) as req:
+            tmdb_helper.fetch_default_tmdb_catalog_page("trending", media_type="movie")
+        url = req.call_args.args[0]
+        self.assertIn("/3/discover/movie?", url)
+        self.assertIn("certification_country=IN", url)
+
+
 if __name__ == "__main__":
     unittest.main()
