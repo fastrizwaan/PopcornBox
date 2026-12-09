@@ -248,6 +248,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         back_btn.set_tooltip_text("Back")
         back_btn.add_css_class("flat")
         def on_back_clicked(btn):
+            if self.close_streams_panel_if_open():
+                return
             on_back()
         back_btn.connect("clicked", on_back_clicked)
         self.header_bar.pack_start(back_btn)
@@ -1751,6 +1753,21 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.stream_expand_btn.set_icon_name("pan-up-symbolic" if expanded else "pan-down-symbolic")
         on_streams = self.sidebar_stack.get_visible_child_name() == "streams"
         self.sidebar_box.set_valign(Gtk.Align.START if (on_streams and not expanded) else Gtk.Align.FILL)
+
+    def close_streams_panel_if_open(self):
+        """Back from an episode's / collection item's streams to the list.
+
+        Returns True when the streams panel of a multi-item title was open
+        and has been closed, so a Back press goes no further.
+        """
+        if getattr(self, "_destroyed", False) or not hasattr(self, "sidebar_stack"):
+            return False
+        if self.sidebar_stack.get_visible_child_name() != "streams":
+            return False
+        if not self.stream_back_btn.get_visible():
+            return False
+        self._close_streams_panel()
+        return True
 
     def _close_streams_panel(self):
         """Back to the episode list; the hero shows the series again."""

@@ -275,8 +275,13 @@ class NavigationMixin:
                 self.nav_stack.pop(0)
 
     def _go_back(self, *args):
-        self._cancel_all_background_fetching()
         current_page = self.main_stack.get_visible_child_name() if hasattr(self, "main_stack") else None
+        if current_page == "details" and hasattr(self, "details_box"):
+            page = self.details_box.get_first_child()
+            if page is not None and hasattr(page, "close_streams_panel_if_open") \
+                    and page.close_streams_panel_if_open():
+                return
+        self._cancel_all_background_fetching()
         if current_page == "player":
             self._close_player(remove_torrent=True)
             return
