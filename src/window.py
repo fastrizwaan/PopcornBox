@@ -911,9 +911,53 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         self.app.set_accels_for_action("app.shortcuts", [])
         self.app.set_accels_for_action("win.go-back", ["<Alt>Left", "Back"])
 
+        # Ctrl+F: search. Ctrl+L: switch between Kids mode and showing
+        # everything (18+). In the player both keep their mpv meaning.
+        self._create_action("find", self._on_find_shortcut)
+        self._create_action("toggle-kids-adult", self._on_toggle_kids_adult_shortcut)
+        self.app.set_accels_for_action("win.find", ["<primary>f"])
+        self.app.set_accels_for_action("win.toggle-kids-adult", ["<primary>l"])
+
         self._create_action("play-pause", self._on_play_pause_clicked)
         self._create_action("previous", self._on_previous_clicked)
         self._create_action("next", self._on_next_clicked)
+
+    def _on_player_page(self):
+        stack = getattr(self, "main_stack", None)
+        return stack is not None and stack.get_visible_child_name() == "player"
+
+    def _on_find_shortcut(self, *args):
+        """Ctrl+F: open search, or focus its entry when it is already open."""
+        if self._on_player_page():
+            return
+        button = getattr(self, "search_btn", None)
+        entry = getattr(self, "discover_search_entry", None)
+        if button is not None and button.get_active() and entry is not None:
+            entry.grab_focus()
+            entry.select_region(0, -1)
+            return
+        self._open_search()
+
+    def _on_toggle_kids_adult_shortcut(self, *args):
+        """Ctrl+L: Kids mode on (18+ and R-rated hidden too), or every
+        content filter off. The player keeps Ctrl+L for its A-B loop."""
+        if self._on_player_page():
+            try:
+                self.mpv.command_async("keypress", "Ctrl+l")
+            except Exception:
+                pass
+            return
+        if settings.get_boolean("kids-safe-mode"):
+            # Turning 18+ on also turns Kids mode and the R filter off.
+            settings.set_boolean("hide-adult-content", False)
+            settings.set_boolean("kids-safe-mode", False)
+            settings.set_boolean("hide-restricted-content", False)
+            self._show_toast(_("All content shown, including 18+"), timeout=3, force_dismiss=True)
+        else:
+            settings.set_boolean("hide-adult-content", True)
+            settings.set_boolean("hide-restricted-content", True)
+            settings.set_boolean("kids-safe-mode", True)
+            self._show_toast(_("Kids mode on"), timeout=3, force_dismiss=True)
 
     def _present_shortcuts(self, *args):
         builder = Gtk.Builder.new_from_resource(
