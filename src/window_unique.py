@@ -441,6 +441,9 @@ class UniqueViewMixin:
             types_to_search = (
                 [filter_type] if filter_type not in ("all", None, "movie_series")
                 else ["movie", "series"] + (["anime"] if getattr(self, "anime_supported", False) else [])
+                # CNCVerse types every catalog "other" (films and series alike);
+                # without it a search never asks those catalogs.
+                + ["other"]
             )
             for mt in types_to_search:
                 # Query each catalog independently, like SearchRepository does in
