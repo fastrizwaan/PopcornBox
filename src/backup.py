@@ -25,7 +25,12 @@ BACKUP_FORMAT_VERSION = 3
 def _custom_plugins_candidate_dir():
     from . import database
     base = getattr(database, "BASE_DIR", None) or (Path.home() / ".local/share/popcorn-box")
-    return Path(base) / "custom_plugins"
+    candidate = Path(base) / "custom_plugins"
+    if database._is_testing() and database._under_user_data(candidate):
+        # Restores write plugin files here: never the user's real ones.
+        from . import custom_plugins
+        return custom_plugins.get_custom_plugins_dir()
+    return candidate
 
 
 def _can_access_custom_plugins_dir():
