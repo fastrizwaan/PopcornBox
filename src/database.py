@@ -9,6 +9,7 @@ import logging
 import re
 import unicodedata
 import atexit
+import contextlib
 import copy
 from pathlib import Path
 
@@ -36,6 +37,11 @@ _json_cache_valid = False
 # Persistent SQLite connection (reused across all cache calls)
 _cache_conn = None
 _cache_db_initialized = False
+# The main thread's own read-only connection, paired with the shared
+# connection it was opened beside: (shared, reader).
+_main_reader = None
+# The shared connection and the file it opened: (connection, path).
+_cache_conn_path = None
 _test_cache_dir = None
 _stream_cache_clear_pending = 0
 _stream_cache_clear_pending_lock = threading.Lock()
@@ -2678,7 +2684,7 @@ def toggle_plugin_scraper(scraper_id, enabled):
 
 def _get_cache_db():
     """Return persistent SQLite connection, initializing schema once."""
-    global _cache_conn, _cache_db_initialized, _test_cache_dir
+    global _cache_conn, _cache_db_initialized, _test_cache_dir, _cache_conn_path
     if _cache_conn is not None and _cache_db_initialized:
         return _cache_conn
     with _cache_db_lock:
@@ -2695,6 +2701,7 @@ def _get_cache_db():
             print(f"[SECURITY] Redirected unittest cache database away from {db_path}")
             db_path = _test_cache_dir / "cache.db"
         _cache_conn = sqlite3.connect(str(db_path), check_same_thread=False)
+        _cache_conn_path = (_cache_conn, str(db_path))
         _cache_conn.execute("PRAGMA journal_mode=WAL;")
         # Titles whose TMDB original_language contradicts their spoken
         # languages (see tmdb_helper.tmdb_original_language), keyed
@@ -3116,6 +3123,7 @@ def close_cache_db():
     """Cleanly close persistent SQLite cache database connection."""
     global _cache_conn, _cache_db_initialized
     with _cache_db_lock:
+        _close_main_reader()
         if _cache_conn is not None:
             try:
                 _cache_conn.close()
@@ -3123,6 +3131,58 @@ def close_cache_db():
                 pass
             _cache_conn = None
             _cache_db_initialized = False
+
+
+
+
+def _close_main_reader():
+    global _main_reader
+    if _main_reader is not None:
+        try:
+            _main_reader[1].close()
+        except Exception:
+            pass
+        _main_reader = None
+
+
+def _main_thread_reader():
+    """The main thread's read-only connection to the cache database, or
+    None when it cannot have one (an in-memory database)."""
+    global _main_reader
+    shared = _get_cache_db()
+    if _main_reader is not None and _main_reader[0] is shared:
+        return _main_reader[1]
+    # Opened without the lock: asking the shared connection for its path
+    # would wait for the workers just like any other query.
+    if _cache_conn_path is None or _cache_conn_path[0] is not shared:
+        return None
+    _close_main_reader()
+    reader = sqlite3.connect(_cache_conn_path[1], timeout=5.0)
+    reader.execute("PRAGMA query_only=ON")
+    _main_reader = (shared, reader)
+    return reader
+
+
+@contextlib.contextmanager
+def _cache_reader():
+    """A connection for read-only queries on the cache database.
+
+    The main thread gets its own connection and takes no lock: the database
+    is in WAL mode, so it reads while workers write. Through the shared
+    connection it queued for _cache_db_lock, which is not fair: with a pool
+    of workers looking titles up, the UI waited seconds per query (16 s on
+    a content filter change). Other threads use the shared connection."""
+    reader = None
+    if threading.current_thread() is threading.main_thread():
+        try:
+            reader = _main_thread_reader()
+        except Exception:
+            reader = None
+    if reader is not None:
+        yield reader
+    else:
+        with _cache_db_lock:
+            yield _get_cache_db()
 
 atexit.register(close_cache_db)
 
@@ -3231,8 +3291,7 @@ def get_cached_metadata(item_id, media_type=None):
                 return res
         return None
     try:
-        with _cache_db_lock:
-            conn = _get_cache_db()
+        with _cache_reader() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT data FROM metadata_cache WHERE id = ?", (str(item_id),))
             row = cursor.fetchone()
@@ -3376,8 +3435,7 @@ def hydrate_items_from_metadata(items, media_type=None):
     updated_items = set()
 
     try:
-        with _cache_db_lock:
-            conn = _get_cache_db()
+        with _cache_reader() as conn:
             cursor = conn.cursor()
             all_ids = list(id_to_items.keys())
 
@@ -4254,8 +4312,7 @@ def get_stored_genres(media_type=None):
     """Return distinct clean IMDb genres stored in item_genres."""
     genres = set()
     try:
-        with _cache_db_lock:
-            conn = _get_cache_db()
+        with _cache_reader() as conn:
             cursor = conn.cursor()
             if media_type and media_type not in ("all", "discover"):
                 cursor.execute(
@@ -4782,8 +4839,7 @@ def get_stored_networks(media_type=None):
     """Return TV network names present in permanent metadata, excluding studios."""
     names = set()
     try:
-        with _cache_db_lock:
-            conn = _get_cache_db()
+        with _cache_reader() as conn:
             query = "SELECT data FROM metadata_cache WHERE data IS NOT NULL AND data != ''"
             params = ()
             if media_type in ("movie", "series", "anime", "tv"):
@@ -4809,8 +4865,7 @@ def get_stored_years(media_type=None):
     try:
         import datetime
         current_year = datetime.datetime.now().year
-        with _cache_db_lock:
-            conn = _get_cache_db()
+        with _cache_reader() as conn:
             cursor = conn.cursor()
             query = "SELECT DISTINCT year FROM item_genres WHERE year IS NOT NULL AND length(year) = 4 AND year GLOB '[1-2][0-9][0-9][0-9]' AND CAST(year AS INTEGER) <= ?"
             params = [current_year]
@@ -4864,8 +4919,7 @@ def get_available_countries(media_type=None):
 
     countries = set(DEFAULT_CANONICAL_COUNTRIES)
     try:
-        with _cache_db_lock:
-            conn = _get_cache_db()
+        with _cache_reader() as conn:
             cursor = conn.cursor()
             if mt not in ("all", "discover"):
                 if mt in ("movie_series", "movies_series", "movie+series", "movies+series"):
@@ -4951,8 +5005,7 @@ def get_available_languages():
                 languages.add(normalized)
 
     try:
-        with _cache_db_lock:
-            conn = _get_cache_db()
+        with _cache_reader() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT DISTINCT genre FROM item_genres WHERE genre != ''")
             for (genre,) in cursor.fetchall():
