@@ -93,11 +93,11 @@ PAGE_RESETS = {
     ]),
     "playback_page": ("playback", [
         "auto-play-next", "show-skip-segments", "thumbnail-preview",
-        "normalize-volume", "hwdec", "audio-languages",
+        "normalize-volume", "hwdec",
     ]),
     "streams_page": ("streams", ["stream-provider-timeout", "stream-provider-retries"]),
     "subtitles_page": ("subtitles", [
-        "subtitle-languages", "subtitle-color", "subtitle-font",
+        "subtitle-languages", "audio-languages", "subtitle-color", "subtitle-font",
         "subtitle-scale", "subtitle-bg", "subtitle-bg-color",
     ]),
     "downloads_page": ("downloads", []),
