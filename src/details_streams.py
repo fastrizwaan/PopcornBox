@@ -58,6 +58,22 @@ from .window_common import (
 class DetailsStreamsMixin:
     """Stream list of a details page: provider dropdown, fetching and ranking streams, quality filter, Watch/Download and starting playback."""
 
+    def _title_audio_language(self):
+        """The title's original language code ("en"), or "" when unknown: a
+        stream that names no language is ranked as carrying that audio."""
+        from . import database
+        for src in (getattr(self, "movie_details", None), getattr(self, "movie_stub", None)):
+            if not isinstance(src, dict):
+                continue
+            for key in ("original_language", "language"):
+                value = src.get(key)
+                if isinstance(value, (list, tuple)):
+                    value = value[0] if value else ""
+                code = database.get_language_code(value) if isinstance(value, str) else None
+                if code:
+                    return code
+        return ""
+
     def _movie_verdict(self, stream, m_title):
         """Whether ``stream`` is this movie: the one shared verdict
         (stream_matching.movie_stream_verdict, cached on the stream), judged
@@ -1239,8 +1255,10 @@ class DetailsStreamsMixin:
         pref_prov = getattr(self, 'preferred_direct_provider', None)
         rem_st = self._pinned_stream()
 
+        title_lang = self._title_audio_language()
+
         def _stream_sort_key_all(t):
-            return stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st)
+            return stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st, title_lang=title_lang)
 
         for q_label in ["All", "4K", "1080p", "720p", "More"]:
             if quality_groups[q_label]:
@@ -1592,8 +1610,10 @@ class DetailsStreamsMixin:
         rank_rem = None if play_mode == "rules" else getattr(self, 'remembered_working_stream', None)
         pref_prov = getattr(self, 'preferred_direct_provider', None)
 
+        title_lang = self._title_audio_language()
+
         def _play_key(t):
-            return play_rank_key(t, source_idx, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rank_rem)
+            return play_rank_key(t, source_idx, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rank_rem, title_lang=title_lang)
 
         if user_explicit and selected:
             self.remembered_working_stream = self.selected_torrent
@@ -1798,6 +1818,7 @@ class DetailsStreamsMixin:
                 media_type=req_media_type,
                 stream_subtitles=stream_subs,
                 source_idx=source_idx,
+                title_lang=self._title_audio_language(),
             )
         else:
             torrent = self.selected_torrent
@@ -2129,7 +2150,8 @@ class DetailsStreamsMixin:
                         episode=episode,
                         imdb_id=imdb_id,
                         media_type=self.media_type,
-                        stream_subtitles=stream_subs
+                        stream_subtitles=stream_subs,
+                        title_lang=self._title_audio_language(),
                     )
                 else:
                     if hasattr(self.window, "_pending_subtitle_request") or hasattr(self.window, "fetch_and_add_subtitles"):

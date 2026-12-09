@@ -440,18 +440,30 @@ def stream_audio_languages(stream):
     return found
 
 
-def stream_language_score(stream, rank_sets=None):
+def stream_language_score(stream, rank_sets=None, title_language=""):
     """How well a stream's audio fits Preferences > Audio Languages, higher
     is better: a stream naming the first choice, then one naming no
     language (usually the original audio), then later choices in order, and
     last a stream naming only other languages. 0 for every stream when no
-    preference is set."""
+    preference is set.
+
+    ``title_language`` is the title's original language: a stream naming
+    no language carries that audio, so when it is one of the chosen
+    languages the stream ranks as that choice. An unlabeled 1080p link of an
+    English film otherwise sank below every "Hindi, English" release (even
+    480p ones) for a user preferring English, whatever Provider Priority
+    said."""
     if rank_sets is None:
         rank_sets = preferred_audio_rank_sets()
     if not rank_sets:
         return 0
     langs = stream_audio_languages(stream)
     if not langs:
+        title_language = str(title_language or "").strip().lower()
+        if title_language:
+            for idx, rset in enumerate(rank_sets):
+                if title_language in rset or any(languages_match(title_language, l) for l in rset):
+                    return 100 if idx == 0 else 49 - idx
         return 50
     best = None
     for idx, rset in enumerate(rank_sets):

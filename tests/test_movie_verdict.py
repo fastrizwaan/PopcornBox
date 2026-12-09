@@ -35,6 +35,17 @@ class TestVerdict(unittest.TestCase):
         in_label = _direct("Love (2008) 1080p")
         self.assertEqual(sm.classify_movie_stream(in_label, "Love", "2015"), (sm.MATCH_MISMATCH, False))
 
+    def test_real_file_of_another_year_beats_a_searched_title_label(self):
+        # A bridge names the file after the search ("Up.1976...") while the
+        # link is another film: the real file's other year decides.
+        wrong = _direct("VegaMovies 1080p", url="https://cdn.example/Denise.Calls.Up.1995.1080p.BluRay.mkv",
+                        behaviorHints={"filename": "Up.1976.1080p.BluRay.REMUX.mkv"})
+        self.assertEqual(sm.classify_movie_stream(wrong, "Up!", "1976"), (sm.MATCH_MISMATCH, True))
+        # A translated title of the same year is still this film.
+        translated = _direct("1080p", url="https://cdn.example/Oben.2009.1080p.BluRay.mkv",
+                             behaviorHints={"filename": "Up.2009.1080p.BluRay.mkv"})
+        self.assertEqual(sm.classify_movie_stream(translated, "Up", "2009"), (sm.MATCH_UNKNOWN, False))
+
     def test_strict_mode_needs_the_title_for_title_searched_direct_links(self):
         label_only = _direct("HubCloud - Instant [1080p]")
         self.assertEqual(sm.movie_stream_verdict(dict(label_only), "Rizwan", None, strict=True), sm.MATCH_MISMATCH)

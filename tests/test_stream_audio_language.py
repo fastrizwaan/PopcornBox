@@ -35,6 +35,33 @@ class StreamAudioLanguageTests(unittest.TestCase):
         self.assertGreater(unlabelled, hindi)
         self.assertGreater(hindi, tamil)
 
+    def test_unlabelled_stream_takes_the_title_language(self):
+        sets = ml._build_language_rank_sets(["en", "hi"])
+        dual = ml.stream_language_score({"title": "Up 480p Audio: Hindi, English"}, sets)
+        # An English film's unlabelled link is English: as good as the dual-audio one.
+        self.assertEqual(ml.stream_language_score({"title": "Up 1080p"}, sets, title_language="en"), dual)
+        # A Hindi film's unlabelled link ranks as the second choice, Hindi.
+        hindi = ml.stream_language_score({"title": "Film 1080p Hindi"}, sets)
+        self.assertEqual(ml.stream_language_score({"title": "Film 1080p"}, sets, title_language="hi"), hindi)
+        # A title language the user did not choose keeps the unlabelled score.
+        unlabelled = ml.stream_language_score({"title": "Film 1080p"}, sets)
+        self.assertEqual(ml.stream_language_score({"title": "Film 1080p"}, sets, title_language="ko"), unlabelled)
+
+    def test_provider_priority_decides_between_equal_language_streams(self):
+        from src import window_common, app_prefs
+        streams = [
+            {"title": "Up 480p Audio: Hindi, English", "quality": "480p", "is_http": True,
+             "url": "http://a/bridge", "addon_name": "Bridge", "addon_names": ["Bridge"]},
+            {"title": "Peachify 1080p", "quality": "1080p", "is_http": True,
+             "url": "http://a/peach", "addon_name": "Peachify", "addon_names": ["Peachify"]},
+        ]
+        with mock.patch.object(ml, "get_user_preferred_audio_languages", return_value="en, hi"), \
+                mock.patch.object(app_prefs, "provider_priority", return_value=["Peachify"]):
+            ml._pref_audio_cache[:] = [0.0, None]
+            best = max(streams, key=lambda t: window_common.stream_sort_key_all(t, title_lang="en"))
+        ml._pref_audio_cache[:] = [0.0, None]
+        self.assertEqual(best["url"], "http://a/peach")
+
     def test_no_preference_leaves_order_alone(self):
         with mock.patch.object(ml, "get_user_preferred_audio_languages", return_value=""):
             ml._pref_audio_cache[:] = [0.0, None]
