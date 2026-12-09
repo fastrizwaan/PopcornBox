@@ -210,9 +210,19 @@ def judge_stream(file_names, labels, title, year=None, providers=()):
         year = int(str(year or "")[:4]) if year else None
     except ValueError:
         year = None
+    title_word_set = set(words(title))
     for group, from_file in ((file_names, True), (labels, False)):
-        verdicts = [judge_name(n, title, year, provider_words) for n in group if n]
+        named = [n for n in group if n]
+        verdicts = [judge_name(n, title, year, provider_words) for n in named]
         if MATCH in verdicts:
+            # File names that disagree: a provider can label the file with
+            # the searched title ("Up.1976...mkv") while the real file is
+            # another film from another year ("Denise.Calls.Up.1995...mkv").
+            # A translated title with the same year still counts as a match.
+            if from_file and year and any(
+                    v == OTHER and (_stated_year(n, title_word_set) or year) - year not in (-1, 0, 1)
+                    for n, v in zip(named, verdicts)):
+                return OTHER, from_file
             return MATCH, from_file
         if OTHER in verdicts:
             return OTHER, from_file

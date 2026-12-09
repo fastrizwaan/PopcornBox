@@ -629,7 +629,7 @@ def order_resume_queue(streams, remembered=None):
     return sorted(items, key=key)
 
 
-def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, rem_st=None):
+def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, rem_st=None, title_lang=""):
     from . import api
     is_yt = 1 if is_youtube_stream(t) else 0
     not_yt = 1 - is_yt
@@ -662,7 +662,7 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     # beats a 1080p one in a language the user didn't ask for). Trailers and
     # dead torrents don't get that lift. Without a language preference every
     # stream scores 0 and the order is unchanged.
-    lang_score = stream_language_score(t)
+    lang_score = stream_language_score(t, title_language=title_lang)
     lang_first = lang_score if (not_yt and has_seeds and ep_m >= 0) else 0
     # Prefer Direct Links: every direct stream ranks above every torrent,
     # whatever their trust or language labels. ID-based torrent addons

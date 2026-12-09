@@ -438,12 +438,13 @@ class PlaybackMixin:
                 t, source_idx,
                 sel_s=getattr(self, "selected_season", None),
                 sel_e=getattr(self, "selected_episode", None),
-                pref_prov=getattr(self, "preferred_direct_provider", None)))
+                pref_prov=getattr(self, "preferred_direct_provider", None),
+                title_lang=getattr(self, "stream_queue_title_lang", "")))
         from .window_common import stream_quality_rank, stream_provider_rank
         from .media_languages import stream_language_score
         q_rank = stream_quality_rank(t)
         prov_rank = stream_provider_rank(t)
-        lang = -stream_language_score(t)
+        lang = -stream_language_score(t, title_language=getattr(self, "stream_queue_title_lang", ""))
         pref_prov = getattr(self, "preferred_direct_provider", None) or getattr(self, "preferred_provider", None)
         same_prov = 1 if (pref_prov and _stream_matches_provider(t, pref_prov)) else 0
         if t.get("is_http"):
@@ -1362,7 +1363,7 @@ class PlaybackMixin:
         self._start_from_beginning = None
         return True
 
-    def play_stream_with_failover(self, queue, initial_index=0, title="", previous_page=None, season=None, episode=None, imdb_id=None, media_type=None, stream_subtitles=None, source_idx=None):
+    def play_stream_with_failover(self, queue, initial_index=0, title="", previous_page=None, season=None, episode=None, imdb_id=None, media_type=None, stream_subtitles=None, source_idx=None, title_lang=""):
         playback_trace_step("play_stream_with_failover", str(title or "")[:80], begin_source="play_stream_with_failover")
         from . import api
         if api.torrents_disabled():
@@ -1396,6 +1397,9 @@ class PlaybackMixin:
         # for streams that join the queue later; None keeps the old rule of
         # extending a queue with streams of its own type only.
         self.stream_queue_source_idx = source_idx if isinstance(source_idx, int) else None
+        # The title's original language: streams naming no language are
+        # ranked as carrying that audio (stream_language_score).
+        self.stream_queue_title_lang = title_lang or ""
 
         curr_page = self.main_stack.get_visible_child_name() if hasattr(self, "main_stack") else None
         if not previous_page:
