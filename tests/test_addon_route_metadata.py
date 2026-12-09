@@ -224,5 +224,57 @@ class TestOwnerEpisodeStreams(unittest.TestCase):
         self.assertEqual(len(own), 3)
 
 
+class TestSiblingSeasons(unittest.TestCase):
+    """SiteAn posts "Maxton Hall (Season 2 - 3)" and a separate "Season 1":
+    the S2-3 card listed no Season 1."""
+    ADDON = {
+        "id": "com.siteab.test", "name": "SiteAb", "enabled": True,
+        "manifest_url": "https://cnc.example/u/x/manifest.json",
+        "resources": ["catalog", "meta", "stream"], "types": ["series", "other"],
+        "idPrefixes": ["chan:", "tt"], "catalogs": [],
+    }
+    METAS = {
+        "chan:s23": {"name": "Maxton Hall: The World Between Us", "videos": [
+            {"id": "chan:e21", "season": 2, "episode": 1}, {"id": "chan:e31", "season": 3, "episode": 1}]},
+        "chan:s1": {"name": "Maxton Hall: The World Between Us", "videos": [
+            {"id": "chan:e11", "season": 1, "episode": 1}, {"id": "chan:e12", "season": 1, "episode": 2}]},
+        "chan:other": {"name": "Maxton Hall Reunion", "videos": [{"id": "chan:x01", "season": 1, "episode": 1}]},
+    }
+    ITEMS = [{"id": "chan:s23", "name": "Maxton Hall (Season 2 - 3) PrimeVideo"},
+             {"id": "chan:s1", "name": "Maxton Hall: The World Between Us (2024) Season 1"},
+             {"id": "chan:other", "name": "Maxton Hall Reunion Special"}]
+
+    def setUp(self):
+        api._SIBLING_SEASONS_CACHE.clear()
+
+    def _meta(self, route_id, media_type="series"):
+        return self.METAS.get(route_id)
+
+    def test_missing_season_filled_from_same_named_entry(self):
+        with patch.object(database, "get_addons", return_value=[self.ADDON]), \
+             patch.object(api, "_route_owner_addon_meta", side_effect=self._meta), \
+             patch.object(api, "_get_search_catalogs_for_addon",
+                          side_effect=lambda a, t, cache_only=False: ["chan_Vega_other"] if t == "other" else []), \
+             patch.object(api, "fetch_items", return_value=self.ITEMS):
+            meta = api._route_owner_series_meta("chan:s23", "series", "chan_Vega_other")
+            self.assertEqual([v["id"] for v in meta["videos"]], ["chan:e11", "chan:e12", "chan:e21", "chan:e31"])
+            self.assertEqual(api.route_owner_own_id("chan:s23", 1, 2), "chan:e12")
+
+    def test_complete_seasons_search_nothing(self):
+        with patch.object(api, "_route_owner_addon_meta", side_effect=self._meta), \
+             patch.object(api, "fetch_items") as fetch:
+            self.assertIs(api._route_owner_series_meta("chan:s1"), self.METAS["chan:s1"])
+            fetch.assert_not_called()
+
+    def test_failed_search_is_not_remembered(self):
+        with patch.object(database, "get_addons", return_value=[self.ADDON]), \
+             patch.object(api, "_route_owner_addon_meta", side_effect=self._meta), \
+             patch.object(api, "_get_search_catalogs_for_addon",
+                          side_effect=lambda a, t, cache_only=False: ["chan_Vega_other"] if t == "other" else []), \
+             patch.object(api, "fetch_items", side_effect=OSError("429")):
+            api._route_owner_series_meta("chan:s23", "series", "chan_Vega_other")
+        self.assertNotIn("chan:s23", api._SIBLING_SEASONS_CACHE)
+
+
 if __name__ == "__main__":
     unittest.main()
