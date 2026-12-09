@@ -386,6 +386,27 @@ class TestNuvioPlugins(unittest.TestCase):
         self.assertTrue(sm.is_opaque_identifier("D0449.mp4"))
         self.assertFalse(sm.is_opaque_identifier("M3GAN.mkv"))
 
+    def test_mixdrop_random_file_code_is_not_another_title(self):
+        from src import stream_matching as sm
+        for code in ("1nn94nq0ikqgp9l.mp4", "4ddvmdn4bmv4pw.mp4", "gjj0kjnmie4gmv.mp4", "vkk7z3p7sq8dr6z.mp4"):
+            self.assertTrue(sm.is_opaque_identifier(code), code)
+        for name in ("Sukumari2026.mp4", "Interstellar.2014.mkv", "Spider-Man.mkv", "Mission.Impossible.2.mkv"):
+            self.assertFalse(sm.is_opaque_identifier(name), name)
+        stream = {
+            "name": "BollyFlix 480p (MixDrop)",
+            "title": "BollyFlix 480p (MixDrop) 480",
+            "url": "https://nwb9pvzgc3.mxcontent.net/v2/1nn94nq0ikqgp9l.mp4?s=x&e=1",
+            "addon_name": "BollyFlix",
+            "addon_names": ["BollyFlix"],
+            "is_custom_plugin": True,
+            "id_lookup": False,
+            "behaviorHints": {},
+        }
+        self.assertNotEqual(sm.strict_stream_title_mismatch(stream, "Oh..! Sukumari"), sm.MATCH_MISMATCH)
+        # A named file for another film is still refused.
+        other = dict(stream, url="https://cdn.example/Kantara.2022.1080p.mp4")
+        self.assertEqual(sm.strict_stream_title_mismatch(other, "Oh..! Sukumari"), sm.MATCH_MISMATCH)
+
         einthusan_stream = {
             "name": "Einthusan | 480p | Hindi",
             "title": "🎦 3 Idiots - (2009)\n💎 480p | 🗣️ Hindi\n🎞️ MP4",

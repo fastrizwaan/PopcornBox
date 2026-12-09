@@ -694,6 +694,15 @@ def is_opaque_identifier(s):
         or re.fullmatch(r"[A-Z]{1,2}\d{3,}", s_clean)
     ):
         return True
+    # Random host file codes ("1nn94nq0ikqgp9l.mp4", "4ddvmdn4bmv4pw.mp4" on
+    # MixDrop): one run of letters and digits, digits scattered through it.
+    # A real name keeps its digits together ("Sukumari2026", "M3GAN").
+    if (
+        re.fullmatch(r"[A-Za-z0-9]{8,64}", s_clean)
+        and len(re.findall(r"\d+", s_clean)) >= 2
+        and re.search(r"[A-Za-z]\d+[A-Za-z]", s_clean)
+    ):
+        return True
     # Hex hashes (MD5, SHA1, SHA256)
     if re.fullmatch(r"[0-9a-fA-F]{16,64}", s_clean):
         return True
@@ -740,7 +749,8 @@ _PROVIDER_PREFIX_WORDS = {
     'fast', 'server', 'premium', 'shared', 'hubcloud', 'hubdrive', 'hubcdn', 'cloud', 'google', 'cdn', 'driveseed',
     'gdflix', 'gdtot', 'filepress', 'vcloud', 'fsl', 'gofile', 'frdl', 'lplaygo',
     'streamtape', 'savefiles', 'megaup', 'vinovo', 'voe', 'linksddr', 'uptobhai',
-    'vikingfile', 'buzzheavier',
+    'vikingfile', 'buzzheavier', 'mixdrop', 'doodstream', 'dood', 'streamwish', 'vidhide',
+    'filemoon', 'fastream', 'multiup', 'lulustream', 'luluvdo', 'streamhls',
     'dropgalaxy', 'pixeldrain', 'unknown', 'direct', 'stream', 'popcorn', 'nebula', 'nova',
     'torbox', 'realdebrid', 'alldebrid', 'debrid', 'mediafusion', 'comet',
     'knightcrawler', 'annatar', 'stremthru', 'jackettio', 'nuvio', 'showbox', 'addon',
