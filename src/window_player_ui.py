@@ -190,8 +190,21 @@ class PlayerUiMixin:
         """See media_languages.guess_single_audio_language."""
         from .media_languages import guess_single_audio_language
         details = getattr(self, "movie_details", None) or {}
+        item = getattr(self, "_current_playing_item", None) or {}
         return guess_single_audio_language(
-            audio_tracks, getattr(self, "selected_torrent", None), details.get("language"))
+            audio_tracks, self._playing_stream(), details.get("language") or item.get("language"))
+
+    def _playing_stream(self):
+        """The stream now playing: the queue's current entry (it follows a
+        failover), else the one the details page started."""
+        queue = getattr(self, "stream_queue", None) or []
+        idx = getattr(self, "stream_queue_index", 0)
+        if isinstance(idx, int) and 0 <= idx < len(queue) and isinstance(queue[idx], dict):
+            return queue[idx]
+        item = getattr(self, "_current_playing_item", None) or {}
+        if isinstance(item.get("selected_torrent"), dict):
+            return item["selected_torrent"]
+        return getattr(self, "selected_torrent", None)
 
     def _format_audio_label(self, track, same_lang_count=1, guessed_lang=""):
         from . import api
