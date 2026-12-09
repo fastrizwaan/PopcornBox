@@ -142,6 +142,12 @@ class PlaybackMixin:
                 or getattr(self, "is_local_path", False)):
             return
         request_id = getattr(self, "stream_request_id", 0)
+        # Seeking a direct stream reloads it through the seek proxy, which
+        # fires file-loaded again: check (and warn) once per stream only.
+        check_key = (request_id, getattr(self, "stream_queue_index", 0))
+        if getattr(self, "_wrong_file_checked_key", None) == check_key:
+            return
+        self._wrong_file_checked_key = check_key
         path = self.mpv.path
         try:
             duration = float(self.mpv.duration or 0)
