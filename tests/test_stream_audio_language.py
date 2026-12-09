@@ -126,6 +126,13 @@ class TmdbOriginalLanguageTests(unittest.TestCase):
         self.assertEqual((fixed[0]["original_language"], fixed[0]["language"]), ("es", "Spanish"))
 
 
+class SubtitleListIsNotAudioTests(unittest.TestCase):
+    def test_subtitle_languages_are_not_audio_languages(self):
+        stream = {"stream_title": "HDhub4u 1080p - Film • 🎧 Audio: Hindi, Tamil, Telugu • 📝 Subtitles: English"}
+        self.assertEqual(ml.stream_audio_languages(stream), ["hindi", "tamil", "telugu"])
+        self.assertEqual(ml.stream_audio_languages({"title": "Film 1080p Hindi | Subs: English, French"}), ["hindi"])
+
+
 class SingleAudioTrackGuessTests(unittest.TestCase):
     def _guess(self, tracks, stream, details=None):
         return ml.guess_single_audio_language(tracks, stream, (details or {}).get("language"))
