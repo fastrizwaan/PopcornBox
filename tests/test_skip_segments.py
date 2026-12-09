@@ -150,7 +150,7 @@ class TestSkipSegmentButton(unittest.TestCase):
         label = SimpleNamespace(text="", get_text=lambda: label.text, set_text=lambda t: setattr(label, "text", t))
         seeks = []
         w = SimpleNamespace(
-            _skip_api_segments=segments, _skip_dismissed=set(), _skip_active=None,
+            _skip_api_segments=segments, _skip_dismissed=set(), _skip_closed=set(), _skip_active=None,
             _skip_chapter_cache=(None, []), chapters=[], skip_segment_label=label,
             _is_hls_proxy_active=False,
             mpv=SimpleNamespace(duration=1400.0, command_async=lambda *a: seeks.append(a)),
@@ -164,6 +164,7 @@ class TestSkipSegmentButton(unittest.TestCase):
         w._current_skip_segments = lambda d: W._current_skip_segments(w, d)
         w.update = lambda t: W._update_skip_segment_button(w, t, 1400.0)
         w.click = lambda: W._on_skip_segment_clicked(w)
+        w.close = lambda: W._on_skip_segment_close_clicked(w)
         return w, visible, label, seeks
 
     def test_intro_button_shows_and_seeks_to_end(self):
@@ -183,6 +184,19 @@ class TestSkipSegmentButton(unittest.TestCase):
         w.update(20.0)  # user seeks back into the intro
         self.assertTrue(visible["v"])
         self.assertEqual(label.text, "Skip Intro")
+
+    def test_close_hides_button_without_seeking(self):
+        w, visible, label, seeks = self._window([{"start": 10.0, "end": 40.0, "type": "intro", "provider": "introdb"}])
+        w.update(12.0)
+        self.assertTrue(visible["v"])
+        w.close()
+        self.assertFalse(visible["v"])
+        self.assertEqual(seeks, [])
+        # Stays hidden while the intro plays, and after seeking back into it.
+        w.update(20.0)
+        w.update(50.0)
+        w.update(15.0)
+        self.assertFalse(visible["v"])
 
     def test_outro_plays_next_episode_when_available(self):
         w, visible, label, seeks = self._window([{"start": 1300.0, "end": None, "type": "outro", "provider": "theintrodb"}], has_next=True)

@@ -691,6 +691,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         self._skip_api_segments: list = []
         self._skip_lookup_token = 0
         self._skip_dismissed: set = set()
+        self._skip_closed: set = set()
         self._skip_active = None
         self._skip_chapter_cache = (None, [])
         self._next_episode_transition_in_progress: bool = False
@@ -2043,6 +2044,16 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
     def _on_next_ep_dismiss_clicked(self, *args):
         self.next_ep_dismissed = True
         self._set_next_episode_banner_visible(False)
+
+    @Gtk.Template.Callback()
+    def _on_skip_segment_close_clicked(self, *args):
+        """Hide the skip button for this segment without skipping it."""
+        seg = getattr(self, "_skip_active", None)
+        if seg:
+            from . import skip_segments
+            self._skip_closed.add((skip_segments.segment_category(seg["type"]), seg["start"]))
+        self._skip_active = None
+        self._set_skip_segment_visible(False)
 
     @Gtk.Template.Callback()
     def _on_skip_segment_clicked(self, *args):
