@@ -324,12 +324,24 @@ class BaseCustomScraper:
         return []
 
 
+_test_plugins_dir = None
+
+
 def get_custom_plugins_dir() -> Path:
     """Return the Path to the directory where user-supplied .py plugins live."""
+    global _test_plugins_dir
     base = getattr(database, "BASE_DIR", None)
     if not base:
         base = Path.home() / ".local/share/popcorn-box"
     plugins_dir = Path(base) / "custom_plugins"
+    if database._is_testing() and database._under_user_data(plugins_dir):
+        # A suite that never re-pointed BASE_DIR must not import and run the
+        # user's real scrapers (network calls, sibling helper modules): give
+        # the process an empty plugins directory instead.
+        if _test_plugins_dir is None:
+            import tempfile
+            _test_plugins_dir = Path(tempfile.mkdtemp(prefix="popcornbox-test-plugins-"))
+        plugins_dir = _test_plugins_dir
     try:
         plugins_dir.mkdir(parents=True, exist_ok=True)
         readme = plugins_dir / "README.txt"
