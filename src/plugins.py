@@ -2073,8 +2073,6 @@ def _normalize_plugin_catalog_item(raw, media_type, provider_name):
         return None
 
     if database.is_adult_content_hidden():
-        if raw.get("adult"):
-            return None
         try:
             from . import api
             if api.is_content_filtered(raw):

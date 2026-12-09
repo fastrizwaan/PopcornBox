@@ -1834,9 +1834,24 @@ def is_restricted_content_hidden():
     stricter still, so it includes this."""
     return bool(get_setting("hide_restricted_content", False)) or is_kids_safe_mode()
 
+def is_18_only_mode():
+    """"18+ Only": hide every title rated below 18, R-rated ones too."""
+    return bool(get_setting("adults_only_18", False)) and not is_kids_safe_mode()
+
+def is_adults_only_mode():
+    """"R-Rated & 18+ Only" or "18+ Only": hide every title rated below R
+    (or below 18). The content filters run for them as for Hide 18+, with
+    the test turned around."""
+    return ((bool(get_setting("adults_only_content", False)) or is_18_only_mode())
+            and not is_kids_safe_mode())
+
 def is_adult_content_hidden():
+    """True when any content filter is on (Hide 18+, Hide R-rated, Kids
+    Safe Mode or R-Rated & 18+ Only); the filters themselves decide what
+    each one hides."""
     return (bool(get_setting("hide_adult_content", True))
-            or is_restricted_content_hidden() or is_kids_safe_mode())
+            or is_restricted_content_hidden() or is_kids_safe_mode()
+            or is_adults_only_mode())
 
 def set_adult_content_hidden(enabled):
     set_setting("hide_adult_content", bool(enabled))
