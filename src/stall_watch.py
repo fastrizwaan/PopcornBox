@@ -44,6 +44,7 @@ def start(threshold_ms=None):
 
     def sampler():
         current = None
+        next_live_report = 0.0
         while True:
             time.sleep(0.03)
             gap = time.monotonic() - last_tick[0]
@@ -52,8 +53,15 @@ def start(threshold_ms=None):
                 stack = "".join(traceback.format_stack(frame, limit=16)) if frame else "<no frame>\n"
                 if current is None:
                     current = [gap, collections.Counter()]
+                    next_live_report = 3.0
                 current[0] = gap
                 current[1][stack] += 1
+                if gap >= next_live_report:
+                    # A freeze that never ends would otherwise never be
+                    # reported: show where the main thread is while it lasts.
+                    next_live_report = gap + 10.0
+                    print(f"[STALL] main loop still blocked after {gap:.1f} s, now in:\n{stack}",
+                          file=sys.stderr, flush=True)
             elif current is not None:
                 gap_ms, stacks = current[0] * 1000, current[1]
                 current = None
