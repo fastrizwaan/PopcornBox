@@ -256,6 +256,23 @@ def _extract_all_item_ids(item_or_id):
     ids.update(base_ids)
     return ids
 
+def _compact_stream_queue(item):
+    """Keep the current and next stream of a stored item's failover queue
+    (normalized for storage); returns True when the item changed."""
+    q = item.get("stream_queue")
+    if not isinstance(q, (list, tuple)) or len(q) <= 2:
+        return False
+    q = list(q)
+    try:
+        idx = int(item.get("stream_queue_index") or 0)
+    except (TypeError, ValueError):
+        idx = 0
+    idx = max(0, min(idx, len(q) - 1))
+    item["stream_queue"] = [_normalize_stream_for_storage(s) or s for s in q[idx:idx + 2]]
+    item["stream_queue_index"] = 0
+    return True
+
+
 def _read_db():
     global _db_corrupted, _json_cache, _json_cache_valid
     if _json_cache_valid and _json_cache is not None:
@@ -279,12 +296,7 @@ def _read_db():
                     if isinstance(item, dict):
                         q = item.get("stream_queue")
                         if isinstance(q, list) and len(q) > 2:
-                            idx = max(0, min(int(item.get("stream_queue_index") or 0), len(q) - 1)) if q else 0
-                            trimmed = q[idx:idx + 2] if idx < len(q) else q[:2]
-                            item["stream_queue"] = [
-                                _normalize_stream_for_storage(s) or s for s in trimmed
-                            ]
-                            item["stream_queue_index"] = 0
+                            _compact_stream_queue(item)
                             migrated = True
                         elif isinstance(q, list) and q:
                             norm_q = [_normalize_stream_for_storage(s) or s for s in q]
@@ -297,6 +309,11 @@ def _read_db():
                             if norm_st != st:
                                 item["selected_torrent"] = norm_st
                                 migrated = True
+            # History entries kept the whole failover queue (up to ~70
+            # streams) that nothing reads back; trim it like continue_watching.
+            for item in data.get("history", []):
+                if isinstance(item, dict) and _compact_stream_queue(item):
+                    migrated = True
             if "downloads" not in data:
                 data["downloads"] = []
             if "plugin_repositories" not in data:
@@ -993,6 +1010,7 @@ def add_history(item, sync_to_remote=True):
     if not item or not isinstance(item, dict):
         return
     clean_item = {k: v for k, v in item.items() if not callable(v) and k != "_on_hydrated"}
+    _compact_stream_queue(clean_item)
     target_ids = _extract_all_item_ids(clean_item)
     if not target_ids:
         return
@@ -1035,6 +1053,7 @@ def add_history_batch(items, sync_to_remote=True):
     for it in items:
         if isinstance(it, dict):
             c_it = {k: v for k, v in it.items() if not callable(v) and k != "_on_hydrated"}
+            _compact_stream_queue(c_it)
             clean_items.append(c_it)
     if not clean_items:
         return 0

@@ -65,6 +65,30 @@ class TestDbWriteSize(unittest.TestCase):
         finally:
             database.WORKING_STREAM_LIMIT = orig
 
+    def test_history_keeps_only_current_and_next_stream(self):
+        queue = [{"url": f"https://x/{i}", "title": f"s{i}"} for i in range(40)]
+        database.add_history({"id": "tt7001", "title": "T", "stream_queue": queue, "stream_queue_index": 5})
+        entry = database.get_history()[0]
+        self.assertEqual([s["url"] for s in entry["stream_queue"]], ["https://x/5", "https://x/6"])
+        self.assertEqual(entry["stream_queue_index"], 0)
+
+        database.add_history_batch([{"id": "tt7002", "title": "U", "stream_queue": queue, "last_watched": 1}])
+        batch_entry = next(h for h in database.get_history() if h["id"] == "tt7002")
+        self.assertEqual(len(batch_entry["stream_queue"]), 2)
+
+    def test_existing_history_queue_is_trimmed_on_load(self):
+        queue = [{"url": f"https://x/{i}"} for i in range(30)]
+        database.CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        database.DB_FILE.write_text(json.dumps({
+            "favorites": [], "watched": [], "continue_watching": [], "settings": {},
+            "history": [{"id": "tt7003", "stream_queue": queue, "stream_queue_index": 29}],
+        }))
+        database.reset_json_cache()
+        entry = database.get_history()[0]
+        self.assertEqual([s["url"] for s in entry["stream_queue"]], ["https://x/29"])
+        on_disk = json.loads(database.DB_FILE.read_text())
+        self.assertEqual(len(on_disk["history"][0]["stream_queue"]), 1)
+
     def test_worker_write_clean_payload_keeps_live_cache(self):
         payload = {"settings": {"a": 1}, "favorites": [{"id": "tt1", 5: "x"}], "history": [(1, 2)]}
         database._json_cache = payload
