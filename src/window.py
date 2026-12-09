@@ -911,8 +911,8 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         self.app.set_accels_for_action("app.shortcuts", [])
         self.app.set_accels_for_action("win.go-back", ["<Alt>Left", "Back"])
 
-        # Ctrl+F: search. Ctrl+L: switch between Kids mode and showing
-        # everything (18+). In the player both keep their mpv meaning.
+        # Ctrl+F: search. Ctrl+L: Kids mode, 18+ Only, everything shown, in
+        # turn. In the player both keep their mpv meaning.
         self._create_action("find", self._on_find_shortcut)
         self._create_action("toggle-kids-adult", self._on_toggle_kids_adult_shortcut)
         self.app.set_accels_for_action("win.find", ["<primary>f"])
@@ -939,8 +939,9 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         self._open_search()
 
     def _on_toggle_kids_adult_shortcut(self, *args):
-        """Ctrl+L: Kids mode on (18+ and R-rated hidden too), or every
-        content filter off. The player keeps Ctrl+L for its A-B loop."""
+        """Ctrl+L steps through Kids mode, 18+ Only and everything shown,
+        then back to Kids mode. The player keeps Ctrl+L for its A-B loop.
+        Each switch turns the ones it contradicts off (settings_sync)."""
         if self._on_player_page():
             try:
                 self.mpv.command_async("keypress", "Ctrl+l")
@@ -948,13 +949,13 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                 pass
             return
         if settings.get_boolean("kids-safe-mode"):
-            # Turning 18+ on also turns Kids mode and the R filter off.
+            settings.set_boolean("adults-only-18", True)
+            self._show_toast(_("18+ only"), timeout=3, force_dismiss=True)
+        elif settings.get_boolean("adults-only-18"):
+            settings.set_boolean("adults-only-18", False)
             settings.set_boolean("hide-adult-content", False)
-            settings.set_boolean("kids-safe-mode", False)
-            settings.set_boolean("hide-restricted-content", False)
             self._show_toast(_("All content shown, including 18+"), timeout=3, force_dismiss=True)
         else:
-            settings.set_boolean("hide-adult-content", True)
             settings.set_boolean("hide-restricted-content", True)
             settings.set_boolean("kids-safe-mode", True)
             self._show_toast(_("Kids mode on"), timeout=3, force_dismiss=True)

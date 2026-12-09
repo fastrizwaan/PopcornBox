@@ -42,9 +42,14 @@ from src.app_settings import settings
 
 
 def _drain_idle():
+    # A filter change clears caches on a worker, then refreshes from idle.
     ctx = GLib.MainContext.default()
-    while ctx.iteration(False):
-        pass
+    for _ in range(3):
+        while ctx.iteration(False):
+            pass
+        worker = settings_sync._content_filter_worker
+        if worker is not None:
+            worker.join(5)
 
 
 class _Case(unittest.TestCase):
@@ -133,6 +138,56 @@ class TestContentFilters(_Case):
             settings.set_boolean("adults-only-18", True)
             self.assertEqual([it["title"] for it in filter_hidden_library_items(list(items))],
                              ["Show", "Adult"])
+
+    def test_ctrl_l_steps_through_kids_18_only_and_all(self):
+        from src.window import PopcornBoxWindow
+        win = MagicMock(_on_player_page=MagicMock(return_value=False))
+        press = lambda: PopcornBoxWindow._on_toggle_kids_adult_shortcut(win)  # noqa: E731
+        on = lambda: {k for k in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode",  # noqa: E731
+                                  "adults-only-content", "adults-only-18") if settings.get_boolean(k)}
+        press()
+        self.assertEqual(on(), {"hide-adult-content", "hide-restricted-content", "kids-safe-mode"})
+        press()
+        self.assertEqual(on(), {"adults-only-18"})
+        self.assertTrue(database.is_18_only_mode())
+        press()
+        self.assertEqual(on(), set())
+        self.assertFalse(database.is_adult_content_hidden())
+        press()
+        self.assertIn("kids-safe-mode", on())
+
+    def test_one_cache_clear_per_change(self):
+        win = MagicMock(_destroyed=False, _content_filter_refresh_pending=False)
+        self.windows.append(win)
+        settings.set_boolean("kids-safe-mode", True)
+        _drain_idle()
+        with patch.object(settings_sync, "_clear_catalog_caches") as clear:
+            settings.set_boolean("adults-only-18", True)  # turns three switches off
+            _drain_idle()
+        clear.assert_called_once_with(streams=True)
+        self.assertEqual(win._on_addons_changed.call_count, 2)
+
+    def test_main_thread_cache_reads_do_not_wait_for_workers(self):
+        import threading
+        import time
+        database.save_cached_metadata("tt9001", "movie", {"title": "Held", "type": "movie"})
+        held, release = threading.Event(), threading.Event()
+
+        def worker():
+            with database._cache_db_lock:
+                held.set()
+                release.wait(5)
+
+        t = threading.Thread(target=worker)
+        t.start()
+        held.wait(5)
+        try:
+            started = time.monotonic()
+            self.assertEqual((database.get_cached_metadata("tt9001") or {}).get("title"), "Held")
+            self.assertLess(time.monotonic() - started, 1.0)
+        finally:
+            release.set()
+            t.join()
 
     def test_adults_only_library_keeps_r_and_18_plus(self):
         from src.window_common import filter_hidden_library_items

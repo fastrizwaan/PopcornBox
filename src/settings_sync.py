@@ -13,6 +13,8 @@ Content filters (18+ / Kids) are app-wide: caches are cleared once, then
 every open window refreshes its views.
 """
 
+import threading
+
 from gi.repository import GLib
 
 from . import database
@@ -255,6 +257,46 @@ def _clear_catalog_caches(streams=False):
     api.invalidate_catalogs_cache()
 
 
+_filter_change = {"streams": False, "scheduled": False}
+_content_filter_worker = None
+
+
+def _refresh_windows_once():
+    _refresh_all_windows_for_content_filter()
+    return False
+
+
+def _content_filter_changed(streams=False):
+    """Clear the caches built with the old filters and refresh the windows,
+    once per change however many switches it flipped (Ctrl+L and the "Only"
+    switches flip up to four). The caches are cleared on a worker so the UI
+    never waits on the cache database while rows are loading; the windows
+    refresh when it is done."""
+    _filter_change["streams"] = _filter_change["streams"] or streams
+    if _filter_change["scheduled"]:
+        return
+    _filter_change["scheduled"] = True
+
+    def start():
+        global _content_filter_worker
+        clear_streams = _filter_change["streams"]
+        _filter_change.update(streams=False, scheduled=False)
+
+        def work():
+            try:
+                _clear_catalog_caches(streams=clear_streams)
+            except Exception as e:
+                logger.warning(f"Clearing caches for the content filter failed: {e}")
+            GLib.idle_add(_refresh_windows_once)
+
+        _content_filter_worker = threading.Thread(
+            target=work, name="content-filter-change", daemon=True)
+        _content_filter_worker.start()
+        return False
+
+    GLib.idle_add(start)
+
+
 def _on_hide_adult_changed(_settings, key):
     # The filters read this same stored value; only the caches built with
     # the old one and the views need updating.
@@ -266,22 +308,19 @@ def _on_hide_adult_changed(_settings, key):
             settings.set_boolean("kids-safe-mode", False)
         if settings.get_boolean("hide-restricted-content"):
             settings.set_boolean("hide-restricted-content", False)
-    _clear_catalog_caches()
-    _refresh_all_windows_for_content_filter()
+    _content_filter_changed()
 
 
 def _on_hide_restricted_changed(_settings, key):
     if settings.get_boolean(key) and not settings.get_boolean("hide-adult-content"):
         settings.set_boolean("hide-adult-content", True)  # R hidden: 18+ hidden too
-    _clear_catalog_caches()
-    _refresh_all_windows_for_content_filter()
+    _content_filter_changed()
 
 
 def _on_kids_mode_changed(_settings, key):
     if settings.get_boolean(key) and not settings.get_boolean("hide-adult-content"):
         settings.set_boolean("hide-adult-content", True)  # Kids mode hides 18+
-    _clear_catalog_caches(streams=True)
-    _refresh_all_windows_for_content_filter()
+    _content_filter_changed(streams=True)
 
 
 ADULTS_ONLY_KEYS = ("adults-only-content", "adults-only-18")
@@ -301,8 +340,7 @@ def _on_adults_only_changed(_settings, key):
         for other in ["kids-safe-mode", "hide-restricted-content", "hide-adult-content"] + others:
             if _has_key(other) and settings.get_boolean(other):
                 settings.set_boolean(other, False)
-    _clear_catalog_caches(streams=True)
-    _refresh_all_windows_for_content_filter()
+    _content_filter_changed(streams=True)
 
 
 # --- app wide: stream sources and ranking -------------------------------------
