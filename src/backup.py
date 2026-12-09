@@ -24,7 +24,7 @@ BACKUP_FORMAT_VERSION = 3
 
 def _custom_plugins_candidate_dir():
     from . import database
-    base = getattr(database, "BASE_DIR", None) or (Path.home() / ".local/share/popcorn-box")
+    base = getattr(database, "BASE_DIR", None) or database.FLATPAK_DATA_DIR
     candidate = Path(base) / "custom_plugins"
     if database._is_testing() and database._under_user_data(candidate):
         # Restores write plugin files here: never the user's real ones.
