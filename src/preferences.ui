@@ -283,12 +283,6 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                 <property name="subtitle" translatable="yes">Use GPU for video decoding when available</property>
               </object>
             </child>
-            <child>
-              <object class="AdwEntryRow" id="audio_lang_row">
-                <property name="title" translatable="yes">Preferred Audio Languages</property>
-                <property name="tooltip-text" translatable="yes">Example: en,es,pt</property>
-              </object>
-            </child>
           </object>
         </child>
       </object>
@@ -352,6 +346,18 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
             <child>
               <object class="AdwEntryRow" id="subtitle_lang_row">
                 <property name="title" translatable="yes">Preferred Subtitle Languages</property>
+                <property name="tooltip-text" translatable="yes">Example: en,es,pt</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="audio_languages_group">
+            <property name="title" translatable="yes">Audio Languages</property>
+            <property name="description" translatable="yes">Streams in these languages are listed first, and the player picks the matching audio track. Example: en, hi</property>
+            <child>
+              <object class="AdwEntryRow" id="audio_lang_row">
+                <property name="title" translatable="yes">Preferred Audio Languages</property>
                 <property name="tooltip-text" translatable="yes">Example: en,es,pt</property>
               </object>
             </child>

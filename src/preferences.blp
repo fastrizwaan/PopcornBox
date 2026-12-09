@@ -259,11 +259,6 @@ template $Preferences: Adw.PreferencesDialog {
 				title: _("Hardware Acceleration");
 				subtitle: _("Use GPU for video decoding when available");
 			}
-
-			Adw.EntryRow audio_lang_row {
-				title: _("Preferred Audio Languages");
-				tooltip-text: _("Example: en,es,pt");
-			}
 		}
 	}
 
@@ -327,6 +322,16 @@ template $Preferences: Adw.PreferencesDialog {
 			}
 
 			// auto download / prefer embedded / count: filled in preferences.py
+		}
+
+		Adw.PreferencesGroup audio_languages_group {
+			title: _("Audio Languages");
+			description: _("Streams in these languages are listed first, and the player picks the matching audio track. Example: en, hi");
+
+			Adw.EntryRow audio_lang_row {
+				title: _("Preferred Audio Languages");
+				tooltip-text: _("Example: en,es,pt");
+			}
 		}
 
 		Adw.PreferencesGroup {
