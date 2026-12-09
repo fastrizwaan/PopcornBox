@@ -296,6 +296,8 @@ STREAM_RANKING_KEYS = (
 )
 # Preferences that change which sources are asked for streams at all.
 STREAM_SOURCE_KEYS = ("streams_disable_torrents",)
+# Preferences that add sources: lists fetched without them are incomplete.
+STREAM_EXTRA_SOURCE_KEYS = ("streams_search_addon_catalogs",)
 
 _app_prefs_handles = []
 
@@ -402,6 +404,9 @@ def ensure_app_sync():
         _app_prefs_handles.append(app_prefs.connect(key, _on_stream_ranking_changed))
     for key in STREAM_SOURCE_KEYS:
         _app_prefs_handles.append(app_prefs.connect(key, _on_stream_source_pref_changed))
+    for key in STREAM_EXTRA_SOURCE_KEYS:
+        _app_prefs_handles.append(app_prefs.connect(
+            key, lambda _key, value: stream_sources_changed() if value else None))
 
 
 def ensure_content_filter_sync():

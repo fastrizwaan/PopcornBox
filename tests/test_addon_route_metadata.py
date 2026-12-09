@@ -105,6 +105,31 @@ class TestRouteOwnerAddonMeta(unittest.TestCase):
         self.assertEqual(meta["year"], "2024")
         self.assertEqual(len(meta["videos"]), 16)
 
+    def test_other_typed_card_with_episodes_is_a_series(self):
+        """CNCVerse types series "other" and names them plainly ("Mirzapur",
+        "Bloodlines"): the addon's episode list makes it a series, so the
+        page lists episodes instead of treating it as a film."""
+        videos = [{"id": f"cnc:BL{e}", "season": 1, "episode": e} for e in range(1, 7)]
+        owner = {"id": "cnc:BL", "name": "Bloodlines", "releaseInfo": "2026", "videos": videos}
+        with patch.object(api, "_get_cached_request", return_value={"meta": owner}), \
+             patch.object(api.tmdb_helper, "fetch_tmdb_standalone_metadata", return_value=None), \
+             patch.object(api, "_save_and_return_meta", side_effect=lambda res, *a, **k: res):
+            meta = api.fetch_movie_details("cnc:BL", media_type="other", title="Bloodlines", use_cache=False)
+        self.assertEqual(meta["type"], "series")
+        self.assertEqual(len(meta["videos"]), 6)
+
+    def test_cached_film_entry_ignored_once_addon_lists_episodes(self):
+        videos = [{"id": f"cnc:BL{e}", "season": 1, "episode": e} for e in range(1, 7)]
+        owner = {"id": "cnc:BL", "name": "Bloodlines", "releaseInfo": "2026", "videos": videos}
+        stale = {"id": "cnc:BL", "title": "Bloodlines", "type": "other", "videos": []}
+        with patch.object(api, "_get_cached_request", return_value={"meta": owner}), \
+             patch.object(api.database, "get_cached_metadata", return_value=stale), \
+             patch.object(api.tmdb_helper, "fetch_tmdb_standalone_metadata", return_value=None), \
+             patch.object(api, "_save_and_return_meta", side_effect=lambda res, *a, **k: res):
+            meta = api.fetch_movie_details("cnc:BL", media_type="other", title="Bloodlines")
+        self.assertEqual(meta["type"], "series")
+        self.assertEqual(len(meta["videos"]), 6)
+
     def test_addon_year_used_and_addon_details_kept_without_tmdb_match(self):
         seen_years = []
 
@@ -121,6 +146,7 @@ class TestRouteOwnerAddonMeta(unittest.TestCase):
         self.assertEqual(meta["year"], "2024")
         self.assertTrue(meta["description"].startswith("A romantic drama"))
         self.assertEqual(meta["poster"], "https://pbcdn.example/p.jpg")
+        self.assertNotEqual(meta["type"], "series")  # no episode list: a film
 
 
 

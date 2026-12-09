@@ -63,6 +63,11 @@ _p("stream_provider_priority", "list", [], "streams",
 _p("streams_disable_torrents", "bool", False, "streams",
    _("Disable Torrents"),
    _("Never search for, list or play torrent and magnet streams; only direct links are used"))
+_p("streams_search_addon_catalogs", "bool", False, "streams",
+   _("Search Addon Catalogs by Title"),
+   _("Also find the title by name in each stream addon's own catalogs and ask for those "
+     "entries' streams. Finds titles an addon lists under its own IDs (CNCVerse), "
+     "at the cost of more requests to each addon"))
 _p("stream_prefer_direct", "bool", True, "streams",
    _("Prefer Direct Links over Torrents"),
    _("Rank direct HTTP streams above torrents of the same quality"))

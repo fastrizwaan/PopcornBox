@@ -3763,6 +3763,147 @@ def route_owner_own_id(route_id, season=None, episode=None):
     return None
 
 
+def _has_numbered_episodes(meta):
+    """True when an addon meta lists episodes with season and episode numbers."""
+    for video in (meta or {}).get("videos") or []:
+        if not isinstance(video, dict):
+            continue
+        try:
+            int(video.get("season"))
+            int(video.get("episode") or video.get("number"))
+        except (TypeError, ValueError):
+            continue
+        return True
+    return False
+
+
+def _title_match_key(name, media_type="movie"):
+    """Comparable form of a catalog name: cleaned ("Roktofolok [Hindi]" ->
+    "Roktofolok"), case and punctuation dropped."""
+    cleaned = clean_media_title(str(name or ""), media_type)[0] or str(name or "")
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", cleaned).casefold())
+
+
+def tmdb_alternative_titles(tmdb_id, media_type="movie", limit=3):
+    """Other names TMDb lists for a title ("Roktofolok": "Bloodlines", "Shraap")."""
+    tmdb_id = str(tmdb_id or "").replace("tmdb:", "").split(":", 1)[0]
+    if not tmdb_id.isdigit():
+        return []
+    kind = "tv" if media_type in ("series", "anime", "tv") else "movie"
+    try:
+        data = tmdb_helper._get_cached_request(
+            f"https://api.themoviedb.org/3/{kind}/{tmdb_id}/alternative_titles"
+            f"?api_key={tmdb_helper.get_tmdb_api_key()}") or {}
+    except Exception:
+        return []
+    names = []
+    for entry in data.get("results") or data.get("titles") or []:
+        name = str((entry or {}).get("title") or "").strip()
+        if name and name not in names:
+            names.append(name)
+    return names[:limit]
+
+
+def find_addon_title_ids(addon, title, media_type="movie", year=None, season=None, episode=None,
+                         limit=2, is_cancelled=None, alt_titles=None):
+    """Ids `addon` lists `title` under, found by searching its own catalogs.
+
+    Addons such as CNCVerse answer only for their own ids ("cnc:..."): asked
+    for the TMDb id of "Roktofolok" they return nothing, though their
+    MovieBoxIN catalog has "Roktofolok [Hindi]" with streams. Entries must
+    match the cleaned title exactly; a year in the entry's meta must be within
+    one of `year`. For an episode, the entry's own episode id is used; an
+    entry that lists no episodes serves its first one (CNCVerse's MovieBoxIN
+    "Roktofolok" plays S1E1 and has nothing for a built S1E2 id), so it is
+    used for S1E1 only.
+
+    `alt_titles` (TMDb's other names: Netflix lists "Roktofolok" as
+    "Bloodlines") are searched too, but a match on one is kept only when the
+    entry's meta states a year matching `year`: those names are often shared.
+    """
+    m_url = str(addon.get("manifest_url") or "")
+    want = _title_match_key(title, "series")
+    if not want or not m_url or m_url.startswith("builtin:"):
+        return []
+    cancelled = is_cancelled or (lambda: False)
+    is_episode = season is not None and episode is not None
+    req_type = "series" if is_episode or media_type in ("series", "anime") else "movie"
+    query = clean_media_title(str(title), req_type)[0] or str(title)
+    # name key -> search query; the title itself first.
+    wanted = {want: query}
+    for alt in alt_titles or []:
+        key = _title_match_key(alt, "series")
+        if key and key not in wanted:
+            wanted[key] = clean_media_title(str(alt), req_type)[0] or str(alt)
+
+    catalogs = []
+    for c_type in dict.fromkeys((req_type, "other")):
+        for cat_id in _get_search_catalogs_for_addon(addon, c_type, cache_only=False):
+            catalogs.append((c_type, cat_id))
+    if not catalogs:
+        return []
+    searches = [(c_type, cat_id, q) for q in wanted.values() for c_type, cat_id in catalogs]
+
+    def _search(entry):
+        c_type, cat_id, q = entry
+        if cancelled():
+            return []
+        try:
+            return fetch_items(media_type=c_type, query=q, catalog_id=cat_id,
+                               target_manifest_url=m_url, target_catalog_id=cat_id,
+                               page=1, limit=25, title_only=True, timeout=6,
+                               is_cancelled=cancelled) or []
+        except Exception as e:
+            print(f"[STREAM DEBUG] title search failed addon={addon.get('name')!r} catalog={cat_id!r}: {e}")
+            return []
+
+    candidates = []
+    seen = set()
+    # Catalog requests go through the catalog window (3 per host), so a
+    # matching pool keeps this from queueing them one by one.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        for items in pool.map(_search, searches):
+            for item in items:
+                item_id = str(item.get("id") or "")
+                if not item_id or item_id in seen:
+                    continue
+                name = item.get("name") or item.get("title")
+                keys = {_title_match_key(name, req_type), _title_match_key(name, "series")}
+                if want in keys:
+                    seen.add(item_id)
+                    candidates.append((item_id, False))
+                elif keys & set(wanted):
+                    seen.add(item_id)
+                    candidates.append((item_id, True))
+    # Entries named exactly like the title before those found by another name.
+    candidates.sort(key=lambda c: c[1])
+
+    want_year = str(year or "")[:4]
+    found = []
+    for item_id, by_alt_title in candidates:
+        if cancelled() or len(found) >= limit:
+            break
+        meta = _route_owner_addon_meta(item_id, req_type) or {}
+        meta_year = re.search(r"(?:18|19|20)\d{2}", str(meta.get("year") or meta.get("releaseInfo") or ""))
+        if by_alt_title and not (want_year.isdigit() and meta_year):
+            print(f"[STREAM DEBUG] title search skipped id={item_id[:60]!r}: other name without a year to confirm")
+            continue
+        if want_year.isdigit() and meta_year and abs(int(meta_year.group(0)) - int(want_year)) > 1:
+            print(f"[STREAM DEBUG] title search skipped id={item_id[:60]!r}: year {meta_year.group(0)} != {want_year}")
+            continue
+        if not is_episode:
+            found.append(item_id)
+            continue
+        own = route_owner_own_id(item_id, season, episode)
+        if own:
+            found.append(own)
+        elif not meta.get("videos") and str(season) == "1" and str(episode) == "1":
+            found.append(item_id)
+    print(f"[STREAM DEBUG] title search addon={addon.get('name')!r} title={query!r} "
+          f"catalogs={len(searches)} matches={len(candidates)} ids={[i[:48] for i in found]}")
+    return found
+
+
 def _route_owner_addon_meta(route_id, media_type="movie"):
     """Metadata for `route_id` from the installed addon that declares its id
     prefix (e.g. CNCVerse's "cnc:"), or None.
@@ -3872,6 +4013,11 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
         # often the dub's ("Lovely Runner (2025) ... Hindi" is the 2024 show):
         # with 2025 TMDb had no match and the series fell back to one episode.
         owner_meta = _route_owner_addon_meta(route_id, media_type)
+        if media_type not in ("series", "anime", "tv") and _has_numbered_episodes(owner_meta):
+            # CNCVerse types its series "other": its episode list says what
+            # the title is. Typed as a film, the page showed no episodes.
+            media_type = "series"
+            clean_name, extracted_year = clean_media_title(raw_catalog_title, media_type)
         owner_year = (owner_meta or {}).get("year") or (owner_meta or {}).get("releaseInfo")
         year_text_match = re.search(r"\b((?:18|19|20)\d{2})\b", str(expected_year or owner_year or extracted_year or ""))
         year_text = year_text_match.group(1) if year_text_match else None
@@ -3887,6 +4033,13 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
         ):
             # A fallback entry (no TMDB match) saved under an older, badly
             # cleaned title; rebuild it so TMDB is retried with the clean one.
+            cached_route_meta = None
+        if (
+            cached_route_meta
+            and not _has_numbered_episodes(cached_route_meta)
+            and _has_numbered_episodes(owner_meta)
+        ):
+            # Saved as a film before its addon's episode list was read.
             cached_route_meta = None
         page_imdb = None
         if not (cached_route_meta and str(cached_route_meta.get("imdb_id") or "").startswith("tt")):
@@ -6298,7 +6451,75 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     # provider.
     alias_cache_ids = []
 
-    total_providers = len(all_stream_addons) + len(plugin_scrapers) + len(enabled_custom_scrapers)
+    title_search_addons = []
+    search_title = str(title or catalog_title or "").strip()
+    try:
+        from . import app_prefs
+        title_search_on = bool(app_prefs.get("streams_search_addon_catalogs"))
+    except Exception:
+        title_search_on = False
+    if title_search_on and search_title:
+        for addon in direct_stream_addons:
+            # The addon that issued the requested id already answers for it.
+            if addon_owns_item_id(addon, str(imdb_id or "")) and not str(imdb_id or "").startswith(("tt", "tmdb:")):
+                continue
+            if target_custom_route and addon_owns_item_id(addon, target_custom_route):
+                continue
+            if _get_search_catalogs_for_addon(addon, "other", cache_only=True) or \
+                    _get_search_catalogs_for_addon(addon, "series" if season is not None else "movie", cache_only=True):
+                title_search_addons.append(addon)
+        if title_search_addons:
+            print(f"[STREAM DEBUG] title search addons={[a.get('name') for a in title_search_addons]} title={search_title!r}")
+
+    alt_titles_box = []
+    alt_titles_lock = threading.Lock()
+
+    def title_search_alt_titles():
+        """TMDb's other names for the title, fetched once per lookup."""
+        with alt_titles_lock:
+            if not alt_titles_box:
+                tmdb_ref = known_tmdb_id or (imdb_id if str(imdb_id or "").startswith("tmdb:") else None)
+                alt_media = "series" if season is not None or actual_media in ("series", "anime") else "movie"
+                alt_titles_box.append(tmdb_alternative_titles(tmdb_ref, alt_media) if tmdb_ref else [])
+            return alt_titles_box[0]
+
+    def fetch_by_title_search(addon, direct_future=None):
+        """Streams `addon` has for entries of its own catalogs named like the title."""
+        name = addon.get("name", "Unknown")
+        is_cancelled = (lambda: bool(abort_event and abort_event.is_set()))
+        try:
+            found = find_addon_title_ids(addon, search_title, actual_media, expected_year,
+                                         season, episode, is_cancelled=is_cancelled,
+                                         alt_titles=title_search_alt_titles())
+        except Exception as e:
+            print(f"[STREAM DEBUG] title search error addon={name!r}: {type(e).__name__}: {e}")
+            return name, []
+        found = [i for i in found if i != imdb_id]
+        if not found or is_cancelled():
+            return name, []
+        # The same addon already answered for the requested id: asking again
+        # spends its rate limit (CNCVerse allows a stream request every ~2 s).
+        if direct_future is not None:
+            try:
+                _n, direct_streams = direct_future.result(timeout=provider_timeout + 10)
+            except Exception:
+                direct_streams = []
+            if direct_streams:
+                print(f"[STREAM DEBUG] title search skipped addon={name!r}: direct lookup has {len(direct_streams)} streams")
+                return name, []
+        collected = []
+        for item_id in found:
+            if is_cancelled():
+                break
+            _n, streams = fetch_from_addon(addon, item_id)
+            # Matched by exact title (and episode): this title's own streams,
+            # as for a card opened from the addon's catalog. The title check
+            # would drop "Roktofolok [Hindi]" files named "Roktofolok.720p".
+            collected.extend(dict(s, own_page=True) for s in streams or [] if isinstance(s, dict))
+        print(f"[STREAM DEBUG] title search done addon={name!r} ids={len(found)} streams={len(collected)}")
+        return name, collected
+
+    total_providers = len(all_stream_addons) + len(plugin_scrapers) + len(enabled_custom_scrapers) + len(title_search_addons)
     max_workers_limit = 24
     num_workers = min(max(total_providers, 4), max_workers_limit) if total_providers > 0 else 1
     if num_workers > 0 and total_providers > 0:
@@ -6311,6 +6532,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         except RuntimeError:
             return []
         future_to_addon = {}
+        direct_futures_by_url = {}
         futures = set()
         plugin_futures = set()
         queried_addon_urls = set()
@@ -6395,6 +6617,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     future_to_addon[d_fut] = (addon, imdb_id)
                     futures.add(d_fut)
                     queried_addon_urls.add(m_url)
+                    direct_futures_by_url[m_url] = d_fut
                 else:
                     print(f"[STREAM DEBUG] direct ID not supported direct addon={addon.get('name')!r} id={imdb_id!r}")
                 # A card resolved to IMDb is asked by its IMDb id; the addon
@@ -6409,6 +6632,17 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                         o_fut = executor.submit(fetch_from_addon, addon, own_id)
                         future_to_addon[o_fut] = (addon, own_id)
                         futures.add(o_fut)
+
+            # 2b. Optional: find the title by name in each addon's own catalogs
+            # and ask for those entries (CNCVerse lists "Roktofolok [Hindi]"
+            # under its own id and has nothing for the TMDb id).
+            for addon in title_search_addons:
+                if abort_event and abort_event.is_set():
+                    return []
+                t_fut = executor.submit(
+                    fetch_by_title_search, addon, direct_futures_by_url.get(addon.get("manifest_url", "")))
+                future_to_addon[t_fut] = (addon, None)
+                futures.add(t_fut)
 
             # 3. Nuvio plugin scrapers
             if initial_tmdb_id and plugin_scrapers:
