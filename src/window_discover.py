@@ -2764,9 +2764,25 @@ class DiscoverFeedMixin:
                 time.sleep(0.1)  # Wait for initial app startup and UI rendering to complete
             if _is_event_set(abort_ev):
                 return
-            if hasattr(self, "main_stack") and self.main_stack.get_visible_child_name() != "library":
-                return
-            if hasattr(self, "category_btn_stack") and self.category_btn_stack.get_visible_child_name() != "home":
+            # GTK widgets may only be touched on the main thread: ask it, and
+            # skip the prewarm if it is too busy to answer.
+            on_home = {}
+            answered = threading.Event()
+
+            def _check_on_home():
+                try:
+                    on_home["ok"] = (
+                        (not hasattr(self, "main_stack")
+                         or self.main_stack.get_visible_child_name() == "library")
+                        and (not hasattr(self, "category_btn_stack")
+                             or self.category_btn_stack.get_visible_child_name() == "home")
+                    )
+                finally:
+                    answered.set()
+                return GLib.SOURCE_REMOVE
+
+            GLib.idle_add(_check_on_home)
+            if not answered.wait(5.0) or not on_home.get("ok"):
                 return
             debug_log("bg_prewarm thread woke up after 1.5s delay")
             from . import api, database

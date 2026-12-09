@@ -483,9 +483,11 @@ class TestAddonUpdates(unittest.TestCase):
                     break
                 child = child.get_next_sibling()
             self.assertIsNotNone(scroll)
-            row = scroll.get_child()
-            if hasattr(row, "get_child"):
+            # Carousel overlay -> ScrolledWindow -> Viewport -> card row.
+            row = scroll
+            while not row.has_css_class("discover-row-box"):
                 row = row.get_child()
+                self.assertIsNotNone(row)
             count = 0
             card = row.get_first_child()
             while card:
