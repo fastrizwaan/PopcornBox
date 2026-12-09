@@ -3,6 +3,7 @@ import os
 import sys
 import threading
 import sqlite3
+import shutil
 import tempfile
 import time
 import logging
@@ -53,14 +54,19 @@ def _is_testing():
         or bool(os.environ.get("POPCORN_TEST"))
     )
 
-if os.environ.get("FLATPAK_ID"):
-    BASE_DIR = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "popcorn-box"
+# PopcornBox keeps its data (database, custom plugins, downloads, torrents)
+# only in the Flatpak's data directory, never in ~/.local/share: run from a
+# source checkout it uses the same folder as the installed Flatpak.
+FLATPAK_DATA_DIR = Path.home() / ".var/app/io.github.fastrizwaan.PopcornBox/data/popcorn-box"
+if _is_testing():
+    # Unit tests get a throwaway data directory; suites re-point it further.
+    BASE_DIR = Path(tempfile.mkdtemp(prefix="popcornbox-test-data-"))
+    atexit.register(shutil.rmtree, str(BASE_DIR), True)
+elif os.environ.get("FLATPAK_ID"):
+    _xdg_data = os.environ.get("XDG_DATA_HOME")
+    BASE_DIR = Path(_xdg_data) / "popcorn-box" if _xdg_data else FLATPAK_DATA_DIR
 else:
-    flatpak_data = Path.home() / ".var/app/io.github.fastrizwaan.PopcornBox/data/popcorn-box"
-    if flatpak_data.exists() and not _is_testing():
-        BASE_DIR = flatpak_data
-    else:
-        BASE_DIR = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "popcorn-box"
+    BASE_DIR = FLATPAK_DATA_DIR
 
 CONFIG_DIR = BASE_DIR / "config"
 os.makedirs(CONFIG_DIR, exist_ok=True)
