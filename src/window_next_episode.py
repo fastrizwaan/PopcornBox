@@ -200,6 +200,7 @@ class NextEpisodeMixin:
         self._skip_lookup_token = getattr(self, "_skip_lookup_token", 0) + 1
         self._skip_api_segments = []
         self._skip_dismissed = set()
+        self._skip_closed = set()
         self._skip_active = None
         self._skip_chapter_cache = (None, [])
         self._set_skip_segment_visible(False)
@@ -316,7 +317,11 @@ class NextEpisodeMixin:
             # back into it later shows the button again.
             seg_key = (skip_segments.segment_category(seg["type"]), seg["start"]) if seg is not None else None
             self._skip_dismissed = {k for k in self._skip_dismissed if k == seg_key}
-            if seg_key is not None and seg_key in self._skip_dismissed:
+            if seg_key is not None and (
+                seg_key in self._skip_dismissed
+                or seg_key in getattr(self, "_skip_closed", ())
+            ):
+                # Closed with the X: hidden for the rest of this file.
                 seg = None
             self._skip_active = seg
             if seg is None:

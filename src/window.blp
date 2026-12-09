@@ -1983,28 +1983,48 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
           margin-bottom: 90;
           margin-end: 24;
 
-          Button skip_segment_btn {
-            styles [
-              "pill",
-              "osd",
-              "skip-segment-btn",
-            ]
+          Box {
+            orientation: horizontal;
+            spacing: 8;
+            valign: center;
 
-            child: Box {
-              orientation: horizontal;
-              spacing: 8;
+            Button skip_segment_btn {
+              styles [
+                "pill",
+                "osd",
+                "skip-segment-btn",
+              ]
+
+              child: Box {
+                orientation: horizontal;
+                spacing: 8;
+                valign: center;
+
+                Label skip_segment_label {
+                  label: _("Skip Intro");
+                }
+
+                Image {
+                  icon-name: "popcornbox-skip-forward-symbolic";
+                }
+              };
+
+              clicked => $_on_skip_segment_clicked();
+            }
+
+            Button skip_segment_close_btn {
+              icon-name: "window-close-symbolic";
+              tooltip-text: _("Hide");
               valign: center;
 
-              Label skip_segment_label {
-                label: _("Skip Intro");
-              }
+              styles [
+                "osd",
+                "circular",
+                "skip-segment-close",
+              ]
 
-              Image {
-                icon-name: "popcornbox-skip-forward-symbolic";
-              }
-            };
-
-            clicked => $_on_skip_segment_clicked();
+              clicked => $_on_skip_segment_close_clicked();
+            }
           }
         }
 

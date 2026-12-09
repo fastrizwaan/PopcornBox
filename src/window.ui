@@ -3078,6 +3078,11 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                             <property name="margin-bottom">90</property>
                             <property name="margin-end">24</property>
                             <child>
+                              <object class="GtkBox">
+                                <property name="orientation">0</property>
+                                <property name="spacing">8</property>
+                                <property name="valign">3</property>
+                            <child>
                               <object class="GtkButton" id="skip_segment_btn">
                                 <style>
                                   <class name="pill"/>
@@ -3102,6 +3107,21 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                   </object>
                                 </property>
                                 <signal name="clicked" handler="_on_skip_segment_clicked"/>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="skip_segment_close_btn">
+                                <property name="icon-name">window-close-symbolic</property>
+                                <property name="tooltip-text" translatable="yes">Hide</property>
+                                <property name="valign">3</property>
+                                <style>
+                                  <class name="osd"/>
+                                  <class name="circular"/>
+                                  <class name="skip-segment-close"/>
+                                </style>
+                                <signal name="clicked" handler="_on_skip_segment_close_clicked"/>
+                              </object>
+                            </child>
                               </object>
                             </child>
                           </object>
