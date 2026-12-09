@@ -581,7 +581,8 @@ class AddonsMixin:
             addons,
             key=lambda a: (
                 0 if a.get("id") == "popcornbox.catalog" else
-                1 if "cinemeta" in str(a.get("id", "")).lower() else 2
+                1 if a.get("id") == "popcornbox.hindi" else
+                2 if "cinemeta" in str(a.get("id", "")).lower() else 3
             ),
         )
         debug_log(f"_populate_installed_addons DB returned {len(addons)} addons")

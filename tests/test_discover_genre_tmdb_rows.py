@@ -46,6 +46,12 @@ POPCORN = {
 }
 
 
+HINDI = {
+    "id": "popcornbox.hindi", "name": "PopcornBox Hindi", "manifest_url": "builtin://popcornbox-hindi",
+    "enabled": True, "catalogs_enabled": True, "resources": ["catalog"], "types": ["movie", "series"],
+}
+
+
 class TestGenreKeepsTmdbRows(unittest.TestCase):
     def setUp(self):
         self.win = PopcornBoxWindow.__new__(PopcornBoxWindow)
@@ -102,11 +108,11 @@ class TestGenreKeepsTmdbRows(unittest.TestCase):
         self.win._refresh_content = MagicMock()
 
 
-    def _rows(self, genre=None, language=None, media="all"):
+    def _rows(self, genre=None, language=None, media="all", addons=(POPCORN,)):
         self.win.current_genre = genre
         self.win.current_language = language
         self.win._discover_catalog_list_cache = {}
-        with patch("src.database.get_addons", return_value=[POPCORN]):
+        with patch("src.database.get_addons", return_value=list(addons)):
             return PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type=media)
 
     @staticmethod
@@ -134,6 +140,20 @@ class TestGenreKeepsTmdbRows(unittest.TestCase):
         rows = self._rows(language="Hindi")
         self.assertFalse(self._tmdb(rows))
         self.assertTrue(any(r.get("_source") == "tmdb_country" for r in rows))
+
+    def test_hindi_movie_and_series_rows_are_adjacent_after_main_catalog(self):
+        rows = self._rows(addons=(POPCORN, HINDI))
+        urls = [r.get("manifest_url") for r in rows if r.get("_source") == "tmdb_catalog"]
+        hindi_at = [i for i, u in enumerate(urls) if u == "builtin://popcornbox-hindi"]
+        self.assertEqual(len(hindi_at), 2)
+        self.assertEqual(hindi_at[1], hindi_at[0] + 1)
+        self.assertTrue(all(u == "builtin://popcornbox-catalog" for u in urls[:hindi_at[0]]))
+        hindi = [r for r in rows if r.get("manifest_url") == "builtin://popcornbox-hindi"]
+        self.assertEqual([r["media_type"] for r in hindi], ["movie", "series"])
+
+    def test_hindi_rows_absent_when_addon_off(self):
+        rows = self._rows(addons=(POPCORN, dict(HINDI, enabled=False)))
+        self.assertFalse(any(r.get("manifest_url") == "builtin://popcornbox-hindi" for r in rows))
 
 
 if __name__ == "__main__":

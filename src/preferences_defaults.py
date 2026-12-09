@@ -590,6 +590,10 @@ class PreferencesDefaultsMixin:
             for cat in tmdb_helper.get_default_tmdb_catalogs("all"):
                 add(cat["manifest_url"], cat["catalog_id"], cat["media_type"],
                     cat.get("display_name") or cat["catalog_name"], cat.get("addon_name") or "")
+        if tmdb_helper.builtin_catalogs_enabled(addons, tmdb_helper.TMDB_HINDI_ADDON_ID, tmdb_helper.TMDB_HINDI_MANIFEST_URL):
+            for cat in tmdb_helper.get_hindi_tmdb_catalogs("all"):
+                add(cat["manifest_url"], cat["catalog_id"], cat["media_type"],
+                    cat.get("display_name") or cat["catalog_name"], cat.get("addon_name") or "")
 
         ranks = app_prefs.addon_rank_map()
         enabled = [a for a in addons if a.get("enabled", True) and a.get("catalogs_enabled", True)]

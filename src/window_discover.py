@@ -329,6 +329,26 @@ class DiscoverFeedMixin:
                 seen_row_keys.add(row_key)
                 rows.append(cat)
 
+        # PopcornBox Hindi: its own built-in addon with its own toggle. Its
+        # rows are Hindi by definition, so a language, country or network
+        # filter hides them unless the addon itself is the selection.
+        is_hindi_selection = filter_addon_url == tmdb_helper.TMDB_HINDI_MANIFEST_URL
+        if (
+            (is_hindi_selection or tmdb_helper.builtin_catalogs_enabled(
+                addons, tmdb_helper.TMDB_HINDI_ADDON_ID, tmdb_helper.TMDB_HINDI_MANIFEST_URL))
+            and (not filter_addon_url or is_hindi_selection)
+            and (is_hindi_selection or not (cur_lang or cur_country or cur_network))
+        ):
+            for cat in tmdb_helper.get_hindi_tmdb_catalogs(filter_media_type or "all"):
+                c_type = cat.get("media_type", "movie")
+                if cur_genre and not tmdb_helper.tmdb_can_filter_genre(cur_genre, c_type):
+                    continue
+                row_key = (cat.get("manifest_url"), cat.get("catalog_id"), c_type)
+                if row_key in seen_row_keys:
+                    continue
+                seen_row_keys.add(row_key)
+                rows.append(cat)
+
         for addon in sorted_addons:
             addon_name = addon.get('name', 'Addon')
             m_url = addon.get('manifest_url', '')
@@ -713,6 +733,10 @@ class DiscoverFeedMixin:
             if row.get("_source") == "genre_cache":
                 return -2
             if row.get("_source") == "tmdb_catalog":
+                if row.get("manifest_url") == tmdb_helper.TMDB_HINDI_MANIFEST_URL:
+                    # PopcornBox Hindi's movie and series rows stay together,
+                    # after PopcornBox Catalog's (the sort is stable: movies first).
+                    return -2.5
                 row_type = str(row.get("media_type") or "").strip().lower()
                 return -4 if row_type == "movie" else -3
             if row.get("_source") in ("tmdb_country", "tmdb_network"):
@@ -1725,7 +1749,7 @@ class DiscoverFeedMixin:
                                         network=r_network,
                                     )
                                     total_pages = max(total_pages, int(page_total or 0))
-                                    if not page_items and page == req_page and not (r_genre or r_year or r_lang or r_country or r_network):
+                                    if not page_items and page == req_page and c_id != tmdb_helper.TMDB_HINDI_CATALOG_ID and not (r_genre or r_year or r_lang or r_country or r_network):
                                         # Fallback to Cinemeta if TMDb is unreachable
                                         cinemeta_cat_id = "year" if c_id == "new-on-streaming" else ("imdbRating" if c_id == "top-rated" else "top")
                                         page_items = api.fetch_items(

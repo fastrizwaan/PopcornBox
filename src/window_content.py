@@ -437,7 +437,8 @@ class ContentGridMixin:
                             country=cur_country,
                             network=cur_network,
                         )
-                    if not items and not (genre or year or cur_lang or cur_country or cur_network):
+                    # Cinemeta has no Hindi-only catalog: an empty Hindi page stays empty.
+                    if not items and cat_id != tmdb_helper.TMDB_HINDI_CATALOG_ID and not (genre or year or cur_lang or cur_country or cur_network):
                         cinemeta_cat_id = "year" if cat_id == "new-on-streaming" else ("imdbRating" if cat_id == "top-rated" else "top")
                         fallback_types = ("movie", "series") if media_type in ("all", "movie_series", "discover") else (media_type,)
                         fallback_by_type = [

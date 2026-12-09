@@ -96,6 +96,22 @@ DEFAULT_ADDONS = [
         ],
     },
     {
+        # Hindi-language New on streaming rows. Off until the user turns it on.
+        "id": "popcornbox.hindi",
+        "name": "PopcornBox Hindi",
+        "version": "1.0.0",
+        "description": "Hindi movies and series, newest on streaming first. Powered by TMDb.",
+        "manifest_url": "builtin://popcornbox-hindi",
+        "enabled": False,
+        "catalogs_enabled": True,
+        "resources": ["catalog"],
+        "types": ["movie", "series"],
+        "catalogs": [
+            {"type": "movie", "id": "hindi-new-on-streaming", "name": "Hindi New on streaming"},
+            {"type": "series", "id": "hindi-new-on-streaming", "name": "Hindi New on streaming"},
+        ],
+    },
+    {
         # Bundled but optional: subtitles come only from enabled addons, so
         # turning this off (or removing it) stops every OpenSubtitles lookup.
         "id": "org.stremio.opensubtitlesv3",

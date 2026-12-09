@@ -1172,6 +1172,15 @@ class DiscoverFiltersMixin:
                 "addon_name": "Catalog",
                 "_source": "tmdb_catalog"
             })
+            if tmdb_helper.builtin_catalogs_enabled(
+                    all_addons, tmdb_helper.TMDB_HINDI_ADDON_ID, tmdb_helper.TMDB_HINDI_MANIFEST_URL):
+                items.append({
+                    "display_name": tmdb_helper.TMDB_HINDI_ADDON_NAME,
+                    "addon": None,
+                    "manifest_url": tmdb_helper.TMDB_HINDI_MANIFEST_URL,
+                    "addon_name": tmdb_helper.TMDB_HINDI_ADDON_NAME,
+                    "_source": "tmdb_catalog"
+                })
 
         seen_urls = set()
         for addon in all_addons:
@@ -1253,7 +1262,7 @@ class DiscoverFiltersMixin:
                 self._syncing_discover_toolbar = prior_sync
 
     def _populate_discover_section_dropdown(self, addon, chosen_type, catalog_item=None):
-        from . import api
+        from . import api, tmdb_helper
         if catalog_item is None:
             catalog_item = DiscoverFiltersMixin._get_selected_discover_catalog_item(self)
         if addon is None and isinstance(catalog_item, dict) and isinstance(catalog_item.get("addon"), dict):
@@ -1321,6 +1330,24 @@ class DiscoverFiltersMixin:
                     "cat": c,
                     "catalog_id": cid
                 })
+        elif (
+            isinstance(catalog_item, dict)
+            and catalog_item.get("manifest_url") == tmdb_helper.TMDB_HINDI_MANIFEST_URL
+        ):
+            # PopcornBox Hindi has a single section: Hindi New on streaming.
+            items.append({
+                "display_name": "Hindi New on Streaming",
+                "cat": {
+                    "id": tmdb_helper.TMDB_HINDI_CATALOG_ID,
+                    "name": "Hindi New on Streaming",
+                    "type": "all" if chosen_type in ("all", "movie_series") else chosen_type,
+                    "extraSupported": ["genre", "year", "language", "country", "network", "skip"],
+                    "_source": "tmdb_catalog",
+                    "tmdb_sort": "date",
+                },
+                "catalog_id": tmdb_helper.TMDB_HINDI_CATALOG_ID,
+                "_source": "tmdb_catalog",
+            })
         elif not (catalog_item is None and isinstance(getattr(self, "_discover_catalog_items", None), list)):
             # Default TMDb provider sections: Popular, Trending, Top Rated, New on Streaming
             tmdb_sections = [
@@ -1404,7 +1431,7 @@ class DiscoverFiltersMixin:
         source = catalog_item.get("_source")
         manifest_url = str(catalog_item.get("manifest_url") or "")
         from . import tmdb_helper
-        if source == "tmdb_catalog" or manifest_url == tmdb_helper.TMDB_BUILTIN_MANIFEST_URL:
+        if source == "tmdb_catalog" or manifest_url in (tmdb_helper.TMDB_BUILTIN_MANIFEST_URL, tmdb_helper.TMDB_HINDI_MANIFEST_URL):
             return True, []
 
         chosen_type = DiscoverFiltersMixin._get_current_discover_type(self) if hasattr(self, "type_dropdown") else "all"

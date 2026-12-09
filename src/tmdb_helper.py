@@ -2080,43 +2080,89 @@ def fetch_country_catalog_page(country=None, media_type="all", genre=None, year=
 TMDB_BUILTIN_ADDON_ID = "popcornbox.catalog"
 TMDB_BUILTIN_MANIFEST_URL = "builtin://popcornbox-catalog"
 
+# PopcornBox Hindi: a separate built-in addon (off by default) whose only
+# catalog is New on streaming, pinned to Hindi-language titles.
+TMDB_HINDI_ADDON_ID = "popcornbox.hindi"
+TMDB_HINDI_MANIFEST_URL = "builtin://popcornbox-hindi"
+TMDB_HINDI_ADDON_NAME = "PopcornBox Hindi"
+TMDB_HINDI_CATALOG_ID = "hindi-new-on-streaming"
+TMDB_HINDI_LANGUAGE = "Hindi"
+
+
+def _catalog_kinds(media_type):
+    mt = str(media_type or "all").strip().lower()
+    if mt in ("movie", "movies", "film", "films"):
+        return (("movie", "Movies"),)
+    if mt in ("series", "show", "shows", "tv", "tvshow", "tvshows"):
+        return (("series", "Series"),)
+    if mt in ("all", "movie_series", "movies_series", "movie+series", "movies+series", "discover", ""):
+        return (("movie", "Movies"), ("series", "Series"))
+    return ()
+
+
+def _tmdb_catalog_entry(addon_id, addon_name, manifest_url, kind, catalog_id,
+                        catalog_name, display_name, tmdb_sort):
+    return {
+        "_source": "tmdb_catalog",
+        "addon_id": addon_id,
+        "addon_name": addon_name,
+        "media_type": kind,
+        "catalog_id": catalog_id,
+        "catalog_name": catalog_name,
+        "display_name": display_name,
+        "title": display_name,
+        "manifest_url": manifest_url,
+        "extraSupported": ["genre", "year", "language", "country", "network", "skip"],
+        "tmdb_sort": tmdb_sort,
+        "supports_pagination": True,
+    }
+
 
 def get_default_tmdb_catalogs(media_type="all"):
     """Return the built-in TMDb movie and series catalogs in display order."""
-    mt = str(media_type or "all").strip().lower()
-    if mt in ("movie", "movies", "film", "films"):
-        kinds = (("movie", "Movies"),)
-    elif mt in ("series", "show", "shows", "tv", "tvshow", "tvshows"):
-        kinds = (("series", "Series"),)
-    elif mt in ("all", "movie_series", "movies_series", "movie+series", "movies+series", "discover", ""):
-        kinds = (("movie", "Movies"), ("series", "Series"))
-    else:
-        return []
-
     catalogs = []
-    for kind, label in kinds:
+    for kind, label in _catalog_kinds(media_type):
         for catalog_id, catalog_name, tmdb_sort in (
             ("popular", "Popular", "popular"),
             ("trending", "Trending", "trending"),
             ("new-on-streaming", "New on streaming", "date"),
             ("top-rated", "Top Rated", "rating"),
         ):
-            display_name = f"{catalog_name} - {label}"
-            catalogs.append({
-                "_source": "tmdb_catalog",
-                "addon_id": TMDB_BUILTIN_ADDON_ID,
-                "addon_name": "PopcornBox Catalog",
-                "media_type": kind,
-                "catalog_id": catalog_id,
-                "catalog_name": catalog_name,
-                "display_name": display_name,
-                "title": display_name,
-                "manifest_url": TMDB_BUILTIN_MANIFEST_URL,
-                "extraSupported": ["genre", "year", "language", "country", "network", "skip"],
-                "tmdb_sort": tmdb_sort,
-                "supports_pagination": True,
-            })
+            catalogs.append(_tmdb_catalog_entry(
+                TMDB_BUILTIN_ADDON_ID, "PopcornBox Catalog", TMDB_BUILTIN_MANIFEST_URL,
+                kind, catalog_id, catalog_name, f"{catalog_name} - {label}", tmdb_sort,
+            ))
     return catalogs
+
+
+def get_hindi_tmdb_catalogs(media_type="all"):
+    """Return the PopcornBox Hindi catalogs: Hindi New on streaming, movies then series."""
+    return [
+        _tmdb_catalog_entry(
+            TMDB_HINDI_ADDON_ID, TMDB_HINDI_ADDON_NAME, TMDB_HINDI_MANIFEST_URL,
+            # Not "New on streaming": Home's banner picks its source rows by
+            # that name and would take these Hindi rows for the main ones.
+            kind, TMDB_HINDI_CATALOG_ID, "Hindi New on streaming",
+            f"{TMDB_HINDI_ADDON_NAME} - {label}", "date",
+        )
+        for kind, label in _catalog_kinds(media_type)
+    ]
+
+
+def get_builtin_tmdb_catalogs(manifest_url, media_type="all"):
+    """The catalogs of the built-in TMDb addon at manifest_url, if it is one."""
+    if manifest_url == TMDB_BUILTIN_MANIFEST_URL:
+        return get_default_tmdb_catalogs(media_type)
+    if manifest_url == TMDB_HINDI_MANIFEST_URL:
+        return get_hindi_tmdb_catalogs(media_type)
+    return []
+
+
+def builtin_catalogs_enabled(addons, addon_id, manifest_url):
+    """Whether the built-in addon is installed with itself and its catalogs on."""
+    addon = next((a for a in addons or []
+                  if a.get("id") == addon_id or a.get("manifest_url") == manifest_url), None)
+    return bool(addon and addon.get("enabled", True) and addon.get("catalogs_enabled", True))
 
 
 def fetch_default_tmdb_catalog_page(
@@ -2137,7 +2183,11 @@ def fetch_default_tmdb_catalog_page(
     Supports filtering by genre, year, language, country, network, and sorting by sort_by.
     """
     catalog_key = str(catalog_id or "").strip().lower().replace("_", "-")
-    if catalog_key in ("new", "new-on-streaming", "new-on-streaming-movies", "new-on-streaming-series"):
+    if catalog_key == TMDB_HINDI_CATALOG_ID:
+        # Hindi-only by definition: the user's language filter cannot widen it.
+        sort_mode = "streaming"
+        language = TMDB_HINDI_LANGUAGE
+    elif catalog_key in ("new", "new-on-streaming", "new-on-streaming-movies", "new-on-streaming-series"):
         sort_mode = "streaming"
     elif catalog_key in ("top-rated", "top_rated", "toprated", "featured"):
         sort_mode = "rating"
