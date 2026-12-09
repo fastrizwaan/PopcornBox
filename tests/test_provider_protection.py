@@ -286,6 +286,33 @@ class TestProviderProtection(unittest.TestCase):
         self.assertTrue(api.is_provider_in_cooldown(host))
         self.assertGreaterEqual(api.get_provider_cooldown_remaining(host), 100)
 
+    def test_request_addon_streams_short_429_waits_and_retries(self):
+        """CNCVerse answers a second quick stream request with 429 and
+        Retry-After: 5. That is pacing: wait it out and retry, with no host
+        cooldown and no failure toward the session block."""
+        manifest = "https://cnc-pace.test/u/x/manifest.json"
+        addon = {"name": "CNCVerse Bridge", "manifest_url": manifest}
+        url = "https://cnc-pace.test/u/x/stream/movie/cnc:abc.json"
+        host = "cnc-pace.test"
+
+        headers = MagicMock()
+        headers.get.side_effect = lambda k, default=None: "1" if k == "Retry-After" else default
+        err = urllib.error.HTTPError(url, 429, "Too Many Requests", headers, None)
+        ok_resp = MagicMock()
+        ok_resp.read.return_value = json.dumps({"streams": [{"url": "https://cdn.test/a.mp4"}]}).encode()
+        ok_resp.__enter__.return_value = ok_resp
+        ok_resp.status = 200
+
+        api._ADDON_SESSION_FAILURES.pop(manifest, None)
+        start = time.time()
+        with patch("urllib.request.urlopen", side_effect=[err, ok_resp]) as urlopen:
+            streams = api._request_addon_streams(addon, url, timeout=5, retries=1)
+        self.assertEqual([s.get("url") for s in streams], ["https://cdn.test/a.mp4"])
+        self.assertEqual(urlopen.call_count, 2)
+        self.assertGreaterEqual(time.time() - start, 0.9)
+        self.assertFalse(api.is_provider_in_cooldown(host))
+        self.assertNotIn(manifest, api._ADDON_SESSION_FAILURES)
+
     def test_request_addon_streams_retry_releases_host_slot_first(self):
         """A retry must not recurse while the host slot is held; the slot lock
         is not reentrant, so the retry would time out and be dropped."""

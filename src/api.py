@@ -535,6 +535,12 @@ _PROVIDER_HOST_LOCKS = {}             # host -> threading.Semaphore (window size
 _PROVIDER_LAST_REQUEST_TIME = {}      # host -> float (timestamp)
 _PROVIDER_COOLDOWNS = {}              # host -> float (cooldown expiry timestamp)
 _PROVIDER_COOLDOWN_REASONS = {}       # host -> str
+# A 429 asking for a short pause is pacing, not an outage: CNCVerse answers
+# "Retry-After: 5" to a second stream request within ~2 s. The host's requests
+# then wait out the pause (_PROVIDER_NOT_BEFORE) and the request is retried; a
+# cooldown would turn every lookup in the next 30 s into "no streams".
+_SHORT_429_PAUSE_MAX = 15
+_PROVIDER_NOT_BEFORE = {}             # host -> earliest start for the next request
 _PROVIDER_STATE_LAST_PRUNE = 0.0
 _STREAM_URL_CACHE = {}                # url -> (data, expiry_timestamp, write_generation)
 _STREAM_URL_CACHE_LOCK = threading.Lock()
@@ -592,6 +598,24 @@ def _prune_provider_state_locked(now):
     for host in expired_hosts:
         _PROVIDER_COOLDOWNS.pop(host, None)
         _PROVIDER_COOLDOWN_REASONS.pop(host, None)
+    for host in [h for h, ts in _PROVIDER_NOT_BEFORE.items() if ts <= now]:
+        _PROVIDER_NOT_BEFORE.pop(host, None)
+
+
+def _short_429_pause(headers):
+    """Seconds a 429 asks to wait when that is a short pause, else None."""
+    secs = _retry_after_seconds(headers, default=None, floor=0, cap=10 ** 6)
+    if secs is None or secs > _SHORT_429_PAUSE_MAX:
+        return None
+    return max(1, secs)
+
+
+def _pause_provider_host(host, seconds):
+    """Hold every request to `host` until `seconds` from now."""
+    if not host:
+        return
+    with _PROVIDER_PROTECTION_LOCK:
+        _PROVIDER_NOT_BEFORE[host] = max(_PROVIDER_NOT_BEFORE.get(host, 0), time.time() + seconds)
 
 
 def is_provider_in_cooldown(url_or_manifest):
@@ -775,7 +799,11 @@ def _acquire_provider_slot(host, min_interval=0.4, timeout=4.0, abort_event=None
         # min_interval apart instead of piling up on one free slot.
         with _PROVIDER_PROTECTION_LOCK:
             now = time.time()
-            next_allowed = max(now, _PROVIDER_LAST_REQUEST_TIME.get(host, 0) + min_interval)
+            next_allowed = max(
+                now,
+                _PROVIDER_LAST_REQUEST_TIME.get(host, 0) + min_interval,
+                _PROVIDER_NOT_BEFORE.get(host, 0),
+            )
             if may_wait:
                 _PROVIDER_LAST_REQUEST_TIME[host] = next_allowed
             wait_for = next_allowed - now
@@ -967,7 +995,14 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
 
         except urllib.error.HTTPError as e:
             code = e.code
-            if code == 429:
+            pause = _short_429_pause(getattr(e, "headers", None)) if code == 429 else None
+            if pause is not None and _attempt < max(retries, 1) and not (abort_event and abort_event.is_set()):
+                # Not counted as a failure: the addon answered, it only wants
+                # the requests spaced out.
+                _pause_provider_host(host, pause)
+                print(f"[STREAM DEBUG] HTTP 429 addon={addon_name!r} retry after {pause}s")
+                retry_requested = True
+            elif code == 429:
                 cooldown_secs = _retry_after_seconds(getattr(e, "headers", None))
                 set_provider_cooldown(host, duration_seconds=cooldown_secs, reason="HTTP 429 Too Many Requests")
                 print(f"[STREAM DEBUG] HTTP 429 addon={addon_name!r} cooldown_seconds={cooldown_secs}")
