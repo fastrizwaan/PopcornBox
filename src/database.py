@@ -187,6 +187,42 @@ def _sanitize_for_json(obj, depth=0):
         return str(obj)
     return None
 
+def _reject_non_json(obj):
+    raise TypeError(f"{type(obj).__name__} is not JSON data")
+
+
+# Remembered streams ("working_stream_<id>_<season>_<episode>") are written for
+# every played episode under each of its ids and were never removed: after two
+# weeks they were 85% of the settings and data.json kept growing, making every
+# database write slower. Keep the most recently saved ones.
+_WORKING_STREAM_PREFIX = "working_stream_"
+WORKING_STREAM_LIMIT = 300
+
+
+def _prune_working_streams(settings, keep=(), limit=None):
+    """Drop the oldest remembered streams beyond the limit; returns how many."""
+    limit = WORKING_STREAM_LIMIT if limit is None else limit
+    keys = [k for k in settings if isinstance(k, str) and k.startswith(_WORKING_STREAM_PREFIX)]
+    excess = len(keys) - limit
+    if excess <= 0:
+        return 0
+    keep = set(keep)
+
+    def saved_at(key):
+        value = settings.get(key)
+        try:
+            return float(value.get("saved_at") or 0.0) if isinstance(value, dict) else 0.0
+        except (TypeError, ValueError):
+            return 0.0
+
+    # The keys just written keep the stream's original saved_at (it drives
+    # URL expiry checks), so they are exempt rather than ranked by it.
+    candidates = sorted((k for k in keys if k not in keep), key=saved_at)
+    for key in candidates[:excess]:
+        settings.pop(key, None)
+    return min(excess, len(candidates))
+
+
 def _extract_all_item_ids(item_or_id):
     """Extract all potential string identifiers (id, imdb_id, item_id, tmdb_id, aliases, base IDs)."""
     ids = set()
@@ -584,24 +620,32 @@ def _write_db_file(target, payload):
     started = time.perf_counter()
     if _db_corrupted:
         return
-    # Mutations happen under _db_lock, so the snapshot is taken there; the
-    # encode+fsync below runs without it so readers and savers keep moving.
+    # Mutations happen under _db_lock, so the text is encoded there; the
+    # write+fsync below runs without it so readers and savers keep moving.
     with _db_lock:
-        sanitize_started = time.perf_counter()
-        clean_data = _sanitize_for_json(payload)
-        sanitize_secs = time.perf_counter() - sanitize_started
-        if _json_cache is payload:
-            _json_cache = clean_data
-            _json_cache_valid = True
-            _invalidate_id_sets()
+        encode_started = time.perf_counter()
+        try:
+            # The C encoder turns a clean database into text in a few ms and
+            # never yields the GIL midway. The Python sanitize pass below costs
+            # several times that and, while the UI and stream workers compete
+            # for the GIL, stretched to 0.4 s with _db_lock held, so every
+            # save from the main thread waited behind it.
+            text = json.dumps(payload, indent=2, default=_reject_non_json)
+        except (TypeError, ValueError):
+            # A callback, set or other object slipped in: strip it, and
+            # serve the cleaned copy from now on.
+            clean_data = _sanitize_for_json(payload)
+            if _json_cache is payload:
+                _json_cache = clean_data
+                _json_cache_valid = True
+                _invalidate_id_sets()
+            text = json.dumps(clean_data, indent=2, default=str)
+        encode_secs = time.perf_counter() - encode_started
         _ensure_db()
     unique_suffix = f".{os.getpid()}.{threading.get_ident()}.tmp"
     temp_file = target.with_name(f"data{unique_suffix}")
     dump_started = time.perf_counter()
     try:
-        # dumps uses the C encoder (dump does not): about half the time, so
-        # the worker holds the GIL for less while the UI is running.
-        text = json.dumps(clean_data, indent=2, default=str)
         with open(temp_file, "w") as f:
             f.write(text)
             f.flush()
@@ -611,7 +655,7 @@ def _write_db_file(target, payload):
         _db_trace(
             "db write (worker)",
             started,
-            f"sanitize={sanitize_secs:.3f}s dump+fsync={time.perf_counter() - dump_started:.3f}s bytes={written}",
+            f"encode={encode_secs:.3f}s write+fsync={time.perf_counter() - dump_started:.3f}s bytes={written}",
         )
     except Exception as e:
         try:
@@ -2110,8 +2154,10 @@ def save_working_stream(item_id, season=None, episode=None, stream_info=None):
     with _db_lock:
         db = _read_db()
         settings = db.setdefault("settings", {})
-        for mid in ids_to_save:
-            settings[f"working_stream_{mid}_{s_key}_{e_key}"] = norm
+        written = [f"working_stream_{mid}_{s_key}_{e_key}" for mid in ids_to_save]
+        for key in written:
+            settings[key] = norm
+        _prune_working_streams(settings, keep=written)
         _write_db(db)
 
 def save_playback_preferences(item_id, season=None, episode=None, stream_info=None, settings_values=None):
@@ -2122,34 +2168,42 @@ def save_playback_preferences(item_id, season=None, episode=None, stream_info=No
         import time as _time
         normalized["saved_at"] = _time.time()
 
+    # Resolve every id of the title before taking _db_lock: the metadata
+    # lookup reads the SQLite cache, and other threads' saves (often the main
+    # thread's) wait on _db_lock for as long as it is held.
+    ids_to_save = []
+    if normalized and item_id:
+        ids_to_save = [str(x) for x in item_id if x] if isinstance(item_id, (list, tuple, set)) else [str(item_id)]
+        for mid in list(ids_to_save):
+            cached_meta = get_cached_metadata(mid)
+            if cached_meta:
+                for alt_k in ("imdb_id", "id"):
+                    alt_v = cached_meta.get(alt_k)
+                    if alt_v and str(alt_v) not in ids_to_save:
+                        ids_to_save.append(str(alt_v))
+                for a in cached_meta.get("alias_ids") or []:
+                    if a and str(a) not in ids_to_save:
+                        ids_to_save.append(str(a))
+        cw_entry = get_continue_watching_item(ids_to_save)
+        if cw_entry:
+            for alt_k in ("imdb_id", "id"):
+                alt_v = cw_entry.get(alt_k)
+                if alt_v and str(alt_v) not in ids_to_save:
+                    ids_to_save.append(str(alt_v))
+            for a in cw_entry.get("alias_ids") or []:
+                if a and str(a) not in ids_to_save:
+                    ids_to_save.append(str(a))
+
     with _db_lock:
         db = _read_db()
         settings = db.setdefault("settings", {})
-        if normalized and item_id:
+        if ids_to_save:
             s_key = f"{season}" if season is not None else ""
             e_key = f"{episode}" if episode is not None else ""
-            ids_to_save = [str(x) for x in item_id if x] if isinstance(item_id, (list, tuple, set)) else [str(item_id)]
-            for mid in list(ids_to_save):
-                cached_meta = get_cached_metadata(mid)
-                if cached_meta:
-                    for alt_k in ("imdb_id", "id"):
-                        alt_v = cached_meta.get(alt_k)
-                        if alt_v and str(alt_v) not in ids_to_save:
-                            ids_to_save.append(str(alt_v))
-                    for a in cached_meta.get("alias_ids") or []:
-                        if a and str(a) not in ids_to_save:
-                            ids_to_save.append(str(a))
-            cw_entry = get_continue_watching_item(ids_to_save)
-            if cw_entry:
-                for alt_k in ("imdb_id", "id"):
-                    alt_v = cw_entry.get(alt_k)
-                    if alt_v and str(alt_v) not in ids_to_save:
-                        ids_to_save.append(str(alt_v))
-                for a in cw_entry.get("alias_ids") or []:
-                    if a and str(a) not in ids_to_save:
-                        ids_to_save.append(str(a))
-            for mid in ids_to_save:
-                settings[f"working_stream_{mid}_{s_key}_{e_key}"] = normalized
+            written = [f"working_stream_{mid}_{s_key}_{e_key}" for mid in ids_to_save]
+            for key in written:
+                settings[key] = normalized
+            _prune_working_streams(settings, keep=written)
         settings.update(settings_values)
         _write_db(db)
 
