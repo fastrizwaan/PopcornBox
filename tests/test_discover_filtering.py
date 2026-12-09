@@ -98,6 +98,66 @@ class TestDiscoverFiltering(unittest.TestCase):
             supports_net, _ = api.catalog_supports_extra(cat, ["network", "networks", "provider", "providers"])
             self.assertTrue(supports_net)
 
+    def test_hindi_catalog_is_hindi_new_on_streaming(self):
+        default_ids = [c["catalog_id"] for c in tmdb_helper.get_default_tmdb_catalogs("all")]
+        self.assertNotIn(tmdb_helper.TMDB_HINDI_CATALOG_ID, default_ids)
+        for media_type, kind in (("movie", "movie"), ("series", "tv")):
+            hindi = tmdb_helper.get_hindi_tmdb_catalogs(media_type)
+            self.assertEqual(len(hindi), 1)
+            self.assertEqual(hindi[0]["catalog_id"], tmdb_helper.TMDB_HINDI_CATALOG_ID)
+            self.assertEqual(hindi[0]["manifest_url"], tmdb_helper.TMDB_HINDI_MANIFEST_URL)
+            self.assertEqual(hindi[0]["addon_name"], "PopcornBox Hindi")
+            self.assertEqual(hindi[0]["tmdb_sort"], "date")
+            # Must not pass for a Home banner source and replace the main row.
+            from src import home_hero
+            self.assertIsNone(home_hero.hero_source_key(
+                media_type, hindi[0]["catalog_id"], hindi[0]["catalog_name"]))
+
+            # A different language filter cannot widen it past Hindi.
+            with patch.object(tmdb_helper, "get_tmdb_api_key", return_value="k"), \
+                 patch.object(tmdb_helper, "_get_cached_request", return_value={}) as req:
+                tmdb_helper.fetch_default_tmdb_catalog_page(
+                    tmdb_helper.TMDB_HINDI_CATALOG_ID, media_type=media_type, language="Tamil")
+            url = req.call_args[0][0]
+            self.assertIn(f"/discover/{kind}?", url)
+            self.assertIn("with_original_language=hi", url)
+            self.assertIn("with_watch_monetization_types=", url)
+            date_sort = "primary_release_date.desc" if kind == "movie" else "first_air_date.desc"
+            self.assertIn(f"sort_by={date_sort}", url)
+            if kind == "movie":
+                self.assertIn("with_release_type=4", url)
+
+    def test_hindi_addon_is_separate_and_off_by_default(self):
+        addons = database.get_addons()
+        hindi = next(a for a in addons if a.get("id") == tmdb_helper.TMDB_HINDI_ADDON_ID)
+        self.assertEqual(hindi["manifest_url"], tmdb_helper.TMDB_HINDI_MANIFEST_URL)
+        self.assertFalse(hindi["enabled"])
+        self.assertFalse(tmdb_helper.builtin_catalogs_enabled(
+            addons, tmdb_helper.TMDB_HINDI_ADDON_ID, tmdb_helper.TMDB_HINDI_MANIFEST_URL))
+        api.invalidate_catalogs_cache()
+        ids = [c.get("catalog_id") for c in api.get_available_catalogs("movie")]
+        self.assertNotIn(tmdb_helper.TMDB_HINDI_CATALOG_ID, ids)
+        PopcornBoxWindow._populate_discover_catalog_dropdown(self.win, "all")
+        urls = [it.get("manifest_url") for it in self.win._discover_catalog_items]
+        self.assertNotIn(tmdb_helper.TMDB_HINDI_MANIFEST_URL, urls)
+
+        database.set_addon_enabled(tmdb_helper.TMDB_HINDI_ADDON_ID, True,
+                                   manifest_url=tmdb_helper.TMDB_HINDI_MANIFEST_URL)
+        api.invalidate_catalogs_cache()
+        try:
+            ids = [c.get("catalog_id") for c in api.get_available_catalogs("movie")]
+            self.assertIn(tmdb_helper.TMDB_HINDI_CATALOG_ID, ids)
+            PopcornBoxWindow._populate_discover_catalog_dropdown(self.win, "all")
+            hindi_item = next(it for it in self.win._discover_catalog_items
+                              if it.get("manifest_url") == tmdb_helper.TMDB_HINDI_MANIFEST_URL)
+            self.assertEqual(hindi_item["display_name"], "PopcornBox Hindi")
+            PopcornBoxWindow._populate_discover_section_dropdown(
+                self.win, addon=None, chosen_type="all", catalog_item=hindi_item)
+            sections = [it["catalog_id"] for it in self.win._discover_section_items]
+            self.assertEqual(sections, [None, tmdb_helper.TMDB_HINDI_CATALOG_ID])
+        finally:
+            api.invalidate_catalogs_cache()
+
     @patch("src.tmdb_helper._get_cached_request", return_value={})
     def test_fetch_default_tmdb_catalog_page_unknown_network_returns_empty(self, mock_get):
         items, total_pages = tmdb_helper.fetch_default_tmdb_catalog_page(

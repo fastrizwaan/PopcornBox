@@ -2335,6 +2335,10 @@ def get_available_catalogs(c_type="movie", cache_only=True):
             from . import tmdb_helper
             catalogs.extend(tmdb_helper.get_default_tmdb_catalogs(c_type))
             continue
+        if manifest_url == "builtin://popcornbox-hindi" or addon.get("id") == "popcornbox.hindi":
+            from . import tmdb_helper
+            catalogs.extend(tmdb_helper.get_hindi_tmdb_catalogs(c_type))
+            continue
         if not manifest_url or manifest_url.startswith("builtin:"):
             continue
             
