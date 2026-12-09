@@ -956,7 +956,7 @@ def fetch_fallback_poster(
     try:
         existing = database.get_cached_metadata(item_id, item_type)
         if existing and (existing.get("title") or existing.get("medium_cover_image") or existing.get("poster") or existing.get("adult")):
-            if existing.get("adult") or existing.get("isAdult"):
+            if (existing.get("adult") or existing.get("isAdult")) and not database.is_adults_only_mode():
                 is_adult = True
             cached_title = existing.get("title") or existing.get("name")
             cached_poster = existing.get("medium_cover_image") or existing.get("poster")
@@ -1003,7 +1003,7 @@ def fetch_fallback_poster(
                 elif str(item_id).startswith("tt") and database.is_adult_content_hidden():
                     from . import tmdb_helper
                     t_info = tmdb_helper.fetch_title_language_and_genres(item_id, item_type)
-                    if t_info and t_info.get("adult"):
+                    if t_info and t_info.get("adult") and not database.is_adults_only_mode():
                         is_adult = True
                 if not found_poster and _is_usable_fallback_poster(cm.get("poster")):
                     found_poster = cm.get("poster")

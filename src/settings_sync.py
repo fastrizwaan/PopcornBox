@@ -258,7 +258,9 @@ def _clear_catalog_caches(streams=False):
 def _on_hide_adult_changed(_settings, key):
     # The filters read this same stored value; only the caches built with
     # the old one and the views need updating.
-    if not settings.get_boolean(key):
+    if settings.get_boolean(key):
+        _turn_off_adults_only()  # 18+ hidden: showing only 18+ is off
+    else:
         # 18+ shown: the stricter filters are off too
         if settings.get_boolean("kids-safe-mode"):
             settings.set_boolean("kids-safe-mode", False)
@@ -278,6 +280,27 @@ def _on_hide_restricted_changed(_settings, key):
 def _on_kids_mode_changed(_settings, key):
     if settings.get_boolean(key) and not settings.get_boolean("hide-adult-content"):
         settings.set_boolean("hide-adult-content", True)  # Kids mode hides 18+
+    _clear_catalog_caches(streams=True)
+    _refresh_all_windows_for_content_filter()
+
+
+ADULTS_ONLY_KEYS = ("adults-only-content", "adults-only-18")
+
+
+def _turn_off_adults_only():
+    for key in ADULTS_ONLY_KEYS:
+        if _has_key(key) and settings.get_boolean(key):
+            settings.set_boolean(key, False)
+
+
+def _on_adults_only_changed(_settings, key):
+    # Showing only R / 18+ titles: the filters that hide them are off, and
+    # so is the other "only" switch.
+    if settings.get_boolean(key):
+        others = [k for k in ADULTS_ONLY_KEYS if k != key]
+        for other in ["kids-safe-mode", "hide-restricted-content", "hide-adult-content"] + others:
+            if _has_key(other) and settings.get_boolean(other):
+                settings.set_boolean(other, False)
     _clear_catalog_caches(streams=True)
     _refresh_all_windows_for_content_filter()
 
@@ -415,7 +438,9 @@ def ensure_content_filter_sync():
         return
     for key, handler in (("hide-adult-content", _on_hide_adult_changed),
                          ("hide-restricted-content", _on_hide_restricted_changed),
-                         ("kids-safe-mode", _on_kids_mode_changed)):
+                         ("kids-safe-mode", _on_kids_mode_changed),
+                         ("adults-only-content", _on_adults_only_changed),
+                         ("adults-only-18", _on_adults_only_changed)):
         if not _has_key(key):
             continue
         try:

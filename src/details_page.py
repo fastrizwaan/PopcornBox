@@ -2071,6 +2071,14 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             if hasattr(self, "desc_label") and self.desc_label:
                 self.desc_label.set_text(_(f"This content{cert_txt} is filtered because 'Kids Safe Mode (Under 16)' is enabled in Preferences."))
             notice = _("Mature Content Filtered (Kids Safe Mode)")
+        elif database.is_18_only_mode():
+            if hasattr(self, "desc_label") and self.desc_label:
+                self.desc_label.set_text(_("This content is filtered because '18+ Only' is enabled in Preferences."))
+            notice = _("Rated Below 18 (18+ Only)")
+        elif database.is_adults_only_mode():
+            if hasattr(self, "desc_label") and self.desc_label:
+                self.desc_label.set_text(_("This content is filtered because 'R-Rated & 18+ Only' is enabled in Preferences."))
+            notice = _("Rated Below R (R-Rated & 18+ Only)")
         else:
             if hasattr(self, "desc_label") and self.desc_label:
                 self.desc_label.set_text(_("This content is filtered because 'Hide 18+ / Explicit Content' is enabled in Preferences."))
@@ -3361,8 +3369,6 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         hide_adult = database.is_adult_content_hidden()
         shown = 0
         for item in items:
-            if item.get("adult") and hide_adult:
-                continue
             if hide_adult and (api.is_adult_item(item) or api.is_content_filtered(item)):
                 continue
             if api.is_hidden_unreleased(item):

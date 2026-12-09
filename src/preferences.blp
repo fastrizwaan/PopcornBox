@@ -492,6 +492,16 @@ template $Preferences: Adw.PreferencesDialog {
 				title: _("Kids Safe Mode (Under 16)");
 				subtitle: _("Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) using TMDB &amp; IMDb ratings");
 			}
+
+			Adw.SwitchRow adults_only_row {
+				title: _("R-Rated &amp; 18+ Only");
+				subtitle: _("Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below R, unrated or not yet rated is hidden; turns the other filters off");
+			}
+
+			Adw.SwitchRow adults_only_18_row {
+				title: _("18+ Only");
+				subtitle: _("Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and everything below are hidden; turns the other filters off");
+			}
 		}
 
 		Adw.PreferencesGroup content_library_group {

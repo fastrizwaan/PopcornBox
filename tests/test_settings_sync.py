@@ -55,7 +55,7 @@ class _Case(unittest.TestCase):
         database._json_cache = None
         database._json_cache_valid = False
         database._ensure_db()
-        for key in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "subtitle-color"):
+        for key in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "adults-only-content", "adults-only-18", "subtitle-color"):
             settings.reset(key)
         settings_sync.ensure_app_sync()
         settings.reload()
@@ -67,7 +67,7 @@ class _Case(unittest.TestCase):
     def tearDown(self):
         _drain_idle()
         self.patch_windows.stop()
-        for key in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "subtitle-color"):
+        for key in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "adults-only-content", "adults-only-18", "subtitle-color"):
             settings.reset(key)
         _drain_idle()
         self.patch_db.stop()
@@ -96,6 +96,54 @@ class TestContentFilters(_Case):
         settings.set_boolean("hide-adult-content", False)
         self.assertFalse(settings.get_boolean("hide-restricted-content"))
         self.assertFalse(database.is_adult_content_hidden())
+
+    def test_adults_only_turns_the_hiding_filters_off_and_back(self):
+        settings.set_boolean("kids-safe-mode", True)
+        settings.set_boolean("adults-only-content", True)
+        for key in ("kids-safe-mode", "hide-restricted-content", "hide-adult-content"):
+            self.assertFalse(settings.get_boolean(key), key)
+        self.assertTrue(database.is_adults_only_mode())
+        self.assertTrue(database.is_adult_content_hidden())  # the filters run
+
+        settings.set_boolean("hide-restricted-content", True)  # turns Hide 18+ on
+        self.assertFalse(settings.get_boolean("adults-only-content"))
+        self.assertFalse(database.is_adults_only_mode())
+
+    def test_18_only_and_r_and_18_only_exclude_each_other(self):
+        settings.set_boolean("adults-only-content", True)
+        settings.set_boolean("adults-only-18", True)
+        self.assertFalse(settings.get_boolean("adults-only-content"))
+        self.assertFalse(settings.get_boolean("hide-adult-content"))
+        self.assertTrue(database.is_18_only_mode())
+        self.assertTrue(database.is_adults_only_mode())
+        settings.set_boolean("adults-only-content", True)
+        self.assertFalse(settings.get_boolean("adults-only-18"))
+        settings.set_boolean("adults-only-18", True)
+        settings.set_boolean("kids-safe-mode", True)  # turns Hide 18+ on
+        self.assertFalse(settings.get_boolean("adults-only-18"))
+        self.assertFalse(database.is_adults_only_mode())
+
+    def test_18_only_library_keeps_18_plus(self):
+        from src.window_common import filter_hidden_library_items
+        items = [{"id": "tt1", "type": "movie", "title": "Family Film", "certification": "PG"},
+                 {"id": "tt2", "type": "movie", "title": "Thriller", "certification": "R"},
+                 {"id": "tt3", "type": "series", "title": "Show", "certification": "TV-MA"},
+                 {"id": "tt4", "type": "movie", "title": "Adult", "certification": "NC-17"}]
+        with patch.object(database, "get_cached_metadata", return_value=None):
+            settings.set_boolean("adults-only-18", True)
+            self.assertEqual([it["title"] for it in filter_hidden_library_items(list(items))],
+                             ["Show", "Adult"])
+
+    def test_adults_only_library_keeps_r_and_18_plus(self):
+        from src.window_common import filter_hidden_library_items
+        items = [{"id": "tt1", "type": "movie", "title": "Family Film", "certification": "PG"},
+                 {"id": "tt2", "type": "movie", "title": "Thriller", "certification": "R"},
+                 {"id": "tt3", "type": "movie", "title": "Blockbuster", "certification": "PG-13"},
+                 {"id": "tt4", "type": "movie", "title": "Adult", "certification": "NC-17"}]
+        with patch.object(database, "get_cached_metadata", return_value=None):
+            settings.set_boolean("adults-only-content", True)
+            self.assertEqual([it["title"] for it in filter_hidden_library_items(list(items))],
+                             ["Thriller", "Adult"])
 
     def test_change_refreshes_every_window_once(self):
         win = MagicMock(_destroyed=False, _content_filter_refresh_pending=False)

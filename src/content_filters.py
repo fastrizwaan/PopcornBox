@@ -386,6 +386,8 @@ def is_content_filtered(item, check_cache=True):
         return False
     if database.is_kids_safe_mode():
         return is_mature_item(item, check_cache=check_cache)
+    if database.is_adults_only_mode():
+        return is_below_r_rated_item(item, check_cache=check_cache)
     if database.is_adult_content_hidden():
         return is_adult_item(item, check_cache=check_cache)
     return False
@@ -419,6 +421,9 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
     Ensures that when Kids Safe Mode (<16) or Hide Adult Content is enabled,
     no mature or unverified mature items pass through into catalog rows or grids.
     Pre-resolves missing certifications using local SQLite cache and fast TMDb batch lookups.
+
+    Under "R-Rated & 18+ Only" it keeps only titles rated R, 16+ or 18+
+    (or carrying adult signals), dropping those whose rating stays unknown.
 
     Search results (drop_unverified) are looked up under either filter:
     TMDb's search answers carry no age rating, so without a lookup an
@@ -485,6 +490,8 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
                     it["all_certifications"] = list(res["all_certifications"])
                 if res.get("certification_country"):
                     it["certification_country"] = res["certification_country"]
+                if res.get("us_certification"):
+                    it["us_certification"] = res["us_certification"]
                 if res.get("adult"):
                     it["adult"] = True
                 if res.get("genres") and not it.get("genres"):
@@ -506,10 +513,13 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
                 results = list(executor.map(_resolve_worker, to_resolve))
         unverified.update(id(it) for it, ok in zip(to_resolve, results) if not ok)
 
-    # 4. Strict kids-safe filtering pass
+    # 4. Strict kids-safe filtering pass. "R-Rated & 18+ Only" and "18+
+    # Only" show only titles whose rating is known, so they drop every
+    # unverified one.
+    adults_only = database.is_adults_only_mode()
     final_items = []
     for it in initial_clean:
-        if drop_unverified and kids and id(it) in unverified:
+        if id(it) in unverified and (adults_only or (drop_unverified and kids)):
             continue
         if is_adult_item(it) or is_content_filtered(it):
             continue
@@ -620,6 +630,8 @@ def is_adult_item(item, check_cache=True, check_kids_mode=True):
 
     if check_kids_mode and database.is_kids_safe_mode():
         return is_mature_item(item, check_cache=check_cache)
+    if check_kids_mode and database.is_adults_only_mode():
+        return is_below_r_rated_item(item, check_cache=check_cache)
 
     if item.get("adult") is True or item.get("isAdult") is True:
         return True
@@ -723,6 +735,94 @@ def is_adult_item(item, check_cache=True, check_kids_mode=True):
             except Exception:
                 pass
 
+    return False
+
+
+_UNRATED = frozenset(("NR", "NOT RATED", "UNRATED"))
+_FAMILY_GENRES = frozenset(("family", "kids", "children"))
+
+
+def _genre_list(item):
+    genres = item.get("genres") or item.get("genre") or []
+    if isinstance(genres, str):
+        return [g.strip().lower() for g in genres.split(",")]
+    if isinstance(genres, list):
+        return [str(g).strip().lower() for g in genres]
+    return []
+
+
+def _has_adult_signal(item, check_plot=False):
+    """Adult genres, or adult words in the title or catalog title (and the
+    plot, when asked: its word list is too eager for rated titles)."""
+    genre_list = _genre_list(item)
+    if any(g in ADULT_GENRES_TAGS or g in MATURE_GENRES for g in genre_list):
+        return True
+    texts = [item.get("name"), item.get("title"), item.get("catalog_title"), " ".join(genre_list)]
+    if check_plot:
+        texts += [item.get("description"), item.get("overview")]
+    return any(t and ADULT_KEYWORD_REGEX.search(str(t)) for t in texts)
+
+
+def is_r_rated_or_adult_item(item, eighteen_only=False):
+    """True for what "R-Rated & 18+ Only" shows: adult titles, every 18+
+    rating, the US "R", TV-MA and any rating naming an age of 16 or more.
+    With ``eighteen_only`` ("18+ Only") R and 16+ ratings do not count, nor
+    do the milder title words Hide R-rated hides on. An unrated title counts
+    only when it carries adult signals."""
+    if not isinstance(item, dict):
+        return False
+    if item.get("adult") is True or item.get("isAdult") is True:
+        return True
+    if str(item.get("type") or "").strip().lower() in ("adult", "nsfw", "18+"):
+        return True
+    from .tmdb_helper import EXPLICIT_ADULT_CERTIFICATIONS
+    if any(str(ac).strip().upper() in EXPLICIT_ADULT_CERTIFICATIONS
+           for ac in (item.get("all_certifications") or [])):
+        return True
+    cert = item_age_certification(item)
+    if eighteen_only:
+        # A US rating below 18 (R, PG-13) settles it: other countries' 18
+        # ratings are given to R films too.
+        us_cert = str(item.get("us_certification") or "").strip().upper()
+        if us_cert and us_cert not in _UNRATED:
+            if is_18_plus_certification(us_cert, "US"):
+                return True
+            cert = us_cert
+    rated_enough = is_18_plus_certification if eighteen_only else is_restricted_certification
+    if cert and cert not in _UNRATED and rated_enough(cert, item.get("certification_country")):
+        return True
+    if _has_adult_signal(item) or (not eighteen_only and has_restricted_title(item)):
+        return True
+    # An unrated (or not yet looked up) title's plot may say what it is.
+    return (not cert or cert in _UNRATED) and _has_adult_signal(item, check_plot=True)
+
+
+def is_below_r_rated_item(item, check_cache=True, eighteen_only=None):
+    """True when "R-Rated & 18+ Only" hides the item: it is rated below R
+    (PG-13, TV-14, 12A, ...), unrated without adult signals, or a family or
+    kids title. Under "18+ Only" a rating below 18 (R, 16) is hidden too. A
+    title whose rating is not known yet is kept; catalog rows and search
+    look ratings up first (prefilter_kids_safe_items)."""
+    if not isinstance(item, dict):
+        return False
+    if eighteen_only is None:
+        eighteen_only = database.is_18_only_mode()
+    if is_r_rated_or_adult_item(item, eighteen_only=eighteen_only):
+        return False
+    if item_age_certification(item):
+        return True  # rated, and below R; NR without adult signals too
+    if any(g in _FAMILY_GENRES for g in _genre_list(item)):
+        return True
+    if check_cache:
+        item_id = item.get("id") or item.get("imdb_id")
+        if item_id:
+            try:
+                cached = database.get_cached_metadata(item_id)
+                if cached and isinstance(cached, dict):
+                    return is_below_r_rated_item(cached, check_cache=False,
+                                                 eighteen_only=eighteen_only)
+            except Exception:
+                pass
     return False
 
 
