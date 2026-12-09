@@ -3753,7 +3753,7 @@ def route_owner_own_id(route_id, season=None, episode=None):
         return None
     if season is None or episode is None:
         return route_id
-    meta = _route_owner_addon_meta(route_id, "series") or {}
+    meta = _route_owner_series_meta(route_id, "series") or {}
     for video in meta.get("videos") or []:
         try:
             if int(video.get("season")) == int(season) and int(video.get("episode") or video.get("number")) == int(episode):
@@ -3941,6 +3941,116 @@ def _route_owner_addon_meta(route_id, media_type="movie"):
     return None
 
 
+def _video_season(video):
+    try:
+        return int((video or {}).get("season"))
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
+_SIBLING_SEASONS_CACHE = {}
+_SIBLING_SEASONS_LOCK = threading.Lock()
+
+
+def _route_owner_series_meta(route_id, media_type="series", catalog_id=None):
+    """The owning addon's meta for `route_id`, with seasons it lacks filled
+    in from the addon's other entries for the same title.
+
+    Sites post a show in parts and the addon lists each post as an entry:
+    VegaMovies has "Maxton Hall (Season 2 - 3)" and a separate "Season 1"
+    post, so the first entry's episode list starts at S2. Entries whose own
+    meta has the same name are searched for in the addon's catalogs (the
+    card's catalog only, when known) and their episodes added for the missing
+    seasons; each keeps its own id, so its streams come from that entry.
+    """
+    meta = _route_owner_addon_meta(route_id, media_type)
+    if not _has_numbered_episodes(meta):
+        return meta
+    seasons = {s for s in (_video_season(v) for v in meta.get("videos") or []) if s is not None and s > 0}
+    if not seasons or not set(range(1, max(seasons) + 1)) - seasons:
+        return meta
+    rid = str(route_id)
+    with _SIBLING_SEASONS_LOCK:
+        cached = _SIBLING_SEASONS_CACHE.get(rid)
+    if cached is not None and time.time() - cached[0] < 3600:
+        return cached[1]
+
+    from . import database
+    addon = next((a for a in database.get_addons()
+                  if a.get("enabled", True) and addon_owns_item_id(a, rid)), None)
+    m_url = str((addon or {}).get("manifest_url") or "")
+    name = str(meta.get("name") or "")
+    want = _title_match_key(name, "series")
+    merged = meta
+    failed = []
+    if addon and want and m_url and not m_url.startswith("builtin:"):
+        query = clean_media_title(name, "series")[0] or name
+        # The part before a subtitle ("Maxton Hall" of "Maxton Hall: The
+        # World Between Us"): entries are often named by it alone.
+        short = re.split(r"\s*[:–—]\s*|\s+-\s+", query, maxsplit=1)[0].strip()
+        short_key = _title_match_key(short, "series") or want
+        queries = list(dict.fromkeys(q for q in (query, short) if q))
+        catalogs = []
+        for c_type in dict.fromkeys(("series", "other")):
+            for cat_id in _get_search_catalogs_for_addon(addon, c_type, cache_only=False):
+                if not catalog_id or cat_id == catalog_id:
+                    catalogs.append((c_type, cat_id))
+        if not catalog_id:
+            queries = queries[:1]  # every catalog: one search each is enough
+        searches = [(c_type, cat_id, q) for q in queries for c_type, cat_id in catalogs]
+
+        def _search(entry):
+            c_type, cat_id, q = entry
+            try:
+                return fetch_items(media_type=c_type, query=q, catalog_id=cat_id,
+                                   target_manifest_url=m_url, target_catalog_id=cat_id,
+                                   page=1, limit=25, title_only=True, timeout=6) or []
+            except Exception as e:
+                print(f"[METADATA] sibling search failed catalog={cat_id!r}: {e}")
+                failed.append(cat_id)
+                return []
+
+        candidates = []
+        if searches:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+                for items in pool.map(_search, searches):
+                    for item in items:
+                        item_id = str(item.get("id") or "")
+                        label = re.sub(r"[\W_]+", "", unicodedata.normalize(
+                            "NFKC", str(item.get("name") or item.get("title") or "")).casefold())
+                        if item_id and item_id != rid and item_id not in candidates \
+                                and addon_owns_item_id(addon, item_id) and short_key in label:
+                            candidates.append(item_id)
+        have = set(seasons)
+        extra = []
+        for item_id in candidates[:6]:
+            other = _route_owner_addon_meta(item_id, media_type)
+            if other is None:
+                failed.append(item_id)
+                continue
+            if _title_match_key(other.get("name"), "series") != want:
+                continue
+            added = [v for v in other.get("videos") or []
+                     if isinstance(v, dict) and v.get("id") and _video_season(v) is not None
+                     and _video_season(v) not in have]
+            if added:
+                extra.extend(added)
+                have |= {_video_season(v) for v in added}
+                print(f"[METADATA] seasons {sorted({_video_season(v) for v in added})} "
+                      f"from sibling entry {item_id[:48]!r}")
+        if extra:
+            merged = dict(meta)
+            merged["videos"] = sorted(
+                [*(meta.get("videos") or []), *extra],
+                key=lambda v: (_video_season(v) or 0, int(v.get("episode") or v.get("number") or 0)
+                               if str(v.get("episode") or v.get("number") or "0").isdigit() else 0))
+    if merged is not meta or not failed:
+        # A failed request (rate limit) is not "no other entries": retried.
+        with _SIBLING_SEASONS_LOCK:
+            _SIBLING_SEASONS_CACHE[rid] = (time.time(), merged)
+    return merged
+
+
 def _verified_route_imdb(route_id, title=None, media_type="movie"):
     """The IMDb id a custom plugin card's post page links to, when TMDB's
     title for it agrees with the card's: a reused post (the saved link now
@@ -4018,6 +4128,11 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             # the title is. Typed as a film, the page showed no episodes.
             media_type = "series"
             clean_name, extracted_year = clean_media_title(raw_catalog_title, media_type)
+        if media_type in ("series", "anime", "tv") and _has_numbered_episodes(owner_meta):
+            # A post covering later seasons only: the addon's entries for the
+            # earlier ones fill them in.
+            card_catalog = (database.get_cached_metadata(route_id) or {}).get("catalog_id")
+            owner_meta = _route_owner_series_meta(route_id, media_type, card_catalog) or owner_meta
         owner_year = (owner_meta or {}).get("year") or (owner_meta or {}).get("releaseInfo")
         year_text_match = re.search(r"\b((?:18|19|20)\d{2})\b", str(expected_year or owner_year or extracted_year or ""))
         year_text = year_text_match.group(1) if year_text_match else None
@@ -4040,6 +4155,12 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             and _has_numbered_episodes(owner_meta)
         ):
             # Saved as a film before its addon's episode list was read.
+            cached_route_meta = None
+        if cached_route_meta and _has_numbered_episodes(owner_meta) and (
+            {_video_season(v) for v in owner_meta.get("videos") or []}
+            - {_video_season(v) for v in cached_route_meta.get("videos") or []}
+        ):
+            # Saved before the seasons from the addon's other entries were added.
             cached_route_meta = None
         page_imdb = None
         if not (cached_route_meta and str(cached_route_meta.get("imdb_id") or "").startswith("tt")):
