@@ -395,11 +395,15 @@ _STREAM_LANG_PAIR_RE = re.compile(
 )
 
 
+# "📝 Subtitles: English" names subtitle languages, not the audio.
+_SUBTITLE_SEGMENT_RE = re.compile(r"(?:📝|💬)?\s*\b(?:subtitles?|subs?)\s*:\s*[^•|\n]*", re.I)
+
+
 def _stream_text(stream):
     hints = stream.get("behaviorHints") if isinstance(stream.get("behaviorHints"), dict) else {}
     parts = [stream.get(k) for k in ("stream_title", "title", "name", "description", "filename")]
     parts.append(hints.get("filename"))
-    return "\n".join(str(p) for p in parts if p)
+    return _SUBTITLE_SEGMENT_RE.sub(" ", "\n".join(str(p) for p in parts if p))
 
 
 def stream_audio_languages(stream):
