@@ -274,8 +274,8 @@ _p("appearance_blur", "bool", True, "appearance",
      "Off uses the standard GNOME colours"))
 _p("appearance_blur_radius", "int", 12, "appearance",
    _("Blur Amount"),
-   _("Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
-     "the desktop's own blur"),
+   _("Blur radius in pixels for dialogs, notifications and floating widgets; the "
+     "see-through window, menus and tooltips use the desktop's own blur"),
    minimum=1, maximum=40)
 _p("home_show_hero", "bool", True, "appearance",
    _("Hero Banner"), _("Show a rotating featured title with its backdrop at the top of Home"))

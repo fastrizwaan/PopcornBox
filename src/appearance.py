@@ -71,6 +71,8 @@ ENTRY_LIFT = "10%"
 # theme's own colour at this opacity, so the blur behind shows through.
 BLUR_POPOVER_ALPHA = 0.78
 BLUR_DIALOG_ALPHA = 0.8
+# Smallest CSS blur GTK 4.24 asks the compositor for (see blur_css).
+COMPOSITOR_BLUR_MIN_PX = 10
 # Window on see-through pages (window_backdrop.py): opaque enough for text
 # over a bright wallpaper, clear enough to show the blurred desktop.
 SEE_THROUGH_ALPHA = 0.66
@@ -462,12 +464,19 @@ def blur_css():
         return ""
     px = int(app_prefs.get("appearance_blur_radius"))
     blur = f"backdrop-filter: blur({px}px);"
+    # GTK hands a surface's backdrop blur to the compositor only from
+    # blur(10px) on (gsk/gskblurutils.c: BACKGROUND_BLUR_THRESHOLD, radius
+    # 20 = twice the CSS value); below that it blurs nothing behind the
+    # surface, leaving the window and menus plainly see-through. The
+    # compositor then blurs at its own radius, so the preference cannot
+    # change it: those surfaces always ask for at least the threshold.
+    desktop_blur = f"backdrop-filter: blur({max(px, COMPOSITOR_BLUR_MIN_PX)}px);"
     return "\n".join((
         # Plain pages (window_backdrop.LOCAL_PAGES): the desktop, blurred by
         # the compositor, shows through the window.
-        f"window.see-through {{ background-color: {_tint('--window-bg-color', SEE_THROUGH_ALPHA)}; {blur} }}",
+        f"window.see-through {{ background-color: {_tint('--window-bg-color', SEE_THROUGH_ALPHA)}; {desktop_blur} }}",
         f"popover > contents, popover > arrow {{ background-color: {_tint('--popover-bg-color', BLUR_POPOVER_ALPHA)}; }}",
-        f"popover > contents, tooltip.background {{ {blur} }}",
+        f"popover > contents, tooltip.background {{ {desktop_blur} }}",
         "tooltip.background { background-color: rgba(0, 0, 0, 0.6); }",
         f"toast {{ background-color: rgba(30, 30, 32, 0.72); {blur} }}",
         # Dialogs: a see-through sheet over the blurred app; what is inside
