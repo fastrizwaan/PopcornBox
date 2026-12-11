@@ -245,6 +245,128 @@ def _prune_working_streams(settings, keep=(), limit=None):
     return min(excess, len(candidates))
 
 
+# Streams that played for a title ("stream_history_<id>_<season>_<episode>",
+# newest first), so one that played days ago (another language, say) can be
+# played again from Continue's dropdown.
+_STREAM_HISTORY_PREFIX = "stream_history_"
+STREAM_HISTORY_PER_ITEM = 8
+STREAM_HISTORY_LIMIT = 300
+
+
+def _stream_history_identity(stream):
+    """What makes two saved streams the same file: a torrent's hash and file,
+    else the URL without its query (signed links change it every time); a
+    proxied link ("...?url=<file>") is the file it wraps."""
+    if not isinstance(stream, dict):
+        return None
+    h = str(stream.get("hash") or stream.get("infoHash") or "").lower()
+    if h:
+        idx = stream.get("file_index") if stream.get("file_index") is not None else stream.get("fileIdx")
+        return ("hash", h, idx)
+    url = str(stream.get("url") or stream.get("magnet") or "").strip()
+    if not url:
+        return None
+    import urllib.parse
+    parsed = urllib.parse.urlsplit(url)
+    inner = urllib.parse.parse_qs(parsed.query).get("url")
+    if inner and inner[0].startswith(("http://", "https://")):
+        parsed = urllib.parse.urlsplit(inner[0])
+    return ("url", f"{parsed.netloc.lower()}{parsed.path.rstrip('/')}")
+
+
+def _record_stream_history(settings, item_id, s_key, e_key, norm):
+    """Put a stream that is playing first in its title's history."""
+    ident = _stream_history_identity(norm)
+    if not item_id or not ident:
+        return
+    key = f"{_STREAM_HISTORY_PREFIX}{item_id}_{s_key}_{e_key}"
+    now = time.time()
+    old = settings.get(key)
+    old = [e for e in old if isinstance(e, dict)] if isinstance(old, list) else []
+    same = next((e for e in old if _stream_history_identity(e) == ident), None)
+    # first_played_at: when the file first played (a fresh link keeps it).
+    first = same.get("first_played_at", same.get("played_at", now)) if same else now
+    entry = dict(norm, played_at=now, first_played_at=first)
+    old = [e for e in old if e is not same]
+    settings[key] = [entry] + old[:STREAM_HISTORY_PER_ITEM - 1]
+    keys = [k for k in settings if isinstance(k, str) and k.startswith(_STREAM_HISTORY_PREFIX)]
+    excess = len(keys) - STREAM_HISTORY_LIMIT
+    if excess > 0:
+        def newest(k):
+            v = settings.get(k)
+            try:
+                return float(v[0].get("played_at") or 0.0) if isinstance(v, list) and v and isinstance(v[0], dict) else 0.0
+            except (TypeError, ValueError):
+                return 0.0
+        for k in sorted((k for k in keys if k != key), key=newest)[:excess]:
+            settings.pop(k, None)
+
+
+# A stream that fails within this long of first playing never worked: it
+# leaves the history. One that played before stays (an expired link or a
+# slow night is no reason to forget it).
+STREAM_HISTORY_PROVEN_SECONDS = 600
+
+
+def _forget_stream_history(settings, item_ids, s_key, e_key, stream):
+    """Drop a stream that failed as soon as it was first tried from the
+    title's history."""
+    ident = _stream_history_identity(stream)
+    if not ident:
+        return False
+    now = time.time()
+
+    def unproven(e):
+        try:
+            return now - float(e.get("first_played_at", e.get("played_at")) or 0.0) < STREAM_HISTORY_PROVEN_SECONDS
+        except (TypeError, ValueError):
+            return False
+
+    changed = False
+    for mid in item_ids:
+        key = f"{_STREAM_HISTORY_PREFIX}{mid}_{s_key}_{e_key}"
+        old = settings.get(key)
+        if not isinstance(old, list):
+            continue
+        kept = [e for e in old if isinstance(e, dict)
+                and not (_stream_history_identity(e) == ident and unproven(e))]
+        if len(kept) != len(old):
+            changed = True
+            if kept:
+                settings[key] = kept
+            else:
+                del settings[key]
+    return changed
+
+
+def get_stream_history(item_ids, season=None, episode=None):
+    """Streams that played for a title (an episode), newest first, one per
+    file: the history saved under each of its ids, merged."""
+    ids = [str(x) for x in (item_ids if isinstance(item_ids, (list, tuple, set)) else [item_ids]) if x]
+    s_key = f"{season}" if season is not None else ""
+    e_key = f"{episode}" if episode is not None else ""
+    settings = _read_db().get("settings", {})
+    entries = []
+    for mid in ids:
+        value = settings.get(f"{_STREAM_HISTORY_PREFIX}{mid}_{s_key}_{e_key}")
+        if isinstance(value, list):
+            entries.extend(e for e in value if isinstance(e, dict))
+
+    def played_at(e):
+        try:
+            return float(e.get("played_at") or 0.0)
+        except (TypeError, ValueError):
+            return 0.0
+
+    out, seen = [], set()
+    for e in sorted(entries, key=played_at, reverse=True):
+        ident = _stream_history_identity(e)
+        if ident and ident not in seen:
+            seen.add(ident)
+            out.append(copy.deepcopy(e))
+    return out[:STREAM_HISTORY_PER_ITEM]
+
+
 def _extract_all_item_ids(item_or_id):
     """Extract all potential string identifiers (id, imdb_id, item_id, tmdb_id, aliases, base IDs)."""
     ids = set()
@@ -2199,6 +2321,7 @@ def save_working_stream(item_id, season=None, episode=None, stream_info=None):
         for key in written:
             settings[key] = norm
         _prune_working_streams(settings, keep=written)
+        _record_stream_history(settings, ids_to_save[0], s_key, e_key, norm)
         _write_db(db)
 
 def save_playback_preferences(item_id, season=None, episode=None, stream_info=None, settings_values=None):
@@ -2245,6 +2368,7 @@ def save_playback_preferences(item_id, season=None, episode=None, stream_info=No
             for key in written:
                 settings[key] = normalized
             _prune_working_streams(settings, keep=written)
+            _record_stream_history(settings, ids_to_save[0], s_key, e_key, normalized)
         settings.update(settings_values)
         _write_db(db)
 
@@ -2296,6 +2420,8 @@ def clear_working_stream(item_id, season=None, episode=None, failed_stream=None)
                         if (failed_url and st_url == failed_url) or (failed_hash and st_hash == failed_hash):
                             del settings[key]
                             changed = True
+        if isinstance(failed_stream, dict) and _forget_stream_history(settings, ids_to_check, s_key, e_key, failed_stream):
+            changed = True
         if changed:
             _write_db(db)
 
