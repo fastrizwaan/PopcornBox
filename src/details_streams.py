@@ -299,7 +299,10 @@ class DetailsStreamsMixin:
 
         if not t_list:
             if getattr(self, '_fetching_streams', False):
-                # The panel's loading line shows the search; no text.
+                # The panel's loading line shows the search; no text. A slow
+                # catalog-only search can be widened at once.
+                if getattr(self, "_catalog_only_fetch", False):
+                    self.streams_list_box.append(self._more_streams_button())
                 return
             if sel_prov_name == "All Providers":
                 # The "No Streams" pill in the chip row says it.
@@ -311,11 +314,14 @@ class DetailsStreamsMixin:
             self.streams_list_box.append(no_s_lbl)
             return
 
+        catalog_only = self._showing_catalog_only_streams() and not getattr(self, "_fetching_streams", False)
         if not filtered_streams:
             no_s_lbl = Gtk.Label(label="No streams match active provider/source filters")
             no_s_lbl.add_css_class("dim-label")
             no_s_lbl.set_margin_top(16)
             self.streams_list_box.append(no_s_lbl)
+            if catalog_only:
+                self.streams_list_box.append(self._more_streams_button())
             return
 
         def _build_stream_row(idx, t):
@@ -504,6 +510,8 @@ class DetailsStreamsMixin:
                 self.streams_list_box.append(_build_stream_row(idx, filtered_streams[idx]))
             if end_idx < len(filtered_streams):
                 GLib.idle_add(_append_stream_slice, end_idx)
+            elif catalog_only:
+                self.streams_list_box.append(self._more_streams_button())
             return False
 
         _append_stream_slice(0)
@@ -588,6 +596,9 @@ class DetailsStreamsMixin:
         """Warm the source filter the user is not currently looking at."""
         if getattr(self, "is_channel", False):
             return
+        if self._showing_catalog_only_streams():
+            # Only the opened catalog was asked; the rest waits for "More".
+            return
         scope = {1: "direct", 2: "torrent"}.get(getattr(self, "source_idx", 0))
         if not scope:
             return
@@ -611,6 +622,52 @@ class DetailsStreamsMixin:
             return False
 
         GLib.timeout_add(400, _run)
+
+    def _showing_catalog_only_streams(self):
+        """The list holds only the opened catalog's streams (see "More")."""
+        return any(
+            isinstance(t, dict) and t.get("catalog_scoped")
+            for t in (getattr(self, "torrents", None) or [])
+        )
+
+    def _wants_catalog_only_streams(self, provider_scope, source_scope, catalog_plugin_id=None, route_id=None):
+        """Ask only the opened catalog's plugin, unless the user asked for more."""
+        if getattr(self, "_catalog_streams_expanded", False) or provider_scope or source_scope == "torrent":
+            return False
+        rem_ws = getattr(self, "remembered_working_stream", None)
+        if not (isinstance(rem_ws, dict) and rem_ws):
+            return True
+        if not rem_ws.get("is_custom_plugin"):
+            # The remembered link is an addon's or a torrent: Continue needs it.
+            return False
+
+        def _norm(value):
+            return str(value or "").strip().casefold().replace("custom.", "").replace(" ", "")
+
+        rem_ids = {_norm(rem_ws.get("custom_plugin_id"))}
+        rem_ids.update(_norm(n) for n in (rem_ws.get("addon_names") or []))
+        rem_ids.add(_norm(rem_ws.get("addon_name")))
+        rem_ids.discard("")
+        if catalog_plugin_id:
+            return _norm(catalog_plugin_id) in rem_ids
+        prefix = _norm(str(route_id or "").split(":", 1)[0])
+        # Another plugin's link: search them all so Continue finds it.
+        return bool(prefix) and any(prefix in r or r in prefix for r in rem_ids)
+
+    def _search_all_stream_sources(self, *_args):
+        """"More": search every source, not just the opened catalog's plugin."""
+        self._catalog_streams_expanded = True
+        self.fetch_torrents_async(force=False)
+
+    def _more_streams_button(self):
+        btn = Gtk.Button(label=_("More streams from all providers"))
+        btn.add_css_class("pill")
+        btn.set_halign(Gtk.Align.CENTER)
+        btn.set_margin_top(12)
+        btn.set_margin_bottom(12)
+        btn.set_tooltip_text(_("Only this catalog's provider was searched. Search every provider."))
+        btn.connect("clicked", self._search_all_stream_sources)
+        return btn
 
     def _stream_title_ids(self, movie_details=None):
         """Every ID this page's title is known by (tt…, tmdb:…, provider IDs)."""
@@ -764,7 +821,14 @@ class DetailsStreamsMixin:
             print(f"[STREAM DEBUG] automatic fetch coalesced after manual refresh key={stream_item_key!r}")
             return
 
+        catalog_only = (
+            bool(catalog_plugin_id or custom_plugin_route_id)
+            and self._wants_catalog_only_streams(
+                provider_scope, source_scope, catalog_plugin_id, custom_plugin_route_id)
+        )
         fetch_key = stream_item_key
+        if catalog_only:
+            fetch_key += "_catalog"
         if provider_scope:
             fetch_key += f"_provider_{provider_scope.casefold()}"
         if source_scope:
@@ -801,6 +865,8 @@ class DetailsStreamsMixin:
         self._fetching_streams = True
         self._active_stream_force = bool(force)
         self._background_fetch = bool(background)
+        if not background:
+            self._catalog_only_fetch = catalog_only
         if not background:
             self._set_provider_spinner_active(True)
             search_parts = [part for part in (provider_scope, source_scope.title() if source_scope else None) if part]
@@ -969,7 +1035,18 @@ class DetailsStreamsMixin:
                             self.window._waiting_for_more_streams = False
                             self.window._handle_all_streams_exhausted()
 
-            if is_complete and not background:
+            rem_ws = getattr(self, "remembered_working_stream", None)
+            if (
+                is_complete and not background
+                and isinstance(rem_ws, dict) and rem_ws
+                and self._showing_catalog_only_streams()
+                and not any(_streams_match(t, rem_ws) for t in (self.torrents or []))
+            ):
+                # The remembered link came from another plugin: search them all.
+                print("[STREAM DEBUG] remembered stream not in the catalog's streams; searching every source")
+                GLib.idle_add(self._search_all_stream_sources)
+                return False  # auto-play waits for that search
+            elif is_complete and not background:
                 self._refresh_other_source_in_background(stream_item_key)
 
             pref_prov = getattr(self, 'preferred_direct_provider', None)
@@ -1091,6 +1168,7 @@ class DetailsStreamsMixin:
                     catalog_title=catalog_title,
                     custom_plugin_route_id=custom_plugin_route_id,
                     catalog_plugin_id=catalog_plugin_id,
+                    catalog_only=catalog_only,
                 )
                 print(f"[STREAM DEBUG] worker API returned generation={current_gen}")
             except RuntimeError as e:
