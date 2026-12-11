@@ -299,10 +299,7 @@ class DetailsStreamsMixin:
 
         if not t_list:
             if getattr(self, '_fetching_streams', False):
-                # The panel's loading line shows the search; no text. A slow
-                # catalog-only search can be widened at once.
-                if getattr(self, "_catalog_only_fetch", False):
-                    self.streams_list_box.append(self._more_streams_button())
+                # The panel's loading line shows the search; no text.
                 return
             if sel_prov_name == "All Providers":
                 # The "No Streams" pill in the chip row says it.
@@ -866,8 +863,6 @@ class DetailsStreamsMixin:
         self._fetching_streams = True
         self._active_stream_force = bool(force)
         self._background_fetch = bool(background)
-        if not background:
-            self._catalog_only_fetch = catalog_only
         if not background:
             self._set_provider_spinner_active(True)
             search_parts = [part for part in (provider_scope, source_scope.title() if source_scope else None) if part]

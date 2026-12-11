@@ -119,9 +119,9 @@ class TestCatalogOnlyPage(unittest.TestCase):
         kwargs = self._fetch(page)
         self.assertTrue(kwargs["catalog_only"])
         self.assertTrue(page._last_fetch_key.endswith("_catalog"))
-        # While the catalog-only search runs, the user can widen it.
+        # Not offered while the catalog's own search is still running.
         page.render_streams_list()
-        self.assertIn("More streams from all providers", self._labels(page))
+        self.assertNotIn("More streams from all providers", self._labels(page))
 
         # Scoped results on screen: no background search of the other source.
         page._fetching_streams = False
