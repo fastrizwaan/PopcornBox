@@ -291,8 +291,18 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             self._cc_rating_links = {}
             self._hero_lookup_facts = {}
             self._hero_lookup_key = None
-            # Keep the last known streams until the forced lookup succeeds. The
-            # fetch path already falls back to this cache when providers fail.
+            # Reload drops this title's cached stream lists: a plugin may have
+            # relabelled its streams since (NetMirror listed its English
+            # "Gajab Raat" file as Hindi). The last working stream is kept;
+            # it only picks its fresh copy in the new list.
+            title_ids = []
+            details = getattr(self, "movie_details", None) or {}
+            for v in [self.movie_stub.get("id"), self.movie_stub.get("imdb_id"),
+                      *(self.movie_stub.get("alias_ids") or []), primary_id,
+                      details.get("id"), details.get("imdb_id"), details.get("custom_plugin_route_id")]:
+                if v and str(v) not in title_ids:
+                    title_ids.append(str(v))
+            database.clear_title_cached_streams(title_ids)
             self._ui_built = False
             self.load_details_async(force_refresh=True)
             self.fetch_torrents_async(force=True)

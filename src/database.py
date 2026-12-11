@@ -2620,6 +2620,30 @@ def clear_cached_catalog_for_url(manifest_url):
     except Exception as e:
         print(f"Error clearing catalog cache for {manifest_url}: {e}")
 
+def clear_title_cached_streams(item_ids):
+    """Drop the cached stream lists of a title, all its episodes
+    ("<id>:movie...", "<id>:S1:E2..."). Reload uses it, so a stream a plugin
+    has since relabelled (NetMirror's English "Gajab Raat" file listed as
+    Hindi) does not come back from the cache. The remembered working stream
+    and Continue Watching's stream are kept: the last one that played."""
+    ids = [str(x) for x in (item_ids if isinstance(item_ids, (list, tuple, set)) else [item_ids]) if x]
+    if not ids:
+        return
+    try:
+        with _cache_db_lock:
+            conn = _get_cache_db()
+            cursor = conn.cursor()
+            for mid in ids:
+                prefix = mid + ":"
+                cursor.execute(
+                    "DELETE FROM stream_cache WHERE substr(cache_key, 1, ?) = ?",
+                    (len(prefix), prefix),
+                )
+            conn.commit()
+    except Exception as e:
+        print(f"Error clearing cached streams for {ids}: {e}")
+
+
 def clear_all_cached_streams():
     try:
         with _cache_db_lock:

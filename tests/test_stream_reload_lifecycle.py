@@ -116,6 +116,30 @@ class TestStreamReloadLifecycle(unittest.TestCase):
         self.assertFalse(page._fetching_streams)
         self.assertIsNone(page._last_fetch_key)
 
+    def test_reload_drops_cached_streams_but_keeps_last_working(self):
+        from src import database
+        from src.window import MovieDetailsPage
+
+        stale = {"title": "Gajab Raat 1080p | Hindi", "url": "https://x/a.mp4", "is_http": True}
+        other = {"title": "Other 1080p", "url": "https://x/b.mp4", "is_http": True}
+        database.save_cached_streams("tt39631280:movie", [stale])
+        database.save_cached_streams("tt39631280:movie:provider:netmirror", [stale])
+        database.save_cached_streams("tt396312800:movie", [other])
+        database.save_working_stream("tt39631280", None, None, stale)
+
+        page = self._make_page({"id": "tt39631280", "title": "Gajab Raat", "type": "movie"})
+        with patch.object(MovieDetailsPage, "load_details_async"), \
+             patch.object(MovieDetailsPage, "fetch_torrents_async"):
+            page.reload_btn.emit("clicked")
+
+        self.assertIsNone(database.get_cached_streams("tt39631280:movie"))
+        self.assertIsNone(database.get_cached_streams("tt39631280:movie:provider:netmirror"))
+        # Another title whose id starts the same keeps its cache.
+        self.assertTrue(database.get_cached_streams("tt396312800:movie"))
+        # The last working stream stays.
+        self.assertEqual(database.get_working_stream("tt39631280")["url"], stale["url"])
+        self.assertEqual(page.remembered_working_stream["url"], stale["url"])
+
     def test_handle_addons_changed_drops_stale_streams_and_rearms(self):
         page = self._make_page()
         page.torrents = [{
