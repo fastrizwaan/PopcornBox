@@ -186,11 +186,11 @@ class PlayerUiMixin:
             base += f" ({_('Track')} {track_id})"
         return base
 
-    def _guess_single_audio_language(self, audio_tracks):
+    def _guess_single_audio_language(self, audio_tracks, video_tracks=None):
         """See media_languages.guess_single_audio_language."""
         from .media_languages import guess_single_audio_language
         return guess_single_audio_language(
-            audio_tracks, self._playing_stream(), self._playing_title_language())
+            audio_tracks, self._playing_stream(), self._playing_title_language(), video_tracks)
 
     def _playing_title_language(self):
         """The playing title's language: from its details page, else TMDB's
@@ -453,7 +453,8 @@ class PlayerUiMixin:
             if l.strip()
         ] or ["en", "hi"]
 
-        guessed_lang = self._guess_single_audio_language(audio_tracks)
+        guessed_lang = self._guess_single_audio_language(
+            audio_tracks, [t for t in (track_list or []) if isinstance(t, dict) and t.get("type") == "video"])
 
         def is_audio_track_preferred(t):
             if t.get("external") or t.get("external-filename") or t.get("external_filename"):

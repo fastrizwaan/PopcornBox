@@ -441,7 +441,7 @@ class TestCategoryMenus(unittest.TestCase):
         win.mpv.sid = 1
         win.mpv.aid = 1
         win._format_sub_label = lambda t, c: f"Sub {t.get('id')}"
-        win._format_audio_label = lambda t, c: f"Audio {t.get('id')}"
+        win._format_audio_label = lambda t, c, guessed_lang="": f"Audio {t.get('id')}"
         win._format_video_label = lambda t: f"Video {t.get('id')}"
 
         track_list = [
