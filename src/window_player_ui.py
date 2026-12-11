@@ -189,10 +189,65 @@ class PlayerUiMixin:
     def _guess_single_audio_language(self, audio_tracks):
         """See media_languages.guess_single_audio_language."""
         from .media_languages import guess_single_audio_language
-        details = getattr(self, "movie_details", None) or {}
-        item = getattr(self, "_current_playing_item", None) or {}
         return guess_single_audio_language(
-            audio_tracks, self._playing_stream(), details.get("language") or item.get("language"))
+            audio_tracks, self._playing_stream(), self._playing_title_language())
+
+    def _playing_title_language(self):
+        """The playing title's language: from its details page, else TMDB's
+        original language, looked up once in the background (the menu is
+        rebuilt when it arrives). "" while unknown. Without it a Telugu film
+        whose only audio track has a blank tag (read as English) was listed
+        as English."""
+        item = getattr(self, "_current_playing_item", None) or {}
+        details, stub = {}, {}
+        try:
+            page = self.details_box.get_first_child() if hasattr(self, "details_box") else None
+            if page is not None:
+                details = getattr(page, "movie_details", None) or {}
+                stub = getattr(page, "movie_stub", None) or {}
+        except Exception:
+            pass
+        for src in (details, stub, item):
+            for key in ("language", "original_language"):
+                value = src.get(key) if isinstance(src, dict) else None
+                if isinstance(value, str) and value.strip():
+                    return value.split(",")[0].strip()  # "Telugu, Hindi": the first
+        item_id = str(item.get("imdb_id") or item.get("id") or "")
+        if not item_id or item.get("is_trailer"):
+            return ""
+        cache = self.__dict__.setdefault("_title_language_cache", {})
+        if item_id in cache:
+            return cache[item_id]
+        cache[item_id] = ""  # one lookup per title
+        media_type = item.get("type") or "movie"
+        tmdb_id = details.get("tmdb_id") or stub.get("tmdb_id")
+
+        def _lookup():
+            from . import tmdb_helper
+            try:
+                code = tmdb_helper.original_language_for(item_id, media_type, tmdb_id) or ""
+            except Exception:
+                code = ""
+            if not code:
+                return
+            cache[item_id] = code
+
+            def _refresh():
+                playing = getattr(self, "_current_playing_item", None) or {}
+                if str(playing.get("imdb_id") or playing.get("id") or "") != item_id:
+                    return False
+                try:
+                    track_list = self.mpv.track_list if getattr(self, "mpv", None) else None
+                except Exception:
+                    track_list = None
+                if track_list:
+                    self._update_track_menus(track_list)
+                return False
+
+            GLib.idle_add(_refresh)
+
+        threading.Thread(target=_lookup, daemon=True, name="TitleLanguageLookup").start()
+        return ""
 
     def _playing_stream(self):
         """The stream now playing: the queue's current entry (it follows a
