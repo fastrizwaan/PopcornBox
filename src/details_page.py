@@ -82,6 +82,56 @@ class _LoadingLine(Gtk.ProgressBar):
         return True
 
 
+def stream_history_label(entry, now=None):
+    """A Played Before entry: "English · NetMirror · 1080p · 1.76 GB — 3 days ago".
+    The language is the audio track that played, else the one the stream names."""
+    from . import api
+    from .media_languages import stream_audio_languages
+    parts = []
+    lang = str(entry.get("audio_track_lang") or "").strip()
+    lang_name = api.get_language_name(lang) if lang else ""
+    if not lang_name:
+        named = stream_audio_languages(entry)
+        lang_name = ", ".join(n.title() for n in named[:2])
+    if lang_name:
+        parts.append(lang_name)
+    provider = entry.get("addon_name") or (entry.get("addon_names") or [None])[0]
+    if provider:
+        parts.append(str(provider))
+    quality = str(entry.get("quality") or "").strip()
+    if quality and quality.lower() != "unknown":
+        parts.append(quality)
+    size = str(entry.get("size") or "").strip()
+    if not re.search(r"[KMGT]i?B", size, re.I):
+        m = re.search(r"(\d+(?:\.\d+)?\s*[MGT]i?B)\b", str(entry.get("stream_title") or entry.get("title") or ""), re.I)
+        size = m.group(1) if m else ""
+    if size:
+        parts.append(size)
+    if len(parts) < 2:
+        first = str(entry.get("stream_title") or entry.get("title") or entry.get("filename") or "").strip()
+        first = first.splitlines()[0] if first else _("Stream")
+        parts = [first[:60] + ("…" if len(first) > 60 else "")]
+    label = " · ".join(parts)
+    try:
+        played = float(entry.get("played_at") or 0.0)
+    except (TypeError, ValueError):
+        played = 0.0
+    if played:
+        import datetime
+        now = time.time() if now is None else now
+        days = (datetime.date.fromtimestamp(now) - datetime.date.fromtimestamp(played)).days
+        if days <= 0:
+            when = _("today")
+        elif days == 1:
+            when = _("yesterday")
+        elif days < 7:
+            when = _("%d days ago") % days
+        else:
+            when = time.strftime("%d %b", time.localtime(played))
+        label += f" — {when}"
+    return label
+
+
 class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
     def _pinned_stream(self):
         """The stream to keep on top of the list: a remembered working stream or
@@ -468,6 +518,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         best_action = Gio.SimpleAction.new("play-best-stream", None)
         best_action.connect("activate", lambda *_a: self._on_play_best_clicked(None))
         actions.add_action(best_action)
+        history_action = Gio.SimpleAction.new("play-history", GLib.VariantType.new("i"))
+        history_action.connect("activate", lambda _a, idx: self._on_play_history_clicked(idx.get_int32()))
+        actions.add_action(history_action)
+        self._stream_history = []
         self.continue_split = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.continue_split.add_css_class("continue-split")
         self.continue_split.insert_action_group("details", actions)
@@ -2310,6 +2364,25 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             menu.append(_("Play from Beginning"), "details.play-from-beginning")
         if getattr(self, "_best_stream_available", False):
             menu.append(_("Play Best Stream"), "details.play-best-stream")
+        history = getattr(self, "_stream_history", None) or []
+        if len(history) > 1:
+            # Streams that played before: one in another language, say, can
+            # be played again days later.
+            section = Gio.Menu()
+            now = time.time()
+            labels = [stream_history_label(entry, now) for entry in history]
+            for idx, entry in enumerate(history):
+                label = labels[idx]
+                if labels.count(label) > 1:
+                    # Two streams alike in language, provider and quality.
+                    hint = str(entry.get("stream_title") or entry.get("title") or "").strip()
+                    hint = hint.splitlines()[0] if hint else ""
+                    if hint:
+                        label += f" ({hint[:40]}{'…' if len(hint) > 40 else ''})"
+                item = Gio.MenuItem.new(label, None)
+                item.set_action_and_target_value("details.play-history", GLib.Variant("i", idx))
+                section.append_item(item)
+            menu.append_section(_("Played Before"), section)
         visible = menu.get_n_items() > 0
         menu_btn.set_visible(visible)
         if visible:
@@ -2321,6 +2394,32 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         """Continue with the remembered link (the one that last played)."""
         self._play_mode = "remembered"
         self.on_watch_clicked(btn)
+
+    def _load_stream_history(self):
+        """Read the streams that played for this title (the selected episode)."""
+        from . import database
+        is_series = self.media_type in ["series", "anime", "tv"] and not getattr(self, "is_channel", False)
+        season = getattr(self, "selected_season", None) if is_series else None
+        episode = getattr(self, "selected_episode", None) if is_series else None
+        ids = self._playback_ids()
+        try:
+            self._stream_history = database.get_stream_history(ids, season, episode) if ids else []
+        except Exception:
+            self._stream_history = []
+        self._refresh_continue_menu()
+
+    def _on_play_history_clicked(self, idx):
+        """Play a stream from Played Before as Continue would: its fresh copy
+        from the list when there is one, at the saved position."""
+        history = getattr(self, "_stream_history", None) or []
+        if not 0 <= idx < len(history):
+            return
+        self._user_explicitly_selected_stream = False
+        self.selected_torrent = None
+        if hasattr(self, "_clear_stream_row_highlight"):
+            self._clear_stream_row_highlight()
+        self.remembered_working_stream = dict(history[idx])
+        self._on_continue_clicked(None)
 
     def _on_play_best_clicked(self, btn):
         """Play the stream the ranking rules pick, ignoring a remembered link
@@ -2450,6 +2549,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 if not getattr(self, "selected_torrent", None):
                     self.selected_torrent = working_stream
         self._set_best_stream_visible(bool(working_stream))
+        self._load_stream_history()
 
         # Disconnect existing click handler if any
         if hasattr(self, '_continue_btn_hid') and self._continue_btn_hid:
