@@ -2365,7 +2365,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         if getattr(self, "_best_stream_available", False):
             menu.append(_("Play Best Stream"), "details.play-best-stream")
         history = getattr(self, "_stream_history", None) or []
-        if len(history) > 1:
+        if history:
             # Streams that played before: one in another language, say, can
             # be played again days later.
             section = Gio.Menu()
