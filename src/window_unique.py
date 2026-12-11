@@ -582,8 +582,15 @@ class UniqueViewMixin:
             catalogs = list(self._get_discover_catalog_list(filter_media_type=filter_type, filter_addon_url=None))
 
         # Prioritize current_catalog if available in compatible catalogs (only when not searching)
-        if not active_query and getattr(self, "current_catalog", None):
-            cur_cat = self.current_catalog
+        cur_cat = getattr(self, "current_catalog", None)
+        # A picked section is the only source: an earlier section left in
+        # current_catalog must not come back and fill the grid with its cards.
+        if section_scope and cur_cat and (
+            cur_cat.get("manifest_url") != section_scope.get("manifest_url")
+            or str(cur_cat.get("catalog_id") or "") != str(section_scope.get("catalog_id") or "")
+        ):
+            cur_cat = None
+        if not active_query and cur_cat:
             c_id = cur_cat.get("catalog_id")
             m_url = cur_cat.get("manifest_url")
             match_idx = next((i for i, c in enumerate(catalogs) if c.get("catalog_id") == c_id and c.get("manifest_url") == m_url), None)
