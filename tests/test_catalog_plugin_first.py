@@ -35,12 +35,15 @@ ADDON = {
 
 
 class TestCatalogPluginFirst(unittest.TestCase):
-    def _run(self, **kwargs):
+    def _run(self, plugin_streams=True, cached_catalog=None, **kwargs):
         events = []
         plugin = _CatalogPlugin()
+        saved = {}
 
         def fake_custom(scraper, imdb_id=None, **kw):
-            events.append(("plugin", imdb_id))
+            events.append(("plugin", imdb_id, kw.get("timeout")))
+            if not plugin_streams:
+                return []
             return [{"name": "Cinejoy 720p", "title": "Heart 720p", "url": "https://cj.example/v/0a1b2c3d4e5f.m3u8",
                      "is_http": True, "is_custom_plugin": True, "addon_name": "Cinejoy", "addon_names": ["Cinejoy"]}]
 
@@ -51,8 +54,15 @@ class TestCatalogPluginFirst(unittest.TestCase):
         def callback(streams, is_cached=False, is_complete=False):
             events.append(("callback", [s.get("addon_names", [""])[0] for s in streams], is_complete))
 
+        def fake_get_cache(key, *a, **k):
+            if ":catalog:" in str(key) and cached_catalog is not None:
+                return (cached_catalog, 10.0) if k.get("return_age") else cached_catalog
+            return (None, None) if k.get("return_age") else None
+
         with patch("src.api.database.get_addons", return_value=[ADDON]), \
-             patch("src.api.database.get_cached_streams", return_value=None), \
+             patch("src.api.database.get_cached_streams", side_effect=fake_get_cache), \
+             patch("src.api.database.save_cached_streams", side_effect=lambda key, streams, *a, **k: saved.__setitem__(key, streams)), \
+             patch("src.api.database.save_stream_cache_gaps"), \
              patch("src.plugins.is_plugins_enabled", return_value=False), \
              patch("src.tmdb_helper.resolve_all_provider_ids", return_value=[]), \
              patch("src.tmdb_helper.resolve_to_tmdb_id", return_value=None), \
@@ -63,7 +73,9 @@ class TestCatalogPluginFirst(unittest.TestCase):
              patch("src.custom_plugins.execute_custom_scraper", side_effect=fake_custom), \
              patch("src.api._request_addon_streams", side_effect=fake_req):
             results = api.get_torrents_streamed("tt7654321", media_type="movie", title="Heart",
-                                                force_refresh=True, callback=callback, **kwargs)
+                                                force_refresh=kwargs.pop("force_refresh", True),
+                                                callback=callback, **kwargs)
+        self.saved = saved
         return events, results
 
     def test_imdb_id_card_from_custom_catalog(self):
@@ -78,6 +90,43 @@ class TestCatalogPluginFirst(unittest.TestCase):
         self.assertEqual(results[0]["addon_names"][0], "Cinejoy")
         self.assertTrue(results[0]["from_opened_catalog"])
         self.assertEqual(len(results), 2)
+
+    def test_catalog_only_asks_just_the_catalog_plugin(self):
+        events, results = self._run(catalog_plugin_id="custom.cinejoy", catalog_only=True)
+        kinds = [e[0] for e in events]
+        self.assertEqual(kinds.count("plugin"), 1)
+        self.assertNotIn("addon", kinds)
+        self.assertEqual([s["addon_names"][0] for s in results], ["Cinejoy"])
+        self.assertTrue(all(s.get("catalog_scoped") for s in results))
+        # One final callback, complete, with the plugin's streams only.
+        self.assertEqual([e for e in events if e[0] == "callback"], [("callback", ["Cinejoy"], True)])
+        # Slow site scrapers get the longer time limit, and the result is kept.
+        self.assertEqual(events[0][2], api.CATALOG_PLUGIN_TIMEOUT)
+        self.assertTrue(any(":catalog:" in k for k in self.saved))
+
+    def test_catalog_only_without_streams_searches_everything(self):
+        events, results = self._run(catalog_plugin_id="custom.cinejoy", catalog_only=True, plugin_streams=False)
+        kinds = [e[0] for e in events]
+        self.assertIn("addon", kinds)
+        self.assertEqual(kinds.count("plugin"), 1)  # not asked again
+        self.assertTrue(results)
+        self.assertFalse(any(s.get("catalog_scoped") for s in results))
+
+    def test_more_reuses_the_catalog_result(self):
+        cached = [{"title": "Cinejoy 720p", "stream_title": "Heart 720p", "url": "https://cj.example/v/0a1b2c3d4e5f.m3u8",
+                   "is_http": True, "is_custom_plugin": True, "addon_name": "Cinejoy", "addon_names": ["Cinejoy"],
+                   "saved_at": __import__("time").time()}]
+        events, results = self._run(catalog_plugin_id="custom.cinejoy", cached_catalog=cached, force_refresh=False)
+        kinds = [e[0] for e in events]
+        self.assertNotIn("plugin", kinds)
+        self.assertIn("addon", kinds)
+        self.assertEqual(results[0]["addon_names"][0], "Cinejoy")
+        self.assertEqual(len(results), 2)
+
+    def test_catalog_only_ignored_without_a_catalog_plugin(self):
+        events, results = self._run(catalog_only=True)
+        self.assertIn("addon", [e[0] for e in events])
+        self.assertFalse(any(s.get("catalog_scoped") for s in results))
 
     def test_plain_open_does_not_promote_plugin(self):
         events, results = self._run()

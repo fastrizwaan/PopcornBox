@@ -5523,6 +5523,45 @@ def ping_and_filter_streams(streams):
 _CATALOG_FIRST_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix="catalog-first")
 # How long other sources wait for the opened catalog's plugin before starting.
 CATALOG_FIRST_HEAD_START = 4.0
+# How long the opened catalog's plugin may take. Site scrapers that unlock
+# link lockers (9KMovies: ~12-21 s) were killed at 12 s and lost every stream.
+CATALOG_PLUGIN_TIMEOUT = 30.0
+# How long a catalog plugin's own result (even an empty one) is reused.
+CATALOG_RESULT_MAX_AGE = 1800
+
+
+def _cached_stream_to_raw(c):
+    """Turn a cached (parsed) stream card back into a raw provider stream."""
+    return {
+        "infoHash": c.get("infoHash") or (c.get("hash") if _is_cached_torrent_stream(c) else None),
+        "url": c.get("url"),
+        "externalUrl": c.get("externalUrl"),
+        "sources": c.get("sources") or [],
+        "seeders": c.get("seeders"),
+        "is_external": c.get("is_external"),
+        "ytId": c.get("ytId"),
+        "is_trailer": c.get("is_trailer"),
+        "name": c.get("title") or "",
+        "title": c.get("stream_title") or "",
+        "fileIdx": c.get("file_index"),
+        "saved_at": c.get("saved_at"),
+        "expires_at": c.get("expires_at"),
+        "has_expiring_credentials": c.get("has_expiring_credentials"),
+        "binge_group": c.get("binge_group"),
+        "addon_names": c.get("addon_names") or [],
+        "behaviorHints": c.get("behaviorHints") or ({"filename": c.get("filename")} if c.get("filename") else {}),
+        "addon_name": c.get("addon_name") or (c.get("addon_names")[0] if c.get("addon_names") else "Cache"),
+        "is_nuvio_plugin": bool(c.get("is_nuvio_plugin")),
+        "plugin_scraper_id": c.get("plugin_scraper_id"),
+        "plugin_scraper_tmdb_id": c.get("plugin_scraper_tmdb_id"),
+        "is_custom_plugin": bool(c.get("is_custom_plugin")),
+        "custom_plugin_id": c.get("custom_plugin_id"),
+        "id_lookup": bool(c.get("id_lookup")),
+        "id_source": c.get("id_source") or "",
+        "catalog_backed": bool(c.get("catalog_backed")),
+        "own_page": bool(c.get("own_page")),
+        "is_youtube": bool(c.get("is_youtube") or is_youtube_stream(c)),
+    }
 
 
 def torrents_disabled():
@@ -5542,7 +5581,7 @@ def drop_torrent_streams(streams):
     return [s for s in streams if not (isinstance(s, dict) and is_torrent_stream(s))]
 
 
-def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None):
+def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False):
     """Collect streams for one title (see _get_torrents_streamed_all).
 
     With Preferences > Disable Torrents on, the search runs in its direct-only
@@ -5565,17 +5604,22 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
         provider_scope=provider_scope, source_scope=source_scope,
         known_tmdb_id=known_tmdb_id, expected_year=expected_year,
         catalog_title=catalog_title, custom_plugin_route_id=custom_plugin_route_id,
-        catalog_plugin_id=catalog_plugin_id)
+        catalog_plugin_id=catalog_plugin_id, catalog_only=catalog_only)
     return drop_torrent_streams(result)
 
 
-def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None):
+def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False):
     """Collect streams for one title from every enabled source.
 
     catalog_plugin_id names the custom plugin whose catalog card was opened
     (cards may carry plain IMDb IDs, e.g. a Cinemeta-backed catalog). That
     plugin, or the plugin owning a custom route ID, is asked first and its
     streams are shown and ranked before every other source.
+
+    catalog_only asks that plugin alone: when it has streams they are the
+    whole result, each marked "catalog_scoped" (the page offers "More" to
+    search every source). When it has none, every source is searched as usual.
+    Its own result is cached, so that later search does not ask it again.
     """
     if database.is_adult_content_hidden():
         check_item = {"id": imdb_id, "title": title}
@@ -5786,7 +5830,47 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     catalog_future = None
     catalog_started_at = time.monotonic()
     clean_source_scope_pre = str(source_scope).strip().lower() if source_scope else None
-    if (
+    catalog_cache_key = None
+    catalog_cached = None  # parsed cards of a fresh earlier lookup ([] = had none)
+    if catalog_scraper is not None and clean_source_scope_pre != "torrent":
+        catalog_cache_key = (
+            get_stream_cache_key(target_custom_route or imdb_id, media_type, season, episode)
+            + ":catalog:" + urllib.parse.quote(str(getattr(catalog_scraper, "id", "") or "").casefold(), safe="")
+        )
+        if not force_refresh:
+            c_res = database.get_cached_streams(catalog_cache_key, max_age_hours=24, return_age=True)
+            c_cards, c_age = c_res if isinstance(c_res, tuple) and len(c_res) == 2 else (c_res, None)
+            if (
+                isinstance(c_cards, list)
+                and c_age is not None and c_age < CATALOG_RESULT_MAX_AGE
+                and not any(
+                    not _is_cached_torrent_stream(c)
+                    and database.is_stream_stale(c, max_age_seconds=CATALOG_RESULT_MAX_AGE)
+                    for c in c_cards if isinstance(c, dict)
+                )
+            ):
+                catalog_cached = [c for c in c_cards if isinstance(c, dict)]
+                print(f"[STREAM DEBUG] catalog plugin result reused cards={len(catalog_cached)} age_seconds={c_age:.0f}")
+
+    def _parse_catalog_streams(raw_streams):
+        return process_raw_streams(
+            list(raw_streams or []), season=season, episode=episode, ep_title=ep_title, title=title,
+            expected_year=expected_year, preferred_provider=route_provider_name,
+            title_is_adult=route_title_is_adult,
+        )
+
+    def _save_catalog_result(raw_streams):
+        # Saved even when this lookup was dropped ("More" pressed while it
+        # ran): it is this title's own result, so a later search reuses it.
+        if catalog_cache_key:
+            database.save_cached_streams(catalog_cache_key, _parse_catalog_streams(raw_streams))
+
+    if catalog_cached is not None:
+        # Asked a moment ago: hand its streams to the search as an answer
+        # already in, so the plugin is not asked again.
+        catalog_future = concurrent.futures.Future()
+        catalog_future.set_result([_cached_stream_to_raw(c) for c in catalog_cached])
+    elif (
         catalog_scraper is not None
         and clean_source_scope_pre != "torrent"
         and not (abort_event and abort_event.is_set())
@@ -5808,7 +5892,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 title=catalog_title_for_lookup,
                 year=catalog_year_for_lookup,
                 tmdb_id=catalog_tmdb_for_lookup,
-                timeout=12.0,
+                timeout=CATALOG_PLUGIN_TIMEOUT,
             ) or []
             # The card is this plugin's own, but still drop streams that name
             # a different title outright.
@@ -5835,7 +5919,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                         stream for stream in (custom_plugins.execute_custom_scraper(
                             catalog_scraper, imdb_id=moved_route, media_type=media_type, season=season,
                             episode=episode, title=catalog_title_for_lookup, year=catalog_year_for_lookup,
-                            tmdb_id=catalog_tmdb_for_lookup, timeout=12.0,
+                            tmdb_id=catalog_tmdb_for_lookup, timeout=CATALOG_PLUGIN_TIMEOUT,
                         ) or [])
                         if strict_stream_title_mismatch(stream, catalog_title_for_lookup) != MATCH_MISMATCH
                     ]
@@ -5848,9 +5932,31 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     for stream in c_streams
                 ]
             print(f"[STREAM DEBUG] catalog plugin first lookup returned {len(c_streams)} stream(s)")
+            _save_catalog_result(c_streams)
             return c_streams
 
         catalog_future = _CATALOG_FIRST_EXECUTOR.submit(_run_catalog_plugin)
+
+    if catalog_only and catalog_future is not None and not provider_scope:
+        # Ask the opened catalog's plugin alone; everything else waits for the
+        # page's "More" button, or for this plugin to come back empty.
+        try:
+            c_raw = catalog_future.result(timeout=CATALOG_PLUGIN_TIMEOUT + 5.0)
+        except Exception as e:
+            print(f"[STREAM DEBUG] catalog-only lookup failed: {type(e).__name__}: {e}")
+            c_raw = []
+        if abort_event and abort_event.is_set():
+            return []
+        c_cards = _parse_catalog_streams(_filter_mismatched_movie_streams(list(c_raw or [])))
+        if is_movie_request:
+            c_cards = drop_tiny_movie_files(c_cards, allow_network_probe=False)
+        if c_cards:
+            c_cards = [dict(c, catalog_scoped=True) for c in c_cards]
+            print(f"[STREAM DEBUG] catalog-only result cards={len(c_cards)}; other sources not asked")
+            if callback:
+                callback(c_cards, is_cached=catalog_cached is not None, is_complete=True)
+            return c_cards
+        print("[STREAM DEBUG] catalog-only lookup found nothing; searching every source")
 
     if target_custom_route:
         if not (isinstance(imdb_id, str) and imdb_id.startswith("tt")):
@@ -6494,7 +6600,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         if catalog_future is not None and str(getattr(scraper_obj, "id", "")) == str(getattr(catalog_scraper, "id", "")):
             if catalog_seeded:
                 return scraper_name, []  # already in all_raw_streams
-            remaining = 20.0 - (time.monotonic() - catalog_started_at)
+            remaining = CATALOG_PLUGIN_TIMEOUT + 5.0 - (time.monotonic() - catalog_started_at)
             return scraper_name, list(_collect_catalog_first(remaining))
         plugin_imdb_id = imdb_id
         if target_custom_route:
@@ -6536,37 +6642,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     if cached and not force_refresh:
         cache_seed_streams = usable_cache_candidates if source_scope else usable_cached
         for c in cache_seed_streams:
-            # Reconstitute the raw stream structure carefully.
-            raw = {
-                "infoHash": c.get("infoHash") or (c.get("hash") if _is_cached_torrent_stream(c) else None),
-                "url": c.get("url"),
-                "externalUrl": c.get("externalUrl"),
-                "sources": c.get("sources") or [],
-                "seeders": c.get("seeders"),
-                "is_external": c.get("is_external"),
-                "ytId": c.get("ytId"),
-                "is_trailer": c.get("is_trailer"),
-                "name": c.get("title") or "",
-                "title": c.get("stream_title") or "",
-                "fileIdx": c.get("file_index"),
-                "saved_at": c.get("saved_at"),
-                "expires_at": c.get("expires_at"),
-                "has_expiring_credentials": c.get("has_expiring_credentials"),
-                "binge_group": c.get("binge_group"),
-                "addon_names": c.get("addon_names") or [],
-                "behaviorHints": c.get("behaviorHints") or ({"filename": c.get("filename")} if c.get("filename") else {}),
-                "addon_name": c.get("addon_name") or (c.get("addon_names")[0] if c.get("addon_names") else "Cache"),
-                "is_nuvio_plugin": bool(c.get("is_nuvio_plugin")),
-                "plugin_scraper_id": c.get("plugin_scraper_id"),
-                "plugin_scraper_tmdb_id": c.get("plugin_scraper_tmdb_id"),
-                "is_custom_plugin": bool(c.get("is_custom_plugin")),
-                "custom_plugin_id": c.get("custom_plugin_id"),
-                "id_lookup": bool(c.get("id_lookup")),
-                "id_source": c.get("id_source") or "",
-                "catalog_backed": bool(c.get("catalog_backed")),
-                "own_page": bool(c.get("own_page")),
-                "is_youtube": bool(c.get("is_youtube") or is_youtube_stream(c)),
-            }
+            raw = _cached_stream_to_raw(c)
             all_raw_streams.append(raw)
 
     final_streams = None
@@ -6663,6 +6739,12 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         queried_addon_urls = set()
         queried_plugin_ids = set()
         effective_collection_timeout = provider_collection_timeout
+        if catalog_future is not None and not catalog_future.done():
+            # The opened catalog's plugin may need its whole time limit.
+            effective_collection_timeout = max(
+                effective_collection_timeout,
+                CATALOG_PLUGIN_TIMEOUT + 6.0 - (time.monotonic() - catalog_started_at),
+            )
         collection_deadline = time.monotonic() + effective_collection_timeout
         print(f"[STREAM DEBUG] effective provider collection budget={effective_collection_timeout:.1f}s")
 

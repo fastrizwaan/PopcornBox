@@ -1,0 +1,156 @@
+"""A card from a custom plugin catalog asks only that plugin first; "More"
+searches every source."""
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+sys.modules.setdefault("mpv", MagicMock())
+
+import gi  # noqa: E402
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Gtk  # noqa: E402
+
+ROUTE = "9kmovies:https://the9kmovies.example/vajood-2026-punjabi-movie/"
+STUB = {"id": ROUTE, "title": "Vajood", "type": "movie", "catalog_plugin_id": "custom.ninekmovies"}
+
+
+def _stream(name, scoped=False, **extra):
+    s = {"title": name, "stream_title": name, "url": f"https://cdn.example/{name}.mkv", "is_http": True,
+         "quality": "1080p", "addon_name": "9KMovies", "addon_names": ["9KMovies"]}
+    if scoped:
+        s["catalog_scoped"] = True
+    s.update(extra)
+    return s
+
+
+class TestCatalogOnlyPage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema_temp_dir = tempfile.TemporaryDirectory()
+        schema_path = Path("data/io.github.fastrizwaan.PopcornBox.gschema.xml")
+        if schema_path.exists():
+            dest = Path(cls.schema_temp_dir.name) / schema_path.name
+            dest.write_text(schema_path.read_text())
+            subprocess.run(["glib-compile-schemas", cls.schema_temp_dir.name], check=True)
+            os.environ["GSETTINGS_SCHEMA_DIR"] = cls.schema_temp_dir.name
+        from gi.repository import Gio
+        res_file = Path("build-dir/files/share/popcorn-box/popcornbox.gresource")
+        if res_file.exists():
+            try:
+                Gio.resources_register(Gio.Resource.load(str(res_file)))
+            except Exception:
+                pass
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.schema_temp_dir.cleanup()
+
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        db_dir = Path(self.temp_dir.name) / "popcorn-box" / "config"
+        db_dir.mkdir(parents=True, exist_ok=True)
+        self.patchers = [
+            patch("src.database.DB_FILE", db_dir / "data.json"),
+            patch("src.database.CONFIG_DIR", db_dir),
+        ]
+        for p in self.patchers:
+            p.start()
+        from src import database
+        database.close_cache_db()
+        database._json_cache_valid = False
+        database._json_cache = None
+
+    def tearDown(self):
+        from src import database
+        database.reset_json_cache()
+        database.close_cache_db()
+        for p in self.patchers:
+            p.stop()
+        self.temp_dir.cleanup()
+
+    def _make_page(self, stub=STUB):
+        from src.window import MovieDetailsPage
+        with patch.object(MovieDetailsPage, "load_details_async"), \
+             patch.object(MovieDetailsPage, "fetch_torrents_async"):
+            page = MovieDetailsPage(dict(stub), lambda: None, window=None)
+        page._is_current_details_page = lambda: True
+        return page
+
+    def _fetch(self, page, **kwargs):
+        """Run one fetch with the API mocked; return the kwargs it was called with."""
+        with patch("src.api.get_torrents_streamed") as api_call:
+            page.fetch_torrents_async(**kwargs)
+            deadline = time.monotonic() + 5
+            while not api_call.called and time.monotonic() < deadline:
+                time.sleep(0.02)
+        self.assertTrue(api_call.called)
+        return api_call.call_args.kwargs
+
+    def _labels(self, page):
+        out = []
+        child = page.streams_list_box.get_first_child()
+        while child is not None:
+            if isinstance(child, Gtk.Button):
+                out.append(child.get_label())
+            child = child.get_next_sibling()
+        return out
+
+    def test_first_fetch_is_catalog_only_and_more_searches_all(self):
+        page = self._make_page()
+        kwargs = self._fetch(page)
+        self.assertTrue(kwargs["catalog_only"])
+        self.assertTrue(page._last_fetch_key.endswith("_catalog"))
+        # While the catalog-only search runs, the user can widen it.
+        page.render_streams_list()
+        self.assertIn("More streams from all providers", self._labels(page))
+
+        # Scoped results on screen: no background search of the other source.
+        page._fetching_streams = False
+        page.torrents = [_stream("a", scoped=True)]
+        with patch("src.details_streams.GLib.timeout_add") as timer:
+            page._refresh_other_source_in_background(page._stream_item_key)
+        timer.assert_not_called()
+
+        with patch("src.api.get_torrents_streamed") as api_call:
+            page._search_all_stream_sources()
+            deadline = time.monotonic() + 5
+            while not api_call.called and time.monotonic() < deadline:
+                time.sleep(0.02)
+        self.assertFalse(api_call.call_args.kwargs["catalog_only"])
+        self.assertFalse(page._last_fetch_key.endswith("_catalog"))
+
+    def test_more_button_under_scoped_results(self):
+        page = self._make_page()
+        page._fetching_streams = False
+        page.torrents = [_stream("a", scoped=True)]
+        page.current_t_list = list(page.torrents)
+        page.render_streams_list()
+        self.assertIn("More streams from all providers", self._labels(page))
+        page.torrents = page.current_t_list = [_stream("a")]
+        page.render_streams_list()
+        self.assertNotIn("More streams from all providers", self._labels(page))
+
+    def test_remembered_link_of_another_provider_searches_all(self):
+        page = self._make_page()
+        page.remembered_working_stream = _stream("x", is_custom_plugin=True, custom_plugin_id="custom.netmirror",
+                                                 addon_name="NetMirror", addon_names=["NetMirror"])
+        self.assertFalse(self._fetch(page)["catalog_only"])
+
+    def test_remembered_link_of_the_catalog_plugin_stays_scoped(self):
+        page = self._make_page()
+        page.remembered_working_stream = _stream("x", is_custom_plugin=True, custom_plugin_id="custom.ninekmovies")
+        self.assertTrue(self._fetch(page)["catalog_only"])
+
+    def test_plain_card_is_not_scoped(self):
+        page = self._make_page({"id": "tt7654321", "title": "Heart", "type": "movie"})
+        self.assertFalse(self._fetch(page)["catalog_only"])
+
+
+if __name__ == "__main__":
+    unittest.main()
