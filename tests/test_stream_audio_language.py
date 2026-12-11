@@ -177,6 +177,18 @@ class SingleAudioTrackGuessTests(unittest.TestCase):
         stream = {"title": "Movie 1080p", "is_torrent": True}
         self.assertEqual(self._guess([{"lang": "eng"}], stream, {"language": "Spanish"}), "")
 
+    def test_real_english_tag_kept_when_video_is_not_english(self):
+        # NetMirror's "Gajab Raat 1080p | Hindi" file: mpv shows video with
+        # no language (und) and audio "eng": a real tag, the audio is English.
+        stream = {"title": "Gajab Raat 1080p | Hindi | 1.76 GB", "is_http": True}
+        video = [{"type": "video", "lang": None}]
+        self.assertEqual(ml.guess_single_audio_language([{"lang": "eng"}], stream, "Hindi", video), "")
+        # A blank MP4 field reads "eng" on every track: still relabelled
+        # (DNK on Vidy Miami, a Telugu film).
+        hls = {"title": "Peachify · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}
+        self.assertEqual(ml.guess_single_audio_language(
+            [{"lang": "eng"}], hls, "te", [{"type": "video", "lang": "eng"}]), "te")
+
     def test_untagged_track_uses_stream_language(self):
         self.assertEqual(self._guess([{"lang": ""}], {"title": "Show S01E01 Hindi"}), "hindi")
         self.assertEqual(self._guess([{"lang": ""}, {"lang": ""}], {"title": "Show Hindi"}), "")

@@ -492,7 +492,7 @@ def preferred_audio_rank_sets():
     return sets
 
 
-def guess_single_audio_language(audio_tracks, stream, title_language=""):
+def guess_single_audio_language(audio_tracks, stream, title_language="", video_tracks=None):
     """Language for a stream's only audio track when its tag is missing or
     can't be trusted, else "".
 
@@ -500,7 +500,13 @@ def guess_single_audio_language(audio_tracks, stream, title_language=""):
     named by the stream wins. MP4 / HLS files with a blank language field
     read as "eng" (QuickTime code 0 is English), so for a direct stream an
     "English" track on a title in another language, whose stream doesn't
-    say English, takes the title's language instead."""
+    say English, takes the title's language instead.
+
+    A blank field reads as English on every track, the video too. When the
+    video track reads otherwise ("und"), the muxer wrote the audio's "eng"
+    on purpose and it is kept, whatever the stream's name or the title's
+    language say (NetMirror lists one English-audio file of the Hindi film
+    "Gajab Raat" as both "Hindi" and "English")."""
     if not audio_tracks or len(audio_tracks) != 1:
         return ""
     named = stream_audio_languages(stream)
@@ -509,6 +515,13 @@ def guess_single_audio_language(audio_tracks, stream, title_language=""):
         return named[0] if len(named) == 1 else ""
     if not languages_match(tag, "en") or not isinstance(stream, dict):
         return ""
+    video_langs = [
+        str(t.get("lang") or "").strip()
+        for t in (video_tracks or [])
+        if isinstance(t, dict) and not t.get("albumart") and not t.get("image")
+    ]
+    if video_langs and any(not lang or not languages_match(lang, "en") for lang in video_langs):
+        return ""  # a real English tag
     if stream.get("is_torrent") or not (stream.get("is_http") or stream.get("stream_type") == "hls"):
         return ""
     if named:
