@@ -142,6 +142,31 @@ class TestUniqueCombinedView(unittest.TestCase):
         self.assertEqual(win.unique_catalogs[1]["catalog_id"], "cat1")
         win._load_next_unique_batch.assert_called_once()
 
+    def test_picked_section_does_not_bring_back_previous_section(self):
+        # CastleTV: Popular Series was open, then Trending Now was picked.
+        # Popular Series came back first and Unique hid Trending's titles.
+        win = MagicMock()
+        win.unique_flowbox = Gtk.FlowBox()
+        win.unique_seen_ids = set()
+        win.unique_seen_keys = set()
+        win.unique_page_per_catalog = {}
+        win.unique_exhausted_catalogs = set()
+        win.category_btn_stack.get_visible_child_name.return_value = "all"
+        win._current_discover_type = "all"
+        url = "custom://catalog/custom.castletv"
+        win._current_discover_addon = url
+        win._discover_result_search_query.return_value = ""
+        win.current_discover_search_query = ""
+        trending = {"catalog_id": "trending", "manifest_url": url, "media_type": "all", "_source": "custom_plugin"}
+        win._get_discover_catalog_list.return_value = [trending]
+        win._unique_section_scope = {"catalog_id": "trending", "manifest_url": url}
+        win.current_catalog = {"catalog_id": "popular-series", "manifest_url": url, "media_type": "all"}
+
+        with patch("src.window_unique.cancel_pending_image_downloads", create=True):
+            PopcornBoxWindow._refresh_unique_combined_view(win)
+
+        self.assertEqual([c["catalog_id"] for c in win.unique_catalogs], ["trending"])
+
     def test_filters_refresh_unique_when_active(self):
         win = MagicMock()
         win._syncing_genre_dropdown = False
