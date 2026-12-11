@@ -630,8 +630,10 @@ class DetailsStreamsMixin:
             for t in (getattr(self, "torrents", None) or [])
         )
 
-    def _wants_catalog_only_streams(self, provider_scope, source_scope, catalog_plugin_id=None, route_id=None):
-        """Ask only the opened catalog's plugin, unless the user asked for more."""
+    def _wants_catalog_only_streams(self, provider_scope, source_scope, catalog_scraper):
+        """Ask only the opened catalog's stream plugin, unless the user asked for more."""
+        if catalog_scraper is None:
+            return False  # not from a catalog whose plugin also has streams
         if getattr(self, "_catalog_streams_expanded", False) or provider_scope or source_scope == "torrent":
             return False
         rem_ws = getattr(self, "remembered_working_stream", None)
@@ -644,15 +646,11 @@ class DetailsStreamsMixin:
         def _norm(value):
             return str(value or "").strip().casefold().replace("custom.", "").replace(" ", "")
 
-        rem_ids = {_norm(rem_ws.get("custom_plugin_id"))}
+        rem_ids = {_norm(rem_ws.get("custom_plugin_id")), _norm(rem_ws.get("addon_name"))}
         rem_ids.update(_norm(n) for n in (rem_ws.get("addon_names") or []))
-        rem_ids.add(_norm(rem_ws.get("addon_name")))
         rem_ids.discard("")
-        if catalog_plugin_id:
-            return _norm(catalog_plugin_id) in rem_ids
-        prefix = _norm(str(route_id or "").split(":", 1)[0])
         # Another plugin's link: search them all so Continue finds it.
-        return bool(prefix) and any(prefix in r or r in prefix for r in rem_ids)
+        return bool(rem_ids & {_norm(getattr(catalog_scraper, "id", "")), _norm(getattr(catalog_scraper, "name", ""))})
 
     def _search_all_stream_sources(self, *_args):
         """"More": search every source, not just the opened catalog's plugin."""
@@ -821,11 +819,14 @@ class DetailsStreamsMixin:
             print(f"[STREAM DEBUG] automatic fetch coalesced after manual refresh key={stream_item_key!r}")
             return
 
-        catalog_only = (
-            bool(catalog_plugin_id or custom_plugin_route_id)
-            and self._wants_catalog_only_streams(
-                provider_scope, source_scope, catalog_plugin_id, custom_plugin_route_id)
-        )
+        catalog_scraper = None
+        if catalog_plugin_id or custom_plugin_route_id:
+            try:
+                catalog_scraper, _name = api.catalog_stream_plugin(
+                    req_media_type, custom_plugin_route_id, catalog_plugin_id)
+            except Exception as e:
+                print(f"[STREAM DEBUG] catalog stream plugin lookup failed: {e}")
+        catalog_only = self._wants_catalog_only_streams(provider_scope, source_scope, catalog_scraper)
         fetch_key = stream_item_key
         if catalog_only:
             fetch_key += "_catalog"

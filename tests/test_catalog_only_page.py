@@ -20,6 +20,11 @@ ROUTE = "9kmovies:https://the9kmovies.example/vajood-2026-punjabi-movie/"
 STUB = {"id": ROUTE, "title": "Vajood", "type": "movie", "catalog_plugin_id": "custom.ninekmovies"}
 
 
+class _NineK:
+    id = "custom.ninekmovies"
+    name = "9KMovies"
+
+
 def _stream(name, scoped=False, **extra):
     s = {"title": name, "stream_title": name, "url": f"https://cdn.example/{name}.mkv", "is_http": True,
          "quality": "1080p", "addon_name": "9KMovies", "addon_names": ["9KMovies"]}
@@ -82,9 +87,17 @@ class TestCatalogOnlyPage(unittest.TestCase):
         page._is_current_details_page = lambda: True
         return page
 
-    def _fetch(self, page, **kwargs):
+    def _fetch(self, page, plugin=_NineK, **kwargs):
         """Run one fetch with the API mocked; return the kwargs it was called with."""
-        with patch("src.api.get_torrents_streamed") as api_call:
+        def fake_plugin(media_type, route_id=None, catalog_plugin_id=None):
+            if plugin and (catalog_plugin_id == plugin.id or str(route_id or "").startswith("9kmovies:")):
+                return plugin(), plugin.name
+            return None, None
+
+        with patch("src.api.get_torrents_streamed") as api_call, \
+             patch("src.api.catalog_stream_plugin", side_effect=fake_plugin), \
+             patch("src.api.is_content_filtered", return_value=False), \
+             patch("src.api.is_adult_item", return_value=False):
             page.fetch_torrents_async(**kwargs)
             deadline = time.monotonic() + 5
             while not api_call.called and time.monotonic() < deadline:
@@ -117,7 +130,8 @@ class TestCatalogOnlyPage(unittest.TestCase):
             page._refresh_other_source_in_background(page._stream_item_key)
         timer.assert_not_called()
 
-        with patch("src.api.get_torrents_streamed") as api_call:
+        with patch("src.api.get_torrents_streamed") as api_call, \
+             patch("src.api.catalog_stream_plugin", return_value=(_NineK(), "9KMovies")):
             page._search_all_stream_sources()
             deadline = time.monotonic() + 5
             while not api_call.called and time.monotonic() < deadline:
@@ -146,6 +160,17 @@ class TestCatalogOnlyPage(unittest.TestCase):
         page = self._make_page()
         page.remembered_working_stream = _stream("x", is_custom_plugin=True, custom_plugin_id="custom.ninekmovies")
         self.assertTrue(self._fetch(page)["catalog_only"])
+
+    def test_addon_or_catalog_only_plugin_card_is_not_scoped(self):
+        # An addon's own ID (dsx:...) looks like a route, but no stream plugin owns it.
+        page = self._make_page({"id": "dsx:abc123", "title": "Heart", "type": "movie"})
+        self.assertFalse(self._fetch(page)["catalog_only"])
+        page.render_streams_list()
+        self.assertNotIn("More streams from all providers", self._labels(page))
+
+    def test_catalog_without_stream_plugin_is_not_scoped(self):
+        page = self._make_page()
+        self.assertFalse(self._fetch(page, plugin=None)["catalog_only"])
 
     def test_plain_card_is_not_scoped(self):
         page = self._make_page({"id": "tt7654321", "title": "Heart", "type": "movie"})

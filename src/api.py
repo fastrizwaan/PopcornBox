@@ -5519,6 +5519,45 @@ def ping_and_filter_streams(streams):
     return filtered
 
 
+def catalog_stream_plugin(media_type, route_id=None, catalog_plugin_id=None):
+    """The enabled stream plugin of the catalog a card was opened from.
+
+    Returns (scraper or None, provider name or None). A custom route such as
+    "9kmovies:https://..." names its plugin by prefix; a catalog card with a
+    plain IMDb ID carries catalog_plugin_id. Addon IDs ("cnc:...") and
+    catalog-only plugins give no scraper, but a route still gives its name.
+    """
+    from . import custom_plugins
+    route_id = route_id if is_custom_plugin_route_id(route_id) else None
+    scrapers = (
+        custom_plugins.get_enabled_scrapers_for_type(media_type)
+        if custom_plugins.is_custom_plugins_enabled()
+        else []
+    )
+    if route_id:
+        if route_id.lstrip().startswith("{") and "movieid" in route_id.lower():
+            prefix = "castletv"
+        else:
+            prefix = route_id.split(":", 1)[0].lower().replace("custom.", "")
+        for scraper in scrapers:
+            scraper_name = (getattr(scraper, "name", None) or "").lower().replace(" ", "")
+            scraper_id = (getattr(scraper, "id", None) or "").lower().replace("custom.", "")
+            if (
+                prefix in (scraper_name, scraper_id)
+                or scraper_name in prefix
+                or scraper_id in prefix
+            ):
+                return scraper, getattr(scraper, "name", None) or prefix
+        # Every source is asked anyway: the name still ranks its streams first.
+        return None, prefix
+    if catalog_plugin_id:
+        wanted = str(catalog_plugin_id).strip().casefold()
+        for scraper in scrapers:
+            if str(getattr(scraper, "id", "")).strip().casefold() == wanted:
+                return scraper, getattr(scraper, "name", None) or catalog_plugin_id
+    return None, None
+
+
 # Runs the opened catalog's own plugin ahead of the main provider pool.
 _CATALOG_FIRST_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix="catalog-first")
 # How long other sources wait for the opened catalog's plugin before starting.
@@ -5786,42 +5825,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 )
 
     from . import custom_plugins
-    matching_custom_route_scraper = None
-    route_provider_name = None
-    if target_custom_route:
-        if target_custom_route.lstrip().startswith("{") and "movieid" in target_custom_route.lower():
-            route_provider_prefix = "castletv"
-        else:
-            route_provider_prefix = target_custom_route.split(":", 1)[0].lower().replace("custom.", "")
-        route_scrapers = (
-            custom_plugins.get_enabled_scrapers_for_type(media_type)
-            if custom_plugins.is_custom_plugins_enabled()
-            else []
-        )
-        for scraper in route_scrapers:
-            scraper_name = (getattr(scraper, "name", None) or "").lower().replace(" ", "")
-            scraper_id = (getattr(scraper, "id", None) or "").lower().replace("custom.", "")
-            if (
-                route_provider_prefix in (scraper_name, scraper_id)
-                or scraper_name in route_provider_prefix
-                or scraper_id in route_provider_prefix
-            ):
-                matching_custom_route_scraper = scraper
-                break
-        # Ask every source, not just the catalog's plugin: rank that plugin's
-        # streams first instead, and give the others a real IMDb ID to work with.
-        route_provider_name = (
-            getattr(matching_custom_route_scraper, "name", None)
-            or route_provider_prefix
-        )
-    elif catalog_plugin_id and custom_plugins.is_custom_plugins_enabled():
-        # A card from a custom catalog that carries a plain IMDb/TMDB ID.
-        wanted = str(catalog_plugin_id).strip().casefold()
-        for scraper in custom_plugins.get_enabled_scrapers_for_type(media_type):
-            if str(getattr(scraper, "id", "")).strip().casefold() == wanted:
-                matching_custom_route_scraper = scraper
-                route_provider_name = getattr(scraper, "name", None) or catalog_plugin_id
-                break
+    matching_custom_route_scraper, route_provider_name = catalog_stream_plugin(
+        media_type, target_custom_route, catalog_plugin_id)
 
     # Ask the opened catalog's own plugin first, in the background, before the
     # ID resolution and cache work below. Its streams are shown as soon as

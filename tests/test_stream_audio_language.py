@@ -182,5 +182,78 @@ class SingleAudioTrackGuessTests(unittest.TestCase):
         self.assertEqual(self._guess([{"lang": ""}, {"lang": ""}], {"title": "Show Hindi"}), "")
 
 
+class PlayerTitleLanguageTests(unittest.TestCase):
+    """The player reads the title language from the details page, else TMDB."""
+
+    @classmethod
+    def setUpClass(cls):
+        # Importing the player UI loads window templates: register resources.
+        import os, subprocess, tempfile
+        from pathlib import Path
+        cls._schema_dir = tempfile.TemporaryDirectory()
+        schema = Path("data/io.github.fastrizwaan.PopcornBox.gschema.xml")
+        if schema.exists():
+            (Path(cls._schema_dir.name) / schema.name).write_text(schema.read_text())
+            subprocess.run(["glib-compile-schemas", cls._schema_dir.name], check=True)
+            os.environ["GSETTINGS_SCHEMA_DIR"] = cls._schema_dir.name
+        from gi.repository import Gio
+        res_file = Path("build-dir/files/share/popcorn-box/popcornbox.gresource")
+        if res_file.exists():
+            try:
+                Gio.resources_register(Gio.Resource.load(str(res_file)))
+            except Exception:
+                pass
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._schema_dir.cleanup()
+
+    def _player(self, details=None, stub=None, item=None):
+        import sys
+        from types import SimpleNamespace
+        sys.modules.setdefault("mpv", mock.MagicMock())
+        from src.window_player_ui import PlayerUiMixin
+
+        class _Player(PlayerUiMixin):
+            pass
+
+        player = _Player()
+        page = SimpleNamespace(movie_details=details or {}, movie_stub=stub or {})
+        player.details_box = SimpleNamespace(get_first_child=lambda: page)
+        player._current_playing_item = item or {"imdb_id": "tt43738410", "type": "movie"}
+        player.stream_queue = [{"title": "Peachify · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}]
+        player.stream_queue_index = 0
+        return player
+
+    def test_details_page_language_relabels_blank_english_track(self):
+        player = self._player(details={"language": "Telugu, Hindi"})
+        self.assertEqual(player._guess_single_audio_language([{"id": 1, "lang": "eng"}]), "Telugu")
+
+    def test_tmdb_original_language_when_details_have_none(self):
+        player = self._player(details={"tmdb_id": "1641520"})
+        player._update_track_menus = mock.MagicMock()
+        player.mpv = mock.MagicMock(track_list=[{"id": 1, "type": "audio", "lang": "eng"}])
+        done = __import__("threading").Event()
+
+        def fake_lookup(item_id, media_type="movie", tmdb_id=None):
+            done.set()
+            return "te"
+
+        with mock.patch("src.tmdb_helper.original_language_for", side_effect=fake_lookup) as lookup, \
+             mock.patch("src.window_player_ui.GLib.idle_add", side_effect=lambda fn, *a: fn(*a)):
+            self.assertEqual(player._guess_single_audio_language([{"id": 1, "lang": "eng"}]), "")
+            self.assertTrue(done.wait(5))
+            for _ in range(50):
+                if player._update_track_menus.called:
+                    break
+                __import__("time").sleep(0.02)
+            self.assertEqual(lookup.call_args.args[:2], ("tt43738410", "movie"))
+            self.assertEqual(lookup.call_args.args[2], "1641520")
+            player._update_track_menus.assert_called_once()
+            # Known now: the menu labels the track Telugu, without asking again.
+            self.assertEqual(player._guess_single_audio_language([{"id": 1, "lang": "eng"}]), "te")
+            self.assertEqual(lookup.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
