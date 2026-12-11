@@ -161,41 +161,42 @@ class SubtitleListIsNotAudioTests(unittest.TestCase):
 
 
 class SingleAudioTrackGuessTests(unittest.TestCase):
-    def _guess(self, tracks, stream, details=None):
-        return ml.guess_single_audio_language(tracks, stream, (details or {}).get("language"))
+    HLS = {"title": "Peachify · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}
+    ENG_VIDEO = [{"type": "video", "lang": "eng"}]
 
-    def test_blank_mp4_english_on_spanish_title_shows_spanish(self):
-        stream = {"title": "Peachify · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}
-        self.assertEqual(self._guess([{"type": "audio", "lang": "eng"}], stream, {"language": "Spanish"}), "Spanish")
+    def _guess(self, tracks, stream, video=None):
+        return ml.guess_single_audio_language(tracks, stream, video)
 
-    def test_english_kept_when_stream_says_english_or_title_is_english(self):
+    def test_blank_mp4_english_field_shows_original(self):
+        # A blank MP4 field reads "eng" on every track (DNK, a Telugu film):
+        # "Original", not a language looked up on TMDB.
+        self.assertEqual(self._guess([{"lang": "eng"}], self.HLS, self.ENG_VIDEO), ml.ORIGINAL_AUDIO)
+
+    def test_blank_mp4_english_field_uses_stream_language(self):
+        stream = {"title": "Movie 1080p | Hindi", "is_http": True}
+        self.assertEqual(self._guess([{"lang": "eng"}], stream, self.ENG_VIDEO), "hindi")
         stream = {"title": "Movie 1080p English", "is_http": True}
-        self.assertEqual(self._guess([{"lang": "eng"}], stream, {"language": "Spanish"}), "english")
-        self.assertEqual(self._guess([{"lang": "eng"}], {"title": "x", "is_http": True}, {"language": "English"}), "")
+        self.assertEqual(self._guess([{"lang": "eng"}], stream, self.ENG_VIDEO), "")
 
     def test_torrent_tags_trusted(self):
         stream = {"title": "Movie 1080p", "is_torrent": True}
-        self.assertEqual(self._guess([{"lang": "eng"}], stream, {"language": "Spanish"}), "")
+        self.assertEqual(self._guess([{"lang": "eng"}], stream, self.ENG_VIDEO), "")
 
     def test_real_english_tag_kept_when_video_is_not_english(self):
-        # NetMirror's "Gajab Raat 1080p | Hindi" file: mpv shows video with
-        # no language (und) and audio "eng": a real tag, the audio is English.
+        # NetMirror's English dub of "Gajab Raat": video "und", audio "eng".
         stream = {"title": "Gajab Raat 1080p | Hindi | 1.76 GB", "is_http": True}
-        video = [{"type": "video", "lang": None}]
-        self.assertEqual(ml.guess_single_audio_language([{"lang": "eng"}], stream, "Hindi", video), "")
-        # A blank MP4 field reads "eng" on every track: still relabelled
-        # (DNK on Vidy Miami, a Telugu film).
-        hls = {"title": "Peachify · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}
-        self.assertEqual(ml.guess_single_audio_language(
-            [{"lang": "eng"}], hls, "te", [{"type": "video", "lang": "eng"}]), "te")
+        self.assertEqual(self._guess([{"lang": "eng"}], stream, [{"type": "video", "lang": None}]), "")
+        self.assertEqual(self._guess([{"lang": "eng"}], self.HLS), "")
 
-    def test_untagged_track_uses_stream_language(self):
+    def test_untagged_track(self):
         self.assertEqual(self._guess([{"lang": ""}], {"title": "Show S01E01 Hindi"}), "hindi")
+        self.assertEqual(self._guess([{"lang": ""}], {"title": "Show S01E01"}), ml.ORIGINAL_AUDIO)
+        self.assertEqual(self._guess([{"lang": "und"}], {"title": "Show S01E01"}), ml.ORIGINAL_AUDIO)
         self.assertEqual(self._guess([{"lang": ""}, {"lang": ""}], {"title": "Show Hindi"}), "")
 
 
-class PlayerTitleLanguageTests(unittest.TestCase):
-    """The player reads the title language from the details page, else TMDB."""
+class PlayerOriginalAudioLabelTests(unittest.TestCase):
+    """The player labels an untagged audio track "Original"."""
 
     @classmethod
     def setUpClass(cls):
@@ -220,9 +221,8 @@ class PlayerTitleLanguageTests(unittest.TestCase):
     def tearDownClass(cls):
         cls._schema_dir.cleanup()
 
-    def _player(self, details=None, stub=None, item=None):
+    def test_original_label(self):
         import sys
-        from types import SimpleNamespace
         sys.modules.setdefault("mpv", mock.MagicMock())
         from src.window_player_ui import PlayerUiMixin
 
@@ -230,41 +230,12 @@ class PlayerTitleLanguageTests(unittest.TestCase):
             pass
 
         player = _Player()
-        page = SimpleNamespace(movie_details=details or {}, movie_stub=stub or {})
-        player.details_box = SimpleNamespace(get_first_child=lambda: page)
-        player._current_playing_item = item or {"imdb_id": "tt43738410", "type": "movie"}
-        player.stream_queue = [{"title": "Peachify · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}]
+        player.stream_queue = [{"title": "Film 1080p", "is_http": True, "stream_type": "hls"}]
         player.stream_queue_index = 0
-        return player
-
-    def test_details_page_language_relabels_blank_english_track(self):
-        player = self._player(details={"language": "Telugu, Hindi"})
-        self.assertEqual(player._guess_single_audio_language([{"id": 1, "lang": "eng"}]), "Telugu")
-
-    def test_tmdb_original_language_when_details_have_none(self):
-        player = self._player(details={"tmdb_id": "1641520"})
-        player._update_track_menus = mock.MagicMock()
-        player.mpv = mock.MagicMock(track_list=[{"id": 1, "type": "audio", "lang": "eng"}])
-        done = __import__("threading").Event()
-
-        def fake_lookup(item_id, media_type="movie", tmdb_id=None):
-            done.set()
-            return "te"
-
-        with mock.patch("src.tmdb_helper.original_language_for", side_effect=fake_lookup) as lookup, \
-             mock.patch("src.window_player_ui.GLib.idle_add", side_effect=lambda fn, *a: fn(*a)):
-            self.assertEqual(player._guess_single_audio_language([{"id": 1, "lang": "eng"}]), "")
-            self.assertTrue(done.wait(5))
-            for _ in range(50):
-                if player._update_track_menus.called:
-                    break
-                __import__("time").sleep(0.02)
-            self.assertEqual(lookup.call_args.args[:2], ("tt43738410", "movie"))
-            self.assertEqual(lookup.call_args.args[2], "1641520")
-            player._update_track_menus.assert_called_once()
-            # Known now: the menu labels the track Telugu, without asking again.
-            self.assertEqual(player._guess_single_audio_language([{"id": 1, "lang": "eng"}]), "te")
-            self.assertEqual(lookup.call_count, 1)
+        track = {"id": 1, "type": "audio", "lang": "eng", "codec": "aac", "audio-channels": 2}
+        guessed = player._guess_single_audio_language([track], [{"type": "video", "lang": "eng"}])
+        self.assertEqual(guessed, "original")
+        self.assertEqual(player._format_audio_label(track, 1, guessed), "Original (Stereo AAC)")
 
 
 if __name__ == "__main__":

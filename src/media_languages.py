@@ -492,27 +492,29 @@ def preferred_audio_rank_sets():
     return sets
 
 
-def guess_single_audio_language(audio_tracks, stream, title_language="", video_tracks=None):
-    """Language for a stream's only audio track when its tag is missing or
-    can't be trusted, else "".
+# guess_single_audio_language's answer for an untagged track the stream
+# names no language for: shown as "Original".
+ORIGINAL_AUDIO = "original"
 
-    Files often leave the audio language untagged; then a single language
-    named by the stream wins. MP4 / HLS files with a blank language field
-    read as "eng" (QuickTime code 0 is English), so for a direct stream an
-    "English" track on a title in another language, whose stream doesn't
-    say English, takes the title's language instead.
 
-    A blank field reads as English on every track, the video too. When the
-    video track reads otherwise ("und"), the muxer wrote the audio's "eng"
-    on purpose and it is kept, whatever the stream's name or the title's
-    language say (NetMirror lists one English-audio file of the Hindi film
-    "Gajab Raat" as both "Hindi" and "English")."""
+def guess_single_audio_language(audio_tracks, stream, video_tracks=None):
+    """Language for a stream's only audio track when its tag is missing,
+    else "": the one language the stream names, or ORIGINAL_AUDIO.
+
+    MP4 / HLS files with a blank language field read as "eng" (QuickTime
+    code 0 is English) on every track, the video too; such an "English"
+    track on a direct stream counts as untagged. When the video reads
+    otherwise ("und"), the muxer wrote the audio's "eng" on purpose and it
+    is kept (NetMirror's English dub of "Gajab Raat": video "und", audio
+    "eng"). The title's language (TMDB) is not used: a dub is not the
+    title's language."""
     if not audio_tracks or len(audio_tracks) != 1:
         return ""
     named = stream_audio_languages(stream)
+    from_stream = named[0] if len(named) == 1 else ""
     tag = str(audio_tracks[0].get("lang") or "").strip()
-    if not tag:
-        return named[0] if len(named) == 1 else ""
+    if not tag or tag.lower() in ("und", "unk", "mis", "zxx"):
+        return from_stream or ORIGINAL_AUDIO
     if not languages_match(tag, "en") or not isinstance(stream, dict):
         return ""
     video_langs = [
@@ -520,13 +522,10 @@ def guess_single_audio_language(audio_tracks, stream, title_language="", video_t
         for t in (video_tracks or [])
         if isinstance(t, dict) and not t.get("albumart") and not t.get("image")
     ]
-    if video_langs and any(not lang or not languages_match(lang, "en") for lang in video_langs):
+    if not video_langs or any(not lang or not languages_match(lang, "en") for lang in video_langs):
         return ""  # a real English tag
     if stream.get("is_torrent") or not (stream.get("is_http") or stream.get("stream_type") == "hls"):
         return ""
-    if named:
-        return named[0] if len(named) == 1 else ""
-    title_language = str(title_language or "").strip()
-    if title_language and not languages_match(title_language, "en"):
-        return title_language
-    return ""
+    if from_stream and languages_match(from_stream, "en"):
+        return ""
+    return from_stream or ORIGINAL_AUDIO
