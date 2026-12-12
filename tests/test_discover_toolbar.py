@@ -1632,7 +1632,12 @@ class TestDiscoverToolbar(unittest.TestCase):
         row_info = {"title": "Huge Catalog", "media_type": "movie", "catalog_id": "huge", "manifest_url": "https://huge/manifest.json"}
         items = [{"id": f"tt{i:07d}", "title": f"Movie {i}", "type": "movie", "medium_cover_image": "http://example.com/poster.jpg"} for i in range(200)]
 
-        with patch.object(app_prefs, "get", side_effect=lambda k: 3 if k == "home_catalog_rows" else app_prefs._default(app_prefs.PREFS[k])):
+        narrow = MagicMock()
+        narrow.get_width.return_value = 600  # a few cards per row, so 90 need all 3
+        with patch.object(app_prefs, "get", side_effect=lambda k: 3 if k == "home_catalog_rows" else app_prefs._default(app_prefs.PREFS[k])), \
+             patch.object(self.win, "discover_scrolled", narrow, create=True), \
+             patch.object(self.win, "_stacked_row_count", create=True,
+                          side_effect=lambda *a: PopcornBoxWindow._stacked_row_count(self.win, *a)):
             PopcornBoxWindow._populate_discover_row_slot(self.win, slot, row_info, items, Gtk.Box())
 
         pending, sec_row = [slot], None

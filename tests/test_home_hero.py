@@ -219,6 +219,19 @@ class TestHeroFitsWindow(unittest.TestCase):
         self.assertEqual(one, 538)
         self.assertEqual(window_discover.home_hero_target_height(three_box, three_hero, 800, 300, 720, 16), one)
 
+    def test_stacked_rows_only_as_many_as_the_cards_need(self):
+        """4 rows chosen is a maximum: a wide window fills a row first."""
+        win = MagicMock()
+        win.discover_scrolled.get_width.return_value = 1216  # 1200 usable: 5 cards of 230 + gaps
+        rows = window_discover.DiscoverFeedMixin._stacked_row_count
+        self.assertEqual(rows(win, 4, 18, 230), 4)   # 5 per row -> 4 rows
+        self.assertEqual(rows(win, 4, 9, 230), 2)
+        self.assertEqual(rows(win, 4, 5, 230), 1)
+        self.assertEqual(rows(win, 2, 18, 230), 2)
+        self.assertEqual(rows(win, 1, 18, 230), 1)
+        win.discover_scrolled.get_width.return_value = 2560  # 10 per row
+        self.assertEqual(rows(win, 4, 18, 230), 2)
+
     def test_first_catalog_row_when_no_continue_watching(self):
         box, hero = self._feed([self._sized(320, _is_catalog_row=True)])
         self.assertEqual(window_discover.home_hero_target_height(box, hero, 900, 300, 720, 16), 558)
