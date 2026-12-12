@@ -2662,7 +2662,6 @@ class DiscoverFeedMixin:
         holder.append(status)
 
         bar = Gtk.ProgressBar()
-        bar.add_css_class("osd")
         bar.set_size_request(240, -1)
         bar.set_halign(Gtk.Align.CENTER)
         bar.set_margin_top(14)
