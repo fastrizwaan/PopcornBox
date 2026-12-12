@@ -500,6 +500,10 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
             except Exception:
                 return False
 
+        # Lookups run in their own threads: keep the caller's priority, so
+        # a Home row's lookups still give way to a search.
+        from .api import carry_request_priority
+        _resolve_worker = carry_request_priority(_resolve_worker)
         to_resolve = unresolved[:max_resolve]
         unverified.update(id(it) for it in unresolved[max_resolve:])
         from .api import _CATALOG_HOST_PERMITS

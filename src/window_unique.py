@@ -838,7 +838,7 @@ class UniqueViewMixin:
             if short_ids and not _cancelled():
                 GLib.idle_add(self._hide_unique_items, short_ids, req_id)
 
-        threading.Thread(target=_worker, daemon=True).start()
+        threading.Thread(target=api.run_in_background_requests, args=(_worker,), daemon=True).start()
 
     def _hide_unique_items(self, item_ids, req_id):
         """Main thread: hide these ids in the current Unique grid, including
@@ -862,6 +862,11 @@ class UniqueViewMixin:
         self._set_discover_spinner_active(True)
         self._current_unique_mode_enabled = self._unique_dedupe_enabled()
         req_id = self.unique_request_id
+        # A search is what the user is waiting on: background loading (Home
+        # rows, lookups) steps aside until this batch is in.
+        searching = bool(_extract_active_discover_query(self))
+        if searching:
+            api.set_foreground_priority(True)
         abort_ev = getattr(self, "_unique_abort_event", None)
         cur_genre = getattr(self, "current_genre", None)
         if not isinstance(cur_genre, str) or cur_genre in ("All Genres", _("All Genres"), "Genre", _("Genre"), "All"):
@@ -1607,6 +1612,8 @@ class UniqueViewMixin:
                 def _finish_unique_batch():
                     if req_id == getattr(self, "unique_request_id", 0):
                         self.is_fetching_unique = False
+                        if searching:
+                            api.set_foreground_priority(False)
                     if _is_event_set(abort_ev) or req_id != getattr(self, "unique_request_id", 0):
                         self._set_discover_spinner_active(False)
                         return False

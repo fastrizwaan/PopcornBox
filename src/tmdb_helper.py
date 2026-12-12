@@ -2640,7 +2640,8 @@ def resolve_movie_runtimes(tmdb_ids, is_cancelled=None):
         # The catalog window admits three requests per host at a time, so more
         # workers would only queue inside it.
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(3, len(ids))) as executor:
-            for tmdb_id, runtime, tried in executor.map(_one, ids):
+            from .api import carry_request_priority
+            for tmdb_id, runtime, tried in executor.map(carry_request_priority(_one), ids):
                 if tried:
                     runtimes[tmdb_id] = runtime
                 else:

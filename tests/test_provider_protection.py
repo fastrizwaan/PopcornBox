@@ -902,5 +902,56 @@ class TestCardCacheLifetime(unittest.TestCase):
         self.assertFalse(os.path.exists(stale), "the budget evicted a recently read card")
         self.assertTrue(os.path.exists(current))
 
+class TestSearchGoesFirst(unittest.TestCase):
+    """While a search loads, background catalog work gives way to it."""
+
+    def tearDown(self):
+        api.set_foreground_priority(False)
+
+    def test_background_request_waits_while_a_search_loads(self):
+        host = "priority-test.example"
+        api.set_foreground_priority(True)
+        got = {}
+
+        def background():
+            with api.background_requests():
+                t = time.time()
+                with api._acquire_catalog_window(host) as ok:
+                    got["ok"], got["waited"] = ok, time.time() - t
+
+        worker = threading.Thread(target=background)
+        worker.start()
+        time.sleep(0.5)
+        # The search's own request is not held back.
+        t = time.time()
+        with api._acquire_catalog_window(host) as ok:
+            self.assertTrue(ok)
+        self.assertLess(time.time() - t, 0.5)
+        self.assertNotIn("ok", got)  # still giving way
+        # Longer than the slot wait: giving way is not counted against it.
+        time.sleep(api._CATALOG_SLOT_WAIT + 0.5)
+        self.assertNotIn("ok", got)
+        api.set_foreground_priority(False)
+        worker.join(5)
+        self.assertTrue(got["ok"])
+        self.assertGreater(got["waited"], api._CATALOG_SLOT_WAIT)
+
+    def test_priority_carries_into_worker_pools(self):
+        seen = []
+        probe = lambda _x: seen.append(api.in_background_requests())
+        with api.background_requests():
+            fn = api.carry_request_priority(probe)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+            list(ex.map(fn, range(3)))
+            list(ex.map(api.carry_request_priority(probe), range(2)))
+        self.assertEqual(seen, [True, True, True, False, False])
+
+    def test_priority_lapses_on_its_own(self):
+        api.set_foreground_priority(True, hold=0.2)
+        self.assertTrue(api.foreground_priority_active())
+        time.sleep(0.3)
+        self.assertFalse(api.foreground_priority_active())
+
+
 if __name__ == "__main__":
     unittest.main()

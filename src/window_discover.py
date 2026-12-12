@@ -2135,7 +2135,7 @@ class DiscoverFeedMixin:
                                             database.save_cached_catalog(tmdb_key, fresh)
                                     except Exception:
                                         pass
-                                threading.Thread(target=_bg_refresh_tmdb, daemon=True).start()
+                                threading.Thread(target=api.run_in_background_requests, args=(_bg_refresh_tmdb,), daemon=True).start()
                             # The row carries the cursor the next page is queued
                             # from; the main thread only reads it after this batch.
                             if not items:
@@ -2277,7 +2277,7 @@ class DiscoverFeedMixin:
                                                 database.save_cached_catalog(cache_key, fresh_items)
                                         except Exception:
                                             pass
-                                    threading.Thread(target=_bg_refresh_provider, daemon=True).start()
+                                    threading.Thread(target=api.run_in_background_requests, args=(_bg_refresh_provider,), daemon=True).start()
                                 if database.is_adult_content_hidden():
                                     cached = api.prefilter_kids_safe_items(cached, media_type=m_type)
                                 cached = [it for it in cached if not api.is_hidden_unreleased(it)]
@@ -2346,7 +2346,8 @@ class DiscoverFeedMixin:
                 batch_timeout = max(10.0, len(batch_items) * 1.5)
                 try:
                     try:
-                        future_to_idx = {executor.submit(_fetch_single_row, ri): idx for idx, ri in enumerate(batch_items)}
+                        # Rows load as background work: a search typed meanwhile goes first.
+                        future_to_idx = {executor.submit(api.run_in_background_requests, _fetch_single_row, ri): idx for idx, ri in enumerate(batch_items)}
                     except RuntimeError:
                         # Executor or Python interpreter shutting down
                         return
@@ -2691,7 +2692,7 @@ class DiscoverFeedMixin:
                 total += len(fresh)
                 GLib.idle_add(_add, fresh)
 
-        threading.Thread(target=_worker, daemon=True, name="StackedRowTopUp").start()
+        threading.Thread(target=api.run_in_background_requests, args=(_worker,), daemon=True, name="StackedRowTopUp").start()
 
     def _populate_discover_row_slot(self, slot, row_info, items, target_box):
         if not items or not slot:

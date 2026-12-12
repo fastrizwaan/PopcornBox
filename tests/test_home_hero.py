@@ -326,11 +326,11 @@ class TestHeroFitsWindow(unittest.TestCase):
             return [{"id": "tt29", "type": "movie"}] + [{"id": f"tt{i}", "type": "movie"} for i in range(start, start + 30)]
 
         class _Now:
-            def __init__(self, target, **_kw):
-                self.target = target
+            def __init__(self, target, args=(), **_kw):
+                self.target, self.args = target, args
 
             def start(self):
-                self.target()
+                self.target(*self.args)
 
         with patch.object(api, "fetch_items", side_effect=_fetch), \
              patch.object(window_discover.threading, "Thread", _Now), \
