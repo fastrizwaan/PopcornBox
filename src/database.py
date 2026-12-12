@@ -5048,7 +5048,9 @@ def get_cached_items_by_search(query, media_type=None, genre=None, year=None, so
             def _partial_title_hit(text_val):
                 return bool(q_partial) and q_partial in "".join(_normalized_search_tokens(text_val))
 
-            for row in cursor.fetchall():
+            rows = cursor.fetchall()
+            row_errors = []
+            for row in rows:
                 if not row or not row[0]:
                     continue
                 try:
@@ -5086,14 +5088,22 @@ def get_cached_items_by_search(query, media_type=None, genre=None, year=None, so
                                 elif _partial_title_hit(raw_title):
                                     seen_ids.add(iid)
                                     partial_items.append(it)
-                except Exception:
-                    pass
+                except Exception as row_exc:
+                    row_errors.append(row_exc)
+            word_count = len(ranked_items)
             ranked_items.sort(key=lambda pair: pair[0])
             if not any(rank <= 2 for rank, _it in ranked_items):
                 ranked_items += [(4, it) for it in partial_items]
             items = [pair[1] for pair in ranked_items[offset:offset + limit]]
+            from .utils import debug_log
+            debug_log(
+                f"local search '{query}'",
+                f"{len(rows)} rows, {word_count} word matches, {len(partial_items)} part-of-word, "
+                f"{len(row_errors)} row errors" + (f" (first: {row_errors[0]!r})" if row_errors else ""),
+            )
     except Exception as e:
-        print(f"Error fetching cached items by search: {e}")
+        from .utils import debug_log
+        debug_log(f"local search '{query}' failed", repr(e))
     if items:
         hydrate_items_from_metadata(items, media_type=media_type)
     return items
