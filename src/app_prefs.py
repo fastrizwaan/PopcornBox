@@ -231,19 +231,18 @@ _p("home_show_catalog_type", "bool", True, "appearance",
 _p("home_hide_unreleased", "bool", True, "appearance",
    _("Hide Unreleased Content"), _("Hide movies and shows that haven't been released yet"))
 _HOME_ROW_CHOICES = (
-    (1, _("Off")),
+    (1, _("1 Row")),
     (2, _("2 Rows")),
     (3, _("3 Rows")),
     (4, _("4 Rows")),
 )
 _p("home_cw_rows", "choice", 1, "appearance",
    _("Continue Watching Rows"),
-   _("Stack Continue Watching into more rows that scroll together; Off keeps one row"),
+   _("Stack Continue Watching into more rows that scroll together"),
    choices=_HOME_ROW_CHOICES)
 _p("home_catalog_rows", "choice", 1, "appearance",
    _("Catalog Rows"),
-   _("Stack each catalog on Home and Discover (Unique off) into more rows that scroll "
-     "together; Off keeps one row"),
+   _("Stack each catalog on Home and Discover (Unique off) into more rows that scroll together"),
    choices=_HOME_ROW_CHOICES)
 _p("home_hide_watched", "bool", True, "appearance",
    _("Hide Watched Titles"),

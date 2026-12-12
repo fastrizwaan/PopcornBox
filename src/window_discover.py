@@ -75,6 +75,23 @@ def _natural_height(widget, width):
     return widget.measure(Gtk.Orientation.VERTICAL, width)[1]
 
 
+def _stacked_rows_extra_height(widget, width):
+    """Height a section gains from stacked rows (Continue Watching / Catalog
+    Rows above 1): every line after the first, with the gaps between them."""
+    pending = [widget] if widget is not None else []
+    while pending:
+        w = pending.pop()
+        lines = getattr(w, "_row_lines", None)
+        if lines:
+            extra = sum(_natural_height(line, width) for line in lines[1:])
+            return extra + w.get_spacing() * (len(lines) - 1)
+        child = w.get_first_child()
+        while child is not None:
+            pending.append(child)
+            child = child.get_next_sibling()
+    return 0
+
+
 def home_hero_target_height(box, hero, page_height, minimum, maximum, bottom_pad):
     """Hero height so hero + the section below it + ``bottom_pad`` fill
     ``page_height``; None while that section has not been built yet."""
@@ -85,9 +102,10 @@ def home_hero_target_height(box, hero, page_height, minimum, maximum, bottom_pad
     below_h = 0
     if getattr(below, "_is_cw_header", False):
         # Continue Watching is a header + carousel pair.
-        below_h = _natural_height(below, width) + _natural_height(below.get_next_sibling(), width)
+        cw = below.get_next_sibling()
+        below_h = _natural_height(below, width) + _natural_height(cw, width) - _stacked_rows_extra_height(cw, width)
     elif getattr(below, "_is_catalog_row", False):
-        below_h = _natural_height(below, width)
+        below_h = _natural_height(below, width) - _stacked_rows_extra_height(below, width)
     if below_h <= 0:
         return None
     hero_extra = hero.get_margin_top() + hero.get_margin_bottom() + box.get_margin_top()

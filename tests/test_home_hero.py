@@ -204,6 +204,21 @@ class TestHeroFitsWindow(unittest.TestCase):
         # 800 page - (40 + 200) CW - 16 padding - 6 hero margin
         self.assertEqual(window_discover.home_hero_target_height(box, hero, 800, 300, 720, 16), 538)
 
+    def test_stacked_continue_watching_rows_keep_the_one_row_hero_height(self):
+        """With Continue Watching Rows above 1 the hero keeps its one-row
+        height; the extra rows continue below the fold."""
+        def _cw(rows):
+            cw = window_discover._new_card_row(rows)
+            for _i in range(rows * 3):
+                window_discover._append_row_card(cw, self._sized(200))
+            return cw
+
+        one_box, one_hero = self._feed([self._sized(40, _is_cw_header=True), _cw(1)])
+        three_box, three_hero = self._feed([self._sized(40, _is_cw_header=True), _cw(3)])
+        one = window_discover.home_hero_target_height(one_box, one_hero, 800, 300, 720, 16)
+        self.assertEqual(one, 538)
+        self.assertEqual(window_discover.home_hero_target_height(three_box, three_hero, 800, 300, 720, 16), one)
+
     def test_first_catalog_row_when_no_continue_watching(self):
         box, hero = self._feed([self._sized(320, _is_catalog_row=True)])
         self.assertEqual(window_discover.home_hero_target_height(box, hero, 900, 300, 720, 16), 558)
