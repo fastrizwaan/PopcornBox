@@ -1020,7 +1020,10 @@ class UniqueViewMixin:
                                 items = api.prefilter_kids_safe_items(items or [], media_type=m_type)
                             database.hydrate_items_from_metadata(items, media_type=m_type)
                             api.hydrate_missing_catalog_items(items, media_type=m_type)
-                            debug_log(f"unique query cache: '{cat_info.get('query')}' -> {len(items)} items (page {page})")
+                            debug_log(f"unique query cache: '{cat_info.get('query')}' -> {len(items)} items (page {page})",
+                                      f"{raw_count} before filters; lang={cur_lang!r} country={cur_country!r} "
+                                      f"type={m_type!r} title_only={bool(cat_info.get('title_only'))} "
+                                      f"year={cat_info.get('year')!r} genre={cat_info.get('genre')!r}")
                             return (key, page, items, raw_count, True)
 
                         if cat_info.get("_source") == "tmdb_catalog":
