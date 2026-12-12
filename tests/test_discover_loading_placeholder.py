@@ -129,6 +129,14 @@ class TestDiscoverLoadingPlaceholder(unittest.TestCase):
         self.win._finish_discover_late_rows(self.box)
         self.assertEqual(calls, [])
 
+    def test_status_text_follows_rows_and_rating_checks(self):
+        text = PopcornBoxWindow._discover_loading_text
+        self.assertEqual(text({"Popular - Movies": [0, 0]}), "Fetching Popular - Movies…")
+        self.assertEqual(text({"Popular - Movies": [0, 0], "Trending - Movies": [0, 0]}),
+                         "Fetching Popular - Movies and 1 more…")
+        self.assertEqual(text({"Popular - Movies": [7, 18], "Trending - Movies": [5, 16]}),
+                         "Checking age ratings: 12 of 34 titles")
+
 
 if __name__ == "__main__":
     unittest.main()

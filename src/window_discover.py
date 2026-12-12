@@ -1898,7 +1898,9 @@ class DiscoverFeedMixin:
                             from . import tmdb_helper
                             req_page = max(1, int(row_info.get("tmdb_page") or 1))
                             items, page_total = self._fetch_tmdb_catalog_row_page(
-                                row_info, req_page, abort_ev, fallback=True)
+                                row_info, req_page, abort_ev, fallback=True,
+                                on_progress=lambda d, t, _t=row_title: self._report_discover_loading(
+                                    target_box, _t, d, t))
                             total_pages = max(int(row_info.get("tmdb_total_pages") or 0), page_total)
                             # Hidden watched / unreleased / filtered titles leave
                             # the row short: top it up from the next pages. Only
@@ -2318,7 +2320,14 @@ class DiscoverFeedMixin:
                 try:
                     try:
                         # Rows load as background work: a search typed meanwhile goes first.
-                        future_to_idx = {executor.submit(api.run_in_background_requests, _fetch_single_row, ri): idx for idx, ri in enumerate(batch_items)}
+                        def _fetch_row_reported(ri):
+                            name = ri.get("title", "Catalog")
+                            self._report_discover_loading(target_box, name)
+                            try:
+                                return _fetch_single_row(ri)
+                            finally:
+                                self._report_discover_loading(target_box, name, finished=True)
+                        future_to_idx = {executor.submit(api.run_in_background_requests, _fetch_row_reported, ri): idx for idx, ri in enumerate(batch_items)}
                     except RuntimeError:
                         # Executor or Python interpreter shutting down
                         return
@@ -2600,20 +2609,96 @@ class DiscoverFeedMixin:
                 child = child.get_next_sibling()
         if getattr(target_box, "_loading_placeholder", None) is not None:
             return
-        holder = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        from . import database
+        first_launch = not database.get_setting("home_loaded_once", False)
+        is_home = getattr(target_box, "_is_home_feed", False)
+
+        holder = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         holder._is_loading_placeholder = True
+        holder.add_css_class("discover-loading")
         holder.set_halign(Gtk.Align.CENTER)
         holder.set_valign(Gtk.Align.CENTER)
-        holder.set_margin_top(60)
-        spinner = Gtk.Spinner()
-        spinner.set_size_request(32, 32)
-        spinner.start()
+        holder.set_vexpand(True)
+        holder.set_margin_top(24)
+        holder.set_margin_bottom(24)
+        try:
+            from gi.repository import Adw
+            spinner = Adw.Spinner()
+        except (ImportError, AttributeError):
+            spinner = Gtk.Spinner()
+            spinner.start()
+        spinner.set_size_request(48, 48)
+        spinner.set_halign(Gtk.Align.CENTER)
+        spinner.set_margin_bottom(12)
         holder.append(spinner)
-        label = Gtk.Label(label=_("Loading…"))
-        label.add_css_class("dim-label")
-        holder.append(label)
+
+        if is_home and first_launch:
+            title_text = _("Setting up PopcornBox")
+            note_text = _("Titles and age ratings are saved as they arrive, so later starts open at once.")
+        elif is_home:
+            title_text = _("Loading Home")
+            note_text = ""
+        else:
+            title_text = _("Loading catalogs")
+            note_text = ""
+        title = Gtk.Label(label=title_text)
+        title.add_css_class("title-2")
+        title.set_justify(Gtk.Justification.CENTER)
+        holder.append(title)
+
+        status = Gtk.Label(label=_("Contacting TMDb and your addons…"))
+        status.add_css_class("dim-label")
+        status.set_wrap(True)
+        status.set_justify(Gtk.Justification.CENTER)
+        status.set_max_width_chars(48)
+        holder.append(status)
+
+        note = Gtk.Label(label=note_text)
+        note.add_css_class("caption")
+        note.add_css_class("dim-label")
+        note.set_wrap(True)
+        note.set_justify(Gtk.Justification.CENTER)
+        note.set_max_width_chars(48)
+        note.set_margin_top(12)
+        note.set_visible(bool(note_text))
+        holder.append(note)
+
+        holder._status_label = status
+        holder._progress = {}
         target_box.append(holder)
         target_box._loading_placeholder = holder
+
+    def _report_discover_loading(self, target_box, row_title, done=None, total=None, finished=False):
+        """Tell the loading screen what a row is doing: being fetched, how many
+        of its age ratings are checked, or finished. Safe from any thread."""
+        def _apply():
+            holder = getattr(target_box, "_loading_placeholder", None) if target_box is not None else None
+            if holder is None or not hasattr(holder, "_progress"):
+                return False
+            progress = holder._progress
+            if finished:
+                progress.pop(row_title, None)
+            else:
+                entry = progress.setdefault(row_title, [0, 0])
+                if total:
+                    entry[0], entry[1] = max(entry[0], int(done or 0)), max(entry[1], int(total))
+            holder._status_label.set_label(self._discover_loading_text(progress))
+            return False
+        GLib.idle_add(_apply)
+
+    @staticmethod
+    def _discover_loading_text(progress):
+        if not progress:
+            return _("Putting the rows together…")
+        done = sum(d for d, _t in progress.values())
+        total = sum(t for _d, t in progress.values())
+        names = list(progress)
+        if total:
+            # Translators: Hide 18+ looks up each title's age rating once.
+            return _("Checking age ratings: {done} of {total} titles").format(done=done, total=total)
+        if len(names) == 1:
+            return _("Fetching {row}…").format(row=names[0])
+        return _("Fetching {row} and {count} more…").format(row=names[0], count=len(names) - 1)
 
     def _remove_discover_loading_placeholder(self, target_box):
         holder = getattr(target_box, "_loading_placeholder", None) if target_box is not None else None
@@ -2720,13 +2805,15 @@ class DiscoverFeedMixin:
         card.set_visible(self._discover_result_matches_item(it))
         return card
 
-    def _fetch_tmdb_catalog_row_page(self, row_info, page, abort_ev=None, cache_only=False, fallback=False):
+    def _fetch_tmdb_catalog_row_page(self, row_info, page, abort_ev=None, cache_only=False, fallback=False,
+                                     on_progress=None):
         """One page of a built-in TMDb catalog row (Popular, Trending, ...),
         with hidden titles removed, and TMDb's page count (0 when unknown).
 
         ``cache_only`` returns None for a page not cached yet instead of
         fetching it. ``fallback`` asks Cinemeta when TMDb gives nothing for an
-        unfiltered row."""
+        unfiltered row. ``on_progress(done, total)`` follows the age-rating
+        lookups (see prefilter_kids_safe_items)."""
         from . import api, database, tmdb_helper
         m_type = row_info.get("media_type", "movie")
         c_id = row_info.get("catalog_id")
@@ -2772,7 +2859,8 @@ class DiscoverFeedMixin:
             if page_items and not _is_event_set(abort_ev):
                 database.save_cached_catalog(tmdb_key, page_items)
         if database.is_adult_content_hidden():
-            page_items = api.prefilter_kids_safe_items(page_items or [], media_type=m_type)
+            page_items = api.prefilter_kids_safe_items(page_items or [], media_type=m_type,
+                                                       on_progress=on_progress)
         return [it for it in (page_items or [])
                 if not api.is_hidden_unreleased(it) and not database.is_hidden_watched(it)], total_pages
 
@@ -2923,6 +3011,14 @@ class DiscoverFeedMixin:
         if not items or not slot:
             return
         self._remove_discover_loading_placeholder(target_box)
+        if getattr(target_box, "_is_home_feed", False) and not getattr(self, "_home_loaded_once", False):
+            self._home_loaded_once = True
+            try:
+                from . import database as _db
+                if not _db.get_setting("home_loaded_once", False):
+                    _db.set_setting("home_loaded_once", True)
+            except Exception:
+                pass
         debug_log(
             f"_populate_discover_row_slot START: '{row_info.get('title', 'Catalog')}'",
             f"{len(items)} cards",
