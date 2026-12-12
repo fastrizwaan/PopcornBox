@@ -97,6 +97,7 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         self.win._discover_result_matches_item = lambda it: True
         self.win._discover_row_card_metrics = lambda: (15, 130)
         self.win._fit_discover_row_card = lambda card: None
+        self.win._make_discover_row_card = lambda it, row_info, idx: PopcornBoxWindow._make_discover_row_card(self.win, it, row_info, idx)
         self.win._queue_next_discover_tmdb_page = MagicMock(return_value=False)
         self.win._cancel_discover_batch_timer = lambda: PopcornBoxWindow._cancel_discover_batch_timer(self.win)
         self.win._get_discover_view_key = MagicMock(return_value="home|all|all|all|all|all|all|Popular")

@@ -262,6 +262,60 @@ class TestHeroFitsWindow(unittest.TestCase):
         self.assertEqual([l.get_visible() for l in row._row_lines], [True] * 4)
         self.assertEqual([c.movie_data["id"] for c in window_discover._row_cards(row)], order)
 
+    def test_stacked_row_fetches_more_pages_to_fill_its_rows(self):
+        """A stacked Home row asks the catalog's next pages until it can fill
+        its rows across the window, then stops."""
+        from src import appearance, api
+        row = window_discover._new_card_row(4, 1)
+        window = Gtk.Window()
+        window.set_child(row)
+
+        def _card(it):
+            card = Gtk.Box()
+            card.movie_data = it
+            return card
+
+        for i in range(30):
+            window_discover._append_row_card(row, _card({"id": f"tt{i}", "type": "movie"}))
+        card_w = 150
+        win = MagicMock()
+        win.discover_request_id = 7
+        for attr in ("current_genre", "current_year", "current_language", "current_country", "current_network"):
+            setattr(win, attr, None)
+        win.discover_scrolled.get_width.return_value = 2 * appearance.EDGE_INSET + 16 * (card_w + appearance.CARD_GAP)
+        win.STACKED_ROW_MAX_EXTRA_PAGES = 4
+        win._make_discover_row_card = lambda it, row_info, idx: _card(it)
+        win._reflow_stacked_rows = lambda: False
+        pages = []
+
+        def _fetch(**kw):
+            pages.append(kw["page"])
+            start = (kw["page"] - 1) * 30
+            # page 2 repeats one title the row already has
+            return [{"id": "tt29", "type": "movie"}] + [{"id": f"tt{i}", "type": "movie"} for i in range(start, start + 30)]
+
+        class _Now:
+            def __init__(self, target, **_kw):
+                self.target = target
+
+            def start(self):
+                self.target()
+
+        with patch.object(api, "fetch_items", side_effect=_fetch), \
+             patch.object(window_discover.threading, "Thread", _Now), \
+             patch.object(window_discover.GLib, "idle_add", side_effect=lambda fn, *a: fn(*a)), \
+             patch("src.database.hydrate_items_from_metadata"):
+            window_discover.DiscoverFeedMixin._top_up_stacked_row(
+                win, row, {"media_type": "movie", "catalog_id": "new", "manifest_url": "builtin://x"},
+                30, card_w, 4)
+
+        ids = [c.movie_data["id"] for c in window_discover._row_cards(row)]
+        # 16 per row: 4 rows + one more row's worth = 80 titles, from pages 2 and 3
+        self.assertEqual(pages, [2, 3])
+        self.assertEqual(len(ids), 80)
+        self.assertEqual(ids, [f"tt{i}" for i in range(80)])
+        window.destroy()
+
     def test_first_catalog_row_when_no_continue_watching(self):
         box, hero = self._feed([self._sized(320, _is_catalog_row=True)])
         self.assertEqual(window_discover.home_hero_target_height(box, hero, 900, 300, 720, 16), 558)
