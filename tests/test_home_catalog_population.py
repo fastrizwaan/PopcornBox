@@ -113,6 +113,8 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         self.win._discover_row_card_metrics = lambda: (15, 130)
         self.win._fit_discover_row_card = lambda card: None
         self.win._make_discover_row_card = lambda it, row_info, idx: PopcornBoxWindow._make_discover_row_card(self.win, it, row_info, idx)
+        self.win._fetch_tmdb_catalog_row_page = lambda *a, **k: PopcornBoxWindow._fetch_tmdb_catalog_row_page(self.win, *a, **k)
+        self.win._top_up_tmdb_catalog_row = lambda *a, **k: PopcornBoxWindow._top_up_tmdb_catalog_row(self.win, *a, **k)
         self.win._queue_next_discover_tmdb_page = MagicMock(return_value=False)
         self.win._cancel_discover_batch_timer = lambda: PopcornBoxWindow._cancel_discover_batch_timer(self.win)
         self.win._get_discover_view_key = MagicMock(return_value="home|all|all|all|all|all|all|Popular")
@@ -479,20 +481,29 @@ class TestHomeCatalogPopulation(unittest.TestCase):
             while time.time() < timeout and self.win._discover_next_row_index < 1:
                 self._drain_glib(10)
 
+            def find_row():
+                stack = [self.win.discover_box]
+                while stack:
+                    w = stack.pop()
+                    if getattr(w, "_is_discover_row_box", False):
+                        return w
+                    c = w.get_first_child()
+                    while c:
+                        stack.append(c)
+                        c = c.get_next_sibling()
+                return None
+
+            from src.window_discover import _row_cards
+            # The row shows page 1 first; page 2 (not cached) tops it up
+            # in the background once it is on screen.
+            row_box = find_row()
+            timeout = time.time() + 5.0
+            while time.time() < timeout and (row_box is None or len(_row_cards(row_box)) < 30):
+                self._drain_glib(10)
+                row_box = row_box or find_row()
+
         self.assertEqual(calls[:2], [1, 2])
-        row_box = None
-        stack = [self.win.discover_box]
-        while stack and row_box is None:
-            w = stack.pop()
-            if getattr(w, "_is_discover_row_box", False):
-                row_box = w
-                break
-            c = w.get_first_child()
-            while c:
-                stack.append(c)
-                c = c.get_next_sibling()
         self.assertIsNotNone(row_box)
-        from src.window_discover import _row_cards
         ids = [c.movie_data["id"] for c in _row_cards(row_box)]
         self.assertEqual(len(ids), 30)
         self.assertFalse(watched.intersection(ids))
