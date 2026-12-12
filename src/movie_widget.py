@@ -39,6 +39,9 @@ IMAGE_CACHE_DIR = os.path.join(BASE_DIR, 'images')
 os.makedirs(IMAGE_CACHE_DIR, exist_ok=True)
 
 _image_pool = ThreadPoolExecutor(max_workers=10)
+# Images the user is looking at right now (Home's banner, a details page):
+# their own workers, so they do not wait behind a queue of row posters.
+_priority_image_pool = ThreadPoolExecutor(max_workers=2)
 _disk_pool = ThreadPoolExecutor(max_workers=6)
 _meta_fallback_pool = ThreadPoolExecutor(max_workers=8)
 
@@ -621,6 +624,7 @@ def load_image_into_picture(url, picture_widget, width=None, height=None, on_err
                             with _acquire_image_window(
                                 _get_provider_host(target_url),
                                 is_cancelled=lambda: not is_priority and not is_image_generation_active(task_gen),
+                                priority=is_priority,
                             ) as window_open:
                                 if not window_open:
                                     return None  # callers below queue a retry
@@ -820,12 +824,12 @@ def load_image_into_picture(url, picture_widget, width=None, height=None, on_err
                 GLib.idle_add(on_error)
     if os.path.exists(cache_file) and os.path.getsize(cache_file) > 0:
         try:
-            _disk_pool.submit(fetch_image)
+            (_priority_image_pool if is_priority else _disk_pool).submit(fetch_image)
         except RuntimeError:
             pass  # Pool was shut down between reference capture and submit
     else:
         try:
-            _image_pool.submit(fetch_image)
+            (_priority_image_pool if is_priority else _image_pool).submit(fetch_image)
         except RuntimeError:
             pass  # Pool was shut down between reference capture and submit
 

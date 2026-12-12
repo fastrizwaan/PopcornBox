@@ -111,13 +111,27 @@ class TestHomeFeedPlacement(unittest.TestCase):
     def _host(self):
         host = MagicMock()
         host._discover_quick_filter_text = lambda: ""
+        host.HOME_HERO_IMAGE_WAIT_SECONDS = window_discover.DiscoverFeedMixin.HOME_HERO_IMAGE_WAIT_SECONDS
+        host._attach_home_hero = lambda box, hero: window_discover.DiscoverFeedMixin._attach_home_hero(host, box, hero)
         return host
+
+    def test_hero_waits_off_page_for_its_first_image(self):
+        box, row = self._feed()
+        items = [{"id": "a", "title": "A", "background": "https://x/a.jpg"}]
+        with patch.object(window_discover, "_extract_active_discover_query", return_value=""), \
+             patch.object(home_hero.HomeHero, "first_image_ready", return_value=False), \
+             patch.object(window_discover.GLib, "timeout_add") as timeout_add:
+            window_discover.DiscoverFeedMixin._maybe_add_home_hero(self._host(), box, items)
+        self.assertIs(box.get_first_child(), row)
+        self.assertIsInstance(box._pending_hero, home_hero.HomeHero)
+        timeout_add.assert_called_once()
 
     def test_hero_prepended_once_and_skipped_as_first_child(self):
         self.assertTrue(app_prefs.get("home_show_hero"))
         box, row = self._feed()
         items = [{"id": "a", "title": "A", "background": "https://x/a.jpg"}]
-        with patch.object(window_discover, "_extract_active_discover_query", return_value=""):
+        with patch.object(window_discover, "_extract_active_discover_query", return_value=""), \
+             patch.object(home_hero.HomeHero, "first_image_ready", return_value=True):
             host = self._host()
             window_discover.DiscoverFeedMixin._maybe_add_home_hero(host, box, items)
             hero = box.get_first_child()

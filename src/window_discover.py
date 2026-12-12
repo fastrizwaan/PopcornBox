@@ -61,6 +61,11 @@ def _strip_catalog_type_suffix(title, type_display):
     return title
 
 
+def N_(message):
+    """Mark a string for translation without translating it yet."""
+    return message
+
+
 def _first_feed_child(box):
     """First child of a Home/Discover box, skipping the hero banner and the
     loading spinner."""
@@ -1901,9 +1906,7 @@ class DiscoverFeedMixin:
                             from . import tmdb_helper
                             req_page = max(1, int(row_info.get("tmdb_page") or 1))
                             items, page_total = self._fetch_tmdb_catalog_row_page(
-                                row_info, req_page, abort_ev, fallback=True,
-                                on_progress=lambda d, t, _t=row_title: self._report_discover_loading(
-                                    target_box, _t, d, t))
+                                row_info, req_page, abort_ev, fallback=True)
                             total_pages = max(int(row_info.get("tmdb_total_pages") or 0), page_total)
                             # Hidden watched / unreleased / filtered titles leave
                             # the row short: top it up from the next pages. Only
@@ -2639,7 +2642,7 @@ class DiscoverFeedMixin:
 
         if is_home and first_launch:
             title_text = _("Setting up PopcornBox")
-            note_text = _("Titles and age ratings are saved as they arrive, so later starts open at once.")
+            note_text = _("This takes a few seconds the first time. After that, PopcornBox opens right away.")
         elif is_home:
             title_text = _("Loading Home")
             note_text = ""
@@ -2651,12 +2654,21 @@ class DiscoverFeedMixin:
         title.set_justify(Gtk.Justification.CENTER)
         holder.append(title)
 
-        status = Gtk.Label(label=_("Contacting TMDb and your addons…"))
+        status = Gtk.Label(label=_("Getting ready…"))
         status.add_css_class("dim-label")
         status.set_wrap(True)
         status.set_justify(Gtk.Justification.CENTER)
         status.set_max_width_chars(48)
         holder.append(status)
+
+        bar = Gtk.ProgressBar()
+        bar.add_css_class("osd")
+        bar.set_size_request(240, -1)
+        bar.set_halign(Gtk.Align.CENTER)
+        bar.set_margin_top(14)
+        bar.set_visible(is_home and first_launch)
+        holder.append(bar)
+        holder._progress_bar = bar
 
         note = Gtk.Label(label=note_text)
         note.add_css_class("caption")
@@ -2670,8 +2682,19 @@ class DiscoverFeedMixin:
 
         holder._status_label = status
         holder._progress = {}
+        holder._tick = 0
         target_box.append(holder)
         target_box._loading_placeholder = holder
+
+        def _rotate():
+            # Several rows load at once: take turns naming them, so the line
+            # keeps moving while a slow one is still out.
+            if getattr(target_box, "_loading_placeholder", None) is not holder:
+                return False
+            holder._tick += 1
+            self._report_discover_loading(target_box, None)
+            return True
+        GLib.timeout_add(2500, _rotate)
         if is_home and first_launch:
             # The first Home is shown in one piece: rows that finish are kept
             # hidden until every row (and its banner) is ready, see
@@ -2689,6 +2712,8 @@ class DiscoverFeedMixin:
     # Longest the Home loading screen waits for every row before showing
     # whatever is ready.
     HOME_REVEAL_CAP_SECONDS = 45
+    # Longest the rows wait for the banner's first image once they are in.
+    HOME_HERO_IMAGE_WAIT_SECONDS = 5
 
     def _maybe_reveal_discover_feed(self, target_box):
         """Show a held Home feed once every row has landed or failed.
@@ -2709,15 +2734,38 @@ class DiscoverFeedMixin:
             if getattr(child, "_awaiting_late_row", False):
                 return
             child = child.get_next_sibling()
+        if getattr(target_box, "_home_hero", None) is None and getattr(target_box, "_pending_hero", None) is None and (
+                getattr(target_box, "_hero_pool", None) or getattr(target_box, "_hero_fallback", None)):
+            # Rows are in before the banner's collect delay ran out: build it
+            # now so its first image can load before the page shows.
+            self._build_home_hero_from_pool(target_box)
+        hero = getattr(target_box, "_pending_hero", None)
+        if hero is not None and not hero.first_image_ready():
+            started = getattr(target_box, "_hero_wait_started", None)
+            if started is None:
+                started = target_box._hero_wait_started = time.monotonic()
+                self._report_discover_loading(target_box, None)
+            if time.monotonic() - started < self.HOME_HERO_IMAGE_WAIT_SECONDS:
+                if not getattr(target_box, "_hero_wait_timer", 0):
+                    def _again():
+                        target_box._hero_wait_timer = 0
+                        self._maybe_reveal_discover_feed(target_box)
+                        return False
+                    target_box._hero_wait_timer = GLib.timeout_add(100, _again)
+                return
+            debug_log("Home banner image still loading; revealing without it")
         self._reveal_discover_feed(target_box)
 
     def _reveal_discover_feed(self, target_box):
         if target_box is None or not getattr(target_box, "_hold_reveal", False):
             return
         target_box._hold_reveal = False
-        if getattr(target_box, "_home_hero", None) is None and (
+        pending = getattr(target_box, "_pending_hero", None)
+        if pending is not None:
+            target_box._pending_hero = None
+            self._attach_home_hero(target_box, pending)
+        elif getattr(target_box, "_home_hero", None) is None and (
                 getattr(target_box, "_hero_pool", None) or getattr(target_box, "_hero_fallback", None)):
-            # The banner may still be waiting out its collect delay.
             self._build_home_hero_from_pool(target_box)
         shown = 0
         child = target_box.get_first_child()
@@ -2749,51 +2797,68 @@ class DiscoverFeedMixin:
             topup()
         target_box._deferred_topups = []
 
-    def _report_discover_loading(self, target_box, row_title, done=None, total=None, finished=False):
-        """Tell the loading screen what a row is doing: being fetched, how many
-        of its age ratings are checked, or finished. Safe from any thread."""
+    def _report_discover_loading(self, target_box, row_title, finished=False):
+        """Tell the loading screen a row started or finished (``row_title``),
+        or only that something changed (None). Safe from any thread."""
         def _apply():
             holder = getattr(target_box, "_loading_placeholder", None) if target_box is not None else None
             if holder is None or not hasattr(holder, "_progress"):
                 return False
             progress = holder._progress
-            if row_title is None:
-                pass  # a row landed: only the ready count changes
-            elif finished:
-                progress.pop(row_title, None)
-            else:
-                entry = progress.setdefault(row_title, [0, 0])
-                if total:
-                    entry[0], entry[1] = max(entry[0], int(done or 0)), max(entry[1], int(total))
-            text = self._discover_loading_text(progress)
-            if getattr(target_box, "_hold_reveal", False):
-                rows_total = len(getattr(self, "_discover_catalog_list", ()) or ())
-                ready = 0
-                c = target_box.get_first_child()
-                while c is not None:
-                    if getattr(c, "_is_populated", False):
-                        ready += 1
-                    c = c.get_next_sibling()
-                if rows_total:
-                    text = _("{ready} of {total} rows ready · {status}").format(
-                        ready=ready, total=rows_total, status=text)
-            holder._status_label.set_label(text)
+            if row_title is not None:
+                if finished:
+                    progress.pop(row_title, None)
+                else:
+                    progress.pop(row_title, None)
+                    progress[row_title] = True  # newest last
+            rows_total = len(getattr(self, "_discover_catalog_list", ()) or ())
+            ready = 0
+            c = target_box.get_first_child()
+            while c is not None:
+                if getattr(c, "_is_populated", False):
+                    ready += 1
+                c = c.get_next_sibling()
+            hero_wait = getattr(target_box, "_hero_wait_started", None) is not None
+            in_flight = list(progress)
+            if in_flight:
+                # Newest first, then the others in turn.
+                in_flight = [in_flight[-1 - getattr(holder, "_tick", 0) % len(in_flight)]]
+            holder._status_label.set_label(self._discover_loading_text(in_flight, hero_wait))
+            bar = getattr(holder, "_progress_bar", None)
+            if bar is not None and rows_total:
+                # The banner is the last step: rows fill the bar up to 90 %.
+                frac = 0.9 * ready / rows_total
+                if hero_wait or ready >= rows_total:
+                    frac = 0.95
+                bar.set_fraction(max(bar.get_fraction(), min(1.0, frac)))
             return False
         GLib.idle_add(_apply)
 
-    @staticmethod
-    def _discover_loading_text(progress):
-        if not progress:
-            return _("Putting the rows together…")
-        done = sum(d for d, _t in progress.values())
-        total = sum(t for _d, t in progress.values())
-        names = list(progress)
-        if total:
-            # Translators: Hide 18+ looks up each title's age rating once.
-            return _("Checking age ratings: {done} of {total} titles").format(done=done, total=total)
-        if len(names) == 1:
-            return _("Fetching {row}…").format(row=names[0])
-        return _("Fetching {row} and {count} more…").format(row=names[0], count=len(names) - 1)
+    # What the loading screen says while a built-in row loads.
+    _LOADING_PHRASES = {
+        ("popular", "movie"): N_("Finding the most popular movies right now…"),
+        ("popular", "series"): N_("Rounding up the shows everyone talks about…"),
+        ("new-on-streaming", "movie"): N_("Checking what just landed on streaming…"),
+        ("new-on-streaming", "series"): N_("Looking for new episodes and fresh series…"),
+        ("trending", "movie"): N_("Seeing what's trending this week…"),
+        ("trending", "series"): N_("Catching up on this week's trending shows…"),
+        ("top-rated", "movie"): N_("Digging up the all-time great films…"),
+        ("top-rated", "series"): N_("Picking the highest-rated series…"),
+    }
+
+    def _discover_loading_text(self, rows_in_flight, hero_wait=False):
+        if hero_wait:
+            return _("Setting the spotlight…")
+        if not rows_in_flight:
+            return _("Putting it all together…")
+        name = rows_in_flight[-1]
+        for row in getattr(self, "_discover_catalog_list", ()) or ():
+            if row.get("title") == name:
+                phrase = self._LOADING_PHRASES.get((row.get("catalog_id"), row.get("media_type")))
+                if phrase:
+                    return _(phrase)
+                break
+        return _("Loading {row}…").format(row=name)
 
     def _remove_discover_loading_placeholder(self, target_box):
         holder = getattr(target_box, "_loading_placeholder", None) if target_box is not None else None
@@ -3253,6 +3318,8 @@ class DiscoverFeedMixin:
             return
         if getattr(target_box, "_home_hero", None) is not None:
             return
+        if getattr(target_box, "_pending_hero", None) is not None:
+            return
         from .home_hero import HERO_SOURCE_COUNT, hero_source_key
         pool = getattr(target_box, "_hero_pool", None)
         if pool is None:
@@ -3284,9 +3351,7 @@ class DiscoverFeedMixin:
     def _build_home_hero_from_pool(self, target_box):
         if getattr(target_box, "_home_hero", None) is not None:
             return
-        if getattr(target_box, "_hold_reveal", False):
-            # Behind the loading screen: the banner (and the header's hero
-            # mode) comes with the rows, from _reveal_discover_feed.
+        if getattr(target_box, "_pending_hero", None) is not None:
             return
         from .home_hero import mix_hero_items
         pool = getattr(target_box, "_hero_pool", None) or {}
@@ -3308,6 +3373,8 @@ class DiscoverFeedMixin:
             return
         if getattr(target_box, "_home_hero", None) is not None:
             return
+        if getattr(target_box, "_pending_hero", None) is not None:
+            return
         if not app_prefs.get("home_show_hero"):
             return
         from .home_hero import HomeHero, pick_hero_items
@@ -3317,6 +3384,28 @@ class DiscoverFeedMixin:
         from . import window_backdrop
         hero = HomeHero(picks, self._on_movie_clicked,
                         bottom_fade=lambda: window_backdrop.hero_fade(self))
+        # Built off the page so its first image, logo and details download
+        # first: put on the page empty, the banner showed a dark box for
+        # seconds. Behind the first-launch loading screen it goes up at
+        # reveal; otherwise as soon as its first image is painted.
+        target_box._pending_hero = hero
+        if getattr(target_box, "_hold_reveal", False):
+            self._report_discover_loading(target_box, None)
+            return
+        started = time.monotonic()
+
+        def _when_ready():
+            if getattr(target_box, "_pending_hero", None) is not hero:
+                return False  # attached by a reveal, or replaced
+            if hero.first_image_ready() or time.monotonic() - started >= self.HOME_HERO_IMAGE_WAIT_SECONDS:
+                target_box._pending_hero = None
+                self._attach_home_hero(target_box, hero)
+                return False
+            return True
+        if _when_ready():
+            GLib.timeout_add(100, _when_ready)
+
+    def _attach_home_hero(self, target_box, hero):
         target_box.prepend(hero)
         target_box._home_hero = hero
         # The banner starts right under the header bar, without the feed's top gap.

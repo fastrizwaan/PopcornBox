@@ -333,6 +333,7 @@ class HomeHero(Gtk.Overlay):
         # Called after the slide changes (window_backdrop follows it).
         self.on_slide_changed = None
         self._dots = []
+        self._backdrops = []
         self._is_home_hero = True
 
         self.add_css_class("home-hero")
@@ -382,6 +383,11 @@ class HomeHero(Gtk.Overlay):
         self.connect("destroy", lambda *_a: self._stop_timer())
         self._show(0, animate=False)
 
+    def first_image_ready(self):
+        """True once the first slide's backdrop is painted (Home's first
+        launch waits for it, so the banner does not appear empty)."""
+        return bool(self._backdrops) and self._backdrops[0].get_paintable() is not None
+
     def _on_facts(self, item, facts):
         for widget in self._facts_widgets.get(id(item), []):
             widget.update(facts)
@@ -424,6 +430,7 @@ class HomeHero(Gtk.Overlay):
         # Decoded at full size, like the details page: a 16:9 crop here would
         # be cropped again by the much wider banner and scaled up (blurry).
         load_image_into_picture(hero_backdrop_url(item), backdrop, is_priority=True)
+        self._backdrops.append(backdrop)
         slide.set_child(backdrop)
 
         scrim = Gtk.Box()

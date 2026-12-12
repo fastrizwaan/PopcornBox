@@ -931,13 +931,17 @@ def _acquire_catalog_window(host, abort_event=None, may_wait=True):
         yield open_window
 
 @contextlib.contextmanager
-def _acquire_image_window(host, is_cancelled=None, may_wait=True):
+def _acquire_image_window(host, is_cancelled=None, may_wait=True, priority=False):
     """The polite window poster and backdrop bytes fetch through.
 
     Bounded like the catalog window and paced on the same per-host clock, with a
     shorter spacing because image hosts are CDNs and a blank tile is visible.
     A caller that is denied serves whatever it already cached and moves on; it
     must not retry in a loop, which is what turns one scroll into a burst.
+
+    ``priority`` images (Home's banner, a details page backdrop: the picture
+    the user is looking at) get one slot of their own instead of queueing
+    behind a page of posters; they still pace on the host's single clock.
     """
     abort_event = _CancelCheckAsEvent(is_cancelled) if is_cancelled else None
     with _acquire_provider_slot(
@@ -946,8 +950,8 @@ def _acquire_image_window(host, is_cancelled=None, may_wait=True):
         max_wait=_IMAGE_SLOT_WAIT if may_wait else 0.0,
         may_wait=may_wait,
         abort_event=abort_event,
-        permits=_IMAGE_HOST_PERMITS,
-        slot_key=f"{host}#image",
+        permits=1 if priority else _IMAGE_HOST_PERMITS,
+        slot_key=f"{host}#image-priority" if priority else f"{host}#image",
     ) as open_window:
         yield open_window
 
