@@ -83,8 +83,9 @@ def _stacked_rows_extra_height(widget, width):
         w = pending.pop()
         lines = getattr(w, "_row_lines", None)
         if lines:
-            extra = sum(_natural_height(line, width) for line in lines[1:])
-            return extra + w.get_spacing() * (len(lines) - 1)
+            shown = [line for line in lines if line.get_visible()]
+            extra = sum(_natural_height(line, width) for line in shown[1:])
+            return extra + w.get_spacing() * max(0, len(shown) - 1)
         child = w.get_first_child()
         while child is not None:
             pending.append(child)
@@ -134,26 +135,39 @@ def _row_cards(row):
     return cards
 
 
-def _new_card_row(rows=1):
-    """A Home/Discover card row: one horizontal box, or with rows > 1 that
-    many stacked lines scrolling together. Add cards with _append_row_card."""
+def _new_card_row(max_rows=1, rows=None):
+    """A Home/Discover card row: one horizontal box, or with ``max_rows`` > 1
+    a stack of that many lines scrolling together, ``rows`` of them in use
+    (the rest hidden until a wider/narrower window needs them, see
+    _reflow_card_row). Add cards with _append_row_card."""
     from . import appearance
     try:
-        rows = max(1, int(rows))
+        max_rows = max(1, int(max_rows))
     except (TypeError, ValueError):
-        rows = 1
-    if rows == 1:
+        max_rows = 1
+    if max_rows == 1:
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=appearance.CARD_GAP)
     else:
         row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=appearance.CARD_GAP)
         row._row_lines = []
-        for _i in range(rows):
+        for _i in range(max_rows):
             line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=appearance.CARD_GAP)
             row.append(line)
             row._row_lines.append(line)
         row._row_next = 0
+        _set_active_lines(row, max_rows if rows is None else rows)
     row.add_css_class("discover-row-box")
     return row
+
+
+def _set_active_lines(row, rows):
+    try:
+        rows = int(rows)
+    except (TypeError, ValueError):
+        rows = len(row._row_lines)
+    row._row_active = max(1, min(len(row._row_lines), rows))
+    for i, line in enumerate(row._row_lines):
+        line.set_visible(i < row._row_active)
 
 
 def _append_row_card(row, card):
@@ -164,8 +178,29 @@ def _append_row_card(row, card):
     if not lines:
         row.append(card)
         return
-    lines[row._row_next % len(lines)].append(card)
+    lines[row._row_next % row._row_active].append(card)
     row._row_next += 1
+
+
+def _reflow_card_row(row, rows):
+    """Lay a stacked row's cards out again over ``rows`` lines, same order.
+    Returns True when it changed."""
+    lines = getattr(row, "_row_lines", None)
+    if not lines:
+        return False
+    rows = max(1, min(len(lines), int(rows)))
+    if rows == getattr(row, "_row_active", None):
+        return False
+    cards = _row_cards(row)
+    for card in cards:
+        parent = card.get_parent()
+        if parent is not None:
+            parent.remove(card)
+    _set_active_lines(row, rows)
+    row._row_next = 0
+    for card in cards:
+        _append_row_card(row, card)
+    return True
 
 
 def user_catalog_rankers():
@@ -1132,7 +1167,7 @@ class DiscoverFeedMixin:
         cw_container._cw_card_width = cw_layout
         cw_scroll._cw_item_ids = new_cw_ids
         cw_scroll._cw_card_width = cw_layout
-        cw_row = _new_card_row(cw_line_count)
+        cw_row = _new_card_row(cw_rows, cw_line_count)
         cw_scroll.set_child(cw_row)
         
         # Populate Continue Watching cards
@@ -1210,6 +1245,51 @@ class DiscoverFeedMixin:
         per_row = max(1, int((usable_width + gap) // (card_width + gap)))
         return max(1, min(max_rows, -(-card_count // per_row)))
 
+    def _reflow_stacked_rows(self):
+        """Fit every stacked Home/Discover row to the current window width and
+        card size: as many lines as its cards need, up to its maximum."""
+        from . import appearance
+        roots = [getattr(self, "discover_box", None)]
+        views = getattr(self, "_discover_views", None)
+        if isinstance(views, dict):
+            roots += [v.get("box") for v in views.values() if isinstance(v, dict)]
+        seen = set()
+        pending = [r for r in roots if r is not None]
+        while pending:
+            w = pending.pop()
+            if id(w) in seen:
+                continue
+            seen.add(id(w))
+            lines = getattr(w, "_row_lines", None)
+            if lines:
+                cards = _row_cards(w)
+                if cards:
+                    first = cards[0]
+                    if hasattr(first, "has_css_class") and first.has_css_class("continue-card"):
+                        card_width = appearance.cw_card_metrics()[0]
+                    else:
+                        card_width = appearance.item_card_metrics(first.movie_data)[0]
+                    _reflow_card_row(w, self._stacked_row_count(len(lines), len(cards), card_width))
+                continue
+            child = w.get_first_child() if hasattr(w, "get_first_child") else None
+            while child is not None:
+                pending.append(child)
+                child = child.get_next_sibling()
+        if hasattr(self, "_queue_home_hero_fit"):
+            self._queue_home_hero_fit()
+        return False
+
+    def _queue_stacked_rows_reflow(self):
+        timer = getattr(self, "_stacked_rows_reflow_timer", 0)
+        if timer:
+            GLib.source_remove(timer)
+
+        def _run():
+            self._stacked_rows_reflow_timer = 0
+            return self._reflow_stacked_rows()
+
+        self._stacked_rows_reflow_timer = GLib.timeout_add(80, _run)
+
     def _fit_discover_row_card(self, card):
         """Size a row card from the poster card style preferences."""
         from . import appearance
@@ -1285,6 +1365,7 @@ class DiscoverFeedMixin:
         from . import appearance, app_prefs
         if not appearance.set_viewport_width(width):
             return
+        self._queue_stacked_rows_reflow()
         if not app_prefs.get("poster_card_auto"):
             return
         self._queue_auto_card_relayout()
@@ -1420,6 +1501,8 @@ class DiscoverFeedMixin:
                 live_metrics=live_metrics,
                 restyle=restyle,
             )
+        # Card size changed: stacked rows may now need more or fewer lines.
+        self._reflow_stacked_rows()
         if restyle and hasattr(self, "_queue_home_hero_fit"):
             self._queue_home_hero_fit()
 
@@ -2612,7 +2695,7 @@ class DiscoverFeedMixin:
             row_cards.append((card, it))
 
         line_width = appearance.item_card_metrics(row_cards[0][1])[0] if row_cards else 0
-        sec_row = _new_card_row(self._stacked_row_count(catalog_rows, len(row_cards), line_width))
+        sec_row = _new_card_row(catalog_rows, self._stacked_row_count(catalog_rows, len(row_cards), line_width))
         sec_row._is_discover_row_box = True
         for card, _item in row_cards:
             _append_row_card(sec_row, card)

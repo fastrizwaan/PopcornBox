@@ -232,6 +232,33 @@ class TestHeroFitsWindow(unittest.TestCase):
         win.discover_scrolled.get_width.return_value = 2560  # 10 per row
         self.assertEqual(rows(win, 4, 18, 230), 2)
 
+    def test_stacked_rows_reflow_when_the_window_width_changes(self):
+        """Resizing re-lays the same cards over as many rows as now needed."""
+        from src import appearance
+        row = window_discover._new_card_row(4, 4)
+        for i in range(18):
+            card = Gtk.Box()
+            card.movie_data = {"id": f"tt{i}", "type": "movie"}
+            window_discover._append_row_card(row, card)
+        feed = Gtk.Box()
+        feed.append(row)
+        win = MagicMock()
+        win.discover_box = feed
+        win._discover_views = {}
+        win._stacked_row_count = lambda *a: window_discover.DiscoverFeedMixin._stacked_row_count(win, *a)
+        card_w = appearance.item_card_metrics({"type": "movie"})[0]
+        order = [f"tt{i}" for i in range(18)]
+
+        win.discover_scrolled.get_width.return_value = 2 * appearance.EDGE_INSET + 10 * (card_w + appearance.CARD_GAP)
+        window_discover.DiscoverFeedMixin._reflow_stacked_rows(win)
+        self.assertEqual([l.get_visible() for l in row._row_lines], [True, True, False, False])
+        self.assertEqual([c.movie_data["id"] for c in window_discover._row_cards(row)], order)
+
+        win.discover_scrolled.get_width.return_value = 2 * appearance.EDGE_INSET + 3 * (card_w + appearance.CARD_GAP)
+        window_discover.DiscoverFeedMixin._reflow_stacked_rows(win)
+        self.assertEqual([l.get_visible() for l in row._row_lines], [True] * 4)
+        self.assertEqual([c.movie_data["id"] for c in window_discover._row_cards(row)], order)
+
     def test_first_catalog_row_when_no_continue_watching(self):
         box, hero = self._feed([self._sized(320, _is_catalog_row=True)])
         self.assertEqual(window_discover.home_hero_target_height(box, hero, 900, 300, 720, 16), 558)
