@@ -32,7 +32,7 @@ if res_file.exists():
         pass
 
 from src.window import PopcornBoxWindow, DISCOVER_ROW_CARD_LIMIT
-from src import api, database
+from src import app_prefs, api, database
 
 
 class TestHomeCatalogPopulation(unittest.TestCase):
@@ -461,7 +461,9 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         with patch("src.tmdb_helper.fetch_default_tmdb_catalog_page", side_effect=fetch_page), \
              patch("src.database.get_cached_catalog", return_value=None), \
              patch("src.database.save_cached_catalog"), \
-             patch("src.database.is_hidden_watched", side_effect=lambda it: it.get("id") in watched):
+             patch("src.database.is_hidden_watched", side_effect=lambda it: it.get("id") in watched), \
+             patch("src.app_prefs.get", side_effect=lambda k: 1 if k == "home_catalog_rows" else app_prefs._default(app_prefs.PREFS[k])):
+            # One row (not the stacked default): this is about refilling after watched titles are hidden.
             PopcornBoxWindow._load_next_discover_batch(self.win, req_id=1, batch_size=1)
             timeout = time.time() + 5.0
             while time.time() < timeout and self.win._discover_next_row_index < 1:
@@ -480,11 +482,8 @@ class TestHomeCatalogPopulation(unittest.TestCase):
                 stack.append(c)
                 c = c.get_next_sibling()
         self.assertIsNotNone(row_box)
-        ids = []
-        c = row_box.get_first_child()
-        while c:
-            ids.append(c.movie_data["id"])
-            c = c.get_next_sibling()
+        from src.window_discover import _row_cards
+        ids = [c.movie_data["id"] for c in _row_cards(row_box)]
         self.assertEqual(len(ids), 30)
         self.assertFalse(watched.intersection(ids))
 

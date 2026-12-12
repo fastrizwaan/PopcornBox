@@ -240,7 +240,7 @@ _p("home_cw_rows", "choice", 1, "appearance",
    _("Continue Watching Rows"),
    _("Stack Continue Watching into more rows that scroll together"),
    choices=_HOME_ROW_CHOICES)
-_p("home_catalog_rows", "choice", 1, "appearance",
+_p("home_catalog_rows", "choice", 2, "appearance",
    _("Catalog Rows"),
    _("Stack each catalog on Home and Discover (Unique off) into more rows that scroll together"),
    choices=_HOME_ROW_CHOICES)
