@@ -2152,6 +2152,11 @@ class DetailsStreamsMixin:
                     "selected_torrent": st_obj,
                     "is_trailer": False,
                 }
+                # Which plugin's catalog the card came from: reopened from
+                # Continue Watching, the page asks that plugin first again.
+                catalog_plugin_id = self.movie_stub.get("catalog_plugin_id") or details.get("catalog_plugin_id")
+                if catalog_plugin_id:
+                    self.window._current_playing_item["catalog_plugin_id"] = catalog_plugin_id
                 # Clicking a stream row starts that title from the beginning;
                 # do not carry a resume point from an earlier request.
                 self.window._pending_seek_position = None
