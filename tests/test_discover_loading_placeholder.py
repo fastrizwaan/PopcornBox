@@ -129,14 +129,17 @@ class TestDiscoverLoadingPlaceholder(unittest.TestCase):
         self.win._finish_discover_late_rows(self.box)
         self.assertEqual(calls, [])
 
-    def test_status_text_follows_rows_and_rating_checks(self):
-        text = PopcornBoxWindow._discover_loading_text
-        self.assertEqual(text({"Popular - Movies": [0, 0]}), "Fetching Popular - Movies…")
-        self.assertEqual(text({"Popular - Movies": [0, 0], "Trending - Movies": [0, 0]}),
-                         "Fetching Popular - Movies and 1 more…")
-        self.assertEqual(text({"Popular - Movies": [7, 18], "Trending - Movies": [5, 16]}),
-                         "Checking age ratings: 12 of 34 titles")
-
+    def test_status_text_names_the_row_being_loaded(self):
+        self.win._discover_catalog_list = [
+            {"title": "Popular - Movies", "catalog_id": "popular", "media_type": "movie"},
+            {"title": "Some Addon", "catalog_id": "x", "media_type": "movie"},
+        ]
+        text = self.win._discover_loading_text
+        self.assertEqual(text(["Popular - Movies"]), "Finding the most popular movies right now…")
+        self.assertEqual(text(["Some Addon"]), "Loading Some Addon…")
+        self.assertEqual(text([]), "Putting it all together…")
+        self.assertEqual(text(["Popular - Movies"], hero_wait=True), "Setting the spotlight…")
+        self.assertNotIn("rating", " ".join(text([t]) for t in ("Popular - Movies", "Some Addon")).lower())
 
 class TestFirstHomeReveal(unittest.TestCase):
     """The first Home is held behind the loading screen until every row has
