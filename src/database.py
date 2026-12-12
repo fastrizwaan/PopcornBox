@@ -5038,6 +5038,16 @@ def get_cached_items_by_search(query, media_type=None, genre=None, year=None, so
                 )
 
             ranked_items = []
+            # Titles that contain the query only inside a word ("ubhu" in
+            # "Maatrubhumi"). Whole words come first ("man" finds Spider-Man,
+            # not Romance), so these are used only when no title has the
+            # query as a word.
+            partial_items = []
+            q_partial = compact_query if len(compact_query) >= 3 else ""
+
+            def _partial_title_hit(text_val):
+                return bool(q_partial) and q_partial in "".join(_normalized_search_tokens(text_val))
+
             for row in cursor.fetchall():
                 if not row or not row[0]:
                     continue
@@ -5059,6 +5069,9 @@ def get_cached_items_by_search(query, media_type=None, genre=None, year=None, so
                                     else:
                                         rank = 2
                                     ranked_items.append((rank, it))
+                                elif _partial_title_hit(raw_title):
+                                    seen_ids.add(iid)
+                                    partial_items.append(it)
                             else:
                                 desc = str(it.get("description") or it.get("overview") or "")
                                 genres = str(it.get("genres") or "")
@@ -5070,9 +5083,14 @@ def get_cached_items_by_search(query, media_type=None, genre=None, year=None, so
                                 elif _whole_word_match(desc, require_phrase_for_multi=True) or _whole_word_match(genres, require_phrase_for_multi=False):
                                     seen_ids.add(iid)
                                     ranked_items.append((3, it))
+                                elif _partial_title_hit(raw_title):
+                                    seen_ids.add(iid)
+                                    partial_items.append(it)
                 except Exception:
                     pass
             ranked_items.sort(key=lambda pair: pair[0])
+            if not any(rank <= 2 for rank, _it in ranked_items):
+                ranked_items += [(4, it) for it in partial_items]
             items = [pair[1] for pair in ranked_items[offset:offset + limit]]
     except Exception as e:
         print(f"Error fetching cached items by search: {e}")
