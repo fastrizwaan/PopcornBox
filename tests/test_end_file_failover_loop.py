@@ -109,6 +109,29 @@ class TestEndFileFailoverLoop(unittest.TestCase):
         host.callbacks["end-file"](_Event(b"error"))
         self.assertEqual(self.idle_calls.count(host._try_next_stream_in_queue), 2)
 
+    def test_hls_fast_start_playlist_entries_wait_for_proxy(self):
+        # mpv opens a text/plain HLS master (vaplayer /plp/ links) as a plain
+        # playlist: the master ends with "redirect", then every host-less
+        # entry starts and fails. While the HLS proxy probe runs, none of
+        # that may skip streams in the queue.
+        host = self._host([{"url": "a"}, {"url": "b"}, {"url": "c"}, {"url": "d"}])
+        host._hls_prep_url = "https://host.example/plp/abc?token=t"
+        host.callbacks["start-file"](None)
+        host.callbacks["end-file"](_Event(b"redirect", error=None))
+        for _ in range(3):
+            host.callbacks["start-file"](None)
+            host.callbacks["end-file"](_Event(b"error"))
+        self.assertNotIn(host._try_next_stream_in_queue, self.idle_calls)
+        self.assertTrue(host._hls_fast_start_error)
+
+    def test_hls_error_after_file_loaded_still_fails_over(self):
+        host = self._host([{"url": "a"}, {"url": "b"}])
+        host._hls_prep_url = "https://host.example/live.m3u8"
+        host.callbacks["start-file"](None)
+        host._mpv_file_loaded = True  # set by file-loaded once the file opened
+        host.callbacks["end-file"](_Event(b"error"))
+        self.assertIn(host._try_next_stream_in_queue, self.idle_calls)
+
     def test_local_playlist_still_rewinds_on_last_item_error(self):
         host = self._host([])
         host.is_loading_stream = False
