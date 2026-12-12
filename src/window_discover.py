@@ -100,9 +100,10 @@ def _stacked_rows_extra_height(widget, width):
     return 0
 
 
-def home_hero_target_height(box, hero, page_height, minimum, maximum, bottom_pad):
+def home_hero_target_height(box, hero, page_height, minimum, maximum, bottom_pad, fallback_below=0):
     """Hero height so hero + the section below it + ``bottom_pad`` fill
-    ``page_height``; None while that section has not been built yet."""
+    ``page_height``; None while that section has not been built yet, unless
+    ``fallback_below`` (its height last time) stands in for it."""
     if page_height <= 0:
         return None
     width = box.get_width() or -1
@@ -114,6 +115,8 @@ def home_hero_target_height(box, hero, page_height, minimum, maximum, bottom_pad
         below_h = _natural_height(below, width) + _natural_height(cw, width) - _stacked_rows_extra_height(cw, width)
     elif getattr(below, "_is_catalog_row", False):
         below_h = _natural_height(below, width) - _stacked_rows_extra_height(below, width)
+    if below_h <= 0:
+        below_h = int(fallback_below or 0)
     if below_h <= 0:
         return None
     hero_extra = hero.get_margin_top() + hero.get_margin_bottom() + box.get_margin_top()
@@ -1712,6 +1715,8 @@ class DiscoverFeedMixin:
 
         # Setup Sequential Row Loading List
         self._discover_catalog_list = self._get_discover_catalog_list(filter_media_type=filter_media_type, filter_addon_url=filter_addon_url, force_refresh=force_refresh, is_home=is_home)
+        if getattr(new_box, "_is_home_feed", False):
+            self._seed_home_hero_from_cache(new_box)
         self._discover_next_row_index = 0
         self._discover_empty_batches = 0
         self._discover_auto_fill_count = 0
@@ -2620,6 +2625,11 @@ class DiscoverFeedMixin:
         from . import database
         first_launch = not database.get_setting("home_loaded_once", False)
         is_home = getattr(target_box, "_is_home_feed", False)
+        if is_home and not first_launch:
+            # Later launches load Home from the cache in about a second, and
+            # the banner is already up (_seed_home_hero_from_cache): no
+            # loading screen for everyday use.
+            return
 
         holder = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         holder._is_loading_placeholder = True
@@ -3365,6 +3375,51 @@ class DiscoverFeedMixin:
         if getattr(target_box, "_home_hero", None) is not None:
             self._queue_home_hero_fit()
 
+    def _seed_home_hero_from_cache(self, target_box):
+        """Put Home's banner up first, from the rows the last launch cached.
+
+        Its source rows (Popular / New on streaming, movies and series) are
+        cached for good once fetched, so after the first launch the banner
+        needs no network to be built. Titles whose backdrop is already on
+        disk go first, so its first image paints at once too. The first
+        launch has no cache; its loading screen covers the banner instead."""
+        from . import database, app_prefs as prefs
+        if not database.get_setting("home_loaded_once", False) or not prefs.get("home_show_hero"):
+            return
+        if getattr(target_box, "_home_hero", None) is not None:
+            return
+        from .home_hero import HomeHero, hero_backdrop_url, hero_source_key, mix_hero_items, pick_hero_items
+        from .movie_widget import image_is_cached
+        groups = []
+        for row in getattr(self, "_discover_catalog_list", None) or ():
+            if row.get("_source") != "tmdb_catalog":
+                continue
+            m_type = row.get("media_type", "movie")
+            c_id = row.get("catalog_id")
+            if hero_source_key(m_type, c_id, row.get("catalog_name") or "") is None:
+                continue
+            try:
+                items, _t = self._fetch_tmdb_catalog_row_page(row, 1, cache_only=True)
+            except Exception as e:
+                debug_log(f"Home banner from cache: {c_id}/{m_type} unreadable: {e}")
+                continue
+            if items:
+                groups.append(items)
+        mixed = mix_hero_items(groups, limit=10_000) if groups else []
+        # The first slide is one whose backdrop is already on disk, so it
+        # paints at once; the rest stay a fresh random mix each launch.
+        first = next((it for it in mixed if image_is_cached(hero_backdrop_url(it))), None)
+        picks = pick_hero_items(([first] if first else []) + mixed)
+        if not picks:
+            debug_log("Home banner from cache: nothing cached, it comes with the rows")
+            return
+        from . import window_backdrop
+        hero = HomeHero(picks, self._on_movie_clicked,
+                        bottom_fade=lambda: window_backdrop.hero_fade(self))
+        painted = hero.paint_first_slide_from_cache()
+        self._attach_home_hero(target_box, hero)
+        debug_log(f"Home banner from cache: {len(picks)} slides, first image painted: {painted}")
+
     def _maybe_add_home_hero(self, target_box, items):
         """Put the hero banner at the top of the Home feed, built from the
         first row whose (already filtered) items have backdrops."""
@@ -3451,9 +3506,22 @@ class DiscoverFeedMixin:
         scrolled = getattr(self, "discover_scrolled", None)
         if hero is None or scrolled is None or hero.get_parent() is not box:
             return False
+        from . import database
+        page = int(scrolled.get_vadjustment().get_page_size())
+        last_below = int(database.get_setting("home_hero_below_height", 0) or 0)
         target = home_hero_target_height(
-            box, hero, int(scrolled.get_vadjustment().get_page_size()),
-            self.HOME_HERO_MIN, self.HOME_HERO_MAX, self.HOME_HERO_BOTTOM_PAD)
+            box, hero, page, self.HOME_HERO_MIN, self.HOME_HERO_MAX, self.HOME_HERO_BOTTOM_PAD)
+        if target:
+            # Remember the row under the banner: next launch the banner goes
+            # up before any row and is sized with it, so it does not jump.
+            below = page - target - self.HOME_HERO_BOTTOM_PAD - (
+                hero.get_margin_top() + hero.get_margin_bottom() + box.get_margin_top())
+            if self.HOME_HERO_MIN < target < self.HOME_HERO_MAX and below > 0 and below != last_below:
+                database.set_setting("home_hero_below_height", int(below))
+        else:
+            target = home_hero_target_height(
+                box, hero, page, self.HOME_HERO_MIN, self.HOME_HERO_MAX, self.HOME_HERO_BOTTOM_PAD,
+                fallback_below=last_below)
         if target:
             hero.set_hero_height(target)
         return False

@@ -526,6 +526,36 @@ def extract_image_url(m):
                 return url
     return ""
 
+def image_is_cached(url):
+    """True when ``url``'s bytes are already in the image cache on disk."""
+    if not url or not isinstance(url, str):
+        return False
+    url = url.strip()
+    if url.startswith("//"):
+        url = "https:" + url
+    cache_file = os.path.join(IMAGE_CACHE_DIR, hashlib.md5(url.encode()).hexdigest())
+    try:
+        return os.path.getsize(cache_file) > 0
+    except OSError:
+        return False
+
+
+def cached_texture(url):
+    """``url``'s image as a texture, decoded now from the disk cache, or None
+    when it is not cached. For the one picture that must be there on the
+    first frame (Home's banner); everything else loads in the background."""
+    if not image_is_cached(url):
+        return None
+    url = url.strip()
+    if url.startswith("//"):
+        url = "https:" + url
+    try:
+        return Gdk.Texture.new_from_filename(
+            os.path.join(IMAGE_CACHE_DIR, hashlib.md5(url.encode()).hexdigest()))
+    except Exception:
+        return None
+
+
 def load_image_into_picture(url, picture_widget, width=None, height=None, on_error=None, is_priority=False, crop=True, upscale=True):
     """``upscale=False`` (with ``crop=False``) only ever shrinks the image to
     fit ``width`` x ``height``: art drawn at its own size stays crisp."""

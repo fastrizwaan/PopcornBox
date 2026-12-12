@@ -115,6 +115,43 @@ class TestHomeFeedPlacement(unittest.TestCase):
         host._attach_home_hero = lambda box, hero: window_discover.DiscoverFeedMixin._attach_home_hero(host, box, hero)
         return host
 
+    def _seed_host(self, rows, cached_pages):
+        host = self._host()
+        host._discover_catalog_list = rows
+        host._fetch_tmdb_catalog_row_page = lambda row, page, *a, **k: (
+            cached_pages.get((row["catalog_id"], row["media_type"])), 0)
+        return host
+
+    def test_later_launch_puts_cached_banner_up_first(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box._is_home_feed = True
+        rows = [{"_source": "tmdb_catalog", "catalog_id": "popular", "media_type": "movie",
+                 "catalog_name": "Popular"}]
+        items = [{"id": f"m{i}", "title": f"M{i}", "background": f"https://x/{i}.jpg"} for i in range(8)]
+        host = self._seed_host(rows, {("popular", "movie"): items})
+        with patch("src.database.get_setting", return_value=True), \
+             patch("src.movie_widget.image_is_cached", side_effect=lambda url: url == "https://x/5.jpg"), \
+             patch.object(home_hero.HomeHero, "paint_first_slide_from_cache", return_value=True), \
+             patch.object(window_discover, "_extract_active_discover_query", return_value=""):
+            window_discover.DiscoverFeedMixin._seed_home_hero_from_cache(host, box)
+        hero = box.get_first_child()
+        self.assertIsInstance(hero, home_hero.HomeHero)
+        self.assertIs(box._home_hero, hero)
+        # The slide whose backdrop is on disk comes first.
+        self.assertEqual(hero.current_item()["id"], "m5")
+
+    def test_no_cached_banner_on_first_launch_or_empty_cache(self):
+        rows = [{"_source": "tmdb_catalog", "catalog_id": "popular", "media_type": "movie",
+                 "catalog_name": "Popular"}]
+        items = [{"id": "m1", "title": "M1", "background": "https://x/1.jpg"}]
+        for first_launch, pages in ((True, {("popular", "movie"): items}), (False, {})):
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            box._is_home_feed = True
+            host = self._seed_host(rows, pages)
+            with patch("src.database.get_setting", return_value=not first_launch):
+                window_discover.DiscoverFeedMixin._seed_home_hero_from_cache(host, box)
+            self.assertIsNone(box.get_first_child())
+
     def test_hero_waits_off_page_for_its_first_image(self):
         box, row = self._feed()
         items = [{"id": "a", "title": "A", "background": "https://x/a.jpg"}]
