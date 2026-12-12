@@ -1253,13 +1253,16 @@ class DiscoverFeedMixin:
         views = getattr(self, "_discover_views", None)
         if isinstance(views, dict):
             roots += [v.get("box") for v in views.values() if isinstance(v, dict)]
-        seen = set()
-        pending = [r for r in roots if r is not None]
+        # Distinct roots only. No id() check while walking: PyGObject makes
+        # short-lived wrappers for plain child widgets, and a freed wrapper's
+        # id is reused by the next one, which then looked "seen" and its
+        # whole subtree (a catalog row) was skipped.
+        pending = []
+        for r in roots:
+            if r is not None and not any(r is p for p in pending):
+                pending.append(r)
         while pending:
             w = pending.pop()
-            if id(w) in seen:
-                continue
-            seen.add(id(w))
             lines = getattr(w, "_row_lines", None)
             if lines:
                 cards = _row_cards(w)
