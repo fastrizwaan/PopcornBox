@@ -362,6 +362,8 @@ class SearchMixin:
         # closing search without typing leaves the grid as it was: no reload,
         # which used to refetch every catalog while the row slid shut.
         had_query = bool(str(getattr(self, "current_discover_search_query", "") or "").strip())
+        # Search is closed: background loading need not wait for it any more.
+        api.set_foreground_priority(False)
         self._set_discover_results_search_visible(False)
         self._on_discover_results_search_changed()
         self._search_originated_from_discover = False

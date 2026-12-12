@@ -765,6 +765,7 @@ def _acquire_provider_slot(host, min_interval=0.4, timeout=4.0, abort_event=None
     if max_wait is None:
         max_wait = min(float(timeout), 4.0) if timeout else 4.0
     max_wait = float(max_wait) if may_wait else 0.0
+    background = may_wait and in_background_requests()
     while True:
         if abort_event and abort_event.is_set():
             yield False
@@ -772,6 +773,12 @@ def _acquire_provider_slot(host, min_interval=0.4, timeout=4.0, abort_event=None
         if is_provider_in_cooldown(host):
             yield False
             return
+        if background and foreground_priority_active():
+            # A search is loading: leave the free slots to it. Time spent
+            # giving way is not counted against this caller's own wait.
+            time.sleep(0.1)
+            start_wait = time.time()
+            continue
         if lock.acquire(timeout=0.08 if max_wait > 0 else 0.0):
             acquired = True
             break
@@ -830,6 +837,61 @@ def _acquire_provider_slot(host, min_interval=0.4, timeout=4.0, abort_event=None
                 _PROVIDER_LAST_REQUEST_TIME[host] = max(
                     _PROVIDER_LAST_REQUEST_TIME.get(host, 0), time.time())
         lock.release()
+
+# Search goes first. While someone is waiting on a search (or another
+# foreground fetch), background work -- Home rows loading off screen, their
+# age-rating lookups, runtime checks -- holds back from the catalog window
+# instead of taking the few slots the search needs. Without this a search
+# typed while Home was still filling queued behind hundreds of lookups and
+# its own requests were refused after the slot wait, so it showed nothing.
+_REQUEST_PRIORITY = threading.local()
+_FOREGROUND_UNTIL = 0.0
+_FOREGROUND_MAX_HOLD = 20.0
+
+
+@contextlib.contextmanager
+def background_requests():
+    """Requests made in this thread are background work (see above)."""
+    prev = getattr(_REQUEST_PRIORITY, "background", False)
+    _REQUEST_PRIORITY.background = True
+    try:
+        yield
+    finally:
+        _REQUEST_PRIORITY.background = prev
+
+
+def in_background_requests():
+    return bool(getattr(_REQUEST_PRIORITY, "background", False))
+
+
+def run_in_background_requests(fn, *args, **kwargs):
+    """Call ``fn`` as background work; for thread and executor targets."""
+    with background_requests():
+        return fn(*args, **kwargs)
+
+
+def carry_request_priority(fn):
+    """``fn`` wrapped to run with the calling thread's priority, for work it
+    hands to a worker pool."""
+    if not in_background_requests():
+        return fn
+
+    def _run(*args, **kwargs):
+        with background_requests():
+            return fn(*args, **kwargs)
+    return _run
+
+
+def set_foreground_priority(active, hold=_FOREGROUND_MAX_HOLD):
+    """Hold background work back while a search is loading (for at most
+    ``hold`` seconds, so a search that never reports back cannot stall it)."""
+    global _FOREGROUND_UNTIL
+    _FOREGROUND_UNTIL = (time.time() + max(0.0, float(hold))) if active else 0.0
+
+
+def foreground_priority_active():
+    return time.time() < _FOREGROUND_UNTIL
+
 
 @contextlib.contextmanager
 def _acquire_catalog_window(host, abort_event=None, may_wait=True):
