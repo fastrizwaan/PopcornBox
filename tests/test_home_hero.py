@@ -112,6 +112,8 @@ class TestHomeFeedPlacement(unittest.TestCase):
         host = MagicMock()
         host._discover_quick_filter_text = lambda: ""
         host.HOME_HERO_IMAGE_WAIT_SECONDS = window_discover.DiscoverFeedMixin.HOME_HERO_IMAGE_WAIT_SECONDS
+        host.HOME_HERO_MIN = window_discover.DiscoverFeedMixin.HOME_HERO_MIN
+        host.HOME_HERO_MAX = window_discover.DiscoverFeedMixin.HOME_HERO_MAX
         host._attach_home_hero = lambda box, hero: window_discover.DiscoverFeedMixin._attach_home_hero(host, box, hero)
         return host
 
@@ -151,6 +153,29 @@ class TestHomeFeedPlacement(unittest.TestCase):
             with patch("src.database.get_setting", return_value=not first_launch):
                 window_discover.DiscoverFeedMixin._seed_home_hero_from_cache(host, box)
             self.assertIsNone(box.get_first_child())
+
+    def test_banner_starts_at_last_height_and_keeps_it_for_the_window_size(self):
+        box, row = self._feed()
+        hero = Gtk.Box()
+        heights = []
+        hero.set_hero_height = heights.append
+        host = self._host()
+        with patch("src.database.get_setting", side_effect=lambda k, d=None: 480 if k == "home_hero_height" else d), \
+             patch.object(window_discover, "_extract_active_discover_query", return_value=""):
+            window_discover.DiscoverFeedMixin._attach_home_hero(host, box, hero)
+        self.assertEqual(heights, [480])
+
+        scrolled = MagicMock()
+        scrolled.get_vadjustment.return_value.get_page_size.return_value = 900
+        host.discover_box, host.discover_scrolled = box, scrolled
+        host.HOME_HERO_BOTTOM_PAD = 0
+        with patch.object(window_discover, "home_hero_target_height", side_effect=[500, 520, 540]), \
+             patch("src.database.get_setting", return_value=0), patch("src.database.set_setting"):
+            window_discover.DiscoverFeedMixin._fit_home_hero(host)   # first fit at 900
+            window_discover.DiscoverFeedMixin._fit_home_hero(host)   # a row landed: kept
+            scrolled.get_vadjustment.return_value.get_page_size.return_value = 800
+            window_discover.DiscoverFeedMixin._fit_home_hero(host)   # window resized: refit
+        self.assertEqual(heights, [480, 500, 540])
 
     def test_hero_waits_off_page_for_its_first_image(self):
         box, row = self._feed()
