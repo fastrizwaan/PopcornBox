@@ -2535,6 +2535,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                     "last_watched": int(_time.time()),
                 }
                 cw_item["selected_torrent"] = playback_stream
+                catalog_plugin_id = self.movie_stub.get("catalog_plugin_id") or det.get("catalog_plugin_id")
+                if catalog_plugin_id:
+                    cw_item["catalog_plugin_id"] = catalog_plugin_id
                 database.save_continue_watching_async(cw_item)
                 ms = getattr(self.window, "main_stack", None) if hasattr(self, "window") and self.window else None
                 if ms and hasattr(ms, "get_visible_child_name") and ms.get_visible_child_name() == "library" and hasattr(self.window, "_update_continue_watching_section"):

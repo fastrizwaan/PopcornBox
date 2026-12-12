@@ -427,6 +427,38 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         self.assertIsNotNone(found)
         self.assertEqual(found.get("url"), stream["url"])
 
+    def test_continue_watching_keeps_the_catalog_the_card_came_from(self):
+        """A card from a plugin's catalog (plain IMDb ID) keeps that plugin in
+        Continue Watching, so reopening it asks that plugin first again; the
+        played stream is still what Continue plays."""
+        from src.window import MovieDetailsPage
+        from src import database
+
+        movie_data = {
+            "id": "tt43986787",
+            "imdb_id": "tt43986787",
+            "title": "Orijinal",
+            "type": "movie",
+            "catalog_plugin_id": "custom.einthusan",
+        }
+        page = MovieDetailsPage(movie_data, on_back=lambda: None)
+        page.window = MagicMock()
+        stream = {
+            "url": "https://cdn1.einthusan.io/d/movie.mp4",
+            "is_http": True,
+            "is_custom_plugin": True,
+            "addon_name": "Einthusan",
+            "stream_title": "Einthusan 1080p",
+        }
+        page.selected_torrent = stream
+        page._start_streaming(stream["url"], None)
+
+        cw = database.get_continue_watching_item(["tt43986787"])
+        self.assertIsNotNone(cw)
+        self.assertEqual(cw.get("catalog_plugin_id"), "custom.einthusan")
+        self.assertEqual((cw.get("selected_torrent") or {}).get("url"), stream["url"])
+        self.assertEqual(database.get_working_stream("tt43986787").get("url"), stream["url"])
+
     def test_play_button_proceeds_when_stream_already_ready(self):
         """Verify MovieDetailsPage.on_watch_clicked plays immediately when a working stream is already loaded."""
         from src.window import MovieDetailsPage
