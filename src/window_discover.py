@@ -2503,6 +2503,21 @@ class DiscoverFeedMixin:
                             self._load_next_discover_batch(req_id, batch_size=1)
                             return False
 
+                    late_pending = False
+                    if target_box and more_catalogs:
+                        c = target_box.get_first_child()
+                        while c is not None and not late_pending:
+                            late_pending = bool(getattr(c, "_awaiting_late_row", False))
+                            c = c.get_next_sibling()
+                    if late_pending:
+                        # Rows of this batch are still loading: the next batch
+                        # would only compete with them for the same TMDb slots
+                        # and push the rows on screen back. It starts when the
+                        # last of them lands (_finish_discover_late_rows).
+                        self._discover_resume_after_late = req_id
+                        debug_log(f"discover next batch waits for this batch's slow rows (req_id={req_id})")
+                        return False
+
                     # Gentle continuous background population of remaining catalog rows
                     if not more_catalogs:
                         self._set_discover_spinner_active(False)
@@ -2571,14 +2586,24 @@ class DiscoverFeedMixin:
             return
         if getattr(self, "_discover_is_loading_rows", False):
             return
-        if self._discover_next_row_index < len(getattr(self, "_discover_catalog_list", ()) or ()):
-            return
         child = target_box.get_first_child()
+        has_rows = False
         while child is not None:
-            if getattr(child, "_awaiting_late_row", False) or getattr(child, "_is_populated", False) \
-                    or getattr(child, "_is_catalog_row", False):
+            if getattr(child, "_awaiting_late_row", False):
                 return
+            if getattr(child, "_is_populated", False) or getattr(child, "_is_catalog_row", False):
+                has_rows = True
             child = child.get_next_sibling()
+        req_id = getattr(self, "discover_request_id", 0)
+        more = self._discover_next_row_index < len(getattr(self, "_discover_catalog_list", ()) or ())
+        if more:
+            if getattr(self, "_discover_resume_after_late", None) == req_id:
+                self._discover_resume_after_late = None
+                debug_log(f"discover slow rows done, next batch starts (req_id={req_id})")
+                self._load_next_discover_batch(req_id, batch_size=4)
+            return
+        if has_rows:
+            return
         if _first_feed_child(target_box) is not None:
             return
         v_key = self._get_discover_view_key()

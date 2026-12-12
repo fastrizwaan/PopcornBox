@@ -506,13 +506,14 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
         _resolve_worker = carry_request_priority(_resolve_worker)
         to_resolve = unresolved[:max_resolve]
         unverified.update(id(it) for it in unresolved[max_resolve:])
-        from .api import _CATALOG_HOST_PERMITS
+        from .api import catalog_window_permits, _TMDB_API_HOST
         if len(to_resolve) == 1:
             results = [_resolve_worker(to_resolve[0])]
         else:
             import concurrent.futures
             # No more lookups at once than TMDb's request window admits.
-            workers = min(len(to_resolve), _CATALOG_HOST_PERMITS)
+            # The lookups all go to TMDb's API.
+            workers = min(len(to_resolve), catalog_window_permits(_TMDB_API_HOST))
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
                 results = list(executor.map(_resolve_worker, to_resolve))
         unverified.update(id(it) for it, ok in zip(to_resolve, results) if not ok)

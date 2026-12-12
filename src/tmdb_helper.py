@@ -2317,10 +2317,18 @@ def fetch_default_tmdb_catalog_page(
 
         url = f"https://api.themoviedb.org/3/discover/{kind}?" + urllib.parse.urlencode(params)
 
-    try:
-        page_data = _get_cached_request(url, max_age_hours=METADATA_CACHE_HOURS, timeout=5.0) or {}
-    except Exception:
-        page_data = {}
+    page_data = {}
+    # No answer at all is usually the request window refusing the slot while
+    # the row's own age-rating lookups hold it, not TMDb: ask once more rather
+    # than leave the row empty, unless the host has been marked offline.
+    from .api import _is_host_marked_offline, _TMDB_API_HOST
+    for _attempt in range(2):
+        try:
+            page_data = _get_cached_request(url, max_age_hours=METADATA_CACHE_HOURS, timeout=5.0) or {}
+        except Exception:
+            page_data = {}
+        if page_data or _is_host_marked_offline(_TMDB_API_HOST):
+            break
 
     try:
         total_pages = min(int(page_data.get("total_pages") or 0), _MAX_DISCOVER_PAGES)
