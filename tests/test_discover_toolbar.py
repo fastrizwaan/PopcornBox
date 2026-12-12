@@ -21,7 +21,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Gio, GLib
 
-res_file = Path(__file__).resolve().parent / "build-dir/files/share/popcorn-box/popcornbox.gresource"
+res_file = Path(__file__).resolve().parent.parent / "build-dir/files/share/popcorn-box/popcornbox.gresource"
 if res_file.exists():
     try:
         res = Gio.Resource.load(str(res_file))
@@ -30,7 +30,22 @@ if res_file.exists():
         pass
 
 from src.window import PopcornBoxWindow, DISCOVER_ROW_CARD_LIMIT
-from src import api, database
+from src import api, app_prefs, database
+from src.window_discover import _row_cards
+
+def _find_row_box(root):
+    """The catalog row box under ``root`` (rows sit inside a carousel)."""
+    pending = [root]
+    while pending:
+        w = pending.pop()
+        if getattr(w, "_is_discover_row_box", False):
+            return w
+        c = w.get_first_child()
+        while c is not None:
+            pending.append(c)
+            c = c.get_next_sibling()
+    return None
+
 
 
 class TestDiscoverToolbar(unittest.TestCase):
@@ -1605,24 +1620,13 @@ class TestDiscoverToolbar(unittest.TestCase):
         # 100 items
         items = [{"id": f"tt{i:07d}", "title": f"Movie {i}", "type": "movie", "medium_cover_image": "http://example.com/poster.jpg"} for i in range(100)]
 
-        with patch("src.movie_widget.load_image_into_picture"):
+        # One row: the cap scales with Catalog Rows.
+        with patch("src.movie_widget.load_image_into_picture"), patch.object(app_prefs, "get", side_effect=lambda k: 1 if k == "home_catalog_rows" else app_prefs._default(app_prefs.PREFS[k])):
             PopcornBoxWindow._populate_discover_row_slot(self.win, slot, row_info, items, Gtk.Box())
 
-        # slot has 2 children: header box and scrolled window
-        sec_scroll = slot.get_first_child().get_next_sibling()
-        self.assertIsNotNone(sec_scroll)
-        viewport = sec_scroll.get_child()
-        sec_row = viewport.get_child() if hasattr(viewport, "get_child") else viewport
+        sec_row = _find_row_box(slot)
         self.assertIsNotNone(sec_row)
-
-        # Count cards appended in sec_row
-        card_count = 0
-        child = sec_row.get_first_child()
-        while child:
-            card_count += 1
-            child = child.get_next_sibling()
-
-        self.assertEqual(card_count, DISCOVER_ROW_CARD_LIMIT)
+        self.assertEqual(len(_row_cards(sec_row)), DISCOVER_ROW_CARD_LIMIT)
 
     def test_populate_discover_row_slot_stacks_catalog_rows(self):
         """Catalog Rows = 3 stacks a row into 3 lines filled column by column,
