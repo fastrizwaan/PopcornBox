@@ -82,7 +82,7 @@ CARD_STYLE_KEYS = (
     "poster_hide_labels", "poster_hover_play", "poster_card_tooltips",
     "poster_title_image", "poster_text_title", "poster_title_only",
 )
-HOME_STRUCTURE_KEYS = ("home_show_catalog_type", "home_show_hero")
+HOME_STRUCTURE_KEYS = ("home_show_catalog_type", "home_show_hero", "home_cw_rows", "home_catalog_rows")
 LIVE_HOME_KEYS = HOME_STRUCTURE_KEYS + CARD_STYLE_KEYS
 
 PAGE_RESETS = {

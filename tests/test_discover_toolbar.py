@@ -1623,6 +1623,38 @@ class TestDiscoverToolbar(unittest.TestCase):
 
         self.assertEqual(card_count, DISCOVER_ROW_CARD_LIMIT)
 
+    def test_populate_discover_row_slot_stacks_catalog_rows(self):
+        """Catalog Rows = 3 stacks a row into 3 lines filled column by column,
+        with three times the cards; _row_cards still lists them in order."""
+        from src import app_prefs
+        from src.window_discover import _row_cards
+        slot = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        row_info = {"title": "Huge Catalog", "media_type": "movie", "catalog_id": "huge", "manifest_url": "https://huge/manifest.json"}
+        items = [{"id": f"tt{i:07d}", "title": f"Movie {i}", "type": "movie", "medium_cover_image": "http://example.com/poster.jpg"} for i in range(200)]
+
+        with patch.object(app_prefs, "get", side_effect=lambda k: 3 if k == "home_catalog_rows" else app_prefs._default(app_prefs.PREFS[k])):
+            PopcornBoxWindow._populate_discover_row_slot(self.win, slot, row_info, items, Gtk.Box())
+
+        pending, sec_row = [slot], None
+        while pending and sec_row is None:
+            w = pending.pop()
+            if getattr(w, "_is_discover_row_box", False):
+                sec_row = w
+                break
+            child = w.get_first_child()
+            while child is not None:
+                pending.append(child)
+                child = child.get_next_sibling()
+        self.assertIsNotNone(sec_row)
+        lines = getattr(sec_row, "_row_lines", None)
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(sec_row.get_orientation(), Gtk.Orientation.VERTICAL)
+        first_line = [c.movie_data["id"] for c in _row_cards(lines[0])]
+        self.assertEqual(first_line[:3], ["tt0000000", "tt0000003", "tt0000006"])
+        ordered = [c.movie_data["id"] for c in _row_cards(sec_row)]
+        self.assertEqual(len(ordered), DISCOVER_ROW_CARD_LIMIT * 3)
+        self.assertEqual(ordered, [f"tt{i:07d}" for i in range(DISCOVER_ROW_CARD_LIMIT * 3)])
+
     def test_discover_search_changed_filters_locally_without_reload(self):
         """Typing in search entry filters locally immediately via _on_discover_results_search_changed and does NOT reload catalog grid."""
         self.win._on_discover_results_search_changed = MagicMock()
