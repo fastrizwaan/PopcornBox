@@ -23,7 +23,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Gio, GLib
 
-res_file = Path(__file__).resolve().parent / "build-dir/files/share/popcorn-box/popcornbox.gresource"
+res_file = Path(__file__).resolve().parent.parent / "build-dir/files/share/popcorn-box/popcornbox.gresource"
 if res_file.exists():
     try:
         res = Gio.Resource.load(str(res_file))
@@ -33,6 +33,21 @@ if res_file.exists():
 
 from src.window import PopcornBoxWindow, DISCOVER_ROW_CARD_LIMIT
 from src import app_prefs, api, database
+from src.window_discover import _row_cards
+
+def _find_row_box(root):
+    """The catalog row box under ``root`` (rows sit inside a carousel)."""
+    pending = [root]
+    while pending:
+        w = pending.pop()
+        if getattr(w, "_is_discover_row_box", False):
+            return w
+        c = w.get_first_child()
+        while c is not None:
+            pending.append(c)
+            c = c.get_next_sibling()
+    return None
+
 
 
 class TestHomeCatalogPopulation(unittest.TestCase):
@@ -174,18 +189,13 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         # 50 items
         items = [{"id": f"tt{i}", "title": f"Movie {i}", "type": "movie"} for i in range(50)]
 
-        PopcornBoxWindow._populate_discover_row_slot(self.win, slot, row_info, items, self.win.discover_box)
+        # One row: the cap scales with Catalog Rows.
+        with patch.object(app_prefs, "get", side_effect=lambda k: 1 if k == "home_catalog_rows" else app_prefs._default(app_prefs.PREFS[k])):
+            PopcornBoxWindow._populate_discover_row_slot(self.win, slot, row_info, items, self.win.discover_box)
 
-        sec_scroll = slot.get_first_child().get_next_sibling()
-        self.assertIsNotNone(sec_scroll)
-        viewport = sec_scroll.get_child()
-        sec_row = viewport.get_child() if hasattr(viewport, "get_child") else viewport
-        card_count = 0
-        c = sec_row.get_first_child()
-        while c:
-            card_count += 1
-            c = c.get_next_sibling()
-        self.assertEqual(card_count, 30)
+        sec_row = _find_row_box(slot)
+        self.assertIsNotNone(sec_row)
+        self.assertEqual(len(_row_cards(sec_row)), 30)
 
     def test_scroll_to_bottom_triggers_immediate_batch(self):
         """Scrolling to bottom immediately consumes pending gentle timer and loads next batch."""
