@@ -62,9 +62,11 @@ def _strip_catalog_type_suffix(title, type_display):
 
 
 def _first_feed_child(box):
-    """First child of a Home/Discover box, skipping the hero banner."""
+    """First child of a Home/Discover box, skipping the hero banner and the
+    loading spinner."""
     child = box.get_first_child() if box is not None else None
-    while child is not None and getattr(child, "_is_home_hero", False):
+    while child is not None and (getattr(child, "_is_home_hero", False)
+                                 or getattr(child, "_is_loading_placeholder", False)):
         child = child.get_next_sibling()
     return child
 
@@ -1857,6 +1859,7 @@ class DiscoverFeedMixin:
         
         row_slots = []
         if target_box:
+            self._show_discover_loading_placeholder(target_box)
             for _slot_item in batch_items:
                 slot = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
                 slot._is_populated = False
@@ -2385,15 +2388,53 @@ class DiscoverFeedMixin:
                     except concurrent.futures.TimeoutError:
                         debug_log(f"discover batch timeout reached for req_id={req_id} (batch {start_idx}..{end_idx})")
                 finally:
-                    # Clean up any uncompleted slots whose futures timed out, failed, or were aborted
+                    # Rows still loading when the batch gives up keep their slot
+                    # and render when they arrive: on an empty cache (a new
+                    # install) TMDb can take far longer than the batch waits,
+                    # and dropping them left Home with "No items found".
+                    late = {}
+                    if req_id == getattr(self, "discover_request_id", 0) and not _is_event_set(abort_ev):
+                        late = {f: i for f, i in future_to_idx.items() if not f.done()}
+
                     def _clean_unfin_slots():
-                        for s in row_slots:
+                        for i, s in enumerate(row_slots):
+                            if i in late.values():
+                                s._awaiting_late_row = True
+                                continue
                             if target_box and s.get_parent() == target_box and not getattr(s, "_is_populated", False):
                                 target_box.remove(s)
                         return False
                     GLib.idle_add(_clean_unfin_slots)
 
-                    executor.shutdown(wait=False, cancel_futures=True)
+                    def _on_late_row(fut, slot_idx):
+                        def _apply():
+                            slot = row_slots[slot_idx]
+                            slot._awaiting_late_row = False
+                            res = None
+                            if not fut.cancelled():
+                                try:
+                                    res = fut.result()
+                                except Exception:
+                                    res = None
+                            current = (req_id == getattr(self, "discover_request_id", 0)
+                                       and not _is_event_set(abort_ev))
+                            if current and res and res[1] and slot.get_parent() == target_box:
+                                debug_log(f"discover late row arrived: '{res[0].get('title')}' (req_id={req_id})")
+                                self._populate_discover_row_slot(slot, res[0], res[1], target_box)
+                            elif target_box and slot.get_parent() == target_box and not getattr(slot, "_is_populated", False):
+                                target_box.remove(slot)
+                            if current:
+                                self._finish_discover_late_rows(target_box)
+                            return False
+                        GLib.idle_add(_apply)
+
+                    if late:
+                        debug_log(f"discover batch keeps {len(late)} slow rows loading (req_id={req_id})")
+                        executor.shutdown(wait=False)
+                        for fut, slot_idx in late.items():
+                            fut.add_done_callback(lambda f, i=slot_idx: _on_late_row(f, i))
+                    else:
+                        executor.shutdown(wait=False, cancel_futures=True)
                     if getattr(self, "_discover_active_pool", None) is executor:
                         self._discover_active_pool = None
 
@@ -2439,7 +2480,7 @@ class DiscoverFeedMixin:
                         self._discover_empty_batches = 0
 
                     is_home = (getattr(self, "category_btn_stack", None) and hasattr(self.category_btn_stack, "get_visible_child_name") and self.category_btn_stack.get_visible_child_name() == "home")
-                    has_content = bool(target_box and target_box.get_first_child())
+                    has_content = bool(target_box and _first_feed_child(target_box))
                     more_catalogs = self._discover_next_row_index < len(self._discover_catalog_list)
 
                     active_l = getattr(self, "current_language", None)
@@ -2508,68 +2549,7 @@ class DiscoverFeedMixin:
                         if hasattr(self, "_discover_views") and v_key in self._discover_views:
                             self._discover_views.pop(v_key, None)
 
-                        if not getattr(target_box, "_has_empty_label", False):
-                            empty_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-                            empty_box.set_valign(Gtk.Align.CENTER)
-                            empty_box.set_halign(Gtk.Align.CENTER)
-                            empty_box.set_margin_top(60)
-
-                            if active_l:
-                                empty_lbl = Gtk.Label(label=_("No items found for this language."))
-                            elif active_c:
-                                empty_lbl = Gtk.Label(label=_("No items found for this country."))
-                            elif getattr(self, "current_year", None):
-                                empty_lbl = Gtk.Label(label=_("No items found for this year."))
-                            elif getattr(self, "current_genre", None):
-                                empty_lbl = Gtk.Label(label=_("No items found for this genre."))
-                            else:
-                                empty_lbl = Gtk.Label(label=_("No items found."))
-                            empty_lbl.add_css_class("title-3")
-                            empty_lbl.add_css_class("dim-label")
-                            empty_box.append(empty_lbl)
-
-                            reset_btn = Gtk.Button(label=_("Show All Catalogs"))
-                            reset_btn.add_css_class("pill")
-                            reset_btn.add_css_class("suggested-action")
-                            reset_btn.set_halign(Gtk.Align.CENTER)
-
-                            def _on_reset_empty_batch(_b):
-                                self._current_discover_addon = None
-                                self.current_genre = None
-                                self.current_year = None
-                                self.current_language = None
-                                self.current_country = None
-                                if hasattr(self, "_discover_catalog_list_cache"):
-                                    self._discover_catalog_list_cache.clear()
-                                if hasattr(self, "catalog_dropdown") and self.catalog_dropdown:
-                                    self._syncing_discover_toolbar = True
-                                    try:
-                                        self.catalog_dropdown.set_selected(0)
-                                    finally:
-                                        self._syncing_discover_toolbar = False
-                                if hasattr(self, "country_dropdown") and self.country_dropdown:
-                                    self._syncing_discover_toolbar = True
-                                    try:
-                                        self.country_dropdown.set_selected(0)
-                                    finally:
-                                        self._syncing_discover_toolbar = False
-                                if hasattr(self, "language_dropdown") and self.language_dropdown:
-                                    self._syncing_discover_toolbar = True
-                                    try:
-                                        self.language_dropdown.set_selected(0)
-                                    finally:
-                                        self._syncing_discover_toolbar = False
-                                self.current_sort = "Popular"
-                                self._sync_library_sort_dropdown_selection("Popular")
-                                self._sync_library_genre_dropdown_selection(None)
-                                self._refresh_discover_page(filter_media_type=self._current_discover_type or "all", filter_addon_url=None, force_refresh=True)
-
-                            reset_btn.connect("clicked", _on_reset_empty_batch)
-                            empty_box.append(reset_btn)
-
-                            if target_box:
-                                target_box.append(empty_box)
-                                target_box._has_empty_label = True
+                        self._append_discover_empty_state(target_box, active_l, active_c)
                     return False
 
                 GLib.idle_add(_finish_batch)
@@ -2583,6 +2563,139 @@ class DiscoverFeedMixin:
                 GLib.idle_add(_reset_flag)
 
         threading.Thread(target=worker, daemon=True).start()
+
+    def _finish_discover_late_rows(self, target_box):
+        """After a slow row landed or failed: once nothing is loading and the
+        page is still empty, say so instead of spinning forever."""
+        if target_box is None or getattr(self, "discover_box", None) is not target_box:
+            return
+        if getattr(self, "_discover_is_loading_rows", False):
+            return
+        if self._discover_next_row_index < len(getattr(self, "_discover_catalog_list", ()) or ()):
+            return
+        child = target_box.get_first_child()
+        while child is not None:
+            if getattr(child, "_awaiting_late_row", False) or getattr(child, "_is_populated", False) \
+                    or getattr(child, "_is_catalog_row", False):
+                return
+            child = child.get_next_sibling()
+        if _first_feed_child(target_box) is not None:
+            return
+        v_key = self._get_discover_view_key()
+        if hasattr(self, "_discover_views"):
+            self._discover_views.pop(v_key, None)
+        self._set_discover_spinner_active(False)
+        active_l = getattr(self, "current_language", None)
+        if not isinstance(active_l, str) or active_l in ("All Languages", _("All Languages"), "Language", _("Language"), "All"):
+            active_l = None
+        active_c = getattr(self, "current_country", None)
+        if not isinstance(active_c, str) or active_c in ("All Countries", _("All Countries"), "Country", _("Country"), "All"):
+            active_c = None
+        self._append_discover_empty_state(target_box, active_l, active_c)
+
+    def _show_discover_loading_placeholder(self, target_box):
+        """A spinner in the middle of a page that has nothing on it yet: a slow
+        first fetch (an empty cache on a new install) leaves the page blank
+        for many seconds otherwise."""
+        if target_box is None or getattr(target_box, "_has_empty_label", False):
+            return
+        if _first_feed_child(target_box) is not None:
+            child = target_box.get_first_child()
+            while child is not None:
+                if getattr(child, "_is_catalog_row", False) or getattr(child, "_is_populated", False):
+                    return
+                child = child.get_next_sibling()
+        if getattr(target_box, "_loading_placeholder", None) is not None:
+            return
+        holder = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        holder._is_loading_placeholder = True
+        holder.set_halign(Gtk.Align.CENTER)
+        holder.set_valign(Gtk.Align.CENTER)
+        holder.set_margin_top(60)
+        spinner = Gtk.Spinner()
+        spinner.set_size_request(32, 32)
+        spinner.start()
+        holder.append(spinner)
+        label = Gtk.Label(label=_("Loading…"))
+        label.add_css_class("dim-label")
+        holder.append(label)
+        target_box.append(holder)
+        target_box._loading_placeholder = holder
+
+    def _remove_discover_loading_placeholder(self, target_box):
+        holder = getattr(target_box, "_loading_placeholder", None) if target_box is not None else None
+        if holder is None:
+            return
+        target_box._loading_placeholder = None
+        if holder.get_parent() is target_box:
+            target_box.remove(holder)
+
+    def _append_discover_empty_state(self, target_box, active_l=None, active_c=None):
+        """The "No items found" message and its Show All Catalogs button."""
+        if target_box is None or getattr(target_box, "_has_empty_label", False):
+            return
+        self._remove_discover_loading_placeholder(target_box)
+        empty_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        empty_box.set_valign(Gtk.Align.CENTER)
+        empty_box.set_halign(Gtk.Align.CENTER)
+        empty_box.set_margin_top(60)
+
+        if active_l:
+            empty_lbl = Gtk.Label(label=_("No items found for this language."))
+        elif active_c:
+            empty_lbl = Gtk.Label(label=_("No items found for this country."))
+        elif getattr(self, "current_year", None):
+            empty_lbl = Gtk.Label(label=_("No items found for this year."))
+        elif getattr(self, "current_genre", None):
+            empty_lbl = Gtk.Label(label=_("No items found for this genre."))
+        else:
+            empty_lbl = Gtk.Label(label=_("No items found."))
+        empty_lbl.add_css_class("title-3")
+        empty_lbl.add_css_class("dim-label")
+        empty_box.append(empty_lbl)
+
+        reset_btn = Gtk.Button(label=_("Show All Catalogs"))
+        reset_btn.add_css_class("pill")
+        reset_btn.add_css_class("suggested-action")
+        reset_btn.set_halign(Gtk.Align.CENTER)
+
+        def _on_reset_empty_batch(_b):
+            self._current_discover_addon = None
+            self.current_genre = None
+            self.current_year = None
+            self.current_language = None
+            self.current_country = None
+            if hasattr(self, "_discover_catalog_list_cache"):
+                self._discover_catalog_list_cache.clear()
+            if hasattr(self, "catalog_dropdown") and self.catalog_dropdown:
+                self._syncing_discover_toolbar = True
+                try:
+                    self.catalog_dropdown.set_selected(0)
+                finally:
+                    self._syncing_discover_toolbar = False
+            if hasattr(self, "country_dropdown") and self.country_dropdown:
+                self._syncing_discover_toolbar = True
+                try:
+                    self.country_dropdown.set_selected(0)
+                finally:
+                    self._syncing_discover_toolbar = False
+            if hasattr(self, "language_dropdown") and self.language_dropdown:
+                self._syncing_discover_toolbar = True
+                try:
+                    self.language_dropdown.set_selected(0)
+                finally:
+                    self._syncing_discover_toolbar = False
+            self.current_sort = "Popular"
+            self._sync_library_sort_dropdown_selection("Popular")
+            self._sync_library_genre_dropdown_selection(None)
+            self._refresh_discover_page(filter_media_type=self._current_discover_type or "all", filter_addon_url=None, force_refresh=True)
+
+        reset_btn.connect("clicked", _on_reset_empty_batch)
+        empty_box.append(reset_btn)
+
+        if target_box:
+            target_box.append(empty_box)
+            target_box._has_empty_label = True
 
     def _make_discover_row_card(self, it, row_info, base_index):
         """A catalog row's card for ``it``, or None when it is hidden (adult,
@@ -2697,6 +2810,7 @@ class DiscoverFeedMixin:
     def _populate_discover_row_slot(self, slot, row_info, items, target_box):
         if not items or not slot:
             return
+        self._remove_discover_loading_placeholder(target_box)
         debug_log(
             f"_populate_discover_row_slot START: '{row_info.get('title', 'Catalog')}'",
             f"{len(items)} cards",
