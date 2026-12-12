@@ -138,5 +138,82 @@ class TestDiscoverLoadingPlaceholder(unittest.TestCase):
                          "Checking age ratings: 12 of 34 titles")
 
 
+class TestFirstHomeReveal(unittest.TestCase):
+    """The first Home is held behind the loading screen until every row has
+    landed, then shown in one piece."""
+
+    def setUp(self):
+        self.win = PopcornBoxWindow.__new__(PopcornBoxWindow)
+        self.win._discover_catalog_list = [{"title": "A"}, {"title": "B"}]
+        self.win._discover_next_row_index = 2
+        self.win._discover_is_loading_rows = False
+        self.win.discover_request_id = 1
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.box._is_home_feed = True
+        self.win.discover_box = self.box
+
+    def _show(self, first_launch=True):
+        with patch("src.database.get_setting", return_value=not first_launch), \
+             patch("gi.repository.GLib.timeout_add_seconds"):
+            self.win._show_discover_loading_placeholder(self.box)
+
+    def _row(self, awaiting=False):
+        row = Gtk.Box()
+        row._is_populated = True
+        row._is_catalog_row = True
+        row._hidden_for_reveal = True
+        row.set_visible(False)
+        row._awaiting_late_row = awaiting
+        self.box.append(row)
+        return row
+
+    def test_first_launch_holds_later_launches_do_not(self):
+        self._show(first_launch=True)
+        self.assertTrue(getattr(self.box, "_hold_reveal", False))
+        other = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        other._is_home_feed = True
+        with patch("src.database.get_setting", return_value=True):
+            self.win._show_discover_loading_placeholder(other)
+        self.assertFalse(getattr(other, "_hold_reveal", False))
+
+    def test_waits_while_rows_remain_then_reveals_all(self):
+        self._show()
+        row = self._row()
+        late = Gtk.Box()
+        late._awaiting_late_row = True
+        self.box.append(late)
+        with patch("src.database.set_setting") as set_setting:
+            self.win._maybe_reveal_discover_feed(self.box)
+            self.assertTrue(self.box._hold_reveal)
+            self.assertFalse(row.get_visible())
+            late._awaiting_late_row = False
+            self.win._discover_is_loading_rows = True
+            self.win._maybe_reveal_discover_feed(self.box)
+            self.assertTrue(self.box._hold_reveal)
+            self.win._discover_is_loading_rows = False
+            self.win._maybe_reveal_discover_feed(self.box)
+        self.assertFalse(self.box._hold_reveal)
+        self.assertTrue(row.get_visible())
+        self.assertIsNone(getattr(self.box, "_loading_placeholder", None))
+        set_setting.assert_called_with("home_loaded_once", True)
+
+    def test_deferred_row_top_ups_start_at_reveal(self):
+        self._show()
+        self._row()
+        started = []
+        self.box._deferred_topups = [lambda: started.append(1)]
+        with patch("src.database.set_setting"):
+            self.win._reveal_discover_feed(self.box)
+        self.assertEqual(started, [1])
+        self.assertEqual(self.box._deferred_topups, [])
+
+    def test_reveal_with_nothing_loaded_keeps_loading_screen(self):
+        self._show()
+        with patch("src.database.set_setting") as set_setting:
+            self.win._reveal_discover_feed(self.box)
+        self.assertIsNotNone(getattr(self.box, "_loading_placeholder", None))
+        set_setting.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

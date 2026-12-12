@@ -1634,6 +1634,9 @@ class DiscoverFeedMixin:
                 if hasattr(self, "discover_scrolled") and self.discover_scrolled.get_child() != target_box:
                     self.discover_scrolled.set_child(target_box)
                 self.discover_box = target_box
+                # Left before its first load finished: show what is there and
+                # let the rest load in place.
+                self._reveal_discover_feed(target_box)
                 self._sync_cards_in_container(target_box)
                 self._on_discover_results_search_changed()
                 
@@ -2402,6 +2405,7 @@ class DiscoverFeedMixin:
                                 target_box.remove(slot)
                             if current:
                                 self._finish_discover_late_rows(target_box)
+                                self._maybe_reveal_discover_feed(target_box)
                             return False
                         GLib.idle_add(_apply)
 
@@ -2542,6 +2546,7 @@ class DiscoverFeedMixin:
                             self._discover_views.pop(v_key, None)
 
                         self._append_discover_empty_state(target_box, active_l, active_c)
+                    self._maybe_reveal_discover_feed(target_box)
                     return False
 
                 GLib.idle_add(_finish_batch)
@@ -2667,6 +2672,82 @@ class DiscoverFeedMixin:
         holder._progress = {}
         target_box.append(holder)
         target_box._loading_placeholder = holder
+        if is_home and first_launch:
+            # The first Home is shown in one piece: rows that finish are kept
+            # hidden until every row (and its banner) is ready, see
+            # _maybe_reveal_discover_feed. The cap stops one slow addon from
+            # holding the whole page back.
+            target_box._hold_reveal = True
+
+            def _cap():
+                if getattr(target_box, "_hold_reveal", False):
+                    debug_log("Home reveal cap reached; showing the rows that are ready")
+                    self._reveal_discover_feed(target_box)
+                return False
+            GLib.timeout_add_seconds(self.HOME_REVEAL_CAP_SECONDS, _cap)
+
+    # Longest the Home loading screen waits for every row before showing
+    # whatever is ready.
+    HOME_REVEAL_CAP_SECONDS = 45
+
+    def _maybe_reveal_discover_feed(self, target_box):
+        """Show a held Home feed once every row has landed or failed.
+
+        Rows still topping up from later TMDb pages do not hold it: those
+        cards go past the right edge of the window (about 11 s more on a
+        fresh install for titles nobody sees yet)."""
+        if target_box is None or not getattr(target_box, "_hold_reveal", False):
+            return
+        if getattr(self, "discover_box", None) is not target_box:
+            return
+        if getattr(self, "_discover_is_loading_rows", False):
+            return
+        if self._discover_next_row_index < len(getattr(self, "_discover_catalog_list", ()) or ()):
+            return
+        child = target_box.get_first_child()
+        while child is not None:
+            if getattr(child, "_awaiting_late_row", False):
+                return
+            child = child.get_next_sibling()
+        self._reveal_discover_feed(target_box)
+
+    def _reveal_discover_feed(self, target_box):
+        if target_box is None or not getattr(target_box, "_hold_reveal", False):
+            return
+        target_box._hold_reveal = False
+        if getattr(target_box, "_home_hero", None) is None and (
+                getattr(target_box, "_hero_pool", None) or getattr(target_box, "_hero_fallback", None)):
+            # The banner may still be waiting out its collect delay.
+            self._build_home_hero_from_pool(target_box)
+        shown = 0
+        child = target_box.get_first_child()
+        while child is not None:
+            if getattr(child, "_hidden_for_reveal", False):
+                child._hidden_for_reveal = False
+                child.set_visible(True)
+            if getattr(child, "_is_populated", False):
+                shown += 1
+            child = child.get_next_sibling()
+        debug_log(f"Home revealed with {shown} rows")
+        if shown:
+            self._remove_discover_loading_placeholder(target_box)
+            # Later starts are served from the cache in a second or two and
+            # show rows as they land instead.
+            try:
+                from . import database
+                database.set_setting("home_loaded_once", True)
+            except Exception:
+                pass
+        if getattr(target_box, "_home_hero", None) is not None:
+            from . import hero_header, window_backdrop
+            self._queue_home_hero_fit()
+            hero_header.queue_update(self)
+            window_backdrop.queue_update(self)
+        if hasattr(self, "_queue_stacked_rows_reflow"):
+            self._queue_stacked_rows_reflow()
+        for topup in getattr(target_box, "_deferred_topups", None) or []:
+            topup()
+        target_box._deferred_topups = []
 
     def _report_discover_loading(self, target_box, row_title, done=None, total=None, finished=False):
         """Tell the loading screen what a row is doing: being fetched, how many
@@ -2676,13 +2757,27 @@ class DiscoverFeedMixin:
             if holder is None or not hasattr(holder, "_progress"):
                 return False
             progress = holder._progress
-            if finished:
+            if row_title is None:
+                pass  # a row landed: only the ready count changes
+            elif finished:
                 progress.pop(row_title, None)
             else:
                 entry = progress.setdefault(row_title, [0, 0])
                 if total:
                     entry[0], entry[1] = max(entry[0], int(done or 0)), max(entry[1], int(total))
-            holder._status_label.set_label(self._discover_loading_text(progress))
+            text = self._discover_loading_text(progress)
+            if getattr(target_box, "_hold_reveal", False):
+                rows_total = len(getattr(self, "_discover_catalog_list", ()) or ())
+                ready = 0
+                c = target_box.get_first_child()
+                while c is not None:
+                    if getattr(c, "_is_populated", False):
+                        ready += 1
+                    c = c.get_next_sibling()
+                if rows_total:
+                    text = _("{ready} of {total} rows ready · {status}").format(
+                        ready=ready, total=rows_total, status=text)
+            holder._status_label.set_label(text)
             return False
         GLib.idle_add(_apply)
 
@@ -3010,15 +3105,11 @@ class DiscoverFeedMixin:
     def _populate_discover_row_slot(self, slot, row_info, items, target_box):
         if not items or not slot:
             return
-        self._remove_discover_loading_placeholder(target_box)
-        if getattr(target_box, "_is_home_feed", False) and not getattr(self, "_home_loaded_once", False):
-            self._home_loaded_once = True
-            try:
-                from . import database as _db
-                if not _db.get_setting("home_loaded_once", False):
-                    _db.set_setting("home_loaded_once", True)
-            except Exception:
-                pass
+        if getattr(target_box, "_hold_reveal", False):
+            slot.set_visible(False)
+            slot._hidden_for_reveal = True
+        else:
+            self._remove_discover_loading_placeholder(target_box)
         debug_log(
             f"_populate_discover_row_slot START: '{row_info.get('title', 'Catalog')}'",
             f"{len(items)} cards",
@@ -3126,7 +3217,14 @@ class DiscoverFeedMixin:
                 self._top_up_stacked_row(sec_row, row_info, len(display_items), line_width, catalog_rows)
 
         if row_info.get("_source") == "tmdb_catalog" and row_info.get("_tmdb_topup_page"):
-            self._top_up_tmdb_catalog_row(sec_row, row_info, len(display_items), catalog_rows)
+            topup = (lambda r=sec_row, ri=row_info, n=len(display_items), cr=catalog_rows:
+                     self._top_up_tmdb_catalog_row(r, ri, n, cr))
+            if getattr(target_box, "_hold_reveal", False):
+                # Behind the loading screen the next rows need TMDb's request
+                # slots more than these off-screen cards: start at reveal.
+                target_box._deferred_topups = getattr(target_box, "_deferred_topups", []) + [topup]
+            else:
+                topup()
 
         sec_scroll.set_child(sec_row)
         slot.append(sec_header)
@@ -3138,6 +3236,8 @@ class DiscoverFeedMixin:
                                     [c.movie_data for c in _row_cards(sec_row)])
         if getattr(target_box, "_home_hero", None) is not None:
             self._queue_home_hero_fit()
+        self._report_discover_loading(target_box, None)
+        self._maybe_reveal_discover_feed(target_box)
 
     # How long the banner waits for the rest of its source rows after the
     # first Home row arrives (they usually come in together).
@@ -3183,6 +3283,10 @@ class DiscoverFeedMixin:
 
     def _build_home_hero_from_pool(self, target_box):
         if getattr(target_box, "_home_hero", None) is not None:
+            return
+        if getattr(target_box, "_hold_reveal", False):
+            # Behind the loading screen: the banner (and the header's hero
+            # mode) comes with the rows, from _reveal_discover_feed.
             return
         from .home_hero import mix_hero_items
         pool = getattr(target_box, "_hero_pool", None) or {}
