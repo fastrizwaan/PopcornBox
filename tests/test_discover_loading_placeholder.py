@@ -55,6 +55,7 @@ class TestDiscoverLoadingPlaceholder(unittest.TestCase):
         self.win._discover_catalog_list = [{"title": "Popular"}]
         self.win._discover_next_row_index = 1
         self.win._discover_is_loading_rows = False
+        self.win.discover_request_id = 7
         self.win._get_discover_view_key = lambda: "home"
         self.win._set_discover_spinner_active = lambda active: None
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -104,6 +105,29 @@ class TestDiscoverLoadingPlaceholder(unittest.TestCase):
         self.win._show_discover_loading_placeholder(self.box)
         self.win._finish_discover_late_rows(self.box)
         self.assertFalse(getattr(self.box, "_has_empty_label", False))
+
+    def test_next_batch_starts_when_last_slow_row_lands(self):
+        self.win._discover_next_row_index = 0
+        self.win._discover_resume_after_late = 7
+        calls = []
+        self.win._load_next_discover_batch = lambda req_id, batch_size=4: calls.append((req_id, batch_size))
+        slot = Gtk.Box()
+        slot._awaiting_late_row = True
+        self.box.append(slot)
+        self.win._finish_discover_late_rows(self.box)
+        self.assertEqual(calls, [])
+        slot._awaiting_late_row = False
+        self.win._finish_discover_late_rows(self.box)
+        self.assertEqual(calls, [(7, 4)])
+        self.assertIsNone(self.win._discover_resume_after_late)
+
+    def test_superseded_request_does_not_resume(self):
+        self.win._discover_next_row_index = 0
+        self.win._discover_resume_after_late = 6
+        calls = []
+        self.win._load_next_discover_batch = lambda req_id, batch_size=4: calls.append(req_id)
+        self.win._finish_discover_late_rows(self.box)
+        self.assertEqual(calls, [])
 
 
 if __name__ == "__main__":

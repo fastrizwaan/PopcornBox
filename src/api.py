@@ -570,6 +570,20 @@ _CATALOG_SLOT_WAIT = 4.0
 _CATALOG_HOST_PERMITS = 3
 _CATALOG_429_COOLDOWN = 120
 
+# TMDb is a metadata API, not a volunteer-run addon: it documents a limit of
+# roughly 40-50 requests a second per IP and answers 429 past it (which puts
+# the host in the cooldown above). Hide 18+ needs one age-rating lookup per
+# card, so a fresh install's Home asks it about 250 times; through the addon
+# window (3 at once, 4 a second) that took over a minute before Home filled.
+_TMDB_API_HOST = "api.themoviedb.org"
+_TMDB_MIN_INTERVAL = 0.05
+_TMDB_HOST_PERMITS = 8
+
+
+def catalog_window_permits(host):
+    """How many catalog requests ``host`` may have in flight at once."""
+    return _TMDB_HOST_PERMITS if host == _TMDB_API_HOST else _CATALOG_HOST_PERMITS
+
 # Posters and backdrops are the widest fan the app opens: one flowbox page can
 # ask ten image workers for pictures that mostly live on two or three CDN hosts.
 # A host serves two images at a time, never closer together than
@@ -900,16 +914,18 @@ def _acquire_catalog_window(host, abort_event=None, may_wait=True):
     Separate from the stream window on purpose: a discover batch of six rows must
     not have to finish one HTTP round trip at a time (it would miss the loader's
     deadline and show no row at all), but it is still bounded to
-    `_CATALOG_HOST_PERMITS` concurrent requests per host, paced on the same clock
-    the streams path paces on.
+    `_CATALOG_HOST_PERMITS` concurrent requests per host (TMDb's API gets a wider
+    window, see `_TMDB_HOST_PERMITS`), paced on the same clock the streams path
+    paces on.
     """
+    is_tmdb = host == _TMDB_API_HOST
     with _acquire_provider_slot(
         host,
-        min_interval=_CATALOG_MIN_INTERVAL,
+        min_interval=_TMDB_MIN_INTERVAL if is_tmdb else _CATALOG_MIN_INTERVAL,
         max_wait=_CATALOG_SLOT_WAIT if may_wait else 0.0,
         may_wait=may_wait,
         abort_event=abort_event,
-        permits=_CATALOG_HOST_PERMITS,
+        permits=catalog_window_permits(host),
         slot_key=f"{host}#catalog",
     ) as open_window:
         yield open_window
