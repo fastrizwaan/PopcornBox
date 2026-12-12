@@ -1625,10 +1625,15 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                     # on failure it moves on to the next stream in the queue.
                     is_trailer = (is_yt and self._is_playing_trailer()) or bool(getattr(self, "_current_playing_item", {}).get("is_trailer"))
 
+                    # Whether the direct URL ever loaded: _stream_media_started
+                    # is already True here (start-file sets it). mpv opens an
+                    # HLS master served as text/plain (vaplayer /plp/ links) as
+                    # a plain playlist and fails each host-less entry; those
+                    # errors must wait for the proxy, not skip queue streams.
                     if (
                         not is_trailer
                         and getattr(self, "_hls_prep_url", None)
-                        and not getattr(self, "_stream_media_started", False)
+                        and not getattr(self, "_mpv_file_loaded", False)
                     ):
                         logger.warning(f"[HLS] Direct fast-start failed while proxy probe is active ({error}); awaiting HLS proxy")
                         self._last_stream_error = str(error)

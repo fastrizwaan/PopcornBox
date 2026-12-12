@@ -1109,7 +1109,7 @@ class PlaybackMixin:
                     self._extracted_hls_subtitles = list(extracted_subtitles)
 
                 if is_blocked or not playback_url:
-                    if fast_start and getattr(self, "_stream_media_started", False):
+                    if fast_start and not fast_start_errored and getattr(self, "_mpv_file_loaded", False):
                         # Direct playback is already actively running and rendering frames; keep it
                         logger.warning(f"[HLS] Manifest probe failed/blocked (is_blocked={is_blocked}), keeping active direct playback")
                         return
