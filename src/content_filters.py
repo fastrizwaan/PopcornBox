@@ -416,7 +416,8 @@ def _on_ui_thread():
     return threading.current_thread() is threading.main_thread()
 
 
-def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_unverified=False):
+def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_unverified=False,
+                              on_progress=None):
     """
     Ensures that when Kids Safe Mode (<16) or Hide Adult Content is enabled,
     no mature or unverified mature items pass through into catalog rows or grids.
@@ -424,6 +425,9 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
 
     Under "R-Rated & 18+ Only" it keeps only titles rated R, 16+ or 18+
     (or carrying adult signals), dropping those whose rating stays unknown.
+
+    ``on_progress(done, total)`` is called from worker threads as the age
+    rating lookups finish (Home's loading screen counts them).
 
     Search results (drop_unverified) are looked up under either filter:
     TMDb's search answers carry no age rating, so without a lookup an
@@ -509,13 +513,28 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
         from .api import catalog_window_permits, _TMDB_API_HOST
         if len(to_resolve) == 1:
             results = [_resolve_worker(to_resolve[0])]
+            if on_progress:
+                on_progress(1, 1)
         else:
             import concurrent.futures
             # No more lookups at once than TMDb's request window admits.
             # The lookups all go to TMDb's API.
             workers = min(len(to_resolve), catalog_window_permits(_TMDB_API_HOST))
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
-                results = list(executor.map(_resolve_worker, to_resolve))
+                worker = _resolve_worker
+                if on_progress:
+                    import threading
+                    done = [0]
+                    done_lock = threading.Lock()
+
+                    def worker(it):
+                        ok = _resolve_worker(it)
+                        with done_lock:
+                            done[0] += 1
+                            n = done[0]
+                        on_progress(n, len(to_resolve))
+                        return ok
+                results = list(executor.map(worker, to_resolve))
         unverified.update(id(it) for it, ok in zip(to_resolve, results) if not ok)
 
     # 4. Strict kids-safe filtering pass. "R-Rated & 18+ Only" and "18+
