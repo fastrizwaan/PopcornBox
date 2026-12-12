@@ -195,6 +195,26 @@ class TestWordBasedStreamSearch(unittest.TestCase):
         self.assertNotIn("Romance", titles)
         self.assertEqual(titles[0], "Man")
 
+    def test_database_search_falls_back_to_part_of_a_word(self):
+        """With no title holding the query as a word, part of a word matches
+        ("ubhu" finds Maatrubhumi); whole words still win when there are any."""
+        database.save_cached_catalog(
+            "unit-test-partial-search",
+            [
+                {"id": "tt88101", "type": "movie", "title": "Maatrubhumi", "name": "Maatrubhumi", "description": "Drama"},
+                {"id": "tt88102", "type": "movie", "title": "Romance", "name": "Romance", "description": "Love story"},
+                {"id": "tt88103", "type": "movie", "title": "Spider-Man", "name": "Spider-Man", "description": "Action"},
+            ],
+        )
+        for title_only in (True, False):
+            titles = [r.get("title") for r in database.get_cached_items_by_search("ubhu", title_only=title_only, limit=50)]
+            self.assertIn("Maatrubhumi", titles)
+            titles = [r.get("title") for r in database.get_cached_items_by_search("man", title_only=title_only, limit=50)]
+            self.assertIn("Spider-Man", titles)
+            self.assertNotIn("Romance", titles)
+        # Two letters are too short to match inside a word.
+        self.assertEqual(database.get_cached_items_by_search("ub", title_only=True, limit=50), [])
+
     def test_filter_non_media_html_streams_drops_shorteners_and_keeps_video(self):
         shortener_stream = {
             "name": "UHDMovies",
