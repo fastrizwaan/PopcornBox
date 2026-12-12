@@ -1363,9 +1363,12 @@ class DiscoverFeedMixin:
         if width <= 0:
             return
         from . import appearance, app_prefs
+        # Before the unchanged-width exit: rows built while the window was
+        # still at its starting size need this even when another refresh
+        # already recorded the final width.
+        self._queue_stacked_rows_reflow()
         if not appearance.set_viewport_width(width):
             return
-        self._queue_stacked_rows_reflow()
         if not app_prefs.get("poster_card_auto"):
             return
         self._queue_auto_card_relayout()
@@ -2577,6 +2580,116 @@ class DiscoverFeedMixin:
 
         threading.Thread(target=worker, daemon=True).start()
 
+    def _make_discover_row_card(self, it, row_info, base_index):
+        """A catalog row's card for ``it``, or None when it is hidden (adult,
+        unreleased, watched)."""
+        from .movie_widget import MovieWidget
+        from . import database, api
+        if database.is_adult_content_hidden() and (api.is_adult_item(it) or api.is_content_filtered(it)):
+            return None
+        if api.is_hidden_unreleased(it):
+            return None
+        if database.is_hidden_watched(it):
+            return None
+        c_id = row_info.get("catalog_id")
+        if not it.get("type"):
+            it["type"] = row_info.get("media_type", "movie")
+        if not it.get("catalog_name"):
+            it["catalog_name"] = row_info.get("catalog_name", c_id)
+        if not it.get("catalog_id"):
+            it["catalog_id"] = c_id
+        if not it.get("manifest_url"):
+            it["manifest_url"] = row_info.get("manifest_url")
+        if not it.get("addon_name"):
+            it["addon_name"] = row_info.get("addon_name") or ""
+        card = MovieWidget(it, self._on_movie_clicked)
+        card._hide_when_watched = True
+        card._discover_base_index = base_index
+        card.set_hexpand(False)
+        self._fit_discover_row_card(card)
+        card.set_visible(self._discover_result_matches_item(it))
+        return card
+
+    # Extra catalog pages a stacked row may fetch to fill its rows.
+    STACKED_ROW_MAX_EXTRA_PAGES = 4
+
+    def _top_up_stacked_row(self, row, row_info, have, card_width, max_rows):
+        """Fetch the catalog's next pages in the background until a stacked
+        row has enough titles to fill its rows across the window (Catalog
+        Rows above 1; Home's first page alone fills about one row)."""
+        if row_info.get("_source") in (
+            "genre_cache", "tmdb_search", "catalog_search", "tmdb_network", "tmdb_country",
+            "local_cache", "continue_watching",
+        ):
+            return
+        if any(getattr(self, a, None) for a in (
+            "current_genre", "current_year", "current_language", "current_country", "current_network",
+        )):
+            return  # filtered rows: later pages are not the same listing
+        m_type = row_info.get("media_type", "movie")
+        c_id = row_info.get("catalog_id")
+        m_url = row_info.get("manifest_url")
+        if not c_id or not m_url or card_width <= 0:
+            return
+        from . import appearance, api, database
+        viewport = getattr(self, "discover_scrolled", None)
+        width = viewport.get_width() if viewport and hasattr(viewport, "get_width") else 0
+        if width <= 0 and hasattr(self, "get_width"):
+            width = self.get_width()
+        usable = max(1, (width or 1920) - 2 * appearance.EDGE_INSET)
+        per_row = max(1, int((usable + appearance.CARD_GAP) // (card_width + appearance.CARD_GAP)))
+        # A little past full rows, so a wider window or watched titles do not leave gaps.
+        target = min(DISCOVER_ROW_CARD_LIMIT * max_rows, per_row * max_rows + per_row)
+        if have >= target:
+            return
+        known = {str(c.movie_data.get("id")) for c in _row_cards(row) if c.movie_data.get("id")}
+        request_id = getattr(self, "discover_request_id", 0)
+
+        def _still_wanted():
+            return row.get_root() is not None and getattr(self, "discover_request_id", 0) == request_id
+
+        def _add(new_items):
+            if not _still_wanted():
+                return False
+            database.hydrate_items_from_metadata(new_items, media_type=m_type)
+            base = len(_row_cards(row))
+            for i, it in enumerate(new_items):
+                card = self._make_discover_row_card(it, row_info, base + i)
+                if card is not None:
+                    _append_row_card(row, card)
+            self._reflow_stacked_rows()
+            return False
+
+        def _worker():
+            total = have
+            for page in range(2, 2 + self.STACKED_ROW_MAX_EXTRA_PAGES):
+                if total >= target:
+                    break
+                try:
+                    items = api.fetch_items(
+                        media_type=m_type, catalog_id=c_id, catalog_url=m_url,
+                        page=page, limit=DISCOVER_ROW_CARD_LIMIT, timeout=4.0,
+                    ) or []
+                except Exception as e:
+                    debug_log(f"stacked row top-up page {page} failed: {e}")
+                    break
+                fresh = []
+                for it in items:
+                    key = str(it.get("id") or "")
+                    if not key or key in known:
+                        continue
+                    if m_type and not api.is_item_type_compatible(it, m_type):
+                        continue
+                    known.add(key)
+                    fresh.append(it)
+                if not fresh:
+                    break  # last page, or a catalog that ignores paging
+                fresh = fresh[: max(0, target - total)]
+                total += len(fresh)
+                GLib.idle_add(_add, fresh)
+
+        threading.Thread(target=_worker, daemon=True, name="StackedRowTopUp").start()
+
     def _populate_discover_row_slot(self, slot, row_info, items, target_box):
         if not items or not slot:
             return
@@ -2670,35 +2783,21 @@ class DiscoverFeedMixin:
         database.hydrate_items_from_metadata(display_items, media_type=m_type)
         row_cards = []
         for it in display_items:
-            if database.is_adult_content_hidden() and (api.is_adult_item(it) or api.is_content_filtered(it)):
-                continue
-            if api.is_hidden_unreleased(it):
-                continue
-            if database.is_hidden_watched(it):
-                continue
-            if not it.get("type"):
-                it["type"] = m_type
-            if not it.get("catalog_name"):
-                it["catalog_name"] = c_name
-            if not it.get("catalog_id"):
-                it["catalog_id"] = c_id
-            if not it.get("manifest_url"):
-                it["manifest_url"] = m_url
-            if not it.get("addon_name"):
-                it["addon_name"] = row_info.get("addon_name") or ""
-            card = MovieWidget(it, self._on_movie_clicked)
-            card._hide_when_watched = True
-            card._discover_base_index = base_item_order.get(id(it), len(base_item_order))
-            card.set_hexpand(False)
-            self._fit_discover_row_card(card)
-            card.set_visible(self._discover_result_matches_item(it))
-            row_cards.append((card, it))
+            card = self._make_discover_row_card(
+                it, row_info, base_item_order.get(id(it), len(base_item_order)))
+            if card is not None:
+                row_cards.append((card, it))
 
         line_width = appearance.item_card_metrics(row_cards[0][1])[0] if row_cards else 0
         sec_row = _new_card_row(catalog_rows, self._stacked_row_count(catalog_rows, len(row_cards), line_width))
         sec_row._is_discover_row_box = True
         for card, _item in row_cards:
             _append_row_card(sec_row, card)
+        if catalog_rows > 1 and hasattr(self, "_queue_stacked_rows_reflow"):
+            # Built before the window reached its final size: fit it once laid out.
+            self._queue_stacked_rows_reflow()
+            if hasattr(self, "_top_up_stacked_row"):
+                self._top_up_stacked_row(sec_row, row_info, len(display_items), line_width, catalog_rows)
 
         sec_scroll.set_child(sec_row)
         slot.append(sec_header)

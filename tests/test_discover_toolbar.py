@@ -63,6 +63,7 @@ class TestDiscoverToolbar(unittest.TestCase):
         api.reset_addon_health_cache()
 
         self.win = MagicMock()
+        self.win._make_discover_row_card = lambda it, row_info, idx: PopcornBoxWindow._make_discover_row_card(self.win, it, row_info, idx)
         self.win.category_btn_stack = Gtk.Stack()
         for name in ("home", "movies", "series", "anime", "discover"):
             self.win.category_btn_stack.add_named(Gtk.Box(), name)
