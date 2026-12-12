@@ -706,6 +706,7 @@ class UniqueViewMixin:
                         w = child.get_child() if hasattr(child, "get_child") else child
                         if w and (getattr(w, "_is_empty_box", False) or (hasattr(w, "has_css_class") and w.has_css_class("dim-label"))):
                             self.unique_flowbox.remove(child)
+                            window_discover_filters.restore_flowbox_grid_layout(self.unique_flowbox)
                             break
                         child = child.get_next_sibling()
                     for it in chunk:
@@ -787,6 +788,7 @@ class UniqueViewMixin:
                     widget = c.get_child() if (c and hasattr(c, "get_child")) else c
                     if widget and (getattr(widget, "_is_empty_box", False) or (hasattr(widget, "has_css_class") and widget.has_css_class("dim-label"))):
                         self.unique_flowbox.remove(c)
+                        window_discover_filters.restore_flowbox_grid_layout(self.unique_flowbox)
                     GLib.idle_add(self._update_flowbox_empty_state, self.unique_flowbox)
                 GLib.idle_add(_deliver_next_slice, slice_idx + 1)
                 return False

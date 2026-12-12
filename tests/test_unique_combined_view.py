@@ -651,6 +651,32 @@ class TestUniqueCombinedView(unittest.TestCase):
             database.get_cached_items_by_search(token, title_only=True, limit=60), []
         )
 
+    def test_empty_message_spans_the_grid_and_cards_restore_it(self):
+        """The "No items" message is centred across the view: the grid
+        switches to one full-width column, and back when cards arrive."""
+        from src import window_discover_filters as wdf
+        fb = Gtk.FlowBox()
+        fb.set_halign(Gtk.Align.CENTER)
+        fb.set_max_children_per_line(40)
+        win = MagicMock()
+        win.unique_flowbox = fb
+        win.is_fetching_unique = False
+        win.current_genre = None
+        win._create_empty_filter_box = lambda msg: Gtk.Box()
+        with patch.object(wdf, "_extract_active_discover_query", return_value="zz"), \
+             patch.object(wdf.DiscoverFiltersMixin, "_discover_quick_filter_text", return_value=""), \
+             patch.object(wdf.DiscoverFiltersMixin, "_create_empty_filter_box",
+                          side_effect=lambda _w, _m: setattr(b := Gtk.Box(), "_is_empty_box", True) or b):
+            wdf.DiscoverFiltersMixin._update_flowbox_empty_state(win, fb)
+        self.assertEqual(fb.get_halign(), Gtk.Align.FILL)
+        self.assertEqual(fb.get_max_children_per_line(), 1)
+        self.assertTrue(fb.get_homogeneous())
+        fb.append(Gtk.Box())  # a card arrives
+        wdf.DiscoverFiltersMixin._update_flowbox_empty_state(win, fb)
+        self.assertEqual(fb.get_halign(), Gtk.Align.CENTER)
+        self.assertEqual(fb.get_max_children_per_line(), 40)
+        self.assertFalse(fb.get_homogeneous())
+
     def test_empty_filter_box_has_clear_button(self):
         """Empty filter box includes clear button when active query is set."""
         win = MagicMock()

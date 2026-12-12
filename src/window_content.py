@@ -1044,6 +1044,8 @@ class ContentGridMixin:
     def _append_flowbox(self, flowbox, items, seen_ids=None, on_remove_clicked=None, hide_watched=None):
         if not items:
             return
+        from .window_discover_filters import restore_flowbox_grid_layout
+        restore_flowbox_grid_layout(flowbox)
         from . import database, api
         from .movie_widget import MovieWidget
 

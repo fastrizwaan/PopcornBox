@@ -38,6 +38,17 @@ from . import window_addons
 from . import window_unique
 
 
+def restore_flowbox_grid_layout(flowbox):
+    """Put back the card grid layout an empty-state message replaced."""
+    layout = getattr(flowbox, "_empty_layout", None)
+    if isinstance(layout, tuple) and len(layout) == 3:
+        flowbox._empty_layout = None
+        halign, per_line, homogeneous = layout
+        flowbox.set_halign(halign)
+        flowbox.set_max_children_per_line(per_line)
+        flowbox.set_homogeneous(homogeneous)
+
+
 class DiscoverFiltersMixin:
     """Library sort/genre dropdowns and the Discover filter toolbar (type, catalog, section, genre, year, language, country, network, quick filter)."""
 
@@ -887,6 +898,7 @@ class DiscoverFiltersMixin:
         if has_visible_cards:
             if empty_box is not None:
                 flowbox.remove(empty_box)
+            restore_flowbox_grid_layout(flowbox)
         else:
             is_fetching = False
             if flowbox == getattr(self, "unique_flowbox", None):
@@ -919,6 +931,17 @@ class DiscoverFiltersMixin:
                 if empty_box is not None:
                     flowbox.remove(empty_box)
                 new_empty = DiscoverFiltersMixin._create_empty_filter_box(self, msg)
+                # The centred grid keeps a width of its own, so the message
+                # sat in its first column, left of centre. While it is the
+                # only thing shown the grid spans the view in a single column
+                # (cards put the grid back, below).
+                if not getattr(flowbox, "_empty_layout", None):
+                    flowbox._empty_layout = (
+                        flowbox.get_halign(), flowbox.get_max_children_per_line(),
+                        flowbox.get_homogeneous())
+                flowbox.set_halign(Gtk.Align.FILL)
+                flowbox.set_max_children_per_line(1)
+                flowbox.set_homogeneous(True)
                 flowbox.append(new_empty)
 
     def _on_discover_results_search_changed(self, *_args):
