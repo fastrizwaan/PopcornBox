@@ -272,6 +272,8 @@ class PreferencesAppearanceMixin:
         group.add(self._make_pref_row("home_show_catalog_type"))
         group.add(self._make_pref_row("home_hide_unreleased"))
         group.add(self._make_pref_row("home_hide_watched"))
+        group.add(self._make_pref_row("home_cw_rows"))
+        group.add(self._make_pref_row("home_catalog_rows"))
 
         catalogs = Adw.ActionRow(
             title=_("Catalogs"),

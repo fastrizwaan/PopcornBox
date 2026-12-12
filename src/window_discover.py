@@ -96,7 +96,17 @@ def home_hero_target_height(box, hero, page_height, minimum, maximum, bottom_pad
 
 
 def _row_cards(row):
-    """MovieWidget children of a row box, in order."""
+    """MovieWidget children of a row box, in order (column by column when the
+    row is stacked into several lines, see _new_card_row)."""
+    lines = getattr(row, "_row_lines", None)
+    if lines:
+        per_line = [_row_cards(line) for line in lines]
+        return [
+            line_cards[i]
+            for i in range(max((len(c) for c in per_line), default=0))
+            for line_cards in per_line
+            if i < len(line_cards)
+        ]
     cards = []
     child = row.get_first_child()
     while child is not None:
@@ -104,6 +114,40 @@ def _row_cards(row):
             cards.append(child)
         child = child.get_next_sibling()
     return cards
+
+
+def _new_card_row(rows=1):
+    """A Home/Discover card row: one horizontal box, or with rows > 1 that
+    many stacked lines scrolling together. Add cards with _append_row_card."""
+    from . import appearance
+    try:
+        rows = max(1, int(rows))
+    except (TypeError, ValueError):
+        rows = 1
+    if rows == 1:
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=appearance.CARD_GAP)
+    else:
+        row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=appearance.CARD_GAP)
+        row._row_lines = []
+        for _i in range(rows):
+            line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=appearance.CARD_GAP)
+            row.append(line)
+            row._row_lines.append(line)
+        row._row_next = 0
+    row.add_css_class("discover-row-box")
+    return row
+
+
+def _append_row_card(row, card):
+    """Add a card to a row from _new_card_row. Stacked rows fill column by
+    column (1 above 2, then 3 above 4...), so the first columns hold the
+    catalog's first titles."""
+    lines = getattr(row, "_row_lines", None)
+    if not lines:
+        row.append(card)
+        return
+    lines[row._row_next % len(lines)].append(card)
+    row._row_next += 1
 
 
 def user_catalog_rankers():
@@ -948,7 +992,8 @@ class DiscoverFeedMixin:
             self._queue_home_hero_fit()
         cw_items = _filter_items_from_available_addons(database.get_continue_watching())
         visible_card_count, card_width = self._discover_row_card_metrics()
-        display_cw_items = cw_items[:max(DISCOVER_ROW_CARD_LIMIT, visible_card_count)]
+        cw_rows = app_prefs.get("home_cw_rows")
+        display_cw_items = cw_items[:max(DISCOVER_ROW_CARD_LIMIT, visible_card_count) * cw_rows]
         debug_log(f"_update_continue_watching_section DB returned {len(cw_items)} items (displaying {len(display_cw_items)})")
         
         self._start_background_continue_watching_refresh(cw_items)
@@ -994,7 +1039,7 @@ class DiscoverFeedMixin:
         new_cw_ids = [str(item.get("id") or item.get("imdb_id")) + ":" + str(item.get("last_watched", 0)) for item in display_cw_items]
         # Rebuild when the poster card style changed (size, labels), not only the width.
         from . import appearance
-        cw_layout = (card_width, appearance.cw_card_metrics())
+        cw_layout = (card_width, appearance.cw_card_metrics(), cw_rows)
         if (
             existing_scroll
             and getattr(existing_scroll, "_cw_item_ids", None) == new_cw_ids
@@ -1067,9 +1112,7 @@ class DiscoverFeedMixin:
         cw_container._cw_card_width = cw_layout
         cw_scroll._cw_item_ids = new_cw_ids
         cw_scroll._cw_card_width = cw_layout
-        from . import appearance
-        cw_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=appearance.CARD_GAP)
-        cw_row.add_css_class("discover-row-box")
+        cw_row = _new_card_row(cw_rows)
         cw_scroll.set_child(cw_row)
         
         # Populate Continue Watching cards
@@ -1084,7 +1127,7 @@ class DiscoverFeedMixin:
             card.set_hexpand(False)
             self._fit_discover_row_card(card)
             card.set_visible(self._discover_result_matches_item(item))
-            cw_row.append(card)
+            _append_row_card(cw_row, card)
 
         page = self.details_box.get_first_child() if hasattr(self, "details_box") else None
         if page and hasattr(page, "update_continue_btn"):
@@ -2472,8 +2515,8 @@ class DiscoverFeedMixin:
         if appearance.is_live_tv_or_radio_type(m_type):
             sec_carousel.add_css_class("live-tv-scroll")
             sec_carousel._is_live_tv_scroll = True
-        sec_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=appearance.CARD_GAP)
-        sec_row.add_css_class("discover-row-box")
+        catalog_rows = 1 if appearance.is_live_tv_or_radio_type(m_type) else app_prefs.get("home_catalog_rows")
+        sec_row = _new_card_row(catalog_rows)
         sec_row._is_discover_row_box = True
 
         sort_mode = str(getattr(self, "current_sort", "") or "").strip().lower()
@@ -2492,7 +2535,7 @@ class DiscoverFeedMixin:
         base_item_order = {id(item): index for index, item in enumerate(items)}
         # Drop watched titles before taking the row's share, so the titles
         # after them fill the row instead of leaving it short.
-        display_items = [it for it in items if not database.is_hidden_watched(it)][:DISCOVER_ROW_CARD_LIMIT]
+        display_items = [it for it in items if not database.is_hidden_watched(it)][:DISCOVER_ROW_CARD_LIMIT * catalog_rows]
         if row_info.get("_source") == "tmdb_country" and target_box is not None:
             # What this view already showed; the next TMDb page is fetched
             # against a snapshot of the set taken on the main thread.
@@ -2525,7 +2568,7 @@ class DiscoverFeedMixin:
             card.set_hexpand(False)
             self._fit_discover_row_card(card)
             card.set_visible(self._discover_result_matches_item(it))
-            sec_row.append(card)
+            _append_row_card(sec_row, card)
 
         sec_scroll.set_child(sec_row)
         slot.append(sec_header)
