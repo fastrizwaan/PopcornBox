@@ -220,17 +220,20 @@ class TestHeroFitsWindow(unittest.TestCase):
         self.assertEqual(window_discover.home_hero_target_height(three_box, three_hero, 800, 300, 720, 16), one)
 
     def test_stacked_rows_only_as_many_as_the_cards_need(self):
-        """4 rows chosen is a maximum: a wide window fills a row first."""
+        """4 rows chosen is a maximum, and only rows the cards fill across
+        the window are used: no row stops short with a gap on the right."""
         win = MagicMock()
         win.discover_scrolled.get_width.return_value = 1216  # 1200 usable: 5 cards of 230 + gaps
         rows = window_discover.DiscoverFeedMixin._stacked_row_count
-        self.assertEqual(rows(win, 4, 18, 230), 4)   # 5 per row -> 4 rows
-        self.assertEqual(rows(win, 4, 9, 230), 2)
-        self.assertEqual(rows(win, 4, 5, 230), 1)
+        self.assertEqual(rows(win, 4, 18, 230), 3)   # 5 per row: 3 full rows, the rest scroll
+        self.assertEqual(rows(win, 4, 25, 230), 4)
+        self.assertEqual(rows(win, 4, 9, 230), 1)
+        self.assertEqual(rows(win, 4, 4, 230), 1)
         self.assertEqual(rows(win, 2, 18, 230), 2)
         self.assertEqual(rows(win, 1, 18, 230), 1)
         win.discover_scrolled.get_width.return_value = 2560  # 10 per row
-        self.assertEqual(rows(win, 4, 18, 230), 2)
+        self.assertEqual(rows(win, 4, 18, 230), 1)
+        self.assertEqual(rows(win, 3, 39, 230), 3)
 
     def test_stacked_rows_reflow_when_the_window_width_changes(self):
         """Resizing re-lays the same cards over as many rows as now needed."""
@@ -251,10 +254,10 @@ class TestHeroFitsWindow(unittest.TestCase):
 
         win.discover_scrolled.get_width.return_value = 2 * appearance.EDGE_INSET + 10 * (card_w + appearance.CARD_GAP)
         window_discover.DiscoverFeedMixin._reflow_stacked_rows(win)
-        self.assertEqual([l.get_visible() for l in row._row_lines], [True, True, False, False])
+        self.assertEqual([l.get_visible() for l in row._row_lines], [True, False, False, False])
         self.assertEqual([c.movie_data["id"] for c in window_discover._row_cards(row)], order)
 
-        win.discover_scrolled.get_width.return_value = 2 * appearance.EDGE_INSET + 3 * (card_w + appearance.CARD_GAP)
+        win.discover_scrolled.get_width.return_value = 2 * appearance.EDGE_INSET + 4 * (card_w + appearance.CARD_GAP)
         window_discover.DiscoverFeedMixin._reflow_stacked_rows(win)
         self.assertEqual([l.get_visible() for l in row._row_lines], [True] * 4)
         self.assertEqual([c.movie_data["id"] for c in window_discover._row_cards(row)], order)

@@ -1225,8 +1225,8 @@ class DiscoverFeedMixin:
 
     def _stacked_row_count(self, max_rows, card_count, card_width):
         """Rows a section uses: no more than ``max_rows`` (Continue Watching /
-        Catalog Rows) and no more than its cards need, so a wide window
-        fills its rows before starting another."""
+        Catalog Rows) and only rows its cards fill across the window, so no
+        row stops short with a gap on the right; the rest scroll sideways."""
         try:
             max_rows = max(1, int(max_rows))
         except (TypeError, ValueError):
@@ -1243,7 +1243,7 @@ class DiscoverFeedMixin:
         gap = appearance.CARD_GAP
         usable_width = max(1, width - 2 * appearance.EDGE_INSET)
         per_row = max(1, int((usable_width + gap) // (card_width + gap)))
-        return max(1, min(max_rows, -(-card_count // per_row)))
+        return max(1, min(max_rows, card_count // per_row))
 
     def _reflow_stacked_rows(self):
         """Fit every stacked Home/Discover row to the current window width and
