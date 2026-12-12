@@ -1897,64 +1897,29 @@ class DiscoverFeedMixin:
                         if row_info.get("_source") == "tmdb_catalog":
                             from . import tmdb_helper
                             req_page = max(1, int(row_info.get("tmdb_page") or 1))
-                            r_genre = row_info.get("genre") or getattr(self, "current_genre", None)
-                            r_year = row_info.get("year") or getattr(self, "current_year", None)
-                            r_lang = row_info.get("language") or getattr(self, "current_language", None)
-                            r_country = row_info.get("country") or getattr(self, "current_country", None)
-                            r_network = row_info.get("network") or getattr(self, "current_network", None)
-                            total_pages = int(row_info.get("tmdb_total_pages") or 0)
-
-                            def _fetch_tmdb_page(page):
-                                nonlocal total_pages
-                                tmdb_key = (
-                                    f"tmdb-default:{c_id}:{m_type}:p{page}:"
-                                    f"row{DISCOVER_ROW_CARD_LIMIT}:{r_genre}:{r_year}:{r_lang}:{r_country}:{r_network}"
-                                )
-                                page_items = database.get_cached_catalog(
-                                    tmdb_key, max_age_hours=database.CATALOG_CACHE_HOURS
-                                )
-                                if not page_items:
-                                    page_items, page_total = tmdb_helper.fetch_default_tmdb_catalog_page(
-                                        catalog_id=c_id,
-                                        media_type=m_type,
-                                        page=page,
-                                        limit=DISCOVER_ROW_CARD_LIMIT,
-                                        genre=r_genre,
-                                        year=r_year,
-                                        language=r_lang,
-                                        country=r_country,
-                                        network=r_network,
-                                    )
-                                    total_pages = max(total_pages, int(page_total or 0))
-                                    if not page_items and page == req_page and c_id != tmdb_helper.TMDB_HINDI_CATALOG_ID and not (r_genre or r_year or r_lang or r_country or r_network):
-                                        # Fallback to Cinemeta if TMDb is unreachable
-                                        cinemeta_cat_id = "year" if c_id == "new-on-streaming" else ("imdbRating" if c_id == "top-rated" else "top")
-                                        page_items = api.fetch_items(
-                                            media_type=m_type,
-                                            catalog_id=cinemeta_cat_id,
-                                            catalog_url="https://v3-cinemeta.strem.io/manifest.json",
-                                            page=page,
-                                            is_cancelled=(lambda: _is_event_set(abort_ev))
-                                        ) or []
-                                    if page_items and not _is_event_set(abort_ev):
-                                        database.save_cached_catalog(tmdb_key, page_items)
-                                if database.is_adult_content_hidden():
-                                    page_items = api.prefilter_kids_safe_items(page_items or [], media_type=m_type)
-                                return [it for it in (page_items or [])
-                                        if not api.is_hidden_unreleased(it) and not database.is_hidden_watched(it)]
-
-                            items = _fetch_tmdb_page(req_page)
+                            items, page_total = self._fetch_tmdb_catalog_row_page(
+                                row_info, req_page, abort_ev, fallback=True)
+                            total_pages = max(int(row_info.get("tmdb_total_pages") or 0), page_total)
                             # Hidden watched / unreleased / filtered titles leave
-                            # the row short: top it up from the next pages.
+                            # the row short: top it up from the next pages. Only
+                            # pages already cached are read here; the rest are
+                            # fetched after the row is on screen, because on a
+                            # fresh install each page costs an age-rating lookup
+                            # per title (see _top_up_tmdb_catalog_row).
                             seen = {str(it.get("id")) for it in items}
                             page = req_page
+                            topup_page = None
                             while (len(items) < DISCOVER_ROW_CARD_LIMIT
                                    and page < req_page + DISCOVER_ROW_FILL_PAGES
                                    and (not total_pages or page < total_pages)
                                    and not _is_event_set(abort_ev)
                                    and req_id == getattr(self, "discover_request_id", 0)):
                                 page += 1
-                                more = _fetch_tmdb_page(page)
+                                more, _t = self._fetch_tmdb_catalog_row_page(
+                                    row_info, page, abort_ev, cache_only=True)
+                                if more is None:
+                                    topup_page = page
+                                    break
                                 if not more:
                                     break
                                 for it in more:
@@ -1965,8 +1930,11 @@ class DiscoverFeedMixin:
                             row_info["tmdb_total_pages"] = total_pages
                             debug_log(
                                 f"discover TMDB catalog {c_id} -> {len(items)} items",
-                                f"TMDB reports {total_pages} pages",
+                                f"TMDB reports {total_pages} pages"
+                                + (f", pages {topup_page}+ after the row shows" if topup_page else ""),
                             )
+                            if topup_page:
+                                row_info = dict(row_info, _tmdb_topup_page=topup_page)
                             return (row_info, items or [])
 
                         if row_info.get("_source") == "tmdb_search":
@@ -2752,6 +2720,125 @@ class DiscoverFeedMixin:
         card.set_visible(self._discover_result_matches_item(it))
         return card
 
+    def _fetch_tmdb_catalog_row_page(self, row_info, page, abort_ev=None, cache_only=False, fallback=False):
+        """One page of a built-in TMDb catalog row (Popular, Trending, ...),
+        with hidden titles removed, and TMDb's page count (0 when unknown).
+
+        ``cache_only`` returns None for a page not cached yet instead of
+        fetching it. ``fallback`` asks Cinemeta when TMDb gives nothing for an
+        unfiltered row."""
+        from . import api, database, tmdb_helper
+        m_type = row_info.get("media_type", "movie")
+        c_id = row_info.get("catalog_id")
+        r_genre = row_info.get("genre") or getattr(self, "current_genre", None)
+        r_year = row_info.get("year") or getattr(self, "current_year", None)
+        r_lang = row_info.get("language") or getattr(self, "current_language", None)
+        r_country = row_info.get("country") or getattr(self, "current_country", None)
+        r_network = row_info.get("network") or getattr(self, "current_network", None)
+        total_pages = 0
+        tmdb_key = (
+            f"tmdb-default:{c_id}:{m_type}:p{page}:"
+            f"row{DISCOVER_ROW_CARD_LIMIT}:{r_genre}:{r_year}:{r_lang}:{r_country}:{r_network}"
+        )
+        page_items = database.get_cached_catalog(
+            tmdb_key, max_age_hours=database.CATALOG_CACHE_HOURS
+        )
+        if not page_items:
+            if cache_only:
+                return None, 0
+            page_items, page_total = tmdb_helper.fetch_default_tmdb_catalog_page(
+                catalog_id=c_id,
+                media_type=m_type,
+                page=page,
+                limit=DISCOVER_ROW_CARD_LIMIT,
+                genre=r_genre,
+                year=r_year,
+                language=r_lang,
+                country=r_country,
+                network=r_network,
+            )
+            total_pages = int(page_total or 0)
+            if (fallback and not page_items and c_id != tmdb_helper.TMDB_HINDI_CATALOG_ID
+                    and not (r_genre or r_year or r_lang or r_country or r_network)):
+                # Fallback to Cinemeta if TMDb is unreachable
+                cinemeta_cat_id = "year" if c_id == "new-on-streaming" else ("imdbRating" if c_id == "top-rated" else "top")
+                page_items = api.fetch_items(
+                    media_type=m_type,
+                    catalog_id=cinemeta_cat_id,
+                    catalog_url="https://v3-cinemeta.strem.io/manifest.json",
+                    page=page,
+                    is_cancelled=(lambda: _is_event_set(abort_ev))
+                ) or []
+            if page_items and not _is_event_set(abort_ev):
+                database.save_cached_catalog(tmdb_key, page_items)
+        if database.is_adult_content_hidden():
+            page_items = api.prefilter_kids_safe_items(page_items or [], media_type=m_type)
+        return [it for it in (page_items or [])
+                if not api.is_hidden_unreleased(it) and not database.is_hidden_watched(it)], total_pages
+
+    def _top_up_tmdb_catalog_row(self, row, row_info, have, catalog_rows):
+        """Fetch the rest of a TMDb catalog row's pages after it is shown.
+
+        The row first shows its first page; the pages that fill it to
+        DISCOVER_ROW_CARD_LIMIT come here, in the background, so a fresh
+        install shows Home rows before every title's age rating is checked."""
+        first = int(row_info.get("_tmdb_topup_page") or 0)
+        if not first or have >= DISCOVER_ROW_CARD_LIMIT:
+            return
+        from . import api, database
+        m_type = row_info.get("media_type", "movie")
+        last = max(1, int(row_info.get("tmdb_page") or 1)) + DISCOVER_ROW_FILL_PAGES
+        total_pages = int(row_info.get("tmdb_total_pages") or 0)
+        known = {str(c.movie_data.get("id")) for c in _row_cards(row) if c.movie_data.get("id")}
+        request_id = getattr(self, "discover_request_id", 0)
+        abort_ev = getattr(self, "_discover_abort_event", None)
+
+        def _still_wanted():
+            return (getattr(self, "discover_request_id", 0) == request_id
+                    and not _is_event_set(abort_ev))
+
+        def _add(new_items):
+            if not _still_wanted() or row.get_parent() is None:
+                return False
+            database.hydrate_items_from_metadata(new_items, media_type=m_type)
+            base = len(_row_cards(row))
+            for i, it in enumerate(new_items):
+                card = self._make_discover_row_card(it, row_info, base + i)
+                if card is not None:
+                    _append_row_card(row, card)
+            if catalog_rows > 1 and hasattr(self, "_reflow_stacked_rows"):
+                self._reflow_stacked_rows()
+            return False
+
+        def _worker():
+            total = have
+            for page in range(first, last + 1):
+                if total >= DISCOVER_ROW_CARD_LIMIT or not _still_wanted():
+                    break
+                if total_pages and page > total_pages:
+                    break
+                try:
+                    items, _t = self._fetch_tmdb_catalog_row_page(row_info, page, abort_ev)
+                except Exception as e:
+                    debug_log(f"TMDb row top-up page {page} failed: {e}")
+                    break
+                fresh = []
+                for it in items or []:
+                    key = str(it.get("id") or "")
+                    if key and key not in known:
+                        known.add(key)
+                        fresh.append(it)
+                if not items:
+                    break
+                fresh = fresh[: max(0, DISCOVER_ROW_CARD_LIMIT - total)]
+                if fresh:
+                    total += len(fresh)
+                    GLib.idle_add(_add, fresh)
+            debug_log(f"TMDb row top-up done: '{row_info.get('title')}' -> {total} cards")
+
+        threading.Thread(target=api.run_in_background_requests, args=(_worker,),
+                         daemon=True, name="TmdbRowTopUp").start()
+
     # Extra catalog pages a stacked row may fetch to fill its rows.
     STACKED_ROW_MAX_EXTRA_PAGES = 4
 
@@ -2941,6 +3028,9 @@ class DiscoverFeedMixin:
             self._queue_stacked_rows_reflow()
             if hasattr(self, "_top_up_stacked_row"):
                 self._top_up_stacked_row(sec_row, row_info, len(display_items), line_width, catalog_rows)
+
+        if row_info.get("_source") == "tmdb_catalog" and row_info.get("_tmdb_topup_page"):
+            self._top_up_tmdb_catalog_row(sec_row, row_info, len(display_items), catalog_rows)
 
         sec_scroll.set_child(sec_row)
         slot.append(sec_header)
