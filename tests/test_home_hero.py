@@ -262,6 +262,37 @@ class TestHeroFitsWindow(unittest.TestCase):
         self.assertEqual([l.get_visible() for l in row._row_lines], [True] * 4)
         self.assertEqual([c.movie_data["id"] for c in window_discover._row_cards(row)], order)
 
+    def test_reflow_reaches_every_row_under_plain_containers(self):
+        """Every stacked row is re-flowed, however deep under plain container
+        widgets (whose Python wrappers come and go while walking)."""
+        from src import appearance
+        feed = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        rows = []
+        for n in range(40):
+            row = window_discover._new_card_row(4, 4)
+            for i in range(40):
+                card = Gtk.Box()
+                card.movie_data = {"id": f"tt{n}-{i}", "type": "movie"}
+                window_discover._append_row_card(row, card)
+            rows.append(row)
+            inner = Gtk.Box()
+            inner.append(row)
+            outer = Gtk.Box()
+            outer.append(inner)
+            slot = Gtk.Box()
+            slot.append(Gtk.Label(label="title"))
+            slot.append(outer)
+            feed.append(slot)
+        del inner, outer, slot, row
+        win = MagicMock()
+        win.discover_box = feed
+        win._discover_views = {"home": {"box": feed}}
+        win._stacked_row_count = lambda *a: window_discover.DiscoverFeedMixin._stacked_row_count(win, *a)
+        card_w = appearance.item_card_metrics({"type": "movie"})[0]
+        win.discover_scrolled.get_width.return_value = 2 * appearance.EDGE_INSET + 13 * (card_w + appearance.CARD_GAP)
+        window_discover.DiscoverFeedMixin._reflow_stacked_rows(win)
+        self.assertEqual([r._row_active for r in rows], [3] * 40)
+
     def test_stacked_row_fetches_more_pages_to_fill_its_rows(self):
         """A stacked Home row asks the catalog's next pages until it can fill
         its rows across the window, then stops."""
