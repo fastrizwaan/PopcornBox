@@ -1057,7 +1057,9 @@ class DiscoverFeedMixin:
         new_cw_ids = [str(item.get("id") or item.get("imdb_id")) + ":" + str(item.get("last_watched", 0)) for item in display_cw_items]
         # Rebuild when the poster card style changed (size, labels), not only the width.
         from . import appearance
-        cw_layout = (card_width, appearance.cw_card_metrics(), cw_rows)
+        cw_metrics = appearance.cw_card_metrics()
+        cw_line_count = self._stacked_row_count(cw_rows, len(display_cw_items), cw_metrics[0])
+        cw_layout = (card_width, cw_metrics, cw_line_count)
         if (
             existing_scroll
             and getattr(existing_scroll, "_cw_item_ids", None) == new_cw_ids
@@ -1130,7 +1132,7 @@ class DiscoverFeedMixin:
         cw_container._cw_card_width = cw_layout
         cw_scroll._cw_item_ids = new_cw_ids
         cw_scroll._cw_card_width = cw_layout
-        cw_row = _new_card_row(cw_rows)
+        cw_row = _new_card_row(cw_line_count)
         cw_scroll.set_child(cw_row)
         
         # Populate Continue Watching cards
@@ -1185,6 +1187,28 @@ class DiscoverFeedMixin:
         usable_width = max(1, width - 2 * appearance.EDGE_INSET)
         visible_count = max(1, min(DISCOVER_ROW_CARD_LIMIT, int((usable_width + gap) // (card_width + gap))))
         return visible_count, card_width
+
+    def _stacked_row_count(self, max_rows, card_count, card_width):
+        """Rows a section uses: no more than ``max_rows`` (Continue Watching /
+        Catalog Rows) and no more than its cards need, so a wide window
+        fills its rows before starting another."""
+        try:
+            max_rows = max(1, int(max_rows))
+        except (TypeError, ValueError):
+            return 1
+        if max_rows == 1 or card_count <= 0:
+            return 1
+        from . import appearance
+        viewport = getattr(self, "discover_scrolled", None)
+        width = viewport.get_width() if viewport and hasattr(viewport, "get_width") else 0
+        if width <= 0 and hasattr(self, "get_width"):
+            width = self.get_width()
+        if width <= 0 or card_width <= 0:
+            return max_rows
+        gap = appearance.CARD_GAP
+        usable_width = max(1, width - 2 * appearance.EDGE_INSET)
+        per_row = max(1, int((usable_width + gap) // (card_width + gap)))
+        return max(1, min(max_rows, -(-card_count // per_row)))
 
     def _fit_discover_row_card(self, card):
         """Size a row card from the poster card style preferences."""
@@ -2534,8 +2558,6 @@ class DiscoverFeedMixin:
             sec_carousel.add_css_class("live-tv-scroll")
             sec_carousel._is_live_tv_scroll = True
         catalog_rows = 1 if appearance.is_live_tv_or_radio_type(m_type) else app_prefs.get("home_catalog_rows")
-        sec_row = _new_card_row(catalog_rows)
-        sec_row._is_discover_row_box = True
 
         sort_mode = str(getattr(self, "current_sort", "") or "").strip().lower()
         items = [it for it in (items or []) if not api.is_hidden_unreleased(it)]
@@ -2563,6 +2585,7 @@ class DiscoverFeedMixin:
                 target_box._tmdb_seen_ids = seen_ids
             seen_ids.update(str(it.get("id")) for it in display_items if it.get("id"))
         database.hydrate_items_from_metadata(display_items, media_type=m_type)
+        row_cards = []
         for it in display_items:
             if database.is_adult_content_hidden() and (api.is_adult_item(it) or api.is_content_filtered(it)):
                 continue
@@ -2586,6 +2609,12 @@ class DiscoverFeedMixin:
             card.set_hexpand(False)
             self._fit_discover_row_card(card)
             card.set_visible(self._discover_result_matches_item(it))
+            row_cards.append((card, it))
+
+        line_width = appearance.item_card_metrics(row_cards[0][1])[0] if row_cards else 0
+        sec_row = _new_card_row(self._stacked_row_count(catalog_rows, len(row_cards), line_width))
+        sec_row._is_discover_row_box = True
+        for card, _item in row_cards:
             _append_row_card(sec_row, card)
 
         sec_scroll.set_child(sec_row)
