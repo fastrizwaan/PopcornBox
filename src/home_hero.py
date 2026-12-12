@@ -383,6 +383,19 @@ class HomeHero(Gtk.Overlay):
         self.connect("destroy", lambda *_a: self._stop_timer())
         self._show(0, animate=False)
 
+    def paint_first_slide_from_cache(self):
+        """Paint the first slide's backdrop now if it is on disk (decoded on
+        this thread, about 20 ms): the banner then has its picture from its
+        first frame instead of after the background loader gets to it."""
+        from .movie_widget import cached_texture
+        if not self._backdrops or self._backdrops[0].get_paintable() is not None:
+            return False
+        texture = cached_texture(hero_backdrop_url(self._items[0]))
+        if texture is None:
+            return False
+        self._backdrops[0].set_paintable(texture)
+        return True
+
     def first_image_ready(self):
         """True once the first slide's backdrop is painted (Home's first
         launch waits for it, so the banner does not appear empty)."""
