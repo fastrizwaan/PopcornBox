@@ -3460,6 +3460,12 @@ class DiscoverFeedMixin:
             GLib.timeout_add(100, _when_ready)
 
     def _attach_home_hero(self, target_box, hero):
+        # Start at the height it was fitted to last time, so the first layout
+        # (when the window size becomes known) has nothing to change.
+        from . import database
+        last = int(database.get_setting("home_hero_height", 0) or 0)
+        if self.HOME_HERO_MIN <= last <= self.HOME_HERO_MAX:
+            hero.set_hero_height(last)
         target_box.prepend(hero)
         target_box._home_hero = hero
         # The banner starts right under the header bar, without the feed's top gap.
@@ -3508,21 +3514,31 @@ class DiscoverFeedMixin:
             return False
         from . import database
         page = int(scrolled.get_vadjustment().get_page_size())
+        if page <= 0:
+            return False
         last_below = int(database.get_setting("home_hero_below_height", 0) or 0)
         target = home_hero_target_height(
             box, hero, page, self.HOME_HERO_MIN, self.HOME_HERO_MAX, self.HOME_HERO_BOTTOM_PAD)
         if target:
-            # Remember the row under the banner: next launch the banner goes
-            # up before any row and is sized with it, so it does not jump.
+            # Remember the row under the banner and the height that fits: next
+            # launch the banner goes up before any row, already at this size.
             below = page - target - self.HOME_HERO_BOTTOM_PAD - (
                 hero.get_margin_top() + hero.get_margin_bottom() + box.get_margin_top())
             if self.HOME_HERO_MIN < target < self.HOME_HERO_MAX and below > 0 and below != last_below:
                 database.set_setting("home_hero_below_height", int(below))
-        else:
+            if target != database.get_setting("home_hero_height", 0):
+                database.set_setting("home_hero_height", int(target))
+        if getattr(hero, "_fitted_page", None) == page:
+            # Fitted for this window size already: rows, Continue Watching or
+            # their pictures arriving must not resize the banner under the
+            # user. Only a window resize (another page size) refits it.
+            return False
+        if not target:
             target = home_hero_target_height(
                 box, hero, page, self.HOME_HERO_MIN, self.HOME_HERO_MAX, self.HOME_HERO_BOTTOM_PAD,
                 fallback_below=last_below)
         if target:
+            hero._fitted_page = page
             hero.set_hero_height(target)
         return False
 
