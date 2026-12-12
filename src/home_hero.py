@@ -18,7 +18,7 @@ import gi
 
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
-from gi.repository import Adw, GLib, Gtk, Pango
+from gi.repository import Adw, GLib, Graphene, Gtk, Pango
 
 from . import app_prefs
 from .movie_widget import _landscape_image_url, format_card_rating, load_image_into_picture
@@ -305,6 +305,36 @@ class HeroFacts(Gtk.Box):
             self.append(row)
 
 
+class TopCoverPicture(Gtk.Picture):
+    """A picture that covers its area like ContentFit.COVER, but keeps the
+    image's top edge instead of its centre.
+
+    The banner is much wider than a backdrop is tall, so a centred cover cut
+    the top of the picture, where faces and titles usually are (the details
+    page, nearly as tall as the image, hardly crops). Trimming from the bottom
+    only loses what the banner's fade and text cover anyway."""
+
+    __gtype_name__ = "PopcornBoxTopCoverPicture"
+
+    def do_snapshot(self, snapshot):
+        paintable = self.get_paintable()
+        w, h = self.get_width(), self.get_height()
+        if paintable is None or w <= 0 or h <= 0:
+            return
+        iw, ih = paintable.get_intrinsic_width(), paintable.get_intrinsic_height()
+        if iw <= 0 or ih <= 0:
+            Gtk.Picture.do_snapshot(self, snapshot)
+            return
+        scale = max(w / iw, h / ih)
+        dw, dh = iw * scale, ih * scale
+        snapshot.push_clip(Graphene.Rect().init(0, 0, w, h))
+        snapshot.save()
+        snapshot.translate(Graphene.Point().init((w - dw) / 2, 0))
+        paintable.snapshot(snapshot, dw, dh)
+        snapshot.restore()
+        snapshot.pop()
+
+
 class HomeHero(Gtk.Overlay):
     """Rotating featured-title banner. ``on_open(item, auto_play=False)``
     opens a title's details page (and starts playback with ``auto_play``)."""
@@ -434,7 +464,7 @@ class HomeHero(Gtk.Overlay):
     def _build_slide(self, item):
         slide = Gtk.Overlay()
 
-        backdrop = Gtk.Picture()
+        backdrop = TopCoverPicture()
         backdrop.set_can_shrink(True)
         backdrop.set_content_fit(Gtk.ContentFit.COVER)
         backdrop.set_hexpand(True)
