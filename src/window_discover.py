@@ -34,6 +34,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import GLib, Gtk
 from . import app_prefs
+from . import window_discover_filters
 from .window_common import (
     DISCOVER_ROW_CARD_LIMIT,
     DISCOVER_ROW_FILL_PAGES,
@@ -486,7 +487,10 @@ class DiscoverFeedMixin:
                 if is_home and cat_media_kind in HOME_EXCLUDED_MEDIA_TYPES:
                     continue
 
-                if cur_genre and cat_media_kind in ("tv", "channel", "live", "music", "radio", "podcast"):
+                # Channel catalogs answer only the categories they declare
+                # (Clown IPTV's countries), never a TMDb genre.
+                if cur_genre and cat_media_kind in ("tv", "channel", "live", "music", "radio", "podcast") \
+                        and cur_genre not in window_discover_filters.declared_genre_options([cat]):
                     continue
 
                 if cur_genre and not filter_addon_url and not api.catalog_supports_filter(cat, cur_genre):
