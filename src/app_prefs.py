@@ -104,6 +104,9 @@ _p("resume_min_position_seconds", "int", 10, "playback",
    _("Resume Threshold"),
    _("Only offer to resume when more than this many seconds were watched"),
    minimum=0, maximum=600, step=5)
+_p("player_content_advisory", "bool", True, "playback",
+   _("Content Advisory"),
+   _("When a title starts, briefly show its nudity, violence, profanity, drug and frightening-scene levels from the IMDb Parents Guide"))
 
 # --- Subtitles ---------------------------------------------------------------
 _p("subtitles_enabled", "bool", True, "subtitles",

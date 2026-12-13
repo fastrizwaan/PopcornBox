@@ -26,7 +26,7 @@ from .utils import logger
 
 # Blueprint group id -> registry keys shown in it, in display order.
 GROUP_KEYS = {
-    "playback_group": ["resume_min_position_seconds"],
+    "playback_group": ["resume_min_position_seconds", "player_content_advisory"],
     "streams_ranking_group": [
         "streams_disable_torrents",
         "stream_prefer_direct",

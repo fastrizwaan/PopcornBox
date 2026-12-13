@@ -44,6 +44,7 @@ popcornbox_sources = [
   '__init__.py',
   'api.py',
   'catalog_capabilities.py',
+  'content_advisory.py',
   'content_filters.py',
   'media_languages.py',
   'metadata_utils.py',
