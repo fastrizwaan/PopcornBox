@@ -84,7 +84,6 @@ S                nonrepeatable screenshot video #{_("Take Screenshot Without Sub
 i                nonrepeatable script-binding stats/display-stats #{_("Statistics")}
 I                nonrepeatable script-binding stats/display-stats-toggle #{_("Statistics Overlay")}
 ctrl+l           nonrepeatable ab-loop #{_("Set/Clear A-B Loop Points")}
-L                nonrepeatable cycle-values loop-file "inf" "no"; show-text "{_("Loop")}: ${{loop-file}}" #{_("Loop File")}
 1                add contrast -1; show-text "{_("Contrast")}: ${{contrast}}" #{_("Decrease Contrast")}
 2                add contrast 1; show-text "{_("Contrast")}: ${{contrast}}" #{_("Increase Contrast")}
 3                add brightness -1; show-text "{_("Brightness")}: ${{brightness}}" #{_("Decrease Brightness")}
