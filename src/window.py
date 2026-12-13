@@ -333,7 +333,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
     options_menu_btn: OptionsMenuButton = Gtk.Template.Child()
     shuffle_toggle_btn: Gtk.ToggleButton = Gtk.Template.Child()
     loop_playlist_btn: Gtk.ToggleButton = Gtk.Template.Child()
-    loop_file_btn: Gtk.ToggleButton = Gtk.Template.Child()
+    playlist_btn: Gtk.Button = Gtk.Template.Child()
     fullscreen_btn: Gtk.Button = Gtk.Template.Child()
     time_elapsed_label: Gtk.Label = Gtk.Template.Child()
     progress_box: Gtk.Box = Gtk.Template.Child()
@@ -1236,11 +1236,11 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
     @Gtk.Template.Callback()
     def _on_previous_clicked(self, *args):
-        self._navigate_playlist(-1)
+        self._navigate_media(-1)
 
     @Gtk.Template.Callback()
     def _on_next_clicked(self, *args):
-        self._navigate_playlist(+1)
+        self._navigate_media(+1)
 
     @Gtk.Template.Callback()
     def _sync_chapter_menu_selected(self, *args):
@@ -1269,10 +1269,6 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
     @Gtk.Template.Callback()
     def _on_loop_playlist_toggled(self, button):
         self._set_loop_state("playlist", button.props.active)
-
-    @Gtk.Template.Callback()
-    def _on_loop_file_toggled(self, button):
-        self._set_loop_state("file", button.props.active)
 
     def do_close_request(self) -> bool:
         if getattr(self, "_close_cleanup_done", False):
@@ -1515,6 +1511,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                     self._mpv_file_loaded = True
                     self._hls_loading_target = None
                     self._next_episode_transition_in_progress = False
+                    self._update_playlist_nav_sensitivity()
                     if getattr(self, "is_loading_stream", False) and getattr(self, "stream_queue", None):
                         # The file opened, but a slow host can take a minute
                         # to deliver the first frame (more at a resume
@@ -1742,7 +1739,6 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         @self.mpv.property_observer("loop-file")
         def on_loop_file_change(_name, value):
             def update():
-                self.loop_file_btn.set_active(value == "inf")
                 self.app_mpris._update_loop()
 
             idle_add_once(update)

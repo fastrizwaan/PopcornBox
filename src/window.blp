@@ -1561,6 +1561,8 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                 justify-last-line: true;
 
                 Button previous_btn {
+                  visible: false;
+
                   styles [
                     "circular",
                     "flat",
@@ -1584,6 +1586,8 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                 }
 
                 Button next_btn {
+                  visible: false;
+
                   styles [
                     "circular",
                     "flat",
@@ -1722,20 +1726,7 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                   toggled => $_on_loop_playlist_toggled();
                 }
 
-                ToggleButton loop_file_btn {
-                  styles [
-                    "circular",
-                    "flat",
-                  ]
-
-                  icon-name: "popcornbox-repeat-file-symbolic";
-                  tooltip-text: _("Loop File");
-                  valign: end;
-                  halign: center;
-                  toggled => $_on_loop_file_toggled();
-                }
-
-                Button {
+                Button playlist_btn {
                   styles [
                     "circular",
                     "flat",

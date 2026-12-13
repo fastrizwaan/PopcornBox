@@ -72,6 +72,7 @@ popcornbox_sources = [
   'person_page.py',
   'player.py',
   'playlist.py',
+  'streams_dialog.py',
   'plugins.py',
   'custom_plugins.py',
   'custom_plugins_runner.py',

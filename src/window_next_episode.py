@@ -101,12 +101,14 @@ class NextEpisodeMixin:
         except Exception:
             return False
 
-    def _get_next_episode_target(self):
-        """Resolve the next episode of the item currently being watched.
+    def _get_next_episode_target(self, direction=1):
+        """Resolve the next (direction=1) or previous (direction=-1) episode
+        of the item currently being watched.
 
         Returns a (season, episode, title) tuple, or None when the current item
-        is a trailer/channel or the series has no later episode. Single source of
-        truth for the Next Episode prompt and for pre-fetching its streams.
+        is a trailer/channel or the series has no episode that way. Single
+        source of truth for the Next Episode prompt, the player's previous/next
+        buttons and for pre-fetching streams.
         """
         if self._is_playing_trailer():
             return None
@@ -133,50 +135,61 @@ class NextEpisodeMixin:
         if current_episode is None:
             return None
 
+        step = -1 if direction < 0 else 1
         videos = self._get_videos_for_current_page(valid_page)
         target_season = current_season
-        target_episode = current_episode + 1
+        target_episode = current_episode + step
         next_title = None
 
         if videos:
             eps_in_season = [v for v in videos if v.get("season", 1) == current_season]
-            if any(e.get("episode") == target_episode for e in eps_in_season):
-                pass
-            else:
-                target_season = current_season + 1
-                eps_in_next_season = [v for v in videos if v.get("season", 1) == target_season]
-                if not eps_in_next_season:
+            if not any(e.get("episode") == target_episode for e in eps_in_season):
+                target_season = current_season + step
+                eps_in_other = [v for v in videos if v.get("season", 1) == target_season]
+                # Season 0 holds specials: previous never steps into it.
+                if not eps_in_other or (step < 0 and target_season < 1):
                     return None
-                target_episode = min((e.get("episode", 1) for e in eps_in_next_season), default=1)
+                ep_nums = [e.get("episode", 1) for e in eps_in_other]
+                target_episode = min(ep_nums) if step > 0 else max(ep_nums)
 
             next_v = next(
                 (v for v in videos if v.get("season", 1) == target_season and v.get("episode") == target_episode),
                 None,
             )
             next_title = (next_v.get("title") or next_v.get("name")) if next_v else None
-        else:
-            target_season = current_season
-            target_episode = current_episode + 1
-            next_title = None
+        elif target_episode < 1:
+            return None
 
         return target_season, target_episode, next_title
 
-    def _has_next_episode(self):
+    def _channel_adjacent_index(self, valid_page, direction=1):
+        """Index of the channel video before/after the selected one, or None."""
+        eps = getattr(valid_page, 'current_episodes', []) or self._get_videos_for_current_page(valid_page)
+        if not eps or len(eps) <= 1:
+            return None, eps
+        sel_v = getattr(valid_page, 'selected_video', None)
+        curr_idx = -1
+        if sel_v:
+            curr_idx = next((i for i, v in enumerate(eps) if v.get("id") == sel_v.get("id")), -1)
+        if curr_idx < 0:
+            curr_ep = getattr(valid_page, 'selected_episode', None)
+            if curr_ep is not None:
+                curr_idx = next((i for i, v in enumerate(eps) if v.get("episode") == curr_ep), -1)
+        if curr_idx < 0:
+            # Nothing selected yet: only "next" (the first video) makes sense.
+            return (0 if direction > 0 else None), eps
+        target = curr_idx + (1 if direction > 0 else -1)
+        return (target if 0 <= target < len(eps) else None), eps
+
+    def _has_next_episode(self, direction=1):
         if self._is_playing_trailer():
             return False
         page = self.details_box.get_first_child() if hasattr(self, 'details_box') else None
         valid_page = page if (page and (self._is_page_for_current_item(page) or not getattr(self, "_current_playing_item", None))) else None
         if valid_page and getattr(valid_page, 'is_channel', False):
-            eps = getattr(valid_page, 'current_episodes', []) or self._get_videos_for_current_page(valid_page)
-            if not eps or len(eps) <= 1:
-                return False
-            sel_v = getattr(valid_page, 'selected_video', None)
-            if sel_v:
-                sel_id = sel_v.get("id")
-                curr_idx = next((i for i, v in enumerate(eps) if v.get("id") == sel_id), -1)
-                return (0 <= curr_idx < len(eps) - 1)
-            return True
-        return self._get_next_episode_target() is not None
+            idx, _eps = self._channel_adjacent_index(valid_page, direction)
+            return idx is not None
+        return self._get_next_episode_target(direction) is not None
 
     # --- Skip Intro / Recap / Outro ---------------------------------------
 
@@ -420,41 +433,31 @@ class NextEpisodeMixin:
             if hasattr(self, "_update_continue_watching_section"):
                 self._update_continue_watching_section()
 
-    def _try_play_next_episode(self, force=False):
+    def _try_play_next_episode(self, force=False, direction=1):
+        """Play the next (direction=1) or previous (direction=-1) episode."""
         if self._is_playing_trailer():
             return False
         if not force and not self._is_auto_play_next_enabled():
             return False
         self.next_ep_auto_triggered = False
+        playing_word = _("Playing next") if direction > 0 else _("Playing previous")
         page = self.details_box.get_first_child() if hasattr(self, 'details_box') else None
         valid_page = page if (page and (self._is_page_for_current_item(page) or not getattr(self, "_current_playing_item", None))) else None
         if valid_page and getattr(valid_page, 'is_channel', False):
-            eps = getattr(valid_page, 'current_episodes', []) or self._get_videos_for_current_page(valid_page)
-            if not eps or len(eps) <= 1:
+            next_idx, eps = self._channel_adjacent_index(valid_page, direction)
+            if next_idx is None:
                 return False
-            sel_v = getattr(valid_page, 'selected_video', None)
-            curr_idx = -1
-            if sel_v:
-                curr_idx = next((i for i, v in enumerate(eps) if v.get("id") == sel_v.get("id")), -1)
-            if curr_idx < 0:
-                curr_ep = getattr(valid_page, 'selected_episode', None)
-                if curr_ep is not None:
-                    curr_idx = next((i for i, v in enumerate(eps) if v.get("episode") == curr_ep), -1)
-            next_idx = curr_idx + 1
-            if 0 <= next_idx < len(eps):
-                next_v = eps[next_idx]
-                target_season = next_v.get("season", 1) or 1
-                target_episode = next_v.get("episode", next_idx + 1)
-            else:
-                return False
+            next_v = eps[next_idx]
+            target_season = next_v.get("season", 1) or 1
+            target_episode = next_v.get("episode", next_idx + 1)
             next_title = next_v.get("title") or next_v.get("name") or f"Video {target_episode}"
-            msg = f"Playing next: {next_title}"
+            msg = f"{playing_word}: {next_title}"
             load_msg = f"Loading {next_title}..."
             videos = eps
             current_season = target_season
             media_type = "channel"
         else:
-            target = self._get_next_episode_target()
+            target = self._get_next_episode_target(direction)
             if not target:
                 return False
             target_season, target_episode, next_title = target
@@ -471,10 +474,10 @@ class NextEpisodeMixin:
                 next_title = next_v.get("title") or next_v.get("name")
 
             if media_type in ["series", "anime", "tv"]:
-                msg = f"Playing next: Season {target_season} Episode {target_episode}"
+                msg = f"{playing_word}: Season {target_season} Episode {target_episode}"
                 load_msg = f"Loading Season {target_season} Episode {target_episode}..."
             else:
-                msg = f"Playing next: {next_title or f'Part {target_episode}'}"
+                msg = f"{playing_word}: {next_title or f'Part {target_episode}'}"
                 load_msg = f"Loading {next_title or f'Part {target_episode}'}..."
 
         self._show_toast(msg)

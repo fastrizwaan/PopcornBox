@@ -269,7 +269,6 @@ class PlayerInputMixin:
             self.mpv.loop_playlist = "inf" if active else "no"
             if active:
                 self.mpv.loop_file = "no"
-                self.loop_file_btn.set_active(False)
             self._update_playlist_nav_sensitivity()
 
         elif loop == "file":
@@ -286,8 +285,13 @@ class PlayerInputMixin:
 
             has_multiple: bool = count > 1
 
-            self.can_go_prev = loop_list_enabled or (has_multiple and pos > 0)
-            self.can_go_next = loop_list_enabled or (has_multiple and pos < count - 1)
+            # Past the ends of mpv's playlist, previous/next step through the
+            # series' episodes or the collection's movies.
+            media_prev: bool = self._has_media_neighbor(-1)
+            media_next: bool = self._has_media_neighbor(+1)
+
+            self.can_go_prev = (has_multiple and (loop_list_enabled or pos > 0)) or media_prev
+            self.can_go_next = (has_multiple and (loop_list_enabled or pos < count - 1)) or media_next
 
             self.app_mpris._update_can_prev_next(self.can_go_prev, self.can_go_next)
 
@@ -297,8 +301,16 @@ class PlayerInputMixin:
             self.actions["previous"].props.enabled = self.can_go_prev
             self.actions["next"].props.enabled = self.can_go_next
 
+            # A single title has nothing to step to: hide the buttons.
+            show_nav: bool = has_multiple or media_prev or media_next
+            self.previous_btn.props.visible = show_nav
+            self.next_btn.props.visible = show_nav
+
             self.shuffle_toggle_btn.props.visible = has_multiple
             self.loop_playlist_btn.props.visible = has_multiple
+
+            streams = self._playing_from_streams()
+            self.playlist_btn.props.tooltip_text = _("Streams") if streams else _("Playlist")
         except mpv.ShutdownError:
             pass
 
