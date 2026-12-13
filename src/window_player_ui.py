@@ -119,6 +119,7 @@ class PlayerUiMixin:
                 or bool(getattr(getattr(self, "audio_tracks_menu_btn", None), "props", None) and self.audio_tracks_menu_btn.props.active)
                 or bool(getattr(getattr(self, "video_tracks_menu_btn", None), "props", None) and self.video_tracks_menu_btn.props.active)
                 or bool(getattr(getattr(self, "chapters_menu_btn", None), "props", None) and self.chapters_menu_btn.props.active)
+                or getattr(self, "_streams_popover", None) is not None
                 or getattr(self, "is_loading_stream", False)
             )
             if not active_or_hover:
@@ -548,7 +549,13 @@ class PlayerUiMixin:
                 and str(getattr(page, "selected_episode", None)) == str(cur.get("episode"))
             )
             if same_episode:
-                streams = merge_streams(streams, getattr(page, "torrents", None) or [])
+                extra = list(getattr(page, "torrents", None) or [])
+                if extra and hasattr(page, "_streams_for_current_item"):
+                    try:
+                        extra = page._streams_for_current_item(extra)
+                    except Exception:
+                        pass
+                streams = merge_streams(streams, extra)
         torrents_off = api.torrents_disabled()
         return [
             s for s in streams
@@ -558,7 +565,8 @@ class PlayerUiMixin:
         ]
 
     def _open_streams_dialog(self):
-        from .streams_dialog import StreamsDialog, same_stream
+        """The Streams popover above the playlist button, like Options."""
+        from .streams_dialog import StreamsPopover, same_stream
 
         streams = self._streams_for_current_item()
         if not streams:
@@ -572,12 +580,23 @@ class PlayerUiMixin:
             -1,
         )
 
-        def on_pick(index):
-            if index == current_index:
-                return
-            self._switch_to_stream(streams, index)
+        old = getattr(self, "_streams_popover", None)
+        if old is not None:
+            old.popdown()
 
-        StreamsDialog(streams, current_index, on_pick).present(self)
+        popover = StreamsPopover(streams, current_index, lambda i: self._switch_to_stream(streams, i))
+        popover.set_parent(self.playlist_btn)
+        self._streams_popover = popover
+
+        def on_closed(p):
+            if getattr(self, "_streams_popover", None) is p:
+                self._streams_popover = None
+            self._hide_ui_timeout()
+            # Unparent after the close animation's signal handlers ran.
+            GLib.idle_add(lambda: (p.unparent(), False)[1])
+
+        popover.connect("closed", on_closed)
+        popover.popup()
 
     def _switch_to_stream(self, streams, index):
         """Play streams[index] from the current position; the rest of the
