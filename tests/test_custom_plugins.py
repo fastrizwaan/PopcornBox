@@ -504,16 +504,24 @@ sys.exit(99)
         self.assertGreater(len(series_streams), 0)
         self.assertTrue(series_streams[0]["url"].startswith("https://www.youtube.com/watch?v="))
 
+        # The app runs plugins out of process only; the plugin's own matching
+        # helpers are tested on an instance imported here.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("yt_plugin_under_test", p_dir / "youtube_scraper.py")
+        yt_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(yt_module)
+        yt_impl = yt_module.Scraper()
+
         # Test strict title matching: fuzzy results like 'Campus beats' or 'MrBeast' must be rejected for 'betas'
-        self.assertFalse(yt._is_title_match("betas", "Campus Beats Season 1 Episode 1"))
-        self.assertFalse(yt._is_title_match("betas", "Beast Games | Episode 1 (MrBeast)"))
-        self.assertFalse(yt._is_title_match("betas", "Workout Video Day 1 | Zumba Fitness With Unique Beats"))
-        self.assertFalse(yt._is_title_match("betas", "Alpha Betas I FULL MOVIE"))
-        self.assertTrue(yt._is_title_match("betas", "Betas Season 1 Episode 1"))
-        self.assertTrue(yt._is_title_match("betas", "The Betas S01E01"))
+        self.assertFalse(yt_impl._is_title_match("betas", "Campus Beats Season 1 Episode 1"))
+        self.assertFalse(yt_impl._is_title_match("betas", "Beast Games | Episode 1 (MrBeast)"))
+        self.assertFalse(yt_impl._is_title_match("betas", "Workout Video Day 1 | Zumba Fitness With Unique Beats"))
+        self.assertFalse(yt_impl._is_title_match("betas", "Alpha Betas I FULL MOVIE"))
+        self.assertTrue(yt_impl._is_title_match("betas", "Betas Season 1 Episode 1"))
+        self.assertTrue(yt_impl._is_title_match("betas", "The Betas S01E01"))
 
         # Verify series stream extraction for 'betas' never returns 'Campus beats' or 'MrBeast'
-        betas_streams = yt.get_streams(title="betas", media_type="series", season=1, episode=1)
+        betas_streams = yt_impl.get_streams(title="betas", media_type="series", season=1, episode=1)
         for s in betas_streams:
             s_title = s.get("title", "").lower()
             self.assertNotIn("campus beats", s_title)
@@ -530,8 +538,8 @@ sys.exit(99)
             {"id": "rev6", "title": "Betas S01E01 Reaction & Discussion", "duration": 4500, "badges": []},
             {"id": "valid1", "title": "Betas Season 1 Episode 1 Full Episode", "duration": 1800, "badges": ["HD"]},
         ]
-        with unittest.mock.patch.object(yt, "_query_videos", return_value=mock_series_videos):
-            filtered_series = yt.get_streams(title="Betas", media_type="series", season=1, episode=1)
+        with unittest.mock.patch.object(yt_impl, "_query_videos", return_value=mock_series_videos):
+            filtered_series = yt_impl.get_streams(title="Betas", media_type="series", season=1, episode=1)
             self.assertEqual(len(filtered_series), 1)
             self.assertEqual(filtered_series[0]["url"], "https://www.youtube.com/watch?v=valid1")
 
@@ -542,8 +550,8 @@ sys.exit(99)
             {"id": "mrev4", "title": "Betas 2013 Movie Reviewer Discussion & Talk", "duration": 4500, "badges": []},
             {"id": "mvalid", "title": "Betas 2013 Full Movie", "duration": 5400, "badges": ["HD"]},
         ]
-        with unittest.mock.patch.object(yt, "_query_videos", return_value=mock_movie_videos):
-            filtered_movie = yt.get_streams(title="Betas", media_type="movie", year="2013")
+        with unittest.mock.patch.object(yt_impl, "_query_videos", return_value=mock_movie_videos):
+            filtered_movie = yt_impl.get_streams(title="Betas", media_type="movie", year="2013")
             self.assertEqual(len(filtered_movie), 1)
             self.assertEqual(filtered_movie[0]["url"], "https://www.youtube.com/watch?v=mvalid")
 
@@ -551,8 +559,8 @@ sys.exit(99)
         mock_legit_review_movie = [
             {"id": "rev_legit", "title": "The Review 2020 Full Movie", "duration": 5400, "badges": ["HD"]},
         ]
-        with unittest.mock.patch.object(yt, "_query_videos", return_value=mock_legit_review_movie):
-            legit_movie = yt.get_streams(title="The Review", media_type="movie", year="2020")
+        with unittest.mock.patch.object(yt_impl, "_query_videos", return_value=mock_legit_review_movie):
+            legit_movie = yt_impl.get_streams(title="The Review", media_type="movie", year="2020")
             self.assertEqual(len(legit_movie), 1)
             self.assertEqual(legit_movie[0]["url"], "https://www.youtube.com/watch?v=rev_legit")
 

@@ -15,7 +15,6 @@ import shutil
 import subprocess
 import threading
 import urllib.parse
-import importlib.util
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
 
@@ -55,6 +54,174 @@ def get_runner_path() -> str:
 
     return candidate
 
+
+# --- Sandboxed execution -------------------------------------------------
+#
+# Inside the Flatpak every plugin call runs under `flatpak-spawn --sandbox`:
+# a fresh sandbox from the app's own runtime with network access but no view
+# of the user's files, not even the app's data. It needs no extra Flatpak
+# permission (it goes through the org.freedesktop.portal.Flatpak portal every
+# app may use) and never touches the host. The plugin's source is sent on
+# stdin, so no folder has to be shared with the sandbox.
+#
+# Outside the Flatpak (running from a source checkout) there is no such
+# sandbox and the runner is a plain child process, as before.
+
+_SANDBOX_LOCK = threading.Lock()
+_SANDBOX_AVAILABLE = None  # None: not probed yet
+
+
+def _in_flatpak() -> bool:
+    return os.path.exists("/.flatpak-info")
+
+
+def is_sandbox_available() -> bool:
+    """Whether plugin calls run in a flatpak-spawn --sandbox (probed once)."""
+    global _SANDBOX_AVAILABLE
+    if os.environ.get("POPCORNBOX_PLUGIN_SANDBOX", "").strip() == "0":
+        return False
+    with _SANDBOX_LOCK:
+        if _SANDBOX_AVAILABLE is None:
+            ok = False
+            spawn = shutil.which("flatpak-spawn")
+            if _in_flatpak() and spawn:
+                try:
+                    probe = subprocess.run(
+                        [spawn, "--sandbox", "--directory=/", sys.executable or "python3", "-c", "pass"],
+                        capture_output=True, timeout=15.0,
+                    )
+                    ok = probe.returncode == 0
+                    if not ok:
+                        logger.warning(f"Plugin sandbox unavailable: {probe.stderr.decode(errors='replace')[:200]}")
+                except Exception as e:
+                    logger.warning(f"Plugin sandbox unavailable: {e}")
+            elif _in_flatpak():
+                logger.warning("Plugin sandbox unavailable: flatpak-spawn not found")
+            _SANDBOX_AVAILABLE = ok
+            if ok:
+                logger.info("Custom plugins run in a flatpak-spawn sandbox (network only, no file access)")
+        return _SANDBOX_AVAILABLE
+
+
+def runner_command() -> list:
+    """The command that starts one plugin runner."""
+    python = sys.executable or "python3"
+    runner = get_runner_path()
+    if is_sandbox_available():
+        return [
+            shutil.which("flatpak-spawn") or "flatpak-spawn", "--sandbox", "--directory=/",
+            "--env=PYTHONDONTWRITEBYTECODE=1",
+            python, "-s", runner,
+        ]
+    return [python, "-s", runner]
+
+
+class PluginCallError(Exception):
+    """A plugin call that failed: crash, timeout, error reply or bad output."""
+
+
+def _plugin_source(file_path: str) -> str:
+    return Path(file_path).read_text(encoding="utf-8")
+
+
+def run_plugin_action(file_path: str, action: str, class_name: str = None,
+                      kwargs: dict = None, timeout: float = 25.0, label: str = ""):
+    """Run one plugin action in a (sandboxed) runner and return its JSON reply.
+
+    Raises PluginCallError on any failure. The runner also stops itself at the
+    deadline, since a sandboxed process cannot always be killed from here."""
+    label = label or os.path.basename(str(file_path))
+    try:
+        code = _plugin_source(file_path)
+    except (OSError, UnicodeDecodeError) as e:
+        raise PluginCallError(f"cannot read {label}: {e}")
+    payload = {
+        "action": action,
+        "code": code,
+        "filename": os.path.basename(str(file_path)),
+        "class_name": class_name,
+        "kwargs": kwargs or {},
+        "deadline": max(1.0, float(timeout)),
+    }
+    proc = None
+    try:
+        proc = subprocess.Popen(
+            runner_command(),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        # The runner's own watchdog fires at `timeout`; allow for sandbox startup.
+        stdout, stderr = proc.communicate(json.dumps(payload), timeout=timeout + 2.0)
+    except subprocess.TimeoutExpired:
+        if proc:
+            try:
+                proc.kill()
+                proc.communicate(timeout=1.0)
+            except Exception:
+                pass
+        raise PluginCallError(f"{label} timed out after {timeout}s")
+    except Exception as e:
+        raise PluginCallError(f"{label} could not be started: {e}")
+
+    try:
+        data = json.loads(stdout) if stdout.strip() else None
+    except json.JSONDecodeError:
+        data = None
+    if proc.returncode == 124:
+        raise PluginCallError(f"{label} timed out after {timeout}s")
+    if isinstance(data, dict) and data.get("success") is False and "error" in data:
+        raise PluginCallError(f"{label}: {data['error']}")
+    if proc.returncode != 0:
+        raise PluginCallError(f"{label} exited with code {proc.returncode}: {(stderr or '')[-300:]}")
+    if data is None and stdout.strip():
+        raise PluginCallError(f"{label} returned invalid JSON")
+    return data
+
+
+class PluginHandle:
+    """A custom plugin as seen by the app: its metadata, with methods that run
+    the plugin in a separate (sandboxed) process. Plugin code never runs in
+    the app's own process."""
+
+    def __init__(self, meta: dict, file_path: Path, repo: dict = None):
+        for key, value in meta.items():
+            if key in ("methods", "class_name") or key.startswith("_"):
+                continue
+            try:
+                setattr(self, key, value)
+            except Exception:
+                pass
+        self.id = str(meta.get("id"))
+        self._file_path = str(file_path)
+        self._filename = Path(file_path).name
+        self._class_name = meta.get("class_name")
+        self._methods = set(meta.get("methods") or [])
+        self._repo_url = (repo or {}).get("url")
+        self._repo_name = (repo or {}).get("name")
+        if "get_item_ids" in self._methods:
+            self.get_item_ids = self._get_item_ids
+
+    def _run(self, action, kwargs, timeout):
+        return run_plugin_action(self._file_path, action, self._class_name, kwargs,
+                                 timeout=timeout, label=f"plugin '{getattr(self, 'name', self.id)}'")
+
+    def get_streams(self, imdb_id=None, media_type="movie", timeout=25.0, **kwargs):
+        data = self._run("get_streams", {"imdb_id": imdb_id, "media_type": media_type, **kwargs}, timeout)
+        return data if isinstance(data, list) else []
+
+    def get_catalog_items(self, catalog_id=None, timeout=12.0, **kwargs):
+        data = self._run("get_catalog_items", {"catalog_id": catalog_id, **kwargs}, timeout)
+        return data if isinstance(data, list) else []
+
+    def _get_item_ids(self, item_id, timeout=15.0):
+        return self._run("get_item_ids", {"item_id": item_id}, timeout)
+
+    def __repr__(self):
+        return f"<PluginHandle {self.id} ({self._filename})>"
+
+
 README_CONTENT = """# PopcornBox Custom Plugins Directory
 
 Put standalone Python (.py) plugin files in this folder. PopcornBox discovers
@@ -77,6 +244,17 @@ It downloads once; it does not check the link for updates later.
 Each plugin can be switched on/off in Preferences > Custom Plugins, and its
 Stream and Catalog roles can be toggled separately.
 
+Plugins can also come from a repository: Preferences > Custom Plugins >
+Repositories > "Add repository" takes the URL of a manifest.json (see
+section 6). Repository plugins are kept in repos/<name>/ inside this folder;
+don't edit them there, a repository update replaces them. To change one,
+copy it up into this folder: a plugin here wins over a repository plugin with
+the same id.
+
+In the Flatpak every plugin runs in a sandbox: it can use the network, but it
+sees none of your files, not even this folder. A writable /tmp is the only
+place it can store anything, and that is wiped after each call.
+
 
 ## 1. Rules every plugin must follow
 
@@ -89,6 +267,8 @@ Stream and Catalog roles can be toggled separately.
   timeout (5-15 s). Plugins run in a separate process with a time limit.
 - No side effects at import time other than defining constants/classes
   (no network requests while the file is being imported).
+- Don't read or write files (no caches next to the plugin, no __file__
+  lookups): the sandbox has no access to them. Keep state in memory.
 - Never ask for, store or send user credentials.
 
 
@@ -230,7 +410,45 @@ When in doubt, return NOTHING rather than a guess.
   "Love" with a year), no adult results for normal titles, page 2 works.
 
 
-## 6. AI prompt: create a plugin for a website
+## 6. Publishing a repository
+
+Put the .py files and a manifest.json in one folder on a web server (a
+GitHub repository works: add https://github.com/<user>/<repo>, and its
+main branch's manifest.json is used):
+
+{
+  "type": "popcornbox-python",
+  "name": "My Plugins",
+  "version": "1.2.0",
+  "author": "Your name",
+  "description": "Indian and Pakistani sites",
+  "plugins": [
+    {
+      "id": "custom.sitead",        # the plugin's own Scraper.id
+      "name": "SiteAd",
+      "filename": "sitead.py",      # relative to manifest.json, or a full URL
+      "version": "1.3.0",              # raise it with every change
+      "sha256": "<sha256sum of the file>",   # optional, checked when given
+      "capabilities": ["stream", "catalog"],
+      "media_types": ["movie", "series"],
+      "minAppVersion": "3.3"           # optional
+    }
+  ]
+}
+
+(JSON has no comments: leave the "# ..." notes out.)
+
+PopcornBox checks installed repositories every few hours and lists what
+changed; the user decides when to update. A plugin is offered as an update
+when its "version" or "sha256" changes. A plugin removed from the manifest
+is removed on the next update. If any file fails its sha256 check, or is not
+valid Python, the whole update is refused and the installed plugins are kept.
+
+Update the sha256 values with:
+    sha256sum *.py
+
+
+## 7. AI prompt: create a plugin for a website
 
 Copy everything between the lines into an AI assistant, replacing the
 <...> placeholders. Paste this whole README above it so the AI has the
@@ -343,7 +561,8 @@ def get_custom_plugins_dir() -> Path:
     try:
         plugins_dir.mkdir(parents=True, exist_ok=True)
         readme = plugins_dir / "README.txt"
-        if not readme.exists():
+        # The app owns this file: keep it in step with the current contract.
+        if not readme.exists() or readme.read_text(encoding="utf-8", errors="replace") != README_CONTENT:
             readme.write_text(README_CONTENT, encoding="utf-8")
     except Exception as e:
         logger.error(f"Failed to create custom plugins directory {plugins_dir}: {e}")
@@ -581,10 +800,54 @@ def _get_scrapers_for_caller() -> list:
     return wait_for_custom_scrapers()
 
 
+REPOS_DIRNAME = "repos"
+
+
+def _is_plugin_filename(name: str) -> bool:
+    return name.endswith(".py") and not name.startswith(("_", "."))
+
+
+def plugin_files(plugins_dir: Path = None) -> list:
+    """[(path, repo)] of every plugin file: the user's own files in the plugins
+    folder first (repo None), then each installed repository's files from
+    repos/<slug>/ (repo = {"url", "name"}). A plugin id found twice keeps its
+    first file, so a hand-placed copy overrides a repository's."""
+    plugins_dir = plugins_dir or get_custom_plugins_dir()
+    found = [(p, None) for p in sorted(plugins_dir.glob("*.py")) if _is_plugin_filename(p.name)]
+    try:
+        from . import custom_plugin_repos
+        for repo in custom_plugin_repos.get_repositories():
+            repo_dir = plugins_dir / REPOS_DIRNAME / str(repo.get("slug") or "")
+            if not repo.get("slug") or not repo_dir.is_dir():
+                continue
+            info = {"url": repo.get("url"), "name": repo.get("name")}
+            found.extend((p, info) for p in sorted(repo_dir.glob("*.py")) if _is_plugin_filename(p.name))
+    except Exception as e:
+        logger.warning(f"Could not list repository plugins: {e}")
+    return found
+
+
+def _inspect_plugin_file(filepath: Path, repo: dict = None) -> list:
+    """PluginHandles for the scraper classes in one file, read by the runner."""
+    try:
+        meta = run_plugin_action(str(filepath), "inspect", timeout=10.0, label=filepath.name)
+    except PluginCallError as e:
+        logger.error(f"Plugin probe failed for {filepath.name}: {e}")
+        return []
+    handles = []
+    for entry in meta if isinstance(meta, list) else []:
+        if isinstance(entry, dict) and entry.get("id"):
+            handles.append(PluginHandle(entry, filepath, repo))
+    if not handles:
+        logger.debug(f"No scraper class found in {filepath.name}")
+    return handles
+
+
 def load_all_custom_scrapers(force_reload: bool = False):
     """
-    Scans the custom plugins directory, imports all valid .py scraper files,
-    and updates the internal registry.
+    Scans the custom plugins directory (and installed repositories), reads each
+    plugin's metadata through the runner, and updates the internal registry.
+    Plugin code never runs in this process.
     """
     global _LOADED_SCRAPERS, _LOADED_MODULES, _SCRAPERS_LOADED, _LOADED_BASE_DIR, _LOADED_COUNT
     # Serve a loaded registry without waiting on _LOAD_LOCK, so stream lookups
@@ -606,85 +869,23 @@ def load_all_custom_scrapers(force_reload: bool = False):
             return []
 
         new_scrapers = {}
-        new_modules = {}
-
-        py_files = sorted(plugins_dir.glob("*.py"))
-        for filepath in py_files:
-            filename = filepath.name
-            if filename.startswith("_") or filename.startswith("."):
-                continue
-
-            # Run isolated probe in subprocess first to protect against top-level exits/crashes
-            runner_path = get_runner_path()
-            if runner_path and os.path.exists(runner_path):
-                try:
-                    probe = subprocess.run(
-                        [sys.executable, "-s", runner_path],
-                        input=json.dumps({"action": "inspect", "file_path": str(filepath)}),
-                        capture_output=True,
-                        text=True,
-                        timeout=5.0,
+        files = plugin_files(plugins_dir)
+        # Probes start a sandbox each: run a few at once, keep the file order.
+        with ThreadPoolExecutor(max_workers=max(1, min(6, len(files)))) as pool:
+            probed = list(pool.map(lambda f: (f[0], _inspect_plugin_file(*f)), files))
+        for filepath, handles in probed:
+            for scraper in handles:
+                s_id = scraper.id
+                if s_id in new_scrapers:
+                    kept = new_scrapers[s_id]
+                    logger.warning(
+                        f"Plugin id '{s_id}' in {filepath} is already provided by "
+                        f"{kept._file_path}; keeping that one"
                     )
-                    if probe.returncode != 0:
-                        logger.error(
-                            f"Plugin probe failed for {filename} (exit code {probe.returncode}): {probe.stderr[:200]}"
-                        )
-                        continue
-                except Exception as probe_err:
-                    logger.error(f"Failed to probe custom plugin {filename}: {probe_err}")
                     continue
-
-            module_name = f"popcornbox_custom_plugin_{filepath.stem}"
-            try:
-                spec = importlib.util.spec_from_file_location(module_name, filepath)
-                if not spec or not spec.loader:
-                    logger.warning(f"Could not create module spec for {filename}")
-                    continue
-
-                module = importlib.util.module_from_spec(spec)
-                sys.modules[module_name] = module
-                spec.loader.exec_module(module)
-                new_modules[filename] = module
-
-                # Inspect module for scraper classes
-                found = False
-                for attr_name in dir(module):
-                    attr = getattr(module, attr_name)
-                    if (
-                        inspect.isclass(attr)
-                        and attr is not BaseCustomScraper
-                        and (
-                            issubclass(attr, BaseCustomScraper)
-                            or hasattr(attr, "get_streams")
-                            or getattr(attr, "is_scraper", False)
-                            or attr.__name__ == "Scraper"
-                        )
-                    ):
-                        try:
-                            instance = attr()
-                            s_id = str(getattr(instance, "id", None) or f"custom.{filepath.stem}")
-                            instance.id = s_id
-                            instance._filename = filename
-                            instance._file_path = str(filepath)
-                            instance._class_name = attr_name
-                            if not getattr(instance, "name", None):
-                                instance.name = filepath.stem.replace("_", " ").title()
-                            if not getattr(instance, "media_types", None):
-                                instance.media_types = ["movie", "series"]
-                            if not getattr(instance, "version", None):
-                                instance.version = "1.0.0"
-
-                            new_scrapers[s_id] = instance
-                            found = True
-                            logger.info(f"Loaded custom scraper '{instance.name}' ({s_id}) from {filename}")
-                        except Exception as inst_err:
-                            logger.error(f"Failed to instantiate scraper class {attr_name} in {filename}: {inst_err}")
-
-                if not found:
-                    logger.debug(f"No scraper class found in {filename}")
-
-            except Exception as e:
-                logger.error(f"Error loading custom plugin {filename}: {e}", exc_info=True)
+                new_scrapers[s_id] = scraper
+                logger.info(f"Loaded custom scraper '{scraper.name}' ({s_id}) from {filepath.name}")
+        new_modules = {}
 
         _LOADED_SCRAPERS = new_scrapers
         _LOADED_MODULES = new_modules
@@ -716,6 +917,9 @@ def get_all_custom_scrapers() -> list[dict]:
             "catalog_enabled": is_capability_enabled(s_id, CAPABILITY_CATALOG),
             "filename": getattr(s, "_filename", ""),
             "file_path": getattr(s, "_file_path", ""),
+            # Set for plugins installed from a repository manifest.
+            "repo_url": getattr(s, "_repo_url", None),
+            "repo_name": getattr(s, "_repo_name", None),
         })
     return results
 
@@ -775,65 +979,26 @@ def execute_custom_scraper(
             logger.debug(f"Title info lookup for '{scraper_name}' failed: {e}")
             title_info = {}
 
-    file_path = getattr(scraper, "_file_path", None)
-    class_name = getattr(scraper, "_class_name", None)
-    runner_path = get_runner_path()
-
     raw_streams = None
 
-    # Preferred out-of-process execution for file-backed custom plugins
-    if file_path and os.path.isfile(file_path) and runner_path and os.path.isfile(runner_path):
-        payload = {
-            "action": "get_streams",
-            "file_path": str(file_path),
-            "class_name": class_name,
-            "kwargs": {
-                "imdb_id": imdb_id,
-                "media_type": media_type,
-                "season": season,
-                "episode": episode,
-                "title": title,
-                "year": year,
-                "tmdb_id": tmdb_id,
-                **({"title_info": title_info} if title_info is not None else {}),
-            },
+    # File-backed plugins run in a separate, sandboxed runner process.
+    if isinstance(scraper, PluginHandle):
+        kwargs = {
+            "imdb_id": imdb_id,
+            "media_type": media_type,
+            "season": season,
+            "episode": episode,
+            "title": title,
+            "year": year,
+            "tmdb_id": tmdb_id,
+            **({"title_info": title_info} if title_info is not None else {}),
         }
-        proc = None
         try:
-            proc = subprocess.Popen(
-                [sys.executable, "-s", runner_path],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-            )
-            stdout, stderr = proc.communicate(json.dumps(payload), timeout=timeout)
-            if proc.returncode != 0:
-                logger.warning(
-                    f"Custom scraper '{scraper_name}' process exited with code {proc.returncode}. stderr: {stderr[:300]}"
-                )
-                raw_streams = []
-            else:
-                data = json.loads(stdout)
-                if isinstance(data, dict) and "error" in data:
-                    logger.warning(f"Custom scraper '{scraper_name}' error: {data['error']}")
-                    raw_streams = []
-                elif isinstance(data, list):
-                    raw_streams = data
-                else:
-                    raw_streams = []
-        except subprocess.TimeoutExpired:
-            if proc:
-                try:
-                    proc.kill()
-                    proc.communicate(timeout=1.0)
-                except Exception:
-                    pass
-            logger.warning(f"Custom scraper '{scraper_name}' timed out after {timeout}s (subprocess terminated)")
+            data = scraper._run("get_streams", kwargs, timeout)
+        except PluginCallError as e:
+            logger.warning(f"Custom scraper '{scraper_name}' failed: {e}")
             return []
-        except Exception as e:
-            logger.error(f"Error executing custom scraper '{scraper_name}' in subprocess: {e}")
-            raw_streams = []
+        raw_streams = data if isinstance(data, list) else []
 
     # Fallback to in-process execution (e.g. for dynamic or mock in-memory scraper instances in tests)
     if raw_streams is None:
@@ -1199,13 +1364,16 @@ def delete_plugin_file(filename_or_id: str) -> tuple[bool, str]:
     Returns (success: bool, message: str).
     """
     target_dir = get_custom_plugins_dir()
-    
-    # Try by exact filename
-    target_file = target_dir / filename_or_id
+
+    # Try by exact filename (only the user's own files at the top level)
+    target_file = target_dir / os.path.basename(str(filename_or_id))
     if not target_file.is_file():
         # Try matching by scraper id
         for s in load_all_custom_scrapers():
             if s.id == filename_or_id and getattr(s, "_filename", None):
+                if getattr(s, "_repo_url", None):
+                    return False, (f"'{s.name}' comes from the repository "
+                                   f"'{s._repo_name or s._repo_url}'; remove the repository instead.")
                 target_file = target_dir / s._filename
                 break
 
@@ -1364,15 +1532,9 @@ def _plugin_item_ids(scraper, route_id, timeout: float = 15.0):
     get_item_ids(item_id) -> {"imdb_id", "tmdb_id", "type"}). The plugin
     fetches with its own network code (DNS-over-HTTPS for blocked sites).
     {} when the plugin names none, None on a failure."""
-    file_path = getattr(scraper, "_file_path", None)
-    runner_path = get_runner_path()
     try:
-        if file_path and os.path.isfile(file_path) and runner_path and os.path.isfile(runner_path):
-            payload = {"action": "get_item_ids", "file_path": str(file_path),
-                       "class_name": getattr(scraper, "_class_name", None), "kwargs": {"item_id": route_id}}
-            proc = subprocess.run([sys.executable, "-s", runner_path], input=json.dumps(payload),
-                                  capture_output=True, text=True, timeout=timeout)
-            data = json.loads(proc.stdout or "null") if proc.returncode == 0 else None
+        if isinstance(scraper, PluginHandle):
+            data = scraper._run("get_item_ids", {"item_id": route_id}, timeout)
         else:
             data = scraper.get_item_ids(route_id)
     except Exception as e:
@@ -1516,65 +1678,24 @@ def fetch_catalog_items(
     if is_cancelled and is_cancelled():
         return []
 
-    file_path = getattr(scraper, "_file_path", None)
-    class_name = getattr(scraper, "_class_name", None)
-    runner_path = get_runner_path()
-
     items = None
 
-    if file_path and os.path.isfile(file_path) and runner_path and os.path.isfile(runner_path):
-        payload = {
-            "action": "get_catalog_items",
-            "file_path": str(file_path),
-            "class_name": class_name,
-            "kwargs": {
-                "catalog_id": catalog_id,
-                "genre": genre,
-                "page": page,
-                "query": query,
-                "limit": limit,
-                "year": year,
-                "extra_filters": extra_filters,
-            },
+    if isinstance(scraper, PluginHandle):
+        kwargs = {
+            "catalog_id": catalog_id,
+            "genre": genre,
+            "page": page,
+            "query": query,
+            "limit": limit,
+            "year": year,
+            "extra_filters": extra_filters,
         }
-        proc = None
         try:
-            proc = subprocess.Popen(
-                [sys.executable, "-s", runner_path],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-            )
-            stdout, stderr = proc.communicate(json.dumps(payload), timeout=timeout)
-            if proc.returncode != 0:
-                logger.warning(
-                    f"Custom plugin '{plugin_id}' catalog '{catalog_id}' process exited with code {proc.returncode}: {stderr[:300]}"
-                )
-                items = []
-            else:
-                data = json.loads(stdout)
-                if isinstance(data, dict) and "error" in data:
-                    logger.warning(f"Custom plugin '{plugin_id}' catalog error: {data['error']}")
-                    items = []
-                elif isinstance(data, list):
-                    items = data
-                else:
-                    items = []
-        except subprocess.TimeoutExpired:
-            if proc:
-                try:
-                    proc.kill()
-                    proc.communicate(timeout=1.0)
-                except Exception:
-                    pass
-            logger.warning(
-                f"Custom plugin '{plugin_id}' catalog '{catalog_id}' timed out after {timeout}s (subprocess terminated)"
-            )
+            data = scraper._run("get_catalog_items", kwargs, timeout)
+        except PluginCallError as e:
+            logger.warning(f"Custom plugin '{plugin_id}' catalog '{catalog_id}' failed: {e}")
             return []
-        except Exception as e:
-            logger.error(f"Error fetching catalog from '{plugin_id}' in subprocess: {e}")
-            items = []
+        items = data if isinstance(data, list) else []
 
     if items is None:
         def _call():

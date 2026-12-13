@@ -76,6 +76,7 @@ popcornbox_sources = [
   'plugins.py',
   'custom_plugins.py',
   'custom_plugins_runner.py',
+  'custom_plugin_repos.py',
   'preferences.py',
   'preferences_defaults.py',
   'preferences_page.py',
