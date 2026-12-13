@@ -564,6 +564,42 @@ class PlaybackMixin:
         self.stream_queue_key = None
         self.stream_queue_details_page = None
 
+    def _player_display_title(self, fallback=""):
+        """What the player's header shows for an addon stream: the movie's
+        name, or the show with season, episode and episode name, never the
+        stream's release name."""
+        item = getattr(self, "_current_playing_item", None)
+        if not isinstance(item, dict) or not item or item.get("is_trailer"):
+            return fallback
+        m_type = str(item.get("type") or "")
+        if m_type in ("channel", "channels", "tvchannel"):
+            # A channel's video is named by the queue title (the video's own).
+            return getattr(self, "stream_queue_title", None) or fallback
+        import re
+        name = re.sub(r"\s*\(S\d+E\d+\)\s*$", "", str(item.get("title") or "")).strip()
+        if not name:
+            return fallback
+        season, episode = item.get("season"), item.get("episode")
+        if m_type not in ("series", "anime", "tv") or episode is None:
+            return name
+        try:
+            code = f"S{int(season or 1):02d}E{int(episode):02d}"
+        except (TypeError, ValueError):
+            code = f"S{season}E{episode}"
+        ep_name = ""
+        try:
+            page = self.details_box.get_first_child() if hasattr(self, "details_box") else None
+            for v in self._get_videos_for_current_page(page) or []:
+                if str(v.get("season", 1)) == str(season or 1) and str(v.get("episode")) == str(episode):
+                    ep_name = str(v.get("title") or v.get("name") or "").strip()
+                    break
+        except Exception:
+            ep_name = ""
+        # Placeholder names ("Episode 3") add nothing to the code.
+        if ep_name and not re.fullmatch(r"(?i)episode\s*\d+", ep_name):
+            return f"{name} · {code} · {ep_name}"
+        return f"{name} · {code}"
+
     def _play_stream(self, url, title=None, headers=None, preserve_queue=False, start_time=None, audio_url=None, item_id=None, media_type=None, season=None, episode=None, is_download=False, sub_file=None):
         playback_trace_step(
             "_play_stream",
@@ -808,8 +844,13 @@ class PlaybackMixin:
             GLib.idle_add(self._try_next_stream_in_queue)
             return
         
-        if title:
-            self.mpv["force-media-title"] = title
+        # Queued addon streams show the title's name, not the release name
+        # (title itself still carries it, for subtitle matching).
+        shown_title = title
+        if preserve_queue and getattr(self, "stream_queue", None):
+            shown_title = self._player_display_title(title)
+        if shown_title:
+            self.mpv["force-media-title"] = shown_title
             
         from . import api
         all_headers = {}
@@ -1781,7 +1822,7 @@ class PlaybackMixin:
 
         self.show_player_loading(
             f"Connecting to stream ({self.stream_queue_index + 1}/{len(self.stream_queue)})...",
-            display_title
+            self._player_display_title(title_text)
         )
         self._start_stream_loading_watchdog(request_id)
 
