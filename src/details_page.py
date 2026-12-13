@@ -1316,6 +1316,71 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.build_ui(initial_meta)
         self.load_details_async(force_refresh=not is_complete)
 
+    def _collection_movie_data(self, episode_item, episode_num):
+        """The movie item a collection entry opens as its own details page."""
+        year_val = ""
+        rel = episode_item.get("released") or episode_item.get("release_date")
+        if rel:
+            year_val = str(rel).split("-")[0].strip()
+
+        item_m_id = episode_item.get("id") or episode_item.get("imdb_id")
+        if item_m_id and str(item_m_id).isdigit():
+            item_m_id = f"tmdb:{item_m_id}"
+        item_imdb_id = episode_item.get("imdb_id") or (item_m_id if str(item_m_id).startswith("tt") else None)
+        item_title = episode_item.get("title") or episode_item.get("name") or f"Movie {episode_num}"
+        item_thumb = episode_item.get("thumbnail") or episode_item.get("poster") or episode_item.get("medium_cover_image") or ""
+        item_bg = episode_item.get("background") or episode_item.get("backdrop") or item_thumb
+
+        item_desc = episode_item.get("overview") or episode_item.get("description") or ""
+        rating_val = None
+        if item_desc.startswith("[IMDB:") and "] " in item_desc:
+            try:
+                rating_val = item_desc.split("[IMDB: ")[1].split("⭐")[0].strip()
+            except Exception:
+                pass
+            item_desc = item_desc.split("] ", 1)[1]
+
+        best_id = item_imdb_id if (item_imdb_id and str(item_imdb_id).startswith("tt")) else item_m_id
+        alias_ids = list(episode_item.get("alias_ids") or [])
+        if item_imdb_id and item_imdb_id not in alias_ids:
+            alias_ids.insert(0, item_imdb_id)
+        if item_m_id and item_m_id not in alias_ids:
+            alias_ids.append(item_m_id)
+
+        movie_data = {
+            "id": best_id,
+            "imdb_id": item_imdb_id or best_id,
+            "title": item_title,
+            "name": item_title,
+            "type": "movie",
+            "year": year_val,
+            "medium_cover_image": item_thumb,
+            "poster": item_thumb,
+            "background": item_bg,
+            "description": item_desc,
+            "overview": item_desc,
+        }
+        if rating_val:
+            movie_data["imdbRating"] = rating_val
+            movie_data["rating"] = rating_val
+        elif episode_item.get("imdbRating") or episode_item.get("rating") or episode_item.get("vote_average"):
+            r = str(episode_item.get("imdbRating") or episode_item.get("rating") or episode_item.get("vote_average"))
+            movie_data["imdbRating"] = r
+            movie_data["rating"] = r
+
+        if alias_ids:
+            movie_data["alias_ids"] = alias_ids
+        return movie_data
+
+    def _collection_queue(self):
+        """Every movie of this collection, in order, as the items they open as."""
+        videos = getattr(self, "current_episodes", None) or getattr(self, "videos", None) or []
+        queue = []
+        for i, v in enumerate(videos):
+            if isinstance(v, dict):
+                queue.append(self._collection_movie_data(v, v.get("episode", i + 1)))
+        return queue
+
     @property
     def is_collection(self):
         mtype = getattr(self, "media_type", "")
@@ -1541,59 +1606,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         self.selected_video = episode_item
                         self.selected_episode = episode_num
                         if self.window and hasattr(self.window, "_on_movie_clicked"):
-                            year_val = ""
-                            rel = episode_item.get("released") or episode_item.get("release_date")
-                            if rel:
-                                year_val = str(rel).split("-")[0].strip()
-
-                            item_m_id = episode_item.get("id") or episode_item.get("imdb_id")
-                            if item_m_id and str(item_m_id).isdigit():
-                                item_m_id = f"tmdb:{item_m_id}"
-                            item_imdb_id = episode_item.get("imdb_id") or (item_m_id if str(item_m_id).startswith("tt") else None)
-                            item_title = episode_item.get("title") or episode_item.get("name") or f"Movie {episode_num}"
-                            item_thumb = episode_item.get("thumbnail") or episode_item.get("poster") or episode_item.get("medium_cover_image") or ""
-                            item_bg = episode_item.get("background") or episode_item.get("backdrop") or item_thumb
-
-                            item_desc = episode_item.get("overview") or episode_item.get("description") or ""
-                            rating_val = None
-                            if item_desc.startswith("[IMDB:") and "] " in item_desc:
-                                try:
-                                    rating_val = item_desc.split("[IMDB: ")[1].split("⭐")[0].strip()
-                                except Exception:
-                                    pass
-                                item_desc = item_desc.split("] ", 1)[1]
-
-                            best_id = item_imdb_id if (item_imdb_id and str(item_imdb_id).startswith("tt")) else item_m_id
-                            alias_ids = list(episode_item.get("alias_ids") or [])
-                            if item_imdb_id and item_imdb_id not in alias_ids:
-                                alias_ids.insert(0, item_imdb_id)
-                            if item_m_id and item_m_id not in alias_ids:
-                                alias_ids.append(item_m_id)
-
-                            movie_data = {
-                                "id": best_id,
-                                "imdb_id": item_imdb_id or best_id,
-                                "title": item_title,
-                                "name": item_title,
-                                "type": "movie",
-                                "year": year_val,
-                                "medium_cover_image": item_thumb,
-                                "poster": item_thumb,
-                                "background": item_bg,
-                                "description": item_desc,
-                                "overview": item_desc,
-                            }
-                            if rating_val:
-                                movie_data["imdbRating"] = rating_val
-                                movie_data["rating"] = rating_val
-                            elif episode_item.get("imdbRating") or episode_item.get("rating") or episode_item.get("vote_average"):
-                                r = str(episode_item.get("imdbRating") or episode_item.get("rating") or episode_item.get("vote_average"))
-                                movie_data["imdbRating"] = r
-                                movie_data["rating"] = r
-
-                            if alias_ids:
-                                movie_data["alias_ids"] = alias_ids
-
+                            movie_data = self._collection_movie_data(episode_item, episode_num)
+                            # The player's previous/next buttons step through
+                            # the collection this movie was opened from.
+                            self.window._collection_queue = self._collection_queue()
                             self.window._on_movie_clicked(movie_data)
                         return
 

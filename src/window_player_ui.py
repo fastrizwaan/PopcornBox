@@ -52,6 +52,7 @@ gi.require_version("GObject", "2.0")
 from gi.repository import Adw, Gio, Gdk, GLib, Gtk
 from .window_common import (
     gtk_setts,
+    is_torrent_stream,
 )
 
 
@@ -514,10 +515,163 @@ class PlayerUiMixin:
             _apply_video_menu(new_video_tracks_menu, is_visible)
 
     def _on_open_playlist(self, *args):
+        # Addon streams: the button lists the streams found for the title
+        # instead of mpv's one-entry playlist.
+        if self._playing_from_streams():
+            self._open_streams_dialog()
+            return
         if self.mpv.idle_active:
             return
         playlist = Playlist(self)
         playlist.present(self)
+
+    def _playing_from_streams(self):
+        """True while an addon stream (not a local file or trailer) plays."""
+        if not getattr(self, "stream_queue", None):
+            return False
+        if not getattr(self, "_current_playing_item", None):
+            return False
+        return not self._is_playing_trailer()
+
+    def _streams_for_current_item(self):
+        """The failover queue, then the open details page's other streams
+        for the same title and episode."""
+        from .streams_dialog import merge_streams
+        from . import api
+
+        streams = list(getattr(self, "stream_queue", None) or [])
+        cur = getattr(self, "_current_playing_item", None) or {}
+        page = self.details_box.get_first_child() if hasattr(self, "details_box") else None
+        if page is not None and self._is_page_for_current_item(page):
+            same_episode = (
+                str(getattr(page, "selected_season", None)) == str(cur.get("season"))
+                and str(getattr(page, "selected_episode", None)) == str(cur.get("episode"))
+            )
+            if same_episode:
+                streams = merge_streams(streams, getattr(page, "torrents", None) or [])
+        torrents_off = api.torrents_disabled()
+        return [
+            s for s in streams
+            if isinstance(s, dict)
+            and not s.get("is_external")
+            and not (torrents_off and is_torrent_stream(s))
+        ]
+
+    def _open_streams_dialog(self):
+        from .streams_dialog import StreamsDialog, same_stream
+
+        streams = self._streams_for_current_item()
+        if not streams:
+            self._show_toast(_("No other streams found."))
+            return
+        queue = getattr(self, "stream_queue", None) or []
+        idx = getattr(self, "stream_queue_index", 0) or 0
+        playing = queue[idx] if 0 <= idx < len(queue) else None
+        current_index = next(
+            (i for i, s in enumerate(streams) if playing is not None and same_stream(s, playing)),
+            -1,
+        )
+
+        def on_pick(index):
+            if index == current_index:
+                return
+            self._switch_to_stream(streams, index)
+
+        StreamsDialog(streams, current_index, on_pick).present(self)
+
+    def _switch_to_stream(self, streams, index):
+        """Play streams[index] from the current position; the rest of the
+        list stays the failover queue."""
+        cur = dict(getattr(self, "_current_playing_item", None) or {})
+        try:
+            pos = float(getattr(self.mpv, "time_pos", 0) or 0)
+            pos += float(getattr(self, "_hls_time_offset", 0.0) or 0.0)
+        except Exception:
+            pos = 0.0
+        self._pending_seek_position = pos if pos > 5 else None
+        title = getattr(self, "stream_queue_title", None) or cur.get("stream_title") or cur.get("title") or ""
+        self.show_player_loading(_("Switching stream..."))
+        self.play_stream_with_failover(
+            streams,
+            initial_index=index,
+            title=title,
+            season=cur.get("season"),
+            episode=cur.get("episode"),
+            imdb_id=cur.get("imdb_id") or cur.get("id"),
+            media_type=cur.get("type"),
+            source_idx=getattr(self, "stream_queue_source_idx", None),
+        )
+
+    # --- Previous / Next ----------------------------------------------------
+
+    def _collection_neighbor(self, direction):
+        """The movie before/after the playing one in the collection it was
+        opened from, or None."""
+        queue = getattr(self, "_collection_queue", None) or []
+        cur = getattr(self, "_current_playing_item", None) or {}
+        if len(queue) < 2 or not cur or self._is_playing_trailer():
+            return None
+        cur_ids = {str(a) for a in [cur.get("id"), cur.get("imdb_id"), *(cur.get("alias_ids") or [])] if a}
+        page = self.details_box.get_first_child() if hasattr(self, "details_box") else None
+        if page is not None and self._is_page_for_current_item(page):
+            stub = getattr(page, "movie_stub", {}) or {}
+            cur_ids |= {str(a) for a in [stub.get("id"), stub.get("imdb_id"), *(stub.get("alias_ids") or [])] if a}
+        for i, item in enumerate(queue):
+            ids = {str(a) for a in [item.get("id"), item.get("imdb_id"), *(item.get("alias_ids") or [])] if a}
+            if ids & cur_ids:
+                target = i + (1 if direction > 0 else -1)
+                return queue[target] if 0 <= target < len(queue) else None
+        return None
+
+    def _has_media_neighbor(self, direction):
+        """A previous/next episode or collection movie to play."""
+        if not getattr(self, "_current_playing_item", None):
+            return False
+        try:
+            if self._is_playing_trailer():
+                return False
+            if self._collection_neighbor(direction) is not None:
+                return True
+            return bool(self._has_next_episode(direction))
+        except Exception as e:
+            logger.debug(f"Previous/next lookup failed: {e}")
+            return False
+
+    def _play_collection_neighbor(self, direction):
+        target = self._collection_neighbor(direction)
+        if target is None:
+            return False
+        title = target.get("title") or target.get("name") or _("Movie")
+        word = _("Playing next") if direction > 0 else _("Playing previous")
+        self._show_toast(f"{word}: {title}")
+        self._next_episode_transition_in_progress = True
+        self.show_player_loading(_("Loading {}...").format(title))
+        try:
+            self.mpv.stop()
+        except Exception:
+            pass
+        # The details page under the player becomes the new movie's, which
+        # finds its streams and plays the best one.
+        self._on_movie_clicked(dict(target), push_history=False, auto_play=True)
+        self.main_stack.set_visible_child_name("player")
+        return True
+
+    def _navigate_media(self, direction: int):
+        """Previous/Next: mpv's playlist first, then the series' episodes or
+        the collection's movies."""
+        try:
+            pos = int(self.mpv.playlist_pos or 0)
+            count = int(self.mpv.playlist_count or 0)
+            looping = self.mpv.loop_playlist == "inf"
+        except Exception:
+            pos, count, looping = 0, 0, False
+        if count > 1 and (looping or 0 <= pos + direction < count):
+            self._navigate_playlist(direction)
+            return
+        if self._play_collection_neighbor(direction):
+            return
+        if self._has_media_neighbor(direction):
+            self._try_play_next_episode(force=True, direction=direction)
 
     def _on_open_folder_dialog(self, action, *args):
         add_mode = False if action.props.name == "open-folder" else True
