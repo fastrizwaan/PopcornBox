@@ -40,9 +40,16 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
               StackPage {
                 name: "library_header";
                 child: Adw.HeaderBar library_header {
+                // The title area holds the Discover filters: let it use the
+                // room between the side buttons instead of staying centered.
+                centering-policy: loose;
+
                 [start]
                   Stack category_btn_stack {
                     transition-type: none;
+                    // Each page as wide as its own buttons: the filter button
+                    // follows right after, with no gap from a wider page.
+                    hhomogeneous: false;
                     StackPage {
                       name: "home";
                       child: Box {
@@ -183,25 +190,12 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                       name: "discover";
                       child: Box {
                         styles ["linked"]
+                        // Discover shows only Home and Discover: its filters
+                        // need the header bar's room.
                         Button home_inactive_btn_discover {
                           action-name: "win.switch-to-home";
                           icon-name: "go-home-symbolic";
                           tooltip-text: _("Home");
-                        }
-                        Button movies_inactive_btn_discover {
-                          action-name: "win.switch-to-movies";
-                          icon-name: "popcorn-movies-symbolic";
-                          tooltip-text: _("Movies");
-                        }
-                        Button series_inactive_btn_discover {
-                          action-name: "win.switch-to-series";
-                          icon-name: "popcorn-tv-series-symbolic";
-                          tooltip-text: _("Series");
-                        }
-                        Button anime_inactive_btn_discover {
-                          action-name: "win.switch-to-anime";
-                          icon-name: "popcorn-anime-symbolic";
-                          tooltip-text: _("Anime");
                         }
                         Button discover_active_btn {
                           action-name: "win.toggle-discover";
@@ -228,6 +222,8 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                 Box library_title_box {
                   spacing: 6;
                   halign: center;
+                  // App icon + name while the filters are off (window.py
+                  // swaps it for them: _sync_header_filters).
                   Adw.WindowTitle library_window_title {
                     title: _("PopcornBox");
                   }
@@ -240,6 +236,86 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                       label: _("Catalogs & Filters");
                     };
                     styles ["flat", "discover-filter-toggle-btn"]
+                  }
+
+                  // The Discover filters. window.py moves these widgets into a
+                  // FilterOverflowBox (filter_overflow.py) that puts the ones
+                  // that do not fit into a "More Filters" menu. Shown while the
+                  // filters are on (window_search._sync_header_filters).
+                  Box discover_toolbar {
+                    orientation: horizontal;
+                    spacing: 6;
+                    visible: false;
+
+                    Button discover_reset_btn {
+                      icon-name: "view-refresh-symbolic";
+                      valign: center;
+                      tooltip-text: _("Reset all Discover filters");
+                      styles ["flat", "circular"]
+                    }
+
+                    DropDown type_dropdown {
+                      valign: center;
+                      enable-search: true;
+                      tooltip-text: _("Type");
+                    }
+
+                    DropDown catalog_dropdown {
+                      valign: center;
+                      enable-search: true;
+                      tooltip-text: _("Catalog");
+                    }
+
+                    DropDown section_dropdown {
+                      valign: center;
+                      enable-search: true;
+                      tooltip-text: _("Sort by");
+                    }
+
+                    DropDown genre_dropdown {
+                      valign: center;
+                      enable-search: true;
+                      tooltip-text: _("Genre");
+                    }
+
+                    DropDown year_dropdown {
+                      valign: center;
+                      enable-search: true;
+                      tooltip-text: _("Year");
+                    }
+
+                    DropDown language_dropdown {
+                      valign: center;
+                      enable-search: true;
+                      tooltip-text: _("Language");
+                    }
+
+                    DropDown country_dropdown {
+                      valign: center;
+                      enable-search: true;
+                      tooltip-text: _("Country");
+                    }
+
+                    DropDown network_dropdown {
+                      valign: center;
+                      enable-search: true;
+                      tooltip-text: _("Network");
+                    }
+
+                    ToggleButton unique_check {
+                      icon-name: "view-grid-symbolic";
+                      valign: center;
+                      tooltip-text: _("Unique View (Deduplicate media across multiple provider streams/catalogs)");
+                      styles ["flat", "circular"]
+                    }
+
+                    // window.py puts it inside discover_reset_btn, in place of
+                    // the refresh icon while a discover or unique page loads.
+                    Spinner discover_spinner {
+                      valign: center;
+                      spinning: false;
+                      tooltip-text: _("Loading...");
+                    }
                   }
                 }
 
@@ -261,6 +337,7 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                 }
 
                 [end]
+                // Hidden in Discover, where the filters need the room (window.py).
                 Box header_local_nav_box {
                   spacing: 2;
                   Button { action-name: "win.open-continue-watching"; icon-name: "media-playback-start-symbolic"; tooltip-text: _("Continue Watching"); styles ["flat", "local-nav-btn"] }
@@ -305,101 +382,22 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                 propagate-natural-height: true;
                 styles ["discover-toolbar-scroll"]
 
-                // The dropdown row and the search row share one column, so in
-                // Discover the search row spans the dropdown row. Outside
-                // Discover only the search row shows; the clamp keeps it from
-                // growing too wide (its limits are switched in code).
+                // The search row under the header bar (the Discover dropdowns
+                // live in the header bar itself); the clamp keeps it from
+                // growing too wide.
                 Adw.Clamp discover_search_clamp {
-                  maximum-size: 10000;
-                  tightening-threshold: 10000;
+                  maximum-size: 720;
+                  tightening-threshold: 560;
 
                   Box discover_search_column {
                     orientation: vertical;
                     // No spacing: the gap above the search row is its own
                     // margin-top, so it slides with the row instead of jumping.
                     spacing: 0;
-                    margin-top: 6;
-                    margin-bottom: 6;
                     margin-start: 12;
                     margin-end: 12;
-                    halign: center;
 
-                    Box discover_toolbar {
-                      orientation: horizontal;
-                      spacing: 6;
-
-                      Button discover_reset_btn {
-                        icon-name: "view-refresh-symbolic";
-                        valign: center;
-                        tooltip-text: _("Reset all Discover filters");
-                        styles ["flat", "circular"]
-                      }
-
-                      DropDown type_dropdown {
-                        valign: center;
-                        enable-search: true;
-                        tooltip-text: _("Type");
-                      }
-
-                      DropDown catalog_dropdown {
-                        valign: center;
-                        enable-search: true;
-                        tooltip-text: _("Catalog");
-                      }
-
-                      DropDown section_dropdown {
-                        valign: center;
-                        enable-search: true;
-                        tooltip-text: _("Sort by");
-                      }
-
-                      DropDown genre_dropdown {
-                        valign: center;
-                        enable-search: true;
-                        tooltip-text: _("Genre");
-                      }
-
-                      DropDown year_dropdown {
-                        valign: center;
-                        enable-search: true;
-                        tooltip-text: _("Year");
-                      }
-
-                      DropDown language_dropdown {
-                        valign: center;
-                        enable-search: true;
-                        tooltip-text: _("Language");
-                      }
-
-                      DropDown country_dropdown {
-                        valign: center;
-                        enable-search: true;
-                        tooltip-text: _("Country");
-                      }
-
-                      DropDown network_dropdown {
-                        valign: center;
-                        enable-search: true;
-                        tooltip-text: _("Network");
-                      }
-
-                      ToggleButton unique_check {
-                        icon-name: "view-grid-symbolic";
-                        valign: center;
-                        tooltip-text: _("Unique View (Deduplicate media across multiple provider streams/catalogs)");
-                        styles ["flat", "circular"]
-                      }
-
-                      // Always allocated so the toolbar never reflows; it only
-                      // animates while a discover or unique page is loading.
-                      Spinner discover_spinner {
-                        valign: center;
-                        spinning: false;
-                        tooltip-text: _("Loading...");
-                      }
-                    }
-
-                    // Slides open under the dropdowns when search is on (window_search);
+                    // Slides open under the header bar when search is on (window_search);
                     // reveal-child is the "search row open" state.
                     Revealer advanced_search_revealer {
                       transition-type: slide_down;
@@ -409,11 +407,10 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                       Box advanced_search_box {
                         orientation: horizontal;
                         spacing: 6;
-                        // Spinner width (16) + toolbar spacing (6): in Discover the
-                        // row ends under the last button, not under the spinner.
-                        margin-end: 22;
-                        // The gap under the dropdowns (0 when the row stands alone).
+                        // Its gaps live inside its revealer so they slide with it;
+                        // with the row closed the toolbar strip takes no height.
                         margin-top: 6;
+                        margin-bottom: 6;
 
                         // Global title search across the cache and every addon's
                         // search catalogs, narrowed by the Discover dropdowns.

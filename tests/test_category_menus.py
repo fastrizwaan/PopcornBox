@@ -360,7 +360,6 @@ class TestCategoryMenus(unittest.TestCase):
         anime_buttons = {
             "anime_active_btn": MagicMock(),
             "anime_inactive_btn_home": MagicMock(),
-            "anime_inactive_btn_discover": MagicMock(),
             "anime_inactive_btn_movies": MagicMock(),
             "anime_inactive_btn_series": MagicMock(),
         }

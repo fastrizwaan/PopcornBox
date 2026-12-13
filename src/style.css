@@ -1730,6 +1730,33 @@ button.pt-card-fav-btn.is-seen image {
   background-color: alpha(currentColor, 0.15);
 }
 
+/* Discover filters in the header bar (filter_overflow.py): the dropdowns
+   packed as one segmented pill, like the section switcher's current button.
+   Positional selectors skip hidden dropdowns, so the ends stay round. */
+box.linked.filter-group > dropdown > button {
+  background-color: alpha(currentColor, 0.1);
+  box-shadow: none;
+  border-radius: 0;
+  margin: 0;
+}
+box.linked.filter-group > dropdown:not(:first-child) > button {
+  box-shadow: inset 1px 0 alpha(currentColor, 0.1);
+}
+box.linked.filter-group > dropdown:first-child > button {
+  border-top-left-radius: 9999px;
+  border-bottom-left-radius: 9999px;
+}
+box.linked.filter-group > dropdown:last-child > button {
+  border-top-right-radius: 9999px;
+  border-bottom-right-radius: 9999px;
+}
+box.linked.filter-group > dropdown > button:hover {
+  background-color: alpha(currentColor, 0.15);
+}
+box.linked.filter-group > dropdown > button:checked {
+  background-color: alpha(currentColor, 0.2);
+}
+
 /* Home hero under the header bar (hero_header.py): the floating top bar is
    transparent; its solid state (content scrolled under it) is in
    appearance.build_css. Legibility comes from a fixed-height fade at the top
