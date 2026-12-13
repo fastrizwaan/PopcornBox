@@ -627,6 +627,283 @@ class PluginsMixin:
             self.custom_plugin_listbox.set_filter_func(self._custom_plugin_filter_func)
         # Plugins load in the background at startup; rebuild catalog lists once they are ready.
         custom_plugins.add_load_listener(lambda _scrapers: GLib.idle_add(self._on_custom_plugins_loaded))
+        self._build_custom_plugin_repos_section()
+
+    # --- Custom plugin repositories (manifest.json) ---
+
+    def _build_custom_plugin_repos_section(self):
+        """A REPOSITORIES section above the plugin list: add a repository by its
+        manifest URL, check it for updates, update or remove it."""
+        local_box = self.custom_plugin_listbox.get_parent()
+        container = local_box.get_parent() if local_box is not None else None
+        if container is None or getattr(self, "custom_plugin_repo_listbox", None) is not None:
+            return
+
+        section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        header = Gtk.Box(spacing=8)
+        title = Gtk.Label(label=_("REPOSITORIES"), xalign=0, hexpand=True)
+        title.add_css_class("heading")
+        title.add_css_class("dim-label")
+        header.append(title)
+        check_btn = Gtk.Button(icon_name="view-refresh-symbolic", valign=Gtk.Align.CENTER)
+        check_btn.add_css_class("flat")
+        check_btn.add_css_class("circular")
+        check_btn.set_tooltip_text(_("Check repositories for updates"))
+        check_btn.connect("clicked", self._on_custom_repo_check_all_clicked)
+        header.append(check_btn)
+        section.append(header)
+
+        hint = Gtk.Label(
+            label=_("Install plugins from a repository's manifest.json. PopcornBox checks for new "
+                    "versions and lists them here; nothing is updated until you press Update."),
+            xalign=0, wrap=True,
+        )
+        hint.add_css_class("dim-label")
+        hint.add_css_class("caption")
+        section.append(hint)
+
+        listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        listbox.add_css_class("boxed-list")
+        entry = Adw.EntryRow(title=_("Add repository (manifest.json URL)"), show_apply_button=True)
+        entry.set_input_purpose(Gtk.InputPurpose.URL)
+        entry.connect("apply", self._on_custom_repo_add_apply)
+        listbox.append(entry)
+        section.append(listbox)
+
+        container.insert_child_after(section, local_box.get_prev_sibling())
+        self.custom_plugin_repo_listbox = listbox
+        self.custom_plugin_repo_entry = entry
+        self.custom_plugin_repo_check_btn = check_btn
+        self._custom_repo_rows = []
+        self._refresh_custom_plugin_repos_ui()
+
+    def _refresh_custom_plugin_repos_ui(self):
+        listbox = getattr(self, "custom_plugin_repo_listbox", None)
+        if listbox is None:
+            return
+        from . import custom_plugin_repos
+        for row in getattr(self, "_custom_repo_rows", []):
+            listbox.remove(row)
+        self._custom_repo_rows = []
+
+        for repo in custom_plugin_repos.get_repositories():
+            url = repo["url"]
+            installed = repo.get("installed") or {}
+            updates = repo.get("updates") or []
+            row = Adw.ExpanderRow()
+            row.set_title(GLib.markup_escape_text(repo.get("name") or url))
+            bits = [f"{len(installed)} plugin{'s' if len(installed) != 1 else ''}"]
+            if repo.get("version"):
+                bits.append(f"v{repo['version']}")
+            if repo.get("error"):
+                bits.append(_("check failed: {error}").format(error=repo["error"]))
+            elif updates:
+                bits.append(_("{count} update(s) available").format(count=len(updates)))
+            bits.append(url)
+            row.set_subtitle(GLib.markup_escape_text(" · ".join(bits)))
+            row.set_subtitle_lines(2)
+
+            icon = Gtk.Image.new_from_icon_name("folder-download-symbolic")
+            icon.set_pixel_size(18)
+            icon.add_css_class("accent")
+            row.add_prefix(icon)
+
+            if updates:
+                upd = Gtk.Button(label=_("Update"), valign=Gtk.Align.CENTER)
+                upd.add_css_class("suggested-action")
+                upd.add_css_class("pill")
+                upd.connect("clicked", lambda b, u=url: self._on_custom_repo_update_clicked(u, b))
+                row.add_suffix(upd)
+            chk = Gtk.Button(icon_name="view-refresh-symbolic", valign=Gtk.Align.CENTER)
+            chk.add_css_class("flat")
+            chk.add_css_class("circular")
+            chk.set_tooltip_text(_("Check for updates"))
+            chk.connect("clicked", lambda b, u=url: self._on_custom_repo_check_clicked(u, b))
+            row.add_suffix(chk)
+            rm = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER)
+            rm.add_css_class("flat")
+            rm.add_css_class("circular")
+            rm.set_tooltip_text(_("Remove repository and its plugins"))
+            rm.connect("clicked", lambda b, r=repo: self._on_custom_repo_remove_clicked(r))
+            row.add_suffix(rm)
+
+            kinds = {"new": _("new"), "update": _("update"), "removed": _("removed"), "missing": _("missing file")}
+            for change in updates:
+                arrow = " → ".join(v for v in (change.get("from"), change.get("to")) if v)
+                child = Adw.ActionRow(
+                    title=GLib.markup_escape_text(change.get("name") or change.get("id")),
+                    subtitle=GLib.markup_escape_text(f"{kinds.get(change.get('kind'), change.get('kind'))}"
+                                                     + (f" · {arrow}" if arrow else "")),
+                )
+                row.add_row(child)
+            for pid, info in sorted(installed.items(), key=lambda kv: str(kv[1].get("name") or kv[0]).lower()):
+                child = Adw.ActionRow(
+                    title=GLib.markup_escape_text(info.get("name") or pid),
+                    subtitle=GLib.markup_escape_text(f"v{info.get('version', '')} · {info.get('filename', '')}"),
+                )
+                row.add_row(child)
+
+            listbox.append(row)
+            self._custom_repo_rows.append(row)
+
+    def _after_custom_repo_change(self, ok, msg):
+        self._refresh_custom_plugin_repos_ui()
+        self._populate_custom_plugins()
+        if ok:
+            self._on_stream_sources_changed()
+        self._show_toast(msg)
+        return False
+
+    def _on_custom_repo_add_apply(self, row, *args):
+        url = row.get_text().strip()
+        if not url:
+            self._show_toast(_("Enter the URL of a repository's manifest.json"))
+            return
+        row.set_sensitive(False)
+
+        def worker():
+            from . import custom_plugin_repos
+            try:
+                manifest = custom_plugin_repos.fetch_manifest(url)
+                error = None
+            except Exception as e:
+                manifest, error = None, str(e)
+            GLib.idle_add(lambda: (self._confirm_custom_repo_install(row, manifest, error), False)[1])
+
+        threading.Thread(target=worker, daemon=True, name="CustomRepoManifest").start()
+
+    def _confirm_custom_repo_install(self, row, manifest, error):
+        row.set_sensitive(True)
+        if error:
+            self._show_toast(error)
+            return
+        from . import custom_plugins
+        names = ", ".join(p["name"] for p in manifest["plugins"][:12])
+        if len(manifest["plugins"]) > 12:
+            names += ", …"
+        if custom_plugins.is_sandbox_available():
+            safety = _("Plugins run in a sandbox with network access but no access to your files.")
+        else:
+            safety = _("Plugins are Python scripts that run with your user account's permissions.")
+        body = _("{name}{author}\n{url}\n\n{count} plugin(s): {names}\n\n{safety}\n\n"
+                 "Only add repositories from authors you trust.").format(
+            name=manifest["name"],
+            author=_(" by {author}").format(author=manifest["author"]) if manifest.get("author") else "",
+            url=manifest["url"], count=len(manifest["plugins"]), names=names, safety=safety,
+        )
+        if manifest.get("skipped"):
+            body += "\n\n" + _("Not compatible, skipped: {list}").format(list=", ".join(manifest["skipped"]))
+        dlg = Adw.MessageDialog(heading=_("Add Plugin Repository?"), body=body, transient_for=self)
+        dlg.add_response("cancel", _("Cancel"))
+        dlg.add_response("install", _("Install"))
+        dlg.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
+
+        def on_response(_d, response):
+            if response != "install":
+                return
+            row.set_sensitive(False)
+            self._show_toast(_("Installing {name}…").format(name=manifest["name"]))
+
+            def worker():
+                from . import custom_plugin_repos
+                ok, msg = custom_plugin_repos.install_repository(manifest["url"])
+
+                def apply():
+                    row.set_sensitive(True)
+                    if ok:
+                        row.set_text("")
+                    return self._after_custom_repo_change(ok, msg)
+
+                GLib.idle_add(apply)
+
+            threading.Thread(target=worker, daemon=True, name="CustomRepoInstall").start()
+
+        dlg.connect("response", on_response)
+        dlg.present()
+
+    def _on_custom_repo_check_clicked(self, url, button):
+        button.set_sensitive(False)
+
+        def worker():
+            from . import custom_plugin_repos
+            ok, result = custom_plugin_repos.check_repository(url)
+            if ok:
+                msg = (_("{count} update(s) available").format(count=len(result)) if result
+                       else _("Repository is up to date"))
+            else:
+                msg = result
+
+            def apply():
+                self._refresh_custom_plugin_repos_ui()
+                self._show_toast(msg)
+                return False
+
+            GLib.idle_add(apply)
+
+        threading.Thread(target=worker, daemon=True, name="CustomRepoCheck").start()
+
+    def _on_custom_repo_check_all_clicked(self, button):
+        from . import custom_plugin_repos
+        repos = custom_plugin_repos.get_repositories()
+        if not repos:
+            self._show_toast(_("No plugin repositories added"))
+            return
+        button.set_sensitive(False)
+
+        def worker():
+            total = 0
+            for repo in repos:
+                ok, result = custom_plugin_repos.check_repository(repo["url"])
+                if ok:
+                    total += len(result)
+
+            def apply():
+                button.set_sensitive(True)
+                self._refresh_custom_plugin_repos_ui()
+                self._show_toast(_("{count} update(s) available").format(count=total) if total
+                                 else _("All repositories are up to date"))
+                return False
+
+            GLib.idle_add(apply)
+
+        threading.Thread(target=worker, daemon=True, name="CustomRepoCheckAll").start()
+
+    def _on_custom_repo_update_clicked(self, url, button):
+        button.set_sensitive(False)
+        self._show_toast(_("Updating plugins…"))
+
+        def worker():
+            from . import custom_plugin_repos
+            ok, msg = custom_plugin_repos.update_repository(url)
+            GLib.idle_add(self._after_custom_repo_change, ok, msg)
+
+        threading.Thread(target=worker, daemon=True, name="CustomRepoUpdate").start()
+
+    def _on_custom_repo_remove_clicked(self, repo):
+        count = len(repo.get("installed") or {})
+        dlg = Adw.MessageDialog(
+            heading=_("Remove Repository?"),
+            body=_("{name} and its {count} plugin(s) will be removed.").format(
+                name=repo.get("name") or repo["url"], count=count),
+            transient_for=self,
+        )
+        dlg.add_response("cancel", _("Cancel"))
+        dlg.add_response("remove", _("Remove"))
+        dlg.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
+
+        def on_response(_d, response):
+            if response != "remove":
+                return
+
+            def worker():
+                from . import custom_plugin_repos
+                ok, msg = custom_plugin_repos.remove_repository(repo["url"])
+                GLib.idle_add(self._after_custom_repo_change, ok, msg)
+
+            threading.Thread(target=worker, daemon=True, name="CustomRepoRemove").start()
+
+        dlg.connect("response", on_response)
+        dlg.present()
 
     def _populate_custom_plugins(self):
         if not hasattr(self, "custom_plugin_listbox") or not self.custom_plugin_listbox:
@@ -678,8 +955,10 @@ class PluginsMixin:
             media_types = scraper.get("media_types") or ["movie"]
             types_str = " | ".join(media_types)
 
+            repo_name = scraper.get("repo_name") or scraper.get("repo_url")
+            origin = _("{file}, from {repo}").format(file=filename, repo=repo_name) if repo_name else filename
             escaped_name = GLib.markup_escape_text(s_name)
-            escaped_desc = GLib.markup_escape_text(f"{s_desc} ({filename})" if s_desc else filename)
+            escaped_desc = GLib.markup_escape_text(f"{s_desc} ({origin})" if s_desc else origin)
 
             row = Adw.ActionRow()
             row.set_use_markup(True)
@@ -688,7 +967,7 @@ class PluginsMixin:
                 row.set_subtitle(escaped_desc)
             # Matched by the "Filter providers..." entry.
             row._filter_text = " ".join(
-                str(x) for x in (s_name, s_desc, filename, s_id, *media_types,
+                str(x) for x in (s_name, s_desc, filename, s_id, repo_name, *media_types,
                                  *(scraper.get("capabilities") or [])) if x
             ).lower()
 
@@ -715,12 +994,14 @@ class PluginsMixin:
             test_btn.connect("clicked", lambda b, sid=s_id, sn=s_name: self._on_test_custom_scraper_clicked(sid, sn, b))
             sfx.append(test_btn)
 
-            del_btn = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER)
-            del_btn.add_css_class("flat")
-            del_btn.add_css_class("circular")
-            del_btn.set_tooltip_text(_("Delete plugin"))
-            del_btn.connect("clicked", lambda b, fn=filename, sid=s_id: self._on_delete_custom_scraper_clicked(fn or sid))
-            sfx.append(del_btn)
+            # Repository plugins go away with their repository (REPOSITORIES above).
+            if not repo_name:
+                del_btn = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER)
+                del_btn.add_css_class("flat")
+                del_btn.add_css_class("circular")
+                del_btn.set_tooltip_text(_("Delete plugin"))
+                del_btn.connect("clicked", lambda b, fn=filename, sid=s_id: self._on_delete_custom_scraper_clicked(fn or sid))
+                sfx.append(del_btn)
 
             caps = scraper.get("capabilities") or []
             cap_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0, valign=Gtk.Align.CENTER)
@@ -833,12 +1114,12 @@ class PluginsMixin:
 
                 if fname.lower().endswith(".zip"):
                     body = _(
-                        "'{name}' contains Python scripts that will run locally with your user account privileges.\n\n"
+                        "'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can still reach the network.\n\n"
                         "Only import plugins from authors and sources you trust."
                     )
                 else:
                     body = _(
-                        "'{name}' is a Python script that will run locally with your user account privileges.\n\n"
+                        "'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still reach the network.\n\n"
                         "Only import plugins from authors and sources you trust."
                     )
                 confirm_dlg = Adw.MessageDialog(
@@ -891,7 +1172,7 @@ class PluginsMixin:
         confirm_dlg = Adw.MessageDialog(
             heading=_("Install Plugins from URL?"),
             body=_(
-                "Plugins from this link are Python scripts that will run locally with your user account privileges.\n\n"
+                "Plugins from this link are Python scripts. They run sandboxed in the Flatpak, but can still reach the network.\n\n"
                 "Only install plugins from authors and sources you trust.\n\n{url}"
             ).format(url=url),
             transient_for=self,

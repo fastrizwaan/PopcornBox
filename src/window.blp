@@ -1297,7 +1297,7 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                               styles ["heading"]
                             }
                             Label {
-                              label: _("Custom plugins are external Python (.py) scripts that run locally with your user account permissions. Only import or execute plugins from authors and sources you trust.");
+                              label: _("Custom plugins are Python (.py) scripts. In the Flatpak they run in a sandbox with network access but no access to your files; run from source, they have your user account permissions. Only install plugins from authors and sources you trust.");
                               xalign: 0;
                               wrap: true;
                               styles ["dim-label", "caption"]

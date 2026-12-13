@@ -365,6 +365,18 @@ def restore_backup(input_path):
         if _can_access_custom_plugins_dir() and (restored_custom_plugins > 0 or isinstance(cp_data, dict)):
             custom_plugins.load_all_custom_scrapers(force_reload=True)
 
+        # Plugin repositories come back with the settings (their URL list);
+        # download the files of any whose folder is missing, in the background.
+        from . import custom_plugin_repos
+        if _can_access_custom_plugins_dir() and custom_plugin_repos.get_repositories():
+            import threading
+
+            def _restore_repos():
+                if custom_plugin_repos.restore_missing_files():
+                    custom_plugins.reload_custom_scrapers_async(force=True)
+
+            threading.Thread(target=_restore_repos, daemon=True, name="CustomPluginRepoRestore").start()
+
         # 5. Restore Favorites
         favorites = payload.get("favorites", [])
         restored_favorites = 0

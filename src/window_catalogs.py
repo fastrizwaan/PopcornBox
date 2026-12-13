@@ -915,6 +915,14 @@ class CatalogLoadingMixin:
     def _trigger_plugin_repository_refresh(self):
         def worker():
             from . import plugins
+            # Custom (Python) plugin repositories are only checked here: the
+            # Custom Plugins page offers their updates, never installs them.
+            try:
+                from . import custom_plugin_repos
+                if custom_plugin_repos.check_due_repositories():
+                    GLib.idle_add(lambda: (self._refresh_custom_plugin_repos_ui(), False)[1])
+            except Exception as e:
+                logger.debug(f"Background custom plugin repository check failed: {e}")
             try:
                 refreshed = plugins.refresh_due_repositories()
             except Exception as e:
