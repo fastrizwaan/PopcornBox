@@ -1189,6 +1189,69 @@ class PlayerUiMixin:
         if not scale.get_show_fill_level():
             scale.set_show_fill_level(True)
 
+    def _content_advisory_overlay(self):
+        overlay = getattr(self, "_advisory_overlay", None)
+        if overlay is None and getattr(self, "video_overlay", None) is not None:
+            from .content_advisory import AdvisoryOverlay
+            overlay = AdvisoryOverlay()
+            self.video_overlay.add_overlay(overlay)
+            self._advisory_overlay = overlay
+        return overlay
+
+    def _maybe_show_content_advisory(self):
+        """Show the title's content advisory once per title or episode played.
+
+        Failovers and reloads of the same item keep the key, so a stream that
+        is replaced mid-way does not replay it.
+        """
+        from . import app_prefs, appearance
+        if not app_prefs.get("player_content_advisory") or self._is_playing_trailer():
+            return
+        item = getattr(self, "_current_playing_item", None) or {}
+        if item.get("is_trailer") or appearance.is_live_tv_or_radio_type(item.get("type")):
+            return
+        item_id = item.get("imdb_id") or item.get("id")
+        if not item_id:
+            return
+        key = (str(item_id), item.get("season"), item.get("episode"))
+        if key == getattr(self, "_advisory_key", None):
+            return
+        self._advisory_key = key
+        media_type = item.get("type") or "movie"
+
+        def worker():
+            from . import content_advisory
+            imdb_id = str(item_id)
+            if not imdb_id.startswith("tt"):
+                try:
+                    from . import tmdb_helper
+                    imdb_id = tmdb_helper.resolve_to_imdb_id(imdb_id, media_type, item.get("title")) or ""
+                except Exception:
+                    imdb_id = ""
+            warnings = content_advisory.fetch_warnings(imdb_id)
+            summary = ", ".join(f"{name} {level}" for name, level in warnings) or "nothing above None"
+            print(f"[ADVISORY] {item_id} -> {imdb_id or 'no IMDb id'}: {summary}")
+
+            def apply():
+                if key != getattr(self, "_advisory_key", None) or not warnings:
+                    return GLib.SOURCE_REMOVE
+                if self.main_stack.get_visible_child_name() != "player":
+                    return GLib.SOURCE_REMOVE
+                overlay = self._content_advisory_overlay()
+                if overlay is not None:
+                    overlay.show_warnings(warnings)
+                return GLib.SOURCE_REMOVE
+
+            GLib.idle_add(apply)
+
+        threading.Thread(target=worker, daemon=True, name="ContentAdvisory").start()
+
+    def _cancel_content_advisory(self):
+        self._advisory_key = None
+        overlay = getattr(self, "_advisory_overlay", None)
+        if overlay is not None:
+            overlay.cancel()
+
     def _update_progress(self, curr_time, update_bar=True):
         try:
             if getattr(self, "_is_hls_proxy_active", False):
@@ -1207,6 +1270,7 @@ class PlayerUiMixin:
             ):
                 self._playback_trace_first_frame = True
                 playback_trace_end("first frames on screen", f"time-pos={curr_time:.2f}")
+                self._maybe_show_content_advisory()
 
             if update_bar and curr_time == self.prev_prog_time:
                 return

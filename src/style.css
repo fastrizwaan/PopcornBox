@@ -1901,3 +1901,16 @@ button.dl-action.dl-action-play:hover {
   background-color: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.6);
 }
+
+/* Content advisory shown when a title starts playing */
+.content-advisory {
+  color: white;
+  font-size: 1.1em;
+  text-shadow: 0px 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.content-advisory-line {
+  background: white;
+  border-radius: 2px;
+  min-width: 3px;
+}

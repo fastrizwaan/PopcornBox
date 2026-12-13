@@ -2615,6 +2615,7 @@ class PlaybackMixin:
         self.hide_player_loading()
         self._clear_stream_failover()
         self._reset_skip_segments()
+        self._cancel_content_advisory()
         self._cancel_next_episode_prefetch()
         self._show_ui()
         if hasattr(self, "revealer_ui"):
