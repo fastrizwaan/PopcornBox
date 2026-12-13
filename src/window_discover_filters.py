@@ -49,6 +49,42 @@ def restore_flowbox_grid_layout(flowbox):
         flowbox.set_homogeneous(homogeneous)
 
 
+def declared_genre_options(catalogs):
+    """The genre options live TV and radio catalogs declare themselves, in order.
+
+    Channel addons put their own categories in the genre extra (SiteBp lists
+    countries, sports addons list sports); those are the only filters such a
+    catalog understands, so they are offered as they are. Adult options stay out
+    while adult content is hidden or Kids Safe Mode is on.
+    """
+    from . import database
+    from .content_filters import ADULT_GENRES_TAGS, ADULT_KEYWORD_REGEX
+    hide_adult = database.is_adult_content_hidden() or database.is_kids_safe_mode()
+    options = []
+    for cat in catalogs or []:
+        if not isinstance(cat, dict):
+            continue
+        for extra in cat.get("extra") or []:
+            if not isinstance(extra, dict) or str(extra.get("name") or "").strip().lower() != "genre":
+                continue
+            for option in extra.get("options") or []:
+                option = str(option or "").strip()
+                if not option or option in options:
+                    continue
+                folded = option.casefold()
+                if hide_adult and (folded in ADULT_GENRES_TAGS or ADULT_KEYWORD_REGEX.search(folded)):
+                    continue
+                options.append(option)
+    return options
+
+
+def genre_options_placeholder(options):
+    """"Country" when most of a catalog's genre options are countries, else "Genre"."""
+    from . import database
+    countries = sum(1 for option in options if database.get_country_iso_code(option) and len(option) > 2)
+    return "Country" if options and countries * 2 >= len(options) else "Genre"
+
+
 class DiscoverFiltersMixin:
     """Library sort/genre dropdowns and the Discover filter toolbar (type, catalog, section, genre, year, language, country, network, quick filter)."""
 
@@ -1559,13 +1595,16 @@ class DiscoverFiltersMixin:
                 self.genre_dropdown.set_visible(True)
             return
         if self._is_audio_or_live_tv_discover_context(addon, chosen_type, active_cat):
+            # Channel catalogs get no TMDb genres, years or languages, only the
+            # categories they declare (countries, sports, news…).
             self._set_discover_filter_dropdowns_visible(False)
-            self._discover_genre_items = ["Genre"]
+            options = declared_genre_options(capability_catalogs)
+            self._discover_genre_items = [genre_options_placeholder(options)] + options
             if getattr(self, "genre_dropdown", None):
                 self.genre_dropdown.set_model(Gtk.StringList.new(self._discover_genre_items))
                 self.genre_dropdown.set_selected(0)
-                self.genre_dropdown.set_sensitive(False)
-                self.genre_dropdown.set_visible(False)
+                self.genre_dropdown.set_sensitive(bool(options))
+                self.genre_dropdown.set_visible(bool(options))
             return
 
         cats = capability_catalogs
@@ -1632,7 +1671,6 @@ class DiscoverFiltersMixin:
                 self.year_dropdown.set_visible(True)
             return
         if self._is_audio_or_live_tv_discover_context(addon, chosen_type, active_cat):
-            self._set_discover_filter_dropdowns_visible(False)
             self._discover_year_items = ["Year"]
             if getattr(self, "year_dropdown", None):
                 self.year_dropdown.set_model(Gtk.StringList.new(self._discover_year_items))
@@ -1690,7 +1728,6 @@ class DiscoverFiltersMixin:
     def _populate_discover_language_dropdown(self, addon, chosen_type, active_cat=None):
         from . import database
         if self._is_audio_or_live_tv_discover_context(addon, chosen_type, active_cat):
-            self._set_discover_filter_dropdowns_visible(False)
             self._discover_language_items = ["Language"]
             if getattr(self, "language_dropdown", None):
                 self.language_dropdown.set_model(Gtk.StringList.new(self._discover_language_items))
@@ -1722,7 +1759,6 @@ class DiscoverFiltersMixin:
     def _populate_discover_country_dropdown(self, addon, chosen_type, active_cat=None):
         from . import database
         if self._is_audio_or_live_tv_discover_context(addon, chosen_type, active_cat):
-            self._set_discover_filter_dropdowns_visible(False)
             self._discover_country_items = ["Country"]
             if getattr(self, "country_dropdown", None):
                 self.country_dropdown.set_model(Gtk.StringList.new(self._discover_country_items))
@@ -2018,7 +2054,7 @@ class DiscoverFiltersMixin:
 
         g_item = self.genre_dropdown.get_selected_item() if hasattr(self, "genre_dropdown") and self.genre_dropdown else None
         g_str = g_item.get_string() if g_item else None
-        genre = g_str if g_str and g_str not in ("All Genres", _("All Genres"), "Genre", _("Genre"), "All") else None
+        genre = g_str if g_str and g_str not in ("All Genres", _("All Genres"), "Genre", _("Genre"), "Country", "All") else None
 
         y_item = self.year_dropdown.get_selected_item() if hasattr(self, "year_dropdown") and self.year_dropdown else None
         y_str = y_item.get_string() if y_item else None

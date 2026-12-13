@@ -375,6 +375,40 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertEqual(g_model.get_n_items(), 1)
         self.assertEqual(g_model.get_string(0), "Genre")
 
+    def test_live_tv_catalog_offers_its_declared_country_options(self):
+        """A TV catalog whose genre extra lists countries shows them as a Country filter, without TMDb filters."""
+        clown = {
+            "name": "SiteAb",
+            "manifest_url": "https://cnc/manifest.json",
+            "catalogs": [{
+                "type": "tv", "id": "chan_SiteBp_tv", "name": "SiteBp",
+                "extra": [
+                    {"name": "genre", "options": ["India", "United States", "United Kingdom", "Canada", "PPV & Events"]},
+                    {"name": "skip"},
+                ],
+            }],
+        }
+        self.win._init_discover_toolbar()
+        self.win._discover_catalog_items = [
+            {"display_name": "Catalog", "addon": None, "manifest_url": None},
+            {"display_name": "SiteAb", "addon": clown, "manifest_url": clown["manifest_url"]},
+        ]
+        self.win.catalog_dropdown.set_model(Gtk.StringList.new(["Catalog", "SiteAb"]))
+        with patch("src.api.get_addon_catalogs", return_value=clown["catalogs"]), \
+             patch("src.api.is_catalog_browsable", return_value=True):
+            self.win.catalog_dropdown.set_selected(1)
+            self.win._on_discover_catalog_changed(self.win.catalog_dropdown, None)
+
+        g_model = self.win.genre_dropdown.get_model()
+        items = [g_model.get_string(i) for i in range(g_model.get_n_items())]
+        self.assertEqual(items, ["Country", "India", "United States", "United Kingdom", "Canada", "PPV & Events"])
+        self.assertTrue(self.win.genre_dropdown.get_visible())
+        self.assertFalse(self.win.year_dropdown.get_visible())
+        self.assertFalse(self.win.language_dropdown.get_visible())
+        self.assertIsNone(self.win._get_current_discover_filter_dict()["genre"])
+        self.win.genre_dropdown.set_selected(1)
+        self.assertEqual(self.win._get_current_discover_filter_dict()["genre"], "India")
+
     def test_reload_catalog_grid_unique_only(self):
         """When unique_only is True, reload_catalog_grid switches to 'unique' stack page and refreshes unique view."""
         self.win.reload_catalog_grid({
@@ -1338,6 +1372,33 @@ class TestDiscoverToolbar(unittest.TestCase):
         # 6. Switch back to 'All Types'
         self.win.type_dropdown.set_selected(0)
         self.assertEqual(self.win._get_current_discover_type(), "all")
+
+    def test_get_discover_catalog_list_keeps_tv_catalog_declaring_the_genre(self):
+        """A TV catalog stays when the chosen filter is one of its own genre options."""
+        self.win.current_genre = "India"
+        self.win.current_year = None
+        self.win.current_language = None
+        self.win.current_sort = "Popular"
+        self.win._discover_catalog_list_cache = {}
+        cnc = {
+            "name": "SiteAb",
+            "manifest_url": "https://cnc/manifest.json",
+            "enabled": True,
+            "catalogs": [
+                {"id": "clown", "name": "SiteBp", "type": "tv",
+                 "extra": [{"name": "genre", "options": ["India", "Canada"]}]},
+                {"id": "sportz", "name": "SiteBo", "type": "tv",
+                 "extra": [{"name": "genre", "options": ["Cricket"]}]},
+            ],
+        }
+        with patch("src.database.get_addons", return_value=[cnc]), \
+             patch("src.api.is_addon_online", return_value=True), \
+             patch("src.api.is_catalog_provider", return_value=True), \
+             patch("src.api.get_addon_catalogs", return_value=cnc["catalogs"]), \
+             patch("src.api.is_catalog_browsable", return_value=True):
+            rows = PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="tv", filter_addon_url=cnc["manifest_url"])
+
+        self.assertEqual([row["catalog_id"] for row in rows], ["clown"])
 
     def test_get_discover_catalog_list_skips_unsupported_genre_catalogs(self):
         """Verify that catalogs not supporting the selected genre (e.g. TV channels/sports) are excluded."""
