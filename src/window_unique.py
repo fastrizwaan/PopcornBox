@@ -635,6 +635,11 @@ class UniqueViewMixin:
             self._add_continue_watching_search_cards()
 
         self.unique_catalogs = catalogs
+        debug_log(
+            f"unique view sources ({len(catalogs)})",
+            ", ".join(f"{c.get('catalog_id') or c.get('_source')}:{c.get('media_type')}" for c in catalogs[:8])
+            + (f" scope={section_scope.get('catalog_id')}" if section_scope else ""),
+        )
         self.unique_catalogs_by_key = {
             (c.get("manifest_url"), c.get("catalog_id"), c.get("media_type")): c
             for c in catalogs
@@ -1306,6 +1311,7 @@ class UniqueViewMixin:
                             return (key, page, filtered, raw_count, False)
 
                         if cur_genre and not api.catalog_supports_filter(cat_info, cur_genre):
+                            debug_log(f"unique catalog '{c_id}' ({m_type}) skipped", f"does not declare genre {cur_genre!r}")
                             return (key, page, [], 0, False)
 
                         if cur_lang and not api.catalog_supports_filter(cat_info, cur_lang):
@@ -1378,6 +1384,8 @@ class UniqueViewMixin:
                                 filtered = api.filter_items_by_country(filtered, cur_country, media_type=m_type)
                             if filtered and cur_year and c_id not in ("year", "years", "acc85513", "tmdb.year"):
                                 filtered = [it for it in filtered if str(it.get("year") or it.get("releaseInfo") or "").strip().startswith(cur_year)]
+                            debug_log(f"unique catalog '{c_id}' ({m_type}) cached",
+                                      f"{len(filtered)} kept of {len(cached)} (page {page}, genre={fetch_genre!r})")
                             return (key, page, filtered, len(cached), True)
 
                         if _is_event_set(abort_ev):
@@ -1388,7 +1396,16 @@ class UniqueViewMixin:
                                 cat_info.get("_source") in ("custom_plugin", "nuvio_plugin")
                                 or str(m_url or "").startswith(("custom://", "nuvio://"))
                             )
-                            cat_timeout = 8.0 if is_plugin_cat else 2.5
+                            # Aggregated views give each catalog 2.5 s so one slow
+                            # addon cannot hold the grid; a single picked section
+                            # is the only source, and channel lists (SiteBp:
+                            # 1,700 channels) take ~6 s to start on a cold server.
+                            if is_plugin_cat:
+                                cat_timeout = 8.0
+                            elif getattr(self, "_unique_section_scope", None):
+                                cat_timeout = 15.0
+                            else:
+                                cat_timeout = 2.5
                             raw_items = api.fetch_items(
                                 media_type=m_type,
                                 catalog_id=c_id,
@@ -1397,6 +1414,9 @@ class UniqueViewMixin:
                                 page=page,
                                 limit=50,
                                 timeout=cat_timeout,
+                                # One picked section: show its first cards while a
+                                # long list is still downloading.
+                                stream_first_page=bool(getattr(self, "_unique_section_scope", None)) and not is_plugin_cat,
                                 is_cancelled=(lambda: _is_event_set(abort_ev)),
                                 extra_filters={"year": cur_year, "language": cur_lang, "country": cur_country, "network": cur_network},
                             )
@@ -1433,8 +1453,11 @@ class UniqueViewMixin:
                             if filtered and cur_year and c_id not in ("year", "years", "acc85513", "tmdb.year"):
                                 filtered = [it for it in filtered if str(it.get("year") or it.get("releaseInfo") or "").strip().startswith(cur_year)]
                             raw_count = len(raw_items) if raw_items is not None else -1
+                            debug_log(f"unique catalog '{c_id}' ({m_type}) fetched",
+                                      f"{len(filtered)} kept of {raw_count} (page {page}, genre={fetch_genre!r}, timeout {cat_timeout}s)")
                             return (key, page, filtered, raw_count, False)
                         except Exception as e:
+                            debug_log(f"unique catalog '{c_id}' ({m_type}) failed", str(e))
                             logger.debug(f"Unique worker catalog fetch error: {e}")
                             return (key, page, None, -1, False)
 
@@ -1556,6 +1579,8 @@ class UniqueViewMixin:
                                         collected.append(item)
                                         pass_added += 1
 
+                                if cat_info.get("manifest_url") and source not in ("query_cache", "genre_cache"):
+                                    debug_log(f"unique catalog '{cat_key[1]}' added", f"{len(unique_new)} new of {len(items or [])}")
                                 if unique_new:
                                     self.unique_empty_streak[cat_key] = 0
                                     if not hasattr(self, "unique_productive_catalogs"):

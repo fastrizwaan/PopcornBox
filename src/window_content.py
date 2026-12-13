@@ -552,6 +552,10 @@ class ContentGridMixin:
                         page=page_to_fetch,
                         is_cancelled=(lambda: _is_event_set(abort_ev)),
                         extra_filters={"year": year, "language": cur_lang, "country": cur_country, "network": cur_network},
+                        # The one section on screen: wait for a slow addon (big
+                        # channel lists start ~6 s late) rather than show nothing.
+                        timeout=15.0,
+                        stream_first_page=True,
                     )
 
                 if _is_event_set(abort_ev):
