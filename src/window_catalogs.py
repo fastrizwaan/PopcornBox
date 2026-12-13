@@ -90,6 +90,7 @@ class CatalogLoadingMixin:
             is_revealed = revealer.get_reveal_child()
             if is_revealed and not getattr(self, "_discover_search_standalone", False):
                 self._set_discover_search_layout(standalone=False)
+            self._sync_header_filters()
             sync_filter_buttons()
         if hasattr(self, "discover_options_revealer") and self.discover_options_revealer is not None:
             self.discover_options_revealer.connect("notify::reveal-child", on_discover_revealer_notify)
@@ -332,6 +333,7 @@ class CatalogLoadingMixin:
                 self._populate_discover_country_dropdown(None, "all", None)
             finally:
                 self._syncing_discover_toolbar = False
+            # Discover opens with its filters on; its own button toggles them.
             if hasattr(self, "filter_toggle_btn") and self.filter_toggle_btn:
                 self.filter_toggle_btn.set_visible(False)
                 self.filter_toggle_btn.set_active(False)
@@ -1120,7 +1122,6 @@ class CatalogLoadingMixin:
         for btn in [
             getattr(self, "movies_active_btn", None),
             getattr(self, "movies_inactive_btn_home", None),
-            getattr(self, "movies_inactive_btn_discover", None),
             getattr(self, "movies_inactive_btn", None),
             getattr(self, "movies_inactive_btn_anime", None),
         ]:
@@ -1130,7 +1131,6 @@ class CatalogLoadingMixin:
         for btn in [
             getattr(self, "series_active_btn", None),
             getattr(self, "series_inactive_btn_home", None),
-            getattr(self, "series_inactive_btn_discover", None),
             getattr(self, "series_inactive_btn", None),
             getattr(self, "series_inactive_btn_anime", None),
         ]:
@@ -1140,7 +1140,6 @@ class CatalogLoadingMixin:
         for btn in [
             getattr(self, "anime_active_btn", None),
             getattr(self, "anime_inactive_btn_home", None),
-            getattr(self, "anime_inactive_btn_discover", None),
             getattr(self, "anime_inactive_btn_movies", None),
             getattr(self, "anime_inactive_btn_series", None),
         ]:

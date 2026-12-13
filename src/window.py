@@ -161,9 +161,6 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
     discover_inactive_btn_movies: Gtk.Button = Gtk.Template.Child()
     discover_inactive_btn_series: Gtk.Button = Gtk.Template.Child()
     discover_inactive_btn_anime: Gtk.Button = Gtk.Template.Child()
-    movies_inactive_btn_discover: Gtk.Button = Gtk.Template.Child()
-    series_inactive_btn_discover: Gtk.Button = Gtk.Template.Child()
-    anime_inactive_btn_discover: Gtk.Button = Gtk.Template.Child()
     movies_inactive_btn: Gtk.Button = Gtk.Template.Child()
     series_inactive_btn: Gtk.Button = Gtk.Template.Child()
     movies_inactive_btn_anime: Gtk.Button = Gtk.Template.Child()
@@ -175,6 +172,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
     discover_options_revealer: Gtk.Revealer = Gtk.Template.Child()
     discover_toolbar_scroll: Gtk.ScrolledWindow = Gtk.Template.Child()
     discover_toolbar: Gtk.Box = Gtk.Template.Child()
+    header_local_nav_box: Gtk.Box = Gtk.Template.Child()
     discover_scrolled: Gtk.ScrolledWindow = Gtk.Template.Child()
     discover_box: Gtk.Box = Gtk.Template.Child()
     discover_back_box: Gtk.Box = Gtk.Template.Child()
@@ -437,6 +435,65 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             model.insert_section(0, None, section)
             model._has_home_item = True
 
+    def _install_header_filters(self):
+        """Move the Discover filter widgets into a row that sends the ones
+        that do not fit the header bar into a "More Filters" menu."""
+        toolbar = getattr(self, "discover_toolbar", None)
+        if toolbar is None or getattr(self, "discover_filter_row", None) is not None:
+            return
+        from .filter_overflow import FilterOverflowBox
+        row = FilterOverflowBox(spacing=6)
+        row.set_hexpand(True)
+
+        def take(name):
+            widget = getattr(self, name, None)
+            if widget is not None and widget.get_parent() is toolbar:
+                toolbar.remove(widget)
+                return widget
+            return None
+
+        reset = take("discover_reset_btn")
+        spinner = take("discover_spinner")
+        if reset is not None:
+            if spinner is not None:
+                # The loading spinner takes the refresh icon's place inside
+                # the button instead of a slot of its own at the row's end.
+                icon = Gtk.Image.new_from_icon_name(reset.get_icon_name() or "view-refresh-symbolic")
+                face = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
+                face.add_named(icon, "icon")
+                face.add_named(spinner, "spinner")
+                spinner.set_halign(Gtk.Align.CENTER)
+                spinner.set_valign(Gtk.Align.CENTER)
+
+                def on_spinning(*_args):
+                    face.set_visible_child_name("spinner" if spinner.get_spinning() else "icon")
+                spinner.connect("notify::spinning", on_spinning)
+                on_spinning()
+                reset.set_child(face)
+                # set_child drops the icon-button styling icon-name gave it.
+                reset.add_css_class("image-button")
+            row.add_leading(reset)
+        for name in ("type_dropdown", "catalog_dropdown", "section_dropdown", "genre_dropdown",
+                     "year_dropdown", "language_dropdown", "country_dropdown", "network_dropdown"):
+            widget = take(name)
+            if widget is not None:
+                row.add_item(widget)
+        for name in ("unique_check",):
+            widget = take(name)
+            if widget is not None:
+                row.add_trailing(widget)
+        toolbar.append(row)
+        self.discover_filter_row = row
+
+        # Discover gives Continue Watching / Favorites / History's room to the filters.
+        stack = getattr(self, "category_btn_stack", None)
+        nav = getattr(self, "header_local_nav_box", None)
+        if stack is not None and nav is not None:
+            def sync_nav(*_args):
+                nav.set_visible(stack.get_visible_child_name() != "discover")
+            stack.connect("notify::visible-child-name", sync_nav)
+            sync_nav()
+
     def _add_headerbar_app_icons(self):
         """Prefix every "PopcornBox" header bar title with the app icon."""
         app_title = _("PopcornBox")
@@ -472,6 +529,12 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                 icon = self._new_app_icon_image()
                 parent.insert_child_after(icon, None)
                 parent.insert_child_after(label, icon)
+                if title is getattr(self, "library_window_title", None):
+                    # Swapped for the Discover filters while they show.
+                    self._library_app_title = (icon, label)
+                    sync = getattr(self, "_sync_header_filters", None)
+                    if callable(sync):
+                        sync()
                 continue
             if header.get_title_widget() is not title:
                 continue
@@ -510,6 +573,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
                 fb.set_max_children_per_line(40)
 
         self._add_headerbar_app_icons()
+        self._install_header_filters()
         # Section buttons (Home/Movies/Series/Anime/Discover) are styled as one
         # segmented control: see .category-switcher in style.css.
         self.category_btn_stack.add_css_class("category-switcher")

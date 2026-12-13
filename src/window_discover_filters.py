@@ -645,7 +645,9 @@ class DiscoverFiltersMixin:
         def _on_setup(_f, list_item):
             label = Gtk.Label(xalign=0.0)
             label.set_ellipsize(Pango.EllipsizeMode.END)
-            label.set_max_width_chars(14)
+            # Generous: in the header bar the filters that do not fit go to
+            # the "More Filters" menu rather than squeezing their labels.
+            label.set_max_width_chars(30)
             list_item.set_child(label)
         def _on_bind(_f, list_item):
             label = list_item.get_child()

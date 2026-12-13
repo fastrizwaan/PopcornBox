@@ -1271,6 +1271,7 @@ class TestDiscoverToolbar(unittest.TestCase):
         win._syncing_filter_buttons = False
         win._set_discover_search_layout = (
             lambda standalone: PopcornBoxWindow._set_discover_search_layout(win, standalone))
+        win._sync_header_filters = lambda: PopcornBoxWindow._sync_header_filters(win)
         PopcornBoxWindow._wire_filter_toggles(win)
         return win.discover_options_revealer, win.filter_toggle_btn
 

@@ -168,35 +168,31 @@ class SearchMixin:
             revealer._close_outer = None
 
     def _set_discover_search_layout(self, standalone):
-        """Discover: search row under the dropdowns, sharing their width.
-        Elsewhere: the search row alone, clamped to a comfortable width."""
+        """Discover: the dropdowns show in the header bar above the search row.
+        Elsewhere: the search row alone. The row itself is laid out the same
+        way in both (clamped to a comfortable width)."""
         self._discover_search_standalone = bool(standalone)
-        toolbar = getattr(self, "discover_toolbar", None)
-        if toolbar is not None and hasattr(toolbar, "set_visible"):
-            toolbar.set_visible(not standalone)
+        self._sync_header_filters()
         # The toolbar spinner is hidden with the toolbar; show the row's own.
         search_spinner = getattr(self, "search_spinner", None)
         if search_spinner is not None:
             search_spinner.set_visible(bool(standalone))
-        column = getattr(self, "discover_search_column", None)
-        if column is not None and hasattr(column, "set_halign"):
-            column.set_halign(Gtk.Align.FILL if standalone else Gtk.Align.CENTER)
-        box = getattr(self, "advanced_search_box", None)
-        if box is not None and hasattr(box, "set_margin_end"):
-            # In Discover the row stops under the last toolbar button, not the spinner.
-            box.set_margin_end(0 if standalone else 22)
-        if box is not None and hasattr(box, "set_margin_top"):
-            # The gap under the dropdowns lives inside the row's revealer so
-            # it slides with it; alone, the row needs none.
-            box.set_margin_top(0 if standalone else 6)
-        clamp = getattr(self, "discover_search_clamp", None)
-        if clamp is not None and hasattr(clamp, "set_maximum_size"):
-            if standalone:
-                clamp.set_maximum_size(720)
-                clamp.set_tightening_threshold(560)
-            else:
-                clamp.set_maximum_size(10000)
-                clamp.set_tightening_threshold(10000)
+
+    def _sync_header_filters(self):
+        """The header bar's Discover dropdowns show while the filters are on:
+        the toolbar revealer is open and not only for a search row of its own."""
+        toolbar = getattr(self, "discover_toolbar", None)
+        if toolbar is None or not hasattr(toolbar, "set_visible"):
+            return
+        revealer = getattr(self, "discover_options_revealer", None)
+        revealed = bool(revealer is not None and revealer.get_reveal_child())
+        shown = revealed and not getattr(self, "_discover_search_standalone", False)
+        if toolbar.get_visible() != shown:
+            toolbar.set_visible(shown)
+        # The app icon and name take the title area back while the filters are off.
+        for widget in getattr(self, "_library_app_title", ()) or ():
+            if widget.get_visible() == shown:
+                widget.set_visible(not shown)
 
     def _enter_discover_search_mode(self):
         """Show the search row in place: under the dropdowns in Discover, or

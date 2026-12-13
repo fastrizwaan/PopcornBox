@@ -48,9 +48,11 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                 <property name="name">library_header</property>
                                 <property name="child">
                                   <object class="AdwHeaderBar" id="library_header">
+                                    <property name="centering-policy">0</property>
                                     <child type="start">
                                       <object class="GtkStack" id="category_btn_stack">
                                         <property name="transition-type">0</property>
+                                        <property name="hhomogeneous">false</property>
                                         <child>
                                           <object class="GtkStackPage">
                                             <property name="name">home</property>
@@ -275,27 +277,6 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                                   </object>
                                                 </child>
                                                 <child>
-                                                  <object class="GtkButton" id="movies_inactive_btn_discover">
-                                                    <property name="action-name">win.switch-to-movies</property>
-                                                    <property name="icon-name">popcorn-movies-symbolic</property>
-                                                    <property name="tooltip-text" translatable="yes">Movies</property>
-                                                  </object>
-                                                </child>
-                                                <child>
-                                                  <object class="GtkButton" id="series_inactive_btn_discover">
-                                                    <property name="action-name">win.switch-to-series</property>
-                                                    <property name="icon-name">popcorn-tv-series-symbolic</property>
-                                                    <property name="tooltip-text" translatable="yes">Series</property>
-                                                  </object>
-                                                </child>
-                                                <child>
-                                                  <object class="GtkButton" id="anime_inactive_btn_discover">
-                                                    <property name="action-name">win.switch-to-anime</property>
-                                                    <property name="icon-name">popcorn-anime-symbolic</property>
-                                                    <property name="tooltip-text" translatable="yes">Anime</property>
-                                                  </object>
-                                                </child>
-                                                <child>
                                                   <object class="GtkButton" id="discover_active_btn">
                                                     <property name="action-name">win.toggle-discover</property>
                                                     <property name="child">
@@ -348,6 +329,98 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                               <class name="flat"/>
                                               <class name="discover-filter-toggle-btn"/>
                                             </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkBox" id="discover_toolbar">
+                                            <property name="orientation">0</property>
+                                            <property name="spacing">6</property>
+                                            <property name="visible">false</property>
+                                            <child>
+                                              <object class="GtkButton" id="discover_reset_btn">
+                                                <property name="icon-name">view-refresh-symbolic</property>
+                                                <property name="valign">3</property>
+                                                <property name="tooltip-text" translatable="yes">Reset all Discover filters</property>
+                                                <style>
+                                                  <class name="flat"/>
+                                                  <class name="circular"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkDropDown" id="type_dropdown">
+                                                <property name="valign">3</property>
+                                                <property name="enable-search">true</property>
+                                                <property name="tooltip-text" translatable="yes">Type</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkDropDown" id="catalog_dropdown">
+                                                <property name="valign">3</property>
+                                                <property name="enable-search">true</property>
+                                                <property name="tooltip-text" translatable="yes">Catalog</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkDropDown" id="section_dropdown">
+                                                <property name="valign">3</property>
+                                                <property name="enable-search">true</property>
+                                                <property name="tooltip-text" translatable="yes">Sort by</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkDropDown" id="genre_dropdown">
+                                                <property name="valign">3</property>
+                                                <property name="enable-search">true</property>
+                                                <property name="tooltip-text" translatable="yes">Genre</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkDropDown" id="year_dropdown">
+                                                <property name="valign">3</property>
+                                                <property name="enable-search">true</property>
+                                                <property name="tooltip-text" translatable="yes">Year</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkDropDown" id="language_dropdown">
+                                                <property name="valign">3</property>
+                                                <property name="enable-search">true</property>
+                                                <property name="tooltip-text" translatable="yes">Language</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkDropDown" id="country_dropdown">
+                                                <property name="valign">3</property>
+                                                <property name="enable-search">true</property>
+                                                <property name="tooltip-text" translatable="yes">Country</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkDropDown" id="network_dropdown">
+                                                <property name="valign">3</property>
+                                                <property name="enable-search">true</property>
+                                                <property name="tooltip-text" translatable="yes">Network</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkToggleButton" id="unique_check">
+                                                <property name="icon-name">view-grid-symbolic</property>
+                                                <property name="valign">3</property>
+                                                <property name="tooltip-text" translatable="yes">Unique View (Deduplicate media across multiple provider streams/catalogs)</property>
+                                                <style>
+                                                  <class name="flat"/>
+                                                  <class name="circular"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkSpinner" id="discover_spinner">
+                                                <property name="valign">3</property>
+                                                <property name="spinning">false</property>
+                                                <property name="tooltip-text" translatable="yes">Loading...</property>
+                                              </object>
+                                            </child>
                                           </object>
                                         </child>
                                       </object>
@@ -462,119 +535,25 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                 </style>
                                 <child>
                                   <object class="AdwClamp" id="discover_search_clamp">
-                                    <property name="maximum-size">10000</property>
-                                    <property name="tightening-threshold">10000</property>
+                                    <property name="maximum-size">720</property>
+                                    <property name="tightening-threshold">560</property>
                                     <child>
                                       <object class="GtkBox" id="discover_search_column">
                                         <property name="orientation">1</property>
                                         <property name="spacing">0</property>
-                                        <property name="margin-top">6</property>
-                                        <property name="margin-bottom">6</property>
                                         <property name="margin-start">12</property>
                                         <property name="margin-end">12</property>
-                                        <property name="halign">3</property>
-                                        <child>
-                                          <object class="GtkBox" id="discover_toolbar">
-                                            <property name="orientation">0</property>
-                                            <property name="spacing">6</property>
-                                            <child>
-                                              <object class="GtkButton" id="discover_reset_btn">
-                                                <property name="icon-name">view-refresh-symbolic</property>
-                                                <property name="valign">3</property>
-                                                <property name="tooltip-text" translatable="yes">Reset all Discover filters</property>
-                                                <style>
-                                                  <class name="flat"/>
-                                                  <class name="circular"/>
-                                                </style>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkDropDown" id="type_dropdown">
-                                                <property name="valign">3</property>
-                                                <property name="enable-search">true</property>
-                                                <property name="tooltip-text" translatable="yes">Type</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkDropDown" id="catalog_dropdown">
-                                                <property name="valign">3</property>
-                                                <property name="enable-search">true</property>
-                                                <property name="tooltip-text" translatable="yes">Catalog</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkDropDown" id="section_dropdown">
-                                                <property name="valign">3</property>
-                                                <property name="enable-search">true</property>
-                                                <property name="tooltip-text" translatable="yes">Sort by</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkDropDown" id="genre_dropdown">
-                                                <property name="valign">3</property>
-                                                <property name="enable-search">true</property>
-                                                <property name="tooltip-text" translatable="yes">Genre</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkDropDown" id="year_dropdown">
-                                                <property name="valign">3</property>
-                                                <property name="enable-search">true</property>
-                                                <property name="tooltip-text" translatable="yes">Year</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkDropDown" id="language_dropdown">
-                                                <property name="valign">3</property>
-                                                <property name="enable-search">true</property>
-                                                <property name="tooltip-text" translatable="yes">Language</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkDropDown" id="country_dropdown">
-                                                <property name="valign">3</property>
-                                                <property name="enable-search">true</property>
-                                                <property name="tooltip-text" translatable="yes">Country</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkDropDown" id="network_dropdown">
-                                                <property name="valign">3</property>
-                                                <property name="enable-search">true</property>
-                                                <property name="tooltip-text" translatable="yes">Network</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkToggleButton" id="unique_check">
-                                                <property name="icon-name">view-grid-symbolic</property>
-                                                <property name="valign">3</property>
-                                                <property name="tooltip-text" translatable="yes">Unique View (Deduplicate media across multiple provider streams/catalogs)</property>
-                                                <style>
-                                                  <class name="flat"/>
-                                                  <class name="circular"/>
-                                                </style>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkSpinner" id="discover_spinner">
-                                                <property name="valign">3</property>
-                                                <property name="spinning">false</property>
-                                                <property name="tooltip-text" translatable="yes">Loading...</property>
-                                              </object>
-                                            </child>
-                                          </object>
-                                        </child>
                                         <child>
                                           <object class="GtkRevealer" id="advanced_search_revealer">
                                             <property name="transition-type">5</property>
                                             <property name="reveal-child">false</property>
                                             <property name="visible">false</property>
-                                            <property name="child">
+                                            <child>
                                               <object class="GtkBox" id="advanced_search_box">
                                                 <property name="orientation">0</property>
                                                 <property name="spacing">6</property>
-                                                <property name="margin-end">22</property>
                                                 <property name="margin-top">6</property>
+                                                <property name="margin-bottom">6</property>
                                                 <child>
                                                   <object class="GtkOverlay">
                                                     <property name="hexpand">true</property>
@@ -625,7 +604,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                                   </object>
                                                 </child>
                                               </object>
-                                            </property>
+                                            </child>
                                           </object>
                                         </child>
                                       </object>
@@ -2635,6 +2614,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                         <property name="justify-last-line">true</property>
                                         <child>
                                           <object class="GtkButton" id="previous_btn">
+                                            <property name="visible">false</property>
                                             <style>
                                               <class name="circular"/>
                                               <class name="flat"/>
@@ -2658,6 +2638,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                         </child>
                                         <child>
                                           <object class="GtkButton" id="next_btn">
+                                            <property name="visible">false</property>
                                             <style>
                                               <class name="circular"/>
                                               <class name="flat"/>
@@ -2807,20 +2788,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                           </object>
                                         </child>
                                         <child>
-                                          <object class="GtkToggleButton" id="loop_file_btn">
-                                            <style>
-                                              <class name="circular"/>
-                                              <class name="flat"/>
-                                            </style>
-                                            <property name="icon-name">popcornbox-repeat-file-symbolic</property>
-                                            <property name="tooltip-text" translatable="yes">Loop File</property>
-                                            <property name="valign">2</property>
-                                            <property name="halign">3</property>
-                                            <signal name="toggled" handler="_on_loop_file_toggled"/>
-                                          </object>
-                                        </child>
-                                        <child>
-                                          <object class="GtkButton">
+                                          <object class="GtkButton" id="playlist_btn">
                                             <style>
                                               <class name="circular"/>
                                               <class name="flat"/>
@@ -3082,46 +3050,46 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                 <property name="orientation">0</property>
                                 <property name="spacing">8</property>
                                 <property name="valign">3</property>
-                            <child>
-                              <object class="GtkButton" id="skip_segment_btn">
-                                <style>
-                                  <class name="pill"/>
-                                  <class name="osd"/>
-                                  <class name="skip-segment-btn"/>
-                                </style>
-                                <property name="child">
-                                  <object class="GtkBox">
-                                    <property name="orientation">0</property>
-                                    <property name="spacing">8</property>
-                                    <property name="valign">3</property>
-                                    <child>
-                                      <object class="GtkLabel" id="skip_segment_label">
-                                        <property name="label" translatable="yes">Skip Intro</property>
+                                <child>
+                                  <object class="GtkButton" id="skip_segment_btn">
+                                    <style>
+                                      <class name="pill"/>
+                                      <class name="osd"/>
+                                      <class name="skip-segment-btn"/>
+                                    </style>
+                                    <property name="child">
+                                      <object class="GtkBox">
+                                        <property name="orientation">0</property>
+                                        <property name="spacing">8</property>
+                                        <property name="valign">3</property>
+                                        <child>
+                                          <object class="GtkLabel" id="skip_segment_label">
+                                            <property name="label" translatable="yes">Skip Intro</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkImage">
+                                            <property name="icon-name">popcornbox-skip-forward-symbolic</property>
+                                          </object>
+                                        </child>
                                       </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkImage">
-                                        <property name="icon-name">popcornbox-skip-forward-symbolic</property>
-                                      </object>
-                                    </child>
+                                    </property>
+                                    <signal name="clicked" handler="_on_skip_segment_clicked"/>
                                   </object>
-                                </property>
-                                <signal name="clicked" handler="_on_skip_segment_clicked"/>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkButton" id="skip_segment_close_btn">
-                                <property name="icon-name">window-close-symbolic</property>
-                                <property name="tooltip-text" translatable="yes">Hide</property>
-                                <property name="valign">3</property>
-                                <style>
-                                  <class name="osd"/>
-                                  <class name="circular"/>
-                                  <class name="skip-segment-close"/>
-                                </style>
-                                <signal name="clicked" handler="_on_skip_segment_close_clicked"/>
-                              </object>
-                            </child>
+                                </child>
+                                <child>
+                                  <object class="GtkButton" id="skip_segment_close_btn">
+                                    <property name="icon-name">window-close-symbolic</property>
+                                    <property name="tooltip-text" translatable="yes">Hide</property>
+                                    <property name="valign">3</property>
+                                    <style>
+                                      <class name="osd"/>
+                                      <class name="circular"/>
+                                      <class name="skip-segment-close"/>
+                                    </style>
+                                    <signal name="clicked" handler="_on_skip_segment_close_clicked"/>
+                                  </object>
+                                </child>
                               </object>
                             </child>
                           </object>
