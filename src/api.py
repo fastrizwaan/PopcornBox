@@ -1552,6 +1552,193 @@ def _get_cached_request(url, max_age_hours=2, headers=None, cache_only=False, ti
                 del _REQUEST_INFLIGHT[url]
             pending["event"].set()
 
+# --- Streaming catalog pages --------------------------------------------------
+# Some addons ignore the page size and send their whole list on every request
+# (CNCVerse's Clown IPTV: 1,700 channels, 1.3 MB, from any skip onwards). Waiting
+# for all of it before showing anything took ~7 s on page 1, and every later
+# page downloaded the rest of the list again only to keep 50 of it.
+#
+# Page 1 of such a catalog is now read as it arrives: the first page of metas is
+# handed back as soon as it is parsed, and the download carries on in the
+# background into the normal response cache, registered as the in-flight
+# request for its URL so a later page waits for it instead of asking again.
+# Catalogs seen to over-deliver are then paged locally from that one response.
+
+_OVERSIZED_PAGE_MIN = 300          # a response this long, and 4x the page size,
+_OVERSIZED_CATALOGS = {}           # catalog URL without skip -> True
+_OVERSIZED_LOCK = threading.Lock()
+_STREAM_CHUNK_BYTES = 32 * 1024
+_METAS_ARRAY_RE = re.compile(r'"metas"\s*:\s*\[')
+
+
+def _is_oversized_response(count, page_limit):
+    return count >= _OVERSIZED_PAGE_MIN and count > 4 * max(1, page_limit or 0)
+
+
+def _mark_oversized_catalog(url_noskip):
+    with _OVERSIZED_LOCK:
+        if len(_OVERSIZED_CATALOGS) > 512:
+            _OVERSIZED_CATALOGS.clear()
+        _OVERSIZED_CATALOGS[url_noskip] = True
+
+
+def _is_oversized_catalog(url_noskip):
+    with _OVERSIZED_LOCK:
+        return url_noskip in _OVERSIZED_CATALOGS
+
+
+class _MetaStreamParser:
+    """Pulls the objects of a response's top-level "metas" array out of text
+    as it arrives; the text it was fed is kept whole for the cache."""
+
+    def __init__(self):
+        self.text = ""
+        self.pos = 0
+        self.state = "seek"
+        self.metas = []
+        self._decoder = json.JSONDecoder()
+
+    def feed(self, chunk):
+        self.text += chunk
+        if self.state == "seek":
+            match = _METAS_ARRAY_RE.search(self.text)
+            if not match:
+                return
+            self.pos = match.end()
+            self.state = "items"
+        text = self.text
+        while self.state == "items":
+            pos = self.pos
+            while pos < len(text) and text[pos] in " \t\r\n,":
+                pos += 1
+            self.pos = pos
+            if pos >= len(text):
+                return
+            if text[pos] == "]":
+                self.state = "done"
+                return
+            try:
+                obj, end = self._decoder.raw_decode(text, pos)
+            except ValueError:
+                return  # the object is not complete yet
+            self.metas.append(obj)
+            self.pos = end
+
+
+def _store_cached_response(url, data, data_str):
+    """Put a fetched response in the memory and disk caches _get_cached_request reads."""
+    now = time.time()
+    with _MEM_CACHE_LOCK:
+        while len(_MEM_CACHE) >= _MEM_CACHE_MAX_ITEMS:
+            _MEM_CACHE.pop(next(iter(_MEM_CACHE)), None)
+        _MEM_CACHE[url] = (data, now)
+    cache_file = os.path.join(CACHE_DIR, hashlib.md5(url.encode()).hexdigest())
+    temp_file = f"{cache_file}.{os.getpid()}.{threading.get_ident()}.tmp"
+    try:
+        _prune_disk_cache_if_needed(now)
+        with open(temp_file, "w", encoding="utf-8") as f:
+            f.write(data_str)
+        os.replace(temp_file, cache_file)
+    except Exception:
+        try:
+            if os.path.exists(temp_file):
+                os.remove(temp_file)
+        except Exception:
+            pass
+
+
+def _stream_catalog_first_metas(url, need, timeout=15.0, is_cancelled=None):
+    """The first ``need`` metas of a catalog response as soon as they arrive.
+
+    Returns ``(metas, has_more)``, or None when the caller should use the
+    ordinary request (fresh cache, host cooling down, another request already
+    in flight, or the stream failed before a page was read).
+    """
+    if not url or _get_cached_request_uncollapsed(url, cache_only=True) is not None:
+        return None
+    host = _get_provider_host(url)
+    if is_provider_in_cooldown(url) or _is_host_marked_offline(host):
+        return None
+
+    with _REQUEST_INFLIGHT_LOCK:
+        if url in _REQUEST_INFLIGHT:
+            return None
+        pending = {"event": threading.Event(), "result": None, "owner_cancelled": False}
+        _REQUEST_INFLIGHT[url] = pending
+
+    first = {"metas": None, "more": False}
+    first_ready = threading.Event()
+
+    def hand_over(metas, more):
+        if not first_ready.is_set():
+            first["metas"] = metas
+            first["more"] = more
+            first_ready.set()
+
+    def download():
+        import codecs
+        result = None
+        try:
+            with _acquire_catalog_window(host, may_wait=True) as slot_open:
+                if not slot_open:
+                    return
+                headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
+                request = urllib.request.Request(url, headers=headers)
+                parser = _MetaStreamParser()
+                decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+                with urllib.request.urlopen(request, timeout=timeout, context=_SSL_CONTEXT) as response:
+                    while True:
+                        chunk = response.read(_STREAM_CHUNK_BYTES)
+                        if not chunk:
+                            break
+                        parser.feed(decoder.decode(chunk))
+                        if len(parser.metas) > need:
+                            hand_over(parser.metas[:need], True)
+                    parser.feed(decoder.decode(b"", final=True))
+            if not parser.text.strip():
+                return
+            data = json.loads(parser.text)
+            if not isinstance(data, dict) or data.get("meta") == []:
+                return
+            metas = data.get("metas") if isinstance(data.get("metas"), list) else []
+            with _OFFLINE_HOSTS_LOCK:
+                _OFFLINE_HOSTS.pop(host, None)
+                _OFFLINE_HOST_FAIL_COUNT.pop(host, None)
+            _store_cached_response(url, data, parser.text)
+            result = data
+            hand_over(metas[:need], len(metas) > need)
+        except urllib.error.HTTPError as error:
+            if error.code == 429:
+                cooldown_secs = _retry_after_seconds(getattr(error, "headers", None),
+                                                     default=_CATALOG_429_COOLDOWN, floor=30)
+                set_provider_cooldown(url, duration_seconds=cooldown_secs, reason="HTTP 429 Too Many Requests")
+            elif error.code in (500, 502, 503, 504):
+                _record_offline_host_failure(host)
+            logging.debug(f"Streaming catalog fetch got HTTP {error.code} for {url}")
+        except Exception as error:
+            logging.debug(f"Streaming catalog fetch failed for {url}: {error}")
+            if not first_ready.is_set():
+                _record_offline_host_failure(host)
+        finally:
+            with _REQUEST_INFLIGHT_LOCK:
+                pending["result"] = result
+                if _REQUEST_INFLIGHT.get(url) is pending:
+                    del _REQUEST_INFLIGHT[url]
+                pending["event"].set()
+            hand_over(None, False)
+
+    threading.Thread(target=download, daemon=True, name="CatalogStream").start()
+
+    deadline = time.time() + timeout + _CATALOG_SLOT_WAIT
+    while not first_ready.wait(0.1):
+        if (is_cancelled and is_cancelled()) or time.time() > deadline:
+            # The download keeps going and still lands in the cache.
+            return None
+    if first["metas"] is None:
+        return None
+    return first["metas"], first["more"]
+
+
 def fetch_genre_counts(media_type="movie"):
     return {}
 
@@ -2634,7 +2821,7 @@ def get_available_search_catalogs(c_type="movie", only_working=True):
     return catalogs
 
 
-def fetch_items(media_type="movie", query="", genre="", catalog_id="top", catalog_url=None, limit=50, page=1, cache_only=False, on_item_found=None, target_manifest_url=None, target_catalog_id=None, is_cancelled=None, timeout=3.5, title_only=False, extra_filters=None):
+def fetch_items(media_type="movie", query="", genre="", catalog_id="top", catalog_url=None, limit=50, page=1, cache_only=False, on_item_found=None, target_manifest_url=None, target_catalog_id=None, is_cancelled=None, timeout=3.5, title_only=False, extra_filters=None, stream_first_page=False):
     from . import database
     c_type = "series" if media_type == "series" else media_type
     page_limit = limit if (limit and limit > 0) else 50
@@ -3138,9 +3325,13 @@ def fetch_items(media_type="movie", query="", genre="", catalog_id="top", catalo
                     continue
                 extras.append(f"{declared_name}={urllib.parse.quote(str(value), safe='')}")
                 extra_param_names.add(declared_name)
-        if skip > 0 and server_supports_skip:
+        url_noskip = url + ("/" + "&".join(extras) + ".json" if extras else ".json")
+        # A catalog that sends its whole list from any skip is paged here, out of
+        # the one response already cached, instead of downloading it again.
+        page_locally = server_supports_skip and _is_oversized_catalog(url_noskip)
+        if skip > 0 and server_supports_skip and not page_locally:
             extras.append(f"skip={skip}")
-            
+
         if extras:
             url += "/" + "&".join(extras) + ".json"
         else:
@@ -3148,9 +3339,17 @@ def fetch_items(media_type="movie", query="", genre="", catalog_id="top", catalo
 
         if is_cancelled and is_cancelled():
             return []
-            
+
         fetch_kw = {"is_cancelled": is_cancelled} if is_cancelled is not None else {}
-        data = _get_cached_request(url, max_age_hours=2, cache_only=cache_only, timeout=timeout, **fetch_kw)
+        data = None
+        streamed_more = False
+        if stream_first_page and skip == 0 and not cache_only and on_item_found is None:
+            streamed = _stream_catalog_first_metas(url, page_limit, timeout=max(timeout, 3.5), is_cancelled=is_cancelled)
+            if streamed is not None:
+                data = {"metas": streamed[0]}
+                streamed_more = streamed[1]
+        if data is None:
+            data = _get_cached_request(url, max_age_hours=2, cache_only=cache_only, timeout=timeout, **fetch_kw)
         if data is None or (is_cancelled and is_cancelled()):
             if data is None and catalog_url and not (is_cancelled and is_cancelled()):
                 _record_addon_failure(catalog_url)
@@ -3175,7 +3374,16 @@ def fetch_items(media_type="movie", query="", genre="", catalog_id="top", catalo
         if isinstance(data.get("metas"), list):
             from .movie_widget import extract_image_url
             movies = []
-            for m in data["metas"]:
+            raw_metas = data["metas"]
+            if server_supports_skip and page_limit and page_limit > 0:
+                if streamed_more or _is_oversized_response(len(raw_metas), page_limit):
+                    _mark_oversized_catalog(url_noskip)
+                    page_locally = True
+                if page_locally:
+                    # Only this page's metas are turned into cards (and saved).
+                    offset = skip if url == url_noskip else 0
+                    raw_metas = raw_metas[offset:offset + page_limit]
+            for m in raw_metas:
                 if database.is_adult_content_hidden() and is_adult_item(m):
                     continue
                 imdb_id = m.get("imdb_id") or m.get("id")
