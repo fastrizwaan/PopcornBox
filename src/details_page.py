@@ -1661,7 +1661,11 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                         if self.media_type in ["series", "anime", "tv"] and not self.is_channel:
                             self._show_episode_details(episode_item)
                         self.render_episodes_list()
-                        self.fetch_torrents_async(force=True)
+                        # Not forced: opening the episode the page already
+                        # searched (or is searching) keeps those streams
+                        # instead of clearing them and asking every provider
+                        # again. The streams panel's reload still forces.
+                        self.fetch_torrents_async(force=False)
                 return cb
 
             btn.connect("clicked", make_ep_cb(ep, ep_num))
