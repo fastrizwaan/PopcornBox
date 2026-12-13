@@ -1914,3 +1914,16 @@ button.dl-action.dl-action-play:hover {
   border-radius: 2px;
   min-width: 3px;
 }
+
+/* Player Streams popover: rows sit on the translucent popover like Options. */
+#streams-popover list.streams-list {
+  background: transparent;
+}
+
+#streams-popover list.streams-list > row {
+  border-radius: 8px;
+}
+
+#streams-popover list.streams-list > row.playing {
+  background-color: rgb(from var(--popover-fg-color) r g b / 0.1);
+}

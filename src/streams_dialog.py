@@ -15,16 +15,21 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The player's Streams sheet: the streams found for what is playing, to switch to another."""
+"""The player's Streams popover: the streams found for what is playing, filtered like the
+details page (All/Direct/Torrents, resolution, provider), to switch to another."""
 
 import gi
 from gettext import gettext as _
 
-gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
-from gi.repository import Adw, Gtk
+from gi.repository import GLib, Gtk, Pango
 
-from .window_common import _stream_identity, _streams_match, is_direct_stream
+from .window_common import (
+    _normalize_stream_quality,
+    _stream_identity,
+    _streams_match,
+    is_direct_stream,
+)
 
 
 def stream_row_text(stream):
@@ -67,60 +72,166 @@ def merge_streams(primary, extra):
     return merged
 
 
-class StreamsDialog(Adw.Dialog):
-    """Lists streams; activating one calls on_pick(index)."""
+# Resolution buckets, in the order the details page lists them.
+QUALITY_ORDER = ["4K", "1080p", "720p", "More"]
+SOURCE_LABELS = [_("All"), _("Direct"), _("Torrents")]
+
+
+def stream_providers(stream):
+    names = stream.get("addon_names") or []
+    if isinstance(names, str):
+        names = [names]
+    if not names and stream.get("addon_name"):
+        names = [stream["addon_name"]]
+    return [n for n in names if n]
+
+
+def stream_quality(stream):
+    return _normalize_stream_quality(stream) or "More"
+
+
+def filter_streams(streams, source=0, quality=None, provider=None):
+    """Indexes into streams that pass the filters.
+
+    source: 0 all, 1 direct links, 2 torrents. quality: a QUALITY_ORDER
+    bucket or None. provider: an addon name or None."""
+    keep = []
+    for i, s in enumerate(streams):
+        direct = is_direct_stream(s)
+        if source == 1 and not direct:
+            continue
+        if source == 2 and direct:
+            continue
+        if quality and stream_quality(s) != quality:
+            continue
+        if provider and provider not in stream_providers(s):
+            continue
+        keep.append(i)
+    return keep
+
+
+class StreamsPopover(Gtk.Popover):
+    """Lists streams under filters; activating one calls on_pick(index)."""
 
     def __init__(self, streams, current_index, on_pick):
-        super().__init__(
-            title=_("Streams"),
-            content_width=610,
-            content_height=520,
-            presentation_mode=Adw.DialogPresentationMode.BOTTOM_SHEET,
-        )
+        super().__init__(position=Gtk.PositionType.TOP)
+        self.set_name("streams-popover")
+        self._streams = streams
+        self._current_index = current_index
         self._on_pick = on_pick
 
-        toolbar = Adw.ToolbarView()
-        toolbar.add_top_bar(Adw.HeaderBar())
+        playing = streams[current_index] if 0 <= current_index < len(streams) else None
+        self._qualities = [q for q in QUALITY_ORDER if any(stream_quality(s) == q for s in streams)]
+        self._providers = sorted({p for s in streams for p in stream_providers(s)}, key=str.casefold)
 
-        list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        list_box.add_css_class("boxed-list")
-        list_box.set_margin_top(6)
-        list_box.set_margin_bottom(18)
-        list_box.set_margin_start(12)
-        list_box.set_margin_end(12)
-        list_box.connect("row-activated", self._on_row_activated)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
 
-        current_row = None
-        for idx, stream in enumerate(streams):
-            title, subtitle = stream_row_text(stream)
-            row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True)
-            row.set_title_lines(2)
-            row.set_subtitle_lines(1)
-            row.set_use_markup(False)
-            row.set_tooltip_text(title)
-            row.stream_index = idx
-            if idx == current_index:
-                icon = Gtk.Image.new_from_icon_name("object-select-symbolic")
-                icon.set_tooltip_text(_("Playing"))
-                row.add_suffix(icon)
-                current_row = row
-            list_box.append(row)
+        # All / Direct / Torrents, as on the details page.
+        source_box = Gtk.Box(css_classes=["linked"], homogeneous=True)
+        self._source_btns = []
+        for i, label in enumerate(SOURCE_LABELS):
+            btn = Gtk.ToggleButton(label=label, hexpand=True)
+            if self._source_btns:
+                btn.set_group(self._source_btns[0])
+            btn.connect("toggled", self._on_source_toggled, i)
+            source_box.append(btn)
+            self._source_btns.append(btn)
+        box.append(source_box)
 
-        clamp = Adw.Clamp(maximum_size=650, child=list_box)
+        filters = Gtk.Box(spacing=8, homogeneous=True)
+        self._quality_dd = Gtk.DropDown.new_from_strings([_("All Resolutions")] + self._qualities)
+        self._quality_dd.set_tooltip_text(_("Resolution"))
+        self._provider_dd = Gtk.DropDown.new_from_strings([_("All Providers")] + self._providers)
+        self._provider_dd.set_tooltip_text(_("Provider"))
+        for dd in (self._quality_dd, self._provider_dd):
+            dd.set_hexpand(True)
+            dd.connect("notify::selected", self._on_filter_changed)
+            filters.append(dd)
+        box.append(filters)
+
+        self._list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        self._list.add_css_class("streams-list")
+        self._list.connect("row-activated", self._on_row_activated)
+        self._empty = Gtk.Label(label=_("No streams match"), margin_top=24, margin_bottom=24)
+        self._empty.add_css_class("dim-label")
+        self._list.set_placeholder(self._empty)
+
         scrolled = Gtk.ScrolledWindow(
             hscrollbar_policy=Gtk.PolicyType.NEVER,
             propagate_natural_height=True,
-            child=clamp,
-            vexpand=True,
+            max_content_height=380,
+            min_content_width=420,
+            child=self._list,
         )
-        toolbar.set_content(scrolled)
-        self.set_child(toolbar)
+        box.append(scrolled)
+        self.set_child(box)
 
-        if current_row is not None:
-            self.set_focus(current_row)
+        self._source = 0
+        self._source_btns[0].set_active(True)
+        self._rebuild()
+        if playing is not None:
+            GLib.idle_add(self._scroll_to_current)
+
+    def _selected_filters(self):
+        q_idx = self._quality_dd.get_selected()
+        p_idx = self._provider_dd.get_selected()
+        quality = self._qualities[q_idx - 1] if 0 < q_idx <= len(self._qualities) else None
+        provider = self._providers[p_idx - 1] if 0 < p_idx <= len(self._providers) else None
+        return quality, provider
+
+    def _on_source_toggled(self, btn, index):
+        if btn.get_active():
+            self._source = index
+            self._rebuild()
+
+    def _on_filter_changed(self, *_args):
+        self._rebuild()
+
+    def _rebuild(self):
+        self._list.remove_all()
+        quality, provider = self._selected_filters()
+        self._current_row = None
+        for idx in filter_streams(self._streams, getattr(self, "_source", 0), quality, provider):
+            row = self._build_row(idx)
+            self._list.append(row)
+            if idx == self._current_index:
+                self._current_row = row
+
+    def _build_row(self, idx):
+        title, subtitle = stream_row_text(self._streams[idx])
+        row = Gtk.ListBoxRow(activatable=True)
+        row.stream_index = idx
+        row.set_tooltip_text(title)
+
+        hbox = Gtk.Box(spacing=10, margin_top=6, margin_bottom=6, margin_start=8, margin_end=8)
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+        t_lbl = Gtk.Label(label=title, xalign=0, wrap=True, lines=2,
+                          ellipsize=Pango.EllipsizeMode.END, max_width_chars=48)
+        t_lbl.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        t_lbl.add_css_class("heading")
+        s_lbl = Gtk.Label(label=subtitle, xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        s_lbl.add_css_class("caption")
+        s_lbl.add_css_class("dim-label")
+        vbox.append(t_lbl)
+        vbox.append(s_lbl)
+        hbox.append(vbox)
+        if idx == self._current_index:
+            icon = Gtk.Image.new_from_icon_name("object-select-symbolic")
+            icon.set_tooltip_text(_("Playing"))
+            icon.set_valign(Gtk.Align.CENTER)
+            hbox.append(icon)
+            row.add_css_class("playing")
+        row.set_child(hbox)
+        return row
+
+    def _scroll_to_current(self):
+        row = getattr(self, "_current_row", None)
+        if row is not None:
+            row.grab_focus()
+        return False
 
     def _on_row_activated(self, _list_box, row):
         index = getattr(row, "stream_index", None)
-        self.close()
-        if index is not None:
+        self.popdown()
+        if index is not None and index != self._current_index:
             self._on_pick(index)
