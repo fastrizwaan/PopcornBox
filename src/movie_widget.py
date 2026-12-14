@@ -644,7 +644,8 @@ def load_image_into_picture(url, picture_widget, width=None, height=None, on_err
                             None means the window was closed, not that the image
                             is missing: the tile stays empty and no failure is
                             recorded, so a later scroll can still fetch it."""
-                            from .api import _SSL_CONTEXT, _acquire_image_window, _get_provider_host
+                            from .api import _SSL_CONTEXT, _acquire_image_window, _get_provider_host, ascii_url
+                            target_url = ascii_url(target_url)
                             req = urllib.request.Request(
                                 target_url,
                                 headers={
