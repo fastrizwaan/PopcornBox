@@ -463,24 +463,25 @@ def _apply_widget_card_metrics(card, metrics, force=False):
     return True
 
 
-def _load_card_artwork(picture, card_w, poster_h, poster_url, backdrop_url, has_title, item_id, trigger_fallback):
-    """Load backdrop (for wide cards) with fallback to poster, or poster directly."""
+def _load_card_artwork(picture, card_w, poster_h, poster_url, backdrop_url, has_title, item_id, trigger_fallback, crop=True):
+    """Load backdrop (for wide cards) with fallback to poster, or poster directly.
+    ``crop=False`` fits the whole image inside the card (channel logos)."""
     if backdrop_url:
         def _backdrop_failed():
             if poster_url:
                 load_image_into_picture(
-                    poster_url, picture, width=card_w, height=poster_h, on_error=trigger_fallback
+                    poster_url, picture, width=card_w, height=poster_h, on_error=trigger_fallback, crop=crop
                 )
             elif item_id:
                 trigger_fallback()
         load_image_into_picture(
-            backdrop_url, picture, width=card_w, height=poster_h, on_error=_backdrop_failed
+            backdrop_url, picture, width=card_w, height=poster_h, on_error=_backdrop_failed, crop=crop
         )
         if not has_title and item_id:
             trigger_fallback()
     elif poster_url:
         load_image_into_picture(
-            poster_url, picture, width=card_w, height=poster_h, on_error=trigger_fallback
+            poster_url, picture, width=card_w, height=poster_h, on_error=trigger_fallback, crop=crop
         )
         if not has_title and item_id:
             trigger_fallback()
@@ -1569,10 +1570,28 @@ class MovieWidget(Gtk.Box):
 
         has_title = bool(self.movie_data.get("title") and self.movie_data.get("title") != "Unknown")
         backdrop_url = _landscape_image_url(self.movie_data) if self._landscape else ""
+        # A channel's artwork is its logo: shown whole on a dark card rather
+        # than cropped to the card's shape.
+        fit_logo = self._is_channel_card()
+        self.poster_image.set_content_fit(Gtk.ContentFit.CONTAIN if fit_logo else Gtk.ContentFit.COVER)
+        if fit_logo:
+            self.overlay.add_css_class("pt-card-logo")
+        else:
+            self.overlay.remove_css_class("pt-card-logo")
         _load_card_artwork(
             self.poster_image, card_w, poster_h, poster_url, backdrop_url,
-            has_title, item_id, trigger_fallback,
+            has_title, item_id, trigger_fallback, crop=not fit_logo,
         )
+
+    def _is_channel_card(self):
+        """Live TV and radio cards (their artwork is a channel logo)."""
+        from . import appearance
+        m = self.movie_data if isinstance(self.movie_data, dict) else {}
+        if not appearance.is_live_tv_or_radio_type(m.get("type") or m.get("media_type")):
+            return False
+        # Series some catalogs type "tv" carry IMDb/TMDB IDs and real posters.
+        item_id = str(m.get("id") or m.get("imdb_id") or "")
+        return not item_id.startswith(("tt", "tmdb:", "imdb:", "tvdb:"))
 
     def _sync_labels_and_hover(self, show_labels):
         """Apply ``poster_hide_labels``, ``poster_title_only``, and ``poster_hover_play``."""
