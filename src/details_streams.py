@@ -682,6 +682,16 @@ class DetailsStreamsMixin:
         return ids
 
     def fetch_torrents_async(self, force=False, source_scope_override=None, background=False):
+        if (
+            not force and not background and not source_scope_override
+            and not getattr(self, "_stream_gate_open", True)
+        ):
+            # The page's own details and artwork load first; the search they
+            # would compete with starts once they are in (details_page
+            # _open_stream_gate), so it is only remembered here.
+            self._stream_gate_pending = True
+            print("[STREAM DEBUG] stream search waits for the page's details and artwork")
+            return
         selected_video = getattr(self, 'selected_video', None)
         if not selected_video and hasattr(self, 'current_episodes') and self.current_episodes:
             selected_video = self.current_episodes[0]
@@ -1551,6 +1561,8 @@ class DetailsStreamsMixin:
         GLib.idle_add(self.on_watch_clicked, None)
 
     def on_watch_clicked(self, btn=None):
+        if hasattr(self, "_open_stream_gate"):
+            self._open_stream_gate("watch")  # playing needs its streams now
         playback_trace_step("watch clicked", begin_source="watch clicked")
         from . import database, api
         if getattr(self, "_is_content_filtered", False) or (database.is_adult_content_hidden() and (api.is_adult_item(self.movie_stub) or api.is_adult_item(getattr(self, "movie_details", {})) or api.is_content_filtered(self.movie_stub) or api.is_content_filtered(getattr(self, "movie_details", {})))):
