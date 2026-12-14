@@ -75,5 +75,18 @@ class TestGridShapes(unittest.TestCase):
         self.assertTrue(card._landscape)
 
 
+class TestChannelLogoFit(unittest.TestCase):
+    def test_channel_logo_fits_whole_on_a_dark_card(self):
+        card = _card("cnc:1", "tv")
+        self.assertEqual(card.poster_image.get_content_fit(), Gtk.ContentFit.CONTAIN)
+        self.assertTrue(card.overlay.has_css_class("pt-card-logo"))
+
+    def test_posters_and_tv_series_still_fill_the_card(self):
+        for item_id, kind in (("tt1", "movie"), ("tt0106179", "tv")):
+            card = _card(item_id, kind)
+            self.assertEqual(card.poster_image.get_content_fit(), Gtk.ContentFit.COVER)
+            self.assertFalse(card.overlay.has_css_class("pt-card-logo"))
+
+
 if __name__ == "__main__":
     unittest.main()

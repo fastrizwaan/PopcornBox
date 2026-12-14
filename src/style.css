@@ -1664,6 +1664,12 @@ button.pt-card-hover-play {
   color: #111111;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
+/* Live TV / radio cards: the channel logo fits whole on a dark card
+   (movie_widget._load_artwork) instead of being cropped. */
+.pt-card-logo {
+  background-color: #16161a;
+}
+
 /* Live TV / music cards with labels shown: a play button over the artwork. */
 .pt-card-live-play {
   background-color: rgba(0, 0, 0, 0.35);
