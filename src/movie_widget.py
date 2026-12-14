@@ -1578,6 +1578,11 @@ class MovieWidget(Gtk.Box):
             except Exception:
                 pass
             self._hover_motion = None
+        play_layer = getattr(self, "_live_play_layer", None)
+        if play_layer is not None:
+            if play_layer.get_parent() is self.overlay:
+                self.overlay.remove_overlay(play_layer)
+            self._live_play_layer = None
         self.hover_play_btn = None
         self.fav_btn = None
         self.seen_btn = None
@@ -1625,6 +1630,54 @@ class MovieWidget(Gtk.Box):
                 show_bookmark=getattr(self, "_show_bookmark", self.remove_btn_ref is None),
                 include_title=not show_labels,
             )
+        elif self._plays_directly():
+            self._build_live_play_layer()
+
+    def _plays_directly(self):
+        """Live TV and music cards: the hover play button starts playing
+        (Preferences → Appearance → Play Button on TV and Music)."""
+        from . import app_prefs
+        if not app_prefs.get("poster_live_play"):
+            return False
+        m = self.movie_data if isinstance(self.movie_data, dict) else {}
+        kind = str(m.get("type") or m.get("media_type") or "").strip().lower()
+        if kind in ("music", "radio"):
+            return True
+        if kind in ("tv", "tvchannel", "live"):
+            # "tv" also names series in some catalogs: those carry their
+            # IMDb/TMDB IDs; channels carry their provider's own.
+            item_id = str(m.get("id") or m.get("imdb_id") or "")
+            return not item_id.startswith(("tt", "tmdb:", "imdb:", "tvdb:"))
+        return False
+
+    def _new_hover_play_button(self, halign):
+        play_btn = Gtk.Button(icon_name="media-playback-start-symbolic")
+        play_btn.add_css_class("circular")
+        play_btn.add_css_class("pt-card-hover-play")
+        play_btn.set_can_focus(False)
+        play_btn.set_halign(halign)
+        play_btn.set_tooltip_text(_("Play"))
+        play_btn.connect("clicked", self._on_hover_play_clicked)
+        return play_btn
+
+    def _build_live_play_layer(self):
+        """Cards with labels shown: only a play button over the artwork."""
+        layer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        layer.add_css_class("pt-card-live-play")
+        layer.set_visible(False)
+        play_btn = self._new_hover_play_button(Gtk.Align.CENTER)
+        play_btn.set_valign(Gtk.Align.CENTER)
+        play_btn.set_vexpand(True)
+        layer.append(play_btn)
+        self.overlay.add_overlay(layer)
+        self._live_play_layer = layer
+        self.hover_play_btn = play_btn
+
+        motion = Gtk.EventControllerMotion()
+        motion.connect("enter", lambda *_a: layer.set_visible(True))
+        motion.connect("leave", lambda *_a: layer.set_visible(False))
+        self.add_controller(motion)
+        self._hover_motion = motion
 
     def _set_card_tooltip(self, text):
         """Card tooltips are opt-in (Preferences → Appearance → Card Tooltips)."""
@@ -1676,15 +1729,9 @@ class MovieWidget(Gtk.Box):
         landscape = getattr(self, "_landscape", False)
         end = Gtk.Align.END if landscape else Gtk.Align.START
         self.hover_play_btn = None
-        if app_prefs.get("poster_hover_play"):
-            play_btn = Gtk.Button(icon_name="media-playback-start-symbolic")
-            play_btn.add_css_class("circular")
-            play_btn.add_css_class("pt-card-hover-play")
-            play_btn.set_can_focus(False)
-            play_btn.set_halign(end)
+        if app_prefs.get("poster_hover_play") or self._plays_directly():
+            play_btn = self._new_hover_play_button(end)
             play_btn.set_margin_bottom(6)
-            play_btn.set_tooltip_text(_("Play"))
-            play_btn.connect("clicked", self._on_hover_play_clicked)
             hover.append(play_btn)
             self.hover_play_btn = play_btn
 
@@ -1775,9 +1822,10 @@ class MovieWidget(Gtk.Box):
     def _on_hover_play_clicked(self, _btn):
         if not self.click_callback:
             return
-        # Movies start playing; a series opens its page to pick an episode.
+        # Movies, live TV and music start playing; a series opens its page
+        # to pick an episode.
         kind = str(self.movie_data.get("type") or self.movie_data.get("media_type") or "movie").lower()
-        if kind == "movie":
+        if kind == "movie" or self._plays_directly():
             try:
                 self.click_callback(self.movie_data, auto_play=True)
                 return

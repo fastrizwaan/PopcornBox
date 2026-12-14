@@ -1664,6 +1664,10 @@ button.pt-card-hover-play {
   color: #111111;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
+/* Live TV / music cards with labels shown: a play button over the artwork. */
+.pt-card-live-play {
+  background-color: rgba(0, 0, 0, 0.35);
+}
 button.pt-card-hover-play:hover {
   background-color: var(--accent-bg-color);
   color: var(--accent-fg-color);
