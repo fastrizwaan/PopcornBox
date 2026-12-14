@@ -1905,11 +1905,39 @@ class DiscoverFeedMixin:
                 GLib.idle_add(_cleanup_early)
                 return
             debug_log(f"discover worker START (req_id={req_id}, batch {start_idx}..{end_idx})")
+
+            def _row_cancelled():
+                return req_id != getattr(self, "discover_request_id", 0) or _is_event_set(abort_ev)
+
+            slot_by_row = {id(ri): row_slots[i] for i, ri in enumerate(batch_items) if i < len(row_slots)}
+
+            def _partial_renderer(row_info):
+                """on_batch for the content filter: a row shows its first
+                confirmed cards while the rest of its age ratings are
+                looked up; the full list then tops the same row up."""
+                slot = slot_by_row.get(id(row_info))
+                if slot is None:
+                    return None
+                shown = []
+
+                def on_batch(batch):
+                    shown.extend(batch)
+                    snapshot = list(shown)
+
+                    def _apply():
+                        if _row_cancelled() or slot.get_parent() != target_box:
+                            return False
+                        self._populate_discover_row_slot(slot, row_info, snapshot, target_box, partial=True)
+                        return False
+                    GLib.idle_add(_apply)
+                return on_batch
+
             try:
                 def _fetch_single_row(row_info):
                     """Fetch a single catalog row's items. Runs in parallel."""
                     if req_id != getattr(self, "discover_request_id", 0) or _is_event_set(abort_ev):
                         return None
+                    on_batch = _partial_renderer(row_info)
                     try:
                         m_type = row_info.get("media_type", "movie")
                         c_id = row_info.get("catalog_id")
@@ -1974,7 +2002,7 @@ class DiscoverFeedMixin:
                                     database.save_cached_catalog(cache_key, items)
                             items = list(items or [])
                             if database.is_adult_content_hidden():
-                                items = api.prefilter_kids_safe_items(items, media_type=m_type)
+                                items = api.prefilter_kids_safe_items(items, media_type=m_type, is_cancelled=_row_cancelled)
                             debug_log(f"home search TMDb '{query}' -> {len(items)} items")
                             return (row_info, items)
 
@@ -2037,7 +2065,7 @@ class DiscoverFeedMixin:
                             if current_c:
                                 items = api.filter_items_by_country(items, current_c, media_type=m_type)
                             if database.is_adult_content_hidden():
-                                items = api.prefilter_kids_safe_items(items or [], media_type=m_type)
+                                items = api.prefilter_kids_safe_items(items or [], media_type=m_type, is_cancelled=_row_cancelled)
                             debug_log(f"discover genre cache: '{row_info.get('genre') or row_info.get('language') or req_country}' -> {len(items)} items")
                             return (row_info, items)
 
@@ -2068,7 +2096,7 @@ class DiscoverFeedMixin:
                                     database.save_cached_catalog(tmdb_key, items)
                             row_info["tmdb_total_pages"] = total_pages
                             if database.is_adult_content_hidden():
-                                items = api.prefilter_kids_safe_items(items or [], media_type=m_type)
+                                items = api.prefilter_kids_safe_items(items or [], media_type=m_type, is_cancelled=_row_cancelled)
                             items = [it for it in (items or []) if not api.is_hidden_unreleased(it)]
                             debug_log(
                                 f"discover TMDb network page {req_page}: {network_name} -> {len(items or [])} items",
@@ -2148,7 +2176,7 @@ class DiscoverFeedMixin:
                                     if str(it.get("year") or it.get("releaseInfo") or "").strip().startswith(str(req_year).strip())
                                 ]
                             if database.is_adult_content_hidden():
-                                items = api.prefilter_kids_safe_items(items, media_type=m_type)
+                                items = api.prefilter_kids_safe_items(items, media_type=m_type, is_cancelled=_row_cancelled)
                             items = [it for it in items if not api.is_hidden_unreleased(it)]
                             debug_log(f"discover tmdb page {req_page}: '{req_country or req_lang}' -> {len(items) if items else 0} items", f"TMDb reports {total_pages} pages")
                             return (row_info, items)
@@ -2272,7 +2300,8 @@ class DiscoverFeedMixin:
                                             pass
                                     threading.Thread(target=api.run_in_background_requests, args=(_bg_refresh_provider,), daemon=True).start()
                                 if database.is_adult_content_hidden():
-                                    cached = api.prefilter_kids_safe_items(cached, media_type=m_type)
+                                    cached = api.prefilter_kids_safe_items(
+                                        cached, media_type=m_type, on_batch=on_batch, is_cancelled=_row_cancelled)
                                 cached = [it for it in cached if not api.is_hidden_unreleased(it)]
                                 debug_log(f"discover row CACHE HIT: '{row_title}'", f"{len(cached)} items")
                                 return (row_info, cached)
@@ -2324,7 +2353,8 @@ class DiscoverFeedMixin:
                             if current_y and c_id not in ("year", "years", "acc85513", "tmdb.year") and not api.catalog_supports_genre(row_info, current_y):
                                 items = [it for it in items if str(it.get("year") or it.get("releaseInfo") or "").strip().startswith(current_y)]
                             if database.is_adult_content_hidden():
-                                items = api.prefilter_kids_safe_items(items, media_type=m_type)
+                                items = api.prefilter_kids_safe_items(
+                                    items, media_type=m_type, on_batch=on_batch, is_cancelled=_row_cancelled)
                             items = [it for it in items if not api.is_hidden_unreleased(it)]
                         debug_log(f"discover row FETCHED from API: '{row_title}'", f"Got {len(items) if items else 0} items")
                         return (row_info, items)
@@ -3179,14 +3209,27 @@ class DiscoverFeedMixin:
                     fresh.append(it)
                 if not fresh:
                     break  # last page, or a catalog that ignores paging
+                if database.is_adult_content_hidden():
+                    fresh = api.prefilter_kids_safe_items(
+                        fresh, media_type=m_type,
+                        # Worker thread: no GTK calls, the request id is enough.
+                        is_cancelled=lambda: getattr(self, "discover_request_id", 0) != request_id)
+                    if not fresh:
+                        continue
                 fresh = fresh[: max(0, target - total)]
                 total += len(fresh)
                 GLib.idle_add(_add, fresh)
 
         threading.Thread(target=api.run_in_background_requests, args=(_worker,), daemon=True, name="StackedRowTopUp").start()
 
-    def _populate_discover_row_slot(self, slot, row_info, items, target_box):
+    def _populate_discover_row_slot(self, slot, row_info, items, target_box, partial=False):
+        """Build a Home/Discover row in ``slot``. With ``partial`` the items
+        are the row's first titles whose age ratings are confirmed; a later
+        call on the same slot adds the rest to the row already shown."""
         if not items or not slot:
+            return
+        if getattr(slot, "_is_populated", False) and getattr(slot, "_sec_row", None) is not None:
+            self._extend_discover_row_slot(slot, items, partial=partial)
             return
         if getattr(target_box, "_hold_reveal", False):
             slot.set_visible(False)
@@ -3296,8 +3339,16 @@ class DiscoverFeedMixin:
         if catalog_rows > 1 and hasattr(self, "_queue_stacked_rows_reflow"):
             # Built before the window reached its final size: fit it once laid out.
             self._queue_stacked_rows_reflow()
-            if hasattr(self, "_top_up_stacked_row"):
+            # A partial row tops up from later pages only once its own
+            # page is complete (_extend_discover_row_slot).
+            if hasattr(self, "_top_up_stacked_row") and not partial:
                 self._top_up_stacked_row(sec_row, row_info, len(display_items), line_width, catalog_rows)
+
+        slot._sec_row = sec_row
+        slot._row_info = row_info
+        slot._row_limit = DISCOVER_ROW_CARD_LIMIT * catalog_rows
+        slot._row_max_lines = catalog_rows
+        slot._row_partial = partial
 
         if row_info.get("_source") == "tmdb_catalog" and row_info.get("_tmdb_topup_page"):
             topup = (lambda r=sec_row, ri=row_info, n=len(display_items), cr=catalog_rows:
@@ -3321,6 +3372,39 @@ class DiscoverFeedMixin:
             self._queue_home_hero_fit()
         self._report_discover_loading(target_box, None)
         self._maybe_reveal_discover_feed(target_box)
+
+    def _extend_discover_row_slot(self, slot, items, partial=False):
+        """Add to a row already shown the titles of ``items`` it lacks (the
+        rest of a row first shown with its first confirmed cards)."""
+        from . import api, appearance, database
+        row = slot._sec_row
+        row_info = getattr(slot, "_row_info", {}) or {}
+        cards = _row_cards(row)
+        known = {str(c.movie_data.get("id")) for c in cards
+                 if getattr(c, "movie_data", None) and c.movie_data.get("id")}
+        room = max(0, getattr(slot, "_row_limit", DISCOVER_ROW_CARD_LIMIT) - len(cards))
+        fresh = [it for it in items
+                 if str(it.get("id")) not in known
+                 and not api.is_hidden_unreleased(it)
+                 and not database.is_hidden_watched(it)][:room]
+        if fresh:
+            database.hydrate_items_from_metadata(fresh, media_type=row_info.get("media_type", "movie"))
+            base = len(cards)
+            for i, it in enumerate(fresh):
+                card = self._make_discover_row_card(it, row_info, base + i)
+                if card is not None:
+                    _append_row_card(row, card)
+            if getattr(row, "_row_lines", None):
+                self._queue_stacked_rows_reflow()
+        debug_log(f"_populate_discover_row_slot topped up row: '{row_info.get('title', 'Catalog')}'",
+                  f"+{len(fresh)} cards ({'partial' if partial else 'complete'})")
+        if not partial and getattr(slot, "_row_partial", False):
+            slot._row_partial = False
+            max_lines = getattr(slot, "_row_max_lines", 1)
+            cards = _row_cards(row)
+            if max_lines > 1 and cards and hasattr(self, "_top_up_stacked_row"):
+                line_width = appearance.item_card_metrics(cards[0].movie_data)[0]
+                self._top_up_stacked_row(row, row_info, len(cards), line_width, max_lines)
 
     # How long the banner waits for the rest of its source rows after the
     # first Home row arrives (they usually come in together).
@@ -3726,6 +3810,14 @@ class DiscoverFeedMixin:
 
             debug_log(f"bg_prewarm: Fetching {len(all_uncached)} uncached catalog rows")
             def _fetch_one(args):
+                # Rows on screen first: the prewarm asks the same addon
+                # hosts, whose request windows hold only a few at a time.
+                waited = 0.0
+                while getattr(self, "_discover_is_loading_rows", False) and waited < 30.0:
+                    if _is_event_set(abort_ev):
+                        return
+                    time.sleep(0.25)
+                    waited += 0.25
                 if _is_event_set(abort_ev):
                     return
                 mt, c_id, m_url, cache_key = args

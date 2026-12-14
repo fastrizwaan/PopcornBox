@@ -1443,6 +1443,8 @@ def fetch_company_details(entity_id, entity_type="company"):
             movies.append({
                 "id": f"tmdb:{mid}",
                 "raw_id": mid,
+                # TMDb filtered this list for the rating mode in use.
+                "rating_mode": database.rating_mode(),
                 "title": title,
                 "name": title,
                 "type": "movie",
@@ -1478,6 +1480,8 @@ def fetch_company_details(entity_id, entity_type="company"):
             series.append({
                 "id": f"tmdb:{sid}",
                 "raw_id": sid,
+                # TMDb filtered this list for the rating mode in use.
+                "rating_mode": database.rating_mode(),
                 "title": title,
                 "name": title,
                 "type": "series",
@@ -1744,6 +1748,8 @@ def fetch_network_catalog_page(network_name, media_type="all", page=1, limit=36,
             items.append({
                 "id": f"tmdb:{tmdb_id}",
                 "raw_id": tmdb_id,
+                # TMDb filtered this list for the rating mode in use.
+                "rating_mode": database.rating_mode(),
                 "title": title,
                 "name": title,
                 "type": "movie" if kind == "movie" else "series",
@@ -2048,6 +2054,8 @@ def fetch_country_catalog_page(country=None, media_type="all", genre=None, year=
                 items.append({
                     "id": f"tmdb:{mid}",
                     "raw_id": mid,
+                    # TMDb filtered this list for the rating mode in use.
+                    "rating_mode": database.rating_mode(),
                     "title": title,
                     "name": title,
                     "type": app_type,
@@ -2373,6 +2381,8 @@ def fetch_default_tmdb_catalog_page(
         items.append({
             "id": f"tmdb:{tmdb_id}",
             "raw_id": tmdb_id,
+            # TMDb filtered this list for the rating mode in use.
+            "rating_mode": database.rating_mode(),
             "title": title,
             "name": title,
             "type": app_type,
@@ -3004,9 +3014,11 @@ def fetch_tmdb_certification(tmdb_id, media_type="movie", timeout=6.0):
     TMDb could not be asked (no key, network failure). An empty certification
     means TMDb answered but lists no rating for the title."""
     api_key = get_tmdb_api_key()
-    if not api_key or not str(tmdb_id or "").strip().isdigit():
-        return None
     c_type = "tv" if media_type in ("series", "anime", "tv", "tvshow") else "movie"
+    tid = str(tmdb_id or "").strip()
+    # TMDb's movie endpoint also takes an IMDb id; its TV one does not.
+    if not api_key or not (tid.isdigit() or (c_type == "movie" and re.fullmatch(r"tt\d+", tid))):
+        return None
     extra = "content_ratings" if c_type == "tv" else "release_dates"
     url = (f"https://api.themoviedb.org/3/{c_type}/{tmdb_id}?api_key={api_key}"
            f"&append_to_response={extra}")
@@ -3024,6 +3036,42 @@ def fetch_tmdb_certification(tmdb_id, media_type="movie", timeout=6.0):
         "all_certifications": list(details.get("all_certifications") or []),
         "adult": bool(details.get("adult")),
     }
+
+
+def fetch_tmdb_rating_by_imdb(imdb_id, media_type="movie", timeout=6.0):
+    """Age rating of a title known by its IMDb id, in as few requests as
+    TMDb allows: one for a movie (its details take the IMDb id), two for a
+    series (/find, then the ratings alone).
+
+    Returns fetch_tmdb_certification's dict; {"certification": "",
+    "not_found": True} when TMDb has no such title; None when TMDb could
+    not be asked."""
+    tt = str(imdb_id or "").strip().split(":")[0]
+    if not re.fullmatch(r"tt\d+", tt):
+        return None
+    api_key = get_tmdb_api_key()
+    if not api_key:
+        return None
+    kind = "tv" if media_type in ("series", "anime", "tv", "tvshow") else "movie"
+    if kind == "movie":
+        res = fetch_tmdb_certification(tt, media_type="movie", timeout=timeout)
+        if res is not None:
+            return res
+    find_url = f"https://api.themoviedb.org/3/find/{tt}?api_key={api_key}&external_source=imdb_id"
+    try:
+        found = _get_cached_request(find_url, max_age_hours=168, timeout=timeout)
+    except Exception:
+        found = None
+    if not isinstance(found, dict):
+        return None
+    order = (("tv_results", "tv"), ("movie_results", "movie"))
+    if kind == "movie":
+        order = order[::-1]
+    for key, k in order:
+        results = found.get(key) or []
+        if results and isinstance(results[0], dict) and results[0].get("id"):
+            return fetch_tmdb_certification(results[0]["id"], media_type=k, timeout=timeout)
+    return {"certification": "", "not_found": True}
 
 
 def fetch_title_language_and_genres(item_id, media_type="movie", title=None, force_refresh=False, year=None):

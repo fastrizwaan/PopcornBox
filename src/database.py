@@ -2058,6 +2058,18 @@ def is_adults_only_mode():
     return ((bool(get_setting("adults_only_content", False)) or is_18_only_mode())
             and not is_kids_safe_mode())
 
+def rating_mode():
+    """The age-rating mode in use: "kids", "18", "r", or "" when none is.
+    TMDb /discover results fetched under a mode were filtered by TMDb for it
+    (tmdb_helper.rating_discover_params) and carry it as "rating_mode"."""
+    if is_kids_safe_mode():
+        return "kids"
+    if is_18_only_mode():
+        return "18"
+    if is_adults_only_mode():
+        return "r"
+    return ""
+
 def is_adult_content_hidden():
     """True when any content filter is on (Hide 18+, Hide R-rated, Kids
     Safe Mode or R-Rated & 18+ Only); the filters themselves decide what
@@ -3042,6 +3054,17 @@ def _get_cache_db():
         except Exception:
             pass
 
+        # Age ratings looked up for catalog titles (Kids Safe Mode, R-Rated &
+        # 18+ Only), keyed "<movie|tv>:<item id>", so a title is asked about
+        # once a week and cached rows read on the UI thread can be judged.
+        _cache_conn.execute("""
+            CREATE TABLE IF NOT EXISTS item_ratings (
+                rating_key TEXT PRIMARY KEY,
+                data TEXT,
+                updated_at REAL
+            )
+        """)
+
     # Migration: Backfill item_genres from metadata_cache if empty
     try:
         cur = _cache_conn.cursor()
@@ -3632,6 +3655,57 @@ def get_metadata_needing_hydration(limit=150, min_age_days=7):
     except Exception as e:
         print(f"Error locating incomplete metadata: {e}")
     return pending
+
+ITEM_RATING_CACHE_HOURS = 168
+
+
+def get_cached_item_ratings(keys, max_age_hours=ITEM_RATING_CACHE_HOURS):
+    """Age ratings saved by save_item_ratings, as {rating_key: dict}."""
+    keys = [str(k) for k in (keys or []) if k]
+    if not keys:
+        return {}
+    found = {}
+    oldest = time.time() - max_age_hours * 3600
+    try:
+        with _cache_reader() as conn:
+            cursor = conn.cursor()
+            for i in range(0, len(keys), 500):
+                chunk = keys[i:i + 500]
+                placeholders = ",".join("?" for _ in chunk)
+                cursor.execute(
+                    f"SELECT rating_key, data, updated_at FROM item_ratings WHERE rating_key IN ({placeholders})",
+                    chunk)
+                for key, data, updated_at in cursor.fetchall():
+                    if not data or (updated_at or 0) < oldest:
+                        continue
+                    try:
+                        val = json.loads(data)
+                    except Exception:
+                        continue
+                    if isinstance(val, dict):
+                        found[key] = val
+    except Exception:
+        pass
+    return found
+
+
+def save_item_ratings(ratings):
+    """Save {rating_key: dict} age ratings (see get_cached_item_ratings)."""
+    if not ratings:
+        return
+    now = time.time()
+    rows = [(str(k), json.dumps(v), now) for k, v in ratings.items() if k and isinstance(v, dict)]
+    if not rows:
+        return
+    try:
+        with _cache_db_lock:
+            conn = _get_cache_db()
+            conn.executemany(
+                "INSERT OR REPLACE INTO item_ratings (rating_key, data, updated_at) VALUES (?, ?, ?)", rows)
+            conn.commit()
+    except Exception:
+        pass
+
 
 def hydrate_items_from_metadata(items, media_type=None):
     """
@@ -5748,7 +5822,9 @@ def get_cached_catalog(cache_key, max_age_hours=CATALOG_CACHE_HOURS, allow_stale
     if found_data is not None:
         if is_adult_content_hidden():
             from . import api
-            found_data = api.prefilter_kids_safe_items(found_data)
+            # A copy: the filter trims the list it is given, and this one
+            # is the cache's own.
+            found_data = api.prefilter_kids_safe_items(list(found_data))
         from .api import is_hidden_unreleased
         return [it for it in found_data if not is_hidden_unreleased(it)]
 
@@ -5786,7 +5862,7 @@ def get_cached_catalog(cache_key, max_age_hours=CATALOG_CACHE_HOURS, allow_stale
                 _MEM_CATALOG_CACHE[cache_key] = (data, updated_at)
             if is_adult_content_hidden():
                 from . import api
-                data = api.prefilter_kids_safe_items(data)
+                data = api.prefilter_kids_safe_items(list(data))
             from .api import is_hidden_unreleased
             return [it for it in data if not is_hidden_unreleased(it)]
     except Exception as e:

@@ -2,8 +2,8 @@
 
 A search result without an age rating is looked up first (one TMDb
 request for a tmdb: id), under Kids Safe Mode and under Hide 18+. A vote score is not an age rating.
-Under Kids Safe Mode a search result whose lookup fails is dropped, not
-shown unchecked; browse rows keep their older, cheaper rule.
+Under Kids Safe Mode (and R-Rated / 18+ Only) a title whose lookup fails
+is dropped, not shown unchecked, in search and browse rows alike.
 """
 import sys
 import unittest
@@ -35,6 +35,8 @@ class _Filters:
                          return_value=hide_adult or hide_restricted or kids or adults_only),
             patch.object(cf.database, "hydrate_items_from_metadata", return_value=None),
             patch.object(cf.database, "get_cached_metadata", return_value=None),
+            patch.object(cf.database, "get_cached_item_ratings", return_value={}),
+            patch.object(cf.database, "save_item_ratings", return_value=None),
             patch.object(cf, "_on_ui_thread", return_value=False),
         ]
 
@@ -90,15 +92,24 @@ class SearchPrefilterTests(unittest.TestCase):
         self.assertEqual([it["title"] for it in out], ["Paddington"])
         self.assertEqual(out[0]["certification"], "PG")
 
-    def test_tt_ids_use_the_full_resolver(self):
+    def test_tt_ids_use_the_imdb_rating_lookup(self):
         item = {"id": "tt0000001", "title": "Old Film", "type": "movie", "rating": 6.0}
         with _Filters(kids=True), \
-                patch.object(tmdb_helper, "fetch_tmdb_certification") as fast, \
-                patch.object(tmdb_helper, "fetch_title_language_and_genres",
-                             return_value={"certification": "TV-MA", "adult": False}) as full:
+                patch.object(tmdb_helper, "fetch_tmdb_rating_by_imdb",
+                             return_value={"certification": "TV-MA", "adult": False}) as by_imdb, \
+                patch.object(tmdb_helper, "fetch_title_language_and_genres") as full:
             out = cf.prefilter_kids_safe_items([item], drop_unverified=True)
         self.assertEqual(out, [])
-        fast.assert_not_called()
+        by_imdb.assert_called_once()
+        full.assert_not_called()
+
+    def test_other_ids_use_the_title_resolver(self):
+        item = {"id": "kitsu:1", "title": "Some Anime", "type": "series"}
+        with _Filters(kids=True), \
+                patch.object(tmdb_helper, "fetch_title_language_and_genres",
+                             return_value={"certification": "TV-PG"}) as full:
+            out = cf.prefilter_kids_safe_items([item])
+        self.assertEqual(out, [item])
         full.assert_called_once()
 
     def test_browse_rows_look_up_unrated_items(self):
@@ -106,8 +117,9 @@ class SearchPrefilterTests(unittest.TestCase):
         with _Filters(kids=True), \
                 patch.object(tmdb_helper, "fetch_tmdb_certification", return_value=None) as fetch:
             out = cf.prefilter_kids_safe_items(list(items))
-        # A vote score is not an age rating; a failed lookup in a row is kept.
-        self.assertEqual([it["title"] for it in out], ["Scored", "Unscored"])
+        # A vote score is not an age rating; a failed lookup is dropped under
+        # Kids Safe Mode, in rows as in search.
+        self.assertEqual(out, [])
         self.assertEqual(sorted(c.args[0] for c in fetch.call_args_list), [3, 3, 4, 4])
 
     def test_hide_adult_looks_up_search_results(self):
@@ -514,3 +526,127 @@ class EighteenOnlyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AddonCatalogRatingTests(unittest.TestCase):
+    """Stremio, custom and Nuvio addon titles are judged like TMDb's lists."""
+
+    def _addon(self, n, **extra):
+        return {"id": f"tt{1000000 + n}", "title": f"Addon {n}", "type": "movie", **extra}
+
+    def test_kids_mode_looks_up_every_addon_title(self):
+        items = [self._addon(n) for n in range(60)]
+        certs = {f"tt{1000000 + n}": ("R" if n % 2 else "PG") for n in range(60)}
+        with _Filters(kids=True), \
+                patch.object(tmdb_helper, "fetch_tmdb_rating_by_imdb",
+                             side_effect=lambda iid, **k: {"certification": certs[iid]}) as full:
+            out = cf.prefilter_kids_safe_items(list(items))
+        self.assertEqual(full.call_count, 60)
+        self.assertEqual(len(out), 30)
+        self.assertTrue(all(it["certification"] == "PG" for it in out))
+
+    def test_batches_come_in_list_order_before_the_lookups_end(self):
+        items = [self._addon(n) for n in range(20)]
+        batches = []
+        with _Filters(kids=True), \
+                patch.object(tmdb_helper, "fetch_tmdb_rating_by_imdb",
+                             return_value={"certification": "PG"}):
+            out = cf.prefilter_kids_safe_items(list(items), on_batch=batches.append)
+        shown = [it["id"] for b in batches for it in b]
+        self.assertTrue(batches)
+        self.assertTrue(all(len(b) >= cf._BATCH_SIZE for b in batches))
+        self.assertEqual(shown, [it["id"] for it in out][:len(shown)])
+        self.assertEqual(len(out), 20)
+
+    def test_movie_imdb_lookup_is_one_request(self):
+        details = {"release_dates": {"results": [
+            {"iso_3166_1": "US", "release_dates": [{"certification": "PG-13"}]}]}}
+        with patch.object(tmdb_helper, "get_tmdb_api_key", return_value="k"), \
+                patch.object(tmdb_helper, "_get_cached_request", return_value=details) as req:
+            res = tmdb_helper.fetch_tmdb_rating_by_imdb("tt0137523", media_type="movie")
+        self.assertEqual(req.call_count, 1)
+        self.assertIn("/movie/tt0137523?", req.call_args.args[0])
+        self.assertEqual(res["certification"], "PG-13")
+
+    def test_series_imdb_lookup_finds_then_asks_ratings(self):
+        answers = [
+            {"tv_results": [{"id": 1399}], "movie_results": []},
+            {"content_ratings": {"results": [{"iso_3166_1": "US", "rating": "TV-MA"}]}},
+        ]
+        with patch.object(tmdb_helper, "get_tmdb_api_key", return_value="k"), \
+                patch.object(tmdb_helper, "_get_cached_request", side_effect=answers) as req:
+            res = tmdb_helper.fetch_tmdb_rating_by_imdb("tt0944947", media_type="series")
+        self.assertEqual(req.call_count, 2)
+        self.assertIn("/tv/1399?", req.call_args_list[1].args[0])
+        self.assertEqual(res["certification"], "TV-MA")
+
+    def test_r_rated_mode_keeps_only_r_addon_titles(self):
+        items = [self._addon(1), self._addon(2), self._addon(3)]
+        certs = {"tt1000001": "R", "tt1000002": "PG-13", "tt1000003": "NR"}
+        with _Filters(kids=False, adults_only=True), \
+                patch.object(tmdb_helper, "fetch_tmdb_rating_by_imdb",
+                             side_effect=lambda iid, **k: {"certification": certs[iid]}):
+            out = cf.prefilter_kids_safe_items(list(items))
+        self.assertEqual([it["id"] for it in out], ["tt1000001"])
+
+    def test_tmdb_lists_filtered_for_the_mode_need_no_lookup(self):
+        items = [_tmdb(n, f"Kids {n}", rating_mode="kids") for n in range(5)]
+        with _Filters(kids=True), \
+                patch.object(tmdb_helper, "fetch_tmdb_certification") as fetch:
+            out = cf.prefilter_kids_safe_items(list(items))
+        fetch.assert_not_called()
+        self.assertEqual(len(out), 5)
+
+    def test_saved_ratings_answer_without_a_lookup(self):
+        item = self._addon(7)
+        with _Filters(kids=True), \
+                patch.object(cf, "_on_ui_thread", return_value=True), \
+                patch.object(cf.database, "get_cached_item_ratings",
+                             return_value={"movie:tt1000007": {"certification": "PG"}}), \
+                patch.object(tmdb_helper, "fetch_tmdb_rating_by_imdb") as full:
+            out = cf.prefilter_kids_safe_items([item])
+        full.assert_not_called()
+        self.assertEqual([it["id"] for it in out], ["tt1000007"])
+
+    def test_lookups_are_saved(self):
+        with _Filters(kids=True), \
+                patch.object(cf.database, "save_item_ratings") as save, \
+                patch.object(tmdb_helper, "fetch_tmdb_rating_by_imdb",
+                             return_value={"certification": "G"}):
+            cf.prefilter_kids_safe_items([self._addon(8)])
+        save.assert_called_once()
+        self.assertEqual(save.call_args.args[0]["movie:tt1000008"]["certification"], "G")
+
+    def test_live_channels_are_not_looked_up_in_kids_mode(self):
+        channel = {"id": "iptv:42", "title": "News 24", "type": "tv"}
+        with _Filters(kids=True), \
+                patch.object(tmdb_helper, "fetch_title_language_and_genres") as full:
+            out = cf.prefilter_kids_safe_items([channel])
+        full.assert_not_called()
+        self.assertEqual(out, [channel])
+
+    def test_found_title_without_rating_data_is_not_verified(self):
+        with _Filters(kids=True), \
+                patch.object(tmdb_helper, "fetch_tmdb_rating_by_imdb",
+                             return_value={"certification": "", "not_found": True}):
+            out = cf.prefilter_kids_safe_items([self._addon(9)])
+        self.assertEqual(out, [])
+
+
+class CancelledLookupTests(unittest.TestCase):
+    def test_a_superseded_view_stops_its_lookups(self):
+        items = [{"id": f"tt{2000000 + n}", "title": f"T{n}", "type": "movie"} for n in range(40)]
+        calls = []
+        stop = [False]
+
+        def lookup(iid, **k):
+            calls.append(iid)
+            if len(calls) >= 4:
+                stop[0] = True
+            return {"certification": "PG"}
+
+        with _Filters(kids=True), \
+                patch.object(tmdb_helper, "fetch_tmdb_rating_by_imdb", side_effect=lookup):
+            out = cf.prefilter_kids_safe_items(list(items), is_cancelled=lambda: stop[0])
+        self.assertLess(len(calls), 40)
+        self.assertLess(len(out), 40)
