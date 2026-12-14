@@ -1206,6 +1206,14 @@ def hide_cards_for_item(root, item):
     return hidden
 
 
+def _accepts_keyword(func, name):
+    import inspect
+    try:
+        return name in inspect.signature(func).parameters
+    except (TypeError, ValueError):
+        return False
+
+
 class MovieWidget(Gtk.Box):
     def __init__(self, movie_data, click_callback, on_remove_clicked=None):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -1832,6 +1840,11 @@ class MovieWidget(Gtk.Box):
         # Movies, live TV and music start playing; a series opens its page
         # to pick an episode.
         kind = str(self.movie_data.get("type") or self.movie_data.get("media_type") or "movie").lower()
+        if self._plays_directly() and _accepts_keyword(self.click_callback, "return_to_list"):
+            # Back from the player returns to this card's list, not to a
+            # details page the user never asked to see.
+            self.click_callback(self.movie_data, auto_play=True, return_to_list=True)
+            return
         if kind == "movie" or self._plays_directly():
             try:
                 self.click_callback(self.movie_data, auto_play=True)

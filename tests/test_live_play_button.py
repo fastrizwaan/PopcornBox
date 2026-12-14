@@ -11,8 +11,17 @@ import gi  # noqa: E402
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
+from pathlib import Path  # noqa: E402
+
+from gi.repository import Gio  # noqa: E402
+
+_RESOURCE = Path("build-dir/files/share/popcorn-box/popcornbox.gresource")
+if _RESOURCE.exists():  # window_playback's imports load UI templates
+    Gio.Resource.load(str(_RESOURCE))._register()
+
 from src import app_prefs  # noqa: E402
 from src.movie_widget import MovieWidget  # noqa: E402
+from src.window_playback import PlaybackMixin  # noqa: E402
 
 
 class Card:
@@ -43,6 +52,64 @@ class TestLivePlayButton(unittest.TestCase):
 
     def test_preference_off(self):
         self.assertFalse(self.plays({"id": "cnc:abc", "type": "tv"}, enabled=False))
+
+
+class Stack:
+    def __init__(self, name):
+        self.name = name
+
+    def get_visible_child_name(self):
+        return self.name
+
+    def set_visible_child_name(self, name):
+        self.name = name
+
+
+class Box:
+    def __init__(self, child):
+        self.child = child
+
+    def get_first_child(self):
+        return self.child
+
+
+class Window:
+    _leave_player_page = PlaybackMixin._leave_player_page
+
+    def __init__(self, page):
+        self.details_box = Box(page)
+        self.main_stack = Stack("player")
+        self.nav_stack = [{"main_page": "library"}, {"main_page": "details"}]
+        self.previous_page_before_player = None
+        self._go_back = MagicMock()
+
+    def _restore_nav_entry(self, entry):
+        self.main_stack.set_visible_child_name(entry["main_page"])
+
+
+class TestBackFromDirectPlay(unittest.TestCase):
+    def test_card_button_asks_to_return_to_the_list(self):
+        def on_click(data, push_history=True, auto_play=False, resume=False, return_to_list=False):
+            calls.append((auto_play, return_to_list))
+        calls = []
+        card = Card({"id": "cnc:abc", "type": "tv"})
+        card.click_callback = on_click
+        with patch.object(app_prefs, "get", side_effect=lambda key: key == "poster_live_play"):
+            MovieWidget._on_hover_play_clicked(card, None)
+        self.assertEqual(calls, [(True, True)])
+
+    def test_leaving_the_player_skips_the_details_page(self):
+        page = MagicMock(_return_past_details=True, _destroyed=False)
+        win = Window(page)
+        win._leave_player_page()
+        win._go_back.assert_called_once()
+
+    def test_details_opened_by_the_user_stay(self):
+        page = MagicMock(_return_past_details=False, _destroyed=False)
+        win = Window(page)
+        win._leave_player_page()
+        self.assertEqual(win.main_stack.get_visible_child_name(), "details")
+        win._go_back.assert_not_called()
 
 
 if __name__ == "__main__":

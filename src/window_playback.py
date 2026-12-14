@@ -2802,7 +2802,15 @@ class PlaybackMixin:
         self._leave_player_page()
 
     def _leave_player_page(self):
-        """Go back to the page the player was opened from."""
+        """Go back to the page the player was opened from; past it to the
+        list when it was opened only to play (see _on_movie_clicked's
+        return_to_list)."""
+        details_page = self.details_box.get_first_child() if hasattr(self, "details_box") else None
+        skip_details = bool(
+            details_page is not None
+            and getattr(details_page, "_return_past_details", False)
+            and not getattr(details_page, "_destroyed", False)
+        )
         restored = False
         if hasattr(self, "nav_stack") and self.nav_stack:
             while self.nav_stack and self.nav_stack[-1].get("main_page") == "player":
@@ -2828,6 +2836,12 @@ class PlaybackMixin:
         self.previous_page_before_player = None
         if hasattr(self, "_restore_pre_playback_window_size"):
             self._restore_pre_playback_window_size()
+        if (
+            skip_details
+            and self.main_stack.get_visible_child_name() == "details"
+            and self.details_box.get_first_child() is details_page
+        ):
+            self._go_back()
 
     def _return_from_empty_player(self):
         """Playback gave up before any media started: leave the player screen.
