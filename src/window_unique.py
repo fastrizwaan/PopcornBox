@@ -919,6 +919,29 @@ class UniqueViewMixin:
             pool = concurrent.futures.ThreadPoolExecutor(max_workers=6)
             self._unique_active_pool = pool
 
+            # Cards a catalog page handed to the grid while its age ratings
+            # were still being looked up, per (catalog key, page): its final
+            # result counts them, as they are already seen and shown.
+            streamed = {}
+
+            def _unique_streamer(cat_key, page):
+                """on_batch for the content filter: confirmed cards go to the
+                grid now instead of when the whole page is checked."""
+                if cur_network:
+                    return None  # the network filter runs on the final result
+
+                def on_batch(batch):
+                    with unique_lock:
+                        if req_id != getattr(self, "unique_request_id", 0) or _is_event_set(abort_ev):
+                            return
+                        new = [it for it in batch if self._is_unique_item(it)]
+                        if not new:
+                            return
+                        collected.extend(new)
+                        streamed[(cat_key, page)] = streamed.get((cat_key, page), 0) + len(new)
+                    GLib.idle_add(self._append_unique_slice_to_ui, new, req_id)
+                return on_batch
+
             try:
                 while (len(collected) < target_batch_count or pending_catalog_searches) and max_passes > 0:
                     max_passes -= 1
@@ -1452,6 +1475,15 @@ class UniqueViewMixin:
                                 filtered = api.filter_items_by_country(filtered, cur_country, media_type=m_type)
                             if filtered and cur_year and c_id not in ("year", "years", "acc85513", "tmdb.year"):
                                 filtered = [it for it in filtered if str(it.get("year") or it.get("releaseInfo") or "").strip().startswith(cur_year)]
+                            # Addon titles carry no age rating TMDb filtered
+                            # for: Kids Safe Mode and R-Rated / 18+ Only look
+                            # them up here, in the pool thread (cached reads
+                            # are filtered by get_cached_catalog).
+                            if filtered and database.is_adult_content_hidden():
+                                filtered = api.prefilter_kids_safe_items(
+                                    list(filtered), media_type=m_type,
+                                    on_batch=_unique_streamer(key, page),
+                                    is_cancelled=lambda: _is_event_set(abort_ev))
                             raw_count = len(raw_items) if raw_items is not None else -1
                             debug_log(f"unique catalog '{c_id}' ({m_type}) fetched",
                                       f"{len(filtered)} kept of {raw_count} (page {page}, genre={fetch_genre!r}, timeout {cat_timeout}s)")
@@ -1496,7 +1528,7 @@ class UniqueViewMixin:
                             started = time.monotonic()
                             checked = api.prefilter_kids_safe_items(
                                 list(res[2]), media_type=cat_info.get("media_type") or "movie",
-                                drop_unverified=True)
+                                drop_unverified=True, is_cancelled=lambda: _is_event_set(abort_ev))
                             debug_log(
                                 f"unique content filter {cat_info.get('_source') or 'addon'} "
                                 f"'{cat_info.get('catalog_id') or cat_info.get('query') or ''}'",
@@ -1579,15 +1611,21 @@ class UniqueViewMixin:
                                         collected.append(item)
                                         pass_added += 1
 
+                                n_streamed = streamed.pop((cat_key, page), 0)
+                                pass_added += n_streamed
                                 if cat_info.get("manifest_url") and source not in ("query_cache", "genre_cache"):
-                                    debug_log(f"unique catalog '{cat_key[1]}' added", f"{len(unique_new)} new of {len(items or [])}")
-                                if unique_new:
+                                    debug_log(f"unique catalog '{cat_key[1]}' added",
+                                              f"{len(unique_new)} new of {len(items or [])}"
+                                              + (f", {n_streamed} shown while checking" if n_streamed else ""))
+                                if unique_new or n_streamed:
                                     self.unique_empty_streak[cat_key] = 0
                                     if not hasattr(self, "unique_productive_catalogs"):
                                         self.unique_productive_catalogs = []
                                     if cat_key not in self.unique_productive_catalogs:
                                         self.unique_productive_catalogs.append(cat_key)
-                                    if from_cache:
+                                    if not unique_new:
+                                        pass  # every card already went out while being checked
+                                    elif from_cache:
                                         saw_cached_slice = True
                                         GLib.idle_add(self._append_unique_slice_to_ui, unique_new, req_id)
                                     elif saw_cached_slice:

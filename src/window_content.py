@@ -585,17 +585,36 @@ class ContentGridMixin:
                     items = api.filter_items_by_network(items, cur_network, media_type=media_type)
                 if items and year and cat_id != "year" and not supports_year_filter:
                     items = [it for it in items if str(it.get("year") or it.get("releaseInfo") or "").strip().startswith(str(year))]
-                if items and database.is_adult_content_hidden():
-                    items = api.prefilter_kids_safe_items(items, media_type=media_type)
-                if items:
-                    items = [it for it in items if not api.is_hidden_unreleased(it)]
                 c_id = str(catalog.get("catalog_id", "")).lower()
                 c_name = str(catalog.get("catalog_name", "") or catalog.get("display_name", "")).lower()
                 is_date_catalog = any(k in c_id or k in c_name for k in ("new", "latest", "recent", "last added", "year"))
+                # Sorted before the content filter, which keeps the order and
+                # hands cards over in batches as their age ratings come in.
                 if items and catalog.get("_source") == "tmdb_catalog" and catalog.get("tmdb_sort") == "date":
                     items.sort(key=lambda it: str(it.get("release_date") or ""), reverse=True)
                 elif items and is_date_catalog and cur_sort_val in ("Recent", "New", "Last Added"):
                     items.sort(key=lambda it: str(it.get("year") or it.get("releaseInfo") or "")[:4], reverse=True)
+                if items and database.is_adult_content_hidden():
+                    def show_batch(batch):
+                        # Cards whose rating is confirmed appear now; the
+                        # rest follow (apply_results skips those shown).
+                        def apply_batch():
+                            if current_req_id != getattr(self, "content_request_id", 0) or _is_event_set(abort_ev):
+                                return False
+                            if page_to_fetch == 1 and not self.content_flowbox.get_first_child():
+                                self._populate_flowbox(self.content_flowbox, batch, self.content_seen_ids)
+                                self._schedule_deferred_menu_build(1000)
+                            else:
+                                self._append_flowbox(self.content_flowbox, batch, self.content_seen_ids)
+                            return False
+                        if not _is_event_set(abort_ev):
+                            GLib.idle_add(apply_batch)
+                    items = api.prefilter_kids_safe_items(
+                        items, media_type=media_type, on_batch=show_batch,
+                        is_cancelled=lambda: (current_req_id != getattr(self, "content_request_id", 0)
+                                              or _is_event_set(abort_ev)))
+                if items:
+                    items = [it for it in items if not api.is_hidden_unreleased(it)]
             except Exception as e:
                 logger.error(f"Error fetching content: {e}")
                 items = None

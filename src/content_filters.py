@@ -416,8 +416,49 @@ def _on_ui_thread():
     return threading.current_thread() is threading.main_thread()
 
 
-def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_unverified=False,
-                              on_progress=None):
+# Live channels, music and the like carry no age rating to look up.
+_UNRATED_KINDS = frozenset((
+    "tv", "channel", "channels", "tvchannel", "live", "events", "event",
+    "music", "radio", "podcast", "podcasts",
+))
+
+# Item fields a rating lookup fills in (and the rating cache keeps).
+_RATING_FIELDS = ("certification", "certification_country", "us_certification", "all_certifications", "adult")
+
+
+def _is_unrated_kind(item):
+    return str(item.get("type") or item.get("media_type") or "").strip().lower() in _UNRATED_KINDS
+
+
+def _rating_key(item, media_type):
+    iid = str(item.get("id") or item.get("imdb_id") or "").strip()
+    if not iid:
+        return ""
+    kind = str(item.get("type") or media_type or "movie").strip().lower()
+    kind = "tv" if kind in ("series", "tv", "tvshow", "tvshows", "tv_series", "anime", "show") else "movie"
+    return f"{kind}:{iid}"
+
+
+def _apply_rating(item, rating):
+    if rating.get("certification"):
+        item["certification"] = rating["certification"]
+    for key in ("all_certifications",):
+        if rating.get(key):
+            item[key] = list(rating[key])
+    for key in ("certification_country", "us_certification"):
+        if rating.get(key):
+            item[key] = rating[key]
+    if rating.get("adult"):
+        item["adult"] = True
+    if rating.get("genres") and not item.get("genres"):
+        item["genres"] = list(rating["genres"])
+
+
+_BATCH_SIZE = 6
+
+
+def prefilter_kids_safe_items(items, media_type="movie", max_resolve=None, drop_unverified=False,
+                              on_progress=None, on_batch=None, is_cancelled=None):
     """
     Ensures that when Kids Safe Mode (<16) or Hide Adult Content is enabled,
     no mature or unverified mature items pass through into catalog rows or grids.
@@ -426,12 +467,28 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
     Under "R-Rated & 18+ Only" it keeps only titles rated R, 16+ or 18+
     (or carrying adult signals), dropping those whose rating stays unknown.
 
+    TMDb's own lists come already filtered for the rating mode (they carry it
+    as "rating_mode"). Titles from any other catalog (Stremio, custom and
+    Nuvio addons) are judged the same way here: under Kids Safe Mode and
+    R-Rated / 18+ Only each one's rating is looked up, and one whose rating
+    cannot be found is dropped. Under Hide 18+ alone the first ``max_resolve``
+    (default 30) are looked up and the rest kept.
+
     ``on_progress(done, total)`` is called from worker threads as the age
     rating lookups finish (Home's loading screen counts them).
 
-    Search results (drop_unverified) are looked up under either filter:
-    TMDb's search answers carry no age rating, so without a lookup an
-    NC-17 or 18 title passes Hide Explicit.
+    ``on_batch(items)`` is called from this thread with kept titles, in
+    list order, as soon as each run of them is decided (every ``_BATCH_SIZE``
+    titles), so a grid can show cards while later lookups still run. The
+    return value is still every kept title, those batches included.
+
+    ``is_cancelled()`` returning True (the view was left or rebuilt) stops
+    the lookups not yet started, so a superseded view does not hold TMDb's
+    request slots the current one needs; the titles not yet decided are
+    then left out.
+
+    ``drop_unverified`` is kept for callers (search); every mode that drops
+    unconfirmed titles now does so everywhere.
     """
     if not items or not isinstance(items, list):
         return items
@@ -439,37 +496,112 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
     if not database.is_adult_content_hidden() and not database.is_kids_safe_mode():
         return items
 
+    kids = database.is_kids_safe_mode()
+    adults_only = database.is_adults_only_mode()
+    mode = database.rating_mode()
+    strict = bool(mode)
+    if max_resolve is None:
+        # A rating mode looks up every title: TMDb's lists need none, and
+        # answers are cached for a week.
+        max_resolve = 200 if strict else 30
+
     # 1. Immediate local SQLite cache pass (0ms)
     try:
         database.hydrate_items_from_metadata(items, media_type=media_type)
     except Exception:
         pass
 
+    def _trusted(it):
+        return bool(mode) and it.get("rating_mode") == mode
+
+    # Ratings looked up earlier (by this filter, on any thread).
+    rating_keys = {}
+    for it in items:
+        if (isinstance(it, dict) and not item_age_certification(it)
+                and not _trusted(it) and not _is_unrated_kind(it)):
+            key = _rating_key(it, media_type)
+            if key:
+                rating_keys[id(it)] = key
+    if rating_keys:
+        saved = database.get_cached_item_ratings(set(rating_keys.values()))
+        if saved:
+            for it in items:
+                key = rating_keys.get(id(it))
+                if key and key in saved:
+                    _apply_rating(it, saved[key])
+
     # 2. Fast filter out any items already confirmed to be adult or mature
     initial_clean = [it for it in items if isinstance(it, dict) and not (is_adult_item(it) or is_content_filtered(it))]
-
-    kids = database.is_kids_safe_mode()
 
     # 3. Look up items that carry no age rating, in rows and search alike:
     # a title TMDb lists no rating for is unrated (NR), which Hide 18+
     # hides unless it is a documentary, concert or the like. A numeric
     # "rating" is a vote score (TMDb's vote_average), not an age rating, so
-    # it does not count. Answers are cached for a week. Under Kids Safe Mode
-    # a search result whose lookup fails is dropped rather than shown
-    # unchecked; otherwise it is kept.
-    unresolved = [it for it in initial_clean if not item_age_certification(it)]
+    # it does not count. Answers are cached for a week.
+    unresolved = [it for it in initial_clean
+                  if not item_age_certification(it) and not _trusted(it) and not _is_unrated_kind(it)]
     unverified = set()
+    # Live channels and music have no rating to find: R-Rated & 18+ Only
+    # hides them, Kids Safe Mode judges them by their titles alone.
+    if adults_only:
+        unverified.update(id(it) for it in initial_clean if _is_unrated_kind(it))
     # Never wait on the network on the UI thread (cached rows are read
     # there); the worker that loads the row does the lookups.
     if unresolved and _on_ui_thread():
         unverified.update(id(it) for it in unresolved)
         unresolved = []
 
+    def _keeps(it):
+        """The final verdict on an item whose lookup (if any) is done.
+        Kids Safe Mode, "R-Rated & 18+ Only" and "18+ Only" show only
+        titles whose rating is known (as TMDb's own lists do), so they drop
+        every unverified one."""
+        if id(it) in unverified and strict:
+            return False
+        if is_adult_item(it) or is_content_filtered(it):
+            return False
+        if not kids:
+            return True
+        g_list = _genre_list(it)
+        if any(g in MATURE_GENRES for g in g_list):
+            return False
+        if any(g in ("horror", "slasher", "gore") for g in g_list):
+            if not is_kids_safe_certification(item_age_certification(it)):
+                return False
+        return True
+
+    # Titles are handed to ``on_batch`` in list order as soon as every title
+    # before them is decided, so a grid fills while later lookups run.
+    pending = set()
+    emitted = [0]       # items of initial_clean decided and passed on
+    batch = []
+
+    def _advance(final=False):
+        while emitted[0] < len(initial_clean) and id(initial_clean[emitted[0]]) not in pending:
+            it = initial_clean[emitted[0]]
+            emitted[0] += 1
+            if _keeps(it):
+                batch.append(it)
+        if on_batch and batch and (final or len(batch) >= _BATCH_SIZE):
+            try:
+                on_batch(list(batch))
+            except Exception:
+                pass
+            batch.clear()
+
     if unresolved:
+        def _cancelled():
+            try:
+                return bool(is_cancelled and is_cancelled())
+            except Exception:
+                return False
+
         def _resolve_worker(it):
             # A refused request (the host's polite window was busy) is not a
             # verdict, so it is asked once more.
-            return _resolve_once(it) or _resolve_once(it)
+            if _cancelled():
+                return False
+            return _resolve_once(it) or (not _cancelled() and _resolve_once(it))
 
         def _resolve_once(it):
             try:
@@ -481,25 +613,27 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
                 tmdb_id = it.get("raw_id") if iid.startswith("tmdb:") else None
                 if iid.startswith("tmdb:"):
                     tmdb_id = tmdb_id or iid.split(":")[1]
+                imdb = iid if re.match(r"tt\d+", iid) else str(it.get("imdb_id") or "")
                 if tmdb_id and str(tmdb_id).isdigit():
                     res = tmdb_helper.fetch_tmdb_certification(tmdb_id, media_type=mtype)
+                elif re.match(r"tt\d+", imdb):
+                    # One request for a movie, two for a series.
+                    res = tmdb_helper.fetch_tmdb_rating_by_imdb(imdb, media_type=mtype)
                 else:
+                    year = None
+                    try:
+                        year = database.extract_clean_year(it) or None
+                    except Exception:
+                        pass
                     res = tmdb_helper.fetch_title_language_and_genres(
-                        iid, media_type=mtype, title=it.get("title") or it.get("name"))
+                        iid, media_type=mtype, title=it.get("title") or it.get("name"), year=year)
                 if not isinstance(res, dict):
                     return False
-                if res.get("certification"):
-                    it["certification"] = res["certification"]
-                if res.get("all_certifications"):
-                    it["all_certifications"] = list(res["all_certifications"])
-                if res.get("certification_country"):
-                    it["certification_country"] = res["certification_country"]
-                if res.get("us_certification"):
-                    it["us_certification"] = res["us_certification"]
-                if res.get("adult"):
-                    it["adult"] = True
-                if res.get("genres") and not it.get("genres"):
-                    it["genres"] = list(res["genres"])
+                _apply_rating(it, res)
+                # Found, but TMDb's rating data did not come: under a rating
+                # mode that is no verdict ("NR" is one).
+                if strict and not it.get("certification") and not it.get("adult"):
+                    return False
                 return True
             except Exception:
                 return False
@@ -510,9 +644,12 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
         _resolve_worker = carry_request_priority(_resolve_worker)
         to_resolve = unresolved[:max_resolve]
         unverified.update(id(it) for it in unresolved[max_resolve:])
+        pending.update(id(it) for it in to_resolve)
+        _advance()
         from .api import catalog_window_permits, _TMDB_API_HOST
+        results = {}
         if len(to_resolve) == 1:
-            results = [_resolve_worker(to_resolve[0])]
+            results[id(to_resolve[0])] = _resolve_worker(to_resolve[0])
             if on_progress:
                 on_progress(1, 1)
         else:
@@ -520,53 +657,45 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=30, drop_un
             # No more lookups at once than TMDb's request window admits.
             # The lookups all go to TMDb's API.
             workers = min(len(to_resolve), catalog_window_permits(_TMDB_API_HOST))
-            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
-                worker = _resolve_worker
-                if on_progress:
-                    import threading
-                    done = [0]
-                    done_lock = threading.Lock()
-
-                    def worker(it):
-                        ok = _resolve_worker(it)
-                        with done_lock:
-                            done[0] += 1
-                            n = done[0]
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, workers)) as executor:
+                futures = {executor.submit(_resolve_worker, it): it for it in to_resolve}
+                for n, fut in enumerate(concurrent.futures.as_completed(futures), 1):
+                    if _cancelled():
+                        executor.shutdown(wait=False, cancel_futures=True)
+                        unverified.update(id(it) for it in to_resolve if id(it) not in results)
+                        items[:] = [it for it in initial_clean[:emitted[0]] if _keeps(it)]
+                        return items
+                    it = futures[fut]
+                    try:
+                        results[id(it)] = bool(fut.result())
+                    except Exception:
+                        results[id(it)] = False
+                    if not results[id(it)]:
+                        unverified.add(id(it))
+                    pending.discard(id(it))
+                    if on_progress:
                         on_progress(n, len(to_resolve))
-                        return ok
-                results = list(executor.map(worker, to_resolve))
-        unverified.update(id(it) for it, ok in zip(to_resolve, results) if not ok)
+                    _advance()
+        unverified.update(id(it) for it in to_resolve if not results.get(id(it)))
+        pending.clear()
 
-    # 4. Strict kids-safe filtering pass. "R-Rated & 18+ Only" and "18+
-    # Only" show only titles whose rating is known, so they drop every
-    # unverified one.
-    adults_only = database.is_adults_only_mode()
-    final_items = []
-    for it in initial_clean:
-        if id(it) in unverified and (adults_only or (drop_unverified and kids)):
-            continue
-        if is_adult_item(it) or is_content_filtered(it):
-            continue
-        if not kids:
-            final_items.append(it)
-            continue
-
-        genres = it.get("genres") or it.get("genre") or []
-        if isinstance(genres, str):
-            g_list = [g.strip().lower() for g in genres.split(",")]
-        elif isinstance(genres, list):
-            g_list = [str(g).strip().lower() for g in genres]
-        else:
-            g_list = []
-
-        if any(g in MATURE_GENRES for g in g_list):
-            continue
-        if any(g in ("horror", "slasher", "gore") for g in g_list):
-            if not is_kids_safe_certification(item_age_certification(it)):
+        # Keep the answers, so the next read (on any thread) needs no lookup.
+        found = {}
+        for it in to_resolve:
+            if not results.get(id(it)):
                 continue
+            key = _rating_key(it, media_type)
+            if key:
+                rating = {k: it.get(k) for k in _RATING_FIELDS if it.get(k)}
+                # "" means TMDb answered and lists no rating.
+                rating.setdefault("certification", it.get("certification") or "")
+                found[key] = rating
+        if found:
+            database.save_item_ratings(found)
 
-        final_items.append(it)
-
+    # 4. Final pass: whatever on_batch was not given yet is judged here; the
+    # return value is every kept title, batches included.
+    final_items = [it for it in initial_clean if _keeps(it)]
     items[:] = final_items
     return items
 
