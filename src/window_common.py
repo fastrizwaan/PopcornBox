@@ -579,9 +579,10 @@ def is_user_picked_stream(stream):
 
 def stream_provider_rank(stream):
     """Score from Preferences > Provider Priority: higher is better, 0 when
-    the stream's provider is not listed."""
+    the stream's provider is not known. Without a hand-made order, ID-based
+    providers rank above title-searching ones."""
     from . import app_prefs
-    order = app_prefs.provider_priority()
+    order = app_prefs.effective_provider_priority()
     for i, name in enumerate(order):
         if _stream_matches_provider(stream, name):
             return len(order) - i
@@ -612,17 +613,17 @@ def stream_type_rank(stream):
 def order_resume_queue(streams, remembered=None):
     """Order streams for resuming playback: a stream the user picked by hand
     first, whatever its resolution or language. Otherwise the user's stream
-    type, then resolution, then Provider Priority, and only then the stream
-    played before: an automatically picked 720p link must not beat a saved
-    1080p one."""
+    type, audio language, Provider Priority, then resolution, and only then
+    the stream played before: an automatically picked 720p link must not
+    beat a saved 1080p one from the same provider."""
     items = [s for s in streams or [] if isinstance(s, dict)]
     user_picked = is_user_picked_stream(remembered)
 
     def key(s):
         is_rem = 1 if (remembered and _streams_match(s, remembered)) else 0
         picked = 0 if (user_picked and is_rem) else 1
-        return (picked, stream_type_rank(s), -stream_language_score(s, lang_sets), stream_quality_rank(s),
-                -stream_provider_rank(s), -is_rem)
+        return (picked, stream_type_rank(s), -stream_language_score(s, lang_sets),
+                -stream_provider_rank(s), stream_quality_rank(s), -is_rem)
 
     lang_sets = preferred_audio_rank_sets()
 
@@ -654,8 +655,10 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     # ID-based custom plugins, ID-backed catalogs, ID lookups, full-title matches,
     # so a mismatched result from a title search sinks to the bottom. Addon
     # priority only reorders within the same trust/episode match.
-    # Resolution (tier, which also weighs direct vs torrent) comes before
-    # Provider Priority and addon priority: those only break ties.
+    # Preferences > Provider Priority comes right after the audio language
+    # (and the opened catalog's own provider), before the trust order and
+    # resolution. Its default lists ID-based providers before title-searching
+    # ones, matching the trust order.
     provider_rank = stream_provider_rank(t)
     # Preferences > Audio Languages outranks resolution and the trust order:
     # streams in the first-choice language list on top (a 720p Hindi release
@@ -671,7 +674,10 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     # Among direct streams the order below (trust, language, resolution)
     # still applies; torrents are only reached once direct links run out.
     direct_first = 1 if (is_http and not is_yt and app_prefs.get("stream_prefer_direct")) else 0
-    return (direct_first, pinned, lang_first, *api.stream_trust_key(t), not_yt, has_seeds, ep_m, lang_score, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
+    trust = api.stream_trust_key(t)
+    # Dead torrents, trailers and wrong episodes don't get the provider lift.
+    prov_first = provider_rank if (not_yt and has_seeds and ep_m >= 0) else 0
+    return (direct_first, pinned, lang_first, trust[0], prov_first, *trust[1:], not_yt, has_seeds, ep_m, lang_score, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
 
 
 def play_rank_allows(stream, source_idx):
@@ -689,10 +695,55 @@ def play_rank_key(stream, source_idx=0, **kwargs):
     fails over in. The selected chip comes first: Torrents (2) prefers
     torrents and falls back to direct links. Then the Preferences order of
     stream_sort_key_all: direct before torrents (Prefer Direct Links), audio
-    language order, then Quality Priority. The quality chip and the list's
+    language order, Provider Priority, then Quality Priority. The quality chip and the list's
     sort are views only; they do not change what Play picks."""
     prefers_type = 1 if (source_idx == 2 and is_torrent_stream(stream)) else 0
     return (prefers_type, *stream_sort_key_all(stream, **kwargs))
+
+
+SEARCH_TIER_ID = 0
+SEARCH_TIER_CATALOG = 1
+SEARCH_TIER_TITLE = 2
+
+# How long Play holds catalog-found or title-searched streams while the
+# search runs, waiting for one an ID-based provider found.
+ID_STREAM_GRACE_SECONDS = 10
+
+
+def stream_search_tier(stream):
+    """How the stream was found, best first: SEARCH_TIER_ID (looked up by
+    IMDb/TMDB ID, or the opened card's own provider), SEARCH_TIER_CATALOG
+    (found in a provider's own catalog), SEARCH_TIER_TITLE (title search)."""
+    if not isinstance(stream, dict):
+        return SEARCH_TIER_TITLE
+    if (stream.get("from_opened_catalog") or stream.get("id_lookup") or stream.get("id_source")
+            or stream.get("is_nuvio_plugin")):
+        return SEARCH_TIER_ID
+    if stream.get("own_page") or stream.get("catalog_backed"):
+        return SEARCH_TIER_CATALOG
+    from . import app_prefs
+    names = stream.get("addon_names") or []
+    if isinstance(names, str):
+        names = [names]
+    tier = SEARCH_TIER_TITLE
+    for name in (stream.get("addon_name"), *names):
+        kind = app_prefs.provider_kind(name) if name else None
+        if kind == app_prefs.PROVIDER_ID:
+            # A Stremio addon asked by IMDb ID; a custom plugin by name only
+            # counts when it declares lookup = "id" (it sets id_lookup).
+            if not stream.get("is_custom_plugin"):
+                return SEARCH_TIER_ID
+        elif kind == app_prefs.PROVIDER_CATALOG:
+            tier = SEARCH_TIER_CATALOG
+    return tier
+
+
+def play_should_wait_for_id_stream(streams):
+    """True while the streams found so far were all found in a catalog or by
+    title search: Play waits a little for an ID-based provider's stream
+    before playing one of those."""
+    streams = [s for s in streams or [] if isinstance(s, dict) and not is_youtube_stream(s)]
+    return bool(streams) and not any(stream_search_tier(s) == SEARCH_TIER_ID for s in streams)
 
 
 def play_should_wait_for_type(streams, source_idx):

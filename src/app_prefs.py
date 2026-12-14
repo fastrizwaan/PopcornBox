@@ -59,7 +59,8 @@ _p("stream_quality_order", "list", list(QUALITY_TIERS), "streams",
    _("Quality Priority"), _("Order used to rank streams; the first entry is preferred"))
 _p("stream_provider_priority", "list", [], "streams",
    _("Provider Priority"),
-   _("Preferred stream providers, best first; they win ties within the same resolution"))
+   _("Stream providers, best first; only the audio language ranks above them. "
+     "By default ID-based providers come first, then catalog-provided titles, then title search"))
 _p("streams_disable_torrents", "bool", False, "streams",
    _("Disable Torrents"),
    _("Never search for, list or play torrent and magnet streams; only direct links are used"))
@@ -455,13 +456,142 @@ def quality_order() -> list[str]:
 
 
 def provider_priority() -> list[str]:
-    """Preferred provider names, best first (empty: no preference)."""
+    """Provider names the user ordered by hand, best first (empty: the
+    default order, see ``effective_provider_priority``)."""
     seen = []
     for name in get("stream_provider_priority") or []:
         name = str(name).strip()
         if name and name not in seen:
             seen.append(name)
     return seen
+
+
+PROVIDER_ID = "id"
+PROVIDER_CATALOG = "catalog"
+PROVIDER_TITLE = "title"
+
+
+def _addon_stream_kind(addon) -> str:
+    """PROVIDER_ID for a Stremio addon that answers IMDb/TMDB IDs (it declares
+    no ID prefixes, or tt/tmdb ones); PROVIDER_CATALOG for one that only knows
+    the IDs of its own catalog (CNCVerse "cnc:"), so the title is found in that
+    catalog first."""
+    prefixes = list(addon.get("idPrefixes") or [])
+    for resource in addon.get("resources") or []:
+        if isinstance(resource, dict) and resource.get("name") == "stream":
+            prefixes.extend(resource.get("idPrefixes") or [])
+    prefixes = [str(p).lower() for p in prefixes if p]
+    if not prefixes or any(p.startswith(("tt", "tmdb")) for p in prefixes):
+        return PROVIDER_ID
+    return PROVIDER_CATALOG
+
+
+def known_stream_providers() -> list[tuple[str, str]]:
+    """(name, kind) for every provider that can return streams, in the
+    default Provider Priority order:
+
+    1. PROVIDER_ID: look titles up by IMDb/TMDB ID (custom plugins with
+       lookup = "id", Stremio addons that take IMDb/TMDB IDs, Nuvio plugins).
+    2. PROVIDER_CATALOG: find the title in their own catalog (Stremio addons
+       keyed by their own IDs, custom plugins with a catalog).
+    3. PROVIDER_TITLE: search by title (other custom plugins), then providers
+       only known from earlier playback.
+    """
+    import re
+    from .utils import logger
+    from . import database
+    id_custom, id_addons, nuvio, catalog_addons, catalog_custom, title_custom, played = \
+        [], [], [], [], [], [], []
+    try:
+        if database._is_testing() and database._under_user_data(database.DB_FILE):
+            # As in get(): tests must not rank by the real profile's providers.
+            return []
+    except Exception:
+        pass
+    try:
+        for addon in database.get_addons():
+            resources = addon.get("resources") or []
+            if any((r == "stream") or (isinstance(r, dict) and r.get("name") == "stream") for r in resources):
+                if _addon_stream_kind(addon) == PROVIDER_ID:
+                    id_addons.append(addon.get("name"))
+                else:
+                    catalog_addons.append(addon.get("name"))
+    except Exception as e:
+        logger.debug(f"[PREFS] addon providers: {e}")
+    try:
+        nuvio.extend(sc.get("name") for sc in database.get_plugin_scrapers())
+    except Exception as e:
+        logger.debug(f"[PREFS] plugin providers: {e}")
+    try:
+        from . import custom_plugins
+        for sc in custom_plugins.get_all_custom_scrapers():
+            if not sc.get("stream_enabled", True):
+                continue
+            if str(sc.get("lookup") or "").lower() == "id":
+                id_custom.append(sc.get("name"))
+            elif sc.get("catalog_enabled") and custom_plugins.CAPABILITY_CATALOG in (sc.get("capabilities") or []):
+                catalog_custom.append(sc.get("name"))
+            else:
+                title_custom.append(sc.get("name"))
+    except Exception as e:
+        logger.debug(f"[PREFS] custom plugin providers: {e}")
+    try:
+        for k, v in (database.get_all_settings() or {}).items():
+            if str(k).startswith(("preferred_provider_", "preferred_direct_provider_", "last_provider",
+                                  "last_direct_provider")) and isinstance(v, str):
+                played.append(v)
+    except Exception as e:
+        logger.debug(f"[PREFS] played providers: {e}")
+
+    def _sorted(names):
+        return sorted((str(n or "").strip() for n in names if str(n or "").strip()),
+                      key=lambda n: re.sub(r"^\W+", "", n).lower())
+
+    seen, result = {""}, []
+    for names, kind in ((id_custom, PROVIDER_ID), (id_addons, PROVIDER_ID), (nuvio, PROVIDER_ID),
+                        (catalog_addons, PROVIDER_CATALOG), (catalog_custom, PROVIDER_CATALOG),
+                        (title_custom, PROVIDER_TITLE), (played, PROVIDER_TITLE)):
+        for n in _sorted(names):
+            if n.lower() not in seen:
+                seen.add(n.lower())
+                result.append((n, kind))
+    return result
+
+
+_effective_cache = {"key": None, "at": 0.0, "order": [], "kinds": {}}
+
+
+def _refresh_provider_cache():
+    import time
+    user = provider_priority()
+    key = tuple(user)
+    now = time.monotonic()
+    cache = _effective_cache
+    if cache["key"] == key and now - cache["at"] < 10.0:
+        return cache
+    known = known_stream_providers()
+    order = list(user)
+    chosen = {n.lower() for n in user}
+    for name, _kind in known:
+        if name.lower() not in chosen:
+            chosen.add(name.lower())
+            order.append(name)
+    cache.update(key=key, at=now, order=order, kinds={n.lower(): k for n, k in known})
+    return cache
+
+
+def effective_provider_priority() -> list[str]:
+    """The provider order streams are ranked by: the user's own order, then
+    every other known provider in the default order (ID-based search, then
+    catalog-provided titles, then title search). Cached for a few seconds:
+    stream sort keys call this once per stream."""
+    return _refresh_provider_cache()["order"]
+
+
+def provider_kind(name) -> str | None:
+    """PROVIDER_ID / PROVIDER_CATALOG / PROVIDER_TITLE for a known provider
+    name, None when it is not known."""
+    return _refresh_provider_cache()["kinds"].get(str(name or "").strip().lower())
 
 
 def catalog_row_key(manifest_url, catalog_id, catalog_type) -> str:
