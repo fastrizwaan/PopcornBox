@@ -5935,7 +5935,7 @@ def drop_torrent_streams(streams):
     return [s for s in streams if not (isinstance(s, dict) and is_torrent_stream(s))]
 
 
-def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False):
+def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False, catalog_addon=None):
     """Collect streams for one title (see _get_torrents_streamed_all).
 
     With Preferences > Disable Torrents on, the search runs in its direct-only
@@ -5959,11 +5959,11 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
         known_tmdb_id=known_tmdb_id, expected_year=expected_year,
         catalog_title=catalog_title, custom_plugin_route_id=custom_plugin_route_id,
         catalog_plugin_id=catalog_plugin_id, catalog_only=catalog_only,
-        live_channel=live_channel)
+        live_channel=live_channel, catalog_addon=catalog_addon)
     return drop_torrent_streams(result)
 
 
-def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False):
+def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False, catalog_addon=None):
     """Collect streams for one title from every enabled source.
 
     catalog_plugin_id names the custom plugin whose catalog card was opened
@@ -5975,6 +5975,11 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     whole result, each marked "catalog_scoped" (the page offers "More" to
     search every source). When it has none, every source is searched as usual.
     Its own result is cached, so that later search does not ask it again.
+
+    catalog_addon names the Stremio addon whose catalog card was opened when
+    that addon also has the card's streams (it issued the card's ID, e.g.
+    SiteAb "chan:..."). With catalog_only, it alone is asked first, the same
+    way as a catalog plugin.
 
     live_channel (a live TV / IPTV channel) skips the Nuvio plugin scrapers:
     they look up films and episodes by TMDB ID and never have a channel's
@@ -6282,6 +6287,34 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 callback(c_cards, is_cached=catalog_cached is not None, is_complete=True)
             return c_cards
         print("[STREAM DEBUG] catalog-only lookup found nothing; searching every source")
+
+    if catalog_only and catalog_future is None and catalog_addon and not provider_scope:
+        # A Stremio addon's catalog card: ask that addon alone first, as for
+        # a catalog plugin. "More" (or an empty result) searches every
+        # source: ID-based ones, then other catalogs, then title searches.
+        try:
+            a_cards = _get_torrents_streamed_all(
+                original_id, media_type, season, episode, callback=None, title=title,
+                abort_event=abort_event, ep_title=ep_title, force_refresh=force_refresh,
+                provider_scope=catalog_addon, source_scope=source_scope,
+                known_tmdb_id=known_tmdb_id, expected_year=expected_year,
+                catalog_title=catalog_title, custom_plugin_route_id=custom_plugin_route_id,
+                catalog_plugin_id=catalog_plugin_id, catalog_only=False,
+                live_channel=live_channel) or []
+        except Exception as e:
+            print(f"[STREAM DEBUG] catalog addon-only lookup failed: {type(e).__name__}: {e}")
+            a_cards = []
+        if abort_event and abort_event.is_set():
+            return []
+        if a_cards:
+            a_cards = [dict(c, catalog_scoped=True, from_opened_catalog=True)
+                       for c in a_cards if isinstance(c, dict)]
+            print(f"[STREAM DEBUG] catalog addon-only result addon={catalog_addon!r} "
+                  f"cards={len(a_cards)}; other sources not asked")
+            if callback:
+                callback(a_cards, is_cached=False, is_complete=True)
+            return a_cards
+        print(f"[STREAM DEBUG] catalog addon {catalog_addon!r} found nothing; searching every source")
 
     if target_custom_route:
         if not (isinstance(imdb_id, str) and imdb_id.startswith("tt")):
@@ -7129,21 +7162,42 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             # Nuvio scrapers: there can be dozens of those, each a Deno
             # process, and a source queued behind them waits a whole wave of
             # the pool even when it answers in a second or two.
-            # 1b. Custom drop-in Python scrapers
-            if enabled_custom_scrapers:
-                for c_scraper in enabled_custom_scrapers:
-                    if abort_event and abort_event.is_set():
-                        return []
-                    c_name = getattr(c_scraper, "name", "Custom Plugin")
-                    print(f"[STREAM DEBUG] submitting custom scraper={c_name!r} id={imdb_id!r}")
-                    c_fut = executor.submit(fetch_from_custom_plugin, c_scraper)
-                    future_to_addon[c_fut] = ({"name": c_name, "is_custom_plugin": True}, imdb_id)
-                    futures.add(c_fut)
-                    # Custom plugins often scrape several backends and answer
-                    # well after the first stream (SiteAu takes ~15-20 s), so,
-                    # like Nuvio plugins, they keep the full collection budget
-                    # instead of the 15 s grace that follows the first stream.
-                    plugin_futures.add(c_fut)
+            # 1b. Custom drop-in Python scrapers, in search order: plugins
+            # that look the title up by IMDb/TMDB ID now, the ones with their
+            # own catalog and the title-searching ones after the Stremio
+            # addons (Preferences > Provider Priority's default order).
+            def _custom_search_tier(c_scraper):
+                if str(getattr(c_scraper, "lookup", "") or "").lower() == "id":
+                    return 0
+                try:
+                    c_id = str(getattr(c_scraper, "id", ""))
+                    if (custom_plugins.CAPABILITY_CATALOG in custom_plugins.get_scraper_capabilities(c_scraper)
+                            and custom_plugins.is_capability_enabled(c_id, custom_plugins.CAPABILITY_CATALOG)):
+                        return 1
+                except Exception:
+                    pass
+                return 2
+
+            def _submit_custom(c_scraper):
+                c_name = getattr(c_scraper, "name", "Custom Plugin")
+                print(f"[STREAM DEBUG] submitting custom scraper={c_name!r} id={imdb_id!r}")
+                c_fut = executor.submit(fetch_from_custom_plugin, c_scraper)
+                future_to_addon[c_fut] = ({"name": c_name, "is_custom_plugin": True}, imdb_id)
+                futures.add(c_fut)
+                # Custom plugins often scrape several backends and answer
+                # well after the first stream (SiteAu takes ~15-20 s), so,
+                # like Nuvio plugins, they keep the full collection budget
+                # instead of the 15 s grace that follows the first stream.
+                plugin_futures.add(c_fut)
+
+            later_custom_scrapers = []
+            for c_scraper in sorted(enabled_custom_scrapers or [], key=_custom_search_tier):
+                if abort_event and abort_event.is_set():
+                    return []
+                if _custom_search_tier(c_scraper) == 0:
+                    _submit_custom(c_scraper)
+                else:
+                    later_custom_scrapers.append(c_scraper)
 
             # 2. Direct Stremio addons (if any)
             for addon in direct_stream_addons:
@@ -7182,6 +7236,12 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     fetch_by_title_search, addon, direct_futures_by_url.get(addon.get("manifest_url", "")))
                 future_to_addon[t_fut] = (addon, None)
                 futures.add(t_fut)
+
+            # 2c. Custom plugins with their own catalog, then title-searching ones.
+            for c_scraper in later_custom_scrapers:
+                if abort_event and abort_event.is_set():
+                    return []
+                _submit_custom(c_scraper)
 
             # 3. Nuvio plugin scrapers
             if initial_tmdb_id and plugin_scrapers:

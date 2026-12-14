@@ -52,6 +52,8 @@ from .window_common import (
     play_rank_allows,
     play_rank_key,
     play_should_wait_for_type,
+    play_should_wait_for_id_stream,
+    ID_STREAM_GRACE_SECONDS,
 )
 
 
@@ -627,10 +629,41 @@ class DetailsStreamsMixin:
             for t in (getattr(self, "torrents", None) or [])
         )
 
-    def _wants_catalog_only_streams(self, provider_scope, source_scope, catalog_scraper):
-        """Ask only the opened catalog's stream plugin, unless the user asked for more."""
+    def _catalog_stream_addon(self):
+        """Name of the Stremio addon that issued this card's ID and also has
+        its streams (SiteAb "chan:..."), or None for a TMDB/Cinemeta card."""
+        from . import api, database
+        ids = []
+        for src in (getattr(self, "movie_stub", None), getattr(self, "movie_details", None)):
+            if isinstance(src, dict) and src.get("id"):
+                ids.append(str(src["id"]))
+        ids = [i for i in ids if not i.startswith(("tt", "tmdb:"))]
+        if not ids:
+            return None
+        try:
+            for addon in database.get_addons():
+                if not api.addon_declares_resource(addon, "stream"):
+                    continue
+                if any(api.addon_owns_item_id(addon, i) for i in ids):
+                    return str(addon.get("name") or "").strip() or None
+        except Exception as e:
+            print(f"[STREAM DEBUG] catalog addon lookup failed: {e}")
+        return None
+
+    def _wants_catalog_only_streams(self, provider_scope, source_scope, catalog_scraper, catalog_addon=None):
+        """Ask only the opened catalog's stream plugin (or the Stremio addon
+        whose catalog card this is), unless the user asked for more."""
+        if catalog_scraper is None and not catalog_addon:
+            return False  # not from a catalog whose provider also has streams
         if catalog_scraper is None:
-            return False  # not from a catalog whose plugin also has streams
+            if getattr(self, "_catalog_streams_expanded", False) or provider_scope or source_scope == "torrent":
+                return False
+            rem_ws = getattr(self, "remembered_working_stream", None)
+            if isinstance(rem_ws, dict) and rem_ws:
+                names = [rem_ws.get("addon_name"), *(rem_ws.get("addon_names") or [])]
+                # Another provider's link: search them all so Continue finds it.
+                return any(str(n or "").strip().casefold() == catalog_addon.casefold() for n in names)
+            return True
         if getattr(self, "_catalog_streams_expanded", False) or provider_scope or source_scope == "torrent":
             return False
         rem_ws = getattr(self, "remembered_working_stream", None)
@@ -648,6 +681,30 @@ class DetailsStreamsMixin:
         rem_ids.discard("")
         # Another plugin's link: search them all so Continue finds it.
         return bool(rem_ids & {_norm(getattr(catalog_scraper, "id", "")), _norm(getattr(catalog_scraper, "name", ""))})
+
+    def _play_waits_for_id_stream(self, streams):
+        """True while Play should keep holding catalog-found and title-searched
+        streams for an ID-based one: at most ID_STREAM_GRACE_SECONDS from the
+        first hold of this search. A timer plays the best found when it runs out."""
+        if not play_should_wait_for_id_stream(streams):
+            return False
+        gen = getattr(self, '_fetch_gen', 0)
+        started = getattr(self, '_id_stream_wait', None)
+        now = time.monotonic()
+        if not started or started[0] != gen:
+            self._id_stream_wait = (gen, now)
+
+            def _grace_over():
+                if (self._is_current_details_page() and getattr(self, '_fetch_gen', 0) == gen
+                        and getattr(self, '_auto_play_on_streams_loaded', False)
+                        and getattr(self, 'torrents', None)):
+                    self._auto_play_on_streams_loaded = False
+                    playback_trace("auto-play: no ID-based stream in time, playing the best found")
+                    self.on_watch_clicked(None)
+                return GLib.SOURCE_REMOVE
+            GLib.timeout_add_seconds(ID_STREAM_GRACE_SECONDS, _grace_over)
+            return True
+        return now - started[1] < ID_STREAM_GRACE_SECONDS
 
     def _search_all_stream_sources(self, *_args):
         """"More": search every source, not just the opened catalog's plugin."""
@@ -838,7 +895,9 @@ class DetailsStreamsMixin:
                     req_media_type, custom_plugin_route_id, catalog_plugin_id)
             except Exception as e:
                 print(f"[STREAM DEBUG] catalog stream plugin lookup failed: {e}")
-        catalog_only = self._wants_catalog_only_streams(provider_scope, source_scope, catalog_scraper)
+        catalog_addon = None if catalog_scraper is not None else self._catalog_stream_addon()
+        catalog_only = self._wants_catalog_only_streams(provider_scope, source_scope, catalog_scraper,
+                                                        catalog_addon)
         fetch_key = stream_item_key
         if catalog_only:
             fetch_key += "_catalog"
@@ -1183,6 +1242,7 @@ class DetailsStreamsMixin:
                     catalog_plugin_id=catalog_plugin_id,
                     catalog_only=catalog_only,
                     live_channel=live_channel,
+                    catalog_addon=catalog_addon if catalog_only else None,
                 )
                 print(f"[STREAM DEBUG] worker API returned generation={current_gen}")
             except RuntimeError as e:
@@ -1730,6 +1790,22 @@ class DetailsStreamsMixin:
                     self.window.show_player_loading(_("Loading streams to play..."), media_title)
                 playback_trace("waiting for streams (auto-play armed)",
                                f"cards={len(item_streams)} none of the preferred type yet")
+                return
+            if (getattr(self, '_fetching_streams', False) and not ready_ok
+                    and self._play_waits_for_id_stream(item_streams)):
+                # Search order: streams found by IMDb/TMDB ID first, then in
+                # a provider's own catalog, then by title. Only catalog or
+                # title results are in so far: hold them a moment for an
+                # ID-based provider (the opened card's own provider counts
+                # as one), then play the best found.
+                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+                self._auto_play_on_streams_loaded = True
+                if hasattr(self, 'progress_label') and self.progress_label:
+                    self.progress_label.set_text(_("Loading streams to play..."))
+                if self.window:
+                    self.window.show_player_loading(_("Loading streams to play..."), media_title)
+                playback_trace("waiting for streams (auto-play armed)",
+                               f"cards={len(item_streams)} no ID-based stream yet")
                 return
             if t_list:
                 self.selected_torrent = max(t_list, key=_play_key)

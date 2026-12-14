@@ -425,8 +425,8 @@ class PlaybackMixin:
         return GLib.SOURCE_REMOVE
 
     def _stream_queue_priority(self, t):
-        """Sort key for streams joining the queue: the user's quality order
-        (Preferences) first, then Provider Priority, then the provider played
+        """Sort key for streams joining the queue: audio language, then
+        Provider Priority, then the user's quality order (Preferences), then the provider played
         before (or the torrent release group), then size / seeders.
         A queue started from a details page follows that page's stream-type
         chip and the Preferences order Play picks in (play_rank_key)."""
@@ -448,12 +448,12 @@ class PlaybackMixin:
         pref_prov = getattr(self, "preferred_direct_provider", None) or getattr(self, "preferred_provider", None)
         same_prov = 1 if (pref_prov and _stream_matches_provider(t, pref_prov)) else 0
         if t.get("is_http"):
-            return (0, lang, q_rank, -prov_rank, 0 if same_prov else 1, -float(t.get("size_gb") or 0.0))
+            return (0, lang, -prov_rank, q_rank, 0 if same_prov else 1, -float(t.get("size_gb") or 0.0))
         active_bg = getattr(self, "active_binge_group", None)
         same_bg = 1 if (active_bg and api.stream_matches_binge_group(t, active_bg)) else 0
         seeds = int(t.get("seeders") or 0)
         tier = 0 if same_bg else (1 if seeds > 0 else 2)
-        return (1, lang, q_rank, -prov_rank, tier, -seeds)
+        return (1, lang, -prov_rank, q_rank, tier, -seeds)
 
     def _stream_is_top_quality(self, t):
         """True for a stream in the user's first-choice resolution."""

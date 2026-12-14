@@ -177,5 +177,38 @@ class TestCatalogOnlyPage(unittest.TestCase):
         self.assertFalse(self._fetch(page)["catalog_only"])
 
 
+
+class TestCatalogAddonFirst(unittest.TestCase):
+    """A card from a Stremio addon's catalog (the addon also has its streams)
+    asks that addon alone first, like a catalog plugin."""
+
+    def _page(self, stub_id, remembered=None):
+        from src.details_streams import DetailsStreamsMixin
+        page = DetailsStreamsMixin.__new__(DetailsStreamsMixin)
+        page.movie_stub = {"id": stub_id}
+        page.movie_details = {}
+        page.remembered_working_stream = remembered
+        return page
+
+    def test_owner_addon_found_only_for_its_own_ids(self):
+        addons = [
+            {"name": "Cinemeta", "resources": ["catalog", "meta"], "idPrefixes": ["tt"]},
+            {"name": "SiteAb", "resources": ["catalog", "stream"], "idPrefixes": ["chan:"]},
+        ]
+        with patch("src.database.get_addons", return_value=addons):
+            self.assertEqual(self._page("chan:abc")._catalog_stream_addon(), "SiteAb")
+            self.assertIsNone(self._page("tt0111161")._catalog_stream_addon())
+
+    def test_catalog_only_until_more_or_another_providers_link(self):
+        page = self._page("chan:abc")
+        self.assertTrue(page._wants_catalog_only_streams(None, None, None, "SiteAb"))
+        self.assertFalse(page._wants_catalog_only_streams(None, None, None, None))
+        page._catalog_streams_expanded = True
+        self.assertFalse(page._wants_catalog_only_streams(None, None, None, "SiteAb"))
+        other = self._page("chan:abc", remembered={"url": "https://x", "addon_names": ["Other"]})
+        self.assertFalse(other._wants_catalog_only_streams(None, None, None, "SiteAb"))
+        own = self._page("chan:abc", remembered={"url": "https://x", "addon_names": ["SiteAb"]})
+        self.assertTrue(own._wants_catalog_only_streams(None, None, None, "SiteAb"))
+
 if __name__ == "__main__":
     unittest.main()

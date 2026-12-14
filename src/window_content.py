@@ -882,7 +882,7 @@ class ContentGridMixin:
             saved = [s for s in (stream_queue or []) if isinstance(s, dict) and s != working_stream
                      and (s.get("url") or s.get("magnet")) != ws_key]
             # A stream the user picked by hand resumes first. Otherwise stream
-            # type, resolution and Provider Priority from Preferences come
+            # type, language, Provider Priority and resolution from Preferences come
             # first; the stream played before wins only among equals.
             stream_queue = order_resume_queue([working_stream] + saved, remembered=working_stream)
             item_data["stream_queue"] = stream_queue

@@ -911,6 +911,8 @@ def get_all_custom_scrapers() -> list[dict]:
             "description": getattr(s, "description", ""),
             "author": getattr(s, "author", ""),
             "media_types": list(getattr(s, "media_types", ["movie", "series"])),
+            # "id" when the plugin looks titles up strictly by IMDb/TMDB ID.
+            "lookup": str(getattr(s, "lookup", "") or "").lower(),
             "enabled": is_scraper_enabled(s_id),
             "capabilities": get_scraper_capabilities(s),
             "stream_enabled": is_capability_enabled(s_id, CAPABILITY_STREAM),

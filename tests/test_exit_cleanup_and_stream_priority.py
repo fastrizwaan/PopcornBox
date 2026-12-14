@@ -188,6 +188,7 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
         page.source_idx = 0
         page.user_selected_quality = "All"
         page._user_explicitly_selected_stream = False
+        page._fetching_streams = False  # the search has finished
         page.movie_stub = {"id": "tt12345", "title": "Test Movie"}
         page.selected_season = None
         page.selected_episode = None
@@ -284,6 +285,7 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
             page.source_idx = 0
             page.user_selected_quality = q_label
             page._user_explicitly_selected_stream = False
+            page._fetching_streams = False  # the search has finished
             page.movie_stub = {"id": "tt12345", "title": "Test Movie"}
             page.selected_season = None
             page.selected_episode = None

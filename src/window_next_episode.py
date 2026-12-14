@@ -896,8 +896,8 @@ class NextEpisodeMixin:
             from . import database
             provider = database.get_setting("last_direct_provider", None) or database.get_setting("last_provider", None)
 
-        # Preferences order, as Play picks: audio language, then Quality
-        # Priority, before the release group and provider of the episode
+        # Preferences order, as Play picks: audio language, Provider
+        # Priority, then Quality Priority, before the release group and provider of the episode
         # playing now. The quality chip on the details page is a view only.
         from .window_common import stream_quality_rank, stream_provider_rank
         from .media_languages import stream_language_score, preferred_audio_rank_sets
@@ -909,8 +909,8 @@ class NextEpisodeMixin:
             return (
                 1 if api.is_youtube_stream(stream) else 0,
                 -stream_language_score(stream, lang_sets),
-                stream_quality_rank(stream),
                 -stream_provider_rank(stream),
+                stream_quality_rank(stream),
                 0 if same_bg else 1,
                 0 if same_prov else 1,
             )

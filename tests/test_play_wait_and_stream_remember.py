@@ -134,16 +134,84 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         ranked = sorted([bigger, remembered], key=lambda t: stream_sort_key_all(t, rem_st=remembered), reverse=True)
         self.assertIs(ranked[0], remembered)
 
-    def test_provider_priority_breaks_ties_within_a_resolution_only(self):
+    def test_provider_priority_ranks_above_resolution(self):
         from src.window import stream_sort_key_all
         from src import app_prefs
         a_1080 = {"stream_title": "A 1080p", "quality": "1080p", "url": "https://a/1.mp4", "is_http": True, "addon_names": ["Alpha"]}
         b_1080 = {"stream_title": "B 1080p", "quality": "1080p", "url": "https://b/1.mp4", "is_http": True, "addon_names": ["🏰 Beta"]}
         b_720 = {"stream_title": "B 720p", "quality": "720p", "url": "https://b/7.mp4", "is_http": True, "addon_names": ["🏰 Beta"]}
         prefs = {"stream_provider_priority": ["🏰 Beta"]}
-        with patch.object(app_prefs, "get", side_effect=lambda k: prefs.get(k, app_prefs.default(k))):
+        app_prefs._effective_cache["key"] = None
+        with patch.object(app_prefs, "get", side_effect=lambda k: prefs.get(k, app_prefs.default(k))), \
+                patch.object(app_prefs, "known_stream_providers", return_value=[]):
             ranked = sorted([a_1080, b_720, b_1080], key=stream_sort_key_all, reverse=True)
-        self.assertEqual([t["stream_title"] for t in ranked], ["B 1080p", "A 1080p", "B 720p"])
+        app_prefs._effective_cache["key"] = None
+        self.assertEqual([t["stream_title"] for t in ranked], ["B 1080p", "B 720p", "A 1080p"])
+
+    def test_provider_priority_defaults_to_id_then_catalog_then_title(self):
+        from src.window import stream_sort_key_all
+        from src import app_prefs
+        title_1080 = {"stream_title": "T 1080p", "quality": "1080p", "url": "https://t/1.mp4", "is_http": True,
+                      "addon_names": ["TitleScraper"]}
+        catalog_1080 = {"stream_title": "C 1080p", "quality": "1080p", "url": "https://c/1.mp4", "is_http": True,
+                        "addon_names": ["CatalogAddon"]}
+        id_720 = {"stream_title": "I 720p", "quality": "720p", "url": "https://i/7.mp4", "is_http": True,
+                  "addon_names": ["IdAddon"]}
+        known = [("IdAddon", app_prefs.PROVIDER_ID), ("CatalogAddon", app_prefs.PROVIDER_CATALOG),
+                 ("TitleScraper", app_prefs.PROVIDER_TITLE)]
+        app_prefs._effective_cache["key"] = None
+        with patch.object(app_prefs, "get", side_effect=lambda k: app_prefs.default(k)), \
+                patch.object(app_prefs, "known_stream_providers", return_value=known):
+            self.assertEqual(app_prefs.effective_provider_priority(), ["IdAddon", "CatalogAddon", "TitleScraper"])
+            ranked = sorted([title_1080, catalog_1080, id_720], key=stream_sort_key_all, reverse=True)
+        app_prefs._effective_cache["key"] = None
+        self.assertEqual([t["stream_title"] for t in ranked], ["I 720p", "C 1080p", "T 1080p"])
+
+    def test_known_stream_providers_classifies_addons_and_plugins(self):
+        from src import app_prefs
+        addons = [
+            {"name": "SiteBg", "resources": ["stream"], "idPrefixes": ["tt"]},
+            {"name": "SiteAb", "resources": [{"name": "stream", "idPrefixes": ["chan:"]}], "idPrefixes": ["chan:"]},
+            {"name": "NoPrefix", "resources": ["stream"]},
+            {"name": "MetaOnly", "resources": ["catalog"]},
+        ]
+        customs = [
+            {"name": "IdPlug", "lookup": "id", "capabilities": ["stream"], "stream_enabled": True},
+            {"name": "CatPlug", "lookup": "", "capabilities": ["stream", "catalog"],
+             "stream_enabled": True, "catalog_enabled": True},
+            {"name": "TitlePlug", "lookup": "", "capabilities": ["stream"], "stream_enabled": True},
+        ]
+        with patch("src.database._is_testing", return_value=False), \
+                patch("src.database.get_addons", return_value=addons), \
+                patch("src.database.get_plugin_scrapers", return_value=[{"name": "NuvioPlug"}]), \
+                patch("src.database.get_all_settings", return_value={}), \
+                patch("src.custom_plugins.get_all_custom_scrapers", return_value=customs):
+            known = app_prefs.known_stream_providers()
+        self.assertEqual(known, [
+            ("IdPlug", "id"), ("NoPrefix", "id"), ("SiteBg", "id"), ("NuvioPlug", "id"),
+            ("SiteAb", "catalog"), ("CatPlug", "catalog"), ("TitlePlug", "title"),
+        ])
+
+    def test_play_waits_for_an_id_based_stream(self):
+        from src.window_common import (play_should_wait_for_id_stream, stream_search_tier,
+                                       SEARCH_TIER_ID, SEARCH_TIER_CATALOG, SEARCH_TIER_TITLE)
+        from src import app_prefs
+        title = {"url": "https://t/1.mp4", "is_http": True, "is_custom_plugin": True, "addon_names": ["TitlePlug"]}
+        catalog = {"url": "https://c/1.mp4", "is_http": True, "own_page": True, "addon_names": ["SiteAb"]}
+        by_id = {"url": "https://i/1.mp4", "is_http": True, "id_source": "imdb", "addon_names": ["Addon"]}
+        opened = dict(title, from_opened_catalog=True)
+        app_prefs._effective_cache["key"] = None
+        with patch.object(app_prefs, "known_stream_providers", return_value=[]):
+            self.assertEqual(stream_search_tier(title), SEARCH_TIER_TITLE)
+            self.assertEqual(stream_search_tier(catalog), SEARCH_TIER_CATALOG)
+            self.assertEqual(stream_search_tier(by_id), SEARCH_TIER_ID)
+            # The opened catalog card's own provider never waits.
+            self.assertEqual(stream_search_tier(opened), SEARCH_TIER_ID)
+            self.assertTrue(play_should_wait_for_id_stream([title, catalog]))
+            self.assertFalse(play_should_wait_for_id_stream([title, by_id]))
+            self.assertFalse(play_should_wait_for_id_stream([opened]))
+            self.assertFalse(play_should_wait_for_id_stream([]))
+        app_prefs._effective_cache["key"] = None
 
     def test_resume_queue_follows_type_resolution_then_remembered(self):
         from src.window_common import order_resume_queue
