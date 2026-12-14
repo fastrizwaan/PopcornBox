@@ -5910,7 +5910,7 @@ def drop_torrent_streams(streams):
     return [s for s in streams if not (isinstance(s, dict) and is_torrent_stream(s))]
 
 
-def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False):
+def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False):
     """Collect streams for one title (see _get_torrents_streamed_all).
 
     With Preferences > Disable Torrents on, the search runs in its direct-only
@@ -5933,11 +5933,12 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
         provider_scope=provider_scope, source_scope=source_scope,
         known_tmdb_id=known_tmdb_id, expected_year=expected_year,
         catalog_title=catalog_title, custom_plugin_route_id=custom_plugin_route_id,
-        catalog_plugin_id=catalog_plugin_id, catalog_only=catalog_only)
+        catalog_plugin_id=catalog_plugin_id, catalog_only=catalog_only,
+        live_channel=live_channel)
     return drop_torrent_streams(result)
 
 
-def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False):
+def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False):
     """Collect streams for one title from every enabled source.
 
     catalog_plugin_id names the custom plugin whose catalog card was opened
@@ -5949,6 +5950,10 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     whole result, each marked "catalog_scoped" (the page offers "More" to
     search every source). When it has none, every source is searched as usual.
     Its own result is cached, so that later search does not ask it again.
+
+    live_channel (a live TV / IPTV channel) skips the Nuvio plugin scrapers:
+    they look up films and episodes by TMDB ID and never have a channel's
+    streams, but each was still asked and slowed the search by seconds.
     """
     if database.is_adult_content_hidden():
         check_item = {"id": imdb_id, "title": title}
@@ -6614,6 +6619,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         s for s in plugin_scrapers
         if not plugins.is_scraper_in_cooldown(s.get("id"))
     ]
+    if live_channel and plugin_scrapers:
+        print(f"[STREAM DEBUG] live channel: skipping {len(plugin_scrapers)} Nuvio plugin scrapers")
+        plugin_scrapers = []
     plugin_scrapers_before_dedup = len(plugin_scrapers)
     plugin_scrapers = plugins.sort_scrapers_by_health(plugins.deduplicate_scrapers(plugin_scrapers))
 
@@ -7047,6 +7055,10 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             # Fire off ID resolution in the background immediately so it is not
             # queued behind dozens of plugin scrapers.
             def resolve_and_submit():
+                if live_channel:
+                    # A channel has no film/episode IDs to look up (TMDB by
+                    # its name): asking only made the search end seconds later.
+                    return []
                 from .tmdb_helper import resolve_all_provider_ids
                 resolver_ids = [imdb_id]
                 if known_tmdb_id:

@@ -687,6 +687,11 @@ class DetailsStreamsMixin:
             selected_video = self.current_episodes[0]
             self.selected_video = selected_video
         video_id = selected_video.get("id") if (selected_video and isinstance(selected_video, dict)) else None
+        if video_id and self._is_placeholder_channel_video([selected_video], getattr(self, "movie_details", None)):
+            # A live channel's stand-in S1E1 (``<channel id>:1:1``) is not an
+            # ID its addon knows: asking for it returns nothing and the empty
+            # result replaced the channel's own streams. Ask for the channel.
+            video_id = str(video_id)[:-len(":1:1")]
         
         movie_details = getattr(self, "movie_details", {}) or {}
         from . import database, api
@@ -1139,6 +1144,8 @@ class DetailsStreamsMixin:
                 return False
             GLib.timeout_add(2500, _fallback_autoplay_check)
 
+        live_channel = bool(getattr(self, "is_channel", False))
+
         def fetch():
             playback_trace("stream fetch worker start", f"force={force} background={background}")
             try:
@@ -1165,6 +1172,7 @@ class DetailsStreamsMixin:
                     custom_plugin_route_id=custom_plugin_route_id,
                     catalog_plugin_id=catalog_plugin_id,
                     catalog_only=catalog_only,
+                    live_channel=live_channel,
                 )
                 print(f"[STREAM DEBUG] worker API returned generation={current_gen}")
             except RuntimeError as e:
