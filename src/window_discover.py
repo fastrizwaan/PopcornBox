@@ -1445,9 +1445,14 @@ class DiscoverFeedMixin:
             container_types = container_types + (_Adw.Clamp, _Adw.Bin, _Adw.ViewStack)
         except Exception:
             pass
-        stack = [root]
+        from . import grid_shapes
+        # Each entry carries the live TV/radio metrics of the grid it is in:
+        # a grid mixing them with other titles gives them the ordinary shape.
+        stack = [(root, live_metrics)]
         while stack:
-            w = stack.pop()
+            w, grid_live_metrics = stack.pop()
+            if isinstance(w, Gtk.FlowBox):
+                grid_live_metrics = grid_shapes.live_metrics_for(w, card_metrics, live_metrics)
             if getattr(w, "_is_home_hero", False):
                 if restyle and hasattr(w, "sync_title_image"):
                     w.sync_title_image()
@@ -1464,7 +1469,7 @@ class DiscoverFeedMixin:
                 elif appearance.is_live_tv_or_radio_type(
                     (getattr(w, "movie_data", None) or {}).get("type")
                 ):
-                    metrics = live_metrics
+                    metrics = grid_live_metrics
                 else:
                     metrics = card_metrics
                 if restyle and hasattr(w, "apply_card_appearance"):
@@ -1475,7 +1480,7 @@ class DiscoverFeedMixin:
             if isinstance(w, container_types):
                 child = w.get_first_child()
                 while child is not None:
-                    stack.append(child)
+                    stack.append((child, grid_live_metrics))
                     child = child.get_next_sibling()
 
     def _sync_visible_cards_to_appearance(self, restyle=False):

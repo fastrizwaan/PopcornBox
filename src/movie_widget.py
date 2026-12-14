@@ -1222,6 +1222,7 @@ class MovieWidget(Gtk.Box):
 
         from . import appearance, app_prefs
         card_w, poster_h, card_h, self._landscape, show_labels = appearance.item_card_metrics(movie_data)
+        self._shape_metrics = (card_w, poster_h, card_h, self._landscape, show_labels)
         self._show_labels = show_labels
         self._title_image_pref = bool(app_prefs.get("poster_title_image"))
         self._text_title_pref = bool(app_prefs.get("poster_text_title"))
@@ -1230,6 +1231,10 @@ class MovieWidget(Gtk.Box):
         self.set_hexpand(True)
         self.set_halign(Gtk.Align.CENTER)
         self.add_css_class("pt-card")
+        # A grid mixing live TV/radio with other titles gives its channel
+        # cards the ordinary shape (grid_shapes).
+        from . import grid_shapes
+        grid_shapes.watch_card(self)
         if self._landscape:
             self.add_css_class("landscape")
         
@@ -1477,6 +1482,7 @@ class MovieWidget(Gtk.Box):
         if metrics is None:
             from . import appearance
             metrics = appearance.item_card_metrics(self.movie_data)
+        self._shape_metrics = tuple(metrics)
         return _apply_widget_card_metrics(self, metrics)
 
     def apply_card_appearance(self, metrics=None):
@@ -1484,6 +1490,7 @@ class MovieWidget(Gtk.Box):
         from . import appearance, app_prefs
         if metrics is None:
             metrics = appearance.item_card_metrics(self.movie_data)
+        self._shape_metrics = tuple(metrics)
         card_w, poster_h, _card_h, landscape, show_labels = metrics
 
         old_landscape = getattr(self, "_landscape", False)
