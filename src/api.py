@@ -302,6 +302,31 @@ def _is_dns_poisoned(hostname):
     return system_ip not in doh_ips
 
 
+def ascii_url(url):
+    """``url`` with non-ASCII characters percent-encoded (and an IDN host
+    in punycode), as an HTTP request line needs. Scraper addons hand out
+    poster URLs such as ".../Andor-Season-1-–-2.jpg", which urllib
+    refuses with an 'ascii' codec error. Existing %XX escapes are kept."""
+    text = str(url or "")
+    if text.isascii():
+        return text
+    try:
+        parts = urllib.parse.urlsplit(text)
+        netloc = parts.netloc
+        host = parts.hostname or ""
+        if host and not host.isascii():
+            netloc = netloc.replace(host, host.encode("idna").decode("ascii"))
+        keep = "/%:@!$&'()*+,;=~-._?#[]"
+        return urllib.parse.urlunsplit((
+            parts.scheme, netloc,
+            urllib.parse.quote(parts.path, safe=keep),
+            urllib.parse.quote(parts.query, safe=keep),
+            urllib.parse.quote(parts.fragment, safe=keep),
+        ))
+    except Exception:
+        return text
+
+
 def _doh_fetch(url, headers=None, timeout=5.0, max_redirects=5, method="GET", data=None):
     """Fetch *url* by connecting directly to a DoH-resolved IP.
 
@@ -314,7 +339,7 @@ def _doh_fetch(url, headers=None, timeout=5.0, max_redirects=5, method="GET", da
     it simply fails so the caller can try another strategy rather than
     silently connecting to a spoofed / censored IP.
     """
-    current_url = url
+    current_url = ascii_url(url)
     for _ in range(max_redirects):
         parsed = urllib.parse.urlparse(current_url)
         hostname = parsed.hostname
