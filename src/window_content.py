@@ -1160,6 +1160,8 @@ class ContentGridMixin:
             if resume:
                 page._play_mode = "remembered"
             page._return_past_details = bool(return_to_list)
+            # Playing straight away: its streams do not wait for artwork.
+            page._open_stream_gate("auto-play")
         self.details_box.append(page)
         self.main_stack.set_visible_child_name("details")
         print(f"[CARD CLICK Step 4] Switched main stack to details view.")

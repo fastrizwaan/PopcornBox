@@ -47,6 +47,10 @@ from .window_common import (
 from .details_streams import DetailsStreamsMixin
 
 
+# Longest the first stream search waits for the page's details and artwork.
+STREAM_GATE_TIMEOUT_MS = 4000
+
+
 class _LoadingLine(Gtk.ProgressBar):
     """Indeterminate progress line. Fades instead of hiding, so the panel's
     layout does not jump when loading starts or stops."""
@@ -1273,6 +1277,16 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self._apply_streams_expanded()
         self.update_sidebar_visibility()
 
+        # The first automatic stream search waits for the full details and
+        # the artwork (see _open_stream_gate): started together, the search's
+        # many provider requests held up the backdrop and poster.
+        self._stream_gate_open = False
+        self._stream_gate_pending = False
+        self._stream_gate_details_ready = False
+        self._stream_gate_timer = GLib.timeout_add(STREAM_GATE_TIMEOUT_MS, self._on_stream_gate_timeout)
+        for picture in (self.backdrop_pic, self.poster):
+            picture.connect("notify::paintable", lambda *_a: self._maybe_open_stream_gate())
+
         # Initial Metadata Loading
         self.update_continue_btn()
         candidate_ids = []
@@ -1315,6 +1329,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         self.build_ui(initial_meta)
         self.load_details_async(force_refresh=not is_complete)
+        if not getattr(self, "_details_load_started", False):
+            # No details load to wait for.
+            self._open_stream_gate("no details load")
 
     def _collection_movie_data(self, episode_item, episode_num):
         """The movie item a collection entry opens as its own details page."""
@@ -1613,6 +1630,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                             self.window._on_movie_clicked(movie_data)
                         return
 
+                    # The user asked for this episode's streams: no waiting
+                    # for artwork, and not the page's earlier pick first.
+                    self._stream_gate_pending = False
+                    self._open_stream_gate("episode clicked")
                     self.selected_video = episode_item
                     self.selected_episode = episode_num
                     s_val = episode_item.get("season") or getattr(self, 'selected_season', 1) or 1
@@ -1988,6 +2009,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         fast_abort = self._trailer_fast_abort
 
         print(f"[CARD CLICK Step 6] load_details_async started (force_refresh={force_refresh}) for '{item_id}'")
+        self._details_load_started = True
 
         # Step 1: Fetch Image & Metadata FIRST
         def fetch():
@@ -2026,6 +2048,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                             return False
                         # Step 1 UI build (Metadata and Images displayed)
                         self.build_ui(details, is_refresh=True)
+                        self._stream_gate_details_ready = True
+                        self._maybe_open_stream_gate()
                         # Step 2: Now resolve trailer YouTube URL & direct stream
                         tr = api.extract_trailer_id(details) or (api.extract_trailer_id(self.movie_stub) if hasattr(self, "movie_stub") else None)
                         if tr:
@@ -2105,6 +2129,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 threading.Thread(target=fetch_credits, daemon=True).start()
             else:
                 print(f"[CARD CLICK Step 7 WARNING] api.fetch_movie_details returned None for '{item_id}'")
+                GLib.idle_add(lambda: self._open_stream_gate("no details") and False)
                 from . import database, api
                 is_safe_blocked = database.is_adult_content_hidden() and (api.is_adult_item(self.movie_stub) or api.is_content_filtered({"id": item_id}))
                 def try_fast_trailer():
@@ -2117,6 +2142,35 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 GLib.idle_add(try_fast_trailer)
 
         threading.Thread(target=fetch, daemon=True).start()
+
+    def _maybe_open_stream_gate(self):
+        """Open once the full details are applied and the backdrop and poster
+        they asked for are showing."""
+        if getattr(self, "_stream_gate_open", True) or not self._stream_gate_details_ready:
+            return
+        if getattr(self, "_wanted_backdrop_url", None) and self.backdrop_pic.get_paintable() is None:
+            return
+        if self.poster.get_paintable() is None and getattr(self, "_loaded_poster_url", None):
+            return
+        self._open_stream_gate("artwork ready")
+
+    def _on_stream_gate_timeout(self):
+        self._stream_gate_timer = 0
+        self._open_stream_gate("timeout")
+        return False
+
+    def _open_stream_gate(self, reason=""):
+        """Let stream searches run, and start the one that waited."""
+        if getattr(self, "_stream_gate_open", True):
+            return
+        self._stream_gate_open = True
+        if getattr(self, "_stream_gate_timer", 0):
+            GLib.source_remove(self._stream_gate_timer)
+            self._stream_gate_timer = 0
+        print(f"[STREAM DEBUG] stream search released ({reason})")
+        if self._stream_gate_pending and not self._destroyed and self._is_current_details_page():
+            self._stream_gate_pending = False
+            self.fetch_torrents_async(force=False)
 
     def _lockdown_filtered_content(self, badge=None):
         self._is_content_filtered = True
@@ -2709,6 +2763,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         from .movie_widget import load_image_into_picture
 
         if details.get("background"):
+            self._wanted_backdrop_url = details.get("background")
             load_image_into_picture(details.get("background"), self.backdrop_pic, is_priority=True)
             
         cover = self.movie_stub.get("medium_cover_image") or self.movie_stub.get("poster")
@@ -3768,6 +3823,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
     def destroy_page(self):
         self._destroyed = True
+        if getattr(self, "_stream_gate_timer", 0):
+            GLib.source_remove(self._stream_gate_timer)
+            self._stream_gate_timer = 0
         self._set_provider_spinner_active(False)
         if hasattr(self, 'page_abort_event') and self.page_abort_event:
             self.page_abort_event.set()

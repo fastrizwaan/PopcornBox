@@ -141,6 +141,46 @@ class TestAutoLoadDetailsAndStreams(unittest.TestCase):
             self.assertEqual(args[2], 1)
             self.assertEqual(args[3], 1)
 
+    def _page_loading_details(self, stub):
+        """A page whose details load is still running (not stubbed away)."""
+        from src.window import MovieDetailsPage
+
+        def loading(page, force_refresh=False):
+            page._details_load_started = True
+
+        with patch("src.window.MovieDetailsPage.load_details_async", autospec=True, side_effect=loading):
+            return MovieDetailsPage(stub, on_back=lambda: None)
+
+    def test_stream_search_waits_for_details_and_artwork(self):
+        """Clicking a card loads its details and artwork first; the stream
+        search they would compete with starts after them."""
+        from gi.repository import Gdk
+        with patch("src.api.get_torrents_streamed") as mock_get_streams:
+            page = self._page_loading_details({"id": "tt0111161", "title": "Gate Movie", "type": "series",
+                 "videos": [{"id": "tt0111161:1:1", "season": 1, "episode": 1, "title": "Pilot"}]})
+            self.assertFalse(page._stream_gate_open)
+            self.assertTrue(page._stream_gate_pending)
+            mock_get_streams.assert_not_called()
+
+            with patch.object(page, "fetch_torrents_async") as fetch:
+                page._wanted_backdrop_url = "https://example.invalid/backdrop.jpg"
+                page._stream_gate_details_ready = True
+                page._maybe_open_stream_gate()
+                self.assertFalse(page._stream_gate_open)  # backdrop not showing yet
+                page.backdrop_pic.set_paintable(Gdk.Paintable.new_empty(16, 9))
+                self.assertTrue(page._stream_gate_open)
+                fetch.assert_called_once_with(force=False)
+            page.destroy_page()
+
+    def test_auto_play_does_not_wait_for_artwork(self):
+        with patch("src.api.get_torrents_streamed"):
+            page = self._page_loading_details({"id": "tt0111162", "title": "Gate Play", "type": "series",
+                 "videos": [{"id": "tt0111162:1:1", "season": 1, "episode": 1, "title": "Pilot"}]})
+            with patch.object(page, "fetch_torrents_async") as fetch:
+                page._open_stream_gate("auto-play")
+                fetch.assert_called_once_with(force=False)
+            page.destroy_page()
+
     def test_live_channel_placeholder_video_searches_the_channel_id(self):
         """A live channel's stand-in S1E1 (<id>:1:1) is not an ID its addon
         knows: the search asks for the channel itself (an IPTV channel's
