@@ -278,6 +278,9 @@ _p("poster_text_title", "bool", True, "appearance",
    _("Show the title as text on wide cards with hidden labels when there is no artwork, or when image titles are off"))
 _p("poster_hover_play", "bool", False, "appearance",
    _("Play Button on Hover"), _("Show a play button when hovering a card with hidden labels"))
+_p("poster_live_play", "bool", True, "appearance",
+   _("Play Button on TV and Music"),
+   _("Show a play button when hovering a live TV or music card; it starts playing right away"))
 _p("poster_card_tooltips", "bool", False, "appearance",
    _("Card Tooltips"), _("Show title details in a tooltip when hovering a card"))
 _p("poster_depth_effect", "choice", "none", "appearance",

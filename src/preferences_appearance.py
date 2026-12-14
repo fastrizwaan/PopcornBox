@@ -31,6 +31,7 @@ _POSTER_KEYS = (
     "poster_title_image",
     "poster_text_title",
     "poster_hover_play",
+    "poster_live_play",
     "poster_card_tooltips",
 )
 
@@ -335,6 +336,7 @@ class PreferencesAppearanceMixin:
         group.add(self._make_pref_row("poster_title_image"))
         group.add(self._make_pref_row("poster_text_title"))
         group.add(self._make_pref_row("poster_hover_play"))
+        group.add(self._make_pref_row("poster_live_play"))
         group.add(self._make_pref_row("poster_card_tooltips"))
         self._update_poster_preview()
         return group
