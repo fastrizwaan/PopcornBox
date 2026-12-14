@@ -141,6 +141,27 @@ class TestAutoLoadDetailsAndStreams(unittest.TestCase):
             self.assertEqual(args[2], 1)
             self.assertEqual(args[3], 1)
 
+    def test_live_channel_placeholder_video_searches_the_channel_id(self):
+        """A live channel's stand-in S1E1 (<id>:1:1) is not an ID its addon
+        knows: the search asks for the channel itself (an IPTV channel's
+        streams used to appear and then be replaced by that empty search)."""
+        from src.window import MovieDetailsPage
+        channel = "cnc:Q2xvd25JUFRWOjp7Im5hbWUiOiJVS3wgQkJDIDIifQ=="
+        movie_stub = {"id": channel, "title": "UK| BBC 2", "type": "tv",
+                      "description": "IPTV channel"}
+        with patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            page = MovieDetailsPage(movie_stub, on_back=lambda: None)
+        self.assertTrue(page.is_channel)
+        page.selected_video = {"id": f"{channel}:1:1", "season": 1, "episode": 1, "title": "UK| BBC 2"}
+        called = threading.Event()
+        with patch("src.api.get_torrents_streamed", side_effect=lambda *a, **k: (called.set(), [])[1]) as mock_get_streams:
+            page.fetch_torrents_async(force=False)
+            self.assertTrue(called.wait(timeout=2))
+        args, _kwargs = mock_get_streams.call_args
+        self.assertEqual(args[0], channel)
+        self.assertEqual(page._stream_item_key, f"{channel}_None_None")
+
     def test_empty_stream_fetch_can_retry_and_active_duplicate_is_coalesced(self):
         """A completed empty result is retryable, while duplicate active work is not restarted."""
         from src.window import MovieDetailsPage
