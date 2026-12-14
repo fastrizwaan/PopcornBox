@@ -1115,7 +1115,10 @@ class ContentGridMixin:
         # Deliver first slice synchronously so the viewport fills instantly without delay
         _deliver_next_slice(0)
 
-    def _on_movie_clicked(self, movie_data, push_history=True, auto_play=False, resume=False):
+    def _on_movie_clicked(self, movie_data, push_history=True, auto_play=False, resume=False, return_to_list=False):
+        """Open a title's details page. ``return_to_list`` (a live TV/music
+        card's play button): leaving the player skips that page and goes
+        back to the list the card was in."""
         if push_history:
             self._push_current_nav_state()
 
@@ -1156,6 +1159,7 @@ class ContentGridMixin:
             page._auto_play_next = True
             if resume:
                 page._play_mode = "remembered"
+            page._return_past_details = bool(return_to_list)
         self.details_box.append(page)
         self.main_stack.set_visible_child_name("details")
         print(f"[CARD CLICK Step 4] Switched main stack to details view.")
