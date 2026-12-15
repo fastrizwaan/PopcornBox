@@ -624,6 +624,42 @@ class TestUniqueCombinedView(unittest.TestCase):
         self.assertTrue(search_entries[0].get("title_only"))
         win._load_next_unique_batch.assert_called_once()
 
+    def test_search_skips_catalogs_hidden_in_preferences(self):
+        """A catalog hidden in Preferences is not searched, unless its addon is the one picked."""
+        from src import app_prefs
+        cinemeta_url = "https://v3-cinemeta.strem.io/manifest.json"
+        other_url = "https://other.addon/manifest.json"
+        search_cats = [
+            {"addon_name": "Cinemeta", "manifest_url": cinemeta_url, "catalog_id": "top",
+             "catalog_name": "Popular", "media_type": "movie"},
+            {"addon_name": "Other", "manifest_url": other_url, "catalog_id": "find",
+             "catalog_name": "Find", "media_type": "movie"},
+        ]
+        hidden = [app_prefs.catalog_row_key(cinemeta_url, "top", "movie")]
+        real_get = app_prefs.get
+
+        def fake_get(key):
+            return hidden if key == "hidden_catalogs" else real_get(key)
+
+        def searched(picked_addon):
+            win = MagicMock()
+            win.category_btn_stack.get_visible_child_name.return_value = "movies"
+            win._current_discover_type = "movie"
+            win._current_discover_addon = picked_addon
+            win.current_genre = None
+            win.current_discover_search_query = "maid"
+            win._is_discover_search_title_only.return_value = True
+            win._get_discover_catalog_list.return_value = []
+            with patch("src.window_unique.cancel_pending_image_downloads", create=True), \
+                 patch("src.app_prefs.get", side_effect=fake_get), \
+                 patch("src.api.get_available_search_catalogs", return_value=search_cats):
+                PopcornBoxWindow._refresh_unique_combined_view(win)
+            return {(c["manifest_url"], c["catalog_id"]) for c in win.unique_catalogs
+                    if c.get("_source") == "catalog_search"}
+
+        self.assertEqual(searched(None), {(other_url, "find")})
+        self.assertEqual(searched(cinemeta_url), {(cinemeta_url, "top")})
+
     def test_query_cache_meta_search_when_title_only_disabled(self):
         """When Title Only is disabled, SQLite query searches metadata fields (title, name, description, genres)."""
         from src import database
