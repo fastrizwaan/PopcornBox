@@ -336,6 +336,10 @@ class DiscoverFeedMixin:
                 cat for cat in custom_plugins.get_catalogs(filter_media_type or "all")
                 if str(cat.get("manifest_url") or "") == str(filter_addon_url)
             ]
+        elif not is_home and app_prefs.get("discover_custom_plugin_catalogs"):
+            # Opt-in: Discover's All Catalogs browses custom plugins too.
+            nuvio_catalogs = []
+            custom_catalogs = list(custom_plugins.get_catalogs(filter_media_type or "all"))
         else:
             nuvio_catalogs = []
             custom_catalogs = []
@@ -399,7 +403,6 @@ class DiscoverFeedMixin:
             if 'iptv' in name or 'channel' in name: return 8
             return 5
 
-        from . import app_prefs
         addon_ranks = app_prefs.addon_rank_map()
         sorted_addons = sorted(
             [a for a in addons if a.get('enabled', True)],
@@ -651,10 +654,19 @@ class DiscoverFeedMixin:
                     "title": f"{name} - {cat.get('catalog_name') or cat.get('catalog_id')}",
                 })
 
-        # Custom plugins expose their own catalog sections. List them on selection.
-        if filter_addon_url and custom_catalogs:
+        # Custom plugins expose their own catalog sections. List them on
+        # selection, and in All Catalogs when Preferences opt in; there they
+        # follow the addons and skip filters they cannot apply.
+        if custom_catalogs:
             for cat in custom_catalogs:
                 c_type = str(cat.get("type") or "movie").strip().lower()
+                if not filter_addon_url and (
+                    cur_network
+                    or (cur_genre and not api.catalog_supports_filter(cat, cur_genre))
+                    or (cur_lang and not api.catalog_supports_filter(cat, cur_lang))
+                    or (cur_country and not api.catalog_supports_genre(cat, cur_country))
+                ):
+                    continue
                 row_key = (cat.get("manifest_url"), cat.get("catalog_id"), c_type)
                 if row_key in seen_row_keys:
                     continue
@@ -891,7 +903,12 @@ class DiscoverFeedMixin:
         if not filter_addon_url:
             rows = [row for row in rows if not is_hidden(row)]
 
+        # Custom plugins in All Catalogs are slow: their rows load last.
+        def plugin_last(row):
+            return 1 if not filter_addon_url and row.get("_source") == "custom_plugin" else 0
+
         rows.sort(key=lambda row: (
+            plugin_last(row),
             row_filter_priority(row),
             user_catalog_rank(row),
             user_addon_rank(row),

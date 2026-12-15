@@ -1505,6 +1505,59 @@ class TestDiscoverToolbar(unittest.TestCase):
             self.win._populate_discover_catalog_dropdown("all")
             self.assertEqual(self.win._discover_catalog_items[0]["manifest_url"], tmdb_helper.TMDB_BUILTIN_MANIFEST_URL)
 
+    def test_all_catalogs_includes_custom_plugins_only_when_opted_in(self):
+        """The custom-plugin preference adds plugin rows after addon rows, never on Home."""
+        from src import app_prefs
+        from src.window_common import _selected_plugin_search_catalogs
+        cinemeta = {"id": "cinemeta", "manifest_url": "https://v3-cinemeta.strem.io/manifest.json",
+                    "name": "Cinemeta", "enabled": True,
+                    "catalogs": [{"id": "top", "name": "Popular", "type": "movie"},
+                                 {"id": "top", "name": "Popular", "type": "series"}]}
+        plugin_cats = [
+            {"addon_name": "My Plugin", "manifest_url": "custom://myplugin", "catalog_id": "latest",
+             "catalog_name": "Latest", "type": "movie", "extraSupported": ["skip", "search"]},
+            {"addon_name": "My Plugin", "manifest_url": "custom://myplugin", "catalog_id": "browse",
+             "catalog_name": "Browse", "type": "movie", "extraSupported": ["skip"]},
+        ]
+        opted_in = {"on": False}
+        real_get = app_prefs.get
+
+        def fake_get(key):
+            if key == "discover_custom_plugin_catalogs":
+                return opted_in["on"]
+            return real_get(key)
+
+        self.win.current_sort = "Popular"
+        self.win.current_genre = self.win.current_year = None
+        self.win.current_language = self.win.current_country = self.win.current_network = None
+        with patch("src.database.get_addons", return_value=[cinemeta]), \
+             patch("src.app_prefs.get", side_effect=fake_get), \
+             patch("src.custom_plugins.get_catalogs", return_value=plugin_cats), \
+             patch("src.api.get_addon_catalogs", side_effect=lambda a, cache_only=False: a.get("catalogs", [])), \
+             patch("src.api.is_addon_online", return_value=True), \
+             patch("src.api.is_catalog_provider", return_value=True), \
+             patch("src.api.is_catalog_browsable", return_value=True):
+            def rows(is_home=False):
+                self.win._discover_catalog_list_cache = {}
+                return PopcornBoxWindow._get_discover_catalog_list(
+                    self.win, filter_media_type="all", filter_addon_url=None, is_home=is_home)
+
+            self.assertFalse(any(r.get("_source") == "custom_plugin" for r in rows()))
+            self.assertEqual(_selected_plugin_search_catalogs(None, None, "movie"), [])
+
+            opted_in["on"] = True
+            got = rows()
+            sources = [r.get("_source") for r in got]
+            self.assertEqual(sources.count("custom_plugin"), 2)
+            first_plugin = sources.index("custom_plugin")
+            self.assertTrue(all(s == "custom_plugin" for s in sources[first_plugin:]))
+            self.assertTrue(any(r.get("addon_name") == "Cinemeta" for r in got[:first_plugin]))
+            self.assertFalse(any(r.get("_source") == "custom_plugin" for r in rows(is_home=True)))
+
+            search = _selected_plugin_search_catalogs(None, None, "movie")
+            self.assertEqual([c["catalog_id"] for c in search], ["latest"])
+            self.assertEqual(_selected_plugin_search_catalogs(None, None, "other"), [])
+
     def test_get_discover_catalog_list_evicts_cache_when_addon_offline(self):
         """When an addon goes offline for the session, cached catalog lists containing it are invalidated."""
         self.win._discover_catalog_list_cache = {}
