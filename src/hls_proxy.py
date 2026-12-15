@@ -39,6 +39,27 @@ _FAKE_IMAGE_PREFIXES = (
     b"BM",
     b"RIFF",
 )
+# A real segment, even a short one, is far larger than a stand-in picture.
+_PLACEHOLDER_MAX_BYTES = 16 * 1024
+# Segments sampled across a disguised stream, and the share of them that may
+# be stand-in pictures before the stream counts as unplayable.
+_PLACEHOLDER_SAMPLES = 8
+_PLACEHOLDER_MAX_SHARE = 0.5
+
+
+class PlaceholderSegmentsError(urllib.error.URLError):
+    """The host answers most segment requests with a stand-in picture."""
+
+
+def _is_placeholder_body(data: bytes) -> bool:
+    """A whole (short) body that is a picture with no MPEG-TS packets after it."""
+    return (
+        len(data) <= _PLACEHOLDER_MAX_BYTES
+        and bytes(data[:8]).startswith(_FAKE_IMAGE_PREFIXES)
+        and not _find_mpegts_sync_offset(bytes(data))
+    )
+
+
 # How far into a segment that starts with an image the TS packets may begin.
 _DISGUISE_SCAN_BYTES = 1024 * 1024
 _FAR_SYNC_PACKETS = 5
@@ -760,6 +781,43 @@ class HlsSession:
         except Exception as e:
             logger.debug(f"[HLSProxy] Segment header probe skipped ({e})")
 
+    def check_segments_not_placeholders(self, timeout: float = 5.0):
+        """Raise PlaceholderSegmentsError when most sampled segments are stand-ins.
+
+        Some hosts that disguise segments as pictures (SiteAy's Nova) answer
+        for most of a film with a 72-byte WebP instead, asked once or many
+        times. mpv skips each, so playback raced ahead, reached the end and
+        showed the timeline at 100% (a forward seek did it at once). Failing
+        here lets the player move on to the next stream.
+        """
+        count = len(self.segments)
+        if count < 2:
+            return
+        picks = sorted({1 + (count - 1) * k // _PLACEHOLDER_SAMPLES for k in range(_PLACEHOLDER_SAMPLES)})
+        headers = _build_request_headers(self.headers)
+        results = {}
+
+        def _probe(idx):
+            try:
+                req = _remote_request(self.segments[idx][2], headers=headers)
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    data = resp.read(_PLACEHOLDER_MAX_BYTES + 1)
+                results[idx] = _is_placeholder_body(data)
+            except Exception as e:
+                logger.debug(f"[HLSProxy] Placeholder probe of segment {idx} skipped ({e})")
+
+        threads = [threading.Thread(target=_probe, args=(i,), daemon=True) for i in picks]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout + 1.0)
+        answered = dict(results)
+        bad = sorted(i for i, is_stand_in in answered.items() if is_stand_in)
+        if answered and len(bad) > len(answered) * _PLACEHOLDER_MAX_SHARE:
+            logger.warning(f"[HLSProxy] {len(bad)} of {len(answered)} sampled segments are placeholder "
+                           f"pictures (segments {bad}): {self.url[:80]}")
+            raise PlaceholderSegmentsError("segments are placeholder pictures")
+
     def _master_segments_disguised(self, master_text: str, base_url: str, req_headers: dict) -> bool:
         """True when the first variant's segments hide MPEG-TS behind a fake image header."""
         variants = _parse_master_variants(master_text)
@@ -1391,6 +1449,8 @@ def prepare_hls_stream_async(url: str, headers: dict = None, seek_target: float 
                     GLib.idle_add(callback, False, session_id, master_url, None, 0.0, False, session.extracted_subtitles)
                 return
             elif (session.is_fmp4 or session.is_segment_proxy) and session.segments:
+                if session.is_segment_proxy:
+                    session.check_segments_not_placeholders()
                 _sessions[session_id] = session
                 actual_offset = session.actual_offset_for(seek_target)
                 sliced_url = get_sliced_url(session_id, offset=actual_offset)
