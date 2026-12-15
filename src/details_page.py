@@ -20,6 +20,7 @@
 import re
 import gi
 from gettext import gettext as _
+from .loading_spinner import LoadingSpinner
 from .utils import (
     playback_trace_step,
     open_uri,
@@ -537,7 +538,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.trailer_btn = Gtk.Button()
         self.trailer_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.trailer_icon = Gtk.Image.new_from_icon_name("media-playback-start-symbolic")
-        self.trailer_spinner = Gtk.Spinner()
+        self.trailer_spinner = LoadingSpinner()
         self.trailer_spinner.set_visible(False)
         self.trailer_label = Gtk.Label(label="Trailer")
         self.trailer_box.append(self.trailer_icon)

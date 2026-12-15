@@ -20,6 +20,7 @@
 import gi
 from gettext import gettext as _
 import time
+from .loading_spinner import LoadingSpinner
 from .utils import (
     logger,
     debug_log,
@@ -1773,8 +1774,7 @@ class DiscoverFeedMixin:
                 loading_box.set_valign(Gtk.Align.CENTER)
                 loading_box.set_halign(Gtk.Align.CENTER)
                 loading_box.set_margin_top(60)
-                spinner = Gtk.Spinner()
-                spinner.start()
+                spinner = LoadingSpinner(spinning=True)
                 loading_box.append(spinner)
                 loading_lbl = Gtk.Label(label=_("Loading catalogs…"))
                 loading_lbl.add_css_class("dim-label")

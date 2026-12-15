@@ -10,6 +10,7 @@ gi.require_version("Adw", "1")
 gi.require_version("Pango", "1.0")
 from gi.repository import Gtk, Adw, GLib, Pango
 import threading
+from .loading_spinner import LoadingSpinner
 from .movie_widget import MovieWidget, load_image_into_picture
 from .tmdb_helper import fetch_company_details
 from .utils import logger
@@ -71,7 +72,7 @@ class CompanyDetailDialog(Adw.Dialog):
         self.loading_box.set_margin_top(60)
         self.loading_box.set_margin_bottom(60)
 
-        self.spinner = Gtk.Spinner()
+        self.spinner = LoadingSpinner()
         self.spinner.set_size_request(40, 40)
         self.spinner.start()
         self.loading_box.append(self.spinner)

@@ -21,6 +21,7 @@ import os
 import gi
 from gettext import gettext as _
 import time
+from .loading_spinner import LoadingSpinner
 from .utils import (
     logger,
 )
@@ -409,7 +410,7 @@ class PluginsMixin:
             valign=Gtk.Align.CENTER,
             vexpand=True,
         )
-        spinner = Gtk.Spinner(spinning=True)
+        spinner = LoadingSpinner(spinning=True)
         spinner.set_size_request(28, 28)
         loading_lbl = Gtk.Label(label=_("Loading provider settings..."))
         loading_lbl.add_css_class("dim-label")
