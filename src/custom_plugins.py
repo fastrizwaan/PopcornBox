@@ -1481,6 +1481,11 @@ def get_catalogs(media_type: str = "all") -> list[dict]:
                     continue
                 if norm_type in ("series", "show", "shows", "tv") and sec_type not in ("series", "show", "shows", "tv"):
                     continue
+                # Any other type (anime, channel, ...) takes only sections of
+                # that type: an "anime" request must not list movie sections.
+                if (norm_type not in ("movie", "movies", "series", "show", "shows", "tv")
+                        and sec_type != norm_type):
+                    continue
 
             key = (s_id, sec_id, sec_type)
             if key in seen:
