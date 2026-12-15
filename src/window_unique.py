@@ -452,6 +452,11 @@ class UniqueViewMixin:
                 # without it a search never asks those catalogs.
                 + ["other"]
             )
+            # Catalogs hidden in Preferences > Addons > Home & Discover
+            # Catalogs are not searched either, unless their addon is the
+            # one picked in Discover (browsing shows them there too).
+            from . import app_prefs
+            hidden_catalogs = set(app_prefs.get("hidden_catalogs") or [])
             for mt in types_to_search:
                 # Query each catalog independently, like SearchRepository does in
                 # NuvioDesktop. A slow addon then cannot hold up every other result.
@@ -468,6 +473,11 @@ class UniqueViewMixin:
                     if filter_addon and m_url != filter_addon:
                         continue
                     if provider_urls is not None and m_url not in provider_urls:
+                        continue
+                    if hidden_catalogs and not filter_addon and any(
+                        app_prefs.catalog_row_key(m_url, c_id, t) in hidden_catalogs
+                        for t in {mt, sc.get("type"), sc.get("media_type")} if t
+                    ):
                         continue
                     if section_scope:
                         if m_url != section_scope.get("manifest_url") or str(c_id) != str(section_scope.get("catalog_id")):
