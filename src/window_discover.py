@@ -2613,9 +2613,21 @@ class DiscoverFeedMixin:
                         adj = self.discover_scrolled.get_vadjustment() if hasattr(self, "discover_scrolled") else None
                         page_size = adj.get_page_size() if adj else 0
                         upper = adj.get_upper() if adj else 0
+                        value = adj.get_value() if adj else 0
                         is_screen_filled = bool(page_size > 0 and upper > page_size)
-                        batch_delay = 40 if is_home else (40 if is_screen_filled else 20)
-                        self._discover_batch_timer_id = GLib.timeout_add(batch_delay, _schedule_next_batch)
+                        # Build rows ahead of the reader, not every catalog at
+                        # once: each installed addon adds rows, and building all
+                        # their cards on the UI thread froze the window at start.
+                        # Once a screen and a half waits below the view, the rest
+                        # load as the user scrolls (_on_discover_scroll).
+                        rows_ahead = upper - (value + page_size)
+                        if is_screen_filled and rows_ahead > max(1200, page_size * 1.5):
+                            debug_log(f"discover lazy load waits for scrolling (req_id={req_id})",
+                                      f"{len(self._discover_catalog_list) - self._discover_next_row_index} rows left")
+                            self._set_discover_spinner_active(False)
+                        else:
+                            batch_delay = 40 if is_home else (40 if is_screen_filled else 20)
+                            self._discover_batch_timer_id = GLib.timeout_add(batch_delay, _schedule_next_batch)
                     else:
                         self._set_discover_spinner_active(False)
                     if not has_content and (not more_catalogs or getattr(self, "_discover_empty_batches", 0) >= limit_empty):
