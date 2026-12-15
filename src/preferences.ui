@@ -332,6 +332,19 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                 </property>
               </object>
             </child>
+            <child>
+              <object class="AdwSpinRow" id="custom_plugin_timeout_row">
+                <property name="title" translatable="yes">Custom Plugin Timeout</property>
+                <property name="subtitle" translatable="yes">Seconds each custom plugin may take to find streams; slow embed sites need 30 or more</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">15</property>
+                    <property name="upper">120</property>
+                    <property name="step-increment">5</property>
+                  </object>
+                </property>
+              </object>
+            </child>
           </object>
         </child>
       </object>

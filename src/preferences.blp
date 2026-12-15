@@ -304,6 +304,17 @@ template $Preferences: Adw.PreferencesDialog {
 				};
 			}
 
+			Adw.SpinRow custom_plugin_timeout_row {
+				title: _("Custom Plugin Timeout");
+				subtitle: _("Seconds each custom plugin may take to find streams; slow embed sites need 30 or more");
+
+				adjustment: Adjustment {
+					lower: 15;
+					upper: 120;
+					step-increment: 5;
+				};
+			}
+
 			// start/metadata/stall timeouts: filled in preferences.py
 		}
 	}

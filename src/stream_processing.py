@@ -272,6 +272,23 @@ def _get_stream_provider_options():
     return max(5, min(int(timeout_seconds), 30)), max(0, min(int(retries), 2))
 
 
+# How long a custom plugin may take for streams by default. Embed-site
+# scrapers that wait on their site's own upstream lookups (VidNext: 20-25 s a
+# server) were cut off at the 20 s provider timeout.
+DEFAULT_CUSTOM_PLUGIN_TIMEOUT = 45.0
+
+
+def get_custom_plugin_timeout():
+    """Seconds a custom plugin may take for streams (Preferences, 15-120 s)."""
+    timeout_seconds = DEFAULT_CUSTOM_PLUGIN_TIMEOUT
+    try:
+        from .app_settings import settings
+        timeout_seconds = settings.get_double("custom-plugin-timeout")
+    except Exception:
+        pass
+    return float(max(15, min(int(timeout_seconds or DEFAULT_CUSTOM_PLUGIN_TIMEOUT), 120)))
+
+
 def get_stream_cache_key(imdb_id, media_type="movie", season=None, episode=None):
     primary = imdb_id[0] if isinstance(imdb_id, list) else imdb_id
     primary = str(primary or "")

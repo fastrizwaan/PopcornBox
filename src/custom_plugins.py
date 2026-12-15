@@ -207,7 +207,7 @@ class PluginHandle:
         return run_plugin_action(self._file_path, action, self._class_name, kwargs,
                                  timeout=timeout, label=f"plugin '{getattr(self, 'name', self.id)}'")
 
-    def get_streams(self, imdb_id=None, media_type="movie", timeout=25.0, **kwargs):
+    def get_streams(self, imdb_id=None, media_type="movie", timeout=45.0, **kwargs):
         data = self._run("get_streams", {"imdb_id": imdb_id, "media_type": media_type, **kwargs}, timeout)
         return data if isinstance(data, list) else []
 
@@ -952,7 +952,7 @@ def execute_custom_scraper(
     title: str = None,
     year: str = None,
     tmdb_id: str = None,
-    timeout: float = 25.0
+    timeout: float = 45.0
 ) -> list[dict]:
     """
     Safely executes a custom scraper's get_streams method with a timeout guard
@@ -1140,7 +1140,8 @@ def test_custom_scraper(scraper_id: str) -> tuple[bool, int, str]:
         }
 
     try:
-        streams = execute_custom_scraper(scraper, timeout=20.0, **params)
+        from .stream_processing import get_custom_plugin_timeout
+        streams = execute_custom_scraper(scraper, timeout=get_custom_plugin_timeout(), **params)
         count = len(streams)
         return True, count, f"Found {count} stream(s)"
     except Exception as e:

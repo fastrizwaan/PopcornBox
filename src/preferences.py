@@ -245,6 +245,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
     show_series_button_row: Adw.SwitchRow = Gtk.Template.Child()
     show_anime_button_row: Adw.SwitchRow = Gtk.Template.Child()
     stream_provider_timeout_row: Adw.SpinRow = Gtk.Template.Child()
+    custom_plugin_timeout_row: Adw.SpinRow = Gtk.Template.Child()
     stream_provider_retries_row: Adw.SpinRow = Gtk.Template.Child()
     prefs_nuvio_plugins_row: Adw.ActionRow = Gtk.Template.Child()
     prefs_custom_plugins_row: Adw.ActionRow = Gtk.Template.Child()
@@ -433,6 +434,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
             ("show-anime-button", self.show_anime_button_row, "active"),
             ("stream-provider-timeout", self.stream_provider_timeout_row, "value"),
             ("stream-provider-retries", self.stream_provider_retries_row, "value"),
+            ("custom-plugin-timeout", self.custom_plugin_timeout_row, "value"),
         ]
 
         for key, widget, property in bindings:

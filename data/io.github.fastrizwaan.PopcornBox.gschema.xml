@@ -67,6 +67,9 @@
 		<key name="stream-provider-retries" type="d">
 			<default>1.0</default>
 		</key>
+		<key name="custom-plugin-timeout" type="d">
+			<default>45.0</default>
+		</key>
 		<key name="hide-adult-content" type="b">
 			<default>true</default>
 		</key>
