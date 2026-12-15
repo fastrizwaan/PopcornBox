@@ -481,6 +481,8 @@ def _read_db():
                 data["settings"]["kids_safe_mode"] = False
             if "addons" not in data:
                 data["addons"] = _default_addons()
+                # Nothing bundled to remove on a fresh install.
+                data["settings"]["unbundled_addons_removed_v1"] = True
                 migrated = True
             else:
                 # If popcornbox.catalog was previously marked as removed during retirement, restore it
@@ -489,16 +491,29 @@ def _read_db():
                     settings["removed_default_addons"].remove("popcornbox.catalog")
                     migrated = True
 
-                # Remove unbundled default addons (Anime Kitsu and IPTV Org)
+                # Remove the formerly bundled Anime Kitsu and IPTV Org addons,
+                # once: an install that already went through this keeps the
+                # copies the user added back themselves.
                 unbundled_ids = {"anime-kitsu", "local.iptv-org"}
-                initial_count = len(data["addons"])
-                data["addons"] = [
-                    a for a in data["addons"]
-                    if a.get("id") not in unbundled_ids
-                    and "anime-kitsu.strem.fun" not in str(a.get("manifest_url", "")).lower()
-                    and "iptv-org.github.io" not in str(a.get("manifest_url", "")).lower()
-                ]
-                unbundled_removed = len(data["addons"]) != initial_count
+                unbundle_marker = "unbundled_addons_removed_v1"
+                unbundle_settings = data.setdefault("settings", {})
+                unbundled_removed = False
+                already_unbundled = (
+                    unbundle_settings.get(unbundle_marker)
+                    or unbundled_ids <= set(unbundle_settings.get("removed_default_addons", []))
+                )
+                if not already_unbundled:
+                    initial_count = len(data["addons"])
+                    data["addons"] = [
+                        a for a in data["addons"]
+                        if a.get("id") not in unbundled_ids
+                        and "anime-kitsu.strem.fun" not in str(a.get("manifest_url", "")).lower()
+                        and "iptv-org.github.io" not in str(a.get("manifest_url", "")).lower()
+                    ]
+                    unbundled_removed = len(data["addons"]) != initial_count
+                if not unbundle_settings.get(unbundle_marker):
+                    unbundle_settings[unbundle_marker] = True
+                    migrated = True
                 migrated = migrated or unbundled_removed
                 if unbundled_removed:
                     removed_defs = set(data.get("settings", {}).get("removed_default_addons", []))
