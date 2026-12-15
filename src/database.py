@@ -4227,13 +4227,14 @@ LANGUAGE_NAME_TO_CODE = {
     v.lower(): k for k, v in LANGUAGE_CODE_MAP.items() if len(k) == 2
 }
 
+_LANGUAGE_GENRES_LOWER = frozenset(lg.lower() for lg in ALL_LANGUAGE_GENRES)
+
+
 def is_language_genre(g):
     if not g or not isinstance(g, str):
         return False
     gl = g.strip().lower()
-    if gl in LANGUAGE_CODE_MAP:
-        return True
-    return any(lg.lower() == gl for lg in ALL_LANGUAGE_GENRES)
+    return gl in LANGUAGE_CODE_MAP or gl in _LANGUAGE_GENRES_LOWER
 
 def get_language_code(g):
     if not g or not isinstance(g, str):

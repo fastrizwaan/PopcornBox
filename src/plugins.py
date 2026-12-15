@@ -695,9 +695,26 @@ def _extract_js_brace_block(code, open_idx, limit=350):
     return ""
 
 
+# Answers of _static_inspect_js per source text. Each check regex-scans the
+# whole plugin, and menus, search and Discover ask for every plugin over and
+# over: at start-up that was seconds of CPU that starved the window.
+_STATIC_INSPECT_CACHE = {}
+_STATIC_INSPECT_CACHE_MAX = 256
+
+
 def _static_inspect_js(code):
     """Inspect JS source without spawning Deno to classify handlers and empty stubs."""
     text = str(code or "")
+    cached = _STATIC_INSPECT_CACHE.get(text)
+    if cached is None:
+        cached = _static_inspect_js_uncached(text)
+        if len(_STATIC_INSPECT_CACHE) >= _STATIC_INSPECT_CACHE_MAX:
+            _STATIC_INSPECT_CACHE.clear()
+        _STATIC_INSPECT_CACHE[text] = cached
+    return {**cached, "resources": list(cached["resources"]), "catalogs": list(cached["catalogs"])}
+
+
+def _static_inspect_js_uncached(text):
     matches = list(_RE_CATALOG_DEF.finditer(text))
     has_catalog = bool(matches)
     all_stubs = False
