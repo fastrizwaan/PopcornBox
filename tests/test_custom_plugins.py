@@ -21,6 +21,7 @@ class TestCustomPlugins(unittest.TestCase):
         # Reset memory state
         custom_plugins._LOADED_SCRAPERS.clear()
         custom_plugins._LOADED_MODULES.clear()
+        custom_plugins._probe_cache = None
         custom_plugins.set_custom_plugins_enabled(True)
         database.set_setting("disabled_custom_scrapers", [])
         database.set_setting("disabled_custom_scraper_capabilities", {})
@@ -36,6 +37,43 @@ class TestCustomPlugins(unittest.TestCase):
         self.assertEqual(len(scrapers), 0)
         all_info = custom_plugins.get_all_custom_scrapers()
         self.assertEqual(len(all_info), 0)
+
+    def test_probe_results_are_cached_until_the_file_changes(self):
+        from unittest.mock import patch
+        p_dir = custom_plugins.get_custom_plugins_dir()
+        path = p_dir / "cached_scraper.py"
+        path.write_text('''
+class Scraper:
+    id = "custom.cached"
+    name = "Cached"
+    version = "1.0.0"
+    media_types = ["movie"]
+
+    def get_streams(self, imdb_id, media_type="movie", **kwargs):
+        return []
+''', encoding="utf-8")
+        real = custom_plugins.run_plugin_action
+        calls = []
+
+        def counting(filepath, action, *args, **kwargs):
+            calls.append(action)
+            return real(filepath, action, *args, **kwargs)
+
+        with patch.object(custom_plugins, "run_plugin_action", counting):
+            first = custom_plugins.load_all_custom_scrapers(force_reload=True)
+            self.assertEqual([s.id for s in first], ["custom.cached"])
+            self.assertEqual(calls.count("inspect"), 1)
+            self.assertTrue(custom_plugins._probe_cache_path().exists())
+            # A restart (fresh memory) reads the saved answer: no sandbox.
+            custom_plugins._probe_cache = None
+            again = custom_plugins.load_all_custom_scrapers(force_reload=True)
+            self.assertEqual([s.id for s in again], ["custom.cached"])
+            self.assertEqual(calls.count("inspect"), 1)
+            # An edited file is probed again.
+            path.write_text(path.read_text().replace('version = "1.0.0"', 'version = "1.0.1"'))
+            edited = custom_plugins.load_all_custom_scrapers(force_reload=True)
+            self.assertEqual(calls.count("inspect"), 2)
+            self.assertEqual(edited[0].version, "1.0.1")
 
     def test_load_valid_scraper(self):
         p_dir = custom_plugins.get_custom_plugins_dir()

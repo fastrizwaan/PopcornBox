@@ -827,10 +827,94 @@ def plugin_files(plugins_dir: Path = None) -> list:
     return found
 
 
+# What the runner reported for each plugin file, kept between launches. Each
+# probe starts a sandboxed Python; probing every plugin at every start made a
+# burst of CPU that starved the window while Home was drawn. An entry is used
+# only while the file's sha256 and the runner's own sha256 still match, so an
+# edited or updated plugin, or a new app version, is probed again.
+_PROBE_CACHE_NAME = "plugin_probe_cache.json"
+_PROBE_CACHE_LOCK = threading.Lock()
+_probe_cache = None
+_probe_cache_dirty = False
+
+
+def _probe_cache_path() -> Path:
+    return get_custom_plugins_dir().parent / _PROBE_CACHE_NAME
+
+
+def _runner_digest() -> str:
+    import hashlib
+    try:
+        return hashlib.sha256((Path(__file__).parent / "custom_plugins_runner.py").read_bytes()).hexdigest()
+    except OSError:
+        return ""
+
+
+def _load_probe_cache() -> dict:
+    global _probe_cache
+    with _PROBE_CACHE_LOCK:
+        if _probe_cache is None:
+            try:
+                data = json.loads(_probe_cache_path().read_text(encoding="utf-8"))
+                runner = _runner_digest()
+                _probe_cache = {
+                    k: v for k, v in (data.get("files") or {}).items()
+                    if isinstance(v, dict) and runner and data.get("runner") == runner
+                }
+            except (OSError, ValueError, AttributeError):
+                _probe_cache = {}
+        return _probe_cache
+
+
+def _save_probe_cache(keep_paths) -> None:
+    """Write the cache, keeping only the plugin files that still exist."""
+    global _probe_cache_dirty
+    with _PROBE_CACHE_LOCK:
+        cache = _probe_cache or {}
+        keep = {str(p) for p in keep_paths}
+        pruned = {k: v for k, v in cache.items() if k in keep}
+        if not _probe_cache_dirty and len(pruned) == len(cache):
+            return
+        cache.clear()
+        cache.update(pruned)
+        _probe_cache_dirty = False
+        payload = {"runner": _runner_digest(), "files": dict(cache)}
+    path = _probe_cache_path()
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_text(json.dumps(payload), encoding="utf-8")
+        tmp.replace(path)
+    except OSError as e:
+        logger.debug(f"Could not save the plugin probe cache: {e}")
+
+
+def _probe_plugin_file(filepath: Path):
+    """The runner's "inspect" answer for a plugin file, from the cache while
+    the file is unchanged. Raises PluginCallError when a fresh probe fails."""
+    global _probe_cache_dirty
+    import hashlib
+    try:
+        digest = hashlib.sha256(filepath.read_bytes()).hexdigest()
+    except OSError:
+        digest = ""
+    cache = _load_probe_cache()
+    key = str(filepath)
+    with _PROBE_CACHE_LOCK:
+        hit = cache.get(key)
+        if digest and hit and hit.get("sha256") == digest and isinstance(hit.get("meta"), list):
+            return hit["meta"]
+    meta = run_plugin_action(str(filepath), "inspect", timeout=10.0, label=filepath.name)
+    if digest and isinstance(meta, list):
+        with _PROBE_CACHE_LOCK:
+            cache[key] = {"sha256": digest, "meta": meta}
+            _probe_cache_dirty = True
+    return meta
+
+
 def _inspect_plugin_file(filepath: Path, repo: dict = None) -> list:
     """PluginHandles for the scraper classes in one file, read by the runner."""
     try:
-        meta = run_plugin_action(str(filepath), "inspect", timeout=10.0, label=filepath.name)
+        meta = _probe_plugin_file(filepath)
     except PluginCallError as e:
         logger.error(f"Plugin probe failed for {filepath.name}: {e}")
         return []
@@ -873,6 +957,7 @@ def load_all_custom_scrapers(force_reload: bool = False):
         # Probes start a sandbox each: run a few at once, keep the file order.
         with ThreadPoolExecutor(max_workers=max(1, min(6, len(files)))) as pool:
             probed = list(pool.map(lambda f: (f[0], _inspect_plugin_file(*f)), files))
+        _save_probe_cache(f[0] for f in files)
         for filepath, handles in probed:
             for scraper in handles:
                 s_id = scraper.id
