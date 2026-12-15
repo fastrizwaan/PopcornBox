@@ -435,6 +435,34 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             model.insert_section(0, None, section)
             model._has_home_item = True
 
+    @staticmethod
+    def _spinner_slot(gtk_spinner, parent=None):
+        """A fixed-size slot that shows an Adw.Spinner while gtk_spinner spins.
+
+        The Gtk.Spinner keeps the state the rest of the code drives (start,
+        stop, visible) but is taken out of the layout: inside the app window
+        it renders nothing. The slot mirrors its visibility and swaps between
+        an empty page and an Adw.Spinner, so the width never changes and the
+        animation only runs while loading. With ``parent`` the slot takes the
+        Gtk.Spinner's place in that box.
+        """
+        slot = Gtk.Stack(hhomogeneous=True, vhomogeneous=True, valign=Gtk.Align.CENTER)
+        slot.set_size_request(16, 16)
+        slot.set_tooltip_text(gtk_spinner.get_tooltip_text())
+        slot.add_named(Gtk.Box(), "idle")
+        slot.add_named(Adw.Spinner(), "spinning")
+        if parent is not None:
+            parent.insert_child_after(slot, gtk_spinner)
+            parent.remove(gtk_spinner)
+        gtk_spinner.bind_property("visible", slot, "visible", GObject.BindingFlags.SYNC_CREATE)
+
+        def on_spinning(*_args):
+            slot.set_visible_child_name("spinning" if gtk_spinner.get_spinning() else "idle")
+        gtk_spinner.connect("notify::spinning", on_spinning)
+        on_spinning()
+        gtk_spinner._slot = slot
+        return slot
+
     def _install_header_filters(self):
         """Move the Discover filter widgets into a row that sends the ones
         that do not fit the header bar into a "More Filters" menu."""
@@ -455,24 +483,11 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         reset = take("discover_reset_btn")
         spinner = take("discover_spinner")
         if reset is not None:
-            if spinner is not None:
-                # The loading spinner takes the refresh icon's place inside
-                # the button instead of a slot of its own at the row's end.
-                icon = Gtk.Image.new_from_icon_name(reset.get_icon_name() or "view-refresh-symbolic")
-                face = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
-                face.add_named(icon, "icon")
-                face.add_named(spinner, "spinner")
-                spinner.set_halign(Gtk.Align.CENTER)
-                spinner.set_valign(Gtk.Align.CENTER)
-
-                def on_spinning(*_args):
-                    face.set_visible_child_name("spinner" if spinner.get_spinning() else "icon")
-                spinner.connect("notify::spinning", on_spinning)
-                on_spinning()
-                reset.set_child(face)
-                # set_child drops the icon-button styling icon-name gave it.
-                reset.add_css_class("image-button")
             row.add_leading(reset)
+        if spinner is not None:
+            # Loading shows beside Reset, never in its place: the button
+            # stays usable while a search or catalog is loading.
+            row.add_leading(self._spinner_slot(spinner))
         for name in ("type_dropdown", "catalog_dropdown", "section_dropdown", "genre_dropdown",
                      "year_dropdown", "language_dropdown", "country_dropdown", "network_dropdown"):
             widget = take(name)
@@ -574,6 +589,9 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
         self._add_headerbar_app_icons()
         self._install_header_filters()
+        search_spinner = getattr(self, "search_spinner", None)
+        if search_spinner is not None and search_spinner.get_parent() is not None:
+            self._spinner_slot(search_spinner, search_spinner.get_parent())
         # Section buttons (Home/Movies/Series/Anime/Discover) are styled as one
         # segmented control: see .category-switcher in style.css.
         self.category_btn_stack.add_css_class("category-switcher")

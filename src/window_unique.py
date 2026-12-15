@@ -416,6 +416,13 @@ class UniqueViewMixin:
         if not isinstance(selected_country, str) or selected_country in ("All Countries", _("All Countries"), "Country", _("Country"), "All"):
             selected_country = None
 
+        # "All Providers": search and browse only addons and custom plugins
+        # that also provide streams.
+        provider_urls = None
+        from . import window_discover_filters
+        if not filter_addon and window_discover_filters.DiscoverFiltersMixin._discover_providers_only(self):
+            provider_urls = window_discover_filters.stream_provider_urls()
+
         active_query = _extract_active_discover_query(self)
         if active_query:
             query_title_only = self._is_discover_search_title_only()
@@ -460,6 +467,8 @@ class UniqueViewMixin:
                     c_id = sc.get("catalog_id")
                     if filter_addon and m_url != filter_addon:
                         continue
+                    if provider_urls is not None and m_url not in provider_urls:
+                        continue
                     if section_scope:
                         if m_url != section_scope.get("manifest_url") or str(c_id) != str(section_scope.get("catalog_id")):
                             continue
@@ -501,13 +510,16 @@ class UniqueViewMixin:
                 "supports_pagination": True,
                 "tmdb_total_pages": 0,
             }
-            # TMDb title search follows PopcornBox Catalog's switch.
+            # TMDb title search follows PopcornBox Catalog's switch. "All
+            # Providers" asks the providers alone: no TMDb, no local cache.
             from . import tmdb_helper
-            if tmdb_helper.builtin_catalog_turned_off(database.get_addons()):
+            if provider_urls is not None:
+                catalogs = search_catalog_entries
+            elif tmdb_helper.builtin_catalog_turned_off(database.get_addons()):
                 catalogs = [query_cache_cat] + search_catalog_entries
             else:
                 catalogs = [query_cache_cat, tmdb_search_cat] + search_catalog_entries
-        elif (selected_genre or selected_lang or selected_country) and not filter_addon and not section_scope and not any(c.get("_source") in ("genre_cache", "tmdb_country", "tmdb_network") for c in catalogs):
+        elif (selected_genre or selected_lang or selected_country) and not filter_addon and provider_urls is None and not section_scope and not any(c.get("_source") in ("genre_cache", "tmdb_country", "tmdb_network") for c in catalogs):
             parts = [p for p in (selected_genre, selected_lang, selected_country) if p]
             cache_title = " · ".join(parts) if parts else "Cached"
             catalogs.insert(0, {

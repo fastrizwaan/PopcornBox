@@ -1419,6 +1419,17 @@ def catalog_url(plugin_id: str) -> str:
     return f"custom://catalog/{plugin_id}"
 
 
+def stream_provider_catalog_urls() -> set:
+    """Catalog URLs of custom plugins that also provide streams (both roles on)."""
+    if not is_custom_plugins_enabled():
+        return set()
+    return {
+        catalog_url(str(scraper.id))
+        for scraper in _get_scrapers_for_caller()
+        if _scraper_serves(scraper, CAPABILITY_CATALOG) and _scraper_serves(scraper, CAPABILITY_STREAM)
+    }
+
+
 def plugin_id_from_catalog_url(raw_url: str) -> str:
     """Extract plugin ID from a custom://catalog/<id> URL."""
     if not isinstance(raw_url, str):

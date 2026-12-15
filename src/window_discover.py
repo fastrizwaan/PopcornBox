@@ -337,12 +337,17 @@ class DiscoverFeedMixin:
                 if str(cat.get("manifest_url") or "") == str(filter_addon_url)
             ]
         elif not is_home and app_prefs.get("discover_custom_plugin_catalogs"):
-            # Opt-in: Discover's All Catalogs browses custom plugins too.
+            # Preferences (on by default): All Catalogs browses custom plugins too.
             nuvio_catalogs = []
             custom_catalogs = list(custom_plugins.get_catalogs(filter_media_type or "all"))
         else:
             nuvio_catalogs = []
             custom_catalogs = []
+        # "All Providers": only addons and custom plugins that also stream.
+        provider_urls = None
+        if not is_home and not filter_addon_url and window_discover_filters.DiscoverFiltersMixin._discover_providers_only(self):
+            provider_urls = window_discover_filters.stream_provider_urls()
+            custom_catalogs = [c for c in custom_catalogs if c.get("manifest_url") in provider_urls]
         plugin_catalog_signature = tuple(sorted(
             (str(c.get("manifest_url") or ""), str(c.get("catalog_id") or ""), str(c.get("type") or ""))
             for c in (nuvio_catalogs + custom_catalogs)
@@ -350,7 +355,8 @@ class DiscoverFeedMixin:
         cache_key = (
             ("home", filter_media_type or "all", filter_addon_url or "", cur_sort, cur_genre or "", cur_year or "", cur_lang or "", cur_country or "", cur_network or "", plugin_catalog_signature)
             if is_home else
-            (filter_media_type or "all", filter_addon_url or "", cur_sort, cur_genre or "", cur_year or "", cur_lang or "", cur_country or "", cur_network or "", plugin_catalog_signature)
+            (filter_media_type or "all", filter_addon_url or "", cur_sort, cur_genre or "", cur_year or "", cur_lang or "", cur_country or "", cur_network or "", plugin_catalog_signature,
+             tuple(sorted(provider_urls)) if provider_urls is not None else None)
         )
         cached_res = None
         if not force_refresh and hasattr(self, "_discover_catalog_list_cache") and cache_key in self._discover_catalog_list_cache:
@@ -427,7 +433,8 @@ class DiscoverFeedMixin:
         # Family, Fantasy and most genres came up empty. Language, country and
         # network get dedicated TMDb rows below instead.
         if (
-            (popcorn_enabled or is_builtin_tmdb_selection)
+            provider_urls is None
+            and (popcorn_enabled or is_builtin_tmdb_selection)
             and (not filter_addon_url or is_builtin_tmdb_selection)
             and (is_builtin_tmdb_selection or not (cur_lang or cur_country or cur_network))
         ):
@@ -446,7 +453,8 @@ class DiscoverFeedMixin:
         # filter hides them unless the addon itself is the selection.
         is_hindi_selection = filter_addon_url == tmdb_helper.TMDB_HINDI_MANIFEST_URL
         if (
-            (is_hindi_selection or tmdb_helper.builtin_catalogs_enabled(
+            provider_urls is None
+            and (is_hindi_selection or tmdb_helper.builtin_catalogs_enabled(
                 addons, tmdb_helper.TMDB_HINDI_ADDON_ID, tmdb_helper.TMDB_HINDI_MANIFEST_URL))
             and (not filter_addon_url or is_hindi_selection)
             and (is_hindi_selection or not (cur_lang or cur_country or cur_network))
@@ -471,6 +479,8 @@ class DiscoverFeedMixin:
             if m_url.startswith('builtin:'):
                 continue
             if not filter_addon_url and not addon.get("catalogs_enabled", True):
+                continue
+            if provider_urls is not None and m_url not in provider_urls:
                 continue
                 
             catalogs = api.get_addon_catalogs(addon, cache_only=True)
@@ -698,7 +708,7 @@ class DiscoverFeedMixin:
         # return nothing. Never let such a catalog suppress the cached row, or
         # Discover ends up empty while Unique (which always prepends that row)
         # shows results for the same filter.
-        if (cur_genre or cur_lang or cur_country) and not filter_addon_url and not any(r.get("_source") == "genre_cache" for r in rows):
+        if (cur_genre or cur_lang or cur_country) and not filter_addon_url and provider_urls is None and not any(r.get("_source") == "genre_cache" for r in rows):
             match_target = cur_genre or cur_lang or cur_country
             if cur_country or not rows or not any(api.catalog_supports_genre(r, match_target) for r in rows):
                 parts = [p for p in (cur_genre, cur_lang, cur_country) if isinstance(p, str) and p]
@@ -728,7 +738,7 @@ class DiscoverFeedMixin:
                             else database.get_language_code(cur_lang))
         # Both rows query TMDb directly, so they follow PopcornBox Catalog's
         # switch: with it off, filters only narrow the enabled addons' rows.
-        if (not popcorn_turned_off and tmdb_target and tmdb_target_code and not filter_addon_url and (filter_media_type or "all") in (
+        if (not popcorn_turned_off and provider_urls is None and tmdb_target and tmdb_target_code and not filter_addon_url and (filter_media_type or "all") in (
             "all", "movie_series", "movie", "series"
         )):
             prefix = {"Recent": "Recent", "Featured": "Top Rated"}.get(cur_sort, "Popular")
@@ -768,7 +778,7 @@ class DiscoverFeedMixin:
         # A selected Network gets its own TMDb catalog row. TV results are
         # queried by network and movie results by the matching production
         # company, mirroring the catalogs shown by the detail dialog.
-        if not popcorn_turned_off and cur_network and not filter_addon_url and (filter_media_type or "all") in (
+        if not popcorn_turned_off and provider_urls is None and cur_network and not filter_addon_url and (filter_media_type or "all") in (
             "all", "movie_series", "movie", "series"
         ):
             network_label = f"{cur_network} · TMDb"
@@ -1573,7 +1583,10 @@ class DiscoverFeedMixin:
         cur_sort = getattr(self, "current_sort", "Popular")
         if not isinstance(cur_sort, str):
             cur_sort = "Popular"
-        key = f"{cat_btn}|{getattr(self, '_current_discover_type', 'all')}|{getattr(self, '_current_discover_addon', None) or 'all'}|{cur_genre or 'all'}|{cur_year or 'all'}|{cur_lang or 'all'}|{cur_country or 'all'}|{cur_network or 'all'}|{cur_sort}"
+        addon_part = getattr(self, '_current_discover_addon', None) or 'all'
+        if addon_part == 'all' and window_discover_filters.DiscoverFiltersMixin._discover_providers_only(self):
+            addon_part = 'providers'
+        key = f"{cat_btn}|{getattr(self, '_current_discover_type', 'all')}|{addon_part}|{cur_genre or 'all'}|{cur_year or 'all'}|{cur_lang or 'all'}|{cur_country or 'all'}|{cur_network or 'all'}|{cur_sort}"
         return key
 
     def _is_home_category(self) -> bool:

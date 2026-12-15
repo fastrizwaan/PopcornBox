@@ -1564,6 +1564,51 @@ class TestDiscoverToolbar(unittest.TestCase):
             self.assertEqual([c["catalog_id"] for c in search], ["latest"])
             self.assertEqual(_selected_plugin_search_catalogs(None, None, "other"), [])
 
+    def test_all_providers_lists_only_stream_providing_catalogs(self):
+        """"All Providers" browses only addons and custom plugins that also provide streams."""
+        from src import tmdb_helper
+        from src.window_discover_filters import ALL_STREAM_PROVIDERS, DiscoverFiltersMixin, stream_provider_urls
+        cinemeta = {"id": "cinemeta", "manifest_url": "https://v3-cinemeta.strem.io/manifest.json",
+                    "name": "Cinemeta", "enabled": True, "resources": ["catalog", "meta"], "types": ["movie"],
+                    "catalogs": [{"id": "top", "name": "Popular", "type": "movie"}]}
+        feed = {"id": "feed", "manifest_url": "https://feed.addon/manifest.json",
+                "name": "Torrent Feed", "enabled": True, "resources": ["catalog", "stream"], "types": ["movie"],
+                "catalogs": [{"id": "latest", "name": "Latest", "type": "movie"}]}
+        plugin_cats = [
+            {"addon_name": "Streamer", "manifest_url": "custom://catalog/streamer", "catalog_id": "new",
+             "catalog_name": "New", "type": "movie", "extraSupported": ["skip"]},
+            {"addon_name": "Lister", "manifest_url": "custom://catalog/lister", "catalog_id": "all",
+             "catalog_name": "All", "type": "movie", "extraSupported": ["skip"]},
+        ]
+        self.win._init_discover_toolbar()
+        self.win.current_sort = "Popular"
+        self.win.current_genre = self.win.current_year = None
+        self.win.current_language = self.win.current_country = self.win.current_network = None
+        with patch("src.database.get_addons", return_value=[cinemeta, feed]), \
+             patch("src.custom_plugins.get_catalogs", return_value=plugin_cats), \
+             patch("src.custom_plugins.stream_provider_catalog_urls", return_value={"custom://catalog/streamer"}), \
+             patch("src.api.get_addon_catalogs", side_effect=lambda a, cache_only=False: a.get("catalogs", [])), \
+             patch("src.api.is_addon_online", return_value=True), \
+             patch("src.api.is_catalog_provider", return_value=True), \
+             patch("src.api.is_catalog_browsable", return_value=True):
+            self.assertEqual(stream_provider_urls(), {feed["manifest_url"], "custom://catalog/streamer"})
+
+            self.win._populate_discover_catalog_dropdown("all")
+            sources = [it.get("_source") for it in self.win._discover_catalog_items]
+            self.assertEqual(self.win._discover_catalog_items[0]["display_name"], "TMDb")
+            self.win.catalog_dropdown.set_selected(sources.index(ALL_STREAM_PROVIDERS))
+            self.win.category_btn_stack.set_visible_child_name("discover")
+            self.assertTrue(DiscoverFiltersMixin._discover_providers_only(self.win))
+
+            self.win._discover_catalog_list_cache = {}
+            rows = PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="all", filter_addon_url=None)
+            self.assertEqual({r.get("manifest_url") for r in rows}, {feed["manifest_url"], "custom://catalog/streamer"})
+            self.assertFalse(any(r.get("manifest_url") == tmdb_helper.TMDB_BUILTIN_MANIFEST_URL for r in rows))
+
+            # Home never takes the Discover selection.
+            self.win.category_btn_stack.set_visible_child_name("home")
+            self.assertFalse(DiscoverFiltersMixin._discover_providers_only(self.win))
+
     def test_get_discover_catalog_list_evicts_cache_when_addon_offline(self):
         """When an addon goes offline for the session, cached catalog lists containing it are invalidated."""
         self.win._discover_catalog_list_cache = {}
@@ -1875,7 +1920,12 @@ class TestDiscoverToolbar(unittest.TestCase):
             {"manifest_url": "custom://catalog/site", "catalog_id": "nosearch", "type": "movie", "extraSupported": ["skip"]},
             {"manifest_url": "custom://catalog/other", "catalog_id": "movies", "type": "movie", "extraSupported": ["search"]},
         ]
-        with patch("src.custom_plugins.get_catalogs", return_value=custom_cats):
+        from src import app_prefs
+        real_get = app_prefs.get
+        # With "Custom Plugins in All Catalogs" off; it is on by default.
+        prefs_off = lambda key: False if key == "discover_custom_plugin_catalogs" else real_get(key)
+        with patch("src.custom_plugins.get_catalogs", return_value=custom_cats), \
+             patch("src.app_prefs.get", side_effect=prefs_off):
             self.assertEqual(window_mod._selected_plugin_search_catalogs(None, None, "movie"), [])
             self.assertEqual(window_mod._selected_plugin_search_catalogs("https://a/manifest.json", None, "movie"), [])
             picked = window_mod._selected_plugin_search_catalogs("custom://catalog/site", None, "movie")
