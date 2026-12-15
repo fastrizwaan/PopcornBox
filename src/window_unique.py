@@ -707,6 +707,9 @@ class UniqueViewMixin:
         Runs beside the catalog search rather than in its batches, which
         spend every slot on addon searches first. A card opens the person's
         page, like a cast member on a details page."""
+        from . import app_prefs
+        if not app_prefs.get("search_people"):
+            return
         req_id = getattr(self, "unique_request_id", 0)
 
         def _worker():
@@ -726,6 +729,9 @@ class UniqueViewMixin:
         if req_id != getattr(self, "unique_request_id", 0):
             return False
         if _extract_active_discover_query(self) != query:
+            return False
+        from . import app_prefs
+        if not app_prefs.get("search_people"):
             return False
         flowbox = getattr(self, "unique_flowbox", None)
         if flowbox is None:

@@ -718,6 +718,54 @@ class DiscoverFiltersMixin:
                     else _("Unique View: Off (Deduplicate media across multiple provider streams/catalogs)")
                 )
 
+    def _add_search_people_toggle(self):
+        """A toggle beside the search entry: whether a search also lists the
+        people its words name (actors, directors) as cards before the titles.
+        Saved as the search_people preference."""
+        from . import app_prefs
+        entry = getattr(self, "discover_search_entry", None)
+        holder = entry.get_parent() if entry is not None else None
+        box = holder.get_parent() if holder is not None else None
+        if box is None or getattr(self, "search_people_btn", None) is not None:
+            return
+        btn = Gtk.ToggleButton(icon_name="avatar-default-symbolic")
+        btn.set_valign(Gtk.Align.CENTER)
+        btn.set_can_focus(False)
+        btn.add_css_class("flat")
+        btn.add_css_class("circular")
+        btn.set_active(bool(app_prefs.get("search_people")))
+        self._sync_search_people_tooltip(btn)
+        btn.connect("toggled", self._on_search_people_toggled)
+        box.insert_child_after(btn, holder)
+        self.search_people_btn = btn
+
+    def _sync_search_people_tooltip(self, btn):
+        btn.set_tooltip_text(_("People in results: on") if btn.get_active()
+                             else _("People in results: off"))
+
+    def _on_search_people_toggled(self, btn):
+        from . import app_prefs
+        app_prefs.set("search_people", bool(btn.get_active()))
+        self._sync_search_people_tooltip(btn)
+        flowbox = getattr(self, "unique_flowbox", None)
+        if not btn.get_active():
+            # Take the people already shown away now.
+            child = flowbox.get_first_child() if flowbox is not None else None
+            while child is not None:
+                nxt = child.get_next_sibling()
+                card = child.get_child() if hasattr(child, "get_child") else child
+                if getattr(card, "_is_person_search_card", False):
+                    flowbox.remove(child)
+                child = nxt
+            if flowbox is not None:
+                GLib.idle_add(self._update_flowbox_empty_state, flowbox)
+        else:
+            query = _extract_active_discover_query(self)
+            if query and flowbox is not None and hasattr(self, "_start_person_card_search"):
+                from . import tmdb_helper
+                if not tmdb_helper.parse_direct_id_query(query):
+                    self._start_person_card_search(query)
+
     def _init_discover_toolbar(self):
         """Initialize the Discover secondary filter toolbar underneath the headerbar."""
         self._syncing_discover_toolbar = True
@@ -782,6 +830,7 @@ class DiscoverFiltersMixin:
                 self.discover_search_entry.connect("search-changed", self._on_discover_search_changed)
                 self.discover_search_entry.connect("activate", self._on_discover_search_activated)
                 self.discover_search_entry.connect("stop-search", self._on_discover_search_stop)
+                self._add_search_people_toggle()
             if getattr(self, "discover_quick_filter_entry", None):
                 self.discover_quick_filter_entry.connect("changed", self._on_discover_quick_filter_changed)
                 self.discover_quick_filter_entry.connect("icon-release", self._on_discover_quick_filter_icon_release)

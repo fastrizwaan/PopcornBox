@@ -195,6 +195,8 @@ _p("tmdb_watch_region", "str", "IN", "content",
 _p("history_limit", "int", 100, "content",
    _("History Size"), _("Number of items kept in History"),
    minimum=10, maximum=2000, step=10)
+_p("search_people", "bool", True, "content",
+   _("Search People"), _("Show actors and crew whose names match a search, as cards before the titles"))
 _p("discover_custom_plugin_catalogs", "bool", True, "content",
    _("Custom Plugins in All Catalogs"),
    _("Discover's All Catalogs also lists custom plugin catalogs, and searches "
