@@ -5163,7 +5163,40 @@ def fetch_trailer_link_fast(imdb_id, media_type="movie", abort_event=None):
     if _aborted():
         return None
 
-    # 3. Query Streailer and other trailer-capable stream addons
+    # 3. TMDb videos in every common language. Metadata cached before
+    # TMDb was asked for non-English videos says there is no trailer.
+    try:
+        tmdb_id = None
+        p_str = str(primary_id)
+        if p_str.startswith("tmdb:"):
+            tmdb_id = p_str.split(":", 2)[1]
+        else:
+            cached = database.get_cached_metadata(primary_id)
+            if cached and cached.get("tmdb_id"):
+                tmdb_id = str(cached["tmdb_id"])
+            elif p_str.startswith("tt"):
+                tmdb_id, found_kind = tmdb_helper.find_tmdb_by_imdb(p_str, c_type)
+                if found_kind:
+                    c_type = "series" if found_kind == "tv" else "movie"
+        if tmdb_id and not _aborted():
+            tr_key = tmdb_helper.fetch_tmdb_trailer_key(tmdb_id, c_type)
+            if tr_key:
+                tr_url = f"https://www.youtube.com/watch?v={tr_key}"
+                try:
+                    cached = database.get_cached_metadata(primary_id)
+                    if cached and not cached.get("trailer"):
+                        cached["trailer"] = tr_url
+                        database.save_cached_metadata(primary_id, media_type, cached)
+                except Exception:
+                    pass
+                return tr_url
+    except Exception:
+        pass
+
+    if _aborted():
+        return None
+
+    # 4. Query Streailer and other trailer-capable stream addons
     try:
         all_addons = database.get_addons()
         trailer_addons = [
