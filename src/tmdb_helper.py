@@ -2173,6 +2173,18 @@ def builtin_catalogs_enabled(addons, addon_id, manifest_url):
     return bool(addon and addon.get("enabled", True) and addon.get("catalogs_enabled", True))
 
 
+def builtin_catalog_turned_off(addons):
+    """Whether PopcornBox Catalog (TMDb) is installed but switched off.
+
+    Missing counts as not turned off, so profiles and tests without the
+    built-in addon keep the TMDb defaults.
+    """
+    addon = next((a for a in addons or []
+                  if a.get("id") == TMDB_BUILTIN_ADDON_ID
+                  or a.get("manifest_url") == TMDB_BUILTIN_MANIFEST_URL), None)
+    return bool(addon) and not builtin_catalogs_enabled([addon], TMDB_BUILTIN_ADDON_ID, TMDB_BUILTIN_MANIFEST_URL)
+
+
 def fetch_default_tmdb_catalog_page(
     catalog_id,
     media_type="movie",

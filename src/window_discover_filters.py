@@ -1233,14 +1233,7 @@ class DiscoverFiltersMixin:
         # unless the user turned it off: then "All Catalogs" leads instead, the
         # catalogs of every enabled addon (Cinemeta or whatever is installed),
         # rather than Discover still browsing TMDb behind the user's back.
-        popcorn_addon = next(
-            (a for a in all_addons
-             if a.get("id") == tmdb_helper.TMDB_BUILTIN_ADDON_ID
-             or a.get("manifest_url") == tmdb_helper.TMDB_BUILTIN_MANIFEST_URL),
-            None,
-        )
-        popcorn_disabled = bool(popcorn_addon) and not tmdb_helper.builtin_catalogs_enabled(
-            [popcorn_addon], tmdb_helper.TMDB_BUILTIN_ADDON_ID, tmdb_helper.TMDB_BUILTIN_MANIFEST_URL)
+        popcorn_disabled = tmdb_helper.builtin_catalog_turned_off(all_addons)
         hindi_item = None
         if popcorn_disabled:
             items.append({
@@ -1253,10 +1246,10 @@ class DiscoverFiltersMixin:
         if chosen_type in ("all", "movie_series", "movie", "series"):
             if not popcorn_disabled:
                 items.append({
-                    "display_name": "Catalog",
+                    "display_name": "TMDb",
                     "addon": None,
                     "manifest_url": tmdb_helper.TMDB_BUILTIN_MANIFEST_URL,
-                    "addon_name": "Catalog",
+                    "addon_name": "TMDb",
                     "_source": "tmdb_catalog"
                 })
             if tmdb_helper.builtin_catalogs_enabled(
