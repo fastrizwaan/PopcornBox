@@ -48,6 +48,8 @@ from . import window_discover_filters
 
 # Unique sources that exist only while a search query is active.
 _SEARCH_SOURCES = frozenset(("query_cache", "catalog_search", "tmdb_search"))
+# Search sources that answer fast and best: their first page leads the first batch.
+_FIRST_PAGE_FIRST_SOURCES = frozenset(("query_cache", "tmdb_search", "direct_id"))
 
 
 class UniqueViewMixin:
@@ -1053,6 +1055,20 @@ class UniqueViewMixin:
                             for sid in self.unique_seen_ids
                             if "tmdb:" in str(sid)
                         }
+                        # The quick, best search sources answer first: the local
+                        # cache, TMDb and an id lookup take their first page in
+                        # the first batch. Behind the addon searches (five pages
+                        # each, a batch waiting on its slowest site) TMDb's cards
+                        # used to arrive many batches late.
+                        for cat in self.unique_catalogs:
+                            if cat.get("_source") not in _FIRST_PAGE_FIRST_SOURCES:
+                                continue
+                            cat_key = (cat.get("manifest_url"), cat.get("catalog_id"), cat.get("media_type"))
+                            if cat_key in self.unique_exhausted_catalogs:
+                                continue
+                            if self.unique_page_per_catalog.get(cat_key, 1) != 1:
+                                continue
+                            batch_cats.append((cat, cat_key, 1))
                         # Advance catalog search sources through their first five
                         # pages before spending the batch on ordinary catalog pages.
                         pending_search_cats = []
@@ -1066,6 +1082,8 @@ class UniqueViewMixin:
                         for page, cat, cat_key in pending_search_cats:
                             if len(batch_cats) >= 6:
                                 break
+                            if cat_key in [bc_k for _bc_cat, bc_k, _bc_pg in batch_cats]:
+                                continue
                             batch_cats.append((cat, cat_key, page))
 
                         # 1. Productive catalogs first (catalogs that previously yielded matching items)
