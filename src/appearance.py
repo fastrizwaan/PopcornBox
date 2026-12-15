@@ -119,7 +119,10 @@ CARD_LAYOUT_KEYS = (
     "poster_landscape",
     "continue_watching_landscape",
     "live_tv_landscape",
-    "poster_hide_labels",
+    "poster_labels_movie",
+    "poster_labels_series",
+    "poster_labels_anime",
+    "poster_labels_live",
 )
 
 LIVE_TV_MEDIA_TYPES = frozenset({
@@ -284,12 +287,73 @@ def auto_card_metrics(viewport_width=None, target_width=None, landscape=False):
     return picks[presets.index(int(target_width))]
 
 
-def card_metrics(landscape_ok=True, landscape=None, viewport_width=None):
+_ANIME_ID_PREFIXES = ("kitsu:", "mal:", "anilist:", "anidb:")
+_SERIES_TYPES = frozenset({"series", "show", "shows", "tvshow", "tvshows", "tv_series"})
+
+
+# Japanese and Chinese animation: anime and donghua. An English or French
+# animated film (Pixar, Ghibli dubs aside) stays a movie.
+_ANIME_LANGUAGES = frozenset({"ja", "zh", "japanese", "chinese"})
+
+
+def is_anime_item(item):
+    """True for anime whatever its type says. Kitsu and other anime catalogs
+    type their titles "series" or "movie" and the app swaps their ids for
+    IMDb ids, so the catalog they came from counts, as do an "Anime" genre and
+    TMDb's "Animation" genre on a Japanese or Chinese title."""
+    if not isinstance(item, dict):
+        return False
+    for key in ("id", "imdb_id"):
+        if str(item.get(key) or "").lower().startswith(_ANIME_ID_PREFIXES):
+            return True
+    source = " ".join(str(item.get(k) or "") for k in ("manifest_url", "catalog_url", "catalog_id", "addon_name")).lower()
+    if "kitsu" in source or "anime" in source:
+        return True
+    genres = {str(g).strip().lower() for g in (item.get("genres") or []) if g}
+    if "anime" in genres:
+        return True
+    if "animation" in genres:
+        lang = str(item.get("original_language") or item.get("language") or "").strip().lower()
+        if lang in _ANIME_LANGUAGES:
+            return True
+    return False
+
+
+def card_label_kind(item_data=None, media_type=None):
+    """Which "… Cards" label setting a card follows: movie, series, anime or
+    live (TV, radio and music). Kitsu and other anime catalogs type their
+    titles "series", so their ids mark them as anime too."""
+    item = item_data if isinstance(item_data, dict) else {}
+    if media_type is None:
+        media_type = item.get("type") or item.get("media_type")
+    mt = str(media_type or "").strip().lower()
+    if is_live_tv_or_radio_type(mt):
+        return "live"
+    if mt == "anime" or is_anime_item(item):
+        return "anime"
+    if mt in _SERIES_TYPES:
+        return "series"
+    return "movie"
+
+
+def card_label_style(kind="movie"):
+    """The label style ("overlay", "artwork", "title_below", "full_below")
+    chosen for a kind of card."""
+    key = app_prefs.CARD_LABEL_KEYS.get(kind, app_prefs.CARD_LABEL_KEYS["movie"])
+    return app_prefs.get(key)
+
+
+def labels_under_card(style):
+    return style in ("title_below", "full_below")
+
+
+def card_metrics(landscape_ok=True, landscape=None, viewport_width=None, label_style=None):
     """Sizes for a poster card.
 
     Returns ``(card_width, poster_height, card_height, landscape, show_labels)``.
     ``landscape_ok=False`` forces a portrait card; ``landscape`` overrides the
     catalog setting (Continue Watching has its own, see ``cw_card_metrics``).
+    ``label_style`` is the card's label style; the movie one by default.
     """
     if landscape is None:
         landscape = landscape_ok and app_prefs.get("poster_landscape")
@@ -303,7 +367,9 @@ def card_metrics(landscape_ok=True, landscape=None, viewport_width=None):
         poster_h = int(round(width * 9 / 16))
     else:
         poster_h = int(round(width * 3 / 2))
-    show_labels = not app_prefs.get("poster_hide_labels")
+    if label_style is None:
+        label_style = card_label_style("movie")
+    show_labels = labels_under_card(label_style)
     card_h = poster_h + (LABELS_HEIGHT if show_labels else 0)
     return width, poster_h, card_h, landscape, show_labels
 
@@ -362,16 +428,17 @@ def live_tv_card_metrics(viewport_width=None):
     return card_metrics(
         landscape=bool(app_prefs.get("live_tv_landscape")),
         viewport_width=viewport_width,
+        label_style=card_label_style("live"),
     )
 
 
 def item_card_metrics(item_data=None, media_type=None, viewport_width=None):
-    """``card_metrics`` for an item, honoring the Live TV & Radio switch."""
-    if media_type is None and isinstance(item_data, dict):
-        media_type = item_data.get("type") or item_data.get("media_type")
-    if is_live_tv_or_radio_type(media_type):
+    """``card_metrics`` for an item, honoring the Live TV & Radio switch and
+    the label setting of its kind of card."""
+    kind = card_label_kind(item_data, media_type)
+    if kind == "live":
         return live_tv_card_metrics(viewport_width=viewport_width)
-    return card_metrics(viewport_width=viewport_width)
+    return card_metrics(viewport_width=viewport_width, label_style=card_label_style(kind))
 
 
 def _tint(var, alpha):

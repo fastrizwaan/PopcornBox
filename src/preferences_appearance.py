@@ -28,6 +28,10 @@ _POSTER_KEYS = (
     "live_tv_landscape",
     "poster_hide_labels",
     "poster_title_only",
+    "poster_labels_movie",
+    "poster_labels_series",
+    "poster_labels_anime",
+    "poster_labels_live",
     "poster_title_image",
     "poster_text_title",
     "poster_hover_play",
@@ -327,12 +331,14 @@ class PreferencesAppearanceMixin:
             "poster_landscape",
             "continue_watching_landscape",
             "live_tv_landscape",
-            "poster_hide_labels",
         ):
             row = self._make_pref_row(key)
             row.connect("notify::active", lambda *_a: self._update_poster_preview())
             group.add(row)
-        group.add(self._make_pref_row("poster_title_only"))
+        for key in app_prefs.CARD_LABEL_KEYS.values():
+            row = self._make_pref_row(key)
+            row.connect("notify::selected", lambda *_a: self._update_poster_preview())
+            group.add(row)
         group.add(self._make_pref_row("poster_title_image"))
         group.add(self._make_pref_row("poster_text_title"))
         group.add(self._make_pref_row("poster_hover_play"))
