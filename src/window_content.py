@@ -1138,6 +1138,12 @@ class ContentGridMixin:
         """Open a title's details page. ``return_to_list`` (a live TV/music
         card's play button): leaving the player skips that page and goes
         back to the list the card was in."""
+        if isinstance(movie_data, dict) and movie_data.get("type") == "person" and movie_data.get("person_id"):
+            # A person card from search opens their page, not a title's.
+            self.open_person_details(
+                movie_data["person_id"], movie_data.get("name") or movie_data.get("title") or "",
+                photo_url=movie_data.get("poster") or None, push_history=push_history)
+            return
         if push_history:
             self._push_current_nav_state()
 

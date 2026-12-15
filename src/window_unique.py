@@ -523,12 +523,30 @@ class UniqueViewMixin:
             # TMDb title search follows PopcornBox Catalog's switch. "All
             # Providers" asks the providers alone: no TMDb, no local cache.
             from . import tmdb_helper
-            if provider_urls is not None:
+            # An IMDb or TMDb id or URL names one title, as in Stremio: show
+            # that title alone instead of searching for the id as text.
+            direct_id = tmdb_helper.parse_direct_id_query(active_query)
+            # Cards these two sources find pass the grid's text filter.
+            self._unique_search_hit_ids = set()
+            if direct_id:
+                catalogs = [{
+                    "_source": "direct_id",
+                    "addon_name": "TMDb",
+                    "media_type": filter_type or "all",
+                    "catalog_id": "direct_id",
+                    "catalog_name": "Title by id",
+                    "manifest_url": None,
+                    "query": active_query,
+                    "supports_pagination": False,
+                }]
+            elif provider_urls is not None:
                 catalogs = search_catalog_entries
             elif tmdb_helper.builtin_catalog_turned_off(database.get_addons()):
                 catalogs = [query_cache_cat] + search_catalog_entries
             else:
                 catalogs = [query_cache_cat, tmdb_search_cat] + search_catalog_entries
+            if not direct_id and provider_urls is None:
+                self._start_person_card_search(active_query)
         elif (selected_genre or selected_lang or selected_country) and not filter_addon and provider_urls is None and not section_scope and not any(c.get("_source") in ("genre_cache", "tmdb_country", "tmdb_network") for c in catalogs):
             parts = [p for p in (selected_genre, selected_lang, selected_country) if p]
             cache_title = " · ".join(parts) if parts else "Cached"
@@ -680,6 +698,51 @@ class UniqueViewMixin:
             return
 
         self._load_next_unique_batch()
+
+    def _start_person_card_search(self, query):
+        """Put cards for the people a search names at the front of the grid.
+
+        Runs beside the catalog search rather than in its batches, which
+        spend every slot on addon searches first. A card opens the person's
+        page, like a cast member on a details page."""
+        req_id = getattr(self, "unique_request_id", 0)
+
+        def _worker():
+            from . import tmdb_helper
+            try:
+                cards = tmdb_helper.fetch_person_cards(query)
+            except Exception as e:
+                debug_log("person search failed", str(e))
+                cards = []
+            if cards:
+                GLib.idle_add(self._add_person_search_cards, cards, req_id, query)
+
+        threading.Thread(target=_worker, daemon=True, name="PersonSearch").start()
+
+    def _add_person_search_cards(self, cards, req_id, query):
+        from .movie_widget import MovieWidget
+        if req_id != getattr(self, "unique_request_id", 0):
+            return False
+        if _extract_active_discover_query(self) != query:
+            return False
+        flowbox = getattr(self, "unique_flowbox", None)
+        if flowbox is None:
+            return False
+        hit_ids = getattr(self, "_unique_search_hit_ids", None)
+        # Ahead of Continue Watching cards and search results in both sorts.
+        position = 0
+        for person in cards:
+            if isinstance(hit_ids, set):
+                hit_ids.add(person.get("id"))
+            card = MovieWidget(person, self._on_movie_clicked)
+            card._load_index = -2
+            card._discover_release_sort_key = "\uffff\uffff"
+            card._is_person_search_card = True
+            flowbox.insert(card, position)
+            position += 1
+        debug_log(f"person search '{query}'", f"{len(cards)} people")
+        GLib.idle_add(self._update_flowbox_empty_state, flowbox)
+        return False
 
     def _add_continue_watching_search_cards(self):
         """Put Continue Watching items matching the Home search first in the Unique
@@ -1157,6 +1220,24 @@ class UniqueViewMixin:
                                 f"TMDb reports {cat_info.get('tmdb_total_pages') or '?'} pages",
                             )
                             return (key, page, filtered, raw_count, from_cache)
+
+                        if cat_info.get("_source") == "direct_id":
+                            from . import tmdb_helper
+                            if page > 1:
+                                return (key, page, [], 0, False)
+                            query = str(cat_info.get("query") or "").strip()
+                            items = list(tmdb_helper.fetch_direct_id_items(query) or [])
+                            if _is_event_set(abort_ev):
+                                return None
+                            raw_count = len(items)
+                            if database.is_adult_content_hidden():
+                                items = api.prefilter_kids_safe_items(items, media_type=m_type)
+                            if req_id == getattr(self, "unique_request_id", 0):
+                                hit_ids = getattr(self, "_unique_search_hit_ids", None)
+                                if isinstance(hit_ids, set):
+                                    hit_ids.update(it.get("id") for it in items if it.get("id"))
+                            debug_log(f"unique direct id '{query}' -> {raw_count} items")
+                            return (key, page, items, raw_count, False)
 
                         if cat_info.get("_source") == "tmdb_search":
                             from . import tmdb_helper
