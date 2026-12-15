@@ -416,6 +416,7 @@ class DiscoverFeedMixin:
             and popcorn_addon.get("enabled", True)
             and popcorn_addon.get("catalogs_enabled", True)
         )
+        popcorn_turned_off = bool(popcorn_addon) and not popcorn_enabled
         is_builtin_tmdb_selection = filter_addon_url == tmdb_helper.TMDB_BUILTIN_MANIFEST_URL
         # TMDb filters by genre and year itself, so its rows stay for those.
         # Without them a genre showed only addon catalogs that list it plus
@@ -713,7 +714,9 @@ class DiscoverFeedMixin:
         tmdb_target = cur_country or cur_lang
         tmdb_target_code = (database.get_country_iso_code(cur_country) if cur_country
                             else database.get_language_code(cur_lang))
-        if (tmdb_target and tmdb_target_code and not filter_addon_url and (filter_media_type or "all") in (
+        # Both rows query TMDb directly, so they follow PopcornBox Catalog's
+        # switch: with it off, filters only narrow the enabled addons' rows.
+        if (not popcorn_turned_off and tmdb_target and tmdb_target_code and not filter_addon_url and (filter_media_type or "all") in (
             "all", "movie_series", "movie", "series"
         )):
             prefix = {"Recent": "Recent", "Featured": "Top Rated"}.get(cur_sort, "Popular")
@@ -753,7 +756,7 @@ class DiscoverFeedMixin:
         # A selected Network gets its own TMDb catalog row. TV results are
         # queried by network and movie results by the matching production
         # company, mirroring the catalogs shown by the detail dialog.
-        if cur_network and not filter_addon_url and (filter_media_type or "all") in (
+        if not popcorn_turned_off and cur_network and not filter_addon_url and (filter_media_type or "all") in (
             "all", "movie_series", "movie", "series"
         ):
             network_label = f"{cur_network} · TMDb"
@@ -771,7 +774,7 @@ class DiscoverFeedMixin:
                 "title": network_label,
             })
 
-        if cur_network and not filter_addon_url:
+        if cur_network and not filter_addon_url and any(row.get("_source") == "tmdb_network" for row in rows):
             # A network selection is answered by the TMDb network catalog above.
             # Most addon pages lack network metadata, so retaining them here only
             # creates empty rows and repeats expensive metadata work.

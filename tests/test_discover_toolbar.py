@@ -1467,23 +1467,39 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertEqual(rows[0]["catalog_id"], "top")
         self.assertEqual(rows[0]["addon_name"], "Cinemeta")
 
-    def test_catalog_dropdown_defaults_to_enabled_addon_when_popcornbox_catalog_disabled(self):
-        """With PopcornBox Catalog (TMDb) off, Discover defaults to an enabled addon catalog."""
+    def test_discover_lists_all_enabled_addons_when_popcornbox_catalog_disabled(self):
+        """With PopcornBox Catalog (TMDb) off, Discover defaults to every enabled addon's catalogs."""
         from src import tmdb_helper
+        from src.window_discover_filters import ALL_ADDON_CATALOGS
         popcorn = {"id": tmdb_helper.TMDB_BUILTIN_ADDON_ID, "manifest_url": tmdb_helper.TMDB_BUILTIN_MANIFEST_URL,
                    "name": "PopcornBox Catalog", "enabled": False}
         cinemeta = {"id": "cinemeta", "manifest_url": "https://v3-cinemeta.strem.io/manifest.json",
                     "name": "Cinemeta", "enabled": True,
                     "catalogs": [{"id": "top", "name": "Popular", "type": "movie"}]}
+        other = {"id": "other", "manifest_url": "https://other.addon/manifest.json",
+                 "name": "Other Addon", "enabled": True,
+                 "catalogs": [{"id": "trending", "name": "Trending", "type": "series"}]}
         self.win._init_discover_toolbar()
-        with patch("src.database.get_addons", return_value=[popcorn, cinemeta]), \
-             patch("src.api.get_addon_catalogs", return_value=cinemeta["catalogs"]), \
+        self.win._discover_catalog_list_cache = {}
+        self.win.current_sort = "Popular"
+        self.win.current_genre = self.win.current_year = None
+        self.win.current_language = self.win.current_country = self.win.current_network = None
+        with patch("src.database.get_addons", return_value=[popcorn, cinemeta, other]), \
+             patch("src.api.get_addon_catalogs", side_effect=lambda a, cache_only=False: a.get("catalogs", [])), \
+             patch("src.api.is_addon_online", return_value=True), \
+             patch("src.api.is_catalog_provider", return_value=True), \
              patch("src.api.is_catalog_browsable", return_value=True):
             self.win._populate_discover_catalog_dropdown("all")
-            urls = [it["manifest_url"] for it in self.win._discover_catalog_items]
-            self.assertNotIn(tmdb_helper.TMDB_BUILTIN_MANIFEST_URL, urls)
+            items = self.win._discover_catalog_items
+            self.assertEqual(items[0]["_source"], ALL_ADDON_CATALOGS)
+            self.assertNotIn(tmdb_helper.TMDB_BUILTIN_MANIFEST_URL, [it["manifest_url"] for it in items])
             self.assertEqual(self.win.catalog_dropdown.get_selected(), 0)
-            self.assertEqual(self.win._get_current_discover_filter_dict()["addon_url"], cinemeta["manifest_url"])
+            addon_url = self.win._get_current_discover_filter_dict()["addon_url"]
+            self.assertIsNone(addon_url)
+
+            rows = PopcornBoxWindow._get_discover_catalog_list(
+                self.win, filter_media_type="all", filter_addon_url=addon_url)
+            self.assertEqual({r.get("addon_name") for r in rows}, {"Cinemeta", "Other Addon"})
 
             popcorn["enabled"] = True
             self.win._populate_discover_catalog_dropdown("all")

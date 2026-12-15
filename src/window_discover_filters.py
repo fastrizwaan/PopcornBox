@@ -85,6 +85,10 @@ def genre_options_placeholder(options):
     return "Country" if options and countries * 2 >= len(options) else "Genre"
 
 
+# Discover catalog-dropdown entry that browses every enabled addon at once.
+ALL_ADDON_CATALOGS = "all_addon_catalogs"
+
+
 class DiscoverFiltersMixin:
     """Library sort/genre dropdowns and the Discover filter toolbar (type, catalog, section, genre, year, language, country, network, quick filter)."""
 
@@ -1226,9 +1230,9 @@ class DiscoverFiltersMixin:
         all_addons = api.database.get_addons()
         items = []
         # PopcornBox Catalog (TMDb) leads the list and is the default selection,
-        # unless the user turned it off: then the first enabled addon catalog
-        # (Cinemeta or whatever is installed) becomes the default instead of
-        # Discover still browsing TMDb behind the user's back.
+        # unless the user turned it off: then "All Catalogs" leads instead, the
+        # catalogs of every enabled addon (Cinemeta or whatever is installed),
+        # rather than Discover still browsing TMDb behind the user's back.
         popcorn_addon = next(
             (a for a in all_addons
              if a.get("id") == tmdb_helper.TMDB_BUILTIN_ADDON_ID
@@ -1238,6 +1242,14 @@ class DiscoverFiltersMixin:
         popcorn_disabled = bool(popcorn_addon) and not tmdb_helper.builtin_catalogs_enabled(
             [popcorn_addon], tmdb_helper.TMDB_BUILTIN_ADDON_ID, tmdb_helper.TMDB_BUILTIN_MANIFEST_URL)
         hindi_item = None
+        if popcorn_disabled:
+            items.append({
+                "display_name": "All Catalogs",
+                "addon": None,
+                "manifest_url": None,
+                "addon_name": "All Catalogs",
+                "_source": ALL_ADDON_CATALOGS,
+            })
         if chosen_type in ("all", "movie_series", "movie", "series"):
             if not popcorn_disabled:
                 items.append({
@@ -1432,6 +1444,8 @@ class DiscoverFiltersMixin:
                 "catalog_id": tmdb_helper.TMDB_HINDI_CATALOG_ID,
                 "_source": "tmdb_catalog",
             })
+        elif isinstance(catalog_item, dict) and catalog_item.get("_source") == ALL_ADDON_CATALOGS:
+            pass  # Rows come from every enabled addon; there is no single section list.
         elif not (catalog_item is None and isinstance(getattr(self, "_discover_catalog_items", None), list)):
             # Default TMDb provider sections: Popular, Trending, Top Rated, New on Streaming
             tmdb_sections = [
@@ -1515,6 +1529,21 @@ class DiscoverFiltersMixin:
         source = catalog_item.get("_source")
         manifest_url = str(catalog_item.get("manifest_url") or "")
         from . import tmdb_helper
+        if source == ALL_ADDON_CATALOGS:
+            # A filter is offered when any enabled addon's catalog can apply it.
+            from . import api
+            chosen_type = DiscoverFiltersMixin._get_current_discover_type(self) if hasattr(self, "type_dropdown") else "all"
+            catalogs = []
+            for item in getattr(self, "_discover_catalog_items", None) or []:
+                item_addon = item.get("addon")
+                if not isinstance(item_addon, dict):
+                    continue
+                for c in api.get_addon_catalogs(item_addon, cache_only=True) or item_addon.get("catalogs", []) or []:
+                    if not isinstance(c, dict) or not api.is_catalog_browsable(c):
+                        continue
+                    if chosen_type in (None, "all", "movie_series") or api.is_catalog_type_match(c, chosen_type, item_addon.get("name")):
+                        catalogs.append(c)
+            return False, catalogs
         if source == "tmdb_catalog" or manifest_url in (tmdb_helper.TMDB_BUILTIN_MANIFEST_URL, tmdb_helper.TMDB_HINDI_MANIFEST_URL):
             return True, []
 
