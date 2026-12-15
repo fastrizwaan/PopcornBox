@@ -273,6 +273,30 @@ _p("live_tv_landscape", "bool", True, "appearance",
    _("Show Live TV and Radio cards in a wide landscape layout, separately from poster catalogs"))
 _p("poster_hide_labels", "bool", True, "appearance",
    _("Hide Labels"), _("Show only the artwork, without title, year and rating"))
+# Where a card shows its title, per kind of card. Year and rating appear on
+# hover whenever they are not shown under the card.
+CARD_LABEL_STYLES = (
+    ("overlay", _("Title on Card")),
+    ("artwork", _("Artwork Only")),
+    ("title_below", _("Title Under Card")),
+    ("full_below", _("Title, Year and Rating Under Card")),
+)
+CARD_LABEL_KEYS = {
+    "movie": "poster_labels_movie",
+    "series": "poster_labels_series",
+    "anime": "poster_labels_anime",
+    "live": "poster_labels_live",
+}
+_p("poster_labels_movie", "choice", "artwork", "appearance",
+   _("Movie Cards"), _("Where movie cards show their title"), choices=CARD_LABEL_STYLES)
+_p("poster_labels_series", "choice", "artwork", "appearance",
+   _("Series Cards"), _("Where series cards show their title"), choices=CARD_LABEL_STYLES)
+# Anime posters seldom carry their title, so their cards name it.
+_p("poster_labels_anime", "choice", "overlay", "appearance",
+   _("Anime Cards"), _("Where anime cards show their title"), choices=CARD_LABEL_STYLES)
+_p("poster_labels_live", "choice", "artwork", "appearance",
+   _("TV and Music Cards"), _("Where live TV, radio and music cards show their title"),
+   choices=CARD_LABEL_STYLES)
 _p("poster_title_only", "bool", False, "appearance",
    _("Title Only Labels"),
    _("Show just the title under cards, on up to two lines; year and rating appear on hover"))
@@ -389,8 +413,27 @@ def get(key: str):
     except Exception:
         raw = None
     if raw is None:
+        if key in _LEGACY_LABEL_KEYS:
+            legacy = _legacy_label_style()
+            if legacy:
+                return legacy
         return _default(pref)
     return _coerce(pref, raw)
+
+
+# Card labels used to be two switches for every card. Someone who turned
+# "Hide Labels" off keeps labels under movie, series and TV cards.
+_LEGACY_LABEL_KEYS = ("poster_labels_movie", "poster_labels_series", "poster_labels_live")
+
+
+def _legacy_label_style():
+    try:
+        from . import database
+        if database.get_setting("poster_hide_labels", None) is not False:
+            return None
+        return "title_below" if database.get_setting("poster_title_only", None) is True else "full_below"
+    except Exception:
+        return None
 
 
 def set(key: str, value):  # noqa: A001 - module-level API mirrors get()

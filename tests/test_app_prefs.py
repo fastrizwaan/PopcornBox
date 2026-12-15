@@ -420,7 +420,7 @@ class TestAppearancePreferences(_TempDbCase):
     def test_card_metrics_follow_style(self):
         from src import appearance
         app_prefs.set("poster_card_width", 104)
-        app_prefs.set("poster_hide_labels", True)
+        app_prefs.set("poster_labels_movie", "artwork")
         self.assertEqual(appearance.card_metrics(), (104, 156, 156, False, False))
         app_prefs.set("poster_landscape", True)
         width, height, _card_h, landscape, _labels = appearance.card_metrics()
@@ -436,7 +436,7 @@ class TestAppearancePreferences(_TempDbCase):
         self.assertIn(200, [px for _n, px in appearance.WIDTH_PRESETS])
         app_prefs.set("poster_card_auto", False)
         app_prefs.set("poster_card_width", 200)
-        app_prefs.set("poster_hide_labels", True)
+        app_prefs.set("poster_labels_movie", "artwork")
         self.assertEqual(appearance.card_metrics(), (200, 300, 300, False, False))
 
     def test_auto_width_presets_stay_apart(self):
@@ -475,13 +475,13 @@ class TestAppearancePreferences(_TempDbCase):
         from src import appearance
         self.assertIn(180, [px for _n, px in appearance.WIDTH_PRESETS])
         app_prefs.set("poster_card_width", 180)
-        app_prefs.set("poster_hide_labels", False)
+        app_prefs.set("poster_labels_movie", "full_below")
         self.assertEqual(appearance.card_metrics(), (180, 270, 315, False, True))
 
     def test_hidden_labels_show_on_hover(self):
         from unittest.mock import MagicMock
         from src.movie_widget import MovieWidget
-        app_prefs.set("poster_hide_labels", True)
+        app_prefs.set("poster_labels_movie", "artwork")
         item = {"id": "tt1234567", "title": "Guarding Stars", "type": "movie",
                 "year": "2026", "rating": 6.8}
         cb = MagicMock()
@@ -505,7 +505,7 @@ class TestAppearancePreferences(_TempDbCase):
 
     def test_hover_play_and_tooltips_are_opt_in(self):
         from src.movie_widget import MovieWidget
-        app_prefs.set("poster_hide_labels", True)
+        app_prefs.set("poster_labels_movie", "artwork")
         item = {"id": "tt1234567", "title": "Guarding Stars", "type": "movie", "year": "2026"}
         card = MovieWidget(dict(item), lambda *_a, **_k: None)
         self.assertIsNone(card.hover_play_btn)
@@ -520,7 +520,7 @@ class TestAppearancePreferences(_TempDbCase):
         from src.movie_widget import MovieWidget
         from src import title_logos
         app_prefs.set("poster_landscape", True)
-        app_prefs.set("poster_hide_labels", True)
+        app_prefs.set("poster_labels_movie", "artwork")
         card = MovieWidget({"id": "tt1234567", "title": "Steps", "type": "movie",
                             "background": "https://x/b.jpg"}, lambda *_a, **_k: None)
         self.assertIsNotNone(card._landscape_logo)
@@ -533,7 +533,7 @@ class TestAppearancePreferences(_TempDbCase):
     def test_wide_card_text_title_options(self):
         from src.movie_widget import MovieWidget
         app_prefs.set("poster_landscape", True)
-        app_prefs.set("poster_hide_labels", True)
+        app_prefs.set("poster_labels_movie", "artwork")
         item = {"id": "tmdb:1", "title": "Chaar Yaar", "type": "movie", "background": "https://x/b.jpg"}
         cb = lambda *_a, **_k: None
         # Default: artwork first, text label waiting for "no artwork".
@@ -553,7 +553,7 @@ class TestAppearancePreferences(_TempDbCase):
         # Labels shown under the card: no duplicate text over it.
         app_prefs.set("poster_text_title", True)
         app_prefs.set("poster_title_image", True)
-        app_prefs.set("poster_hide_labels", False)
+        app_prefs.set("poster_labels_movie", "full_below")
         card = MovieWidget(dict(item), cb)
         self.assertIsNotNone(card._landscape_logo)
         self.assertFalse(card._overlay_title_label.get_visible())
@@ -600,7 +600,7 @@ class TestAppearancePreferences(_TempDbCase):
     def test_section_spacing_follows_card_size(self):
         from src import appearance
         app_prefs.set("poster_card_width", 130)
-        app_prefs.set("poster_hide_labels", False)
+        app_prefs.set("poster_labels_movie", "full_below")
         app_prefs.set("continue_watching_landscape", False)
         css = appearance.section_spacing_css()
         # Default reproduces style.css.
@@ -618,8 +618,7 @@ class TestAppearancePreferences(_TempDbCase):
 
     def test_visible_labels_show_two_line_title_and_hover_meta(self):
         from src.movie_widget import MovieWidget
-        app_prefs.set("poster_hide_labels", False)
-        app_prefs.set("poster_title_only", True)
+        app_prefs.set("poster_labels_movie", "title_below")
         item = {"id": "tt1234567", "title": "The Hunger Games: The Ballad", "type": "movie",
                 "year": "2023", "rating": 7.1}
         card = MovieWidget(dict(item), lambda *_a, **_k: None)
@@ -639,8 +638,8 @@ class TestAppearancePreferences(_TempDbCase):
 
     def test_title_only_labels_off_restores_classic_row(self):
         from src.movie_widget import MovieWidget
-        self.assertFalse(app_prefs.get("poster_title_only"))  # the default
-        app_prefs.set("poster_hide_labels", False)
+        self.assertEqual(app_prefs.get("poster_labels_movie"), "artwork")  # the default
+        app_prefs.set("poster_labels_movie", "full_below")
         card = MovieWidget({"id": "tt1234567", "title": "X", "type": "movie",
                             "year": "2023", "rating": 7.1}, lambda *_a, **_k: None)
         # One-line title with the year/rating row under the card, no hover layer.
@@ -649,6 +648,63 @@ class TestAppearancePreferences(_TempDbCase):
         self.assertTrue(card.meta_box.get_visible())
         self.assertEqual(card.title_label.get_lines(), 1)
         self.assertFalse(hasattr(card, "_hover_layer"))
+
+    def test_card_labels_per_kind(self):
+        from src import appearance
+        from src.movie_widget import MovieWidget
+        # Defaults: anime names its title on the card, the rest show artwork only.
+        self.assertEqual(appearance.card_label_kind({"type": "movie"}), "movie")
+        self.assertEqual(appearance.card_label_kind({"type": "series"}), "series")
+        self.assertEqual(appearance.card_label_kind({"type": "anime"}), "anime")
+        self.assertEqual(appearance.card_label_kind({"id": "kitsu:7442", "type": "series"}), "anime")
+        self.assertEqual(appearance.card_label_kind({"type": "radio"}), "live")
+        # Kitsu items reach the cards with IMDb ids and type "series".
+        self.assertEqual(appearance.card_label_kind(
+            {"id": "tt2560140", "type": "series", "catalog_id": "kitsu-anime-trending",
+             "manifest_url": "https://anime-kitsu.strem.fun/manifest.json"}), "anime")
+        self.assertEqual(appearance.card_label_kind(
+            {"id": "tmdb:37854", "type": "series", "genres": ["Animation"], "original_language": "ja"}), "anime")
+        self.assertEqual(appearance.card_label_kind(
+            {"id": "tmdb:862", "type": "movie", "genres": ["Animation"], "original_language": "en"}), "movie")
+        self.assertEqual(appearance.card_label_style("movie"), "artwork")
+        self.assertEqual(appearance.card_label_style("series"), "artwork")
+        self.assertEqual(appearance.card_label_style("anime"), "overlay")
+        self.assertEqual(appearance.card_label_style("live"), "artwork")
+
+        anime = MovieWidget({"id": "kitsu:7442", "title": "Attack on Titan", "type": "series",
+                             "year": "2013", "rating": 8.5}, lambda *_a, **_k: None)
+        self.assertEqual(anime._poster_title_overlay_label.get_label(), "Attack on Titan")
+        self.assertTrue(anime._poster_title_overlay.get_visible())
+        # Hovering swaps the on-card title for the hover layer (title, year, rating).
+        anime._set_hover_layer(True)
+        self.assertFalse(anime._poster_title_overlay.get_visible())
+        self.assertIs(anime.title_label.get_parent(), anime._hover_layer)
+        anime._set_hover_layer(False)
+        self.assertTrue(anime._poster_title_overlay.get_visible())
+
+        movie = MovieWidget({"id": "tt1234567", "title": "X", "type": "movie"}, lambda *_a, **_k: None)
+        self.assertIsNone(getattr(movie, "_poster_title_overlay", None))
+
+        # Each kind is set on its own.
+        app_prefs.set("poster_labels_series", "title_below")
+        series = MovieWidget({"id": "tt7654321", "title": "Y", "type": "series"}, lambda *_a, **_k: None)
+        self.assertIs(series.title_label.get_parent(), series)
+        self.assertEqual(series.title_label.get_lines(), 2)
+        self.assertFalse(appearance.item_card_metrics({"type": "movie"})[4])
+        self.assertTrue(appearance.item_card_metrics({"type": "series"})[4])
+
+    def test_card_labels_follow_old_switches(self):
+        from src import appearance
+        # Someone who turned the old "Hide Labels" off keeps labels under
+        # movie, series and TV cards; anime still names its title on the card.
+        database.set_setting("poster_hide_labels", False)
+        self.assertEqual(appearance.card_label_style("movie"), "full_below")
+        self.assertEqual(appearance.card_label_style("live"), "full_below")
+        self.assertEqual(appearance.card_label_style("anime"), "overlay")
+        database.set_setting("poster_title_only", True)
+        self.assertEqual(appearance.card_label_style("series"), "title_below")
+        app_prefs.set("poster_labels_series", "artwork")
+        self.assertEqual(appearance.card_label_style("series"), "artwork")
 
     def test_hide_unreleased_toggle(self):
         from src import api
@@ -710,7 +766,7 @@ class TestAppearancePreferences(_TempDbCase):
 
         self.addCleanup(appearance.set_viewport_width, 0)
         app_prefs.set("poster_card_auto", True)
-        app_prefs.set("poster_hide_labels", True)
+        app_prefs.set("poster_labels_movie", "artwork")
         appearance.set_viewport_width(800)
 
         card = MovieWidget({"id": "tt1234567", "title": "A", "type": "movie"}, lambda *_a: None)
@@ -793,8 +849,7 @@ class TestAppearancePreferences(_TempDbCase):
         app_prefs.set("poster_landscape", False)
         app_prefs.set("live_tv_landscape", False)
         app_prefs.set("continue_watching_landscape", False)
-        app_prefs.set("poster_hide_labels", False)
-        app_prefs.set("poster_title_only", False)
+        app_prefs.set("poster_labels_movie", "full_below")
         app_prefs.set("poster_hover_play", False)
         app_prefs.set("poster_card_tooltips", False)
 
@@ -832,7 +887,7 @@ class TestAppearancePreferences(_TempDbCase):
         app_prefs.set("poster_landscape", True)
         app_prefs.set("live_tv_landscape", True)
         app_prefs.set("continue_watching_landscape", True)
-        app_prefs.set("poster_hide_labels", True)
+        app_prefs.set("poster_labels_movie", "artwork")
         app_prefs.set("poster_hover_play", True)
         app_prefs.set("poster_card_tooltips", True)
 
@@ -852,8 +907,7 @@ class TestAppearancePreferences(_TempDbCase):
 
         # Restyle back to classic labels without hover overlay or tooltips.
         app_prefs.set("poster_landscape", False)
-        app_prefs.set("poster_hide_labels", False)
-        app_prefs.set("poster_title_only", False)
+        app_prefs.set("poster_labels_movie", "full_below")
         app_prefs.set("poster_hover_play", False)
         app_prefs.set("poster_card_tooltips", False)
 

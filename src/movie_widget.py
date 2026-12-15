@@ -1598,8 +1598,15 @@ class MovieWidget(Gtk.Box):
         return not item_id.startswith(("tt", "tmdb:", "imdb:", "tvdb:"))
 
     def _sync_labels_and_hover(self, show_labels):
-        """Apply ``poster_hide_labels``, ``poster_title_only``, and ``poster_hover_play``."""
-        from . import app_prefs
+        """Apply the card's label style (``poster_labels_*``) and ``poster_hover_play``."""
+        from . import app_prefs, appearance
+        label_style = appearance.card_label_style(appearance.card_label_kind(self.movie_data))
+        title_overlay = getattr(self, "_poster_title_overlay", None)
+        if title_overlay is not None:
+            if title_overlay.get_parent() is self.overlay:
+                self.overlay.remove_overlay(title_overlay)
+            self._poster_title_overlay = None
+            self._poster_title_overlay_label = None
         hover_layer = getattr(self, "_hover_layer", None)
         if hover_layer is not None:
             if self.title_label.get_parent() is hover_layer:
@@ -1654,7 +1661,7 @@ class MovieWidget(Gtk.Box):
         has_meta = bool(self.year_label.get_label() or self.rating_label.get_label())
         self.meta_box.set_visible(has_meta)
 
-        title_only = show_labels and bool(app_prefs.get("poster_title_only"))
+        title_only = show_labels and label_style == "title_below"
         if title_only:
             self.title_label.set_wrap(True)
             self.title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
@@ -1670,6 +1677,38 @@ class MovieWidget(Gtk.Box):
             )
         elif self._plays_directly():
             self._build_live_play_layer()
+
+        # "Title on Card": a portrait card keeps its name over the artwork
+        # (many anime posters carry none); hovering swaps it for the hover
+        # layer's title, year and rating. Wide cards have their own.
+        if (not show_labels and not getattr(self, "_landscape", False)
+                and label_style == "overlay"):
+            self._add_poster_title_overlay()
+
+    def _add_poster_title_overlay(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.add_css_class("pt-card-title-scrim")
+        box.set_valign(Gtk.Align.END)
+        box.set_can_target(False)
+        label = Gtk.Label(label=self.title_label.get_label() or "", xalign=0)
+        label.add_css_class("pt-card-hover-title")
+        label.add_css_class("pt-card-poster-title")
+        label.set_wrap(True)
+        label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        label.set_lines(2)
+        label.set_ellipsize(Pango.EllipsizeMode.END)
+        label.set_max_width_chars(1)
+        label.set_hexpand(True)
+        box.append(label)
+        hover = getattr(self, "_hover_layer", None)
+        box.set_visible(hover is None or not hover.get_visible())
+        self.overlay.add_overlay(box)
+        if hover is not None and hover.get_parent() is self.overlay:
+            # Keep the hover layer (buttons) on top of the title.
+            self.overlay.remove_overlay(hover)
+            self.overlay.add_overlay(hover)
+        self._poster_title_overlay = box
+        self._poster_title_overlay_label = label
 
     def _plays_directly(self):
         """Live TV and music cards: the hover play button starts playing
@@ -1811,6 +1850,9 @@ class MovieWidget(Gtk.Box):
         if shown and getattr(self, "seen_btn", None) is not None:
             self._sync_seen_btn()
         self._hover_layer.set_visible(shown)
+        title_overlay = getattr(self, "_poster_title_overlay", None)
+        if title_overlay is not None:
+            title_overlay.set_visible(not shown)
 
     def _sync_fav_btn(self):
         try:
@@ -1891,6 +1933,8 @@ class MovieWidget(Gtk.Box):
                     self.title_label.set_label(title)
                 if getattr(self, "_overlay_title_label", None) is not None:
                     self._overlay_title_label.set_label(title)
+                if getattr(self, "_poster_title_overlay_label", None) is not None:
+                    self._poster_title_overlay_label.set_label(title)
             if year and (not self.movie_data.get("year") or self.movie_data.get("year") != str(year)):
                 self.movie_data["year"] = str(year)
                 if hasattr(self, "year_label") and self.year_label:

@@ -1647,6 +1647,15 @@ button.home-hero-dot.active {
   font-weight: 800;
   font-size: 14px;
 }
+/* "Title on Card": the name kept over the artwork of a card without labels */
+.pt-card-title-scrim {
+  padding: 28px 10px 9px 10px;
+  background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 55%,
+                                    rgba(0, 0, 0, 0) 100%);
+}
+.pt-card-poster-title {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
 .pt-card-hover-year {
   color: rgba(255, 255, 255, 0.75);
   font-size: 12px;
