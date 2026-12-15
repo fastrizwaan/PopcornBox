@@ -141,6 +141,7 @@ from .stream_processing import (
     stream_matches_binge_group,  # noqa: F401
     check_stream_rate_limit_warning,  # noqa: F401
     _get_stream_provider_options,  # noqa: F401
+    get_custom_plugin_timeout,
     get_stream_cache_key,  # noqa: F401
     _RE_SIZE,  # noqa: F401
     _RE_BITRATE,  # noqa: F401
@@ -6801,6 +6802,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     timed_out_providers = []
 
     provider_timeout, provider_retries = _get_stream_provider_options()
+    custom_plugin_timeout = get_custom_plugin_timeout()
     retry_backoff_budget = sum(min(1.5 * (2 ** attempt), 4.0) for attempt in range(provider_retries))
     # Each retry reacquires a host slot (bounded to 4s) before making the HTTP
     # request. Use one total deadline for collection, including all attempts.
@@ -6977,8 +6979,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 plugin_imdb_id = target_custom_route
 
         try:
-            # Honour the preference (5-30 s); scrapers need at least 12 s.
-            custom_timeout = max(12.0, float(provider_timeout or 15.0))
+            # Plugins scrape slow sites: they get their own preference
+            # (Custom Plugin Timeout, 15-120 s), or the provider one if longer.
+            custom_timeout = max(custom_plugin_timeout, float(provider_timeout or 15.0))
             streams = custom_plugins.execute_custom_scraper(
                 scraper_obj,
                 imdb_id=plugin_imdb_id,
@@ -7100,6 +7103,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         queried_addon_urls = set()
         queried_plugin_ids = set()
         effective_collection_timeout = provider_collection_timeout
+        if enabled_custom_scrapers:
+            # Custom plugins may use their whole time limit.
+            effective_collection_timeout = max(effective_collection_timeout, custom_plugin_timeout + 6.0)
         if catalog_future is not None and not catalog_future.done():
             # The opened catalog's plugin may need its whole time limit.
             effective_collection_timeout = max(

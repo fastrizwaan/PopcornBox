@@ -95,7 +95,7 @@ PAGE_RESETS = {
         "auto-play-next", "show-skip-segments", "thumbnail-preview",
         "normalize-volume", "hwdec",
     ]),
-    "streams_page": ("streams", ["stream-provider-timeout", "stream-provider-retries"]),
+    "streams_page": ("streams", ["stream-provider-timeout", "stream-provider-retries", "custom-plugin-timeout"]),
     "subtitles_page": ("subtitles", [
         "subtitle-languages", "audio-languages", "subtitle-color", "subtitle-font",
         "subtitle-scale", "subtitle-bg", "subtitle-bg-color",
