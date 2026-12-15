@@ -70,7 +70,7 @@ GROUP_KEYS = {
         "torrent_max_resumed_downloads",
         "torrent_max_seeding",
     ],
-    "content_library_group": ["tmdb_watch_region", "history_limit"],
+    "content_library_group": ["tmdb_watch_region", "history_limit", "discover_custom_plugin_catalogs"],
     "storage_cache_group": ["disk_cache_max_mb"],
 }
 
@@ -340,7 +340,7 @@ class PreferencesDefaultsMixin:
                 api.apply_disk_cache_limit()
             except Exception as e:
                 logger.warning(f"Could not apply disk cache limit: {e}")
-        elif key == "tmdb_watch_region":
+        elif key in ("tmdb_watch_region", "discover_custom_plugin_catalogs"):
             self._catalog_cache_dirty = True
             self._discover_dirty = True
         elif key in CARD_STYLE_KEYS:

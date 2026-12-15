@@ -285,24 +285,33 @@ def _selected_plugin_search_catalogs(filter_addon, section_scope, media_type):
     """Search targets of the plugin picked in Discover's catalog dropdown.
 
     Plugin catalogs are slow, so global search skips them; they are searched
-    only once the user narrows Discover to that plugin (or one of its sections).
+    only once the user narrows Discover to that plugin (or one of its sections),
+    or, for custom plugins, when Preferences opt in to searching them all.
     Custom plugins are not part of api.get_available_search_catalogs, so their
     searchable sections are listed here directly.
     """
-    if not _is_plugin_catalog_url(filter_addon):
+    # Opt-in (Preferences > Content): a search with no catalog picked also
+    # asks every custom plugin that can search.
+    all_custom = False
+    if not filter_addon:
+        from . import app_prefs
+        all_custom = bool(app_prefs.get("discover_custom_plugin_catalogs"))
+    if not (all_custom or _is_plugin_catalog_url(filter_addon)):
         return []
     entries = []
     try:
-        if str(filter_addon).startswith("custom://"):
+        if all_custom or str(filter_addon).startswith("custom://"):
             from . import custom_plugins
             for cat in custom_plugins.get_catalogs(media_type):
-                if cat.get("manifest_url") != filter_addon:
+                if not all_custom and cat.get("manifest_url") != filter_addon:
                     continue
                 if "search" not in (cat.get("extraSupported") or []):
                     continue
                 cat_type = str(cat.get("type") or "").lower()
                 if media_type in ("movie", "series", "anime") and cat_type not in ("", "all", media_type):
                     continue
+                if all_custom and media_type not in ("movie", "series", "anime") and cat_type != media_type:
+                    continue  # the extra "other" pass would ask each plugin twice
                 entries.append(cat)
     except Exception as e:
         logger.debug(f"Unable to list custom plugin search catalogs: {e}")

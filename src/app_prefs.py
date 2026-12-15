@@ -195,6 +195,11 @@ _p("tmdb_watch_region", "str", "IN", "content",
 _p("history_limit", "int", 100, "content",
    _("History Size"), _("Number of items kept in History"),
    minimum=10, maximum=2000, step=10)
+_p("discover_custom_plugin_catalogs", "bool", False, "content",
+   _("Custom Plugins in All Catalogs"),
+   _("Discover's All Catalogs also lists custom plugin catalogs, and searches "
+     "without a catalog picked also search them. Plugins can be slow, so their "
+     "rows come after the addons'"))
 _p("addon_priority_order", "list", [], "addons")
 _p("catalog_order", "list", [], "addons")
 _p("hidden_catalogs", "list", [], "addons")
