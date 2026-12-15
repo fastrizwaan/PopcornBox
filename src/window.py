@@ -437,29 +437,25 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
     @staticmethod
     def _spinner_slot(gtk_spinner, parent=None):
-        """A fixed-size slot that shows an Adw.Spinner while gtk_spinner spins.
+        """An Adw.Spinner shown only while gtk_spinner spins (and is visible).
 
         The Gtk.Spinner keeps the state the rest of the code drives (start,
         stop, visible) but is taken out of the layout: inside the app window
-        it renders nothing. The slot mirrors its visibility and swaps between
-        an empty page and an Adw.Spinner, so the width never changes and the
-        animation only runs while loading. With ``parent`` the slot takes the
-        Gtk.Spinner's place in that box.
+        it renders nothing. The Adw.Spinner is hidden while idle, so it frees
+        its space. With ``parent`` it takes the Gtk.Spinner's place in that box.
         """
-        slot = Gtk.Stack(hhomogeneous=True, vhomogeneous=True, valign=Gtk.Align.CENTER)
+        slot = Adw.Spinner(valign=Gtk.Align.CENTER)
         slot.set_size_request(16, 16)
         slot.set_tooltip_text(gtk_spinner.get_tooltip_text())
-        slot.add_named(Gtk.Box(), "idle")
-        slot.add_named(Adw.Spinner(), "spinning")
         if parent is not None:
             parent.insert_child_after(slot, gtk_spinner)
             parent.remove(gtk_spinner)
-        gtk_spinner.bind_property("visible", slot, "visible", GObject.BindingFlags.SYNC_CREATE)
 
-        def on_spinning(*_args):
-            slot.set_visible_child_name("spinning" if gtk_spinner.get_spinning() else "idle")
-        gtk_spinner.connect("notify::spinning", on_spinning)
-        on_spinning()
+        def sync(*_args):
+            slot.set_visible(gtk_spinner.get_visible() and gtk_spinner.get_spinning())
+        gtk_spinner.connect("notify::spinning", sync)
+        gtk_spinner.connect("notify::visible", sync)
+        sync()
         gtk_spinner._slot = slot
         return slot
 
@@ -482,12 +478,12 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
         reset = take("discover_reset_btn")
         spinner = take("discover_spinner")
-        if reset is not None:
-            row.add_leading(reset)
         if spinner is not None:
-            # Loading shows beside Reset, never in its place: the button
+            # Loading shows before Reset, never in its place: the button
             # stays usable while a search or catalog is loading.
             row.add_leading(self._spinner_slot(spinner))
+        if reset is not None:
+            row.add_leading(reset)
         for name in ("type_dropdown", "catalog_dropdown", "section_dropdown", "genre_dropdown",
                      "year_dropdown", "language_dropdown", "country_dropdown", "network_dropdown"):
             widget = take(name)
