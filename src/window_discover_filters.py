@@ -87,6 +87,27 @@ def genre_options_placeholder(options):
 
 # Discover catalog-dropdown entry that browses every enabled addon at once.
 ALL_ADDON_CATALOGS = "all_addon_catalogs"
+# Same, limited to addons and custom plugins that also provide streams.
+ALL_STREAM_PROVIDERS = "all_stream_providers"
+_ALL_SOURCES = (ALL_ADDON_CATALOGS, ALL_STREAM_PROVIDERS)
+
+
+def stream_provider_urls():
+    """Manifest/catalog URLs of enabled addons and custom plugins that list
+    catalogs and also provide streams: what "All Providers" browses."""
+    from . import api, database, custom_plugins
+    urls = set()
+    for addon in database.get_addons() or []:
+        if not addon.get("enabled", True) or not addon.get("catalogs_enabled", True):
+            continue
+        m_url = addon.get("manifest_url") or ""
+        if m_url and api.is_stream_provider(addon):
+            urls.add(m_url)
+    try:
+        urls |= custom_plugins.stream_provider_catalog_urls()
+    except Exception as e:
+        logger.debug(f"Unable to list custom stream providers: {e}")
+    return urls
 
 
 class DiscoverFiltersMixin:
@@ -1235,14 +1256,16 @@ class DiscoverFiltersMixin:
         # rather than Discover still browsing TMDb behind the user's back.
         popcorn_disabled = tmdb_helper.builtin_catalog_turned_off(all_addons)
         hindi_item = None
+        # "All Catalogs" browses everything enabled; "All Providers" only the
+        # addons and custom plugins that also provide streams.
+        all_items = [
+            {"display_name": "All Catalogs", "addon": None, "manifest_url": None,
+             "addon_name": "All Catalogs", "_source": ALL_ADDON_CATALOGS},
+            {"display_name": "All Providers", "addon": None, "manifest_url": None,
+             "addon_name": "All Providers", "_source": ALL_STREAM_PROVIDERS},
+        ]
         if popcorn_disabled:
-            items.append({
-                "display_name": "All Catalogs",
-                "addon": None,
-                "manifest_url": None,
-                "addon_name": "All Catalogs",
-                "_source": ALL_ADDON_CATALOGS,
-            })
+            items.extend(all_items)
         if chosen_type in ("all", "movie_series", "movie", "series"):
             if not popcorn_disabled:
                 items.append({
@@ -1267,6 +1290,8 @@ class DiscoverFiltersMixin:
                 if not popcorn_disabled:
                     items.append(hindi_item)
                     hindi_item = None
+        if not popcorn_disabled:
+            items.extend(all_items)
 
         seen_urls = set()
         for addon in all_addons:
@@ -1437,8 +1462,8 @@ class DiscoverFiltersMixin:
                 "catalog_id": tmdb_helper.TMDB_HINDI_CATALOG_ID,
                 "_source": "tmdb_catalog",
             })
-        elif isinstance(catalog_item, dict) and catalog_item.get("_source") == ALL_ADDON_CATALOGS:
-            pass  # Rows come from every enabled addon; there is no single section list.
+        elif isinstance(catalog_item, dict) and catalog_item.get("_source") in _ALL_SOURCES:
+            pass  # Rows come from many addons; there is no single section list.
         elif not (catalog_item is None and isinstance(getattr(self, "_discover_catalog_items", None), list)):
             # Default TMDb provider sections: Popular, Trending, Top Rated, New on Streaming
             tmdb_sections = [
@@ -1481,6 +1506,14 @@ class DiscoverFiltersMixin:
             finally:
                 self._syncing_discover_toolbar = prior_sync
 
+    def _discover_providers_only(self):
+        """Whether Discover's "All Providers" entry is the active selection."""
+        stack = getattr(self, "category_btn_stack", None)
+        if stack is None or not hasattr(stack, "get_visible_child_name") or stack.get_visible_child_name() != "discover":
+            return False
+        item = DiscoverFiltersMixin._get_selected_discover_catalog_item(self)
+        return isinstance(item, dict) and item.get("_source") == ALL_STREAM_PROVIDERS
+
     def _get_selected_discover_catalog_item(self):
         items = getattr(self, "_discover_catalog_items", []) or []
         dropdown = getattr(self, "catalog_dropdown", None)
@@ -1522,14 +1555,17 @@ class DiscoverFiltersMixin:
         source = catalog_item.get("_source")
         manifest_url = str(catalog_item.get("manifest_url") or "")
         from . import tmdb_helper
-        if source == ALL_ADDON_CATALOGS:
+        if source in _ALL_SOURCES:
             # A filter is offered when any enabled addon's catalog can apply it.
             from . import api
             chosen_type = DiscoverFiltersMixin._get_current_discover_type(self) if hasattr(self, "type_dropdown") else "all"
+            providers = stream_provider_urls() if source == ALL_STREAM_PROVIDERS else None
             catalogs = []
             for item in getattr(self, "_discover_catalog_items", None) or []:
                 item_addon = item.get("addon")
                 if not isinstance(item_addon, dict):
+                    continue
+                if providers is not None and item.get("manifest_url") not in providers:
                     continue
                 for c in api.get_addon_catalogs(item_addon, cache_only=True) or item_addon.get("catalogs", []) or []:
                     if not isinstance(c, dict) or not api.is_catalog_browsable(c):
