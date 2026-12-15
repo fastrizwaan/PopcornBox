@@ -12,6 +12,7 @@ from gi.repository import Gtk, Adw, GLib, Pango, Gio
 import threading
 import urllib.parse
 from gettext import gettext as _
+from .loading_spinner import LoadingSpinner
 from .movie_widget import MovieWidget, load_image_into_picture, cancel_pending_image_downloads
 from .tmdb_helper import fetch_person_details
 from .utils import open_uri, logger
@@ -114,7 +115,7 @@ class PersonPage(Gtk.Overlay):
         self.loading_box.set_margin_top(80)
         self.loading_box.set_margin_bottom(80)
 
-        self.spinner = Gtk.Spinner()
+        self.spinner = LoadingSpinner()
         self.spinner.set_size_request(44, 44)
         self.spinner.start()
         self.loading_box.append(self.spinner)

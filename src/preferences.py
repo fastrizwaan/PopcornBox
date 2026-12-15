@@ -31,6 +31,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gdk, Gio, Gtk, GLib
+from .loading_spinner import LoadingSpinner
 from .utils import logger, CONFIG_DIR, display, has_host_permission, is_flatpak, LAST_PLAYLIST_FILE
 from . import database
 from .preferences_defaults import PreferencesDefaultsMixin
@@ -138,7 +139,7 @@ class StremioLoginDialog(Adw.Dialog):
         status_box.set_margin_start(16)
         status_box.set_margin_end(16)
 
-        self.spinner = Gtk.Spinner()
+        self.spinner = LoadingSpinner()
         self.spinner.set_size_request(24, 24)
         self.spinner.set_visible(False)
         status_box.append(self.spinner)

@@ -436,7 +436,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
             model._has_home_item = True
 
     @staticmethod
-    def _spinner_slot(gtk_spinner, parent=None):
+    def _spinner_slot(gtk_spinner, parent=None, size=16):
         """An Adw.Spinner shown only while gtk_spinner spins (and is visible).
 
         The Gtk.Spinner keeps the state the rest of the code drives (start,
@@ -444,8 +444,10 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         it renders nothing. The Adw.Spinner is hidden while idle, so it frees
         its space. With ``parent`` it takes the Gtk.Spinner's place in that box.
         """
-        slot = Adw.Spinner(valign=Gtk.Align.CENTER)
-        slot.set_size_request(16, 16)
+        slot = Adw.Spinner(halign=gtk_spinner.get_halign(), valign=Gtk.Align.CENTER,
+                           margin_top=gtk_spinner.get_margin_top(),
+                           margin_bottom=gtk_spinner.get_margin_bottom())
+        slot.set_size_request(size, size)
         slot.set_tooltip_text(gtk_spinner.get_tooltip_text())
         if parent is not None:
             parent.insert_child_after(slot, gtk_spinner)
@@ -588,6 +590,9 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         search_spinner = getattr(self, "search_spinner", None)
         if search_spinner is not None and search_spinner.get_parent() is not None:
             self._spinner_slot(search_spinner, search_spinner.get_parent())
+        addon_spinner = getattr(self, "addon_catalog_spinner", None)
+        if addon_spinner is not None and addon_spinner.get_parent() is not None:
+            self._spinner_slot(addon_spinner, addon_spinner.get_parent(), size=32)
         # Section buttons (Home/Movies/Series/Anime/Discover) are styled as one
         # segmented control: see .category-switcher in style.css.
         self.category_btn_stack.add_css_class("category-switcher")
