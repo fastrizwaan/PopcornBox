@@ -3447,6 +3447,29 @@ def _main_thread_reader():
 
 
 @contextlib.contextmanager
+def _private_cache_reader():
+    """A read-only connection of its own, for long scans on a worker thread.
+
+    Through the shared connection a scan holds _cache_db_lock from start to
+    end, and every other thread, the UI's first query included, waits for
+    it: a language scan at start-up held the window for seconds. The
+    database is in WAL mode, so a separate reader runs beside the writers.
+    Falls back to the shared connection for an in-memory database."""
+    shared = _get_cache_db()
+    path = _cache_conn_path[1] if _cache_conn_path is not None and _cache_conn_path[0] is shared else None
+    if not path or path == ":memory:":
+        with _cache_db_lock:
+            yield shared
+        return
+    conn = sqlite3.connect(path, timeout=5.0)
+    try:
+        conn.execute("PRAGMA query_only=ON")
+        yield conn
+    finally:
+        conn.close()
+
+
+@contextlib.contextmanager
 def _cache_reader():
     """A connection for read-only queries on the cache database.
 
@@ -5222,13 +5245,14 @@ def get_stored_networks(media_type=None):
     return sorted(names, key=str.casefold)
 
 
-def get_stored_years(media_type=None):
-    """Return distinct 4-digit release years stored in item_genres (not exceeding current year)."""
+def get_stored_years(media_type=None, _private=False):
+    """Return distinct 4-digit release years stored in item_genres (not exceeding current year).
+    ``_private`` reads through a connection of its own (background scans)."""
     years = set()
     try:
         import datetime
         current_year = datetime.datetime.now().year
-        with _cache_reader() as conn:
+        with (_private_cache_reader() if _private else _cache_reader()) as conn:
             cursor = conn.cursor()
             query = "SELECT DISTINCT year FROM item_genres WHERE year IS NOT NULL AND length(year) = 4 AND year GLOB '[1-2][0-9][0-9][0-9]' AND CAST(year AS INTEGER) <= ?"
             params = [current_year]
@@ -5255,13 +5279,71 @@ _YEARS_CACHE = {}
 _COUNTRIES_CACHE = {}
 _LANGUAGES_CACHE = {}
 
-def invalidate_dropdown_caches():
+def _clear_dropdown_caches():
     with _DROPDOWN_CACHE_LOCK:
         _GENRES_CACHE.clear()
         _SORT_OPTIONS_CACHE.clear()
         _YEARS_CACHE.clear()
         _COUNTRIES_CACHE.clear()
         _LANGUAGES_CACHE.clear()
+
+
+def invalidate_dropdown_caches():
+    _clear_dropdown_caches()
+    with _DROPDOWN_CACHE_LOCK:
+        for state in _DROPDOWN_SCANS.values():
+            state["dirty"] = True
+
+
+# Scans of the whole metadata cache behind the language and year dropdowns.
+# They ran on the UI thread each time new metadata arrived, which at start-up
+# is constantly: one language scan parses every cached item's JSON and froze
+# the window for seconds. They now run on a worker; the dropdowns use the
+# last answer (plus their fixed entries) and refresh when a new one differs.
+_DROPDOWN_SCANS = {}
+_DROPDOWN_RESCAN_SECONDS = 30.0
+
+
+def _background_dropdown_scan(key, scan):
+    """The last result of ``scan()`` for ``key``, None before the first one
+    finishes. Starts a scan on a worker thread when none has run, or when new
+    metadata arrived and the last scan is older than _DROPDOWN_RESCAN_SECONDS.
+    A result that differs from the previous clears the dropdown caches and
+    tells the genre listeners, which rebuild the dropdowns."""
+    with _DROPDOWN_CACHE_LOCK:
+        state = _DROPDOWN_SCANS.setdefault(key, {"value": None, "running": False, "at": 0.0, "dirty": True})
+        value = state["value"]
+        # Tests switch databases between cases: they always scan afresh.
+        start = not state["running"] and (
+            value is None or _is_testing()
+            or (state["dirty"] and time.monotonic() - state["at"] >= _DROPDOWN_RESCAN_SECONDS))
+        if start:
+            state["running"] = True
+            state["dirty"] = False
+
+    def run():
+        try:
+            new = scan()
+        except Exception as e:
+            print(f"Error scanning dropdown values ({key}): {e}")
+            new = None
+        with _DROPDOWN_CACHE_LOCK:
+            state["running"] = False
+            state["at"] = time.monotonic()
+            changed = new is not None and new != state["value"]
+            if new is not None:
+                state["value"] = new
+        if changed:
+            _clear_dropdown_caches()
+            _notify_genre_listeners()
+        return new
+
+    if start:
+        if _is_testing():
+            # Tests read the dropdowns right after saving metadata.
+            return run()
+        threading.Thread(target=run, daemon=True, name=f"dropdown-scan-{key}").start()
+    return value
 
 DEFAULT_CANONICAL_COUNTRIES = [
     "United States", "United Kingdom", "India", "Japan", "South Korea",
@@ -5316,7 +5398,9 @@ def get_available_years(media_type=None):
             return list(_YEARS_CACHE[mt])
     import datetime
     current_year = datetime.datetime.now().year
-    stored_years = set(get_stored_years(media_type=None if mt in ("all", "discover") else mt))
+    scan_type = None if mt in ("all", "discover") else mt
+    stored_years = _background_dropdown_scan(
+        f"years:{scan_type or 'all'}", lambda: frozenset(get_stored_years(media_type=scan_type, _private=True))) or ()
     stored_years = {y for y in stored_years if y.isdigit() and int(y) <= current_year}
     for y in range(current_year, 2014, -1):
         stored_years.add(str(y))
@@ -5340,13 +5424,25 @@ def get_available_languages():
     """Return canonical languages present in the local metadata DB.
 
     Falls back to the canonical language set so the language filter is always
-    usable, even before any item metadata has been cached locally.
+    usable, even before any item metadata has been cached locally. The DB part
+    comes from a background scan (_background_dropdown_scan).
     """
     with _DROPDOWN_CACHE_LOCK:
         if "all" in _LANGUAGES_CACHE:
             return list(_LANGUAGES_CACHE["all"])
 
     languages = set(ALL_LANGUAGE_GENRES)
+    languages.update(_background_dropdown_scan("languages", _scan_stored_languages) or ())
+    result = sorted(languages, key=lambda language: (language.lower() != "english", language.lower()))
+    with _DROPDOWN_CACHE_LOCK:
+        _LANGUAGES_CACHE["all"] = list(result)
+    return result
+
+
+def _scan_stored_languages():
+    """Language genres found in item_genres and in cached items' language fields."""
+    languages = set()
+    seen = {}
 
     def add_language(value):
         if isinstance(value, dict):
@@ -5361,31 +5457,27 @@ def get_available_languages():
             part = part.strip()
             if not part:
                 continue
+            if part in seen:
+                continue
             normalized = normalize_imdb_genre(part)
             if normalized is None and "-" in part:
                 normalized = normalize_imdb_genre(part.split("-", 1)[0])
+            seen[part] = normalized
             if normalized and is_language_genre(normalized):
                 languages.add(normalized)
 
-    try:
-        with _cache_reader() as conn:
-            cursor = conn.cursor()
-            cursor.execute("SELECT DISTINCT genre FROM item_genres WHERE genre != ''")
-            for (genre,) in cursor.fetchall():
-                add_language(genre)
+    with _private_cache_reader() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT DISTINCT genre FROM item_genres WHERE genre != ''")
+        for (genre,) in cursor.fetchall():
+            add_language(genre)
 
-            # English is intentionally not duplicated into item_genres by the
-            # metadata writer, so also read language fields from cached items.
-            cursor.execute("SELECT DISTINCT json_extract(data, '$.language') FROM metadata_cache WHERE json_valid(data)")
-            for (language,) in cursor.fetchall():
-                add_language(language)
-    except Exception as e:
-        print(f"Error reading available languages: {e}")
-
-    result = sorted(languages, key=lambda language: (language.lower() != "english", language.lower()))
-    with _DROPDOWN_CACHE_LOCK:
-        _LANGUAGES_CACHE["all"] = list(result)
-    return result
+        # English is intentionally not duplicated into item_genres by the
+        # metadata writer, so also read language fields from cached items.
+        cursor.execute("SELECT DISTINCT json_extract(data, '$.language') FROM metadata_cache WHERE json_valid(data)")
+        for (language,) in cursor.fetchall():
+            add_language(language)
+    return frozenset(languages)
 
 def get_available_genres(media_type=None, include_years=False):
     """

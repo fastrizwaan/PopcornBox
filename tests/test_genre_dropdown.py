@@ -136,6 +136,66 @@ class TestGenreDropdownDatabase(unittest.TestCase):
 
         database.unregister_genre_listener(on_genre_update)
 
+    def test_scans_do_not_wait_for_the_shared_connection(self):
+        import threading
+        database.save_cached_metadata("tt7000001", "movie", {
+            "id": "tt7000001", "type": "movie", "name": "Scan Me",
+            "genres": ["Drama", "Hindi"], "year": "2019", "language": "hi"})
+        held = threading.Event()
+        release = threading.Event()
+
+        def hold_lock():
+            with database._cache_db_lock:
+                held.set()
+                release.wait(5)
+
+        holder = threading.Thread(target=hold_lock, daemon=True)
+        holder.start()
+        held.wait(2)
+        done = {}
+
+        def scan():
+            done["languages"] = database._scan_stored_languages()
+            done["years"] = database.get_stored_years("movie", _private=True)
+
+        worker = threading.Thread(target=scan, daemon=True)
+        worker.start()
+        worker.join(3)
+        finished = not worker.is_alive()
+        release.set()
+        holder.join(2)
+        self.assertTrue(finished, "a scan waited for another thread's query")
+        self.assertIn("Hindi", done["languages"])
+        self.assertIn("2019", done["years"])
+
+    def test_language_scan_does_not_block_the_caller(self):
+        import threading
+        from unittest.mock import patch
+        release = threading.Event()
+        database._DROPDOWN_SCANS.pop("languages", None)
+        database.invalidate_dropdown_caches()
+
+        def slow_scan():
+            release.wait(5)
+            return frozenset({"Klingon"})
+
+        with patch.object(database, "_is_testing", return_value=False), \
+                patch.object(database, "_scan_stored_languages", slow_scan), \
+                patch.object(database, "_notify_genre_listeners") as notify:
+            # The fixed list comes back at once while the scan runs.
+            first = database.get_available_languages()
+            self.assertIn("Hindi", first)
+            self.assertNotIn("Klingon", first)
+            release.set()
+            for _ in range(100):
+                if notify.called:
+                    break
+                threading.Event().wait(0.02)
+            notify.assert_called_once()
+            self.assertIn("Klingon", database.get_available_languages())
+        database._DROPDOWN_SCANS.pop("languages", None)
+        database.invalidate_dropdown_caches()
+
     def test_adult_filtering(self):
         mock_details = {
             "id": "ttadult1",

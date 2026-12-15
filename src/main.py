@@ -117,6 +117,14 @@ class PopcornBoxApplication(Adw.Application):
         except Exception as e:
             logger.warning(f"Could not start the stall logger: {e}")
         try:
+            # Open the cache database before any worker can: the first opener
+            # holds its lock while doing so, and the window's first query
+            # would wait behind whichever worker got there first.
+            from . import database
+            database._get_cache_db()
+        except Exception as e:
+            logger.warning(f"Could not open the cache database: {e}")
+        try:
             from . import appearance
             appearance.install()
         except Exception as e:
