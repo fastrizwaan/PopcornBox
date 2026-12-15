@@ -1,5 +1,6 @@
 import unittest
 import io
+import urllib.error
 import urllib.request
 import urllib.parse
 from unittest.mock import patch
@@ -186,6 +187,44 @@ class TestHlsProxy(unittest.TestCase):
 
         hls_proxy.close_session("test_http")
         self.assertNotIn("test_http", hls_proxy._sessions)
+
+    def _placeholder_session(self, bad):
+        """A 16-segment disguised session whose upstream serves a stand-in picture for `bad` segments."""
+        webp = bytes.fromhex("524946464000000057454250565038580a000000") + b"\0" * 52
+        ts = b"\x89PNG\r\n\x1a\n" + b"\0" * 60 + (b"\x47" + b"\x11" * 187) * 8
+
+        class FakeResponse(io.BytesIO):
+            def __exit__(self, *_a):
+                return False
+
+        def fake_urlopen(req, timeout=None):
+            idx = int(req.full_url.rsplit("/", 1)[1])
+            return FakeResponse(webp if bad(idx) else ts)
+
+        session = hls_proxy.HlsSession("placeholders", "https://cdn.example.com/index.m3u8")
+        session.segments = [(5.0, "#EXTINF:5.0,", f"https://cdn.example.com/seg/{i}") for i in range(16)]
+        return session, fake_urlopen
+
+    def test_mostly_placeholder_segments_fail_preparation(self):
+        """VidRock's Nova served stand-in pictures for most of a film; mpv skipped
+        them and the timeline ran to 100%."""
+        session, fake = self._placeholder_session(lambda i: i not in (0, 1, 2, 4))
+        with patch("urllib.request.urlopen", side_effect=fake):
+            with self.assertRaises(hls_proxy.PlaceholderSegmentsError):
+                session.check_segments_not_placeholders()
+        # The worker treats it like an unreachable stream: blocked, so failover moves on.
+        self.assertTrue(issubclass(hls_proxy.PlaceholderSegmentsError, urllib.error.URLError))
+
+    def test_occasional_placeholder_segment_is_tolerated(self):
+        session, fake = self._placeholder_session(lambda i: i == 3)
+        with patch("urllib.request.urlopen", side_effect=fake):
+            session.check_segments_not_placeholders()
+
+    def test_placeholder_body_detection(self):
+        webp = bytes.fromhex("524946464000000057454250565038580a000000") + b"\0" * 52
+        self.assertTrue(hls_proxy._is_placeholder_body(webp))
+        self.assertFalse(hls_proxy._is_placeholder_body(b"\x89PNG\r\n\x1a\n" + b"\0" * 60 + (b"\x47" + b"\0" * 187) * 8))
+        self.assertFalse(hls_proxy._is_placeholder_body((b"\x47" + b"\0" * 187) * 8))
 
     def test_extract_subtitles_from_master(self):
         from unittest.mock import patch, MagicMock
