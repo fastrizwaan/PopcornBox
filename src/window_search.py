@@ -96,6 +96,14 @@ class SearchMixin:
         it, instead of a second slide nested inside the first. Once closed the
         row is hidden too."""
         shown = bool(shown)
+        # Loading shows beside the search box while the row is open, on
+        # Discover too; the header bar's spinner takes over once it closes.
+        search_spinner = getattr(self, "search_spinner", None)
+        if search_spinner is not None and hasattr(search_spinner, "set_visible"):
+            search_spinner.set_visible(shown)
+        header_spinner = getattr(self, "discover_spinner", None)
+        if header_spinner is not None and hasattr(header_spinner, "set_visible"):
+            header_spinner.set_visible(not shown)
         revealer = getattr(self, "advanced_search_revealer", None)
         box = getattr(self, "advanced_search_box", None)
         if not isinstance(revealer, Gtk.Revealer):
@@ -173,10 +181,6 @@ class SearchMixin:
         way in both (clamped to a comfortable width)."""
         self._discover_search_standalone = bool(standalone)
         self._sync_header_filters()
-        # The toolbar spinner is hidden with the toolbar; show the row's own.
-        search_spinner = getattr(self, "search_spinner", None)
-        if search_spinner is not None:
-            search_spinner.set_visible(bool(standalone))
 
     def _sync_header_filters(self):
         """The header bar's Discover dropdowns show while the filters are on:
