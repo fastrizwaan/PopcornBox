@@ -1226,7 +1226,10 @@ class MovieWidget(Gtk.Box):
         self.fav_btn = None
         self.seen_btn = None
         self._hover_motion = None
-        self._show_bookmark = not on_remove_clicked
+        # A person card (from search) opens their page: nothing to mark
+        # watched, favourite or play.
+        self._is_person_card = isinstance(movie_data, dict) and movie_data.get("type") == "person"
+        self._show_bookmark = not on_remove_clicked and not self._is_person_card
         # Catalog cards set this so marking one watched removes it from view.
         self._hide_when_watched = False
 
@@ -1764,7 +1767,7 @@ class MovieWidget(Gtk.Box):
         landscape = getattr(self, "_landscape", False)
         end = Gtk.Align.END if landscape else Gtk.Align.START
         self.hover_play_btn = None
-        if app_prefs.get("poster_hover_play") or self._plays_directly():
+        if (app_prefs.get("poster_hover_play") or self._plays_directly()) and not getattr(self, "_is_person_card", False):
             play_btn = self._new_hover_play_button(end)
             play_btn.set_margin_bottom(6)
             hover.append(play_btn)

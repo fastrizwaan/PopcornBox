@@ -1199,6 +1199,11 @@ class DiscoverFiltersMixin:
             return True
         if not isinstance(item, dict):
             return False
+        # Found by id, or as the work of the person searched for: the query
+        # need not appear in the title.
+        hit_ids = getattr(self, "_unique_search_hit_ids", None)
+        if hit_ids and item.get("id") in hit_ids:
+            return True
 
         if self._is_discover_search_title_only():
             parts = []
