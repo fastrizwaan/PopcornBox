@@ -55,6 +55,63 @@ class _TempDbCase(unittest.TestCase):
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
 
+class TestSearchPeopleToggle(_TempDbCase):
+    def _host(self):
+        from gi.repository import Gtk
+        from src.window_discover_filters import DiscoverFiltersMixin
+        from src.window_unique import UniqueViewMixin
+
+        class Host(DiscoverFiltersMixin, UniqueViewMixin):
+            pass
+
+        host = Host()
+        host.unique_request_id = 1
+        host.unique_flowbox = Gtk.FlowBox()
+        host._update_flowbox_empty_state = MagicMock()
+        box = Gtk.Box()
+        holder = Gtk.Overlay()
+        host.discover_search_entry = Gtk.SearchEntry()
+        holder.set_child(host.discover_search_entry)
+        box.append(holder)
+        host._add_search_people_toggle()
+        self.assertIs(holder.get_next_sibling(), host.search_people_btn)
+        return host
+
+    def test_people_search_can_be_turned_off(self):
+        from src.movie_widget import MovieWidget
+        host = self._host()
+        self.assertTrue(app_prefs.get("search_people"))
+        self.assertTrue(host.search_people_btn.get_active())
+        person = MovieWidget({"id": "person:1", "person_id": 1, "type": "person",
+                              "name": "Keanu Reeves", "title": "Keanu Reeves"}, MagicMock())
+        person._is_person_search_card = True
+        title = MovieWidget({"id": "tt1", "type": "movie", "title": "John Wick"}, MagicMock())
+        host.unique_flowbox.append(person)
+        host.unique_flowbox.append(title)
+
+        with patch("src.window_unique._extract_active_discover_query", return_value="keanu"), \
+                patch("src.window_discover_filters._extract_active_discover_query", return_value="keanu"), \
+                patch("threading.Thread") as thread:
+            host.search_people_btn.set_active(False)
+            self.assertFalse(app_prefs.get("search_people"))
+            cards = []
+            child = host.unique_flowbox.get_first_child()
+            while child is not None:
+                cards.append(child.get_child())
+                child = child.get_next_sibling()
+            self.assertEqual(cards, [title])
+            # Off: a search starts no person lookup, and late answers are dropped.
+            host._start_person_card_search("keanu")
+            thread.assert_not_called()
+            self.assertFalse(host._add_person_search_cards(
+                [{"id": "person:2", "type": "person", "title": "Keanu"}], 1, "keanu"))
+            self.assertIs(host.unique_flowbox.get_first_child().get_child(), title)
+            # On again: the current search looks the people up.
+            host.search_people_btn.set_active(True)
+            self.assertTrue(app_prefs.get("search_people"))
+            thread.assert_called_once()
+
+
 class TestRegistry(_TempDbCase):
     def test_defaults_match_historic_constants(self):
         self.assertEqual(app_prefs.quality_order(), ["1080p", "720p", "More", "4K"])
@@ -486,6 +543,13 @@ class TestAppearancePreferences(_TempDbCase):
                 "year": "2026", "rating": 6.8}
         cb = MagicMock()
         card = MovieWidget(item, cb)
+        # The hover layer is built on first hover; until then title and meta
+        # are off the card instead of showing under it.
+        self.assertIsNone(getattr(card, "_hover_layer", None))
+        self.assertIsNone(card.title_label.get_parent())
+        self.assertIsNone(card.meta_box.get_parent())
+        self.assertIsNone(card.fav_btn)
+        card._ensure_hover_layer()
         # Title and meta live in the hover layer over the poster, hidden until hover.
         self.assertIs(card.title_label.get_parent(), card._hover_layer)
         self.assertIs(card.meta_box.get_parent(), card._hover_layer)
@@ -513,6 +577,7 @@ class TestAppearancePreferences(_TempDbCase):
         app_prefs.set("poster_hover_play", True)
         app_prefs.set("poster_card_tooltips", True)
         card = MovieWidget(dict(item), lambda *_a, **_k: None)
+        card._ensure_hover_layer()
         self.assertIsNotNone(card.hover_play_btn)
         self.assertIn("Guarding Stars", card.get_tooltip_text())
 
@@ -524,6 +589,7 @@ class TestAppearancePreferences(_TempDbCase):
         card = MovieWidget({"id": "tt1234567", "title": "Steps", "type": "movie",
                             "background": "https://x/b.jpg"}, lambda *_a, **_k: None)
         self.assertIsNotNone(card._landscape_logo)
+        card._ensure_hover_layer()
         # The artwork names the title; the text title stays hidden on hover.
         self.assertFalse(card.title_label.get_visible())
         self.assertEqual(title_logos.direct_logo_urls({"id": "tt1234567", "logo": "//l/x.png"}),
@@ -628,6 +694,7 @@ class TestAppearancePreferences(_TempDbCase):
         self.assertTrue(card.title_label.get_wrap())
         self.assertEqual(card.title_label.get_xalign(), 0.5)
         # Year and rating moved to the hover overlay, as with hidden labels.
+        card._ensure_hover_layer()
         self.assertIs(card.meta_box.get_parent(), card._hover_layer)
         self.assertFalse(card._hover_layer.get_visible())
         self.assertEqual(card.rating_label.get_label(), "★ 7.1")
@@ -895,7 +962,7 @@ class TestAppearancePreferences(_TempDbCase):
 
         self.assertTrue(movie_card._landscape)
         self.assertTrue(movie_card.has_css_class("landscape"))
-        self.assertTrue(hasattr(movie_card, "_hover_layer"))
+        self.assertIsNotNone(movie_card._ensure_hover_layer())
         self.assertIsNotNone(movie_card.hover_play_btn)
         self.assertIn("Sample Film", movie_card.get_tooltip_text())
         self.assertIs(movie_card.title_label.get_parent(), movie_card._hover_layer)
