@@ -101,6 +101,10 @@ class TestPlayerNavigation(unittest.TestCase):
         mock_page.movie_stub = movie_data
         mock_page._destroyed = False
         mock_page._auto_play_on_streams_loaded = False
+        # No episode streams panel is open, so Back leaves the page.
+        mock_page.close_streams_panel_if_open.return_value = False
+        # Details was opened to browse, not only to play (return_to_list).
+        mock_page._return_past_details = False
         self.win.details_box.append(mock_page)
         self.win.main_stack.set_visible_child_name("details")
 
