@@ -1225,23 +1225,43 @@ class DiscoverFiltersMixin:
         from . import api, tmdb_helper
         all_addons = api.database.get_addons()
         items = []
+        # PopcornBox Catalog (TMDb) leads the list and is the default selection,
+        # unless the user turned it off: then the first enabled addon catalog
+        # (Cinemeta or whatever is installed) becomes the default instead of
+        # Discover still browsing TMDb behind the user's back.
+        popcorn_addon = next(
+            (a for a in all_addons
+             if a.get("id") == tmdb_helper.TMDB_BUILTIN_ADDON_ID
+             or a.get("manifest_url") == tmdb_helper.TMDB_BUILTIN_MANIFEST_URL),
+            None,
+        )
+        popcorn_disabled = bool(popcorn_addon) and not tmdb_helper.builtin_catalogs_enabled(
+            [popcorn_addon], tmdb_helper.TMDB_BUILTIN_ADDON_ID, tmdb_helper.TMDB_BUILTIN_MANIFEST_URL)
+        hindi_item = None
         if chosen_type in ("all", "movie_series", "movie", "series"):
-            items.append({
-                "display_name": "Catalog",
-                "addon": None,
-                "manifest_url": tmdb_helper.TMDB_BUILTIN_MANIFEST_URL,
-                "addon_name": "Catalog",
-                "_source": "tmdb_catalog"
-            })
+            if not popcorn_disabled:
+                items.append({
+                    "display_name": "Catalog",
+                    "addon": None,
+                    "manifest_url": tmdb_helper.TMDB_BUILTIN_MANIFEST_URL,
+                    "addon_name": "Catalog",
+                    "_source": "tmdb_catalog"
+                })
             if tmdb_helper.builtin_catalogs_enabled(
                     all_addons, tmdb_helper.TMDB_HINDI_ADDON_ID, tmdb_helper.TMDB_HINDI_MANIFEST_URL):
-                items.append({
+                hindi_item = {
                     "display_name": tmdb_helper.TMDB_HINDI_ADDON_NAME,
                     "addon": None,
                     "manifest_url": tmdb_helper.TMDB_HINDI_MANIFEST_URL,
                     "addon_name": tmdb_helper.TMDB_HINDI_ADDON_NAME,
                     "_source": "tmdb_catalog"
-                })
+                }
+                # Next to Catalog normally; behind the addons when Catalog is
+                # off, so a general addon catalog is the default rather than
+                # the Hindi-only one.
+                if not popcorn_disabled:
+                    items.append(hindi_item)
+                    hindi_item = None
 
         seen_urls = set()
         for addon in all_addons:
@@ -1277,6 +1297,9 @@ class DiscoverFiltersMixin:
                     "manifest_url": m_url,
                     "addon_name": name
                 })
+
+        if hindi_item:
+            items.append(hindi_item)
 
         # Nuvio plugins that genuinely implement catalogs.
         from . import plugins

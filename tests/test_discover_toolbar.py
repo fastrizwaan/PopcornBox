@@ -1467,6 +1467,28 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertEqual(rows[0]["catalog_id"], "top")
         self.assertEqual(rows[0]["addon_name"], "Cinemeta")
 
+    def test_catalog_dropdown_defaults_to_enabled_addon_when_popcornbox_catalog_disabled(self):
+        """With PopcornBox Catalog (TMDb) off, Discover defaults to an enabled addon catalog."""
+        from src import tmdb_helper
+        popcorn = {"id": tmdb_helper.TMDB_BUILTIN_ADDON_ID, "manifest_url": tmdb_helper.TMDB_BUILTIN_MANIFEST_URL,
+                   "name": "PopcornBox Catalog", "enabled": False}
+        cinemeta = {"id": "cinemeta", "manifest_url": "https://v3-cinemeta.strem.io/manifest.json",
+                    "name": "Cinemeta", "enabled": True,
+                    "catalogs": [{"id": "top", "name": "Popular", "type": "movie"}]}
+        self.win._init_discover_toolbar()
+        with patch("src.database.get_addons", return_value=[popcorn, cinemeta]), \
+             patch("src.api.get_addon_catalogs", return_value=cinemeta["catalogs"]), \
+             patch("src.api.is_catalog_browsable", return_value=True):
+            self.win._populate_discover_catalog_dropdown("all")
+            urls = [it["manifest_url"] for it in self.win._discover_catalog_items]
+            self.assertNotIn(tmdb_helper.TMDB_BUILTIN_MANIFEST_URL, urls)
+            self.assertEqual(self.win.catalog_dropdown.get_selected(), 0)
+            self.assertEqual(self.win._get_current_discover_filter_dict()["addon_url"], cinemeta["manifest_url"])
+
+            popcorn["enabled"] = True
+            self.win._populate_discover_catalog_dropdown("all")
+            self.assertEqual(self.win._discover_catalog_items[0]["manifest_url"], tmdb_helper.TMDB_BUILTIN_MANIFEST_URL)
+
     def test_get_discover_catalog_list_evicts_cache_when_addon_offline(self):
         """When an addon goes offline for the session, cached catalog lists containing it are invalidated."""
         self.win._discover_catalog_list_cache = {}
