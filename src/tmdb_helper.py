@@ -801,6 +801,53 @@ def tmdb_kind(media_type):
     return "tv" if str(media_type or "").lower() in ("series", "anime", "tv", "tvshow") else "movie"
 
 
+# TMDb returns only videos in the request's language (English) unless asked
+# for more, so Indian, East Asian and European titles, whose trailers are
+# tagged with their own language, came back with none.
+TMDB_VIDEO_LANGUAGES = (
+    "en,null,hi,ta,te,ml,kn,bn,mr,pa,gu,ur,ja,ko,zh,"
+    "es,fr,de,it,pt,ru,tr,th,id,ar,fa,pl,nl,sv"
+)
+TMDB_VIDEO_LANGUAGE_PARAM = f"&include_video_language={TMDB_VIDEO_LANGUAGES}"
+
+
+def pick_tmdb_trailer_key(videos, original_language=None):
+    """YouTube key of the best TMDb trailer: a Trailer before a Teaser, and
+    within each English first, then the title's own language, then any."""
+    orig = str(original_language or "").strip().lower()
+
+    def rank(v):
+        lang = str(v.get("iso_639_1") or "").lower()
+        lang_rank = 0 if lang == "en" else (1 if orig and lang == orig else 2)
+        return (0 if v.get("type") == "Trailer" else 1, lang_rank, 0 if v.get("official") else 1)
+
+    candidates = [
+        v for v in (videos or [])
+        if isinstance(v, dict) and v.get("site") == "YouTube"
+        and v.get("type") in ("Trailer", "Teaser") and v.get("key")
+    ]
+    if not candidates:
+        return None
+    return min(candidates, key=rank)["key"]
+
+
+def fetch_tmdb_trailer_key(tmdb_id, media_type="movie"):
+    """YouTube key of a title's trailer from TMDb's videos endpoint, or None."""
+    api_key = get_tmdb_api_key()
+    if not tmdb_id or not api_key:
+        return None
+    kind = tmdb_kind(media_type)
+    try:
+        url = (f"https://api.themoviedb.org/3/{kind}/{tmdb_id}/videos"
+               f"?api_key={api_key}{TMDB_VIDEO_LANGUAGE_PARAM}")
+        data = _get_cached_request(url, max_age_hours=24, timeout=5.0)
+    except Exception:
+        return None
+    if not isinstance(data, dict):
+        return None
+    return pick_tmdb_trailer_key(data.get("results") or [])
+
+
 def find_tmdb_by_imdb(imdb_id, media_type="movie", max_age_hours=168):
     """(tmdb id, 'movie'|'tv') for an IMDb id via TMDB /find, else (None, None).
 
@@ -3322,7 +3369,7 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
     data = None
     if api_key:
         try:
-            url = f"https://api.themoviedb.org/3/{c_type}/{tmdb_id}?api_key={api_key}&append_to_response=external_ids,credits,videos,content_ratings,release_dates"
+            url = f"https://api.themoviedb.org/3/{c_type}/{tmdb_id}?api_key={api_key}&append_to_response=external_ids,credits,videos,content_ratings,release_dates{TMDB_VIDEO_LANGUAGE_PARAM}"
             data = _get_cached_request(url, max_age_hours=METADATA_CACHE_HOURS)
         except Exception:
             pass
@@ -3336,7 +3383,7 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
     if (not data or (expected_year and tmdb_data_year(data) and tmdb_data_year(data) != expected_year)) and clean_tt and api_key:
         try:
             alt_c_type = "tv" if c_type == "movie" else "movie"
-            alt_url = f"https://api.themoviedb.org/3/{alt_c_type}/{tmdb_id}?api_key={api_key}&append_to_response=external_ids,credits,videos,content_ratings,release_dates"
+            alt_url = f"https://api.themoviedb.org/3/{alt_c_type}/{tmdb_id}?api_key={api_key}&append_to_response=external_ids,credits,videos,content_ratings,release_dates{TMDB_VIDEO_LANGUAGE_PARAM}"
             alt_data = _get_cached_request(alt_url, max_age_hours=METADATA_CACHE_HOURS)
             if alt_data and (not expected_year or not tmdb_data_year(alt_data) or tmdb_data_year(alt_data) == expected_year):
                 data = alt_data
@@ -3353,7 +3400,7 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
         if alternate_id and str(alternate_id) != str(tmdb_id):
             tmdb_id = str(alternate_id)
             try:
-                url = f"https://api.themoviedb.org/3/{c_type}/{tmdb_id}?api_key={api_key}&append_to_response=external_ids,credits,videos,content_ratings,release_dates"
+                url = f"https://api.themoviedb.org/3/{c_type}/{tmdb_id}?api_key={api_key}&append_to_response=external_ids,credits,videos,content_ratings,release_dates{TMDB_VIDEO_LANGUAGE_PARAM}"
                 alternate_data = _get_cached_request(url, max_age_hours=METADATA_CACHE_HOURS)
                 if alternate_data and (not tmdb_data_year(alternate_data) or tmdb_data_year(alternate_data) == expected_year):
                     data = alternate_data
@@ -3447,13 +3494,11 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
             break
 
     # Trailer
-    trailer_url = None
-    videos_res = data.get("videos", {}).get("results", [])
-    for v in videos_res:
-        if v.get("site") == "YouTube" and v.get("type") in ("Trailer", "Teaser") and v.get("key"):
-            trailer_url = f"https://www.youtube.com/watch?v={v['key']}"
-            if v.get("type") == "Trailer":
-                break
+    trailer_key = pick_tmdb_trailer_key(
+        (data.get("videos") or {}).get("results") or [],
+        tmdb_original_language(data),
+    )
+    trailer_url = f"https://www.youtube.com/watch?v={trailer_key}" if trailer_key else None
 
     # Videos / Episodes for Series
     episodes = []
