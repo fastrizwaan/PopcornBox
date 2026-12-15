@@ -1623,6 +1623,7 @@ class MovieWidget(Gtk.Box):
             except Exception:
                 pass
             self._hover_motion = None
+        self._hover_spec = None
         play_layer = getattr(self, "_live_play_layer", None)
         if play_layer is not None:
             if play_layer.get_parent() is self.overlay:
@@ -1671,7 +1672,7 @@ class MovieWidget(Gtk.Box):
             self.title_label.add_css_class("pt-card-title-2line")
 
         if not show_labels or title_only:
-            self._build_hover_overlay(
+            self._defer_hover_overlay(
                 show_bookmark=getattr(self, "_show_bookmark", self.remove_btn_ref is None),
                 include_title=not show_labels,
             )
@@ -1770,6 +1771,33 @@ class MovieWidget(Gtk.Box):
         self._landscape_logo = _add_title_logo_overlay(
             self, self.overlay, self.movie_data, card_w, poster_h, show_text=not show_labels)
 
+    def _defer_hover_overlay(self, show_bookmark=True, include_title=True):
+        """Set the card up for its hover layer, built the first time the
+        pointer enters: Home and search make hundreds of cards, most never
+        hovered, and the layer's widgets were a large share of each card's
+        cost on the UI thread. Until then the widgets it will hold stay off
+        the card, as they would sit hidden inside the layer."""
+        self._hover_spec = (show_bookmark, include_title)
+        for widget in ((self.title_label, self.meta_box) if include_title else (self.meta_box,)):
+            if widget.get_parent() is not None:
+                widget.get_parent().remove(widget)
+        motion = Gtk.EventControllerMotion()
+        motion.connect("enter", lambda *_a: self._set_hover_layer(True))
+        motion.connect("leave", lambda *_a: self._set_hover_layer(False))
+        self.add_controller(motion)
+        self._hover_motion = motion
+
+    def _ensure_hover_layer(self):
+        """The hover layer, built now if it was deferred; None for a card
+        without one."""
+        layer = getattr(self, "_hover_layer", None)
+        spec = getattr(self, "_hover_spec", None)
+        if layer is None and spec:
+            self._hover_spec = None
+            self._build_hover_overlay(*spec)
+            layer = self._hover_layer
+        return layer
+
     def _build_hover_overlay(self, show_bookmark=True, include_title=True):
         """Hover layer for cards with hidden labels: a dark gradient with a
         play button, the title and a year + accent-coloured rating line, and
@@ -1838,13 +1866,11 @@ class MovieWidget(Gtk.Box):
         self.overlay.add_overlay(hover)
         self._hover_layer = hover
 
-        motion = Gtk.EventControllerMotion()
-        motion.connect("enter", lambda *_a: self._set_hover_layer(True))
-        motion.connect("leave", lambda *_a: self._set_hover_layer(False))
-        self.add_controller(motion)
-        self._hover_motion = motion
-
     def _set_hover_layer(self, shown):
+        if not shown and getattr(self, "_hover_layer", None) is None:
+            return
+        if self._ensure_hover_layer() is None:
+            return
         if shown and getattr(self, "fav_btn", None) is not None:
             self._sync_fav_btn()
         if shown and getattr(self, "seen_btn", None) is not None:
