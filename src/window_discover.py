@@ -419,7 +419,7 @@ class DiscoverFeedMixin:
             and popcorn_addon.get("enabled", True)
             and popcorn_addon.get("catalogs_enabled", True)
         )
-        popcorn_turned_off = bool(popcorn_addon) and not popcorn_enabled
+        popcorn_turned_off = tmdb_helper.builtin_catalog_turned_off(addons)
         is_builtin_tmdb_selection = filter_addon_url == tmdb_helper.TMDB_BUILTIN_MANIFEST_URL
         # TMDb filters by genre and year itself, so its rows stay for those.
         # Without them a genre showed only addon catalogs that list it plus

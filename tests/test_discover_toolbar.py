@@ -220,7 +220,7 @@ class TestDiscoverToolbar(unittest.TestCase):
         # Catalog dropdown
         c_model = self.win.catalog_dropdown.get_model()
         self.assertGreater(c_model.get_n_items(), 0)
-        self.assertEqual(c_model.get_string(0), "Catalog")
+        self.assertEqual(c_model.get_string(0), "TMDb")
         self.assertEqual(self.win.catalog_dropdown.get_selected(), 0)
 
         # Section dropdown
@@ -1501,9 +1501,15 @@ class TestDiscoverToolbar(unittest.TestCase):
                 self.win, filter_media_type="all", filter_addon_url=addon_url)
             self.assertEqual({r.get("addon_name") for r in rows}, {"Cinemeta", "Other Addon"})
 
+            self.assertTrue(tmdb_helper.builtin_catalog_turned_off([popcorn, cinemeta]))
+
             popcorn["enabled"] = True
             self.win._populate_discover_catalog_dropdown("all")
             self.assertEqual(self.win._discover_catalog_items[0]["manifest_url"], tmdb_helper.TMDB_BUILTIN_MANIFEST_URL)
+            self.assertEqual(self.win._discover_catalog_items[0]["display_name"], "TMDb")
+            self.assertFalse(tmdb_helper.builtin_catalog_turned_off([popcorn, cinemeta]))
+            # Not installed at all is not "turned off": TMDb stays the default.
+            self.assertFalse(tmdb_helper.builtin_catalog_turned_off([cinemeta]))
 
     def test_all_catalogs_includes_custom_plugins_only_when_opted_in(self):
         """The custom-plugin preference adds plugin rows after addon rows, never on Home."""
