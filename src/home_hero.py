@@ -519,7 +519,9 @@ class HomeHero(Gtk.Overlay):
         self._facts_widgets.setdefault(id(item), []).append(facts)
         info.append(facts)
 
-        overview = (item.get("description") or item.get("overview") or "").strip()
+        # One paragraph: the 3-line limit counts each paragraph on its own, so
+        # a multi-paragraph overview grew the banner and pushed the title out.
+        overview = " ".join((item.get("description") or item.get("overview") or "").split())
         if overview:
             desc = Gtk.Label(label=overview, xalign=0)
             desc.add_css_class("home-hero-overview")
