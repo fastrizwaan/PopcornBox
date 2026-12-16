@@ -26,7 +26,7 @@ import socket
 import re
 from .content_filters import ADULT_KEYWORD_REGEX
 from .stream_matching import MATCH_MISMATCH, MATCH_UNKNOWN, TITLE_VERDICT_KEY, _STREAM_ADULT_MARKERS_RE, _extract_quality, drop_same_file_siblings, match_stream_to_episode, match_stream_to_movie, movie_stream_verdict, stream_full_title_match, stream_has_adult_markers, stream_trust_key
-from .stream_types import is_direct_stream, is_torrent_stream, is_youtube_full_video, is_youtube_stream, mark_addon_as_torrent
+from .stream_types import is_direct_stream, is_torrent_stream, is_web_page_url, is_youtube_full_video, is_youtube_stream, mark_addon_as_torrent
 
 
 DEFAULT_TRACKERS = [
@@ -388,7 +388,10 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
         
         # Filter out non-media external HTML pages, embeds, and preview/teaser sample clips
         stream_url_lower = stream_url.lower()
-        is_embed_or_html = any(d in stream_url_lower for d in ["vidfast.pro", "vidfast.vc", "vidsrc.", "/embed/"])
+        is_embed_or_html = (
+            any(d in stream_url_lower for d in ["vidfast.pro", "vidfast.vc", "vidsrc.", "/embed/"])
+            or is_web_page_url(stream_url)
+        )
         is_preview_clip = (
             "index_preview" in stream_url_lower
             or "_preview_" in stream_url_lower

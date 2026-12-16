@@ -50,8 +50,11 @@ from .details_streams import DetailsStreamsMixin
 
 # Longest the first stream search waits for the page's details, artwork and
 # cast, on top of the delay it then lets the finished page settle for
-# (Preferences → Streams → Stream Search Delay).
-STREAM_GATE_TIMEOUT_MS = 8000
+# (Preferences → Streams → Stream Search Delay). It was 8 s when a search
+# asked every provider at once; a tiered search (stream_tiers) starts with a
+# few, and on a profile with nothing cached the artwork alone held the
+# search back the whole 9 s.
+STREAM_GATE_TIMEOUT_MS = 2000
 
 
 def _stream_gate_settle_ms():
@@ -2224,7 +2227,14 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
     def _on_stream_gate_timeout(self):
         self._stream_gate_timer = 0
-        self._open_stream_gate("timeout")
+        waiting = [name for name, pending in (
+            ("details", not getattr(self, "_stream_gate_details_ready", True)),
+            ("cast", not getattr(self, "_stream_gate_credits_ready", True)),
+            ("backdrop", bool(getattr(self, "_wanted_backdrop_url", None))
+             and self.backdrop_pic.get_paintable() is None),
+            ("poster", self.poster.get_paintable() is None and bool(getattr(self, "_loaded_poster_url", None))),
+        ) if pending]
+        self._open_stream_gate("timeout, still loading: " + (", ".join(waiting) or "nothing"))
         return False
 
     def _open_stream_gate(self, reason=""):

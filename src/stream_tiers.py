@@ -226,13 +226,22 @@ def build_plan(providers, size, pinned=(), title_key=None):
     return plan
 
 
+def has_media(streams):
+    """True when a stream is media, not a web page (see is_web_page_url)."""
+    from .stream_types import is_web_page_url
+    return any(isinstance(s, dict) and not is_web_page_url(s.get("url")) for s in streams or [])
+
+
 def is_satisfying(streams, title_language=""):
     """True when a stream is in the first-choice resolution and (if audio
     languages are set) the first-choice audio: no further tier is needed."""
     from .window_common import is_first_choice_quality
     from .media_languages import preferred_audio_rank_sets, stream_language_score
+    from .stream_types import is_web_page_url
     rank_sets = preferred_audio_rank_sets()
     for stream in streams or []:
+        if not isinstance(stream, dict) or is_web_page_url(stream.get("url")):
+            continue  # a page, not media (it is dropped from the list too)
         if not is_first_choice_quality(stream):
             continue
         if not rank_sets or stream_language_score(stream, rank_sets, title_language) >= 100:
