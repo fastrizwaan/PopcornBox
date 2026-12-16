@@ -186,6 +186,10 @@ _VARIANT_PROBE_BYTES = 256 * 1024
 _VARIANT_PROBE_TIMEOUT = 5.0
 # Answers meaning the request will never be served (not a passing error).
 _REFUSED_CODES = (401, 403, 410)
+# The segment is gone from the CDN (SiteAu's "Hexon Nitro" 1080p: TikTok
+# image CDN answers 404 for its first segment). Only counted for the first
+# segment of the variant MPV plays, asked again without a range.
+_MISSING_CODES = (404,)
 _VARIANT_PROBE_MAX = 6
 
 
@@ -514,6 +518,50 @@ def _trim_master_for_fast_open(master_text: str) -> str | None:
     return "\n".join(line for i, line in enumerate(lines) if i not in drop)
 
 
+def _raise_if_mostly_unplayable(seg_urls, headers, label, timeout: float = 5.0):
+    """Raise PlaceholderSegmentsError when most sampled segments are stand-ins.
+
+    Some hosts that disguise segments as pictures (SiteAy's Nova, SiteAu's
+    Hexon Nitro) answer for most of a film with a tiny picture (a 1x1 PNG, a
+    72-byte WebP) or nothing at all (404). mpv skips each, so playback raced
+    ahead, reached the end and showed the timeline at 100% (a forward seek did
+    it at once), or never started. Failing here lets the player move on to
+    the next stream. The first segment is not sampled (its caller probes it).
+    """
+    count = len(seg_urls)
+    if count < 2:
+        return
+    picks = sorted({1 + (count - 1) * k // _PLACEHOLDER_SAMPLES for k in range(_PLACEHOLDER_SAMPLES)})
+    results = {}
+
+    def _probe(idx):
+        try:
+            req = _remote_request(seg_urls[idx], headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = resp.read(_PLACEHOLDER_MAX_BYTES + 1)
+            results[idx] = _is_placeholder_body(data)
+        except urllib.error.HTTPError as e:
+            if e.code in _MISSING_CODES:
+                results[idx] = True
+            else:
+                logger.debug(f"[HLSProxy] Placeholder probe of segment {idx} skipped ({e})")
+        except Exception as e:
+            logger.debug(f"[HLSProxy] Placeholder probe of segment {idx} skipped ({e})")
+
+    threads = [threading.Thread(target=_probe, args=(i,), daemon=True) for i in picks]
+    for t in threads:
+        t.start()
+    deadline = time.monotonic() + timeout + 1.0
+    for t in threads:
+        t.join(max(0.0, deadline - time.monotonic()))
+    answered = dict(results)
+    bad = sorted(i for i, is_stand_in in answered.items() if is_stand_in)
+    if answered and len(bad) > len(answered) * _PLACEHOLDER_MAX_SHARE:
+        logger.warning(f"[HLSProxy] {len(bad)} of {len(answered)} sampled segments are placeholder "
+                       f"pictures or missing (segments {bad}): {str(label)[:80]}")
+        raise PlaceholderSegmentsError("segments are placeholder pictures")
+
+
 class HlsSession:
     """Represents a parsed HLS VOD playlist session."""
 
@@ -782,58 +830,38 @@ class HlsSession:
             logger.debug(f"[HLSProxy] Segment header probe skipped ({e})")
 
     def check_segments_not_placeholders(self, timeout: float = 5.0):
-        """Raise PlaceholderSegmentsError when most sampled segments are stand-ins.
-
-        Some hosts that disguise segments as pictures (SiteAy's Nova) answer
-        for most of a film with a 72-byte WebP instead, asked once or many
-        times. mpv skips each, so playback raced ahead, reached the end and
-        showed the timeline at 100% (a forward seek did it at once). Failing
-        here lets the player move on to the next stream.
-        """
-        count = len(self.segments)
-        if count < 2:
-            return
-        picks = sorted({1 + (count - 1) * k // _PLACEHOLDER_SAMPLES for k in range(_PLACEHOLDER_SAMPLES)})
-        headers = _build_request_headers(self.headers)
-        results = {}
-
-        def _probe(idx):
-            try:
-                req = _remote_request(self.segments[idx][2], headers=headers)
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
-                    data = resp.read(_PLACEHOLDER_MAX_BYTES + 1)
-                results[idx] = _is_placeholder_body(data)
-            except Exception as e:
-                logger.debug(f"[HLSProxy] Placeholder probe of segment {idx} skipped ({e})")
-
-        threads = [threading.Thread(target=_probe, args=(i,), daemon=True) for i in picks]
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join(timeout + 1.0)
-        answered = dict(results)
-        bad = sorted(i for i, is_stand_in in answered.items() if is_stand_in)
-        if answered and len(bad) > len(answered) * _PLACEHOLDER_MAX_SHARE:
-            logger.warning(f"[HLSProxy] {len(bad)} of {len(answered)} sampled segments are placeholder "
-                           f"pictures (segments {bad}): {self.url[:80]}")
-            raise PlaceholderSegmentsError("segments are placeholder pictures")
+        """Raise PlaceholderSegmentsError when most sampled segments are
+        stand-in pictures or missing (see _raise_if_mostly_unplayable)."""
+        _raise_if_mostly_unplayable([seg[2] for seg in self.segments],
+                                    _build_request_headers(self.headers), self.url, timeout)
 
     def _master_segments_disguised(self, master_text: str, base_url: str, req_headers: dict) -> bool:
-        """True when the first variant's segments hide MPEG-TS behind a fake image header."""
+        """True when the played variant's segments hide MPEG-TS behind a fake
+        image header.
+
+        The variant probed is the one MPV plays (the highest BANDWIDTH). Raises
+        when that variant cannot play, so the prepare callback marks the stream
+        blocked and the player fails over at once instead of letting MPV wait
+        out the loading timeout: its segments are refused (401/403/410), its
+        first segment is gone (404), or most of them are stand-in pictures."""
         variants = _parse_master_variants(master_text)
         if not variants:
             return False
+        played = max(variants, key=lambda v: (v["bandwidth"], v["height"], -v["inf_index"]))
+        probing_segment = False
         try:
-            variant_url = _resolve_relative_url(base_url, variants[0]["uri"])
+            variant_url = _resolve_relative_url(base_url, played["uri"])
             req = _remote_request(variant_url, headers=req_headers)
             with urllib.request.urlopen(req, timeout=_VARIANT_PROBE_TIMEOUT) as resp:
                 playlist = _read_playlist_text(resp)
             if "#EXT-X-MAP" in playlist:
                 return False
-            first_seg = next((l.strip() for l in playlist.splitlines() if l.strip() and not l.startswith("#")), "")
-            if not first_seg:
+            seg_urls = [_resolve_relative_url(variant_url, l.strip())
+                        for l in playlist.splitlines() if l.strip() and not l.startswith("#")]
+            if not seg_urls:
                 return False
-            seg_url = _resolve_relative_url(variant_url, first_seg)
+            seg_url = seg_urls[0]
+            probing_segment = True
             probe_headers = dict(req_headers)
             probe_headers["Range"] = "bytes=0-1023"
             try:
@@ -841,19 +869,29 @@ class HlsSession:
                 with urllib.request.urlopen(req, timeout=_VARIANT_PROBE_TIMEOUT) as resp:
                     sample = resp.read(1024)
             except urllib.error.HTTPError as e:
-                if e.code not in _REFUSED_CODES:
+                if e.code not in _REFUSED_CODES + _MISSING_CODES:
                     raise
                 # Asked again without the range, in case only that was refused.
                 with urllib.request.urlopen(_remote_request(seg_url, headers=req_headers),
                                             timeout=_VARIANT_PROBE_TIMEOUT) as resp:
                     sample = resp.read(1024)
-            return _find_mpegts_sync_offset(sample) > 0
+            probing_segment = False
+            disguised = _find_mpegts_sync_offset(sample) > 0
+            if disguised:
+                # Picture-disguising hosts are the ones that serve stand-ins.
+                _raise_if_mostly_unplayable(seg_urls, req_headers, base_url, _VARIANT_PROBE_TIMEOUT)
+            return disguised
+        except PlaceholderSegmentsError:
+            raise
         except urllib.error.HTTPError as e:
             if e.code in _REFUSED_CODES:
                 # The CDN refuses the segments (e.g. tokens bound to the network
                 # that resolved the link). MPV would skip every one of them and
                 # sit on the loading screen until the timeout: fail now instead.
                 logger.warning(f"[HLSProxy] Master's segments refused (HTTP {e.code}): {base_url[:80]}")
+                raise
+            if e.code in _MISSING_CODES and probing_segment:
+                logger.warning(f"[HLSProxy] First segment of the played variant is gone (HTTP {e.code}): {base_url[:80]}")
                 raise
             logger.debug(f"[HLSProxy] Disguised-segment probe of master skipped ({e})")
             return False
