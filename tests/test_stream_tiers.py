@@ -39,24 +39,39 @@ class TestBuildPlan(_StatsDir):
         providers = [("T1", "title"), ("C1", "catalog"), ("A", "id"), ("B", "id"),
                      ("C", "id"), ("D", "id"), ("C2", "catalog")]
         plan = stream_tiers.build_plan(providers, 3)
-        self.assertEqual(plan, [["A", "B", "C"], ["D"], ["C1", "C2"], ["T1"]])
+        # Four ID providers make two groups of two, dealt in turn.
+        self.assertEqual(plan, [["A", "C"], ["B", "D"], ["C1", "C2"], ["T1"]])
 
-    def test_user_priority_then_record(self):
-        stream_tiers.record_search({"Slow": (0, 20.0, True), "Fast": (12, 1.0, False)})
-        self.priority.return_value = ["Mine"]
+    def test_groups_are_dealt_so_each_has_a_good_provider(self):
+        stream_tiers.record_search({
+            "Best": (9, 1.0, False), "Good": (9, 2.0, False),
+            "Weak": (0, 9.0, False), "Worst": (0, 20.0, True),
+        })
         plan = stream_tiers.build_plan(
-            [("Slow", "id"), ("New", "id"), ("Fast", "id"), ("Mine", "id")], 2)
-        self.assertEqual(plan, [["Mine", "Fast"], ["New", "Slow"]])
+            [("Worst", "id"), ("Weak", "id"), ("Good", "id"), ("Best", "id")], 2, title_key="t1")
+        self.assertEqual(plan, [["Best", "Weak"], ["Good", "Worst"]])
 
-    def test_played_provider_ranks_up(self):
-        stream_tiers.record_search({"A": (5, 2.0, False), "B": (5, 2.0, False)})
-        stream_tiers.record_played(["B"])
-        self.assertEqual(stream_tiers.build_plan([("A", "id"), ("B", "id")], 1), [["B"], ["A"]])
+    def test_titles_take_groups_in_turn(self):
+        providers = [(n, "id") for n in "ABCDEFGHI"]
+        firsts = [stream_tiers.build_plan(providers, 3, title_key=f"tt{i}")[0] for i in range(4)]
+        self.assertEqual(firsts, [["A", "D", "G"], ["B", "E", "H"], ["C", "F", "I"], ["A", "D", "G"]])
+
+    def test_title_keeps_its_group(self):
+        providers = [(n, "id") for n in "ABCDEF"]
+        first = stream_tiers.build_plan(providers, 3, title_key="tt1")
+        stream_tiers.build_plan(providers, 3, title_key="tt2")
+        stream_tiers._stats = None  # also after a restart
+        self.assertEqual(stream_tiers.build_plan(providers, 3, title_key="tt1"), first)
+
+    def test_user_priority_leads_the_deal(self):
+        self.priority.return_value = ["Mine"]
+        plan = stream_tiers.build_plan([("A", "id"), ("B", "id"), ("Mine", "id")], 2, title_key="t")
+        self.assertEqual(plan[0][0], "Mine")
 
     def test_pinned_join_first_tier(self):
         plan = stream_tiers.build_plan(
             [("A", "id"), ("B", "id"), ("C", "id"), ("Cat", "catalog")], 2, pinned=["cat"])
-        self.assertEqual(plan, [["Cat", "A", "B"], ["C"]])
+        self.assertEqual(plan, [["Cat", "A", "C"], ["B"]])
 
     def test_stats_survive_restart(self):
         stream_tiers.record_search({"A": (3, 1.5, False)})

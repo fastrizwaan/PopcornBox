@@ -6835,7 +6835,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         ]
         if not tiering.get("plan"):
             tiering["plan"] = stream_tiers.build_plan(
-                tier_eligible, tiering.get("size") or stream_tiers.tier_size(), tiering.get("pinned") or ())
+                tier_eligible, tiering.get("size") or stream_tiers.tier_size(), tiering.get("pinned") or (),
+                title_key=tiering.get("title_key"))
         tier_plan = tiering["plan"]
         tier_start, tier_stop = tiering.get("search") or (0, 1)
         tier_names = {str(n).strip().casefold() for tier in tier_plan[tier_start:tier_stop] for n in tier}

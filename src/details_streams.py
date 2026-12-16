@@ -762,6 +762,11 @@ class DetailsStreamsMixin:
             "pinned": [str(n) for n in pinned if n],
             "size": size,
             "title_language": self._title_audio_language(),
+            # The title, not the episode: a series keeps its providers.
+            "title_key": str(
+                (getattr(self, "movie_details", None) or {}).get("imdb_id")
+                or self.movie_stub.get("imdb_id") or self.movie_stub.get("id") or stream_item_key
+            ),
         }
 
     def _more_tiers_left(self):
