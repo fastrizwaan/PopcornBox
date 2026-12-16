@@ -339,3 +339,13 @@ class TestTitleLanguageForSearch(unittest.TestCase):
                    return_value=[{"en", "eng", "english"}, {"hi", "hin", "hindi"}]):
             self.assertFalse(stream_tiers.is_satisfying([orig, tamil], page._title_language_for_search()))
             self.assertTrue(stream_tiers.is_satisfying([orig, tamil], "en"))
+
+    def test_any_chosen_audio_language_in_1080p_is_enough(self):
+        hindi = {"title": "Film\nAudio: Hindi\n1080p", "name": "X 1080p", "quality": "1080p",
+                 "url": "https://x.example/h.mpd"}
+        hindi_720 = dict(hindi, title="Film\nAudio: Hindi\n720p", name="X 720p", quality="720p")
+        tamil = dict(hindi, title="Film\nAudio: Tamil\n1080p")
+        with patch("src.media_languages.preferred_audio_rank_sets",
+                   return_value=[{"en", "eng", "english"}, {"hi", "hin", "hindi"}]):
+            self.assertTrue(stream_tiers.is_satisfying([hindi], ""))
+            self.assertFalse(stream_tiers.is_satisfying([hindi_720, tamil], ""))
