@@ -745,6 +745,22 @@ class DetailsStreamsMixin:
             return True
         return now - started[1] < ID_STREAM_GRACE_SECONDS
 
+    def has_unsearched_provider_sets(self):
+        """True while the tiered search has provider sets it did not ask."""
+        state = getattr(self, "_tier_state", None)
+        if not isinstance(state, dict) or not state.get("plan") or state.get("all_searched"):
+            return False
+        return int(state.get("searched_to") or 0) < len(state["plan"])
+
+    def search_more_for_player(self):
+        """Failover ran out of streams: ask the next provider sets, as
+        "Search More Providers" does. Their streams join the player's queue
+        and this list. False when every set was asked or a search runs."""
+        if getattr(self, "_fetching_streams", False) or not self.has_unsearched_provider_sets():
+            return False
+        self.fetch_torrents_async(tier_request="more")
+        return True
+
     def _search_all_stream_sources(self, *_args):
         """"More": search every source, not just the opened catalog's plugin."""
         self._catalog_streams_expanded = True
@@ -1260,7 +1276,9 @@ class DetailsStreamsMixin:
                         if self.window.stream_queue_index >= len(self.window.stream_queue):
                             self.window._cancel_stream_waiting_watchdog()
                             self.window._waiting_for_more_streams = False
-                            self.window._handle_all_streams_exhausted()
+                            # The next provider set, or the end.
+                            self.window._handle_streams_exhausted_or_discover(
+                                getattr(self.window, "stream_request_id", 0))
 
             rem_ws = getattr(self, "remembered_working_stream", None)
             if (
