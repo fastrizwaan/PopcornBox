@@ -18,7 +18,8 @@ needed. Instead the providers are split into small sets ("tiers"):
   group when opened again (its cached streams, Continue, and every episode
   of a series stay with the same providers).
 
-Rounds overlap (TierGate): the first group is asked at once, the next one
+The first round asks two groups together: the title's ID group and a
+catalog group. Rounds overlap (TierGate): the first is asked at once, the next one
 ROUND_SECONDS later while no stream in the first-choice resolution
 (Preferences > Quality Priority) and audio language has come, without
 waiting for the slow providers of the earlier groups, whose answers still
@@ -242,6 +243,16 @@ def build_plan(providers, size, pinned=(), title_key=None):
         moved = [n for tier in plan for n in tier if _norm(n) in pinned_keys]
         order = moved + [n for tier in plan for n in tier if _norm(n) not in pinned_keys]
         plan = [order[i:i + size] for i in range(0, len(order), size)]
+
+    # The first round asks two sets together: an ID group and the first
+    # group with a catalog provider (its turn moves on per title like the
+    # ID groups'), so titles only a catalog addon has are found as fast.
+    kind_of = {_norm(n): k for n, k in providers}
+    if len(plan) > 1 and any(kind_of.get(_norm(n)) == "id" for n in plan[0]):
+        for i in range(1, len(plan)):
+            if any(kind_of.get(_norm(n)) == "catalog" for n in plan[i]):
+                plan[0] = plan[0] + plan.pop(i)
+                break
     return plan
 
 
