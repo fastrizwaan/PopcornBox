@@ -311,7 +311,8 @@ def has_media(streams):
 
 def is_satisfying(streams, title_language=""):
     """True when a stream is in the first-choice resolution and (if audio
-    languages are set) the first-choice audio: no further tier is needed."""
+    languages are set) in one of the chosen audio languages: no further
+    tier is needed."""
     from .window_common import is_first_choice_quality
     from .media_languages import preferred_audio_rank_sets, stream_language_score
     from .stream_types import is_web_page_url
@@ -321,7 +322,13 @@ def is_satisfying(streams, title_language=""):
             continue  # a page, not media (it is dropped from the list too)
         if not is_first_choice_quality(stream):
             continue
-        if not rank_sets or stream_language_score(stream, rank_sets, title_language) >= 100:
+        if not rank_sets:
+            return True
+        # Any of the chosen audio languages ("en, hi": English or Hindi);
+        # 100 is the first choice, 49 - n a later one, 50 an unlabeled stream
+        # of unknown language and 0 another language.
+        score = stream_language_score(stream, rank_sets, title_language)
+        if score >= 100 or 0 < score < 50:
             return True
     return False
 
