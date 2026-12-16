@@ -36,6 +36,7 @@ GROUP_KEYS = {
     ],
     "streams_timeouts_group": [
         "streams_search_addon_catalogs",
+        "stream_search_delay_seconds",
         "stream_loading_timeout_seconds",
         "torrent_loading_timeout_seconds",
         "torrent_metadata_timeout_seconds",

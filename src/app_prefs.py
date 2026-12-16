@@ -83,6 +83,11 @@ _p("stream_preferred_max_size_gb", "float", 4.0, "streams",
 _p("stream_sort_by_addon_priority", "bool", False, "streams",
    _("Rank Streams by Addon Priority"),
    _("Within the same title match, list streams from higher priority addons first"))
+_p("stream_search_delay_seconds", "int", 2, "streams",
+   _("Stream Search Delay"),
+   _("Seconds a details page waits, once its details, artwork and cast are in, "
+     "before searching for streams. Playing or picking an episode searches at once"),
+   minimum=0, maximum=30)
 _p("stream_loading_timeout_seconds", "int", 20, "streams",
    _("Direct Stream Start Timeout"),
    _("Seconds to wait for a direct stream to start before trying the next one"),
