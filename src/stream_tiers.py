@@ -22,11 +22,11 @@ needed. Instead the providers are split into small sets ("tiers"):
 The first round asks one ID set (Preferences > Streams: ID Sets and Catalog
 Sets in First Round; a catalog set can be asked with it, or catalog
 providers mixed into the ID sets). Rounds overlap (TierGate): the first is asked at once, the next one
-ROUND_SECONDS later while no stream in the first-choice resolution
-(Preferences > Quality Priority) and audio language has come, without
+ROUND_SECONDS later while fewer than three streams (Preferences >
+Streams: Preferred Streams to Find) in the first-choice resolution
+(Preferences > Quality Priority) and any chosen audio language have come, without
 waiting for the slow providers of the earlier groups, whose answers still
-count. Once such a stream is found the groups not started yet are never
-asked. The details page offers the rest by hand.
+count. Once they are found the groups not started yet are never asked. The details page offers the rest by hand.
 """
 
 import json
@@ -309,30 +309,51 @@ def has_media(streams):
     return any(isinstance(s, dict) and not is_web_page_url(s.get("url")) for s in streams or [])
 
 
-def is_satisfying(streams, title_language=""):
-    """True when a direct stream is in the first-choice resolution and (if
-    audio languages are set) in one of the chosen audio languages: no
-    further tier is needed. A torrent never ends the search."""
+def preferred_target():
+    """How many preferred streams end the search (Preferences > Streams >
+    Preferred Streams to Find)."""
+    try:
+        from . import app_prefs
+        return max(1, int(app_prefs.get("stream_preferred_target")))
+    except Exception:
+        return 3
+
+
+def preferred_streams(streams, title_language=""):
+    """The streams in the first-choice resolution and (if audio languages
+    are set) one of the chosen audio languages. A torrent or a web page
+    never counts: the search is for a direct stream."""
     from .window_common import is_first_choice_quality
     from .media_languages import preferred_audio_rank_sets, stream_language_score
     from .stream_types import is_web_page_url, is_torrent_stream
     rank_sets = preferred_audio_rank_sets()
+    found = []
     for stream in streams or []:
         if not isinstance(stream, dict) or is_web_page_url(stream.get("url")):
             continue  # a page, not media (it is dropped from the list too)
         if is_torrent_stream(stream):
-            continue  # the search is for a direct stream
+            continue
         if not is_first_choice_quality(stream):
             continue
-        if not rank_sets:
-            return True
-        # Any of the chosen audio languages ("en, hi": English or Hindi);
-        # 100 is the first choice, 49 - n a later one, 50 an unlabeled stream
-        # of unknown language and 0 another language.
-        score = stream_language_score(stream, rank_sets, title_language)
-        if score >= 100 or 0 < score < 50:
-            return True
-    return False
+        if rank_sets:
+            # Any of the chosen audio languages ("en, hi": English or Hindi);
+            # 100 is the first choice, 49 - n a later one, 50 an unlabeled
+            # stream of unknown language and 0 another language.
+            score = stream_language_score(stream, rank_sets, title_language)
+            if not (score >= 100 or 0 < score < 50):
+                continue
+        found.append(stream)
+    return found
+
+
+def _stream_key(stream):
+    return str(stream.get("url") or stream.get("stream_title") or stream.get("title") or id(stream))
+
+
+def is_satisfying(streams, title_language="", need=1):
+    """True when ``need`` different preferred streams are among these
+    (see preferred_streams): no further tier is needed."""
+    return len({_stream_key(s) for s in preferred_streams(streams, title_language)}) >= max(1, int(need))
 
 
 class TierGate:
@@ -356,6 +377,7 @@ class TierGate:
         self.opened = -1
         self.opened_at = 0.0
         self.satisfied = False
+        self.preferred_seen = set()  # preferred streams found, any provider
         self.started = {}  # name -> monotonic time its request really started
         self._running = {}  # name as shown -> requests started, not answered
         self._running_lock = threading.Lock()
@@ -384,6 +406,14 @@ class TierGate:
 
     def next_open_at(self):
         return self.opened_at + self.round_seconds if self.more_to_open() else None
+
+    def note_preferred(self, streams, title_language="", need=None):
+        """Count these streams' preferred ones with those found before; True
+        once ``need`` (Preferences: 3) different ones were found, in any mix
+        of the chosen audio languages."""
+        for stream in preferred_streams(streams, title_language):
+            self.preferred_seen.add(_stream_key(stream))
+        return len(self.preferred_seen) >= (preferred_target() if need is None else max(1, int(need)))
 
     def mark_satisfied(self):
         self.satisfied = True

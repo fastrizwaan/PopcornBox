@@ -216,7 +216,7 @@ class TestTieredSearchEndToEnd(_StatsDir):
 
     PLAN = [["A", "B"], ["C", "D"], ["E", "F"], ["G", "H"]]
 
-    def _run(self, behaviour, round_seconds=0.3, **tiering_extra):
+    def _run(self, behaviour, round_seconds=0.3, target=1, **tiering_extra):
         started = {}
         t0 = time.monotonic()
 
@@ -237,8 +237,9 @@ class TestTieredSearchEndToEnd(_StatsDir):
         tiering = dict({"plan": [list(t) for t in self.PLAN], "search": (0, None), "auto": True}, **tiering_extra)
         scrapers = [_Scraper(n) for t in self.PLAN for n in t]
         from src.stream_types import is_web_page_url
-        satisfying = lambda streams, _l="": any(
-            "1080p" in str(s.get("name")) and not is_web_page_url(s.get("url")) for s in streams or [])
+        preferred = lambda streams, _l="": [
+            s for s in streams or []
+            if "1080p" in str(s.get("name")) and not is_web_page_url(s.get("url"))]
         with patch("src.api.database.get_addons", return_value=[]), \
              patch("src.api.database.get_cached_streams", side_effect=lambda k, *a, **kw: (None, None) if kw.get("return_age") else None), \
              patch("src.api.database.save_stream_cache_gaps"), \
@@ -251,7 +252,8 @@ class TestTieredSearchEndToEnd(_StatsDir):
              patch("src.custom_plugins.is_custom_plugins_enabled", return_value=True), \
              patch("src.custom_plugins.get_enabled_scrapers_for_type", return_value=scrapers), \
              patch("src.custom_plugins.execute_custom_scraper", side_effect=fake_custom), \
-             patch.object(stream_tiers, "is_satisfying", side_effect=satisfying), \
+             patch.object(stream_tiers, "preferred_streams", side_effect=preferred), \
+             patch.object(stream_tiers, "preferred_target", return_value=target), \
              patch.object(stream_tiers, "ROUND_SECONDS", round_seconds):
             # TierGate's default was bound at definition: pass the patched one.
             orig_init = stream_tiers.TierGate.__init__
@@ -282,6 +284,17 @@ class TestTieredSearchEndToEnd(_StatsDir):
         self.assertEqual(sorted(started), list("ABCDEFGH"))
         self.assertEqual(tiering["searched_to"], 4)
         self.assertLess(started["G"], 2.0)
+
+    def test_search_goes_on_until_three_preferred_streams(self):
+        found = {"A": (0.05, "1080p"), "D": (0.05, "1080p"), "G": (0.05, "1080p"), "H": (0.05, "1080p")}
+        started, results, tiering, took = self._run(found, target=3)
+        # One preferred stream in each of tiers 1, 2 and 4: the third ends it.
+        self.assertEqual(sorted(started), list("ABCDEFGH"))
+        self.assertEqual(tiering["searched_to"], 4)
+        started, results, tiering, took = self._run({"A": (0.05, "1080p"), "B": (0.05, "1080p"),
+                                                     "C": (0.05, "1080p")}, target=3)
+        self.assertEqual(tiering["searched_to"], 2)
+        self.assertNotIn("E", started)
 
     def test_catalog_plugin_is_asked_for_its_own_entry_of_the_title(self):
         # Asked by IMDb id it has nothing; its catalog has the title.
@@ -353,6 +366,12 @@ class TestTitleLanguageForSearch(unittest.TestCase):
                    return_value=[{"en", "eng", "english"}, {"hi", "hin", "hindi"}]):
             self.assertTrue(stream_tiers.is_satisfying([hindi], ""))
             self.assertFalse(stream_tiers.is_satisfying([hindi_720, tamil], ""))
+            # Three preferred streams, in any mix of the chosen languages.
+            english = dict(hindi, title="Film\nAudio: English\n1080p", url="https://x.example/e.mpd")
+            third = dict(hindi, url="https://y.example/h.mpd")
+            self.assertFalse(stream_tiers.is_satisfying([hindi, english, tamil], "", need=3))
+            self.assertTrue(stream_tiers.is_satisfying([hindi, english, third], "", need=3))
+            self.assertFalse(stream_tiers.is_satisfying([hindi, dict(hindi)], "", need=2))  # same link
             # A torrent never ends the search: it is for a direct stream.
             torrent = dict(hindi, url="magnet:?xt=urn:btih:abc", infoHash="abc")
             self.assertFalse(stream_tiers.is_satisfying([torrent], ""))

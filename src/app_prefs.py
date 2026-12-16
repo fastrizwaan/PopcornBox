@@ -95,6 +95,11 @@ _p("stream_tier_size", "int", 2, "streams",
      "page asks a set at a time and the next only when no stream is in your first-choice quality "
      "and audio; 0 asks every provider at once"),
    minimum=0, maximum=50)
+_p("stream_preferred_target", "int", 3, "streams",
+   _("Preferred Streams to Find"),
+   _("The search asks provider sets until it has this many direct streams in "
+     "your first-choice resolution and any of your audio languages"),
+   minimum=1, maximum=20)
 _p("stream_first_round_id_sets", "int", 1, "streams",
    _("ID Sets in First Round"),
    _("How many sets of ID-based providers the first search round asks; each "

@@ -38,6 +38,7 @@ GROUP_KEYS = {
         "streams_search_addon_catalogs",
         "stream_search_delay_seconds",
         "stream_tier_size",
+        "stream_preferred_target",
         "stream_first_round_id_sets",
         "stream_first_round_catalog_sets",
         "stream_tier_mix_catalog",

@@ -7263,8 +7263,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                           slots=max_workers_limit)
         tiering["gate"] = tier_gate  # the details page lists tier_gate.asking()
         if (tiering.get("goal") != "new"
-                and stream_tiers.is_satisfying(usable_cached, tiering.get("title_language") or "")):
-            # The cache already has a preferred stream: refresh the first tier only.
+                and tier_gate.note_preferred(usable_cached, tiering.get("title_language") or "")):
+            # The cache already has enough preferred streams: refresh the
+            # first tier only. Fewer still count towards the search's goal.
             tier_gate.mark_satisfied()
         # Every request is submitted now; a later tier's waits for its turn
         # without a worker slot (the gate allows max_workers_limit at once).
@@ -7688,9 +7689,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                             _note_answer(addon_obj, len(streams or []))
                             if (streams and tier_gate is not None and not tier_gate.satisfied
                                     and (stream_tiers.has_media(streams) if tiering.get("goal") == "new"
-                                         else stream_tiers.is_satisfying(streams, tiering.get("title_language") or ""))):
+                                         else tier_gate.note_preferred(streams, tiering.get("title_language") or ""))):
                                 tier_gate.mark_satisfied()
-                                print(f"[STREAM DEBUG] tier search: preferred stream from {addon_name!r}; "
+                                print(f"[STREAM DEBUG] tier search: enough preferred streams with {addon_name!r}; "
                                       f"tiers after {tier_gate.opened + 1} of {tier_gate.count} not asked")
                                 _slog(f"{'new' if tiering.get('goal') == 'new' else 'preferred'} stream from {addon_name}: tiers after "
                                       f"{tier_start + tier_gate.opened + 1} not asked")
