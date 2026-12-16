@@ -141,6 +141,37 @@ class TestAutoLoadDetailsAndStreams(unittest.TestCase):
             self.assertEqual(args[2], 1)
             self.assertEqual(args[3], 1)
 
+    def test_series_streams_wait_for_the_episode_list(self):
+        """Opening a series shows its episode list before the picked
+        episode's stream search starts; the list is added in slices."""
+        from gi.repository import GLib
+        from src.window import MovieDetailsPage
+        videos = [{"id": f"tt0106179:1:{n}", "season": 1, "episode": n, "title": f"Episode {n}",
+                   "overview": "x" * 200} for n in range(1, 401)]
+        stub = {"id": "tt0106179", "title": "The X-Files", "type": "series", "videos": videos}
+        with patch("src.window.MovieDetailsPage.load_details_async"), \
+                patch("src.window.MovieDetailsPage.fetch_torrents_async") as fetch:
+            page = MovieDetailsPage(stub, on_back=lambda: None)
+            shown = []
+            child = page.episodes_list_box.get_first_child()
+            while child is not None:
+                shown.append(child)
+                child = child.get_next_sibling()
+            self.assertLess(len(shown), 400, "the list should still be loading in slices")
+            fetch.assert_not_called()
+            ctx = GLib.MainContext.default()
+            for _ in range(5000):
+                if fetch.called:
+                    break
+                ctx.iteration(False)
+            fetch.assert_called_once_with(force=False)
+            count = 0
+            child = page.episodes_list_box.get_first_child()
+            while child is not None:
+                count += 1
+                child = child.get_next_sibling()
+            self.assertEqual(count, 400)
+
     def _page_loading_details(self, stub):
         """A page whose details load is still running (not stubbed away)."""
         from src.window import MovieDetailsPage
@@ -152,10 +183,12 @@ class TestAutoLoadDetailsAndStreams(unittest.TestCase):
             return MovieDetailsPage(stub, on_back=lambda: None)
 
     def test_stream_search_waits_for_details_and_artwork(self):
-        """Clicking a card loads its details and artwork first; the stream
-        search they would compete with starts after them."""
-        from gi.repository import Gdk
-        with patch("src.api.get_torrents_streamed") as mock_get_streams:
+        """Clicking a card loads its details, artwork and cast first; the
+        stream search they would compete with starts a little after them."""
+        from gi.repository import Gdk, GLib
+        from src import details_page
+        with patch("src.api.get_torrents_streamed") as mock_get_streams, \
+                patch.object(details_page, "STREAM_GATE_SETTLE_MS", 50):
             page = self._page_loading_details({"id": "tt0111161", "title": "Gate Movie", "type": "series",
                  "videos": [{"id": "tt0111161:1:1", "season": 1, "episode": 1, "title": "Pilot"}]})
             self.assertFalse(page._stream_gate_open)
@@ -168,6 +201,15 @@ class TestAutoLoadDetailsAndStreams(unittest.TestCase):
                 page._maybe_open_stream_gate()
                 self.assertFalse(page._stream_gate_open)  # backdrop not showing yet
                 page.backdrop_pic.set_paintable(Gdk.Paintable.new_empty(16, 9))
+                self.assertFalse(page._stream_gate_open)  # cast not in yet
+                page._on_stream_gate_credits_done(page._details_fetch_id)
+                self.assertFalse(page._stream_gate_open)  # the page settles first
+                fetch.assert_not_called()
+                ctx = GLib.MainContext.default()
+                deadline = time.monotonic() + 2
+                while not page._stream_gate_open and time.monotonic() < deadline:
+                    ctx.iteration(False)
+                    time.sleep(0.005)
                 self.assertTrue(page._stream_gate_open)
                 fetch.assert_called_once_with(force=False)
             page.destroy_page()

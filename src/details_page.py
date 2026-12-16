@@ -48,8 +48,10 @@ from .window_common import (
 from .details_streams import DetailsStreamsMixin
 
 
-# Longest the first stream search waits for the page's details and artwork.
-STREAM_GATE_TIMEOUT_MS = 4000
+# Longest the first stream search waits for the page's details, artwork and
+# cast; and how long it lets the finished page settle before it starts.
+STREAM_GATE_TIMEOUT_MS = 10000
+STREAM_GATE_SETTLE_MS = 2000
 
 
 class _LoadingLine(Gtk.ProgressBar):
@@ -1278,12 +1280,15 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self._apply_streams_expanded()
         self.update_sidebar_visibility()
 
-        # The first automatic stream search waits for the full details and
-        # the artwork (see _open_stream_gate): started together, the search's
-        # many provider requests held up the backdrop and poster.
+        # The first automatic stream search waits for the full details, the
+        # artwork and the cast, then STREAM_GATE_SETTLE_MS more (see
+        # _open_stream_gate): started together, the search's many provider
+        # requests held up the backdrop, poster and cast photos.
         self._stream_gate_open = False
         self._stream_gate_pending = False
         self._stream_gate_details_ready = False
+        self._stream_gate_credits_ready = False
+        self._stream_gate_settle_timer = 0
         self._stream_gate_timer = GLib.timeout_add(STREAM_GATE_TIMEOUT_MS, self._on_stream_gate_timeout)
         for picture in (self.backdrop_pic, self.poster):
             picture.connect("notify::paintable", lambda *_a: self._maybe_open_stream_gate())
@@ -1497,6 +1502,26 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         if 0 <= new_idx < len(self.seasons):
             self.season_dropdown.set_selected(new_idx)
 
+    def _fetch_streams_after_episode_list(self):
+        """Search the selected episode's streams; while the page is building
+        its season and episode lists, only after the episode list is shown.
+
+        Opening a series picks an episode by itself, and its stream search
+        started at once: results streaming in took the UI thread from the
+        episode list, which was still being added a slice at a time, so the
+        list showed late. An episode the user picks searches at once."""
+        if getattr(self, "_building_series_dropdowns", False):
+            self._streams_after_episodes = True
+        else:
+            self.fetch_torrents_async(force=False)
+
+    def _release_streams_after_episodes(self):
+        if not getattr(self, "_streams_after_episodes", False):
+            return
+        self._streams_after_episodes = False
+        if not getattr(self, "_destroyed", False) and self._is_current_details_page():
+            self.fetch_torrents_async(force=False)
+
     def render_episodes_list(self):
         while child := self.episodes_list_box.get_first_child():
             self.episodes_list_box.remove(child)
@@ -1506,6 +1531,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             empty_lbl.add_css_class("dim-label")
             empty_lbl.set_margin_top(16)
             self.episodes_list_box.append(empty_lbl)
+            self._release_streams_after_episodes()
             return
 
         query = self.ep_search_entry.get_text().strip().lower() if hasattr(self, 'ep_search_entry') else ""
@@ -1530,6 +1556,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             empty_lbl.add_css_class("dim-label")
             empty_lbl.set_margin_top(16)
             self.episodes_list_box.append(empty_lbl)
+            self._release_streams_after_episodes()
             return
 
         self._ep_render_gen = getattr(self, '_ep_render_gen', 0) + 1
@@ -1708,6 +1735,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                     break
             if i < len(filtered_eps):
                 GLib.idle_add(append_batch, i)
+            else:
+                self._release_streams_after_episodes()
             return False
 
         append_batch(0)
@@ -2126,6 +2155,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                             GLib.idle_add(apply_credits)
                     except Exception as e:
                         print(f"[CREDITS] Failed to fetch credits: {e}")
+                    finally:
+                        # Queued after apply_credits: the cast is on the page first.
+                        GLib.idle_add(self._on_stream_gate_credits_done, fetch_id)
 
                 threading.Thread(target=fetch_credits, daemon=True).start()
             else:
@@ -2144,16 +2176,37 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
         threading.Thread(target=fetch, daemon=True).start()
 
+    def _on_stream_gate_credits_done(self, fetch_id):
+        if fetch_id == getattr(self, "_details_fetch_id", fetch_id):
+            self._stream_gate_credits_ready = True
+            self._maybe_open_stream_gate()
+        return False
+
     def _maybe_open_stream_gate(self):
-        """Open once the full details are applied and the backdrop and poster
-        they asked for are showing."""
+        """Open STREAM_GATE_SETTLE_MS after the full details are applied, the
+        backdrop and poster they asked for are showing and the cast is in."""
         if getattr(self, "_stream_gate_open", True) or not self._stream_gate_details_ready:
+            return
+        if not getattr(self, "_stream_gate_credits_ready", True):
             return
         if getattr(self, "_wanted_backdrop_url", None) and self.backdrop_pic.get_paintable() is None:
             return
         if self.poster.get_paintable() is None and getattr(self, "_loaded_poster_url", None):
             return
-        self._open_stream_gate("artwork ready")
+        if getattr(self, "_stream_gate_settle_timer", 0):
+            return
+        self._stream_gate_settle_timer = GLib.timeout_add(STREAM_GATE_SETTLE_MS, self._on_stream_gate_settled)
+
+    def _on_stream_gate_settled(self):
+        self._stream_gate_settle_timer = 0
+        self._open_stream_gate("page loaded")
+        return False
+
+    def _cancel_stream_gate_timers(self):
+        for name in ("_stream_gate_timer", "_stream_gate_settle_timer"):
+            if getattr(self, name, 0):
+                GLib.source_remove(getattr(self, name))
+                setattr(self, name, 0)
 
     def _on_stream_gate_timeout(self):
         self._stream_gate_timer = 0
@@ -2165,9 +2218,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         if getattr(self, "_stream_gate_open", True):
             return
         self._stream_gate_open = True
-        if getattr(self, "_stream_gate_timer", 0):
-            GLib.source_remove(self._stream_gate_timer)
-            self._stream_gate_timer = 0
+        self._cancel_stream_gate_timers()
         print(f"[STREAM DEBUG] stream search released ({reason})")
         if self._stream_gate_pending and not self._destroyed and self._is_current_details_page():
             self._stream_gate_pending = False
@@ -3107,9 +3158,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                             self.stream_ep_title_label.set_text(f"▶ {ep_title}")
                         self.stream_ep_title_label.set_visible(True)
                     self.update_continue_btn()
-                    self.render_episodes_list()
                     if not getattr(self, "_suppress_stream_reload", False):
-                        self.fetch_torrents_async(force=False)
+                        self._fetch_streams_after_episode_list()
+                    self.render_episodes_list()
                 
             self._on_episode_dropdown_changed = on_episode_changed
             self._ep_dropdown_hid = self.episode_dropdown.connect("notify::selected", on_episode_changed)
@@ -3201,9 +3252,9 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                     if default_ep_idx < len(unique_eps):
                         self.selected_video = unique_eps[default_ep_idx]
                     self.update_continue_btn()
-                    self.render_episodes_list()
                     if not getattr(self, "_suppress_stream_reload", False):
-                        self.fetch_torrents_async(force=False)
+                        self._fetch_streams_after_episode_list()
+                    self.render_episodes_list()
                 
             self._season_dropdown_hid = self.season_dropdown.connect("notify::selected", on_season_changed)
             
@@ -3824,9 +3875,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
 
     def destroy_page(self):
         self._destroyed = True
-        if getattr(self, "_stream_gate_timer", 0):
-            GLib.source_remove(self._stream_gate_timer)
-            self._stream_gate_timer = 0
+        self._cancel_stream_gate_timers()
         self._set_provider_spinner_active(False)
         if hasattr(self, 'page_abort_event') and self.page_abort_event:
             self.page_abort_event.set()
