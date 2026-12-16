@@ -7133,6 +7133,23 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 timeout=custom_timeout
             )
             print(f"[STREAM DEBUG] custom scraper done scraper={scraper_name!r} raw_cards={len(streams or [])}")
+            if (not streams and plugin_imdb_id == imdb_id and search_title
+                    and custom_plugins._scraper_serves(scraper_obj, custom_plugins.CAPABILITY_CATALOG)
+                    and not (abort_event and abort_event.is_set())):
+                # Catalog plugins (DudeFilms, BollyFlix, 9KMovies...) answer
+                # only for their own catalog's entries, never an IMDb/TMDB id:
+                # look the title up in that catalog (exact title, and year
+                # when both are known) and ask for that entry's streams.
+                route = custom_plugins.find_route_by_title(
+                    scraper_id, search_title, actual_media, expected_year, timeout=8.0)
+                if route:
+                    streams = custom_plugins.execute_custom_scraper(
+                        scraper_obj, imdb_id=route, media_type=actual_media, season=season,
+                        episode=episode, title=title, year=expected_year, tmdb_id=initial_tmdb_id,
+                        timeout=custom_timeout)
+                    streams = [dict(st, own_page=True) for st in streams or [] if isinstance(st, dict)]
+                    print(f"[STREAM DEBUG] custom catalog title match scraper={scraper_name!r} "
+                          f"route={route[:70]!r} raw_cards={len(streams)}")
             if streams and is_movie_request:
                 streams = drop_tiny_movie_files(streams, abort_event=abort_event)
             return scraper_name, streams

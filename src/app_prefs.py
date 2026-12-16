@@ -83,12 +83,12 @@ _p("stream_preferred_max_size_gb", "float", 4.0, "streams",
 _p("stream_sort_by_addon_priority", "bool", False, "streams",
    _("Rank Streams by Addon Priority"),
    _("Within the same title match, list streams from higher priority addons first"))
-_p("stream_search_delay_seconds", "int", 1, "streams",
+_p("stream_search_delay_seconds", "int", 0, "streams",
    _("Stream Search Delay"),
    _("Seconds a details page waits, once its details, artwork and cast are in, "
      "before searching for streams. Playing or picking an episode searches at once"),
    minimum=0, maximum=30)
-_p("stream_tier_size", "int", 3, "streams",
+_p("stream_tier_size", "int", 2, "streams",
    _("Providers per Set"),
    _("Providers are split into sets of this many: ID-based ones (IMDb/TMDB) "
      "first, then catalog ones, then the rest. A details page asks a set at a "

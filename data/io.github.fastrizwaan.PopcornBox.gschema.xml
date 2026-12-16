@@ -62,7 +62,7 @@
 			<default>true</default>
 		</key>
 		<key name="stream-provider-timeout" type="d">
-			<default>20.0</default>
+			<default>30.0</default>
 		</key>
 		<key name="stream-provider-retries" type="d">
 			<default>1.0</default>

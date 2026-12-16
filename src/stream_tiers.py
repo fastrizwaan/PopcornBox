@@ -150,7 +150,7 @@ def tier_size():
         from . import app_prefs
         return max(0, int(app_prefs.get("stream_tier_size")))
     except Exception:
-        return 3
+        return 2
 
 
 def _rotation_start(kind, group_count, title_key):
