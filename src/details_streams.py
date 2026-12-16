@@ -1426,6 +1426,25 @@ class DetailsStreamsMixin:
                     GLib.idle_add(on_stream_batch, fallback_streams, bool(fallback_streams), True)
         threading.Thread(target=fetch, daemon=True).start()
 
+    def _apply_audio_filter(self, streams):
+        """Fill the audio dropdown from ``streams`` and keep the streams in
+        the chosen language. A choice no stream has any more falls back to
+        All Languages once the search is over."""
+        from .media_languages import audio_filter_options, audio_filter_label, stream_audio_filter_keys
+        title_lang = self._title_audio_language()
+        keys = audio_filter_options(streams, title_lang)
+        sel = getattr(self, "selected_audio_filter", None)
+        if sel is not None and sel not in keys:
+            if getattr(self, "_fetching_streams", False):
+                keys.append(sel)  # its streams may still come
+            else:
+                sel = self.selected_audio_filter = None
+        if hasattr(self, "set_audio_filter_options"):
+            self.set_audio_filter_options(keys, [audio_filter_label(k, title_lang) for k in keys])
+        if sel is None:
+            return streams
+        return [t for t in streams if sel in stream_audio_filter_keys(t, title_lang)]
+
     def update_quality_dropdown(self):
         while child := self.quality_button_box.get_first_child():
             self.quality_button_box.remove(child)
@@ -1534,6 +1553,8 @@ class DetailsStreamsMixin:
                     t for t in filtered_torrents
                     if self._movie_verdict(t, m_title) != api.MATCH_MISMATCH
                 ]
+
+        filtered_torrents = self._apply_audio_filter(filtered_torrents)
 
         if not filtered_torrents:
             self.current_t_list = []
@@ -1672,8 +1693,6 @@ class DetailsStreamsMixin:
             update_file_dropdown_ui(t_list)
             
         saved_label = getattr(self, 'user_selected_quality', None)
-        if not saved_label and hasattr(self, 'window') and self.window:
-            saved_label = getattr(self.window, 'user_selected_quality', None)
         if not saved_label:
             from . import database
             item_id = self.movie_stub.get("alias_ids") or self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
@@ -1686,7 +1705,9 @@ class DetailsStreamsMixin:
         target_btn = None
         target_t_list = None
         
-        base_order = ["All", "1080p", "720p", "4K", "More"]
+        # Preferences > Quality Priority order, after All.
+        from . import app_prefs
+        base_order = ["All"] + [q for q in app_prefs.quality_order() if q in quality_groups]
         btn_by_label = {}
         
         self._programmatic_quality_switch = True
@@ -1727,8 +1748,6 @@ class DetailsStreamsMixin:
 
             # Determine which quality button should be active:
             user_choice = getattr(self, 'user_selected_quality', None)
-            if not user_choice and hasattr(self, 'window') and self.window:
-                user_choice = getattr(self.window, 'user_selected_quality', None)
             if user_choice:
                 user_choice = _normalize_stream_quality(user_choice)
 
@@ -1745,7 +1764,7 @@ class DetailsStreamsMixin:
 
             # Fallback if still not chosen:
             if not target_btn:
-                for q in ["All", "1080p", "720p", "4K", "More"]:
+                for q in base_order:
                     if q in btn_by_label:
                         target_btn, target_t_list = btn_by_label[q]
                         break
@@ -1921,6 +1940,13 @@ class DetailsStreamsMixin:
         item_streams = [t for t in found if _is_this_item(t)]
         if sel_prov_name != "All Providers":
             item_streams = [t for t in item_streams if _stream_matches_provider(t, sel_prov_name)]
+        audio = getattr(self, 'selected_audio_filter', None)
+        if audio is not None:
+            # The audio dropdown's language, while any stream has it.
+            from .media_languages import stream_audio_filter_keys
+            title_lang = self._title_audio_language()
+            in_audio = [t for t in item_streams if audio in stream_audio_filter_keys(t, title_lang)]
+            item_streams = in_audio or item_streams
         t_list = [t for t in item_streams if play_rank_allows(t, source_idx)]
         raw_t_list = t_list
 

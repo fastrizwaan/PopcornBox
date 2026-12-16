@@ -241,7 +241,7 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             self.assertTrue(page.desc_label.get_visible())
 
     def test_stream_filter_dropdowns_follow_backing_toggles(self):
-        """[Stream Type] [Resolution] [Providers] dropdowns drive and mirror the filters."""
+        """[Audio] [Resolution] [Providers] dropdowns drive and mirror the filters."""
         from src.window import MovieDetailsPage
 
         movie_stub = {"id": "tt9911161", "title": "The Shawshank Redemption", "type": "movie"}
@@ -277,13 +277,19 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             self.assertTrue(page.quality_buttons[1].get_active())
             self.assertEqual([t["quality"] for t in page.current_t_list], ["1080p"])
 
-            page.source_type_dropdown.set_selected(2)      # Torrents
-            self.assertTrue(page.source_torrent_btn.get_active())
-            self.assertEqual(page.source_idx, 2)
-            self.assertTrue(all(not t.get("is_http") for t in page.current_t_list))
-
-            page.source_all_btn.set_active(True)           # set by other code
-            self.assertEqual(page.source_type_dropdown.get_selected(), 0)
+            # The audio dropdown: preferred languages first, then Original.
+            page.torrents[1] = dict(page.torrents[1], stream_title=page.torrents[1]["stream_title"] + " Hindi")
+            with patch("src.media_languages.preferred_audio_rank_sets",
+                       return_value=[{"en", "eng", "english"}, {"hi", "hin", "hindi"}]), \
+                 patch.object(page, "_title_audio_language", return_value=""):
+                page.quality_dropdown.set_selected(0)
+                page.update_quality_dropdown()
+                self.assertEqual(labels(page.audio_dropdown), ["All Languages", "Hindi", "Original"])
+                page.audio_dropdown.set_selected(1)        # Hindi, this page only
+                self.assertEqual(page.selected_audio_filter, "hindi")
+                self.assertEqual([t["quality"] for t in page.current_t_list], ["720p"])
+                page.audio_dropdown.set_selected(0)
+                self.assertEqual(len(page.current_t_list), 3)
 
     def test_compact_stream_card_counts_and_reveals_full_list(self):
         """Collapsed by default: Continue/Play sits in the card row beside the
