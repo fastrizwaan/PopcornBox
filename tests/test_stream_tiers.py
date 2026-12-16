@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -81,50 +82,127 @@ class TestBuildPlan(_StatsDir):
         self.assertGreater(before, stream_tiers.score("Never Asked"))
 
 
-class TestSearchByTiers(unittest.TestCase):
-    PLAN = [["A"], ["B"], ["C"], ["D"], ["E"]]
+class TestTierGate(unittest.TestCase):
+    def test_later_tier_waits_then_runs_when_opened(self):
+        gate = stream_tiers.TierGate({"a": 0, "b": 1}, 2, auto=True)
+        ran = []
+        job = gate.wrap("b", lambda: ran.append("b") or ("b", ["s"]))
+        t = threading.Thread(target=lambda: ran.append(job()))
+        t.start()
+        t.join(0.3)
+        self.assertEqual(ran, [])  # tier 1 not opened: no request
+        gate.open(1)
+        t.join(2)
+        self.assertEqual(ran, ["b", ("b", ["s"])])
 
-    def _run(self, answers, satisfied_after=None, **tiering):
-        tiering = dict({"plan": [list(t) for t in self.PLAN], "search": (0, 1), "auto": True}, **tiering)
-        asked = []
-        delivered = []
+    def test_cancelled_tier_is_never_asked(self):
+        gate = stream_tiers.TierGate({"a": 0, "b": 1}, 2, auto=True)
+        called = []
+        job = gate.wrap("b", lambda: called.append(1))
+        gate.mark_satisfied()
+        self.assertEqual(job(), ("b", stream_tiers.NOT_ASKED))
+        self.assertEqual(called, [])
 
-        def search(cb):
-            start, stop = tiering["search"]
-            asked.append((start, stop))
-            streams = answers.get(start, [])
-            cb(streams, is_cached=False, is_complete=True)
-            return streams
+    def test_step_opens_on_time_or_when_all_answered(self):
+        gate = stream_tiers.TierGate({}, 6, auto=True, round_seconds=3.0)
+        t0 = gate.opened_at
+        self.assertFalse(gate.step(False, False, now=t0 + 1))
+        self.assertTrue(gate.step(False, False, now=t0 + 3.1))  # its time is up
+        self.assertEqual(gate.opened, 1)
+        self.assertTrue(gate.step(False, True, now=gate.opened_at))  # all answered
+        self.assertEqual(gate.opened, 2)
 
-        def satisfying(streams, _lang=""):
-            return satisfied_after is not None and len(asked) - 1 >= satisfied_after
+    def test_after_max_rounds_streams_stop_nothing_opens_all(self):
+        gate = stream_tiers.TierGate({}, 6, auto=True)
+        gate.open(stream_tiers.MAX_AUTO_TIERS - 1)
+        self.assertFalse(gate.step(True, True))
+        self.assertFalse(gate.more_to_open())
+        gate = stream_tiers.TierGate({}, 6, auto=True)
+        gate.open(stream_tiers.MAX_AUTO_TIERS - 1)
+        self.assertTrue(gate.step(False, True))
+        self.assertEqual(gate.opened, 5)
 
-        with patch.object(stream_tiers, "is_satisfying", side_effect=satisfying):
-            api._search_by_tiers(search, lambda s, is_cached=False, is_complete=False:
-                                 delivered.append((list(s), is_complete)), tiering, threading.Event())
-        return asked, delivered, tiering
+    def test_manual_search_opens_everything_at_once(self):
+        gate = stream_tiers.TierGate({}, 4, auto=False)
+        self.assertEqual(gate.opened, 3)
+        self.assertIsNone(gate.next_open_at())
 
-    def test_stops_at_first_tier_with_preferred_stream(self):
-        asked, delivered, tiering = self._run({0: [{"url": "a"}]}, satisfied_after=0)
-        self.assertEqual(asked, [(0, 1)])
+
+class _Scraper:
+    lookup = "id"
+
+    def __init__(self, name):
+        self.id = "custom." + name.lower()
+        self.name = name
+
+
+class TestTieredSearchEndToEnd(_StatsDir):
+    """The real collection loop with fake providers on a clock."""
+
+    PLAN = [["A", "B"], ["C", "D"], ["E", "F"], ["G", "H"]]
+
+    def _run(self, behaviour, round_seconds=0.3):
+        started = {}
+        t0 = time.monotonic()
+
+        def fake_custom(scraper, imdb_id=None, **kw):
+            started[scraper.name] = time.monotonic() - t0
+            delay, quality = behaviour.get(scraper.name, (0.05, None))
+            time.sleep(delay)
+            if not quality:
+                return []
+            return [{"name": f"{scraper.name} {quality}", "title": f"Film {quality}",
+                     "url": f"https://{scraper.name.lower()}.example/v/{quality}.m3u8", "is_http": True,
+                     "is_custom_plugin": True, "addon_name": scraper.name, "addon_names": [scraper.name]}]
+
+        tiering = {"plan": [list(t) for t in self.PLAN], "search": (0, None), "auto": True}
+        scrapers = [_Scraper(n) for t in self.PLAN for n in t]
+        satisfying = lambda streams, _l="": any("1080p" in str(s.get("name")) for s in streams or [])
+        with patch("src.api.database.get_addons", return_value=[]), \
+             patch("src.api.database.get_cached_streams", side_effect=lambda k, *a, **kw: (None, None) if kw.get("return_age") else None), \
+             patch("src.api.database.save_stream_cache_gaps"), \
+             patch("src.api.database.get_stream_cache_gaps", return_value=[]), \
+             patch("src.api.database.save_cached_streams_full", side_effect=lambda *a, **k: a[3]), \
+             patch("src.plugins.is_plugins_enabled", return_value=False), \
+             patch("src.tmdb_helper.resolve_all_provider_ids", return_value=[]), \
+             patch("src.tmdb_helper.resolve_to_tmdb_id", return_value=None), \
+             patch("src.tmdb_helper.resolve_tmdb_id_for_kind", return_value="123"), \
+             patch("src.custom_plugins.is_custom_plugins_enabled", return_value=True), \
+             patch("src.custom_plugins.get_enabled_scrapers_for_type", return_value=scrapers), \
+             patch("src.custom_plugins.execute_custom_scraper", side_effect=fake_custom), \
+             patch.object(stream_tiers, "is_satisfying", side_effect=satisfying), \
+             patch.object(stream_tiers, "ROUND_SECONDS", round_seconds):
+            # TierGate's default was bound at definition: pass the patched one.
+            orig_init = stream_tiers.TierGate.__init__
+            with patch.object(stream_tiers.TierGate, "__init__",
+                              lambda self, *a, **k: orig_init(self, *a, **dict(k, round_seconds=round_seconds))):
+                results = api.get_torrents_streamed("tt7654321", media_type="movie", title="Film",
+                                                    force_refresh=True, tiering=tiering)
+        return started, results, tiering, time.monotonic() - t0
+
+    def test_fast_preferred_stream_skips_other_tiers(self):
+        started, results, tiering, took = self._run({"A": (0.05, "1080p")})
+        self.assertEqual(sorted(started), ["A", "B"])
         self.assertEqual(tiering["searched_to"], 1)
-        self.assertEqual([c for _s, c in delivered], [False, True])
+        self.assertLess(took, 2.0)
 
-    def test_goes_on_while_nothing_preferred_then_stops(self):
-        streams = [{"url": "720"}]
-        asked, delivered, _t = self._run({0: streams, 1: streams, 2: streams, 3: streams})
-        self.assertEqual(asked, [(0, 1), (1, 2), (2, 3)])  # MAX_AUTO_TIERS rounds
-        self.assertTrue(delivered[-1][1])
-        self.assertFalse(any(c for _s, c in delivered[:-1]))
+    def test_slow_empty_tier_does_not_hold_back_the_next(self):
+        started, results, tiering, took = self._run({
+            "A": (1.5, None), "B": (1.5, None), "C": (0.05, "1080p")})
+        self.assertLess(started["C"], 1.0)  # started before tier 0 answered
+        self.assertNotIn("E", started)
+        self.assertEqual(tiering["searched_to"], 2)
 
-    def test_nothing_found_asks_every_remaining_tier(self):
-        asked, _d, tiering = self._run({})
-        self.assertEqual(asked, [(0, 1), (1, 2), (2, 3), (3, 5)])
-        self.assertEqual(tiering["searched_to"], 5)
+    def test_streams_without_preferred_stop_after_three_tiers(self):
+        found = {n: (0.05, "720p") for n in "ABCDEFGH"}
+        started, results, tiering, took = self._run(found)
+        self.assertEqual(sorted(started), ["A", "B", "C", "D", "E", "F"])
+        self.assertEqual(tiering["searched_to"], 3)
 
-    def test_manual_round_is_not_extended(self):
-        asked, _d, _t = self._run({}, search=(1, 5), auto=False, include_unplanned=True)
-        self.assertEqual(asked, [(1, 5)])
+    def test_nothing_found_asks_every_tier(self):
+        started, results, tiering, took = self._run({})
+        self.assertEqual(sorted(started), list("ABCDEFGH"))
+        self.assertEqual(tiering["searched_to"], 4)
 
 
 if __name__ == "__main__":
