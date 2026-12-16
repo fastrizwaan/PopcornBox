@@ -6003,59 +6003,24 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
 
 
 def _search_by_tiers(search, callback, tiering, abort_event):
-    """Run ``search`` one provider tier at a time (see stream_tiers).
+    """Run ``search`` over provider tiers (see stream_tiers).
 
     ``tiering`` is shared with the details page: ``plan`` (tiers of provider
-    names, built by the first round), ``search`` ((start, stop) tiers to ask
-    now), ``auto`` (go on to the next tier while none has a stream in the
-    preferred resolution and audio), ``title_language``. It is updated with
-    ``searched_to``, the first tier not asked yet. A round's end reaches
-    the caller as an ordinary batch; only the last round completes."""
-    from . import stream_tiers
-    last = {"streams": None, "cached": False}
-
-    def tier_callback(streams, is_cached=False, is_complete=False):
-        if is_complete:
-            last["streams"], last["cached"] = streams, is_cached
-        if callback:
-            callback(streams, is_cached=is_cached, is_complete=False)
-
-    rounds = 0
-    result = []
-    while True:
-        last["streams"] = None
-        result = search(tier_callback)
-        if abort_event and abort_event.is_set():
-            return []
-        plan = tiering.get("plan") or []
-        start, stop = tiering.get("search") or (0, 1)
-        tiering["searched_to"] = max(int(tiering.get("searched_to") or 0), min(stop, len(plan)))
-        if tiering.get("include_unplanned"):
-            tiering["all_searched"] = True
-        rounds += 1
-        streams = drop_torrent_streams(last["streams"] if last["streams"] is not None else result)
-        if not tiering.get("auto", True) or not plan or stop >= len(plan):
-            break
-        if stream_tiers.is_satisfying(streams, tiering.get("title_language") or ""):
-            print(f"[STREAM DEBUG] tier search: preferred stream found after tiers {start}-{stop - 1} of {len(plan)}")
-            break
-        if streams and rounds >= stream_tiers.MAX_AUTO_TIERS:
-            print(f"[STREAM DEBUG] tier search: stopping after {rounds} rounds with {len(streams)} card(s)")
-            break
-        if not streams and rounds >= stream_tiers.MAX_AUTO_TIERS:
-            # Still nothing: ask every remaining tier at once.
-            tiering["search"] = (stop, len(plan))
-        else:
-            tiering["search"] = (stop, stop + 1)
-        print(
-            f"[STREAM DEBUG] tier search: {len(streams)} card(s), none preferred; "
-            f"asking tiers {tiering['search'][0]}-{tiering['search'][1] - 1} of {len(plan)}"
-        )
-    if callback:
-        callback(
-            last["streams"] if last["streams"] is not None else result,
-            is_cached=last["cached"], is_complete=True,
-        )
+    names, built by the first search), ``search`` ((start, stop) tiers that
+    may be asked, stop None for all), ``auto`` (start them one after another,
+    stopping once a stream in the preferred resolution and audio is found;
+    else ask them all at once), ``title_language``. It is updated with
+    ``searched_to``, the first tier not asked yet."""
+    result = search(callback)
+    if abort_event and abort_event.is_set():
+        return []
+    plan = tiering.get("plan") or []
+    start, stop = tiering.get("search") or (0, None)
+    stop = len(plan) if stop is None else stop
+    reached = tiering.get("opened_to", stop)
+    tiering["searched_to"] = max(int(tiering.get("searched_to") or 0), min(int(reached), len(plan)))
+    if tiering.get("include_unplanned"):
+        tiering["all_searched"] = True
     return result
 
 
@@ -6811,8 +6776,13 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             or getattr(s, "id", "").strip().casefold() == provider_scope.casefold()
         ]
 
-    # Tiered search (stream_tiers): ask only the providers of this round's tiers.
+    # Tiered search (stream_tiers): only the providers of the tiers in
+    # tiering["search"]; a TierGate starts those tiers one after another.
     tier_names = None
+    tier_fresh_names = None
+    tier_of = {}
+    tier_count = 0
+    tier_auto = False
     tier_not_asked = []
     if tiering is not None and not provider_scope and not catalog_only and not live_channel:
         from . import stream_tiers, app_prefs
@@ -6838,12 +6808,23 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 tier_eligible, tiering.get("size") or stream_tiers.tier_size(), tiering.get("pinned") or (),
                 title_key=tiering.get("title_key"))
         tier_plan = tiering["plan"]
-        tier_start, tier_stop = tiering.get("search") or (0, 1)
-        tier_names = {str(n).strip().casefold() for tier in tier_plan[tier_start:tier_stop] for n in tier}
+        tier_start, tier_stop = tiering.get("search") or (0, None)
+        tier_stop = len(tier_plan) if tier_stop is None else min(tier_stop, len(tier_plan))
+        tier_auto = bool(tiering.get("auto", True))
+        for rel, tier in enumerate(tier_plan[tier_start:tier_stop]):
+            for n in tier:
+                tier_of.setdefault(str(n).strip().casefold(), rel)
         if tiering.get("include_unplanned"):
             planned = {str(n).strip().casefold() for tier in tier_plan for n in tier}
-            tier_names |= {str(n).strip().casefold() for n, _k in tier_eligible if str(n).strip().casefold() not in planned}
+            for n, _k in tier_eligible:
+                if str(n).strip().casefold() not in planned:
+                    tier_of.setdefault(str(n).strip().casefold(), 0)
+        tier_count = max(1, tier_stop - tier_start)
+        tier_names = set(tier_of)
+        # A cached result is fresh when the first tier to ask already answered.
+        tier_fresh_names = {n for n, rel in tier_of.items() if rel == 0} if tier_auto else set(tier_names)
         tier_not_asked = [n for n, _k in tier_eligible if str(n).strip().casefold() not in tier_names]
+        tiering["opened_to"] = tier_start + (1 if tier_auto else tier_count)
 
         def _in_tier(name):
             return str(name or "").strip().casefold() in tier_names
@@ -6855,7 +6836,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         enabled_custom_scrapers = [s for s in enabled_custom_scrapers if _in_tier(getattr(s, "name", ""))]
         print(
             f"[STREAM DEBUG] tier search tiers={tier_start}-{tier_stop - 1} of {len(tier_plan)} "
-            f"asking={sorted(tier_names)!r} later={len(tier_not_asked)}"
+            f"auto={tier_auto} first={sorted(tier_fresh_names)!r} later={len(tier_not_asked)}"
         )
 
     has_cached_plugins = any(s.get("is_nuvio_plugin") for s in (cache_candidates or []))
@@ -6890,7 +6871,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     cache_gaps = all_cache_gaps
     if tier_names is not None:
         # Providers of later tiers are gaps too, but not this round's to fill.
-        cache_gaps = [g for g in all_cache_gaps if str(g).strip().casefold() in tier_names]
+        cache_gaps = [g for g in all_cache_gaps if str(g).strip().casefold() in tier_fresh_names]
     if cache_gaps:
         print(f"[STREAM DEBUG] cached result is missing timed-out providers={cache_gaps!r}; refreshing")
     is_fresh = bool(
@@ -7232,6 +7213,21 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     total_providers = len(all_stream_addons) + len(plugin_scrapers) + len(enabled_custom_scrapers) + len(title_search_addons)
     max_workers_limit = 24
     num_workers = min(max(total_providers, 4), max_workers_limit) if total_providers > 0 else 1
+    tier_gate = None
+    if tier_names is not None and total_providers > 0:
+        from . import stream_tiers
+        tier_gate = stream_tiers.TierGate(tier_of, tier_count, auto=tier_auto, abort_event=abort_event,
+                                          slots=max_workers_limit)
+        if stream_tiers.is_satisfying(usable_cached, tiering.get("title_language") or ""):
+            # The cache already has a preferred stream: refresh the first tier only.
+            tier_gate.mark_satisfied()
+        # Every request is submitted now; a later tier's waits for its turn
+        # without a worker slot (the gate allows max_workers_limit at once).
+        num_workers = min(total_providers + 4, 256)
+
+    def _job(name, fn, use_slot=True):
+        """``fn`` as submitted: held back until its tier starts (tiered search)."""
+        return tier_gate.wrap(name, fn, use_slot) if tier_gate is not None else fn
     if num_workers > 0 and total_providers > 0:
         if abort_event and abort_event.is_set():
             return []
@@ -7333,7 +7329,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             def _submit_custom(c_scraper):
                 c_name = getattr(c_scraper, "name", "Custom Plugin")
                 print(f"[STREAM DEBUG] submitting custom scraper={c_name!r} id={imdb_id!r}")
-                c_fut = executor.submit(fetch_from_custom_plugin, c_scraper)
+                c_fut = executor.submit(_job(c_name, fetch_from_custom_plugin), c_scraper)
                 future_to_addon[c_fut] = ({"name": c_name, "is_custom_plugin": True}, imdb_id)
                 futures.add(c_fut)
                 # Custom plugins often scrape several backends and answer
@@ -7358,7 +7354,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 m_url = addon.get("manifest_url", "")
                 if has_stream_resource(addon, media_type=actual_media, item_id=imdb_id):
                     print(f"[STREAM DEBUG] direct ID accepted direct addon={addon.get('name')!r} id={imdb_id!r}")
-                    d_fut = executor.submit(fetch_from_addon, addon, imdb_id)
+                    d_fut = executor.submit(_job(addon.get("name"), fetch_from_addon), addon, imdb_id)
                     future_to_addon[d_fut] = (addon, imdb_id)
                     futures.add(d_fut)
                     queried_addon_urls.add(m_url)
@@ -7374,7 +7370,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     own_id = route_owner_own_id(target_custom_route, season, episode)
                     if own_id and own_id != imdb_id:
                         print(f"[STREAM DEBUG] owner own ID accepted direct addon={addon.get('name')!r} id={own_id[:60]!r}")
-                        o_fut = executor.submit(fetch_from_addon, addon, own_id)
+                        o_fut = executor.submit(_job(addon.get("name"), fetch_from_addon), addon, own_id)
                         future_to_addon[o_fut] = (addon, own_id)
                         futures.add(o_fut)
 
@@ -7384,8 +7380,10 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             for addon in title_search_addons:
                 if abort_event and abort_event.is_set():
                     return []
+                # It mostly waits for the addon's direct lookup: no worker slot.
                 t_fut = executor.submit(
-                    fetch_by_title_search, addon, direct_futures_by_url.get(addon.get("manifest_url", "")))
+                    _job(addon.get("name"), fetch_by_title_search, use_slot=False),
+                    addon, direct_futures_by_url.get(addon.get("manifest_url", "")))
                 future_to_addon[t_fut] = (addon, None)
                 futures.add(t_fut)
 
@@ -7401,7 +7399,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     if abort_event and abort_event.is_set():
                         return []
                     print(f"[STREAM DEBUG] direct TMDB ID accepted plugin={scraper.get('name')!r} tmdb_id={initial_tmdb_id!r}")
-                    p_fut = executor.submit(fetch_from_plugin, scraper, initial_tmdb_id)
+                    p_fut = executor.submit(_job(scraper.get("name"), fetch_from_plugin), scraper, initial_tmdb_id)
                     future_to_addon[p_fut] = (scraper, initial_tmdb_id)
                     futures.add(p_fut)
                     plugin_futures.add(p_fut)
@@ -7425,7 +7423,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                         continue
                     if has_stream_resource(addon, media_type=actual_media, item_id=imdb_id):
                         print(f"[STREAM DEBUG] direct ID accepted torrent addon={addon.get('name')!r} id={imdb_id!r}")
-                        fut = executor.submit(fetch_from_addon, addon, imdb_id)
+                        fut = executor.submit(_job(addon.get("name"), fetch_from_addon), addon, imdb_id)
                         future_to_addon[fut] = (addon, imdb_id)
                         queried_addon_urls.add(m_url)
                         futures.add(fut)
@@ -7433,7 +7431,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                         for cur_id in latest_resolved_ids:
                             if has_stream_resource(addon, media_type=actual_media, item_id=cur_id):
                                 print(f"[STREAM DEBUG] resolved ID accepted torrent addon={addon.get('name')!r} id={cur_id!r}")
-                                fut = executor.submit(fetch_from_addon, addon, cur_id)
+                                fut = executor.submit(_job(addon.get("name"), fetch_from_addon), addon, cur_id)
                                 future_to_addon[fut] = (addon, cur_id)
                                 queried_addon_urls.add(m_url)
                                 futures.add(fut)
@@ -7460,14 +7458,29 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 if not name:
                     return
                 elapsed = time.time() - refresh_started_at
+                if tier_gate is not None and name.casefold() in tier_gate.started:
+                    # From when its tier started, not from the search's start.
+                    elapsed = time.monotonic() - tier_gate.started[name.casefold()]
                 prev = provider_answers.get(name)
                 if prev:
                     count, elapsed = prev[0] + count, min(prev[1], elapsed)
                 provider_answers[name] = (count, elapsed, False)
 
+            def _opened_tiers_answered():
+                for f in futures:
+                    if f is resolve_future:
+                        return False
+                    provider = future_to_addon.get(f, (None, None))[0] or {}
+                    if tier_gate.is_open(provider.get("name")):
+                        return False
+                return True
+
             while futures:
                 if abort_event and abort_event.is_set():
                     return []
+
+                if tier_gate is not None and tier_gate.step(bool(all_raw_streams), _opened_tiers_answered()):
+                    print(f"[STREAM DEBUG] tier search: starting tier {tier_gate.opened + 1} of {tier_gate.count}")
 
                 if not torrent_addons_submitted and torrent_stream_addons:
                     has_direct_streams = any(is_direct_stream(s) for s in all_raw_streams)
@@ -7497,6 +7510,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     wait_timeout = max(0.0, min(direct_priority_deadline - time.monotonic(), active_deadline - time.monotonic()))
                 else:
                     wait_timeout = max(0.0, active_deadline - time.monotonic())
+                next_tier_at = tier_gate.next_open_at() if tier_gate is not None else None
+                if next_tier_at is not None:
+                    wait_timeout = min(wait_timeout, max(0.0, next_tier_at - time.monotonic()))
 
                 done, futures = concurrent.futures.wait(futures, return_when=concurrent.futures.FIRST_COMPLETED, timeout=wait_timeout)
                 if abort_event and abort_event.is_set():
@@ -7505,9 +7521,14 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     if not torrent_addons_submitted and torrent_stream_addons:
                         _submit_torrent_addons()
                         continue
+                    if next_tier_at is not None and time.monotonic() < active_deadline:
+                        continue  # time to start the next tier (top of the loop)
+                    if tier_gate is not None:
+                        tier_gate.cancel()
                     timed_out_providers = sorted({
                         str((future_to_addon[f][0] or {}).get("name") or "Unknown")
                         for f in futures if f in future_to_addon
+                        and (tier_gate is None or tier_gate.is_open((future_to_addon[f][0] or {}).get("name")))
                     })
                     for name in timed_out_providers:
                         if name not in provider_answers:
@@ -7536,7 +7557,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                     for cur_id in resolved_ids:
                                         if has_stream_resource(addon, media_type=actual_media, item_id=cur_id):
                                             print(f"[STREAM DEBUG] resolved ID accepted addon={addon.get('name')!r} id={cur_id!r}")
-                                            new_fut = executor.submit(fetch_from_addon, addon, cur_id)
+                                            new_fut = executor.submit(_job(addon.get("name"), fetch_from_addon), addon, cur_id)
                                             future_to_addon[new_fut] = (addon, cur_id)
                                             queried_addon_urls.add(m_url)
                                             futures.add(new_fut)
@@ -7574,7 +7595,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                             if abort_event and abort_event.is_set():
                                                 return []
                                             print(f"[STREAM DEBUG] resolved ID accepted plugin={scraper.get('name')!r} target_id={plugin_target_id!r}")
-                                            new_fut = executor.submit(fetch_from_plugin, scraper, plugin_target_id)
+                                            new_fut = executor.submit(_job(scraper.get("name"), fetch_from_plugin), scraper, plugin_target_id)
                                             future_to_addon[new_fut] = (scraper, plugin_target_id)
                                             queried_plugin_ids.add(scraper.get("id"))
                                             futures.add(new_fut)
@@ -7587,6 +7608,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                             addon_orig_info = future_to_addon.get(future, (None, None))
                             addon_obj = addon_orig_info[0] if addon_orig_info else None
                             addon_name, streams = future.result()
+                            if tier_gate is not None and streams is stream_tiers.NOT_ASKED:
+                                continue  # its tier never started
                             if (
                                 isinstance(addon_obj, dict)
                                 and is_non_anime_media_request
@@ -7614,6 +7637,11 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                             else:
                                 streams = _filter_mismatched_movie_streams(streams, allow_html_probe=False)
                             _note_answer(addon_obj, len(streams or []))
+                            if (streams and tier_gate is not None and not tier_gate.satisfied
+                                    and stream_tiers.is_satisfying(streams, tiering.get("title_language") or "")):
+                                tier_gate.mark_satisfied()
+                                print(f"[STREAM DEBUG] tier search: preferred stream from {addon_name!r}; "
+                                      f"tiers after {tier_gate.opened + 1} of {tier_gate.count} not asked")
                             if streams:
                                 # Successful response — clear any previous failure count for Stremio addons
                                 if addon_obj and addon_obj.get("manifest_url") and not addon_obj.get("raw_id"):
@@ -7653,10 +7681,17 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 return []
             raise
         finally:
+            if tier_gate is not None:
+                tier_gate.cancel()  # requests of tiers never started return at once
             try:
                 executor.shutdown(wait=False, cancel_futures=True)
             except Exception:
                 pass
+        if tier_gate is not None:
+            asked = {n for n, rel in tier_of.items() if rel <= tier_gate.opened}
+            tier_names = asked
+            tier_not_asked = [n for n, _k in tier_eligible if str(n).strip().casefold() not in asked]
+            tiering["opened_to"] = tier_start + tier_gate.opened + 1
         if provider_answers and not (abort_event and abort_event.is_set()):
             try:
                 from . import stream_tiers

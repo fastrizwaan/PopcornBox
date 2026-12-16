@@ -742,12 +742,14 @@ class DetailsStreamsMixin:
         if tier_request == "all" and plan is not None:
             search, auto, include_unplanned = (searched_to, len(plan)), False, True
         elif tier_request == "more" and plan:
-            search, auto = (searched_to, searched_to + 1), True
+            search, auto = (searched_to, searched_to + 1), False
         elif searched_to > 0:
             # A refresh (or the other source's warm-up) asks the tiers already asked.
             search, auto = (0, searched_to), False
         else:
-            search, auto = (0, 1), True
+            # Every tier may be asked; they start one after another until a
+            # preferred stream is found (stream_tiers.TierGate).
+            search, auto = ((0, 1), False) if background else ((0, None), True)
         pinned = [n for n in catalog_names if n]
         rem_ws = getattr(self, "remembered_working_stream", None)
         if isinstance(rem_ws, dict):
@@ -756,7 +758,7 @@ class DetailsStreamsMixin:
         return {
             "plan": plan,
             "search": search,
-            "auto": auto and not background,
+            "auto": auto,
             "include_unplanned": include_unplanned,
             "searched_to": searched_to,
             "pinned": [str(n) for n in pinned if n],

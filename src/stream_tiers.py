@@ -18,9 +18,12 @@ needed. Instead the providers are split into small sets ("tiers"):
   group when opened again (its cached streams, Continue, and every episode
   of a series stay with the same providers).
 
-A round stops at the first tier that has a stream in the first-choice
-resolution (Preferences > Quality Priority) and audio language; otherwise
-the next group is asked. The details page offers the rest by hand.
+Rounds overlap (TierGate): the first group is asked at once, the next one
+ROUND_SECONDS later while no stream in the first-choice resolution
+(Preferences > Quality Priority) and audio language has come, without
+waiting for the slow providers of the earlier groups, whose answers still
+count. Once such a stream is found the groups not started yet are never
+asked. The details page offers the rest by hand.
 """
 
 import json
@@ -34,10 +37,16 @@ _stats = None  # name.casefold() -> {"tries", "hits", "avg_elapsed", "played", "
 _ROTATION_KEY = "__rotation__"  # in _stats: {"next": {kind: n}, "titles": {title: {kind: n}}}
 _MAX_REMEMBERED_TITLES = 500
 
-# Rounds asked on their own when the tiers searched so far found streams,
-# none of them in the preferred resolution and audio. With no streams at all
-# every tier is asked.
+# Groups started on their own while no preferred stream has come. After
+# them, with streams found (none preferred) the search stops there; with no
+# streams at all every remaining group is asked at once.
 MAX_AUTO_TIERS = 3
+# How long a group may answer before the next one starts as well.
+ROUND_SECONDS = 3.0
+# Providers asked at the same time (Nuvio plugins are a Deno process each).
+MAX_PARALLEL_PROVIDERS = 24
+# What a provider of a group that was never started answers.
+NOT_ASKED = object()
 
 _KIND_ORDER = {"id": 0, "catalog": 1, "title": 2}
 
@@ -62,6 +71,9 @@ def _load_locked():
 
 def _save_locked():
     path = _stats_path()
+    from . import database
+    if database._is_testing() and database._under_user_data(path):
+        return  # tests never write the real profile (as data.json)
     tmp = path + ".tmp"
     try:
         with open(tmp, "w", encoding="utf-8") as fh:
@@ -225,3 +237,89 @@ def is_satisfying(streams, title_language=""):
         if not rank_sets or stream_language_score(stream, rank_sets, title_language) >= 100:
             return True
     return False
+
+
+class TierGate:
+    """Starts the provider groups of one search on a schedule.
+
+    Every provider's request is submitted at once, wrapped by ``wrap``: it
+    waits, without a network request or a worker slot, until its group is
+    opened, and answers ``(name, NOT_ASKED)`` when the search ends first.
+    The collection loop calls ``step`` as answers come and when
+    ``next_open_at`` passes."""
+
+    def __init__(self, tier_of, tier_count, auto=True, abort_event=None,
+                 slots=MAX_PARALLEL_PROVIDERS, round_seconds=ROUND_SECONDS):
+        self.tier_of = {_norm(k): v for k, v in (tier_of or {}).items()}
+        self.count = max(1, int(tier_count or 1))
+        self.round_seconds = round_seconds
+        self.abort_event = abort_event
+        self._events = [threading.Event() for _ in range(self.count)]
+        self._cancelled = threading.Event()
+        self._slots = threading.BoundedSemaphore(max(1, slots))
+        self.opened = -1
+        self.opened_at = 0.0
+        self.satisfied = False
+        self.started = {}  # name -> monotonic time its request really started
+        self.open(0 if auto else self.count - 1)
+
+    def tier(self, name):
+        return self.tier_of.get(_norm(name), 0)
+
+    def is_open(self, name):
+        return self.tier(name) <= self.opened
+
+    def open(self, upto):
+        upto = min(int(upto), self.count - 1)
+        for k in range(self.opened + 1, upto + 1):
+            self._events[k].set()
+        if upto > self.opened:
+            self.opened = upto
+            self.opened_at = time.monotonic()
+
+    def cancel(self):
+        """Groups not opened yet are never asked."""
+        self._cancelled.set()
+
+    def more_to_open(self):
+        return self.opened < self.count - 1 and not self._cancelled.is_set()
+
+    def next_open_at(self):
+        return self.opened_at + self.round_seconds if self.more_to_open() else None
+
+    def mark_satisfied(self):
+        self.satisfied = True
+        self.cancel()
+
+    def step(self, have_streams, opened_all_answered, now=None):
+        """Open the next group when the current ones had their time (or all
+        answered); True when one was opened."""
+        if self.satisfied or not self.more_to_open():
+            return False
+        now = time.monotonic() if now is None else now
+        if not opened_all_answered and now < self.opened_at + self.round_seconds:
+            return False
+        if self.opened + 1 < MAX_AUTO_TIERS:
+            self.open(self.opened + 1)
+            return True
+        if have_streams:
+            self.cancel()
+            return False
+        self.open(self.count - 1)
+        return True
+
+    def wrap(self, name, fn, use_slot=True):
+        event = self._events[min(self.tier(name), self.count - 1)]
+
+        def run(*args, **kwargs):
+            while not event.is_set():
+                if self._cancelled.is_set() or (self.abort_event and self.abort_event.is_set()):
+                    return name, NOT_ASKED
+                event.wait(0.5)
+            self.started.setdefault(_norm(name), time.monotonic())
+            if not use_slot:
+                return fn(*args, **kwargs)
+            with self._slots:
+                return fn(*args, **kwargs)
+
+        return run
