@@ -3477,6 +3477,73 @@ def fetch_title_language_and_genres(item_id, media_type="movie", title=None, for
     return res_dict
 
 
+# Cinemeta's meta for a series lists every episode in one request (0.1-1 s);
+# TMDb needs one request per season after two others, so a series' episode
+# list took seconds to show. When Cinemeta's seasons and episode counts are
+# exactly TMDb's, its episodes are used and the season requests are skipped.
+_CINEMETA_EPISODES_POOL = concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="cinemeta-episodes")
+_CINEMETA_EPISODES_WAIT = 6.0
+
+
+def _start_cinemeta_episodes(imdb_id):
+    """A future with Cinemeta's meta for the series ``imdb_id``, or None."""
+    if not imdb_id or not str(imdb_id).startswith("tt"):
+        return None
+    url = f"https://v3-cinemeta.strem.io/meta/series/{imdb_id}.json"
+    try:
+        return _CINEMETA_EPISODES_POOL.submit(
+            _get_cached_request, url, max_age_hours=METADATA_CACHE_HOURS, timeout=5.0)
+    except RuntimeError:
+        return None
+
+
+def _cinemeta_episodes_matching(future, tmdb_seasons, item_reference_id):
+    """{season: episodes} from Cinemeta, in the shape the TMDb season
+    requests give, for each season whose episode count equals TMDb's
+    (seasons that differ are left to TMDb); {} when Cinemeta has none."""
+    if future is None:
+        return {}
+    try:
+        meta = (future.result(timeout=_CINEMETA_EPISODES_WAIT) or {}).get("meta") or {}
+    except Exception:
+        return {}
+    expected = {}
+    for season in tmdb_seasons or []:
+        num = season.get("season_number") if isinstance(season, dict) else None
+        count = season.get("episode_count") if isinstance(season, dict) else None
+        if isinstance(num, int) and num >= 1 and isinstance(count, int) and count > 0:
+            expected[num] = count
+    by_key = {}
+    for video in meta.get("videos") or []:
+        if not isinstance(video, dict):
+            continue
+        try:
+            s_num, ep_num = int(video.get("season")), int(video.get("episode"))
+        except (TypeError, ValueError):
+            continue
+        if s_num >= 1:
+            by_key.setdefault((s_num, ep_num), video)
+    counts = {}
+    for s_num, _ep in by_key:
+        counts[s_num] = counts.get(s_num, 0) + 1
+    by_season = {}
+    for (s_num, ep_num), video in sorted(by_key.items()):
+        if counts.get(s_num) != expected.get(s_num):
+            continue
+        name = video.get("name") or video.get("title") or f"Episode {ep_num}"
+        by_season.setdefault(s_num, []).append({
+            "id": f"{item_reference_id}:{s_num}:{ep_num}",
+            "title": name,
+            "name": name,
+            "season": s_num,
+            "episode": ep_num,
+            "overview": video.get("overview") or video.get("description") or "",
+            "released": str(video.get("released") or video.get("firstAired") or "")[:10],
+            "thumbnail": video.get("thumbnail") or "",
+        })
+    return by_season
+
+
 def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, poster=None, year=None):
     """
     Fetch comprehensive metadata directly from TMDB when Cinemeta or other addons fail or return incomplete metadata.
@@ -3491,6 +3558,8 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
     # If item_id is an IMDb ID, determine media type directly from TMDB /find results
     str_item_id = str(item_id or "").strip()
     clean_tt = str_item_id.split(":")[0] if str_item_id.startswith("tt") else None
+    # Asked now, so it runs beside TMDb's lookups (see _cinemeta_episodes_matching).
+    cinemeta_episodes = _start_cinemeta_episodes(clean_tt) if c_type == "tv" else None
     if clean_tt and api_key:
         try:
             find_url = f"https://api.themoviedb.org/3/find/{clean_tt}?api_key={api_key}&external_source=imdb_id"
@@ -3709,13 +3778,26 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
             except Exception:
                 return s_num, []
 
-        if season_numbers:
+        from_cinemeta = {}
+        if imdb_id and item_reference_id == imdb_id:
+            if cinemeta_episodes is None or clean_tt != imdb_id:
+                cinemeta_episodes = _start_cinemeta_episodes(imdb_id)
+            from_cinemeta = _cinemeta_episodes_matching(cinemeta_episodes, data.get("seasons"), item_reference_id)
+        tmdb_seasons_needed = [n for n in season_numbers if n not in from_cinemeta]
+        tmdb_results = {}
+        if tmdb_seasons_needed:
             # Seasons are independent requests; fetch them concurrently instead
-            # of one TMDB round-trip per season on the UI thread.
-            with concurrent.futures.ThreadPoolExecutor(max_workers=min(len(season_numbers), 6)) as ex:
-                results = list(ex.map(_fetch_season_episodes, season_numbers))
-            for _s_num, eps in results:
-                episodes.extend(eps)
+            # of one TMDB round-trip per season on the UI thread, as many at
+            # once as the TMDb window lets through (api._TMDB_HOST_PERMITS):
+            # with six, a show of seven or more seasons took a second wave
+            # (about 1.3 s more) before its episode list could show. One
+            # request appending every season is slower still (~3 s, 1 MB).
+            from .api import _TMDB_HOST_PERMITS
+            with concurrent.futures.ThreadPoolExecutor(
+                    max_workers=max(1, min(len(tmdb_seasons_needed), _TMDB_HOST_PERMITS))) as ex:
+                tmdb_results = dict(ex.map(_fetch_season_episodes, tmdb_seasons_needed))
+        for s_num in season_numbers:
+            episodes.extend(from_cinemeta.get(s_num) or tmdb_results.get(s_num) or [])
 
     countries = []
     for oc in data.get("origin_country", []):
