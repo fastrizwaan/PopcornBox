@@ -379,6 +379,24 @@ _STREAM_LANG_FLAGS = {
     "🇵🇹": "portuguese", "🇧🇷": "portuguese", "🇹🇷": "turkish", "🇸🇦": "arabic",
     "🇵🇱": "polish", "🇳🇱": "dutch", "🇺🇦": "ukrainian", "🇹🇭": "thai",
 }
+# A language's name in its own script ("हिन्दी, తెలుగు" in Peachify's audio
+# line). Non-Latin scripts have no case or word boundaries to speak of, so
+# these are found as plain substrings of the lower-cased text.
+_STREAM_LANG_ENDONYMS = {
+    "हिन्दी": "hindi", "हिंदी": "hindi", "తెలుగు": "telugu", "தமிழ்": "tamil",
+    "മലയാളം": "malayalam", "ಕನ್ನಡ": "kannada", "বাংলা": "bengali",
+    "मराठी": "marathi", "ਪੰਜਾਬੀ": "punjabi", "ગુજરાતી": "gujarati",
+    "اردو": "urdu", "العربية": "arabic", "فارسی": "persian", "עברית": "hebrew",
+    "русский": "russian", "українська": "ukrainian", "ελληνικά": "greek",
+    "日本語": "japanese", "한국어": "korean", "中文": "chinese", "普通话": "chinese",
+    "國語": "chinese", "粵語": "chinese", "ไทย": "thai",
+}
+_STREAM_LANG_ALIASES.update({
+    "español": "spanish", "espanol": "spanish",
+    "français": "french", "francais": "french", "deutsch": "german",
+    "italiano": "italian", "português": "portuguese", "portugues": "portuguese",
+    "nederlands": "dutch", "polski": "polish", "türkçe": "turkish",
+})
 _STREAM_LANG_NAMES = sorted(
     {n.lower() for n in SUBTITLE_LANGUAGE_NAMES.values() if " " not in n and "(" not in n}
     | {"marathi"}
@@ -433,6 +451,10 @@ def stream_audio_languages(stream):
         hits.append((m.start(2), _STREAM_LANG_CODES[m.group(2).upper()]))
     for flag, name in _STREAM_LANG_FLAGS.items():
         pos = text.find(flag)
+        if pos >= 0:
+            hits.append((pos, name))
+    for native, name in _STREAM_LANG_ENDONYMS.items():
+        pos = low.find(native)
         if pos >= 0:
             hits.append((pos, name))
     for _pos, name in sorted(hits):
