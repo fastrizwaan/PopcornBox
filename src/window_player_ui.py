@@ -566,12 +566,31 @@ class PlayerUiMixin:
 
     def _open_streams_dialog(self):
         """The Streams popover above the playlist button, like Options."""
-        from .streams_dialog import StreamsPopover, same_stream
+        from .streams_dialog import StreamsPopover, same_stream, preferred_view
 
         streams = self._streams_for_current_item()
         if not streams:
             self._show_toast(_("No other streams found."))
             return
+        # Listed and filtered like the details page's stream list.
+        view = None
+        page = self.details_box.get_first_child() if hasattr(self, "details_box") else None
+        if (page is not None and hasattr(page, "streams_menu_view")
+                and self._is_page_for_current_item(page)):
+            try:
+                view = page.streams_menu_view()
+            except Exception as e:
+                logger.debug(f"[STREAMS MENU] page view unavailable: {e}")
+                view = None
+        if view and callable(view.get("sort_key")):
+            try:
+                streams = sorted(streams, key=view["sort_key"], reverse=True)
+            except Exception as e:
+                logger.debug(f"[STREAMS MENU] page order unavailable: {e}")
+        if view is None:
+            view = preferred_view(streams, getattr(self, "stream_queue_title_lang", "") or "")
+            source_idx = getattr(self, "stream_queue_source_idx", None)
+            view["source"] = source_idx if isinstance(source_idx, int) else 0
         queue = getattr(self, "stream_queue", None) or []
         idx = getattr(self, "stream_queue_index", 0) or 0
         playing = queue[idx] if 0 <= idx < len(queue) else None
@@ -584,7 +603,7 @@ class PlayerUiMixin:
         if old is not None:
             old.popdown()
 
-        popover = StreamsPopover(streams, current_index, lambda i: self._switch_to_stream(streams, i))
+        popover = StreamsPopover(streams, current_index, lambda i: self._switch_to_stream(streams, i), view=view)
         popover.set_parent(self.playlist_btn)
         self._streams_popover = popover
 

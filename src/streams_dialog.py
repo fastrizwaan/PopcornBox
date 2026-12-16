@@ -15,8 +15,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The player's Streams popover: the streams found for what is playing, filtered like the
-details page (All/Direct/Torrents, resolution, provider), to switch to another."""
+"""The player's Streams popover: the streams found for what is playing, listed
+and filtered like the details page (All/Direct/Torrents, audio language,
+resolution, provider), to switch to another."""
 
 import gi
 from gettext import gettext as _
@@ -72,8 +73,16 @@ def merge_streams(primary, extra):
     return merged
 
 
-# Resolution buckets, in the order the details page lists them.
-QUALITY_ORDER = ["4K", "1080p", "720p", "More"]
+def quality_order():
+    """Resolution buckets in Preferences > Quality Priority order, as the
+    details page lists them."""
+    try:
+        from . import app_prefs
+        return list(app_prefs.quality_order())
+    except Exception:
+        return ["1080p", "720p", "More", "4K"]
+
+
 SOURCE_LABELS = [_("All"), _("Direct"), _("Torrents")]
 
 
@@ -90,11 +99,13 @@ def stream_quality(stream):
     return _normalize_stream_quality(stream) or "More"
 
 
-def filter_streams(streams, source=0, quality=None, provider=None):
+def filter_streams(streams, source=0, quality=None, provider=None, audio=None, title_language=""):
     """Indexes into streams that pass the filters.
 
-    source: 0 all, 1 direct links, 2 torrents. quality: a QUALITY_ORDER
-    bucket or None. provider: an addon name or None."""
+    source: 0 all, 1 direct links, 2 torrents. quality: a quality_order()
+    bucket or None. provider: an addon name or None. audio: an audio filter
+    entry (media_languages.audio_filter_options) or None."""
+    from .media_languages import stream_audio_filter_keys
     keep = []
     for i, s in enumerate(streams):
         direct = is_direct_stream(s)
@@ -106,22 +117,43 @@ def filter_streams(streams, source=0, quality=None, provider=None):
             continue
         if provider and provider not in stream_providers(s):
             continue
+        if audio and audio not in stream_audio_filter_keys(s, title_language):
+            continue
         keep.append(i)
     return keep
+
+
+def preferred_view(streams, title_language=""):
+    """The filters a details page opens on, for streams with no page: the
+    first chosen audio language they have, then the first Quality
+    Priority resolution among those."""
+    from .media_languages import audio_filter_options, preferred_audio_rank_sets, ORIGINAL_AUDIO
+    keys = audio_filter_options(streams, title_language)
+    rank_sets = preferred_audio_rank_sets()
+    audio = next((k for k in keys if k != ORIGINAL_AUDIO and any(k in r for r in rank_sets)), None)
+    in_audio = [streams[i] for i in filter_streams(streams, audio=audio, title_language=title_language)]
+    quality = next((q for q in quality_order() if any(stream_quality(s) == q for s in in_audio)), None)
+    return {"audio": audio, "quality": quality, "title_language": title_language}
 
 
 class StreamsPopover(Gtk.Popover):
     """Lists streams under filters; activating one calls on_pick(index)."""
 
-    def __init__(self, streams, current_index, on_pick):
+    def __init__(self, streams, current_index, on_pick, view=None):
+        """``view``: the details page's filters (DetailsStreamsMixin.
+        streams_menu_view) or preferred_view's; the menu opens on them."""
         super().__init__(position=Gtk.PositionType.TOP)
         self.set_name("streams-popover")
+        from .media_languages import audio_filter_options, audio_filter_label
+        view = dict(view or {})
         self._streams = streams
         self._current_index = current_index
         self._on_pick = on_pick
+        self._title_language = view.get("title_language") or ""
 
         playing = streams[current_index] if 0 <= current_index < len(streams) else None
-        self._qualities = [q for q in QUALITY_ORDER if any(stream_quality(s) == q for s in streams)]
+        self._audios = audio_filter_options(streams, self._title_language)
+        self._qualities = [q for q in quality_order() if any(stream_quality(s) == q for s in streams)]
         self._providers = sorted({p for s in streams for p in stream_providers(s)}, key=str.casefold)
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -139,11 +171,19 @@ class StreamsPopover(Gtk.Popover):
         box.append(source_box)
 
         filters = Gtk.Box(spacing=8, homogeneous=True)
+        self._audio_dd = Gtk.DropDown.new_from_strings(
+            [_("All Languages")] + [audio_filter_label(k, self._title_language) for k in self._audios])
+        self._audio_dd.set_tooltip_text(_("Audio language"))
         self._quality_dd = Gtk.DropDown.new_from_strings([_("All Resolutions")] + self._qualities)
         self._quality_dd.set_tooltip_text(_("Resolution"))
         self._provider_dd = Gtk.DropDown.new_from_strings([_("All Providers")] + self._providers)
         self._provider_dd.set_tooltip_text(_("Provider"))
-        for dd in (self._quality_dd, self._provider_dd):
+        # The details page's filters: the menu opens where the list is.
+        for dd, options, value in ((self._audio_dd, self._audios, view.get("audio")),
+                                   (self._quality_dd, self._qualities, view.get("quality")),
+                                   (self._provider_dd, self._providers, view.get("provider"))):
+            if value in options:
+                dd.set_selected(options.index(value) + 1)
             dd.set_hexpand(True)
             dd.connect("notify::selected", self._on_filter_changed)
             filters.append(dd)
@@ -166,18 +206,21 @@ class StreamsPopover(Gtk.Popover):
         box.append(scrolled)
         self.set_child(box)
 
-        self._source = 0
-        self._source_btns[0].set_active(True)
+        source = view.get("source") if view.get("source") in (0, 1, 2) else 0
+        self._source = source
+        self._source_btns[source].set_active(True)
         self._rebuild()
         if playing is not None:
             GLib.idle_add(self._scroll_to_current)
 
     def _selected_filters(self):
+        a_idx = self._audio_dd.get_selected()
         q_idx = self._quality_dd.get_selected()
         p_idx = self._provider_dd.get_selected()
+        audio = self._audios[a_idx - 1] if 0 < a_idx <= len(self._audios) else None
         quality = self._qualities[q_idx - 1] if 0 < q_idx <= len(self._qualities) else None
         provider = self._providers[p_idx - 1] if 0 < p_idx <= len(self._providers) else None
-        return quality, provider
+        return audio, quality, provider
 
     def _on_source_toggled(self, btn, index):
         if btn.get_active():
@@ -189,9 +232,10 @@ class StreamsPopover(Gtk.Popover):
 
     def _rebuild(self):
         self._list.remove_all()
-        quality, provider = self._selected_filters()
+        audio, quality, provider = self._selected_filters()
         self._current_row = None
-        for idx in filter_streams(self._streams, getattr(self, "_source", 0), quality, provider):
+        for idx in filter_streams(self._streams, getattr(self, "_source", 0), quality, provider,
+                                  audio, self._title_language):
             row = self._build_row(idx)
             self._list.append(row)
             if idx == self._current_index:

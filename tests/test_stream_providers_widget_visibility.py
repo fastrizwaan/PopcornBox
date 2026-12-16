@@ -297,6 +297,13 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
                 self.assertEqual(len(page.current_t_list), 3)
                 page.update_quality_dropdown()
                 self.assertEqual(page.audio_dropdown.get_selected(), 0)
+                # The player's Streams menu opens on what the list shows.
+                page.quality_dropdown.set_selected(1)
+                view = page.streams_menu_view()
+                self.assertEqual((view["source"], view["audio"], view["quality"], view["provider"]),
+                                 (page.source_idx, None, "1080p", None))
+                ordered = sorted(page.torrents, key=view["sort_key"], reverse=True)
+                self.assertEqual(len(ordered), 3)
 
     def test_compact_stream_card_counts_and_reveals_full_list(self):
         """Collapsed by default: Continue/Play sits in the card row beside the

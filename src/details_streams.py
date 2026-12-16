@@ -1444,6 +1444,42 @@ class DetailsStreamsMixin:
                     GLib.idle_add(on_stream_batch, fallback_streams, bool(fallback_streams), True)
         threading.Thread(target=fetch, daemon=True).start()
 
+    def streams_menu_view(self):
+        """What the stream list shows, for the player's Streams menu to show
+        the same: the stream-type chip, audio language, resolution and
+        provider, the title's language and the list's order (a sort key,
+        higher first)."""
+        is_series = self.media_type in ["series", "anime", "tv"] and not getattr(self, "is_channel", False)
+        sel_s = getattr(self, "selected_season", None) if is_series else None
+        sel_e = getattr(self, "selected_episode", None) if is_series else None
+        sel_v = getattr(self, "selected_video", None)
+        ep_t = (sel_v.get("title") or sel_v.get("name")) if isinstance(sel_v, dict) else None
+        pref_prov = getattr(self, "preferred_direct_provider", None)
+        rem_st = self._pinned_stream() if hasattr(self, "_pinned_stream") else None
+        title_lang = self._title_audio_language()
+
+        def sort_key(t):
+            return stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov,
+                                       rem_st=rem_st, title_lang=title_lang)
+
+        quality = next((b.get_label() for b in (getattr(self, "quality_buttons", None) or [])
+                        if b.get_active()), None)
+        provider = None
+        dd = getattr(self, "provider_dropdown", None)
+        if dd is not None:
+            model, idx = dd.get_model(), dd.get_selected()
+            if model and idx != Gtk.INVALID_LIST_POSITION and idx < model.get_n_items():
+                name = model.get_string(idx)
+                provider = None if name == "All Providers" else name
+        return {
+            "source": getattr(self, "source_idx", 0),
+            "audio": getattr(self, "selected_audio_filter", None),
+            "quality": None if quality in (None, "All") else quality,
+            "provider": provider,
+            "title_language": title_lang,
+            "sort_key": sort_key,
+        }
+
     def _apply_audio_filter(self, streams):
         """Fill the audio dropdown from ``streams`` and keep the streams in
         the chosen language. A choice no stream has any more falls back to
