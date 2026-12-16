@@ -194,6 +194,8 @@ class TestHlsProxy(unittest.TestCase):
         ts = b"\x89PNG\r\n\x1a\n" + b"\0" * 60 + (b"\x47" + b"\x11" * 187) * 8
 
         class FakeResponse(io.BytesIO):
+            status = 200
+
             def __exit__(self, *_a):
                 return False
 
@@ -219,6 +221,13 @@ class TestHlsProxy(unittest.TestCase):
         session, fake = self._placeholder_session(lambda i: i == 3)
         with patch("urllib.request.urlopen", side_effect=fake):
             session.check_segments_not_placeholders()
+
+    def test_stand_in_first_segment_uses_segment_proxy(self):
+        session, fake = self._placeholder_session(lambda i: i == 0)
+        with patch("urllib.request.urlopen", side_effect=fake):
+            session._probe_segment_header({})
+        self.assertTrue(session.is_segment_proxy)
+        self.assertEqual(session._seg_sync_offset, 68)
 
     def test_placeholder_body_detection(self):
         webp = bytes.fromhex("524946464000000057454250565038580a000000") + b"\0" * 52
@@ -754,6 +763,18 @@ class TestPlayedVariantSegments(unittest.TestCase):
     def test_mostly_stand_in_pictures_fail(self):
         good = _make_ts(SPS_1080, b"\x89PNG\r\n\x1a\n" + b"\x00" * 60)
         segments = [good] + [_STAND_IN_PNG if i % 3 else None for i in range(1, 30)]
+        with self.assertRaises(hls_proxy.PlaceholderSegmentsError):
+            self._probe(self._cdn(segments))
+
+    def test_stand_in_first_segment_still_finds_the_disguise(self):
+        """SiteAy's Nova: the first segment was a 72-byte WebP stand-in, so
+        the stream looked plain and mpv, given the picture-wrapped segments,
+        skipped to the end (time-pos 8091 of 8091 s)."""
+        webp = bytes.fromhex("524946464000000057454250565038580a000000") + b"\0" * 52
+        good = _make_ts(SPS_1080, b"\x89PNG\r\n\x1a\n" + b"\x00" * 60)
+        segments = [webp] + [good] * 29
+        self.assertTrue(self._probe(self._cdn(segments)))
+        segments = [webp] + [good if i % 3 == 0 else webp for i in range(1, 30)]
         with self.assertRaises(hls_proxy.PlaceholderSegmentsError):
             self._probe(self._cdn(segments))
 

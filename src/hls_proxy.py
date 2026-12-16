@@ -122,6 +122,38 @@ def _read_past_image_prefix(resp, data: bytearray, cap: int = None) -> int:
     return offset
 
 
+# Segments looked at for TS packets behind a picture when the first one shows
+# none (it may be a stand-in, or a picture larger than the ranged probe).
+_DISGUISE_PROBE_SEGMENTS = 6
+
+
+def _disguised_offset_in_segments(seg_urls, headers, timeout: float = 5.0) -> int:
+    """The offset of MPEG-TS packets behind a picture in the first of these
+    segments that has them, 0 when none does.
+
+    Hosts that disguise segments as pictures (SiteAy's Nova) answer for some
+    segments, the first among them, with a stand-in (a 72-byte WebP). Judged
+    by that one the stream looked plain, went to mpv unproxied, and mpv,
+    unable to read any picture-wrapped segment, skipped to the end."""
+    for url in list(seg_urls or [])[:_DISGUISE_PROBE_SEGMENTS]:
+        if not url or not str(url).startswith(("http://", "https://")):
+            continue
+        try:
+            with urllib.request.urlopen(_remote_request(url, headers=headers), timeout=timeout) as resp:
+                data = bytearray(resp.read(_PLACEHOLDER_MAX_BYTES + 1))
+                if _is_placeholder_body(bytes(data)):
+                    continue
+                offset = _read_past_image_prefix(resp, data)
+        except Exception as e:
+            logger.debug(f"[HLSProxy] Disguise probe of a segment skipped ({e})")
+            continue
+        if offset > 0:
+            return offset
+        if not bytes(data[:8]).startswith(_FAKE_IMAGE_PREFIXES):
+            return 0  # a plain segment: the stream is not disguised
+    return 0
+
+
 def _read_playlist_text(response) -> str:
     """Read a playlist with a hard cap so a remote server cannot exhaust memory."""
     data = bytearray()
@@ -820,6 +852,10 @@ class HlsSession:
                 with urllib.request.urlopen(_remote_request(first_url, headers=req_headers),
                                             timeout=timeout) as resp:
                     offset = _read_past_image_prefix(resp, bytearray(resp.read(65536)))
+            if not offset and bytes(sample[:8]).startswith(_FAKE_IMAGE_PREFIXES):
+                # The first segment may be a stand-in picture: look on.
+                offset = _disguised_offset_in_segments(
+                    [seg[2] for seg in self.segments], req_headers, timeout)
             if offset > 0:
                 self.is_segment_proxy = True
                 self._seg_sync_offset = offset
@@ -877,6 +913,9 @@ class HlsSession:
                     sample = resp.read(1024)
             probing_segment = False
             disguised = _find_mpegts_sync_offset(sample) > 0
+            if not disguised and bytes(sample[:8]).startswith(_FAKE_IMAGE_PREFIXES):
+                # A stand-in picture, or one longer than the sample: look on.
+                disguised = _disguised_offset_in_segments(seg_urls, req_headers, _VARIANT_PROBE_TIMEOUT) > 0
             if disguised:
                 # Picture-disguising hosts are the ones that serve stand-ins.
                 _raise_if_mostly_unplayable(seg_urls, req_headers, base_url, _VARIANT_PROBE_TIMEOUT)
