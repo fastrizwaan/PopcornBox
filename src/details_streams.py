@@ -742,7 +742,8 @@ class DetailsStreamsMixin:
         if tier_request == "all" and plan is not None:
             search, auto, include_unplanned = (searched_to, len(plan)), False, True
         elif tier_request == "more" and plan:
-            search, auto = (searched_to, searched_to + 1), False
+            # Groups one after another until one brings new streams.
+            search, auto = (searched_to, None), True
         elif searched_to > 0:
             # A refresh (or the other source's warm-up) asks the tiers already asked.
             search, auto = (0, searched_to), False
@@ -759,6 +760,9 @@ class DetailsStreamsMixin:
             "plan": plan,
             "search": search,
             "auto": auto,
+            # "Search More Providers" stops at the first new streams; the
+            # automatic search at the first preferred one.
+            "goal": "new" if tier_request == "more" else "preferred",
             "include_unplanned": include_unplanned,
             "searched_to": searched_to,
             "pinned": [str(n) for n in pinned if n],

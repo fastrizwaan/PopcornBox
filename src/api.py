@@ -7232,7 +7232,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         from . import stream_tiers
         tier_gate = stream_tiers.TierGate(tier_of, tier_count, auto=tier_auto, abort_event=abort_event,
                                           slots=max_workers_limit)
-        if stream_tiers.is_satisfying(usable_cached, tiering.get("title_language") or ""):
+        if (tiering.get("goal") != "new"
+                and stream_tiers.is_satisfying(usable_cached, tiering.get("title_language") or "")):
             # The cache already has a preferred stream: refresh the first tier only.
             tier_gate.mark_satisfied()
         # Every request is submitted now; a later tier's waits for its turn
@@ -7656,11 +7657,12 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                 streams = _filter_mismatched_movie_streams(streams, allow_html_probe=False)
                             _note_answer(addon_obj, len(streams or []))
                             if (streams and tier_gate is not None and not tier_gate.satisfied
-                                    and stream_tiers.is_satisfying(streams, tiering.get("title_language") or "")):
+                                    and (stream_tiers.has_media(streams) if tiering.get("goal") == "new"
+                                         else stream_tiers.is_satisfying(streams, tiering.get("title_language") or ""))):
                                 tier_gate.mark_satisfied()
                                 print(f"[STREAM DEBUG] tier search: preferred stream from {addon_name!r}; "
                                       f"tiers after {tier_gate.opened + 1} of {tier_gate.count} not asked")
-                                _slog(f"preferred stream from {addon_name}: tiers after "
+                                _slog(f"{'new' if tiering.get('goal') == 'new' else 'preferred'} stream from {addon_name}: tiers after "
                                       f"{tier_start + tier_gate.opened + 1} not asked")
                             if streams:
                                 # Successful response — clear any previous failure count for Stremio addons

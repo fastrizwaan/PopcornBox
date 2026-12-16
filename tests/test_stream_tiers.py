@@ -82,6 +82,18 @@ class TestBuildPlan(_StatsDir):
         self.assertGreater(before, stream_tiers.score("Never Asked"))
 
 
+class TestWebPageUrl(unittest.TestCase):
+    def test_pages_are_not_media(self):
+        from src.stream_types import is_web_page_url
+        self.assertTrue(is_web_page_url(
+            "https://www.fzmovies.cms/movie-J%C3%A3o_1080P-.html/season-0/episode-0-"))
+        self.assertTrue(is_web_page_url("https://h.example/watch.htm"))
+        for url in ("https://x.example/v/film.mp4", "https://x.example/master.m3u8?next=a.html",
+                    "https://cdn.example/stream.php?id=4", "https://pixeldrain.dev/u/negn6f",
+                    "magnet:?xt=urn:btih:abc", None):
+            self.assertFalse(is_web_page_url(url), url)
+
+
 class TestTierGate(unittest.TestCase):
     def test_later_tier_waits_then_runs_when_opened(self):
         gate = stream_tiers.TierGate({"a": 0, "b": 1}, 2, auto=True)
@@ -143,23 +155,26 @@ class TestTieredSearchEndToEnd(_StatsDir):
 
     PLAN = [["A", "B"], ["C", "D"], ["E", "F"], ["G", "H"]]
 
-    def _run(self, behaviour, round_seconds=0.3):
+    def _run(self, behaviour, round_seconds=0.3, **tiering_extra):
         started = {}
         t0 = time.monotonic()
 
         def fake_custom(scraper, imdb_id=None, **kw):
             started[scraper.name] = time.monotonic() - t0
-            delay, quality = behaviour.get(scraper.name, (0.05, None))
+            delay, quality, *url = behaviour.get(scraper.name, (0.05, None))
             time.sleep(delay)
             if not quality:
                 return []
             return [{"name": f"{scraper.name} {quality}", "title": f"Film {quality}",
-                     "url": f"https://{scraper.name.lower()}.example/v/{quality}.m3u8", "is_http": True,
+                     "url": url[0] if url else f"https://{scraper.name.lower()}.example/v/{quality}.m3u8",
+                     "is_http": True,
                      "is_custom_plugin": True, "addon_name": scraper.name, "addon_names": [scraper.name]}]
 
-        tiering = {"plan": [list(t) for t in self.PLAN], "search": (0, None), "auto": True}
+        tiering = dict({"plan": [list(t) for t in self.PLAN], "search": (0, None), "auto": True}, **tiering_extra)
         scrapers = [_Scraper(n) for t in self.PLAN for n in t]
-        satisfying = lambda streams, _l="": any("1080p" in str(s.get("name")) for s in streams or [])
+        from src.stream_types import is_web_page_url
+        satisfying = lambda streams, _l="": any(
+            "1080p" in str(s.get("name")) and not is_web_page_url(s.get("url")) for s in streams or [])
         with patch("src.api.database.get_addons", return_value=[]), \
              patch("src.api.database.get_cached_streams", side_effect=lambda k, *a, **kw: (None, None) if kw.get("return_age") else None), \
              patch("src.api.database.save_stream_cache_gaps"), \
@@ -203,6 +218,21 @@ class TestTieredSearchEndToEnd(_StatsDir):
         self.assertEqual(sorted(started), list("ABCDEFGH"))
         self.assertEqual(tiering["searched_to"], 4)
         self.assertLess(started["G"], 2.0)
+
+    def test_web_page_decoy_is_not_a_preferred_stream(self):
+        decoy = "https://www.fzmovies.cms/movie-Film_1080P-.html/season-0/episode-0-"
+        started, results, tiering, took = self._run({"A": (0.05, "1080p", decoy), "C": (0.05, "1080p")})
+        self.assertIn("C", started)  # the decoy did not end the search
+        self.assertFalse(any("fzmovies" in str(s.get("url")) for s in results))
+        self.assertTrue(any(s.get("url", "").startswith("https://c.example/") for s in results))
+
+    def test_search_more_stops_at_the_first_new_streams(self):
+        started, results, tiering, took = self._run(
+            {"E": (0.05, "480p")}, search=(1, None), goal="new")
+        self.assertNotIn("A", started)  # tier 1 was asked before
+        self.assertIn("E", started)
+        self.assertNotIn("G", started)
+        self.assertEqual(tiering["searched_to"], 3)
 
     def test_nothing_found_asks_every_tier(self):
         started, results, tiering, took = self._run({})

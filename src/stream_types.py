@@ -20,6 +20,22 @@
 import re
 
 
+_WEB_PAGE_SEGMENT = re.compile(r"\.(?:s?html?)$", re.IGNORECASE)
+
+
+def is_web_page_url(url):
+    """True for an address of a web page, not of media: a path segment ends
+    in .html/.htm/.shtml. siteax.pro hands some clients a decoy such as
+    "https://www.fzmovies.cms/movie-<title>_1080P-.html/season-0/episode-0-":
+    listed as a 1080p stream it ended the search for a preferred stream at
+    once and could never play."""
+    if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+        return False
+    path = url.split("?", 1)[0].split("#", 1)[0]
+    path = path.split("://", 1)[1].partition("/")[2]
+    return any(_WEB_PAGE_SEGMENT.search(seg) for seg in path.split("/") if seg)
+
+
 def is_torrent_stream(stream):
     """Determine if a stream dictionary represents a torrent stream."""
     if not isinstance(stream, dict):
