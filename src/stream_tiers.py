@@ -204,6 +204,7 @@ def build_plan(providers, size, pinned=(), title_key=None):
 
     size = max(1, int(size or 1))
     plan = []
+    carry = []  # a kind's lowest-ranked leftovers, fewer than a group
     for kind in sorted(by_kind, key=lambda k: _KIND_ORDER[k]):
         ranked = [name for _idx, name in sorted(
             by_kind[kind],
@@ -213,16 +214,34 @@ def build_plan(providers, size, pinned=(), title_key=None):
                 item[0],
             ),
         )]
-        count = -(-len(ranked) // size)
-        groups = [ranked[g::count] for g in range(count)]
+        # Every group holds exactly ``size``: the kind's best are dealt into
+        # its full groups, and what is left (fewer than ``size``) fills the
+        # first group of the next kind, which is asked after this kind's.
+        if carry:
+            need = size - len(carry)
+            plan.append(carry + ranked[:need])
+            ranked = ranked[need:]
+            carry = []
+            if len(plan[-1]) < size:
+                carry = plan.pop()
+                continue
+        count = len(ranked) // size
+        carry = ranked[count * size:]
+        if not count:
+            continue
+        dealt = ranked[:count * size]
+        groups = [dealt[g::count] for g in range(count)]
         first = _rotation_start(kind, count, title_key)
         plan.extend(groups[first:] + groups[:first])
+    if carry:
+        plan.append(carry)  # the very last providers: fewer than a group
 
     if pinned_keys and plan:
+        # Pinned names lead the first group; the rest move up a place, so
+        # every group still holds ``size``.
         moved = [n for tier in plan for n in tier if _norm(n) in pinned_keys]
-        plan = [[n for n in tier if _norm(n) not in pinned_keys] for tier in plan]
-        plan[0] = moved + plan[0]
-        plan = [tier for tier in plan if tier]
+        order = moved + [n for tier in plan for n in tier if _norm(n) not in pinned_keys]
+        plan = [order[i:i + size] for i in range(0, len(order), size)]
     return plan
 
 
