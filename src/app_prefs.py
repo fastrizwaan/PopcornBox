@@ -566,17 +566,20 @@ def known_stream_providers() -> list[tuple[str, str]]:
     default Provider Priority order:
 
     1. PROVIDER_ID: look titles up by IMDb/TMDB ID (custom plugins with
-       lookup = "id", Stremio addons that take IMDb/TMDB IDs, Nuvio plugins).
+       lookup = "id", Stremio addons that take IMDb/TMDB IDs, Nuvio plugins
+       that ask their site by ID).
     2. PROVIDER_CATALOG: find the title in their own catalog (Stremio addons
        keyed by their own IDs, custom plugins with a catalog).
-    3. PROVIDER_TITLE: search by title (other custom plugins), then providers
-       only known from earlier playback.
+    3. PROVIDER_TITLE: search by title (other custom plugins, Nuvio plugins
+       that search their site by name), then providers only known from
+       earlier playback.
     """
     import re
     from .utils import logger
     from . import database
     id_custom, id_addons, nuvio, catalog_addons, catalog_custom, title_custom, played = \
         [], [], [], [], [], [], []
+    title_nuvio = []
     try:
         if database._is_testing() and database._under_user_data(database.DB_FILE):
             # As in get(): tests must not rank by the real profile's providers.
@@ -594,7 +597,11 @@ def known_stream_providers() -> list[tuple[str, str]]:
     except Exception as e:
         logger.debug(f"[PREFS] addon providers: {e}")
     try:
-        nuvio.extend(sc.get("name") for sc in database.get_plugin_scrapers())
+        # Nuvio plugins are handed a TMDB id, but many only read the title's
+        # name with it and search their site (see plugin_lookup).
+        from .plugin_lookup import searches_by_title
+        for sc in database.get_plugin_scrapers():
+            (title_nuvio if searches_by_title(sc.get("code")) else nuvio).append(sc.get("name"))
     except Exception as e:
         logger.debug(f"[PREFS] plugin providers: {e}")
     try:
@@ -625,7 +632,8 @@ def known_stream_providers() -> list[tuple[str, str]]:
     seen, result = {""}, []
     for names, kind in ((id_custom, PROVIDER_ID), (id_addons, PROVIDER_ID), (nuvio, PROVIDER_ID),
                         (catalog_addons, PROVIDER_CATALOG), (catalog_custom, PROVIDER_CATALOG),
-                        (title_custom, PROVIDER_TITLE), (played, PROVIDER_TITLE)):
+                        (title_custom, PROVIDER_TITLE), (title_nuvio, PROVIDER_TITLE),
+                        (played, PROVIDER_TITLE)):
         for n in _sorted(names):
             if n.lower() not in seen:
                 seen.add(n.lower())
