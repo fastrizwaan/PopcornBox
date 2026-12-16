@@ -12,6 +12,7 @@ import unicodedata
 import atexit
 import contextlib
 import copy
+import hashlib
 from pathlib import Path
 
 _db_lock = threading.RLock()
@@ -417,6 +418,113 @@ def _compact_stream_queue(item):
     return True
 
 
+# Nuvio plugin sources are most of the database (4.6 MB of 6.3 MB with 122
+# plugins), and every save rewrote and fsynced all of them. On disk each
+# scraper names a content-addressed file in plugin_code/ next to data.json
+# ("code_file") instead; in memory "code" stays inline, so nothing that runs a
+# plugin changes. A file is written once, when its code is new.
+_PLUGIN_CODE_DIR = "plugin_code"
+_plugin_code_names = {}  # code text -> file name (str hashes are cached, so lookups are cheap)
+_plugin_code_files_known = set()  # paths known to exist on disk
+_plugin_code_files_used = {}  # code dir -> files the last data.json written there named
+
+
+def _plugin_code_name(code):
+    name = _plugin_code_names.get(code)
+    if name is None:
+        name = hashlib.sha256(code.encode("utf-8")).hexdigest()[:40] + ".js"
+        _plugin_code_names[code] = name
+    return name
+
+
+def _plugin_code_for_disk(payload):
+    """``payload`` with plugin code replaced by file names, the
+    ``(name, code)`` of every file it names, and the set of those names.
+    Run under _db_lock; _write_plugin_code_files skips files already there."""
+    scrapers = payload.get("plugin_scrapers") if isinstance(payload, dict) else None
+    if not isinstance(scrapers, list):
+        return payload, [], set()
+    stored, pending, used = [], [], set()
+    for scraper in scrapers:
+        code = scraper.get("code") if isinstance(scraper, dict) else None
+        if isinstance(code, str) and code:
+            name = _plugin_code_name(code)
+            if name not in used:
+                pending.append((name, code))
+            used.add(name)
+            scraper = {k: v for k, v in scraper.items() if k != "code"}
+            scraper["code_file"] = name
+        stored.append(scraper)
+    if not used:
+        return payload, [], used
+    disk = dict(payload)
+    disk["plugin_scrapers"] = stored
+    return disk, pending, used
+
+
+def _write_plugin_code_files(target, pending):
+    """Write new plugin code files (fsynced, before data.json names them)."""
+    if not pending:
+        return
+    code_dir = target.parent / _PLUGIN_CODE_DIR
+    code_dir.mkdir(parents=True, exist_ok=True)
+    for name, code in pending:
+        path = code_dir / name
+        if str(path) in _plugin_code_files_known:
+            continue
+        if not path.exists():
+            tmp = path.with_name(f"{name}.{os.getpid()}.{threading.get_ident()}.tmp")
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(code)
+                f.flush()
+                os.fsync(f.fileno())
+            tmp.replace(path)
+        _plugin_code_files_known.add(str(path))
+
+
+def _prune_plugin_code_files(target, used):
+    """Delete code files the database no longer names (removed or updated plugins)."""
+    code_dir = target.parent / _PLUGIN_CODE_DIR
+    if _plugin_code_files_used.get(str(code_dir)) == used:
+        return
+    _plugin_code_files_used[str(code_dir)] = set(used)
+    for code, name in list(_plugin_code_names.items()):
+        if name not in used:
+            _plugin_code_names.pop(code, None)
+    try:
+        for path in code_dir.iterdir():
+            if path.suffix == ".js" and path.name not in used:
+                path.unlink()
+                _plugin_code_files_known.discard(str(path))
+    except FileNotFoundError:
+        pass
+    except OSError as e:
+        logging.warning(f"Could not prune plugin code files: {e}")
+
+
+def _inline_plugin_code(data, source):
+    """Put each scraper's code back from its file after loading data.json."""
+    scrapers = data.get("plugin_scrapers") if isinstance(data, dict) else None
+    if not isinstance(scrapers, list):
+        return
+    code_dir = source.parent / _PLUGIN_CODE_DIR
+    for scraper in scrapers:
+        if not isinstance(scraper, dict) or not scraper.get("code_file"):
+            continue
+        name = str(scraper.pop("code_file"))
+        if scraper.get("code"):
+            continue
+        try:
+            code = (code_dir / name).read_text(encoding="utf-8")
+        except OSError as e:
+            logging.warning(f"Plugin code missing for {scraper.get('name')!r}: {e}")
+            scraper["code"] = ""
+            continue
+        scraper["code"] = code
+        _plugin_code_names[code] = name
+        _plugin_code_files_known.add(str(code_dir / name))
+
+
 def _read_db():
     global _db_corrupted, _json_cache, _json_cache_valid
     if _json_cache_valid and _json_cache is not None:
@@ -428,6 +536,7 @@ def _read_db():
         try:
             with open(DB_FILE, "r") as f:
                 data = json.load(f)
+            _inline_plugin_code(data, DB_FILE)
             migrated = False
             # Migrate older databases
             if "history" not in data:
@@ -691,6 +800,7 @@ def _read_db():
             try:
                 with open(DB_FILE, "r") as f:
                     _json_cache = json.load(f)
+                    _inline_plugin_code(_json_cache, DB_FILE)
                     _json_cache_valid = True
                     return _json_cache
             except Exception:
@@ -781,17 +891,17 @@ def _db_writer_loop():
                 _db_writer_cv.wait()
             if not _db_writer_queue and _db_writer_stop:
                 return
-            target, payload = _db_writer_queue.pop(0)
+            target, payload, caller = _db_writer_queue.pop(0)
             _db_writer_busy = True
         try:
-            _write_db_file(target, payload)
+            _write_db_file(target, payload, caller)
         finally:
             with _db_writer_cv:
                 _db_writer_busy = False
                 _db_writer_cv.notify_all()
 
 
-def _write_db_file(target, payload):
+def _write_db_file(target, payload, caller=""):
     global _json_cache, _json_cache_valid
     started = time.perf_counter()
     if _db_corrupted:
@@ -806,7 +916,8 @@ def _write_db_file(target, payload):
             # several times that and, while the UI and stream workers compete
             # for the GIL, stretched to 0.4 s with _db_lock held, so every
             # save from the main thread waited behind it.
-            text = json.dumps(payload, indent=2, default=_reject_non_json)
+            disk_payload, pending_code, used_code = _plugin_code_for_disk(payload)
+            text = json.dumps(disk_payload, indent=2, default=_reject_non_json)
         except (TypeError, ValueError):
             # A callback, set or other object slipped in: strip it, and
             # serve the cleaned copy from now on.
@@ -815,23 +926,27 @@ def _write_db_file(target, payload):
                 _json_cache = clean_data
                 _json_cache_valid = True
                 _invalidate_id_sets()
-            text = json.dumps(clean_data, indent=2, default=str)
+            disk_payload, pending_code, used_code = _plugin_code_for_disk(clean_data)
+            text = json.dumps(disk_payload, indent=2, default=str)
         encode_secs = time.perf_counter() - encode_started
         _ensure_db()
     unique_suffix = f".{os.getpid()}.{threading.get_ident()}.tmp"
     temp_file = target.with_name(f"data{unique_suffix}")
     dump_started = time.perf_counter()
     try:
+        _write_plugin_code_files(target, pending_code)
         with open(temp_file, "w") as f:
             f.write(text)
             f.flush()
             written = f.tell()
             os.fsync(f.fileno())
         temp_file.replace(target)
+        _prune_plugin_code_files(target, used_code)
         _db_trace(
             "db write (worker)",
             started,
-            f"encode={encode_secs:.3f}s write+fsync={time.perf_counter() - dump_started:.3f}s bytes={written}",
+            f"encode={encode_secs:.3f}s write+fsync={time.perf_counter() - dump_started:.3f}s bytes={written}"
+            f" by={caller}",
         )
     except Exception as e:
         try:
@@ -843,16 +958,19 @@ def _write_db_file(target, payload):
         _db_trace("db write (worker) failed", started, str(e))
 
 
-def _enqueue_db_write(target, payload):
+def _enqueue_db_write(target, payload, caller=""):
     global _db_writer_thread
     with _db_writer_cv:
         # Each snapshot is the whole database, and callers keep mutating the
         # same cached dict, so a newer snapshot of that object supersedes any
         # queued one.
         if _db_writer_queue and _db_writer_queue[-1][1] is payload:
-            _db_writer_queue[-1] = (target, payload)
+            merged = _db_writer_queue[-1][2]
+            if caller and caller not in merged.split(","):
+                merged = f"{merged},{caller}" if merged else caller
+            _db_writer_queue[-1] = (target, payload, merged)
         else:
-            _db_writer_queue.append((target, payload))
+            _db_writer_queue.append((target, payload, caller))
         if _db_writer_thread is None or not _db_writer_thread.is_alive():
             _db_writer_thread = threading.Thread(
                 target=_db_writer_loop, daemon=True, name="DbWriteWorker"
@@ -916,14 +1034,17 @@ def _write_db(data):
             temp_file = target.with_name(f"data{unique_suffix}")
             dump_started = time.perf_counter()
             try:
+                disk_data, pending_code, used_code = _plugin_code_for_disk(clean_data)
+                _write_plugin_code_files(target, pending_code)
                 with open(temp_file, "w") as f:
-                    json.dump(clean_data, f, indent=2, default=str)
+                    json.dump(disk_data, f, indent=2, default=str)
                     # Flush to disk before the rename: without fsync a crash can
                     # persist the rename while the contents are still unwritten,
                     # leaving a truncated data.json behind.
                     f.flush()
                     os.fsync(f.fileno())
                 temp_file.replace(target)
+                _prune_plugin_code_files(target, used_code)
                 _db_trace(
                     "db write (sync)",
                     op_started,
@@ -947,7 +1068,11 @@ def _write_db(data):
         _json_cache = data
         _json_cache_valid = True
         _invalidate_id_sets()
-    _enqueue_db_write(target, data)
+    # Which database function asked (shown in the playback timeline).
+    frame = sys._getframe(1)
+    while frame is not None and frame.f_code.co_name.startswith("_") and frame.f_back is not None:
+        frame = frame.f_back
+    _enqueue_db_write(target, data, frame.f_code.co_name if frame is not None else "")
     _db_trace("db write queued", op_started, f"lock_wait={lock_wait:.3f}s")
     return True
 
