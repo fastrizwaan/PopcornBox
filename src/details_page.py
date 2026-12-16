@@ -282,8 +282,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 self.preferred_direct_provider = anames[0]
         if not self.user_selected_quality and self.movie_stub.get("quality"):
             self.user_selected_quality = _normalize_stream_quality(self.movie_stub)
-        if not self.user_selected_quality and hasattr(self, "window") and self.window:
-            self.user_selected_quality = getattr(self.window, "user_selected_quality", None)
+        # Another title's resolution pick does not carry over: a pick is
+        # only for its own title (quality_filter_<id>).
         if not self.user_selected_quality:
             self.user_selected_quality = "All"
         
@@ -1160,16 +1160,18 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.source_direct_btn.connect("toggled", on_source_toggled)
         self.source_torrent_btn.connect("toggled", on_source_toggled)
 
-        # The toggles stay as the backing state (other code sets them); the
-        # visible control is this dropdown, kept in sync by _sync_filter_dropdowns.
-        self._source_labels = [_("All Types"), _("Direct"), _("Torrents")]
-        self.source_type_dropdown = Gtk.DropDown.new_from_strings(self._source_labels)
-        self.source_type_dropdown.set_tooltip_text(_("Stream type"))
-        self.source_type_dropdown.add_css_class("panel-dropdown")
-        self.source_type_dropdown.set_hexpand(True)
-        self.source_type_dropdown.set_selected(self.source_idx if 0 <= self.source_idx <= 2 else 0)
-        self.source_type_dropdown.connect("notify::selected", self._on_source_type_dropdown_changed)
-        self.stream_header_box.append(self.source_type_dropdown)
+        # The All / Direct / Torrents chips pick the stream type. This
+        # dropdown filters by audio language, for this page only: the
+        # languages the found streams name, Preferences > Audio Languages
+        # first (details_streams.update_quality_dropdown fills it).
+        self.selected_audio_filter = None  # None: every language
+        self._audio_filter_keys = [None]
+        self.audio_dropdown = Gtk.DropDown.new_from_strings([_("All Languages")])
+        self.audio_dropdown.set_tooltip_text(_("Audio language"))
+        self.audio_dropdown.add_css_class("panel-dropdown")
+        self.audio_dropdown.set_hexpand(True)
+        self.audio_dropdown.connect("notify::selected", self._on_audio_dropdown_changed)
+        self.stream_header_box.append(self.audio_dropdown)
 
         self.quality_dropdown = Gtk.DropDown.new_from_strings([_("All Resolutions")])
         self.quality_dropdown.set_tooltip_text(_("Resolution"))
@@ -1943,13 +1945,38 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
     # The source toggles and quality toggles remain the state other code
     # reads and sets; the dropdowns are the visible controls.
 
-    def _on_source_type_dropdown_changed(self, dropdown, _pspec):
+    def _on_audio_dropdown_changed(self, dropdown, _pspec):
         if getattr(self, "_syncing_filter_dropdowns", False):
             return
         idx = dropdown.get_selected()
-        btn = {0: self.source_all_btn, 1: self.source_direct_btn, 2: self.source_torrent_btn}.get(idx)
-        if btn is not None and not btn.get_active():
-            btn.set_active(True)
+        keys = getattr(self, "_audio_filter_keys", [None])
+        key = keys[idx] if 0 <= idx < len(keys) else None
+        if key == getattr(self, "selected_audio_filter", None):
+            return
+        # Only this page: not saved, the next title opens on All Languages.
+        self.selected_audio_filter = key
+        self.update_quality_dropdown()
+
+    def set_audio_filter_options(self, keys, labels):
+        """Show these audio entries (after All Languages) in the dropdown."""
+        if not hasattr(self, "audio_dropdown"):
+            return
+        keys = [None] + list(keys)
+        labels = [_("All Languages")] + list(labels)
+        self._syncing_filter_dropdowns = True
+        try:
+            model = self.audio_dropdown.get_model()
+            current = [model.get_string(i) for i in range(model.get_n_items())] if model else []
+            if current != labels:
+                self.audio_dropdown.set_model(Gtk.StringList.new(labels))
+            self._audio_filter_keys = keys
+            sel = getattr(self, "selected_audio_filter", None)
+            idx = keys.index(sel) if sel in keys else 0
+            if self.audio_dropdown.get_selected() != idx:
+                self.audio_dropdown.set_selected(idx)
+            self.audio_dropdown.set_sensitive(len(keys) > 1)
+        finally:
+            self._syncing_filter_dropdowns = False
 
     def _on_quality_dropdown_changed(self, dropdown, _pspec):
         if getattr(self, "_syncing_filter_dropdowns", False):
@@ -1960,14 +1987,11 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             buttons[idx].set_active(True)
 
     def _sync_filter_dropdowns(self):
-        """Mirror the backing toggles into the Stream Type / Resolution dropdowns."""
+        """Mirror the backing quality toggles into the Resolution dropdown."""
         if not hasattr(self, "quality_dropdown"):
             return
         self._syncing_filter_dropdowns = True
         try:
-            src = 1 if self.source_direct_btn.get_active() else 2 if self.source_torrent_btn.get_active() else 0
-            if self.source_type_dropdown.get_selected() != src:
-                self.source_type_dropdown.set_selected(src)
             buttons = list(getattr(self, "quality_buttons", []) or [])
             labels = [(_("All Resolutions") if b.get_label() == "All" else b.get_label()) for b in buttons]
             model = self.quality_dropdown.get_model()

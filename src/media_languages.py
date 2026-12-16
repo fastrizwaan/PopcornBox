@@ -497,6 +497,49 @@ def preferred_audio_rank_sets():
 ORIGINAL_AUDIO = "original"
 
 
+def stream_audio_filter_keys(stream, title_language=""):
+    """The details page's audio filter entries a stream is listed under:
+    the languages it names (lower-case English names) and ORIGINAL_AUDIO
+    when it names none (it carries the title's own audio, which also
+    counts as that language when ``title_language`` is known) or names the
+    title's language."""
+    langs = list(stream_audio_languages(stream))
+    title_name = get_language_name(title_language).lower() if title_language else ""
+    if not langs:
+        return [ORIGINAL_AUDIO] + ([title_name] if title_name else [])
+    if title_name and title_name in langs:
+        langs.append(ORIGINAL_AUDIO)
+    return langs
+
+
+def audio_filter_options(streams, title_language=""):
+    """Audio filter entries for these streams, in the order the dropdown
+    lists them: the Preferences > Audio Languages ones found, in that
+    order, then Original, then the other languages (most streams first)."""
+    counts = {}
+    for stream in streams or []:
+        for key in stream_audio_filter_keys(stream, title_language):
+            counts[key] = counts.get(key, 0) + 1
+    ordered = []
+    for rset in preferred_audio_rank_sets():
+        for key in counts:
+            if key != ORIGINAL_AUDIO and key not in ordered and key in rset:
+                ordered.append(key)
+    if ORIGINAL_AUDIO in counts:
+        ordered.append(ORIGINAL_AUDIO)
+    rest = sorted((k for k in counts if k not in ordered), key=lambda k: (-counts[k], k))
+    return ordered + rest
+
+
+def audio_filter_label(key, title_language=""):
+    """How the dropdown names an audio filter entry ("Original (Tamil)")."""
+    from gettext import gettext as _
+    if key == ORIGINAL_AUDIO:
+        name = get_language_name(title_language) if title_language else ""
+        return _("Original ({language})").format(language=name) if name else _("Original")
+    return str(key).title()
+
+
 def guess_single_audio_language(audio_tracks, stream, video_tracks=None):
     """Language for a stream's only audio track when its tag is missing,
     else "": the one language the stream names, or ORIGINAL_AUDIO.
