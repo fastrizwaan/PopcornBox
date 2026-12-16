@@ -180,6 +180,34 @@ class TestStreamReloadLifecycle(unittest.TestCase):
         self.assertEqual(page.provider_dropdown.get_selected(), 0)
         self.assertTrue(page.current_t_list, "available streams must remain visible")
 
+    def test_sort_keys_are_computed_once_per_stream(self):
+        """Every batch of a search re-sorts the list; a stream's sort key is
+        worked out once, until what it depends on changes."""
+        from unittest.mock import patch
+        from src import details_streams, window_common
+
+        page = self._make_page(stub={"id": "tt0106179", "title": "The X-Files", "type": "movie"})
+        page.source_idx = 0
+        page._fetching_streams = False
+        streams = [{"title": f"The.X-Files.{q}", "stream_title": q, "is_http": True,
+                    "addon_names": ["Prov"], "url": f"https://p.example/{i}"}
+                   for i, q in enumerate(["1080p", "720p", "2160p", "1080p"])]
+        real = window_common.stream_sort_key_all
+        with patch.object(details_streams, "stream_sort_key_all", side_effect=real) as key:
+            page.torrents = list(streams)
+            page.update_quality_dropdown()
+            self.assertEqual(key.call_count, len(streams))
+            # The next batch adds one stream: only that one is new.
+            page.torrents = list(streams) + [{"title": "The.X-Files.720p.B", "stream_title": "720p",
+                                              "is_http": True, "addon_names": ["Prov"],
+                                              "url": "https://p.example/new"}]
+            page.update_quality_dropdown()
+            self.assertEqual(key.call_count, len(streams) + 1)
+            # Another preferred provider changes every key.
+            page.preferred_direct_provider = "Other"
+            page.update_quality_dropdown()
+            self.assertEqual(key.call_count, 2 * len(streams) + 2)
+
     def test_provider_filter_kept_when_only_source_filter_hides_streams(self):
         from gi.repository import Gtk
 

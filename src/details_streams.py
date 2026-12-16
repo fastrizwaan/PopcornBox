@@ -1409,8 +1409,30 @@ class DetailsStreamsMixin:
 
         title_lang = self._title_audio_language()
 
+        # Each batch of a search re-sorts every stream, and a stream sits in
+        # two groups ("All" and its quality); a key costs ~0.1 ms (it checks
+        # the stream against every provider in the priority list), so the
+        # keys are kept per stream while what they depend on is unchanged.
+        from . import app_prefs
+        sort_ctx = (sel_s, sel_e, ep_t, pref_prov, repr(rem_st), title_lang,
+                    repr(app_prefs.effective_provider_priority()), repr(app_prefs.quality_order()),
+                    repr(app_prefs.addon_rank_map()),
+                    repr([(k, app_prefs.get(k)) for k in (
+                        "stream_prefer_direct", "stream_preferred_max_size_gb",
+                        "stream_sort_by_addon_priority", "stream_healthy_seed_threshold")]))
+        cache = getattr(self, "_stream_sort_cache", None)
+        if not cache or cache.get("ctx") != sort_ctx:
+            cache = self._stream_sort_cache = {"ctx": sort_ctx, "keys": {}}
+        sort_keys = cache["keys"]
+
         def _stream_sort_key_all(t):
-            return stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st, title_lang=title_lang)
+            hit = sort_keys.get(id(t))
+            if hit is not None and hit[0] is t:
+                return hit[1]
+            key = stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st, title_lang=title_lang)
+            # The stream is kept with its key so its id cannot be reused.
+            sort_keys[id(t)] = (t, key)
+            return key
 
         for q_label in ["All", "4K", "1080p", "720p", "More"]:
             if quality_groups[q_label]:
