@@ -123,6 +123,9 @@ class PluginsMixin:
                 count_label.add_css_class("caption")
                 suffix_box.append(count_label)
 
+                if manifest_url:
+                    suffix_box.append(self._copy_repo_url_button(manifest_url))
+
                 ref_btn = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text=_("Refresh repository"), valign=Gtk.Align.CENTER)
                 ref_btn.add_css_class("flat")
                 ref_btn.add_css_class("circular")
@@ -210,6 +213,9 @@ class PluginsMixin:
                 cfg_btn.connect("clicked", lambda b, sid=s_id, sn=s_name: self._on_plugin_settings_clicked(sid, sn))
                 sfx.append(cfg_btn)
 
+            if scraper.get("repository_url"):
+                sfx.append(self._copy_repo_url_button(scraper["repository_url"]))
+
             test_btn = Gtk.Button(label=_("Test"), valign=Gtk.Align.CENTER)
             test_btn.add_css_class("flat")
             test_btn.add_css_class("pill")
@@ -237,6 +243,21 @@ class PluginsMixin:
         if text in p_name or text in p_desc or text in r_name or any(text in t for t in types):
             return True
         return False
+
+    def _copy_repo_url_button(self, url):
+        """A button copying a plugin repository's URL, to share it or add it
+        on another device."""
+        btn = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER)
+        btn.add_css_class("flat")
+        btn.add_css_class("circular")
+        btn.set_tooltip_text(_("Copy repository URL"))
+
+        def on_copy(_b, u=url):
+            self.get_clipboard().set(u)
+            self._show_toast(_("Copied repository URL to clipboard"))
+
+        btn.connect("clicked", on_copy)
+        return btn
 
     def _on_install_plugin_repo_clicked(self, *args):
         url = self.plugin_repo_url_entry.get_text().strip()
@@ -715,6 +736,7 @@ class PluginsMixin:
                 upd.add_css_class("pill")
                 upd.connect("clicked", lambda b, u=url: self._on_custom_repo_update_clicked(u, b))
                 row.add_suffix(upd)
+            row.add_suffix(self._copy_repo_url_button(url))
             chk = Gtk.Button(icon_name="view-refresh-symbolic", valign=Gtk.Align.CENTER)
             chk.add_css_class("flat")
             chk.add_css_class("circular")
@@ -988,6 +1010,9 @@ class PluginsMixin:
             ver_badge.add_css_class("dim-label")
             ver_badge.add_css_class("caption")
             sfx.append(ver_badge)
+
+            if scraper.get("repo_url"):
+                sfx.append(self._copy_repo_url_button(scraper["repo_url"]))
 
             test_btn = Gtk.Button(label=_("Test"), valign=Gtk.Align.CENTER)
             test_btn.add_css_class("flat")
