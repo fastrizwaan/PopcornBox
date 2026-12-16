@@ -194,7 +194,10 @@ class TestTieredSearchEndToEnd(_StatsDir):
 
         def fake_custom(scraper, imdb_id=None, **kw):
             started[scraper.name] = time.monotonic() - t0
-            delay, quality, *url = behaviour.get(scraper.name, (0.05, None))
+            entry = behaviour.get(scraper.name, (0.05, None))
+            if callable(entry):
+                entry = entry(imdb_id)
+            delay, quality, *url = entry
             time.sleep(delay)
             if not quality:
                 return []
@@ -251,6 +254,17 @@ class TestTieredSearchEndToEnd(_StatsDir):
         self.assertEqual(sorted(started), list("ABCDEFGH"))
         self.assertEqual(tiering["searched_to"], 4)
         self.assertLess(started["G"], 2.0)
+
+    def test_catalog_plugin_is_asked_for_its_own_entry_of_the_title(self):
+        # Asked by IMDb id it has nothing; its catalog has the title.
+        behaviour = {"A": lambda ident: (0.05, "1080p") if ident == "a:film-2026" else (0.05, None)}
+        with patch("src.custom_plugins._scraper_serves", side_effect=lambda sc, cap: sc.name == "A"), \
+             patch("src.custom_plugins.find_route_by_title",
+                   side_effect=lambda pid, title, *a, **k: "a:film-2026" if pid == "custom.a" else None) as find:
+            started, results, tiering, took = self._run(behaviour)
+        self.assertEqual([c.args[:2] for c in find.call_args_list], [("custom.a", "Film")])
+        self.assertTrue(any("1080p" in str(s.get("name")) for s in results))
+        self.assertEqual(tiering["searched_to"], 1)  # the preferred stream ended the search
 
     def test_web_page_decoy_is_not_a_preferred_stream(self):
         decoy = "https://www.fzmovies.cms/movie-Film_1080P-.html/season-0/episode-0-"

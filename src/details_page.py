@@ -62,7 +62,7 @@ def _stream_gate_settle_ms():
     try:
         return max(0, int(app_prefs.get("stream_search_delay_seconds"))) * 1000
     except Exception:
-        return 2000
+        return 0
 
 
 class _LoadingLine(Gtk.ProgressBar):

@@ -261,7 +261,7 @@ def check_stream_rate_limit_warning(stream):
 
 def _get_stream_provider_options():
     """Read bounded timeout/retry preferences, with safe defaults."""
-    timeout_seconds = 20
+    timeout_seconds = 30
     retries = 1
     try:
         from .app_settings import settings

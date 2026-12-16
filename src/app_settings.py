@@ -48,7 +48,7 @@ SCHEMA = {
     "right-click": ("i", 0),
     "auto-play-next": ("b", True),
     "show-skip-segments": ("b", True),
-    "stream-provider-timeout": ("d", 20.0),
+    "stream-provider-timeout": ("d", 30.0),
     "stream-provider-retries": ("d", 1.0),
     "custom-plugin-timeout": ("d", 45.0),
     "hide-adult-content": ("b", True),
