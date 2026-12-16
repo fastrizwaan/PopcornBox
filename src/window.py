@@ -620,11 +620,10 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         self.offload: Gtk.GraphicsOffload = Gtk.GraphicsOffload(child=self.gl_area)
         self.offload.set_black_background(True)
 
-        debug_log("GPU vendor probe START")
-        vendor: str | None = get_gpu_vendor(libgl)
-        debug_log("GPU vendor probe DONE", vendor or "unavailable")
-        if vendor and "nvidia" in vendor:
-            self.offload.set_enabled(Gtk.GraphicsOffloadEnabled.DISABLED)
+        # The GPU check makes a GL context of its own (~0.4 s of the UI
+        # thread), which launch should not wait for: it runs when the video
+        # area first appears, before it draws anything.
+        self._gpu_offload_handler = self.offload.connect("realize", self._check_gpu_offload)
 
         self.video_overlay.set_child(self.offload)
 
@@ -1057,6 +1056,19 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
     def _present_history(self, *args):
         history_dialog = HistoryDialog(self)
         history_dialog.present(self)
+
+    def _check_gpu_offload(self, offload):
+        """Graphics offload is turned off on NVIDIA GPUs (decided before the
+        player first draws)."""
+        handler = getattr(self, "_gpu_offload_handler", None)
+        if handler is not None:
+            offload.disconnect(handler)
+            self._gpu_offload_handler = None
+        debug_log("GPU vendor probe START")
+        vendor: str | None = get_gpu_vendor(libgl)
+        debug_log("GPU vendor probe DONE", vendor or "unavailable")
+        if vendor and "nvidia" in vendor:
+            offload.set_enabled(Gtk.GraphicsOffloadEnabled.DISABLED)
 
     def _setup_widgets(self):
         self.set_default_size(LIBRARY_WIDTH, LIBRARY_HEIGHT)
