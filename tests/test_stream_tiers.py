@@ -313,3 +313,29 @@ class TestTieredSearchEndToEnd(_StatsDir):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTitleLanguageForSearch(unittest.TestCase):
+    def _page(self, stub, details=None):
+        from src.details_streams import DetailsStreamsMixin
+        page = DetailsStreamsMixin.__new__(DetailsStreamsMixin)
+        page.movie_stub = stub
+        page.movie_details = details or {}
+        return page
+
+    def test_imdb_title_uses_its_language(self):
+        page = self._page({"id": "tt1234567"}, {"original_language": "en"})
+        self.assertEqual(page._title_language_for_search(), "en")
+
+    def test_catalog_entry_language_is_not_trusted(self):
+        # A Tamil film from a CNCVerse catalog was taken for English: its
+        # unlabeled "Original Audio" 1080p ended the search.
+        page = self._page({"id": "cnc:abc"}, {"language": "English"})
+        self.assertEqual(page._title_language_for_search(), "")
+        orig = {"title": "Film\nMovieBoxIN (Original Audio) DASH\n1080p", "name": "X 1080p", "quality": "1080p",
+                "url": "https://x.example/a.mpd"}
+        tamil = dict(orig, title="Film\nMovieBoxIN (Tamil Audio)\nAudio: Tamil\n1080p")
+        with patch("src.media_languages.preferred_audio_rank_sets",
+                   return_value=[{"en", "eng", "english"}, {"hi", "hin", "hindi"}]):
+            self.assertFalse(stream_tiers.is_satisfying([orig, tamil], page._title_language_for_search()))
+            self.assertTrue(stream_tiers.is_satisfying([orig, tamil], "en"))

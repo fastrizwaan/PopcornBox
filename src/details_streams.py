@@ -76,6 +76,19 @@ class DetailsStreamsMixin:
                     return code
         return ""
 
+    def _title_language_for_search(self):
+        """The title's original language for deciding a stream with no
+        audio label is in a preferred language, which ends the search
+        (stream_tiers.is_satisfying). Only for an IMDb/TMDB title: a catalog
+        entry's ("cnc:...") language is a guess (a title-only TMDB match, a
+        catalog tag), and a Tamil film taken for English stopped the search
+        at its "Original Audio" 1080p, with no English or Hindi stream."""
+        ids = [str(src.get(k) or "") for src in (getattr(self, "movie_details", None) or {}, self.movie_stub or {})
+               if isinstance(src, dict) for k in ("imdb_id", "id")]
+        if not any(i.startswith(("tt", "tmdb:")) for i in ids):
+            return ""
+        return self._title_audio_language()
+
     def _movie_verdict(self, stream, m_title):
         """Whether ``stream`` is this movie: the one shared verdict
         (stream_matching.movie_stream_verdict, cached on the stream), judged
@@ -789,7 +802,7 @@ class DetailsStreamsMixin:
             "searched_to": searched_to,
             "pinned": [str(n) for n in pinned if n],
             "size": size,
-            "title_language": self._title_audio_language(),
+            "title_language": self._title_language_for_search(),
             # The title, not the episode: a series keeps its providers.
             "title_key": str(
                 (getattr(self, "movie_details", None) or {}).get("imdb_id")
