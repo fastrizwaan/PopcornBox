@@ -18,7 +18,7 @@
 """Stream list of a details page: provider dropdown, fetching and ranking streams, quality filter, Watch/Download and starting playback."""
 
 import gi
-from gettext import gettext as _
+from gettext import gettext as _, ngettext
 import time
 from .utils import (
     debug_log,
@@ -321,6 +321,8 @@ class DetailsStreamsMixin:
             self.streams_list_box.append(no_s_lbl)
             if catalog_only:
                 self.streams_list_box.append(self._more_streams_button())
+            elif (tier_box := self._more_tiers_buttons()) is not None:
+                self.streams_list_box.append(tier_box)
             return
 
         def _build_stream_row(idx, t):
@@ -511,6 +513,8 @@ class DetailsStreamsMixin:
                 GLib.idle_add(_append_stream_slice, end_idx)
             elif catalog_only:
                 self.streams_list_box.append(self._more_streams_button())
+            elif (tier_box := self._more_tiers_buttons()) is not None:
+                self.streams_list_box.append(tier_box)
             return False
 
         _append_stream_slice(0)
@@ -721,6 +725,80 @@ class DetailsStreamsMixin:
         btn.connect("clicked", self._search_all_stream_sources)
         return btn
 
+    def _stream_tiering(self, stream_item_key, tier_request, background, tiered, catalog_names=()):
+        """The ``tiering`` request for api.get_torrents_streamed (see
+        stream_tiers), or None to ask every provider at once."""
+        from . import stream_tiers
+        size = stream_tiers.tier_size()
+        if not tiered or size <= 0:
+            return None
+        state = getattr(self, "_tier_state", None)
+        if not state or state.get("key") != stream_item_key:
+            state = {"key": stream_item_key, "plan": None, "searched_to": 0, "all_searched": False}
+            self._tier_state = state
+        plan = state.get("plan")
+        searched_to = int(state.get("searched_to") or 0)
+        include_unplanned = bool(state.get("all_searched"))
+        if tier_request == "all" and plan is not None:
+            search, auto, include_unplanned = (searched_to, len(plan)), False, True
+        elif tier_request == "more" and plan:
+            search, auto = (searched_to, searched_to + 1), True
+        elif searched_to > 0:
+            # A refresh (or the other source's warm-up) asks the tiers already asked.
+            search, auto = (0, searched_to), False
+        else:
+            search, auto = (0, 1), True
+        pinned = [n for n in catalog_names if n]
+        rem_ws = getattr(self, "remembered_working_stream", None)
+        if isinstance(rem_ws, dict):
+            # Continue needs the remembered stream's provider in the first round.
+            pinned += [rem_ws.get("addon_name"), *(rem_ws.get("addon_names") or [])]
+        return {
+            "plan": plan,
+            "search": search,
+            "auto": auto and not background,
+            "include_unplanned": include_unplanned,
+            "searched_to": searched_to,
+            "pinned": [str(n) for n in pinned if n],
+            "size": size,
+            "title_language": self._title_audio_language(),
+        }
+
+    def _more_tiers_left(self):
+        """Providers of tiers not asked yet for the shown item (0 when none)."""
+        state = getattr(self, "_tier_state", None)
+        if not state or state.get("key") != getattr(self, "_stream_item_key", None):
+            return 0
+        if state.get("all_searched"):
+            return 0
+        plan = state.get("plan") or []
+        return sum(len(tier) for tier in plan[int(state.get("searched_to") or 0):])
+
+    def _more_tiers_buttons(self):
+        """"Search more providers" / "Search all streams" while tiers are left."""
+        if getattr(self, "_fetching_streams", False):
+            return None
+        left = self._more_tiers_left()
+        if left <= 0:
+            return None
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        box.set_halign(Gtk.Align.CENTER)
+        box.set_margin_top(12)
+        box.set_margin_bottom(12)
+        more = Gtk.Button(label=_("Search More Providers"))
+        more.add_css_class("pill")
+        more.set_tooltip_text(
+            ngettext("%d provider was not asked yet. Ask the next few.",
+                     "%d providers were not asked yet. Ask the next few.", left) % left)
+        more.connect("clicked", lambda *_a: self.fetch_torrents_async(tier_request="more"))
+        box.append(more)
+        every = Gtk.Button(label=_("Search All Streams"))
+        every.add_css_class("pill")
+        every.set_tooltip_text(_("Ask every provider not asked yet"))
+        every.connect("clicked", lambda *_a: self.fetch_torrents_async(tier_request="all"))
+        box.append(every)
+        return box
+
     def _stream_title_ids(self, movie_details=None):
         """Every ID this page's title is known by (tt…, tmdb:…, provider IDs)."""
         ids = set()
@@ -738,9 +816,9 @@ class DetailsStreamsMixin:
                     ids.add(str(alias))
         return ids
 
-    def fetch_torrents_async(self, force=False, source_scope_override=None, background=False):
+    def fetch_torrents_async(self, force=False, source_scope_override=None, background=False, tier_request=None):
         if (
-            not force and not background and not source_scope_override
+            not force and not background and not source_scope_override and not tier_request
             and not getattr(self, "_stream_gate_open", True)
         ):
             # The page's own details and artwork load first; the search they
@@ -875,6 +953,7 @@ class DetailsStreamsMixin:
             self._last_forced_stream_refresh_at = time.monotonic()
         elif (
             not source_scope_override
+            and not tier_request
             and getattr(self, "_last_forced_stream_item_key", None) == stream_item_key
             and getattr(self, "_stream_item_key", None) == stream_item_key
             and time.monotonic() - getattr(self, "_last_forced_stream_refresh_at", 0) < 12
@@ -905,6 +984,9 @@ class DetailsStreamsMixin:
             fetch_key += f"_provider_{provider_scope.casefold()}"
         if source_scope:
             fetch_key += f"_source_{source_scope}"
+        if tier_request:
+            tier_state = getattr(self, "_tier_state", None) or {}
+            fetch_key += f"_tiers_{tier_request}_{tier_state.get('searched_to', 0)}"
         if getattr(self, '_last_fetch_key', None) == fetch_key:
             # Never cancel an active lookup for the same item just because a
             # later UI trigger requests a forced refresh. The provider HTTP
@@ -1010,6 +1092,13 @@ class DetailsStreamsMixin:
                 return False
 
             if is_complete:
+                tier_state = getattr(self, "_tier_state", None)
+                if tiering is not None and tier_state and tier_state.get("key") == stream_item_key:
+                    tier_state["plan"] = tiering.get("plan")
+                    tier_state["searched_to"] = max(
+                        int(tier_state.get("searched_to") or 0), int(tiering.get("searched_to") or 0))
+                    tier_state["all_searched"] = bool(
+                        tier_state.get("all_searched") or tiering.get("all_searched"))
                 self._fetching_streams = False
                 self._active_stream_force = False
                 self._background_fetch = False
@@ -1072,8 +1161,9 @@ class DetailsStreamsMixin:
             if streams_sig != getattr(self, "_last_torrents_hash", None):
                 self._last_torrents_hash = streams_sig
                 self.update_quality_dropdown()
-            elif is_complete and not new_streams:
-                # Spinner was active while fetching; replace it with the empty state.
+            elif is_complete and (not new_streams or tiering is not None):
+                # Spinner was active while fetching; replace it with the empty
+                # state (or bring back the "Search More Providers" buttons).
                 self.render_streams_list()
 
             if is_complete or had_torrents != bool(self.torrents):
@@ -1214,6 +1304,11 @@ class DetailsStreamsMixin:
             GLib.timeout_add(2500, _fallback_autoplay_check)
 
         live_channel = bool(getattr(self, "is_channel", False))
+        tiering = self._stream_tiering(
+            stream_item_key, tier_request, background,
+            tiered=not (provider_scope or catalog_only or live_channel),
+            catalog_names=[getattr(catalog_scraper, "name", None), catalog_addon],
+        )
 
         def fetch():
             playback_trace("stream fetch worker start", f"force={force} background={background}")
@@ -1243,6 +1338,7 @@ class DetailsStreamsMixin:
                     catalog_only=catalog_only,
                     live_channel=live_channel,
                     catalog_addon=catalog_addon if catalog_only else None,
+                    tiering=tiering,
                 )
                 print(f"[STREAM DEBUG] worker API returned generation={current_gen}")
             except RuntimeError as e:

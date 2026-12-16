@@ -2527,6 +2527,9 @@ class PlaybackMixin:
         addon_names = working_stream.get("addon_names", [])
         prov = addon_names[0] if addon_names else working_stream.get("addon_name")
         if prov:
+            # Tiered stream search asks providers whose streams play first.
+            from . import stream_tiers
+            threading.Thread(target=stream_tiers.record_played, args=([prov],), daemon=True).start()
             if working_stream.get("is_http"):
                 self.preferred_direct_provider = prov
                 if p_id:

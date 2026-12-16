@@ -88,6 +88,13 @@ _p("stream_search_delay_seconds", "int", 2, "streams",
    _("Seconds a details page waits, once its details, artwork and cast are in, "
      "before searching for streams. Playing or picking an episode searches at once"),
    minimum=0, maximum=30)
+_p("stream_tier_size", "int", 3, "streams",
+   _("Providers per Search Round"),
+   _("A details page asks this many providers first (ID-based ones, then "
+     "catalog and title search, best first) and asks the next ones only when "
+     "no stream is in your first-choice quality and audio; 0 asks every "
+     "provider at once"),
+   minimum=0, maximum=50)
 _p("stream_loading_timeout_seconds", "int", 20, "streams",
    _("Direct Stream Start Timeout"),
    _("Seconds to wait for a direct stream to start before trying the next one"),
