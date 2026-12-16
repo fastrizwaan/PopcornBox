@@ -7,16 +7,20 @@ needed. Instead the providers are split into small sets ("tiers"):
 
 * ID-based providers first (IMDb/TMDB lookups), then those that find the
   title in their own catalog, then the title-searching ones
-  (``app_prefs.provider_kind``), each kind cut into sets of
+  (``app_prefs.provider_kind``), each kind split into groups of
   Preferences > Streams > Providers per Search Round.
-* Within a kind, the user's Provider Priority comes first, then each
-  provider's record (how often it had streams, how fast it answered and how
-  often its stream was played), saved across sessions in
-  ``provider_stats.json``.
+* The groups are dealt like cards from the providers ranked by Provider
+  Priority and their record (how often they had streams, how fast they
+  answered, how often their stream played; ``provider_stats.json``): the
+  best to group a, the next to b..., so every group is about as good.
+* Titles take the groups in turn: one title asks group a first, the next
+  b, then c..., so no provider is asked for every title. A title keeps its
+  group when opened again (its cached streams, Continue, and every episode
+  of a series stay with the same providers).
 
 A round stops at the first tier that has a stream in the first-choice
 resolution (Preferences > Quality Priority) and audio language; otherwise
-the next tier is asked. The details page offers the rest by hand.
+the next group is asked. The details page offers the rest by hand.
 """
 
 import json
@@ -27,6 +31,8 @@ import time
 _STATS_FILE_NAME = "provider_stats.json"
 _lock = threading.Lock()
 _stats = None  # name.casefold() -> {"tries", "hits", "avg_elapsed", "played", "last"}
+_ROTATION_KEY = "__rotation__"  # in _stats: {"next": {kind: n}, "titles": {title: {kind: n}}}
+_MAX_REMEMBERED_TITLES = 500
 
 # Rounds asked on their own when the tiers searched so far found streams,
 # none of them in the preferred resolution and audio. With no streams at all
@@ -109,8 +115,11 @@ def record_played(names):
 def score(name):
     """Higher is better. A provider never asked scores like an average one,
     so a new addon still gets its turn."""
+    key = _norm(name)
+    if key == _ROTATION_KEY:
+        return 0.0
     with _lock:
-        entry = dict(_load_locked().get(_norm(name)) or {})
+        entry = dict(_load_locked().get(key) or {})
     tries = int(entry.get("tries") or 0)
     hits = int(entry.get("hits") or 0)
     hit_rate = (hits + 1) / (tries + 2)
@@ -129,11 +138,40 @@ def tier_size():
         return 3
 
 
-def build_plan(providers, size, pinned=()):
-    """Split ``providers`` (``[(name, kind)]``) into tiers of ``size`` names.
+def _rotation_start(kind, group_count, title_key):
+    """Which of ``group_count`` groups of ``kind`` this title asks first:
+    the title's own when it had one, else the next in turn."""
+    if group_count <= 1:
+        return 0
+    with _lock:
+        stats = _load_locked()
+        rot = stats.get(_ROTATION_KEY)
+        if not isinstance(rot, dict):
+            rot = stats[_ROTATION_KEY] = {"next": {}, "titles": {}}
+        titles = rot.setdefault("titles", {})
+        title_key = str(title_key or "")
+        remembered = (titles.get(title_key) or {}).get(kind) if title_key else None
+        if isinstance(remembered, int):
+            return remembered % group_count
+        start = int(rot.setdefault("next", {}).get(kind) or 0) % group_count
+        rot["next"][kind] = (start + 1) % group_count
+        if title_key:
+            titles.setdefault(title_key, {})[kind] = start
+            titles[title_key]["at"] = time.time()
+            if len(titles) > _MAX_REMEMBERED_TITLES:
+                oldest = sorted(titles, key=lambda k: (titles[k] or {}).get("at") or 0)
+                for k in oldest[:len(titles) - _MAX_REMEMBERED_TITLES]:
+                    titles.pop(k, None)
+        _save_locked()
+    return start
+
+
+def build_plan(providers, size, pinned=(), title_key=None):
+    """Split ``providers`` (``[(name, kind)]``) into groups of about ``size``
+    names, in the order they are asked (see the module docstring).
 
     ``pinned`` names (the remembered stream's provider, the opened catalog's)
-    go into the first tier whatever their rank."""
+    join the first group whatever their turn."""
     try:
         from . import app_prefs
         user_order = [_norm(n) for n in app_prefs.provider_priority()]
@@ -154,16 +192,18 @@ def build_plan(providers, size, pinned=()):
     size = max(1, int(size or 1))
     plan = []
     for kind in sorted(by_kind, key=lambda k: _KIND_ORDER[k]):
-        members = sorted(
+        ranked = [name for _idx, name in sorted(
             by_kind[kind],
             key=lambda item: (
                 user_rank.get(_norm(item[1]), len(user_rank)),
                 -score(item[1]),
                 item[0],
             ),
-        )
-        names = [name for _idx, name in members]
-        plan.extend(names[i:i + size] for i in range(0, len(names), size))
+        )]
+        count = -(-len(ranked) // size)
+        groups = [ranked[g::count] for g in range(count)]
+        first = _rotation_start(kind, count, title_key)
+        plan.extend(groups[first:] + groups[:first])
 
     if pinned_keys and plan:
         moved = [n for tier in plan for n in tier if _norm(n) in pinned_keys]
