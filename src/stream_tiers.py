@@ -22,8 +22,8 @@ needed. Instead the providers are split into small sets ("tiers"):
 The first round asks one ID set (Preferences > Streams: ID Sets and Catalog
 Sets in First Round; a catalog set can be asked with it, or catalog
 providers mixed into the ID sets). Rounds overlap (TierGate): the first is asked at once, the next one
-ROUND_SECONDS later while fewer than three streams (Preferences >
-Streams: Preferred Streams to Find) in the first-choice resolution
+ROUND_SECONDS later while fewer than three providers (Preferences >
+Streams: Preferred Providers to Find) had a stream in the first-choice resolution
 (Preferences > Quality Priority) and any chosen audio language have come, without
 waiting for the slow providers of the earlier groups, whose answers still
 count. Once they are found the groups not started yet are never asked. The details page offers the rest by hand.
@@ -346,14 +346,21 @@ def preferred_streams(streams, title_language=""):
     return found
 
 
-def _stream_key(stream):
-    return str(stream.get("url") or stream.get("stream_title") or stream.get("title") or id(stream))
+def _provider_key(stream):
+    """The provider a stream came from: several of one provider's streams
+    count once (SiteBf's five 1080p links are one provider)."""
+    names = stream.get("addon_names") or []
+    if isinstance(names, str):
+        names = [names]
+    name = stream.get("addon_name") or (names[0] if names else "")
+    name = _norm(name)
+    return name or str(stream.get("url") or id(stream))
 
 
 def is_satisfying(streams, title_language="", need=1):
-    """True when ``need`` different preferred streams are among these
-    (see preferred_streams): no further tier is needed."""
-    return len({_stream_key(s) for s in preferred_streams(streams, title_language)}) >= max(1, int(need))
+    """True when preferred streams (see preferred_streams) from ``need``
+    different providers are among these: no further tier is needed."""
+    return len({_provider_key(s) for s in preferred_streams(streams, title_language)}) >= max(1, int(need))
 
 
 class TierGate:
@@ -377,7 +384,7 @@ class TierGate:
         self.opened = -1
         self.opened_at = 0.0
         self.satisfied = False
-        self.preferred_seen = set()  # preferred streams found, any provider
+        self.preferred_seen = set()  # providers that had a preferred stream
         self.started = {}  # name -> monotonic time its request really started
         self._running = {}  # name as shown -> requests started, not answered
         self._running_lock = threading.Lock()
@@ -408,11 +415,12 @@ class TierGate:
         return self.opened_at + self.round_seconds if self.more_to_open() else None
 
     def note_preferred(self, streams, title_language="", need=None):
-        """Count these streams' preferred ones with those found before; True
-        once ``need`` (Preferences: 3) different ones were found, in any mix
-        of the chosen audio languages."""
+        """Count the providers of these streams' preferred ones with those
+        found before; True once ``need`` (Preferences: 3) providers had one,
+        in any mix of the chosen audio languages. With fewer providers the
+        search just ends when every set was asked."""
         for stream in preferred_streams(streams, title_language):
-            self.preferred_seen.add(_stream_key(stream))
+            self.preferred_seen.add(_provider_key(stream))
         return len(self.preferred_seen) >= (preferred_target() if need is None else max(1, int(need)))
 
     def mark_satisfied(self):

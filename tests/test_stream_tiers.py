@@ -295,6 +295,9 @@ class TestTieredSearchEndToEnd(_StatsDir):
                                                      "C": (0.05, "1080p")}, target=3)
         self.assertEqual(tiering["searched_to"], 2)
         self.assertNotIn("E", started)
+        # Fewer providers than that: every set, then the search ends.
+        started, results, tiering, took = self._run({"A": (0.05, "1080p")}, target=3)
+        self.assertEqual(tiering["searched_to"], 4)
 
     def test_catalog_plugin_is_asked_for_its_own_entry_of_the_title(self):
         # Asked by IMDb id it has nothing; its catalog has the title.
@@ -367,11 +370,16 @@ class TestTitleLanguageForSearch(unittest.TestCase):
             self.assertTrue(stream_tiers.is_satisfying([hindi], ""))
             self.assertFalse(stream_tiers.is_satisfying([hindi_720, tamil], ""))
             # Three preferred streams, in any mix of the chosen languages.
-            english = dict(hindi, title="Film\nAudio: English\n1080p", url="https://x.example/e.mpd")
-            third = dict(hindi, url="https://y.example/h.mpd")
+            # Three providers with one, in any mix of the chosen languages.
+            hindi = dict(hindi, addon_names=["P1"])
+            english = dict(hindi, title="Film\nAudio: English\n1080p", url="https://x.example/e.mpd",
+                           addon_names=["P2"])
+            third = dict(hindi, url="https://y.example/h.mpd", addon_names=["P3"])
             self.assertFalse(stream_tiers.is_satisfying([hindi, english, tamil], "", need=3))
             self.assertTrue(stream_tiers.is_satisfying([hindi, english, third], "", need=3))
-            self.assertFalse(stream_tiers.is_satisfying([hindi, dict(hindi)], "", need=2))  # same link
+            # Five links of one provider count once.
+            same = [dict(hindi, url=f"https://x.example/{i}.mpd") for i in range(5)]
+            self.assertFalse(stream_tiers.is_satisfying(same, "", need=2))
             # A torrent never ends the search: it is for a direct stream.
             torrent = dict(hindi, url="magnet:?xt=urn:btih:abc", infoHash="abc")
             self.assertFalse(stream_tiers.is_satisfying([torrent], ""))
