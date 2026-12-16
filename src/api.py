@@ -6798,7 +6798,10 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             return app_prefs.provider_kind(name) or fallback
 
         tier_eligible = [
-            (a.get("name"), _tier_kind(a.get("name"), app_prefs._addon_stream_kind(a)))
+            # Torrent addons are asked after every direct provider: the ID
+            # sets are for direct streams.
+            (a.get("name"), stream_tiers.TORRENT_KIND if is_torrent_addon(a)
+             else _tier_kind(a.get("name"), app_prefs._addon_stream_kind(a)))
             for a in all_stream_addons
         ]
         tier_eligible += [(s.get("name"), _tier_kind(s.get("name"), app_prefs.PROVIDER_ID)) for s in plugin_scrapers]
