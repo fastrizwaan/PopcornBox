@@ -89,12 +89,25 @@ _p("stream_search_delay_seconds", "int", 1, "streams",
      "before searching for streams. Playing or picking an episode searches at once"),
    minimum=0, maximum=30)
 _p("stream_tier_size", "int", 3, "streams",
-   _("Providers per Search Round"),
-   _("A details page asks this many providers first (ID-based ones, then "
-     "catalog and title search, best first) and asks the next ones only when "
-     "no stream is in your first-choice quality and audio; 0 asks every "
-     "provider at once"),
+   _("Providers per Set"),
+   _("Providers are split into sets of this many: ID-based ones (IMDb/TMDB) "
+     "first, then catalog ones, then the rest. A details page asks a set at a "
+     "time and the next only when no stream is in your first-choice quality "
+     "and audio; 0 asks every provider at once"),
    minimum=0, maximum=50)
+_p("stream_first_round_id_sets", "int", 1, "streams",
+   _("ID Sets in First Round"),
+   _("How many sets of ID-based providers the first search round asks; each "
+     "title starts at a different set"),
+   minimum=0, maximum=10)
+_p("stream_first_round_catalog_sets", "int", 1, "streams",
+   _("Catalog Sets in First Round"),
+   _("How many sets of catalog providers the first search round asks too"),
+   minimum=0, maximum=10)
+_p("stream_tier_mix_catalog", "bool", False, "streams",
+   _("Mix Catalog Providers into ID Sets"),
+   _("Put one catalog provider in each ID set instead of giving catalog "
+     "providers sets of their own (Catalog Sets in First Round is then unused)"))
 _p("stream_loading_timeout_seconds", "int", 20, "streams",
    _("Direct Stream Start Timeout"),
    _("Seconds to wait for a direct stream to start before trying the next one"),

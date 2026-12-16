@@ -18,8 +18,9 @@ needed. Instead the providers are split into small sets ("tiers"):
   group when opened again (its cached streams, Continue, and every episode
   of a series stay with the same providers).
 
-The first round asks two groups together: the title's ID group and a
-catalog group. Rounds overlap (TierGate): the first is asked at once, the next one
+The first round asks some sets together (Preferences > Streams: ID Sets
+and Catalog Sets in First Round, default one of each; or catalog providers
+mixed into the ID sets). Rounds overlap (TierGate): the first is asked at once, the next one
 ROUND_SECONDS later while no stream in the first-choice resolution
 (Preferences > Quality Priority) and audio language has come, without
 waiting for the slow providers of the earlier groups, whose answers still
@@ -180,12 +181,30 @@ def _rotation_start(kind, group_count, title_key):
     return start
 
 
-def build_plan(providers, size, pinned=(), title_key=None):
-    """Split ``providers`` (``[(name, kind)]``) into groups of about ``size``
-    names, in the order they are asked (see the module docstring).
+def first_round_settings():
+    """(ID sets, catalog sets, mix catalog into ID sets) from Preferences."""
+    try:
+        from . import app_prefs
+        return (max(0, int(app_prefs.get("stream_first_round_id_sets"))),
+                max(0, int(app_prefs.get("stream_first_round_catalog_sets"))),
+                bool(app_prefs.get("stream_tier_mix_catalog")))
+    except Exception:
+        return 1, 1, False
+
+
+def build_plan(providers, size, pinned=(), title_key=None, id_sets=None, catalog_sets=None, mix=None):
+    """Split ``providers`` (``[(name, kind)]``) into sets of ``size`` names,
+    in the order they are asked (see the module docstring).
 
     ``pinned`` names (the remembered stream's provider, the opened catalog's)
-    join the first group whatever their turn."""
+    join the first set whatever their turn. The first round (``plan[0]``)
+    is ``id_sets`` ID sets and ``catalog_sets`` catalog sets together; with
+    ``mix`` catalog providers have no sets of their own, they join the ID
+    sets one each. Left as None, these come from Preferences."""
+    pref_id, pref_cat, pref_mix = first_round_settings()
+    id_sets = pref_id if id_sets is None else max(0, int(id_sets))
+    catalog_sets = pref_cat if catalog_sets is None else max(0, int(catalog_sets))
+    mix = pref_mix if mix is None else bool(mix)
     try:
         from . import app_prefs
         user_order = [_norm(n) for n in app_prefs.provider_priority()]
@@ -196,28 +215,40 @@ def build_plan(providers, size, pinned=(), title_key=None):
 
     seen = set()
     by_kind = {}
+    kind_of = {}
     for idx, (name, kind) in enumerate(providers):
         key = _norm(name)
         if not key or key in seen:
             continue
         seen.add(key)
-        by_kind.setdefault(kind if kind in _KIND_ORDER else "id", []).append((idx, name))
+        kind = kind if kind in _KIND_ORDER else "id"
+        kind_of[key] = kind
+        by_kind.setdefault(kind, []).append((idx, name))
 
-    size = max(1, int(size or 1))
-    plan = []
-    carry = []  # a kind's lowest-ranked leftovers, fewer than a group
-    for kind in sorted(by_kind, key=lambda k: _KIND_ORDER[k]):
-        ranked = [name for _idx, name in sorted(
-            by_kind[kind],
+    def _ranked(kind):
+        return [name for _idx, name in sorted(
+            by_kind.get(kind, []),
             key=lambda item: (
                 user_rank.get(_norm(item[1]), len(user_rank)),
                 -score(item[1]),
                 item[0],
             ),
         )]
-        # Every group holds exactly ``size``: the kind's best are dealt into
-        # its full groups, and what is left (fewer than ``size``) fills the
-        # first group of the next kind, which is asked after this kind's.
+
+    ranked_by_kind = {kind: _ranked(kind) for kind in by_kind}
+    if mix and "catalog" in ranked_by_kind:
+        # Catalog providers first in the pool, so dealing puts one in each
+        # of the first sets (which take turns per title).
+        ranked_by_kind["id"] = ranked_by_kind.pop("catalog") + ranked_by_kind.get("id", [])
+
+    size = max(1, int(size or 1))
+    plan = []
+    carry = []  # a kind's lowest-ranked leftovers, fewer than a set
+    for kind in sorted(ranked_by_kind, key=lambda k: _KIND_ORDER[k]):
+        ranked = ranked_by_kind[kind]
+        # Every set holds exactly ``size``: the kind's best are dealt into
+        # its full sets, and what is left (fewer than ``size``) fills the
+        # first set of the next kind, which is asked after this kind's.
         if carry:
             need = size - len(carry)
             plan.append(carry + ranked[:need])
@@ -235,24 +266,40 @@ def build_plan(providers, size, pinned=(), title_key=None):
         first = _rotation_start(kind, count, title_key)
         plan.extend(groups[first:] + groups[:first])
     if carry:
-        plan.append(carry)  # the very last providers: fewer than a group
+        plan.append(carry)  # the very last providers: fewer than a set
 
     if pinned_keys and plan:
-        # Pinned names lead the first group; the rest move up a place, so
-        # every group still holds ``size``.
+        # Pinned names lead the first set; the rest move up a place, so
+        # every set still holds ``size``.
         moved = [n for tier in plan for n in tier if _norm(n) in pinned_keys]
         order = moved + [n for tier in plan for n in tier if _norm(n) not in pinned_keys]
         plan = [order[i:i + size] for i in range(0, len(order), size)]
 
-    # The first round asks two sets together: an ID group and the first
-    # group with a catalog provider (its turn moves on per title like the
-    # ID groups'), so titles only a catalog addon has are found as fast.
-    kind_of = {_norm(n): k for n, k in providers}
-    if len(plan) > 1 and any(kind_of.get(_norm(n)) == "id" for n in plan[0]):
-        for i in range(1, len(plan)):
-            if any(kind_of.get(_norm(n)) == "catalog" for n in plan[i]):
-                plan[0] = plan[0] + plan.pop(i)
+    # The first round: the first ``id_sets`` ID sets and ``catalog_sets``
+    # sets with a catalog provider (their turn moves on per title), asked
+    # together.
+    def _has(tier, kind):
+        return any(kind_of.get(_norm(n)) == kind for n in tier)
+
+    picked = []
+    for i, tier in enumerate(plan):
+        if len([j for j in picked if _has(plan[j], "id")]) >= id_sets:
+            break
+        if _has(tier, "id"):
+            picked.append(i)
+    if not mix:
+        cats = 0
+        for i, tier in enumerate(plan):
+            if cats >= catalog_sets:
                 break
+            if i not in picked and _has(tier, "catalog"):
+                picked.append(i)
+                cats += 1
+    if pinned_keys and plan and 0 not in picked:
+        picked.insert(0, 0)  # the remembered provider is always asked first
+    if len(picked) > 1 or (picked and picked[0] != 0):
+        first_round = [n for i in sorted(picked) for n in plan[i]]
+        plan = [first_round] + [tier for i, tier in enumerate(plan) if i not in picked]
     return plan
 
 

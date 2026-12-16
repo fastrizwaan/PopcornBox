@@ -83,6 +83,25 @@ class TestBuildPlan(_StatsDir):
         plan = stream_tiers.build_plan([("A", "id"), ("B", "id"), ("Mine", "id")], 2, title_key="t")
         self.assertEqual(plan[0][0], "Mine")
 
+    PROVIDERS = ([(f"I{i}", "id") for i in range(9)] + [(f"C{i}", "catalog") for i in range(6)]
+                 + [("T1", "title")])
+
+    def test_first_round_two_id_sets_no_catalog(self):
+        plan = stream_tiers.build_plan(self.PROVIDERS, 3, id_sets=2, catalog_sets=0, mix=False)
+        self.assertEqual([n[0] for n in plan[0]], ["I"] * 6)
+        self.assertEqual([len(t) for t in plan], [6, 3, 3, 3, 1])
+
+    def test_first_round_catalog_only(self):
+        plan = stream_tiers.build_plan(self.PROVIDERS, 3, id_sets=0, catalog_sets=1, mix=False)
+        self.assertEqual([n[0] for n in plan[0]], ["C"] * 3)
+        self.assertEqual([n[0] for n in plan[1]], ["I"] * 3)
+
+    def test_mix_puts_one_catalog_provider_in_each_set(self):
+        plan = stream_tiers.build_plan(self.PROVIDERS, 3, id_sets=1, catalog_sets=1, mix=True)
+        self.assertEqual([len(t) for t in plan], [3, 3, 3, 3, 3, 1])
+        catalog_counts = [sum(1 for n in t if n.startswith("C")) for t in plan[:5]]
+        self.assertEqual(sorted(catalog_counts), [1, 1, 1, 1, 2])  # 6 catalog over 5 sets
+
     def test_pinned_join_first_tier(self):
         plan = stream_tiers.build_plan(
             [("A", "id"), ("B", "id"), ("C", "id"), ("Cat", "catalog")], 2, pinned=["cat"])
