@@ -287,14 +287,14 @@ def build_plan(providers, size, pinned=(), title_key=None, id_sets=None, catalog
             break
         if _has(tier, "id"):
             picked.append(i)
-    if not mix:
-        cats = 0
-        for i, tier in enumerate(plan):
-            if cats >= catalog_sets:
-                break
-            if i not in picked and _has(tier, "catalog"):
-                picked.append(i)
-                cats += 1
+    if not mix and catalog_sets:
+        # Sets of catalog providers only before the one a kind's leftovers
+        # share with them (with sets of two, the last ID provider pairs with
+        # a catalog one).
+        share = lambda tier: sum(1 for n in tier if kind_of.get(_norm(n)) == "catalog") / max(1, len(tier))
+        cats = sorted((i for i, tier in enumerate(plan) if i not in picked and _has(tier, "catalog")),
+                      key=lambda i: (-share(plan[i]), i))
+        picked.extend(cats[:catalog_sets])
     if pinned_keys and plan and 0 not in picked:
         picked.insert(0, 0)  # the remembered provider is always asked first
     if len(picked) > 1 or (picked and picked[0] != 0):
@@ -348,6 +348,8 @@ class TierGate:
         self.opened_at = 0.0
         self.satisfied = False
         self.started = {}  # name -> monotonic time its request really started
+        self._running = {}  # name as shown -> requests started, not answered
+        self._running_lock = threading.Lock()
         self.open(0 if auto else self.count - 1)
 
     def tier(self, name):
@@ -401,9 +403,28 @@ class TierGate:
                     return name, NOT_ASKED
                 event.wait(0.5)
             self.started.setdefault(_norm(name), time.monotonic())
-            if not use_slot:
-                return fn(*args, **kwargs)
-            with self._slots:
-                return fn(*args, **kwargs)
+            shown = str(name or "").strip()
+            with self._running_lock:
+                self._running[shown] = self._running.get(shown, 0) + 1
+            try:
+                if not use_slot:
+                    return fn(*args, **kwargs)
+                with self._slots:
+                    return fn(*args, **kwargs)
+            finally:
+                with self._running_lock:
+                    left = self._running.get(shown, 1) - 1
+                    if left > 0:
+                        self._running[shown] = left
+                    else:
+                        self._running.pop(shown, None)
 
         return run
+
+    def asking(self):
+        """Providers asked and not answered yet, in the order they started
+        (the details page shows them while the search runs)."""
+        with self._running_lock:
+            names = list(self._running)
+        order = {n: self.started.get(_norm(n), 0.0) for n in names}
+        return sorted(names, key=lambda n: order[n])

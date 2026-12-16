@@ -91,6 +91,13 @@ class TestBuildPlan(_StatsDir):
         self.assertEqual([n[0] for n in plan[0]], ["I"] * 6)
         self.assertEqual([len(t) for t in plan], [6, 3, 3, 3, 1])
 
+    def test_first_round_prefers_a_set_of_catalog_providers_only(self):
+        providers = [(f"I{i}", "id") for i in range(5)] + [(f"C{i}", "catalog") for i in range(5)]
+        plan = stream_tiers.build_plan(providers, 2, id_sets=1, catalog_sets=1, mix=False)
+        # I4 is left over and pairs with C0; round 1 takes C1+C2 instead.
+        self.assertEqual([n[0] for n in plan[0]], ["I", "I", "C", "C"])
+        self.assertIn(["I4", "C0"], plan)
+
     def test_first_round_catalog_only(self):
         plan = stream_tiers.build_plan(self.PROVIDERS, 3, id_sets=0, catalog_sets=1, mix=False)
         self.assertEqual([n[0] for n in plan[0]], ["C"] * 3)
@@ -128,6 +135,23 @@ class TestWebPageUrl(unittest.TestCase):
 
 
 class TestTierGate(unittest.TestCase):
+    def test_asking_lists_started_unanswered_providers(self):
+        import threading
+        gate = stream_tiers.TierGate({"a": 0, "b": 0, "c": 1}, 2, auto=True)
+        release = threading.Event()
+        jobs = [threading.Thread(target=gate.wrap(n, lambda: release.wait(5))) for n in ("A", "B", "C")]
+        for j in jobs:
+            j.start()
+        deadline = time.monotonic() + 2
+        while len(gate.asking()) < 2 and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertEqual(sorted(gate.asking()), ["A", "B"])  # C's tier is not open
+        release.set()
+        gate.cancel()
+        for j in jobs:
+            j.join(5)
+        self.assertEqual(gate.asking(), [])
+
     def test_later_tier_waits_then_runs_when_opened(self):
         gate = stream_tiers.TierGate({"a": 0, "b": 1}, 2, auto=True)
         ran = []

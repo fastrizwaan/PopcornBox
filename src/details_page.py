@@ -1224,6 +1224,19 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         # Outside the full view, so loading still shows while collapsed. In
         # the chip card (no spacing), so the hidden line adds no height.
         self.stream_summary_box.append(self.provider_spinner)
+        # The providers being asked right now, under the line while a search
+        # runs (details_streams._update_asking_label).
+        self.stream_asking_label = Gtk.Label(xalign=0)
+        self.stream_asking_label.add_css_class("caption")
+        self.stream_asking_label.add_css_class("dim-label")
+        self.stream_asking_label.set_wrap(True)
+        self.stream_asking_label.set_lines(2)
+        self.stream_asking_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self.stream_asking_label.set_margin_start(12)
+        self.stream_asking_label.set_margin_end(12)
+        self.stream_asking_label.set_margin_bottom(6)
+        self.stream_asking_label.set_visible(False)
+        self.stream_summary_box.append(self.stream_asking_label)
         # The "< S1 E1 · Pilot" row only exists for episodes.
         self.stream_back_btn.bind_property("visible", self.stream_nav_box, "visible", GObject.BindingFlags.SYNC_CREATE)
         self.update_provider_dropdown_model()
