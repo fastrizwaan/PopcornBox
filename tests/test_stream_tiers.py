@@ -40,8 +40,19 @@ class TestBuildPlan(_StatsDir):
         providers = [("T1", "title"), ("C1", "catalog"), ("A", "id"), ("B", "id"),
                      ("C", "id"), ("D", "id"), ("C2", "catalog")]
         plan = stream_tiers.build_plan(providers, 3)
-        # Four ID providers make two groups of two, dealt in turn.
-        self.assertEqual(plan, [["A", "C"], ["B", "D"], ["C1", "C2"], ["T1"]])
+        # Groups of three: the ID group, then the ID leftover with the
+        # catalog providers, then what is left.
+        self.assertEqual(plan, [["A", "B", "C"], ["D", "C1", "C2"], ["T1"]])
+
+    def test_every_group_has_three(self):
+        providers = ([(f"I{i}", "id") for i in range(93)] + [(f"C{i}", "catalog") for i in range(7)]
+                     + [("T1", "title"), ("T2", "title")])
+        plan = stream_tiers.build_plan(providers, 3)
+        self.assertEqual([len(t) for t in plan], [3] * 34)
+        kinds = [{n[0] for n in t} for t in plan]
+        self.assertEqual(kinds[:31], [{"I"}] * 31)
+        self.assertEqual(kinds[31:33], [{"C"}] * 2)
+        self.assertEqual(plan[33], ["C6", "T1", "T2"])
 
     def test_groups_are_dealt_so_each_has_a_good_provider(self):
         stream_tiers.record_search({
@@ -72,7 +83,7 @@ class TestBuildPlan(_StatsDir):
     def test_pinned_join_first_tier(self):
         plan = stream_tiers.build_plan(
             [("A", "id"), ("B", "id"), ("C", "id"), ("Cat", "catalog")], 2, pinned=["cat"])
-        self.assertEqual(plan, [["Cat", "A", "C"], ["B"]])
+        self.assertEqual(plan, [["Cat", "A"], ["B", "C"]])
 
     def test_stats_survive_restart(self):
         stream_tiers.record_search({"A": (3, 1.5, False)})
