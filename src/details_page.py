@@ -49,9 +49,17 @@ from .details_streams import DetailsStreamsMixin
 
 
 # Longest the first stream search waits for the page's details, artwork and
-# cast; and how long it lets the finished page settle before it starts.
-STREAM_GATE_TIMEOUT_MS = 10000
-STREAM_GATE_SETTLE_MS = 2000
+# cast, on top of the delay it then lets the finished page settle for
+# (Preferences → Streams → Stream Search Delay).
+STREAM_GATE_TIMEOUT_MS = 8000
+
+
+def _stream_gate_settle_ms():
+    from . import app_prefs
+    try:
+        return max(0, int(app_prefs.get("stream_search_delay_seconds"))) * 1000
+    except Exception:
+        return 2000
 
 
 class _LoadingLine(Gtk.ProgressBar):
@@ -1281,7 +1289,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self.update_sidebar_visibility()
 
         # The first automatic stream search waits for the full details, the
-        # artwork and the cast, then STREAM_GATE_SETTLE_MS more (see
+        # artwork and the cast, then the Stream Search Delay more (see
         # _open_stream_gate): started together, the search's many provider
         # requests held up the backdrop, poster and cast photos.
         self._stream_gate_open = False
@@ -1289,7 +1297,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self._stream_gate_details_ready = False
         self._stream_gate_credits_ready = False
         self._stream_gate_settle_timer = 0
-        self._stream_gate_timer = GLib.timeout_add(STREAM_GATE_TIMEOUT_MS, self._on_stream_gate_timeout)
+        self._stream_gate_timer = GLib.timeout_add(
+            STREAM_GATE_TIMEOUT_MS + _stream_gate_settle_ms(), self._on_stream_gate_timeout)
         for picture in (self.backdrop_pic, self.poster):
             picture.connect("notify::paintable", lambda *_a: self._maybe_open_stream_gate())
 
@@ -2183,7 +2192,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         return False
 
     def _maybe_open_stream_gate(self):
-        """Open STREAM_GATE_SETTLE_MS after the full details are applied, the
+        """Open the Stream Search Delay after the full details are applied, the
         backdrop and poster they asked for are showing and the cast is in."""
         if getattr(self, "_stream_gate_open", True) or not self._stream_gate_details_ready:
             return
@@ -2195,7 +2204,11 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
             return
         if getattr(self, "_stream_gate_settle_timer", 0):
             return
-        self._stream_gate_settle_timer = GLib.timeout_add(STREAM_GATE_SETTLE_MS, self._on_stream_gate_settled)
+        delay = _stream_gate_settle_ms()
+        if delay <= 0:
+            self._open_stream_gate("page loaded")
+            return
+        self._stream_gate_settle_timer = GLib.timeout_add(delay, self._on_stream_gate_settled)
 
     def _on_stream_gate_settled(self):
         self._stream_gate_settle_timer = 0
