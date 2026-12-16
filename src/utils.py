@@ -331,6 +331,43 @@ def timeout_add_seconds_once(interval: int, function, *args, **kwargs) -> int:
     return GLib.timeout_add_seconds(interval, wrapper)
 
 
+NVIDIA_PCI_VENDOR = "0x10de"
+
+
+def pci_display_vendors(root="/sys/bus/pci/devices"):
+    """PCI vendor ids ("0x10de") of the display controllers, read from sysfs
+    (which the Flatpak sandbox can read); None when none could be read."""
+    vendors = set()
+    try:
+        entries = os.listdir(root)
+    except OSError:
+        return None
+    for entry in entries:
+        try:
+            with open(os.path.join(root, entry, "class"), encoding="ascii") as f:
+                if not f.read().strip().startswith("0x03"):
+                    continue
+            with open(os.path.join(root, entry, "vendor"), encoding="ascii") as f:
+                vendors.add(f.read().strip().lower())
+        except OSError:
+            continue
+    return vendors or None
+
+
+def gpu_is_nvidia(libgl):
+    """Whether the GPU drawing the window is NVIDIA's. Without an NVIDIA
+    display controller in sysfs that is a plain no, without the GL probe,
+    which takes the UI thread for up to 1.5 s (it makes a GL context)."""
+    vendors = pci_display_vendors()
+    if vendors is not None and NVIDIA_PCI_VENDOR not in vendors:
+        debug_log("GPU vendor probe skipped", ", ".join(sorted(vendors)))
+        return False
+    debug_log("GPU vendor probe START")
+    vendor = get_gpu_vendor(libgl)
+    debug_log("GPU vendor probe DONE", vendor or "unavailable")
+    return bool(vendor and "nvidia" in vendor)
+
+
 def get_gpu_vendor(libgl):
     dsp = display or Gdk.Display.get_default()
     if not dsp:

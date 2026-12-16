@@ -39,7 +39,6 @@ from .utils import (
     get_mouse_bindings,
     parse_nonrepeat_bindings,
     is_local_path,
-    get_gpu_vendor,
     idle_add_once,
     timeout_add_once,
     timeout_add_seconds_once,
@@ -1064,10 +1063,8 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
         if handler is not None:
             offload.disconnect(handler)
             self._gpu_offload_handler = None
-        debug_log("GPU vendor probe START")
-        vendor: str | None = get_gpu_vendor(libgl)
-        debug_log("GPU vendor probe DONE", vendor or "unavailable")
-        if vendor and "nvidia" in vendor:
+        from .utils import gpu_is_nvidia
+        if gpu_is_nvidia(libgl):
             offload.set_enabled(Gtk.GraphicsOffloadEnabled.DISABLED)
 
     def _setup_widgets(self):
