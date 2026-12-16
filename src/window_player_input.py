@@ -840,14 +840,10 @@ class PlayerInputMixin:
             return True
         if self._safe_window_call("is_maximized", False):
             return True
-        mpv_inst = getattr(self, "mpv", None)
-        if mpv_inst is not None:
-            try:
-                if bool(mpv_inst["fullscreen"]):
-                    return True
-            except Exception:
-                pass
-        return False
+        # mpv's own fullscreen flag is mirrored into is_fs (_sync_fullscreen).
+        # Asking mpv instead waited for its core on the UI thread: 0.2-0.4 s
+        # each time while a file was loading.
+        return bool(getattr(self, "is_fs", False))
 
     def _current_or_default_window_size(self):
         cur_w = self._safe_window_call("get_width", 0) or 0
