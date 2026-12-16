@@ -361,6 +361,21 @@ class TestPlayerNavigation(unittest.TestCase):
         self.assertEqual(tuple(cur_size), (1400, 900))
         self.assertIsNone(self.win._pre_playback_window_size)
 
+    def test_fullscreen_check_does_not_ask_mpv(self):
+        """mpv's fullscreen flag is mirrored into is_fs; asking mpv waited
+        for its core on the UI thread while a file loaded."""
+        from src.window import PopcornBoxWindow
+        win = MagicMock()
+        win._safe_window_call = lambda name, default: False
+        win.mpv.__getitem__.side_effect = AssertionError("asked mpv")
+        win.is_fs = False
+        self.assertFalse(PopcornBoxWindow._is_window_fullscreen_or_maximized(win))
+        win.is_fs = True
+        self.assertTrue(PopcornBoxWindow._is_window_fullscreen_or_maximized(win))
+        win._safe_window_call = lambda name, default: name == "is_maximized"
+        win.is_fs = False
+        self.assertTrue(PopcornBoxWindow._is_window_fullscreen_or_maximized(win))
+
     def test_animate_window_size_uses_timed_animation_when_mapped(self):
         from gi.repository import Adw
         from src.window import PopcornBoxWindow
