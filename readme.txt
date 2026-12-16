@@ -438,6 +438,73 @@ Runtime: `org.gnome.Platform//51` | SDK: `org.gnome.Sdk//51`
   timeouts and failover mechanisms.
 
 --------------------------------------------------------------------------------
+8b. PERFORMANCE DIAGNOSTICS & LESSONS LEARNED
+--------------------------------------------------------------------------------
+How to find a freeze (measure first, then fix):
+- Stall log: launch with
+    flatpak run --env=POPCORNBOX_STALL_LOG=1 --env=POPCORNBOX_STALL_MS=100 \
+        io.github.fastrizwaan.PopcornBox
+  `src/stall_watch.py` beats a 10 ms GLib heartbeat; when the main loop is late by
+  more than the threshold it samples the main thread's Python stack every ~30 ms
+  and, when the loop recovers, writes one report per stall to stderr and to
+  ~/.var/app/io.github.fastrizwaan.PopcornBox/cache/stalls.log (replaced at each
+  start). Each report has its length, its sample count, the top stacks, and the
+  other threads that were running Python meanwhile ("busy threads").
+- Reading it: weigh stacks by sample count, not by how many distinct stacks there
+  are. A stack that ends in `Gio.py run` / `main` with no app frame is time inside
+  GTK (layout, CSS, rendering) or waiting for the GIL. Few samples over a long
+  stall means the main thread (and the sampler) were starved by other threads.
+  Busy-thread entries for `doh.py _pipe` (select) and `mpv.py _event_generator`
+  are threads parked in C calls, not load.
+- cProfile: `flatpak run --command=python3 io.github.fastrizwaan.PopcornBox -m
+  cProfile -o ~/.var/app/io.github.fastrizwaan.PopcornBox/cache/startup.prof
+  /app/bin/popcornbox`. On Python 3.14 it mixes all threads, so cumulative times
+  and caller attribution are unreliable; use it for per-call self costs and call
+  counts, and the stall log for what blocks the UI.
+- Reproduce pieces headless (worker thread for network: `_get_cached_request`
+  refuses to wait on the main thread). Network timings swing a lot between runs;
+  compare alternating runs before trusting a difference.
+
+Lessons (each was a measured freeze; keep them fixed):
+- Never repeat expensive work per call that only changes with its input: custom
+  plugin probes are cached by file sha256 + runner sha256 (plugin_probe_cache.json),
+  Nuvio static JS inspection is memoized per source text, stream sort keys are
+  cached per stream while their inputs (episode, preferred provider, pinned
+  stream, sort prefs) are unchanged.
+- Build widgets ahead of the reader only: Home stops building rows once ~1.5
+  screens wait below the view and continues on scroll; a card builds its hover
+  layer on first hover (`_defer_hover_overlay`).
+- Whole-cache scans never run on the UI thread: the language and year dropdowns
+  use `_background_dropdown_scan` (worker, at most every 30 s after new metadata)
+  and read through `_private_cache_reader()`, a connection of their own. On the
+  shared connection a scan held `_cache_db_lock` for its whole run and the
+  window's first query waited behind it (4.6 s at launch). The cache database is
+  opened in `do_startup`, before any worker can be its first opener.
+- Do not ask libmpv for state the app already mirrors: mpv property reads wait
+  for its core (0.2-0.4 s while a file loads); `_is_window_fullscreen_or_maximized`
+  uses `is_fs`.
+- The GL vendor probe makes a GL context (0.4-1.5 s of the UI thread): it runs
+  only when sysfs shows an NVIDIA display controller (`utils.gpu_is_nvidia`), and
+  only when the video area first realizes.
+- Load order of a details page: details and artwork, then (series) the episode
+  list, then the cast, then after Preferences > Streams > Stream Search Delay
+  (default 2 s) the first automatic stream search. Play, auto-play and an episode
+  click search at once. Stream results arriving early took the UI thread from
+  slice-built lists and the network from artwork.
+- Series episodes: Cinemeta lists every episode in one request; each season whose
+  episode count equals TMDb's comes from it, only the others from TMDb's
+  per-season endpoint (`_cinemeta_episodes_matching`). First open went from ~4.5 s
+  to ~1.5 s. One TMDb request appending all seasons is slower (~3 s, 1 MB).
+- Membership tests over fixed lists use sets (`is_language_genre`).
+
+Known remaining stalls (last measured 2026-12-16):
+- Launch: ~1.4-2 s inside window construction (`do_activate`, mostly GTK), plus
+  ~0.3 s of first Home cards reading cached metadata on the UI thread.
+- Home rows: 0.2-0.6 s per row (card construction, `hydrate_items_from_metadata`).
+- Playback: 0.2-0.4 s from mpv property reads in progress/track updates.
+- Quit: ~0.7 s of cleanup joins and the final database flush.
+
+--------------------------------------------------------------------------------
 9. GENTLE FETCHING (DO NOT HAMMER SERVERS)
 --------------------------------------------------------------------------------
 - EVERY REQUEST PACES ITS HOST. Catalog, metadata and manifest traffic goes
