@@ -7,7 +7,8 @@ needed. Instead the providers are split into small sets ("tiers"):
 
 * ID-based providers first (IMDb/TMDB lookups), then those that find the
   title in their own catalog, then the title-searching ones
-  (``app_prefs.provider_kind``), each kind split into groups of
+  (``app_prefs.provider_kind``), then torrent addons (ID-based too, but the
+  ID sets are for direct streams), each kind split into groups of
   Preferences > Streams > Providers per Search Round.
 * The groups are dealt like cards from the providers ranked by Provider
   Priority and their record (how often they had streams, how fast they
@@ -46,7 +47,11 @@ MAX_PARALLEL_PROVIDERS = 24
 # What a provider of a group that was never started answers.
 NOT_ASKED = object()
 
-_KIND_ORDER = {"id": 0, "catalog": 1, "title": 2}
+# "torrent": torrent addons (Torrentio...). They look titles up by IMDb ID
+# too, but the ID sets are for direct streams: torrents are asked after
+# every direct provider and never end the search (is_satisfying).
+_KIND_ORDER = {"id": 0, "catalog": 1, "title": 2, "torrent": 3}
+TORRENT_KIND = "torrent"
 
 
 def _stats_path():
@@ -305,16 +310,18 @@ def has_media(streams):
 
 
 def is_satisfying(streams, title_language=""):
-    """True when a stream is in the first-choice resolution and (if audio
-    languages are set) in one of the chosen audio languages: no further
-    tier is needed."""
+    """True when a direct stream is in the first-choice resolution and (if
+    audio languages are set) in one of the chosen audio languages: no
+    further tier is needed. A torrent never ends the search."""
     from .window_common import is_first_choice_quality
     from .media_languages import preferred_audio_rank_sets, stream_language_score
-    from .stream_types import is_web_page_url
+    from .stream_types import is_web_page_url, is_torrent_stream
     rank_sets = preferred_audio_rank_sets()
     for stream in streams or []:
         if not isinstance(stream, dict) or is_web_page_url(stream.get("url")):
             continue  # a page, not media (it is dropped from the list too)
+        if is_torrent_stream(stream):
+            continue  # the search is for a direct stream
         if not is_first_choice_quality(stream):
             continue
         if not rank_sets:

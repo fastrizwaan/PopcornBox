@@ -91,8 +91,8 @@ _p("stream_search_delay_seconds", "int", 0, "streams",
 _p("stream_tier_size", "int", 2, "streams",
    _("Providers per Set"),
    _("Providers are split into sets of this many: ID-based ones (IMDb/TMDB) "
-     "first, then catalog ones, then the rest. A details page asks a set at a "
-     "time and the next only when no stream is in your first-choice quality "
+     "first, then catalog ones, then the rest, torrent addons last. A details "
+     "page asks a set at a time and the next only when no stream is in your first-choice quality "
      "and audio; 0 asks every provider at once"),
    minimum=0, maximum=50)
 _p("stream_first_round_id_sets", "int", 1, "streams",

@@ -725,6 +725,10 @@ def stream_search_tier(stream):
     (found in a provider's own catalog), SEARCH_TIER_TITLE (title search)."""
     if not isinstance(stream, dict):
         return SEARCH_TIER_TITLE
+    if is_torrent_stream(stream) and not stream.get("from_opened_catalog"):
+        # Torrent addons look titles up by IMDb ID too, but an ID-found
+        # stream means a direct one: Play still waits for that.
+        return SEARCH_TIER_TITLE
     if (stream.get("from_opened_catalog") or stream.get("id_lookup") or stream.get("id_source")
             or stream.get("is_nuvio_plugin")):
         return SEARCH_TIER_ID

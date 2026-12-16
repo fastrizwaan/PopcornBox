@@ -47,6 +47,13 @@ class TestBuildPlan(_StatsDir):
         plan = stream_tiers.build_plan(providers, 3, catalog_sets=1)
         self.assertEqual(plan, [["A", "B", "C", "D", "C1", "C2"], ["T1"]])
 
+    def test_torrent_addons_are_never_in_id_sets(self):
+        providers = [("Torrentio", "torrent"), ("A", "id"), ("B", "id"), ("T1", "title")]
+        plan = stream_tiers.build_plan(providers, 2)
+        self.assertEqual(plan, [["A", "B"], ["T1", "Torrentio"]])
+        plan = stream_tiers.build_plan([("Torrentio", "torrent"), ("A", "id")], 1, id_sets=2)
+        self.assertEqual(plan, [["A"], ["Torrentio"]])
+
     def test_every_group_has_three(self):
         providers = ([(f"I{i}", "id") for i in range(93)] + [(f"C{i}", "catalog") for i in range(7)]
                      + [("T1", "title"), ("T2", "title")])
@@ -346,3 +353,6 @@ class TestTitleLanguageForSearch(unittest.TestCase):
                    return_value=[{"en", "eng", "english"}, {"hi", "hin", "hindi"}]):
             self.assertTrue(stream_tiers.is_satisfying([hindi], ""))
             self.assertFalse(stream_tiers.is_satisfying([hindi_720, tamil], ""))
+            # A torrent never ends the search: it is for a direct stream.
+            torrent = dict(hindi, url="magnet:?xt=urn:btih:abc", infoHash="abc")
+            self.assertFalse(stream_tiers.is_satisfying([torrent], ""))

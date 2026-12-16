@@ -211,6 +211,10 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
             self.assertFalse(play_should_wait_for_id_stream([title, by_id]))
             self.assertFalse(play_should_wait_for_id_stream([opened]))
             self.assertFalse(play_should_wait_for_id_stream([]))
+            # A torrent addon asked by IMDb ID is not an ID-found stream.
+            torrent = {"infoHash": "abc", "id_source": "imdb", "addon_names": ["Torrentio"]}
+            self.assertEqual(stream_search_tier(torrent), SEARCH_TIER_TITLE)
+            self.assertTrue(play_should_wait_for_id_stream([torrent]))
         app_prefs._effective_cache["key"] = None
 
     def test_resume_queue_follows_type_resolution_then_remembered(self):
