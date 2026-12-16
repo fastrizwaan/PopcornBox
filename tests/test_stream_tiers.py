@@ -41,18 +41,21 @@ class TestBuildPlan(_StatsDir):
                      ("C", "id"), ("D", "id"), ("C2", "catalog")]
         plan = stream_tiers.build_plan(providers, 3)
         # Groups of three: the ID group, then the ID leftover with the
-        # catalog providers, then what is left.
-        self.assertEqual(plan, [["A", "B", "C"], ["D", "C1", "C2"], ["T1"]])
+        # catalog providers, then what is left. The first round asks the
+        # first ID group and the first group with a catalog provider.
+        self.assertEqual(plan, [["A", "B", "C", "D", "C1", "C2"], ["T1"]])
 
     def test_every_group_has_three(self):
         providers = ([(f"I{i}", "id") for i in range(93)] + [(f"C{i}", "catalog") for i in range(7)]
                      + [("T1", "title"), ("T2", "title")])
         plan = stream_tiers.build_plan(providers, 3)
-        self.assertEqual([len(t) for t in plan], [3] * 34)
-        kinds = [{n[0] for n in t} for t in plan]
-        self.assertEqual(kinds[:31], [{"I"}] * 31)
-        self.assertEqual(kinds[31:33], [{"C"}] * 2)
-        self.assertEqual(plan[33], ["C6", "T1", "T2"])
+        # Round 1: an ID set and a catalog set; then sets of three.
+        self.assertEqual([len(t) for t in plan], [6] + [3] * 32)
+        kinds = [[n[0] for n in t] for t in plan]
+        self.assertEqual(kinds[0], ["I"] * 3 + ["C"] * 3)
+        self.assertEqual(kinds[1:31], [["I"] * 3] * 30)
+        self.assertEqual(kinds[31], ["C"] * 3)
+        self.assertEqual(plan[32], ["C6", "T1", "T2"])
 
     def test_groups_are_dealt_so_each_has_a_good_provider(self):
         stream_tiers.record_search({
