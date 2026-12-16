@@ -363,7 +363,7 @@ def cleanup_torrents_and_cache_on_exit():
                 ul = getattr(status, "all_time_upload", 0) or 0
                 dl = getattr(status, "all_time_download", 0) or 0
                 if (isinstance(ul, (int, float)) and ul > 0) or (isinstance(dl, (int, float)) and dl > 0):
-                    database.update_download_stats(info_hash, ul, dl)
+                    database.update_download_stats(info_hash, ul, dl, force=True)
         except Exception:
             pass
         try:
@@ -675,7 +675,7 @@ def exit_player():
                 ul = getattr(status, "all_time_upload", 0) or 0
                 dl = getattr(status, "all_time_download", 0) or 0
                 if ul > 0 or dl > 0:
-                    database.update_download_stats(info_hash, ul, dl)
+                    database.update_download_stats(info_hash, ul, dl, force=True)
             except Exception:
                 pass
 

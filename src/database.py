@@ -2052,27 +2052,58 @@ def set_download_paused(info_hash, paused):
         _write_db(db)
 
 def set_download_finished(info_hash, finished):
+    """Mark a download finished (or not). The torrent monitor calls this every
+    10 s once a torrent is complete, so the database is only written when the
+    flag actually changes."""
     with _db_lock:
         db = _read_db()
+        changed = False
         for d in db.get("downloads", []):
             if d.get("info_hash") == info_hash:
-                d["finished"] = finished
+                if d.get("finished") != finished:
+                    d["finished"] = finished
+                    changed = True
                 if finished and not d.get("finished_at"):
                     d["finished_at"] = time.time()
-        _write_db(db)
+                    changed = True
+        if changed:
+            _write_db(db)
 
-def update_download_stats(info_hash, all_time_upload, all_time_download):
-    """Persist cumulative upload/download bytes so ratio survives app restarts."""
+
+# Upload/download totals only feed the seeding ratio: a running torrent
+# updates them every 30 s in memory (any other save carries them to disk),
+# but writes the database for them at most this often, and on exit.
+DOWNLOAD_STATS_WRITE_INTERVAL = 300.0
+_download_stats_written_at = 0.0
+_download_stats_unsaved = set()  # info hashes whose totals changed since the last write
+
+
+def update_download_stats(info_hash, all_time_upload, all_time_download, force=False):
+    """Keep cumulative upload/download bytes so the ratio survives app restarts.
+
+    ``force`` writes now (app exit); otherwise the database is written at most
+    every DOWNLOAD_STATS_WRITE_INTERVAL seconds for these totals."""
+    global _download_stats_written_at
     with _db_lock:
         db = _read_db()
         for d in db.get("downloads", []):
             if d.get("info_hash") == info_hash:
+                changed = False
                 # Only update if the new values are strictly larger (never go backwards)
                 if all_time_upload > d.get("all_time_upload", 0):
                     d["all_time_upload"] = int(all_time_upload)
+                    changed = True
                 if all_time_download > d.get("all_time_download", 0):
                     d["all_time_download"] = int(all_time_download)
-                _write_db(db)
+                    changed = True
+                if changed:
+                    _download_stats_unsaved.add(info_hash)
+                now = time.monotonic()
+                if _download_stats_unsaved and (
+                        force or now - _download_stats_written_at >= DOWNLOAD_STATS_WRITE_INTERVAL):
+                    _download_stats_written_at = now
+                    _download_stats_unsaved.clear()
+                    _write_db(db)
                 return
 
 def remove_download(info_hash):
