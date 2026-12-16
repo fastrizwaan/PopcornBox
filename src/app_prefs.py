@@ -100,9 +100,10 @@ _p("stream_first_round_id_sets", "int", 1, "streams",
    _("How many sets of ID-based providers the first search round asks; each "
      "title starts at a different set"),
    minimum=0, maximum=10)
-_p("stream_first_round_catalog_sets", "int", 1, "streams",
+_p("stream_first_round_catalog_sets", "int", 0, "streams",
    _("Catalog Sets in First Round"),
-   _("How many sets of catalog providers the first search round asks too"),
+   _("0 asks catalog providers only after every ID set; 1 asks one set of "
+     "catalog providers together with the first ID set (two sets at once)"),
    minimum=0, maximum=10)
 _p("stream_tier_mix_catalog", "bool", False, "streams",
    _("Mix Catalog Providers into ID Sets"),
