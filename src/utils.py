@@ -113,6 +113,29 @@ def _playback_trace_write(line):
         pass
     print(f"[PLAYBACK-TIMING] {line}", flush=True)
 
+def stream_search_log(line):
+    """Append a line to stream-search.log (beside playback-timing.log): when a
+    details page searched, each provider tier's start, every provider's answer
+    and the search's end, to see where a slow search spent its time."""
+    if _playback_trace_disabled():
+        return
+    try:
+        conf = globals().get("CONFIG_DIR")
+        if not conf:
+            return
+        log_path = os.path.join(conf, "stream-search.log")
+        try:
+            if os.path.getsize(log_path) > 512 * 1024:
+                os.truncate(log_path, 0)
+        except OSError:
+            pass
+        with _playback_trace_lock:
+            with open(log_path, "a") as f:
+                f.write(f"{time.strftime('%H:%M:%S')} {line}\n")
+    except Exception:
+        pass
+
+
 def playback_trace_begin(source=""):
     global _playback_trace_start, _playback_trace_last, _playback_trace_active
     if _playback_trace_disabled():

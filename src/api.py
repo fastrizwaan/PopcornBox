@@ -6046,6 +6046,13 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     they look up films and episodes by TMDB ID and never have a channel's
     streams, but each was still asked and slowed the search by seconds.
     """
+    search_t0 = time.monotonic()
+    search_label = f"{imdb_id}" + (f" S{season}E{episode}" if season is not None else "")
+
+    def _slog(message):
+        from .utils import stream_search_log
+        stream_search_log(f"[{search_label}] +{time.monotonic() - search_t0:5.1f}s {message}")
+
     if database.is_adult_content_hidden():
         check_item = {"id": imdb_id, "title": title}
         if is_adult_item(check_item):
@@ -6838,6 +6845,11 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             f"[STREAM DEBUG] tier search tiers={tier_start}-{tier_stop - 1} of {len(tier_plan)} "
             f"auto={tier_auto} first={sorted(tier_fresh_names)!r} later={len(tier_not_asked)}"
         )
+        _slog(
+            f"search {title!r}: tiers {tier_start + 1}-{tier_stop} of {len(tier_plan)} "
+            f"({'one after another' if tier_auto else 'all at once'}); first: "
+            + ", ".join(n for n in (tier_plan[tier_start] if tier_start < len(tier_plan) else []))
+        )
 
     has_cached_plugins = any(s.get("is_nuvio_plugin") for s in (cache_candidates or []))
     has_cached_addons = any(
@@ -6888,6 +6900,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     usable_cached = _mark_opened_catalog(usable_cached, route_provider_name)
     if is_fresh:
         print(f"[STREAM DEBUG] cache hit: returning {len(cached or [])} fresh cards without provider requests")
+        _slog(f"cache hit: {len(usable_cached)} card(s), no provider asked")
         if callback: callback(usable_cached, is_cached=True, is_complete=True)
         return usable_cached
 
@@ -7214,6 +7227,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     max_workers_limit = 24
     num_workers = min(max(total_providers, 4), max_workers_limit) if total_providers > 0 else 1
     tier_gate = None
+    provider_answers = {}
     if tier_names is not None and total_providers > 0:
         from . import stream_tiers
         tier_gate = stream_tiers.TierGate(tier_of, tier_count, auto=tier_auto, abort_event=abort_event,
@@ -7465,6 +7479,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 if prev:
                     count, elapsed = prev[0] + count, min(prev[1], elapsed)
                 provider_answers[name] = (count, elapsed, False)
+                _slog(f"  {name}: {count} stream(s) in {elapsed:.1f}s")
 
             def _opened_tiers_answered():
                 for f in futures:
@@ -7481,6 +7496,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
 
                 if tier_gate is not None and tier_gate.step(bool(all_raw_streams), _opened_tiers_answered()):
                     print(f"[STREAM DEBUG] tier search: starting tier {tier_gate.opened + 1} of {tier_gate.count}")
+                    _slog(f"tier {tier_start + tier_gate.opened + 1} started: " + ", ".join(
+                        sorted(n for n, rel in tier_of.items() if rel == tier_gate.opened)))
 
                 if not torrent_addons_submitted and torrent_stream_addons:
                     has_direct_streams = any(is_direct_stream(s) for s in all_raw_streams)
@@ -7534,6 +7551,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                         if name not in provider_answers:
                             provider_answers[name] = (0, time.time() - refresh_started_at, True)
                     print(f"[STREAM DEBUG] provider collection timed out pending={len(futures)} providers={timed_out_providers!r}")
+                    _slog("timed out waiting for: " + ", ".join(timed_out_providers))
                     break
 
                 batch_new_streams = False
@@ -7642,6 +7660,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                 tier_gate.mark_satisfied()
                                 print(f"[STREAM DEBUG] tier search: preferred stream from {addon_name!r}; "
                                       f"tiers after {tier_gate.opened + 1} of {tier_gate.count} not asked")
+                                _slog(f"preferred stream from {addon_name}: tiers after "
+                                      f"{tier_start + tier_gate.opened + 1} not asked")
                             if streams:
                                 # Successful response — clear any previous failure count for Stremio addons
                                 if addon_obj and addon_obj.get("manifest_url") and not addon_obj.get("raw_id"):
@@ -7793,6 +7813,10 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         print(f"[STREAM DEBUG] saved {len(final_streams)} cards to cache key={cache_key!r} aliases={alias_cache_ids[:1]!r}")
 
     result_to_deliver = final_streams if final_streams else usable_cached
+    _slog(
+        f"done: {len(result_to_deliver or [])} card(s), {len(provider_answers)} provider(s) answered"
+        + (f", {len(tier_not_asked)} not asked" if tier_names is not None else "")
+    )
     if callback:
         print(f"[STREAM DEBUG] final callback cards={len(result_to_deliver or [])} cached={bool(not final_streams and cached)} complete=True")
         callback(result_to_deliver, is_cached=bool(not final_streams and cached), is_complete=True)

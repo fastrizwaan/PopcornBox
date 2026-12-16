@@ -771,6 +771,25 @@ class DetailsStreamsMixin:
             ),
         }
 
+    def _report_more_tiers_result(self, tiering, before, after):
+        """Toast what "Search More Providers" / "Search All Streams" found:
+        without it a search that found nothing new looked like no search."""
+        plan = tiering.get("plan") or []
+        start = (tiering.get("search") or (0, None))[0]
+        end = int(tiering.get("searched_to") or start)
+        asked = sum(len(tier) for tier in plan[start:end])
+        known = {_stream_identity(s) for s in before or [] if isinstance(s, dict)}
+        new = sum(1 for s in after if isinstance(s, dict) and _stream_identity(s) not in known)
+        if new:
+            msg = ngettext("Asked %(n)d more provider: %(k)d new stream",
+                           "Asked %(n)d more providers: %(k)d new streams", asked) % {"n": asked, "k": new}
+        else:
+            msg = ngettext("Asked %(n)d more provider: no new streams",
+                           "Asked %(n)d more providers: no new streams", asked) % {"n": asked}
+        window = getattr(self, "window", None)
+        if window is not None and hasattr(window, "_show_toast"):
+            window._show_toast(msg)
+
     def _more_tiers_left(self):
         """Providers of tiers not asked yet for the shown item (0 when none)."""
         state = getattr(self, "_tier_state", None)
@@ -1100,6 +1119,8 @@ class DetailsStreamsMixin:
 
             if is_complete:
                 tier_state = getattr(self, "_tier_state", None)
+                if tier_request and tiering is not None and not background:
+                    self._report_more_tiers_result(tiering, previous_streams, torrents or [])
                 if tiering is not None and tier_state and tier_state.get("key") == stream_item_key:
                     tier_state["plan"] = tiering.get("plan")
                     tier_state["searched_to"] = max(

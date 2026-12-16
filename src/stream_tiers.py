@@ -37,9 +37,10 @@ _stats = None  # name.casefold() -> {"tries", "hits", "avg_elapsed", "played", "
 _ROTATION_KEY = "__rotation__"  # in _stats: {"next": {kind: n}, "titles": {title: {kind: n}}}
 _MAX_REMEMBERED_TITLES = 500
 
-# Groups started on their own while no preferred stream has come. After
-# them, with streams found (none preferred) the search stops there; with no
-# streams at all every remaining group is asked at once.
+# Groups started one after another while no preferred stream has come.
+# If none of them found any stream at all, every remaining group is asked at
+# once; otherwise the search goes on one group at a time until a stream in
+# the preferred resolution and audio comes or every group was asked.
 MAX_AUTO_TIERS = 3
 # How long a group may answer before the next one starts as well.
 ROUND_SECONDS = 3.0
@@ -299,12 +300,9 @@ class TierGate:
         now = time.monotonic() if now is None else now
         if not opened_all_answered and now < self.opened_at + self.round_seconds:
             return False
-        if self.opened + 1 < MAX_AUTO_TIERS:
+        if self.opened + 1 < MAX_AUTO_TIERS or have_streams:
             self.open(self.opened + 1)
             return True
-        if have_streams:
-            self.cancel()
-            return False
         self.open(self.count - 1)
         return True
 

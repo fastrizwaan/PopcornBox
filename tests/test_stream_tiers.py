@@ -112,11 +112,13 @@ class TestTierGate(unittest.TestCase):
         self.assertTrue(gate.step(False, True, now=gate.opened_at))  # all answered
         self.assertEqual(gate.opened, 2)
 
-    def test_after_max_rounds_streams_stop_nothing_opens_all(self):
+    def test_after_max_rounds_streams_go_on_one_by_one_nothing_opens_all(self):
         gate = stream_tiers.TierGate({}, 6, auto=True)
         gate.open(stream_tiers.MAX_AUTO_TIERS - 1)
-        self.assertFalse(gate.step(True, True))
-        self.assertFalse(gate.more_to_open())
+        # Streams, none preferred: the next group only, not all of them.
+        self.assertTrue(gate.step(True, True))
+        self.assertEqual(gate.opened, stream_tiers.MAX_AUTO_TIERS)
+        self.assertTrue(gate.more_to_open())
         gate = stream_tiers.TierGate({}, 6, auto=True)
         gate.open(stream_tiers.MAX_AUTO_TIERS - 1)
         self.assertTrue(gate.step(False, True))
@@ -193,11 +195,14 @@ class TestTieredSearchEndToEnd(_StatsDir):
         self.assertNotIn("E", started)
         self.assertEqual(tiering["searched_to"], 2)
 
-    def test_streams_without_preferred_stop_after_three_tiers(self):
+    def test_streams_without_preferred_go_on_until_preferred(self):
         found = {n: (0.05, "720p") for n in "ABCDEFGH"}
+        found["G"] = (0.05, "1080p")
         started, results, tiering, took = self._run(found)
-        self.assertEqual(sorted(started), ["A", "B", "C", "D", "E", "F"])
-        self.assertEqual(tiering["searched_to"], 3)
+        # 720p everywhere: tier after tier, until tier 4 brings 1080p.
+        self.assertEqual(sorted(started), list("ABCDEFGH"))
+        self.assertEqual(tiering["searched_to"], 4)
+        self.assertLess(started["G"], 2.0)
 
     def test_nothing_found_asks_every_tier(self):
         started, results, tiering, took = self._run({})

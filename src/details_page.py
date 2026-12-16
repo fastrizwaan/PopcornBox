@@ -1293,6 +1293,7 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         # _open_stream_gate): started together, the search's many provider
         # requests held up the backdrop, poster and cast photos.
         self._stream_gate_open = False
+        self._stream_gate_opened_wait_started = time.monotonic()
         self._stream_gate_pending = False
         self._stream_gate_details_ready = False
         self._stream_gate_credits_ready = False
@@ -2233,6 +2234,12 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         self._stream_gate_open = True
         self._cancel_stream_gate_timers()
         print(f"[STREAM DEBUG] stream search released ({reason})")
+        started = getattr(self, "_stream_gate_opened_wait_started", None)
+        if started is not None:
+            from .utils import stream_search_log
+            title = (self.movie_stub or {}).get("title") or (self.movie_stub or {}).get("name") or ""
+            stream_search_log(f"page {title!r}: search started {time.monotonic() - started:.1f}s after "
+                              f"the page opened ({reason})")
         if self._stream_gate_pending and not self._destroyed and self._is_current_details_page():
             self._stream_gate_pending = False
             self.fetch_torrents_async(force=False)
