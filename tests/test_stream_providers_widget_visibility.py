@@ -270,26 +270,33 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
                 return [m.get_string(i) for i in range(m.get_n_items())]
 
             self.assertEqual(labels(page.quality_dropdown), ["All Resolutions", "1080p", "720p", "4K"])
-            self.assertEqual(page.quality_dropdown.get_selected(), 0)
-            self.assertEqual(len(page.current_t_list), 3)
-
-            page.quality_dropdown.set_selected(1)          # 1080p
+            # Not picked on this page: opens on the first Quality Priority one.
+            self.assertEqual(page.quality_dropdown.get_selected(), 1)
             self.assertTrue(page.quality_buttons[1].get_active())
             self.assertEqual([t["quality"] for t in page.current_t_list], ["1080p"])
+            self.assertEqual(page.user_selected_quality, "All")   # a view, not a pick
+
+            page.quality_dropdown.set_selected(0)          # the user's pick wins
+            self.assertEqual(len(page.current_t_list), 3)
+            page.update_quality_dropdown()
+            self.assertEqual(page.quality_dropdown.get_selected(), 0)
 
             # The audio dropdown: preferred languages first, then Original.
             page.torrents[1] = dict(page.torrents[1], stream_title=page.torrents[1]["stream_title"] + " Hindi")
             with patch("src.media_languages.preferred_audio_rank_sets",
                        return_value=[{"en", "eng", "english"}, {"hi", "hin", "hindi"}]), \
                  patch.object(page, "_title_audio_language", return_value=""):
-                page.quality_dropdown.set_selected(0)
                 page.update_quality_dropdown()
                 self.assertEqual(labels(page.audio_dropdown), ["All Languages", "Hindi", "Original"])
-                page.audio_dropdown.set_selected(1)        # Hindi, this page only
+                # Opens on the first chosen language the streams have.
+                self.assertEqual(page.audio_dropdown.get_selected(), 1)
                 self.assertEqual(page.selected_audio_filter, "hindi")
                 self.assertEqual([t["quality"] for t in page.current_t_list], ["720p"])
-                page.audio_dropdown.set_selected(0)
+                page.audio_dropdown.set_selected(0)        # the user's pick wins
+                self.assertIsNone(page.selected_audio_filter)
                 self.assertEqual(len(page.current_t_list), 3)
+                page.update_quality_dropdown()
+                self.assertEqual(page.audio_dropdown.get_selected(), 0)
 
     def test_compact_stream_card_counts_and_reveals_full_list(self):
         """Collapsed by default: Continue/Play sits in the card row beside the
@@ -366,8 +373,9 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             self.assertFalse(page.stream_torrent_chip.has_css_class("active"))
 
     def test_remembered_720p_stream_does_not_filter_list_to_720p(self):
-        """The resolution filter opens on "All" when only the remembered
-        stream is 720p (no per-title choice): Play takes the 1080p stream."""
+        """With no per-title choice the resolution filter opens on the first
+        Quality Priority one found, not the remembered stream's 720p: Play
+        takes the 1080p stream."""
         from src.window import MovieDetailsPage
 
         movie_stub = {"id": "tt7000001", "title": "Quiet Harbour", "type": "movie"}
@@ -394,7 +402,8 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             self.assertEqual(page.user_selected_quality, "All")
             page.torrents = [s720, s1080]
             page.update_quality_dropdown()
-            self.assertEqual({t["quality"] for t in page.current_t_list}, {"720p", "1080p"})
+            # Opens on the preferred 1080p, not the remembered stream's 720p.
+            self.assertEqual({t["quality"] for t in page.current_t_list}, {"1080p"})
             with patch.object(page, "window", None):
                 page.on_watch_clicked(None)
             self.assertEqual(page.selected_torrent["quality"], "1080p")

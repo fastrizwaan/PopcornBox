@@ -272,6 +272,8 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
                 self.preferred_direct_provider = database.get_setting(f"preferred_direct_provider_{primary_id}", None)
                 if not self.user_selected_quality:
                     self.user_selected_quality = database.get_setting(f"quality_filter_{primary_id}", None)
+                    # Picked for this title before: it opens on that.
+                    self._quality_user_picked = bool(self.user_selected_quality)
         if not self.preferred_direct_provider and hasattr(self, "window") and self.window:
             self.preferred_direct_provider = getattr(self.window, "preferred_direct_provider", None)
         if not self.preferred_direct_provider:
@@ -1953,8 +1955,10 @@ class MovieDetailsPage(DetailsStreamsMixin, Gtk.Overlay):
         key = keys[idx] if 0 <= idx < len(keys) else None
         if key == getattr(self, "selected_audio_filter", None):
             return
-        # Only this page: not saved, the next title opens on All Languages.
+        # Only this page: not saved. Until the user picks one, the page
+        # shows the first of Preferences > Audio Languages streams have.
         self.selected_audio_filter = key
+        self._audio_filter_user_set = True
         self.update_quality_dropdown()
 
     def set_audio_filter_options(self, keys, labels):
