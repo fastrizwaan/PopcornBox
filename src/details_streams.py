@@ -1451,6 +1451,13 @@ class DetailsStreamsMixin:
         from .media_languages import audio_filter_options, audio_filter_label, stream_audio_filter_keys
         title_lang = self._title_audio_language()
         keys = audio_filter_options(streams, title_lang)
+        if not getattr(self, "_audio_filter_user_set", False):
+            # Opens on the first chosen audio language the streams have
+            # (the options list those first); All Languages without one.
+            from .media_languages import preferred_audio_rank_sets, ORIGINAL_AUDIO
+            rank_sets = preferred_audio_rank_sets()
+            self.selected_audio_filter = next(
+                (k for k in keys if k != ORIGINAL_AUDIO and any(k in r for r in rank_sets)), None)
         sel = getattr(self, "selected_audio_filter", None)
         if sel is not None and sel not in keys:
             if getattr(self, "_fetching_streams", False):
@@ -1710,16 +1717,6 @@ class DetailsStreamsMixin:
             self._user_interacted_dropdown = False
             update_file_dropdown_ui(t_list)
             
-        saved_label = getattr(self, 'user_selected_quality', None)
-        if not saved_label:
-            from . import database
-            item_id = self.movie_stub.get("alias_ids") or self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
-            primary_id = item_id[0] if isinstance(item_id, list) else item_id
-            if primary_id:
-                saved_label = database.get_setting(f"quality_filter_{primary_id}", None)
-        if saved_label:
-            saved_label = _normalize_stream_quality(saved_label)
-
         target_btn = None
         target_t_list = None
         
@@ -1745,9 +1742,13 @@ class DetailsStreamsMixin:
                         def cb(*args):
                             if b.get_active():
                                 is_prog = getattr(self, "_programmatic_quality_switch", False)
-                                self.user_selected_quality = label
-                                if hasattr(self, 'window') and self.window:
-                                    self.window.user_selected_quality = label
+                                if not is_prog:
+                                    # Only the user's pick: the page's own
+                                    # (preferred) choice is a view.
+                                    self.user_selected_quality = label
+                                    self._quality_user_picked = True
+                                    if hasattr(self, 'window') and self.window:
+                                        self.window.user_selected_quality = label
                                 if not is_prog:
                                     from . import database
                                     item_id = self.movie_stub.get("alias_ids") or self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
@@ -1769,14 +1770,14 @@ class DetailsStreamsMixin:
             if user_choice:
                 user_choice = _normalize_stream_quality(user_choice)
 
-            if user_choice and user_choice in btn_by_label:
+            picked = getattr(self, '_quality_user_picked', False)
+            preferred = next((q for q in base_order[1:] if q in btn_by_label), None)
+            if picked and user_choice and user_choice in btn_by_label:
                 target_btn, target_t_list = btn_by_label[user_choice]
-            elif source_idx == 0:
-                # "All" tab: default to "All" quality so all streams across all providers and resolutions are shown
-                if "All" in btn_by_label:
-                    target_btn, target_t_list = btn_by_label["All"]
-            elif saved_label and saved_label in btn_by_label:
-                target_btn, target_t_list = btn_by_label[saved_label]
+            elif preferred:
+                # Not picked on this page (or for this title): the first
+                # resolution of Preferences > Quality Priority found.
+                target_btn, target_t_list = btn_by_label[preferred]
             elif "All" in btn_by_label:
                 target_btn, target_t_list = btn_by_label["All"]
 
@@ -1959,7 +1960,9 @@ class DetailsStreamsMixin:
         if sel_prov_name != "All Providers":
             item_streams = [t for t in item_streams if _stream_matches_provider(t, sel_prov_name)]
         audio = getattr(self, 'selected_audio_filter', None)
-        if audio is not None:
+        if audio is not None and getattr(self, '_audio_filter_user_set', False):
+            # A language the page chose itself is a view: Play already ranks
+            # by Preferences > Audio Languages and may fail over to the next.
             # The audio dropdown's language, while any stream has it.
             from .media_languages import stream_audio_filter_keys
             title_lang = self._title_audio_language()
