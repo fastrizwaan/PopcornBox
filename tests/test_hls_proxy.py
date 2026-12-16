@@ -686,3 +686,90 @@ class TestLargeImagePrefix(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# Shaped like Peachify's "Hexon Nitro" master: the ladder ascends, so the
+# variant MPV plays (highest BANDWIDTH) is listed last, and its segments are
+# pictures on an image CDN, some gone (404) or 1x1 PNG stand-ins.
+LADDER_MASTER = """#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio0",NAME="English",LANGUAGE="en",DEFAULT=YES,URI="audio_en.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=571592,RESOLUTION=852x480,AUDIO="audio0"
+v480.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=1907221,RESOLUTION=1920x1080,AUDIO="audio0"
+v1080.m3u8
+"""
+_STAND_IN_PNG = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+                 b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc````\x00\x00"
+                 b"\x00\x05\x00\x01\xa5\xf6E@\x00\x00\x00\x00IEND\xaeB`\x82")
+
+
+class TestPlayedVariantSegments(unittest.TestCase):
+    """The variant MPV plays must have a first segment and real pictures."""
+
+    def _cdn(self, v1080_segments, v480_segments=None, playlist_missing=False):
+        good = _make_ts(SPS_1080, b"\x89PNG\r\n\x1a\n" + b"\x00" * 60)
+        variants = {"v1080": v1080_segments, "v480": v480_segments or [good] * 20}
+
+        def urlopen(req, timeout=None):
+            from unittest.mock import MagicMock
+            url = req.full_url if hasattr(req, "full_url") else req
+            path = urllib.parse.urlsplit(url).path
+            name = path.rsplit("/", 1)[-1]
+            if name.endswith(".m3u8") and name[:-5] in variants:
+                if playlist_missing and name == "v1080.m3u8":
+                    raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+                segs = variants[name[:-5]]
+                body = "#EXTM3U\n" + "".join(f"#EXTINF:10.0,\n{name[:-5]}/{i}.png\n" for i in range(len(segs)))
+                body = (body + "#EXT-X-ENDLIST\n").encode()
+            else:
+                folder, file = path.rsplit("/", 2)[-2:]
+                seg = variants[folder][int(file.split(".")[0])]
+                if seg is None:
+                    raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+                body = seg
+            resp = MagicMock()
+            resp.read.side_effect = io.BytesIO(body).read
+            resp.__enter__.return_value = resp
+            resp.__exit__.return_value = False
+            return resp
+
+        return urlopen
+
+    def _probe(self, cdn):
+        session = hls_proxy.HlsSession("ladder", "https://cdn.example.com/m/master.m3u8")
+        with patch("urllib.request.urlopen", side_effect=cdn):
+            return session._master_segments_disguised(LADDER_MASTER, "https://cdn.example.com/m/master.m3u8", {})
+
+    def test_missing_first_segment_of_played_variant_fails(self):
+        good = _make_ts(SPS_1080, b"\x89PNG\r\n\x1a\n" + b"\x00" * 60)
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            self._probe(self._cdn([None] + [good] * 19))
+        self.assertEqual(caught.exception.code, 404)
+
+    def test_probes_the_played_variant_not_the_first_listed(self):
+        good = _make_ts(SPS_1080, b"\x89PNG\r\n\x1a\n" + b"\x00" * 60)
+        # 480p (listed first) is broken, 1080p (played) is fine: plays.
+        self.assertTrue(self._probe(self._cdn([good] * 20, v480_segments=[None] * 20)))
+
+    def test_mostly_stand_in_pictures_fail(self):
+        good = _make_ts(SPS_1080, b"\x89PNG\r\n\x1a\n" + b"\x00" * 60)
+        segments = [good] + [_STAND_IN_PNG if i % 3 else None for i in range(1, 30)]
+        with self.assertRaises(hls_proxy.PlaceholderSegmentsError):
+            self._probe(self._cdn(segments))
+
+    def test_a_few_gaps_are_tolerated(self):
+        good = _make_ts(SPS_1080, b"\x89PNG\r\n\x1a\n" + b"\x00" * 60)
+        segments = [good] * 30
+        segments[7] = None
+        segments[19] = _STAND_IN_PNG
+        self.assertTrue(self._probe(self._cdn(segments)))
+
+    def test_missing_variant_playlist_is_left_to_mpv(self):
+        self.assertFalse(self._probe(self._cdn([], playlist_missing=True)))
+
+    def test_placeholder_check_counts_missing_segments(self):
+        session = hls_proxy.HlsSession("seg", "https://cdn.example.com/m/v1080.m3u8")
+        session.segments = [(10.0, "#EXTINF:10.0,", f"https://cdn.example.com/m/v1080/{i}.png") for i in range(30)]
+        with patch("urllib.request.urlopen", side_effect=self._cdn([None] * 30)):
+            with self.assertRaises(hls_proxy.PlaceholderSegmentsError):
+                session.check_segments_not_placeholders()
