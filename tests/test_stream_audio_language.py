@@ -13,6 +13,10 @@ class StreamAudioLanguageTests(unittest.TestCase):
             "Movie 1080p Multi Audio 🇬🇧 / 🇮🇳": ["english", "hindi"],
             "Movie 1080p HINDI": ["hindi"],
             "Movie.2020.MULTi.VOSTFR.1080p": ["french"],
+            # SiteAu names the audio in each language's own script.
+            "Show S01E01\n1080p? | HLS | 🔊 हिन्दी, తెలుగు": ["hindi", "telugu"],
+            "Película 1080p Español Latino": ["spanish"],
+            "Фильм 1080p Русский": ["russian"],
             # Lower-case three-letter words are not language codes.
             "The Ben Affleck Collection 720p": [],
         }
