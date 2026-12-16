@@ -39,11 +39,6 @@ _stats = None  # name.casefold() -> {"tries", "hits", "avg_elapsed", "played", "
 _ROTATION_KEY = "__rotation__"  # in _stats: {"next": {kind: n}, "titles": {title: {kind: n}}}
 _MAX_REMEMBERED_TITLES = 500
 
-# Groups started one after another while no preferred stream has come.
-# If none of them found any stream at all, every remaining group is asked at
-# once; otherwise the search goes on one group at a time until a stream in
-# the preferred resolution and audio comes or every group was asked.
-MAX_AUTO_TIERS = 3
 # How long a group may answer before the next one starts as well.
 ROUND_SECONDS = 3.0
 # Providers asked at the same time (Nuvio plugins are a Deno process each).
@@ -395,10 +390,11 @@ class TierGate:
         now = time.monotonic() if now is None else now
         if not opened_all_answered and now < self.opened_at + self.round_seconds:
             return False
-        if self.opened + 1 < MAX_AUTO_TIERS or have_streams:
-            self.open(self.opened + 1)
-            return True
-        self.open(self.count - 1)
+        # One group at a time, found streams or not, until a stream in the
+        # preferred resolution and audio comes or every group was asked. (No
+        # stream after three groups used to start every remaining one at
+        # once: with sets of two that was all providers after six.)
+        self.open(self.opened + 1)
         return True
 
     def wrap(self, name, fn, use_slot=True):
