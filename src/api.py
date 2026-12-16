@@ -5313,15 +5313,9 @@ def refresh_stream(imdb_id, media_type="movie", season=None, episode=None, old_s
             provider=target_provider,
             bypass_url_cache=True
         )
-        if not fresh_streams and target_provider:
-            fresh_streams = get_torrents(
-                imdb_id,
-                media_type=media_type,
-                season=season,
-                episode=episode,
-                use_cache=False,
-                bypass_url_cache=True
-            )
+        # Nothing from the failed provider: no search of every provider at
+        # once here. Failover goes on with its queue, then the details
+        # page's next provider sets (stream_tiers), like the search did.
         if fresh_streams:
             ttl = _REFRESH_RESULT_TTL
         else:
@@ -5578,9 +5572,14 @@ def _ping_stream_url(stream):
                 return stream
         except urllib.error.HTTPError as e:
             is_hakuna = isinstance(url, str) and "hakunaymatata.com" in url.lower()
-            if is_hakuna:
-                # That CDN rejects requests without the stream's own Referer
-                # and User-Agent (429/403); retrying without them cannot help.
+            if is_hakuna and e.code == 429:
+                # That CDN wants SiteAl streams' own Referer, but answers
+                # 429 to one it does not accept (SiteBf's sitebd.xyz):
+                # asked again without the Referer only.
+                headers = {k: v for k, v in headers.items() if k.lower() != 'referer'}
+            elif is_hakuna:
+                # It rejects requests without the stream's own User-Agent
+                # (403); retrying without it cannot help.
                 pass
             elif e.code in (428, 429):
                 headers = {k: v for k, v in headers.items() if k.lower() not in ('user-agent', 'referer')}
@@ -6804,9 +6803,18 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
              else _tier_kind(a.get("name"), app_prefs._addon_stream_kind(a)))
             for a in all_stream_addons
         ]
-        tier_eligible += [(s.get("name"), _tier_kind(s.get("name"), app_prefs.PROVIDER_ID)) for s in plugin_scrapers]
+        # So are torrent Nuvio plugins and custom plugins (SiteBg, SiteCc):
+        # they look titles up by ID too.
         tier_eligible += [
-            (getattr(s, "name", ""), _tier_kind(
+            (s.get("name"), stream_tiers.TORRENT_KIND if plugins.is_torrent_capable_scraper(s)
+             else _tier_kind(s.get("name"), app_prefs.PROVIDER_ID))
+            for s in plugin_scrapers
+        ]
+        tier_eligible += [
+            (getattr(s, "name", ""), stream_tiers.TORRENT_KIND if is_torrent_addon({
+                "name": getattr(s, "name", ""), "id": getattr(s, "id", ""),
+                "description": getattr(s, "description", ""),
+            }) else _tier_kind(
                 getattr(s, "name", ""),
                 app_prefs.PROVIDER_ID if str(getattr(s, "lookup", "") or "").lower() == "id"
                 else app_prefs.PROVIDER_TITLE,

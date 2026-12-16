@@ -53,6 +53,7 @@ from .window_common import (
     is_direct_stream,
     _fresh_stream_candidates,
     _merge_fresh_stream_queue,
+    _merge_stream_lists,
     _normalize_stream_quality,
     _streams_match,
     is_user_picked_stream,
@@ -2121,6 +2122,25 @@ class PlaybackMixin:
             st_host = (urllib.parse.urlsplit(st_url).netloc or "").lower()
 
         if (
+            isinstance(failed_st, dict)
+            and st_host.endswith("hakunaymatata.com")
+            and not failed_st.get("_no_referer_tried")
+        ):
+            # hakunaymatata.com takes SiteAl streams only with their own
+            # Referer (429 without it), but answers 429 to one it does not
+            # accept: SiteBf's links carry sitebd.xyz's, so every 1080p
+            # Hindi link failed and a 720p one played. Once without the
+            # Referer (User-Agent and the rest kept), whatever the error.
+            failed_st["_no_referer_tried"] = True
+            st_headers = api.extract_stream_headers(failed_st)
+            if any(k.lower() == "referer" for k in st_headers):
+                logger.info("[FAILOVER] Retrying hakunaymatata stream without its Referer")
+                self._start_stream_loading_watchdog(request_id)
+                no_referer = {k: v for k, v in st_headers.items() if k.lower() != "referer"}
+                self._play_stream(st_url, self.stream_queue_title or "Stream", headers=no_referer, preserve_queue=True)
+                return
+
+        if (
             not is_server_error
             and isinstance(failed_st, dict)
             and failed_st.get("is_http")
@@ -2231,6 +2251,7 @@ class PlaybackMixin:
                                 return
                             self.stream_queue = queue[:current_index] + retry_queue
                             self.stream_queue_index = current_index
+                            self._add_streams_to_details_page(fresh_candidates)
                             chosen = retry_queue[0]
                             if getattr(self, "_current_playing_item", None):
                                 self._current_playing_item["selected_torrent"] = chosen
@@ -2256,6 +2277,29 @@ class PlaybackMixin:
             return
 
         self._advance_to_next_stream_in_queue(request_id, failed_st)
+
+    def _add_streams_to_details_page(self, streams):
+        """Streams failover found itself (a provider's fresh links) join the
+        open details page's list, so the playing stream shows there too."""
+        page = self.details_box.get_first_child() if hasattr(self, "details_box") else None
+        if page is None or not hasattr(page, "update_quality_dropdown") or not self._is_page_for_current_item(page):
+            return
+        cur = getattr(self, "_current_playing_item", None) or {}
+        if (str(getattr(page, "selected_season", None)) != str(cur.get("season"))
+                or str(getattr(page, "selected_episode", None)) != str(cur.get("episode"))):
+            return
+        streams = [s for s in streams or [] if isinstance(s, dict)]
+        if not streams:
+            return
+        before = list(getattr(page, "torrents", None) or [])
+        merged = _merge_stream_lists(before, streams)
+        if len(merged) == len(before):
+            return
+        page.torrents = merged
+        page._last_torrents_hash = None
+        page.update_quality_dropdown()
+        if hasattr(page, "update_continue_btn"):
+            page.update_continue_btn()
 
     def _advance_to_next_stream_in_queue(self, request_id, failed_st=None):
         if request_id != getattr(self, "stream_request_id", 0):
@@ -2343,6 +2387,20 @@ class PlaybackMixin:
             self._waiting_for_more_streams = True
             self.show_player_loading(_("Finding more streams..."), self.stream_queue_title or "Stream")
             self._start_stream_waiting_watchdog(request_id)
+            return
+
+        # A details page with a tiered search: its next provider sets, one
+        # search round at a time, like the search itself. Never every
+        # provider at once.
+        if (page is not None and hasattr(page, "has_unsearched_provider_sets")
+                and getattr(page, "_tier_state", None) and self._is_page_for_current_item(page)):
+            if page.search_more_for_player():
+                logger.info("[FAILOVER] Candidate streams exhausted; asking the next provider sets")
+                self._waiting_for_more_streams = True
+                self.show_player_loading(_("Finding more streams..."), self.stream_queue_title or "Stream")
+                self._start_stream_waiting_watchdog(request_id)
+                return
+            self._handle_all_streams_exhausted()
             return
 
         # If we haven't attempted fresh stream discovery for this playback request yet, fetch from addons!
@@ -2467,6 +2525,7 @@ class PlaybackMixin:
                         new_streams.append(s)
                     if new_streams:
                         self._extend_stream_queue(new_streams, resume=False)
+                        self._add_streams_to_details_page(new_streams)
                     _maybe_resume(final=is_complete)
                     if is_complete and getattr(self, "_waiting_for_more_streams", False):
                         if self.stream_queue_index >= len(self.stream_queue or []):
