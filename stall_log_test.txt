@@ -1,0 +1,13 @@
+PopcornBox already had a UI-freeze detector, src/stall_watch.py, but it only printed to the terminal. I've changed it so its reports also go to a log file I can read directly. It's still off unless you turn it on with an environment variable.
+
+When it's on and the UI is blocked for more than 250 ms (adjustable), it records:
+- how long the freeze lasted;
+- which PopcornBox function the UI was running at the time, or that it was inside GTK's own drawing or layout.
+
+The file is rewritten at each launch. A test with a deliberate 400 ms block was logged correctly as 393 ms, with the function responsible.
+
+To use it, rebuild, then launch with a 100 ms threshold:
+
+POPCORNBOX_STALL_LOG=1 POPCORNBOX_STALL_MS=100 flatpak run --env=POPCORNBOX_STALL_LOG=1 --env=POPCORNBOX_STALL_MS=100 io.github.fastrizwaan.PopcornBox
+
+Use it the way that felt slow: launch, let Home load, scroll a bit, search. Then tell me, and I'll read ~/.var/app/io.github.fastrizwaan.PopcornBox/cache/stalls.log.
