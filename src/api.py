@@ -6846,7 +6846,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             f"auto={tier_auto} first={sorted(tier_fresh_names)!r} later={len(tier_not_asked)}"
         )
         _slog(
-            f"search {title!r}: tiers {tier_start + 1}-{tier_stop} of {len(tier_plan)} "
+            f"search {title!r} (audio {tiering.get('title_language') or '?'}): "
+            f"tiers {tier_start + 1}-{tier_stop} of {len(tier_plan)} "
             f"({'one after another' if tier_auto else 'all at once'}); first: "
             + ", ".join(n for n in (tier_plan[tier_start] if tier_start < len(tier_plan) else []))
         )
