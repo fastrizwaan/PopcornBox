@@ -7249,6 +7249,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         from . import stream_tiers
         tier_gate = stream_tiers.TierGate(tier_of, tier_count, auto=tier_auto, abort_event=abort_event,
                                           slots=max_workers_limit)
+        tiering["gate"] = tier_gate  # the details page lists tier_gate.asking()
         if (tiering.get("goal") != "new"
                 and stream_tiers.is_satisfying(usable_cached, tiering.get("title_language") or "")):
             # The cache already has a preferred stream: refresh the first tier only.

@@ -86,6 +86,28 @@ class DetailsStreamsMixin:
         year = str(details.get("year") or stub.get("year") or "")[:4] or None
         return api.movie_stream_verdict(stream, m_title, year)
 
+    def _update_asking_label(self):
+        """Show which providers the running search is waiting for."""
+        label = getattr(self, "stream_asking_label", None)
+        tiering = getattr(self, "_asking_tiering", None) or {}
+        gate = tiering.get("gate")
+        running = (not getattr(self, "_destroyed", False)
+                   and getattr(self, "_fetching_streams", False) and label is not None)
+        names = gate.asking() if (running and gate is not None) else []
+        if label is not None:
+            if names:
+                shown = ", ".join(names[:8])
+                if len(names) > 8:
+                    shown += " " + _("+%d more") % (len(names) - 8)
+                label.set_text(_("Asking %s…") % shown)
+                label.set_tooltip_text("\n".join(names))
+            label.set_visible(bool(names))
+        if running:
+            return True
+        self._asking_timer = 0
+        self._asking_tiering = None
+        return False
+
     def _set_provider_spinner_active(self, active: bool):
         def _apply():
             spinner = getattr(self, "provider_spinner", None)
@@ -1341,6 +1363,10 @@ class DetailsStreamsMixin:
             tiered=not (provider_scope or catalog_only or live_channel),
             catalog_names=[getattr(catalog_scraper, "name", None), catalog_addon],
         )
+        if tiering is not None and not background:
+            self._asking_tiering = tiering
+            if not getattr(self, "_asking_timer", 0):
+                self._asking_timer = GLib.timeout_add(500, self._update_asking_label)
 
         def fetch():
             playback_trace("stream fetch worker start", f"force={force} background={background}")
