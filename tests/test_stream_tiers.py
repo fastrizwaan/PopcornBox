@@ -182,17 +182,13 @@ class TestTierGate(unittest.TestCase):
         self.assertTrue(gate.step(False, True, now=gate.opened_at))  # all answered
         self.assertEqual(gate.opened, 2)
 
-    def test_after_max_rounds_streams_go_on_one_by_one_nothing_opens_all(self):
-        gate = stream_tiers.TierGate({}, 6, auto=True)
-        gate.open(stream_tiers.MAX_AUTO_TIERS - 1)
-        # Streams, none preferred: the next group only, not all of them.
-        self.assertTrue(gate.step(True, True))
-        self.assertEqual(gate.opened, stream_tiers.MAX_AUTO_TIERS)
-        self.assertTrue(gate.more_to_open())
-        gate = stream_tiers.TierGate({}, 6, auto=True)
-        gate.open(stream_tiers.MAX_AUTO_TIERS - 1)
-        self.assertTrue(gate.step(False, True))
-        self.assertEqual(gate.opened, 5)
+    def test_always_one_group_at_a_time(self):
+        for have_streams in (False, True):
+            gate = stream_tiers.TierGate({}, 6, auto=True)
+            for expected in range(1, 6):
+                self.assertTrue(gate.step(have_streams, True))
+                self.assertEqual(gate.opened, expected)  # never several at once
+            self.assertFalse(gate.more_to_open())
 
     def test_manual_search_opens_everything_at_once(self):
         gate = stream_tiers.TierGate({}, 4, auto=False)
