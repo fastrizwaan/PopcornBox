@@ -51,6 +51,7 @@ popcornbox_sources = [
   'net_utils.py',
   'stream_matching.py',
   'stream_processing.py',
+  'stream_tiers.py',
   'stream_types.py',
   'backup.py',
   'company_dialog.py',
