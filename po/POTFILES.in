@@ -35,6 +35,7 @@ src/window_playback.py
 src/window_player_input.py
 src/window_player_ui.py
 src/window_plugins.py
+src/window_cloudstream.py
 src/window_search.py
 src/window_subtitles.py
 src/window_tracks.py

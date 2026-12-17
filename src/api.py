@@ -2461,7 +2461,7 @@ def has_stream_addons(media_type=None, item_id=None, only_working=True):
         pass
     try:
         from . import custom_plugins
-        if custom_plugins.is_custom_plugins_enabled() and len(custom_plugins.get_enabled_scrapers_for_type(media_type or "movie")) > 0:
+        if custom_plugins.scrapers_enabled() and len(custom_plugins.get_enabled_scrapers_for_type(media_type or "movie")) > 0:
             return True
     except Exception:
         pass
@@ -4235,6 +4235,11 @@ def _route_owner_addon_meta(route_id, media_type="movie"):
     """
     from . import database
     rid = str(route_id or "")
+    if rid.startswith("cloudstream."):
+        # A CloudStream provider's own card: its page gives name, year,
+        # plot and the episode list.
+        from . import cloudstream
+        return cloudstream.route_meta(rid)
     for addon in database.get_addons():
         if not addon.get("enabled", True):
             continue
@@ -5879,7 +5884,7 @@ def catalog_stream_plugin(media_type, route_id=None, catalog_plugin_id=None):
     route_id = route_id if is_custom_plugin_route_id(route_id) else None
     scrapers = (
         custom_plugins.get_enabled_scrapers_for_type(media_type)
-        if custom_plugins.is_custom_plugins_enabled()
+        if custom_plugins.scrapers_enabled()
         else []
     )
     if route_id:
@@ -5887,6 +5892,11 @@ def catalog_stream_plugin(media_type, route_id=None, catalog_plugin_id=None):
             prefix = "siteae"
         else:
             prefix = route_id.split(":", 1)[0].lower().replace("custom.", "")
+        # An exact id first: "cloudstream.siteaa" must not go to a Python
+        # plugin named "SiteAa" that the looser match below would accept.
+        for scraper in scrapers:
+            if (getattr(scraper, "id", None) or "").lower().replace("custom.", "") == prefix:
+                return scraper, getattr(scraper, "name", None) or prefix
         for scraper in scrapers:
             scraper_name = (getattr(scraper, "name", None) or "").lower().replace(" ", "")
             scraper_id = (getattr(scraper, "id", None) or "").lower().replace("custom.", "")
@@ -6753,7 +6763,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     from . import custom_plugins
     enabled_custom_scrapers = (
         custom_plugins.get_enabled_scrapers_for_type(actual_media)
-        if custom_plugins.is_custom_plugins_enabled()
+        if custom_plugins.scrapers_enabled()
         else []
     )
 
@@ -6879,7 +6889,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         getattr(s, "id", "") != "custom.youtube" for s in enabled_custom_scrapers
     )
     missing_custom_streams = bool(
-        custom_plugins.is_custom_plugins_enabled()
+        bool(enabled_custom_scrapers)
         and has_non_youtube_custom
         and not has_cached_custom
         and not provider_scope
@@ -7146,6 +7156,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             )
             print(f"[STREAM DEBUG] custom scraper done scraper={scraper_name!r} raw_cards={len(streams or [])}")
             if (not streams and plugin_imdb_id == imdb_id and search_title
+                    # CloudStream providers already searched by title and
+                    # accepted only a page with the same IMDb/TMDb id.
+                    and not getattr(scraper_obj, "is_cloudstream", False)
                     and custom_plugins._scraper_serves(scraper_obj, custom_plugins.CAPABILITY_CATALOG)
                     and not (abort_event and abort_event.is_set())):
                 # Catalog plugins (SiteAq, SiteAd, SiteAc...) answer

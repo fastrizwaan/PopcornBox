@@ -377,6 +377,18 @@ def restore_backup(input_path):
 
             threading.Thread(target=_restore_repos, daemon=True, name="CustomPluginRepoRestore").start()
 
+        # CloudStream repositories and the installed plugin list come back
+        # with the settings; their plugin files are downloaded again.
+        try:
+            from . import cloudstream
+            if cloudstream.get_installed() and not database._is_testing():
+                import threading
+
+                threading.Thread(target=cloudstream.restore_missing_files, daemon=True,
+                                 name="CloudStreamRestore").start()
+        except Exception as e:
+            logger.warning(f"CloudStream plugins not restored: {e}")
+
         # 5. Restore Favorites
         favorites = payload.get("favorites", [])
         restored_favorites = 0

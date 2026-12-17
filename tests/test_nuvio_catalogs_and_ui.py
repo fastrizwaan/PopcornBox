@@ -273,7 +273,9 @@ class TestNuvioCatalogsRobustnessAndUI(unittest.TestCase):
             self.assertEqual(len(scrapers), 1)
             self.assertIn("https://example.com/repo/providers/prov1.js", requested)
 
-    def test_merged_addons_plugins_ui_without_cloudstream_tab(self):
+    def test_merged_addons_plugins_ui_static_pages(self):
+        """The template has the Addons, Plugins and Custom pages; the CloudStream
+        page is built in code (window_cloudstream.py), not in window.ui."""
         import xml.etree.ElementTree as ET
 
         win_tree = ET.parse("src/window.ui")

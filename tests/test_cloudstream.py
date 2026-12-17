@@ -1,0 +1,439 @@
+"""CloudStream support: repositories, installs, the provider scrapers and
+their place in the custom-plugin registry. The bridge (Java) is faked, except
+in BridgeIntegrationTest, which runs the real one with the offline test
+plugin when Java and a built bridge are available."""
+
+import hashlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+sys.modules.setdefault("mpv", MagicMock())
+
+from src import database
+from src import cloudstream
+from src import custom_plugins
+
+
+def _package(manifest=None, dex=True):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("manifest.json", json.dumps(manifest or {"name": "Prov", "pluginClassName": "a.B", "version": 3}))
+        if dex:
+            zf.writestr("classes.dex", b"dex\n035")
+    return buf.getvalue()
+
+
+PROVIDER = {
+    "name": "Hub Movies", "plugin": "HubMovies", "plugin_version": 3, "file": "HubMovies.jar",
+    "main_url": "https://hub.example", "lang": "hi", "types": ["Movie", "TvSeries"],
+    "has_main_page": True, "sections": [{"name": "Latest Movies", "data": "/movies"},
+                                        {"name": "Web Series", "data": "/series"}],
+}
+
+MOVIE_LOAD = {"name": "Sintel", "url": "https://hub.example/sintel", "type": "Movie", "kind": "movie",
+              "data": "https://hub.example/sintel|play", "year": 2010, "imdb_id": "tt1727587",
+              "tmdb_id": None, "tags": ["Animation"], "plot": "A girl and a dragon.", "actors": []}
+SERIES_LOAD = {"name": "Show", "url": "https://hub.example/show", "type": "TvSeries", "kind": "series", "year": 2020,
+               "episodes": [{"season": 1, "episode": 1, "data": "s1e1"}, {"season": 1, "episode": 2, "data": "s1e2"},
+                            {"season": 2, "episode": 1, "data": "s2e1"}]}
+LINKS = {"links": [{"name": "Hub 1080p", "source": "Hub", "url": "https://cdn.example/v.m3u8", "type": "M3U8",
+                    "quality": 1080, "referer": "https://hub.example/", "headers": {}},
+                   {"name": "Torrent", "source": "T", "url": "https://x/t.torrent", "type": "TORRENT", "quality": 0}],
+         "subtitles": [{"lang": "English", "lang_tag": "en", "url": "https://cdn.example/en.vtt"}]}
+
+
+class FakeBridge:
+    """Answers bridge_call like the Java bridge would, from fixed data."""
+
+    def __init__(self):
+        self.calls = []
+        self.search_items = [{"name": "Sintel", "url": "https://hub.example/sintel", "type": "Movie", "year": 2010}]
+        self.loads = {"https://hub.example/sintel": MOVIE_LOAD, "https://hub.example/show": SERIES_LOAD}
+
+    def __call__(self, method, params=None, timeout=60.0):
+        self.calls.append((method, dict(params or {})))
+        if method == "main_page":
+            return {"lists": [{"name": "x", "items": [
+                {"name": "Sintel", "url": "https://hub.example/sintel", "type": "Movie", "year": 2010, "poster": "p.jpg"},
+                {"name": "Show", "url": "https://hub.example/show", "type": "TvSeries"}]}], "has_next": False}
+        if method == "search":
+            return {"items": list(self.search_items), "has_next": False}
+        if method == "load":
+            return self.loads.get(params["url"])
+        if method == "links":
+            return LINKS
+        if method == "convert":
+            Path(params["dst"]).write_bytes(b"jar")
+            return {"name": "HubMovies", "version": 3, "compatible": True, "missing": []}
+        raise AssertionError(f"unexpected bridge call {method}")
+
+
+class CloudStreamTestBase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.patches = [
+            patch.object(database, "DB_FILE", Path(self.tmp.name) / "data.json"),
+            patch.object(database, "BASE_DIR", Path(self.tmp.name)),
+        ]
+        for p in self.patches:
+            p.start()
+        database._json_cache = None
+        database._json_cache_valid = False
+        database.set_setting("hide_adult_content", True)
+        cloudstream._PROVIDERS = None
+        cloudstream._HANDLES.clear()
+        cloudstream._LOAD_CACHE.clear()
+        cloudstream._LOOKUP_CACHE.clear()
+        cloudstream._SEARCH_CACHE.clear()
+        self.bridge = FakeBridge()
+        self.bridge_patch = patch.object(cloudstream, "bridge_call", self.bridge)
+        self.bridge_patch.start()
+
+    def tearDown(self):
+        self.bridge_patch.stop()
+        cloudstream._PROVIDERS = None
+        cloudstream._HANDLES.clear()
+        for p in reversed(self.patches):
+            p.stop()
+        database._json_cache = None
+        database._json_cache_valid = False
+        self.tmp.cleanup()
+
+    def load_provider(self, provider=PROVIDER):
+        cloudstream._store_providers([dict(provider)], [])
+        return next(s for s in cloudstream.get_scrapers() if s.provider_name == provider["name"])
+
+
+class RepositoryTests(CloudStreamTestBase):
+    def test_repository_candidates(self):
+        self.assertEqual(cloudstream.repository_candidates("https://github.com/user/repo"), [
+            "https://raw.githubusercontent.com/user/repo/builds/repo.json",
+            "https://raw.githubusercontent.com/user/repo/master/repo.json",
+            "https://raw.githubusercontent.com/user/repo/main/repo.json",
+            "https://raw.githubusercontent.com/user/repo/builds/plugins.json",
+        ])
+        self.assertEqual(cloudstream.repository_candidates("cloudstreamrepo://example.com/r/repo.json"),
+                         ["https://example.com/r/repo.json"])
+        self.assertEqual(
+            cloudstream.repository_candidates("https://raw.githubusercontent.com/u/r/refs/heads/builds/repo.json"),
+            ["https://raw.githubusercontent.com/u/r/builds/repo.json"])
+        self.assertEqual(cloudstream.repository_candidates("https://github.com/u/r/blob/main/x/repo.json"),
+                         ["https://raw.githubusercontent.com/u/r/main/x/repo.json"])
+        self.assertEqual(cloudstream.repository_candidates("https://codeberg.org/u/r")[0],
+                         "https://codeberg.org/u/r/raw/branch/builds/repo.json")
+        self.assertEqual(cloudstream.repository_candidates(self.tmp.name),
+                         [Path(self.tmp.name).as_uri() + "/repo.json", Path(self.tmp.name).as_uri() + "/plugins.json"])
+        with self.assertRaises(ValueError):
+            cloudstream.repository_candidates("  ")
+
+    def test_jsdelivr_mirror(self):
+        self.assertEqual(cloudstream._jsdelivr_mirror("https://raw.githubusercontent.com/u/r/refs/heads/builds/p.json"),
+                         "https://cdn.jsdelivr.net/gh/u/r@builds/p.json")
+        self.assertIsNone(cloudstream._jsdelivr_mirror("https://example.com/p.json"))
+
+    def test_fetch_repository_resolves_lists_and_packages(self):
+        pages = {
+            "https://raw.githubusercontent.com/u/r/builds/repo.json": json.dumps(
+                {"name": "U Repo", "manifestVersion": 1, "pluginLists": ["plugins.json"]}),
+            "https://raw.githubusercontent.com/u/r/builds/plugins.json": json.dumps([
+                {"internalName": "HubMovies", "name": "Hub Movies", "url": "HubMovies.cs3", "version": 3,
+                 "tvTypes": ["Movie"], "fileHash": "sha256-" + "a" * 64},
+                {"internalName": "HubMovies", "url": "old/HubMovies.cs3", "version": 1},
+                {"name": "no internal name", "url": "x.cs3"},
+            ]),
+        }
+
+        def fake_get(url, limit=0, timeout=0):
+            if url not in pages:
+                raise OSError("404")
+            return pages[url].encode()
+
+        with patch.object(cloudstream, "_http_get", fake_get):
+            repo = cloudstream.fetch_repository("https://github.com/u/r")
+        self.assertEqual(repo["name"], "U Repo")
+        self.assertEqual(len(repo["plugins"]), 1)
+        plugin = repo["plugins"][0]
+        self.assertEqual(plugin["url"], "https://raw.githubusercontent.com/u/r/builds/HubMovies.cs3")
+        self.assertEqual(plugin["version"], 3)
+        self.assertEqual(plugin["sha256"], "a" * 64)
+
+    def test_plugins_json_alone_is_a_repository(self):
+        payload = json.dumps([{"internalName": "A", "url": "A.cs3", "version": 2}]).encode()
+        with patch.object(cloudstream, "_http_get", return_value=payload):
+            repo = cloudstream.fetch_repository("https://example.com/builds/plugins.json")
+        self.assertEqual([p["internal_name"] for p in repo["plugins"]], ["A"])
+        self.assertEqual(repo["plugins"][0]["url"], "https://example.com/builds/A.cs3")
+
+    def test_parse_file_hash(self):
+        self.assertEqual(cloudstream.parse_file_hash("sha256-" + "AB" * 32), "ab" * 32)
+        self.assertEqual(cloudstream.parse_file_hash("cd" * 32), "cd" * 32)
+        self.assertIsNone(cloudstream.parse_file_hash("md5-abc"))
+
+
+class InstallTests(CloudStreamTestBase):
+    def offered(self, data, sha=None):
+        repo_url = "https://example.com/repo.json"
+        return {"internal_name": "HubMovies", "name": "Hub Movies", "url": "https://example.com/HubMovies.cs3",
+                "version": 3, "repo_url": repo_url, "sha256": sha if sha is not None else hashlib.sha256(data).hexdigest()}
+
+    def test_install_converts_and_records(self):
+        data = _package()
+        with patch.object(cloudstream, "_http_get", return_value=data), \
+                patch.object(cloudstream, "reload_plugins") as reload_mock:
+            done, failed = cloudstream.install_plugins([self.offered(data)])
+        self.assertEqual((done, failed), (["Hub Movies"], {}))
+        reload_mock.assert_called_once()
+        info = cloudstream.get_installed()["https://example.com/repo.json#HubMovies"]
+        self.assertEqual(info["version"], 3)
+        self.assertTrue((cloudstream.packages_dir() / "HubMovies.cs3").is_file())
+        self.assertTrue((cloudstream.plugins_dir() / "HubMovies.jar").is_file())
+        convert = [c for c in self.bridge.calls if c[0] == "convert"][0][1]
+        self.assertTrue(convert["dst"].endswith("plugins/HubMovies.jar"))
+
+    def test_checksum_mismatch_is_refused(self):
+        data = _package()
+        with patch.object(cloudstream, "_http_get", return_value=data), \
+                patch.object(cloudstream, "reload_plugins"):
+            done, failed = cloudstream.install_plugins([self.offered(data, sha="0" * 64)])
+        self.assertEqual(done, [])
+        self.assertIn("checksum", failed["Hub Movies"])
+        self.assertEqual(cloudstream.get_installed(), {})
+
+    def test_incompatible_plugin_is_refused(self):
+        data = _package()
+
+        def convert(method, params=None, timeout=0):
+            Path(params["dst"]).write_bytes(b"jar")
+            return {"compatible": False, "missing": ["android.webkit.WebView"]}
+
+        with patch.object(cloudstream, "_http_get", return_value=data), \
+                patch.object(cloudstream, "bridge_call", convert), \
+                patch.object(cloudstream, "reload_plugins"):
+            done, failed = cloudstream.install_plugins([self.offered(data)])
+        self.assertEqual(done, [])
+        self.assertIn("android.webkit", failed["Hub Movies"])
+        self.assertFalse((cloudstream.plugins_dir() / "HubMovies.jar").exists())
+
+    def test_package_without_manifest_is_refused(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("classes.dex", b"x")
+        with self.assertRaises(ValueError):
+            cloudstream._inspect_package(buf.getvalue())
+        with self.assertRaises(ValueError):
+            cloudstream._inspect_package(b"not a zip")
+
+    def test_updates_are_offered_for_newer_versions(self):
+        repo_url = "https://example.com/repo.json"
+        cloudstream._save_repositories([{"url": repo_url, "name": "R", "plugins": [
+            {"internal_name": "HubMovies", "name": "Hub Movies", "url": "u", "version": 4, "repo_url": repo_url}]}])
+        cloudstream._save_installed({f"{repo_url}#HubMovies": {"version": 3, "file": "HubMovies.jar",
+                                                                "repo_url": repo_url, "internal_name": "HubMovies"}})
+        updates = cloudstream.available_updates()
+        self.assertEqual([u["internal_name"] for u in updates], ["HubMovies"])
+        self.assertEqual(updates[0]["installed_version"], 3)
+
+
+class ScraperTests(CloudStreamTestBase):
+    def test_sections_and_registry(self):
+        scraper = self.load_provider()
+        self.assertEqual(scraper.id, "cloudstream.hubmovies")
+        sections = scraper.catalog_sections
+        browse = [s for s in sections if not s.get("search_only")]
+        self.assertEqual([(s["id"], s["type"]) for s in browse], [("0", "movie"), ("1", "series")])
+        self.assertTrue(all(not s["supports_search"] for s in browse))
+        # One search section per media type; never a browse row.
+        catalogs = custom_plugins.get_catalogs("all")
+        self.assertEqual({c["catalog_id"] for c in catalogs}, {"0", "1"})
+        searchable = custom_plugins.get_catalogs("series", include_search_only=True)
+        self.assertEqual([c["catalog_id"] for c in searchable if "search" in c["extraSupported"]], ["__search__series"])
+        self.assertEqual(catalogs[0]["manifest_url"], "custom://catalog/cloudstream.hubmovies")
+
+    def test_cloudstream_scrapers_do_not_need_custom_plugins_switch(self):
+        self.load_provider()
+        custom_plugins.set_custom_plugins_enabled(False)
+        ids = [s.id for s in custom_plugins.get_enabled_scrapers_for_type("movie")]
+        self.assertIn("cloudstream.hubmovies", ids)
+        self.assertTrue(custom_plugins.scrapers_enabled())
+        cloudstream.set_enabled(False)
+        self.assertEqual(custom_plugins.get_enabled_scrapers_for_type("movie"), [])
+        # The Custom page lists Python plugin files only.
+        self.assertFalse(any(s["id"].startswith("cloudstream.") for s in custom_plugins.get_all_custom_scrapers()))
+
+    def test_adult_providers_hidden_with_the_filter(self):
+        cloudstream._store_providers([dict(PROVIDER, name="Adult Site", types=["NSFW"], file="A.jar")], [])
+        self.assertEqual([s.id for s in cloudstream.get_scrapers()], [])
+        database.set_setting("hide_adult_content", False)
+        self.assertEqual([s.id for s in cloudstream.get_scrapers()], ["cloudstream.adultsite"])
+
+    def test_catalog_items_and_search(self):
+        scraper = self.load_provider()
+        items = custom_plugins.fetch_catalog_items(scraper.id, "0")
+        self.assertEqual([i["id"] for i in items], ["cloudstream.hubmovies:https://hub.example/sintel",
+                                                    "cloudstream.hubmovies:https://hub.example/show"])
+        self.assertEqual([i["type"] for i in items], ["movie", "series"])
+        self.assertEqual(items[0]["catalog_plugin_id"], "cloudstream.hubmovies")
+        self.bridge.search_items.append({"name": "Show", "url": "https://hub.example/show", "type": "TvSeries"})
+        movies = custom_plugins.fetch_catalog_items(scraper.id, "__search__movie", query="s")
+        series = custom_plugins.fetch_catalog_items(scraper.id, "__search__series", query="s")
+        self.assertEqual([i["title"] for i in movies], ["Sintel"])
+        self.assertEqual([i["type"] for i in series], ["series"])
+        # The second section reused the first search.
+        self.assertEqual(sum(1 for c in self.bridge.calls if c[0] == "search"), 1)
+        self.assertEqual(custom_plugins.fetch_catalog_items(scraper.id, "__search__movie"), [])
+
+    def test_streams_for_own_card(self):
+        scraper = self.load_provider()
+        streams = custom_plugins.execute_custom_scraper(
+            scraper, imdb_id="cloudstream.hubmovies:https://hub.example/sintel", media_type="movie", timeout=10)
+        self.assertEqual(len(streams), 1)  # the .torrent file link is skipped
+        st = streams[0]
+        self.assertEqual(st["url"], "https://cdn.example/v.m3u8")
+        self.assertTrue(st["is_hls"])
+        self.assertEqual(st["quality"], "1080p")
+        self.assertEqual(st["headers"], {"Referer": "https://hub.example/"})
+        self.assertEqual(st["custom_plugin_id"], "cloudstream.hubmovies")
+        self.assertTrue(st["has_expiring_credentials"])
+        self.assertTrue(st["title"].startswith("Sintel (2010) 1080p"))
+        self.assertEqual(st["subtitles"][0]["lang"], "en")
+
+    def test_episode_streams_use_the_site_episode(self):
+        scraper = self.load_provider()
+        route = "cloudstream.hubmovies:https://hub.example/show"
+        custom_plugins.execute_custom_scraper(scraper, imdb_id=f"{route}:2:1", media_type="series",
+                                              season=2, episode=1, timeout=10)
+        links = [c[1] for c in self.bridge.calls if c[0] == "links"]
+        self.assertEqual(links[-1]["data"], "s2e1")
+        self.assertEqual(custom_plugins.execute_custom_scraper(
+            scraper, imdb_id=route, media_type="series", season=3, episode=1, timeout=10), [])
+
+    def test_other_cards_need_a_matching_id(self):
+        scraper = self.load_provider()
+        found = custom_plugins.execute_custom_scraper(scraper, imdb_id="tt1727587", media_type="movie",
+                                                      title="Sintel", year="2010", tmdb_id="45745", timeout=10)
+        self.assertEqual(len(found), 1)
+        self.assertTrue(found[0]["id_lookup"])
+        cloudstream._LOOKUP_CACHE.clear()
+        other = custom_plugins.execute_custom_scraper(scraper, imdb_id="tt0000001", media_type="movie",
+                                                      title="Sintel", year="2010", tmdb_id="1", timeout=10)
+        self.assertEqual(other, [])  # the page names tt1727587: another film
+
+    def test_title_match_is_opt_in(self):
+        scraper = self.load_provider()
+        self.bridge.loads["https://hub.example/sintel"] = dict(MOVIE_LOAD, imdb_id=None)
+        args = dict(imdb_id="tt0000002", media_type="movie", title="Sintel", year="2010", tmdb_id="2", timeout=10)
+        self.assertEqual(custom_plugins.execute_custom_scraper(scraper, **args), [])
+        cloudstream.set_title_match_enabled(True)
+        self.assertEqual(len(custom_plugins.execute_custom_scraper(scraper, **args)), 1)
+        self.assertEqual(scraper.lookup, "")
+        cloudstream._LOOKUP_CACHE.clear()
+        wrong_year = dict(args, year="1999")
+        self.assertEqual(custom_plugins.execute_custom_scraper(scraper, **wrong_year), [])
+
+    def test_route_meta_and_item_ids(self):
+        scraper = self.load_provider()
+        meta = cloudstream.route_meta("cloudstream.hubmovies:https://hub.example/show")
+        self.assertEqual(meta["type"], "series")
+        self.assertEqual([(v["season"], v["episode"]) for v in meta["videos"]], [(1, 1), (1, 2), (2, 1)])
+        self.assertEqual(meta["videos"][0]["id"], "cloudstream.hubmovies:https://hub.example/show:1:1")
+        self.assertEqual(scraper.get_item_ids("cloudstream.hubmovies:https://hub.example/sintel"),
+                         {"imdb_id": "tt1727587", "type": "movie"})
+        from src import api
+        self.assertEqual(api._route_owner_addon_meta("cloudstream.hubmovies:https://hub.example/sintel")["name"], "Sintel")
+
+    def test_catalog_stream_plugin_prefers_the_exact_owner(self):
+        scraper = self.load_provider()
+        lookalike = MagicMock()
+        lookalike.id = "custom.hubmovies"
+        lookalike.name = "Hub Movies"
+        from src import api
+        with patch.object(custom_plugins, "get_enabled_scrapers_for_type", return_value=[lookalike, scraper]):
+            owner, _name = api.catalog_stream_plugin("movie", route_id="cloudstream.hubmovies:https://hub.example/x")
+        self.assertIs(owner, scraper)
+
+    def test_episode_numbering(self):
+        loaded = {"kind": "series", "episodes": [
+            {"data": "a", "season": None, "episode": None}, {"data": "b"},
+            {"data": "c", "season": 1, "episode": 1, "dub": "Dubbed"}]}
+        eps = cloudstream._episodes(loaded)
+        self.assertEqual([(e["season"], e["episode"], e["data"]) for e in eps], [(1, 1, "a"), (1, 2, "b")])
+        self.assertEqual(cloudstream._playable_data(loaded, 1, 2), "b")
+        self.assertIsNone(cloudstream._playable_data(loaded, None, None))
+        self.assertEqual(cloudstream._playable_data({"kind": "movie", "data": "m"}, None, None), "m")
+
+    def test_quality_labels(self):
+        self.assertEqual(cloudstream._quality_label(2160), "2160p")
+        self.assertEqual(cloudstream._quality_label(1080), "1080p")
+        self.assertEqual(cloudstream._quality_label(-1), "")
+        self.assertEqual(cloudstream._quality_label(None), "")
+
+
+def _bridge_ready():
+    java = cloudstream._java_binary()
+    lib = cloudstream._bridge_lib_dir()
+    jar = Path(__file__).resolve().parent.parent / "cloudstream-bridge/testplugin/build/libs/testplugin.jar"
+    return java, lib, jar if jar.is_file() else None
+
+
+@unittest.skipUnless(all(_bridge_ready()), "needs Java, a built bridge and the test plugin jar")
+class BridgeIntegrationTest(unittest.TestCase):
+    """The real bridge with the offline test plugin, installed from a local repository."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.patches = [
+            patch.object(database, "DB_FILE", Path(self.tmp.name) / "data.json"),
+            patch.object(database, "BASE_DIR", Path(self.tmp.name)),
+            patch.object(custom_plugins, "is_sandbox_available", return_value=False),
+        ]
+        for p in self.patches:
+            p.start()
+        database._json_cache = None
+        database._json_cache_valid = False
+        cloudstream._PROVIDERS = None
+        cloudstream._HANDLES.clear()
+        cloudstream._LOAD_CACHE.clear()
+
+    def tearDown(self):
+        cloudstream.shutdown_bridge()
+        cloudstream._PROVIDERS = None
+        cloudstream._HANDLES.clear()
+        for p in reversed(self.patches):
+            p.stop()
+        database._json_cache = None
+        database._json_cache_valid = False
+        self.tmp.cleanup()
+
+    def test_install_browse_and_stream(self):
+        _java, _lib, jar = _bridge_ready()
+        repo = Path(self.tmp.name) / "repo"
+        repo.mkdir()
+        shutil.copy(jar, repo / "PopcornBoxTest.jar")
+        sha = hashlib.sha256((repo / "PopcornBoxTest.jar").read_bytes()).hexdigest()
+        (repo / "repo.json").write_text(json.dumps({"name": "Local", "pluginLists": ["plugins.json"]}))
+        (repo / "plugins.json").write_text(json.dumps([{"internalName": "PopcornBoxTest", "url": "PopcornBoxTest.jar",
+                                                        "version": 1, "fileHash": f"sha256-{sha}"}]))
+        cloudstream.add_repository(str(repo))
+        done, failed = cloudstream.install_plugins(cloudstream.repository_plugins())
+        self.assertEqual((done, failed), (["PopcornBoxTest"], {}))
+        scraper = next(s for s in cloudstream.get_scrapers() if s.id == "cloudstream.popcornboxtest")
+        items = scraper.get_catalog_items("0")
+        self.assertEqual([i["title"] for i in items], ["Big Buck Bunny", "Sintel"])
+        streams = custom_plugins.execute_custom_scraper(scraper, imdb_id="tt1727587", media_type="movie",
+                                                        title="Sintel", year="2010", timeout=40)
+        self.assertEqual(sorted(s["quality"] for s in streams), ["1080p", "720p"])
+        cloudstream.uninstall_plugins(list(cloudstream.get_installed()))
+        self.assertEqual(cloudstream.list_providers(), [])
+        self.assertFalse(cloudstream._BRIDGE.alive())
+
+
+if __name__ == "__main__":
+    unittest.main()

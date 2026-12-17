@@ -26,6 +26,7 @@ A Linux media client for discovering and playing movies, series, anime, and othe
 - Browse Community, Official, and Stremio-Addons.net directories to find compatible addons; install by manifest URL and import or export addon configurations.
 - Install Nuvio plugin repositories and search results from plugins that provide a search handler.
 - Add your own Python plugins for streams and browsable catalogs: drop `.py` files into the plugins folder, or import a `.py` or `.zip` from a file or a URL (`https://`, `file://`, or a GitHub file link) under **Preferences → Custom Plugins**. Each plugin's Stream and Catalog roles can be switched on and off separately. PopcornBox ships no plugins; the plugins folder's `README.txt` documents how to write one.
+- Install CloudStream repositories and their `.cs3` provider plugins under **Addons/Plugins → CloudStream**: their home-page sections appear as Discover rows, their search joins the app search, and their links join the stream list (for other titles only when the provider page names the same IMDb or TMDb id). Plugins run in a Java sidecar built on [Devuz](https://github.com/devadobe11-pixel/Devuz).
 - Optionally sync supported library, playback progress, and addon data with a connected Stremio or Nuvio account.
 - Manage downloads and resume saved playback sessions.
 
@@ -41,6 +42,7 @@ A Linux media client for discovering and playing movies, series, anime, and othe
 ### Safety
 
 - Nuvio scrapers run in a Deno sandbox with network access only: no file system, environment, or subprocess access. They cannot reach PopcornBox's own stream servers, and with DNS-over-HTTPS off they cannot reach any service on `127.0.0.1`/`localhost`.
+- CloudStream plugins are third-party Java code. They run in a separate process, sandboxed by `flatpak-spawn --sandbox` when the Flatpak portal allows it, with network access and only their own data folder. Only add repositories you trust.
 - Custom Python plugins run with your user privileges inside the Flatpak sandbox, so PopcornBox asks before installing one. Only install plugins you trust.
 - Stream, subtitle, and download URLs from addons and plugins must be `http(s)://` (or magnet links); local `file://` paths from addons are ignored. Local files open through the app's own file and playlist dialogs.
 - The local servers that feed the player listen only on `127.0.0.1`, reject requests addressed to any other host name, and use random session tokens, so web pages cannot read your streams.

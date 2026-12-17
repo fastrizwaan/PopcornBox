@@ -126,6 +126,8 @@ popcornbox_sources = [
   'window_player_input.py',
   'window_player_ui.py',
   'window_plugins.py',
+  'window_cloudstream.py',
+  'cloudstream.py',
   'window_search.py',
   'window_subtitles.py',
   'window_tracks.py',
