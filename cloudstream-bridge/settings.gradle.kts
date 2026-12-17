@@ -7,24 +7,35 @@
 
 rootProject.name = "popcornbox-cloudstream-bridge"
 
-pluginManagement {
-    repositories {
-        gradlePluginPortal()
-        mavenCentral()
-        google()
-    }
-}
+// The build is offline: every Maven artifact (Gradle plugins, the Kotlin
+// compiler, the libraries) comes from maven-repo/ in this folder. Only
+// tools/update-maven-repo.sh, which refills it, passes -PonlineRepos.
+val onlineRepos = providers.gradleProperty("onlineRepos").isPresent
+val offlineRepo = settingsDir.resolve("maven-repo")
 
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+pluginManagement {
+    val onlineRepos = providers.gradleProperty("onlineRepos").isPresent
+    repositories {
+        if (onlineRepos) {
+            gradlePluginPortal()
+            mavenCentral()
+            google()
+        } else {
+            maven(settingsDir.resolve("maven-repo"))
+        }
+    }
 }
 
 dependencyResolutionManagement {
     repositories {
-        mavenCentral()
-        google()
-        maven("https://jitpack.io") {
-            content { includeGroupByRegex("""com\.github\..*""") }
+        if (onlineRepos) {
+            mavenCentral()
+            google()
+            maven("https://jitpack.io") {
+                content { includeGroupByRegex("""com\.github\..*""") }
+            }
+        } else {
+            maven(offlineRepo)
         }
     }
 }

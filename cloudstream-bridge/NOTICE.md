@@ -14,3 +14,8 @@ It builds on:
   linkage check from `PluginClassLoader.kt` and `CompatChecker.kt`.
 - **CloudStream** (GPL-3.0), https://github.com/recloudstream/cloudstream: the
   extension library plugins are compiled against.
+
+`maven-repo/` holds unmodified copies of the Maven artifacts the build uses
+(Gradle plugins, the Kotlin compiler and the libraries listed in
+`third_party/THIRD_PARTY_NOTICES.Devuz.md`), so the bridge builds offline. Each
+keeps its own license, as published in its project's Maven artifacts.
