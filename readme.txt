@@ -113,12 +113,16 @@ Key Source Files (`src/`):
     `stream_processing.py`    `process_raw_streams()` and stream identity/expiry/magnet helpers
     `media_languages.py`      subtitle/audio language matching and track selection
     `metadata_utils.py`       metadata validation/merging, trailer IDs, hydration listeners
-  Code that tests patch through `src.api.<name>` (`_get_cached_request`,
-  `fetch_items`, `get_torrents_streamed`, addon health, ...) and code that owns
-  shared mutable state (caches, cooldowns, queues) stays in `api.py`. Only move
-  a function out if it is not patched via `src.api`, never rebinds a `global`,
-  and depends only on code that moves with it; otherwise a test's patch would
-  stop reaching it.
+  The rest of the client is split by topic into `api_*.py` modules
+  (`api_requests` cache/pacing/cooldowns, `api_dns`, `api_catalog_pages`,
+  `api_addon_health`, `api_addon_resources`, `api_items`, `api_hydration`,
+  `api_routes`, `api_details`, `api_stream_checks`, `api_stream_search`,
+  `api_subtitles`). `api.py` keeps the code that rebinds module state with
+  `global` and re-exports every moved name. Tests patch through
+  `src.api.<name>`, so the split modules read every name they do not define
+  themselves, and every patched name, as `_api.<name>` (`from . import api as
+  _api`, imported at the bottom of each), looked up when the call runs. New
+  code in those modules should do the same for anything tests patch on `api`.
 - `src/database.py`:
   JSON database (`data.json`) and SQLite cache (`metadata.db`) for user state:
   history, watched status, continue watching queue, favorites, downloaded items,
