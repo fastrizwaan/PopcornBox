@@ -59,9 +59,10 @@ class TestSearchPeopleToggle(_TempDbCase):
     def _host(self):
         from gi.repository import Gtk
         from src.window_discover_filters import DiscoverFiltersMixin
+        from src.window_discover_search import DiscoverResultsSearchMixin
         from src.window_unique import UniqueViewMixin
 
-        class Host(DiscoverFiltersMixin, UniqueViewMixin):
+        class Host(DiscoverFiltersMixin, DiscoverResultsSearchMixin, UniqueViewMixin):
             pass
 
         host = Host()
@@ -90,7 +91,7 @@ class TestSearchPeopleToggle(_TempDbCase):
         host.unique_flowbox.append(title)
 
         with patch("src.window_unique._extract_active_discover_query", return_value="keanu"), \
-                patch("src.window_discover_filters._extract_active_discover_query", return_value="keanu"), \
+                patch("src.window_discover_search._extract_active_discover_query", return_value="keanu"), \
                 patch("threading.Thread") as thread:
             host.search_people_btn.set_active(False)
             self.assertFalse(app_prefs.get("search_people"))

@@ -43,6 +43,7 @@ from .window_common import (
     HOME_ALLOWED_MEDIA_TYPES,
     HOME_EXCLUDED_MEDIA_TYPES,
 )
+from . import window_discover_dropdowns
 
 
 class DiscoverCatalogListMixin:
@@ -135,7 +136,7 @@ class DiscoverCatalogListMixin:
             custom_catalogs = []
         # "All Providers": only addons and custom plugins that also stream.
         provider_urls = None
-        if not is_home and not filter_addon_url and window_discover_filters.DiscoverFiltersMixin._discover_providers_only(self):
+        if not is_home and not filter_addon_url and window_discover_dropdowns.DiscoverDropdownsMixin._discover_providers_only(self):
             provider_urls = window_discover_filters.stream_provider_urls()
             custom_catalogs = [c for c in custom_catalogs if c.get("manifest_url") in provider_urls]
         plugin_catalog_signature = tuple(sorted(

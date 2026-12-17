@@ -690,7 +690,7 @@ class TestUniqueCombinedView(unittest.TestCase):
     def test_empty_message_spans_the_grid_and_cards_restore_it(self):
         """The "No items" message is centred across the view: the grid
         switches to one full-width column, and back when cards arrive."""
-        from src import window_discover_filters as wdf
+        from src import window_discover_search as wdf
         fb = Gtk.FlowBox()
         fb.set_halign(Gtk.Align.CENTER)
         fb.set_max_children_per_line(40)
@@ -700,15 +700,15 @@ class TestUniqueCombinedView(unittest.TestCase):
         win.current_genre = None
         win._create_empty_filter_box = lambda msg: Gtk.Box()
         with patch.object(wdf, "_extract_active_discover_query", return_value="zz"), \
-             patch.object(wdf.DiscoverFiltersMixin, "_discover_quick_filter_text", return_value=""), \
-             patch.object(wdf.DiscoverFiltersMixin, "_create_empty_filter_box",
+             patch.object(wdf.DiscoverResultsSearchMixin, "_discover_quick_filter_text", return_value=""), \
+             patch.object(wdf.DiscoverResultsSearchMixin, "_create_empty_filter_box",
                           side_effect=lambda _w, _m: setattr(b := Gtk.Box(), "_is_empty_box", True) or b):
-            wdf.DiscoverFiltersMixin._update_flowbox_empty_state(win, fb)
+            wdf.DiscoverResultsSearchMixin._update_flowbox_empty_state(win, fb)
         self.assertEqual(fb.get_halign(), Gtk.Align.FILL)
         self.assertEqual(fb.get_max_children_per_line(), 1)
         self.assertTrue(fb.get_homogeneous())
         fb.append(Gtk.Box())  # a card arrives
-        wdf.DiscoverFiltersMixin._update_flowbox_empty_state(win, fb)
+        wdf.DiscoverResultsSearchMixin._update_flowbox_empty_state(win, fb)
         self.assertEqual(fb.get_halign(), Gtk.Align.CENTER)
         self.assertEqual(fb.get_max_children_per_line(), 40)
         self.assertFalse(fb.get_homogeneous())

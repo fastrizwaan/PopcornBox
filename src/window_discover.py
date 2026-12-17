@@ -43,6 +43,7 @@ from .window_common import (
     _discover_item_release_sort_key,
     _extract_active_discover_query,
 )
+from . import window_discover_dropdowns
 
 
 def _strip_catalog_type_suffix(title, type_display):
@@ -579,7 +580,7 @@ class DiscoverFeedMixin:
         if not isinstance(cur_sort, str):
             cur_sort = "Popular"
         addon_part = getattr(self, '_current_discover_addon', None) or 'all'
-        if addon_part == 'all' and window_discover_filters.DiscoverFiltersMixin._discover_providers_only(self):
+        if addon_part == 'all' and window_discover_dropdowns.DiscoverDropdownsMixin._discover_providers_only(self):
             addon_part = 'providers'
         key = f"{cat_btn}|{getattr(self, '_current_discover_type', 'all')}|{addon_part}|{cur_genre or 'all'}|{cur_year or 'all'}|{cur_lang or 'all'}|{cur_country or 'all'}|{cur_network or 'all'}|{cur_sort}"
         return key

@@ -25,7 +25,10 @@ Key Source Files (`src/`):
     `window_tracks.py`        audio/subtitle preferences, external subtitles, sub delay, audio switching
     `window_player_input.py`  play/pause, seeking, loop/shuffle, drag-and-drop, keys/mouse, GL render area
     `window_catalogs.py`      initial catalog load, background refresh triggers, fetch cancellation
-    `window_discover_filters.py` library sort/genre dropdowns and the Discover filter toolbar
+    `window_discover_filters.py` the Discover filter toolbar: building it, filter changes, reloading the grid
+    `window_library_filters.py` library sort/genre dropdowns
+    `window_discover_search.py` Discover results search, quick filter, people toggle, empty state
+    `window_discover_dropdowns.py` filling the Discover dropdowns from what the catalog supports
     `window_unique.py`        the deduplicated Unique view
     `window_content.py`       See All grid, Continue Watching activation, flowbox, opening details
     `window_discover.py`      Home/Discover feed rows and batches
