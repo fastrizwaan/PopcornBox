@@ -15,6 +15,9 @@ kotlin {
 
 dependencies {
     implementation(project(":core"))
+    // Plugin class loading and the linkage check (PluginRuntime.kt).
+    implementation("org.ow2.asm:asm:9.9")
+    implementation("org.ow2.asm:asm-tree:9.9")
     testImplementation(kotlin("test"))
 }
 

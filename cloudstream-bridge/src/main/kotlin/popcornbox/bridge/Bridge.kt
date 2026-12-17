@@ -20,7 +20,6 @@ import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import kotlinx.coroutines.withTimeoutOrNull
 import seyir.core.Cs3Converter
 import seyir.core.DomainTracker
-import seyir.core.PluginCompatibility
 import seyir.core.PluginLoader
 import seyir.core.net.DohProvider
 import seyir.core.net.Network
@@ -35,6 +34,7 @@ import java.util.zip.ZipFile
 /** Request handlers. Results are plain maps/lists, turned into JSON by the caller. */
 class Bridge {
     private val loader by lazy { PluginLoader() }
+    private val plugins by lazy { PluginSet(loader) }
     private val domains by lazy { DomainTracker() }
     private val pluginLock = Any()
     private var networkInstalled = false
@@ -101,29 +101,31 @@ class Bridge {
         try {
             if (isDexPackage(src)) Cs3Converter.convert(src, temp) else src.copyTo(temp, overwrite = true)
             val manifest = loader.validate(temp)
-            val report = PluginCompatibility.check(temp)
+            val report = Linkage.check(temp)
             Files.move(temp.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
             return mapOf(
                 "name" to manifest.name,
                 "version" to manifest.version,
                 "plugin_class" to manifest.pluginClassName,
-                "compatible" to report.compatible,
-                "requires_resources" to report.requiresResources,
-                "missing" to report.missingClasses.take(40),
-            )
+            ) + describe(report)
         } finally {
             temp.delete()
         }
     }
 
-    private fun compat(file: File): Map<String, Any?> {
-        val report = PluginCompatibility.check(file)
-        return mapOf(
-            "compatible" to report.compatible,
-            "requires_resources" to report.requiresResources,
-            "missing" to report.missingClasses.take(40),
-        )
-    }
+    private fun compat(file: File): Map<String, Any?> = describe(Linkage.check(file))
+
+    /**
+     * compatible: nothing that browsing or playback needs is missing. missing: what is (refused at install).
+     * warnings: missing pieces only the plugin's own screens use, or that it catches itself.
+     */
+    private fun describe(report: Linkage.Report): Map<String, Any?> = mapOf(
+        "compatible" to report.compatible,
+        "requires_resources" to report.requiresResources,
+        "missing" to report.blocking.map { it.toString() }.distinct().take(40),
+        "warnings" to report.warnings.map { it.toString() }.distinct().take(40),
+        "warning_count" to report.warnings.size,
+    )
 
     private fun isDexPackage(file: File): Boolean =
         runCatching { ZipFile(file).use { zip -> zip.getEntry("classes.dex") != null } }.getOrDefault(false)
@@ -133,20 +135,20 @@ class Bridge {
         ensureNetwork()
         val errors = mutableListOf<Map<String, String>>()
         synchronized(pluginLock) {
-            loader.plugins.forEach { runCatching { loader.unload(it) } }
+            plugins.plugins.forEach { runCatching { plugins.unload(it) } }
             dir.mkdirs()
             for (candidate in loader.discover(dir)) {
-                runCatching { loader.load(candidate.file) }
+                runCatching { plugins.load(candidate.file) }
                     .onFailure { errors += mapOf("file" to candidate.file.name, "error" to "${it::class.simpleName}: ${it.message ?: ""}") }
             }
             runCatching { APIHolder.initAll() }
-            loader.plugins.flatMap { it.apis }.forEach { runCatching { domains.applySaved(it) } }
+            plugins.plugins.flatMap { it.apis }.forEach { runCatching { domains.applySaved(it) } }
         }
         return mapOf("providers" to providers(), "errors" to errors)
     }
 
     private fun providers(): List<Map<String, Any?>> = synchronized(pluginLock) {
-        loader.plugins.flatMap { plugin ->
+        plugins.plugins.flatMap { plugin ->
             plugin.apis.map { api ->
                 mapOf(
                     "name" to api.name,
@@ -169,8 +171,8 @@ class Bridge {
     private suspend fun api(p: JsonNode): MainAPI {
         val name = p.text("provider")
         val api = synchronized(pluginLock) {
-            loader.plugins.flatMap { it.apis }.firstOrNull { it.name == name }
-                ?: loader.plugins.flatMap { it.apis }.firstOrNull { it.name.equals(name, ignoreCase = true) }
+            plugins.plugins.flatMap { it.apis }.firstOrNull { it.name == name }
+                ?: plugins.plugins.flatMap { it.apis }.firstOrNull { it.name.equals(name, ignoreCase = true) }
         } ?: throw IllegalArgumentException("provider not loaded: $name")
         // Sites move to new domains and leave a redirect: follow it (cached for hours).
         runCatching { withTimeoutOrNull(8_000L) { domains.refresh(api) } }

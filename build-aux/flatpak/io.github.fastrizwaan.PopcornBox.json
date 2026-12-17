@@ -387,7 +387,8 @@
                 "mkdir -p /app/share/popcorn-box/cloudstream-bridge",
                 "cp -r cloudstream-bridge/build/install/popcornbox-cloudstream-bridge/lib /app/share/popcorn-box/cloudstream-bridge/",
                 "install -Dm644 Devuz/LICENSE /app/share/popcorn-box/cloudstream-bridge/LICENSE.Devuz",
-                "install -Dm644 Devuz/THIRD_PARTY_NOTICES.md /app/share/popcorn-box/cloudstream-bridge/THIRD_PARTY_NOTICES.Devuz.md"
+                "install -Dm644 Devuz/THIRD_PARTY_NOTICES.md /app/share/popcorn-box/cloudstream-bridge/THIRD_PARTY_NOTICES.Devuz.md",
+                "install -Dm644 cloudstream-bridge/NOTICE.md /app/share/popcorn-box/cloudstream-bridge/NOTICE.md"
             ],
             "sources": [
                 {
@@ -404,7 +405,9 @@
                         "build",
                         ".gradle",
                         ".kotlin",
-                        "testplugin/build"
+                        "testplugin/build",
+                        "testpluginui/build",
+                        "teststubs/build"
                     ]
                 }
             ]

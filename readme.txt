@@ -241,10 +241,20 @@ CloudStream plugins (`src/cloudstream.py`, `src/window_cloudstream.py`,
   (keyed `"<repo url>#<internalName>"`), `cloudstream_title_match`,
   `cloudstream_auto_update`, `cloudstream_doh`. Backups carry the settings;
   `restore_missing_files()` re-downloads packages after a restore.
-- Install: download (50 MB cap), check the repository's `fileHash`, check the
-  zip has a manifest, convert `.cs3` -> jar in the bridge, and refuse plugins
-  `PluginCompatibility` rejects (WebView etc.). Repositories refresh with the
-  Nuvio ones (6 h); auto-update installs newer versions.
+- Install: prefer the repository's desktop `jarUrl` (checked with `jarHash`;
+  falls back to the `.cs3`), download (50 MB cap), check `fileHash`, check the
+  zip has a manifest, convert `.cs3` -> jar in the bridge. Repositories refresh
+  with the Nuvio ones (6 h); auto-update installs newer versions.
+- Loading and the install check are the bridge's own (`PluginRuntime.kt`,
+  ported from Stream Goat, GPL-3), not Devuz's `PluginLoader`/
+  `PluginCompatibility`: a plugin loader falls back to generated empty classes
+  for missing `android.*`/`androidx.*`/`com.lagradost.cloudstream3.*` types,
+  Compose `$stable` reads from host classes become 0, and `Linkage.check`
+  resolves classes, methods and fields. A missing piece refuses the plugin
+  only when it is outside the plugin's own catch-all and outside its screen
+  code (settings, dialogs, fragments); the rest are `warnings`. Devuz refused
+  such plugins, or failed to load them with NoClassDefFoundError.
+  `testpluginui` (with compile-only `teststubs`) is the regression plugin.
 - Each provider is a scraper in the custom-plugin registry
   (`CloudStreamScraper`, id `cloudstream.<slug>`, `is_cloudstream`), so the
   Stream/Catalog toggles, Discover rows, search, details and stream list work

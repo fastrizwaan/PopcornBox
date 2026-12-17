@@ -36,6 +36,6 @@ dependencyResolutionManagement {
     }
 }
 
-include(":shared", ":core", ":testplugin")
+include(":shared", ":core", ":testplugin", ":teststubs", ":testpluginui")
 project(":shared").projectDir = file("$devuzDir/shared")
 project(":core").projectDir = file("$devuzDir/core")

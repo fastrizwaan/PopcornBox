@@ -1,0 +1,15 @@
+# popcornbox-cloudstream-bridge: notices
+
+The bridge is part of PopcornBox and is licensed under the GNU GPL, version 3.
+
+It builds on:
+
+- **Devuz** (GPL-3.0), https://github.com/devadobe11-pixel/Devuz: the `core` and
+  `shared` modules (.cs3 conversion, Android and CloudStream app shims, networking,
+  domain tracking, stream relay), compiled from a pinned commit.
+- **Stream Goat** (GPL-3.0), https://github.com/sherazi5110/stream-goat:
+  `src/main/kotlin/popcornbox/bridge/PluginRuntime.kt` ports its plugin class
+  loader (placeholder Android classes, the Compose `$stable` patch) and its
+  linkage check from `PluginClassLoader.kt` and `CompatChecker.kt`.
+- **CloudStream** (GPL-3.0), https://github.com/recloudstream/cloudstream: the
+  extension library plugins are compiled against.
