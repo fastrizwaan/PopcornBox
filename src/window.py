@@ -128,12 +128,13 @@ from .window_subtitles import SubtitlesMixin
 from .window_next_episode import NextEpisodeMixin
 from .window_addons import AddonsMixin
 from .window_plugins import PluginsMixin
+from .window_cloudstream import CloudStreamMixin
 from .window_navigation import NavigationMixin
 from .window_search import SearchMixin
 
 
 @Gtk.Template(resource_path='/io/github/fastrizwaan/PopcornBox/window.ui')
-class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoadingMixin, DiscoverFiltersMixin, UniqueViewMixin, ContentGridMixin, DiscoverFeedMixin, CategoryMenusMixin, PlaybackMixin, SubtitlesMixin, NextEpisodeMixin, AddonsMixin, PluginsMixin, NavigationMixin, SearchMixin, Adw.ApplicationWindow):
+class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoadingMixin, DiscoverFiltersMixin, UniqueViewMixin, ContentGridMixin, DiscoverFeedMixin, CategoryMenusMixin, PlaybackMixin, SubtitlesMixin, NextEpisodeMixin, AddonsMixin, PluginsMixin, CloudStreamMixin, NavigationMixin, SearchMixin, Adw.ApplicationWindow):
     __gtype_name__ = "PopcornBoxWindow"
 
     window_handle: Gtk.WindowHandle = Gtk.Template.Child()
@@ -1086,6 +1087,7 @@ class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoad
 
         self._setup_addons_page()
         self._setup_plugins_page()
+        self._setup_cloudstream_page()
 
         self.library_stack.connect("notify::visible-child-name", self._on_library_stack_changed)
         self._on_library_stack_changed()

@@ -1,0 +1,6 @@
+{
+    "name": "PopcornBoxTest",
+    "pluginClassName": "popcornbox.testplugin.TestPlugin",
+    "version": 1,
+    "requiresResources": false
+}

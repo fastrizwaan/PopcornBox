@@ -302,7 +302,7 @@ def _selected_plugin_search_catalogs(filter_addon, section_scope, media_type):
     try:
         if all_custom or str(filter_addon).startswith("custom://"):
             from . import custom_plugins
-            for cat in custom_plugins.get_catalogs(media_type):
+            for cat in custom_plugins.get_catalogs(media_type, include_search_only=True):
                 if not all_custom and cat.get("manifest_url") != filter_addon:
                     continue
                 if "search" not in (cat.get("extraSupported") or []):
@@ -317,7 +317,9 @@ def _selected_plugin_search_catalogs(filter_addon, section_scope, media_type):
         logger.debug(f"Unable to list custom plugin search catalogs: {e}")
     if isinstance(section_scope, dict) and section_scope.get("catalog_id"):
         scoped_id = str(section_scope.get("catalog_id"))
-        entries = [c for c in entries if str(c.get("catalog_id")) == scoped_id]
+        # A CloudStream row cannot search by itself: its provider's search sections do.
+        entries = ([c for c in entries if str(c.get("catalog_id")) == scoped_id]
+                   or [c for c in entries if str(c.get("catalog_id") or "").startswith("__search__")])
     return entries
 
 

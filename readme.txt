@@ -212,6 +212,61 @@ Custom Python plugins (`src/custom_plugins.py`):
 - The UI runs imports on a background thread and always confirms first, because
   plugins execute with the user's privileges.
 
+CloudStream plugins (`src/cloudstream.py`, `src/window_cloudstream.py`,
+`cloudstream-bridge/`):
+- Real CloudStream `.cs3` plugins (Kotlin/Android dex) run in a Java sidecar,
+  `popcornbox-cloudstream-bridge` (`cloudstream-bridge/`, Kotlin). It builds on
+  Devuz's `core`/`shared` (GPL-3, pinned commit in the Flatpak manifest; the
+  `Devuz/` checkout is gitignored and only a build input): `Cs3Converter`
+  (dex2jar), `PluginLoader`, `PluginCompatibility`, `DomainTracker`, the
+  Android shims, NiceHttp with DoH and `StreamRelay`. Do not hand-port
+  providers to Python again (3.2 and earlier did; removed in 9119acc).
+- Flatpak: the `openjdk21` SDK extension is installed into `/app/jre`; the
+  bridge is built with Gradle (`installDist`, module needs network) and its
+  jars go to `/app/share/popcorn-box/cloudstream-bridge/lib`. Outside Flatpak
+  set `POPCORNBOX_JAVA` and `POPCORNBOX_CS_BRIDGE_LIB`, or build in place:
+  `cd cloudstream-bridge && ./gradlew installDist :testplugin:jar` (JDK 21).
+- Protocol: JSON lines on stdin/stdout. The bridge prints
+  `{"event":"ready","protocol":1}`, then answers `{"id","method","params"}`
+  with `{"id","ok","result"|"error"}`; requests run concurrently, each with
+  `params.timeout_ms`. Plugin stdout is redirected to stderr
+  (`<data>/cloudstream/bridge.log`). Methods: ping, configure, convert, check,
+  load_plugins, providers, main_page, search, load, links, shutdown. It exits
+  on stdin EOF, so it never outlives the app.
+- `_Bridge` starts lazily on first use, runs under `flatpak-spawn --sandbox`
+  when available (only `<data>/cloudstream` exposed), and stops after 20 idle
+  minutes unless it issued relayed links that may still be playing.
+- Data: `<data dir>/cloudstream/{packages,plugins,runtime}`; settings
+  `cloudstream_enabled`, `cloudstream_repositories`, `cloudstream_installed`
+  (keyed `"<repo url>#<internalName>"`), `cloudstream_title_match`,
+  `cloudstream_auto_update`, `cloudstream_doh`. Backups carry the settings;
+  `restore_missing_files()` re-downloads packages after a restore.
+- Install: download (50 MB cap), check the repository's `fileHash`, check the
+  zip has a manifest, convert `.cs3` -> jar in the bridge, and refuse plugins
+  `PluginCompatibility` rejects (WebView etc.). Repositories refresh with the
+  Nuvio ones (6 h); auto-update installs newer versions.
+- Each provider is a scraper in the custom-plugin registry
+  (`CloudStreamScraper`, id `cloudstream.<slug>`, `is_cloudstream`), so the
+  Stream/Catalog toggles, Discover rows, search, details and stream list work
+  as for custom plugins. The `Custom plugins` switch does not hide CloudStream
+  (`custom_plugins.scrapers_enabled()`); the CloudStream page has its own.
+- Cards are routes `cloudstream.<slug>:<page url>`; episodes append
+  `:<season>:<episode>` (`route_meta()` builds the Stremio-like meta).
+  Main-page sections are browse rows; search uses the search-only sections
+  `__search__movie`/`__search__series`, which `get_catalogs()` returns only
+  with `include_search_only=True`.
+- Streams for other cards (IMDb/TMDb ids): search by title, load up to 3 exact
+  title+type matches and accept only a page naming the same IMDb or TMDb id.
+  Matching by title+year alone is the opt-in `cloudstream_title_match`, since
+  a wrong film is worse than no streams. NSFW providers never do ID lookups
+  and are hidden with the adult filter.
+- Links of providers with a video interceptor are served through the
+  bridge's 127.0.0.1 `StreamRelay`; all links carry
+  `has_expiring_credentials`. `.torrent` file links are skipped.
+- Tests: `tests/test_cloudstream.py` (fake bridge; one real-bridge test with
+  the offline `cloudstream-bridge/testplugin`, skipped without Java or a built
+  bridge). Never run third-party plugins in tests.
+
 Stack Homogeneity & Layout Integrity:
 - Both `main_stack` and `library_stack` must have `hhomogeneous: false` and
   `vhomogeneous: false` in `.blp`, `.ui`, and runtime window initialization.

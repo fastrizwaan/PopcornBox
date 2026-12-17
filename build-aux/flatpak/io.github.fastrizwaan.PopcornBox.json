@@ -3,6 +3,9 @@
     "runtime": "org.gnome.Platform",
     "runtime-version": "51",
     "sdk": "org.gnome.Sdk",
+    "sdk-extensions": [
+        "org.freedesktop.Sdk.Extension.openjdk21"
+    ],
     "command": "popcornbox",
     "finish-args": [
         "--share=ipc",
@@ -361,6 +364,52 @@
             ]
         },
         {
+            "name": "openjdk",
+            "buildsystem": "simple",
+            "build-commands": [
+                "/usr/lib/sdk/openjdk21/install.sh"
+            ]
+        },
+        {
+            "name": "cloudstream-bridge",
+            "buildsystem": "simple",
+            "build-options": {
+                "build-args": [
+                    "--share=network"
+                ],
+                "env": {
+                    "JAVA_HOME": "/usr/lib/sdk/openjdk21/jvm/openjdk-21",
+                    "GRADLE_USER_HOME": "/run/build/cloudstream-bridge/.gradle-home"
+                }
+            },
+            "build-commands": [
+                "cd cloudstream-bridge && ./gradlew --no-daemon --console=plain -PdevuzDir=../Devuz -Dorg.gradle.java.installations.paths=$JAVA_HOME -Dorg.gradle.java.installations.auto-download=false installDist",
+                "mkdir -p /app/share/popcorn-box/cloudstream-bridge",
+                "cp -r cloudstream-bridge/build/install/popcornbox-cloudstream-bridge/lib /app/share/popcorn-box/cloudstream-bridge/",
+                "install -Dm644 Devuz/LICENSE /app/share/popcorn-box/cloudstream-bridge/LICENSE.Devuz",
+                "install -Dm644 Devuz/THIRD_PARTY_NOTICES.md /app/share/popcorn-box/cloudstream-bridge/THIRD_PARTY_NOTICES.Devuz.md"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/devadobe11-pixel/Devuz.git",
+                    "commit": "6db5285fc82aa93ed9883eb7cb7fdee7cd9f786e",
+                    "dest": "Devuz"
+                },
+                {
+                    "type": "dir",
+                    "path": "../../cloudstream-bridge",
+                    "dest": "cloudstream-bridge",
+                    "skip": [
+                        "build",
+                        ".gradle",
+                        ".kotlin",
+                        "testplugin/build"
+                    ]
+                }
+            ]
+        },
+        {
             "name": "popcornbox",
             "builddir": true,
             "buildsystem": "meson",
@@ -376,7 +425,9 @@
                         "NuvioMobile-Enhanced",
                         "_build",
                         ".ruff_cache",
-                        "screenshots"
+                        "screenshots",
+                        "Devuz",
+                        "cloudstream-bridge"
                     ]
                 }
             ]

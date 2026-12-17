@@ -629,6 +629,8 @@ def is_capability_enabled(scraper_id: str, capability: str) -> bool:
 
 def _supported_capabilities(scraper_id: str) -> list[str]:
     scraper = _LOADED_SCRAPERS.get(str(scraper_id))
+    if scraper is None and is_cloudstream_id(scraper_id):
+        scraper = next((s for s in _cloudstream_scrapers() if str(s.id) == str(scraper_id)), None)
     return get_scraper_capabilities(scraper) if scraper is not None else list(ALL_CAPABILITIES)
 
 
@@ -798,6 +800,43 @@ def _get_scrapers_for_caller() -> list:
         preload_custom_scrapers_async()
         return list(_LOADED_SCRAPERS.values()) if _LOADED_BASE_DIR == cur_base_dir else []
     return wait_for_custom_scrapers()
+
+
+# --- CloudStream providers ------------------------------------------------
+#
+# Every loaded CloudStream provider (cloudstream.py) is a scraper of this
+# registry too: same catalog rows, search, route ids, stream ranking and
+# switches. They are governed by the CloudStream switch, not by the custom
+# plugins one, and never listed on the Custom page (get_all_custom_scrapers
+# lists Python plugin files only).
+
+def _cloudstream_scrapers() -> list:
+    try:
+        from . import cloudstream
+        return cloudstream.get_scrapers()
+    except Exception as e:
+        logger.debug(f"CloudStream providers unavailable: {e}")
+        return []
+
+
+def is_cloudstream_id(scraper_id) -> bool:
+    return str(scraper_id or "").startswith("cloudstream.")
+
+
+def scrapers_enabled() -> bool:
+    """Whether any registry source (Python plugins or CloudStream) may run."""
+    return is_custom_plugins_enabled() or bool(_cloudstream_scrapers())
+
+
+def _registry_scrapers() -> list:
+    """Enabled sources' scrapers without blocking the GTK main thread."""
+    files = _get_scrapers_for_caller() if is_custom_plugins_enabled() else []
+    return list(files) + _cloudstream_scrapers()
+
+
+def _lookup_scrapers() -> list:
+    """Every scraper an id or route can name (Python plugins and CloudStream)."""
+    return list(load_all_custom_scrapers()) + _cloudstream_scrapers()
 
 
 REPOS_DIRNAME = "repos"
@@ -1013,11 +1052,8 @@ def get_all_custom_scrapers() -> list[dict]:
 
 def get_enabled_scrapers_for_type(media_type: str = "movie") -> list:
     """Return all active scraper instances supporting the specified media type."""
-    if not is_custom_plugins_enabled():
-        return []
-
     norm_type = "series" if media_type in ["series", "tv", "anime"] else "movie"
-    all_scrapers = _get_scrapers_for_caller()
+    all_scrapers = _registry_scrapers()
     enabled = []
     for s in all_scrapers:
         if not _scraper_serves(s, CAPABILITY_STREAM):
@@ -1184,7 +1220,7 @@ def test_custom_scraper(scraper_id: str) -> tuple[bool, int, str]:
     Inception / Game of Thrones by default).
     Returns (success: bool, count: int, message: str).
     """
-    scrapers = {s.id: s for s in load_all_custom_scrapers()}
+    scrapers = {s.id: s for s in _lookup_scrapers()}
     scraper = scrapers.get(scraper_id)
     if not scraper:
         return False, 0, f"Scraper '{scraper_id}' not found"
@@ -1507,11 +1543,9 @@ def catalog_url(plugin_id: str) -> str:
 
 def stream_provider_catalog_urls() -> set:
     """Catalog URLs of custom plugins that also provide streams (both roles on)."""
-    if not is_custom_plugins_enabled():
-        return set()
     return {
         catalog_url(str(scraper.id))
-        for scraper in _get_scrapers_for_caller()
+        for scraper in _registry_scrapers()
         if _scraper_serves(scraper, CAPABILITY_CATALOG) and _scraper_serves(scraper, CAPABILITY_STREAM)
     }
 
@@ -1526,19 +1560,16 @@ def plugin_id_from_catalog_url(raw_url: str) -> str:
     return ""
 
 
-def get_catalogs(media_type: str = "all") -> list[dict]:
+def get_catalogs(media_type: str = "all", include_search_only: bool = False) -> list[dict]:
     """
     Return browsable catalog sections declared by active custom plugins.
     Supports filtering by media_type ("all", "movie", "series").
     """
-    if not is_custom_plugins_enabled():
-        return []
-
     norm_type = str(media_type or "all").lower()
     catalogs = []
     seen = set()
 
-    for scraper in _get_scrapers_for_caller():
+    for scraper in _registry_scrapers():
         if not _scraper_serves(scraper, CAPABILITY_CATALOG):
             continue
 
@@ -1553,6 +1584,10 @@ def get_catalogs(media_type: str = "all") -> list[dict]:
             if not isinstance(sec, dict):
                 continue
 
+            # Search-only sections (CloudStream providers) are search targets,
+            # never browse rows.
+            if sec.get("search_only") and not include_search_only:
+                continue
             sec_id = str(sec.get("id") or "").strip()
             sec_name = str(sec.get("name") or sec_id).strip()
             sec_type = str(sec.get("type") or "movie").strip().lower()
@@ -1593,6 +1628,8 @@ def get_catalogs(media_type: str = "all") -> list[dict]:
                 extra_supported.append("skip")
             if sec.get("supports_search", True):
                 extra_supported.append("search")
+                if sec.get("search_only"):
+                    extra.append({"name": "search", "isRequired": True})
             catalogs.append({
                 "addon_name": s_name,
                 "manifest_url": catalog_url(s_id),
@@ -1623,7 +1660,7 @@ def _route_owner(route_id):
     prefix = str(route_id or "").split(":", 1)[0].strip().lower()
     if not prefix or prefix in ("http", "https"):
         return None
-    for scraper in load_all_custom_scrapers():
+    for scraper in _lookup_scrapers():
         sid = str(getattr(scraper, "id", "") or "").lower().replace("custom.", "", 1)
         name = str(getattr(scraper, "name", "") or "").lower().replace(" ", "")
         if prefix in (sid, name):
@@ -1734,7 +1771,7 @@ def find_route_by_title(plugin_id: str, title: str, media_type: str = "movie", y
     want_year = str(year or want_year or "")[:4]
     if not want_key:
         return None
-    scraper = next((s for s in load_all_custom_scrapers() if str(s.id) == str(plugin_id)), None)
+    scraper = next((s for s in _lookup_scrapers() if str(s.id) == str(plugin_id)), None)
     sections = [sec for sec in (getattr(scraper, "catalog_sections", None) or []) if isinstance(sec, dict)]
     catalog_id = next((str(sec.get("id")) for sec in sections if sec.get("supports_search", True) and sec.get("id")), "")
     if not scraper or not catalog_id:
@@ -1769,10 +1806,14 @@ def fetch_catalog_items(
     Fetch catalog or search items from a custom plugin.
     Runs with a timeout guard and returns standardized PopcornBox items.
     """
-    if not is_custom_plugins_enabled() or not is_scraper_enabled(plugin_id):
+    if not is_scraper_enabled(plugin_id):
         return []
-
-    scrapers = {s.id: s for s in load_all_custom_scrapers()}
+    if is_cloudstream_id(plugin_id):
+        scrapers = {s.id: s for s in _cloudstream_scrapers()}
+    elif is_custom_plugins_enabled():
+        scrapers = {s.id: s for s in load_all_custom_scrapers()}
+    else:
+        return []
     scraper = scrapers.get(plugin_id)
     if not scraper or not hasattr(scraper, "get_catalog_items"):
         return []
@@ -1870,6 +1911,7 @@ def fetch_catalog_items(
             # IMDb/TMDB ID instead of a "<prefix>:<url>" route.
             "catalog_plugin_id": str(plugin_id),
             "addon_name": str(getattr(scraper, "name", "") or plugin_id),
+            **({"is_adult": True} if it.get("is_adult") else {}),
         })
 
     return formatted_items
