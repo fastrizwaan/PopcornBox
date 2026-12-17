@@ -20,6 +20,7 @@ sys.modules.setdefault("mpv", MagicMock())
 
 from src import database
 from src import cloudstream
+from src import cloudstream_titles
 from src import custom_plugins
 
 
@@ -381,7 +382,7 @@ class ScraperTests(CloudStreamTestBase):
         media = {"title": {"english": "The Show", "romaji": "Show"}, "bannerImage": "https://img/banner.jpg",
                  "averageScore": 84, "genres": ["Action"], "seasonYear": 2020, "description": "<i>A</i> show.",
                  "coverImage": {"extraLarge": "https://img/cover.jpg"}}
-        with patch.object(cloudstream, "anilist_media", return_value=media) as lookup:
+        with patch.object(cloudstream_titles, "anilist_media", return_value=media) as lookup:
             meta = cloudstream.route_meta("cloudstream.hubmovies:https://hub.example/show")
         lookup.assert_called_once_with(101, 5)
         self.assertEqual(meta["aliases"], ["The Show"])
