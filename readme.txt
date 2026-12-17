@@ -30,7 +30,9 @@ Key Source Files (`src/`):
     `window_content.py`       See All grid, Continue Watching activation, flowbox, opening details
     `window_discover.py`      Home/Discover feed rows and batches
     `window_menus.py`         category menu models
-    `window_playback.py`      stream loading/watchdogs, starting streams, failover queue, closing the player
+    `window_playback.py`      starting streams, YouTube safe mode, closing the player
+    `window_player_loading.py` loading overlay, loading watchdogs, wrong-file check
+    `window_failover.py`      failover queue, stall detection, next stream, streams exhausted
     `window_subtitles.py`     subtitle discovery and injection during playback
     `window_next_episode.py`  next-episode banner/autoplay/prefetch, skip segments, EOF
     `window_addons.py`        Addons page

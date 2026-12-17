@@ -123,6 +123,8 @@ popcornbox_sources = [
   'window_navigation.py',
   'window_next_episode.py',
   'window_playback.py',
+  'window_player_loading.py',
+  'window_failover.py',
   'window_player_input.py',
   'window_player_ui.py',
   'window_plugins.py',
