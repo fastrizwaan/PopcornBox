@@ -109,6 +109,8 @@ from .window_common import (
 )
 from .details_page import MovieDetailsPage  # noqa: F401  (re-exported)
 from .window_player_ui import PlayerUiMixin
+from .window_player_dialogs import PlayerDialogsMixin
+from .window_seek_preview import SeekPreviewMixin
 from .window_tracks import TracksMixin
 from .window_player_input import PlayerInputMixin
 from .window_catalogs import CatalogLoadingMixin
@@ -146,7 +148,7 @@ from .window_observers import MpvObserversMixin
 
 
 @Gtk.Template(resource_path='/io/github/fastrizwaan/PopcornBox/window.ui')
-class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoadingMixin, DiscoverFiltersMixin, LibraryFiltersMixin, DiscoverResultsSearchMixin, DiscoverDropdownsMixin, UniqueViewMixin, UniqueBatchesMixin, ContentGridMixin, DiscoverFeedMixin, CardLayoutMixin, DiscoverBatchesMixin, DiscoverRowFillMixin, DiscoverCatalogListMixin, ContinueWatchingMixin, DiscoverLoadingMixin, HomeHeroMixin, CategoryMenusMixin, PlaybackMixin, PlayQueueMixin, PlayerCloseMixin, PlayerLoadingMixin, StreamFailoverMixin, SubtitlesMixin, NextEpisodeMixin, AddonsMixin, PluginsMixin, CloudStreamMixin, NavigationMixin, SearchMixin, HeaderMixin, CloseCleanupMixin, MpvObserversMixin, Adw.ApplicationWindow):
+class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, TracksMixin, PlayerInputMixin, CatalogLoadingMixin, DiscoverFiltersMixin, LibraryFiltersMixin, DiscoverResultsSearchMixin, DiscoverDropdownsMixin, UniqueViewMixin, UniqueBatchesMixin, ContentGridMixin, DiscoverFeedMixin, CardLayoutMixin, DiscoverBatchesMixin, DiscoverRowFillMixin, DiscoverCatalogListMixin, ContinueWatchingMixin, DiscoverLoadingMixin, HomeHeroMixin, CategoryMenusMixin, PlaybackMixin, PlayQueueMixin, PlayerCloseMixin, PlayerLoadingMixin, StreamFailoverMixin, SubtitlesMixin, NextEpisodeMixin, AddonsMixin, PluginsMixin, CloudStreamMixin, NavigationMixin, SearchMixin, HeaderMixin, CloseCleanupMixin, MpvObserversMixin, Adw.ApplicationWindow):
     __gtype_name__ = "PopcornBoxWindow"
 
     window_handle: Gtk.WindowHandle = Gtk.Template.Child()
