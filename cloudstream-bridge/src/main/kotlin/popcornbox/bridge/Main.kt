@@ -28,6 +28,12 @@ import kotlin.system.exitProcess
  */
 const val PROTOCOL_VERSION = 1
 
+/** A provider call without its own limit (CloudStream's and Stream Goat's default). */
+const val DEFAULT_TIMEOUT_MS = 45_000L
+
+/** How long a complete link search is reused. */
+const val LINK_CACHE_MS = 20 * 60_000L
+
 private val mapper = jacksonObjectMapper()
 private lateinit var out: PrintStream
 

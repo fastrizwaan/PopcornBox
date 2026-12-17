@@ -1073,7 +1073,8 @@ def execute_custom_scraper(
     title: str = None,
     year: str = None,
     tmdb_id: str = None,
-    timeout: float = 45.0
+    timeout: float = 45.0,
+    fresh: bool = False,
 ) -> list[dict]:
     """
     Safely executes a custom scraper's get_streams method with a timeout guard
@@ -1143,6 +1144,8 @@ def execute_custom_scraper(
                 kwargs["year"] = year
             if "tmdb_id" in params:
                 kwargs["tmdb_id"] = tmdb_id
+            if fresh and "fresh" in params:
+                kwargs["fresh"] = True  # a refresh: no remembered links (CloudStream)
             if title_info is not None and (
                 "title_info" in params
                 or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())

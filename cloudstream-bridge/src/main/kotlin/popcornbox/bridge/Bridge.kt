@@ -15,9 +15,18 @@ import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.SubtitleFile
 import com.lagradost.cloudstream3.TorrentLoadResponse
 import com.lagradost.cloudstream3.TvSeriesLoadResponse
+import com.lagradost.cloudstream3.app
+import com.lagradost.cloudstream3.insecureApp
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.ConcurrentHashMap
 import seyir.core.Cs3Converter
 import seyir.core.DomainTracker
 import seyir.core.PluginLoader
@@ -41,8 +50,16 @@ class Bridge {
 
     /** Local relay for links whose provider needs its own OkHttp interceptor (started on first use). */
     private val relay by lazy {
-        StreamRelay({ Network.client }, { host, port -> Network.openTunnel(host, port) }).apply { start() }
+        StreamRelay({ app.baseClient }, { host, port -> Network.openTunnel(host, port) }).apply { start() }
     }
+
+    /** Cookies sites set, kept for the next request and across runs. */
+    private val cookies by lazy { CookieStore(File(System.getProperty("seyir.data") ?: ".", "cookies.json")) }
+
+    /** Link searches by provider and data: one at a time per episode, a complete one kept for [LINK_CACHE_MS]. */
+    private class LinkSearch(val started: Long, val result: Deferred<Map<String, Any?>>)
+    private val linkSearches = ConcurrentHashMap<String, LinkSearch>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var relayStarted = false
 
     suspend fun handle(method: String, p: JsonNode): Any? = when (method) {
@@ -55,7 +72,8 @@ class Bridge {
         "main_page" -> mainPage(api(p), p.path("section").asInt(0), p.path("page").asInt(1))
         "search" -> search(api(p), p.text("query"), p.path("page").asInt(1))
         "load" -> load(api(p), p.text("url"))
-        "links" -> links(api(p), p.text("data"), p.path("links_timeout_ms").asLong(40_000L))
+        "links" -> links(api(p), p.text("data"), p.path("links_timeout_ms").asLong(DEFAULT_TIMEOUT_MS), p.path("fresh").asBoolean(false))
+        "forget_links" -> { linkSearches.keys.removeIf { it.endsWith("\u0000" + p.text("data")) }; mapOf("ok" to true) }
         else -> throw IllegalArgumentException("unknown method: $method")
     }
 
@@ -77,16 +95,19 @@ class Bridge {
             dnsOverHttps = doh,
             proxy = p.path("proxy").asText("").ifBlank { null },
         )
-        Network.install(settings)
-        networkInstalled = true
+        installNetwork(settings)
         return mapOf("doh" to doh?.name, "fragment" to settings.fragmentTls, "proxy" to settings.proxy)
     }
 
     private fun ensureNetwork() {
-        if (!networkInstalled) {
-            Network.install(NetworkSettings())
-            networkInstalled = true
-        }
+        if (!networkInstalled) installNetwork(NetworkSettings())
+    }
+
+    private fun installNetwork(settings: NetworkSettings) {
+        Network.install(settings)
+        app.baseClient = app.baseClient.newBuilder().addNetworkInterceptor(cookies).build()
+        insecureApp.baseClient = insecureApp.baseClient.newBuilder().addNetworkInterceptor(cookies).build()
+        networkInstalled = true
     }
 
     /**
@@ -185,7 +206,7 @@ class Bridge {
         val sections = api.mainPage
         val data = sections.getOrNull(section) ?: throw IllegalArgumentException("${api.name} has no section $section")
         val request = domains.rewrite(api, MainPageRequest(data.name, data.data, data.horizontalImages))
-        val response = api.getMainPage(page, request)
+        val response = withTimeout(api.getMainPageTimeoutMs ?: DEFAULT_TIMEOUT_MS) { api.getMainPage(page, request) }
         val lists = response?.items.orEmpty()
         return mapOf(
             "lists" to lists.map { list -> mapOf("name" to list.name, "items" to list.list.map(::searchItem)) },
@@ -194,7 +215,8 @@ class Bridge {
     }
 
     private suspend fun search(api: MainAPI, query: String, page: Int): Map<String, Any?> {
-        val paged = runCatching { api.search(query, page) }
+        val limit = api.searchTimeoutMs ?: DEFAULT_TIMEOUT_MS
+        val paged = runCatching { withTimeout(limit) { api.search(query, page) } }
         val items: List<SearchResponse>
         val hasNext: Boolean
         if (paged.isSuccess && paged.getOrNull() != null) {
@@ -202,14 +224,14 @@ class Bridge {
             hasNext = paged.getOrNull()!!.hasNext
         } else {
             // Older plugins implement only search(query): there is one page.
-            items = if (page <= 1) api.search(query).orEmpty() else emptyList()
+            items = if (page <= 1) withTimeout(limit) { api.search(query).orEmpty() } else emptyList()
             hasNext = false
         }
         return mapOf("items" to items.map(::searchItem), "has_next" to hasNext)
     }
 
     private suspend fun load(api: MainAPI, url: String): Map<String, Any?> {
-        val r = api.load(url) ?: throw IllegalStateException("${api.name} returned nothing for this page")
+        val r = withTimeout(api.loadTimeoutMs ?: DEFAULT_TIMEOUT_MS) { api.load(url) } ?: throw IllegalStateException("${api.name} returned nothing for this page")
         val base = linkedMapOf<String, Any?>(
             "name" to r.name,
             "url" to r.url,
@@ -248,7 +270,31 @@ class Bridge {
         return base
     }
 
-    private suspend fun links(api: MainAPI, data: String, linksTimeoutMs: Long): Map<String, Any?> {
+    /**
+     * Links for [data], shared: a search under way is joined, a complete one with links is reused for
+     * [LINK_CACHE_MS] (like CloudStream's link cache), so reopening or replaying a title starts at once.
+     * A provider's own loadLinksTimeoutMs applies when it is shorter than [linksTimeoutMs].
+     */
+    private suspend fun links(api: MainAPI, data: String, linksTimeoutMs: Long, fresh: Boolean): Map<String, Any?> {
+        val key = api.name + "\u0000" + data
+        val now = System.currentTimeMillis()
+        linkSearches.entries.removeIf { (_, s) -> now - s.started > LINK_CACHE_MS }
+        val search = linkSearches.compute(key) { _, old ->
+            val reusable = old != null && !fresh && (!old.result.isCompleted || runCatching {
+                @Suppress("OPT_IN_USAGE")
+                val r = old.result.getCompleted()
+                r["complete"] == true && (r["links"] as? List<*>).orEmpty().isNotEmpty()
+            }.getOrDefault(false))
+            if (reusable) old else LinkSearch(now, scope.async {
+                // The provider's own limit, within what the caller can wait.
+                searchLinks(api, data, minOf(api.loadLinksTimeoutMs ?: linksTimeoutMs, linksTimeoutMs))
+            })
+        }!!
+        val result = search.result.await()
+        return if (search.started < now) result + ("cached" to true) else result
+    }
+
+    private suspend fun searchLinks(api: MainAPI, data: String, linksTimeoutMs: Long): Map<String, Any?> {
         val found = mutableListOf<ExtractorLink>()
         val subtitles = mutableListOf<SubtitleFile>()
         // A slow mirror must not cost the links already found: stop waiting and return those.

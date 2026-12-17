@@ -9,6 +9,7 @@ import json
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 import zipfile
 from pathlib import Path
@@ -59,6 +60,11 @@ class FakeBridge:
 
     def __call__(self, method, params=None, timeout=60.0):
         self.calls.append((method, dict(params or {})))
+        if method == "main_page" and params.get("section") == 2:
+            return {"lists": [
+                {"name": "Trending", "items": [{"name": "Sintel", "url": "https://hub.example/sintel", "type": "Movie"}]},
+                {"name": "Classics", "items": [{"name": "Show", "url": "https://hub.example/show", "type": "TvSeries"}]},
+            ], "has_next": False}
         if method == "main_page":
             return {"lists": [{"name": "x", "items": [
                 {"name": "Sintel", "url": "https://hub.example/sintel", "type": "Movie", "year": 2010, "poster": "p.jpg"},
@@ -92,6 +98,8 @@ class CloudStreamTestBase(unittest.TestCase):
         cloudstream._LOAD_CACHE.clear()
         cloudstream._LOOKUP_CACHE.clear()
         cloudstream._SEARCH_CACHE.clear()
+        cloudstream._MAIN_CACHE.clear()
+        cloudstream._ROWS = None
         self.bridge = FakeBridge()
         self.bridge_patch = patch.object(cloudstream, "bridge_call", self.bridge)
         self.bridge_patch.start()
@@ -312,6 +320,41 @@ class ScraperTests(CloudStreamTestBase):
         movies_only = dict(PROVIDER, name="Films", file="F.jar", types=["Movie"], sections=[{"name": "Latest", "data": "/"}])
         self.assertEqual(self.load_provider(movies_only).catalog_sections[0]["type"], "movie")
 
+    def test_section_with_several_lists_becomes_several_rows(self):
+        three = dict(PROVIDER, sections=PROVIDER["sections"] + [{"name": "Home", "data": "/"}])
+        scraper = self.load_provider(three)
+        self.assertEqual([s["id"] for s in scraper.catalog_sections if not s.get("search_only")], ["0", "1", "2"])
+        merged = scraper.get_catalog_items("2")
+        self.assertEqual([c["title"] for c in merged], ["Sintel", "Show"])
+        rows = [(s["id"], s["name"]) for s in scraper.catalog_sections if not s.get("search_only")]
+        self.assertEqual(rows, [("0", "Latest Movies"), ("1", "Web Series"), ("2.0", "Trending"), ("2.1", "Classics")])
+        self.assertEqual([c["title"] for c in scraper.get_catalog_items("2.1")], ["Show"])
+        self.assertEqual([c["title"] for c in scraper.get_catalog_items("2.0")], ["Sintel"])
+        # One request served the section and both its rows; the names are kept for the next run.
+        self.assertEqual(sum(1 for m, p in self.bridge.calls if m == "main_page" and p["section"] == 2), 1)
+        self.assertEqual(json.loads((cloudstream.data_dir() / "rows.json").read_text())["Hub Movies"]["2"],
+                         ["Trending", "Classics"])
+        # A one-list section stays one row.
+        scraper.get_catalog_items("0")
+        self.assertNotIn("0", cloudstream._row_names("Hub Movies"))
+
+    def test_anime_page_gets_anilist_details(self):
+        self.load_provider()
+        self.bridge.loads["https://hub.example/show"] = dict(SERIES_LOAD, sync={"anilist": "101", "MAL": "5"},
+                                                              plot="", trailers=["https://www.youtube.com/watch?v=abc"])
+        media = {"title": {"english": "The Show", "romaji": "Show"}, "bannerImage": "https://img/banner.jpg",
+                 "averageScore": 84, "genres": ["Action"], "seasonYear": 2020, "description": "<i>A</i> show.",
+                 "coverImage": {"extraLarge": "https://img/cover.jpg"}}
+        with patch.object(cloudstream, "anilist_media", return_value=media) as lookup:
+            meta = cloudstream.route_meta("cloudstream.hubmovies:https://hub.example/show")
+        lookup.assert_called_once_with(101, 5)
+        self.assertEqual(meta["aliases"], ["The Show"])
+        self.assertEqual(meta["background"], "https://img/banner.jpg")
+        self.assertEqual(meta["imdbRating"], "8.4")
+        self.assertEqual(meta["description"], "A show.")
+        self.assertEqual(meta["genres"], ["Action"])
+        self.assertEqual(meta["trailer"], "https://www.youtube.com/watch?v=abc")
+
     def test_cloudstream_scrapers_do_not_need_custom_plugins_switch(self):
         self.load_provider()
         custom_plugins.set_custom_plugins_enabled(False)
@@ -359,6 +402,14 @@ class ScraperTests(CloudStreamTestBase):
         self.assertTrue(st["has_expiring_credentials"])
         self.assertTrue(st["title"].startswith("Sintel (2010) 1080p"))
         self.assertEqual(st["subtitles"][0]["lang"], "en")
+        # Only a refresh asks the bridge to skip the links it remembers.
+        links = [c[1] for c in self.bridge.calls if c[0] == "links"]
+        self.assertFalse(links[-1]["fresh"])
+        custom_plugins.execute_custom_scraper(
+            scraper, imdb_id="cloudstream.hubmovies:https://hub.example/sintel", media_type="movie",
+            timeout=10, fresh=True)
+        links = [c[1] for c in self.bridge.calls if c[0] == "links"]
+        self.assertTrue(links[-1]["fresh"])
 
     def test_episode_streams_use_the_site_episode(self):
         scraper = self.load_provider()
@@ -460,9 +511,12 @@ class BridgeIntegrationTest(unittest.TestCase):
         cloudstream._PROVIDERS = None
         cloudstream._HANDLES.clear()
         cloudstream._LOAD_CACHE.clear()
+        cloudstream._MAIN_CACHE.clear()
+        cloudstream._ROWS = None
 
     def tearDown(self):
         cloudstream.shutdown_bridge()
+        cloudstream._ROWS = None
         cloudstream._PROVIDERS = None
         cloudstream._HANDLES.clear()
         for p in reversed(self.patches):
@@ -492,6 +546,68 @@ class BridgeIntegrationTest(unittest.TestCase):
         cloudstream.uninstall_plugins(list(cloudstream.get_installed()))
         self.assertEqual(cloudstream.list_providers(), [])
         self.assertFalse(cloudstream._BRIDGE.alive())
+
+    def _install_test_plugin(self):
+        _java, _lib, jar = _bridge_ready()
+        dst = cloudstream.plugins_dir() / "PopcornBoxTest.jar"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        cloudstream.bridge_call("convert", {"src": str(jar), "dst": str(dst)})
+        cloudstream.reload_plugins()
+        return next(s for s in cloudstream.get_scrapers() if s.id == "cloudstream.popcornboxtest")
+
+    def test_rows_link_cache_and_provider_timeout(self):
+        scraper = self._install_test_plugin()
+        self.assertEqual([c["title"] for c in scraper.get_catalog_items("2")], ["Big Buck Bunny", "Sintel", "Test Series"])
+        rows = [s["name"] for s in scraper.catalog_sections if not s.get("search_only")]
+        self.assertEqual(rows, ["Movies", "Series", "Trending", "Classics"])
+        self.assertEqual([c["title"] for c in scraper.get_catalog_items("2.1")], ["Test Series"])
+
+        params = {"provider": "PopcornBox Test", "data": "https://example.invalid/movie/sintel|play"}
+        first = cloudstream.bridge_call("links", params)
+        again = cloudstream.bridge_call("links", params)
+        self.assertNotIn("cached", first)
+        self.assertTrue(again["cached"])
+        self.assertEqual([l["url"] for l in again["links"]], [l["url"] for l in first["links"]])
+        self.assertNotIn("cached", cloudstream.bridge_call("links", dict(params, fresh=True)))
+
+        # The provider's own 2 s limit cuts a slow mirror; what was found is kept.
+        started = time.time()
+        slow = cloudstream.bridge_call("links", {"provider": "PopcornBox Test", "data": "slow|x", "links_timeout_ms": 20_000})
+        self.assertLess(time.time() - started, 8.0)
+        self.assertEqual([l["name"] for l in slow["links"]], ["Fast"])
+        self.assertFalse(slow["complete"])
+
+    def test_cookies_are_kept_between_requests_and_runs(self):
+        import http.server
+        import threading as th
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = (self.headers.get("Cookie") or "-").encode()
+                self.send_response(200)
+                if not self.headers.get("Cookie"):
+                    self.send_header("Set-Cookie", "sess=abc; Max-Age=3600; Path=/")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *_a):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        th.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        url = f"http://127.0.0.1:{server.server_address[1]}/"
+        self._install_test_plugin()
+        query = {"provider": "PopcornBox Test", "query": f"cookie-test:{url}", "page": 1}
+        echoed = cloudstream.bridge_call("search", query)["items"][0]["name"]
+        # The site's cookie came back, and the plugin's own Cookie header was kept.
+        self.assertEqual(sorted(p.strip() for p in echoed.split(";")), ["mine=1", "sess=abc"])
+        time.sleep(3)  # written to disk
+        cloudstream.shutdown_bridge()
+        echoed = cloudstream.bridge_call("search", query)["items"][0]["name"]
+        self.assertIn("sess=abc", echoed)
 
     @unittest.skipUnless(UI_JAR.is_file(), "needs the UI test plugin jar")
     def test_plugin_with_android_settings_screen(self):

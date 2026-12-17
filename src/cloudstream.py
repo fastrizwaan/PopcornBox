@@ -73,6 +73,9 @@ BRIDGE_START_TIMEOUT = 60.0
 BRIDGE_IDLE_SECONDS = 20 * 60
 LOAD_CACHE_SECONDS = 30 * 60
 LOOKUP_CACHE_SECONDS = 60 * 60
+# The bridge gives a provider call 45 s unless the provider sets its own limit (as CloudStream does).
+PROVIDER_TIMEOUT = 47.0
+MAIN_PAGE_CACHE_SECONDS = 10 * 60
 
 USER_AGENT = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
@@ -172,7 +175,9 @@ def _bridge_lib_dir():
 
 
 def _java_binary():
-    candidates = [os.environ.get("POPCORNBOX_JAVA", ""), "/app/jre/bin/java"]
+    # The Flatpak ships a trimmed Java 21 beside the bridge (cloudstream-bridge/build-dist.sh).
+    candidates = [os.environ.get("POPCORNBOX_JAVA", ""), "/app/share/popcorn-box/cloudstream-bridge/jre/bin/java",
+                  "/app/jre/bin/java"]
     java_home = os.environ.get("JAVA_HOME")
     if java_home:
         candidates.append(os.path.join(java_home, "bin", "java"))
@@ -907,6 +912,15 @@ _LOAD_ERRORS = []
 _LISTENERS = []
 
 
+_ROW_LISTENERS = []
+
+
+def add_rows_listener(callback):
+    """Called (on a worker thread) when a provider's home rows turn out to differ."""
+    if callback not in _ROW_LISTENERS:
+        _ROW_LISTENERS.append(callback)
+
+
 def add_providers_listener(callback):
     if callback not in _LISTENERS:
         _LISTENERS.append(callback)
@@ -926,6 +940,11 @@ def _store_providers(providers, errors):
         os.replace(tmp, path)
     except OSError as e:
         logger.debug(f"Could not save the CloudStream provider list: {e}")
+    _notify()
+
+
+def _notify():
+    """Tell listeners (the window) that providers or their rows changed."""
     for cb in list(_LISTENERS):
         try:
             cb()
@@ -1040,19 +1059,26 @@ class CloudStreamScraper:
         if self.nsfw and database.is_adult_content_hidden():
             return []
         sections = []
+        known = _row_names(self.provider_name)
         for index, sec in enumerate(self._sections):
             name = str(sec.get("name") or f"Section {index + 1}")
-            adult = self.nsfw or any(w in name.lower() for w in NSFW_WORDS)
-            if adult and database.is_adult_content_hidden():
-                continue
-            sections.append({
-                "id": str(index),
-                "name": name,
-                "type": _section_type(name, self.cs_types),
-                "supports_pagination": True,
-                "supports_search": False,
-                "is_adult": adult,
-            })
+            # A section whose page answered with several lists ("Trending", "Latest"...) is one
+            # row per list, as in CloudStream; until it has been read once it is one row.
+            lists = known.get(str(index)) or []
+            rows = ([(f"{index}.{j}", str(n or "").strip() or name) for j, n in enumerate(lists)]
+                    if len(lists) > 1 else [(str(index), name)])
+            for row_id, row_name in rows:
+                adult = self.nsfw or any(w in row_name.lower() for w in NSFW_WORDS)
+                if adult and database.is_adult_content_hidden():
+                    continue
+                sections.append({
+                    "id": row_id,
+                    "name": row_name,
+                    "type": _section_type(row_name, self.cs_types),
+                    "supports_pagination": True,
+                    "supports_search": False,
+                    "is_adult": adult,
+                })
         kinds = [t for t in ("movie", "series") if t in self.media_types] or ["movie"]
         for kind in kinds:
             sections.append({
@@ -1085,12 +1111,17 @@ class CloudStreamScraper:
         page = max(1, int(page or 1))
         query = str(query or "").strip()
         section = str(catalog_id or "")
+        row = re.fullmatch(r"(\d+)(?:\.(\d+))?", section)
         if query:
             raw = _cached_search(self, query, page)
-        elif section.isdigit():
-            result = bridge_call("main_page", {"provider": self.provider_name, "section": int(section),
-                                               "page": page}, timeout=30.0) or {}
-            raw = [item for lst in result.get("lists") or [] for item in lst.get("items") or []]
+        elif row:
+            lists = _main_page(self, int(row.group(1)), page)
+            if page == 1:
+                _remember_rows(self.provider_name, row.group(1), [lst.get("name") or "" for lst in lists])
+            if row.group(2) is not None:
+                j = int(row.group(2))
+                lists = lists[j:j + 1]
+            raw = [item for lst in lists for item in lst.get("items") or []]
         else:
             return []  # search-only section without a query
         want_kind = section[len(CATALOG_SEARCH_ID):] if section.startswith(CATALOG_SEARCH_ID) else ""
@@ -1127,7 +1158,7 @@ class CloudStreamScraper:
 
     # -- details --
 
-    def load(self, url, timeout=30.0):
+    def load(self, url, timeout=PROVIDER_TIMEOUT):
         return _cached_load(self, url, timeout)
 
     def get_item_ids(self, item_id):
@@ -1148,7 +1179,7 @@ class CloudStreamScraper:
     def route_meta(self, item_id):
         """Stremio-style meta for one of this provider's cards (details page
         fallback and episode list when TMDb does not know the title)."""
-        loaded = self.load(self.url_of(item_id), timeout=25.0)
+        loaded = self.load(self.url_of(item_id))
         if not loaded:
             return None
         meta = {
@@ -1163,7 +1194,11 @@ class CloudStreamScraper:
             "imdbRating": f"{float(loaded['score']):.1f}" if loaded.get("score") else "",
             "cast": [a.get("name") for a in loaded.get("actors") or [] if isinstance(a, dict) and a.get("name")][:20],
             "type": "series" if loaded.get("kind") == "series" else "movie",
+            "logo": loaded.get("logo") or "",
+            "trailer": next((t for t in loaded.get("trailers") or []
+                             if isinstance(t, str) and re.search(r"youtu\.?be", t)), None),
         }
+        _add_anilist(meta, loaded)
         if loaded.get("kind") == "series":
             videos = []
             for ep in _episodes(loaded):
@@ -1185,7 +1220,7 @@ class CloudStreamScraper:
     # -- streams --
 
     def get_streams(self, imdb_id=None, media_type="movie", season=None, episode=None,
-                    title=None, year=None, tmdb_id=None, **_kwargs):
+                    title=None, year=None, tmdb_id=None, fresh=False, **_kwargs):
         item = str(imdb_id or "")
         own = self.owns(item)
         # The caller stops waiting after its timeout: links found by then must
@@ -1211,7 +1246,8 @@ class CloudStreamScraper:
         left = deadline - time.time()
         if not data or left < 4.0:
             return []
-        result = bridge_call("links", {"provider": self.provider_name, "data": data,
+        # The bridge reuses a search's links for 20 minutes; a refresh asks the site again.
+        result = bridge_call("links", {"provider": self.provider_name, "data": data, "fresh": bool(fresh),
                                        "links_timeout_ms": int((left - 2.0) * 1000)}, timeout=left) or {}
         return self._streams(loaded, result, season, episode)
 
@@ -1328,6 +1364,95 @@ class CloudStreamScraper:
         return f"<CloudStreamScraper {self.id}>"
 
 
+# --- AniList (anime pages) ---------------------------------------------------
+
+ANILIST_URL = "https://graphql.anilist.co"
+ANILIST_CACHE_SECONDS = 7 * 24 * 3600
+_ANILIST = {}
+_ANILIST_LOCK = threading.Lock()
+_ANILIST_QUERY = """query ($id: Int, $mal: Int) {
+  Media(id: $id, idMal: $mal, type: ANIME) {
+    title { english romaji native }
+    synonyms
+    description(asHtml: false)
+    bannerImage
+    coverImage { extraLarge large }
+    averageScore
+    genres
+    seasonYear
+    startDate { year }
+    trailer { id site }
+  }
+}"""
+
+
+def _sync_id(loaded, *names):
+    sync = loaded.get("sync") or {}
+    for key, value in (sync.items() if isinstance(sync, dict) else []):
+        if str(key).lower() in names and str(value).strip().isdigit():
+            return int(str(value).strip())
+    return None
+
+
+def anilist_media(anilist_id=None, mal_id=None):
+    """AniList's entry by AniList or MyAnimeList id (cached for a week), or None."""
+    if not anilist_id and not mal_id:
+        return None
+    key = ("al", anilist_id) if anilist_id else ("mal", mal_id)
+    with _ANILIST_LOCK:
+        hit = _ANILIST.get(key)
+        if hit and time.time() - hit[0] < ANILIST_CACHE_SECONDS:
+            return hit[1]
+    if database._is_testing():
+        return None
+    variables = {"id": anilist_id} if anilist_id else {"mal": mal_id}
+    try:
+        req = urllib.request.Request(
+            ANILIST_URL, method="POST",
+            data=json.dumps({"query": _ANILIST_QUERY, "variables": variables}).encode(),
+            headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=10.0) as resp:
+            media = (json.loads(resp.read(1_000_000)).get("data") or {}).get("Media")
+    except Exception as e:
+        logger.debug(f"AniList lookup failed for {key}: {e}")
+        return None  # not remembered: may work next time
+    with _ANILIST_LOCK:
+        if len(_ANILIST) > 2000:
+            _ANILIST.clear()
+        _ANILIST[key] = (time.time(), media)
+    return media
+
+
+def _add_anilist(meta, loaded):
+    """Fill what an anime page leaves out from AniList (as Stream Goat does): its English title (also
+    used to find the title on TMDb), banner, cover, score, synopsis, genres and year."""
+    media = anilist_media(_sync_id(loaded, "anilist"), _sync_id(loaded, "mal", "myanimelist"))
+    if not isinstance(media, dict):
+        return
+    titles = media.get("title") or {}
+    aliases = [t for t in (titles.get("english"), titles.get("romaji"), *(media.get("synonyms") or [])[:3])
+               if isinstance(t, str) and t.strip() and t.strip() != meta.get("name")]
+    if aliases:
+        meta["aliases"] = list(dict.fromkeys(a.strip() for a in aliases))
+    cover = (media.get("coverImage") or {})
+    if not meta.get("poster"):
+        meta["poster"] = cover.get("extraLarge") or cover.get("large") or ""
+    if media.get("bannerImage") and (not meta.get("background") or meta["background"] == meta.get("poster")):
+        meta["background"] = media["bannerImage"]
+    if not meta.get("description") and media.get("description"):
+        meta["description"] = re.sub(r"<[^>]+>", "", media["description"]).strip()
+    if not meta.get("imdbRating") and media.get("averageScore"):
+        meta["imdbRating"] = f"{media['averageScore'] / 10:.1f}"
+    if not meta.get("genres") and media.get("genres"):
+        meta["genres"] = list(media["genres"])
+    if not meta.get("year"):
+        year = media.get("seasonYear") or (media.get("startDate") or {}).get("year")
+        meta["year"] = str(year or "")
+    trailer = media.get("trailer") or {}
+    if not meta.get("trailer") and trailer.get("site") == "youtube" and trailer.get("id"):
+        meta["trailer"] = f"https://www.youtube.com/watch?v={trailer['id']}"
+
+
 def _repo_name(url):
     for r in get_repositories():
         if r.get("url") == url:
@@ -1428,7 +1553,7 @@ def _cached_search(handle, query, page):
     _SEARCH_CACHE[key] = (time.time(), fut)
     try:
         result = bridge_call("search", {"provider": handle.provider_name, "query": query, "page": page},
-                             timeout=25.0) or {}
+                             timeout=PROVIDER_TIMEOUT) or {}
         items = result.get("items") or []
     except Exception as e:
         _SEARCH_CACHE.pop(key, None)
@@ -1439,6 +1564,82 @@ def _cached_search(handle, query, page):
     _SEARCH_CACHE[key] = (time.time(), items)
     fut.set_result(items)
     return items
+
+
+_MAIN_CACHE = {}
+_MAIN_LOCK = threading.Lock()
+
+
+def _main_page(handle, section, page):
+    """The lists one home section returns, shared: its rows ("0.0", "0.1"...) ask once."""
+    key = (handle.provider_name, section, page)
+    with _MAIN_LOCK:
+        hit = _MAIN_CACHE.get(key)
+        if hit and (isinstance(hit[1], Future) or time.time() - hit[0] < MAIN_PAGE_CACHE_SECONDS):
+            pending = hit[1]
+        else:
+            pending = None
+            fut = Future()
+            _MAIN_CACHE[key] = (time.time(), fut)
+    if pending is not None:
+        return pending.result(timeout=PROVIDER_TIMEOUT + 5.0) if isinstance(pending, Future) else pending
+    try:
+        result = bridge_call("main_page", {"provider": handle.provider_name, "section": section, "page": page},
+                             timeout=PROVIDER_TIMEOUT) or {}
+        lists = [lst for lst in result.get("lists") or [] if isinstance(lst, dict)]
+    except Exception as e:
+        with _MAIN_LOCK:
+            _MAIN_CACHE.pop(key, None)
+        fut.set_exception(e)
+        raise
+    with _MAIN_LOCK:
+        if len(_MAIN_CACHE) > 400:
+            _MAIN_CACHE.clear()
+        _MAIN_CACHE[key] = (time.time(), lists)
+    fut.set_result(lists)
+    return lists
+
+
+_ROWS = None
+_ROWS_LOCK = threading.Lock()
+
+
+def _rows_file():
+    return data_dir() / "rows.json"
+
+
+def _row_names(provider_name) -> dict:
+    """{section index: [list names]} learned from the provider's home page."""
+    global _ROWS
+    with _ROWS_LOCK:
+        if _ROWS is None:
+            try:
+                _ROWS = json.loads(_rows_file().read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                _ROWS = {}
+        return dict(_ROWS.get(provider_name) or {})
+
+
+def _remember_rows(provider_name, section, names):
+    """Store a section's list names; when they change, the registry's catalogs change too."""
+    names = [str(n) for n in names]
+    if _row_names(provider_name).get(str(section), [""]) == names or (len(names) <= 1 and str(section) not in _row_names(provider_name)):
+        return
+    with _ROWS_LOCK:
+        _ROWS.setdefault(provider_name, {})[str(section)] = names
+        try:
+            _rows_file().parent.mkdir(parents=True, exist_ok=True)
+            tmp = _rows_file().with_suffix(".tmp")
+            tmp.write_text(json.dumps(_ROWS), encoding="utf-8")
+            os.replace(tmp, _rows_file())
+        except OSError as e:
+            logger.debug(f"Could not save CloudStream rows: {e}")
+    logger.info(f"CloudStream {provider_name}: section {section} has rows {names}")
+    for cb in list(_ROW_LISTENERS):
+        try:
+            cb()
+        except Exception:
+            pass
 
 
 _LOAD_CACHE = {}

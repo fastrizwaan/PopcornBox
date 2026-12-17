@@ -221,9 +221,16 @@ CloudStream plugins (`src/cloudstream.py`, `src/window_cloudstream.py`,
   (dex2jar), `PluginLoader`, `PluginCompatibility`, `DomainTracker`, the
   Android shims, NiceHttp with DoH and `StreamRelay`. Do not hand-port
   providers to Python again (3.2 and earlier did; removed in 9119acc).
-- Flatpak: the `openjdk21` SDK extension is installed into `/app/jre`; the
-  bridge is built with Gradle (`installDist`, module needs network) and its
-  jars go to `/app/share/popcorn-box/cloudstream-bridge/lib`. Outside Flatpak
+- Flatpak: prebuilt, like Stream Goat's app image. `cloudstream-bridge/
+  build-dist.sh` (run by `build_bundle.sh` when bridge sources are newer than
+  the tarball) fetches Devuz at the pinned commit, builds with Gradle on the
+  host, trims a Java 21 runtime with jlink (Stream Goat's module list; prefers the
+  openjdk21 SDK extension matching the runtime, JAVA_HOME as fallback; Devuz
+  is cloned into cloudstream-bridge/build/devuz) and
+  packs `dist/popcornbox-cloudstream-bridge.tar.gz` (lib/, jre/, notices; ~78
+  MB). The manifest only unpacks it to `/app/share/popcorn-box/
+  cloudstream-bridge` (no SDK extension, no network in flatpak-builder).
+  Running flatpak-builder by hand needs that tarball first. Outside Flatpak
   set `POPCORNBOX_JAVA` and `POPCORNBOX_CS_BRIDGE_LIB`, or build in place:
   `cd cloudstream-bridge && ./gradlew installDist :testplugin:jar` (JDK 21).
 - Protocol: JSON lines on stdin/stdout. The bridge prints
@@ -277,6 +284,25 @@ CloudStream plugins (`src/cloudstream.py`, `src/window_cloudstream.py`,
   Matching by title+year alone is the opt-in `cloudstream_title_match`, since
   a wrong film is worse than no streams. NSFW providers never do ID lookups
   and are hidden with the adult filter.
+- Bridge behaviour from Stream Goat: provider calls use the provider's own
+  `getMainPageTimeoutMs`/`searchTimeoutMs`/`loadTimeoutMs` (else 45 s;
+  `PROVIDER_TIMEOUT` on the Python side) and `loadLinksTimeoutMs` when it is
+  shorter than the caller's budget. Link searches are shared per provider +
+  data, and a complete one with links is reused for 20 min (`"cached": true`;
+  `"fresh": true` or `forget_links` skip it). A stream refresh (api.py
+  `force_refresh`) reaches CloudStream as `execute_custom_scraper(fresh=True)`. `CookieStore` (a network
+  interceptor, not a CookieJar, so a plugin's own Cookie header survives) keeps
+  sites' cookies for later requests and in `<data>/cloudstream/runtime/
+  cookies.json`, and mirrors them into Android's CookieManager.
+- A home section answering with several lists becomes one row per list
+  (ids `<section>.<list>`), as in CloudStream; names are learned on the first
+  fetch (`rows.json`) and the catalog views refresh. Rows share one cached
+  request (`_main_page`, 10 min).
+- Metadata: `route_meta` passes the page's logo and YouTube trailer; anime
+  pages with an AniList or MAL id in their sync data get AniList's English
+  title (`aliases`, also tried for the TMDb match in api.py), banner, cover,
+  score, synopsis, genres and year (cached a week). TMDb matching itself is
+  the custom-plugin route path in api.py.
 - Links of providers with a video interceptor are served through the
   bridge's 127.0.0.1 `StreamRelay`; all links carry
   `has_expiring_credentials`. `.torrent` file links are skipped.
