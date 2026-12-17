@@ -18,7 +18,7 @@ Key Source Files (`src/`):
 - `src/window.py`:
   Core application window (`PopcornBoxWindow`): the GTK template class with its
   `Template.Child` widgets, `@Gtk.Template.Callback` handlers, `__init__`,
-  actions, widget setup, mpv observers and `do_close_request`. Everything else
+  actions, widget setup and `do_close_request`. Everything else
   is inherited from feature mixins (plain Python classes listed before
   `Adw.ApplicationWindow` in the bases), one module each:
     `window_player_ui.py`     fullscreen/OSD, track menus, open dialogs, seek preview, progress
@@ -37,6 +37,9 @@ Key Source Files (`src/`):
     `window_plugins.py`       Nuvio and custom plugin pages
     `window_navigation.py`    back navigation, import/export, backup/restore, local library pages
     `window_search.py`        header and Discover search
+    `window_header.py`        header bar app icon, section buttons, Discover filter row, spinner slots
+    `window_close.py`         close cleanup: stop background work, save progress, shut mpv down
+    `window_observers.py`     mpv event callbacks, property observers and message handlers
   `window_common.py` holds the module-level constants, stream-ranking helpers and
   GL entry points; `window.py` re-exports them so `src.window.<name>` still works.
 - `src/details_page.py` & `src/details_streams.py`:

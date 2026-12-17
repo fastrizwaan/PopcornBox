@@ -37,6 +37,8 @@ src/window_player_ui.py
 src/window_plugins.py
 src/window_cloudstream.py
 src/window_search.py
+src/window_header.py
+src/window_observers.py
 src/window_subtitles.py
 src/window_tracks.py
 src/window_unique.py
