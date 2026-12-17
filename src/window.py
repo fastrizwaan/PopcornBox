@@ -120,6 +120,9 @@ from .window_unique import UniqueViewMixin
 from .window_unique_batches import UniqueBatchesMixin
 from .window_content import ContentGridMixin
 from .window_discover import DiscoverFeedMixin
+from .window_card_layout import CardLayoutMixin
+from .window_discover_batches import DiscoverBatchesMixin
+from .window_discover_rows import DiscoverRowFillMixin
 from .window_discover_catalogs import DiscoverCatalogListMixin
 from .window_continue_watching import ContinueWatchingMixin
 from .window_discover_loading import DiscoverLoadingMixin
@@ -143,7 +146,7 @@ from .window_observers import MpvObserversMixin
 
 
 @Gtk.Template(resource_path='/io/github/fastrizwaan/PopcornBox/window.ui')
-class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoadingMixin, DiscoverFiltersMixin, LibraryFiltersMixin, DiscoverResultsSearchMixin, DiscoverDropdownsMixin, UniqueViewMixin, UniqueBatchesMixin, ContentGridMixin, DiscoverFeedMixin, DiscoverCatalogListMixin, ContinueWatchingMixin, DiscoverLoadingMixin, HomeHeroMixin, CategoryMenusMixin, PlaybackMixin, PlayQueueMixin, PlayerCloseMixin, PlayerLoadingMixin, StreamFailoverMixin, SubtitlesMixin, NextEpisodeMixin, AddonsMixin, PluginsMixin, CloudStreamMixin, NavigationMixin, SearchMixin, HeaderMixin, CloseCleanupMixin, MpvObserversMixin, Adw.ApplicationWindow):
+class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoadingMixin, DiscoverFiltersMixin, LibraryFiltersMixin, DiscoverResultsSearchMixin, DiscoverDropdownsMixin, UniqueViewMixin, UniqueBatchesMixin, ContentGridMixin, DiscoverFeedMixin, CardLayoutMixin, DiscoverBatchesMixin, DiscoverRowFillMixin, DiscoverCatalogListMixin, ContinueWatchingMixin, DiscoverLoadingMixin, HomeHeroMixin, CategoryMenusMixin, PlaybackMixin, PlayQueueMixin, PlayerCloseMixin, PlayerLoadingMixin, StreamFailoverMixin, SubtitlesMixin, NextEpisodeMixin, AddonsMixin, PluginsMixin, CloudStreamMixin, NavigationMixin, SearchMixin, HeaderMixin, CloseCleanupMixin, MpvObserversMixin, Adw.ApplicationWindow):
     __gtype_name__ = "PopcornBoxWindow"
 
     window_handle: Gtk.WindowHandle = Gtk.Template.Child()

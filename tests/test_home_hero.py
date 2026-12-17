@@ -23,7 +23,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk
 
-from src import app_prefs, database, home_hero, window_discover, window_home_hero
+from src import app_prefs, database, home_hero, window_card_layout, window_discover, window_discover_rows, window_home_hero
 
 
 class TestPickHeroItems(unittest.TestCase):
@@ -300,7 +300,7 @@ class TestHeroFitsWindow(unittest.TestCase):
         the window are used: no row stops short with a gap on the right."""
         win = MagicMock()
         win.discover_scrolled.get_width.return_value = 1216  # 1200 usable: 5 cards of 230 + gaps
-        rows = window_discover.DiscoverFeedMixin._stacked_row_count
+        rows = window_card_layout.CardLayoutMixin._stacked_row_count
         self.assertEqual(rows(win, 4, 18, 230), 3)   # 5 per row: 3 full rows, the rest scroll
         self.assertEqual(rows(win, 4, 25, 230), 4)
         self.assertEqual(rows(win, 4, 9, 230), 1)
@@ -324,17 +324,17 @@ class TestHeroFitsWindow(unittest.TestCase):
         win = MagicMock()
         win.discover_box = feed
         win._discover_views = {}
-        win._stacked_row_count = lambda *a: window_discover.DiscoverFeedMixin._stacked_row_count(win, *a)
+        win._stacked_row_count = lambda *a: window_card_layout.CardLayoutMixin._stacked_row_count(win, *a)
         card_w = appearance.item_card_metrics({"type": "movie"})[0]
         order = [f"tt{i}" for i in range(18)]
 
         win.discover_scrolled.get_width.return_value = 2 * appearance.EDGE_INSET + 10 * (card_w + appearance.CARD_GAP)
-        window_discover.DiscoverFeedMixin._reflow_stacked_rows(win)
+        window_card_layout.CardLayoutMixin._reflow_stacked_rows(win)
         self.assertEqual([l.get_visible() for l in row._row_lines], [True, False, False, False])
         self.assertEqual([c.movie_data["id"] for c in window_discover._row_cards(row)], order)
 
         win.discover_scrolled.get_width.return_value = 2 * appearance.EDGE_INSET + 4 * (card_w + appearance.CARD_GAP)
-        window_discover.DiscoverFeedMixin._reflow_stacked_rows(win)
+        window_card_layout.CardLayoutMixin._reflow_stacked_rows(win)
         self.assertEqual([l.get_visible() for l in row._row_lines], [True] * 4)
         self.assertEqual([c.movie_data["id"] for c in window_discover._row_cards(row)], order)
 
@@ -363,10 +363,10 @@ class TestHeroFitsWindow(unittest.TestCase):
         win = MagicMock()
         win.discover_box = feed
         win._discover_views = {"home": {"box": feed}}
-        win._stacked_row_count = lambda *a: window_discover.DiscoverFeedMixin._stacked_row_count(win, *a)
+        win._stacked_row_count = lambda *a: window_card_layout.CardLayoutMixin._stacked_row_count(win, *a)
         card_w = appearance.item_card_metrics({"type": "movie"})[0]
         win.discover_scrolled.get_width.return_value = 2 * appearance.EDGE_INSET + 13 * (card_w + appearance.CARD_GAP)
-        window_discover.DiscoverFeedMixin._reflow_stacked_rows(win)
+        window_card_layout.CardLayoutMixin._reflow_stacked_rows(win)
         self.assertEqual([r._row_active for r in rows], [3] * 40)
 
     def test_stacked_row_fetches_more_pages_to_fill_its_rows(self):
@@ -409,10 +409,10 @@ class TestHeroFitsWindow(unittest.TestCase):
                 self.target(*self.args)
 
         with patch.object(api, "fetch_items", side_effect=_fetch), \
-             patch.object(window_discover.threading, "Thread", _Now), \
-             patch.object(window_discover.GLib, "idle_add", side_effect=lambda fn, *a: fn(*a)), \
+             patch.object(window_discover_rows.threading, "Thread", _Now), \
+             patch.object(window_discover_rows.GLib, "idle_add", side_effect=lambda fn, *a: fn(*a)), \
              patch("src.database.hydrate_items_from_metadata"):
-            window_discover.DiscoverFeedMixin._top_up_stacked_row(
+            window_discover_rows.DiscoverRowFillMixin._top_up_stacked_row(
                 win, row, {"media_type": "movie", "catalog_id": "new", "manifest_url": "builtin://x"},
                 30, card_w, 4)
 
