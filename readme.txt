@@ -128,6 +128,11 @@ Key Source Files (`src/`):
 - `src/movie_widget.py`:
   Item cards: `MovieWidget` (standard posters) and `ContinueWatchingWidget` (progress
   bars, quick play button, remove button). Handles async cover loading and caching.
+  The cards' own parts live in mixins: `movie_widget_card.py` (labels, hover
+  layer, favourite/watched buttons, tooltip) and `continue_watching_card.py`;
+  `movie_card_parts.py` holds the overlay, logo, metric and rating helpers.
+  Image loading, the blank-tile repair and anything tests patch stay in
+  `movie_widget.py`.
 - `src/player.py`:
   MPV player integration (`python-mpv`). Manages playback, subtitle tracks, audio
   tracks, chapter navigation, buffering states, and fullscreen OSD overlays.

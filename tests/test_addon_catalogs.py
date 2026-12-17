@@ -260,7 +260,8 @@ class TestAddonCatalogs(unittest.TestCase):
 
     def test_movie_widget_year_and_rating_card_layout(self):
         """MovieWidget renders year left-aligned and TMDB rating right-aligned in a meta row."""
-        from src.movie_widget import MovieWidget, format_card_rating
+        from src.movie_widget import MovieWidget
+        from src.movie_card_parts import format_card_rating
 
         # Card with both year and rating
         item_both = {"id": "tt11111111", "title": "Both Meta", "year": "2025", "rating": 7.9}

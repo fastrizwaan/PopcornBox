@@ -21,7 +21,8 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, GLib, Graphene, Gtk, Pango
 
 from . import app_prefs
-from .movie_widget import _landscape_image_url, format_card_rating, load_image_into_picture
+from .movie_widget import load_image_into_picture
+from .movie_card_parts import _landscape_image_url, format_card_rating
 from .title_logos import load_title_logo, make_logo_picture
 
 HERO_MAX_ITEMS = 6
