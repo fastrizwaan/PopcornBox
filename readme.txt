@@ -158,8 +158,10 @@ Key Source Files (`src/`):
   `search`, `onSettings`), with per-scraper network host allow-lists.
 - `src/custom_plugins.py` & `src/custom_plugins_runner.py`:
   Drop-in Python plugins (streams and/or catalogs), isolated in a separate process.
-  `README_CONTENT` in `custom_plugins.py` is the plugin-author contract written to
-  the plugins folder as README.txt (only when missing).
+  `README_CONTENT` in `custom_plugins_files.py` is the plugin-author contract
+  written to the plugins folder as README.txt (only when missing). That module
+  also reads, imports and downloads plugin files; `custom_plugins_settings.py`
+  holds the enable switches, capabilities and `BaseCustomScraper`.
 
 --------------------------------------------------------------------------------
 2. UI STRUCTURE & VIEW HIERARCHY
