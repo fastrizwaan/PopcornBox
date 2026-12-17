@@ -3,8 +3,8 @@ plugins {
     application
 }
 
-// Devuz ships its own org.json (Android behaviour); NiceHttp's org.json:json
-// must not reach the class path (same rule as Devuz's root build).
+// core ships its own org.json (Android behaviour); NiceHttp's org.json:json
+// must not reach the class path.
 allprojects {
     configurations.configureEach { exclude(group = "org.json", module = "json") }
 }

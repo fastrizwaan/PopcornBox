@@ -6,7 +6,8 @@ It builds on:
 
 - **Devuz** (GPL-3.0), https://github.com/devadobe11-pixel/Devuz: the `core` and
   `shared` modules (.cs3 conversion, Android and CloudStream app shims, networking,
-  domain tracking, stream relay), compiled from a pinned commit.
+  domain tracking, stream relay), copied into `core/` and `shared/` from commit
+  6db5285 (its license and notices are in `third_party/`).
 - **Stream Goat** (GPL-3.0), https://github.com/sherazi5110/stream-goat:
   `src/main/kotlin/popcornbox/bridge/PluginRuntime.kt` ports its plugin class
   loader (placeholder Android classes, the Compose `$stable` patch) and its
