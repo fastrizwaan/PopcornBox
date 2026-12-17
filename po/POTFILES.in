@@ -41,6 +41,7 @@ src/window_menus.py
 src/window_navigation.py
 src/window_next_episode.py
 src/window_playback.py
+src/window_play_queue.py
 src/window_player_input.py
 src/window_player_ui.py
 src/window_plugins.py
@@ -51,6 +52,7 @@ src/window_observers.py
 src/window_subtitles.py
 src/window_tracks.py
 src/window_unique.py
+src/window_unique_batches.py
 src/window_player_loading.py
 src/window_failover.py
 src/window_discover_catalogs.py

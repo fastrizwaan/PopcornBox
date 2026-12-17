@@ -61,8 +61,9 @@ class TestSearchPeopleToggle(_TempDbCase):
         from src.window_discover_filters import DiscoverFiltersMixin
         from src.window_discover_search import DiscoverResultsSearchMixin
         from src.window_unique import UniqueViewMixin
+        from src.window_unique_batches import UniqueBatchesMixin
 
-        class Host(DiscoverFiltersMixin, DiscoverResultsSearchMixin, UniqueViewMixin):
+        class Host(DiscoverFiltersMixin, DiscoverResultsSearchMixin, UniqueViewMixin, UniqueBatchesMixin):
             pass
 
         host = Host()

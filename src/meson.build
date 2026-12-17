@@ -138,6 +138,8 @@ popcornbox_sources = [
   'window_navigation.py',
   'window_next_episode.py',
   'window_playback.py',
+  'window_play_queue.py',
+  'window_player_close.py',
   'window_player_loading.py',
   'window_failover.py',
   'window_player_input.py',
@@ -152,6 +154,7 @@ popcornbox_sources = [
   'window_subtitles.py',
   'window_tracks.py',
   'window_unique.py',
+  'window_unique_batches.py',
   'nuvio_runner.bundle.js',
 ]
 
