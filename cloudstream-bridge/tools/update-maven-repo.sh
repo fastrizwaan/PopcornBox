@@ -8,14 +8,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-JDK=${JDK:-$(./build-dist.sh --print-jdk)}
+JDK=$(./build-dist.sh --print-jdk)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-# Reuse the Gradle distribution already downloaded by the wrapper, if any.
-if [ -d "${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists" ]; then
-    mkdir -p "$TMP/wrapper"
-    cp -r "${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists" "$TMP/wrapper/"
-fi
 
 JAVA_HOME="$JDK" GRADLE_USER_HOME="$TMP" ./gradlew --no-daemon --console=plain -q \
     --no-configuration-cache -PonlineRepos -I tools/resolve-all.init.gradle.kts \
