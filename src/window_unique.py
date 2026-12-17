@@ -45,6 +45,8 @@ from .window_common import (
 )
 from . import window_discover
 from . import window_discover_filters
+from . import window_discover_dropdowns
+from . import window_discover_search
 
 # Unique sources that exist only while a search query is active.
 _SEARCH_SOURCES = frozenset(("query_cache", "catalog_search", "tmdb_search"))
@@ -422,7 +424,7 @@ class UniqueViewMixin:
         # that also provide streams.
         provider_urls = None
         from . import window_discover_filters
-        if not filter_addon and window_discover_filters.DiscoverFiltersMixin._discover_providers_only(self):
+        if not filter_addon and window_discover_dropdowns.DiscoverDropdownsMixin._discover_providers_only(self):
             provider_urls = window_discover_filters.stream_provider_urls()
 
         active_query = _extract_active_discover_query(self)
@@ -857,7 +859,7 @@ class UniqueViewMixin:
                 self._set_discover_spinner_active(False)
                 self.has_more_unique = False
                 if hasattr(self, "unique_flowbox"):
-                    window_discover_filters.DiscoverFiltersMixin._update_flowbox_empty_state(self, self.unique_flowbox)
+                    window_discover_search.DiscoverResultsSearchMixin._update_flowbox_empty_state(self, self.unique_flowbox)
             else:
                 # Keep the indicator running over the short gap before the
                 # next batch instead of blinking on every page.

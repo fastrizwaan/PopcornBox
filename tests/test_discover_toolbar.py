@@ -1567,7 +1567,8 @@ class TestDiscoverToolbar(unittest.TestCase):
     def test_all_providers_lists_only_stream_providing_catalogs(self):
         """"All Providers" browses only addons and custom plugins that also provide streams."""
         from src import tmdb_helper
-        from src.window_discover_filters import ALL_STREAM_PROVIDERS, DiscoverFiltersMixin, stream_provider_urls
+        from src.window_discover_filters import ALL_STREAM_PROVIDERS, stream_provider_urls
+        from src.window_discover_dropdowns import DiscoverDropdownsMixin
         cinemeta = {"id": "cinemeta", "manifest_url": "https://v3-cinemeta.strem.io/manifest.json",
                     "name": "Cinemeta", "enabled": True, "resources": ["catalog", "meta"], "types": ["movie"],
                     "catalogs": [{"id": "top", "name": "Popular", "type": "movie"}]}
@@ -1598,7 +1599,7 @@ class TestDiscoverToolbar(unittest.TestCase):
             self.assertEqual(self.win._discover_catalog_items[0]["display_name"], "TMDb")
             self.win.catalog_dropdown.set_selected(sources.index(ALL_STREAM_PROVIDERS))
             self.win.category_btn_stack.set_visible_child_name("discover")
-            self.assertTrue(DiscoverFiltersMixin._discover_providers_only(self.win))
+            self.assertTrue(DiscoverDropdownsMixin._discover_providers_only(self.win))
 
             self.win._discover_catalog_list_cache = {}
             rows = PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="all", filter_addon_url=None)
@@ -1607,7 +1608,7 @@ class TestDiscoverToolbar(unittest.TestCase):
 
             # Home never takes the Discover selection.
             self.win.category_btn_stack.set_visible_child_name("home")
-            self.assertFalse(DiscoverFiltersMixin._discover_providers_only(self.win))
+            self.assertFalse(DiscoverDropdownsMixin._discover_providers_only(self.win))
 
     def test_get_discover_catalog_list_evicts_cache_when_addon_offline(self):
         """When an addon goes offline for the session, cached catalog lists containing it are invalidated."""

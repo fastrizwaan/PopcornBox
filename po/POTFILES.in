@@ -35,6 +35,8 @@ src/window_common.py
 src/window_content.py
 src/window_discover.py
 src/window_discover_filters.py
+src/window_library_filters.py
+src/window_discover_search.py
 src/window_menus.py
 src/window_navigation.py
 src/window_next_episode.py
