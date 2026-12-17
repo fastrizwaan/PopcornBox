@@ -1,7 +1,9 @@
 package popcornbox.testplugin
 
 import android.content.Context
+import com.lagradost.cloudstream3.HomePageList
 import com.lagradost.cloudstream3.HomePageResponse
+import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.LoadResponse
 import com.lagradost.cloudstream3.LoadResponse.Companion.addImdbId
 import com.lagradost.cloudstream3.MainAPI
@@ -22,6 +24,7 @@ import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.Qualities
 import com.lagradost.cloudstream3.utils.newExtractorLink
+import kotlinx.coroutines.delay
 
 @CloudstreamPlugin
 class TestPlugin : Plugin() {
@@ -37,7 +40,10 @@ class TestProvider : MainAPI() {
     override var lang = "en"
     override val hasMainPage = true
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
-    override val mainPage = mainPageOf("movies" to "Movies", "series" to "Series")
+    override val mainPage = mainPageOf("movies" to "Movies", "series" to "Series", "home" to "Home")
+
+    /** Its own limit for link searches: a slow mirror ("slow|..." data) is cut off after it. */
+    override val loadLinksTimeoutMs: Long? = 2_000L
 
     private fun movie(slug: String, title: String, year: Int) =
         newMovieSearchResponse(title, "$mainUrl/movie/$slug", TvType.Movie) {
@@ -51,12 +57,24 @@ class TestProvider : MainAPI() {
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
+        // One section that answers with two rows, as many real home pages do.
+        if (request.data == "home") {
+            return newHomePageResponse(listOf(HomePageList("Trending", movies), HomePageList("Classics", series)), hasNext = false)
+        }
         val list = if (request.data == "series") series else movies
         return newHomePageResponse(request.name, if (page == 1) list else emptyList(), hasNext = false)
     }
 
-    override suspend fun search(query: String): List<SearchResponse> =
-        (movies + series).filter { it.name.contains(query, ignoreCase = true) }
+    override suspend fun search(query: String): List<SearchResponse> {
+        // "cookie-test:<url>": two requests to a local test server; the second sets its own Cookie header.
+        if (query.startsWith("cookie-test:")) {
+            val url = query.removePrefix("cookie-test:")
+            app.get(url)
+            val echoed = app.get(url, headers = mapOf("Cookie" to "mine=1")).text
+            return listOf(newMovieSearchResponse(echoed, "$mainUrl/movie/cookies", TvType.Movie))
+        }
+        return (movies + series).filter { it.name.contains(query, ignoreCase = true) }
+    }
 
     override suspend fun load(url: String): LoadResponse {
         if (url.contains("/series/")) {
@@ -85,6 +103,12 @@ class TestProvider : MainAPI() {
         callback: (ExtractorLink) -> Unit,
     ): Boolean {
         val slug = data.substringBefore('|').substringAfterLast('/')
+        if (data.startsWith("slow|")) {
+            callback(newExtractorLink("Fast", "Fast", "https://cdn.example.invalid/fast.mp4", ExtractorLinkType.VIDEO))
+            delay(10_000)
+            callback(newExtractorLink("Slow", "Slow", "https://cdn.example.invalid/slow.mp4", ExtractorLinkType.VIDEO))
+            return true
+        }
         callback(
             newExtractorLink("TestHost", "TestHost 1080p", "https://cdn.example.invalid/$slug/master.m3u8", ExtractorLinkType.M3U8) {
                 quality = Qualities.P1080.value

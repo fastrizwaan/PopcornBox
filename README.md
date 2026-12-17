@@ -63,7 +63,7 @@ Then launch it with:
 flatpak run io.github.fastrizwaan.PopcornBox
 ```
 
-The build script uses the project Flatpak manifest and installs the app for your user. To build directly instead:
+The build script uses the project Flatpak manifest and installs the app for your user. It first builds the CloudStream bridge with its own trimmed Java runtime (`cloudstream-bridge/build-dist.sh`), which needs a JDK 21: `JAVA_HOME`, or `flatpak install flathub org.freedesktop.Sdk.Extension.openjdk21//26.08` (preferred: it matches the app runtime). To build directly instead, run that script once, then:
 
 ```bash
 flatpak-builder --user --install --force-clean --disable-rofiles-fuse \

@@ -176,6 +176,7 @@ class CloudStreamMixin:
         self.cs_auto_update_row.connect("notify::active", self._on_cs_auto_update_toggled)
         self.cs_title_match_row.connect("notify::active", self._on_cs_title_match_toggled)
         cloudstream.add_providers_listener(lambda: GLib.idle_add(self._on_cs_providers_changed))
+        cloudstream.add_rows_listener(lambda: GLib.idle_add(self._on_cs_rows_changed))
         stack.connect("notify::visible-child-name", self._on_cs_stack_page_changed)
         self._cs_populated = False
 
@@ -188,6 +189,21 @@ class CloudStreamMixin:
     def _refresh_cloudstream_page_if_built(self):
         if getattr(self, "cs_page_box", None) is not None and getattr(self, "_cs_populated", False):
             self._populate_cloudstream_page()
+        return False
+
+    def _on_cs_rows_changed(self):
+        """A provider's home section has several rows: list them (once, for a burst)."""
+        if getattr(self, "_cs_rows_refresh_id", 0):
+            return False
+
+        def refresh():
+            self._cs_rows_refresh_id = 0
+            refresh_views = getattr(self, "_refresh_nuvio_catalog_views", None)
+            if callable(refresh_views):
+                refresh_views()
+            return False
+
+        self._cs_rows_refresh_id = GLib.timeout_add_seconds(2, refresh)
         return False
 
     def _on_cs_providers_changed(self):

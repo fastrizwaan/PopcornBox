@@ -4506,6 +4506,10 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
         title_candidates = [release_title]
         if raw_catalog_title and raw_catalog_title not in title_candidates:
             title_candidates.append(raw_catalog_title)
+        # Other names its source knows (an anime's English title from AniList for a romaji page name).
+        for alias in (owner_meta or {}).get("aliases") or []:
+            if isinstance(alias, str) and alias.strip() and alias not in title_candidates:
+                title_candidates.append(alias.strip())
 
         clean_poster = None if database.is_scraper_image_url(poster) else poster
         if page_imdb:
@@ -4580,7 +4584,8 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
                 "genres": owner_genres,
                 "imdbRating": owner_meta.get("imdbRating") or "",
                 "cast": owner_meta.get("cast") or [],
-                "trailer": None,
+                "trailer": owner_meta.get("trailer") or None,
+                **({"logo": owner_meta["logo"]} if owner_meta.get("logo") else {}),
                 "type": media_type,
                 "is_custom_plugin": True,
                 "catalog_title": raw_catalog_title,
@@ -6300,6 +6305,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 year=catalog_year_for_lookup,
                 tmdb_id=catalog_tmdb_for_lookup,
                 timeout=CATALOG_PLUGIN_TIMEOUT,
+                fresh=force_refresh,
             ) or []
             # The card is this plugin's own, but still drop streams that name
             # a different title outright.
@@ -6326,7 +6332,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                         stream for stream in (custom_plugins.execute_custom_scraper(
                             catalog_scraper, imdb_id=moved_route, media_type=media_type, season=season,
                             episode=episode, title=catalog_title_for_lookup, year=catalog_year_for_lookup,
-                            tmdb_id=catalog_tmdb_for_lookup, timeout=CATALOG_PLUGIN_TIMEOUT,
+                            tmdb_id=catalog_tmdb_for_lookup, timeout=CATALOG_PLUGIN_TIMEOUT, fresh=force_refresh,
                         ) or [])
                         if strict_stream_title_mismatch(stream, catalog_title_for_lookup) != MATCH_MISMATCH
                     ]
@@ -7152,7 +7158,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 title=title,
                 year=expected_year,
                 tmdb_id=initial_tmdb_id,
-                timeout=custom_timeout
+                timeout=custom_timeout,
+                fresh=force_refresh,
             )
             print(f"[STREAM DEBUG] custom scraper done scraper={scraper_name!r} raw_cards={len(streams or [])}")
             if (not streams and plugin_imdb_id == imdb_id and search_title
@@ -7171,7 +7178,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     streams = custom_plugins.execute_custom_scraper(
                         scraper_obj, imdb_id=route, media_type=actual_media, season=season,
                         episode=episode, title=title, year=expected_year, tmdb_id=initial_tmdb_id,
-                        timeout=custom_timeout)
+                        timeout=custom_timeout, fresh=force_refresh)
                     streams = [dict(st, own_page=True) for st in streams or [] if isinstance(st, dict)]
                     print(f"[STREAM DEBUG] custom catalog title match scraper={scraper_name!r} "
                           f"route={route[:70]!r} raw_cards={len(streams)}")
