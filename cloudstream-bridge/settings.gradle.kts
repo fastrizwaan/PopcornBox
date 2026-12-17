@@ -8,8 +8,9 @@
 rootProject.name = "popcornbox-cloudstream-bridge"
 
 // The build is offline: every Maven artifact (Gradle plugins, the Kotlin
-// compiler, the libraries) comes from maven-repo/ in this folder. Only
-// tools/update-maven-repo.sh, which refills it, passes -PonlineRepos.
+// compiler, the libraries) comes from maven-repo/, which flatpak-builder fills
+// from maven-sources.json. Only tools/update-maven-sources.sh, which rewrites
+// that list, passes -PonlineRepos (as can local builds outside Flatpak).
 val onlineRepos = providers.gradleProperty("onlineRepos").isPresent
 val offlineRepo = settingsDir.resolve("maven-repo")
 

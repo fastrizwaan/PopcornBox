@@ -376,6 +376,7 @@
                 "./install.sh /app/share/popcorn-box/cloudstream-bridge"
             ],
             "sources": [
+                "../../cloudstream-bridge/maven-sources.json",
                 {
                     "type": "file",
                     "path": "../../cloudstream-bridge/dist/cloudstream-bridge-src.tar"

@@ -1,4 +1,4 @@
-// Used by update-maven-repo.sh: resolves each project's compile and runtime
+// Used by update-maven-sources.sh: resolves each project's compile and runtime
 // class paths (tests included), on top of what the build tasks resolve.
 allprojects {
     tasks.register("resolveAll") {
