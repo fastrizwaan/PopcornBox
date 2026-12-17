@@ -44,3 +44,6 @@ src/window_tracks.py
 src/window_unique.py
 src/window_player_loading.py
 src/window_failover.py
+src/window_discover_catalogs.py
+src/window_continue_watching.py
+src/window_discover_loading.py

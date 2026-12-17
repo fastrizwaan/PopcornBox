@@ -116,6 +116,10 @@ from .window_discover_filters import DiscoverFiltersMixin
 from .window_unique import UniqueViewMixin
 from .window_content import ContentGridMixin
 from .window_discover import DiscoverFeedMixin
+from .window_discover_catalogs import DiscoverCatalogListMixin
+from .window_continue_watching import ContinueWatchingMixin
+from .window_discover_loading import DiscoverLoadingMixin
+from .window_home_hero import HomeHeroMixin
 from .window_menus import CategoryMenusMixin
 from .window_playback import PlaybackMixin
 from .window_player_loading import PlayerLoadingMixin
@@ -133,7 +137,7 @@ from .window_observers import MpvObserversMixin
 
 
 @Gtk.Template(resource_path='/io/github/fastrizwaan/PopcornBox/window.ui')
-class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoadingMixin, DiscoverFiltersMixin, UniqueViewMixin, ContentGridMixin, DiscoverFeedMixin, CategoryMenusMixin, PlaybackMixin, PlayerLoadingMixin, StreamFailoverMixin, SubtitlesMixin, NextEpisodeMixin, AddonsMixin, PluginsMixin, CloudStreamMixin, NavigationMixin, SearchMixin, HeaderMixin, CloseCleanupMixin, MpvObserversMixin, Adw.ApplicationWindow):
+class PopcornBoxWindow(PlayerUiMixin, TracksMixin, PlayerInputMixin, CatalogLoadingMixin, DiscoverFiltersMixin, UniqueViewMixin, ContentGridMixin, DiscoverFeedMixin, DiscoverCatalogListMixin, ContinueWatchingMixin, DiscoverLoadingMixin, HomeHeroMixin, CategoryMenusMixin, PlaybackMixin, PlayerLoadingMixin, StreamFailoverMixin, SubtitlesMixin, NextEpisodeMixin, AddonsMixin, PluginsMixin, CloudStreamMixin, NavigationMixin, SearchMixin, HeaderMixin, CloseCleanupMixin, MpvObserversMixin, Adw.ApplicationWindow):
     __gtype_name__ = "PopcornBoxWindow"
 
     window_handle: Gtk.WindowHandle = Gtk.Template.Child()

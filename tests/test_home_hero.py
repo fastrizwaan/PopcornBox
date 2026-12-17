@@ -23,7 +23,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk
 
-from src import app_prefs, database, home_hero, window_discover
+from src import app_prefs, database, home_hero, window_discover, window_home_hero
 
 
 class TestPickHeroItems(unittest.TestCase):
@@ -111,10 +111,10 @@ class TestHomeFeedPlacement(unittest.TestCase):
     def _host(self):
         host = MagicMock()
         host._discover_quick_filter_text = lambda: ""
-        host.HOME_HERO_IMAGE_WAIT_SECONDS = window_discover.DiscoverFeedMixin.HOME_HERO_IMAGE_WAIT_SECONDS
-        host.HOME_HERO_MIN = window_discover.DiscoverFeedMixin.HOME_HERO_MIN
-        host.HOME_HERO_MAX = window_discover.DiscoverFeedMixin.HOME_HERO_MAX
-        host._attach_home_hero = lambda box, hero: window_discover.DiscoverFeedMixin._attach_home_hero(host, box, hero)
+        host.HOME_HERO_IMAGE_WAIT_SECONDS = window_home_hero.HomeHeroMixin.HOME_HERO_IMAGE_WAIT_SECONDS
+        host.HOME_HERO_MIN = window_home_hero.HomeHeroMixin.HOME_HERO_MIN
+        host.HOME_HERO_MAX = window_home_hero.HomeHeroMixin.HOME_HERO_MAX
+        host._attach_home_hero = lambda box, hero: window_home_hero.HomeHeroMixin._attach_home_hero(host, box, hero)
         return host
 
     def _seed_host(self, rows, cached_pages):
@@ -134,8 +134,8 @@ class TestHomeFeedPlacement(unittest.TestCase):
         with patch("src.database.get_setting", return_value=True), \
              patch("src.movie_widget.image_is_cached", side_effect=lambda url: url == "https://x/5.jpg"), \
              patch.object(home_hero.HomeHero, "paint_first_slide_from_cache", return_value=True), \
-             patch.object(window_discover, "_extract_active_discover_query", return_value=""):
-            window_discover.DiscoverFeedMixin._seed_home_hero_from_cache(host, box)
+             patch.object(window_home_hero, "_extract_active_discover_query", return_value=""):
+            window_home_hero.HomeHeroMixin._seed_home_hero_from_cache(host, box)
         hero = box.get_first_child()
         self.assertIsInstance(hero, home_hero.HomeHero)
         self.assertIs(box._home_hero, hero)
@@ -151,7 +151,7 @@ class TestHomeFeedPlacement(unittest.TestCase):
             box._is_home_feed = True
             host = self._seed_host(rows, pages)
             with patch("src.database.get_setting", return_value=not first_launch):
-                window_discover.DiscoverFeedMixin._seed_home_hero_from_cache(host, box)
+                window_home_hero.HomeHeroMixin._seed_home_hero_from_cache(host, box)
             self.assertIsNone(box.get_first_child())
 
     def test_banner_starts_at_last_height_and_keeps_it_for_the_window_size(self):
@@ -161,29 +161,29 @@ class TestHomeFeedPlacement(unittest.TestCase):
         hero.set_hero_height = heights.append
         host = self._host()
         with patch("src.database.get_setting", side_effect=lambda k, d=None: 480 if k == "home_hero_height" else d), \
-             patch.object(window_discover, "_extract_active_discover_query", return_value=""):
-            window_discover.DiscoverFeedMixin._attach_home_hero(host, box, hero)
+             patch.object(window_home_hero, "_extract_active_discover_query", return_value=""):
+            window_home_hero.HomeHeroMixin._attach_home_hero(host, box, hero)
         self.assertEqual(heights, [480])
 
         scrolled = MagicMock()
         scrolled.get_vadjustment.return_value.get_page_size.return_value = 900
         host.discover_box, host.discover_scrolled = box, scrolled
         host.HOME_HERO_BOTTOM_PAD = 0
-        with patch.object(window_discover, "home_hero_target_height", side_effect=[500, 520, 540]), \
+        with patch.object(window_home_hero, "home_hero_target_height", side_effect=[500, 520, 540]), \
              patch("src.database.get_setting", return_value=0), patch("src.database.set_setting"):
-            window_discover.DiscoverFeedMixin._fit_home_hero(host)   # first fit at 900
-            window_discover.DiscoverFeedMixin._fit_home_hero(host)   # a row landed: kept
+            window_home_hero.HomeHeroMixin._fit_home_hero(host)   # first fit at 900
+            window_home_hero.HomeHeroMixin._fit_home_hero(host)   # a row landed: kept
             scrolled.get_vadjustment.return_value.get_page_size.return_value = 800
-            window_discover.DiscoverFeedMixin._fit_home_hero(host)   # window resized: refit
+            window_home_hero.HomeHeroMixin._fit_home_hero(host)   # window resized: refit
         self.assertEqual(heights, [480, 500, 540])
 
     def test_hero_waits_off_page_for_its_first_image(self):
         box, row = self._feed()
         items = [{"id": "a", "title": "A", "background": "https://x/a.jpg"}]
-        with patch.object(window_discover, "_extract_active_discover_query", return_value=""), \
+        with patch.object(window_home_hero, "_extract_active_discover_query", return_value=""), \
              patch.object(home_hero.HomeHero, "first_image_ready", return_value=False), \
-             patch.object(window_discover.GLib, "timeout_add") as timeout_add:
-            window_discover.DiscoverFeedMixin._maybe_add_home_hero(self._host(), box, items)
+             patch.object(window_home_hero.GLib, "timeout_add") as timeout_add:
+            window_home_hero.HomeHeroMixin._maybe_add_home_hero(self._host(), box, items)
         self.assertIs(box.get_first_child(), row)
         self.assertIsInstance(box._pending_hero, home_hero.HomeHero)
         timeout_add.assert_called_once()
@@ -192,32 +192,32 @@ class TestHomeFeedPlacement(unittest.TestCase):
         self.assertTrue(app_prefs.get("home_show_hero"))
         box, row = self._feed()
         items = [{"id": "a", "title": "A", "background": "https://x/a.jpg"}]
-        with patch.object(window_discover, "_extract_active_discover_query", return_value=""), \
+        with patch.object(window_home_hero, "_extract_active_discover_query", return_value=""), \
              patch.object(home_hero.HomeHero, "first_image_ready", return_value=True):
             host = self._host()
-            window_discover.DiscoverFeedMixin._maybe_add_home_hero(host, box, items)
+            window_home_hero.HomeHeroMixin._maybe_add_home_hero(host, box, items)
             hero = box.get_first_child()
             self.assertIsInstance(hero, home_hero.HomeHero)
             self.assertIs(box._home_hero, hero)
             self.assertIs(window_discover._first_feed_child(box), row)
-            window_discover.DiscoverFeedMixin._maybe_add_home_hero(host, box, items)
+            window_home_hero.HomeHeroMixin._maybe_add_home_hero(host, box, items)
         self.assertIs(box.get_first_child().get_next_sibling(), row)
 
     def test_no_hero_when_off_outside_home_or_without_backdrops(self):
         items = [{"id": "a", "title": "A", "background": "https://x/a.jpg"}]
-        with patch.object(window_discover, "_extract_active_discover_query", return_value=""):
+        with patch.object(window_home_hero, "_extract_active_discover_query", return_value=""):
             box, row = self._feed()
-            window_discover.DiscoverFeedMixin._maybe_add_home_hero(self._host(), box, [{"id": "a", "poster": "p"}])
+            window_home_hero.HomeHeroMixin._maybe_add_home_hero(self._host(), box, [{"id": "a", "poster": "p"}])
             self.assertIs(box.get_first_child(), row)
 
             box, row = self._feed()
             box._is_home_feed = False
-            window_discover.DiscoverFeedMixin._maybe_add_home_hero(self._host(), box, items)
+            window_home_hero.HomeHeroMixin._maybe_add_home_hero(self._host(), box, items)
             self.assertIs(box.get_first_child(), row)
 
             app_prefs.set("home_show_hero", False)
             box, row = self._feed()
-            window_discover.DiscoverFeedMixin._maybe_add_home_hero(self._host(), box, items)
+            window_home_hero.HomeHeroMixin._maybe_add_home_hero(self._host(), box, items)
             self.assertIs(box.get_first_child(), row)
 
 
