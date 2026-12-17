@@ -279,8 +279,12 @@ class CloudStreamMixin:
         row.set_title(f"<b>{GLib.markup_escape_text(info['name'])}</b>")
         bits = [b for b in (info.get("description"), info.get("plugin") and _("plugin {name}").format(name=info["plugin"]),
                             info.get("repo_name"), info.get("language")) if b]
-        row.set_subtitle(GLib.markup_escape_text(" · ".join(bits)))
-        row.set_subtitle_lines(2)
+        subtitle = GLib.markup_escape_text(" · ".join(bits))
+        if info.get("missing"):
+            note = _("Some features may not work here: {names}").format(names=info["missing"])
+            subtitle += ("\n" if subtitle else "") + f"<small>{GLib.markup_escape_text(note)}</small>"
+        row.set_subtitle(subtitle)
+        row.set_subtitle_lines(3 if info.get("missing") else 2)
         row._filter_text = " ".join(str(x) for x in (info["name"], *bits, *info.get("media_types", []))).lower()
         icon = Gtk.Image.new_from_icon_name("application-x-executable-symbolic")
         icon.add_css_class("accent")
