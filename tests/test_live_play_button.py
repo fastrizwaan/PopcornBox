@@ -16,12 +16,12 @@ from pathlib import Path  # noqa: E402
 from gi.repository import Gio  # noqa: E402
 
 _RESOURCE = Path("build-dir/files/share/popcorn-box/popcornbox.gresource")
-if _RESOURCE.exists():  # window_playback's imports load UI templates
+if _RESOURCE.exists():  # window_player_close's imports load UI templates
     Gio.Resource.load(str(_RESOURCE))._register()
 
 from src import app_prefs  # noqa: E402
 from src.movie_widget import MovieWidget  # noqa: E402
-from src.window_playback import PlaybackMixin  # noqa: E402
+from src.window_player_close import PlayerCloseMixin  # noqa: E402
 
 
 class Card:
@@ -74,7 +74,7 @@ class Box:
 
 
 class Window:
-    _leave_player_page = PlaybackMixin._leave_player_page
+    _leave_player_page = PlayerCloseMixin._leave_player_page
 
     def __init__(self, page):
         self.details_box = Box(page)

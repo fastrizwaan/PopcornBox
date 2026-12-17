@@ -29,7 +29,8 @@ Key Source Files (`src/`):
     `window_library_filters.py` library sort/genre dropdowns
     `window_discover_search.py` Discover results search, quick filter, people toggle, empty state
     `window_discover_dropdowns.py` filling the Discover dropdowns from what the catalog supports
-    `window_unique.py`        the deduplicated Unique view
+    `window_unique.py`        the deduplicated Unique view: toggling, scrolling, person cards
+    `window_unique_batches.py` loading the Unique view's batches and delivering their cards
     `window_content.py`       See All grid, Continue Watching activation, flowbox, opening details
     `window_discover.py`      Home/Discover feed rows and batches
     `window_discover_catalogs.py` the Home/Discover catalog list and its order
@@ -37,7 +38,9 @@ Key Source Files (`src/`):
     `window_discover_loading.py` Home/Discover loading screen, feed reveal, empty state
     `window_home_hero.py`     Home hero banner: slides, attaching, height fit
     `window_menus.py`         category menu models
-    `window_playback.py`      starting streams, YouTube safe mode, closing the player
+    `window_playback.py`      starting a stream in mpv, YouTube safe mode
+    `window_play_queue.py`    building a title's stream queue and playing its current stream
+    `window_player_close.py`  closing the player and returning to the page it came from
     `window_player_loading.py` loading overlay, loading watchdogs, wrong-file check
     `window_failover.py`      failover queue, stall detection, next stream, streams exhausted
     `window_subtitles.py`     subtitle discovery and injection during playback

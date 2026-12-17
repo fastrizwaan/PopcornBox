@@ -32,7 +32,7 @@ if _res_file.exists():
         pass
 
 from src import hls_proxy  # noqa: E402
-from src.window_playback import PlaybackMixin  # noqa: E402
+from src.window_player_close import PlayerCloseMixin  # noqa: E402
 from src.window_player_input import PlayerInputMixin  # noqa: E402
 from src.window_tracks import TracksMixin  # noqa: E402
 
@@ -264,10 +264,10 @@ class TestCloseAndFastStartSync(unittest.TestCase):
         win._current_playing_item = None
         win.nav_stack = []
 
-        with patch("src.window_playback.is_same_playlist", return_value=False), \
-             patch("src.window_playback.settings.get_boolean", return_value=True), \
-             patch("src.window_playback.threading.Thread"):
-            PlaybackMixin._close_player(win)
+        with patch("src.window_player_close.is_same_playlist", return_value=False), \
+             patch("src.window_player_close.settings.get_boolean", return_value=True), \
+             patch("src.window_player_close.threading.Thread"):
+            PlayerCloseMixin._close_player(win)
 
         self.assertIn("reset_sub_timing", call_order)
         self.assertIn("write_watch_later", call_order)
