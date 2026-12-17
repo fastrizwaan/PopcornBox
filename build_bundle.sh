@@ -10,6 +10,11 @@ if ! flatpak info "$JDK_EXT" >/dev/null 2>&1; then
     flatpak install --user -y --noninteractive flathub "$JDK_EXT"
 fi
 
+# The CloudStream bridge's source, as one reproducible tar: flatpak-builder
+# caches a file source by its content (a dir source is rebuilt every run), so
+# the bridge is only rebuilt when something in cloudstream-bridge/ changed.
+./cloudstream-bridge/tools/pack-source.sh
+
 echo "Building PopcornBox 3.3 flatpak..."
 flatpak-builder --user --install --force-clean --disable-rofiles-fuse build-dir build-aux/flatpak/io.github.fastrizwaan.PopcornBox.json
 echo "Build complete! You can run it with: 

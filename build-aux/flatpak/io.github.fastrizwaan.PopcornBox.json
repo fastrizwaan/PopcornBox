@@ -371,23 +371,14 @@
             "name": "cloudstream-bridge",
             "buildsystem": "simple",
             "build-commands": [
+                "tar -xf cloudstream-bridge-src.tar",
+                "rm cloudstream-bridge-src.tar",
                 "./install.sh /app/share/popcorn-box/cloudstream-bridge"
             ],
             "sources": [
                 {
-                    "type": "dir",
-                    "path": "../../cloudstream-bridge",
-                    "skip": [
-                        "build",
-                        ".gradle",
-                        ".kotlin",
-                        "dist",
-                        "core/build",
-                        "shared/build",
-                        "testplugin/build",
-                        "testpluginui/build",
-                        "teststubs/build"
-                    ]
+                    "type": "file",
+                    "path": "../../cloudstream-bridge/dist/cloudstream-bridge-src.tar"
                 }
             ]
         },
