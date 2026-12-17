@@ -75,6 +75,7 @@ popcornbox_sources = [
   'person_dialog.py',
   'person_page.py',
   'player.py',
+  'youtube_resolve.py',
   'playlist.py',
   'streams_dialog.py',
   'plugins.py',
