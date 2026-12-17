@@ -2,8 +2,8 @@
 # Builds the prebuilt CloudStream bridge the Flatpak manifest unpacks:
 #   cloudstream-bridge/dist/popcornbox-cloudstream-bridge.tar.gz
 # with lib/ (the bridge and its jars), jre/ (a Java 21 runtime trimmed with jlink)
-# and the notices. The Java build runs here (with network for Gradle, to get
-# the Maven libraries), not inside flatpak-builder.
+# and the notices. The Java build runs here, not inside flatpak-builder, and
+# offline: the Maven artifacts it needs are in maven-repo/.
 #
 # Needs a JDK 21, best the Flatpak openjdk21 SDK extension of the app's runtime
 # (flatpak install flathub org.freedesktop.Sdk.Extension.openjdk21//26.08), whose
@@ -34,9 +34,11 @@ find_jdk() {
 }
 
 JDK=$(find_jdk) || { echo "No JDK 21 found: install org.freedesktop.Sdk.Extension.openjdk21//26.08 or set JAVA_HOME" >&2; exit 1; }
+if [ "${1:-}" = --print-jdk ]; then echo "$JDK"; exit 0; fi
 echo "JDK: $JDK"
 
-JAVA_HOME="$JDK" ./gradlew --no-daemon --console=plain -q \
+# --offline: every Maven artifact comes from maven-repo/ (tools/update-maven-repo.sh).
+JAVA_HOME="$JDK" ./gradlew --no-daemon --console=plain -q --offline \
     -Porg.gradle.java.installations.auto-download=false \
     -Porg.gradle.java.installations.paths="$JDK" \
     installDist
