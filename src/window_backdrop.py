@@ -40,7 +40,8 @@ from gi.repository import Gdk, GLib, Graphene, Gsk, Gtk
 
 from . import app_prefs
 from .home_hero import hero_backdrop_url
-from .movie_widget import _landscape_image_url, load_image_into_picture
+from .movie_widget import load_image_into_picture
+from .movie_card_parts import _landscape_image_url
 
 # Decode size: stretched over the window this is a heavy, smooth blur.
 BLUR_SIZE = (128, 72)

@@ -3400,7 +3400,7 @@ def fetch_items(media_type="movie", query="", genre="", catalog_id="top", catalo
                 break
 
         if isinstance(data.get("metas"), list):
-            from .movie_widget import extract_image_url
+            from .movie_card_parts import extract_image_url
             movies = []
             raw_metas = data["metas"]
             if server_supports_skip and page_limit and page_limit > 0:
