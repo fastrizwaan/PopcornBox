@@ -417,7 +417,7 @@ def resolve_all_provider_ids(item_id, media_type="movie", title=None):
             root_tt_id = str(tt_id).split(":")[0] if tt_id else None
             if root_tt_id:
                 try:
-                    found_id, found_kind = resolve_tmdb_ref(root_tt_id, media_type, title)
+                    found_id, found_kind = _th.resolve_tmdb_ref(root_tt_id, media_type, title)
                     if found_id:
                         # Addons look tmdb:<n> up as the requested kind; the
                         # other kind's number would be another title.
@@ -708,7 +708,7 @@ def resolve_tmdb_id_for_kind(item_id, media_type="movie", title=None, year=None)
     """The TMDB id for a lookup that will be made as ``media_type`` (stream
     providers take a bare TMDB number plus movie / tv), or None when TMDB
     files the title under the other kind: tv/<a movie's id> is another title."""
-    tmdb_id, kind = resolve_tmdb_ref(item_id, media_type, title, year=year)
+    tmdb_id, kind = _th.resolve_tmdb_ref(item_id, media_type, title, year=year)
     if tmdb_id and kind != tmdb_kind(media_type):
         print(f"[TMDB] {item_id!r} is TMDB {kind}/{tmdb_id}, not a {tmdb_kind(media_type)}: "
               "no TMDB id for this lookup")
@@ -723,7 +723,7 @@ def resolve_to_tmdb_id(item_id, media_type="movie", title=None, year=None):
     other kind than ``media_type`` says (an IMDb id TMDB files as a movie);
     use resolve_tmdb_ref() when building /movie or /tv URLs.
     """
-    return resolve_tmdb_ref(item_id, media_type, title, year=year)[0]
+    return _th.resolve_tmdb_ref(item_id, media_type, title, year=year)[0]
 
 
 # Names that tests patch on tmdb_helper (or that tmdb_helper rebinds) are looked up
