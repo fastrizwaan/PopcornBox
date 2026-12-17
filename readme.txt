@@ -29,6 +29,10 @@ Key Source Files (`src/`):
     `window_unique.py`        the deduplicated Unique view
     `window_content.py`       See All grid, Continue Watching activation, flowbox, opening details
     `window_discover.py`      Home/Discover feed rows and batches
+    `window_discover_catalogs.py` the Home/Discover catalog list and its order
+    `window_continue_watching.py` Continue Watching row, its grid and background refresh
+    `window_discover_loading.py` Home/Discover loading screen, feed reveal, empty state
+    `window_home_hero.py`     Home hero banner: slides, attaching, height fit
     `window_menus.py`         category menu models
     `window_playback.py`      starting streams, YouTube safe mode, closing the player
     `window_player_loading.py` loading overlay, loading watchdogs, wrong-file check
