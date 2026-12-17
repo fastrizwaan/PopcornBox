@@ -7,6 +7,10 @@
         "org.freedesktop.Sdk.Extension.openjdk21"
     ],
     "command": "popcornbox",
+    "build-options": {
+        "no-debuginfo": true,
+        "strip": true
+    },
     "finish-args": [
         "--share=ipc",
         "--share=network",
