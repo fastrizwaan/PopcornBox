@@ -32,7 +32,10 @@ Key Source Files (`src/`):
     `window_unique.py`        the deduplicated Unique view: toggling, scrolling, person cards
     `window_unique_batches.py` loading the Unique view's batches and delivering their cards
     `window_content.py`       See All grid, Continue Watching activation, flowbox, opening details
-    `window_discover.py`      Home/Discover feed rows and batches
+    `window_discover.py`      Home/Discover feed: refreshing, cached views, scrolling for more
+    `window_discover_batches.py` loading the feed's rows in batches on a worker thread
+    `window_discover_rows.py` filling a row: cards, TMDB pages, topping up stacked rows
+    `window_card_layout.py`   card sizes, stacked rows and reflow on resize, restyling cards
     `window_discover_catalogs.py` the Home/Discover catalog list and its order
     `window_continue_watching.py` Continue Watching row, its grid and background refresh
     `window_discover_loading.py` Home/Discover loading screen, feed reveal, empty state

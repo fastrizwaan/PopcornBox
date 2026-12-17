@@ -104,6 +104,7 @@ class TestPreferencesPage(unittest.TestCase):
         from src import app_prefs, database
         from src.movie_widget import MovieWidget
         from src.window_discover import DiscoverFeedMixin
+        from src.window_card_layout import CardLayoutMixin
 
         with tempfile.TemporaryDirectory() as tmpdir:
             temp_db = Path(tmpdir) / "data.json"
@@ -112,7 +113,7 @@ class TestPreferencesPage(unittest.TestCase):
                 database._ensure_db()
                 self.addCleanup(database.reset_json_cache)
 
-                class HostWin(DiscoverFeedMixin):
+                class HostWin(DiscoverFeedMixin, CardLayoutMixin):
                     pass
 
                 win = HostWin()

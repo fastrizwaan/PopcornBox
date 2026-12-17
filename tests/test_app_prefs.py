@@ -832,7 +832,7 @@ class TestAppearancePreferences(_TempDbCase):
         from gi.repository import Gtk
         from src import appearance
         from src.movie_widget import ContinueWatchingWidget, MovieWidget
-        from src.window_discover import DiscoverFeedMixin
+        from src.window_card_layout import CardLayoutMixin
 
         self.addCleanup(appearance.set_viewport_width, 0)
         app_prefs.set("poster_card_auto", True)
@@ -855,7 +855,7 @@ class TestAppearancePreferences(_TempDbCase):
         row_box = Gtk.Box()
         row_box.append(cw_card)
 
-        host = DiscoverFeedMixin.__new__(DiscoverFeedMixin)
+        host = CardLayoutMixin.__new__(CardLayoutMixin)
         host.discover_box = row_box
         host.content_flowbox = flowbox
 
@@ -912,7 +912,7 @@ class TestAppearancePreferences(_TempDbCase):
         gi.require_version("Gtk", "4.0")
         from gi.repository import Gtk
         from src.movie_widget import ContinueWatchingWidget, MovieWidget
-        from src.window_discover import DiscoverFeedMixin
+        from src.window_card_layout import CardLayoutMixin
 
         app_prefs.set("poster_card_auto", False)
         app_prefs.set("poster_card_width", 130)
@@ -948,7 +948,7 @@ class TestAppearancePreferences(_TempDbCase):
         cw_box = Gtk.Box()
         cw_box.append(cw_card)
 
-        host = DiscoverFeedMixin.__new__(DiscoverFeedMixin)
+        host = CardLayoutMixin.__new__(CardLayoutMixin)
         host.discover_box = cw_box
         host._discover_views = {"tv|all|...": {"box": cached_box}}
         host.content_flowbox = flowbox

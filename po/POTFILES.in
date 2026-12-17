@@ -34,6 +34,8 @@ src/window_catalogs.py
 src/window_common.py
 src/window_content.py
 src/window_discover.py
+src/window_discover_batches.py
+src/window_discover_rows.py
 src/window_discover_filters.py
 src/window_library_filters.py
 src/window_discover_search.py
