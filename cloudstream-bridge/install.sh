@@ -3,8 +3,9 @@
 #   ./install.sh /app/share/popcorn-box/cloudstream-bridge
 # puts lib/ (the bridge and its jars), jre/ (made with jlink) and the notices
 # there. The Flatpak manifest runs it inside flatpak-builder, where the JDK
-# comes from the org.freedesktop.Sdk.Extension.openjdk21 SDK extension. The
-# build is offline: Gradle is gradle-dist/, every Maven artifact is in maven-repo/.
+# and Gradle come from the org.freedesktop.Sdk.Extension.openjdk21 SDK
+# extension. The build is offline: flatpak-builder has put every Maven artifact
+# in maven-repo/ (maven-sources.json in the manifest).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -12,7 +13,7 @@ cd "$(dirname "$0")"
 MODULES=java.base,java.desktop,java.logging,java.management,java.naming,java.net.http,java.prefs,java.scripting,java.sql,java.xml,jdk.charsets,jdk.crypto.ec,jdk.localedata,jdk.unsupported,jdk.zipfs,jdk.httpserver
 
 # The SDK extension: mounted at /usr/lib/sdk/openjdk21 inside flatpak-builder;
-# outside it (tools/update-maven-repo.sh, local work) the installed extension.
+# outside it (tools/update-maven-sources.sh, local work) the installed extension.
 find_jdk() {
     local d
     for d in /usr/lib/sdk/openjdk21/jvm/openjdk-21 \
@@ -32,7 +33,7 @@ DEST=${1:?usage: install.sh DEST}
 
 export JAVA_HOME="$JDK"
 export GRADLE_USER_HOME=${GRADLE_USER_HOME:-$PWD/.gradle/home}
-./gradlew --no-daemon --console=plain -q --offline \
+"$JDK/../../gradle/bin/gradle" --no-daemon --console=plain -q --offline \
     -Pkotlin.compiler.execution.strategy=in-process \
     -Porg.gradle.java.installations.auto-download=false \
     -Porg.gradle.java.installations.paths="$JDK" \

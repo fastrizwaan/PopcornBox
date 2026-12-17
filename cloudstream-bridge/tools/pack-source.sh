@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 OUT=dist/cloudstream-bridge-src.tar
 mkdir -p dist
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu \
-    --anchored --exclude=./dist --exclude=./build --exclude=./.gradle --exclude=./.kotlin \
+    --anchored --exclude=./dist --exclude=./maven-repo --exclude=./build --exclude=./.gradle --exclude=./.kotlin \
     --exclude='./*/build' \
     -cf "$OUT.tmp" .
 # Keep the old file when nothing changed.

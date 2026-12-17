@@ -1,6 +1,0 @@
-#!/bin/sh
-# Runs the Gradle kept in gradle-dist/ (9.4.1, unmodified from
-# https://services.gradle.org/distributions/gradle-9.4.1-bin.zip), so the
-# build downloads nothing. To change versions, replace gradle-dist/ with
-# another unpacked Gradle distribution.
-exec "$(dirname "$0")/gradle-dist/bin/gradle" "$@"

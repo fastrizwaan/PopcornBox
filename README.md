@@ -63,7 +63,7 @@ Then launch it with:
 flatpak run io.github.fastrizwaan.PopcornBox
 ```
 
-The build script uses the project Flatpak manifest and installs the app for your user; it first installs the `org.freedesktop.Sdk.Extension.openjdk21//26.08` SDK extension if it is missing. flatpak-builder builds the CloudStream bridge and its trimmed Java runtime (`cloudstream-bridge/install.sh`) offline, from the Gradle and Maven artifacts kept in `cloudstream-bridge/`. To build directly instead, pack the bridge source first:
+The build script uses the project Flatpak manifest and installs the app for your user; it first installs the `org.freedesktop.Sdk.Extension.openjdk21//26.08` SDK extension if it is missing. flatpak-builder builds the CloudStream bridge and its trimmed Java runtime (`cloudstream-bridge/install.sh`) offline, with the extension's Gradle and the Maven artifacts listed (URL and sha256) in `cloudstream-bridge/maven-sources.json`, which flatpak-builder downloads once. To build directly instead, pack the bridge source first:
 
 ```bash
 ./cloudstream-bridge/tools/pack-source.sh
