@@ -60,7 +60,7 @@ def judge(target_title, expected_minutes, duration_seconds, container_title=None
     right or there is not enough to tell."""
     named = _named_title(container_title)
     if named and target_title:
-        from .stream_matching import check_movie_title_mismatch
+        from .stream_release_names import check_movie_title_mismatch
         try:
             mismatch = check_movie_title_mismatch(target_title, named)
         except Exception:
