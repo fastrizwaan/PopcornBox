@@ -156,6 +156,10 @@ Key Source Files (`src/`):
   Nuvio plugin repositories and scrapers. Scraper JS runs out-of-process in
   Deno through the runner bundle (`getStreams`, `getCatalog`/`getHome`,
   `search`, `onSettings`), with per-scraper network host allow-lists.
+  Helpers split out of `plugins.py` (re-exported by it): `plugins_runner.py`
+  (runner path, subprocess env, loopback deny list), `plugins_state.py`
+  (health/cooldown, settings, toggles), `plugins_types.py` (media types,
+  catalog items) and `plugins_inspect.py` (static JS capability checks).
 - `src/custom_plugins.py` & `src/custom_plugins_runner.py`:
   Drop-in Python plugins (streams and/or catalogs), isolated in a separate process.
   `README_CONTENT` in `custom_plugins_files.py` is the plugin-author contract
