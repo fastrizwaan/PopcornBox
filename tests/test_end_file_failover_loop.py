@@ -36,7 +36,7 @@ if res_file.exists():
     except Exception:
         pass
 
-from src import window as window_mod  # noqa: E402
+from src import window_observers as observers_mod  # noqa: E402
 from src.window import PopcornBoxWindow as W  # noqa: E402
 
 
@@ -75,7 +75,7 @@ class Host:
 class TestEndFileFailoverLoop(unittest.TestCase):
     def setUp(self):
         self.idle_calls = []
-        p = patch.object(window_mod, "idle_add_once",
+        p = patch.object(observers_mod, "idle_add_once",
                          side_effect=lambda fn, *a: self.idle_calls.append(fn))
         p.start()
         self.addCleanup(p.stop)
