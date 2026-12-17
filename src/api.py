@@ -6487,7 +6487,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         return stream_obj
 
     if str(imdb_id).startswith("yt_id:"):
-        from .player import extract_youtube_id
+        from .youtube_resolve import extract_youtube_id
         yt_vid = extract_youtube_id(imdb_id)
         if not yt_vid:
             parts = str(imdb_id).split(":")
