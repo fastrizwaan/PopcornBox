@@ -80,6 +80,8 @@ popcornbox_sources = [
   'streams_dialog.py',
   'plugins.py',
   'custom_plugins.py',
+  'custom_plugins_files.py',
+  'custom_plugins_settings.py',
   'custom_plugins_runner.py',
   'custom_plugin_repos.py',
   'preferences.py',
