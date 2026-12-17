@@ -6,7 +6,6 @@ and permission-limited JavaScript execution using Deno.
 
 import os
 import re
-import sys
 import json
 import hashlib
 import time
@@ -22,11 +21,64 @@ import logging
 
 from . import database
 from . import tmdb_helper
+# Used here, or reached as plugins.<name> by other modules and tests.
+from .plugins_runner import (  # noqa: F401
+    get_runner_bundle_path,
+    _get_scraper_subprocess_env,
+    _scraper_loopback_deny_list,
+    normalize_manifest_url,
+    _extract_scraper_selected_title,
+)
+from .plugins_state import (  # noqa: F401
+    is_scraper_in_cooldown,
+    clear_scraper_cooldown,
+    _record_scraper_success,
+    _record_scraper_failure,
+    sort_scrapers_by_health,
+    is_plugins_enabled,
+    set_plugins_enabled,
+    is_group_by_repository,
+    set_group_by_repository,
+    get_scraper_settings,
+    save_scraper_settings,
+    get_installed_repositories,
+    get_all_scrapers,
+    toggle_scraper,
+    SCRAPER_ERROR_NO_RUNTIME,
+    SCRAPER_ERROR_NO_CODE,
+    SCRAPER_ERROR_TIMEOUT,
+    SCRAPER_ERROR_CRASH,
+    SCRAPER_ERROR_INVALID_JSON,
+    SCRAPER_ERROR_EMPTY,
+)
+from .plugins_types import (  # noqa: F401
+    scraper_supported_on_this_platform,
+    normalize_media_type,
+    plugin_content_id,
+    js_plugin_media_type,
+    scraper_supports_type,
+    scraper_is_anime_only,
+    _pick_test_target,
+    catalog_url,
+    scraper_id_from_catalog_url,
+    _catalog_type_matches,
+    _scraper_app_media_type,
+    _resolve_scraper_catalog_entries,
+    _normalize_plugin_catalog_item,
+)
+from .plugins_inspect import (  # noqa: F401
+    _normalize_manifest_resources,
+    _RE_JS_INSPECT_INDICATOR,
+    _static_inspect_js,
+    scraper_has_catalog,
+    scraper_has_search,
+    scraper_has_settings,
+    is_torrent_capable_scraper,
+)
 
 logger = logging.getLogger("PopcornBox.Plugins")
 
 DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-RUNNER_BUNDLE_FILENAME = "nuvio_runner.bundle.js"
 
 try:
     _SSL_CONTEXT = ssl.create_default_context()
@@ -36,30 +88,6 @@ except Exception:
 _js_runtime_cmd = None
 _runtime_checked = False
 _runtime_lock = threading.Lock()
-
-
-def get_runner_bundle_path():
-    """Return the absolute path to the bundled nuvio runner JS file."""
-    # Look in the same directory as this module
-    module_dir = os.path.dirname(os.path.abspath(__file__))
-    candidate = os.path.join(module_dir, RUNNER_BUNDLE_FILENAME)
-    if os.path.exists(candidate):
-        return candidate
-
-    # Look in system data dir (for installed Flatpak / system installs)
-    alt_paths = [
-        os.path.join("/app/share/popcorn-box/popcornbox", RUNNER_BUNDLE_FILENAME),
-        os.path.join("/usr/share/popcorn-box/popcornbox", RUNNER_BUNDLE_FILENAME),
-        os.path.join("/usr/local/share/popcorn-box/popcornbox", RUNNER_BUNDLE_FILENAME),
-        os.path.join("/app/share/popcorn-box/cine", RUNNER_BUNDLE_FILENAME),
-        os.path.join("/usr/share/popcorn-box/cine", RUNNER_BUNDLE_FILENAME),
-        os.path.join("/usr/local/share/popcorn-box/cine", RUNNER_BUNDLE_FILENAME),
-    ]
-    for p in alt_paths:
-        if os.path.exists(p):
-            return p
-
-    return candidate
 
 
 def find_js_runtime():
@@ -156,19 +184,6 @@ def resolve_scraper_allowed_hosts(scraper):
     return sorted(hosts)
 
 
-def _get_scraper_subprocess_env():
-    """Return environment dictionary with DoH proxy variables applied when enabled."""
-    env = dict(os.environ)
-    try:
-        from . import doh
-        doh_env = doh.get_doh_env()
-        if doh_env:
-            env.update(doh_env)
-    except Exception as e:
-        logger.debug(f"Could not configure DoH proxy for scraper runtime: {e}")
-    return env
-
-
 def build_scraper_command(scraper):
     """
     Builds the JS runtime command for executing a scraper, applying host-scoped
@@ -215,198 +230,13 @@ def build_scraper_command(scraper):
     return cmd
 
 
-_LOOPBACK_DENY_HOSTS = ("127.0.0.1", "localhost", "[::1]", "0.0.0.0")
-
-
-def _scraper_loopback_deny_list(proxy_netloc=""):
-    """Loopback targets a third-party scraper must not reach.
-
-    Scrapers only need the public internet. Without a deny list they could
-    reach PopcornBox's own stream servers and other services on loopback.
-    Deno applies --deny-net to the HTTP proxy hop as well, so while the local
-    DoH proxy is in use its host (127.0.0.1) is denied only on the ports of
-    the app's own loopback servers.
-    """
-    if not proxy_netloc:
-        return list(_LOOPBACK_DENY_HOSTS)
-    proxy_host = urllib.parse.urlsplit(f"//{proxy_netloc}").hostname or ""
-    deny = [h for h in _LOOPBACK_DENY_HOSTS if h.strip("[]") != proxy_host]
-    try:
-        from .local_server import active_ports
-        ports = active_ports()
-    except Exception:
-        ports = []
-    deny.extend(f"{proxy_host}:{int(port)}" for port in ports if proxy_host)
-    return deny
-
-
 # --- URL Normalization ---
-
-def normalize_manifest_url(raw_url):
-    """
-    Normalizes a user-entered URL into a direct plugin manifest.json URL.
-    Handles raw github URLs, github repo URLs, etc.
-    """
-    if not raw_url:
-        raise ValueError("URL cannot be empty")
-    url = raw_url.strip()
-
-    # github.com/user/repo -> raw.githubusercontent.com/user/repo/refs/heads/main/manifest.json
-    gh_match = re.match(r"^https?://github\.com/([^/]+)/([^/]+)/?$", url)
-    if gh_match:
-        user, repo = gh_match.group(1), gh_match.group(2)
-        return f"https://raw.githubusercontent.com/{user}/{repo}/refs/heads/main/manifest.json"
-
-    # github.com/user/repo/blob/.../manifest.json -> raw.githubusercontent.com/user/repo/.../manifest.json
-    if "github.com" in url and "/blob/" in url:
-        url = url.replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/")
-
-    if not (url.startswith("http://") or url.startswith("https://")):
-        url = "https://" + url
-
-    # If URL does not end in .json and has no filename, append manifest.json
-    parsed = urllib.parse.urlparse(url)
-    if not parsed.path.endswith(".json"):
-        path = parsed.path.rstrip("/") + "/manifest.json"
-        url = urllib.parse.urlunparse(parsed._replace(path=path))
-
-    return url
 
 
 # --- Settings / Preferences & Health State ---
 
-_SCRAPER_HEALTH = {}
-_SCRAPER_PERF = {}
-_SCRAPER_HEALTH_LOCK = threading.Lock()
-_SCRAPER_FAILURE_THRESHOLD = 2
-_SCRAPER_COOLDOWN_SECONDS = 120.0
-
-
-def is_scraper_in_cooldown(scraper_id):
-    """Return True if the scraper recently failed repeatedly and is cooling down."""
-    if not scraper_id:
-        return False
-    with _SCRAPER_HEALTH_LOCK:
-        entry = _SCRAPER_HEALTH.get(str(scraper_id))
-        if not entry:
-            return False
-        if time.monotonic() < entry.get("cooldown_until", 0.0):
-            return True
-        if entry.get("cooldown_until", 0.0) > 0.0:
-            entry["cooldown_until"] = 0.0
-            entry["failures"] = 0
-        return False
-
-
-def clear_scraper_cooldown(scraper_id=None):
-    """Clear cooldown state for a specific scraper or all scrapers."""
-    with _SCRAPER_HEALTH_LOCK:
-        if scraper_id is None:
-            _SCRAPER_HEALTH.clear()
-            _SCRAPER_PERF.clear()
-        else:
-            _SCRAPER_HEALTH.pop(str(scraper_id), None)
-            _SCRAPER_PERF.pop(str(scraper_id), None)
-
-
-def _record_scraper_success(scraper_id, elapsed=None, stream_count=0):
-    if not scraper_id:
-        return
-    key = str(scraper_id)
-    with _SCRAPER_HEALTH_LOCK:
-        _SCRAPER_HEALTH.pop(key, None)
-        perf = _SCRAPER_PERF.get(key) or {}
-        if elapsed is not None:
-            prev_avg = perf.get("avg_elapsed")
-            perf["avg_elapsed"] = elapsed if prev_avg is None else (prev_avg * 0.6 + elapsed * 0.4)
-        perf["last_streams"] = int(stream_count or 0)
-        _SCRAPER_PERF[key] = perf
-
-
-def _record_scraper_failure(scraper_id, reason):
-    if not scraper_id or reason == SCRAPER_ERROR_EMPTY:
-        return
-    key = str(scraper_id)
-    with _SCRAPER_HEALTH_LOCK:
-        entry = _SCRAPER_HEALTH.setdefault(key, {"failures": 0, "cooldown_until": 0.0, "last_error": None})
-        entry["failures"] = entry.get("failures", 0) + 1
-        entry["last_error"] = reason
-        if entry["failures"] >= _SCRAPER_FAILURE_THRESHOLD:
-            entry["cooldown_until"] = time.monotonic() + _SCRAPER_COOLDOWN_SECONDS
-            logger.info(
-                "Scraper %r placed in %.0fs cooldown after %d failures (%s)",
-                key, _SCRAPER_COOLDOWN_SECONDS, entry["failures"], reason,
-            )
-
-
-def sort_scrapers_by_health(scrapers):
-    """Order scrapers so previously fast, stream-producing scrapers run before slow/failing ones."""
-    items = list(scrapers or [])
-    if len(items) <= 1:
-        return items
-    with _SCRAPER_HEALTH_LOCK:
-        health_snap = {k: dict(v) for k, v in _SCRAPER_HEALTH.items()}
-        perf_snap = {k: dict(v) for k, v in _SCRAPER_PERF.items()}
-
-    def _priority(idx_and_scraper):
-        idx, scraper = idx_and_scraper
-        s_id = str((scraper or {}).get("id") or "")
-        health = health_snap.get(s_id)
-        if health and health.get("failures", 0) > 0:
-            return (3, float(health.get("failures", 0)), idx)
-        perf = perf_snap.get(s_id)
-        if not perf:
-            return (1, 0.0, idx)
-        if perf.get("last_streams", 0) > 0:
-            return (0, float(perf.get("avg_elapsed") or 0.0), idx)
-        return (2, float(perf.get("avg_elapsed") or 0.0), idx)
-
-    return [s for _, s in sorted(enumerate(items), key=_priority)]
-
-
-def is_plugins_enabled():
-    return bool(database.get_setting("plugins_enabled", True))
-
-
-def set_plugins_enabled(enabled):
-    database.set_setting("plugins_enabled", bool(enabled))
-    clear_scraper_cooldown()
-    # Cached stream rows embed the provider labels from the previous mode.
-    # Drop them so disabling plugins cannot keep their cards alive and
-    # re-enabling gets a clean, grouped fetch.
-    database.clear_all_cached_streams_async()
-
-
-def is_group_by_repository():
-    return bool(database.get_setting("plugins_group_by_repository", False))
-
-
-def set_group_by_repository(enabled):
-    database.set_setting("plugins_group_by_repository", bool(enabled))
-    database.clear_all_cached_streams_async()
-
-
-def get_scraper_settings(scraper_id):
-    settings_map = database.get_setting("plugins_scraper_settings", {}) or {}
-    return settings_map.get(scraper_id, {})
-
-
-def save_scraper_settings(scraper_id, settings):
-    settings_map = dict(database.get_setting("plugins_scraper_settings", {}) or {})
-    settings_map[scraper_id] = settings
-    database.set_setting("plugins_scraper_settings", settings_map)
-
 
 # --- Repository and Scraper Queries ---
-
-def get_installed_repositories():
-    """Return all installed plugin repositories."""
-    return database.get_plugin_repositories()
-
-
-def get_all_scrapers():
-    """Return all installed plugin scrapers."""
-    return database.get_plugin_scrapers()
 
 
 def get_scrapers_for_repository(manifest_url):
@@ -431,112 +261,11 @@ def get_scraper_provider_name(scraper):
     return name
 
 
-
 def get_scraper(scraper_id):
     for s in get_all_scrapers():
         if s.get("id") == scraper_id:
             return s
     return None
-
-
-def get_platform_tags():
-    """Platform tags a Nuvio manifest uses to gate scraper availability."""
-    tags = {"desktop", "jvm"}
-    if sys.platform.startswith("linux"):
-        tags.add("linux")
-    elif sys.platform == "darwin":
-        tags.add("macos")
-    elif sys.platform.startswith("win"):
-        tags.add("windows")
-    return tags
-
-
-def scraper_supported_on_this_platform(info):
-    """Match Nuvio's supportedPlatforms/disabledPlatforms manifest filters."""
-    if not isinstance(info, dict):
-        return False
-    supported = {str(t).strip().lower() for t in (info.get("supportedPlatforms") or []) if t}
-    disabled = {str(t).strip().lower() for t in (info.get("disabledPlatforms") or []) if t}
-    tags = get_platform_tags()
-    if supported and tags.isdisjoint(supported):
-        return False
-    if not tags.isdisjoint(disabled):
-        return False
-    return True
-
-
-def normalize_media_type(media_type):
-    if not media_type:
-        return "movie"
-    m = str(media_type).lower().strip()
-    if m in ("series", "show", "tvshow", "tv_show", "anime", "tv"):
-        return "tv"
-    return "movie"
-
-
-def plugin_content_id(video_id, season=None, episode=None):
-    """Extract normalized plugin content ID matching NuvioDesktop PluginContentIds."""
-    trimmed = "" if video_id is None else str(video_id).strip()
-    if not trimmed:
-        return trimmed
-    without_prefix = trimmed
-    lower_trimmed = trimmed.lower()
-    if lower_trimmed.startswith("tmdb:"):
-        without_prefix = trimmed[5:]
-    elif lower_trimmed.startswith("tmdb/"):
-        without_prefix = trimmed[5:]
-    if season is not None and episode is not None:
-        episode_suffix = f":{season}:{episode}"
-        if without_prefix.endswith(episode_suffix):
-            without_prefix = without_prefix[: -len(episode_suffix)]
-    base_id = without_prefix.split("/", 1)[0].strip()
-    return base_id or trimmed
-
-
-def js_plugin_media_type(media_type, supported_types, season=None, episode=None):
-    """Map normalized media type to JS runtime mediaType matching NuvioDesktop."""
-    norm = "" if media_type is None else str(media_type).strip().lower()
-    supported = {str(t).strip().lower() for t in (supported_types or []) if t}
-    if norm == "tv" and season is not None and episode is not None and "series" in supported:
-        return "series"
-    return media_type
-
-
-def scraper_supports_type(scraper, media_type):
-    supported = [normalize_media_type(t) for t in scraper.get("supported_types", ["movie", "tv"])]
-    return normalize_media_type(media_type) in supported
-
-
-def scraper_is_anime_only(scraper):
-    """Identify anime-focused scrapers that should not serve general TV series."""
-    if not isinstance(scraper, dict):
-        return False
-    raw_types = scraper.get("supported_types") or ["movie", "tv"]
-    if isinstance(raw_types, str):
-        raw_types = [raw_types]
-    types = {str(value).strip().casefold() for value in raw_types if value}
-    if "all" in types:
-        return False
-    anime_types = {"anime", "ova"}
-    general_series_types = {"series", "tv", "show", "tvshow", "tv_show"}
-    if types & anime_types and not types & general_series_types:
-        return True
-
-    identity = " ".join(
-        str(scraper.get(key) or "")
-        for key in ("name", "raw_id", "id", "description")
-    ).casefold()
-    anime_identity_markers = (
-        "anime", "anilist", "myanimelist", "sitebu", "animepahe", "animekai",
-    )
-    general_scope_markers = (
-        "all media", "all genres", "general tv", "general series", "movies and tv",
-        "movies, series", "all movies and series",
-    )
-    return (
-        any(marker in identity for marker in anime_identity_markers)
-        and not any(marker in identity for marker in general_scope_markers)
-    )
 
 
 def get_enabled_scrapers_for_type(media_type):
@@ -629,136 +358,7 @@ def deduplicate_scrapers(scrapers):
     return unique
 
 
-def toggle_scraper(scraper_id, enabled):
-    """Enable or disable a specific scraper."""
-    clear_scraper_cooldown(scraper_id)
-    database.toggle_plugin_scraper(scraper_id, bool(enabled))
-
-
 # --- HTTP Helpers ---
-
-def _normalize_manifest_resources(raw_resources):
-    """Normalize Nuvio/Stremio manifest resources entries to lowercase names."""
-    out = []
-    if isinstance(raw_resources, (list, tuple)):
-        for item in raw_resources:
-            if isinstance(item, str):
-                name = item.strip().lower()
-            elif isinstance(item, dict):
-                name = str(item.get("name") or item.get("id") or "").strip().lower()
-            else:
-                name = ""
-            if name and name not in out:
-                out.append(name)
-    return out
-
-
-_RE_JS_INSPECT_INDICATOR = re.compile(
-    r"\b(?:getCatalog|getHome|getCatalogs|onSettings|manifest)\b|"
-    r"\.(?:catalog|getCatalog|getHome|onSettings|manifest|search)\b|"
-    r"\bsearch\s*:\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z0-9_$]+\s*=>)"
-)
-_RE_SEARCH_EXPORT = re.compile(
-    r"(?:exports\.search\s*=|global(?:This)?\.search\s*=|"
-    r"(?:^|[;\n])\s*(?:async\s+)?function\s+search\s*\(|"
-    r"\bsearch\s*:\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z0-9_$]+\s*=>))"
-)
-_RE_CATALOG_DEF = re.compile(
-    r"(?:(?:async\s+)?function\s+(?P<fname>getCatalog|getHome)\s*\([^)]*\)|"
-    r"\b(?P<aname>getCatalog|getHome|catalog)\s*[:=]\s*(?:async\s*)?(?:function\b[^{]*|\([^)]*\)\s*=>|[A-Za-z0-9_$]+\s*=>))"
-)
-_RE_ON_SETTINGS_DEF = re.compile(r"\bonSettings\s*[:=(]|\bexports\.onSettings\s*=")
-_RE_STATIC_RESOURCES = re.compile(r"\bresources\s*[:=]\s*\[([^\]]{1,200})\]")
-_RE_STUB_ASYNC_BODY = re.compile(
-    r'^\{\s*(?:["\']use strict["\'];\s*)?return\s*__async\s*\([^,]+,[^,]+,function\s*\*\s*\([^)]*\)\s*\{\s*return\s*(?:\[\s*\]|\{\s*\}|\{\s*(?:metas|items|results|catalog|data)\s*:\s*\[\s*\]\s*\}|null|undefined|void\s+0)\s*;?\s*\}\s*\)\s*;?\s*\}$'
-)
-_RE_STUB_SYNC_BODY = re.compile(
-    r'^\{\s*(?:["\']use strict["\'];\s*)?return\s*(?:\[\s*\]|\{\s*\}|\{\s*(?:metas|items|results|catalog|data)\s*:\s*\[\s*\]\s*\}|null|undefined|void\s+0)\s*;?\s*\}$'
-)
-_RE_STUB_ARROW_EXPR = re.compile(r'^(?:\(\s*)?(?:\[\s*\]|\{\s*\}|null|undefined|void\s+0)(?:\s*\))?\s*(?:[;,}\n]|$)')
-
-
-def _extract_js_brace_block(code, open_idx, limit=350):
-    """Extract a short balanced { ... } block for static stub detection."""
-    if open_idx < 0 or open_idx >= len(code) or code[open_idx] != "{":
-        return ""
-    depth = 0
-    end_limit = min(len(code), open_idx + limit)
-    for idx in range(open_idx, end_limit):
-        ch = code[idx]
-        if ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                return code[open_idx:idx + 1]
-    return ""
-
-
-# Answers of _static_inspect_js per source text. Each check regex-scans the
-# whole plugin, and menus, search and Discover ask for every plugin over and
-# over: at start-up that was seconds of CPU that starved the window.
-_STATIC_INSPECT_CACHE = {}
-_STATIC_INSPECT_CACHE_MAX = 256
-
-
-def _static_inspect_js(code):
-    """Inspect JS source without spawning Deno to classify handlers and empty stubs."""
-    text = str(code or "")
-    cached = _STATIC_INSPECT_CACHE.get(text)
-    if cached is None:
-        cached = _static_inspect_js_uncached(text)
-        if len(_STATIC_INSPECT_CACHE) >= _STATIC_INSPECT_CACHE_MAX:
-            _STATIC_INSPECT_CACHE.clear()
-        _STATIC_INSPECT_CACHE[text] = cached
-    return {**cached, "resources": list(cached["resources"]), "catalogs": list(cached["catalogs"])}
-
-
-def _static_inspect_js_uncached(text):
-    matches = list(_RE_CATALOG_DEF.finditer(text))
-    has_catalog = bool(matches)
-    all_stubs = False
-    if matches:
-        all_stubs = True
-        for m in matches:
-            tail = text[m.end():].lstrip()
-            if tail.startswith("{"):
-                block = _extract_js_brace_block(text, text.find("{", m.end()))
-                compact = re.sub(r"\s+", " ", block).strip()
-                if not (_RE_STUB_ASYNC_BODY.match(compact) or _RE_STUB_SYNC_BODY.match(compact)):
-                    all_stubs = False
-                    break
-            else:
-                compact_tail = re.sub(r"\s+", " ", tail[:80]).strip()
-                if not _RE_STUB_ARROW_EXPR.match(compact_tail):
-                    all_stubs = False
-                    break
-
-    resources = []
-    for rm in _RE_STATIC_RESOURCES.finditer(text):
-        found = [tok.strip().lower() for tok in re.findall(r'["\']([a-zA-Z0-9_-]+)["\']', rm.group(1))]
-        if found:
-            resources = found
-            break
-
-    has_search = bool(_RE_SEARCH_EXPORT.search(text))
-    if not has_search:
-        exp_m = re.search(r"\bmodule\.exports\s*=\s*\{", text)
-        if exp_m:
-            exp_block = _extract_js_brace_block(text, exp_m.end() - 1, limit=2000)
-            if re.search(r"\bsearch\b", exp_block):
-                has_search = True
-
-    return {
-        "hasGetStreams": "getStreams" in text,
-        "hasGetCatalog": has_catalog,
-        "hasSearch": has_search,
-        "hasOnSettings": bool(_RE_ON_SETTINGS_DEF.search(text)),
-        "isCatalogStub": bool(has_catalog and all_stubs),
-        "isSearchStub": False,
-        "resources": resources,
-        "catalogs": [],
-    }
 
 
 def _run_scraper_process(scraper, payload, timeout=15.0, is_cancelled=None):
@@ -856,86 +456,6 @@ def inspect_scraper_capabilities(scraper, timeout=6.0):
     except Exception as e:
         logger.debug(f"Capability inspection fallback for {scraper.get('name')!r}: {e}")
     return static_caps
-
-
-def scraper_has_catalog(scraper):
-    """
-    Return True only when a Nuvio scraper genuinely implements a non-stub catalog
-    and does not restrict its resources to stream-only.
-    """
-    if not isinstance(scraper, dict):
-        return False
-    code = str(scraper.get("code") or "")
-    if not code.strip():
-        return False
-
-    manifest_resources = _normalize_manifest_resources(scraper.get("resources"))
-    if manifest_resources and "catalog" not in manifest_resources and "home" not in manifest_resources:
-        return False
-
-    caps = scraper.get("capabilities")
-    if isinstance(caps, dict) and "hasGetCatalog" in caps:
-        cap_resources = _normalize_manifest_resources(caps.get("resources"))
-        if cap_resources and "catalog" not in cap_resources and "home" not in cap_resources:
-            return False
-        if caps.get("isCatalogStub"):
-            return False
-        return bool(caps.get("hasGetCatalog"))
-
-    static_caps = _static_inspect_js(code)
-    cap_resources = static_caps.get("resources") or []
-    if cap_resources and "catalog" not in cap_resources and "home" not in cap_resources:
-        return False
-    if static_caps.get("isCatalogStub"):
-        return False
-    return bool(static_caps.get("hasGetCatalog"))
-
-
-def scraper_has_search(scraper):
-    """Return True only when a Nuvio scraper exports a search handler."""
-    if not isinstance(scraper, dict):
-        return False
-    code = str(scraper.get("code") or "")
-    if not code.strip():
-        return False
-
-    caps = scraper.get("capabilities")
-    if isinstance(caps, dict) and "hasSearch" in caps and "exports" in caps:
-        return bool(caps.get("hasSearch")) and not bool(caps.get("isSearchStub"))
-    return bool(_static_inspect_js(code).get("hasSearch"))
-
-
-def scraper_has_settings(scraper):
-    """Return True if a scraper genuinely defines an `onSettings` handler."""
-    if not isinstance(scraper, dict):
-        return False
-    caps = scraper.get("capabilities")
-    if isinstance(caps, dict) and "hasOnSettings" in caps:
-        return bool(caps["hasOnSettings"])
-    code = str(scraper.get("code") or "")
-    if code.strip():
-        return bool(_RE_ON_SETTINGS_DEF.search(code))
-    return bool(scraper.get("has_settings"))
-
-
-def is_torrent_capable_scraper(scraper):
-    """Return True if a Nuvio scraper is declared or known to yield torrent/magnet streams."""
-    if not isinstance(scraper, dict):
-        return False
-    formats = {str(f).strip().lower() for f in (scraper.get("formats") or []) if f}
-    if formats & {"torrent", "magnet", "p2p"}:
-        return True
-    ident = " ".join([
-        str(scraper.get("raw_id") or ""),
-        str(scraper.get("name") or ""),
-        str(scraper.get("description") or ""),
-    ]).lower()
-    if any(tok in ident for tok in ("torrent", "magnet", "p2p", "nyaa", "sitebq", "sitecc", "sitecd", "jackett", "prowlarr")):
-        return True
-    code = str(scraper.get("code") or "")
-    if code and re.search(r'\binfoHash\s*:|[\'"]magnet:\?', code):
-        return True
-    return False
 
 
 def _http_get_text(url, timeout=15.0):
@@ -1197,35 +717,6 @@ def refresh_due_repositories(is_cancelled=None):
 
 
 # --- Scraper Execution ---
-
-
-# Sentinel values for execute_scraper error classification.
-SCRAPER_ERROR_NO_RUNTIME = "no_runtime"
-SCRAPER_ERROR_NO_CODE = "no_code"
-SCRAPER_ERROR_TIMEOUT = "timeout"
-SCRAPER_ERROR_CRASH = "crash"
-SCRAPER_ERROR_INVALID_JSON = "invalid_json"
-SCRAPER_ERROR_EMPTY = "empty"
-
-
-_RE_SCRAPER_SELECTED_LOG = re.compile(
-    r'(?:Selected|Found\s+post|Matched(?:\s+(?:title|post|media))?|Using(?:\s+first)?\s+result)\s*:\s*'
-    r'(?:["\']([^"\']+)["\']|(.+?)(?:\s*\(\s*id\s*:[^)]*\))?\s*$)',
-    re.IGNORECASE,
-)
-
-
-def _extract_scraper_selected_title(lines: list[str]) -> str | None:
-    """Extract an explicitly logged selected release/post title from scraper stdout logs."""
-    for line in reversed(lines):
-        if (line.startswith("[") and line.endswith("]")) or (line.startswith("{") and line.endswith("}")):
-            continue
-        m = _RE_SCRAPER_SELECTED_LOG.search(line)
-        if m:
-            candidate = (m.group(1) or m.group(2) or "").strip()
-            if candidate:
-                return candidate
-    return None
 
 
 def execute_scraper(scraper, tmdb_id, media_type, season=None, episode=None, timeout=25, expected_title=None):
@@ -1671,45 +1162,6 @@ def get_scraper_on_settings(scraper_id, timeout=10.0):
     return []
 
 
-def _pick_test_target(scraper):
-    """Select an appropriate test (tmdb_id, media_type, season, episode) for *scraper*."""
-    raw_types = [str(t).strip().lower() for t in (scraper.get("supported_types") or ["movie", "tv"])]
-    norm_types = [normalize_media_type(t) for t in raw_types] or ["movie", "tv"]
-    langs = {str(l).strip().lower() for l in (scraper.get("content_language") or []) if l}
-    ident = " ".join([
-        str(scraper.get("name") or ""),
-        str(scraper.get("raw_id") or ""),
-        str(scraper.get("description") or ""),
-    ]).lower()
-
-    has_movie = "movie" in norm_types
-    has_tv = "tv" in norm_types
-
-    is_anime = "anime" in raw_types or "anime" in ident or (langs == {"ja"} and has_tv)
-    if is_anime:
-        if has_tv:
-            return "1429", "tv", 1, 1  # Attack on Titan S01E01
-        return "129", "movie", None, None  # Spirited Away
-
-    is_kdrama = (langs == {"ko"}) or "kdrama" in ident or "k-drama" in ident or "korean" in ident
-    if is_kdrama:
-        if has_tv:
-            return "93405", "tv", 1, 1  # Squid Game S01E01
-        return "496243", "movie", None, None  # Parasite
-
-    is_indian = bool(langs & {"hi", "ta", "te", "ml", "bn"}) and not ("en" in langs)
-    if not is_indian:
-        is_indian = any(tok in ident for tok in ("hindi", "desi", "bollywood", "siteao", "gram"))
-    if is_indian:
-        if has_movie:
-            return "20453", "movie", None, None  # 3 Idiots
-        return "79026", "tv", 1, 1  # Mirzapur S01E01
-
-    if has_movie:
-        return "603", "movie", None, None  # The Matrix
-    return "1399", "tv", 1, 1  # Game of Thrones S01E01
-
-
 def test_scraper(scraper_id):
     """
     Tests a scraper against a matching title for its supported types/languages.
@@ -1787,60 +1239,6 @@ def fetch_plugin_streams(tmdb_id, media_type, season=None, episode=None, on_stre
 
 
 # --- Catalog Integration (Plugin-Declared Only; Zero False Positives) ---
-
-_NUVIO_CATALOG_PREFIX = "nuvio://catalog/"
-
-
-def catalog_url(scraper_id: str) -> str:
-    """Return the virtual catalog URI for an enabled Nuvio plugin provider."""
-    return f"{_NUVIO_CATALOG_PREFIX}{urllib.parse.quote(str(scraper_id or ''), safe='')}"
-
-
-def scraper_id_from_catalog_url(raw_url: str) -> str:
-    """Extract the scraper ID from a nuvio://catalog/<id> URI."""
-    if not isinstance(raw_url, str) or not raw_url.startswith(_NUVIO_CATALOG_PREFIX):
-        return ""
-    encoded = raw_url[len(_NUVIO_CATALOG_PREFIX):].split("/", 1)[0]
-    return urllib.parse.unquote(encoded)
-
-
-def _catalog_type_matches(scraper, media_type: str) -> bool:
-    norm = str(media_type or "all").strip().lower()
-    if norm in ("", "all"):
-        return True
-    if norm == "movie_series":
-        return scraper_supports_type(scraper, "movie") or scraper_supports_type(scraper, "tv")
-    if norm == "anime":
-        raw_types = [str(t).lower() for t in (scraper.get("supported_types") or [])]
-        langs = [str(l).lower() for l in (scraper.get("content_language") or [])]
-        name_l = str(scraper.get("name") or "").lower()
-        return "anime" in raw_types or "anime" in name_l or ("ja" in langs and "tv" in raw_types)
-    return scraper_supports_type(scraper, norm)
-
-
-def _scraper_app_media_type(scraper, requested_type: str = "all") -> str:
-    req = str(requested_type or "all").strip().lower()
-    if req in ("movie", "series", "anime"):
-        return req
-    raw_types = [str(t).lower() for t in (scraper.get("supported_types") or ["movie", "tv"])]
-    if "anime" in raw_types and "movie" not in raw_types and "tv" not in raw_types:
-        return "anime"
-    if "movie" in raw_types and ("tv" in raw_types or "series" in raw_types):
-        return "all"
-    if "tv" in raw_types or "series" in raw_types:
-        return "series"
-    return "movie"
-
-
-def _resolve_scraper_catalog_entries(scraper):
-    """Return raw declared catalog dicts from manifest or JS-inspected capabilities."""
-    declared = scraper.get("catalogs")
-    if isinstance(declared, list) and declared:
-        return declared
-    caps = scraper.get("capabilities")
-    if isinstance(caps, dict) and isinstance(caps.get("catalogs"), list) and caps.get("catalogs"):
-        return caps["catalogs"]
-    return []
 
 
 def get_catalogs(media_type: str = "all") -> list[dict]:
@@ -2071,92 +1469,6 @@ def execute_scraper_catalog(
     except Exception as e:
         logger.debug(f"Catalog execution failed for {scraper.get('name')!r}: {e}")
     return []
-
-
-def _normalize_plugin_catalog_item(raw, media_type, provider_name):
-    """Normalize a raw plugin catalog item into PopcornBox's catalog card dictionary."""
-    if not isinstance(raw, dict):
-        return None
-    item_title = str(raw.get("title") or raw.get("name") or "").strip()
-    if not item_title:
-        return None
-
-    item_id = str(raw.get("id") or "").strip()
-    if not item_id and (raw.get("tmdbId") or raw.get("tmdb_id")):
-        item_id = f"tmdb:{raw.get('tmdbId') or raw.get('tmdb_id')}"
-    if not item_id and (raw.get("imdbId") or raw.get("imdb_id")):
-        item_id = str(raw.get("imdbId") or raw.get("imdb_id")).strip()
-    if not item_id:
-        return None
-
-    if database.is_adult_content_hidden():
-        try:
-            from . import api
-            if api.is_content_filtered(raw):
-                return None
-        except Exception:
-            pass
-    if tmdb_helper.is_hidden_unreleased(raw):
-        return None
-
-    poster = str(
-        raw.get("poster")
-        or raw.get("image")
-        or raw.get("medium_cover_image")
-        or raw.get("cover")
-        or ""
-    ).strip()
-    background = str(
-        raw.get("background")
-        or raw.get("backdrop")
-        or raw.get("banner")
-        or poster
-    ).strip()
-
-    m_t = str(raw.get("type") or raw.get("mediaType") or raw.get("media_type") or media_type or "movie").lower()
-    if m_t == "tv":
-        m_t = "series"
-    elif m_t in ("", "all"):
-        m_t = "movie"
-
-    rel_date = str(raw.get("release_date") or raw.get("releaseInfo") or "").strip()
-    year_val = str(raw.get("year") or "").strip()
-    if not year_val and len(rel_date) >= 4 and rel_date[:4].isdigit():
-        year_val = rel_date[:4]
-
-    rating = None
-    raw_rating = raw.get("rating") if raw.get("rating") is not None else raw.get("imdbRating")
-    if raw_rating not in (None, ""):
-        try:
-            rating = round(float(raw_rating), 1)
-        except (TypeError, ValueError):
-            rating = None
-
-    genres = raw.get("genres")
-    if not isinstance(genres, list):
-        genres = []
-
-    return {
-        "id": item_id,
-        "tmdb_id": str(raw.get("tmdbId") or raw.get("tmdb_id") or "") or (
-            item_id.split(":", 1)[1] if item_id.startswith("tmdb:") else ""
-        ),
-        "title": item_title,
-        "name": item_title,
-        "type": m_t,
-        "media_type": m_t,
-        "poster": poster,
-        "medium_cover_image": poster,
-        "background": background,
-        "year": year_val,
-        "release_date": rel_date,
-        "rating": rating,
-        "imdbRating": f"{rating:.1f}" if rating is not None else "",
-        "description": str(raw.get("description") or raw.get("overview") or "").strip(),
-        "overview": str(raw.get("overview") or raw.get("description") or "").strip(),
-        "genres": [str(g) for g in genres if g],
-        "nuvio_provider_name": provider_name,
-    }
 
 
 def fetch_catalog_items(
