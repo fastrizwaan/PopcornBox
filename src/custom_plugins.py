@@ -1596,10 +1596,14 @@ def get_catalogs(media_type: str = "all", include_search_only: bool = False) -> 
                 continue
 
             # Check media_type match
+            # A mixed section ("movie_series", e.g. a CloudStream "Top Rated" row)
+            # serves movie and series requests; its cards are filtered by type.
             if norm_type not in ("all", "movie_series"):
-                if norm_type in ("movie", "movies") and sec_type not in ("movie", "movies"):
+                if norm_type in ("movie", "movies") and sec_type not in ("movie", "movies", "movie_series"):
                     continue
-                if norm_type in ("series", "show", "shows", "tv") and sec_type not in ("series", "show", "shows", "tv"):
+                if (norm_type in ("series", "show", "shows", "tv")
+                        and sec_type not in ("series", "show", "shows", "tv")
+                        and not (sec_type == "movie_series" and norm_type != "tv")):
                     continue
                 # Any other type (anime, channel, ...) takes only sections of
                 # that type: an "anime" request must not list movie sections.
@@ -1810,6 +1814,8 @@ def fetch_catalog_items(
         return []
     if is_cloudstream_id(plugin_id):
         scrapers = {s.id: s for s in _cloudstream_scrapers()}
+        # A live site through the bridge (which may still be loading its plugins).
+        timeout = max(float(timeout or 0), 45.0)
     elif is_custom_plugins_enabled():
         scrapers = {s.id: s for s in load_all_custom_scrapers()}
     else:

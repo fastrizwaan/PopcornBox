@@ -865,6 +865,17 @@ def _ensure_idle_watch():
     _IDLE_THREAD.start()
 
 
+def prewarm():
+    """Start the bridge and load the installed plugins in the background, so the first
+    Discover rows do not wait for Java. Background threads only."""
+    if not is_enabled() or not get_installed():
+        return
+    try:
+        _BRIDGE.ensure_started()
+    except Exception as e:
+        logger.warning(f"CloudStream bridge did not start: {e}")
+
+
 def bridge_call(method, params=None, timeout=60.0):
     return _BRIDGE.call(method, params, timeout=timeout)
 
@@ -976,7 +987,10 @@ def _section_type(section_name, types):
         return "series"
     if types and types <= _LIVE_TYPES:
         return "tv"
-    return "movie"
+    if types and types <= {"Movie", "AnimeMovie", "Torrent", "NSFW", "Others"}:
+        return "movie"
+    # "Latest Updated", "Top Rated", "Ongoing"...: both kinds. Rows keep each card by its own type.
+    return "movie_series"
 
 
 def _key(text):

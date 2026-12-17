@@ -61,6 +61,11 @@ class CloudStreamMixin:
         if stack is None or getattr(self, "cs_page_box", None) is not None:
             return
         from . import cloudstream
+        from . import database
+        if cloudstream.get_installed() and not database._is_testing():
+            # Load the plugins in the background so the first Discover rows do not wait for Java.
+            GLib.timeout_add_seconds(3, lambda: (threading.Thread(
+                target=cloudstream.prewarm, daemon=True, name="CloudStreamPrewarm").start(), False)[1])
 
         scroller = Gtk.ScrolledWindow(vexpand=True, hexpand=True)
         clamp = Adw.Clamp(maximum_size=860, tightening_threshold=600,

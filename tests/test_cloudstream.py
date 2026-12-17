@@ -290,6 +290,28 @@ class ScraperTests(CloudStreamTestBase):
         self.assertEqual([c["catalog_id"] for c in searchable if "search" in c["extraSupported"]], ["__search__series"])
         self.assertEqual(catalogs[0]["manifest_url"], "custom://catalog/cloudstream.hubmovies")
 
+    def test_unnamed_sections_are_mixed_rows(self):
+        """AniKoto's "Latest Updated"/"Top Rated" hold movies and series: neither kind may be dropped."""
+        anime = dict(PROVIDER, name="AniKoto", file="AniKoto.jar", types=["Anime", "AnimeMovie", "OVA"],
+                     sections=[{"name": "Latest Updated", "data": "/a"}, {"name": "Movies", "data": "/m"},
+                               {"name": "Top Rated", "data": "/t"}])
+        scraper = self.load_provider(anime)
+        browse = [(s["name"], s["type"]) for s in scraper.catalog_sections if not s.get("search_only")]
+        self.assertEqual(browse, [("Latest Updated", "movie_series"), ("Movies", "movie"), ("Top Rated", "movie_series")])
+        movie_rows = [c["catalog_name"] for c in custom_plugins.get_catalogs("movie")]
+        series_rows = [c["catalog_name"] for c in custom_plugins.get_catalogs("series")]
+        self.assertEqual(movie_rows, ["Latest Updated", "Movies", "Top Rated"])
+        self.assertEqual(series_rows, ["Latest Updated", "Top Rated"])
+        self.assertEqual(custom_plugins.get_catalogs("tv"), [])
+        from src.content_filters import is_item_type_compatible
+        self.assertTrue(is_item_type_compatible({"type": "series"}, "movie_series"))
+        self.assertTrue(is_item_type_compatible({"type": "movie"}, "movie_series"))
+        series_only = dict(PROVIDER, name="Dramas", file="D.jar", types=["TvSeries", "AsianDrama"],
+                           sections=[{"name": "Latest", "data": "/"}])
+        self.assertEqual(self.load_provider(series_only).catalog_sections[0]["type"], "series")
+        movies_only = dict(PROVIDER, name="Films", file="F.jar", types=["Movie"], sections=[{"name": "Latest", "data": "/"}])
+        self.assertEqual(self.load_provider(movies_only).catalog_sections[0]["type"], "movie")
+
     def test_cloudstream_scrapers_do_not_need_custom_plugins_switch(self):
         self.load_provider()
         custom_plugins.set_custom_plugins_enabled(False)

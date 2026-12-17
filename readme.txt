@@ -265,7 +265,11 @@ CloudStream plugins (`src/cloudstream.py`, `src/window_cloudstream.py`,
   (`custom_plugins.scrapers_enabled()`); the CloudStream page has its own.
 - Cards are routes `cloudstream.<slug>:<page url>`; episodes append
   `:<season>:<episode>` (`route_meta()` builds the Stremio-like meta).
-  Main-page sections are browse rows; search uses the search-only sections
+  Main-page sections are browse rows, typed by name ("Movies" -> movie,
+  "Series"/"Anime" -> series), else by the provider's types, else
+  `movie_series` (mixed: listed for movie and series requests, each card kept
+  by its own type). Their fetch timeout is 45 s, and the window prewarms the
+  bridge 3 s after launch when plugins are installed; search uses the search-only sections
   `__search__movie`/`__search__series`, which `get_catalogs()` returns only
   with `include_search_only=True`.
 - Streams for other cards (IMDb/TMDb ids): search by title, load up to 3 exact
