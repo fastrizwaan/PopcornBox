@@ -48,15 +48,27 @@ Key Source Files (`src/`):
     `window_observers.py`     mpv event callbacks, property observers and message handlers
   `window_common.py` holds the module-level constants, stream-ranking helpers and
   GL entry points; `window.py` re-exports them so `src.window.<name>` still works.
-- `src/details_page.py` & `src/details_streams.py`:
-  `MovieDetailsPage` (re-exported from `window.py`). `details_streams.py` is its
-  `DetailsStreamsMixin`: provider dropdown, stream fetching/ranking, quality
-  filter, Watch/Download and starting playback.
-- MODULE LAYOUT RULES (window mixins):
+- `src/details_page.py` & its mixins:
+  `MovieDetailsPage` (re-exported from `window.py`): `__init__`, `build_ui`,
+  loading details, collections/channels and teardown. Feature mixins, one
+  module each:
+    `details_streams.py`      provider dropdown, stream fetching/ranking, quality
+                              filter, Watch/Download and starting playback
+    `details_layout.py`       building the page's widgets (`__init__` calls its
+                              `_build_*` steps in order)
+    `details_episodes.py`     season switcher, episode rows, the picked episode
+    `details_streams_panel.py` showing the streams panel, audio/quality filters,
+                              the gate that delays the first stream search
+    `details_actions.py`      share, favourite/watched, Continue/Restart/Best
+                              stream and stream history, trailer
+    `details_hero.py`         rating badges, title logo, hero fit, facts lookup
+    `details_credits.py`      cast, crew, companies, More Like This
+- MODULE LAYOUT RULES (window and details page mixins; module size applies
+  to every file in `src/`):
   - Template children, template callbacks, `__init__` (the only `super()` user),
     GObject vfuncs (`do_*`) and class constants stay on `PopcornBoxWindow`.
   - Put a new method in the mixin for its feature; keep each module under
-    ~2.5k lines and split by feature when one grows past that.
+    ~1.5k lines and split by feature when one grows past that.
   - Explicit class calls that tests rely on (`Mixin._x(self)`) name the owning
     mixin; across modules use `from . import window_x` + `window_x.XMixin._x(self)`
     (attribute access at call time, so mixin modules can import each other).

@@ -186,9 +186,10 @@ class TestAutoLoadDetailsAndStreams(unittest.TestCase):
         """Clicking a card loads its details, artwork and cast first; the
         stream search they would compete with starts a little after them."""
         from gi.repository import Gdk, GLib
-        from src import details_page
+        from src import details_layout, details_streams_panel
         with patch("src.api.get_torrents_streamed") as mock_get_streams, \
-                patch.object(details_page, "_stream_gate_settle_ms", return_value=50):
+                patch.object(details_layout, "_stream_gate_settle_ms", return_value=50), \
+                patch.object(details_streams_panel, "_stream_gate_settle_ms", return_value=50):
             page = self._page_loading_details({"id": "tt0111161", "title": "Gate Movie", "type": "series",
                  "videos": [{"id": "tt0111161:1:1", "season": 1, "episode": 1, "title": "Pilot"}]})
             self.assertFalse(page._stream_gate_open)
