@@ -21,7 +21,9 @@ Key Source Files (`src/`):
   actions, widget setup and `do_close_request`. Everything else
   is inherited from feature mixins (plain Python classes listed before
   `Adw.ApplicationWindow` in the bases), one module each:
-    `window_player_ui.py`     fullscreen/OSD, track menus, open dialogs, seek preview, progress
+    `window_player_ui.py`     fullscreen/OSD, track menus, switching streams, progress, chapters
+    `window_player_dialogs.py` open/add dialogs: files, folders, subtitles, audio, URLs, sessions
+    `window_seek_preview.py`  the seek bar's thumbnail preview player
     `window_tracks.py`        audio/subtitle preferences, external subtitles, sub delay, audio switching
     `window_player_input.py`  play/pause, seeking, loop/shuffle, drag-and-drop, keys/mouse, GL render area
     `window_catalogs.py`      initial catalog load, background refresh triggers, fetch cancellation

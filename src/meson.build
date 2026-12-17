@@ -147,6 +147,8 @@ popcornbox_sources = [
   'window_failover.py',
   'window_player_input.py',
   'window_player_ui.py',
+  'window_player_dialogs.py',
+  'window_seek_preview.py',
   'window_plugins.py',
   'window_cloudstream.py',
   'cloudstream.py',
