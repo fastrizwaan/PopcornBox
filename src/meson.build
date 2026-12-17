@@ -62,6 +62,7 @@ popcornbox_sources = [
   'download_row.py',
   'history.py',
   'hls_proxy.py',
+  'hls_inspect.py',
   'seek_proxy.py',
   'skip_segments.py',
   'http_downloader.py',
