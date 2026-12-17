@@ -64,7 +64,7 @@
                 }
             ],
             "modules": [
-                "shared-modules/lua5.1/lua-5.1.5.json",
+                "lua5.1/lua-5.1.5.json",
                 {
                     "name": "libass",
                     "config-opts": [

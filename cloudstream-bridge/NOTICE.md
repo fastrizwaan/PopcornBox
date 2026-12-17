@@ -19,3 +19,6 @@ It builds on:
 (Gradle plugins, the Kotlin compiler and the libraries listed in
 `third_party/THIRD_PARTY_NOTICES.Devuz.md`), so the bridge builds offline. Each
 keeps its own license, as published in its project's Maven artifacts.
+
+`gradle-dist/` is Gradle 9.4.1 (Apache-2.0, https://gradle.org), unpacked
+unmodified from its binary distribution; its own LICENSE and NOTICE are inside.
