@@ -92,6 +92,7 @@ class TestSearchPeopleToggle(_TempDbCase):
         host.unique_flowbox.append(title)
 
         with patch("src.window_unique._extract_active_discover_query", return_value="keanu"), \
+                patch("src.window_unique_batches._extract_active_discover_query", return_value="keanu"), \
                 patch("src.window_discover_search._extract_active_discover_query", return_value="keanu"), \
                 patch("threading.Thread") as thread:
             host.search_people_btn.set_active(False)
