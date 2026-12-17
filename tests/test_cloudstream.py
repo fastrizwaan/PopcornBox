@@ -6,7 +6,6 @@ plugin when Java and a built bridge are available."""
 import hashlib
 import io
 import json
-import os
 import shutil
 import sys
 import tempfile
