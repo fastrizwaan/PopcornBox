@@ -250,10 +250,13 @@ CloudStream plugins (`src/cloudstream.py`, `src/window_cloudstream.py`,
   `PluginCompatibility`: a plugin loader falls back to generated empty classes
   for missing `android.*`/`androidx.*`/`com.lagradost.cloudstream3.*` types,
   Compose `$stable` reads from host classes become 0, and `Linkage.check`
-  resolves classes, methods and fields. A missing piece refuses the plugin
-  only when it is outside the plugin's own catch-all and outside its screen
-  code (settings, dialogs, fragments); the rest are `warnings`. Devuz refused
-  such plugins, or failed to load them with NoClassDefFoundError.
+  resolves classes, methods and fields. Its result never refuses a plugin
+  (as in CloudStream and Stream Goat): real plugins reference WebView,
+  Handler etc. in fallbacks their main paths never reach, and a strict gate
+  refused every one of phisher98's 94. Gaps outside screen code and the
+  plugin's own catch-alls are stored as `missing` and shown on the provider
+  row; screen-only ones are `warnings`. Only a plugin that fails to load is
+  reported (load errors on the page).
   `testpluginui` (with compile-only `teststubs`) is the regression plugin.
 - Each provider is a scraper in the custom-plugin registry
   (`CloudStreamScraper`, id `cloudstream.<slug>`, `is_cloudstream`), so the

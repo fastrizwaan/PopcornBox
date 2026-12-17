@@ -209,7 +209,7 @@ class InstallTests(CloudStreamTestBase):
         self.assertIn("checksum", failed["Hub Movies"])
         self.assertEqual(cloudstream.get_installed(), {})
 
-    def test_incompatible_plugin_is_refused(self):
+    def test_static_gaps_do_not_refuse_a_plugin(self):
         data = _package()
 
         def convert(method, params=None, timeout=0):
@@ -222,9 +222,12 @@ class InstallTests(CloudStreamTestBase):
                 patch.object(cloudstream, "bridge_call", convert), \
                 patch.object(cloudstream, "reload_plugins"):
             done, failed = cloudstream.install_plugins([self.offered(data)])
-        self.assertEqual(done, [])
-        self.assertIn("android.webkit.WebView, com.lagradost.cloudstream3.Foo", failed["Hub Movies"])
-        self.assertFalse((cloudstream.plugins_dir() / "HubMovies.jar").exists())
+        self.assertEqual((done, failed), (["Hub Movies"], {}))
+        info = cloudstream.get_installed()["https://example.com/repo.json#HubMovies"]
+        self.assertEqual(info["missing"], "android.webkit.WebView, com.lagradost.cloudstream3.Foo")
+        self.assertTrue((cloudstream.plugins_dir() / "HubMovies.jar").exists())
+        cloudstream._store_providers([dict(PROVIDER)], [])
+        self.assertEqual(cloudstream.provider_rows()[0]["missing"], info["missing"])
 
     def test_desktop_jar_is_preferred(self):
         cs3, jar = _package(), _package(dex=False)

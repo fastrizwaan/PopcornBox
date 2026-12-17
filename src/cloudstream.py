@@ -556,12 +556,13 @@ def _install_package(p, url, want) -> dict:
     os.replace(tmp, package)
     jar = plugins_dir() / f"{base}.jar"
     result = bridge_call("convert", {"src": str(package), "dst": str(jar), "timeout_ms": 120_000}, timeout=130.0)
-    if not result.get("compatible", True):
-        try:
-            jar.unlink()
-        except OSError:
-            pass
-        raise ValueError(f"needs features PopcornBox does not have ({_missing_summary(result.get('missing')) or 'unknown'})")
+    # Like CloudStream (and Stream Goat), a static gap does not refuse a plugin: most are fallbacks
+    # (a WebView for Cloudflare, an Android Handler) its main paths never reach, and the missing
+    # classes load as placeholders. It is noted on the provider row; a plugin that cannot load at
+    # all shows up as a load error.
+    gaps = "" if result.get("compatible", True) else _missing_summary(result.get("missing"))
+    if gaps:
+        logger.info(f"CloudStream {p['internal_name']}: some features may not work, missing {gaps}")
     if result.get("warning_count"):
         logger.info(f"CloudStream {p['internal_name']}: its own screens use missing classes, "
                     f"which do not stop browsing or playback: {_missing_summary(result.get('warnings'))}")
@@ -573,6 +574,7 @@ def _install_package(p, url, want) -> dict:
         "repo_url": p["repo_url"],
         "package_url": url,
         "screen_warnings": int(result.get("warning_count") or 0),
+        "missing": gaps,
         "file": jar.name,
         "package": package.name,
         "description": p.get("description") or "",
@@ -666,7 +668,7 @@ class _Bridge:
 
     def _command(self, java, lib):
         args = [
-            java, "-Xss1m", "-Xmx768m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1",
+            java, "-Xss1m", "-Xmx1536m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1",
             "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
             f"-Dseyir.data={data_dir() / 'runtime'}",
             "-cp", os.path.join(lib, "*"), "popcornbox.bridge.MainKt",
@@ -797,7 +799,7 @@ class _Bridge:
             self._last_used = time.time()
 
     def load_plugins(self):
-        result = self._send("load_plugins", {"dir": str(plugins_dir())}, timeout=120.0) or {}
+        result = self._send("load_plugins", {"dir": str(plugins_dir()), "timeout_ms": 300_000}, timeout=300.0) or {}
         _store_providers(result.get("providers") or [], result.get("errors") or [])
 
     def stop(self):
@@ -1510,7 +1512,8 @@ def route_meta(item_id):
 def provider_rows() -> list:
     """Loaded providers with their switches, for the CloudStream page."""
     from . import custom_plugins
-    key_by_file = {str(v.get("file")): k for k, v in get_installed().items()}
+    by_key = get_installed()
+    key_by_file = {str(v.get("file")): k for k, v in by_key.items()}
     rows = []
     for h in sorted(get_scrapers_all(), key=lambda s: s.name.casefold()):
         rows.append({
@@ -1526,6 +1529,7 @@ def provider_rows() -> list:
             "nsfw": h.nsfw,
             "sections": len(h._sections),
             "repo_name": h._repo_name,
+            "missing": str((by_key.get(key_by_file.get(h._filename)) or {}).get("missing") or ""),
             "enabled": custom_plugins.is_scraper_enabled(h.id),
             "stream_enabled": custom_plugins.is_capability_enabled(h.id, "stream"),
             "catalog_enabled": custom_plugins.is_capability_enabled(h.id, "catalog"),
