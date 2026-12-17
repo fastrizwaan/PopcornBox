@@ -720,7 +720,7 @@ Known remaining stalls (last measured 2026-12-16):
   `ftp://` and `data:` URLs. The checks live at each sink:
   `api.process_raw_streams()` (streams to libmpv; magnet also allowed),
   `api._is_remote_http_url()` (subtitle downloads, `http_downloader`
-  start/resume), and `hls_proxy._remote_request()` (every URI resolved from a
+  start/resume), and `hls_inspect._remote_request()` (every URI resolved from a
   remote HLS manifest; extracted subtitle tracks for `sub-add` are http(s)
   only). FFmpeg HLS downloads pass
   `-protocol_whitelist http,https,httpproxy,tcp,tls,crypto`.
