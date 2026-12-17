@@ -129,6 +129,15 @@ Key Source Files (`src/`):
   cached catalogs, working streams, and addon states. Uses double-checked in-memory
   caching, O(1) set lookups for watched/favorites, and a non-blocking background
   `DbFsyncWorker` to keep all physical disk writes and `os.fsync` off the GTK main thread.
+  `database.py` keeps the JSON read/write path, the writer thread and the SQLite
+  connection; the rest is split by topic into `db_*.py` modules (library,
+  continue watching, downloads, settings, addons, progress, working streams,
+  stream history, plugin code, metadata, genres/countries, cached items,
+  dropdowns, stream cache, catalog cache), all re-exported by `database.py`.
+  They read shared names and module state as `_db.<name>` (`from . import
+  database as _db`, imported at the bottom of each), so patches on
+  `database.<name>` still reach them; module state is written the same way
+  (`_db._cw_write_gen += 1`) instead of with a `global` statement.
 - `src/movie_widget.py`:
   Item cards: `MovieWidget` (standard posters) and `ContinueWatchingWidget` (progress
   bars, quick play button, remove button). Handles async cover loading and caching.
