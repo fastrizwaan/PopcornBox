@@ -18,7 +18,7 @@
 """CloudStream plugin support.
 
 CloudStream plugins (.cs3 files: Android dex code) run unchanged in a JVM
-sidecar, the CloudStream bridge (cloudstream-bridge/, built on Devuz's
+sidecar, the CloudStream bridge (cloudstream-bridge/, with its own
 plugin runtime). This module
 
 * manages repositories (repo.json / plugins.json) and installed plugins,
