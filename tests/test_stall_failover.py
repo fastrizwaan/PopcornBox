@@ -30,7 +30,7 @@ if res_file.exists():
     except Exception:
         pass
 
-from src import window_playback  # noqa: E402
+from src import window_failover, window_playback  # noqa: E402
 from src.window import PopcornBoxWindow as W  # noqa: E402
 
 DIRECT = {"url": "https://pengu.uk/play/a", "is_http": True, "addon_name": "PenguPlay"}
@@ -70,10 +70,10 @@ class TestStallFailover(unittest.TestCase):
         self.clock = [1000.0]
         self.timers = []
         patches = [
-            patch.object(window_playback.time, "monotonic", side_effect=lambda: self.clock[0]),
-            patch.object(window_playback.GLib, "timeout_add_seconds",
+            patch.object(window_failover.time, "monotonic", side_effect=lambda: self.clock[0]),
+            patch.object(window_failover.GLib, "timeout_add_seconds",
                          side_effect=lambda s, fn, *a: self.timers.append((s, fn, a)) or len(self.timers)),
-            patch.object(window_playback.GLib, "source_remove"),
+            patch.object(window_failover.GLib, "source_remove"),
             patch("src.database.clear_working_stream"),
         ]
         for p in patches:

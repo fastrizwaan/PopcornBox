@@ -692,7 +692,7 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         (streams, is_complete) pairs, sent with api's keyword arguments.
         ``after_batch(i)`` runs after each one."""
         from src.window import CineWindow
-        from src import window_playback
+        from src import window_failover
 
         done = threading.Event()
 
@@ -706,9 +706,9 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         with patch("src.api.get_torrents_streamed", side_effect=fake_streamed), \
              patch("src.database.get_cached_streams", return_value=None), \
              patch("src.api.is_provider_in_cooldown", return_value=False), \
-             patch.object(window_playback.GLib, "idle_add", side_effect=lambda fn, *a: fn(*a)), \
-             patch.object(window_playback.GLib, "timeout_add_seconds", return_value=7) as timer, \
-             patch.object(window_playback.GLib, "source_remove"):
+             patch.object(window_failover.GLib, "idle_add", side_effect=lambda fn, *a: fn(*a)), \
+             patch.object(window_failover.GLib, "timeout_add_seconds", return_value=7) as timer, \
+             patch.object(window_failover.GLib, "source_remove"):
             CineWindow._handle_streams_exhausted_or_discover(win, request_id=1)
             self.assertTrue(done.wait(2))
         return timer
