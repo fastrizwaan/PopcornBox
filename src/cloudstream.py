@@ -175,7 +175,7 @@ def _bridge_lib_dir():
 
 
 def _java_binary():
-    # The Flatpak ships a trimmed Java 21 beside the bridge (cloudstream-bridge/build-dist.sh).
+    # The Flatpak ships a trimmed Java 21 beside the bridge (cloudstream-bridge/install.sh).
     candidates = [os.environ.get("POPCORNBOX_JAVA", ""), "/app/share/popcorn-box/cloudstream-bridge/jre/bin/java",
                   "/app/jre/bin/java"]
     java_home = os.environ.get("JAVA_HOME")
