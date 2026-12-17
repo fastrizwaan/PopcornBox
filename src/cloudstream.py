@@ -49,7 +49,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 from . import database
@@ -497,24 +497,55 @@ def _inspect_package(data: bytes):
         raise ValueError("not a plugin package (bad zip)")
 
 
+# Plugins downloaded and converted at once. Converting a .cs3 holds the whole plugin in the
+# bridge's memory (-Xmx1536m), so a few at a time, not a whole repository.
+INSTALL_WORKERS = 4
+_CLAIMED = {}  # file base name -> plugin key, while an install runs
+_CLAIM_LOCK = threading.Lock()
+
+
 def install_plugins(plugins, progress=None):
     """Download, convert and load repository plugins (dicts from
-    repository_plugins()). Returns (installed names, {name: error})."""
+    repository_plugins()), several at a time; the plugins are loaded once at
+    the end. Returns (installed names in the given order, {name: error})."""
+    plugins = list(plugins)
+    total = len(plugins)
+    results = [None] * total
+    started = [0]
+    count_lock = threading.Lock()
+
+    def work(i, p):
+        name = p.get("name") or p.get("internal_name")
+        if progress:
+            with count_lock:
+                n = started[0]
+                started[0] += 1
+            progress(n, total, name)
+        try:
+            results[i] = (name, _install_one(p), None)
+        except Exception as e:
+            logger.warning(f"CloudStream install failed for {name}: {e}")
+            results[i] = (name, None, str(e))
+
     done, failed = [], {}
     with _INSTALL_LOCK:
+        try:
+            if total > 1:
+                with ThreadPoolExecutor(max_workers=min(INSTALL_WORKERS, total),
+                                        thread_name_prefix="cs-install") as pool:
+                    list(pool.map(lambda args: work(*args), enumerate(plugins)))
+            elif plugins:
+                work(0, plugins[0])
+        finally:
+            with _CLAIM_LOCK:
+                _CLAIMED.clear()
         installed = get_installed()
-        for i, p in enumerate(plugins):
-            name = p.get("name") or p.get("internal_name")
-            if progress:
-                progress(i, len(plugins), name)
-            try:
-                info = _install_one(p)
-            except Exception as e:
-                logger.warning(f"CloudStream install failed for {name}: {e}")
-                failed[name] = str(e)
-                continue
-            installed[info["key"]] = info
-            done.append(name)
+        for name, info, error in filter(None, results):
+            if info:
+                installed[info["key"]] = info
+                done.append(name)
+            else:
+                failed[name] = error
         _save_installed(installed)
     if done:
         reload_plugins()
@@ -550,10 +581,12 @@ def _install_package(p, url, want) -> dict:
     _inspect_package(data)
     base = safe_file_name(p["internal_name"])
     key = plugin_key(p["repo_url"], p["internal_name"])
-    owner = _file_owner(base)
-    if owner and owner != key:
-        # Another repository's plugin of the same name: keep both files apart.
-        base = f"{base}-{hashlib.sha1(key.encode()).hexdigest()[:8]}"
+    with _CLAIM_LOCK:  # installs run side by side: one file name per plugin
+        owner = _CLAIMED.get(base) or _file_owner(base)
+        if owner and owner != key:
+            # Another repository's plugin of the same name: keep both files apart.
+            base = f"{base}-{hashlib.sha1(key.encode()).hexdigest()[:8]}"
+        _CLAIMED[base] = key
     ext = ".cs3" if url.split("?", 1)[0].lower().endswith(".cs3") or _is_dex(data) else ".jar"
     package = packages_dir() / f"{base}{ext}"
     tmp = package.with_suffix(package.suffix + ".part")

@@ -248,6 +248,9 @@ CloudStream plugins (`src/cloudstream.py`, `src/window_cloudstream.py`,
   (keyed `"<repo url>#<internalName>"`), `cloudstream_title_match`,
   `cloudstream_auto_update`, `cloudstream_doh`. Backups carry the settings;
   `restore_missing_files()` re-downloads packages after a restore.
+- Install runs `INSTALL_WORKERS` (4) plugins at a time (download + bridge
+  `convert`, which is safe to run concurrently); file names are claimed under
+  `_CLAIM_LOCK`, settings saved once and the plugins loaded once at the end.
 - Install: prefer the repository's desktop `jarUrl` (checked with `jarHash`;
   falls back to the `.cs3`), download (50 MB cap), check `fileHash`, check the
   zip has a manifest, convert `.cs3` -> jar in the bridge. Repositories refresh
