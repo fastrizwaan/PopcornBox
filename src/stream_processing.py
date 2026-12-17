@@ -25,7 +25,8 @@ import hashlib
 import socket
 import re
 from .content_filters import ADULT_KEYWORD_REGEX
-from .stream_matching import MATCH_MISMATCH, MATCH_UNKNOWN, TITLE_VERDICT_KEY, _STREAM_ADULT_MARKERS_RE, _extract_quality, drop_same_file_siblings, match_stream_to_episode, match_stream_to_movie, movie_stream_verdict, stream_full_title_match, stream_has_adult_markers, stream_trust_key
+from .stream_matching import TITLE_VERDICT_KEY, _STREAM_ADULT_MARKERS_RE, _extract_quality, movie_stream_verdict, stream_full_title_match, stream_has_adult_markers, stream_trust_key
+from .stream_release_names import MATCH_MISMATCH, MATCH_UNKNOWN, drop_same_file_siblings, match_stream_to_episode, match_stream_to_movie
 from .stream_types import is_direct_stream, is_torrent_stream, is_web_page_url, is_youtube_full_video, is_youtube_stream, mark_addon_as_torrent
 
 

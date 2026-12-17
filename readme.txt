@@ -108,7 +108,8 @@ Key Source Files (`src/`):
     `content_filters.py`      media-type, kids-safe/mature/adult, genre and country filtering
     `catalog_capabilities.py` what a catalog declares it supports (extras, genres, languages, pagination)
     `stream_types.py`         torrent/direct/YouTube classification, torrent-addon registry
-    `stream_matching.py`      title/year/episode matching of streams against the request
+    `stream_matching.py`      title matching, movie verdicts, trust order, adult/language checks
+    `stream_release_names.py` release names: file names, episode tags, movie title/year matching
     `stream_processing.py`    `process_raw_streams()` and stream identity/expiry/magnet helpers
     `media_languages.py`      subtitle/audio language matching and track selection
     `metadata_utils.py`       metadata validation/merging, trailer IDs, hydration listeners
