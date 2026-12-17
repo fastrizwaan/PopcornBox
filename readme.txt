@@ -157,6 +157,13 @@ Key Source Files (`src/`):
   lives, and cover it in `tests/test_app_prefs.py`.
 - `src/tmdb_helper.py`:
   TMDB metadata enrichment (posters, backdrops, episode descriptions, cast/crew).
+  Split by topic into `tmdb_ids.py`, `tmdb_people.py`, `tmdb_discover.py`,
+  `tmdb_catalogs.py`, `tmdb_search.py`, `tmdb_ratings.py` and
+  `tmdb_metadata.py`; `tmdb_helper.py` keeps the API key, language/release
+  helpers, trailers, collections and the user's country, and re-exports
+  everything. The split modules reach shared names as `_th.<name>`
+  (`from . import tmdb_helper as _th`, imported at the bottom) so a patch
+  on `tmdb_helper.<name>` reaches every caller, as before the split.
 - `src/plugins.py` & `src/nuvio_runner.bundle.js`:
   Nuvio plugin repositories and scrapers. Scraper JS runs out-of-process in
   Deno through the runner bundle (`getStreams`, `getCatalog`/`getHome`,
