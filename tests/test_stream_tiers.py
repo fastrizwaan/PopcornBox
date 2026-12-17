@@ -337,8 +337,8 @@ if __name__ == "__main__":
 
 class TestTitleLanguageForSearch(unittest.TestCase):
     def _page(self, stub, details=None):
-        from src.details_streams import DetailsStreamsMixin
-        page = DetailsStreamsMixin.__new__(DetailsStreamsMixin)
+        from src.details_stream_fetch import DetailsStreamFetchMixin
+        page = DetailsStreamFetchMixin.__new__(DetailsStreamFetchMixin)
         page.movie_stub = stub
         page.movie_details = details or {}
         return page

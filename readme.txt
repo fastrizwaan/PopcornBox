@@ -52,8 +52,12 @@ Key Source Files (`src/`):
   `MovieDetailsPage` (re-exported from `window.py`): `__init__`, `build_ui`,
   loading details, collections/channels and teardown. Feature mixins, one
   module each:
-    `details_streams.py`      provider dropdown, stream fetching/ranking, quality
-                              filter, Watch/Download and starting playback
+    `details_stream_fetch.py` stream search: title language, provider sets and
+                              tiers, a catalog's own source, provider dropdown
+    `details_stream_list.py`  stream rows and summary chips, the remembered
+                              stream, streams menu, resolution/audio filters
+    `details_streams.py`      Watch, waiting for an episode, downloads, copying
+                              a link and starting playback
     `details_layout.py`       building the page's widgets (`__init__` calls its
                               `_build_*` steps in order)
     `details_episodes.py`     season switcher, episode rows, the picked episode

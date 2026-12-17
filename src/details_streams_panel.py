@@ -27,7 +27,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import GLib, Gtk
-from .details_streams import DetailsStreamsMixin
+from .details_stream_list import DetailsStreamListMixin
 
 
 # Longest the first stream search waits for the page's details, artwork and
@@ -245,7 +245,7 @@ class DetailsStreamsPanelMixin:
             self._syncing_filter_dropdowns = False
 
     def update_quality_dropdown(self):
-        DetailsStreamsMixin.update_quality_dropdown(self)
+        DetailsStreamListMixin.update_quality_dropdown(self)
         self._sync_filter_dropdowns()
 
     def _on_stream_gate_credits_done(self, fetch_id):

@@ -140,7 +140,7 @@ class StreamsPopover(Gtk.Popover):
     """Lists streams under filters; activating one calls on_pick(index)."""
 
     def __init__(self, streams, current_index, on_pick, view=None):
-        """``view``: the details page's filters (DetailsStreamsMixin.
+        """``view``: the details page's filters (DetailsStreamListMixin.
         streams_menu_view) or preferred_view's; the menu opens on them."""
         super().__init__(position=Gtk.PositionType.TOP)
         self.set_name("streams-popover")

@@ -34,6 +34,8 @@ gi.require_version("GObject", "2.0")
 from gi.repository import Gdk, GLib, Gtk
 from .window_common import _is_event_set
 from .details_streams import DetailsStreamsMixin
+from .details_stream_fetch import DetailsStreamFetchMixin
+from .details_stream_list import DetailsStreamListMixin
 from .details_episodes import DetailsEpisodesMixin
 from .details_streams_panel import DetailsStreamsPanelMixin
 from .details_actions import DetailsActionsMixin, stream_history_label  # noqa: F401 (tests import it from here)
@@ -42,7 +44,7 @@ from .details_credits import DetailsCreditsMixin
 from .details_layout import DetailsLayoutMixin
 
 
-class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsActionsMixin, DetailsHeroMixin, DetailsCreditsMixin, DetailsLayoutMixin, DetailsStreamsMixin, Gtk.Overlay):
+class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsActionsMixin, DetailsHeroMixin, DetailsCreditsMixin, DetailsLayoutMixin, DetailsStreamsMixin, DetailsStreamFetchMixin, DetailsStreamListMixin, Gtk.Overlay):
     def _pinned_stream(self):
         """The stream to keep on top of the list: a remembered working stream or
         one the user picked. An automatic pick made while streams were still

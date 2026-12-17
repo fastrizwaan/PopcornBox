@@ -4,6 +4,8 @@ data/io.github.fastrizwaan.PopcornBox.desktop.in
 data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in
 src/details_page.py
 src/details_streams.py
+src/details_stream_fetch.py
+src/details_stream_list.py
 src/details_layout.py
 src/details_episodes.py
 src/details_streams_panel.py

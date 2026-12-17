@@ -112,6 +112,8 @@ popcornbox_sources = [
   'window.py',
   'details_page.py',
   'details_streams.py',
+  'details_stream_fetch.py',
+  'details_stream_list.py',
   'details_layout.py',
   'details_episodes.py',
   'details_streams_panel.py',

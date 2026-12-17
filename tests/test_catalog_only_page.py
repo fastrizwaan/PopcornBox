@@ -183,8 +183,8 @@ class TestCatalogAddonFirst(unittest.TestCase):
     asks that addon alone first, like a catalog plugin."""
 
     def _page(self, stub_id, remembered=None):
-        from src.details_streams import DetailsStreamsMixin
-        page = DetailsStreamsMixin.__new__(DetailsStreamsMixin)
+        from src.details_stream_fetch import DetailsStreamFetchMixin
+        page = DetailsStreamFetchMixin.__new__(DetailsStreamFetchMixin)
         page.movie_stub = {"id": stub_id}
         page.movie_details = {}
         page.remembered_working_stream = remembered
