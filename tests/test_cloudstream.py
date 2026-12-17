@@ -144,7 +144,8 @@ class RepositoryTests(CloudStreamTestBase):
                 {"name": "U Repo", "manifestVersion": 1, "pluginLists": ["plugins.json"]}),
             "https://raw.githubusercontent.com/u/r/builds/plugins.json": json.dumps([
                 {"internalName": "HubMovies", "name": "Hub Movies", "url": "HubMovies.cs3", "version": 3,
-                 "tvTypes": ["Movie"], "fileHash": "sha256-" + "a" * 64},
+                 "tvTypes": ["Movie"], "fileHash": "sha256-" + "a" * 64,
+                 "jarUrl": "jar/HubMovies.jar", "jarHash": "sha256-" + "b" * 64},
                 {"internalName": "HubMovies", "url": "old/HubMovies.cs3", "version": 1},
                 {"name": "no internal name", "url": "x.cs3"},
             ]),
@@ -163,6 +164,8 @@ class RepositoryTests(CloudStreamTestBase):
         self.assertEqual(plugin["url"], "https://raw.githubusercontent.com/u/r/builds/HubMovies.cs3")
         self.assertEqual(plugin["version"], 3)
         self.assertEqual(plugin["sha256"], "a" * 64)
+        self.assertEqual(plugin["jar_url"], "https://raw.githubusercontent.com/u/r/builds/jar/HubMovies.jar")
+        self.assertEqual(plugin["jar_sha256"], "b" * 64)
 
     def test_plugins_json_alone_is_a_repository(self):
         payload = json.dumps([{"internalName": "A", "url": "A.cs3", "version": 2}]).encode()
@@ -211,15 +214,43 @@ class InstallTests(CloudStreamTestBase):
 
         def convert(method, params=None, timeout=0):
             Path(params["dst"]).write_bytes(b"jar")
-            return {"compatible": False, "missing": ["android.webkit.WebView"]}
+            return {"compatible": False, "missing": [
+                "missing class android.webkit.WebView (in a.Provider.load)",
+                "missing method com.lagradost.cloudstream3.Foo.bar()V (in a.Provider.search)"]}
 
         with patch.object(cloudstream, "_http_get", return_value=data), \
                 patch.object(cloudstream, "bridge_call", convert), \
                 patch.object(cloudstream, "reload_plugins"):
             done, failed = cloudstream.install_plugins([self.offered(data)])
         self.assertEqual(done, [])
-        self.assertIn("android.webkit", failed["Hub Movies"])
+        self.assertIn("android.webkit.WebView, com.lagradost.cloudstream3.Foo", failed["Hub Movies"])
         self.assertFalse((cloudstream.plugins_dir() / "HubMovies.jar").exists())
+
+    def test_desktop_jar_is_preferred(self):
+        cs3, jar = _package(), _package(dex=False)
+        offered = dict(self.offered(cs3), jar_url="https://example.com/HubMovies.jar",
+                       jar_sha256=hashlib.sha256(jar).hexdigest())
+        fetched = []
+
+        def get(url, limit=0, timeout=0):
+            fetched.append(url)
+            return jar if url.endswith(".jar") else cs3
+
+        with patch.object(cloudstream, "_http_get", get), patch.object(cloudstream, "reload_plugins"):
+            done, _failed = cloudstream.install_plugins([offered])
+        self.assertEqual(done, ["Hub Movies"])
+        self.assertEqual(fetched, ["https://example.com/HubMovies.jar"])
+        info = cloudstream.get_installed()["https://example.com/repo.json#HubMovies"]
+        self.assertEqual(info["package"], "HubMovies.jar")
+
+    def test_broken_desktop_jar_falls_back_to_cs3(self):
+        cs3 = _package()
+        offered = dict(self.offered(cs3), jar_url="https://example.com/HubMovies.jar", jar_sha256="0" * 64)
+        with patch.object(cloudstream, "_http_get", return_value=cs3), patch.object(cloudstream, "reload_plugins"):
+            done, _failed = cloudstream.install_plugins([offered])
+        self.assertEqual(done, ["Hub Movies"])
+        info = cloudstream.get_installed()["https://example.com/repo.json#HubMovies"]
+        self.assertEqual((info["package"], info["package_url"]), ("HubMovies.cs3", "https://example.com/HubMovies.cs3"))
 
     def test_package_without_manifest_is_refused(self):
         buf = io.BytesIO()
@@ -375,10 +406,14 @@ class ScraperTests(CloudStreamTestBase):
         self.assertEqual(cloudstream._quality_label(None), "")
 
 
+BRIDGE_DIR = Path(__file__).resolve().parent.parent / "cloudstream-bridge"
+UI_JAR = BRIDGE_DIR / "testpluginui/build/libs/testplugin-ui.jar"
+
+
 def _bridge_ready():
     java = cloudstream._java_binary()
     lib = cloudstream._bridge_lib_dir()
-    jar = Path(__file__).resolve().parent.parent / "cloudstream-bridge/testplugin/build/libs/testplugin.jar"
+    jar = BRIDGE_DIR / "testplugin/build/libs/testplugin.jar"
     return java, lib, jar if jar.is_file() else None
 
 
@@ -432,6 +467,22 @@ class BridgeIntegrationTest(unittest.TestCase):
         cloudstream.uninstall_plugins(list(cloudstream.get_installed()))
         self.assertEqual(cloudstream.list_providers(), [])
         self.assertFalse(cloudstream._BRIDGE.alive())
+
+    @unittest.skipUnless(UI_JAR.is_file(), "needs the UI test plugin jar")
+    def test_plugin_with_android_settings_screen(self):
+        """Its settings screen uses classes the host lacks: installed with warnings, and it browses and plays."""
+        dst = cloudstream.plugins_dir() / "PopcornBoxUiTest.jar"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        report = cloudstream.bridge_call("convert", {"src": str(UI_JAR), "dst": str(dst)})
+        self.assertTrue(report["compatible"])
+        self.assertEqual(report["missing"], [])
+        self.assertTrue(any("androidx.fragment.app.Fragment" in w for w in report["warnings"]))
+        self.assertTrue(any("SettingsIcons" in w for w in report["warnings"]))
+        loaded = cloudstream.bridge_call("load_plugins", {"dir": str(cloudstream.plugins_dir())})
+        self.assertEqual(loaded["errors"], [])
+        self.assertEqual([p["name"] for p in loaded["providers"]], ["PopcornBox UI Test"])
+        links = cloudstream.bridge_call("links", {"provider": "PopcornBox UI Test", "data": "x|play"})
+        self.assertEqual([l["url"] for l in links["links"]], ["https://cdn.ui.example.invalid/ed.mp4"])
 
 
 if __name__ == "__main__":

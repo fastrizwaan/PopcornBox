@@ -327,6 +327,9 @@ def parse_plugin_list(list_url, payload, repo_url):
             "icon_url": _resolve(list_url, item["iconUrl"]) if item.get("iconUrl") else "",
             "file_size": item.get("fileSize") if isinstance(item.get("fileSize"), int) else None,
             "sha256": parse_file_hash(item.get("fileHash") or item.get("sha256")),
+            # Cross-platform builds publish a plain JVM jar beside the .cs3: preferred, nothing to convert.
+            "jar_url": _resolve(list_url, str(item["jarUrl"]).strip()) if item.get("jarUrl") else "",
+            "jar_sha256": parse_file_hash(item.get("jarHash")),
             "repo_url": repo_url,
         })
     return plugins
@@ -514,8 +517,29 @@ def install_plugins(plugins, progress=None):
 
 
 def _install_one(p) -> dict:
-    data = _http_get(p["url"], limit=MAX_PACKAGE_BYTES, timeout=60.0)
-    want = p.get("sha256")
+    if p.get("jar_url"):
+        try:
+            return _install_package(p, p["jar_url"], p.get("jar_sha256"))
+        except Exception as e:
+            logger.info(f"CloudStream {p['internal_name']}: desktop jar failed ({e}), using the .cs3")
+    return _install_package(p, p["url"], p.get("sha256"))
+
+
+def _missing_summary(entries) -> str:
+    """Class names from the bridge's "missing class a.b.C (in ...)" lines."""
+    names = []
+    for entry in entries or []:
+        parts = str(entry).split()
+        name = parts[2] if len(parts) > 2 and parts[0] == "missing" else str(entry)
+        if parts and parts[0] == "missing" and parts[1] in ("method", "field"):
+            name = name.rsplit(".", 1)[0]
+        if name not in names:
+            names.append(name)
+    return ", ".join(names[:5])
+
+
+def _install_package(p, url, want) -> dict:
+    data = _http_get(url, limit=MAX_PACKAGE_BYTES, timeout=60.0)
     if want and hashlib.sha256(data).hexdigest() != want:
         raise ValueError("checksum does not match the repository")
     _inspect_package(data)
@@ -525,7 +549,7 @@ def _install_one(p) -> dict:
     if owner and owner != key:
         # Another repository's plugin of the same name: keep both files apart.
         base = f"{base}-{hashlib.sha1(key.encode()).hexdigest()[:8]}"
-    ext = ".cs3" if p["url"].split("?", 1)[0].lower().endswith(".cs3") or _is_dex(data) else ".jar"
+    ext = ".cs3" if url.split("?", 1)[0].lower().endswith(".cs3") or _is_dex(data) else ".jar"
     package = packages_dir() / f"{base}{ext}"
     tmp = package.with_suffix(package.suffix + ".part")
     tmp.write_bytes(data)
@@ -533,19 +557,22 @@ def _install_one(p) -> dict:
     jar = plugins_dir() / f"{base}.jar"
     result = bridge_call("convert", {"src": str(package), "dst": str(jar), "timeout_ms": 120_000}, timeout=130.0)
     if not result.get("compatible", True):
-        missing = ", ".join(sorted({m.rsplit(".", 1)[0] for m in result.get("missing") or []})[:6])
         try:
             jar.unlink()
         except OSError:
             pass
-        raise ValueError(f"needs Android features PopcornBox does not have ({missing or 'resources'})")
+        raise ValueError(f"needs features PopcornBox does not have ({_missing_summary(result.get('missing')) or 'unknown'})")
+    if result.get("warning_count"):
+        logger.info(f"CloudStream {p['internal_name']}: its own screens use missing classes, "
+                    f"which do not stop browsing or playback: {_missing_summary(result.get('warnings'))}")
     return {
         "key": key,
         "internal_name": p["internal_name"],
         "name": p.get("name") or p["internal_name"],
         "version": int(p.get("version") or 0),
         "repo_url": p["repo_url"],
-        "package_url": p["url"],
+        "package_url": url,
+        "screen_warnings": int(result.get("warning_count") or 0),
         "file": jar.name,
         "package": package.name,
         "description": p.get("description") or "",
