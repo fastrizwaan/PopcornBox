@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-JDK=$(./build-dist.sh --print-jdk)
+JDK=$(./install.sh --print-jdk)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
