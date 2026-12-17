@@ -184,7 +184,7 @@ class TestStreamReloadLifecycle(unittest.TestCase):
         """Every batch of a search re-sorts the list; a stream's sort key is
         worked out once, until what it depends on changes."""
         from unittest.mock import patch
-        from src import details_streams, window_common
+        from src import details_stream_list, window_common
 
         page = self._make_page(stub={"id": "tt0106179", "title": "The X-Files", "type": "movie"})
         page.source_idx = 0
@@ -193,7 +193,7 @@ class TestStreamReloadLifecycle(unittest.TestCase):
                     "addon_names": ["Prov"], "url": f"https://p.example/{i}"}
                    for i, q in enumerate(["1080p", "720p", "2160p", "1080p"])]
         real = window_common.stream_sort_key_all
-        with patch.object(details_streams, "stream_sort_key_all", side_effect=real) as key:
+        with patch.object(details_stream_list, "stream_sort_key_all", side_effect=real) as key:
             page.torrents = list(streams)
             page.update_quality_dropdown()
             self.assertEqual(key.call_count, len(streams))
