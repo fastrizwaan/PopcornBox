@@ -35,7 +35,6 @@ title and year alone is an opt-in setting.
 """
 
 import hashlib
-import io
 import json
 import logging
 import os
@@ -48,22 +47,56 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
-import zipfile
 from concurrent.futures import Future, ThreadPoolExecutor
-from pathlib import Path
 
 from . import database
+# Used here, or reached as cloudstream.<name> by other modules and tests.
+from .cloudstream_repos import (  # noqa: F401
+    SETTING_ENABLED,
+    USER_AGENT,
+    is_enabled,
+    is_title_match_enabled,
+    set_title_match_enabled,
+    is_auto_update_enabled,
+    set_auto_update_enabled,
+    get_repositories,
+    _save_repositories,
+    get_installed,
+    _save_installed,
+    data_dir,
+    packages_dir,
+    plugins_dir,
+    _providers_cache_file,
+    safe_file_name,
+    _bridge_lib_dir,
+    _java_binary,
+    runtime_status,
+    _jsdelivr_mirror,
+    repository_candidates,
+    _resolve,
+    parse_file_hash,
+    parse_plugin_list,
+    plugin_key,
+    is_nsfw_plugin,
+    _inspect_package,
+    _is_dex,
+    _repo_name,
+)
+from .cloudstream_titles import (  # noqa: F401
+    popcorn_type,
+    _section_type,
+    _add_anilist,
+    _quality_label,
+    _clean_title,
+    _episodes,
+    _playable_data,
+)
 
 logger = logging.getLogger("PopcornBox.CloudStream")
 
 ID_PREFIX = "cloudstream."
 CATALOG_SEARCH_ID = "__search__"
 
-SETTING_ENABLED = "cloudstream_enabled"
-SETTING_REPOS = "cloudstream_repositories"
-SETTING_INSTALLED = "cloudstream_installed"
-SETTING_TITLE_MATCH = "cloudstream_title_match"
-SETTING_AUTO_UPDATE = "cloudstream_auto_update"
 SETTING_DOH = "cloudstream_doh"
 
 REPO_REFRESH_INTERVAL = 6 * 3600
@@ -77,16 +110,11 @@ LOOKUP_CACHE_SECONDS = 60 * 60
 PROVIDER_TIMEOUT = 47.0
 MAIN_PAGE_CACHE_SECONDS = 10 * 60
 
-USER_AGENT = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
 
 NSFW_WORDS = ("nsfw", "18+", "adult", "hentai", "xxx", "porn", "erotic", "jav", "ecchi")
 
 
 # --- settings -------------------------------------------------------------
-
-def is_enabled() -> bool:
-    return bool(database.get_setting(SETTING_ENABLED, True))
 
 
 def set_enabled(enabled: bool):
@@ -96,105 +124,7 @@ def set_enabled(enabled: bool):
         shutdown_bridge()
 
 
-def is_title_match_enabled() -> bool:
-    return bool(database.get_setting(SETTING_TITLE_MATCH, False))
-
-
-def set_title_match_enabled(enabled: bool):
-    database.set_setting(SETTING_TITLE_MATCH, bool(enabled))
-    database.clear_all_cached_streams_async()
-
-
-def is_auto_update_enabled() -> bool:
-    return bool(database.get_setting(SETTING_AUTO_UPDATE, True))
-
-
-def set_auto_update_enabled(enabled: bool):
-    database.set_setting(SETTING_AUTO_UPDATE, bool(enabled))
-
-
-def get_repositories() -> list:
-    value = database.get_setting(SETTING_REPOS, [])
-    return [dict(r) for r in value if isinstance(r, dict) and r.get("url")] if isinstance(value, list) else []
-
-
-def _save_repositories(repos):
-    database.set_setting(SETTING_REPOS, list(repos))
-
-
-def get_installed() -> dict:
-    value = database.get_setting(SETTING_INSTALLED, {})
-    return {k: dict(v) for k, v in value.items() if isinstance(v, dict)} if isinstance(value, dict) else {}
-
-
-def _save_installed(installed):
-    database.set_setting(SETTING_INSTALLED, dict(installed))
-
-
 # --- paths ----------------------------------------------------------------
-
-def data_dir() -> Path:
-    path = Path(database.BASE_DIR) / "cloudstream"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
-
-
-def packages_dir() -> Path:
-    path = data_dir() / "packages"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
-
-
-def plugins_dir() -> Path:
-    path = data_dir() / "plugins"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
-
-
-def _providers_cache_file() -> Path:
-    return data_dir() / "providers.json"
-
-
-def safe_file_name(name: str) -> str:
-    text = unicodedata.normalize("NFKD", str(name or "").replace("ı", "i"))
-    text = "".join(c for c in text if not unicodedata.combining(c))
-    return re.sub(r"[^A-Za-z0-9._-]", "_", text).strip("._") or "plugin"
-
-
-def _bridge_lib_dir():
-    candidates = [
-        os.environ.get("POPCORNBOX_CS_BRIDGE_LIB", ""),
-        "/app/share/popcorn-box/cloudstream-bridge/lib",
-        str(Path(__file__).resolve().parent.parent / "cloudstream-bridge" / "build" / "install"
-            / "popcornbox-cloudstream-bridge" / "lib"),
-    ]
-    for c in candidates:
-        if c and os.path.isdir(c) and any(n.endswith(".jar") for n in os.listdir(c)):
-            return c
-    return None
-
-
-def _java_binary():
-    # The Flatpak ships a trimmed Java 21 beside the bridge (cloudstream-bridge/install.sh).
-    candidates = [os.environ.get("POPCORNBOX_JAVA", ""), "/app/share/popcorn-box/cloudstream-bridge/jre/bin/java",
-                  "/app/jre/bin/java"]
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidates.append(os.path.join(java_home, "bin", "java"))
-    candidates.append(shutil.which("java") or "")
-    for c in candidates:
-        if c and os.path.isfile(c) and os.access(c, os.X_OK):
-            return c
-    return None
-
-
-def runtime_status() -> tuple:
-    """(available, message): whether the Java runtime and the bridge are installed."""
-    if not _java_binary():
-        return False, "Java runtime not found"
-    if not _bridge_lib_dir():
-        return False, "CloudStream bridge not installed"
-    return True, "ready"
 
 
 # --- repository URLs ------------------------------------------------------
@@ -220,124 +150,6 @@ def _http_get(url, limit=MAX_LIST_BYTES, timeout=20.0) -> bytes:
         except Exception as e:
             errors.append(str(e))
     raise OSError(f"{url}: {errors[0] if errors else 'download failed'}")
-
-
-def _jsdelivr_mirror(url):
-    """raw.githubusercontent.com is blocked by some ISPs; jsDelivr serves the same files."""
-    m = re.match(r"^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/(?:refs/heads/)?([^/]+)/(.+)$", str(url or ""))
-    if not m:
-        return None
-    user, repo, branch, path = m.groups()
-    return f"https://cdn.jsdelivr.net/gh/{user}/{repo}@{branch}/{path}"
-
-
-def _resolve_redirect(url, timeout=10.0):
-    from .net_utils import _create_ssl_context
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout, context=_create_ssl_context()) as resp:
-        return resp.geturl()
-
-
-def repository_candidates(raw: str) -> list:
-    """URLs to try, in order, for what the user pasted: a GitHub/Codeberg
-    repository page, a repo.json / plugins.json URL, a cloudstreamrepo://
-    link or a cutt.ly short code (CloudStream's "repository shortcode")."""
-    value = str(raw or "").strip()
-    if not value:
-        raise ValueError("Enter a repository URL")
-    if value.lower().startswith("cloudstreamrepo://"):
-        value = value[len("cloudstreamrepo://"):].strip()
-    for prefix in ("https://cs.repo/?", "http://cs.repo/?"):
-        if value.startswith(prefix):
-            value = value[len(prefix):].strip()
-    if value.startswith("/") or value.lower().startswith("file:"):
-        # A repository on disk (a plugin repository you build yourself).
-        url = value if value.lower().startswith("file:") else Path(value).resolve().as_uri()
-        if os.path.isdir(urllib.request.url2pathname(urllib.parse.urlsplit(url).path)):
-            return [url.rstrip("/") + "/repo.json", url.rstrip("/") + "/plugins.json"]
-        return [url]
-    if re.fullmatch(r"!?[A-Za-z0-9_-]+", value):
-        code = value.lstrip("!")
-        short = f"https://py.md/{code}" if value.startswith("!") else f"https://cutt.ly/{code}"
-        try:
-            value = _resolve_redirect(short)
-        except Exception as e:
-            raise ValueError(f"Could not open the short code {code}: {e}")
-    if not re.match(r"^https?://", value, re.I):
-        value = "https://" + value
-    value = value.split("#", 1)[0].strip()
-
-    gh = re.match(r"^https?://(?:www\.)?github\.com/([^/]+)/([^/?#]+?)(?:\.git)?(?:/(.*))?$", value, re.I)
-    if gh:
-        owner, repo, rest = gh.group(1), gh.group(2), (gh.group(3) or "").strip("/")
-        parts = rest.split("/") if rest else []
-        if len(parts) >= 3 and parts[0] in ("blob", "raw"):
-            return [f"https://raw.githubusercontent.com/{owner}/{repo}/{parts[1]}/{'/'.join(parts[2:])}"]
-        raw_base = f"https://raw.githubusercontent.com/{owner}/{repo}"
-        if len(parts) >= 2 and parts[0] == "tree":
-            return [f"{raw_base}/{parts[1]}/repo.json", f"{raw_base}/{parts[1]}/plugins.json"]
-        return [f"{raw_base}/builds/repo.json", f"{raw_base}/master/repo.json",
-                f"{raw_base}/main/repo.json", f"{raw_base}/builds/plugins.json"]
-    fj = re.match(r"^https?://(?:www\.)?(codeberg\.org|codefloe\.com)/([^/]+)/([^/?#]+?)(?:\.git)?/?$", value, re.I)
-    if fj:
-        host, owner, repo = fj.groups()
-        raw_base = f"https://{host}/{owner}/{repo}/raw/branch"
-        return [f"{raw_base}/builds/repo.json", f"{raw_base}/main/repo.json",
-                f"{raw_base}/master/repo.json", f"{raw_base}/builds/plugins.json"]
-    raw_gh = re.match(r"^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/refs/heads/(.+)$", value)
-    if raw_gh:
-        value = f"https://raw.githubusercontent.com/{raw_gh.group(1)}/{raw_gh.group(2)}/{raw_gh.group(3)}"
-    last = value.split("?", 1)[0].rstrip("/").rsplit("/", 1)[-1]
-    if "." not in last:
-        return [value.rstrip("/") + "/repo.json", value.rstrip("/") + "/plugins.json"]
-    return [value]
-
-
-def _resolve(base, candidate):
-    return urllib.parse.urljoin(base, str(candidate or "").strip())
-
-
-def parse_file_hash(value):
-    """"sha256-<hex>" or a bare 64-digit hex string -> hex, else None."""
-    text = str(value or "").strip().lower()
-    if text.startswith("sha256-"):
-        text = text[len("sha256-"):]
-    return text if re.fullmatch(r"[0-9a-f]{64}", text) else None
-
-
-def parse_plugin_list(list_url, payload, repo_url):
-    data = json.loads(payload)
-    if not isinstance(data, list):
-        raise ValueError("plugins.json is not a list")
-    plugins = []
-    for item in data:
-        if not isinstance(item, dict):
-            continue
-        internal = str(item.get("internalName") or "").strip()
-        package = str(item.get("url") or "").strip()
-        if not internal or not package:
-            continue
-        version = item.get("version")
-        status = item.get("status")
-        plugins.append({
-            "internal_name": internal,
-            "name": str(item.get("name") or internal).strip() or internal,
-            "url": _resolve(list_url, package),
-            "version": version if isinstance(version, int) and version >= 0 else 0,
-            "status": status if isinstance(status, int) else 1,
-            "description": str(item.get("description") or "").strip(),
-            "language": str(item.get("language") or "").strip().lower(),
-            "tv_types": [str(t) for t in (item.get("tvTypes") or []) if str(t).strip()],
-            "authors": [str(a) for a in (item.get("authors") or []) if str(a).strip()],
-            "icon_url": _resolve(list_url, item["iconUrl"]) if item.get("iconUrl") else "",
-            "file_size": item.get("fileSize") if isinstance(item.get("fileSize"), int) else None,
-            "sha256": parse_file_hash(item.get("fileHash") or item.get("sha256")),
-            # Cross-platform builds publish a plain JVM jar beside the .cs3: preferred, nothing to convert.
-            "jar_url": _resolve(list_url, str(item["jarUrl"]).strip()) if item.get("jarUrl") else "",
-            "jar_sha256": parse_file_hash(item.get("jarHash")),
-            "repo_url": repo_url,
-        })
-    return plugins
 
 
 def fetch_repository(raw: str) -> dict:
@@ -457,44 +269,9 @@ def repository_plugins(url=None) -> list:
     return out
 
 
-def plugin_key(repo_url, internal_name) -> str:
-    return f"{repo_url}#{internal_name}"
-
-
-def is_nsfw_plugin(plugin) -> bool:
-    types = " ".join(str(t).lower() for t in (plugin.get("tv_types") or plugin.get("types") or []))
-    if "nsfw" in types:
-        return True
-    name = str(plugin.get("name") or "").lower()
-    return any(w in name for w in ("18+", "hentai", "porn", "xxx"))
-
-
 # --- install / update / uninstall -----------------------------------------
 
 _INSTALL_LOCK = threading.RLock()
-
-
-def _inspect_package(data: bytes):
-    """Basic safety checks on a downloaded .cs3/.jar (a zip)."""
-    try:
-        with zipfile.ZipFile(io.BytesIO(data)) as zf:
-            infos = zf.infolist()
-            if len(infos) > 20000:
-                raise ValueError("too many entries")
-            if sum(i.file_size for i in infos) > 400 * 1024 * 1024:
-                raise ValueError("unpacks too large")
-            names = {i.filename for i in infos}
-            for n in names:
-                if n.startswith(("/", "\\")) or ".." in n.replace("\\", "/").split("/"):
-                    raise ValueError(f"bad entry {n}")
-            if "manifest.json" not in names:
-                raise ValueError("no manifest.json")
-            manifest = json.loads(zf.read("manifest.json").decode("utf-8", errors="replace"))
-            if not isinstance(manifest, dict) or not manifest.get("pluginClassName"):
-                raise ValueError("manifest.json names no plugin class")
-            return manifest
-    except zipfile.BadZipFile:
-        raise ValueError("not a plugin package (bad zip)")
 
 
 # Plugins downloaded and converted at once. Converting a .cs3 holds the whole plugin in the
@@ -620,14 +397,6 @@ def _install_package(p, url, want) -> dict:
         "tv_types": list(p.get("tv_types") or []),
         "installed_at": time.time(),
     }
-
-
-def _is_dex(data: bytes) -> bool:
-    try:
-        with zipfile.ZipFile(io.BytesIO(data)) as zf:
-            return "classes.dex" in zf.namelist()
-    except zipfile.BadZipFile:
-        return False
 
 
 def _file_owner(base):
@@ -1013,36 +782,7 @@ def provider_id(name) -> str:
 
 _HANDLES = {}
 
-_SERIES_TYPES = {"TvSeries", "Anime", "OVA", "Cartoon", "AsianDrama", "Documentary"}
 _MOVIE_TYPES = {"Movie", "AnimeMovie", "Torrent"}
-_LIVE_TYPES = {"Live"}
-
-
-def popcorn_type(cs_type, fallback="movie") -> str:
-    t = str(cs_type or "")
-    if t in ("Movie", "AnimeMovie", "Torrent"):
-        return "movie"
-    if t in _SERIES_TYPES:
-        return "series"
-    if t in _LIVE_TYPES:
-        return "tv"
-    return fallback
-
-
-def _section_type(section_name, types):
-    name = str(section_name or "").lower()
-    if re.search(r"\b(movies?|films?)\b", name):
-        return "movie"
-    if re.search(r"\b(series|shows?|tv|seasons?|episodes?|dramas?|anime)\b", name):
-        return "series"
-    if types and types <= (_SERIES_TYPES | {"NSFW", "Others"}):
-        return "series"
-    if types and types <= _LIVE_TYPES:
-        return "tv"
-    if types and types <= {"Movie", "AnimeMovie", "Torrent", "NSFW", "Others"}:
-        return "movie"
-    # "Latest Updated", "Top Rated", "Ongoing"...: both kinds. Rows keep each card by its own type.
-    return "movie_series"
 
 
 def _key(text):
@@ -1398,173 +1138,6 @@ class CloudStreamScraper:
 
 
 # --- AniList (anime pages) ---------------------------------------------------
-
-ANILIST_URL = "https://graphql.anilist.co"
-ANILIST_CACHE_SECONDS = 7 * 24 * 3600
-_ANILIST = {}
-_ANILIST_LOCK = threading.Lock()
-_ANILIST_QUERY = """query ($id: Int, $mal: Int) {
-  Media(id: $id, idMal: $mal, type: ANIME) {
-    title { english romaji native }
-    synonyms
-    description(asHtml: false)
-    bannerImage
-    coverImage { extraLarge large }
-    averageScore
-    genres
-    seasonYear
-    startDate { year }
-    trailer { id site }
-  }
-}"""
-
-
-def _sync_id(loaded, *names):
-    sync = loaded.get("sync") or {}
-    for key, value in (sync.items() if isinstance(sync, dict) else []):
-        if str(key).lower() in names and str(value).strip().isdigit():
-            return int(str(value).strip())
-    return None
-
-
-def anilist_media(anilist_id=None, mal_id=None):
-    """AniList's entry by AniList or MyAnimeList id (cached for a week), or None."""
-    if not anilist_id and not mal_id:
-        return None
-    key = ("al", anilist_id) if anilist_id else ("mal", mal_id)
-    with _ANILIST_LOCK:
-        hit = _ANILIST.get(key)
-        if hit and time.time() - hit[0] < ANILIST_CACHE_SECONDS:
-            return hit[1]
-    if database._is_testing():
-        return None
-    variables = {"id": anilist_id} if anilist_id else {"mal": mal_id}
-    try:
-        req = urllib.request.Request(
-            ANILIST_URL, method="POST",
-            data=json.dumps({"query": _ANILIST_QUERY, "variables": variables}).encode(),
-            headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": USER_AGENT})
-        with urllib.request.urlopen(req, timeout=10.0) as resp:
-            media = (json.loads(resp.read(1_000_000)).get("data") or {}).get("Media")
-    except Exception as e:
-        logger.debug(f"AniList lookup failed for {key}: {e}")
-        return None  # not remembered: may work next time
-    with _ANILIST_LOCK:
-        if len(_ANILIST) > 2000:
-            _ANILIST.clear()
-        _ANILIST[key] = (time.time(), media)
-    return media
-
-
-def _add_anilist(meta, loaded):
-    """Fill what an anime page leaves out from AniList (as Stream Goat does): its English title (also
-    used to find the title on TMDb), banner, cover, score, synopsis, genres and year."""
-    media = anilist_media(_sync_id(loaded, "anilist"), _sync_id(loaded, "mal", "myanimelist"))
-    if not isinstance(media, dict):
-        return
-    titles = media.get("title") or {}
-    aliases = [t for t in (titles.get("english"), titles.get("romaji"), *(media.get("synonyms") or [])[:3])
-               if isinstance(t, str) and t.strip() and t.strip() != meta.get("name")]
-    if aliases:
-        meta["aliases"] = list(dict.fromkeys(a.strip() for a in aliases))
-    cover = (media.get("coverImage") or {})
-    if not meta.get("poster"):
-        meta["poster"] = cover.get("extraLarge") or cover.get("large") or ""
-    if media.get("bannerImage") and (not meta.get("background") or meta["background"] == meta.get("poster")):
-        meta["background"] = media["bannerImage"]
-    if not meta.get("description") and media.get("description"):
-        meta["description"] = re.sub(r"<[^>]+>", "", media["description"]).strip()
-    if not meta.get("imdbRating") and media.get("averageScore"):
-        meta["imdbRating"] = f"{media['averageScore'] / 10:.1f}"
-    if not meta.get("genres") and media.get("genres"):
-        meta["genres"] = list(media["genres"])
-    if not meta.get("year"):
-        year = media.get("seasonYear") or (media.get("startDate") or {}).get("year")
-        meta["year"] = str(year or "")
-    trailer = media.get("trailer") or {}
-    if not meta.get("trailer") and trailer.get("site") == "youtube" and trailer.get("id"):
-        meta["trailer"] = f"https://www.youtube.com/watch?v={trailer['id']}"
-
-
-def _repo_name(url):
-    for r in get_repositories():
-        if r.get("url") == url:
-            return r.get("name")
-    return None
-
-
-def _quality_label(q):
-    try:
-        q = int(q)
-    except (TypeError, ValueError):
-        return ""
-    if q >= 2000:
-        return "2160p"
-    if q >= 1400:
-        return "1440p"
-    if q >= 1000:
-        return "1080p"
-    if q >= 700:
-        return "720p"
-    if q >= 460:
-        return "480p"
-    if q >= 300:
-        return "360p"
-    return "" if q <= 0 else f"{q}p"
-
-
-def _clean_title(name):
-    try:
-        from .stream_matching import clean_media_title
-        return clean_media_title(str(name or ""), "movie")[0] or str(name or "")
-    except Exception:
-        return str(name or "")
-
-
-def _episodes(loaded):
-    """Episodes with numbers: a missing season is 1, a missing episode number
-    is the position in the list. Dubbed entries win over subbed duplicates
-    only when no subbed one exists (CloudStream lists both for anime)."""
-    out, seen = [], set()
-    counters = {}
-    eps = loaded.get("episodes") or []
-    ordered = sorted(eps, key=lambda e: 0 if str(e.get("dub") or "") in ("", "None", "Subbed") else 1)
-    for ep in ordered:
-        if not isinstance(ep, dict) or not ep.get("data"):
-            continue
-        season = ep.get("season") if isinstance(ep.get("season"), int) else 1
-        counters[season] = counters.get(season, 0) + 1
-        number = ep.get("episode") if isinstance(ep.get("episode"), int) else counters[season]
-        if (season, number) in seen:
-            continue
-        seen.add((season, number))
-        out.append(dict(ep, season=season, episode=number))
-    out.sort(key=lambda e: (e["season"], e["episode"]))
-    return out
-
-
-def _playable_data(loaded, season, episode):
-    kind = loaded.get("kind")
-    if kind in ("movie", "live"):
-        return loaded.get("data")
-    if kind == "torrent":
-        return loaded.get("magnet") or loaded.get("torrent")
-    if kind == "series":
-        eps = _episodes(loaded)
-        if not eps:
-            return None
-        if season is None or episode is None:
-            return eps[0]["data"] if len(eps) == 1 else None
-        for ep in eps:
-            if ep["season"] == int(season) and ep["episode"] == int(episode):
-                return ep["data"]
-        # One-season sites number episodes only: S1 is the whole list.
-        seasons = {ep["season"] for ep in eps}
-        if len(seasons) == 1 and int(season) == 1:
-            for ep in eps:
-                if ep["episode"] == int(episode):
-                    return ep["data"]
-    return None
 
 
 # --- small caches ---------------------------------------------------------

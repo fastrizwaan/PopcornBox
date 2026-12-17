@@ -250,7 +250,8 @@ Custom Python plugins (`src/custom_plugins.py`):
   plugins execute with the user's privileges.
 
 CloudStream plugins (`src/cloudstream.py`, `src/window_cloudstream.py`,
-`cloudstream-bridge/`):
+`cloudstream-bridge/`; `cloudstream_repos.py` holds the settings, folders and
+repository parsing, `cloudstream_titles.py` turns provider data into items):
 - Real CloudStream `.cs3` plugins (Kotlin/Android dex) run in a Java sidecar,
   `popcornbox-cloudstream-bridge` (`cloudstream-bridge/`, Kotlin). It builds on
   Devuz's `core`/`shared` (GPL-3, pinned commit in the Flatpak manifest; the
