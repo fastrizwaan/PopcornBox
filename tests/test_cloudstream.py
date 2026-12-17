@@ -9,6 +9,7 @@ import json
 import shutil
 import sys
 import tempfile
+import threading
 import time
 import unittest
 import zipfile
@@ -207,6 +208,41 @@ class InstallTests(CloudStreamTestBase):
         self.assertTrue((cloudstream.plugins_dir() / "HubMovies.jar").is_file())
         convert = [c for c in self.bridge.calls if c[0] == "convert"][0][1]
         self.assertTrue(convert["dst"].endswith("plugins/HubMovies.jar"))
+
+    def test_several_plugins_install_side_by_side(self):
+        data = _package()
+        names = [f"Plugin{i}" for i in range(6)]
+        offered = [dict(self.offered(data), internal_name=n, name=n, url=f"https://example.com/{n}.cs3") for n in names]
+        # The same plugin name from another repository: both kept, in separate files.
+        offered.append(dict(self.offered(data), internal_name="Plugin0", name="Plugin0 (mirror)",
+                            repo_url="https://mirror.example/repo.json"))
+        running, peak, lock = [0], [0], threading.Lock()
+
+        def convert(method, params=None, timeout=0):
+            with lock:
+                running[0] += 1
+                peak[0] = max(peak[0], running[0])
+            time.sleep(0.3)
+            Path(params["dst"]).write_bytes(b"jar")
+            with lock:
+                running[0] -= 1
+            return {"compatible": True, "missing": []}
+
+        steps = []
+        started = time.time()
+        with patch.object(cloudstream, "_http_get", return_value=data), \
+                patch.object(cloudstream, "bridge_call", convert), \
+                patch.object(cloudstream, "reload_plugins") as reload_mock:
+            done, failed = cloudstream.install_plugins(offered, progress=lambda i, n, name: steps.append(i))
+        self.assertEqual(failed, {})
+        self.assertEqual(done, names + ["Plugin0 (mirror)"])  # the order asked
+        self.assertEqual(peak[0], cloudstream.INSTALL_WORKERS)
+        self.assertLess(time.time() - started, 7 * 0.3)
+        self.assertEqual(sorted(steps), list(range(7)))
+        reload_mock.assert_called_once()  # loaded once, at the end
+        files = [info["file"] for info in cloudstream.get_installed().values()]
+        self.assertEqual(len(set(files)), 7)
+        self.assertEqual(cloudstream._CLAIMED, {})
 
     def test_checksum_mismatch_is_refused(self):
         data = _package()
