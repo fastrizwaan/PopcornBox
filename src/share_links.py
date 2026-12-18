@@ -24,6 +24,8 @@ open them. The nuvio:// formats follow Nuvio's AppUrlBridge
 State-free so it can be tested without GTK.
 """
 
+import re
+import unicodedata
 from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 
 _SERIES_TYPES = ("series", "anime", "tv")
@@ -81,13 +83,21 @@ def item_link(details, media_type=None):
     return imdb_link(details, media_type) or tmdb_link(details, media_type)
 
 
+def _slug(title):
+    text = unicodedata.normalize("NFKD", str(title or "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", re.sub(r"['`]", "", text)).strip("-")
+
+
 def stremio_link(details, media_type=None):
-    """Stremio Web details link (needs an IMDb id), else None."""
+    """Stremio's share page (needs an IMDb id), else None:
+    https://www.strem.io/s/movie/i-robot-0343818, the IMDb id without "tt".
+    The page goes by the number alone, so a title with no Latin letters is left out."""
     imdb = _imdb_id(details)
     if not imdb:
         return None
     kind = "series" if _is_series(details, media_type) else "movie"
-    return f"https://web.stremio.com/#/detail/{kind}/{imdb}"
+    slug = _slug(details.get("title") or details.get("name"))
+    return f"https://www.strem.io/s/{kind}/{slug + '-' if slug else ''}{imdb[2:]}"
 
 
 def stremio_app_link(details, media_type=None):
@@ -206,6 +216,7 @@ def parse_app_link(url):
 
     Accepted (anything else, e.g. addon-install links, returns None):
       stremio:///detail/<type>/<id>[/<video>]   stremio://detail/<type>/<id>
+      https://www.strem.io/s/<type>/<title>-<IMDb id without "tt">
       https://web.stremio.com/#/detail/<type>/<id>
       nuvio://meta?type=<type>&id=<id>          (also imdb= / tmdb= params)
       nuvio://{detail,details,open,watch}/<type>/<id>
@@ -221,6 +232,9 @@ def parse_app_link(url):
     segs = [s for s in parts.path.split("/") if s.strip()]
 
     if scheme in ("http", "https"):
+        if host in ("www.strem.io", "strem.io", "www.stremio.com", "stremio.com"):
+            number = re.search(r"(?:^|-)(\d+)$", segs[2]) if len(segs) == 3 and segs[0] == "s" else None
+            return _meta(segs[1], f"tt{number.group(1)}") if number else None
         if host != "web.stremio.com":
             return None
         frag = [s for s in parts.fragment.split("/") if s.strip()]
