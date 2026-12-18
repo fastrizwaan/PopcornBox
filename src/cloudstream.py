@@ -1143,31 +1143,45 @@ class CloudStreamScraper:
 # --- small caches ---------------------------------------------------------
 
 _SEARCH_CACHE = {}
+_SEARCH_LOCK = threading.Lock()
 _SEARCH_CACHE_SECONDS = 300
+# A site that has not answered a search by then is given up on for this query.
+SEARCH_TIMEOUT = 20.0
 
 
 def _cached_search(handle, query, page):
     """Provider search results, kept 5 minutes: the movie and the series
     search sections ask with the same query moments apart."""
     key = (handle.provider_name, query.casefold(), page)
-    hit = _SEARCH_CACHE.get(key)
-    if hit and time.time() - hit[0] < _SEARCH_CACHE_SECONDS:
-        if isinstance(hit[1], Future):
-            return hit[1].result(timeout=30.0)
-        return hit[1]
-    fut = Future()
-    _SEARCH_CACHE[key] = (time.time(), fut)
+    with _SEARCH_LOCK:
+        now = time.time()
+        previous = _SEARCH_CACHE.get((*key[:2], page - 1))
+        if previous and now - previous[0] < _SEARCH_CACHE_SECONDS and not previous[2]:
+            return []  # the provider said there is no such page
+        hit = _SEARCH_CACHE.get(key)
+        if hit and now - hit[0] < _SEARCH_CACHE_SECONDS:
+            pending = hit[1]
+        else:
+            pending = None
+            fut = Future()
+            _SEARCH_CACHE[key] = (now, fut, True)
+    if pending is not None:
+        return pending.result(timeout=SEARCH_TIMEOUT + 10.0) if isinstance(pending, Future) else pending
     try:
         result = bridge_call("search", {"provider": handle.provider_name, "query": query, "page": page},
-                             timeout=PROVIDER_TIMEOUT) or {}
+                             timeout=SEARCH_TIMEOUT) or {}
         items = result.get("items") or []
     except Exception as e:
-        _SEARCH_CACHE.pop(key, None)
+        with _SEARCH_LOCK:
+            _SEARCH_CACHE.pop(key, None)
         fut.set_exception(e)
         raise
-    if len(_SEARCH_CACHE) > 300:
-        _SEARCH_CACHE.clear()
-    _SEARCH_CACHE[key] = (time.time(), items)
+    with _SEARCH_LOCK:
+        if len(_SEARCH_CACHE) > 300:
+            # Searches still under way stay: others wait on them.
+            for old in [k for k, v in _SEARCH_CACHE.items() if not isinstance(v[1], Future)]:
+                del _SEARCH_CACHE[old]
+        _SEARCH_CACHE[key] = (time.time(), items, bool(result.get("has_next", True)))
     fut.set_result(items)
     return items
 

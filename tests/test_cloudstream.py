@@ -425,6 +425,13 @@ class ScraperTests(CloudStreamTestBase):
         self.assertEqual(sum(1 for c in self.bridge.calls if c[0] == "search"), 1)
         self.assertEqual(custom_plugins.fetch_catalog_items(scraper.id, "__search__movie"), [])
 
+    def test_search_stops_at_the_providers_last_page(self):
+        scraper = self.load_provider()
+        section = f"{cloudstream.CATALOG_SEARCH_ID}movie"
+        self.assertTrue(scraper.get_catalog_items(section, query="last page"))
+        self.assertEqual(scraper.get_catalog_items(section, query="last page", page=2), [])
+        self.assertEqual(sum(1 for c in self.bridge.calls if c[0] == "search"), 1)
+
     def test_streams_for_own_card(self):
         scraper = self.load_provider()
         streams = custom_plugins.execute_custom_scraper(
