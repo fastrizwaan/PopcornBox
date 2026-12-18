@@ -17,10 +17,18 @@ class ShareTextTest(unittest.TestCase):
             "The Shawshank Redemption (1994)",
             "IMDb: https://www.imdb.com/title/tt0111161/",
             "TMDB: https://www.themoviedb.org/movie/278",
-            "Stremio Web: https://web.stremio.com/#/detail/movie/tt0111161",
+            "Stremio Web: https://www.strem.io/s/movie/the-shawshank-redemption-0111161",
             "Stremio: stremio:///detail/movie/tt0111161",
             "Nuvio: nuvio://meta?type=movie&id=tt0111161",
         ]))
+
+    def test_stremio_share_page(self):
+        def link(title, imdb="tt0343818", kind="movie"):
+            return sl.stremio_link({"id": imdb, "title": title, "type": kind})
+        self.assertEqual(link("I, Robot"), "https://www.strem.io/s/movie/i-robot-0343818")
+        self.assertEqual(link("Amélie", "tt0211915"), "https://www.strem.io/s/movie/amelie-0211915")
+        self.assertEqual(link("Breaking Bad", "tt0903747", "series"), "https://www.strem.io/s/series/breaking-bad-0903747")
+        self.assertEqual(link("दंगल", "tt5074352"), "https://www.strem.io/s/movie/5074352")
 
     def test_whatsapp_web_url(self):
         url = sl.share_url("whatsapp", MOVIE)
@@ -75,6 +83,8 @@ class ParseAppLinkTest(unittest.TestCase):
         self.check("stremio:///detail/series/tt0944947", "series", "tt0944947")
         self.check("stremio:///detail/series/tt0944947/tt0944947:1:1", "series", "tt0944947")
         self.check("stremio://detail/movie/tt0111161", "movie", "tt0111161")
+        self.check("https://www.strem.io/s/movie/i-robot-0343818", "movie", "tt0343818")
+        self.check("https://www.strem.io/s/movie/5074352", "movie", "tt5074352")
         self.check("https://web.stremio.com/#/detail/series/tt0944947", "series", "tt0944947")
 
     def test_nuvio_forms(self):
@@ -92,6 +102,7 @@ class ParseAppLinkTest(unittest.TestCase):
     def test_rejects_other_links(self):
         for url in ("nuvio://auth/trakt?code=abc", "nuvio://downloads", "nuvio://party/K7M2QX",
                     "stremio://free.example.xyz/manifest.json", "nuvio://free.example.xyz/manifest.json",
+                    "https://www.strem.io/s/movie/no-number", "https://www.strem.io/download",
                     "https://evil.example/#/detail/movie/tt1", "nuvio://meta?type=book&id=tt1", "", None):
             self.assertIsNone(sl.parse_app_link(url), url)
 
