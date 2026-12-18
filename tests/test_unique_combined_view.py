@@ -889,6 +889,76 @@ class TestUniqueCombinedView(unittest.TestCase):
         self.assertEqual(len(delivered), 1)
         self.assertEqual([it["title"] for it in delivered[0]], ["Kantara", "Jai Bhim"])
 
+    def test_cloudstream_search_shows_each_site_as_it_answers(self):
+        """One slow CloudStream site holds back neither the other sites nor the addons."""
+        import threading
+        import time
+        win = MagicMock()
+        win.unique_request_id = 1
+        win.is_fetching_unique = False
+        win.has_more_unique = True
+        win.current_country = win.current_genre = win.current_language = None
+        win.current_year = win.current_network = None
+        win._unique_abort_event = None
+        win._unique_lock = threading.Lock()
+        win.unique_seen_ids = set()
+        win.unique_seen_keys = set()
+        win.unique_page_per_catalog = {}
+        win.unique_exhausted_catalogs = set()
+        win.unique_retryable_catalogs = set()
+        win.unique_productive_catalogs = []
+        win.unique_empty_streak = {}
+        win.unique_catalog_idx = 0
+        win.unique_flowbox = Gtk.FlowBox()
+        win._is_unique_item = lambda item: True
+
+        def cat(url, catalog_id):
+            return {"_source": "catalog_search", "addon_name": url, "manifest_url": url, "catalog_id": catalog_id,
+                    "target_catalog_id": catalog_id, "catalog_name": "Search", "media_type": "movie",
+                    "query": "sintel", "supports_pagination": url.startswith("custom://")}
+
+        sites = [cat(f"custom://catalog/cloudstream.s{i}", "__search__movie") for i in range(12)]
+        addons = [cat(f"https://a{i}/manifest.json", "top") for i in range(8)]
+        win.unique_catalogs = sites + addons
+        win.unique_catalogs_by_key = {
+            (c["manifest_url"], c["catalog_id"], c["media_type"]): c for c in win.unique_catalogs}
+        release = threading.Event()
+
+        def fetch(**kwargs):
+            url = kwargs["target_manifest_url"]
+            if kwargs["page"] > 1:
+                return []
+            if url.endswith(".s0"):
+                release.wait(10)
+            return [{"id": url, "title": "Sintel", "type": "movie"}]
+
+        shown, done = [], threading.Event()
+
+        def idle(fn, *args):
+            if fn == win._append_unique_slice_to_ui:
+                shown.extend(it["id"] for it in args[0])
+            elif getattr(fn, "__name__", "") == "_finish_unique_batch":
+                done.set()
+
+        slow = sites[0]["manifest_url"]
+        with patch("gi.repository.GLib.idle_add", side_effect=idle), \
+             patch("src.database.is_adult_content_hidden", return_value=False), \
+             patch("src.database.hydrate_items_from_metadata"), \
+             patch("src.api.hydrate_missing_catalog_items"), \
+             patch("src.api.set_foreground_priority"), \
+             patch("src.api.fetch_items", side_effect=fetch):
+            PopcornBoxWindow._load_next_unique_batch(win)
+            deadline = time.time() + 5
+            while len(shown) < 19 and time.time() < deadline:
+                time.sleep(0.02)
+            before = list(shown)
+            release.set()
+            self.assertTrue(done.wait(5))
+        self.assertEqual(len(before), 19)
+        self.assertNotIn(slow, before)
+        self.assertEqual(shown.count(slow), 1)  # the slow site's cards still arrive
+        self.assertEqual(len(shown), 20)
+
     def test_unique_browses_tmdb_pages_past_the_first(self):
         """A country with deeper results keeps fetching until TMDb says it is over."""
         import threading

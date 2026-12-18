@@ -50,6 +50,16 @@ _SEARCH_SOURCES = frozenset(("query_cache", "catalog_search", "tmdb_search"))
 _FIRST_PAGE_FIRST_SOURCES = frozenset(("query_cache", "tmdb_search", "direct_id"))
 
 
+# CloudStream providers searched at once. They are live sites behind one bridge process, answering in
+# anything from 0.3 to 20 s, so they run beside the batches instead of in them.
+CLOUDSTREAM_SEARCH_WORKERS = 16
+
+
+def _is_cloudstream_search(cat) -> bool:
+    return (cat.get("_source") == "catalog_search"
+            and str(cat.get("manifest_url") or "").startswith("custom://catalog/cloudstream."))
+
+
 class UniqueBatchesMixin:
     """Loading the Unique view in batches: fetching the next pages of every source on a worker thread, de-duplicating them and delivering the cards in slices."""
 
@@ -290,6 +300,21 @@ class UniqueBatchesMixin:
             max_passes = max(4 if cur_genre else 3, num_catalogs + 2 if pending_catalog_searches else 0, search_page_passes + 2)
             pool = concurrent.futures.ThreadPoolExecutor(max_workers=6)
             self._unique_active_pool = pool
+            # CloudStream searches under way: {future: catalog key}. They outlive
+            # the pass that started them; no pass waits for them while it has
+            # other sources to ask.
+            site_pool = None
+            site_searches = {}
+
+            def _answers(batch_futures):
+                """Results as they arrive, until this batch is in (or, with no
+                batch, until every CloudStream search is)."""
+                waiting = set(batch_futures)
+                for fut in concurrent.futures.as_completed([*batch_futures, *site_searches], timeout=15.0):
+                    yield fut
+                    waiting.discard(fut)
+                    if batch_futures and not waiting:
+                        return
 
             # Cards a catalog page handed to the grid while its age ratings
             # were still being looked up, per (catalog key, page): its final
@@ -315,7 +340,10 @@ class UniqueBatchesMixin:
                 return on_batch
 
             try:
-                while (len(collected) < target_batch_count or pending_catalog_searches) and max_passes > 0:
+                while True:
+                    wants_more = max_passes > 0 and (len(collected) < target_batch_count or pending_catalog_searches)
+                    if not wants_more and not site_searches:
+                        break
                     max_passes -= 1
                     if req_id != getattr(self, "unique_request_id", 0) or _is_event_set(abort_ev):
                         return
@@ -326,6 +354,11 @@ class UniqueBatchesMixin:
                             break
 
                         batch_cats = []
+                        site_cats = []
+                        # Sources not to pick now: exhausted, or still being searched.
+                        busy = self.unique_exhausted_catalogs | set(site_searches.values())
+                        if not wants_more:
+                            busy = set(self.unique_catalogs_by_key)  # only wait for the sites
                         # Deeper TMDb pages repeat what page 1 already showed, so
                         # they are fetched against a snapshot of this view's TMDb
                         # ids; workers never touch the live set. ids are plain here
@@ -344,7 +377,7 @@ class UniqueBatchesMixin:
                             if cat.get("_source") not in _FIRST_PAGE_FIRST_SOURCES:
                                 continue
                             cat_key = (cat.get("manifest_url"), cat.get("catalog_id"), cat.get("media_type"))
-                            if cat_key in self.unique_exhausted_catalogs:
+                            if cat_key in busy:
                                 continue
                             if self.unique_page_per_catalog.get(cat_key, 1) != 1:
                                 continue
@@ -354,10 +387,17 @@ class UniqueBatchesMixin:
                         pending_search_cats = []
                         for cat_key in pending_catalog_searches:
                             cat = getattr(self, "unique_catalogs_by_key", {}).get(cat_key)
-                            if not cat or cat_key in self.unique_exhausted_catalogs:
+                            if not cat or cat_key in busy:
                                 continue
                             page = self.unique_page_per_catalog.get(cat_key, 1)
+                            if _is_cloudstream_search(cat):
+                                site_cats.append((cat, cat_key, page))
+                                continue
                             pending_search_cats.append((page, cat, cat_key))
+                        # A provider's movie and series searches share one request:
+                        # ask every provider once before the second ones take a slot.
+                        site_cats.sort(key=lambda entry: (str(entry[1][2]), str(entry[1][0])))
+                        busy |= {entry[1] for entry in site_cats}
                         pending_search_cats.sort(key=lambda entry: entry[0])
                         for page, cat, cat_key in pending_search_cats:
                             if len(batch_cats) >= 6:
@@ -377,7 +417,7 @@ class UniqueBatchesMixin:
                                 prod_to_remove.append(cat_key)
                                 continue
                             page = self.unique_page_per_catalog.get(cat_key, 1)
-                            if cat_key not in [bc_k for _bc_cat, bc_k, _bc_pg in batch_cats]:
+                            if cat_key not in busy and cat_key not in [bc_k for _bc_cat, bc_k, _bc_pg in batch_cats]:
                                 batch_cats.append((cat, cat_key, page))
                             if len(batch_cats) >= 6:
                                 break
@@ -392,11 +432,14 @@ class UniqueBatchesMixin:
                             cat = self.unique_catalogs[self.unique_catalog_idx]
                             cat_key = (cat.get("manifest_url"), cat.get("catalog_id"), cat.get("media_type"))
                             self.unique_catalog_idx = (self.unique_catalog_idx + 1) % num_catalogs
-                            if cat_key not in self.unique_exhausted_catalogs and cat_key not in [bc_k for _bc_cat, bc_k, _bc_pg in batch_cats]:
+                            if cat_key not in busy and cat_key not in [bc_k for _bc_cat, bc_k, _bc_pg in batch_cats]:
                                 page = self.unique_page_per_catalog.get(cat_key, 1)
                                 batch_cats.append((cat, cat_key, page))
 
-                    if not batch_cats:
+                    # Later pages of a site, picked like any other source's.
+                    site_cats += [entry for entry in batch_cats if _is_cloudstream_search(entry[0])]
+                    batch_cats = [entry for entry in batch_cats if not _is_cloudstream_search(entry[0])]
+                    if not batch_cats and not site_cats and not site_searches:
                         break
 
                     def _fetch_cat(cat_info, key, page):
@@ -943,9 +986,15 @@ class UniqueBatchesMixin:
                             return (res[0], res[1], checked, res[3], res[4])
 
                         futures = [pool.submit(_fetch_cat_verified, c, k, p) for c, k, p in batch_cats]
+                        if site_cats and site_pool is None:
+                            site_pool = concurrent.futures.ThreadPoolExecutor(
+                                max_workers=CLOUDSTREAM_SEARCH_WORKERS, thread_name_prefix="cs-search")
+                        for c, k, p in site_cats:
+                            site_searches[site_pool.submit(_fetch_cat_verified, c, k, p)] = k
                         # Allow each paginated catalog request time to try both URL forms
                         # before this page can be issued again.
-                        for f in concurrent.futures.as_completed(futures, timeout=15.0):
+                        for f in _answers(futures):
+                            from_site = site_searches.pop(f, None) is not None
                             if req_id != getattr(self, "unique_request_id", 0) or _is_event_set(abort_ev):
                                 break
                             res = f.result()
@@ -981,6 +1030,7 @@ class UniqueBatchesMixin:
                                 if is_catalog_search and (
                                     raw_count == -1 or raw_count == 0 or page >= MAX_ADDON_SEARCH_PAGES
                                     or not cat_info.get("supports_pagination", False)
+                                    or from_site  # more of a site's pages only on scroll
                                 ):
                                     pending_catalog_searches.discard(cat_key)
 
@@ -1031,6 +1081,9 @@ class UniqueBatchesMixin:
                                         self.unique_productive_catalogs.append(cat_key)
                                     if not unique_new:
                                         pass  # every card already went out while being checked
+                                    elif from_site:
+                                        # Shown as each site answers, not held for the pass.
+                                        GLib.idle_add(self._append_unique_slice_to_ui, unique_new, req_id)
                                     elif from_cache:
                                         saw_cached_slice = True
                                         GLib.idle_add(self._append_unique_slice_to_ui, unique_new, req_id)
@@ -1065,7 +1118,8 @@ class UniqueBatchesMixin:
                                     GLib.idle_add(self._append_unique_slice_to_ui, list(pending_network), req_id)
                                 pending_network = []
 
-                    if pass_added and len(collected) >= target_batch_count and not pending_catalog_searches:
+                    if (pass_added and len(collected) >= target_batch_count
+                            and not pending_catalog_searches and not site_searches):
                         break
 
                 with unique_lock:
@@ -1080,6 +1134,8 @@ class UniqueBatchesMixin:
                 self._set_discover_spinner_active(False)
             finally:
                 pool.shutdown(wait=False, cancel_futures=True)
+                if site_pool is not None:
+                    site_pool.shutdown(wait=False, cancel_futures=True)
                 if getattr(self, "_unique_active_pool", None) is pool:
                     self._unique_active_pool = None
 
