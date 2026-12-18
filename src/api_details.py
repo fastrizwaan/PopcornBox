@@ -58,6 +58,17 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
     if is_custom_plugin_item:
         route_id = str_custom_id
         raw_catalog_title = str(title or "").strip()
+        if route_id.startswith("cloudstream."):
+            page = _api._route_owner_addon_meta(route_id, media_type) or {}
+            if not raw_catalog_title or raw_catalog_title == "Unknown":
+                # The site listed a poster without a name: its page has it. The id is no
+                # substitute (it may be JSON), and a guess from it would be kept in the cache.
+                raw_catalog_title = str(page.get("name") or "").strip()
+                if not raw_catalog_title:
+                    return (database.get_cached_metadata(route_id, media_type) if use_cache else None) or None
+            if page.get("type") == "movie" and media_type in ("series", "anime"):
+                # The card's type was a guess; the page has no episodes.
+                media_type = "movie"
         if not raw_catalog_title and ":" in route_id:
             slug = route_id.split(":", 1)[1].rstrip("/").split("/")[-1]
             raw_catalog_title = slug.replace("-", " ").replace("_", " ").title()

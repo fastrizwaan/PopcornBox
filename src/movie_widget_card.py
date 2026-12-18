@@ -467,7 +467,9 @@ class MovieWidgetCardMixin:
             self.click_callback(self.movie_data)
 
     def _add_title_and_meta_labels(self, movie_data):
-        title_text = movie_data.get("title") or movie_data.get("name") or "Unknown"
+        title_text = movie_data.get("title") or movie_data.get("name") or (
+            # Posters a CloudStream site lists without names: blank until the title's page answers.
+            "" if str(movie_data.get("id") or "").startswith("cloudstream.") else "Unknown")
         self.title_label = Gtk.Label(label=title_text)
         self.title_label.set_lines(1)
         self.title_label.set_ellipsize(Pango.EllipsizeMode.END)

@@ -931,9 +931,8 @@ class CloudStreamScraper:
             if page == 1:
                 _remember_rows(self.provider_name, row.group(1), [lst.get("name") or "" for lst in lists])
             if row.group(2) is not None:
-                j = int(row.group(2))
-                lists = lists[j:j + 1]
-            raw = [item for lst in lists for item in lst.get("items") or []]
+                lists = _row_lists(lists, _row_names(self.provider_name).get(row.group(1)) or [], int(row.group(2)))
+            raw = [self._row_item(item, lst.get("name")) for lst in lists for item in lst.get("items") or []]
         else:
             return []  # search-only section without a query
         want_kind = section[len(CATALOG_SEARCH_ID):] if section.startswith(CATALOG_SEARCH_ID) else ""
@@ -950,10 +949,20 @@ class CloudStreamScraper:
             items = [c for c in items if not c.get("year") or str(c["year"]) == str(year)]
         return items[: max(1, int(limit or 50))]
 
+    @staticmethod
+    def _row_item(it, row_name):
+        """Sites that do not tell films from series type every card "Anime" (the
+        default): in a row of movies it is a movie, or the row's type filter drops it."""
+        if it.get("type") == "Anime" and _section_type(row_name, set()) == "movie":
+            return {**it, "type": "AnimeMovie"}
+        return it
+
     def _card(self, it):
         url = str(it.get("url") or "").strip()
         title = str(it.get("name") or "").strip()
-        if not url or not title:
+        # Some sites (CNC Verse's Hotstar, Netflix...) list posters without names. Such a
+        # card keeps an empty title, which the card fills in from the title's own page.
+        if not url or not (title or it.get("poster")):
             return None
         card = {
             "id": self.route(url),
@@ -1279,10 +1288,22 @@ def _row_names(provider_name) -> dict:
         return dict(_ROWS.get(provider_name) or {})
 
 
+def _row_lists(lists, names, index) -> list:
+    """The list of row ``index`` in a home page answer, found by name: a site may
+    send its lists in another order each time, or only some of them on later pages."""
+    answered = [str(lst.get("name") or "") for lst in lists]
+    if index >= len(names) or not set(names) & set(answered):
+        return lists[index:index + 1]
+    nth = names[:index].count(names[index])
+    return [lst for lst, name in zip(lists, answered) if name == names[index]][nth:nth + 1]
+
+
 def _remember_rows(provider_name, section, names):
     """Store a section's list names; when they change, the registry's catalogs change too."""
     names = [str(n) for n in names]
-    if _row_names(provider_name).get(str(section), [""]) == names or (len(names) <= 1 and str(section) not in _row_names(provider_name)):
+    known = _row_names(provider_name).get(str(section))
+    # The same lists in another order are the same rows (see _row_lists).
+    if sorted(known or [""]) == sorted(names) or (len(names) <= 1 and known is None):
         return
     with _ROWS_LOCK:
         _ROWS.setdefault(provider_name, {})[str(section)] = names
@@ -1317,6 +1338,11 @@ def _cached_load(handle, url, timeout):
     except BridgeError as e:
         logger.debug(f"{handle.name} load failed for {url[:100]}: {e}")
         return None
+    episodes = (loaded or {}).get("episodes") or []
+    if (loaded and loaded.get("kind") == "series" and loaded.get("type") in ("Movie", "AnimeMovie")
+            and len(episodes) == 1 and episodes[0].get("season") is None and episodes[0].get("episode") is None):
+        # CNC Verse answers a film as a series of one unnumbered episode.
+        loaded = {**loaded, "kind": "movie", "data": episodes[0].get("data"), "episodes": []}
     with _LOAD_LOCK:
         if len(_LOAD_CACHE) > 500:
             _LOAD_CACHE.clear()
@@ -1432,7 +1458,8 @@ def test_provider(scraper_id):
         first = items[0]
         loaded = handle.load(handle.url_of(first["id"]))
         if not loaded:
-            return False, f"{len(items)} titles, but '{first['title']}' did not open"
+            return False, f"{len(items)} titles, but '{first['title'] or first['id']}' did not open"
+        first["title"] = first["title"] or loaded.get("name") or ""
         data = _playable_data(loaded, 1, 1) if loaded.get("kind") == "series" else _playable_data(loaded, None, None)
         if not data:
             return True, f"{len(items)} titles; '{first['title']}' opened (no episode to try)"

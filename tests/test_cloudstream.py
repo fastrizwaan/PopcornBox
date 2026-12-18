@@ -419,6 +419,68 @@ class ScraperTests(CloudStreamTestBase):
         scraper.get_catalog_items("0")
         self.assertNotIn("0", cloudstream._row_names("Hub Movies"))
 
+    def _untitled_home(self, lists):
+        """A provider like CNC Verse's Hotstar: one unnamed section of several lists of nameless cards."""
+        scraper = self.load_provider(dict(PROVIDER, name="Posters", file="P.jar", sections=[{"name": "", "data": ""}]))
+        answers = {"lists": lists}
+
+        def bridge(method, params=None, timeout=60.0):
+            return {"lists": answers["lists"], "has_next": False} if method == "main_page" else self.bridge(method, params, timeout)
+        patcher = patch.object(cloudstream, "bridge_call", bridge)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return scraper, answers
+
+    def test_posters_without_names_are_kept(self):
+        def item(n):
+            return {"name": "", "url": f'{{"id":"{n}"}}', "type": "Anime", "poster": f"https://img/{n}.jpg"}
+        scraper, _ = self._untitled_home([{"name": "Korean", "items": [item(1), item(2), {"name": "", "url": "x"}]},
+                                          {"name": "Comedy Movies", "items": [item(3)]}])
+        cards = custom_plugins.fetch_catalog_items(scraper.id, "0")
+        self.assertEqual([c["id"] for c in cards], [f'cloudstream.posters:{{"id":"{n}"}}' for n in (1, 2, 3)])
+        self.assertEqual([c["title"] for c in cards], ["", "", ""])
+        # "Anime" is the default type: in a row of movies the card is a movie.
+        self.assertEqual([c["type"] for c in cards], ["series", "series", "movie"])
+
+    def test_rows_are_found_by_name_when_the_site_reorders_them(self):
+        korean = {"name": "Korean", "items": [{"name": "K", "url": "k", "type": "TvSeries"}]}
+        horror = {"name": "Horror", "items": [{"name": "H", "url": "h", "type": "Movie"}]}
+        scraper, answers = self._untitled_home([korean, horror])
+        scraper.get_catalog_items("0")
+        changes = []
+        with patch.object(cloudstream, "_ROW_LISTENERS", [lambda: changes.append(1)]):
+            cloudstream._MAIN_CACHE.clear()
+            answers["lists"] = [horror, korean]
+            self.assertEqual([c["title"] for c in scraper.get_catalog_items("0.0")], ["K"])
+            self.assertEqual([c["title"] for c in scraper.get_catalog_items("0.1")], ["H"])
+            self.assertEqual(changes, [])
+        answers["lists"] = [horror]
+        self.assertEqual(scraper.get_catalog_items("0.0", page=2), [])
+        self.assertEqual([c["title"] for c in scraper.get_catalog_items("0.1", page=2)], ["H"])
+
+    def test_film_sent_as_one_unnumbered_episode_is_a_film(self):
+        scraper = self.load_provider()
+        episode = {"season": None, "episode": None, "name": "Film", "data": "film-data"}
+        self.bridge.loads["film"] = {"name": "Film", "url": "film", "type": "Movie", "kind": "series", "episodes": [episode]}
+        self.bridge.loads["short"] = {"name": "Short", "url": "short", "type": "TvSeries", "kind": "series", "episodes": [episode]}
+        meta = scraper.route_meta(scraper.route("film"))
+        self.assertEqual(meta["type"], "movie")
+        self.assertNotIn("videos", meta)
+        scraper.get_streams(scraper.route("film"), "movie")
+        self.assertEqual(self.bridge.calls[-1][1]["data"], "film-data")
+        self.assertEqual(scraper.route_meta(scraper.route("short"))["type"], "series")
+
+    def test_untitled_card_takes_name_and_kind_from_its_page(self):
+        self.load_provider()
+        from src import api, tmdb_helper
+        route = "cloudstream.hubmovies:https://hub.example/sintel"
+        with patch.object(tmdb_helper, "fetch_tmdb_standalone_metadata", return_value=None), \
+                patch.object(api, "_verified_route_imdb", return_value=None):
+            details = api.fetch_movie_details(route, "series", title="", use_cache=False)
+            self.assertEqual((details["title"], details["type"]), ("Sintel", "movie"))
+            # The page did not load: nothing is guessed from the id.
+            self.assertIsNone(api.fetch_movie_details('cloudstream.hubmovies:{"id":"9"}', "series", title="", use_cache=False))
+
     def test_anime_page_gets_anilist_details(self):
         self.load_provider()
         self.bridge.loads["https://hub.example/show"] = dict(SERIES_LOAD, sync={"anilist": "101", "MAL": "5"},

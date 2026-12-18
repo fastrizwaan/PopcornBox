@@ -1414,8 +1414,9 @@ def fetch_catalog_items(
         if not isinstance(it, dict):
             continue
         item_id = it.get("id") or it.get("imdb_id")
-        title = it.get("title")
-        if not item_id or not title:
+        title = it.get("title") or ""
+        # A CloudStream site may list posters without names; the card looks its title up.
+        if not item_id or not (title or str(plugin_id).startswith("cloudstream.")):
             continue
         # Plugins hand over the site's post title ("Single Papa (Season 01)
         # Hindi NF WEBSeries"); cards show the title alone, for every plugin.
