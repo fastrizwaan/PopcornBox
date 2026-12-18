@@ -165,6 +165,8 @@ def _quality_label(q):
         q = int(q)
     except (TypeError, ValueError):
         return ""
+    if q == 400:
+        return ""  # CloudStream's Qualities.Unknown
     if q >= 2000:
         return "2160p"
     if q >= 1400:
@@ -178,6 +180,27 @@ def _quality_label(q):
     if q >= 300:
         return "360p"
     return "" if q <= 0 else f"{q}p"
+
+
+def _master_qualities(url, headers, timeout=4.0) -> list:
+    """The resolutions a master playlist offers, best first (["1080p", "720p"]);
+    [] when it is no master playlist or does not answer."""
+    from . import api
+    from .hls_inspect import _parse_master_variants, _remote_request
+    from .stream_matching import quality_from_resolution
+    headers = dict(headers or {})
+    if not any(k.lower() == "user-agent" for k in headers):
+        headers["User-Agent"] = api.DEFAULT_BROWSER_USER_AGENT
+    try:
+        with urllib.request.urlopen(_remote_request(url, headers), timeout=timeout, context=api._SSL_CONTEXT) as resp:
+            text = resp.read(256 * 1024).decode("utf-8", errors="replace")
+    except Exception as e:
+        logger.debug(f"Could not read the playlist's resolutions: {e}")
+        return []
+    if not text.lstrip("\ufeff \r\n").startswith("#EXTM3U"):
+        return []
+    sizes = sorted(((v["width"], v["height"]) for v in _parse_master_variants(text) if v["height"]), reverse=True)
+    return list(dict.fromkeys(quality_from_resolution(w, h)[0] for w, h in sizes))
 
 
 def _clean_title(name):

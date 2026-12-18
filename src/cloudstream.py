@@ -47,7 +47,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 
 from . import database
 # Used here, or reached as cloudstream.<name> by other modules and tests.
@@ -85,6 +85,7 @@ from .cloudstream_repos import (  # noqa: F401
 )
 from .cloudstream_titles import (  # noqa: F401
     popcorn_type,
+    _master_qualities,
     _section_type,
     _add_anilist,
     _quality_label,
@@ -1070,7 +1071,7 @@ class CloudStreamScraper:
         # The bridge reuses a search's links for 20 minutes; a refresh asks the site again.
         result = bridge_call("links", {"provider": self.provider_name, "data": data, "fresh": bool(fresh),
                                        "links_timeout_ms": int((left - 2.0) * 1000)}, timeout=left) or {}
-        return self._streams(loaded, result, season, episode)
+        return self._streams(loaded, result, season, episode, deadline)
 
     def _find_by_ids(self, item_id, media_type, title, year, tmdb_id, deadline=None):
         """This provider's page for a title known by IMDb/TMDb id, or None.
@@ -1136,7 +1137,31 @@ class CloudStreamScraper:
             _lookup_cache_put(cache_key, found)
         return found or None
 
-    def _streams(self, loaded, result, season, episode):
+    @staticmethod
+    def _link_headers(link):
+        headers = {str(k): str(v) for k, v in (link.get("headers") or {}).items() if k and v is not None}
+        if link.get("referer") and not any(k.lower() == "referer" for k in headers):
+            headers["Referer"] = link["referer"]
+        return headers
+
+    def _unlabelled_qualities(self, links, seconds):
+        """{url: "1080p · 720p"} for HLS links whose site did not tell the quality."""
+        urls = {}
+        for link in links:
+            if link.get("type") == "M3U8" and not link.get("relayed") and not _quality_label(link.get("quality")):
+                urls.setdefault(str(link.get("url") or ""), self._link_headers(link))
+        urls = dict(list(urls.items())[:8])
+        if not urls or seconds <= 0:
+            return {}
+        pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="cloudstream-quality")
+        try:
+            pending = {pool.submit(_master_qualities, u, h): u for u, h in urls.items()}
+            done, _late = wait(pending, timeout=seconds)
+            return {pending[f]: " · ".join(f.result()) for f in done}
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+
+    def _streams(self, loaded, result, season, episode, deadline=None):
         title = _clean_title(loaded.get("name")) or loaded.get("name") or ""
         tag = f" S{int(season):02d}E{int(episode):02d}" if season is not None and episode is not None else ""
         year = f" ({loaded['year']})" if loaded.get("year") and not tag else ""
@@ -1146,17 +1171,19 @@ class CloudStreamScraper:
                 subtitles.append({"url": sub["url"], "lang": sub.get("lang_tag") or sub.get("lang") or "und",
                                   "label": sub.get("lang") or ""})
         streams = []
+        left = 4.0 if deadline is None else min(4.0, deadline - time.time())
+        qualities = self._unlabelled_qualities(result.get("links") or [], left)
         for link in result.get("links") or []:
             url = str(link.get("url") or "")
             kind = str(link.get("type") or "")
             if not url:
                 continue
-            q = _quality_label(link.get("quality"))
+            q = _quality_label(link.get("quality")) or qualities.get(url, "")
             label = str(link.get("name") or link.get("source") or "").strip()
             stream = {
                 "name": f"{self.name} {label}".strip(),
                 "title": f"{title}{year}{tag} {q}".strip() + (f" | {label}" if label else ""),
-                "quality": q or None,
+                "quality": q.split(" ")[0] or None,  # the best one: what mpv opens
             }
             if kind == "MAGNET" or url.startswith("magnet:"):
                 stream["magnet"] = url
@@ -1167,9 +1194,7 @@ class CloudStreamScraper:
                 stream["url"] = url
                 stream["is_hls"] = kind == "M3U8" or ".m3u8" in url.split("?", 1)[0].lower()
                 stream["is_dash"] = kind == "DASH"
-                headers = {str(k): str(v) for k, v in (link.get("headers") or {}).items() if k and v is not None}
-                if link.get("referer") and not any(k.lower() == "referer" for k in headers):
-                    headers["Referer"] = link["referer"]
+                headers = self._link_headers(link)
                 if headers:
                     stream["headers"] = headers
                 if link.get("relayed"):

@@ -145,6 +145,9 @@ def _cached_stream_to_raw(c):
         "catalog_backed": bool(c.get("catalog_backed")),
         "own_page": bool(c.get("own_page")),
         "is_youtube": bool(c.get("is_youtube") or is_youtube_stream(c)),
+        # Without its Referer a link from the cache answers 404 (Hotstar's) when played or downloaded.
+        "headers": c.get("headers"),
+        "subtitles": c.get("subtitles") or [],
     }
 
 
