@@ -54,6 +54,7 @@ popcornbox_sources = [
   'api_routes.py',
   'api_stream_checks.py',
   'api_stream_search.py',
+  'api_stream_search_state.py',
   'api_subtitles.py',
   'catalog_capabilities.py',
   'content_advisory.py',

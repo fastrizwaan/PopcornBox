@@ -123,6 +123,12 @@ Key Source Files (`src/`):
   themselves, and every patched name, as `_api.<name>` (`from . import api as
   _api`, imported at the bottom of each), looked up when the call runs. New
   code in those modules should do the same for anything tests patch on `api`.
+  `api_stream_search._get_torrents_streamed_all` keeps the order of one
+  stream search; what its steps share lives on a `_StreamSearch` object
+  (`search.<name>`, in `api_stream_search_state.py`), and those steps
+  (fetching from addons/plugins, catalog-first lookups, tiering, filtering)
+  are its methods. A value a step needs from the search goes on `search`;
+  plain locals of the function are not visible to the methods.
 - `src/database.py`:
   JSON database (`data.json`) and SQLite cache (`metadata.db`) for user state:
   history, watched status, continue watching queue, favorites, downloaded items,
