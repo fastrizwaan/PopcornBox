@@ -768,7 +768,7 @@ class PlayerInputMixin:
             description=_(
                 "Your graphics driver couldn't be loaded. Update your system "
                 "(for the Flatpak, run <b>flatpak update</b>), then restart "
-                "Popcorn Box."
+                "PopcornBox."
             ),
         )
         page.add_css_class("compact")
