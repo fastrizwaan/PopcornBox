@@ -1,6 +1,7 @@
 package popcornbox.testpluginui
 
 import android.content.Context
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.lagradost.cloudstream3.HomePageResponse
 import com.lagradost.cloudstream3.LoadResponse
@@ -25,9 +26,12 @@ import com.lagradost.cloudstream3.utils.newExtractorLink
 class UiTestPlugin : Plugin() {
     /** Built while loading, as plugins that prepare their settings screen do. */
     private var screen: Any? = null
+    private var activity: AppCompatActivity? = null
 
     override fun load(context: Context) {
         screen = UiSettingsFragment()
+        // Plugins keep the app's activity for their settings screen.
+        activity = context as AppCompatActivity
         registerMainAPI(UiTestProvider())
     }
 }

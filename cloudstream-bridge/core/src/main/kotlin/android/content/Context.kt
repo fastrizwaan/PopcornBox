@@ -17,6 +17,8 @@ open class Context {
 
     open fun getResources(): android.content.res.Resources = fallbackResources
 
+    open fun getContentResolver(): ContentResolver = ContentResolver()
+
     open fun getPackageName(): String = "com.lagradost.cloudstream3"
 
     open fun getSharedPreferences(name: String, mode: Int): SharedPreferences =
