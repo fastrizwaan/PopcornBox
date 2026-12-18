@@ -773,6 +773,14 @@ class PlayerUiMixin:
         scale.set_fill_level(min(end, upper))
         if not scale.get_show_fill_level():
             scale.set_show_fill_level(True)
+        # GTK lays the fill out again only when the trough is allocated, which a moving
+        # playhead causes: while paused the bar stood still and jumped on resume.
+        child = scale.get_first_child()
+        while child is not None:
+            if child.get_css_name() == "trough":
+                child.queue_allocate()
+                break
+            child = child.get_next_sibling()
 
     def _content_advisory_overlay(self):
         overlay = getattr(self, "_advisory_overlay", None)

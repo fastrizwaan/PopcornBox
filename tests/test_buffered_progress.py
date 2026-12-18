@@ -22,7 +22,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gio, Gtk
+from gi.repository import Gio, GLib, Gtk
 
 res_file = Path("build-dir/files/share/popcorn-box/popcornbox.gresource")
 if res_file.exists():
@@ -51,6 +51,37 @@ class TestBufferedProgress(unittest.TestCase):
         PlayerUiMixin._update_buffered(host, 184.8)
         self.assertTrue(host.video_progress_scale.get_show_fill_level())
         self.assertAlmostEqual(host.video_progress_scale.get_fill_level(), 184.8)
+
+    def test_fill_grows_while_the_playhead_stands_still(self):
+        """Paused: only the buffer moves, and the bar must follow it."""
+        def named(widget, name):
+            child = widget.get_first_child()
+            while child:
+                found = child if child.get_css_name() == name else named(child, name)
+                if found:
+                    return found
+                child = child.get_next_sibling()
+            return None
+
+        def settle():
+            loop = GLib.MainLoop()
+            GLib.timeout_add(250, loop.quit)
+            loop.run()
+
+        host = self._host(duration=100.0)
+        scale = host.video_progress_scale
+        window = Gtk.Window(default_width=600, default_height=60, child=scale)
+        self.addCleanup(window.destroy)
+        window.present()
+        settle()
+        if not scale.get_width():
+            self.skipTest("no window was mapped")
+        widths = []
+        for end in (20.0, 60.0):
+            PlayerUiMixin._update_buffered(host, end)
+            settle()
+            widths.append(named(scale, "fill").compute_bounds(scale)[1].get_width())
+        self.assertGreater(widths[1], widths[0] * 2)
 
     def test_clamped_to_duration(self):
         host = self._host(duration=100.0)
