@@ -23,9 +23,16 @@ src/preferences.blp
 src/preferences.py
 src/preferences_defaults.py
 src/app_prefs.py
+src/appearance.py
+src/home_hero.py
+src/movie_widget_card.py
+src/person_page.py
+src/preferences_appearance.py
 src/save_session.py
 src/shortcuts-dialog.blp
 src/shortcuts.py
+src/streams_dialog.py
+src/subtitle_search_dialog.py
 src/utils.py
 src/window.blp
 src/window.py
