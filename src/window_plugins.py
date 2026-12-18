@@ -343,21 +343,7 @@ class PluginsMixin:
         """Rebuild the Discover catalog dropdown after a background plugin load,
         keeping the catalog the user had selected if it still exists."""
         try:
-            prev_items = list(getattr(self, "_discover_catalog_items", None) or [])
-            dropdown = getattr(self, "catalog_dropdown", None)
-            sel = dropdown.get_selected() if dropdown is not None else 0
-            prev_url = prev_items[sel].get("manifest_url") if 0 <= sel < len(prev_items) else None
             self._refresh_nuvio_catalog_views()
-            new_items = list(getattr(self, "_discover_catalog_items", None) or [])
-            if dropdown is not None and prev_url:
-                idx = next((i for i, it in enumerate(new_items) if it.get("manifest_url") == prev_url), None)
-                if idx:
-                    prior_sync = getattr(self, "_syncing_discover_toolbar", False)
-                    self._syncing_discover_toolbar = True
-                    try:
-                        dropdown.set_selected(idx)
-                    finally:
-                        self._syncing_discover_toolbar = prior_sync
         except Exception as e:
             logger.debug(f"Refreshing catalogs after plugin load failed: {e}")
         return False
@@ -368,7 +354,8 @@ class PluginsMixin:
             self._discover_catalog_list_cache.clear()
         if hasattr(self, "_populate_discover_catalog_dropdown"):
             filter_type = getattr(self, "_current_discover_type", "all")
-            self._populate_discover_catalog_dropdown(filter_type)
+            from .window_discover_dropdowns import rebuild_catalog_dropdown
+            rebuild_catalog_dropdown(self, filter_type)
         if hasattr(self, "_update_supported_media_types"):
             self._update_supported_media_types()
 

@@ -209,6 +209,10 @@ class AddonsMixin:
             cur_addon = getattr(self, "_current_discover_addon", None)
             if cur_addon:
                 addon_exists = any(a.get("manifest_url") == cur_addon and a.get("enabled", True) and a.get("catalogs_enabled", True) for a in database.get_addons())
+                # Plugin and built-in catalogs are no addons: Discover's own list has them.
+                listed = getattr(self, "_discover_catalog_items", None)
+                if not addon_exists and isinstance(listed, list) and not str(cur_addon).startswith("http"):
+                    addon_exists = any(it.get("manifest_url") == cur_addon for it in listed)
                 if not addon_exists:
                     cur_addon = None
                     cur_type = "all"
@@ -329,7 +333,8 @@ class AddonsMixin:
             self._update_catalog_dropdown()
             if hasattr(self, "_populate_discover_catalog_dropdown"):
                 cur_t = self._get_current_discover_type() if hasattr(self, "_get_current_discover_type") else "all"
-                self._populate_discover_catalog_dropdown(cur_t)
+                from .window_discover_dropdowns import rebuild_catalog_dropdown
+                rebuild_catalog_dropdown(self, cur_t)
         finally:
             self._syncing_discover_toolbar = sync_prev
         if hasattr(self, "_update_addon_catalog_dropdown"):

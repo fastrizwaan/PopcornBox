@@ -76,6 +76,30 @@ ALL_STREAM_PROVIDERS = "all_stream_providers"
 _ALL_SOURCES = (ALL_ADDON_CATALOGS, ALL_STREAM_PROVIDERS)
 
 
+def rebuild_catalog_dropdown(win, chosen_type):
+    """Rebuild Discover's catalog list, keeping the selected catalog while it is
+    still listed (the rebuild alone selects the first one). The page is not reloaded."""
+    def key(item):
+        # "All Catalogs" and "All Providers" have no URL, only a source.
+        return (item.get("manifest_url"), item.get("_source"))
+
+    dropdown = getattr(win, "catalog_dropdown", None)
+    items = getattr(win, "_discover_catalog_items", None) or []
+    selected = dropdown.get_selected() if dropdown is not None else 0
+    previous = key(items[selected]) if items and 0 <= selected < len(items) else None
+    win._populate_discover_catalog_dropdown(chosen_type)
+    if previous is None:
+        return
+    index = next((i for i, it in enumerate(win._discover_catalog_items) if key(it) == previous), 0)
+    if index:
+        prior_sync = getattr(win, "_syncing_discover_toolbar", False)
+        win._syncing_discover_toolbar = True
+        try:
+            dropdown.set_selected(index)
+        finally:
+            win._syncing_discover_toolbar = prior_sync
+
+
 def stream_provider_urls():
     """Manifest/catalog URLs of enabled addons and custom plugins that list
     catalogs and also provide streams: what "All Providers" browses."""
@@ -166,10 +190,10 @@ class DiscoverDropdownsMixin:
         if chosen_type in ("all", "movie_series", "movie", "series"):
             if not popcorn_disabled:
                 items.append({
-                    "display_name": "TMDb",
+                    "display_name": "PopcornBox",
                     "addon": None,
                     "manifest_url": tmdb_helper.TMDB_BUILTIN_MANIFEST_URL,
-                    "addon_name": "TMDb",
+                    "addon_name": "PopcornBox",
                     "_source": "tmdb_catalog"
                 })
             if tmdb_helper.builtin_catalogs_enabled(

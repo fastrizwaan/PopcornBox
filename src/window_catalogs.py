@@ -213,7 +213,8 @@ class CatalogLoadingMixin:
             filter_type = getattr(self, "_current_discover_type", "all")
             filter_addon = getattr(self, "_current_discover_addon", None)
             if hasattr(self, "_populate_discover_catalog_dropdown"):
-                self._populate_discover_catalog_dropdown(filter_type)
+                from .window_discover_dropdowns import rebuild_catalog_dropdown
+                rebuild_catalog_dropdown(self, filter_type)
             self._sync_library_genre_dropdown_selection(self.current_genre)
             self._sync_library_sort_dropdown_selection(getattr(self, "current_sort", "Popular"))
             self._refresh_discover_page(filter_media_type=filter_type, filter_addon_url=filter_addon)

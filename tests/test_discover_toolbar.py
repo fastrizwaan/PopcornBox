@@ -220,7 +220,7 @@ class TestDiscoverToolbar(unittest.TestCase):
         # Catalog dropdown
         c_model = self.win.catalog_dropdown.get_model()
         self.assertGreater(c_model.get_n_items(), 0)
-        self.assertEqual(c_model.get_string(0), "TMDb")
+        self.assertEqual(c_model.get_string(0), "PopcornBox")
         self.assertEqual(self.win.catalog_dropdown.get_selected(), 0)
 
         # Section dropdown
@@ -1506,7 +1506,7 @@ class TestDiscoverToolbar(unittest.TestCase):
             popcorn["enabled"] = True
             self.win._populate_discover_catalog_dropdown("all")
             self.assertEqual(self.win._discover_catalog_items[0]["manifest_url"], tmdb_helper.TMDB_BUILTIN_MANIFEST_URL)
-            self.assertEqual(self.win._discover_catalog_items[0]["display_name"], "TMDb")
+            self.assertEqual(self.win._discover_catalog_items[0]["display_name"], "PopcornBox")
             self.assertFalse(tmdb_helper.builtin_catalog_turned_off([popcorn, cinemeta]))
             # Not installed at all is not "turned off": TMDb stays the default.
             self.assertFalse(tmdb_helper.builtin_catalog_turned_off([cinemeta]))
@@ -1596,7 +1596,7 @@ class TestDiscoverToolbar(unittest.TestCase):
 
             self.win._populate_discover_catalog_dropdown("all")
             sources = [it.get("_source") for it in self.win._discover_catalog_items]
-            self.assertEqual(self.win._discover_catalog_items[0]["display_name"], "TMDb")
+            self.assertEqual(self.win._discover_catalog_items[0]["display_name"], "PopcornBox")
             self.win.catalog_dropdown.set_selected(sources.index(ALL_STREAM_PROVIDERS))
             self.win.category_btn_stack.set_visible_child_name("discover")
             self.assertTrue(DiscoverDropdownsMixin._discover_providers_only(self.win))
