@@ -9,6 +9,7 @@
 package popcornbox.bridge
 
 import android.content.Context
+import androidx.appcompat.app.AppCompatActivity
 import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.plugins.BasePlugin
@@ -136,8 +137,11 @@ class LoadedJar(
     val apis: List<MainAPI>,
 )
 
-/** Loads plugin jars with [PluginJarLoader], like Devuz's PluginLoader (which it uses to read manifests). */
-class PluginSet(private val manifests: PluginLoader, private val context: Context = Context()) {
+/**
+ * Loads plugin jars with [PluginJarLoader], like Devuz's PluginLoader (which it uses to read manifests).
+ * CloudStream passes its main activity to `load(context)`, and plugins cast it (`context as AppCompatActivity`).
+ */
+class PluginSet(private val manifests: PluginLoader, private val context: Context = AppCompatActivity()) {
     private val loaded = mutableListOf<LoadedJar>()
     val plugins: List<LoadedJar> get() = synchronized(loaded) { loaded.toList() }
 
