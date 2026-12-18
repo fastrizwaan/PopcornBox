@@ -13,6 +13,7 @@ import threading
 import time
 import unittest
 import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -625,9 +626,54 @@ class ScraperTests(CloudStreamTestBase):
         self.assertIsNone(cloudstream._playable_data(loaded, None, None))
         self.assertEqual(cloudstream._playable_data({"kind": "movie", "data": "m"}, None, None), "m")
 
+    def test_unlabelled_hls_link_shows_its_playlists_resolutions(self):
+        """Hotstar's links say "unknown" (400): the master playlist, asked with the link's Referer, knows."""
+        master = ("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=600000,RESOLUTION=1280x720\n720.m3u8\n"
+                  "#EXT-X-STREAM-INF:BANDWIDTH=1000000,RESOLUTION=1920x800\n1080.m3u8\n")
+        asked = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                asked.append(self.headers.get("Referer"))
+                body = master.encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        scraper = self.load_provider()
+        link = {"name": "Hub", "type": "M3U8", "quality": 400, "headers": {"referer": "https://hub.example"},
+                "url": f"http://127.0.0.1:{server.server_port}/v.m3u8"}
+        good, dead = scraper._streams(MOVIE_LOAD, {"links": [link, dict(link, url="http://127.0.0.1:9/x.m3u8")]}, None, None)
+        self.assertEqual(asked, ["https://hub.example"])
+        self.assertEqual(good["quality"], "1080p")
+        self.assertEqual(good["title"], "Sintel (2010) 1080p · 720p | Hub")
+        self.assertIsNone(dead["quality"])
+        self.assertEqual(dead["title"], "Sintel (2010) | Hub")
+
+    def test_cached_stream_keeps_its_headers_and_subtitles(self):
+        from src.api_stream_search import _cached_stream_to_raw
+        from src.stream_processing import process_raw_streams
+        subs = [{"url": "https://cdn.example/en.vtt", "lang": "en"}]
+        raw = {"name": "Hub", "title": "Sintel 1080p", "url": "https://cdn.example/v.m3u8", "addon_name": "Hub",
+               "headers": {"referer": "https://hub.example"}, "subtitles": subs}
+        first = process_raw_streams([raw], title="Sintel")
+        again = process_raw_streams([_cached_stream_to_raw(first[0])], title="Sintel")
+        self.assertEqual(again[0]["headers"], {"referer": "https://hub.example"})
+        self.assertEqual(again[0]["subtitles"], subs)
+
     def test_quality_labels(self):
         self.assertEqual(cloudstream._quality_label(2160), "2160p")
         self.assertEqual(cloudstream._quality_label(1080), "1080p")
+        self.assertEqual(cloudstream._quality_label(360), "360p")
+        self.assertEqual(cloudstream._quality_label(400), "")  # Qualities.Unknown
         self.assertEqual(cloudstream._quality_label(-1), "")
         self.assertEqual(cloudstream._quality_label(None), "")
 
