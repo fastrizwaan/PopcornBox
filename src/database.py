@@ -358,14 +358,11 @@ def _read_db():
                 data["plugin_repositories"] = []
             if "plugin_scrapers" not in data:
                 data["plugin_scrapers"] = []
-            # CloudStream support was removed; drop its leftover keys.
+            # The first CloudStream support kept these beside the settings; drop the
+            # leftovers. The current one lives in settings["cloudstream_*"]: keep those.
             for stale_key in ("cloudstream_repositories", "cloudstream_plugins"):
                 if stale_key in data:
                     data.pop(stale_key)
-                    migrated = True
-            if isinstance(data.get("settings"), dict):
-                for stale_key in [k for k in data["settings"] if str(k).startswith("cloudstream_")]:
-                    data["settings"].pop(stale_key)
                     migrated = True
             if "settings" not in data:
                 data["settings"] = {}

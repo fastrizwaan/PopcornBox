@@ -73,6 +73,7 @@ from .cloudstream_repos import (  # noqa: F401
     runtime_status,
     _jsdelivr_mirror,
     repository_candidates,
+    quote_url,
     _resolve,
     parse_file_hash,
     parse_plugin_list,
@@ -131,7 +132,7 @@ def set_enabled(enabled: bool):
 
 def _http_get(url, limit=MAX_LIST_BYTES, timeout=20.0) -> bytes:
     from .net_utils import _create_ssl_context
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    url = quote_url(url)  # repository lists saved by older versions hold unescaped URLs
     errors = []
     for candidate in (url, _jsdelivr_mirror(url)):
         if not candidate:
@@ -211,7 +212,59 @@ def add_repository(raw: str) -> dict:
     repos = [r for r in get_repositories() if r.get("url") != repo["url"]]
     repos.append(repo)
     _save_repositories(repos)
+    _adopt_plugin_files(repo)
     return repo
+
+
+def _adopt_plugin_files(repo):
+    """Record plugins of `repo` whose files are installed but belong to no repository
+    (older versions lost the list at every start), so they can be updated and removed."""
+    with _INSTALL_LOCK:
+        installed = get_installed()
+        owned = {str(v.get("file")) for v in installed.values()}
+        adopted = 0
+        for p in repo.get("plugins") or []:
+            key = plugin_key(repo["url"], p["internal_name"])
+            if key in installed:
+                continue
+            base = safe_file_name(p["internal_name"])
+            for name in (f"{base}-{hashlib.sha1(key.encode()).hexdigest()[:8]}", base):
+                jar = plugins_dir() / f"{name}.jar"
+                if jar.name in owned or not jar.is_file():
+                    continue
+                package = next((f for f in (packages_dir() / f"{name}.cs3", packages_dir() / f"{name}.jar")
+                                if f.is_file()), None)
+                try:
+                    version = int(_inspect_package((package or jar).read_bytes()).get("version") or 0)
+                except (OSError, ValueError, TypeError):
+                    version = 0  # unknown: offered as an update
+                installed[key] = _installed_entry(p, key, version, jar.name, package.name if package else "")
+                owned.add(jar.name)
+                adopted += 1
+                break
+        if adopted:
+            _save_installed(installed)
+            logger.info(f"CloudStream: {adopted} installed plugin(s) belong to {repo.get('name') or repo['url']}")
+
+
+def _installed_entry(p, key, version, file, package, url=None, **extra) -> dict:
+    return {
+        "key": key,
+        "internal_name": p["internal_name"],
+        "name": p.get("name") or p["internal_name"],
+        "version": version,
+        "repo_url": p["repo_url"],
+        "package_url": url or p["url"],
+        "screen_warnings": 0,
+        "missing": "",
+        "file": file,
+        "package": package,
+        "description": p.get("description") or "",
+        "language": p.get("language") or "",
+        "tv_types": list(p.get("tv_types") or []),
+        "installed_at": time.time(),
+        **extra,
+    }
 
 
 def refresh_repository(url: str):
@@ -381,22 +434,8 @@ def _install_package(p, url, want) -> dict:
     if result.get("warning_count"):
         logger.info(f"CloudStream {p['internal_name']}: its own screens use missing classes, "
                     f"which do not stop browsing or playback: {_missing_summary(result.get('warnings'))}")
-    return {
-        "key": key,
-        "internal_name": p["internal_name"],
-        "name": p.get("name") or p["internal_name"],
-        "version": int(p.get("version") or 0),
-        "repo_url": p["repo_url"],
-        "package_url": url,
-        "screen_warnings": int(result.get("warning_count") or 0),
-        "missing": gaps,
-        "file": jar.name,
-        "package": package.name,
-        "description": p.get("description") or "",
-        "language": p.get("language") or "",
-        "tv_types": list(p.get("tv_types") or []),
-        "installed_at": time.time(),
-    }
+    return _installed_entry(p, key, int(p.get("version") or 0), jar.name, package.name, url=url,
+                            screen_warnings=int(result.get("warning_count") or 0), missing=gaps)
 
 
 def _file_owner(base):

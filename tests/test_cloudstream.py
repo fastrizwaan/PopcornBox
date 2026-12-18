@@ -184,6 +184,19 @@ class RepositoryTests(CloudStreamTestBase):
         self.assertEqual([p["internal_name"] for p in repo["plugins"]], ["A"])
         self.assertEqual(repo["plugins"][0]["url"], "https://example.com/builds/A.cs3")
 
+    def test_package_urls_with_spaces_are_escaped(self):
+        url = "https://raw.githubusercontent.com/u/r/builds/CNC Verse.cs3"
+        escaped = "https://raw.githubusercontent.com/u/r/builds/CNC%20Verse.cs3"
+        payload = json.dumps([{"internalName": "CNC Verse", "url": url, "version": 1}])
+        plugins = cloudstream.parse_plugin_list("https://example.com/plugins.json", payload, "r")
+        self.assertEqual(plugins[0]["url"], escaped)
+        # A list saved before this was fixed still holds the raw URL.
+        with patch("urllib.request.urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.read.return_value = b"data"
+            self.assertEqual(cloudstream._http_get(url), b"data")
+        self.assertEqual(urlopen.call_args[0][0].full_url, escaped)
+        self.assertEqual(cloudstream.quote_url(escaped + "?a=b%2Fc&d=e"), escaped + "?a=b%2Fc&d=e")
+
     def test_parse_file_hash(self):
         self.assertEqual(cloudstream.parse_file_hash("sha256-" + "AB" * 32), "ab" * 32)
         self.assertEqual(cloudstream.parse_file_hash("cd" * 32), "cd" * 32)
@@ -244,6 +257,37 @@ class InstallTests(CloudStreamTestBase):
         files = [info["file"] for info in cloudstream.get_installed().values()]
         self.assertEqual(len(set(files)), 7)
         self.assertEqual(cloudstream._CLAIMED, {})
+
+    def test_repositories_and_plugins_survive_a_restart(self):
+        data = _package()
+        repo_url = "https://example.com/repo.json"
+        cloudstream._save_repositories([{"url": repo_url, "name": "Repo", "plugins": []}])
+        cloudstream.set_auto_update_enabled(False)
+        with patch.object(cloudstream, "_http_get", return_value=data), patch.object(cloudstream, "reload_plugins"):
+            cloudstream.install_plugins([self.offered(data)])
+        database.flush_writes()
+        database._json_cache = None
+        database._json_cache_valid = False
+        self.assertEqual([r["url"] for r in cloudstream.get_repositories()], [repo_url])
+        self.assertEqual(list(cloudstream.get_installed()), [f"{repo_url}#HubMovies"])
+        self.assertFalse(cloudstream.is_auto_update_enabled())
+
+    def test_adding_a_repository_again_takes_back_its_plugin_files(self):
+        data = _package()
+        offered = self.offered(data)
+        with patch.object(cloudstream, "_http_get", return_value=data), patch.object(cloudstream, "reload_plugins"):
+            cloudstream.install_plugins([offered])
+            cloudstream._save_installed({})  # what older versions did at every start
+            repo = {"url": offered["repo_url"], "name": "Repo",
+                    "plugins": [dict(offered, version=4), dict(offered, internal_name="NotInstalled")]}
+            with patch.object(cloudstream, "fetch_repository", return_value=repo):
+                cloudstream.add_repository(offered["repo_url"])
+            plugins = {p["internal_name"]: p for p in cloudstream.repository_plugins()}
+            self.assertEqual(plugins["HubMovies"]["installed_version"], 3)
+            self.assertTrue(plugins["HubMovies"]["update_available"])
+            self.assertFalse(plugins["NotInstalled"]["installed"])
+            cloudstream.remove_repository(offered["repo_url"])
+        self.assertEqual(list(cloudstream.plugins_dir().iterdir()) + list(cloudstream.packages_dir().iterdir()), [])
 
     def test_checksum_mismatch_is_refused(self):
         data = _package()

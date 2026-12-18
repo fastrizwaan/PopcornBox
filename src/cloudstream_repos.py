@@ -224,8 +224,17 @@ def repository_candidates(raw: str) -> list:
     return [value]
 
 
+def quote_url(url) -> str:
+    """Escape spaces and other characters urllib refuses in a URL ("CNC Verse.cs3").
+    Escapes already in it are kept."""
+    parts = urllib.parse.urlsplit(str(url or ""))
+    safe = "%/:=&?~+!$,;'@()*[]"
+    return urllib.parse.urlunsplit(parts._replace(path=urllib.parse.quote(parts.path, safe=safe),
+                                                  query=urllib.parse.quote(parts.query, safe=safe)))
+
+
 def _resolve(base, candidate):
-    return urllib.parse.urljoin(base, str(candidate or "").strip())
+    return quote_url(urllib.parse.urljoin(base, str(candidate or "").strip()))
 
 
 def parse_file_hash(value):
