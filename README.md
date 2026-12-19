@@ -24,7 +24,7 @@
 - **Extensible:** Stremio addons, Nuvio plugins, CloudStream repositories and your own Python plugins.
 - **Sync:** optional Stremio or Nuvio account sync.
 
-Catalogs work out of the box. PopcornBox does not host or provide any streams and ships no stream plugins; streams come only from the addons and plugins you choose to install. Plugins are third-party code, so only install ones you trust.
+Movie and series catalogs from [TMDB](https://www.themoviedb.org/) work out of the box. PopcornBox does not host or provide any streams and ships no stream plugins; streams come only from the addons and plugins you choose to install. Plugins are third-party code, so only install ones you trust.
 
 ## Install
 
@@ -40,7 +40,8 @@ flatpak run io.github.fastrizwaan.PopcornBox
 ## Credits
 
 - The CloudStream bridge includes code adapted from [Devuz](https://github.com/devadobe11-pixel/Devuz) and [Stream Goat](https://github.com/sherazi5110/stream-goat); see its [NOTICE](cloudstream-bridge/NOTICE.md).
-- This product uses the TMDB API but is not endorsed or certified by TMDB.
+- Movie and series data and images come from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
+- Streaming availability data is provided by [JustWatch](https://www.justwatch.com/) through TMDB.
 - Developed with the help of AI coding assistants: Claude, Gemini, DeepSeek and Qwen.
 - Player screenshot: *Sintel*, © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
