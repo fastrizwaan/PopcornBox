@@ -155,6 +155,9 @@ class ContentGridMixin:
                 country_suffix = f":c{cur_country}" if cur_country else ""
                 network_suffix = f":n{cur_network}" if cur_network else ""
                 cache_key = f"discover:{cat_url}:{cat_id}:{active_discover_type}{genre_suffix}{year_suffix}{lang_suffix}{country_suffix}{network_suffix}:p{page_to_fetch}"
+                if catalog.get("_source") == "tmdb_catalog":
+                    from . import tmdb_helper
+                    cache_key += f":o{tmdb_helper.catalog_language_code(cat_id, cur_lang, cur_country, cur_network, catalog.get('home_language'))}"
 
                 # 1. DB-first: instant results from SQLite cache
                 db_first_items = []
@@ -416,6 +419,7 @@ class ContentGridMixin:
                                 language=cur_lang,
                                 country=cur_country,
                                 network=cur_network,
+                                home_language=catalog.get("home_language"),
                             )
                             items_by_type.append(typed_items or [])
                             total_pages = max(total_pages, int(typed_pages or 0))
@@ -436,9 +440,10 @@ class ContentGridMixin:
                             language=cur_lang,
                             country=cur_country,
                             network=cur_network,
+                            home_language=catalog.get("home_language"),
                         )
-                    # Cinemeta has no Hindi-only catalog: an empty Hindi page stays empty.
-                    if not items and cat_id != tmdb_helper.TMDB_HINDI_CATALOG_ID and not (genre or year or cur_lang or cur_country or cur_network):
+                    # Cinemeta cannot list one language: an empty page in Hindi stays empty.
+                    if not items and tmdb_helper.cinemeta_can_stand_in(cat_id, catalog.get("home_language")) and not (genre or year or cur_lang or cur_country or cur_network):
                         cinemeta_cat_id = "year" if cat_id == "new-on-streaming" else ("imdbRating" if cat_id == "top-rated" else "top")
                         fallback_types = ("movie", "series") if media_type in ("all", "movie_series", "discover") else (media_type,)
                         fallback_by_type = [
@@ -703,6 +708,9 @@ class ContentGridMixin:
             for idx, c in enumerate(self.all_catalogs):
                 if c.get("catalog_id") == catalog.get("catalog_id") and c.get("manifest_url") == catalog.get("manifest_url"):
                     target_cat = c
+                    if catalog.get("home_language"):
+                        # See All on a Home row keeps the row's language.
+                        target_cat = dict(c, home_language=catalog["home_language"])
                     target_idx = idx
                     found = True
                     break

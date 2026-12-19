@@ -92,10 +92,12 @@ class DiscoverRowFillMixin:
         r_lang = row_info.get("language") or getattr(self, "current_language", None)
         r_country = row_info.get("country") or getattr(self, "current_country", None)
         r_network = row_info.get("network") or getattr(self, "current_network", None)
+        home_lang = row_info.get("home_language")
         total_pages = 0
         tmdb_key = (
             f"tmdb-default:{c_id}:{m_type}:p{page}:"
-            f"row{DISCOVER_ROW_CARD_LIMIT}:{r_genre}:{r_year}:{r_lang}:{r_country}:{r_network}"
+            f"row{DISCOVER_ROW_CARD_LIMIT}:{r_genre}:{r_year}:{r_lang}:{r_country}:{r_network}:"
+            f"o{tmdb_helper.catalog_language_code(c_id, r_lang, r_country, r_network, home_lang)}"
         )
         page_items = database.get_cached_catalog(
             tmdb_key, max_age_hours=database.CATALOG_CACHE_HOURS
@@ -113,9 +115,10 @@ class DiscoverRowFillMixin:
                 language=r_lang,
                 country=r_country,
                 network=r_network,
+                home_language=home_lang,
             )
             total_pages = int(page_total or 0)
-            if (fallback and not page_items and c_id != tmdb_helper.TMDB_HINDI_CATALOG_ID
+            if (fallback and not page_items and tmdb_helper.cinemeta_can_stand_in(c_id, home_lang)
                     and not (r_genre or r_year or r_lang or r_country or r_network)):
                 # Fallback to Cinemeta if TMDb is unreachable
                 cinemeta_cat_id = "year" if c_id == "new-on-streaming" else ("imdbRating" if c_id == "top-rated" else "top")
@@ -342,6 +345,7 @@ class DiscoverRowFillMixin:
             "display_name": row_title,
             "_source": row_info.get("_source"),
             "tmdb_sort": row_info.get("tmdb_sort"),
+            "home_language": row_info.get("home_language"),
         }
         if row_info.get("_source") == "tmdb_network":
             see_all_btn.connect("clicked", lambda *_a: self._open_network_see_all())

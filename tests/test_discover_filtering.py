@@ -98,26 +98,25 @@ class TestDiscoverFiltering(unittest.TestCase):
             supports_net, _ = api.catalog_supports_extra(cat, ["network", "networks", "provider", "providers"])
             self.assertTrue(supports_net)
 
-    def test_hindi_catalog_is_hindi_new_on_streaming(self):
+    def test_secondary_catalog_has_the_main_sections(self):
         default_ids = [c["catalog_id"] for c in tmdb_helper.get_default_tmdb_catalogs("all")]
-        self.assertNotIn(tmdb_helper.TMDB_HINDI_CATALOG_ID, default_ids)
+        self.assertFalse(any(tmdb_helper.is_secondary_catalog(i) for i in default_ids))
         for media_type, kind in (("movie", "movie"), ("series", "tv")):
             hindi = tmdb_helper.get_hindi_tmdb_catalogs(media_type)
-            self.assertEqual(len(hindi), 1)
-            self.assertEqual(hindi[0]["catalog_id"], tmdb_helper.TMDB_HINDI_CATALOG_ID)
-            self.assertEqual(hindi[0]["manifest_url"], tmdb_helper.TMDB_HINDI_MANIFEST_URL)
-            self.assertEqual(hindi[0]["addon_name"], "PopcornBox Hindi")
-            self.assertEqual(hindi[0]["tmdb_sort"], "date")
-            # Must not pass for a Home banner source and replace the main row.
+            self.assertEqual([c["catalog_id"] for c in hindi],
+                             ["hindi-" + c["catalog_id"] for c in tmdb_helper.get_default_tmdb_catalogs(media_type)])
             from src import home_hero
-            self.assertIsNone(home_hero.hero_source_key(
-                media_type, hindi[0]["catalog_id"], hindi[0]["catalog_name"]))
+            for cat in hindi:
+                self.assertEqual(cat["manifest_url"], tmdb_helper.TMDB_HINDI_MANIFEST_URL)
+                self.assertEqual(cat["addon_name"], "PopcornBox Secondary")
+                # Must not pass for a Home banner source and replace the main row.
+                self.assertIsNone(home_hero.hero_source_key(media_type, cat["catalog_id"], cat["catalog_name"]))
 
             # A different language filter cannot widen it past Hindi.
             with patch.object(tmdb_helper, "get_tmdb_api_key", return_value="k"), \
                  patch.object(tmdb_helper, "_get_cached_request", return_value={}) as req:
                 tmdb_helper.fetch_default_tmdb_catalog_page(
-                    tmdb_helper.TMDB_HINDI_CATALOG_ID, media_type=media_type, language="Tamil")
+                    "hindi-new-on-streaming", media_type=media_type, language="Tamil")
             url = req.call_args[0][0]
             self.assertIn(f"/discover/{kind}?", url)
             self.assertIn("with_original_language=hi", url)
@@ -126,6 +125,18 @@ class TestDiscoverFiltering(unittest.TestCase):
             self.assertIn(f"sort_by={date_sort}", url)
             if kind == "movie":
                 self.assertIn("with_release_type=4", url)
+
+    def test_secondary_addon_saved_as_hindi_is_renamed(self):
+        import json
+        addons = database._default_addons()
+        saved = next(a for a in addons if a["id"] == tmdb_helper.TMDB_HINDI_ADDON_ID)
+        saved.update(name="PopcornBox Hindi", description="old", enabled=True)
+        database.DB_FILE.write_text(json.dumps({"settings": {}, "addons": addons}))
+        database.reset_json_cache()
+        saved = next(a for a in database.get_addons() if a.get("id") == tmdb_helper.TMDB_HINDI_ADDON_ID)
+        self.assertEqual(saved["name"], "PopcornBox Secondary")
+        self.assertIn("second language", saved["description"])
+        self.assertTrue(saved["enabled"])
 
     def test_hindi_addon_is_separate_and_off_by_default(self):
         addons = database.get_addons()
@@ -136,7 +147,7 @@ class TestDiscoverFiltering(unittest.TestCase):
             addons, tmdb_helper.TMDB_HINDI_ADDON_ID, tmdb_helper.TMDB_HINDI_MANIFEST_URL))
         api.invalidate_catalogs_cache()
         ids = [c.get("catalog_id") for c in api.get_available_catalogs("movie")]
-        self.assertNotIn(tmdb_helper.TMDB_HINDI_CATALOG_ID, ids)
+        self.assertNotIn("hindi-new-on-streaming", ids)
         PopcornBoxWindow._populate_discover_catalog_dropdown(self.win, "all")
         urls = [it.get("manifest_url") for it in self.win._discover_catalog_items]
         self.assertNotIn(tmdb_helper.TMDB_HINDI_MANIFEST_URL, urls)
@@ -146,15 +157,16 @@ class TestDiscoverFiltering(unittest.TestCase):
         api.invalidate_catalogs_cache()
         try:
             ids = [c.get("catalog_id") for c in api.get_available_catalogs("movie")]
-            self.assertIn(tmdb_helper.TMDB_HINDI_CATALOG_ID, ids)
+            self.assertIn("hindi-new-on-streaming", ids)
             PopcornBoxWindow._populate_discover_catalog_dropdown(self.win, "all")
             hindi_item = next(it for it in self.win._discover_catalog_items
                               if it.get("manifest_url") == tmdb_helper.TMDB_HINDI_MANIFEST_URL)
-            self.assertEqual(hindi_item["display_name"], "PopcornBox Hindi")
+            self.assertEqual(hindi_item["display_name"], "PopcornBox Secondary")
             PopcornBoxWindow._populate_discover_section_dropdown(
                 self.win, addon=None, chosen_type="all", catalog_item=hindi_item)
             sections = [it["catalog_id"] for it in self.win._discover_section_items]
-            self.assertEqual(sections, [None, tmdb_helper.TMDB_HINDI_CATALOG_ID])
+            self.assertEqual(sections, [None, "hindi-popular", "hindi-trending",
+                                        "hindi-new-on-streaming", "hindi-top-rated"])
         finally:
             api.invalidate_catalogs_cache()
 

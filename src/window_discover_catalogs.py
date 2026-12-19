@@ -209,7 +209,7 @@ class DiscoverCatalogListMixin:
         seen_row_keys = set()
 
         # Built-in TMDb catalogs: primary movie and series catalogs (PopcornBox Catalog)
-        from . import tmdb_helper
+        from . import tmdb_helper, tmdb_languages
         popcorn_addon = next((a for a in addons if a.get("id") == tmdb_helper.TMDB_BUILTIN_ADDON_ID or a.get("manifest_url") == tmdb_helper.TMDB_BUILTIN_MANIFEST_URL), None)
         popcorn_enabled = bool(
             popcorn_addon
@@ -229,7 +229,12 @@ class DiscoverCatalogListMixin:
             and (not filter_addon_url or is_builtin_tmdb_selection)
             and (is_builtin_tmdb_selection or not (cur_lang or cur_country or cur_network))
         ):
+            # The primary language is for Home; Discover has its own language
+            # filter, so there the catalog lists every language.
+            home_language = tmdb_languages.primary_language() if is_home else ""
             for cat in tmdb_helper.get_default_tmdb_catalogs(filter_media_type or "all"):
+                if home_language:
+                    cat["home_language"] = home_language
                 c_type = cat.get("media_type", "movie")
                 if cur_genre and not tmdb_helper.tmdb_can_filter_genre(cur_genre, c_type):
                     continue  # e.g. Horror on series: TMDb TV has no such genre
@@ -239,8 +244,8 @@ class DiscoverCatalogListMixin:
                 seen_row_keys.add(row_key)
                 rows.append(cat)
 
-        # PopcornBox Hindi: its own built-in addon with its own toggle. Its
-        # rows are Hindi by definition, so a language, country or network
+        # PopcornBox Secondary: its own built-in addon with its own toggle. Its
+        # rows have one language by definition, so a language, country or network
         # filter hides them unless the addon itself is the selection.
         is_hindi_selection = filter_addon_url == tmdb_helper.TMDB_HINDI_MANIFEST_URL
         if (
@@ -661,9 +666,9 @@ class DiscoverCatalogListMixin:
                 return -2
             if row.get("_source") == "tmdb_catalog":
                 if row.get("manifest_url") == tmdb_helper.TMDB_HINDI_MANIFEST_URL:
-                    # PopcornBox Hindi's movie and series rows stay together,
-                    # after PopcornBox Catalog's (the sort is stable: movies first).
-                    return -2.5
+                    # The secondary language's rows stay together, movies
+                    # first, after PopcornBox Catalog's.
+                    return -2.75 if row.get("media_type") == "movie" else -2.5
                 row_type = str(row.get("media_type") or "").strip().lower()
                 return -4 if row_type == "movie" else -3
             if row.get("_source") in ("tmdb_country", "tmdb_network"):

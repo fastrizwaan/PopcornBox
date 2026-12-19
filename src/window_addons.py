@@ -22,6 +22,7 @@ import urllib.request
 import urllib.parse
 from gettext import gettext as _
 import time
+from . import database, tmdb_languages
 from .utils import (
     logger,
     debug_log,
@@ -35,6 +36,43 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Adw, GLib, Gtk, Pango
+
+
+# The built-in TMDb catalogs' language settings, by addon id.
+_LANGUAGE_SETTINGS = {
+    "popcornbox.catalog": tmdb_languages.SETTING_PRIMARY,
+    "popcornbox.hindi": tmdb_languages.SETTING_SECONDARY,
+}
+
+
+def _builtin_language_dropdown(setting, on_changed):
+    """A searchable dropdown of TMDb's languages for one built-in catalog;
+    saves the choice, then calls on_changed()."""
+    names = [(code, name) for code, name in tmdb_languages.TMDB_LANGUAGES.items()]
+    if setting == tmdb_languages.SETTING_PRIMARY:
+        names.insert(0, (tmdb_languages.ALL_LANGUAGES, _("All Languages")))
+        current = tmdb_languages.primary_language() or tmdb_languages.ALL_LANGUAGES
+        tooltip = _("Primary language: the language of these rows on Home. Discover shows all languages.")
+    else:
+        current = tmdb_languages.secondary_language()
+        tooltip = _("Secondary language: the language of these movies and series")
+    codes = [code for code, _name in names]
+
+    dropdown = Gtk.DropDown.new_from_strings([name for _code, name in names])
+    dropdown.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
+    dropdown.set_enable_search(True)
+    dropdown.set_search_match_mode(Gtk.StringFilterMatchMode.SUBSTRING)
+    dropdown.set_valign(Gtk.Align.CENTER)
+    dropdown.set_tooltip_text(tooltip)
+    dropdown.set_selected(codes.index(current))
+
+    def on_selected(dd, _pspec):
+        index = dd.get_selected()
+        if index < len(codes):
+            database.set_setting(setting, codes[index])
+            on_changed()
+    dropdown.connect("notify::selected", on_selected)
+    return dropdown
 
 
 class AddonsMixin:
@@ -710,6 +748,10 @@ class AddonsMixin:
                 self._on_addons_changed()
 
             box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
+
+            language_setting = _LANGUAGE_SETTINGS.get(addon.get("id"))
+            if language_setting:
+                box.append(_builtin_language_dropdown(language_setting, self._on_addons_changed))
 
             if has_cats:
                 cat_toggle = Gtk.ToggleButton(label=_("Catalog"), valign=Gtk.Align.CENTER)
