@@ -8,9 +8,9 @@
   <launchable type="desktop-id">io.github.fastrizwaan.PopcornBox.desktop</launchable>
   <content_rating type="oars-1.1" />
 
-  <url type="homepage">https://github.com/fastrizwaan/popcorn-box</url>
-  <url type="bugtracker">https://github.com/fastrizwaan/popcorn-box/issues</url>
-  <url type="vcs-browser">https://github.com/fastrizwaan/popcorn-box</url>
+  <url type="homepage">https://github.com/fastrizwaan/PopcornBox</url>
+  <url type="bugtracker">https://github.com/fastrizwaan/PopcornBox/issues</url>
+  <url type="vcs-browser">https://github.com/fastrizwaan/PopcornBox</url>
 
   <developer id="io.github.fastrizwaan">
     <name translate="no">PopcornBox Team</name>

@@ -143,4 +143,7 @@
   <gresource prefix="/io/github/fastrizwaan/PopcornBox/icons/128x128/apps">
     <file alias="io.github.fastrizwaan.PopcornBox.png">../data/icons/128x128/apps/io.github.fastrizwaan.PopcornBox.png</file>
   </gresource>
+  <gresource prefix="/io/github/fastrizwaan/PopcornBox">
+    <file alias="tmdb-logo.svg">../data/icons/tmdb-logo.svg</file>
+  </gresource>
 </gresources>
