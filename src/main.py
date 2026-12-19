@@ -81,6 +81,37 @@ def _home_ready(win):
     return count >= 3
 
 
+def _add_tmdb_logo(about):
+    """Show the TMDB logo under the attribution text of the About dialog.
+
+    TMDB's API terms ask for its logo in the About section. Adw.AboutDialog
+    has no slot for an image, so it goes right after the comments label; if
+    libadwaita changes its layout the notice stays, only the logo is missing.
+    """
+    def find(widget):
+        if isinstance(widget, Gtk.Label) and widget.get_label() == about.get_comments():
+            return widget
+        child = widget.get_first_child()
+        while child is not None:
+            found = find(child)
+            if found is not None:
+                return found
+            child = child.get_next_sibling()
+        return None
+
+    label = find(about.get_child())
+    box = label.get_parent() if label is not None else None
+    if not isinstance(box, Gtk.Box):
+        logger.warning("Could not place the TMDB logo in the About dialog")
+        return
+    logo = Gtk.Picture.new_for_resource("/io/github/fastrizwaan/PopcornBox/tmdb-logo.svg")
+    logo.set_alternative_text("TMDB")
+    # Kept small: the terms want it less prominent than the app's own logo.
+    clamp = Adw.Clamp(child=logo, maximum_size=120, tightening_threshold=120,
+                      margin_top=12, margin_bottom=12)
+    box.insert_child_after(clamp, label)
+
+
 class PopcornBoxApplication(Adw.Application):
     """The main application singleton class."""
 
@@ -386,6 +417,7 @@ class PopcornBoxApplication(Adw.Application):
             ),
             license_type=Gtk.License.GPL_3_0,
         )
+        _add_tmdb_logo(about)
         about.present(self.props.active_window)
 
     def _create_action(self, name, callback, shortcuts=None):
