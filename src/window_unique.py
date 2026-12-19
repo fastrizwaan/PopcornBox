@@ -70,10 +70,9 @@ class UniqueViewMixin:
         return bool(_extract_active_discover_query(self)) and window_discover.DiscoverFeedMixin._is_home_category(self)
 
     def _unique_dedupe_enabled(self):
-        """Whether the Unique grid drops duplicates across sources. Home search
-        always does (it also leads with Continue Watching cards), whatever the
-        Unique toggle says; elsewhere the toggle decides."""
-        return self._is_home_search_active() or self._is_unique_mode_active()
+        """Whether the Unique grid drops duplicates across sources: always
+        for a search, whatever the Unique toggle says; else the toggle decides."""
+        return bool(_extract_active_discover_query(self)) or self._is_unique_mode_active()
 
     def _cancel_unique_background(self):
         """Cancel only unique-view background fetching (threads + pools), without touching discover/content/search."""
@@ -115,9 +114,6 @@ class UniqueViewMixin:
         is_active = button.get_active()
         cat_btn = self.category_btn_stack.get_visible_child_name() if hasattr(self, "category_btn_stack") else ""
 
-        # Keep the Discover preference across Home navigation and cold starts.
-        self._persisted_unique_enabled = bool(is_active)
-        database.set_setting("discover_unique_enabled", bool(is_active))
         # Sync checkbox state across all unique check buttons
         self._syncing_unique_check = True
         try:
@@ -141,8 +137,8 @@ class UniqueViewMixin:
         active_q = _extract_active_discover_query(self)
         if active_q:
             # An active search query is in progress. Staying on the search view
-            # is essential regardless of whether Unique is enabled or disabled.
-            # Toggling Unique switches between deduplicated vs all results.
+            # is essential regardless of whether Unique is enabled or disabled:
+            # the toggle decides the view shown once the search ends.
             self._cancel_unique_background()
             self._cancel_discover_background()
             if hasattr(self, "discover_back_box"):

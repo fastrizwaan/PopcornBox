@@ -231,23 +231,8 @@ class DiscoverFiltersMixin:
         self.current_sort = "Popular"
         self._current_discover_type = "all"
         self._current_discover_addon = None
-        # Unique is the Discover default, so Reset restores it: the checkbox,
-        # the saved preference, and the menu action. Syncing the check buttons
-        # directly keeps _on_unique_toggled from reloading the view a second time.
-        self._persisted_unique_enabled = True
-        from . import database
-        database.set_setting("discover_unique_enabled", True)
-        self._syncing_unique_check = True
-        try:
-            for btn_name in ("unique_check", "library_unique_check"):
-                btn = getattr(self, btn_name, None)
-                if btn is not None and hasattr(btn, "set_active"):
-                    btn.set_active(True)
-            unique_action = self.lookup_action("toggle-unique") if hasattr(self, "lookup_action") else None
-            if unique_action:
-                unique_action.set_state(GLib.Variant.new_boolean(True))
-        finally:
-            self._syncing_unique_check = False
+        # Unique is off by default in Discover.
+        self._set_unique_checks_silently(False)
         self._clear_discover_quick_filter()
         self._on_discover_filter_changed()
 
@@ -501,12 +486,13 @@ class DiscoverFiltersMixin:
             unique_only = self._is_unique_mode_active()
         addon_url = filters.get("addon_url")
 
-        if unique_only and catalog_id and addon_url:
+        # A picked section limits the Unique grid, which a search uses too.
+        if catalog_id and addon_url:
             self._unique_section_scope = {
                 "catalog_id": catalog_id,
                 "manifest_url": addon_url,
             }
-        elif unique_only:
+        else:
             self._unique_section_scope = None
 
         # With "All Types" selected, a specific section still has its own

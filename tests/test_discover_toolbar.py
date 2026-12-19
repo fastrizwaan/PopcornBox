@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 import sys
 import tempfile
 import os
@@ -159,6 +160,8 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.win._get_current_discover_filter_dict = lambda: PopcornBoxWindow._get_current_discover_filter_dict(self.win)
         self.win._on_discover_filter_changed = lambda: PopcornBoxWindow._on_discover_filter_changed(self.win)
         self.win._is_unique_mode_active = lambda: PopcornBoxWindow._is_unique_mode_active(self.win)
+        self.win._set_unique_checks_silently = lambda on: PopcornBoxWindow._set_unique_checks_silently(self.win, on)
+        self.win.lookup_action = lambda _name: None
         self.win._is_audio_or_live_tv_discover_context = lambda a, ct, ac=None: PopcornBoxWindow._is_audio_or_live_tv_discover_context(self.win, a, ct, ac)
         self.win._set_discover_filter_dropdowns_visible = lambda v: PopcornBoxWindow._set_discover_filter_dropdowns_visible(self.win, v)
         self.win.reload_catalog_grid = lambda f=None: PopcornBoxWindow.reload_catalog_grid(self.win, f)
@@ -1176,20 +1179,18 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertEqual(self.win.library_stack.get_visible_child_name(), "discover")
         self.win._refresh_discover_page.assert_called_once()
 
-    def test_reset_discover_filters_checks_unique_by_default(self):
-        """Reset restores Unique, the Discover default, instead of turning it off."""
+    def test_reset_discover_filters_turns_unique_off(self):
+        """Reset restores the Discover default: catalog rows, Unique off."""
         self.win._init_discover_toolbar()
-        self.win.unique_check.set_active(False)
-        self.win.library_unique_check.set_active(False)
-        self.win._persisted_unique_enabled = False
+        self.win.unique_check.set_active(True)
+        self.win.library_unique_check.set_active(True)
 
         PopcornBoxWindow._reset_discover_filters(self.win)
 
-        self.assertTrue(self.win.unique_check.get_active())
-        self.assertTrue(self.win.library_unique_check.get_active())
-        self.assertTrue(self.win._persisted_unique_enabled)
-        self.assertEqual(self.win.library_stack.get_visible_child_name(), "unique")
-        self.win._refresh_unique_combined_view.assert_called_once()
+        self.assertFalse(self.win.unique_check.get_active())
+        self.assertFalse(self.win.library_unique_check.get_active())
+        self.assertEqual(self.win.library_stack.get_visible_child_name(), "discover")
+        self.win._refresh_discover_page.assert_called_once()
 
     def test_category_tab_disabling_unique_shows_discover_rows(self):
         """When in movies/series/anime tab, disabling unique returns to discover rows."""
@@ -1240,6 +1241,14 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertTrue(PopcornBoxWindow._is_unique_item(self.win, item_addon1))
         self.assertTrue(PopcornBoxWindow._is_unique_item(self.win, item_addon2))
 
+    def test_header_unique_button_hides_while_filters_are_on(self):
+        win = SimpleNamespace(filter_toggle_btn=Gtk.ToggleButton(visible=False), library_unique_check=Gtk.ToggleButton())
+        for visible, active, shown in ((False, False, False), (True, False, True), (True, True, False)):
+            win.filter_toggle_btn.set_visible(visible)
+            win.filter_toggle_btn.set_active(active)
+            PopcornBoxWindow._sync_header_unique_btn(win)
+            self.assertEqual(win.library_unique_check.get_visible(), shown)
+
     def test_window_ui_headerbar_has_filter_toggle_and_no_dropdowns(self):
         """window.ui must contain filter_toggle_btn with filter-symbolic and remove library dropdowns."""
         import xml.etree.ElementTree as ET
@@ -1250,7 +1259,7 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertIn("filter_toggle_btn", all_ids)
         self.assertNotIn("library_sort_dropdown", all_ids)
         self.assertNotIn("library_genre_dropdown", all_ids)
-        self.assertNotIn("library_unique_check", all_ids)
+        self.assertIn("library_unique_check", all_ids)
 
         # Verify filter_toggle_btn properties
         btn = root.find(".//object[@id='filter_toggle_btn']")

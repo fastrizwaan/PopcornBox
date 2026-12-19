@@ -84,6 +84,7 @@ class TestPlayerNavigation(unittest.TestCase):
         self.win.revealer_ui = MagicMock()
         self.win._show_ui = MagicMock()
         self.win._show_toast = MagicMock()
+        self.win.lookup_action = lambda _name: None
         self.win._populate_local_db_page = MagicMock()
         self.win._update_continue_watching_section = MagicMock()
 

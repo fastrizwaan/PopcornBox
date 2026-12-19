@@ -102,6 +102,12 @@ class CatalogLoadingMixin:
         if hasattr(self, "discover_filter_toggle_btn"):
             self.discover_filter_toggle_btn.connect("notify::active", on_discover_filter_toggled)
 
+    def _sync_header_unique_btn(self, *_args):
+        """The header's Unique button shows with the Filter button, except
+        while the filters are on: their row has a Unique button of its own."""
+        btn = self.filter_toggle_btn
+        self.library_unique_check.set_visible(btn.get_visible() and not btn.get_active())
+
     def _load_catalogs(self):
         # Initial stack is library
         self.main_stack.set_visible_child_name("library")
@@ -109,11 +115,6 @@ class CatalogLoadingMixin:
 
         from . import api, database
 
-        # Discover and Library share the same Unique mode. Restore it before
-        # the initial Home/Discover view is built so the first frame matches
-        # the user's last selection.
-        self._persisted_unique_enabled = bool(database.get_setting("discover_unique_enabled", True))
-        
         self.all_catalogs = []
         self.current_media_type = "movie"
         self.current_catalog = None
@@ -161,11 +162,18 @@ class CatalogLoadingMixin:
             self.library_sort_dropdown.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
             self.library_sort_dropdown.connect("notify::selected", self._on_library_sort_changed)
         if hasattr(self, "library_unique_check") and self.library_unique_check is not None:
-            self.library_unique_check.connect("toggled", self._on_unique_toggled)
+            # The Filter button's neighbour on Movies / Series / Anime.
+            self.library_unique_check.connect("toggled", self._on_discover_unique_toggled)
+            self.library_unique_check.connect("notify::active", lambda b, _p: self._update_unique_btn_icon(b))
+            self._update_unique_btn_icon(self.library_unique_check)
+            if getattr(self, "filter_toggle_btn", None) is not None:
+                for prop in ("visible", "active"):
+                    self.filter_toggle_btn.connect(f"notify::{prop}", self._sync_header_unique_btn)
+                self._sync_header_unique_btn()
 
         # Action: Toggle Unique View (stateful boolean action used by header and Home menu)
         action = Gio.SimpleAction.new_stateful(
-            "toggle-unique", None, GLib.Variant.new_boolean(self._persisted_unique_enabled)
+            "toggle-unique", None, GLib.Variant.new_boolean(False)
         )
         def on_toggle_unique(action, parameter):
             curr = action.get_state().get_boolean()
@@ -180,16 +188,8 @@ class CatalogLoadingMixin:
         action.connect("activate", on_toggle_unique)
         self.add_action(action)
 
-        # Keep the Unique checkbox state aligned with the saved preference
-        # from the first view; new installs default to Unique on.
-        self._syncing_unique_check = True
-        try:
-            for btn_name in ("unique_check", "library_unique_check"):
-                btn = getattr(self, btn_name, None)
-                if btn is not None and hasattr(btn, "set_active"):
-                    btn.set_active(self._persisted_unique_enabled)
-        finally:
-            self._syncing_unique_check = False
+        # The window opens on Home, which has no Unique mode.
+        self._set_unique_checks_silently(False)
 
         from . import database
         database.register_genre_listener(self._on_database_genres_updated)
@@ -262,8 +262,6 @@ class CatalogLoadingMixin:
                 self.library_sort_dropdown.set_visible(False)
             if hasattr(self, "library_genre_dropdown") and self.library_genre_dropdown:
                 self.library_genre_dropdown.set_visible(False)
-            if hasattr(self, "library_unique_check") and self.library_unique_check:
-                self.library_unique_check.set_visible(False)
             self.discover_back_box.set_visible(False)
             self.current_genre = None
             self.current_year = None
@@ -342,8 +340,6 @@ class CatalogLoadingMixin:
                 self.library_sort_dropdown.set_visible(False)
             if hasattr(self, "library_genre_dropdown") and self.library_genre_dropdown:
                 self.library_genre_dropdown.set_visible(False)
-            if hasattr(self, "library_unique_check") and self.library_unique_check:
-                self.library_unique_check.set_visible(False)
             self.discover_back_box.set_visible(False)
             if hasattr(self, "discover_options_revealer") and self.discover_options_revealer:
                 self.discover_options_revealer.set_reveal_child(True)
@@ -355,25 +351,11 @@ class CatalogLoadingMixin:
                         self.catalog_dropdown.set_selected(0)
                     finally:
                         self._syncing_discover_toolbar = False
-            # Discover always opens its deduplicated listing. Refresh it
-            # explicitly because set_active(True) emits no signal when the
-            # checkbox was already checked (the common startup case).
-            self._persisted_unique_enabled = True
-            from . import database
-            database.set_setting("discover_unique_enabled", True)
-            self._syncing_unique_check = True
-            try:
-                for btn_name in ("unique_check", "library_unique_check"):
-                    btn = getattr(self, btn_name, None)
-                    if btn is not None and hasattr(btn, "set_active"):
-                        btn.set_active(True)
-                unique_action = self.lookup_action("toggle-unique") if hasattr(self, "lookup_action") else None
-                if unique_action:
-                    unique_action.set_state(GLib.Variant.new_boolean(True))
-            finally:
-                self._syncing_unique_check = False
+            # Discover opens with its catalog rows; Unique is the user's to turn on.
+            # A search lands in the deduplicated grid either way.
+            self._set_unique_checks_silently(False)
             filters = self._get_current_discover_filter_dict()
-            filters["unique_only"] = True
+            filters["unique_only"] = False
             self.reload_catalog_grid(filters)
         action.connect("activate", on_switch_discover)
         self.add_action(action)
@@ -399,8 +381,6 @@ class CatalogLoadingMixin:
                 self.library_sort_dropdown.set_visible(False)
             if hasattr(self, "library_genre_dropdown") and self.library_genre_dropdown:
                 self.library_genre_dropdown.set_visible(False)
-            if hasattr(self, "library_unique_check") and self.library_unique_check:
-                self.library_unique_check.set_visible(False)
             self.discover_back_box.set_visible(False)
             self.current_country = None
             self._unique_was_content_page = False
@@ -572,8 +552,6 @@ class CatalogLoadingMixin:
                 self.library_sort_dropdown.set_visible(False)
             if hasattr(self, "library_genre_dropdown") and self.library_genre_dropdown:
                 self.library_genre_dropdown.set_visible(False)
-            if hasattr(self, "library_unique_check") and self.library_unique_check:
-                self.library_unique_check.set_visible(False)
             self.discover_back_box.set_visible(False)
             self.current_genre = None
             self.current_year = None
@@ -609,15 +587,11 @@ class CatalogLoadingMixin:
 
             self._update_sort_dropdown("movie")
             self._update_genre_dropdown("movie")
-            # Only Home shows catalog sections (it unticks Unique for itself);
-            # Movies/Series/Anime always open the deduplicated listing.
-            self._set_unique_checks_silently(True)
-            if self._is_unique_mode_active() is True:
-                self.library_stack.set_visible_child_name("unique")
-                self._refresh_unique_combined_view()
-            else:
-                self.library_stack.set_visible_child_name("discover")
-                self._refresh_discover_page(filter_media_type="movie", force_refresh=False)
+            # Opens with catalog rows, like Discover; Unique is the user's to turn on.
+            self._unique_section_scope = None
+            self._set_unique_checks_silently(False)
+            self.library_stack.set_visible_child_name("discover")
+            self._refresh_discover_page(filter_media_type="movie", force_refresh=False)
         action.connect("activate", on_switch_movies)
         self.add_action(action)
         
@@ -638,8 +612,6 @@ class CatalogLoadingMixin:
                 self.library_sort_dropdown.set_visible(False)
             if hasattr(self, "library_genre_dropdown") and self.library_genre_dropdown:
                 self.library_genre_dropdown.set_visible(False)
-            if hasattr(self, "library_unique_check") and self.library_unique_check:
-                self.library_unique_check.set_visible(False)
             self.discover_back_box.set_visible(False)
             self.current_genre = None
             self.current_year = None
@@ -675,15 +647,11 @@ class CatalogLoadingMixin:
 
             self._update_sort_dropdown("series")
             self._update_genre_dropdown("series")
-            # Only Home shows catalog sections (it unticks Unique for itself);
-            # Movies/Series/Anime always open the deduplicated listing.
-            self._set_unique_checks_silently(True)
-            if self._is_unique_mode_active() is True:
-                self.library_stack.set_visible_child_name("unique")
-                self._refresh_unique_combined_view()
-            else:
-                self.library_stack.set_visible_child_name("discover")
-                self._refresh_discover_page(filter_media_type="series", force_refresh=False)
+            # Opens with catalog rows, like Discover; Unique is the user's to turn on.
+            self._unique_section_scope = None
+            self._set_unique_checks_silently(False)
+            self.library_stack.set_visible_child_name("discover")
+            self._refresh_discover_page(filter_media_type="series", force_refresh=False)
         action.connect("activate", on_switch_series)
         self.add_action(action)
 
@@ -709,8 +677,6 @@ class CatalogLoadingMixin:
                 self.library_sort_dropdown.set_visible(False)
             if hasattr(self, "library_genre_dropdown") and self.library_genre_dropdown:
                 self.library_genre_dropdown.set_visible(False)
-            if hasattr(self, "library_unique_check") and self.library_unique_check:
-                self.library_unique_check.set_visible(False)
             self.discover_back_box.set_visible(False)
             self.current_genre = None
             self.current_year = None
@@ -746,13 +712,11 @@ class CatalogLoadingMixin:
 
             self._update_sort_dropdown("anime")
             self._update_genre_dropdown("anime")
-            self._set_unique_checks_silently(True)
-            if self._is_unique_mode_active() is True:
-                self.library_stack.set_visible_child_name("unique")
-                self._refresh_unique_combined_view()
-            else:
-                self.library_stack.set_visible_child_name("discover")
-                self._refresh_discover_page(filter_media_type="anime", force_refresh=False)
+            # Opens with catalog rows, like Discover; Unique is the user's to turn on.
+            self._unique_section_scope = None
+            self._set_unique_checks_silently(False)
+            self.library_stack.set_visible_child_name("discover")
+            self._refresh_discover_page(filter_media_type="anime", force_refresh=False)
         action.connect("activate", on_switch_anime)
         self.add_action(action)
 
@@ -827,8 +791,6 @@ class CatalogLoadingMixin:
             self.library_sort_dropdown.set_visible(False)
         if hasattr(self, "library_genre_dropdown") and self.library_genre_dropdown:
             self.library_genre_dropdown.set_visible(False)
-        if hasattr(self, "library_unique_check") and self.library_unique_check:
-            self.library_unique_check.set_visible(False)
         self._update_sort_dropdown("all")
         self._update_genre_dropdown("all")
         debug_log("PopcornBoxWindow.__init__ calling initial _refresh_discover_page(filter_media_type='all') for Home")
@@ -1170,8 +1132,6 @@ class CatalogLoadingMixin:
                 self.library_sort_dropdown.set_visible(False)
             if hasattr(self, "library_genre_dropdown") and hasattr(self.library_genre_dropdown, "set_visible"):
                 self.library_genre_dropdown.set_visible(False)
-            if hasattr(self, "library_unique_check") and hasattr(self.library_unique_check, "set_visible"):
-                self.library_unique_check.set_visible(False)
             if hasattr(self, "discover_back_box") and hasattr(self.discover_back_box, "set_visible"):
                 self.discover_back_box.set_visible(False)
             if hasattr(self, "library_stack") and hasattr(self.library_stack, "set_visible_child_name"):

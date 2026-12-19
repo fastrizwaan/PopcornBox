@@ -305,6 +305,17 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                         </style>
                                       </object>
                                     </child>
+                                    <child type="start">
+                                      <object class="GtkToggleButton" id="library_unique_check">
+                                        <property name="icon-name">view-grid-symbolic</property>
+                                        <property name="tooltip-text" translatable="yes">Unique View (Deduplicate media across multiple provider streams/catalogs)</property>
+                                        <property name="valign">3</property>
+                                        <property name="visible">false</property>
+                                        <style>
+                                          <class name="flat"/>
+                                        </style>
+                                      </object>
+                                    </child>
                                     <child type="title">
                                       <object class="GtkBox" id="library_title_box">
                                         <property name="spacing">6</property>
