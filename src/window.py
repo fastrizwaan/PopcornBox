@@ -217,6 +217,7 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
     discover_spinner: Gtk.Spinner = Gtk.Template.Child()
     search_spinner: Gtk.Spinner = Gtk.Template.Child()
     filter_toggle_btn: Gtk.ToggleButton = Gtk.Template.Child()
+    library_unique_check: Gtk.ToggleButton = Gtk.Template.Child()
     unique_scrolled: Gtk.ScrolledWindow = Gtk.Template.Child()
     unique_flowbox: Gtk.FlowBox = Gtk.Template.Child()
     content_scrolled: Gtk.ScrolledWindow = Gtk.Template.Child()
@@ -362,7 +363,6 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         debug_log("PopcornBoxWindow.__init__ super().__init__ DONE (GTK template bound)")
         self.library_sort_dropdown = None
         self.library_genre_dropdown = None
-        self.library_unique_check = None
         self.app: Adw.Application = cast(Adw.Application, kwargs.get("application"))
         self.app_mpris: MPRIS = self.app.mpris  # type: ignore
 

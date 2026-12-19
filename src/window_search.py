@@ -354,6 +354,16 @@ class SearchMixin:
         if button is not None and button.get_active():
             button.set_active(False)
 
+    def _show_rows_after_search(self, from_home):
+        """The catalog rows a search was started from, with the type and
+        catalog still picked in Discover's dropdowns."""
+        if from_home:
+            self._refresh_discover_page()
+        else:
+            self._refresh_discover_page(
+                filter_media_type=getattr(self, "_current_discover_type", None),
+                filter_addon_url=getattr(self, "_current_discover_addon", None))
+
     def _end_discover_search_query(self):
         from_discover = getattr(self, "_search_originated_from_discover", False)
         from_content = getattr(self, "_search_originated_from_content", False)
@@ -372,7 +382,7 @@ class SearchMixin:
         if from_discover and (from_home or not self._is_unique_mode_active()):
             if hasattr(self, "library_stack"):
                 self.library_stack.set_visible_child_name("discover")
-            self._refresh_discover_page()
+            self._show_rows_after_search(from_home)
         elif from_content and not self._is_unique_mode_active():
             if hasattr(self, "library_stack"):
                 self.library_stack.set_visible_child_name("content")
@@ -427,9 +437,10 @@ class SearchMixin:
                     return
                 else:
                     self._search_originated_from_discover = False
+                    from_home = getattr(self, "_search_originated_from_home", False)
                     self._search_originated_from_home = False
                     self.library_stack.set_visible_child_name("discover")
-                    self._refresh_discover_page()
+                    self._show_rows_after_search(from_home)
                     return
 
         # Stop the previous Unique query immediately. Its results must not arrive

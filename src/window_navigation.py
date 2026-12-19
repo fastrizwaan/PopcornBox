@@ -147,11 +147,20 @@ class NavigationMixin:
 
             lib_page = entry.get("library_page")
             if hasattr(self, "library_stack") and lib_page:
+                # The toggle can be off on the Unique page: a search shows there.
+                unique_on = bool(entry.get("unique_active", lib_page == "unique"))
+                same_view = (self.library_stack.get_visible_child_name() == lib_page
+                             and hasattr(self, "category_btn_stack")
+                             and self.category_btn_stack.get_visible_child_name() == cat_name)
                 self.library_stack.set_visible_child_name(lib_page)
-                for btn_name in ("unique_check", "library_unique_check"):
-                    btn = getattr(self, btn_name, None)
-                    if btn is not None and hasattr(btn, "set_active"):
-                        btn.set_active(lib_page == "unique")
+                if same_view:
+                    # Still showing what was left: nothing to reload.
+                    self._set_unique_checks_silently(unique_on)
+                else:
+                    for btn_name in ("unique_check", "library_unique_check"):
+                        btn = getattr(self, btn_name, None)
+                        if btn is not None and hasattr(btn, "set_active"):
+                            btn.set_active(unique_on)
                 if lib_page == "search_results" and hasattr(self, "header_stack"):
                     self._open_header_search()
             if hasattr(self, "category_btn_stack"):
@@ -247,6 +256,7 @@ class NavigationMixin:
             "main_page": main_page,
             "library_page": lib_page,
             "category_btn": cat_btn,
+            "unique_active": self._is_unique_mode_active() is True,
         }
         if main_page == "details":
             page = self.details_box.get_first_child() if hasattr(self, "details_box") else None

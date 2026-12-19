@@ -218,6 +218,17 @@ template $PopcornBoxWindow: Adw.ApplicationWindow {
                   styles ["flat"]
                 }
 
+                // Hidden while the filters are on: their row has its own
+                // (window_catalogs._sync_header_unique_btn).
+                [start]
+                ToggleButton library_unique_check {
+                  icon-name: "view-grid-symbolic";
+                  tooltip-text: _("Unique View (Deduplicate media across multiple provider streams/catalogs)");
+                  valign: center;
+                  visible: false;
+                  styles ["flat"]
+                }
+
                 [title]
                 Box library_title_box {
                   spacing: 6;

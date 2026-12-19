@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 import sys
 import tempfile
@@ -1139,9 +1140,39 @@ class TestUniqueCombinedView(unittest.TestCase):
 
 
 class TestUniqueOnlyOffForHome(unittest.TestCase):
+    def test_search_dedupes_with_the_toggle_off(self):
+        win = SimpleNamespace(current_discover_search_query="final", _is_unique_mode_active=lambda: False)
+        self.assertTrue(PopcornBoxWindow._unique_dedupe_enabled(win))
+        win.current_discover_search_query = ""
+        self.assertFalse(PopcornBoxWindow._unique_dedupe_enabled(win))
+
+    def test_ended_discover_search_keeps_the_picked_catalog(self):
+        calls = []
+        win = SimpleNamespace(_current_discover_type="movie", _current_discover_addon="https://a/manifest.json",
+                              _refresh_discover_page=lambda **kw: calls.append(kw))
+        PopcornBoxWindow._show_rows_after_search(win, False)
+        PopcornBoxWindow._show_rows_after_search(win, True)
+        self.assertEqual(calls, [{"filter_media_type": "movie", "filter_addon_url": "https://a/manifest.json"}, {}])
+
+    def test_back_to_a_search_neither_reloads_it_nor_turns_unique_on(self):
+        from gi.repository import Gtk
+        win = MagicMock()
+        win.unique_check = Gtk.ToggleButton()
+        win.library_unique_check = None
+        reloads = []
+        win.unique_check.connect("toggled", lambda _b: reloads.append(1))
+        win.library_stack.get_visible_child_name.return_value = "unique"
+        win.category_btn_stack.get_visible_child_name.return_value = "discover"
+        win._set_unique_checks_silently = lambda on: PopcornBoxWindow._set_unique_checks_silently(win, on)
+        win._discover_views = {}
+        PopcornBoxWindow._restore_nav_entry(win, {"main_page": "library", "library_page": "unique",
+                                                  "category_btn": "discover", "unique_active": False})
+        self.assertFalse(win.unique_check.get_active())
+        self.assertEqual(reloads, [])
+
     def test_set_unique_checks_silently_skips_toggle_handler(self):
-        """Movies/Series/Anime re-tick Unique after Home unticked it, without
-        running the toggle handler or changing the saved preference."""
+        """The Unique toggles and menu action are set together, without
+        running the toggle handler."""
         from gi.repository import Gio, GLib, Gtk
         win = MagicMock()
         win.unique_check = Gtk.CheckButton()
