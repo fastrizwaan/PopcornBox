@@ -168,6 +168,9 @@ class NavigationMixin:
                 v_key = self._get_discover_view_key()
                 if hasattr(self, "_discover_views") and v_key in self._discover_views:
                     v_data = self._discover_views[v_key]
+                    self._requeue_lost_discover_rows(v_data)
+                    if v_data.get("box") is getattr(self, "discover_box", None):
+                        self._discover_next_row_index = v_data.get("next_row_index", 0)
                     nxt = v_data.get("next_row_index", 0)
                     total = len(v_data.get("catalog_list", []))
                     if nxt < total and not getattr(self, "_discover_is_loading_rows", False):

@@ -175,6 +175,7 @@ popcornbox_sources = [
   'window_discover.py',
   'window_card_layout.py',
   'window_discover_batches.py',
+  'catalog_lanes.py',
   'window_discover_rows.py',
   'window_discover_catalogs.py',
   'window_continue_watching.py',

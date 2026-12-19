@@ -34,10 +34,28 @@ from .window_common import (
     _is_event_set,
 )
 from .window_discover import _first_feed_child
+from . import catalog_lanes
+
+
+def _children(box):
+    child = box.get_first_child()
+    while child is not None:
+        yield child
+        child = child.get_next_sibling()
 
 
 class DiscoverBatchesMixin:
     """Loading the Home/Discover feed in batches: fetching the next catalogs' rows on a worker thread and adding the late rows when they arrive."""
+
+    def _discover_lane_pools(self, req_id):
+        """The lane pools of this feed request, shared by its batches. Main thread."""
+        pools = getattr(self, "_discover_active_pool", None)
+        if isinstance(pools, catalog_lanes.LanePools) and pools.req_id == req_id and not pools.closed:
+            return pools
+        if isinstance(pools, catalog_lanes.LanePools):
+            pools.shutdown(cancel_futures=True)
+        pools = self._discover_active_pool = catalog_lanes.LanePools(req_id)
+        return pools
 
     def _load_next_discover_batch(self, req_id, batch_size=4):
         abort_ev = getattr(self, "_discover_abort_event", None)
@@ -83,12 +101,17 @@ class DiscoverBatchesMixin:
                 slot = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
                 slot._is_populated = False
                 slot._is_catalog_row = False
+                slot._lane = catalog_lanes.lane_of(_slot_item)
+                slot._row_info = _slot_item
+                slot._row_request_id = req_id
                 target_box.append(slot)
                 row_slots.append(slot)
 
+        executor = DiscoverBatchesMixin._discover_lane_pools(self, req_id)
+
         def worker():
             from . import api, database
-            import concurrent.futures
+            late_count = 0
             if req_id != getattr(self, "discover_request_id", 0) or _is_event_set(abort_ev):
                 # A newer request owns the loading flag: leave it alone, or
                 # its rows get loaded a second time.
@@ -559,10 +582,10 @@ class DiscoverBatchesMixin:
                         logger.error(f"Error fetching discover row {row_info.get('title')}: {e}")
                         return (row_info, None)
 
-                # Fetch all rows in this batch in parallel and stream completed rows immediately
+                # Fetch the batch's rows in parallel, each in its provider kind's
+                # lane, and stream completed rows immediately
                 results = [None] * len(batch_items)
-                executor = concurrent.futures.ThreadPoolExecutor(max_workers=min(max(len(batch_items), 1), 3))
-                self._discover_active_pool = executor
+                future_to_idx = {}
                 batch_timeout = max(10.0, len(batch_items) * 1.5)
                 try:
                     try:
@@ -574,43 +597,45 @@ class DiscoverBatchesMixin:
                                 return _fetch_single_row(ri)
                             finally:
                                 self._report_discover_loading(target_box, name, finished=True)
-                        future_to_idx = {executor.submit(api.run_in_background_requests, _fetch_row_reported, ri): idx for idx, ri in enumerate(batch_items)}
+                        lane_by_future = {}
+                        for idx, ri in enumerate(batch_items):
+                            lane = catalog_lanes.lane_of(ri)
+                            fut = executor.submit(lane, api.run_in_background_requests, _fetch_row_reported, ri)
+                            future_to_idx[fut] = idx
+                            lane_by_future[fut] = lane
                     except RuntimeError:
                         # Executor or Python interpreter shutting down
                         return
-                    try:
-                        for future in concurrent.futures.as_completed(future_to_idx, timeout=batch_timeout):
-                            if req_id != getattr(self, "discover_request_id", 0) or _is_event_set(abort_ev):
-                                executor.shutdown(wait=False, cancel_futures=True)
-                                break
-                            idx = future_to_idx[future]
-                            try:
-                                res = future.result()
-                                results[idx] = res
-                                if res and res[1]:
-                                    def _render_slot(slot_idx=idx, r_data=res):
-                                        if req_id != getattr(self, "discover_request_id", 0) or _is_event_set(abort_ev):
-                                            if slot_idx < len(row_slots):
-                                                s = row_slots[slot_idx]
-                                                if target_box and s.get_parent() == target_box and not getattr(s, "_is_populated", False):
-                                                    target_box.remove(s)
-                                            return False
+                    for future in catalog_lanes.iter_batch(lane_by_future, batch_timeout):
+                        if req_id != getattr(self, "discover_request_id", 0) or _is_event_set(abort_ev):
+                            executor.shutdown(wait=False, cancel_futures=True)
+                            break
+                        idx = future_to_idx[future]
+                        try:
+                            res = future.result()
+                            results[idx] = res
+                            if res and res[1]:
+                                def _render_slot(slot_idx=idx, r_data=res):
+                                    if req_id != getattr(self, "discover_request_id", 0) or _is_event_set(abort_ev):
                                         if slot_idx < len(row_slots):
-                                            self._populate_discover_row_slot(row_slots[slot_idx], r_data[0], r_data[1], target_box)
+                                            s = row_slots[slot_idx]
+                                            if target_box and s.get_parent() == target_box and not getattr(s, "_is_populated", False):
+                                                target_box.remove(s)
                                         return False
-                                    GLib.idle_add(_render_slot)
-                                else:
-                                    def _remove_slot(slot_idx=idx):
-                                        if slot_idx < len(row_slots):
-                                            slot = row_slots[slot_idx]
-                                            if target_box and slot.get_parent() == target_box and not getattr(slot, "_is_populated", False):
-                                                target_box.remove(slot)
-                                        return False
-                                    GLib.idle_add(_remove_slot)
-                            except Exception as e:
-                                logger.debug(f"Error processing row result: {e}")
-                    except concurrent.futures.TimeoutError:
-                        debug_log(f"discover batch timeout reached for req_id={req_id} (batch {start_idx}..{end_idx})")
+                                    if slot_idx < len(row_slots):
+                                        self._populate_discover_row_slot(row_slots[slot_idx], r_data[0], r_data[1], target_box)
+                                    return False
+                                GLib.idle_add(_render_slot)
+                            else:
+                                def _remove_slot(slot_idx=idx):
+                                    if slot_idx < len(row_slots):
+                                        slot = row_slots[slot_idx]
+                                        if target_box and slot.get_parent() == target_box and not getattr(slot, "_is_populated", False):
+                                            target_box.remove(slot)
+                                    return False
+                                GLib.idle_add(_remove_slot)
+                        except Exception as e:
+                            logger.debug(f"Error processing row result: {e}")
                 finally:
                     # Rows still loading when the batch gives up keep their slot
                     # and render when they arrive: on an empty cache (a new
@@ -618,7 +643,8 @@ class DiscoverBatchesMixin:
                     # and dropping them left Home with "No items found".
                     late = {}
                     if req_id == getattr(self, "discover_request_id", 0) and not _is_event_set(abort_ev):
-                        late = {f: i for f, i in future_to_idx.items() if not f.done()}
+                        late = {f: i for f, i in future_to_idx.items() if results[i] is None and not f.cancelled()}
+                    late_count = len(late)
 
                     def _clean_unfin_slots():
                         for i, s in enumerate(row_slots):
@@ -645,6 +671,11 @@ class DiscoverBatchesMixin:
                             if current and res and res[1] and slot.get_parent() == target_box:
                                 debug_log(f"discover late row arrived: '{res[0].get('title')}' (req_id={req_id})")
                                 self._populate_discover_row_slot(slot, res[0], res[1], target_box)
+                            elif not current and not getattr(slot, "_is_populated", False):
+                                # Cancelled by leaving the view: the empty slot
+                                # stays and is loaded again on return
+                                # (_requeue_lost_discover_rows).
+                                slot._row_lost = True
                             elif target_box and slot.get_parent() == target_box and not getattr(slot, "_is_populated", False):
                                 target_box.remove(slot)
                             if current:
@@ -655,13 +686,12 @@ class DiscoverBatchesMixin:
 
                     if late:
                         debug_log(f"discover batch keeps {len(late)} slow rows loading (req_id={req_id})")
-                        executor.shutdown(wait=False)
                         for fut, slot_idx in late.items():
                             fut.add_done_callback(lambda f, i=slot_idx: _on_late_row(f, i))
-                    else:
+                    if req_id != getattr(self, "discover_request_id", 0) or _is_event_set(abort_ev):
                         executor.shutdown(wait=False, cancel_futures=True)
-                    if getattr(self, "_discover_active_pool", None) is executor:
-                        self._discover_active_pool = None
+                        if getattr(self, "_discover_active_pool", None) is executor:
+                            self._discover_active_pool = None
 
                 rows_added_in_batch = sum(1 for r in results if r and r[1])
 
@@ -699,9 +729,9 @@ class DiscoverBatchesMixin:
                     self._discover_is_loading_rows = False
                     debug_log(f"discover batch finished for req_id={req_id} (added {added_count} rows, next_idx={end_idx})")
 
-                    if added_count == 0:
+                    if added_count == 0 and not late_count:
                         self._discover_empty_batches = getattr(self, "_discover_empty_batches", 0) + 1
-                    else:
+                    elif added_count:
                         self._discover_empty_batches = 0
 
                     is_home = (getattr(self, "category_btn_stack", None) and hasattr(self.category_btn_stack, "get_visible_child_name") and self.category_btn_stack.get_visible_child_name() == "home")
@@ -716,7 +746,7 @@ class DiscoverBatchesMixin:
                         active_c = None
                     limit_empty = 2 if (active_l or active_c) else 4
 
-                    if added_count == 0 and more_catalogs:
+                    if added_count == 0 and more_catalogs and not late_count:
                         # Nothing appeared. Before parking, hand the network source
                         # the slot the provider rows just vacated: a filter most
                         # addons cannot answer is exactly when TMDb should fetch.
@@ -728,17 +758,13 @@ class DiscoverBatchesMixin:
                             self._load_next_discover_batch(req_id, batch_size=1)
                             return False
 
-                    late_pending = False
-                    if target_box and more_catalogs:
-                        c = target_box.get_first_child()
-                        while c is not None and not late_pending:
-                            late_pending = bool(getattr(c, "_awaiting_late_row", False))
-                            c = c.get_next_sibling()
+                    late_pending = bool(target_box and more_catalogs
+                                        and catalog_lanes.late_rows_hold_next_batch(_children(target_box)))
                     if late_pending:
-                        # Rows of this batch are still loading: the next batch
-                        # would only compete with them for the same TMDb slots
-                        # and push the rows on screen back. It starts when the
-                        # last of them lands (_finish_discover_late_rows).
+                        # TMDb or addon rows are still loading (the next batch
+                        # would only compete with them for the same hosts), or
+                        # many slow-lane rows are. It starts when they land
+                        # (_finish_discover_late_rows).
                         self._discover_resume_after_late = req_id
                         debug_log(f"discover next batch waits for this batch's slow rows (req_id={req_id})")
                         return False
@@ -817,6 +843,33 @@ class DiscoverBatchesMixin:
 
         threading.Thread(target=worker, daemon=True).start()
 
+    def _requeue_lost_discover_rows(self, view_data):
+        """Main thread, when a kept view is shown again: rows that were still
+        loading when it was left go back in front of the rows not loaded yet."""
+        target_box = view_data.get("box")
+        rows = view_data.get("catalog_list")
+        if target_box is None or not rows:
+            return
+        req_id = getattr(self, "discover_request_id", 0)
+        lost = []
+        for slot in list(_children(target_box)):
+            if getattr(slot, "_is_populated", False):
+                continue
+            if getattr(slot, "_row_lost", False) is True or (
+                    getattr(slot, "_awaiting_late_row", False) is True
+                    and getattr(slot, "_row_request_id", req_id) != req_id):
+                lost.append(slot._row_info)
+                target_box.remove(slot)
+        if not lost:
+            return
+        lost_ids = {id(row) for row in lost}
+        next_index = view_data.get("next_row_index", 0)
+        loaded = [row for row in rows[:next_index] if id(row) not in lost_ids]
+        waiting = [row for row in rows[next_index:] if id(row) not in lost_ids]
+        rows[:] = loaded + lost + waiting
+        view_data["next_row_index"] = len(loaded)
+        debug_log(f"discover loads {len(lost)} rows again that were cut off by leaving the view")
+
     def _finish_discover_late_rows(self, target_box):
         """After a slow row landed or failed: once nothing is loading and the
         page is still empty, say so instead of spinning forever."""
@@ -824,23 +877,18 @@ class DiscoverBatchesMixin:
             return
         if getattr(self, "_discover_is_loading_rows", False):
             return
-        child = target_box.get_first_child()
-        has_rows = False
-        while child is not None:
-            if getattr(child, "_awaiting_late_row", False):
-                return
-            if getattr(child, "_is_populated", False) or getattr(child, "_is_catalog_row", False):
-                has_rows = True
-            child = child.get_next_sibling()
+        slots = list(_children(target_box))
         req_id = getattr(self, "discover_request_id", 0)
         more = self._discover_next_row_index < len(getattr(self, "_discover_catalog_list", ()) or ())
         if more:
-            if getattr(self, "_discover_resume_after_late", None) == req_id:
+            if (getattr(self, "_discover_resume_after_late", None) == req_id
+                    and not catalog_lanes.late_rows_hold_next_batch(slots)):
                 self._discover_resume_after_late = None
                 debug_log(f"discover slow rows done, next batch starts (req_id={req_id})")
                 self._load_next_discover_batch(req_id, batch_size=4)
             return
-        if has_rows:
+        if any(getattr(s, "_awaiting_late_row", False) or getattr(s, "_is_populated", False)
+               or getattr(s, "_is_catalog_row", False) for s in slots):
             return
         if _first_feed_child(target_box) is not None:
             return

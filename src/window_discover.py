@@ -340,6 +340,8 @@ class DiscoverFeedMixin:
 
         if not force_refresh and view_key in self._discover_views:
             view_data = self._discover_views[view_key]
+            from .window_discover_batches import DiscoverBatchesMixin
+            DiscoverBatchesMixin._requeue_lost_discover_rows(self, view_data)
             target_box = view_data.get("box")
 
             rendered_rows = 0
