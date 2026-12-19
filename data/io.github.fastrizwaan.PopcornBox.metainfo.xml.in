@@ -19,14 +19,15 @@
   <name translate="no">PopcornBox</name>
   <summary>Discover and play movies, series, and more</summary>
   <description>
-    <p>PopcornBox is a Linux media client that brings compatible addon catalogs, your personal library, and video playback together in one application.</p>
+    <p>PopcornBox is a Linux media client that brings built-in TMDB catalogs, compatible addons, your personal library, and video playback together in one application.</p>
     <ul>
-      <li>Browse movies, series, anime, and other media from installed Stremio-compatible addons</li>
+      <li>Browse movies and series from the built-in TMDB catalogs, and more from installed Stremio-compatible addons</li>
       <li>Search catalog titles and filter by type, catalog, genre, year, language, and country</li>
       <li>Keep favorites, watch history, watched items, and continue-watching progress in your library</li>
       <li>Play addon streams, local videos, and torrent-backed streams with the integrated MPV player</li>
       <li>Manage audio tracks, subtitles, chapters, playback speed, and video display options</li>
     </ul>
+    <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data is provided by JustWatch through TMDB.</p>
   </description>
 
   <branding>
