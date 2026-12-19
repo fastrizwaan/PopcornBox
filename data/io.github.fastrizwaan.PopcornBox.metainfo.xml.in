@@ -70,6 +70,26 @@
   </requires>
 
   <releases>
+    <release version="4.0" date="2026-12-19">
+      <description translate="no">
+        <ul>
+          <li>CloudStream support: install CloudStream repositories and their plugins, which add Discover rows, search results, episodes and streams</li>
+          <li>Sandboxed custom plugins, with their own stream timeout in Preferences</li>
+          <li>Stream search asks providers in rotating sets, ID-based ones first, and stops once your preferred audio language and resolution are found</li>
+          <li>Audio language dropdown in the stream list, and "Played Before" streams in Continue's dropdown</li>
+          <li>Player: streams popover with filters, previous and next through episodes and collections, and a content advisory when a title starts</li>
+          <li>Home: loading screen on first launch, faster rows, and Continue Watching and catalog rows that stack into 2 to 4 rows</li>
+          <li>Discover: filters in the header bar, and All Catalogs and All Providers entries that include addons and custom plugins</li>
+          <li>Unique is now off by default, with a button in the header bar</li>
+          <li>Built-in catalogs have a primary and a secondary language; PopcornBox Hindi is now PopcornBox Secondary</li>
+          <li>Search finds people, and titles by IMDb or TMDb id or URL</li>
+          <li>Hide Watched Titles, and R-Rated &amp; 18+ Only and 18+ Only filters; content filters also apply to addon catalogs and the library</li>
+          <li>Faster startup, details pages and search, and fewer window freezes</li>
+          <li>Removed the L shortcut for looping a file</li>
+          <li>Updated the application version to 4.0</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.3" date="2026-12-06">
       <description translate="no">
         <ul>
