@@ -199,10 +199,10 @@ class DiscoverDropdownsMixin:
             if tmdb_helper.builtin_catalogs_enabled(
                     all_addons, tmdb_helper.TMDB_HINDI_ADDON_ID, tmdb_helper.TMDB_HINDI_MANIFEST_URL):
                 hindi_item = {
-                    "display_name": tmdb_helper.TMDB_HINDI_ADDON_NAME,
+                    "display_name": tmdb_helper.TMDB_SECONDARY_ADDON_NAME,
                     "addon": None,
                     "manifest_url": tmdb_helper.TMDB_HINDI_MANIFEST_URL,
-                    "addon_name": tmdb_helper.TMDB_HINDI_ADDON_NAME,
+                    "addon_name": tmdb_helper.TMDB_SECONDARY_ADDON_NAME,
                     "_source": "tmdb_catalog"
                 }
                 # Next to Catalog normally; behind the addons when Catalog is
@@ -369,20 +369,22 @@ class DiscoverDropdownsMixin:
             isinstance(catalog_item, dict)
             and catalog_item.get("manifest_url") == tmdb_helper.TMDB_HINDI_MANIFEST_URL
         ):
-            # PopcornBox Hindi has a single section: Hindi New on streaming.
-            items.append({
-                "display_name": "Hindi New on Streaming",
-                "cat": {
-                    "id": tmdb_helper.TMDB_HINDI_CATALOG_ID,
-                    "name": "Hindi New on Streaming",
-                    "type": "all" if chosen_type in ("all", "movie_series") else chosen_type,
-                    "extraSupported": ["genre", "year", "language", "country", "network", "skip"],
+            # The secondary language: the same sections, in that language.
+            kind = "all" if chosen_type in ("all", "movie_series") else chosen_type
+            for cat in tmdb_helper.get_hindi_tmdb_catalogs("movie"):
+                items.append({
+                    "display_name": cat["catalog_name"],
+                    "cat": {
+                        "id": cat["catalog_id"],
+                        "name": cat["catalog_name"],
+                        "type": kind,
+                        "extraSupported": cat["extraSupported"],
+                        "_source": "tmdb_catalog",
+                        "tmdb_sort": cat["tmdb_sort"],
+                    },
+                    "catalog_id": cat["catalog_id"],
                     "_source": "tmdb_catalog",
-                    "tmdb_sort": "date",
-                },
-                "catalog_id": tmdb_helper.TMDB_HINDI_CATALOG_ID,
-                "_source": "tmdb_catalog",
-            })
+                })
         elif isinstance(catalog_item, dict) and catalog_item.get("_source") in _ALL_SOURCES:
             pass  # Rows come from many addons; there is no single section list.
         elif not (catalog_item is None and isinstance(getattr(self, "_discover_catalog_items", None), list)):

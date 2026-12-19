@@ -493,7 +493,8 @@ class UniqueBatchesMixin:
                                 return (key, page, [], 0, False)
                             tmdb_cache_key = (
                                 f"tmdb-default-unique:{c_id}:{m_type}:p{page}:"
-                                f"{cur_genre}:{cur_year}:{cur_lang}:{cur_country}:{cur_network}"
+                                f"{cur_genre}:{cur_year}:{cur_lang}:{cur_country}:{cur_network}:"
+                                f"o{tmdb_helper.catalog_language_code(c_id, cur_lang, cur_country, cur_network)}"
                             )
                             items = database.get_cached_catalog(
                                 tmdb_cache_key,

@@ -193,19 +193,25 @@ DEFAULT_ADDONS = [
         ],
     },
     {
-        # Hindi-language New on streaming rows. Off until the user turns it on.
+        # The secondary language (tmdb_languages), Hindi by default. Off until the user turns it on.
         "id": "popcornbox.hindi",
-        "name": "PopcornBox Hindi",
+        "name": "PopcornBox Secondary",
         "version": "1.0.0",
-        "description": "Hindi movies and series, newest on streaming first. Powered by TMDb.",
+        "description": "Movie and series catalogs in your second language, powered by TMDb.",
         "manifest_url": "builtin://popcornbox-hindi",
         "enabled": False,
         "catalogs_enabled": True,
         "resources": ["catalog"],
         "types": ["movie", "series"],
         "catalogs": [
-            {"type": "movie", "id": "hindi-new-on-streaming", "name": "Hindi New on streaming"},
-            {"type": "series", "id": "hindi-new-on-streaming", "name": "Hindi New on streaming"},
+            {"type": "movie", "id": "hindi-popular", "name": "Popular"},
+            {"type": "movie", "id": "hindi-trending", "name": "Trending"},
+            {"type": "movie", "id": "hindi-new-on-streaming", "name": "New on streaming"},
+            {"type": "movie", "id": "hindi-top-rated", "name": "Top Rated"},
+            {"type": "series", "id": "hindi-popular", "name": "Popular"},
+            {"type": "series", "id": "hindi-trending", "name": "Trending"},
+            {"type": "series", "id": "hindi-new-on-streaming", "name": "New on streaming"},
+            {"type": "series", "id": "hindi-top-rated", "name": "Top Rated"},
         ],
     },
     {
@@ -432,6 +438,11 @@ def _read_db():
                         if (a.get("id") == default_addon["id"]
                                 or a.get("manifest_url") == default_addon["manifest_url"]):
                             found = True
+                            if a.get("name") == "PopcornBox Hindi":
+                                # Renamed when its language became a choice
+                                a["name"] = default_addon["name"]
+                                a["description"] = default_addon["description"]
+                                migrated = True
                             # Migrate missing resources/types/idPrefixes to existing default addons
                             if "resources" in default_addon and "resources" not in a:
                                 a["resources"] = default_addon["resources"]

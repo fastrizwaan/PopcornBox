@@ -141,15 +141,24 @@ class TestGenreKeepsTmdbRows(unittest.TestCase):
         self.assertFalse(self._tmdb(rows))
         self.assertTrue(any(r.get("_source") == "tmdb_country" for r in rows))
 
+    def test_primary_language_is_for_home_only(self):
+        with patch("src.database.get_addons", return_value=[POPCORN, HINDI]), \
+             patch("src.tmdb_languages.primary_language", return_value="te"):
+            lists = [PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="all", is_home=home)
+                     for home in (True, False)]
+        for rows, expected in zip(lists, ({"te"}, {None})):
+            main = [r for r in rows if r.get("manifest_url") == "builtin://popcornbox-catalog"]
+            self.assertEqual(len(main), 8)
+            self.assertEqual({r.get("home_language") for r in main}, expected)
+
     def test_hindi_movie_and_series_rows_are_adjacent_after_main_catalog(self):
         rows = self._rows(addons=(POPCORN, HINDI))
         urls = [r.get("manifest_url") for r in rows if r.get("_source") == "tmdb_catalog"]
         hindi_at = [i for i, u in enumerate(urls) if u == "builtin://popcornbox-hindi"]
-        self.assertEqual(len(hindi_at), 2)
-        self.assertEqual(hindi_at[1], hindi_at[0] + 1)
+        self.assertEqual(hindi_at, list(range(hindi_at[0], hindi_at[0] + 8)))
         self.assertTrue(all(u == "builtin://popcornbox-catalog" for u in urls[:hindi_at[0]]))
         hindi = [r for r in rows if r.get("manifest_url") == "builtin://popcornbox-hindi"]
-        self.assertEqual([r["media_type"] for r in hindi], ["movie", "series"])
+        self.assertEqual([r["media_type"] for r in hindi], ["movie"] * 4 + ["series"] * 4)
 
     def test_hindi_rows_absent_when_addon_off(self):
         rows = self._rows(addons=(POPCORN, dict(HINDI, enabled=False)))

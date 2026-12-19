@@ -15,10 +15,11 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The built-in TMDb catalogs (popular/trending and Hindi): their definitions, on/off settings and pages."""
+"""The built-in TMDb catalogs (popular/trending in the primary language, and the secondary language's): their definitions, on/off settings and pages."""
 
 import urllib.parse
 from . import database
+from . import tmdb_languages
 
 
 TMDB_BUILTIN_ADDON_ID = "popcornbox.catalog"
@@ -27,21 +28,70 @@ TMDB_BUILTIN_ADDON_ID = "popcornbox.catalog"
 TMDB_BUILTIN_MANIFEST_URL = "builtin://popcornbox-catalog"
 
 
-# PopcornBox Hindi: a separate built-in addon (off by default) whose only
-# catalog is New on streaming, pinned to Hindi-language titles.
+# The secondary-language addon (off by default, Hindi until the user picks
+# another language): the main catalog's sections in that language.
+# Its ids keep the "hindi" they started with, so saved settings stay valid.
 TMDB_HINDI_ADDON_ID = "popcornbox.hindi"
 
 
 TMDB_HINDI_MANIFEST_URL = "builtin://popcornbox-hindi"
 
 
-TMDB_HINDI_ADDON_NAME = "PopcornBox Hindi"
+TMDB_SECONDARY_PREFIX = "hindi-"
 
 
-TMDB_HINDI_CATALOG_ID = "hindi-new-on-streaming"
+# Not named after a language: the user picks it.
+TMDB_SECONDARY_ADDON_NAME = "PopcornBox Secondary"
 
 
-TMDB_HINDI_LANGUAGE = "Hindi"
+# Trending in one language: /trending takes no language, so /discover ranks by
+# popularity what came out (movies) or aired (series) within these days.
+TRENDING_WINDOW_DAYS = {"movie": 180, "tv": 30}
+
+
+# Languages with many votes on TMDb, if fewer than English.
+_WELL_VOTED_LANGUAGES = frozenset(("hi", "ko", "ja", "zh", "cn", "es", "fr", "de", "it", "pt", "ru", "tr"))
+
+
+def _min_votes(kind, lang_code):
+    """Votes a Top Rated title needs. At the general 300/100 a language such as
+    Tamil has no titles at all."""
+    if lang_code in ("", "en"):
+        movie, series = 300, 100
+    elif lang_code in _WELL_VOTED_LANGUAGES:
+        movie, series = 100, 20
+    else:
+        movie, series = 20, 5
+    return movie if kind == "movie" else series
+
+
+def _catalog_key(catalog_id):
+    return str(catalog_id or "").strip().lower().replace("_", "-")
+
+
+def is_secondary_catalog(catalog_id):
+    return _catalog_key(catalog_id).startswith(TMDB_SECONDARY_PREFIX)
+
+
+def catalog_language_code(catalog_id, language=None, country=None, network=None, home_language=None):
+    """The original-language code a built-in catalog is fetched in, "" for any.
+
+    The secondary catalog is always in its own language. The others are in
+    every language, except on Home: its rows carry the primary language as
+    ``home_language``, unless filtered by language, country or network."""
+    if is_secondary_catalog(catalog_id):
+        return tmdb_languages.secondary_language()
+    if language:
+        return database.get_language_code(language) or ""
+    if country or network:
+        return ""
+    return home_language or ""
+
+
+def cinemeta_can_stand_in(catalog_id, home_language=None):
+    """Whether Cinemeta's (mostly English) lists may replace this catalog when
+    TMDb gives nothing."""
+    return (home_language or "") in ("", "en") and not is_secondary_catalog(catalog_id)
 
 
 def _catalog_kinds(media_type):
@@ -73,34 +123,41 @@ def _tmdb_catalog_entry(addon_id, addon_name, manifest_url, kind, catalog_id,
     }
 
 
+# The sections of both built-in catalogs, in display order: (id, name, sort).
+_SECTIONS = (
+    ("popular", "Popular", "popular"),
+    ("trending", "Trending", "trending"),
+    ("new-on-streaming", "New on streaming", "date"),
+    ("top-rated", "Top Rated", "rating"),
+)
+
+
 def get_default_tmdb_catalogs(media_type="all"):
     """Return the built-in TMDb movie and series catalogs in display order."""
-    catalogs = []
-    for kind, label in _catalog_kinds(media_type):
-        for catalog_id, catalog_name, tmdb_sort in (
-            ("popular", "Popular", "popular"),
-            ("trending", "Trending", "trending"),
-            ("new-on-streaming", "New on streaming", "date"),
-            ("top-rated", "Top Rated", "rating"),
-        ):
-            catalogs.append(_tmdb_catalog_entry(
-                TMDB_BUILTIN_ADDON_ID, "PopcornBox Catalog", TMDB_BUILTIN_MANIFEST_URL,
-                kind, catalog_id, catalog_name, f"{catalog_name} - {label}", tmdb_sort,
-            ))
-    return catalogs
+    return [
+        _tmdb_catalog_entry(
+            TMDB_BUILTIN_ADDON_ID, "PopcornBox Catalog", TMDB_BUILTIN_MANIFEST_URL,
+            kind, catalog_id, catalog_name, f"{catalog_name} - {label}", tmdb_sort,
+        )
+        for kind, label in _catalog_kinds(media_type)
+        for catalog_id, catalog_name, tmdb_sort in _SECTIONS
+    ]
 
 
 def get_hindi_tmdb_catalogs(media_type="all"):
-    """Return the PopcornBox Hindi catalogs: Hindi New on streaming, movies then series."""
+    """Return the secondary language's catalogs: the same sections as the main
+    catalog's, movies then series."""
+    language = tmdb_languages.secondary_language_name()
     return [
         _tmdb_catalog_entry(
-            TMDB_HINDI_ADDON_ID, TMDB_HINDI_ADDON_NAME, TMDB_HINDI_MANIFEST_URL,
-            # Not "New on streaming": Home's banner picks its source rows by
-            # that name and would take these Hindi rows for the main ones.
-            kind, TMDB_HINDI_CATALOG_ID, "Hindi New on streaming",
-            f"{TMDB_HINDI_ADDON_NAME} - {label}", "date",
+            TMDB_HINDI_ADDON_ID, TMDB_SECONDARY_ADDON_NAME, TMDB_HINDI_MANIFEST_URL,
+            # Own ids and names: Home's banner picks its source rows by them
+            # and would take these rows for the main ones.
+            kind, TMDB_SECONDARY_PREFIX + catalog_id, f"{language} {catalog_name}",
+            f"{language} {catalog_name} - {label}", tmdb_sort,
         )
         for kind, label in _catalog_kinds(media_type)
+        for catalog_id, catalog_name, tmdb_sort in _SECTIONS
     ]
 
 
@@ -144,17 +201,14 @@ def fetch_default_tmdb_catalog_page(
     country=None,
     network=None,
     sort_by=None,
+    home_language=None,
 ):
     """Fetch one page from the built-in TMDb Popular, Trending, Top Rated or New on streaming catalog.
 
     Supports filtering by genre, year, language, country, network, and sorting by sort_by.
     """
-    catalog_key = str(catalog_id or "").strip().lower().replace("_", "-")
-    if catalog_key == TMDB_HINDI_CATALOG_ID:
-        # Hindi-only by definition: the user's language filter cannot widen it.
-        sort_mode = "streaming"
-        language = TMDB_HINDI_LANGUAGE
-    elif catalog_key in ("new", "new-on-streaming", "new-on-streaming-movies", "new-on-streaming-series"):
+    catalog_key = _catalog_key(catalog_id).removeprefix(TMDB_SECONDARY_PREFIX)
+    if catalog_key in ("new", "new-on-streaming", "new-on-streaming-movies", "new-on-streaming-series"):
         sort_mode = "streaming"
     elif catalog_key in ("top-rated", "top_rated", "toprated", "featured"):
         sort_mode = "rating"
@@ -184,11 +238,16 @@ def fetch_default_tmdb_catalog_page(
     if not api_key:
         return [], 0
 
-    from datetime import date
+    lang_code = catalog_language_code(catalog_id, language, country, network, home_language)
+    # Trending in the catalog's own language, with no filter that replaces it.
+    recent_only = bool(sort_mode == "trending" and lang_code and not sort_by
+                       and (not language or is_secondary_catalog(catalog_id)))
+
+    from datetime import date, timedelta
     today = date.today().isoformat()
     watch_region = str(region or database.get_setting("tmdb_watch_region", "IN") or "IN").strip().upper()
 
-    has_extra_filters = bool(genre or year or language or country or network or sort_by)
+    has_extra_filters = bool(genre or year or language or lang_code or country or network or sort_by)
 
     # Pure trending query with no extra filters can use the dedicated /trending
     # endpoint. It takes no rating filter, so Kids mode and R-Rated & 18+
@@ -229,7 +288,7 @@ def fetch_default_tmdb_catalog_page(
                 params["region"] = watch_region
                 params["with_release_type"] = "4"
         elif sort_mode == "rating" or (sort_by and str(sort_by).strip().lower() in ("rating", "top rated", "top_rated", "featured")):
-            params["vote_count.gte"] = 300 if kind == "movie" else 100
+            params["vote_count.gte"] = _min_votes(kind, lang_code)
 
         if genre:
             gid = _th._tmdb_genre_id(genre, kind)
@@ -241,15 +300,20 @@ def fetch_default_tmdb_catalog_page(
                 if target_kw in kw_table:
                     params["with_keywords"] = kw_table[target_kw]
 
+        if recent_only and not year:
+            since = (date.today() - timedelta(days=TRENDING_WINDOW_DAYS[kind])).isoformat()
+            params["primary_release_date.gte" if kind == "movie" else "air_date.gte"] = since
+            params["primary_release_date.lte" if kind == "movie" else "air_date.lte"] = today
+            if kind == "tv" and not genre:
+                params["without_genres"] = "10763,10767"  # nightly news and talk shows would fill it
+
         if year:
             y_str = str(year).strip()
             if y_str.isdigit() and len(y_str) == 4:
                 params["primary_release_year" if kind == "movie" else "first_air_date_year"] = y_str
 
-        if language:
-            lang_code = database.get_language_code(language)
-            if lang_code:
-                params["with_original_language"] = lang_code
+        if lang_code:
+            params["with_original_language"] = lang_code
 
         if country:
             country_code = database.get_country_iso_code(country)
@@ -380,7 +444,7 @@ def fetch_default_tmdb_catalog_page(
         items.sort(key=lambda item: (item.get("rating") or 0.0, item.get("vote_count", 0)), reverse=True)
     else:
         items.sort(key=lambda item: (item.get("popularity", 0.0), item.get("vote_count", 0)), reverse=True)
-    items = _th._apply_language_fixes(items, database.get_language_code(language) if language else None)
+    items = _th._apply_language_fixes(items, lang_code or None)
     return items[:limit], total_pages
 
 
