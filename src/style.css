@@ -6,16 +6,27 @@ window {
   --cine-grey: var(--popcornbox-grey);
 }
 
-/* Clean rounded window corners over light artwork. GTK clips every layer
-   to the rounded corner on its own, so at the corner's antialiased pixels a
-   light image shows through the translucent layers above it (the frosted
-   header bar, hero scrims, the backdrop's dim) as a light arc. An opacity
-   just under 1 draws the whole content offscreen as one layer, clipped
-   once: keep it below 1, at 1 GTK skips the offscreen and the arc is back.
-   Only while the corners are round, and not over the video (window.py adds
-   .showing-player): it would cost the player its graphics offload. */
-window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom):not(.showing-player) > * {
+/* Clean rounded window corners. GTK clips every layer to the rounded corner
+   on its own, so at the corner's antialiased pixels the layers below show
+   through the ones above: light artwork under the frosted header bar as a
+   light arc, the dark window under light artwork or video as a dark one.
+   An opacity just under 1 draws the whole content offscreen as one layer,
+   clipped once: keep it below 1, at 1 GTK skips the offscreen and the arcs
+   are back. The window's own background is a layer outside that, so the
+   content draws it instead (see-through pages keep it on the window, which
+   blurs the desktop behind it).
+   Only while the corners are round. That costs the video nothing: GTK never
+   offloads it under a rounded clip, only maximized, tiled or fullscreen. */
+window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom) > * {
   opacity: 0.999;
+}
+
+window#io-github-fastrizwaan-PopcornBox.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom):not(.see-through) {
+  background-color: transparent;
+}
+
+window#io-github-fastrizwaan-PopcornBox.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom):not(.see-through) > dialog-host {
+  background-color: var(--window-bg-color);
 }
 
 label.link {
