@@ -1152,12 +1152,7 @@ class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
         if self._landscape:
             self._add_landscape_logo(card_w, poster_h, show_labels)
         self._sync_labels_and_hover(show_labels)
-        # Overlays stack in the order they're added; the hover layer and the
-        # landscape logo came after the remove button and would swallow its
-        # clicks, so lift it back to the top.
-        if self.remove_btn_ref is not None:
-            self.overlay.remove_overlay(self.remove_btn_ref)
-            self.overlay.add_overlay(self.remove_btn_ref)
+        self._raise_remove_button()
 
         self._set_tooltip_from_data(movie_data, rating_str, title_text, year_str)
 

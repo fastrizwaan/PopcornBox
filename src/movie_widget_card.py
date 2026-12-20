@@ -84,9 +84,7 @@ class MovieWidgetCardMixin:
                 self._add_landscape_logo(card_w, poster_h, show_labels)
 
         self._sync_labels_and_hover(show_labels)
-        if self.remove_btn_ref is not None:
-            self.overlay.remove_overlay(self.remove_btn_ref)
-            self.overlay.add_overlay(self.remove_btn_ref)
+        self._raise_remove_button()
         self._set_card_tooltip(getattr(self, "_card_tooltip_text", ""))
         return True
 
@@ -368,6 +366,16 @@ class MovieWidgetCardMixin:
 
         self.overlay.add_overlay(hover)
         self._hover_layer = hover
+        # Built on first hover, after the card: it would cover the button.
+        self._raise_remove_button()
+
+    def _raise_remove_button(self):
+        """Keep the remove button above the card's other overlays, which
+        stack in the order they're added and would swallow its clicks."""
+        button = getattr(self, "remove_btn_ref", None)
+        if button is not None:
+            self.overlay.remove_overlay(button)
+            self.overlay.add_overlay(button)
 
     def _set_hover_layer(self, shown):
         if not shown and getattr(self, "_hover_layer", None) is None:
