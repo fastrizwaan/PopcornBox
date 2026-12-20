@@ -28,6 +28,7 @@ from .utils import (
     format_time,
     timeout_add_seconds_once,
 )
+from .live_menu import update_menu_button
 from .playlist import Playlist
 from .preferences import settings
 import threading
@@ -341,33 +342,15 @@ class PlayerUiMixin:
 
         new_subtitles_menu.append_section(None, tracks_section)
 
-        def _apply_sub_menu(model):
-            self.subtitles_menu = model
-            if hasattr(self, "subtitles_menu_btn"):
-                self.subtitles_menu_btn.set_menu_model(model)
-
-        if hasattr(self, "subtitles_menu_btn") and self.subtitles_menu_btn.get_active():
-            self._pending_subtitles_menu = new_subtitles_menu
-            if not getattr(self, "_sub_menu_close_connected", False):
-                self._sub_menu_close_connected = True
-                def on_sub_closed(b, _pspec):
-                    if not b.get_active():
-                        try:
-                            b.disconnect_by_func(on_sub_closed)
-                        except Exception:
-                            pass
-                        self._sub_menu_close_connected = False
-                        pending = getattr(self, "_pending_subtitles_menu", None)
-                        if pending:
-                            _apply_sub_menu(pending)
-                self.subtitles_menu_btn.connect("notify::active", on_sub_closed)
-        else:
-            _apply_sub_menu(new_subtitles_menu)
+        self.subtitles_menu = new_subtitles_menu
+        if hasattr(self, "subtitles_menu_btn"):
+            self.subtitles_menu = update_menu_button(self.subtitles_menu_btn, new_subtitles_menu)
 
         # 2. Audio Tracks Menu
         new_audio_tracks_menu = Gio.Menu.new()
         audio_actions_section = Gio.Menu.new()
         audio_actions_section.append(_("Add Audio Track"), "win.add-audio-tracks")
+        audio_actions_section.append(_("Normalize Volume"), "win.normalize-volume")
         new_audio_tracks_menu.append_section(None, audio_actions_section)
 
         audio_tracks_section = Gio.Menu.new()
@@ -441,28 +424,9 @@ class PlayerUiMixin:
 
         new_audio_tracks_menu.append_section(None, audio_tracks_section)
 
-        def _apply_audio_menu(model):
-            self.audio_tracks_menu = model
-            if hasattr(self, "audio_tracks_menu_btn"):
-                self.audio_tracks_menu_btn.set_menu_model(model)
-
-        if hasattr(self, "audio_tracks_menu_btn") and self.audio_tracks_menu_btn.get_active():
-            self._pending_audio_menu = new_audio_tracks_menu
-            if not getattr(self, "_audio_menu_close_connected", False):
-                self._audio_menu_close_connected = True
-                def on_audio_closed(b, _pspec):
-                    if not b.get_active():
-                        try:
-                            b.disconnect_by_func(on_audio_closed)
-                        except Exception:
-                            pass
-                        self._audio_menu_close_connected = False
-                        pending = getattr(self, "_pending_audio_menu", None)
-                        if pending:
-                            _apply_audio_menu(pending)
-                self.audio_tracks_menu_btn.connect("notify::active", on_audio_closed)
-        else:
-            _apply_audio_menu(new_audio_tracks_menu)
+        self.audio_tracks_menu = new_audio_tracks_menu
+        if hasattr(self, "audio_tracks_menu_btn"):
+            self.audio_tracks_menu = update_menu_button(self.audio_tracks_menu_btn, new_audio_tracks_menu)
 
         # 3. Video Tracks Menu
         new_video_tracks_menu = Gio.Menu.new()
@@ -477,31 +441,10 @@ class PlayerUiMixin:
 
         new_video_tracks_menu.append_section(None, video_tracks_section)
 
-        is_visible = len(video_tracks) > 1
-
-        def _apply_video_menu(model, visible):
-            self.video_tracks_menu = model
-            if hasattr(self, "video_tracks_menu_btn"):
-                self.video_tracks_menu_btn.set_menu_model(model)
-                self.video_tracks_menu_btn.set_visible(visible)
-
-        if hasattr(self, "video_tracks_menu_btn") and self.video_tracks_menu_btn.get_active():
-            self._pending_video_menu = (new_video_tracks_menu, is_visible)
-            if not getattr(self, "_video_menu_close_connected", False):
-                self._video_menu_close_connected = True
-                def on_video_closed(b, _pspec):
-                    if not b.get_active():
-                        try:
-                            b.disconnect_by_func(on_video_closed)
-                        except Exception:
-                            pass
-                        self._video_menu_close_connected = False
-                        pending = getattr(self, "_pending_video_menu", None)
-                        if pending:
-                            _apply_video_menu(pending[0], pending[1])
-                self.video_tracks_menu_btn.connect("notify::active", on_video_closed)
-        else:
-            _apply_video_menu(new_video_tracks_menu, is_visible)
+        self.video_tracks_menu = new_video_tracks_menu
+        if hasattr(self, "video_tracks_menu_btn"):
+            self.video_tracks_menu = update_menu_button(self.video_tracks_menu_btn, new_video_tracks_menu)
+            self.video_tracks_menu_btn.set_visible(len(video_tracks) > 1)
 
     def _on_open_playlist(self, *args):
         # Addon streams: the button lists the streams found for the title
@@ -552,15 +495,12 @@ class PlayerUiMixin:
             and not (torrents_off and is_torrent_stream(s))
         ]
 
-    def _open_streams_dialog(self):
-        """The Streams popover above the playlist button, like Options."""
-        from .streams_dialog import StreamsPopover, same_stream, preferred_view
+    def _streams_menu_state(self):
+        """(streams, index of the playing one, view) for the Streams popover,
+        listed and filtered like the details page's stream list."""
+        from .streams_dialog import same_stream, preferred_view
 
         streams = self._streams_for_current_item()
-        if not streams:
-            self._show_toast(_("No other streams found."))
-            return
-        # Listed and filtered like the details page's stream list.
         view = None
         page = self.details_box.get_first_child() if hasattr(self, "details_box") else None
         if (page is not None and hasattr(page, "streams_menu_view")
@@ -586,14 +526,38 @@ class PlayerUiMixin:
             (i for i, s in enumerate(streams) if playing is not None and same_stream(s, playing)),
             -1,
         )
+        return streams, current_index, view
+
+    def _open_streams_dialog(self):
+        """The Streams popover above the playlist button, like Options."""
+        from .streams_dialog import StreamsPopover
+
+        streams, current_index, view = self._streams_menu_state()
+        if not streams:
+            self._show_toast(_("No other streams found."))
+            return
 
         old = getattr(self, "_streams_popover", None)
         if old is not None:
             old.popdown()
 
-        popover = StreamsPopover(streams, current_index, lambda i: self._switch_to_stream(streams, i), view=view)
+        popover = StreamsPopover(streams, current_index, self._switch_to_stream, view=view)
         popover.set_parent(self.playlist_btn)
         self._streams_popover = popover
+
+        def refresh():
+            # Providers keep answering while the list is open.
+            if getattr(self, "_streams_popover", None) is not popover:
+                return GLib.SOURCE_REMOVE
+            try:
+                new_streams, new_index, _view = self._streams_menu_state()
+                if new_streams:
+                    popover.update_streams(new_streams, new_index)
+            except Exception as e:
+                logger.debug(f"[STREAMS MENU] refresh failed: {e}")
+            return GLib.SOURCE_CONTINUE
+
+        GLib.timeout_add_seconds(1, refresh)
 
         def on_closed(p):
             if getattr(self, "_streams_popover", None) is p:

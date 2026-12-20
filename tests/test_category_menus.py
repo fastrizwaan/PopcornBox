@@ -145,33 +145,21 @@ class TestCategoryMenus(unittest.TestCase):
         # When user clicks, button is already loaded!
         self.assertEqual(btn.get_menu_model().get_n_items(), 1)
 
-    def test_pre_attach_when_popover_active_defers_to_close(self):
-        """If popover happens to be active when apply_all runs, defer until closed."""
-        win = DummyWindow()
-        btn = win.series_active_btn
-        btn.set_active(True) # currently popped up
-        
-        initial_model = Gio.Menu.new()
-        btn.set_menu_model(initial_model)
-        
+    def test_open_menu_is_updated_in_place(self):
+        """A menu that is popped up when its new model arrives shows it at once."""
+        from src.live_menu import update_menu_button
+        btn = MagicMock()
+        btn.get_active.return_value = True
+        live = Gio.Menu.new()
+        live.append("Loading", "app.loading")
+        btn.get_menu_model.return_value = live
+
         new_model = Gio.Menu.new()
         new_model.append("Full Menu Item", "app.full")
-        
-        # Replicate apply_all logic for active button
-        if btn.get_active():
-            def on_deactivate(b, pspec):
-                if not b.get_active():
-                    b.disconnect_by_func(on_deactivate)
-                    b.set_menu_model(new_model)
-            btn.connect("notify::active", on_deactivate)
-        
-        # Model should NOT change while active
-        self.assertEqual(btn.get_menu_model(), initial_model)
-        
-        # User closes popover
-        btn.set_active(False)
-        # Now model is smoothly updated
-        self.assertEqual(btn.get_menu_model(), new_model)
+        self.assertIs(update_menu_button(btn, new_model), live)
+        btn.set_menu_model.assert_not_called()
+        self.assertEqual(live.get_n_items(), 1)
+        self.assertEqual(live.get_item_attribute_value(0, "label").get_string(), "Full Menu Item")
 
     def test_open_catalog_grid_does_not_clobber_with_cinemeta(self):
         """Verify _open_catalog_grid preserves the selected catalog and does not reset to Cinemeta."""

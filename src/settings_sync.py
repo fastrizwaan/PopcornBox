@@ -78,6 +78,10 @@ def _apply_hwdec(win):
 
 
 def _apply_normalize(win):
+    action = win.lookup_action("normalize-volume") if hasattr(win, "lookup_action") else None
+    if action is not None:
+        # The check mark in the player's audio menu.
+        action.set_state(GLib.Variant("b", settings.get_boolean("normalize-volume")))
     mpv = _mpv(win)
     if mpv is None:
         return

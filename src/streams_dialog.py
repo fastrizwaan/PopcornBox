@@ -137,14 +137,14 @@ def preferred_view(streams, title_language=""):
 
 
 class StreamsPopover(Gtk.Popover):
-    """Lists streams under filters; activating one calls on_pick(index)."""
+    """Lists streams under filters; activating one calls on_pick(streams, index)."""
 
     def __init__(self, streams, current_index, on_pick, view=None):
         """``view``: the details page's filters (DetailsStreamListMixin.
         streams_menu_view) or preferred_view's; the menu opens on them."""
         super().__init__(position=Gtk.PositionType.TOP)
         self.set_name("streams-popover")
-        from .media_languages import audio_filter_options, audio_filter_label
+        from .media_languages import audio_filter_label
         view = dict(view or {})
         self._streams = streams
         self._current_index = current_index
@@ -152,9 +152,7 @@ class StreamsPopover(Gtk.Popover):
         self._title_language = view.get("title_language") or ""
 
         playing = streams[current_index] if 0 <= current_index < len(streams) else None
-        self._audios = audio_filter_options(streams, self._title_language)
-        self._qualities = [q for q in quality_order() if any(stream_quality(s) == q for s in streams)]
-        self._providers = sorted({p for s in streams for p in stream_providers(s)}, key=str.casefold)
+        self._audios, self._qualities, self._providers = self._filter_options(streams)
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
 
@@ -203,6 +201,7 @@ class StreamsPopover(Gtk.Popover):
             min_content_width=420,
             child=self._list,
         )
+        self._scrolled = scrolled
         box.append(scrolled)
         self.set_child(box)
 
@@ -212,6 +211,45 @@ class StreamsPopover(Gtk.Popover):
         self._rebuild()
         if playing is not None:
             GLib.idle_add(self._scroll_to_current)
+
+    def _filter_options(self, streams):
+        from .media_languages import audio_filter_options
+        return (
+            audio_filter_options(streams, self._title_language),
+            [q for q in quality_order() if any(stream_quality(s) == q for s in streams)],
+            sorted({p for s in streams for p in stream_providers(s)}, key=str.casefold),
+        )
+
+    def update_streams(self, streams, current_index):
+        """List these streams instead, keeping the chosen filters and the
+        scroll position. Does nothing when they are already listed."""
+        if (current_index == self._current_index and len(streams) == len(self._streams)
+                and all(a is b or a == b for a, b in zip(streams, self._streams))):
+            return
+        from .media_languages import audio_filter_label
+        chosen = self._selected_filters()
+        options = self._filter_options(streams)
+        self._streams = streams
+        self._current_index = current_index
+        self._updating = True
+        try:
+            for dd, old, new, value, label in (
+                (self._audio_dd, self._audios, options[0], chosen[0],
+                 lambda k: audio_filter_label(k, self._title_language)),
+                (self._quality_dd, self._qualities, options[1], chosen[1], str),
+                (self._provider_dd, self._providers, options[2], chosen[2], str),
+            ):
+                if new != old:
+                    # The first entry ("All ...") stays.
+                    dd.get_model().splice(1, len(old), [label(k) for k in new])
+                    dd.set_selected(new.index(value) + 1 if value in new else 0)
+            self._audios, self._qualities, self._providers = options
+        finally:
+            self._updating = False
+        adj = self._scrolled.get_vadjustment()
+        position = adj.get_value()
+        self._rebuild()
+        GLib.idle_add(lambda: (adj.set_value(position), False)[1])
 
     def _selected_filters(self):
         a_idx = self._audio_dd.get_selected()
@@ -228,7 +266,8 @@ class StreamsPopover(Gtk.Popover):
             self._rebuild()
 
     def _on_filter_changed(self, *_args):
-        self._rebuild()
+        if not getattr(self, "_updating", False):
+            self._rebuild()
 
     def _rebuild(self):
         self._list.remove_all()
@@ -278,4 +317,4 @@ class StreamsPopover(Gtk.Popover):
         index = getattr(row, "stream_index", None)
         self.popdown()
         if index is not None and index != self._current_index:
-            self._on_pick(index)
+            self._on_pick(self._streams, index)

@@ -21,6 +21,7 @@ import re
 import gi
 from gettext import gettext as _
 import hashlib
+from .live_menu import update_menu_button
 from .utils import (
     logger,
     debug_log,
@@ -336,15 +337,7 @@ class CategoryMenusMixin:
                         m_type, btn = items.pop(0)
                         model = built_menus.get(m_type)
                         if btn and model:
-                            if btn.get_active():
-                                # If menu is currently popped up, update once closed to avoid disrupting user
-                                def on_deactivate(b, pspec):
-                                    if not b.get_active():
-                                        b.disconnect_by_func(on_deactivate)
-                                        b.set_menu_model(model)
-                                btn.connect("notify::active", on_deactivate)
-                            else:
-                                btn.set_menu_model(model)
+                            update_menu_button(btn, model)
                         if items:
                             GLib.idle_add(lambda: attach_step(items))
                         return False
