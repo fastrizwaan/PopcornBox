@@ -100,7 +100,7 @@ PAGE_RESETS = {
     ]),
     "playback_page": ("playback", [
         "auto-play-next", "show-skip-segments", "thumbnail-preview",
-        "normalize-volume", "hwdec",
+        "normalize-volume", "volume-normalization", "hwdec",
     ]),
     "streams_page": ("streams", ["stream-provider-timeout", "stream-provider-retries", "custom-plugin-timeout"]),
     "subtitles_page": ("subtitles", [

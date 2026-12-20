@@ -28,6 +28,7 @@ from .utils import (
     format_time,
     timeout_add_seconds_once,
 )
+from . import volume_normalization
 from .live_menu import update_menu_button
 from .playlist import Playlist
 from .preferences import settings
@@ -350,7 +351,12 @@ class PlayerUiMixin:
         new_audio_tracks_menu = Gio.Menu.new()
         audio_actions_section = Gio.Menu.new()
         audio_actions_section.append(_("Add Audio Track"), "win.add-audio-tracks")
-        audio_actions_section.append(_("Normalize Volume"), "win.normalize-volume")
+        normalize_menu = Gio.Menu.new()
+        for level, label in volume_normalization.LEVELS:
+            item = Gio.MenuItem.new(label, None)
+            item.set_action_and_target_value("win.volume-normalization", GLib.Variant("s", level))
+            normalize_menu.append_item(item)
+        audio_actions_section.append_submenu(_("Normalize Volume"), normalize_menu)
         new_audio_tracks_menu.append_section(None, audio_actions_section)
 
         audio_tracks_section = Gio.Menu.new()

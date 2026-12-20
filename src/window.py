@@ -715,13 +715,14 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         self._create_action("add-sub-tracks", self._on_add_sub_dialog)
         self._create_action("search-subtitles", self._on_search_subtitles_dialog)
         self._create_action("add-audio-tracks", self._on_add_audio_dialog)
+        from . import volume_normalization
         normalize = Gio.SimpleAction.new_stateful(
-            "normalize-volume", None, GLib.Variant("b", settings.get_boolean("normalize-volume")))
+            "volume-normalization", GLib.VariantType.new("s"),
+            GLib.Variant("s", volume_normalization.get_level()))
         # settings_sync applies the setting to mpv and the action's state.
-        normalize.connect("activate", lambda *_a: settings.set_boolean(
-            "normalize-volume", not settings.get_boolean("normalize-volume")))
+        normalize.connect("activate", lambda _a, level: volume_normalization.set_level(level.get_string()))
         self.add_action(normalize)
-        self.actions["normalize-volume"] = normalize
+        self.actions["volume-normalization"] = normalize
         self._create_action("add-playlist-files", self._on_add_playlist_dialog)
         self._create_action("open-folder", self._on_open_folder_dialog)
         self._create_action("open-url", self._on_open_url)

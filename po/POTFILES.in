@@ -52,6 +52,7 @@ src/window_next_episode.py
 src/window_playback.py
 src/window_play_queue.py
 src/window_player_input.py
+src/volume_normalization.py
 src/window_player_ui.py
 src/window_player_dialogs.py
 src/window_seek_preview.py

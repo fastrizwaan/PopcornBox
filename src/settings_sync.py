@@ -21,8 +21,6 @@ from . import database
 from .app_settings import settings
 from .utils import logger
 
-LOUDNORM_FILTER = "@popcornbox_loudnorm:lavfi=[loudnorm=I=-20]"
-
 _content_filter_ids = []
 
 
@@ -78,20 +76,14 @@ def _apply_hwdec(win):
 
 
 def _apply_normalize(win):
-    action = win.lookup_action("normalize-volume") if hasattr(win, "lookup_action") else None
+    from . import volume_normalization
+    action = win.lookup_action("volume-normalization") if hasattr(win, "lookup_action") else None
     if action is not None:
-        # The check mark in the player's audio menu.
-        action.set_state(GLib.Variant("b", settings.get_boolean("normalize-volume")))
+        # The selected level in the player's audio menu.
+        action.set_state(GLib.Variant("s", volume_normalization.get_level()))
     mpv = _mpv(win)
-    if mpv is None:
-        return
-    try:
-        if settings.get_boolean("normalize-volume"):
-            mpv.command("af", "add", LOUDNORM_FILTER)
-        else:
-            mpv.command("af", "remove", "@popcornbox_loudnorm")
-    except Exception as e:
-        logger.debug(f"Applying volume normalization failed: {e}")
+    if mpv is not None:
+        volume_normalization.apply(mpv)
 
 
 def _apply_languages(win, key, prop):
@@ -129,7 +121,7 @@ def _window_handlers(win):
         "save-video-position": lambda: _set_mpv(
             win, "save-position-on-quit", settings.get_boolean("save-video-position")),
         "hwdec": lambda: _apply_hwdec(win),
-        "normalize-volume": lambda: _apply_normalize(win),
+        "volume-normalization": lambda: _apply_normalize(win),
         "thumbnail-preview": lambda: _apply_thumb_preview(win),
         "show-movies-button": lambda: win.update_category_buttons_visibility(),
         "show-series-button": lambda: win.update_category_buttons_visibility(),

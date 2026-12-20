@@ -273,8 +273,9 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
           <object class="AdwPreferencesGroup">
             <property name="title" translatable="yes">Audio &amp;amp; Video</property>
             <child>
-              <object class="AdwSwitchRow" id="normalize_volume_row">
+              <object class="AdwComboRow" id="normalize_volume_row">
                 <property name="title" translatable="yes">Normalize Volume</property>
+                <property name="subtitle" translatable="yes">Light, Clear Dialogue and Night Mode turn loud scenes down, each more than the last, and keep dialogue up. Even Loudness levels the average volume of quiet recordings</property>
               </object>
             </child>
             <child>
@@ -533,9 +534,27 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
               </object>
             </child>
             <child>
+              <object class="AdwSwitchRow" id="hide_restricted_content_row">
+                <property name="title" translatable="yes">Hide R-Rated / 16+ Content</property>
+                <property name="subtitle" translatable="yes">Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides 18+ too</property>
+              </object>
+            </child>
+            <child>
               <object class="AdwSwitchRow" id="kids_mode_row">
                 <property name="title" translatable="yes">Kids Safe Mode (Under 16)</property>
                 <property name="subtitle" translatable="yes">Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) using TMDB &amp;amp; IMDb ratings</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="adults_only_row">
+                <property name="title" translatable="yes">R-Rated &amp;amp; 18+ Only</property>
+                <property name="subtitle" translatable="yes">Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below R, unrated or not yet rated is hidden; turns the other filters off</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="adults_only_18_row">
+                <property name="title" translatable="yes">18+ Only</property>
+                <property name="subtitle" translatable="yes">Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and everything below are hidden; turns the other filters off</property>
               </object>
             </child>
           </object>

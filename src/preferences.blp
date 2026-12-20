@@ -251,8 +251,9 @@ template $Preferences: Adw.PreferencesDialog {
 		Adw.PreferencesGroup {
 			title: _("Audio &amp; Video");
 
-			Adw.SwitchRow normalize_volume_row {
+			Adw.ComboRow normalize_volume_row {
 				title: _("Normalize Volume");
+				subtitle: _("Light, Clear Dialogue and Night Mode turn loud scenes down, each more than the last, and keep dialogue up. Even Loudness levels the average volume of quiet recordings");
 			}
 
 			Adw.SwitchRow hwdec_row {

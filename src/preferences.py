@@ -43,7 +43,7 @@ from .app_settings import settings  # noqa: E402
 
 def sync_mpv_with_settings(window):
     """Apply settings values to the mpv instance"""
-    from . import api
+    from . import api, volume_normalization
     mpv = window.mpv
     mpv["sub-color"] = settings.get_string("subtitle-color")
     mpv["sub-scale"] = settings.get_double("subtitle-scale")
@@ -53,7 +53,6 @@ def sync_mpv_with_settings(window):
     mpv["volume"] = settings.get_int("volume")
     mpv["save-position-on-quit"] = settings.get_boolean("save-video-position")
     hwdec_enabled = settings.get_boolean("hwdec")
-    norm_enabled = settings.get_boolean("normalize-volume")
 
     sub_bg = settings.get_boolean("subtitle-bg")
     mpv["sub-border-style"] = "background-box" if sub_bg else "outline-and-shadow"
@@ -70,8 +69,8 @@ def sync_mpv_with_settings(window):
     else:
         mpv["hwdec"] = "no"
 
-    if norm_enabled:
-        mpv.command("af", "add", "@popcornbox_loudnorm:lavfi=[loudnorm=I=-20]")
+    if volume_normalization.get_level() != "off":
+        volume_normalization.apply(mpv)
 
 
 class StremioLoginDialog(Adw.Dialog):
@@ -224,7 +223,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
     skip_segments_row: Adw.SwitchRow = Gtk.Template.Child()
     thumb_preview_row: Adw.SwitchRow = Gtk.Template.Child()
     hwdec_row: Adw.SwitchRow = Gtk.Template.Child()
-    normalize_volume_row: Adw.SwitchRow = Gtk.Template.Child()
+    normalize_volume_row: Adw.ComboRow = Gtk.Template.Child()
     save_session_switch: Gtk.Switch = Gtk.Template.Child()
     clear_session_btn: Gtk.Button = Gtk.Template.Child()
     save_position_switch: Gtk.Switch = Gtk.Template.Child()
@@ -419,7 +418,6 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
             ("auto-play-next", self.auto_play_next_row, "active"),
             ("show-skip-segments", self.skip_segments_row, "active"),
             ("thumbnail-preview", self.thumb_preview_row, "active"),
-            ("normalize-volume", self.normalize_volume_row, "active"),
             ("hwdec", self.hwdec_row, "active"),
             ("save-session", self.save_session_switch, "active"),
             ("save-video-position", self.save_position_switch, "active"),
@@ -439,6 +437,9 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
 
         for key, widget, property in bindings:
             settings.bind(key, widget, property)
+
+        from . import volume_normalization
+        volume_normalization.bind_combo_row(self.normalize_volume_row)
 
     def _on_clear_session_clicked(self, btn):
         from .utils import LAST_PLAYLIST_FILE, CONFIG_DIR
