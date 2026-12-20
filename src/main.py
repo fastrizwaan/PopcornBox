@@ -400,7 +400,7 @@ class PopcornBoxApplication(Adw.Application):
 
     def _on_about_action(self, *args):
         """Callback for the app.about action."""
-        APP_VERSION = getattr(sys.modules["__main__"], "VERSION", "4.0")
+        APP_VERSION = getattr(sys.modules["__main__"], "VERSION", "4.1")
         about = Adw.AboutDialog(
             application_name="PopcornBox",
             application_icon="io.github.fastrizwaan.PopcornBox",

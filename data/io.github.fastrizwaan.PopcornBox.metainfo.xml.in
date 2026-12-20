@@ -79,6 +79,21 @@
   </requires>
 
   <releases>
+    <release version="4.1" date="2026-12-20">
+      <description translate="no">
+        <ul>
+          <li>New app icon in every size</li>
+          <li>The remove button on History, Favorites and Watched cards works again</li>
+          <li>Open menus update live: audio, subtitle and video tracks, the category menus and the player's streams list</li>
+          <li>Normalize Volume in the player's audio menu</li>
+          <li>Plugin tabs are now Stremio Addons, Nuvio Plugins, CloudStream and Custom</li>
+          <li>CloudStream matches titles without an IMDb ID by default; streams matched by ID still rank first</li>
+          <li>Stream search asks four providers per set, and a set of catalog providers in the first round, by default</li>
+          <li>TMDB logo in the About dialog</li>
+          <li>Updated the application version to 4.1</li>
+        </ul>
+      </description>
+    </release>
     <release version="4.0" date="2026-12-19">
       <description translate="no">
         <ul>
