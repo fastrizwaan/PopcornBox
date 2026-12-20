@@ -296,8 +296,8 @@ class TestNuvioCatalogsRobustnessAndUI(unittest.TestCase):
                             return prop.text
             return None
 
-        self.assertEqual(_page_title(win_root, "page_addons_sub"), "Stremio Addon")
-        self.assertEqual(_page_title(win_root, "page_nuvio_sub"), "Nuvio Plugin")
+        self.assertEqual(_page_title(win_root, "page_addons_sub"), "Stremio Addons")
+        self.assertEqual(_page_title(win_root, "page_nuvio_sub"), "Nuvio Plugins")
         self.assertEqual(_page_title(win_root, "page_custom_sub"), "Custom")
 
         menu_el = next((m for m in win_root.iter("menu") if m.attrib.get("id") == "primary_menu"), None)

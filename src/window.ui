@@ -1778,7 +1778,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                             <child>
                               <object class="AdwViewStackPage" id="page_addons_sub">
                                 <property name="name">addons</property>
-                                <property name="title" translatable="yes">Stremio Addon</property>
+                                <property name="title" translatable="yes">Stremio Addons</property>
                                 <property name="icon-name">application-x-addon-symbolic</property>
                                 <property name="child">
                                   <object class="GtkBox">
@@ -1904,7 +1904,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                             <child>
                               <object class="AdwViewStackPage" id="page_nuvio_sub">
                                 <property name="name">nuvio</property>
-                                <property name="title" translatable="yes">Nuvio Plugin</property>
+                                <property name="title" translatable="yes">Nuvio Plugins</property>
                                 <property name="icon-name">system-run-symbolic</property>
                                 <property name="child">
                                   <object class="GtkScrolledWindow">
