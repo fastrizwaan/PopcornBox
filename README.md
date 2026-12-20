@@ -37,6 +37,20 @@ cd PopcornBox
 flatpak run io.github.fastrizwaan.PopcornBox
 ```
 
+### Flatpak bundle
+
+To share the installed build as a single file, run this after building:
+
+```bash
+flatpak build-bundle ~/.local/share/flatpak/repo io.github.fastrizwaan.PopcornBox.flatpak io.github.fastrizwaan.PopcornBox
+```
+
+Install it on another computer with:
+
+```bash
+flatpak install --user io.github.fastrizwaan.PopcornBox.flatpak
+```
+
 ## Credits
 
 - The CloudStream bridge includes code adapted from [Devuz](https://github.com/devadobe11-pixel/Devuz) and [Stream Goat](https://github.com/sherazi5110/stream-goat); see its [NOTICE](cloudstream-bridge/NOTICE.md).
