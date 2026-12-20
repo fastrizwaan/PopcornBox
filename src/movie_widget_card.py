@@ -24,6 +24,7 @@ from gi.repository import Gtk, Pango
 from gettext import gettext as _
 from . import database
 from .movie_card_parts import (
+    _sync_name_placeholder,
     _clear_title_logo_overlay,
     _add_title_logo_overlay,
     _apply_widget_card_metrics,
@@ -85,6 +86,7 @@ class MovieWidgetCardMixin:
 
         self._sync_labels_and_hover(show_labels)
         self._raise_remove_button()
+        _sync_name_placeholder(self)
         self._set_card_tooltip(getattr(self, "_card_tooltip_text", ""))
         return True
 
@@ -390,6 +392,7 @@ class MovieWidgetCardMixin:
         title_overlay = getattr(self, "_poster_title_overlay", None)
         if title_overlay is not None:
             title_overlay.set_visible(not shown)
+        _sync_name_placeholder(self)
 
     def _sync_fav_btn(self):
         try:

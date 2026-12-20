@@ -23,6 +23,7 @@ gi.require_version("Pango", "1.0")
 from gi.repository import Gtk
 from . import database
 from .movie_card_parts import (
+    _sync_name_placeholder,
     _clear_title_logo_overlay,
     _add_title_logo_overlay,
     _apply_widget_card_metrics,
@@ -90,6 +91,7 @@ class ContinueWatchingCardMixin:
                 if overlay_widget is not None:
                     self.overlay.remove_overlay(overlay_widget)
                     self.overlay.add_overlay(overlay_widget)
+        _sync_name_placeholder(self)
         return True
 
     def _apply_resolved_meta(self, title, year, poster_url, is_adult=False, *args, **kwargs):
@@ -106,6 +108,7 @@ class ContinueWatchingCardMixin:
                     self.title_label.set_label(title)
                 if getattr(self, "_overlay_title_label", None) is not None:
                     self._overlay_title_label.set_label(title)
+                _sync_name_placeholder(self)
             if poster_url and not database.is_scraper_image_url(poster_url):
                 if self.item_data.get("medium_cover_image") != poster_url:
                     self.item_data["medium_cover_image"] = poster_url

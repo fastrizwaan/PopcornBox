@@ -38,6 +38,54 @@ def _style_poster_overlay(overlay):
     overlay.add_overlay(sheen)
 
 
+def _sync_name_placeholder(card):
+    """Name a card in its empty artwork space until the artwork is painted.
+
+    Not when the card names itself anyway: a label under it, the title over
+    the artwork, or the hover layer while the pointer is on it."""
+    poster = getattr(card, "poster_image", None)
+    if poster is None:
+        return
+    label = getattr(card, "_name_placeholder", None)
+    if poster.get_paintable() is not None:
+        if label is not None:
+            card._name_placeholder = None
+            card.overlay.remove_overlay(label)
+        return
+
+    if not getattr(card, "_name_placeholder_watch", None):
+        card._name_placeholder_watch = poster.connect(
+            "notify::paintable", lambda *_a: _sync_name_placeholder(card))
+
+    item = getattr(card, "movie_data", None) or getattr(card, "item_data", None) or {}
+    name = str(item.get("title") or item.get("name") or "").strip()
+    below = getattr(card, "title_label", None)
+    over = getattr(card, "_overlay_title_label", None)
+    logo = getattr(card, "_landscape_logo", None)
+    hover = getattr(card, "_hover_layer", None)
+    named = (
+        (below is not None and below.get_visible() and below.get_parent() is card)
+        or getattr(card, "_poster_title_overlay", None) is not None
+        or (over is not None and over.get_visible())
+        or (logo is not None and logo.get_paintable() is not None)
+        or (hover is not None and hover.get_visible())
+    )
+    shown = bool(name) and name != "Unknown" and not named
+    if label is None:
+        if not shown:
+            return
+        label = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
+                          lines=4, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
+                          valign=Gtk.Align.END, can_target=False)
+        label.add_css_class("pt-card-name-placeholder")
+        card.overlay.add_overlay(label)
+        # Right above the artwork: buttons and the other layers stay on top.
+        label.insert_after(card.overlay, poster)
+        card._name_placeholder = label
+    label.set_label(name)
+    label.set_visible(shown)
+
+
 def _clear_title_logo_overlay(card):
     """Remove any title artwork, scrim, and text overlay added by ``_add_title_logo_overlay``."""
     handler = getattr(card, "_title_logo_map_handler", None)
@@ -90,6 +138,7 @@ def _add_title_logo_overlay(card, overlay, item, card_w, poster_h, show_text=Tru
     text.set_margin_bottom(10)
     text.set_can_target(False)
     text.set_visible(show_text and not use_image)
+    text.connect("notify::visible", lambda *_a: _sync_name_placeholder(card))
     overlay.add_overlay(text)
     card._overlay_title_label = text
 
@@ -102,6 +151,7 @@ def _add_title_logo_overlay(card, overlay, item, card_w, poster_h, show_text=Tru
     logo.set_margin_start(10)
     logo.set_margin_bottom(10)
     logo.set_can_target(False)
+    logo.connect("notify::paintable", lambda *_a: _sync_name_placeholder(card))
     overlay.add_overlay(logo)
 
     def on_missing():

@@ -1658,6 +1658,12 @@ button.home-hero-dot.active {
   font-weight: 800;
   font-size: 14px;
 }
+/* The name in an empty card, until its artwork is painted */
+.pt-card-name-placeholder {
+  padding: 9px 10px;
+  font-weight: 800;
+  font-size: 14px;
+}
 /* "Title on Card": the name kept over the artwork of a card without labels */
 .pt-card-title-scrim {
   padding: 28px 10px 9px 10px;

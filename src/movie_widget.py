@@ -48,6 +48,7 @@ _meta_fallback_pool = ThreadPoolExecutor(max_workers=8)
 import atexit
 # Used here, or reached as movie_widget.<name> by other modules and tests.
 from .movie_card_parts import (  # noqa: F401
+    _sync_name_placeholder,
     _style_poster_overlay,
     _clear_title_logo_overlay,
     _add_title_logo_overlay,
@@ -1153,6 +1154,7 @@ class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
             self._add_landscape_logo(card_w, poster_h, show_labels)
         self._sync_labels_and_hover(show_labels)
         self._raise_remove_button()
+        _sync_name_placeholder(self)
 
         self._set_tooltip_from_data(movie_data, rating_str, title_text, year_str)
 
@@ -1254,6 +1256,7 @@ class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
                     self._overlay_title_label.set_label(title)
                 if getattr(self, "_poster_title_overlay_label", None) is not None:
                     self._poster_title_overlay_label.set_label(title)
+                _sync_name_placeholder(self)
             if year and (not self.movie_data.get("year") or self.movie_data.get("year") != str(year)):
                 self.movie_data["year"] = str(year)
                 if hasattr(self, "year_label") and self.year_label:
@@ -1460,6 +1463,7 @@ class ContinueWatchingWidget(ContinueWatchingCardMixin, Gtk.Box):
             self.append(sub_label)
             self.sub_label = sub_label
         self.title_label.set_visible(show_labels)
+        _sync_name_placeholder(self)
 
 
 
