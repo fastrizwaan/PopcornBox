@@ -164,6 +164,13 @@ class CloudStreamMixin:
         box.append(prov)
 
         stack.add_titled_with_icon(scroller, "cloudstream", _("CloudStream"), "application-x-executable-symbolic")
+        # Tabs follow the order pages were added in: Custom comes last.
+        custom = stack.get_child_by_name("custom")
+        if custom is not None:
+            page = stack.get_page(custom)
+            title, icon = page.get_title(), page.get_icon_name()
+            stack.remove(custom)
+            stack.add_titled_with_icon(custom, "custom", title, icon)
 
         self._cs_syncing = True
         try:
