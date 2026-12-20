@@ -359,8 +359,8 @@ repository parsing, `cloudstream_titles.py` turns provider data into items):
   with `include_search_only=True`.
 - Streams for other cards (IMDb/TMDb ids): search by title, load up to 3 exact
   title+type matches and accept only a page naming the same IMDb or TMDb id.
-  Matching by title+year alone is the opt-in `cloudstream_title_match`, since
-  a wrong film is worse than no streams. NSFW providers never do ID lookups
+  Failing that, a page naming no id at all may match by exact title+year
+  (`cloudstream_title_match`, on by default; its streams are not `id_lookup`). NSFW providers never do ID lookups
   and are hidden with the adult filter.
 - Bridge behaviour from Stream Goat: provider calls use the provider's own
   `getMainPageTimeoutMs`/`searchTimeoutMs`/`loadTimeoutMs` (else 45 s;

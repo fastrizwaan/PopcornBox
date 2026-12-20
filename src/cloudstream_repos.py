@@ -55,7 +55,7 @@ def is_enabled() -> bool:
 
 
 def is_title_match_enabled() -> bool:
-    return bool(database.get_setting(SETTING_TITLE_MATCH, False))
+    return bool(database.get_setting(SETTING_TITLE_MATCH, True))
 
 
 def set_title_match_enabled(enabled: bool):

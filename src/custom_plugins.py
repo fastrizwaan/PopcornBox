@@ -821,7 +821,8 @@ def execute_custom_scraper(
             "custom_plugin_id": scraper_id,
             # Plugins that look titles up strictly by IMDb/TMDB ID declare lookup = "id";
             # their streams are ranked above title-searched sources.
-            "id_lookup": str(getattr(scraper, "lookup", "") or "").lower() == "id",
+            # A stream may tell for itself (CloudStream matches some by title).
+            "id_lookup": bool(s.get("id_lookup", str(getattr(scraper, "lookup", "") or "").lower() == "id")),
             "quality": s.get("quality"),
             "size": s.get("size"),
             "seeders": s.get("seeders", s.get("seeds", 0)),

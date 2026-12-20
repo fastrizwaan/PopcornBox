@@ -583,13 +583,18 @@ class ScraperTests(CloudStreamTestBase):
                                                       title="Sintel", year="2010", tmdb_id="1", timeout=10)
         self.assertEqual(other, [])  # the page names tt1727587: another film
 
-    def test_title_match_is_opt_in(self):
+    def test_title_match_is_on_by_default(self):
         scraper = self.load_provider()
         self.bridge.loads["https://hub.example/sintel"] = dict(MOVIE_LOAD, imdb_id=None)
         args = dict(imdb_id="tt0000002", media_type="movie", title="Sintel", year="2010", tmdb_id="2", timeout=10)
+        self.assertTrue(cloudstream.is_title_match_enabled())
+        cloudstream.set_title_match_enabled(False)
         self.assertEqual(custom_plugins.execute_custom_scraper(scraper, **args), [])
+        self.assertEqual(scraper.lookup, "id")
         cloudstream.set_title_match_enabled(True)
-        self.assertEqual(len(custom_plugins.execute_custom_scraper(scraper, **args)), 1)
+        by_title = custom_plugins.execute_custom_scraper(scraper, **args)
+        self.assertEqual(len(by_title), 1)
+        self.assertFalse(by_title[0]["id_lookup"])  # ranked below ID matches
         self.assertEqual(scraper.lookup, "")
         cloudstream._LOOKUP_CACHE.clear()
         wrong_year = dict(args, year="1999")

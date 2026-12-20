@@ -861,8 +861,8 @@ class CloudStreamScraper:
 
     @property
     def lookup(self):
-        # Streams for other sources' cards are matched by IMDb/TMDb id unless
-        # the user allowed title matching.
+        # Streams for other sources' cards are matched by IMDb/TMDb id, and by
+        # title and year unless the user turned that off.
         return "" if is_title_match_enabled() else "id"
 
     @property
@@ -1071,14 +1071,21 @@ class CloudStreamScraper:
         # The bridge reuses a search's links for 20 minutes; a refresh asks the site again.
         result = bridge_call("links", {"provider": self.provider_name, "data": data, "fresh": bool(fresh),
                                        "links_timeout_ms": int((left - 2.0) * 1000)}, timeout=left) or {}
-        return self._streams(loaded, result, season, episode, deadline)
+        streams = self._streams(loaded, result, season, episode, deadline)
+        # A page found by title and year only names no id (_find_by_ids):
+        # its streams do not get the trust of an IMDb/TMDb id match.
+        by_id = bool(own or loaded.get("imdb_id") or loaded.get("tmdb_id"))
+        for stream in streams:
+            stream["id_lookup"] = by_id
+        return streams
 
     def _find_by_ids(self, item_id, media_type, title, year, tmdb_id, deadline=None):
         """This provider's page for a title known by IMDb/TMDb id, or None.
 
         The provider is searched by title; a result counts only when its page
-        names the same IMDb or TMDb id. With title matching switched on, a
-        page that names no id at all may also match by exact title and year.
+        names the same IMDb or TMDb id. Unless title matching is switched off,
+        a page that names no id at all may also match by exact title and
+        year, when no page names the id.
         """
         if not title:
             return None
@@ -1111,6 +1118,7 @@ class CloudStreamScraper:
                 continue
             candidates.append(it)
         found = {}
+        by_title = {}
         title_match = is_title_match_enabled()
         complete = True
         for it in candidates[:3]:
@@ -1130,9 +1138,9 @@ class CloudStreamScraper:
             if l_imdb or l_tmdb:
                 continue  # the page names another title's id
             loaded_year = str(loaded.get("year") or it.get("year") or "")
-            if title_match and year and loaded_year and loaded_year == str(year)[:4]:
-                found = loaded
-                break
+            if title_match and not by_title and year and loaded_year and loaded_year == str(year)[:4]:
+                by_title = loaded  # a later page may still name the id
+        found = found or by_title
         if found or complete:
             _lookup_cache_put(cache_key, found)
         return found or None
