@@ -673,11 +673,19 @@ class NavigationMixin:
             empty_lbl.set_margin_top(32)
             container.append(empty_lbl)
 
+    def _reload_downloads_page(self):
+        """The season queue started or finished an episode."""
+        if self.main_stack.get_visible_child_name() == "downloads":
+            self._populate_local_db_page("downloads")
+        return False
+
     def _populate_downloads_listbox(self, listbox, items):
         while child := listbox.get_first_child():
             listbox.remove(child)
-            
-        if not items:
+
+        from . import season_downloads
+        seasons = season_downloads.snapshot()
+        if not items and not seasons:
             empty = Adw.StatusPage(
                 icon_name="folder-download-symbolic",
                 title=_("No Downloads"),
@@ -713,6 +721,14 @@ class NavigationMixin:
             row.set_activatable(False)
             row.set_selectable(False)
             return row
+
+        if seasons:
+            from .season_queue_row import SeasonQueueRow
+            listbox.append(_create_section_header(_("Seasons"), len(seasons)))
+            for batch in seasons:
+                row = Gtk.ListBoxRow(activatable=False, selectable=False)
+                row.set_child(SeasonQueueRow(batch, self._reload_downloads_page))
+                listbox.append(row)
 
         if http_items:
             listbox.append(_create_section_header(_("Direct Downloads"), len(http_items)))

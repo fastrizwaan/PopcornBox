@@ -194,6 +194,8 @@ class PopcornBoxApplication(Adw.Application):
         # one at a time, once Home has loaded.
         from . import player
         player.schedule_background_resume(lambda: _home_ready(win))
+        from . import season_downloads
+        season_downloads.set_notifier(lambda text: GLib.idle_add(win._show_toast, text))
 
     def _open_app_links(self, links):
         """Open parsed stremio:// / nuvio:// detail links in the browsing UI."""

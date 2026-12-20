@@ -141,6 +141,32 @@ def set_download_finished(info_hash, finished):
             _db._write_db(db)
 
 
+def mark_download_episode_done(info_hash, season, episode):
+    """Note a finished episode on its download: a season pack is one torrent
+    record, which only names the episode it is on now."""
+    with _db._db_lock:
+        db = _db._read_db()
+        for d in db.get("downloads", []):
+            if d.get("info_hash") == info_hash:
+                done = d.setdefault("episodes_done", [])
+                if [season, episode] not in done:
+                    done.append([season, episode])
+                    _db._write_db(db)
+                return
+
+
+def get_season_queue():
+    """Seasons being downloaded (season_downloads.py); do not modify in place."""
+    return _db._read_db().get("season_downloads") or []
+
+
+def save_season_queue(queue):
+    with _db._db_lock:
+        db = _db._read_db()
+        db["season_downloads"] = queue
+        _db._write_db(db)
+
+
 # Upload/download totals only feed the seeding ratio: a running torrent
 # updates them every 30 s in memory (any other save carries them to disk),
 # but writes the database for them at most this often, and on exit.

@@ -194,6 +194,10 @@ _p("torrent_keep_free_gb", "int", 5, "downloads",
    _("When the drive has less free space than this, the oldest kept torrents and finished downloads "
      "are deleted, even under the storage limit; 0 turns this off"),
    minimum=0, maximum=500)
+_p("season_parallel_downloads", "int", 2, "downloads",
+   _("Episodes Downloaded at Once"),
+   _("When downloading a whole season; the other episodes wait their turn"),
+   minimum=1, maximum=5)
 _p("torrent_background_limit_kbps", "int", 2048, "downloads",
    _("Background Download Limit (KiB/s)"),
    _("Speed limit for torrents downloading in the background or after you stop watching; 0 is unlimited"),

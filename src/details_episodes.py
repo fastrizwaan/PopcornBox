@@ -20,6 +20,7 @@
 from gettext import gettext as _
 from .utils import playback_trace_step
 import time
+from . import api
 from .movie_widget import load_image_into_picture
 import gi
 gi.require_version("Adw", "1")
@@ -41,6 +42,35 @@ class DetailsEpisodesMixin:
         new_idx = curr_idx + delta
         if 0 <= new_idx < len(self.seasons):
             self.season_dropdown.set_selected(new_idx)
+
+    def _on_download_season_clicked(self):
+        """Ask, then queue the shown season's episodes (season_downloads.py)."""
+        from . import season_downloads, season_queue_row
+        episodes = list(getattr(self, "current_episodes", None) or [])
+        if not episodes or getattr(self, "_is_content_filtered", False):
+            return
+        idx = self.season_dropdown.get_selected()
+        seasons = getattr(self, "seasons", None) or [1]
+        season = seasons[idx] if 0 <= idx < len(seasons) else seasons[0]
+        stub, details = self.movie_stub or {}, getattr(self, "movie_details", None) or {}
+        item_ids = [i for i in (stub.get("id"), stub.get("imdb_id"), details.get("imdb_id"), details.get("id"),
+                                *(stub.get("alias_ids") or [])) if i]
+        title = details.get("title") or stub.get("title") or stub.get("name") or _("Series")
+        route_id = details.get("custom_plugin_route_id")
+        if not route_id and api.is_custom_plugin_route_id(stub.get("id")):
+            route_id = stub.get("id")
+        plan = season_downloads.plan_season(episodes, season, item_ids)
+
+        def queue():
+            season_downloads.add_season(
+                title, item_ids, self.media_type, season, plan["wanted"],
+                details=details, title_lang=self._title_audio_language(),
+                catalog_plugin_id=stub.get("catalog_plugin_id") or details.get("catalog_plugin_id"),
+                custom_plugin_route_id=route_id)
+            if self.window:
+                self.window._show_toast(_("Downloading the season. See the Downloads page for progress."), timeout=6)
+
+        season_queue_row.ask_download_season(self.window or self, title, season, plan, queue)
 
     def _fetch_streams_after_episode_list(self):
         """Search the selected episode's streams; while the page is building

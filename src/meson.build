@@ -88,6 +88,8 @@ popcornbox_sources = [
   'db_working_streams.py',
   'doh.py',
   'download_row.py',
+  'season_downloads.py',
+  'season_queue_row.py',
   'history.py',
   'hls_proxy.py',
   'hls_inspect.py',

@@ -796,6 +796,10 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
 
             is_episodic = not self.is_channel and (len(self.seasons) > 1 or self.media_type in ["series", "anime"])
             show_seasons = is_episodic and len(self.seasons) > 1
+            if hasattr(self, 'season_download_btn'):
+                self.season_download_btn.set_visible(
+                    not self.is_channel and not self.is_collection
+                    and self.media_type in ("series", "anime", "tv"))
             if hasattr(self, 'season_nav_box'):
                 self.season_nav_box.set_visible(show_seasons)
             if hasattr(self, 'season_single_label'):

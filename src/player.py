@@ -340,6 +340,13 @@ def cleanup_torrents_and_cache_on_exit():
     except Exception:
         pass
 
+    try:
+        # First, so it does not restart a download that is being stopped.
+        from . import season_downloads
+        season_downloads.shut_down()
+    except Exception:
+        pass
+
     from . import app_prefs, database
     try:
         policy = app_prefs.get("torrent_exit_cleanup")
@@ -546,6 +553,11 @@ def prune_kept_downloads(exclude=()):
         return []
     with _engines_lock:
         busy = set(_engines) | set(exclude)
+    try:
+        from . import season_downloads
+        busy |= season_downloads.protected_hashes()
+    except Exception:
+        pass
     try:
         records = {str(d.get("info_hash")): d for d in database.get_downloads() if d.get("info_hash")}
     except Exception:
@@ -811,6 +823,10 @@ def init_background_downloads():
                 logging.getLogger(__name__).warning(f"Could not resume download {d.get('info_hash')}: {e}")
             time.sleep(RESUME_GAP_SECONDS)
 
+        # Last, seasons still being downloaded episode by episode.
+        from . import season_downloads
+        season_downloads.resume_at_startup()
+
     threading.Thread(target=_init, name="ResumeDownloads", daemon=True).start()
 
 
@@ -840,6 +856,61 @@ def get_active_info_hash():
     """Return the info hash of the currently playing engine, or None."""
     with _engines_lock:
         return _streaming_hash
+
+_VIDEO_EXTS = (".mkv", ".mp4", ".avi", ".webm", ".mov", ".ts", ".m4v")
+
+
+def torrent_episode_state(info_hash, file_index, season, episode):
+    """How one episode's file in a torrent is doing (season_downloads.py).
+
+    ``state``: "stopped" (no engine), "starting", "missing" (the torrent does
+    not hold the episode) or "ready"; ready also has the file's ``index``,
+    ``done`` and ``size`` in bytes, ``on_target`` (the engine is downloading
+    this file) and ``streaming``."""
+    with _engines_lock:
+        engine = _engines.get(info_hash)
+        launching = info_hash in _launching_engines
+        streaming = _streaming_hash == info_hash
+    if engine is None or not engine.is_alive():
+        return {"state": "starting" if launching else "stopped"}
+    files = engine._files() if engine.ready_event.is_set() else []
+    if not files:
+        return {"state": "starting"}
+    index = file_index
+    if index is None:
+        videos = [f for f in files if f["path"].lower().endswith(_VIDEO_EXTS)]
+        if len(videos) == 1:
+            index = videos[0]["index"]
+        else:
+            from . import api
+            index = api.find_episode_file_index(
+                [{"name": f["path"], "size": f["size"]} for f in files], season, episode, strict=True)
+    if index is None or not 0 <= index < len(files):
+        return {"state": "missing"}
+    try:
+        done = int(engine.handle.file_progress()[index])
+    except Exception:
+        done = 0
+    target = engine.target or {}
+    return {"state": "ready", "index": index, "done": done, "size": files[index]["size"],
+            "on_target": target.get("index") == index, "streaming": streaming}
+
+
+def point_torrent_at_episode(info_hash, index, item_id, media_type, season, episode):
+    """Have a running torrent download another of its files next; files it
+    already finished stay. Does nothing while the torrent is playing."""
+    with _engines_lock:
+        engine = _engines.get(info_hash)
+        if engine is None or not engine.is_alive() or _streaming_hash == info_hash:
+            return False
+        engine.is_download_only = True
+        engine.item_id, engine.media_type = item_id, media_type
+        engine.season, engine.episode = season, episode
+        engine.switch_target_file(index)
+        engine.set_download_limit(_background_limit_bytes())
+        engine.resume()
+    return True
+
 
 def get_engine_stats(info_hash):
     """Return the stats of the engine for the given info hash, or None."""

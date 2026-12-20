@@ -8,6 +8,8 @@ src/details_stream_fetch.py
 src/details_stream_list.py
 src/details_layout.py
 src/details_episodes.py
+src/season_downloads.py
+src/season_queue_row.py
 src/details_streams_panel.py
 src/details_actions.py
 src/details_credits.py

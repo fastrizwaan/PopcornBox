@@ -50,7 +50,8 @@ from .db_downloads import (  # noqa: F401
     get_downloads, add_download, update_http_download_status,
     set_download_paused, set_download_finished, _download_stats_unsaved,
     update_download_stats, remove_download, clear_downloads,
-    retain_downloads, add_downloads_batch,
+    retain_downloads, add_downloads_batch, mark_download_episode_done,
+    get_season_queue, save_season_queue,
 )
 from .db_settings import (  # noqa: F401
     get_setting, get_all_settings, set_setting, set_settings_batch,

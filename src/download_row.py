@@ -297,6 +297,9 @@ class DownloadItemRow(Gtk.Box):
         episode = self.download.get("episode")
         if season is not None and episode is not None:
             suffix += f" | S{int(season):02d}E{int(episode):02d}"
+        done = self.download.get("episodes_done") or []
+        if len(done) > 1:
+            suffix += " | " + _("{n} episodes downloaded").format(n=len(done))
 
         if self.is_http:
             stats = http_downloader.get_http_download_stats(self.info_hash)

@@ -71,7 +71,8 @@ Key Source Files (`src/`):
                               a link and starting playback
     `details_layout.py`       building the page's widgets (`__init__` calls its
                               `_build_*` steps in order)
-    `details_episodes.py`     season switcher, episode rows, the picked episode
+    `details_episodes.py`     season switcher, episode rows, the picked episode,
+                              the Download Season button
     `details_streams_panel.py` showing the streams panel, audio/quality filters,
                               the gate that delays the first stream search
     `details_actions.py`      share, favourite/watched, Continue/Restart/Best
