@@ -88,7 +88,7 @@ _p("stream_search_delay_seconds", "int", 0, "streams",
    _("Seconds a details page waits, once its details, artwork and cast are in, "
      "before searching for streams. Playing or picking an episode searches at once"),
    minimum=0, maximum=30)
-_p("stream_tier_size", "int", 2, "streams",
+_p("stream_tier_size", "int", 4, "streams",
    _("Providers per Set"),
    _("Providers are split into sets of this many: ID-based ones (IMDb/TMDB) "
      "first, then catalog ones, then the rest, torrent addons last. A details "
@@ -107,7 +107,7 @@ _p("stream_first_round_id_sets", "int", 1, "streams",
    _("How many sets of ID-based providers the first search round asks; each "
      "title starts at a different set"),
    minimum=0, maximum=10)
-_p("stream_first_round_catalog_sets", "int", 0, "streams",
+_p("stream_first_round_catalog_sets", "int", 1, "streams",
    _("Catalog Sets in First Round"),
    _("0 asks catalog providers only after every ID set; 1 asks one set of "
      "catalog providers together with the first ID set (two sets at once)"),

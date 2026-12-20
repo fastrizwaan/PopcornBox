@@ -19,9 +19,9 @@ needed. Instead the providers are split into small sets ("tiers"):
   group when opened again (its cached streams, Continue, and every episode
   of a series stay with the same providers).
 
-The first round asks one ID set (Preferences > Streams: ID Sets and Catalog
-Sets in First Round; a catalog set can be asked with it, or catalog
-providers mixed into the ID sets). Rounds overlap (TierGate): the first is asked at once, the next one
+The first round asks one ID set and one catalog set (Preferences > Streams: ID Sets and Catalog
+Sets in First Round; catalog providers can also be
+mixed into the ID sets). Rounds overlap (TierGate): the first is asked at once, the next one
 ROUND_SECONDS later while fewer than three providers (Preferences >
 Streams: Preferred Providers to Find) had a stream in the first-choice resolution
 (Preferences > Quality Priority) and any chosen audio language have come, without
@@ -150,7 +150,7 @@ def tier_size():
         from . import app_prefs
         return max(0, int(app_prefs.get("stream_tier_size")))
     except Exception:
-        return 2
+        return 4
 
 
 def _rotation_start(kind, group_count, title_key):
@@ -189,7 +189,7 @@ def first_round_settings():
                 max(0, int(app_prefs.get("stream_first_round_catalog_sets"))),
                 bool(app_prefs.get("stream_tier_mix_catalog")))
     except Exception:
-        return 1, 0, False
+        return 1, 1, False
 
 
 def build_plan(providers, size, pinned=(), title_key=None, id_sets=None, catalog_sets=None, mix=None):

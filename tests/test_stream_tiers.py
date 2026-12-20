@@ -36,10 +36,16 @@ class _StatsDir(unittest.TestCase):
 
 
 class TestBuildPlan(_StatsDir):
+    def test_defaults(self):
+        from src import app_prefs
+        self.assertEqual([app_prefs.default(k) for k in (
+            "stream_tier_size", "stream_preferred_target",
+            "stream_first_round_id_sets", "stream_first_round_catalog_sets")], [4, 3, 1, 1])
+
     def test_id_providers_first_then_catalog_then_title(self):
         providers = [("T1", "title"), ("C1", "catalog"), ("A", "id"), ("B", "id"),
                      ("C", "id"), ("D", "id"), ("C2", "catalog")]
-        plan = stream_tiers.build_plan(providers, 3)
+        plan = stream_tiers.build_plan(providers, 3, catalog_sets=0)
         # Groups of three: the ID group, then the ID leftover with the
         # catalog providers, then what is left; ID providers first.
         self.assertEqual(plan, [["A", "B", "C"], ["D", "C1", "C2"], ["T1"]])
@@ -57,7 +63,7 @@ class TestBuildPlan(_StatsDir):
     def test_every_group_has_three(self):
         providers = ([(f"I{i}", "id") for i in range(93)] + [(f"C{i}", "catalog") for i in range(7)]
                      + [("T1", "title"), ("T2", "title")])
-        plan = stream_tiers.build_plan(providers, 3)
+        plan = stream_tiers.build_plan(providers, 3, catalog_sets=0)
         # 31 ID sets, then 2 catalog sets, then the rest: every one of three.
         self.assertEqual([len(t) for t in plan], [3] * 34)
         kinds = [[n[0] for n in t] for t in plan]
