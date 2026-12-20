@@ -256,7 +256,7 @@ class TestStreamHeaders(unittest.TestCase):
         }
         self.assertFalse(api.streams_match(s1, s2))
 
-    def test_play_stream_configures_30s_timeout_and_probe_size(self):
+    def test_play_stream_configures_10s_timeout_and_lavf_options(self):
         from src.window import PopcornBoxWindow
         win = MagicMock()
         win.main_stack = MagicMock()
@@ -271,8 +271,9 @@ class TestStreamHeaders(unittest.TestCase):
             title="Hakuna Stream",
             headers={}
         )
-        self.assertEqual(mpv_props.get("network-timeout"), 30.0)
-        self.assertEqual(mpv_props.get("demuxer-lavf-o"), "")
+        self.assertEqual(mpv_props.get("network-timeout"), 10.0)
+        self.assertEqual(mpv_props.get("demuxer-lavf-o"),
+                         "allowed_segment_extensions=ALL,extension_picky=0")
 
     def test_play_stream_sets_vod_buffer_headroom(self):
         from src.window import PopcornBoxWindow
@@ -293,7 +294,7 @@ class TestStreamHeaders(unittest.TestCase):
         self.assertEqual(mpv_props.get("demuxer-readahead-secs"), 60)
         self.assertEqual(mpv_props.get("demuxer-max-bytes"), 256 * 1024 * 1024)
         self.assertEqual(mpv_props.get("demuxer-max-back-bytes"), 64 * 1024 * 1024)
-        self.assertEqual(mpv_props.get("cache-pause-wait"), 15.0)
+        self.assertEqual(mpv_props.get("cache-pause-wait"), 2.0)
         # Startup must not wait for the refill gate to fill.
         self.assertEqual(mpv_props.get("cache-pause-initial"), "no")
         self.assertEqual(mpv_props.get("cache-pause"), "yes")
@@ -384,9 +385,10 @@ class TestStreamHeaders(unittest.TestCase):
         win.stream_queue_index = 0
 
         # Start watchdog
-        with patch.object(GLib, "timeout_add_seconds", return_value=999) as mock_timeout:
+        with patch("src.window_player_loading.stream_loading_timeout_seconds", return_value=17), \
+             patch.object(GLib, "timeout_add_seconds", return_value=999) as mock_timeout:
             PopcornBoxWindow._start_stream_loading_watchdog(win, 42)
-            mock_timeout.assert_called_once_with(30, win._on_stream_loading_timeout, 42, 30)
+            mock_timeout.assert_called_once_with(17, win._on_stream_loading_timeout, 42, 17)
             self.assertEqual(win._stream_loading_watchdog_id, 999)
 
         # Cancel watchdog
@@ -586,7 +588,8 @@ class TestStreamHeaders(unittest.TestCase):
         )
         # Verify non-HLS streams pass start offset
         win.mpv.command.assert_called_once_with("loadfile", mp4_url, "replace", -1, "start=96.00")
-        self.assertIsNone(win._seek_after_loaded)
+        # Kept to check after loading that the host honoured the offset.
+        self.assertEqual(win._seek_after_loaded, 96.0)
 
 
 if __name__ == "__main__":

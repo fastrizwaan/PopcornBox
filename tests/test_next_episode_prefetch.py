@@ -496,7 +496,7 @@ class TestNextEpisodePrefetch(unittest.TestCase):
         win.mpv.command.assert_called_once_with(
             "loadfile", "https://cdn.example/e4.mp4", "replace", -1, "start=1200.00"
         )
-        self.assertIsNone(win._seek_after_loaded)
+        self.assertEqual(win._seek_after_loaded, 1200.0)
 
     def test_tiny_saved_position_starts_from_beginning(self):
         win = self._failover_window()

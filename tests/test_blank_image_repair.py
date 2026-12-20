@@ -198,25 +198,26 @@ class TestBlankImageRepair(unittest.TestCase):
         """Cards that never received a URL are the case no download can report:
         nothing failed, so the lookup itself has to ask for a repair and the tick
         has to run it again once the addon that had nothing may have an answer."""
+        # An IMDb ID always has an address to try, so this needs one without.
         tile = _FakePicture("")
         with patch.object(database, "get_cached_metadata", return_value=None), \
              patch.object(api, "_get_cached_request", return_value=None), \
              patch.object(api, "fetch_movie_details", return_value=None), \
              patch("urllib.request.urlopen", side_effect=Exception("offline")):
             movie_widget.fetch_fallback_poster(
-                "tt0111161", "movie", tile, "The Shawshank Redemption")
+                "tmdb:278", "movie", tile, "The Shawshank Redemption")
             self.assertEqual(len(movie_widget._BLANK_TILES), 1)
             entry = movie_widget._BLANK_TILES[0]
             self.assertEqual(entry["url"], "")
-            self.assertEqual(entry["unresolved"][0], "tt0111161")
-            self.assertEqual(tile._popcornbox_blank_item_id, "tt0111161")
+            self.assertEqual(entry["unresolved"][0], "tmdb:278")
+            self.assertEqual(tile._popcornbox_blank_item_id, "tmdb:278")
             with patch.object(movie_widget._meta_fallback_pool, "submit") as submit:
                 movie_widget._blank_tile_repair_tick()
 
         self.assertEqual(submit.call_count, 1)
         args = submit.call_args.args
         self.assertIs(args[0], movie_widget.fetch_fallback_poster)
-        self.assertEqual(args[1], "tt0111161")
+        self.assertEqual(args[1], "tmdb:278")
         self.assertIs(args[3], tile)
 
     def test_a_recycled_or_discarded_tile_is_not_re_asked(self):

@@ -328,6 +328,7 @@ class TestWordBasedStreamSearch(unittest.TestCase):
         win._extracted_hls_subtitles = None
         win._hls_prep_url = None
         win._get_saved_subtitle_preference.return_value = None
+        win._subtitle_video_duration.return_value = 0.0
         win._get_saved_external_subtitle.return_value = {
             "path": "/tmp/fake_sub.srt",
             "lang": "eng",
@@ -349,6 +350,7 @@ class TestWordBasedStreamSearch(unittest.TestCase):
         win2._mpv_file_loaded = True
         win2._user_selected_subtitle = False
         win2._get_saved_subtitle_preference.return_value = None
+        win2._choose_fitting_subtitle.return_value = None
         win2._apply_external_subtitle.side_effect = SystemError("Error running mpv command", -12)
         win2.pending_subtitles = [("/tmp/fake_sub.srt", "eng", True)]
         with patch.object(GLib, "timeout_add") as mock_timer:

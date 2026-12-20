@@ -35,6 +35,21 @@ from src.window import PopcornBoxWindow
 
 
 class TestUniqueCombinedView(unittest.TestCase):
+    def setUp(self):
+        # The content filter looks age ratings up online.
+        unfiltered = patch("src.database.is_adult_content_hidden", return_value=False)
+        unfiltered.start()
+        self.addCleanup(unfiltered.stop)
+
+    @staticmethod
+    def _load_batch(win):
+        """Load one Unique batch and wait for its worker."""
+        import threading
+        before = set(threading.enumerate())
+        PopcornBoxWindow._load_next_unique_batch(win)
+        for thread in set(threading.enumerate()) - before:
+            thread.join(20)
+
 
     def test_is_unique_item_deduplication(self):
         win = MagicMock()
@@ -391,6 +406,7 @@ class TestUniqueCombinedView(unittest.TestCase):
         win.current_genre = "Action"
         win.current_year = None
         win._on_movie_clicked = MagicMock()
+        win._make_discover_row_card = lambda *a: PopcornBoxWindow._make_discover_row_card(win, *a)
 
         slot = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         target_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -416,7 +432,7 @@ class TestUniqueCombinedView(unittest.TestCase):
         self.assertIsNotNone(header)
         scroll = header.get_next_sibling()
         self.assertIsNotNone(scroll)
-        self.assertTrue(isinstance(scroll, Gtk.ScrolledWindow))
+        self.assertIsInstance(scroll.get_child(), Gtk.ScrolledWindow)
 
     def test_do_close_request_handles_none_search_pool(self):
         win = MagicMock()
@@ -869,8 +885,7 @@ class TestUniqueCombinedView(unittest.TestCase):
              patch("src.database.save_cached_catalog") as save_mock, \
              patch("src.tmdb_helper.fetch_country_catalog_page", return_value=(cards, 1)) as fetch_mock, \
              patch("src.api.fetch_items") as provider_fetch:
-            PopcornBoxWindow._load_next_unique_batch(win)
-            time.sleep(0.2)
+            self._load_batch(win)
 
         fetch_mock.assert_called_once()
         self.assertEqual(fetch_mock.call_args.kwargs["country"], "India")
@@ -1027,14 +1042,11 @@ class TestUniqueCombinedView(unittest.TestCase):
              patch("src.database.save_cached_catalog"), \
              patch("src.tmdb_helper.fetch_country_catalog_page", side_effect=fake_page), \
              patch("src.api.fetch_items") as provider_fetch:
-            PopcornBoxWindow._load_next_unique_batch(win)
-            time.sleep(0.3)
+            self._load_batch(win)
             win.is_fetching_unique = False
-            PopcornBoxWindow._load_next_unique_batch(win)
-            time.sleep(0.3)
+            self._load_batch(win)
             win.is_fetching_unique = False
-            PopcornBoxWindow._load_next_unique_batch(win)
-            time.sleep(0.3)
+            self._load_batch(win)
 
         provider_fetch.assert_not_called()
         # The first page has nothing to exclude; each later batch advances the
@@ -1121,8 +1133,7 @@ class TestUniqueCombinedView(unittest.TestCase):
              patch("src.database.hydrate_items_from_metadata"), \
              patch("src.api.hydrate_missing_catalog_items"), \
              patch("src.api.fetch_items", side_effect=slow_fetch):
-            PopcornBoxWindow._load_next_unique_batch(win)
-            time.sleep(1.2)
+            self._load_batch(win)
 
         delivered = [
             [it["title"] for it in args[0]]

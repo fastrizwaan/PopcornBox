@@ -560,18 +560,13 @@ class TestResumeAudioSubtitle(unittest.TestCase):
             self.assertTrue(api.check_movie_title_mismatch(target, name), name)
 
     def test_match_stream_to_movie_accepts_tuner_and_various_stream_formats(self):
-        """Streams for Tuner (torrents, international titles, SiteCc badges) must be accepted."""
+        """Streams for Tuner (torrents, SiteCc badges, opaque links) must be accepted."""
         from src import api
         test_streams = [
             # Standard scene torrent
             {
                 "title": "SiteBg 2160p",
                 "url": "magnet:?xt=urn:btih:90c6258c02ef2151362baf673b39c52a9fe6915c&dn=Tuner.2025.2160p",
-            },
-            # Spanish release
-            {
-                "title": "SiteBg 1080p",
-                "url": "magnet:?xt=urn:btih:b785ad68e920fd3647eb5c933145e93a6995dd45&dn=El.Afinador.2026",
             },
             # SiteCc stream badge format (quality | seeds | size)
             {
@@ -587,6 +582,11 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         ]
         for s in test_streams:
             self.assertEqual(api.match_stream_to_movie(s, target_title="Tuner"), api.MATCH_UNKNOWN)
+        # A file named after another title is refused, also when it is a translation.
+        self.assertEqual(api.match_stream_to_movie({
+            "title": "SiteBg 1080p",
+            "url": "magnet:?xt=urn:btih:b785ad68e920fd3647eb5c933145e93a6995dd45&dn=El.Afinador.2026",
+        }, target_title="Tuner"), api.MATCH_MISMATCH)
 
     def test_match_stream_to_movie_accepts_shaun_the_sheep_sitecc_streams(self):
         """Multi-word title movie (Shaun the Sheep) with SiteCc badges must be accepted."""
@@ -641,6 +641,7 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         """_capture_current_track_preferences does NOT mark audio disabled when mpv.aid is False (idle)."""
         win = MagicMock()
         win.mpv.idle_active = False
+        win._audio_graph = None
         win.mpv.aid = False  # MPV idle / stopped returns False, which is == 0 in raw Python
         win.mpv.sid = False
         win.mpv.track_list = [

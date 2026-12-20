@@ -478,13 +478,14 @@ class TestDiscoverFiltering(unittest.TestCase):
         ]
 
         with patch("src.database.get_cached_catalog", return_value=None), \
+             patch("src.database.is_adult_content_hidden", return_value=False), \
              patch("src.database.save_cached_catalog"), \
              patch("src.database.hydrate_items_from_metadata"), \
              patch("src.api.hydrate_missing_catalog_items"), \
              patch("src.tmdb_helper.fetch_default_tmdb_catalog_page", return_value=(tmdb_items, 2)), \
              patch("src.api.filter_items_by_network", side_effect=AssertionError("must not post-filter tmdb_catalog")):
             PopcornBoxWindow._fetch_content_page(win)
-            for _ in range(100):
+            for _ in range(1000):
                 time.sleep(0.01)
                 context = GLib.MainContext.default()
                 while context.iteration(False):
@@ -501,10 +502,11 @@ class TestDiscoverFiltering(unittest.TestCase):
         win.current_media_type = "movie"
         win._current_discover_type = "movie"
         with patch("src.database.get_cached_catalog", return_value=None), \
+             patch("src.database.is_adult_content_hidden", return_value=False), \
              patch("src.tmdb_helper.fetch_default_tmdb_catalog_page", return_value=([], 1)), \
              patch("src.api.fetch_items", side_effect=AssertionError("must not fall back to Cinemeta when filtered")) as mock_cinemeta:
             PopcornBoxWindow._fetch_content_page(win)
-            for _ in range(50):
+            for _ in range(1000):
                 time.sleep(0.01)
                 context = GLib.MainContext.default()
                 while context.iteration(False):

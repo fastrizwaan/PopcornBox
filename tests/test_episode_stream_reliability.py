@@ -18,7 +18,7 @@ if schema_path.exists():
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, Gio
+from gi.repository import Gtk, Adw, Gio, GLib
 
 res_file = Path("build-dir/files/share/popcorn-box/popcornbox.gresource")
 if res_file.exists():
@@ -121,6 +121,11 @@ class TestEpisodeStreamReliability(unittest.TestCase):
             model = page.provider_dropdown.get_model()
             providers = [model.get_string(i) for i in range(model.get_n_items())]
             self.assertEqual(providers, ["All Providers", "Addon One", "Addon Two", "Plugin Provider"])
+
+            # 12 rows at once, the rest in idle slices.
+            context = GLib.MainContext.default()
+            while context.pending():
+                context.iteration(False)
 
             child_count = 0
             child = page.streams_list_box.get_first_child()

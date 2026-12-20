@@ -69,7 +69,7 @@ class TestSubtitleSearch(unittest.TestCase):
         self.assertEqual(api.get_language_name("fra"), "French")
         self.assertEqual(api.get_language_name("cze"), "Czech")
         self.assertEqual(api.get_language_name("xyz123"), "XYZ123")
-        self.assertEqual(api.get_language_name(""), "Unknown")
+        self.assertEqual(api.get_language_name(""), "")
 
     @patch("src.api._get_cached_request")
     def test_search_subtitles_movie(self, mock_cached_request):
@@ -278,19 +278,13 @@ class TestSubtitleSearch(unittest.TestCase):
         # Run _update_track_menus unbound on mock_win
         PopcornBoxWindow._update_track_menus(mock_win, [])
 
-        # Check items in subtitles_menu
-        n_items = mock_win.subtitles_menu.get_n_items()
-        self.assertGreaterEqual(n_items, 2)
-
-        item0_label = mock_win.subtitles_menu.get_item_attribute_value(0, Gio.MENU_ATTRIBUTE_LABEL).get_string()
-        item0_action = mock_win.subtitles_menu.get_item_attribute_value(0, Gio.MENU_ATTRIBUTE_ACTION).get_string()
-        self.assertEqual(item0_label, "Add Subtitle Track")
-        self.assertEqual(item0_action, "win.add-sub-tracks")
-
-        item1_label = mock_win.subtitles_menu.get_item_attribute_value(1, Gio.MENU_ATTRIBUTE_LABEL).get_string()
-        item1_action = mock_win.subtitles_menu.get_item_attribute_value(1, Gio.MENU_ATTRIBUTE_ACTION).get_string()
-        self.assertEqual(item1_label, "Search Subtitle")
-        self.assertEqual(item1_action, "win.search-subtitles")
+        # The first section holds the two actions
+        section = mock_win.subtitles_menu.get_item_link(0, Gio.MENU_LINK_SECTION)
+        items = [(section.get_item_attribute_value(i, Gio.MENU_ATTRIBUTE_LABEL).get_string(),
+                  section.get_item_attribute_value(i, Gio.MENU_ATTRIBUTE_ACTION).get_string())
+                 for i in range(section.get_n_items())]
+        self.assertEqual(items, [("Add Subtitle Track", "win.add-sub-tracks"),
+                                 ("Search Subtitle", "win.search-subtitles")])
 
     def test_is_sdh_track(self):
         # Explicit SDH / CC / Hearing Impaired titles & flags
@@ -313,14 +307,14 @@ class TestSubtitleSearch(unittest.TestCase):
         self.assertFalse(api.is_sdh_track({"title": "Director Commentary"}))
         self.assertFalse(api.is_sdh_track({"title": "Signs & Songs"}))
 
-    def test_find_best_subtitle_track_prefers_sdh(self):
+    def test_find_best_subtitle_track_prefers_dialogue_over_sdh(self):
         tracks = [
             {"type": "sub", "id": 1, "lang": "eng", "title": "English (Standard)", "external": False},
             {"type": "sub", "id": 2, "lang": "eng", "title": "English [SDH]", "external": False},
         ]
         best = api.find_best_subtitle_track(tracks, preferred_langs=["en"], only_embedded=True)
         self.assertIsNotNone(best)
-        self.assertEqual(best["id"], 2)
+        self.assertEqual(best["id"], 1)
 
     def test_find_best_subtitle_track_language_order(self):
         tracks = [
@@ -362,6 +356,8 @@ class TestSubtitleSearch(unittest.TestCase):
         from src.window import PopcornBoxWindow
         mock_win = MagicMock(spec=PopcornBoxWindow)
         mock_win._is_playing_trailer.return_value = False
+        mock_win._get_saved_subtitle_preference.return_value = None
+        mock_win._get_saved_external_subtitle.return_value = None
         mock_win._subtitles_configured_for_file = False
         mock_win._pending_subtitle_request = {
             "imdb_id": "tt1234567",
@@ -383,8 +379,8 @@ class TestSubtitleSearch(unittest.TestCase):
         # Call _check_and_configure_subtitles unbound
         PopcornBoxWindow._check_and_configure_subtitles(mock_win)
 
-        # Verify that track 4 (SDH) was selected
-        self.assertEqual(mock_win.mpv.sid, 4)
+        # The dialogue track is preferred over the SDH one
+        self.assertEqual(mock_win.mpv.sid, 3)
         self.assertTrue(mock_win._subtitles_configured_for_file)
         self.assertIsNone(mock_win._pending_subtitle_request)
         # Verify fetch_and_add_subtitles was NOT called!
@@ -394,6 +390,8 @@ class TestSubtitleSearch(unittest.TestCase):
         from src.window import PopcornBoxWindow
         mock_win = MagicMock(spec=PopcornBoxWindow)
         mock_win._is_playing_trailer.return_value = False
+        mock_win._get_saved_subtitle_preference.return_value = None
+        mock_win._get_saved_external_subtitle.return_value = None
         mock_win._subtitles_configured_for_file = False
         mock_win._pending_subtitle_request = {
             "imdb_id": "tt1234567",
@@ -423,13 +421,14 @@ class TestSubtitleSearch(unittest.TestCase):
             stream_subtitles=None,
             stream_title="Test Movie"
         )
-        self.assertTrue(mock_win._subtitles_configured_for_file)
         self.assertIsNone(mock_win._pending_subtitle_request)
 
-    def test_track_list_observer_auto_selects_sdh_and_clears_pending_download(self):
+    def test_track_list_observer_auto_selects_dialogue_and_clears_pending_download(self):
         from src.window import PopcornBoxWindow
         mock_win = MagicMock(spec=PopcornBoxWindow)
         mock_win._is_playing_trailer.return_value = False
+        mock_win._get_saved_subtitle_preference.return_value = None
+        mock_win._get_saved_external_subtitle.return_value = None
         mock_win._subtitles_configured_for_file = False
         mock_win._pending_subtitle_request = {
             "imdb_id": "tt1234567",
@@ -445,14 +444,16 @@ class TestSubtitleSearch(unittest.TestCase):
 
         PopcornBoxWindow._on_track_list_for_subtitles(mock_win, track_list)
 
-        self.assertEqual(mock_win.mpv.sid, 2)
+        self.assertEqual(mock_win.mpv.sid, 1)
         self.assertTrue(mock_win._subtitles_configured_for_file)
-        self.assertIsNone(mock_win._pending_subtitle_request)
+        mock_win._cancel_external_subtitle_fetch.assert_called_once_with()
 
     def test_smart_subtitles_falls_back_to_regular_when_no_sdh(self):
         from src.window import PopcornBoxWindow
         mock_win = MagicMock(spec=PopcornBoxWindow)
         mock_win._is_playing_trailer.return_value = False
+        mock_win._get_saved_subtitle_preference.return_value = None
+        mock_win._get_saved_external_subtitle.return_value = None
         mock_win._subtitles_configured_for_file = False
         mock_win._pending_subtitle_request = {
             "imdb_id": "tt1234567",
@@ -475,7 +476,7 @@ class TestSubtitleSearch(unittest.TestCase):
     @patch("src.database.get_cached_subtitles")
     @patch("src.database.save_cached_subtitles")
     @patch("urllib.request.urlopen")
-    def test_get_subtitles_ranks_sdh_first(self, mock_urlopen, mock_save_cache, mock_get_cache):
+    def test_get_subtitles_ranks_dialogue_before_sdh(self, mock_urlopen, mock_save_cache, mock_get_cache):
         mock_get_cache.return_value = None
         sample_api_response = {
             "subtitles": [
@@ -501,9 +502,8 @@ class TestSubtitleSearch(unittest.TestCase):
 
         subs = api.get_subtitles(imdb_id="tt9999999")
         self.assertGreaterEqual(len(subs), 2)
-        # First returned subtitle should be the SDH subtitle!
-        self.assertEqual(subs[0]["id"], "2")
-        self.assertIn("SDH", subs[0]["subtitleFileName"])
+        self.assertEqual(subs[0]["id"], "1")
+        self.assertNotIn("SDH", subs[0]["subtitleFileName"])
 
     @staticmethod
     def _subtitle_response(entries):

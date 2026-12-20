@@ -234,6 +234,7 @@ class TestCollections(unittest.TestCase):
         win.main_stack = MagicMock()
         win.nav_stack = []
         win._restore_nav_entry = lambda entry: PopcornBoxWindow._restore_nav_entry(win, entry)
+        win._leave_player_page = lambda: PopcornBoxWindow._leave_player_page(win)
         win.mpv = MagicMock()
         win.mpv.time_pos = 10.0
         win.mpv.duration = 100.0

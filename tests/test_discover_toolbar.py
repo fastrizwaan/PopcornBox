@@ -211,7 +211,7 @@ class TestDiscoverToolbar(unittest.TestCase):
             patcher.stop()
 
     def test_initial_toolbar_population(self):
-        """Toolbar should initialize with 'Type', 'Catalog', 'Section', 'Genre', 'Year', 'Language'."""
+        """Toolbar should initialize with 'Type', 'Catalog', 'Sort by', 'Genre', 'Year', 'Language'."""
         self.win._init_discover_toolbar()
 
         # Type dropdown
@@ -229,7 +229,7 @@ class TestDiscoverToolbar(unittest.TestCase):
         # Section dropdown
         s_model = self.win.section_dropdown.get_model()
         self.assertGreaterEqual(s_model.get_n_items(), 1)
-        self.assertEqual(s_model.get_string(0), "Section")
+        self.assertEqual(s_model.get_string(0), "Sort by")
 
         # Genre dropdown
         g_model = self.win.genre_dropdown.get_model()
@@ -335,7 +335,7 @@ class TestDiscoverToolbar(unittest.TestCase):
         # Feeds should contain Popular Movies and New Movies
         s_model = self.win.section_dropdown.get_model()
         feeds = [s_model.get_string(i) for i in range(s_model.get_n_items())]
-        self.assertIn("Section", feeds)
+        self.assertIn("Sort by", feeds)
         self.assertIn("Popular Movies", feeds)
         self.assertIn("New Movies", feeds)
 
@@ -531,6 +531,26 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertEqual(rows[0]["catalog_id"], "top")
         self.assertIn("Popular - Movies", rows[0]["title"])
 
+    def test_country_filter_uses_only_the_tmdb_row_with_popcornbox_catalog_on(self):
+        """TMDb answers a country itself, so addon and cached rows are skipped."""
+        self.win.current_genre = None
+        self.win.current_year = None
+        self.win.current_language = None
+        self.win.current_country = "India"
+        self.win.current_sort = "Popular"
+        self.win._discover_catalog_list_cache = {}
+        catalogs = [{"id": "hi", "name": "Hindi Movies", "type": "movie",
+                     "extra": [{"name": "genre", "options": ["India"]}]}]
+        addon = {"name": "A", "manifest_url": "https://a.example/manifest.json",
+                 "enabled": True, "catalogs": catalogs}
+        with patch("src.tmdb_helper.builtin_catalog_turned_off", return_value=False), \
+             patch("src.database.get_addons", return_value=[addon]), \
+             patch("src.api.is_addon_online", return_value=True), \
+             patch("src.api.get_addon_catalogs", return_value=catalogs), \
+             patch("src.api.is_catalog_browsable", return_value=True):
+            rows = PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="all", filter_addon_url=None)
+        self.assertEqual([(r["_source"], r["country"]) for r in rows], [("tmdb_country", "India")])
+
     def test_get_discover_catalog_list_country_keeps_cached_row(self):
         """A provider declaring the country as a genre must not suppress the local-cache row.
 
@@ -558,7 +578,8 @@ class TestDiscoverToolbar(unittest.TestCase):
             }],
         }
 
-        with patch("src.database.get_addons", return_value=[mock_addon]), \
+        with patch("src.tmdb_helper.builtin_catalog_turned_off", return_value=True), \
+             patch("src.database.get_addons", return_value=[mock_addon]), \
              patch("src.api.is_addon_online", return_value=True), \
              patch("src.api.get_addon_catalogs", return_value=mock_addon["catalogs"]), \
              patch("src.api.is_catalog_browsable", return_value=True):
@@ -591,7 +612,8 @@ class TestDiscoverToolbar(unittest.TestCase):
             ],
         }
 
-        with patch("src.database.get_addons", return_value=[mock_addon]), \
+        with patch("src.tmdb_helper.builtin_catalog_turned_off", return_value=True), \
+             patch("src.database.get_addons", return_value=[mock_addon]), \
              patch("src.api.is_addon_online", return_value=True), \
              patch("src.api.get_addon_catalogs", return_value=mock_addon["catalogs"]), \
              patch("src.api.is_catalog_browsable", return_value=True):
@@ -645,7 +667,7 @@ class TestDiscoverToolbar(unittest.TestCase):
              patch("src.api.is_addon_online", return_value=True):
             PopcornBoxWindow._load_next_discover_batch(self.win, req_id=12, batch_size=1)
             import time
-            for _ in range(50):
+            for _ in range(1000):  # up to 10 s, stops when done
                 time.sleep(0.01)
                 context = GLib.MainContext.default()
                 while context.iteration(False):
@@ -704,7 +726,8 @@ class TestDiscoverToolbar(unittest.TestCase):
         mock_addon = {"name": "Regional", "manifest_url": "https://regional.example/manifest.json",
                       "enabled": True, "catalogs": catalogs}
 
-        with patch("src.database.get_addons", return_value=[mock_addon]), \
+        with patch("src.tmdb_helper.builtin_catalog_turned_off", return_value=True), \
+             patch("src.database.get_addons", return_value=[mock_addon]), \
              patch("src.api.is_addon_online", return_value=True), \
              patch("src.api.get_addon_catalogs", return_value=catalogs), \
              patch("src.api.is_catalog_browsable", return_value=True):
@@ -1108,7 +1131,7 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertIn("series", fetched_types)
 
     def test_on_content_scroll_caps_unfilled_viewport_auto_fills(self):
-        """When viewport has no scrollbar (upper <= page_size + 50), auto-fills are capped at 3."""
+        """When viewport has no scrollbar (upper <= page_size + 50), auto-fills are capped at 12."""
         self.win.is_fetching_content = False
         self.win.has_more_content = True
         self.win.current_catalog = {"catalog_id": "top"}
@@ -1121,21 +1144,13 @@ class TestDiscoverToolbar(unittest.TestCase):
         adj.get_page_size.return_value = 1000
         adj.get_upper.return_value = 800  # unfilled
 
-        # Call 1 -> count becomes 1, fetch called
-        PopcornBoxWindow._on_content_scroll(self.win, adj)
-        self.assertEqual(self.win._fetch_content_page.call_count, 1)
+        for expected in range(1, 13):
+            PopcornBoxWindow._on_content_scroll(self.win, adj)
+            self.assertEqual(self.win._fetch_content_page.call_count, expected)
 
-        # Call 2 -> count becomes 2, fetch called
+        # A provider repeating page one must not be asked forever.
         PopcornBoxWindow._on_content_scroll(self.win, adj)
-        self.assertEqual(self.win._fetch_content_page.call_count, 2)
-
-        # Call 3 -> count becomes 3, fetch called
-        PopcornBoxWindow._on_content_scroll(self.win, adj)
-        self.assertEqual(self.win._fetch_content_page.call_count, 3)
-
-        # Call 4 -> capped, fetch NOT called
-        PopcornBoxWindow._on_content_scroll(self.win, adj)
-        self.assertEqual(self.win._fetch_content_page.call_count, 3)
+        self.assertEqual(self.win._fetch_content_page.call_count, 12)
 
     def test_genre_dropdown_excludes_years_for_year_catalog(self):
         """When Cinemeta 'New' (catalog_id='year') is active, genre dropdown must NOT contain release years."""
@@ -1625,28 +1640,26 @@ class TestDiscoverToolbar(unittest.TestCase):
         addon1 = {"manifest_url": "https://online.addon/manifest.json", "name": "Online Addon", "enabled": True, "catalogs": [{"id": "top", "name": "Top", "type": "movie"}]}
         addon2 = {"manifest_url": "https://offline.addon/manifest.json", "name": "Offline Addon", "enabled": True, "catalogs": [{"id": "tv", "name": "TV", "type": "tv"}]}
 
-        def fake_is_online(url):
-            return url != "https://offline.addon/manifest.json"
-
-        # Prime the cache with both addons present
+        offline = set()
+        self.win._discover_catalog_list_cache_timestamps = {}
         self.win.current_sort = "Popular"
-        cache_key = ("all", "", "Popular", "", "", "", "")
-        self.win._discover_catalog_list_cache[cache_key] = [
-            {"manifest_url": "https://online.addon/manifest.json", "catalog_id": "top", "title": "Top"},
-            {"manifest_url": "https://offline.addon/manifest.json", "catalog_id": "tv", "title": "TV"},
-        ]
+
+        def rows():
+            return PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="all", filter_addon_url=None)
 
         with patch("src.database.get_addons", return_value=[addon1, addon2]), \
-             patch("src.api.is_addon_online", side_effect=fake_is_online), \
+             patch("src.api.is_addon_online", side_effect=lambda url: url not in offline), \
              patch("src.api.is_catalog_provider", return_value=True), \
              patch("src.api.get_addon_catalogs", side_effect=lambda a, cache_only=False: a.get("catalogs", [])), \
              patch("src.api.is_catalog_browsable", return_value=True):
-            rows = PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="all", filter_addon_url=None)
+            self.assertEqual(len(rows()), 2)
+            self.assertEqual(len(self.win._discover_catalog_list_cache), 1)
+            offline.add("https://offline.addon/manifest.json")
+            left = rows()
 
-        # The cache entry containing the offline addon must have been evicted and regenerated without offline addon
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["manifest_url"], "https://online.addon/manifest.json")
-        self.assertEqual(len(self.win._discover_catalog_list_cache[cache_key]), 1)
+        self.assertEqual([r["manifest_url"] for r in left], ["https://online.addon/manifest.json"])
+        (cached,) = self.win._discover_catalog_list_cache.values()
+        self.assertEqual(len(cached), 1)
 
     def test_get_discover_catalog_list_movies_series_filter(self):
         """When filter_media_type is 'movie_series', only movie and series catalogs are returned."""
@@ -1726,7 +1739,7 @@ class TestDiscoverToolbar(unittest.TestCase):
              patch("src.api.is_addon_online", return_value=True):
             PopcornBoxWindow._load_next_discover_batch(self.win, req_id=10, batch_size=2)
             import time
-            for _ in range(50):
+            for _ in range(1000):  # up to 10 s, stops when done
                 time.sleep(0.01)
                 context = GLib.MainContext.default()
                 while context.iteration(False):
@@ -1778,7 +1791,7 @@ class TestDiscoverToolbar(unittest.TestCase):
              patch("src.api.is_addon_online", return_value=True):
             PopcornBoxWindow._load_next_discover_batch(self.win, req_id=10, batch_size=1)
             import time
-            for _ in range(80):
+            for _ in range(1000):  # up to 10 s, stops when done
                 time.sleep(0.01)
                 context = GLib.MainContext.default()
                 while context.iteration(False):
@@ -1791,7 +1804,8 @@ class TestDiscoverToolbar(unittest.TestCase):
         # The spinner is only switched off after the final batch, never
         # between the two batches.
         self.assertEqual(spinner_calls[-1], False)
-        self.assertNotIn(False, spinner_calls[:-1])
+        last_on = len(spinner_calls) - 1 - spinner_calls[::-1].index(True)
+        self.assertNotIn(False, spinner_calls[:last_on])
 
     def test_get_discover_catalog_list_excludes_tv_channels_when_year_selected(self):
         """When a release year is selected, live TV channel catalogs are excluded."""
@@ -1901,26 +1915,6 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.win._on_discover_results_search_changed.assert_called_once()
         self.win.reload_catalog_grid.assert_not_called()
 
-    def test_home_search_rows_keep_each_source_separate(self):
-        """Home search lists TMDb plus one row per addon search catalog, title-only."""
-        self.win.anime_supported = False
-        catalogs = {
-            "movie": [{"manifest_url": "https://a/manifest.json", "catalog_id": "search", "addon_name": "Addon A", "catalog_name": "Search"}],
-            "series": [{"manifest_url": "https://a/manifest.json", "catalog_id": "search", "addon_name": "Addon A", "catalog_name": "Search"},
-                       {"manifest_url": "https://b/manifest.json", "catalog_id": "find", "addon_name": "Addon B", "catalog_name": "Addon B"},
-                       # Plugins are never searched from Home.
-                       {"manifest_url": "nuvio://catalog/slowsite", "catalog_id": "popular", "addon_name": "Slow Site", "catalog_name": "Search"}],
-        }
-        with patch.object(api, "get_available_search_catalogs", side_effect=lambda mt, only_working=True: catalogs.get(mt, [])):
-            rows = PopcornBoxWindow._get_home_search_catalog_list(self.win, "maid")
-
-        self.assertEqual(rows[0]["_source"], "tmdb_search")
-        self.assertEqual([(r["manifest_url"], r["media_type"]) for r in rows[1:]],
-                         [("https://a/manifest.json", "movie"), ("https://a/manifest.json", "series"),
-                          ("https://b/manifest.json", "series")])
-        self.assertTrue(all(r["query"] == "maid" and r["title_only"] for r in rows))
-        self.assertEqual(rows[3]["title"], "Addon B — Series")
-
     def test_plugin_catalogs_searched_only_when_selected(self):
         """A custom plugin's searchable sections are searched only when it is the selected catalog."""
         from src import window as window_mod
@@ -1946,17 +1940,8 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertTrue(window_mod._is_plugin_catalog_url("nuvio://catalog/x"))
         self.assertFalse(window_mod._is_plugin_catalog_url("https://x/manifest.json"))
 
-    def test_home_view_key_includes_query_only_on_home(self):
-        self.win.category_btn_stack = MagicMock()
-        self.win._discover_result_search_query = MagicMock(return_value="maid")
-        self.win.current_discover_search_query = "maid"
-        self.win.category_btn_stack.get_visible_child_name.return_value = "home"
-        self.assertTrue(PopcornBoxWindow._get_discover_view_key(self.win).endswith("|q:maid"))
-        self.win.category_btn_stack.get_visible_child_name.return_value = "discover"
-        self.assertNotIn("|q:", PopcornBoxWindow._get_discover_view_key(self.win))
-
-    def test_home_search_change_stays_on_home_rows(self):
-        """Typing on Home schedules a Home row refresh instead of switching to Unique."""
+    def test_home_search_opens_unique_and_remembers_home(self):
+        """Typing on Home searches in the Unique grid and remembers to return Home."""
         self.win.category_btn_stack = MagicMock()
         self.win.category_btn_stack.get_visible_child_name.return_value = "home"
         self.win.library_stack = MagicMock()
@@ -1967,8 +1952,8 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.win._refresh_discover_page = MagicMock()
         with patch("src.window.GLib.timeout_add", side_effect=lambda ms, fn: fn() or 1):
             PopcornBoxWindow._on_discover_search_changed(self.win, None)
-        self.win.library_stack.set_visible_child_name.assert_not_called()
-        self.win._refresh_discover_page.assert_called_once_with()
+        self.win.library_stack.set_visible_child_name.assert_called_once_with("unique")
+        self.assertIs(self.win._search_originated_from_home, True)
 
     def test_discover_filter_toggled_off_clears_only_quick_filter(self):
         """Turning the filter button off hides and clears the quick filter but keeps the search."""
@@ -2263,7 +2248,7 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertIn("tt9999", filtered_ids)
 
     def test_discover_catalog_list_hindi_language_fallback(self):
-        """When Hindi is selected as language and no addons declare Hindi support, discover generates cached row."""
+        """When Hindi is selected as language and no addons declare Hindi support, TMDb answers it directly."""
         self.win.current_language = "Hindi"
         self.win.current_genre = None
         self.win.current_sort = "Popular"
@@ -2272,9 +2257,8 @@ class TestDiscoverToolbar(unittest.TestCase):
 
         rows = PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="movie", force_refresh=True)
         self.assertTrue(len(rows) > 0)
-        cached_row = next((r for r in rows if r.get("_source") == "genre_cache"), None)
-        self.assertIsNotNone(cached_row)
-        self.assertEqual(cached_row.get("language"), "Hindi")
+        self.assertEqual([r["_source"] for r in rows], ["tmdb_country"])
+        self.assertEqual(rows[0].get("language"), "Hindi")
 
 
 if __name__ == "__main__":

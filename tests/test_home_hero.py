@@ -26,6 +26,18 @@ from gi.repository import Gtk
 from src import app_prefs, database, home_hero, window_card_layout, window_discover, window_discover_rows, window_home_hero
 
 
+# Banner art must not be downloaded: Python waits for such downloads at exit.
+_offline = patch("urllib.request.urlopen", side_effect=OSError("offline"))
+
+
+def setUpModule():
+    _offline.start()
+
+
+def tearDownModule():
+    _offline.stop()
+
+
 class TestPickHeroItems(unittest.TestCase):
     def test_needs_backdrop_dedupes_and_limits(self):
         items = [

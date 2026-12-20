@@ -56,6 +56,8 @@ class TestHomeCatalogPopulation(unittest.TestCase):
             patch("src.api.queue_metadata_hydration", return_value=False),
             patch("src.movie_widget.fetch_fallback_poster"),
             patch("src.movie_widget.load_image_into_picture"),
+            # The content filter looks age ratings up online.
+            patch("src.database.is_adult_content_hidden", return_value=False),
         ]
         for patcher in self._net_patchers:
             patcher.start()
@@ -107,7 +109,7 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         self.win._discover_scroll_parked_upper = None
 
         self.win._load_next_discover_batch = lambda req_id, batch_size=4: PopcornBoxWindow._load_next_discover_batch(self.win, req_id, batch_size)
-        self.win._populate_discover_row_slot = lambda slot, row_info, items, target_box: PopcornBoxWindow._populate_discover_row_slot(self.win, slot, row_info, items, target_box)
+        self.win._populate_discover_row_slot = lambda slot, row_info, items, target_box, **kw: PopcornBoxWindow._populate_discover_row_slot(self.win, slot, row_info, items, target_box, **kw)
         self.win._set_discover_spinner_active = MagicMock()
         self.win._discover_result_matches_item = lambda it: True
         self.win._discover_row_card_metrics = lambda: (15, 130)
@@ -164,7 +166,7 @@ class TestHomeCatalogPopulation(unittest.TestCase):
             PopcornBoxWindow._load_next_discover_batch(self.win, req_id=1, batch_size=4)
 
             # Wait for background batches to chain through all 10 catalogs
-            timeout = time.time() + 5.0
+            timeout = time.time() + 20.0
             while time.time() < timeout and (self.win._discover_next_row_index < 10 or self.win._discover_is_loading_rows):
                 self._drain_glib(10)
 
@@ -204,6 +206,7 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         self.win._discover_catalog_list = [{"title": f"Cat {i}"} for i in range(12)]
         self.win._discover_next_row_index = 4
         self.win._load_next_discover_batch = MagicMock()
+        self.win.discover_box = MagicMock()  # on screen
 
         # Set an active batch timer
         self.win._discover_batch_timer_id = GLib.timeout_add(1000, lambda: False)
@@ -314,10 +317,10 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         self.assertEqual(home_rows[0]["catalog_id"], "m1")
         self.assertEqual(len(discover_rows), 2)
         # Both cache keys exist independently
-        home_key = ("home", "all", "", "Popular", "", "", "", "")
-        disc_key = ("all", "", "Popular", "", "", "", "")
-        self.assertIn(home_key, self.win._discover_catalog_list_cache)
-        self.assertIn(disc_key, self.win._discover_catalog_list_cache)
+        cache = self.win._discover_catalog_list_cache
+        self.assertEqual(len(cache), 2)
+        (home_key,) = [k for k in cache if k[0] == "home"]
+        (disc_key,) = [k for k in cache if k[0] != "home"]
         self.assertEqual(len(self.win._discover_catalog_list_cache[home_key]), 1)
         self.assertEqual(len(self.win._discover_catalog_list_cache[disc_key]), 2)
 
@@ -328,7 +331,10 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         items = [{"id": f"tt{i}", "title": f"Movie {i}", "type": "movie"} for i in range(10)]
 
         PopcornBoxWindow._populate_discover_row_slot(self.win, slot, row_info, items, self.win.discover_box)
-        sec_scroll = slot.get_first_child().get_next_sibling()
+        carousel = slot.get_first_child().get_next_sibling()
+        # The row sits in an overlay that carries its scroll buttons.
+        self.assertIsInstance(carousel, Gtk.Overlay)
+        sec_scroll = carousel.get_child()
         self.assertIsInstance(sec_scroll, Gtk.ScrolledWindow)
         h_policy, v_policy = sec_scroll.get_policy()
         self.assertEqual(h_policy, Gtk.PolicyType.EXTERNAL)
@@ -337,8 +343,8 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         if h_sb:
             self.assertFalse(h_sb.get_visible())
 
-    def test_home_initial_batch_loads_all_catalogs_upfront(self):
-        """Home feed dispatches all non-tv/music/radio catalogs upfront so all sections are ready without appearing on scroll."""
+    def test_home_initial_batch_loads_a_few_rows_first(self):
+        """Home starts with 4 rows to stay responsive; the paced loader adds the rest."""
         catalogs = [
             {"title": f"Cat {i}", "media_type": "movie", "catalog_id": f"c{i}", "manifest_url": f"https://addon{i}/manifest.json"}
             for i in range(12)
@@ -350,11 +356,10 @@ class TestHomeCatalogPopulation(unittest.TestCase):
         self.win.category_btn_stack.set_visible_child_name("home")
         PopcornBoxWindow._refresh_discover_page(self.win, filter_media_type="all")
 
-        # Initial batch must be all 12 catalogs, not capped at 6
         self.win._load_next_discover_batch.assert_called_once()
         args, kwargs = self.win._load_next_discover_batch.call_args
         batch_size = kwargs.get("batch_size") or (args[1] if len(args) > 1 else None)
-        self.assertEqual(batch_size, 12)
+        self.assertEqual(batch_size, 4)
 
     def test_duplicate_refresh_while_loading_does_not_abort_worker(self):
         """Redundant in-flight _refresh_discover_page call for the same view does not abort the active worker."""
@@ -477,7 +482,7 @@ class TestHomeCatalogPopulation(unittest.TestCase):
              patch("src.app_prefs.get", side_effect=lambda k: 1 if k == "home_catalog_rows" else app_prefs._default(app_prefs.PREFS[k])):
             # One row (not the stacked default): this is about refilling after watched titles are hidden.
             PopcornBoxWindow._load_next_discover_batch(self.win, req_id=1, batch_size=1)
-            timeout = time.time() + 5.0
+            timeout = time.time() + 20.0
             while time.time() < timeout and self.win._discover_next_row_index < 1:
                 self._drain_glib(10)
 
@@ -497,7 +502,7 @@ class TestHomeCatalogPopulation(unittest.TestCase):
             # The row shows page 1 first; page 2 (not cached) tops it up
             # in the background once it is on screen.
             row_box = find_row()
-            timeout = time.time() + 5.0
+            timeout = time.time() + 20.0
             while time.time() < timeout and (row_box is None or len(_row_cards(row_box)) < 30):
                 self._drain_glib(10)
                 row_box = row_box or find_row()

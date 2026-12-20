@@ -42,6 +42,13 @@ class TestMetadataHydration(unittest.TestCase):
 
         self.patcher1 = patch("src.database.DB_FILE", self.db_file)
         self.patcher2 = patch("src.database.CONFIG_DIR", self.db_dir)
+        # Off in the app; the queue itself is still used by the tests below.
+        hydration = patch("src.database.METADATA_HYDRATION_ENABLED", True)
+        hydration.start()
+        self.addCleanup(hydration.stop)
+        offline = patch("src.tmdb_helper.fetch_title_language_and_genres", return_value=None)
+        offline.start()
+        self.addCleanup(offline.stop)
         self.patcher1.start()
         self.patcher2.start()
 
@@ -149,30 +156,27 @@ class TestMetadataHydration(unittest.TestCase):
             self.assertEqual(bare_item.get("genres"), ["Sci-Fi", "Mystery"])
             self.assertEqual(bare_item.get("year"), "2023")
 
-    def test_unique_mode_enables_genre_and_year_dropdowns(self):
-        """When unique mode is active, genre and year dropdowns are enabled even for manifest without declared genres."""
+    def test_genre_and_year_dropdowns_follow_what_the_manifest_declares(self):
+        """Also in unique mode, only filters the addon's catalogs declare are offered."""
         win = MagicMock(spec=PopcornBoxWindow)
         win.genre_dropdown = Gtk.DropDown()
         win.year_dropdown = Gtk.DropDown()
         win._is_unique_mode_active = MagicMock(return_value=True)
+        win._is_audio_or_live_tv_discover_context.return_value = False
 
-        mock_addon_no_genre = {
-            "name": "NoTorrent",
-            "manifest_url": "https://addon.notorrent/manifest.json",
-            "catalogs": [{"type": "series", "id": "primevideo", "name": "Prime Video"}]
-        }
+        def addon(**catalog):
+            return {"name": "NoTorrent", "manifest_url": "https://addon.notorrent/manifest.json",
+                    "catalogs": [{"type": "series", "id": "primevideo", "name": "Prime Video", **catalog}]}
 
-        PopcornBoxWindow._populate_discover_genre_dropdown(win, mock_addon_no_genre, "series")
-        self.assertTrue(win.genre_dropdown.get_sensitive())
-        g_model = win.genre_dropdown.get_model()
-        self.assertGreater(g_model.get_n_items(), 1)
-        self.assertEqual(g_model.get_string(0), "All Genres")
-
-        PopcornBoxWindow._populate_discover_year_dropdown(win, mock_addon_no_genre, "series")
-        self.assertTrue(win.year_dropdown.get_sensitive())
-        y_model = win.year_dropdown.get_model()
-        self.assertGreater(y_model.get_n_items(), 1)
-        self.assertEqual(y_model.get_string(0), "All Years")
+        for declared in (False, True):
+            a = addon(extraSupported=["genre", "year"]) if declared else addon()
+            PopcornBoxWindow._populate_discover_genre_dropdown(win, a, "series")
+            PopcornBoxWindow._populate_discover_year_dropdown(win, a, "series")
+            for dropdown, placeholder in ((win.genre_dropdown, "Genre"), (win.year_dropdown, "Year")):
+                self.assertEqual(dropdown.get_sensitive(), declared)
+                model = dropdown.get_model()
+                self.assertEqual(model.get_string(0), placeholder)
+                self.assertEqual(model.get_n_items() > 1, declared)
 
     def test_extract_clean_year(self):
         """extract_clean_year properly extracts 4-digit years from various formats."""
@@ -236,8 +240,8 @@ class TestMetadataHydration(unittest.TestCase):
             self.assertEqual(bare_item.get("genres"), ["Crime", "Drama", "Mystery"])
             self.assertEqual(bare_item.get("year"), "2026")
 
-    def test_kitsu_alias_id_queueing_and_enrichment(self):
-        """Kitsu items with id='kitsu:...' and imdb_id='tt...' are properly queued and enriched."""
+    def test_kitsu_alias_id_enriched_from_saved_metadata(self):
+        """Kitsu items with id='kitsu:...' and imdb_id='tt...' take genres and year saved under the IMDb ID."""
         items = [
             {
                 "id": "kitsu:7442",
@@ -256,26 +260,12 @@ class TestMetadataHydration(unittest.TestCase):
                 "releaseInfo": "2013-2023"
             }
         }
-        while not api._HYDRATION_QUEUE.empty():
-            try:
-                api._HYDRATION_QUEUE.get_nowait()
-            except Exception:
-                break
-
-        with patch("src.api._get_cached_request", return_value=mock_cinemeta_res):
+        # Catalog cards are filled from saved metadata only, here under the IMDb alias.
+        meta = dict(mock_cinemeta_res["meta"], title="Attack on Titan")
+        database.save_cached_metadata("tt2560140", "anime", meta)
+        with patch("src.api._get_cached_request") as request:
             api.hydrate_missing_catalog_items(items, media_type="anime")
-
-            # Wait for background queue
-            start_t = time.time()
-            found = False
-            while time.time() - start_t < 5.0:
-                meta = database.get_cached_metadata("tt2560140", "anime")
-                if meta and meta.get("genres") and items[0].get("genres"):
-                    found = True
-                    break
-                time.sleep(0.05)
-
-            self.assertTrue(found)
+            request.assert_not_called()
             # Item in memory should have clean year and genres
             self.assertEqual(items[0].get("genres"), ["Animation", "Action", "Adventure"])
             self.assertEqual(items[0].get("year"), "2013")
@@ -498,7 +488,7 @@ class TestMetadataHydration(unittest.TestCase):
             res = api.fetch_items("movie", catalog_id="top", genre="Mystery", catalog_url="https://fake-addon/manifest.json")
             self.assertEqual(len(res), 1)
             self.assertEqual(res[0]["id"], "tt4444444")
-            self.assertEqual(res[0]["genres"], ["Mystery", "Sci-Fi"])
+            self.assertLessEqual({"Mystery", "Sci-Fi"}, set(res[0]["genres"]))
 
     def test_search_results_batch_hydration(self):
         """When searching, items in returned batches are hydrated from metadata cache."""

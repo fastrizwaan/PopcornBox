@@ -198,12 +198,12 @@ class TestSkipSegmentButton(unittest.TestCase):
         w.update(15.0)
         self.assertFalse(visible["v"])
 
-    def test_outro_plays_next_episode_when_available(self):
+    def test_outro_leaves_the_credits_to_the_next_episode_pill(self):
         w, visible, label, seeks = self._window([{"start": 1300.0, "end": None, "type": "outro", "provider": "theintrodb"}], has_next=True)
         w.update(1310.0)
-        self.assertEqual(label.text, "Next Episode")
+        self.assertFalse(visible["v"])
         w.click()
-        self.assertEqual(w.next_clicked, [True])
+        self.assertEqual(w.next_clicked, [])
         self.assertEqual(seeks, [])
 
     def test_open_ended_credits_without_next_episode_seek_near_end(self):

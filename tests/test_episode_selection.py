@@ -113,7 +113,8 @@ class TestEpisodeSelection(unittest.TestCase):
         mock_win = MagicMock()
         mock_win.active_details_page = None
 
-        with patch.object(MovieDetailsPage, "load_details_async"), \
+        with patch.object(MovieDetailsPage, "_can_play_streams", return_value=True), \
+             patch.object(MovieDetailsPage, "load_details_async"), \
              patch.object(MovieDetailsPage, "fetch_torrents_async"):
             page = MovieDetailsPage(stub, mock_win)
             page.build_ui(details)
@@ -170,7 +171,8 @@ class TestEpisodeSelection(unittest.TestCase):
         mock_win = MagicMock()
         mock_win.active_details_page = None
 
-        with patch.object(MovieDetailsPage, "load_details_async"), \
+        with patch.object(MovieDetailsPage, "_can_play_streams", return_value=True), \
+             patch.object(MovieDetailsPage, "load_details_async"), \
              patch.object(MovieDetailsPage, "fetch_torrents_async"):
             page = MovieDetailsPage(stub, mock_win)
             page.build_ui(details)
@@ -185,7 +187,8 @@ class TestEpisodeSelection(unittest.TestCase):
         stub = {"id": "tt0343818", "title": "I, Robot", "type": "movie"}
         mock_win = MagicMock()
 
-        with patch.object(MovieDetailsPage, "load_details_async"), \
+        with patch.object(MovieDetailsPage, "_can_play_streams", return_value=True), \
+             patch.object(MovieDetailsPage, "load_details_async"), \
              patch.object(MovieDetailsPage, "fetch_torrents_async"):
             page = MovieDetailsPage(stub, mock_win)
 

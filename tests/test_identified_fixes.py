@@ -209,14 +209,13 @@ class TestIdentifiedFixes(unittest.TestCase):
             self.assertEqual(mock_atp.save_path, "/tmp/download/session123")
 
     def test_extract_metadata_genres_compound_tmdb(self):
-        """Verify _extract_metadata_genres expands compound TMDB TV genres (10759, 10765, 10762, 10768)."""
-        genres = database._extract_metadata_genres({"genre_ids": [10759, 10765, 10762, 10768]})
-        self.assertIn("Action", genres)
-        self.assertIn("Adventure", genres)
-        self.assertIn("Sci-Fi", genres)
-        self.assertIn("Fantasy", genres)
-        self.assertIn("Family", genres)
-        self.assertIn("War", genres)
+        """Compound TMDB TV genres keep TMDB's series names, and map to the movie name elsewhere."""
+        details = {"genre_ids": [10759, 10765, 10762, 10768]}
+        self.assertEqual(sorted(database._extract_metadata_genres(details, "series")),
+                         ["Action & Adventure", "Kids", "Sci-Fi & Fantasy", "War & Politics"])
+        genres = database._extract_metadata_genres(details)
+        for name in ("Action", "Science Fiction", "Kids", "War"):
+            self.assertIn(name, genres)
 
     @patch("logging.debug")
     def test_fetch_collection_details_logging_debug(self, mock_logging_debug):

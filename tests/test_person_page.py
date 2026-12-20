@@ -284,7 +284,8 @@ class TestPersonPage(unittest.TestCase):
 
         # Step 2: User opens Movie A
         movie_a = {"id": "tt001", "title": "The Tony Danza Show", "type": "series"}
-        with patch.object(win, "_on_movie_clicked") as mock_movie_clicked:
+        with patch.object(win, "_on_movie_clicked") as mock_movie_clicked, \
+             patch.object(PopcornBoxWindow, "_set_unique_checks_silently"):
             # Simulate _push_current_nav_state before opening Movie A
             win._push_current_nav_state()
             self.assertEqual(len(win.nav_stack), 1)
@@ -325,6 +326,7 @@ class TestPersonPage(unittest.TestCase):
             mock_details_page_b = MagicMock()
             mock_details_page_b.movie_stub = movie_b
             mock_details_page_b._destroyed = False
+            mock_details_page_b.close_streams_panel_if_open.return_value = False
             while child := win.details_box.get_first_child():
                 win.details_box.remove(child)
             win.details_box.append(mock_details_page_b)

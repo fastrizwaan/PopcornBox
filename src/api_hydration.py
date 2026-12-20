@@ -77,14 +77,23 @@ def _promote_metadata_backfill(key):
 
 def _run_metadata_hydration_worker():
     """Background daemon worker that hydrates metadata politely at <=2.5 req/sec."""
+    last_job_at = time.monotonic()
     while True:
         try:
             try:
                 hydration_job = _HYDRATION_QUEUE.get_nowait()
                 job_queue = _HYDRATION_QUEUE
             except queue.Empty:
+                # Short waits: a card queued meanwhile must not wait for the
+                # backfill queue. The worker ends after 30 s without work.
                 job_queue = _HYDRATION_BACKFILL_QUEUE
-                hydration_job = job_queue.get(timeout=30)
+                try:
+                    hydration_job = job_queue.get(timeout=0.25)
+                except queue.Empty:
+                    if time.monotonic() - last_job_at < 30:
+                        continue
+                    break
+            last_job_at = time.monotonic()
             if len(hydration_job) == 3:
                 item_id, m_type, item_dict = hydration_job
                 force_refresh = False

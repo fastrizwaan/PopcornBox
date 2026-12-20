@@ -126,8 +126,8 @@ class TestStreamSelectionAndFailover(unittest.TestCase):
         mock_win.details_box = MagicMock()
         mock_win.details_box.get_first_child.return_value = None
 
-        direct_1 = {"url": "https://server.com/ep2.mp4", "is_http": True, "name": "Direct 1"}
-        direct_2 = {"url": "https://server.com/ep2_alt.mp4", "is_http": True, "name": "Direct 2"}
+        direct_1 = {"url": "https://server.com/Show.S01E02.mp4", "is_http": True, "name": "Direct 1"}
+        direct_2 = {"url": "https://server.com/Show.S01E02.alt.mp4", "is_http": True, "name": "Direct 2"}
         torrent_1 = {"magnet": "magnet:?xt=urn:btih:4444444444444444444444444444444444444444", "name": "Torrent 1"}
 
         mixed_queue = [direct_1, torrent_1, direct_2]
@@ -135,7 +135,7 @@ class TestStreamSelectionAndFailover(unittest.TestCase):
         with patch("src.database.get_continue_watching_item", return_value=None), \
              patch("src.database.save_continue_watching_async"), \
              patch.object(window.PopcornBoxWindow, "_play_current_stream_from_queue"):
-            window.PopcornBoxWindow.play_stream_with_failover(mock_win, mixed_queue, initial_index=0, title="Ep 2")
+            window.PopcornBoxWindow.play_stream_with_failover(mock_win, mixed_queue, initial_index=0, title="Show", season=1, episode=2)
 
         # The resulting stream_queue MUST only contain direct_1 and direct_2
         self.assertEqual(len(mock_win.stream_queue), 2)

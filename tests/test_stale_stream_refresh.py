@@ -69,13 +69,19 @@ class TestStaleStreamRefresh(unittest.TestCase):
         }
         self.assertFalse(is_stream_stale(magnet_st))
 
-        # 2. Fresh HTTP stream (< 4 hours) is not stale
+        # 2. A link without credentials lasts 4 hours
+        self.assertFalse(is_stream_stale({
+            "stream_url": "https://cdn.provider.com/movie.mp4", "is_http": True,
+            "last_watched": now - 2 * 3600}))
+
+        # A link with a token lasts 1 hour
         fresh_http = {
             "stream_url": "https://debrid.provider.com/stream/xyz123?token=fresh",
             "is_http": True,
-            "last_watched": now - 3600  # 1 hour ago
+            "last_watched": now - 1800  # 30 minutes ago
         }
         self.assertFalse(is_stream_stale(fresh_http))
+        self.assertTrue(is_stream_stale({**fresh_http, "last_watched": now - 2 * 3600}))
 
         # 3. HTTP stream older than 4 hours is stale
         stale_http = {
@@ -301,6 +307,8 @@ class TestStaleStreamRefresh(unittest.TestCase):
         win = MagicMock()
         win.stream_request_id = 1
         win.stream_queue_index = 0
+        # An error no other User-Agent can fix goes straight to a fresh link.
+        win._last_stream_error = "HTTP error 404 Not Found"
         failed_st = {
             "url": "http://provider.com/stale.mp4",
             "is_http": True,
@@ -451,8 +459,8 @@ class TestStaleStreamRefresh(unittest.TestCase):
             cb_calls.append((torrents, is_cached, is_complete))
 
         with patch("src.database.get_addons", return_value=[addon]), \
-             patch("src.database.get_cached_streams", return_value=(stale_data, 600.0)), \
-             patch("src.database.save_cached_streams") as mock_save, \
+             patch("src.database.get_cached_streams", return_value=(stale_data, 23 * 3600.0)), \
+             patch("src.database.save_cached_streams_full", return_value=None) as mock_save, \
              patch("src.api._request_addon_streams", return_value=fresh_raw), \
              patch("src.api.is_addon_online", return_value=True):
             res = api.get_torrents_streamed("tt1234567", "movie", callback=callback, force_refresh=False)
@@ -496,14 +504,15 @@ class TestStaleStreamRefresh(unittest.TestCase):
         with patch("src.database.get_addons", return_value=[addon]), \
              patch("src.database.get_cached_streams", return_value=(stale_http_data, 30.0)), \
              patch("src.database.save_cached_streams"), \
-             patch("src.api._request_addon_streams", return_value=[]), \
+             patch("src.api._request_addon_streams", return_value=[]) as mock_request, \
              patch("src.api.is_addon_online", return_value=True):
             api.get_torrents_streamed("tt1234567", "movie", callback=callback, force_refresh=False)
 
-            # First callback delivers stale cache with is_complete=False
-            self.assertTrue(len(cb_calls) >= 1)
-            self.assertEqual(cb_calls[0][0], stale_http_data)
-            self.assertFalse(cb_calls[0][2])  # is_complete=False because link was stale!
+            # The expired link is never offered, and the provider is asked again.
+            mock_request.assert_called()
+            self.assertTrue(cb_calls)
+            self.assertFalse([c for c in cb_calls if c[0]])
+            self.assertTrue(cb_calls[-1][2])
 
 
 if __name__ == "__main__":
