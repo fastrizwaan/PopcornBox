@@ -199,8 +199,21 @@ class TestPreferencesNavigation(unittest.TestCase):
         self.win.main_stack.set_visible_child_name("history")
         self._idle()
         self.assertEqual(closed, [True])
-        self.assertIsNone(self.win.main_stack.get_child_by_name("preferences"))
+        self.assertIsNone(view.get_parent())
         self.assertIsNone(self.win._preferences_view)
+
+    def test_leaving_keeps_the_stack_page(self):
+        """Removing a page during AdwViewStack's transition crashed the app,
+        so only the page's contents are dropped."""
+        self.win._open_preferences()
+        host = self.win.main_stack.get_child_by_name("preferences")
+        self.win.main_stack.set_visible_child_name("history")
+        self._idle()
+        self.assertIs(self.win.main_stack.get_child_by_name("preferences"), host)
+        self.assertIsNone(host.get_first_child())
+        self.win._open_preferences()
+        self.assertIs(self.win._preferences_view.get_parent(), host)
+        self.assertIs(host.get_first_child(), host.get_last_child())
 
     def test_back_from_another_page_reopens_it(self):
         self.win._open_preferences()

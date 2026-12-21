@@ -335,11 +335,24 @@ class NavigationMixin:
         self._drop_preferences_view()
         view = PreferencesView(self)
         self._preferences_view = view
-        self.main_stack.add_named(view, PAGE_NAME)
+        self._preferences_host().append(view)
         if not getattr(self, "_preferences_leave_hooked", False):
             self._preferences_leave_hooked = True
             self.main_stack.connect("notify::visible-child-name", self._on_main_page_changed_for_prefs)
         self.main_stack.set_visible_child_name(PAGE_NAME)
+
+    def _preferences_host(self):
+        """The stack page Preferences is built in, kept once added.
+
+        Like details_box and person_box: AdwViewStack touches the page it left
+        when its transition ends, so removing that page before then crashed.
+        """
+        from .preferences_page import PAGE_NAME
+        host = self.main_stack.get_child_by_name(PAGE_NAME)
+        if host is None:
+            host = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+            self.main_stack.add_named(host, PAGE_NAME)
+        return host
 
     def _on_main_page_changed_for_prefs(self, stack, _pspec):
         from .preferences_page import PAGE_NAME
@@ -356,8 +369,9 @@ class NavigationMixin:
         if target is None:
             return False
         target.finish()
-        if target.get_parent() is self.main_stack:
-            self.main_stack.remove(target)
+        host = target.get_parent()
+        if host is not None:
+            host.remove(target)
         if target is current:
             self._preferences_view = None
         return False
