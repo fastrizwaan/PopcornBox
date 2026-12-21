@@ -556,10 +556,11 @@ def audio_filter_options(streams, title_language=""):
 def audio_filter_label(key, title_language=""):
     """How the dropdown names an audio filter entry ("Original (Tamil)")."""
     from gettext import gettext as _
+    from .i18n import known_name
     if key == ORIGINAL_AUDIO:
-        name = get_language_name(title_language) if title_language else ""
+        name = known_name(get_language_name(title_language)) if title_language else ""
         return _("Original ({language})").format(language=name) if name else _("Original")
-    return str(key).title()
+    return known_name(str(key).title())
 
 
 def guess_single_audio_language(audio_tracks, stream, video_tracks=None):

@@ -535,7 +535,7 @@ class UniqueViewMixin:
                 self._start_person_card_search(active_query)
         elif (selected_genre or selected_lang or selected_country) and not filter_addon and provider_urls is None and not section_scope and not any(c.get("_source") in ("genre_cache", "tmdb_country", "tmdb_network") for c in catalogs):
             parts = [p for p in (selected_genre, selected_lang, selected_country) if p]
-            cache_title = " · ".join(parts) if parts else "Cached"
+            cache_title = " · ".join(parts) if parts else _("Cached")
             catalogs.insert(0, {
                 "_source": "genre_cache",
                 "addon_name": "",

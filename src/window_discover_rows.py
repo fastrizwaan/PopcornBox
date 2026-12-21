@@ -18,6 +18,7 @@
 """Filling a Home/Discover row: its cards, TMDB catalog pages, topping up stacked rows and extending a row as it is scrolled."""
 
 from gettext import gettext as _
+from . import i18n
 from .utils import debug_log
 import threading
 import gi
@@ -325,7 +326,7 @@ class DiscoverRowFillMixin:
         if target_box and _first_feed_child(target_box) == slot:
             sec_header.add_css_class("first-section-header")
 
-        sec_title = Gtk.Label(label=row_title, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
+        sec_title = Gtk.Label(label=i18n.display(row_title), halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
         sec_title.add_css_class("discover-section-title")
         sec_header.append(sec_title)
 

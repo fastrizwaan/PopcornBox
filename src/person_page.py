@@ -308,7 +308,8 @@ class PersonPage(Gtk.Overlay):
         self.loading_box.set_visible(False)
 
         if not data:
-            self.loading_label.set_text(_("Could not load details for {}.").format(self.person_name or "this person"))
+            self.loading_label.set_text(_("Could not load details for {name}.").format(name=self.person_name) if self.person_name
+                                    else _("Could not load details."))
             self.loading_box.set_visible(True)
             return False
 

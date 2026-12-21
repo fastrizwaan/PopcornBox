@@ -22,6 +22,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import Gtk, Pango
 from gettext import gettext as _
+from . import i18n
 from . import database
 from .movie_card_parts import (
     _sync_name_placeholder,
@@ -480,7 +481,7 @@ class MovieWidgetCardMixin:
     def _add_title_and_meta_labels(self, movie_data):
         title_text = movie_data.get("title") or movie_data.get("name") or (
             # Posters a CloudStream site lists without names: blank until the title's page answers.
-            "" if str(movie_data.get("id") or "").startswith("cloudstream.") else "Unknown")
+            "" if str(movie_data.get("id") or "").startswith("cloudstream.") else _("Unknown"))
         self.title_label = Gtk.Label(label=title_text)
         self.title_label.set_lines(1)
         self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
@@ -525,7 +526,7 @@ class MovieWidgetCardMixin:
         tooltip_lines = [title_text]
         raw_catalog_name = movie_data.get("catalog_title") or movie_data.get("raw_title")
         if raw_catalog_name and raw_catalog_name != title_text:
-            tooltip_lines.append(f"Release: {raw_catalog_name}")
+            tooltip_lines.append(_("Release: {name}").format(name=raw_catalog_name))
         sub_meta = []
         if year_str:
             sub_meta.append(f"({year_str})")
@@ -535,7 +536,7 @@ class MovieWidgetCardMixin:
             tooltip_lines.append(" ".join(sub_meta))
         genres = movie_data.get("genres")
         if genres and isinstance(genres, list):
-            tooltip_lines.append(" • ".join(str(g) for g in genres[:3]))
+            tooltip_lines.append(" • ".join(i18n.genre_names(genres[:3])))
         desc = movie_data.get("description") or movie_data.get("overview")
         if desc and desc not in ("No synopsis available.", "Synopsis temporarily unavailable.", "HD"):
             clean_desc = desc.strip().replace("\r", " ").replace("\n", " ")
@@ -543,11 +544,11 @@ class MovieWidgetCardMixin:
                 clean_desc = clean_desc[:177] + "..."
             tooltip_lines.append(f"\n{clean_desc}")
         if addon_name and cat_name:
-            tooltip_lines.append(f"\nCatalog: {addon_name} · {cat_name}")
+            tooltip_lines.append("\n" + _("Catalog: {catalog}").format(catalog=f"{addon_name} · {i18n.display(cat_name)}"))
         elif addon_name:
-            tooltip_lines.append(f"\nAddon: {addon_name}")
+            tooltip_lines.append("\n" + _("Addon: {addon}").format(addon=addon_name))
         elif cat_name:
-            tooltip_lines.append(f"\nCatalog: {cat_name}")
+            tooltip_lines.append("\n" + _("Catalog: {catalog}").format(catalog=i18n.display(cat_name)))
         self._set_card_tooltip("\n".join(tooltip_lines))
 
     def _add_poster_with_remove_button(self, icon_container, on_remove_clicked):
@@ -561,7 +562,7 @@ class MovieWidgetCardMixin:
             remove_btn.set_valign(Gtk.Align.START)
             remove_btn.set_margin_top(6)
             remove_btn.set_margin_end(6)
-            remove_btn.set_tooltip_text("Remove")
+            remove_btn.set_tooltip_text(_("Remove"))
             remove_btn.set_visible(False)
             remove_btn.connect("clicked", lambda btn: on_remove_clicked(self.movie_data, self))
             self.overlay.add_overlay(remove_btn)

@@ -546,7 +546,7 @@ class TracksMixin:
             return None
         lang = str(lang or "und")
         saved_path = self._copy_external_subtitle_to_managed_dir(path) if copy_to_managed else str(path)
-        track_title = title or f"External ({lang})"
+        track_title = title or _("External ({language})").format(language=lang)
         sync_debug.log(f"sub-add SELECT external {track_title!r} lang={lang} remember={remember} file={saved_path}")
         self.mpv.command("sub-add", saved_path, "select", track_title, lang)
         self.mpv["sub-visibility"] = "yes"

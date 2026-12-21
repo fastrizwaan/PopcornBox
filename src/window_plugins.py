@@ -19,7 +19,7 @@
 
 import os
 import gi
-from gettext import gettext as _
+from gettext import gettext as _, ngettext
 import time
 from .loading_spinner import LoadingSpinner
 from .utils import (
@@ -70,8 +70,8 @@ class PluginsMixin:
 
         repo_count = len(repos)
         scraper_count = len(scrapers)
-        self.plugin_badge_repos.set_label(f"{repo_count} repo{'s' if repo_count != 1 else ''}")
-        self.plugin_badge_providers.set_label(f"{scraper_count} provider{'s' if scraper_count != 1 else ''}")
+        self.plugin_badge_repos.set_label(ngettext("{n} repo", "{n} repos", repo_count).format(n=repo_count))
+        self.plugin_badge_providers.set_label(ngettext("{n} provider", "{n} providers", scraper_count).format(n=scraper_count))
 
         enabled = plugins.is_plugins_enabled()
         if enabled:
@@ -118,7 +118,7 @@ class PluginsMixin:
 
                 suffix_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8, valign=Gtk.Align.CENTER)
 
-                count_label = Gtk.Label(label=f"{count} provider{'s' if count != 1 else ''}", valign=Gtk.Align.CENTER)
+                count_label = Gtk.Label(label=ngettext("{n} provider", "{n} providers", count).format(n=count), valign=Gtk.Align.CENTER)
                 count_label.add_css_class("dim-label")
                 count_label.add_css_class("caption")
                 suffix_box.append(count_label)
@@ -161,13 +161,13 @@ class PluginsMixin:
             self.plugin_providers_listbox.append(empty_row)
             return
 
-        repo_names = {r.get("manifest_url"): r.get("name", "Plugin Repo") for r in plugins.get_installed_repositories()}
+        repo_names = {r.get("manifest_url"): r.get("name", _("Plugin Repo")) for r in plugins.get_installed_repositories()}
 
         for scraper in scrapers:
             s_id = scraper.get("id")
-            s_name = scraper.get("name") or scraper.get("raw_id") or "Provider"
+            s_name = scraper.get("name") or scraper.get("raw_id") or _("Provider")
             s_desc = scraper.get("description") or ""
-            repo_name = repo_names.get(scraper.get("repository_url"), "Plugin Repo")
+            repo_name = repo_names.get(scraper.get("repository_url"), _("Plugin Repo"))
             supported_types = scraper.get("supported_types") or ["movie", "tv"]
             types_str = " | ".join(supported_types)
             version = scraper.get("version", "1.0.0")
@@ -381,11 +381,12 @@ class PluginsMixin:
                 test_btn.set_label(_("Test"))
                 if success:
                     if count > 0:
-                        self._show_toast(_(f"✓ {scraper_name}: {count} stream(s) found ({elapsed_ms}ms)"))
+                        self._show_toast(ngettext("✓ {name}: {n} stream found ({ms} ms)", "✓ {name}: {n} streams found ({ms} ms)", count).format(
+                                name=scraper_name, n=count, ms=elapsed_ms))
                     else:
-                        self._show_toast(_(f"⚠ {scraper_name}: 0 streams found ({elapsed_ms}ms)"))
+                        self._show_toast(_("⚠ {name}: no streams found ({ms} ms)").format(name=scraper_name, ms=elapsed_ms))
                 else:
-                    self._show_toast(_(f"✗ {scraper_name} test failed: {err}"))
+                    self._show_toast(_("✗ {name} test failed: {error}").format(name=scraper_name, error=err))
                 return False
 
             GLib.idle_add(apply_result)
@@ -925,8 +926,8 @@ class PluginsMixin:
         installed_count = len(scrapers)
         active_count = len([s for s in scrapers if s.get("enabled")])
 
-        self.custom_plugin_badge_installed.set_label(f"{installed_count} installed")
-        self.custom_plugin_badge_active.set_label(f"{active_count} active")
+        self.custom_plugin_badge_installed.set_label(_("{n} installed").format(n=installed_count))
+        self.custom_plugin_badge_active.set_label(_("{n} active").format(n=active_count))
 
         enabled = custom_plugins.is_custom_plugins_enabled()
         if enabled:
@@ -1222,7 +1223,7 @@ class PluginsMixin:
         from . import custom_plugins
         scrapers = custom_plugins.get_all_custom_scrapers()
         active_count = len([s for s in scrapers if s.get("enabled")])
-        self.custom_plugin_badge_active.set_label(f"{active_count} active")
+        self.custom_plugin_badge_active.set_label(_("{n} active").format(n=active_count))
         self._on_stream_sources_changed()
 
     def _on_custom_scraper_capability_toggled(self, button, scraper_id, capability, row_ctl):
@@ -1258,11 +1259,12 @@ class PluginsMixin:
                 btn.set_label(_("Test"))
                 if success:
                     if count > 0:
-                        self._show_toast(_(f"✓ {scraper_name}: {count} stream(s) found ({elapsed_ms}ms)"))
+                        self._show_toast(ngettext("✓ {name}: {n} stream found ({ms} ms)", "✓ {name}: {n} streams found ({ms} ms)", count).format(
+                                name=scraper_name, n=count, ms=elapsed_ms))
                     else:
-                        self._show_toast(_(f"⚠ {scraper_name}: 0 streams found ({elapsed_ms}ms)"))
+                        self._show_toast(_("⚠ {name}: no streams found ({ms} ms)").format(name=scraper_name, ms=elapsed_ms))
                 else:
-                    self._show_toast(_(f"✗ {scraper_name} test failed: {msg}"))
+                    self._show_toast(_("✗ {name} test failed: {error}").format(name=scraper_name, error=msg))
                 return False
 
             GLib.idle_add(apply_result)

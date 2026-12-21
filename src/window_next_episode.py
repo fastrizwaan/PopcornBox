@@ -450,9 +450,9 @@ class NextEpisodeMixin:
             next_v = eps[next_idx]
             target_season = next_v.get("season", 1) or 1
             target_episode = next_v.get("episode", next_idx + 1)
-            next_title = next_v.get("title") or next_v.get("name") or f"Video {target_episode}"
+            next_title = next_v.get("title") or next_v.get("name") or _("Video {n}").format(n=target_episode)
             msg = f"{playing_word}: {next_title}"
-            load_msg = f"Loading {next_title}..."
+            load_msg = _("Loading {title}...").format(title=next_title)
             videos = eps
             current_season = target_season
             media_type = "channel"
@@ -474,11 +474,12 @@ class NextEpisodeMixin:
                 next_title = next_v.get("title") or next_v.get("name")
 
             if media_type in ["series", "anime", "tv"]:
-                msg = f"{playing_word}: Season {target_season} Episode {target_episode}"
-                load_msg = f"Loading Season {target_season} Episode {target_episode}..."
+                msg = _("{action}: Season {season} Episode {episode}").format(action=playing_word, season=target_season, episode=target_episode)
+                load_msg = _("Loading Season {season} Episode {episode}...").format(season=target_season, episode=target_episode)
             else:
-                msg = f"{playing_word}: {next_title or f'Part {target_episode}'}"
-                load_msg = f"Loading {next_title or f'Part {target_episode}'}..."
+                part_title = next_title or _("Part {n}").format(n=target_episode)
+                msg = f"{playing_word}: {part_title}"
+                load_msg = _("Loading {title}...").format(title=part_title)
 
         self._show_toast(msg)
         # From here until the next file reports file-loaded, the progress
@@ -735,7 +736,7 @@ class NextEpisodeMixin:
                 valid_page._auto_play_next = False
 
         if reused_stream:
-            display_title = next_title or (f"Season {target_season} Episode {target_episode}" if m_type in ["series", "anime", "tv"] else f"Part {target_episode}")
+            display_title = next_title or (_("Season {season} Episode {episode}").format(season=target_season, episode=target_episode) if m_type in ["series", "anime", "tv"] else _("Part {n}").format(n=target_episode))
             self.play_stream_with_failover(
                 prefetched_streams or [reused_stream],
                 initial_index=0,
@@ -749,7 +750,7 @@ class NextEpisodeMixin:
             valid_page._auto_play_next = True
             valid_page.fetch_torrents_async(force=False)
         else:
-            display_title = next_title or (f"Season {target_season} Episode {target_episode}" if m_type in ["series", "anime", "tv"] else f"Part {target_episode}")
+            display_title = next_title or (_("Season {season} Episode {episode}").format(season=target_season, episode=target_episode) if m_type in ["series", "anime", "tv"] else _("Part {n}").format(n=target_episode))
             def _fetch_next_streams_and_play():
                 try:
                     from . import api

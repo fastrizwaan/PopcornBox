@@ -18,7 +18,7 @@
 """Back/forward navigation history, page switching, addon import/export, backup/restore and the local library pages."""
 
 import gi
-from gettext import gettext as _
+from gettext import gettext as _, ngettext
 from .utils import (
     logger,
     idle_add_once,
@@ -406,7 +406,7 @@ class NavigationMixin:
                     def _apply_import():
                         self._populate_addons()
                         self._on_addons_changed()
-                        self._show_toast(_(f"Imported {imported_count} addon(s)"))
+                        self._show_toast(ngettext("Imported {n} addon", "Imported {n} addons", imported_count).format(n=imported_count))
                         return False
 
                     GLib.idle_add(_apply_import)

@@ -17,6 +17,7 @@
 
 """The Continue Watching card's size and appearance, the details hydration fills in, and click handling."""
 
+from gettext import gettext as _
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Pango", "1.0")
@@ -148,7 +149,7 @@ class ContinueWatchingCardMixin:
         play_btn.add_css_class("osd")
         play_btn.set_halign(Gtk.Align.CENTER)
         play_btn.set_valign(Gtk.Align.CENTER)
-        play_btn.set_tooltip_text("Play")
+        play_btn.set_tooltip_text(_("Play"))
         if on_play_clicked:
             play_btn.connect("clicked", lambda btn: on_play_clicked(self.item_data))
         self.overlay.add_overlay(play_btn)
@@ -166,7 +167,7 @@ class ContinueWatchingCardMixin:
             remove_btn.set_valign(Gtk.Align.START)
             remove_btn.set_margin_top(6)
             remove_btn.set_margin_end(6)
-            remove_btn.set_tooltip_text("Remove")
+            remove_btn.set_tooltip_text(_("Remove"))
             remove_btn.set_visible(False)
             remove_btn.connect("clicked", lambda btn: on_remove_clicked(self.item_data, self))
             self.overlay.add_overlay(remove_btn)

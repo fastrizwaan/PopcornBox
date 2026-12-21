@@ -27,6 +27,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import GLib, Gtk
+from . import i18n
 from .details_stream_list import DetailsStreamListMixin
 
 
@@ -232,7 +233,7 @@ class DetailsStreamsPanelMixin:
         self._syncing_filter_dropdowns = True
         try:
             buttons = list(getattr(self, "quality_buttons", []) or [])
-            labels = [(_("All Resolutions") if b.get_label() == "All" else b.get_label()) for b in buttons]
+            labels = [(_("All Resolutions") if b.get_label() == "All" else i18n.display(b.get_label())) for b in buttons]
             model = self.quality_dropdown.get_model()
             current = [model.get_string(i) for i in range(model.get_n_items())] if model else []
             if labels and current != labels:

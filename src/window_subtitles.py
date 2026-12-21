@@ -192,7 +192,7 @@ class SubtitlesMixin:
         applied_any = False
         for sub in subtitles:
             s_url = sub.get("url")
-            s_title = sub.get("title") or "Subtitles"
+            s_title = sub.get("title") or _("Subtitles")
             s_lang = sub.get("lang") or "und"
             is_best = (sub == best_track)
             mode = "select" if is_best else "auto"
@@ -738,7 +738,7 @@ class SubtitlesMixin:
                     # Only offer it in the menu.
                     self.mpv.command("sub-add", path, "auto", f"External ({flang}, fits video)", flang)
                 else:
-                    self._apply_external_subtitle(path, lang=flang, title=f"External ({flang}, fits video)", remember=False)
+                    self._apply_external_subtitle(path, lang=flang, title=_("External ({language}, fits video)").format(language=flang), remember=False)
                     self._show_toast(_("Switched to subtitles made for this version of the video"))
                 sync_debug.log(f"fit search: using {path}")
             except Exception as e:
@@ -792,11 +792,11 @@ class SubtitlesMixin:
                 should_select = (select and not has_active_sub and not user_disabled and not getattr(self, "_user_selected_subtitle", False))
                 mode = "select" if should_select else "auto"
                 if should_select:
-                    self._apply_external_subtitle(path, lang=lang, title=f"External ({lang})", remember=False)
+                    self._apply_external_subtitle(path, lang=lang, title=_("External ({language})").format(language=lang), remember=False)
                     self._subtitles_configured_for_file = True
                 else:
                     sync_debug.log(f"sub-add {mode} downloaded subtitle lang={lang} (an active subtitle stays: {has_active_sub})")
-                    self.mpv.command("sub-add", path, mode, f"External ({lang})", lang)
+                    self.mpv.command("sub-add", path, mode, _("External ({language})").format(language=lang), lang)
                 added_count += 1
                 logger.info(f"[SUBS] Injected subtitle into MPV: {lang} ({mode}) -> {path}")
             self.pending_subtitles.clear()

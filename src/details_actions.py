@@ -19,6 +19,7 @@
 
 import re
 from gettext import gettext as _
+from . import i18n
 from .utils import playback_trace_step, open_uri
 import threading
 import time
@@ -40,10 +41,10 @@ def stream_history_label(entry, now=None):
     from .media_languages import stream_audio_languages
     parts = []
     lang = str(entry.get("audio_track_lang") or "").strip()
-    lang_name = api.get_language_name(lang) if lang else ""
+    lang_name = i18n.known_name(api.get_language_name(lang)) if lang else ""
     if not lang_name:
         named = stream_audio_languages(entry)
-        lang_name = ", ".join(n.title() for n in named[:2])
+        lang_name = ", ".join(i18n.known_name(n.title()) for n in named[:2])
     if lang_name:
         parts.append(lang_name)
     provider = entry.get("addon_name") or (entry.get("addon_names") or [None])[0]
@@ -221,7 +222,7 @@ class DetailsActionsMixin:
         from . import database
         if database.is_favorite(details):
             database.remove_favorite(details)
-            self.detail_fav_btn.set_tooltip_text("Add to Favorites")
+            self.detail_fav_btn.set_tooltip_text(_("Add to Favorites"))
             self.detail_fav_btn.set_icon_name("non-starred-symbolic")
         else:
             item_id = details.get("id") or details.get("imdb_id")
@@ -234,14 +235,14 @@ class DetailsActionsMixin:
                 "medium_cover_image": details.get("medium_cover_image") or details.get("poster"),
                 "type": self.media_type
             })
-            self.detail_fav_btn.set_tooltip_text("Remove from Favorites")
+            self.detail_fav_btn.set_tooltip_text(_("Remove from Favorites"))
             self.detail_fav_btn.set_icon_name("starred-symbolic")
 
     def toggle_watched(self, details):
         from . import database
         if database.is_watched(details):
             database.remove_watched(details)
-            self.detail_seen_btn.set_tooltip_text("Mark as Seen")
+            self.detail_seen_btn.set_tooltip_text(_("Mark as Seen"))
             self.detail_seen_btn.set_icon_name("eye-closed-symbolic")
         else:
             item_id = details.get("id") or details.get("imdb_id")
@@ -254,7 +255,7 @@ class DetailsActionsMixin:
                 "medium_cover_image": details.get("medium_cover_image") or details.get("poster"),
                 "type": self.media_type
             })
-            self.detail_seen_btn.set_tooltip_text("Marked as Seen")
+            self.detail_seen_btn.set_tooltip_text(_("Marked as Seen"))
             self.detail_seen_btn.set_icon_name("eye-open-negative-filled-symbolic")
 
     def _set_restart_visible(self, visible):
@@ -508,18 +509,18 @@ class DetailsActionsMixin:
             
             lbl_parts = []
             if is_matching_cw:
-                lbl_parts.append("Continue")
+                lbl_parts.append(_("Continue"))
                 lbl_parts.append(f"S{s_label}:E{e_label}")
                 if cw_dur > cw_pos and cw_pos > 0:
                     rem_mins = int((cw_dur - cw_pos) / 60)
                     if rem_mins > 0:
-                        lbl_parts.append(f"({rem_mins}m left)")
-                self.continue_btn.set_tooltip_text("Continue Watching")
+                        lbl_parts.append(_("({n}m left)").format(n=rem_mins))
+                self.continue_btn.set_tooltip_text(_("Continue Watching"))
                 self._set_restart_visible(True)
             else:
-                lbl_parts.append("Play")
+                lbl_parts.append(_("Play"))
                 lbl_parts.append(f"S{s_label}:E{e_label}")
-                self.continue_btn.set_tooltip_text(f"Play Season {s_label} Episode {e_label}")
+                self.continue_btn.set_tooltip_text(_("Play Season {season} Episode {episode}").format(season=s_label, episode=e_label))
 
             lbl_text = " ".join(lbl_parts)
             self.continue_label.set_text(lbl_text)
@@ -539,21 +540,21 @@ class DetailsActionsMixin:
             pos = float((cw_item or {}).get("position") or 0.0)
             dur = float((cw_item or {}).get("duration") or 0.0)
             if pos > 0:
-                lbl_parts = ["Continue"]
+                lbl_parts = [_("Continue")]
                 if v_title:
                     lbl_parts.append(v_title)
                 if dur > pos:
                     rem_mins = int((dur - pos) / 60)
                     if rem_mins > 0:
-                        lbl_parts.append(f"({rem_mins}m left)")
+                        lbl_parts.append(_("({n}m left)").format(n=rem_mins))
                 self.continue_label.set_text(" ".join(lbl_parts))
-                self.continue_btn.set_tooltip_text("Continue Watching")
+                self.continue_btn.set_tooltip_text(_("Continue Watching"))
                 self._set_restart_visible(True)
             elif self.is_channel:
                 self.continue_label.set_text(_("Watch"))
                 self.continue_btn.set_tooltip_text(_("Watch Live TV"))
             else:
-                lbl_text = f"Play {v_title}" if v_title else "Play"
+                lbl_text = _("Play {title}").format(title=v_title) if v_title else _("Play")
                 self.continue_label.set_text(lbl_text)
                 self.continue_btn.set_tooltip_text(lbl_text)
             self.continue_btn.set_visible(True)
@@ -563,17 +564,17 @@ class DetailsActionsMixin:
             pos = float((cw_item or {}).get("position") or 0.0)
             dur = float((cw_item or {}).get("duration") or 0.0)
             if pos > 0:
-                lbl_parts = ["Continue"]
+                lbl_parts = [_("Continue")]
                 if dur > pos:
                     rem_mins = int((dur - pos) / 60)
                     if rem_mins > 0:
-                        lbl_parts.append(f"({rem_mins}m left)")
+                        lbl_parts.append(_("({n}m left)").format(n=rem_mins))
                 self.continue_label.set_text(" ".join(lbl_parts))
-                self.continue_btn.set_tooltip_text("Continue Watching")
+                self.continue_btn.set_tooltip_text(_("Continue Watching"))
                 self._set_restart_visible(True)
             else:
-                self.continue_label.set_text("Play")
-                self.continue_btn.set_tooltip_text("Play Movie")
+                self.continue_label.set_text(_("Play"))
+                self.continue_btn.set_tooltip_text(_("Play Movie"))
             self.continue_btn.set_visible(True)
 
             self._continue_btn_hid = self.continue_btn.connect("clicked", self._on_continue_clicked)
@@ -612,7 +613,7 @@ class DetailsActionsMixin:
 
         stub_title = self.movie_stub.get('name') or self.movie_stub.get('title') if hasattr(self, 'movie_stub') else ""
         details_title = self.movie_details.get('name') or self.movie_details.get('title') if (hasattr(self, 'movie_details') and self.movie_details) else ""
-        trailer_title = f"{details_title or stub_title or 'Unknown Title'} (Trailer)"
+        trailer_title = _("{title} (Trailer)").format(title=details_title or stub_title or _("Unknown Title"))
 
         if hasattr(self, 'trailer_icon'):
             self.trailer_icon.set_visible(False)
@@ -640,9 +641,9 @@ class DetailsActionsMixin:
                 if self.window:
                     self.window._return_from_empty_player()
                     if stats.get("status"):
-                        self.window._show_toast(stats.get("status"))
+                        self.window._show_toast(i18n.stream_status(stats.get("status")))
             elif stats.get("status") and self.window:
-                self.window.update_player_loading(stats.get("status"))
+                self.window.update_player_loading(i18n.stream_status(stats.get("status")))
 
         from . import player
         player.play_trailer(trailer_url, progress_callback=progress_callback)

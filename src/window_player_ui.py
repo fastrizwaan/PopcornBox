@@ -22,6 +22,7 @@ import mpv
 from typing import cast
 from gettext import gettext as _
 import time
+from . import i18n
 from .utils import (
     logger,
     playback_trace_end,
@@ -146,7 +147,7 @@ class PlayerUiMixin:
         track_id = int(track.get("id", 0))
         lang = str(track.get("lang") or "").strip()
         title = str(track.get("title") or "").strip()
-        lang_name = api.get_language_name(lang) if lang else ""
+        lang_name = i18n.known_name(api.get_language_name(lang)) if lang else ""
         is_forced = bool(track.get("forced"))
         is_sdh = api.is_sdh_track(track)
         is_ext = bool(track.get("external") or track.get("external-filename") or track.get("external_filename"))
@@ -154,7 +155,7 @@ class PlayerUiMixin:
         clean_title = title
         if clean_title:
             t_low = clean_title.lower().strip("[](). -_")
-            if t_low in (lang.lower(), lang_name.lower(), "sdh", "forced", "cc"):
+            if t_low in (lang.lower(), lang_name.lower(), api.get_language_name(lang).lower(), "sdh", "forced", "cc"):
                 clean_title = ""
 
         if lang_name:
@@ -206,12 +207,12 @@ class PlayerUiMixin:
         if lang == ORIGINAL_AUDIO:
             lang_name = _("Original")
         else:
-            lang_name = api.get_language_name(lang) if lang else ""
+            lang_name = i18n.known_name(api.get_language_name(lang)) if lang else ""
 
         clean_title = title
         if clean_title:
             t_low = clean_title.lower().strip("[](). -_")
-            if t_low in (lang.lower(), lang_name.lower()):
+            if t_low in (lang.lower(), lang_name.lower(), api.get_language_name(lang).lower()):
                 clean_title = ""
 
         channels_int = track.get("audio-channels") or track.get("demux-channel-count")
@@ -223,9 +224,9 @@ class PlayerUiMixin:
         elif channels_int == 8:
             ch_str = "7.1"
         elif channels_int == 2:
-            ch_str = "Stereo"
+            ch_str = _("Stereo")
         elif channels_int == 1:
-            ch_str = "Mono"
+            ch_str = _("Mono")
         else:
             ch_str = f"{channels_int}ch" if channels_int else ""
 
@@ -287,7 +288,7 @@ class PlayerUiMixin:
         sub_lang_counts = Counter()
         for t in sub_tracks:
             lang = (t.get("lang") or "").strip()
-            name = api.get_language_name(lang) if lang else "Unknown"
+            name = i18n.known_name(api.get_language_name(lang)) if lang else _("Unknown")
             sub_lang_counts[name] += 1
 
         pref_langs = api.get_user_preferred_languages() or []
@@ -323,7 +324,7 @@ class PlayerUiMixin:
         for track in primary_sub_tracks:
             track_id = int(track.get("id", 0))
             lang = (track.get("lang") or "").strip()
-            name = api.get_language_name(lang) if lang else "Unknown"
+            name = i18n.known_name(api.get_language_name(lang)) if lang else _("Unknown")
             label = self._format_sub_label(track, sub_lang_counts[name])
             item = Gio.MenuItem.new(label, None)
             item.set_action_and_target_value("win.select-subtitle", GLib.Variant("i", track_id))
@@ -334,7 +335,7 @@ class PlayerUiMixin:
             for track in other_sub_tracks:
                 track_id = int(track.get("id", 0))
                 lang = (track.get("lang") or "").strip()
-                name = api.get_language_name(lang) if lang else "Unknown"
+                name = i18n.known_name(api.get_language_name(lang)) if lang else _("Unknown")
                 label = self._format_sub_label(track, sub_lang_counts[name])
                 item = Gio.MenuItem.new(label, None)
                 item.set_action_and_target_value("win.select-subtitle", GLib.Variant("i", track_id))
@@ -370,7 +371,7 @@ class PlayerUiMixin:
         audio_lang_counts = Counter()
         for t in audio_tracks:
             lang = (t.get("lang") or "").strip()
-            name = api.get_language_name(lang) if lang else "Unknown"
+            name = i18n.known_name(api.get_language_name(lang)) if lang else _("Unknown")
             audio_lang_counts[name] += 1
 
         pref_audio_langs = [
@@ -410,7 +411,7 @@ class PlayerUiMixin:
         for track in primary_audio_tracks:
             track_id = int(track.get("id", 0))
             lang = (track.get("lang") or "").strip()
-            name = api.get_language_name(lang) if lang else "Unknown"
+            name = i18n.known_name(api.get_language_name(lang)) if lang else _("Unknown")
             label = self._format_audio_label(track, audio_lang_counts[name], guessed_lang)
             item = Gio.MenuItem.new(label, None)
             item.set_action_and_target_value("win.select-audio", GLib.Variant("i", track_id))
@@ -421,7 +422,7 @@ class PlayerUiMixin:
             for track in other_audio_tracks:
                 track_id = int(track.get("id", 0))
                 lang = (track.get("lang") or "").strip()
-                name = api.get_language_name(lang) if lang else "Unknown"
+                name = i18n.known_name(api.get_language_name(lang)) if lang else _("Unknown")
                 label = self._format_audio_label(track, audio_lang_counts[name], guessed_lang)
                 item = Gio.MenuItem.new(label, None)
                 item.set_action_and_target_value("win.select-audio", GLib.Variant("i", track_id))

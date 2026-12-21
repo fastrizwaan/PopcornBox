@@ -20,6 +20,7 @@
 import gi
 from gettext import gettext as _
 import time
+from . import i18n
 from .utils import (
     playback_trace,
     playback_trace_step,
@@ -145,7 +146,7 @@ class DetailsStreamsMixin:
                 ready_st = None
         # If streams have not populated yet and no stream is ready, wait for streams to populate and auto-play
         if not getattr(self, 'torrents', None) and not ready_st:
-            media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+            media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
             self._auto_play_on_streams_loaded = True
             if hasattr(self, 'progress_label') and self.progress_label:
                 self.progress_label.set_text(_("Loading streams to play..."))
@@ -235,7 +236,7 @@ class DetailsStreamsMixin:
             # Continue after a restart: the saved link has expired and its
             # fresh copy has not arrived yet. Wait for it instead of playing
             # whatever ranks best among the streams in so far.
-            media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+            media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
             self._auto_play_on_streams_loaded = True
             if hasattr(self, 'progress_label') and self.progress_label:
                 self.progress_label.set_text(_("Loading streams to play..."))
@@ -265,7 +266,7 @@ class DetailsStreamsMixin:
                 # under Direct, or under All with Prefer Direct Links). Keep
                 # waiting while the search runs; a torrent is only the
                 # fallback once it ends without a direct link.
-                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
                 self._auto_play_on_streams_loaded = True
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text(_("Loading streams to play..."))
@@ -281,7 +282,7 @@ class DetailsStreamsMixin:
                 # title results are in so far: hold them a moment for an
                 # ID-based provider (the opened card's own provider counts
                 # as one), then play the best found.
-                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
                 self._auto_play_on_streams_loaded = True
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text(_("Loading streams to play..."))
@@ -307,7 +308,7 @@ class DetailsStreamsMixin:
 
         if not getattr(self, 'selected_torrent', None):
             if getattr(self, '_fetching_streams', False):
-                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
                 self._auto_play_on_streams_loaded = True
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text(_("Loading streams to play..."))
@@ -393,7 +394,7 @@ class DetailsStreamsMixin:
             name="PlaybackPreferenceSave",
         ).start()
 
-        media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+        media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
         if self.media_type in ["series", "anime", "tv"] and not self.is_channel and getattr(self, "selected_season", None) is not None:
             try:
                 s_int = int(self.selected_season)
@@ -577,9 +578,9 @@ class DetailsStreamsMixin:
             database.add_download(info_hash, t_name, url, file_index, item_id, media_type, season, episode, is_download_only=True)
             player.download_magnet_background(url, file_index, item_id, media_type, season, episode)
             if self.window and hasattr(self.window, "_show_toast"):
-                self.window._show_toast(_(f"Downloading {t_name} in background..."), timeout=6)
+                self.window._show_toast(_("Downloading {name} in background...").format(name=t_name), timeout=6)
             elif hasattr(self, 'progress_label') and self.progress_label:
-                self.progress_label.set_text(f"Downloading {t_name} in background...")
+                self.progress_label.set_text(_("Downloading {name} in background...").format(name=t_name))
             return
 
         try:
@@ -587,7 +588,7 @@ class DetailsStreamsMixin:
         except Exception as e:
             print("Open URL error:", e)
         if hasattr(self, 'progress_label') and self.progress_label:
-            self.progress_label.set_text("Opening stream URL...")
+            self.progress_label.set_text(_("Opening stream URL..."))
 
     def _download_http_stream(self, url, torrent, headers, clean_title=None):
         """Download a direct HTTP stream to the sandboxed downloads area."""
@@ -626,7 +627,7 @@ class DetailsStreamsMixin:
                 clipboard = display.get_clipboard()
                 clipboard.set(url)
                 
-                toast = Adw.Toast.new("Stream URL copied to clipboard")
+                toast = Adw.Toast.new(_("Stream URL copied to clipboard"))
                 toast.set_timeout(2)
                 if hasattr(self.window, 'toast_overlay'):
                     self.window.toast_overlay.add_toast(toast)
@@ -642,7 +643,7 @@ class DetailsStreamsMixin:
                 self.selected_torrent = t_list[0]
             else:
                 if hasattr(self, 'progress_label') and self.progress_label:
-                    self.progress_label.set_text("Please select a stream first.")
+                    self.progress_label.set_text(_("Please select a stream first."))
                 return
 
         self._download_stream_item(self.selected_torrent)
@@ -659,7 +660,7 @@ class DetailsStreamsMixin:
         if self.window and hasattr(self.window, "_cancel_all_background_fetching"):
             self.window._cancel_all_background_fetching()
         
-        media_title = self.movie_stub.get("name") or self.movie_stub.get("title", "Unknown Title")
+        media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
         if self.media_type in ["series", "anime", "tv"] and not self.is_channel and getattr(self, "selected_season", None) is not None:
             try:
                 s_int = int(self.selected_season)
@@ -771,7 +772,7 @@ class DetailsStreamsMixin:
 
         if magnet.startswith("http://") or magnet.startswith("https://"):
             if self.window:
-                self.window.show_player_loading("Opening direct stream...", media_title)
+                self.window.show_player_loading(_("Opening direct stream..."), media_title)
                 imdb_id = (
                     getattr(self, "movie_details", {}).get("imdb_id")
                     or getattr(self, "movie_details", {}).get("id")
@@ -828,7 +829,7 @@ class DetailsStreamsMixin:
         else:
             from . import player
             if self.window:
-                self.window.show_player_loading("Fetching metadata...", media_title)
+                self.window.show_player_loading(_("Fetching metadata..."), media_title)
                 stream_subs = self.selected_torrent.get("subtitles") if hasattr(self, "selected_torrent") and isinstance(self.selected_torrent, dict) else None
                 self.window._pending_subtitle_request = {
                     "imdb_id": self.movie_stub.get("id"),
@@ -852,9 +853,9 @@ class DetailsStreamsMixin:
                     self.window._play_stream(url, display_title)
                     GLib.idle_add(self.update_continue_btn)
                 elif isinstance(stats, dict):
-                    status_msg = stats.get("status", "Buffering...")
+                    status_msg = stats.get("status", _("Buffering..."))
                     if hasattr(self, 'progress_label') and self.progress_label:
-                        self.progress_label.set_text(status_msg)
+                        self.progress_label.set_text(i18n.stream_status(status_msg))
                         
                     if self.window:
                         full_text = self.window.format_stream_stats(stats)

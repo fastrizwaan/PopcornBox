@@ -19,6 +19,7 @@
 
 import re
 from gettext import gettext as _
+from . import i18n
 from .loading_spinner import LoadingSpinner
 from .utils import open_uri
 import threading
@@ -238,7 +239,7 @@ class DetailsLayoutMixin:
         self.header_bar.set_title_widget(self.header_title)
 
         back_btn = Gtk.Button(icon_name="go-previous-symbolic")
-        back_btn.set_tooltip_text("Back")
+        back_btn.set_tooltip_text(_("Back"))
         back_btn.add_css_class("flat")
         def on_back_clicked(btn):
             if self.close_streams_panel_if_open():
@@ -248,7 +249,7 @@ class DetailsLayoutMixin:
         self.header_bar.pack_start(back_btn)
 
         self.reload_btn = Gtk.Button(icon_name="view-refresh-symbolic")
-        self.reload_btn.set_tooltip_text("Reload Details & Streams")
+        self.reload_btn.set_tooltip_text(_("Reload Details & Streams"))
         self.reload_btn.add_css_class("flat")
         def on_reload(btn):
             from . import database, api
@@ -305,7 +306,7 @@ class DetailsLayoutMixin:
 
         menu_btn = Gtk.MenuButton()
         menu_btn.set_icon_name("open-menu-symbolic")
-        menu_btn.set_tooltip_text("Menu")
+        menu_btn.set_tooltip_text(_("Menu"))
         menu_btn.add_css_class("flat")
         if self.window and hasattr(self.window, "primary_menu_btn") and self.window.primary_menu_btn:
             menu_model = self.window.primary_menu_btn.get_menu_model()
@@ -379,7 +380,7 @@ class DetailsLayoutMixin:
         self.title_hbox = title_hbox
         
         title_str = self.movie_stub.get("title", "")
-        self.title_label = Gtk.Label(label=title_str if title_str else "Loading...")
+        self.title_label = Gtk.Label(label=title_str if title_str else _("Loading..."))
         self.title_label.add_css_class("title-1")
         self.title_label.add_css_class("details-title")
         self.title_label.set_halign(Gtk.Align.START)
@@ -398,19 +399,19 @@ class DetailsLayoutMixin:
         action_hbox.set_margin_end(4)
 
         self.copy_btn = Gtk.Button(icon_name="edit-copy-symbolic")
-        self.copy_btn.set_tooltip_text("Copy Title")
+        self.copy_btn.set_tooltip_text(_("Copy Title"))
         self.copy_btn.add_css_class("details-osd-btn")
         self.copy_btn.add_css_class("circular")
         action_hbox.append(self.copy_btn)
 
         self.detail_fav_btn = Gtk.Button(icon_name="non-starred-symbolic")
-        self.detail_fav_btn.set_tooltip_text("Add to Favorites")
+        self.detail_fav_btn.set_tooltip_text(_("Add to Favorites"))
         self.detail_fav_btn.add_css_class("details-osd-btn")
         self.detail_fav_btn.add_css_class("circular")
         action_hbox.append(self.detail_fav_btn)
 
         self.detail_seen_btn = Gtk.Button(icon_name="eye-closed-symbolic")
-        self.detail_seen_btn.set_tooltip_text("Mark as Seen")
+        self.detail_seen_btn.set_tooltip_text(_("Mark as Seen"))
         self.detail_seen_btn.add_css_class("details-osd-btn")
         self.detail_seen_btn.add_css_class("circular")
         # Gold star / green eye while on; the icon is what the code toggles.
@@ -419,7 +420,7 @@ class DetailsLayoutMixin:
         action_hbox.append(self.detail_seen_btn)
 
         self.g_btn = Gtk.Button(icon_name="goa-account-google-symbolic")
-        self.g_btn.set_tooltip_text("Search Online")
+        self.g_btn.set_tooltip_text(_("Search Online"))
         self.g_btn.add_css_class("details-osd-btn")
         self.g_btn.add_css_class("circular")
         action_hbox.append(self.g_btn)
@@ -434,12 +435,12 @@ class DetailsLayoutMixin:
         self.continue_btn = Gtk.Button()
         self.continue_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.continue_icon = Gtk.Image.new_from_icon_name("media-playback-start-symbolic")
-        self.continue_label = Gtk.Label(label="Continue")
+        self.continue_label = Gtk.Label(label=_("Continue"))
         self.continue_box.append(self.continue_icon)
         self.continue_box.append(self.continue_label)
         self.continue_btn.set_child(self.continue_box)
         self.continue_btn.add_css_class("continue-details-btn")
-        self.continue_btn.set_tooltip_text("Continue Watching")
+        self.continue_btn.set_tooltip_text(_("Continue Watching"))
         self.continue_btn.set_visible(False)
         self._continue_btn_hid = None
 
@@ -479,14 +480,14 @@ class DetailsLayoutMixin:
         self.trailer_icon = Gtk.Image.new_from_icon_name("media-playback-start-symbolic")
         self.trailer_spinner = LoadingSpinner()
         self.trailer_spinner.set_visible(False)
-        self.trailer_label = Gtk.Label(label="Trailer")
+        self.trailer_label = Gtk.Label(label=_("Trailer"))
         self.trailer_box.append(self.trailer_icon)
         self.trailer_box.append(self.trailer_spinner)
         self.trailer_box.append(self.trailer_label)
         self.trailer_btn.set_child(self.trailer_box)
         self.trailer_btn.add_css_class("trailer-btn")
         self.trailer_btn.add_css_class("details-osd-btn")
-        self.trailer_btn.set_tooltip_text("Watch Trailer")
+        self.trailer_btn.set_tooltip_text(_("Watch Trailer"))
         # Trailer first, then Play/Continue at the end of the row.
         action_hbox.append(self.trailer_btn)
         action_hbox.append(self.continue_split)
@@ -650,7 +651,7 @@ class DetailsLayoutMixin:
         action_row2 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         action_row2.set_margin_top(4)
 
-        self.play_next_check = Gtk.CheckButton(label="Play Next Ep")
+        self.play_next_check = Gtk.CheckButton(label=_("Play Next Ep"))
         self.play_next_check.set_valign(Gtk.Align.CENTER)
         from .preferences import settings
         settings.bind("auto-play-next", self.play_next_check, "active")
@@ -680,7 +681,7 @@ class DetailsLayoutMixin:
         self.cast_section_box.set_margin_top(16)
         self.cast_section_box.set_visible(False)
 
-        self.cast_title_label = Gtk.Label(label="Cast")
+        self.cast_title_label = Gtk.Label(label=_("Cast"))
         self.cast_title_label.set_halign(Gtk.Align.START)
         self.cast_title_label.add_css_class("details-section-title")
         self.cast_section_box.append(self.cast_title_label)
@@ -704,7 +705,7 @@ class DetailsLayoutMixin:
         self.crew_section_box.set_margin_top(14)
         self.crew_section_box.set_visible(False)
 
-        self.crew_title_label = Gtk.Label(label="Crew")
+        self.crew_title_label = Gtk.Label(label=_("Crew"))
         self.crew_title_label.set_halign(Gtk.Align.START)
         self.crew_title_label.add_css_class("details-section-title")
         self.crew_section_box.append(self.crew_title_label)
@@ -729,7 +730,7 @@ class DetailsLayoutMixin:
         self.prod_section_box.set_margin_bottom(16)
         self.prod_section_box.set_visible(False)
 
-        self.prod_title_label = Gtk.Label(label="Production")
+        self.prod_title_label = Gtk.Label(label=_("Production"))
         self.prod_title_label.set_halign(Gtk.Align.START)
         self.prod_title_label.add_css_class("details-section-title")
         self.prod_section_box.append(self.prod_title_label)
@@ -864,7 +865,7 @@ class DetailsLayoutMixin:
         self.season_nav_box.add_css_class("season-nav-box")
 
         self.prev_season_btn = Gtk.Button(icon_name="go-previous-symbolic")
-        self.prev_season_btn.set_tooltip_text("Previous Season")
+        self.prev_season_btn.set_tooltip_text(_("Previous Season"))
         self.prev_season_btn.add_css_class("circular")
         self.prev_season_btn.add_css_class("panel-round-btn")
         self.prev_season_btn.connect("clicked", lambda b: self._change_season_delta(-1))
@@ -877,7 +878,7 @@ class DetailsLayoutMixin:
         self.season_nav_box.append(self.season_dropdown)
 
         self.next_season_btn = Gtk.Button(icon_name="go-next-symbolic")
-        self.next_season_btn.set_tooltip_text("Next Season")
+        self.next_season_btn.set_tooltip_text(_("Next Season"))
         self.next_season_btn.add_css_class("circular")
         self.next_season_btn.add_css_class("panel-round-btn")
         self.next_season_btn.connect("clicked", lambda b: self._change_season_delta(1))
@@ -1018,9 +1019,9 @@ class DetailsLayoutMixin:
         self.source_segmented_box.set_hexpand(True)
         self.source_segmented_box.set_halign(Gtk.Align.START)
 
-        self.source_all_btn = Gtk.ToggleButton(label="All")
-        self.source_direct_btn = Gtk.ToggleButton(label="Direct")
-        self.source_torrent_btn = Gtk.ToggleButton(label="Torrents")
+        self.source_all_btn = Gtk.ToggleButton(label=_("All"))
+        self.source_direct_btn = Gtk.ToggleButton(label=_("Direct"))
+        self.source_torrent_btn = Gtk.ToggleButton(label=_("Torrents"))
         self.source_direct_btn.set_group(self.source_all_btn)
         self.source_torrent_btn.set_group(self.source_all_btn)
 
@@ -1124,7 +1125,9 @@ class DetailsLayoutMixin:
         self.stream_header_box.append(self.quality_dropdown)
 
         # Provider Filter Dropdown
+        # Its entries are compared by their English names.
         self.provider_dropdown = Gtk.DropDown.new_from_strings(["All Providers"])
+        self.provider_dropdown.set_expression(i18n.display_expression())
         self.provider_dropdown.set_valign(Gtk.Align.CENTER)
         self.provider_dropdown.set_tooltip_text(_("Stream providers"))
         self.provider_dropdown.add_css_class("panel-dropdown")

@@ -21,6 +21,7 @@ import re
 import gi
 from gettext import gettext as _
 import hashlib
+from . import i18n
 from .live_menu import update_menu_button
 from .utils import (
     logger,
@@ -116,14 +117,14 @@ class CategoryMenusMixin:
         
         # 1. Top item: All catalogs from this addon (e.g. "★ All Cinemeta Movies")
         m_label = "Movies" if media_type == "movie" else ("Series" if media_type == "series" else ("Anime" if media_type == "anime" else media_type.title()))
-        all_addon_item = Gio.MenuItem.new(f"★ All {addon_name} {m_label}", None)
+        all_addon_item = Gio.MenuItem.new(_("★ All {addon} {kind}").format(addon=addon_name, kind=i18n.display(m_label)), None)
         target_str = f"{media_type}|{m_url}|{addon_name}"
         all_addon_item.set_action_and_target_value("win.select-addon-discover", GLib.Variant("s", target_str))
         addon_menu.append_item(all_addon_item)
 
         # 2. Direct catalog items (genres are selected cleanly via header genre_dropdown in grid view)
         for cat_data in addon_cat_items:
-            item = Gio.MenuItem.new(cat_data["name"], None)
+            item = Gio.MenuItem.new(i18n.display(cat_data["name"]), None)
             item.set_action_and_target_value("win.select-catalog-genre", GLib.Variant("s", cat_data["target"]))
             addon_menu.append_item(item)
             
@@ -234,7 +235,7 @@ class CategoryMenusMixin:
             if btn and btn.get_menu_model() is None:
                 m_label = "Movies" if m_type == "movie" else ("Series" if m_type == "series" else "Anime")
                 menu = Gio.Menu.new()
-                top_item = Gio.MenuItem.new(f"★ All {m_label} (All Catalogs)", None)
+                top_item = Gio.MenuItem.new(_("★ All {kind} (All Catalogs)").format(kind=i18n.display(m_label)), None)
                 action_name = "win.switch-to-movies" if m_type == "movie" else ("win.switch-to-series" if m_type == "series" else "win.switch-to-anime")
                 top_item.set_action_and_target_value(action_name, None)
                 menu.append_item(top_item)
@@ -247,7 +248,7 @@ class CategoryMenusMixin:
         m_label = "Movies" if media_type == "movie" else ("Series" if media_type == "series" else ("Anime" if media_type == "anime" else media_type.title()))
         menu = Gio.Menu.new()
         
-        top_item = Gio.MenuItem.new(f"★ All {m_label} (All Catalogs)", None)
+        top_item = Gio.MenuItem.new(_("★ All {kind} (All Catalogs)").format(kind=i18n.display(m_label)), None)
         if media_type == "movie":
             top_item.set_action_and_target_value("win.switch-to-movies", None)
         elif media_type == "series":

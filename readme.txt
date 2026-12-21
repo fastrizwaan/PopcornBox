@@ -163,6 +163,15 @@ Key Source Files (`src/`):
   `Adw.PreferencesDialog` with pages (General, Playback, Streams, Subtitles,
   Downloads, Content, Addons, Storage, Account). Recompile `preferences.ui`
   after editing the `.blp`.
+- `src/i18n.py` & `po/`:
+  Wrap every string the user sees: `_("Loading {name}...").format(name=x)`,
+  `ngettext(...)` for counts, never `_(f"...")`. Filter options, genres,
+  languages, countries and catalog titles double as identifiers: keep them
+  English in data, comparisons and dropdown models, and translate only what is
+  drawn with `i18n.display()` (`display_expression()` for dropdowns). New ones
+  go in `_VOCABULARY`. Language and country names come from iso-codes. List new
+  files in `po/POTFILES.in`, then run `./update_translations.sh`.
+  `tmdb_languages.py` derives the primary catalog language from the locale.
 - `src/app_prefs.py` & `src/preferences_defaults.py`:
   Registry of user-changeable behaviour defaults (quality order, exit cleanup,
   subtitle auto-download, torrent limits, timeouts, history size, cache budget,

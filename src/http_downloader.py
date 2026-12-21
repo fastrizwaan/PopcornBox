@@ -5,6 +5,7 @@ downloads directory in background threads, with progress tracking, pause/resume,
 and cancellation.
 """
 
+from gettext import gettext as _
 import os
 import re
 import sys
@@ -143,7 +144,7 @@ def get_http_download_stats(info_hash):
     # If not active in memory, check database and disk
     for d in database.get_downloads():
         if d.get("info_hash") == info_hash:
-            title = d.get("name") or "Download"
+            title = d.get("name") or _("Download")
             final, part = find_existing(d.get("file_path"))
             file_path = final or (part[:-5] if part else d.get("file_path"))
             if final:
@@ -289,7 +290,7 @@ def start_http_download(url, torrent=None, headers=None, clean_title=None, item_
     )
 
     if window and hasattr(window, "_show_toast"):
-        window._show_toast(f"Downloading {disp_name} in background...", timeout=6)
+        window._show_toast(_("Downloading {name} in background...").format(name=disp_name), timeout=6)
 
     with _downloads_lock:
         existing = _active_downloads.get(info_hash)
@@ -554,7 +555,7 @@ def _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_n
 
     logger.info(f"HTTP download completed: {target_dest_path}")
     if window and hasattr(window, "_show_toast"):
-        GLib.idle_add(lambda: window._show_toast(f"Download complete: {disp_name}", timeout=6))
+        GLib.idle_add(lambda: window._show_toast(_("Download complete: {name}").format(name=disp_name), timeout=6))
 
 
 def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, clean_title=None, window=None, known_total=0):
@@ -1027,7 +1028,7 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                     database.update_http_download_status(info_hash, status="failed")
                 if window and hasattr(window, "_show_toast"):
                     err_msg = str(e)
-                    GLib.idle_add(lambda: window._show_toast(f"Download failed: {err_msg}", timeout=6))
+                    GLib.idle_add(lambda: window._show_toast(_("Download failed: {error}").format(error=err_msg), timeout=6))
                 return
 
     t = threading.Thread(target=_worker, name=f"HttpDownload-{info_hash}", daemon=True)

@@ -14,6 +14,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
+from . import i18n
 from .window_discover import (
     _first_feed_child,
 )
@@ -300,7 +301,7 @@ class DiscoverLoadingMixin:
                 if phrase:
                     return _(phrase)
                 break
-        return _("Loading {row}…").format(row=name)
+        return _("Loading {row}…").format(row=i18n.display(name))
 
     def _remove_discover_loading_placeholder(self, target_box):
         holder = getattr(target_box, "_loading_placeholder", None) if target_box is not None else None

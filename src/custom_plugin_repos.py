@@ -29,6 +29,7 @@ check only record what changed, and update_repository applies it when the user
 asks.
 """
 
+from gettext import gettext as _, ngettext
 import hashlib
 import json
 import logging
@@ -204,7 +205,7 @@ def _parse_manifest(raw: bytes, url: str) -> dict:
             raise RepositoryError(f"Plugin '{pid}' has an invalid sha256.")
         min_app = str(entry.get("minAppVersion") or entry.get("min_app_version") or "").strip()
         if min_app and app_version and _version_key(app_version) < _version_key(min_app):
-            skipped.append(f"{entry.get('name') or pid} (needs PopcornBox {min_app})")
+            skipped.append(_("{name} (needs PopcornBox {version})").format(name=entry.get("name") or pid, version=min_app))
             continue
         if entry.get("enabled") is False:
             continue
@@ -316,7 +317,7 @@ def install_repository(raw_url: str) -> tuple:
         url = normalize_url(raw_url)
         with _LOCK:
             if get_repository(url):
-                return False, "This repository is already installed."
+                return False, _("This repository is already installed.")
             manifest = _parse_manifest(_fetch(url, MAX_MANIFEST_BYTES), url)
             files = _download_plugins(manifest)
             slug = _slug_for(url, manifest["name"])
@@ -327,11 +328,12 @@ def install_repository(raw_url: str) -> tuple:
         return False, str(e)
     except Exception as e:
         logger.error(f"Failed to install plugin repository {raw_url}: {e}", exc_info=True)
-        return False, f"Could not install the repository: {e}"
+        return False, _("Could not install the repository: {error}").format(error=e)
     count = len(manifest["plugins"])
-    msg = f"Installed {manifest['name']} ({count} plugin{'s' if count != 1 else ''})"
+    msg = ngettext("Installed {name} ({n} plugin)", "Installed {name} ({n} plugins)", count).format(
+            name=manifest["name"], n=count)
     if manifest["skipped"]:
-        msg += f"; skipped {len(manifest['skipped'])}"
+        msg += _("; skipped {n}").format(n=len(manifest["skipped"]))
     return True, msg
 
 
@@ -362,7 +364,7 @@ def check_repository(url: str) -> tuple:
     with _LOCK:
         record = get_repository(url)
         if not record:
-            return False, "Repository not installed."
+            return False, _("Repository not installed.")
         try:
             manifest = _parse_manifest(_fetch(url, MAX_MANIFEST_BYTES), url)
         except RepositoryError as e:
@@ -390,7 +392,7 @@ def update_repository(url: str) -> tuple:
         with _LOCK:
             record = get_repository(url)
             if not record:
-                return False, "Repository not installed."
+                return False, _("Repository not installed.")
             manifest = _parse_manifest(_fetch(url, MAX_MANIFEST_BYTES), url)
             changes = _changes(record, manifest)
             files = _download_plugins(manifest)
@@ -403,22 +405,24 @@ def update_repository(url: str) -> tuple:
         return False, str(e)
     except Exception as e:
         logger.error(f"Failed to update plugin repository {url}: {e}", exc_info=True)
-        return False, f"Could not update the repository: {e}"
+        return False, _("Could not update the repository: {error}").format(error=e)
     if not changes:
-        return True, f"{manifest['name']} is up to date"
-    return True, f"Updated {manifest['name']} ({len(changes)} change{'s' if len(changes) != 1 else ''})"
+        return True, _("{name} is up to date").format(name=manifest["name"])
+    return True, ngettext(
+        "Updated {name} ({n} change)", "Updated {name} ({n} changes)", len(changes)).format(
+            name=manifest["name"], n=len(changes))
 
 
 def remove_repository(url: str) -> tuple:
     with _LOCK:
         record = get_repository(url)
         if not record:
-            return False, "Repository not installed."
+            return False, _("Repository not installed.")
         if record.get("slug"):
             shutil.rmtree(repository_dir(record), ignore_errors=True)
         _drop_record(url)
     _reload_plugins()
-    return True, f"Removed {record.get('name') or url}"
+    return True, _("Removed {name}").format(name=record.get("name") or url)
 
 
 def is_check_due(record: dict, now: float = None) -> bool:

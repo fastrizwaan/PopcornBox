@@ -20,6 +20,7 @@
 import gi
 from gettext import gettext as _
 import time
+from . import i18n
 from .utils import (
     logger,
     debug_log,
@@ -770,7 +771,7 @@ class ContentGridMixin:
         if isinstance(cur_y, str) and cur_y.isdigit() and len(cur_y) == 4 and cur_y not in disp_title:
             disp_title += f" ({cur_y})"
         if hasattr(self, "discover_grid_title") and hasattr(self.discover_grid_title, "set_text"):
-            self.discover_grid_title.set_text(disp_title)
+            self.discover_grid_title.set_text(i18n.display(disp_title))
         if hasattr(self, "discover_back_box"):
             self.discover_back_box.set_visible(True)
         if hasattr(self, "library_stack"):
@@ -788,7 +789,7 @@ class ContentGridMixin:
         p_id = item_data.get("id") or item_data.get("imdb_id")
         season = item_data.get("season")
         episode = item_data.get("episode")
-        title = item_data.get("title") or item_data.get("name") or "Stream"
+        title = item_data.get("title") or item_data.get("name") or _("Stream")
         position = float(item_data.get("position") or 0.0)
 
         from . import database

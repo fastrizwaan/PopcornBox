@@ -271,7 +271,7 @@ class PlaybackMixin:
                 self._current_playing_item = {
                     "id": p_id,
                     "imdb_id": p_id,
-                    "title": title or (stub.get("title") if not is_download and 'stub' in locals() else None) or (stub.get("name") if not is_download and 'stub' in locals() else None) or "Stream",
+                    "title": title or (stub.get("title") if not is_download and 'stub' in locals() else None) or (stub.get("name") if not is_download and 'stub' in locals() else None) or _("Stream"),
                     "type": m_type,
                     "medium_cover_image": cover,
                     "season": s_num,

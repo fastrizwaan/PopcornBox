@@ -19,6 +19,7 @@
 
 import gi
 from gettext import gettext as _
+from . import i18n
 from .utils import (
     logger,
     debug_log,
@@ -156,10 +157,10 @@ class CatalogLoadingMixin:
         self._init_discover_toolbar()
 
         if hasattr(self, "library_genre_dropdown") and self.library_genre_dropdown is not None:
-            self.library_genre_dropdown.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
+            self.library_genre_dropdown.set_expression(i18n.display_expression())
             self.library_genre_dropdown.connect("notify::selected", self._on_library_genre_changed)
         if hasattr(self, "library_sort_dropdown") and self.library_sort_dropdown is not None:
-            self.library_sort_dropdown.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
+            self.library_sort_dropdown.set_expression(i18n.display_expression())
             self.library_sort_dropdown.connect("notify::selected", self._on_library_sort_changed)
         if hasattr(self, "library_unique_check") and self.library_unique_check is not None:
             # The Filter button's neighbour on Movies / Series / Anime.
@@ -522,12 +523,12 @@ class CatalogLoadingMixin:
                     title += f" — {self.current_genre}"
                 
                 if self._is_unique_mode_active() is True:
-                    self.discover_grid_title.set_text(title)
+                    self.discover_grid_title.set_text(i18n.display(title))
                     self.discover_back_box.set_visible(False)
                     self.library_stack.set_visible_child_name("unique")
                     self._refresh_unique_combined_view()
                 else:
-                    self.discover_grid_title.set_text(title)
+                    self.discover_grid_title.set_text(i18n.display(title))
                     self.discover_back_box.set_visible(True)
                     self.library_stack.set_visible_child_name("content")
                     self._sync_library_genre_dropdown_selection(self.current_genre)

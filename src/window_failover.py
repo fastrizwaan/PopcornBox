@@ -312,7 +312,7 @@ class StreamFailoverMixin:
         if p_id and current:
             from . import database
             database.clear_working_stream(p_id, item.get("season"), item.get("episode"), failed_stream=current)
-        self._last_stream_error = f"Stream too slow ({reason})"
+        self._last_stream_error = _("Stream too slow ({reason})").format(reason=reason)
         self._show_toast(_("Stream is buffering too much, switching to another one…"))
         # Straight to the next stream: a refreshed link from the same slow
         # host would buffer just the same. Playback resumes at the position
@@ -446,7 +446,7 @@ class StreamFailoverMixin:
             episode = getattr(self, "_current_playing_item", {}).get("episode")
             media_type = getattr(self, "_current_playing_item", {}).get("type", "movie")
 
-            self.show_player_loading(_("Refreshing stream link..."), self.stream_queue_title or "Stream")
+            self.show_player_loading(_("Refreshing stream link..."), self.stream_queue_title or _("Stream"))
 
             def _heal_worker():
                 from . import api
@@ -606,7 +606,7 @@ class StreamFailoverMixin:
 
         self.stream_queue_index += 1
         if self.stream_queue_index < len(self.stream_queue):
-            msg = f"Stream failed. Trying next stream ({self.stream_queue_index + 1}/{len(self.stream_queue)})..."
+            msg = _("Stream failed. Trying next stream ({n}/{total})...").format(n=self.stream_queue_index + 1, total=len(self.stream_queue))
             logger.info(msg)
             self._show_toast(msg)
             self._play_current_stream_from_queue(request_id)
@@ -623,7 +623,7 @@ class StreamFailoverMixin:
         if is_fetching:
             logger.info("[FAILOVER] Candidate streams exhausted but stream discovery is still in progress; waiting for incoming streams...")
             self._waiting_for_more_streams = True
-            self.show_player_loading(_("Finding more streams..."), self.stream_queue_title or "Stream")
+            self.show_player_loading(_("Finding more streams..."), self.stream_queue_title or _("Stream"))
             self._start_stream_waiting_watchdog(request_id)
             return
 
@@ -635,7 +635,7 @@ class StreamFailoverMixin:
             if page.search_more_for_player():
                 logger.info("[FAILOVER] Candidate streams exhausted; asking the next provider sets")
                 self._waiting_for_more_streams = True
-                self.show_player_loading(_("Finding more streams..."), self.stream_queue_title or "Stream")
+                self.show_player_loading(_("Finding more streams..."), self.stream_queue_title or _("Stream"))
                 self._start_stream_waiting_watchdog(request_id)
                 return
             self._handle_all_streams_exhausted()
@@ -653,7 +653,7 @@ class StreamFailoverMixin:
             media_type = getattr(self, "stream_queue_media_type", None) or getattr(self, "_current_playing_item", {}).get("type", "movie")
             season = self.stream_queue_season if getattr(self, "stream_queue_season", None) is not None else getattr(self, "_current_playing_item", {}).get("season")
             episode = self.stream_queue_episode if getattr(self, "stream_queue_episode", None) is not None else getattr(self, "_current_playing_item", {}).get("episode")
-            title = self.stream_queue_title or getattr(self, "_current_playing_item", {}).get("title") or "Stream"
+            title = self.stream_queue_title or getattr(self, "_current_playing_item", {}).get("title") or _("Stream")
             logger.info(f"[FAILOVER] Candidate streams exhausted for {item_id}; starting background discovery for fresh working streams...")
             self._waiting_for_more_streams = True
             self.show_player_loading(_("Finding working streams..."), title)

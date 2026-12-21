@@ -17,6 +17,7 @@
 
 """Constants, stream-ranking helpers, the horizontal carousel wrapper and GL entry points shared by the main window modules."""
 
+from gettext import gettext as _
 import gi
 import ctypes
 from .utils import (
@@ -148,7 +149,7 @@ def _wrap_horizontal_carousel(scrolled_window):
     left_btn.set_halign(Gtk.Align.START)
     left_btn.set_valign(Gtk.Align.CENTER)
     left_btn.set_margin_start(6)
-    left_btn.set_tooltip_text("Scroll Left")
+    left_btn.set_tooltip_text(_("Scroll Left"))
     left_btn.set_visible(False)
 
     right_btn = Gtk.Button(icon_name="go-next-symbolic")
@@ -159,7 +160,7 @@ def _wrap_horizontal_carousel(scrolled_window):
     # Clears the page's vertical overlay scrollbar, which floats over the
     # rows' right edge (about 14 px wide while hovered).
     right_btn.set_margin_end(18)
-    right_btn.set_tooltip_text("Scroll Right")
+    right_btn.set_tooltip_text(_("Scroll Right"))
     right_btn.set_visible(False)
 
     overlay.add_overlay(left_btn)

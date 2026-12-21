@@ -71,7 +71,7 @@ class TestCatalogLanguages(unittest.TestCase):
         Adw.init()
         changed = []
         for setting, shown, count in (("tmdb_primary_language", "All Languages", 187),
-                                      ("tmdb_secondary_language", "Hindi", 186)):
+                                      ("tmdb_secondary_language", "Hindi", 187)):
             dd = window_addons._builtin_language_dropdown(setting, lambda: changed.append(1))
             self.assertEqual(dd.get_selected_item().get_string(), shown)
             self.assertEqual(dd.get_model().get_n_items(), count)

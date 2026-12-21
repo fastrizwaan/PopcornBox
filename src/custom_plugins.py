@@ -5,6 +5,7 @@ from the local user directory without bundling proprietary or legal-risk scraper
 in the core application.
 """
 
+from gettext import ngettext
 import os
 import re
 import sys
@@ -958,7 +959,8 @@ def import_plugin_file(src_path: str) -> tuple[bool, str]:
         if not_plugins:
             return True, f"Copied '{src.name}', but it has no Scraper class or failed to load"
         return True, f"Imported '{src.name}'"
-    msg = f"Imported {len(files)} plugin{'s' if len(files) != 1 else ''} from '{src.name}'"
+    msg = ngettext("Imported {n} plugin from '{name}'", "Imported {n} plugins from '{name}'", len(files)).format(
+            n=len(files), name=src.name)
     if not_plugins:
         logger.warning(f"Not loaded as plugins from {src.name}: {', '.join(not_plugins)}")
         msg += f" ({len(not_plugins)} did not load)"

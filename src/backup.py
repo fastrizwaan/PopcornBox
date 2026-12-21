@@ -9,6 +9,7 @@
 #   - Downloads queue and history
 #   - User playback preferences, stream info, and application settings
 
+from gettext import gettext as _, ngettext
 import datetime
 import json
 import logging
@@ -203,22 +204,22 @@ def create_backup(output_path):
             "is_zip": is_zip,
         }
 
-        parts = [f"{summary['addons_count']} addons"]
+        parts = [ngettext("{n} addon", "{n} addons", summary['addons_count']).format(n=summary['addons_count'])]
         if summary['favorites_count']:
-            parts.append(f"{summary['favorites_count']} favorites")
+            parts.append(ngettext("{n} favorite", "{n} favorites", summary['favorites_count']).format(n=summary['favorites_count']))
         if summary['continue_watching_count']:
-            parts.append(f"{summary['continue_watching_count']} continue watching")
+            parts.append(_("{n} continue watching").format(n=summary['continue_watching_count']))
         if summary['history_count']:
-            parts.append(f"{summary['history_count']} history")
+            parts.append(_("{n} history").format(n=summary['history_count']))
         if summary['watched_count']:
-            parts.append(f"{summary['watched_count']} watched")
+            parts.append(_("{n} watched").format(n=summary['watched_count']))
         if summary['nuvio_repos_count']:
-            parts.append(f"{summary['nuvio_repos_count']} Nuvio repos")
+            parts.append(ngettext("{n} Nuvio repo", "{n} Nuvio repos", summary['nuvio_repos_count']).format(n=summary['nuvio_repos_count']))
         elif summary['nuvio_scrapers_count']:
-            parts.append(f"{summary['nuvio_scrapers_count']} Nuvio scrapers")
+            parts.append(ngettext("{n} Nuvio scraper", "{n} Nuvio scrapers", summary['nuvio_scrapers_count']).format(n=summary['nuvio_scrapers_count']))
         if summary['custom_plugins_count']:
-            parts.append(f"{summary['custom_plugins_count']} custom plugins")
-        msg = f"Backup created: {', '.join(parts)}"
+            parts.append(ngettext("{n} custom plugin", "{n} custom plugins", summary['custom_plugins_count']).format(n=summary['custom_plugins_count']))
+        msg = _("Backup created: {contents}").format(contents=", ".join(parts))
         return True, msg, summary
     except Exception as e:
         logger.error(f"Failed to create backup: {e}", exc_info=True)
@@ -450,22 +451,22 @@ def restore_backup(input_path):
             "downloads_count": restored_downloads,
         }
 
-        parts = [f"{restored_addons} addons"]
+        parts = [ngettext("{n} addon", "{n} addons", restored_addons).format(n=restored_addons)]
         if restored_favorites:
-            parts.append(f"{restored_favorites} favorites")
+            parts.append(ngettext("{n} favorite", "{n} favorites", restored_favorites).format(n=restored_favorites))
         if restored_cw:
-            parts.append(f"{restored_cw} continue watching")
+            parts.append(_("{n} continue watching").format(n=restored_cw))
         if restored_history:
-            parts.append(f"{restored_history} history")
+            parts.append(_("{n} history").format(n=restored_history))
         if restored_watched:
-            parts.append(f"{restored_watched} watched")
+            parts.append(_("{n} watched").format(n=restored_watched))
         if restored_nuvio_repos:
-            parts.append(f"{restored_nuvio_repos} Nuvio repos")
+            parts.append(ngettext("{n} Nuvio repo", "{n} Nuvio repos", restored_nuvio_repos).format(n=restored_nuvio_repos))
         elif restored_nuvio_scrapers:
-            parts.append(f"{restored_nuvio_scrapers} Nuvio scrapers")
+            parts.append(ngettext("{n} Nuvio scraper", "{n} Nuvio scrapers", restored_nuvio_scrapers).format(n=restored_nuvio_scrapers))
         if restored_custom_plugins:
-            parts.append(f"{restored_custom_plugins} custom plugins")
-        msg = f"Restored {', '.join(parts)}"
+            parts.append(ngettext("{n} custom plugin", "{n} custom plugins", restored_custom_plugins).format(n=restored_custom_plugins))
+        msg = _("Restored {contents}").format(contents=", ".join(parts))
         logger.info(f"Restore complete: {msg}")
         return True, msg, summary
     except Exception as e:

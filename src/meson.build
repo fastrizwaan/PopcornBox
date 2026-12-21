@@ -128,6 +128,7 @@ popcornbox_sources = [
   'preferences_page.py',
   'settings_sync.py',
   'app_prefs.py',
+  'i18n.py',
   'app_settings.py',
   'appearance.py',
   'hero_header.py',

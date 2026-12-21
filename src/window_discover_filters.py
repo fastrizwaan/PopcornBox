@@ -27,6 +27,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import GLib, Gtk
+from . import i18n
 from . import window_unique
 # Re-exported: other modules and tests use window_discover_filters.<name>.
 from .window_discover_search import restore_flowbox_grid_layout  # noqa: F401
@@ -63,7 +64,7 @@ class DiscoverFiltersMixin:
         """Initialize the Discover secondary filter toolbar underneath the headerbar."""
         self._syncing_discover_toolbar = True
         try:
-            expr = Gtk.PropertyExpression.new(Gtk.StringObject, None, "string")
+            expr = i18n.display_expression()
             for dd in [
                 getattr(self, "type_dropdown", None),
                 getattr(self, "catalog_dropdown", None),
@@ -578,7 +579,7 @@ class DiscoverFiltersMixin:
             if country:
                 disp_title += f" · {country}"
             if hasattr(self, "discover_grid_title") and self.discover_grid_title:
-                self.discover_grid_title.set_text(disp_title)
+                self.discover_grid_title.set_text(i18n.display(disp_title))
             if hasattr(self, "discover_back_box") and self.discover_back_box:
                 self.discover_back_box.set_visible(False)
             self.library_stack.set_visible_child_name("content")

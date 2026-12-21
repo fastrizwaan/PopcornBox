@@ -11,6 +11,7 @@ gi.require_version("Adw", "1")
 gi.require_version("Pango", "1.0")
 from gi.repository import Gtk, Adw, GLib, Pango
 
+from . import i18n
 from . import api
 
 logger = logging.getLogger(__name__)
@@ -152,7 +153,7 @@ class SubtitleSearchDialog(Adw.Dialog):
         lbl_lang = Gtk.Label(label=_("Language:"), css_classes=["dim-label"])
         filter_box.append(lbl_lang)
 
-        lang_labels = [label for _, label in SUPPORTED_LANGUAGES]
+        lang_labels = [i18n.known_name(label) for _code, label in SUPPORTED_LANGUAGES]
         self.lang_dropdown = Gtk.DropDown.new_from_strings(lang_labels)
         self.lang_dropdown.set_selected(0)
         self.lang_dropdown.connect("notify::selected", lambda *_: self._apply_filter())

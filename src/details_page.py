@@ -20,6 +20,7 @@
 import re
 import gi
 from gettext import gettext as _
+from . import i18n
 from .utils import open_uri
 import threading
 from .movie_widget import (
@@ -81,7 +82,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         if item_m_id and str(item_m_id).isdigit():
             item_m_id = f"tmdb:{item_m_id}"
         item_imdb_id = episode_item.get("imdb_id") or (item_m_id if str(item_m_id).startswith("tt") else None)
-        item_title = episode_item.get("title") or episode_item.get("name") or f"Movie {episode_num}"
+        item_title = episode_item.get("title") or episode_item.get("name") or _("Movie {n}").format(n=episode_num)
         item_thumb = episode_item.get("thumbnail") or episode_item.get("poster") or episode_item.get("medium_cover_image") or ""
         item_bg = episode_item.get("background") or episode_item.get("backdrop") or item_thumb
 
@@ -493,9 +494,9 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         if database.is_kids_safe_mode():
             det = getattr(self, "movie_details", {}) or {}
             sub_badge = badge or det.get("certification") or self.movie_stub.get("certification") or ""
-            cert_txt = f" (Rated {sub_badge})" if sub_badge else ""
+            cert_txt = _(" (Rated {rating})").format(rating=sub_badge) if sub_badge else ""
             if hasattr(self, "desc_label") and self.desc_label:
-                self.desc_label.set_text(_(f"This content{cert_txt} is filtered because 'Kids Safe Mode (Under 16)' is enabled in Preferences."))
+                self.desc_label.set_text(_("This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is enabled in Preferences.").format(rating=cert_txt))
             notice = _("Mature Content Filtered (Kids Safe Mode)")
         elif database.is_18_only_mode():
             if hasattr(self, "desc_label") and self.desc_label:
@@ -627,14 +628,14 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
             meta_parts.append(str(details.get("runtime")))
         lang = details.get("language")
         if lang and str(lang).strip().lower() != "english":
-            meta_parts.append(str(lang).strip())
+            meta_parts.append(i18n.known_name(str(lang).strip()))
         self.meta_label.set_text("  ·  ".join(meta_parts))
 
         genres = details.get("genre") or details.get("genres") or []
         if isinstance(genres, str):
             genres = [g for g in re.split(r"\s*,\s*", genres) if g]
         genres = [str(g).strip() for g in genres if g and str(g).strip()]
-        self.genre_label.set_text(" • ".join(genres[:4]))
+        self.genre_label.set_text(" • ".join(i18n.genre_names(genres[:4])))
         self.genre_label.set_visible(bool(genres))
 
         # IMDb and TMDB badges. With TMDB metadata, imdbRating holds TMDB's
@@ -678,13 +679,13 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
 
         if hasattr(self, "catalog_source_label"):
             if addon_name and cat_name:
-                self.catalog_source_label.set_text(f"📦 Catalog: {addon_name} · {cat_name}")
+                self.catalog_source_label.set_text(_("📦 Catalog: {addon} · {catalog}").format(addon=addon_name, catalog=cat_name))
                 self.catalog_source_label.set_visible(True)
             elif addon_name:
-                self.catalog_source_label.set_text(f"📦 Addon: {addon_name}")
+                self.catalog_source_label.set_text(_("📦 Addon: {addon}").format(addon=addon_name))
                 self.catalog_source_label.set_visible(True)
             elif cat_name:
-                self.catalog_source_label.set_text(f"📦 Catalog: {cat_name}")
+                self.catalog_source_label.set_text(_("📦 Catalog: {catalog}").format(catalog=cat_name))
                 self.catalog_source_label.set_visible(True)
             else:
                 self.catalog_source_label.set_visible(False)
@@ -695,14 +696,15 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
 
         new_desc = str(details.get("description") or details.get("overview") or "").strip()
         current_desc = self.desc_label.get_text().strip() if hasattr(self, "desc_label") and self.desc_label else ""
-        if not current_desc or current_desc in ("Loading...", "No synopsis available.", "Synopsis temporarily unavailable.", "HD"):
-            self.desc_label.set_text(new_desc)
+        if not current_desc or current_desc in (
+                _("Loading..."), _("No synopsis available."), _("Synopsis temporarily unavailable."), "HD"):
+            self.desc_label.set_text(i18n.known_name(new_desc))
         elif new_desc and (not current_desc or (len(current_desc) < 30 and len(new_desc) > len(current_desc))):
-            self.desc_label.set_text(new_desc)
+            self.desc_label.set_text(i18n.known_name(new_desc))
         
         cast_str = ", ".join(details.get("cast", []))
         if cast_str and not self.cast_section_box.get_visible():
-            self.cast_label.set_text(f"Cast: {cast_str}")
+            self.cast_label.set_text(_("Cast: {cast}").format(cast=cast_str))
             # Not in the layout: it appeared, then vanished when the cast row
             # loaded, shifting everything below it.
             self.cast_label.set_visible(False)
@@ -716,18 +718,18 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
             
         if database.is_favorite(details):
             self.detail_fav_btn.set_icon_name("starred-symbolic")
-            self.detail_fav_btn.set_tooltip_text("Remove from Favorites")
+            self.detail_fav_btn.set_tooltip_text(_("Remove from Favorites"))
         else:
             self.detail_fav_btn.set_icon_name("non-starred-symbolic")
-            self.detail_fav_btn.set_tooltip_text("Add to Favorites")
+            self.detail_fav_btn.set_tooltip_text(_("Add to Favorites"))
         self._fav_btn_hid = self.detail_fav_btn.connect("clicked", lambda x: self.toggle_favorite(details))
 
         if database.is_watched(details):
             self.detail_seen_btn.set_icon_name("eye-open-negative-filled-symbolic")
-            self.detail_seen_btn.set_tooltip_text("Marked as Seen")
+            self.detail_seen_btn.set_tooltip_text(_("Marked as Seen"))
         else:
             self.detail_seen_btn.set_icon_name("eye-closed-symbolic")
-            self.detail_seen_btn.set_tooltip_text("Mark as Seen")
+            self.detail_seen_btn.set_tooltip_text(_("Mark as Seen"))
         self._seen_btn_hid = self.detail_seen_btn.connect("clicked", lambda x: self.toggle_watched(details))
 
         self.update_continue_btn(details)
@@ -747,11 +749,11 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
             has_multiple_eps = self.media_type in ["series", "anime", "channel"] or self.is_channel or (bool(details.get("videos")) and len(details.get("videos", [])) > 1)
             self.play_next_check.set_visible(has_multiple_eps)
             if self.is_channel:
-                self.play_next_check.set_label("Play Next Video")
+                self.play_next_check.set_label(_("Play Next Video"))
             elif self.media_type not in ["series", "anime"] and has_multiple_eps:
-                self.play_next_check.set_label("Play Next Movie")
+                self.play_next_check.set_label(_("Play Next Movie"))
             else:
-                self.play_next_check.set_label("Play Next Ep")
+                self.play_next_check.set_label(_("Play Next Ep"))
         
         if details.get("videos") and len(details.get("videos", [])) > 0:
             videos = details.get("videos")
@@ -777,11 +779,11 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
 
             if hasattr(self, 'ep_search_entry'):
                 if self.is_channel:
-                    self.ep_search_entry.set_placeholder_text("Search videos...")
+                    self.ep_search_entry.set_placeholder_text(_("Search videos..."))
                 elif self.media_type in ["series", "anime"]:
                     self.ep_search_entry.set_placeholder_text(_("search videos"))
                 else:
-                    self.ep_search_entry.set_placeholder_text("Search movies in collection...")
+                    self.ep_search_entry.set_placeholder_text(_("Search movies in collection..."))
 
             if hasattr(self, 'row2_box'):
                 self.row2_box.set_visible(True)
@@ -806,7 +808,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                 only = self.seasons[0] if self.seasons else 1
                 self.season_single_label.set_text((_("Specials") if only == 0 else _("Season {n}").format(n=only)).upper())
                 self.season_single_label.set_visible(is_episodic and not show_seasons)
-            self.season_dropdown.set_model(Gtk.StringList.new([("Specials" if s == 0 else f"Season {s}") for s in self.seasons]))
+            self.season_dropdown.set_model(Gtk.StringList.new([_("Specials") if s == 0 else _("Season {n}").format(n=s) for s in self.seasons]))
             self.season_dropdown.set_visible(show_seasons)
             
             self._ignore_dropdown_changes = False
@@ -880,7 +882,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                     else:
                         self.selected_torrent = None
                     if hasattr(self, 'stream_ep_title_label'):
-                        ep_title = self.selected_video.get("title") or self.selected_video.get("name") or (f"Video {self.selected_episode}" if self.is_channel else f"Episode {self.selected_episode}")
+                        ep_title = self.selected_video.get("title") or self.selected_video.get("name") or (_("Video {n}").format(n=self.selected_episode) if self.is_channel else _("Episode {n}").format(n=self.selected_episode))
                         if self.is_channel:
                             self.stream_ep_title_label.set_text(f"▶ {ep_title}")
                         elif self.media_type in ["series", "anime", "tv"]:
@@ -934,9 +936,9 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                     self.current_episodes = unique_eps
                 
                 if self.is_channel:
-                    ep_strings = [e.get('title') or e.get('name') or f"Video {idx+1}" for idx, e in enumerate(unique_eps)]
+                    ep_strings = [e.get('title') or e.get('name') or _("Video {n}").format(n=idx+1) for idx, e in enumerate(unique_eps)]
                 elif self.media_type in ["series", "anime", "tv"]:
-                    ep_strings = [f"Ep {e.get('episode') if e.get('episode') is not None else idx+1}: {e.get('title') or e.get('name', '')}" for idx, e in enumerate(unique_eps)]
+                    ep_strings = [_("Ep {n}: {title}").format(n=e.get('episode') if e.get('episode') is not None else idx+1, title=i18n.episode_title(e.get('title') or e.get('name', ''))) for idx, e in enumerate(unique_eps)]
                 else:
                     ep_strings = [f"{e.get('episode', idx+1)}. {e.get('title') or e.get('name', '')}" for idx, e in enumerate(unique_eps)]
                 
@@ -1023,7 +1025,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                 self.row2_box.set_visible(False)
             while child := self.episodes_list_box.get_first_child():
                 self.episodes_list_box.remove(child)
-            loading_lbl = Gtk.Label(label="Loading episodes...")
+            loading_lbl = Gtk.Label(label=_("Loading episodes..."))
             loading_lbl.add_css_class("dim-label")
             loading_lbl.set_margin_top(24)
             self.episodes_list_box.append(loading_lbl)

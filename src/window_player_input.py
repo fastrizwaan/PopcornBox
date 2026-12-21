@@ -1027,7 +1027,7 @@ class PlayerInputMixin:
             self.inhibit_cookie = self.app.inhibit(
                 self,
                 Gtk.ApplicationInhibitFlags.IDLE,
-                "Playing Media",
+                _("Playing Media"),
             )
         elif not should_inhibit and self.inhibit_cookie != 0:
             self.app.uninhibit(self.inhibit_cookie)

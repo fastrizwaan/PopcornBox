@@ -4,6 +4,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from gettext import gettext as _
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -27,7 +28,7 @@ class CompanyDetailDialog(Adw.Dialog):
         super().__init__(**kwargs)
         self.window = window
         self.entity_id = entity_id
-        self.entity_name = entity_name or ("Network Details" if entity_type == "network" else "Company Details")
+        self.entity_name = entity_name or (_("Network Details") if entity_type == "network" else _("Company Details"))
         self.logo_url = logo_url
         self.entity_type = entity_type
         self._desc_expanded = False
@@ -77,7 +78,7 @@ class CompanyDetailDialog(Adw.Dialog):
         self.spinner.start()
         self.loading_box.append(self.spinner)
 
-        self.loading_label = Gtk.Label(label=f"Loading catalog for {self.entity_name}...")
+        self.loading_label = Gtk.Label(label=_("Loading catalog for {name}...").format(name=self.entity_name))
         self.loading_label.add_css_class("dim-label")
         self.loading_box.append(self.loading_label)
 
@@ -130,7 +131,7 @@ class CompanyDetailDialog(Adw.Dialog):
         self.desc_label.set_visible(False)
         self.info_vbox.append(self.desc_label)
 
-        self.desc_toggle_btn = Gtk.Button(label="Read more")
+        self.desc_toggle_btn = Gtk.Button(label=_("Read more"))
         self.desc_toggle_btn.set_halign(Gtk.Align.START)
         self.desc_toggle_btn.add_css_class("flat")
         self.desc_toggle_btn.set_visible(False)
@@ -149,7 +150,7 @@ class CompanyDetailDialog(Adw.Dialog):
         self.controls_box.set_visible(False)
         self.content_vbox.append(self.controls_box)
 
-        self.catalog_header = Gtk.Label(label="Catalog")
+        self.catalog_header = Gtk.Label(label=_("Catalog"))
         self.catalog_header.set_halign(Gtk.Align.START)
         self.catalog_header.add_css_class("title-3")
         self.catalog_header.set_hexpand(True)
@@ -161,16 +162,16 @@ class CompanyDetailDialog(Adw.Dialog):
         self.filter_box.set_halign(Gtk.Align.END)
         self.filter_box.set_visible(False)
 
-        self.filter_all_btn = Gtk.ToggleButton(label="All")
+        self.filter_all_btn = Gtk.ToggleButton(label=_("All"))
         self.filter_all_btn.set_active(True)
         self.filter_all_btn.connect("toggled", lambda b: self._on_filter_changed(b, "all"))
         self.filter_box.append(self.filter_all_btn)
 
-        self.filter_movies_btn = Gtk.ToggleButton(label="Movies")
+        self.filter_movies_btn = Gtk.ToggleButton(label=_("Movies"))
         self.filter_movies_btn.connect("toggled", lambda b: self._on_filter_changed(b, "movies"))
         self.filter_box.append(self.filter_movies_btn)
 
-        self.filter_series_btn = Gtk.ToggleButton(label="Series")
+        self.filter_series_btn = Gtk.ToggleButton(label=_("Series"))
         self.filter_series_btn.connect("toggled", lambda b: self._on_filter_changed(b, "series"))
         self.filter_box.append(self.filter_series_btn)
 
@@ -204,11 +205,11 @@ class CompanyDetailDialog(Adw.Dialog):
         if self._desc_expanded:
             self.desc_label.set_lines(0)
             self.desc_label.set_ellipsize(Pango.EllipsizeMode.NONE)
-            btn.set_label("Read less")
+            btn.set_label(_("Read less"))
         else:
             self.desc_label.set_lines(4)
             self.desc_label.set_ellipsize(Pango.EllipsizeMode.END)
-            btn.set_label("Read more")
+            btn.set_label(_("Read more"))
 
     def _fetch_details_thread(self):
         try:
@@ -226,7 +227,7 @@ class CompanyDetailDialog(Adw.Dialog):
         self.loading_box.set_visible(False)
 
         if not data:
-            self.loading_label.set_text(f"Could not load catalog for {self.entity_name}.")
+            self.loading_label.set_text(_("Could not load catalog for {name}.").format(name=self.entity_name))
             self.loading_box.set_visible(True)
             return False
 
@@ -252,7 +253,7 @@ class CompanyDetailDialog(Adw.Dialog):
         # Meta tags
         meta_items = []
         is_network = data.get("type") == "network"
-        meta_items.append("TV Network" if is_network else "Production Company")
+        meta_items.append(_("TV Network") if is_network else _("Production Company"))
 
         country = data.get("origin_country")
         if country:
@@ -282,9 +283,9 @@ class CompanyDetailDialog(Adw.Dialog):
         all_titles = data.get("all_titles", [])
 
         if movies and series:
-            self.filter_all_btn.set_label(f"All ({len(all_titles)})")
-            self.filter_movies_btn.set_label(f"Movies ({len(movies)})")
-            self.filter_series_btn.set_label(f"Series ({len(series)})")
+            self.filter_all_btn.set_label(_("All ({n})").format(n=len(all_titles)))
+            self.filter_movies_btn.set_label(_("Movies ({n})").format(n=len(movies)))
+            self.filter_series_btn.set_label(_("Series ({n})").format(n=len(series)))
             self.filter_box.set_visible(True)
         else:
             self.filter_box.set_visible(False)
@@ -322,7 +323,7 @@ class CompanyDetailDialog(Adw.Dialog):
 
     def _render_items(self, items):
         count = len(items)
-        filter_label = "Movies" if self._current_filter == "movies" else ("Series" if self._current_filter == "series" else "Catalog")
+        filter_label = _("Movies") if self._current_filter == "movies" else (_("Series") if self._current_filter == "series" else _("Catalog"))
         self.catalog_header.set_text(f"{filter_label} ({count})")
 
         while child := self.flowbox.get_first_child():

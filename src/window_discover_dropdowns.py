@@ -17,6 +17,7 @@
 
 """Filling the Discover toolbar's dropdowns (type, catalog, section, genre, year, language, country, network) from what the selected catalog supports."""
 
+from . import i18n
 from .utils import logger
 import gi
 gi.require_version("Adw", "1")
@@ -133,7 +134,7 @@ class DiscoverDropdownsMixin:
         def _on_bind(_f, list_item):
             label = list_item.get_child()
             item = list_item.get_item()
-            txt = item.get_string() if item and hasattr(item, "get_string") else str(item or "")
+            txt = i18n.display(item.get_string() if item and hasattr(item, "get_string") else str(item or ""))
             label.set_text(txt)
             label.set_tooltip_text(txt)
         factory.connect("setup", _on_setup)
@@ -150,7 +151,7 @@ class DiscoverDropdownsMixin:
         def _on_bind(_f, list_item):
             label = list_item.get_child()
             item = list_item.get_item()
-            txt = item.get_string() if item and hasattr(item, "get_string") else str(item or "")
+            txt = i18n.display(item.get_string() if item and hasattr(item, "get_string") else str(item or ""))
             label.set_text(txt)
         factory.connect("setup", _on_setup)
         factory.connect("bind", _on_bind)

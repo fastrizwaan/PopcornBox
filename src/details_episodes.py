@@ -18,6 +18,7 @@
 """The details page's episode list: seasons, episode rows and the picked episode's details."""
 
 from gettext import gettext as _
+from . import i18n
 from .utils import playback_trace_step
 import time
 from . import api
@@ -97,7 +98,7 @@ class DetailsEpisodesMixin:
             self.episodes_list_box.remove(child)
 
         if not hasattr(self, 'current_episodes') or not self.current_episodes:
-            empty_lbl = Gtk.Label(label="No items available")
+            empty_lbl = Gtk.Label(label=_("No items available"))
             empty_lbl.add_css_class("dim-label")
             empty_lbl.set_margin_top(16)
             self.episodes_list_box.append(empty_lbl)
@@ -113,7 +114,7 @@ class DetailsEpisodesMixin:
         filtered_eps = []
         for ep in self.current_episodes:
             ep_num = ep.get("episode", 1)
-            ep_title = ep.get("title") or ep.get("name") or (f"Video {ep_num}" if self.is_channel else (f"Episode {ep_num}" if self.media_type in ["series", "anime"] else f"Movie {ep_num}"))
+            ep_title = i18n.episode_title(ep.get("title") or ep.get("name")) or (_("Video {n}").format(n=ep_num) if self.is_channel else (_("Episode {n}").format(n=ep_num) if self.media_type in ["series", "anime"] else _("Movie {n}").format(n=ep_num)))
             overview = ep.get("overview") or ""
             if query:
                 match_q = (query in ep_title.lower() or query in str(ep_num) or query in overview.lower())
@@ -121,7 +122,7 @@ class DetailsEpisodesMixin:
             filtered_eps.append(ep)
 
         if not filtered_eps:
-            no_match_text = "No matching videos found" if self.is_channel else ("No matching episodes found" if self.media_type in ["series", "anime"] else "No matching movies found")
+            no_match_text = _("No matching videos found") if self.is_channel else (_("No matching episodes found") if self.media_type in ["series", "anime"] else _("No matching movies found"))
             empty_lbl = Gtk.Label(label=no_match_text)
             empty_lbl.add_css_class("dim-label")
             empty_lbl.set_margin_top(16)
@@ -134,7 +135,7 @@ class DetailsEpisodesMixin:
 
         def build_ep_card(ep):
             ep_num = ep.get("episode", 1)
-            ep_title = ep.get("title") or ep.get("name") or (f"Video {ep_num}" if self.is_channel else (f"Episode {ep_num}" if self.media_type in ["series", "anime"] else f"Movie {ep_num}"))
+            ep_title = i18n.episode_title(ep.get("title") or ep.get("name")) or (_("Video {n}").format(n=ep_num) if self.is_channel else (_("Episode {n}").format(n=ep_num) if self.media_type in ["series", "anime"] else _("Movie {n}").format(n=ep_num)))
             overview = ep.get("overview") or ""
             released = ep.get("released") or ""
 
@@ -252,7 +253,7 @@ class DetailsEpisodesMixin:
                         self.remembered_working_stream = None
                         self.selected_torrent = None
                     if hasattr(self, 'stream_ep_title_label'):
-                        this_ep_title = episode_item.get("title") or episode_item.get("name") or (f"Video {episode_num}" if self.is_channel else f"Episode {episode_num}")
+                        this_ep_title = episode_item.get("title") or episode_item.get("name") or (_("Video {n}").format(n=episode_num) if self.is_channel else _("Episode {n}").format(n=episode_num))
                         if self.is_channel:
                             self.stream_ep_title_label.set_text(f"▶ {this_ep_title}")
                         elif self.media_type in ["series", "anime", "tv"]:
@@ -270,9 +271,9 @@ class DetailsEpisodesMixin:
                     self.update_continue_btn()
                     if self.is_channel and not getattr(self, "_channel_card_opens_streams", False):
                         self.render_episodes_list()
-                        media_title = episode_item.get("title") or episode_item.get("name") or "Video"
+                        media_title = episode_item.get("title") or episode_item.get("name") or _("Video")
                         if self.window:
-                            self.window.show_player_loading("Loading video...", media_title)
+                            self.window.show_player_loading(_("Loading video..."), media_title)
                         self._auto_play_on_streams_loaded = True
                         self.fetch_torrents_async(force=True)
                     else:
@@ -314,7 +315,7 @@ class DetailsEpisodesMixin:
     def _show_episode_details(self, ep):
         """Replace the series overview on the left with the picked episode."""
         from datetime import datetime
-        title = ep.get("title") or ep.get("name") or _("Episode {n}").format(n=ep.get("episode", ""))
+        title = i18n.episode_title(ep.get("title") or ep.get("name")) or _("Episode {n}").format(n=ep.get("episode", ""))
         self.ep_info_title.set_text(title)
         self.ep_info_title.set_tooltip_text(title)
         parts = []
@@ -326,7 +327,7 @@ class DetailsEpisodesMixin:
                 parts.append(released)
         runtime = ep.get("runtime") or (getattr(self, "movie_details", None) or {}).get("runtime")
         if runtime:
-            parts.append(f"{runtime} min" if str(runtime).isdigit() else str(runtime))
+            parts.append(_("{n} min").format(n=runtime) if str(runtime).isdigit() else str(runtime))
         self.ep_info_meta.set_text("      ".join(parts))
         self.ep_info_meta.set_visible(bool(parts))
         overview = (ep.get("overview") or ep.get("description") or "").strip()

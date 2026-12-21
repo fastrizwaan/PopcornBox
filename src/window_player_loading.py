@@ -19,6 +19,7 @@
 
 import gi
 from gettext import gettext as _
+from . import i18n
 from .utils import (
     logger,
     playback_trace,
@@ -42,7 +43,9 @@ from .window_common import (
 class PlayerLoadingMixin:
     """Player loading overlay, stream/trailer loading watchdogs and the wrong-file check."""
 
-    def show_player_loading(self, text="Fetching metadata...", title=None):
+    def show_player_loading(self, text=None, title=None):
+        if text is None:
+            text = _("Fetching metadata...")
         playback_trace("show_player_loading", str(text or ""))
         # Set transition state synchronously. The idle-active observer can run
         # before the queued UI callback and otherwise briefly reveal the player
@@ -182,11 +185,11 @@ class PlayerLoadingMixin:
         if not isinstance(stats, dict):
             return str(stats)
             
-        status_msg = stats.get("status") or "Connecting..."
+        status_msg = stats.get("status") or _("Connecting...")
         
         # If it's a simple text dict without torrent metric fields
         if "progress" not in stats and "downloaded" not in stats and "activePeers" not in stats:
-            return status_msg
+            return i18n.stream_status(status_msg)
             
         prog = float(stats.get("progress", 0) or 0)
         dl = float(stats.get("downloaded", 0) or 0)
@@ -212,9 +215,9 @@ class PlayerLoadingMixin:
             metric_str += f" - ↓ {dl_txt} | ↑ {ul_txt}"
         elif "checking" in str(stats.get("status", "")).lower():
             # Verifying data already on disk, not downloading it.
-            metric_str += " - Checking downloaded data..."
+            metric_str += _(" - Checking downloaded data...")
         else:
-            metric_str += " - Connecting..."
+            metric_str += _(" - Connecting...")
             
         if tot > 0:
             tot_gb = tot / (1024 * 1024 * 1024)
@@ -222,12 +225,12 @@ class PlayerLoadingMixin:
             metric_str += f" ({dl_mb:.1f} MB / {tot_gb:.2f} GB)"
         elif dl > 0:
             dl_mb = dl / (1024 * 1024)
-            metric_str += f" ({dl_mb:.1f} MB downloaded)"
+            metric_str += _(" ({size:.1f} MB downloaded)").format(size=dl_mb)
             
-        metric_str += f" | Peers: {peers} / Seeds: {seeds}"
+        metric_str += _(" | Peers: {peers} / Seeds: {seeds}").format(peers=peers, seeds=seeds)
             
         if status_msg and status_msg.lower() not in ["downloading", "buffering..."]:
-            return f"{status_msg}\n{metric_str}"
+            return f"{i18n.stream_status(status_msg)}\n{metric_str}"
         return metric_str
 
     def update_player_loading(self, text):
@@ -299,7 +302,7 @@ class PlayerLoadingMixin:
         logger.warning(
             f"[FAILOVER] Stream loading timed out after {timeout} seconds for stream {self.stream_queue_index + 1}/{len(self.stream_queue)}. Advancing to next stream..."
         )
-        self._last_stream_error = f"Stream timed out after {timeout}s"
+        self._last_stream_error = _("Stream timed out after {n}s").format(n=timeout)
         self._try_next_stream_in_queue()
         return GLib.SOURCE_REMOVE
 

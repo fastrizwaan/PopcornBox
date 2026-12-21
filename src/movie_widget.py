@@ -15,6 +15,7 @@ import threading
 from gettext import gettext as _
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
+from . import i18n
 from .utils import debug_log
 from . import database
 
@@ -1306,7 +1307,7 @@ class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
                 t_lines.append(" ".join(sub_m))
             genres = self.movie_data.get("genres")
             if genres and isinstance(genres, list):
-                t_lines.append(" • ".join(str(g) for g in genres[:3]))
+                t_lines.append(" • ".join(i18n.genre_names(genres[:3])))
             desc = self.movie_data.get("description") or self.movie_data.get("overview")
             if desc and desc not in ("No synopsis available.", "Synopsis temporarily unavailable.", "HD"):
                 clean_desc = desc.strip().replace("\r", " ").replace("\n", " ")
@@ -1314,11 +1315,11 @@ class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
                     clean_desc = clean_desc[:177] + "..."
                 t_lines.append(f"\n{clean_desc}")
             if addon_name and cat_name:
-                t_lines.append(f"\nCatalog: {addon_name} · {cat_name}")
+                t_lines.append("\n" + _("Catalog: {catalog}").format(catalog=f"{addon_name} · {i18n.display(cat_name)}"))
             elif addon_name:
-                t_lines.append(f"\nAddon: {addon_name}")
+                t_lines.append("\n" + _("Addon: {addon}").format(addon=addon_name))
             elif cat_name:
-                t_lines.append(f"\nCatalog: {cat_name}")
+                t_lines.append("\n" + _("Catalog: {catalog}").format(catalog=i18n.display(cat_name)))
             self._set_card_tooltip("\n".join(t_lines))
         except Exception:
             pass
@@ -1427,7 +1428,7 @@ class ContinueWatchingWidget(ContinueWatchingCardMixin, Gtk.Box):
         self._load_artwork(card_w, poster_h)
             
         # Title
-        title_text = item_data.get("title") or item_data.get("name") or "Unknown"
+        title_text = item_data.get("title") or item_data.get("name") or _("Unknown")
         self.title_label = Gtk.Label(label=title_text)
         self.title_label.set_lines(1)
         self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
@@ -1450,7 +1451,7 @@ class ContinueWatchingWidget(ContinueWatchingCardMixin, Gtk.Box):
             if dur > pos and pos > 0:
                 rem_mins = int((dur - pos) / 60)
                 if rem_mins > 0:
-                    sub_text = f"{rem_mins}m left"
+                    sub_text = _("{n}m left").format(n=rem_mins)
             if not sub_text:
                 sub_text = str(item_data.get("year", "")) or ""
                 

@@ -18,6 +18,7 @@
 """The library views' sort and genre dropdowns: filling them, keeping their selection, and re-sorting or re-filtering the open catalog."""
 
 from gettext import gettext as _
+from . import i18n
 from .utils import logger, debug_log
 import gi
 gi.require_version("Adw", "1")
@@ -330,7 +331,7 @@ class LibraryFiltersMixin:
             if getattr(self, "current_genre", None):
                 disp_title += f" · {self.current_genre}"
             if hasattr(self, "discover_grid_title") and hasattr(self.discover_grid_title, "set_text"):
-                self.discover_grid_title.set_text(disp_title)
+                self.discover_grid_title.set_text(i18n.display(disp_title))
             return
 
         # If current_catalog is already a dedicated addon catalog supporting the active genre, don't overwrite its catalog_id with 'top'
@@ -339,7 +340,7 @@ class LibraryFiltersMixin:
             if self.current_genre and self.current_genre not in disp_title:
                 disp_title += f" — {self.current_genre}"
             if hasattr(self, "discover_grid_title") and hasattr(self.discover_grid_title, "set_text"):
-                self.discover_grid_title.set_text(disp_title)
+                self.discover_grid_title.set_text(i18n.display(disp_title))
             return
 
         is_anime = (m_type == "anime") or ("kitsu" in str(self.current_catalog.get("manifest_url", "")).lower())
@@ -356,7 +357,7 @@ class LibraryFiltersMixin:
                     base_title = f"Anime — {cur_year}" if (cur_year and len(str(cur_year)) == 4 and str(cur_year).isdigit()) else "Anime — All Years"
                     self.current_catalog["display_name"] = base_title
                     if hasattr(self, "discover_grid_title") and hasattr(self.discover_grid_title, "set_text"):
-                        self.discover_grid_title.set_text(base_title)
+                        self.discover_grid_title.set_text(i18n.display(base_title))
                     return
             avail_cats = api.get_available_catalogs("anime")
             if avail_cats:
@@ -422,7 +423,7 @@ class LibraryFiltersMixin:
                     base_title = f"{type_lbl} — {lang_val}"
                     self.current_catalog["display_name"] = base_title
                     if hasattr(self, "discover_grid_title") and hasattr(self.discover_grid_title, "set_text"):
-                        self.discover_grid_title.set_text(base_title)
+                        self.discover_grid_title.set_text(i18n.display(base_title))
                     return
                 cat_id = "top"
                 base_title = f"{type_lbl} — {lang_val}"
@@ -454,7 +455,7 @@ class LibraryFiltersMixin:
         if getattr(self, "current_genre", None) and cur_sort not in ("Genre", "Language", "Year"):
             disp_title += f" · {self.current_genre}"
         if hasattr(self, "discover_grid_title") and hasattr(self.discover_grid_title, "set_text"):
-            self.discover_grid_title.set_text(disp_title)
+            self.discover_grid_title.set_text(i18n.display(disp_title))
 
     def _on_library_genre_changed(self, dropdown, pspec):
         if getattr(self, "_syncing_genre_dropdown", False):
@@ -578,7 +579,7 @@ class LibraryFiltersMixin:
                     disp_t += f" — {self.current_genre}"
                 elif isinstance(cur_y, str) and cur_y.isdigit() and len(cur_y) == 4 and cur_y not in disp_t:
                     disp_t += f" — {cur_y}"
-                self.discover_grid_title.set_text(disp_t)
+                self.discover_grid_title.set_text(i18n.display(disp_t))
             self._refresh_content()
         else:
             self._apply_sort_to_current_catalog()

@@ -90,6 +90,9 @@
           <li>Plugin tabs are now Stremio Addons, Nuvio Plugins, CloudStream and Custom</li>
           <li>CloudStream matches titles without an IMDb ID by default; streams matched by ID still rank first</li>
           <li>Stream search asks four providers per set, and a set of catalog providers in the first round, by default</li>
+          <li>The whole interface can be translated, including filters, genres, catalog titles, languages and countries; dropdown search works in your language</li>
+          <li>The primary catalog follows your system language. When it is not English, PopcornBox Secondary is turned on with titles in all languages</li>
+          <li>PopcornBox Secondary can list all languages, like the primary catalog</li>
           <li>TMDB logo in the About dialog</li>
           <li>Updated the application version to 4.1</li>
         </ul>

@@ -695,7 +695,7 @@ class DetailsStreamFetchMixin:
             self._set_provider_spinner_active(True)
             search_parts = [part for part in (provider_scope, source_scope.title() if source_scope else None) if part]
             self._stream_loading_status = (
-                f"Searching {' '.join(search_parts)} streams..."
+                _("Searching {what} streams...").format(what=' '.join(search_parts))
                 if search_parts else _("Searching streams...")
             )
             if hasattr(self, 'progress_label') and self.progress_label:
@@ -935,7 +935,7 @@ class DetailsStreamFetchMixin:
                 if self.window:
                     self.window._return_from_empty_player()
                 if hasattr(self, 'progress_label') and self.progress_label:
-                    self.progress_label.set_text("No streams available.")
+                    self.progress_label.set_text(_("No streams available."))
             elif ready_for_auto_play and getattr(self, '_auto_play_next', False):
                 self._auto_play_next = False
                 GLib.idle_add(self.on_watch_clicked, None)
@@ -944,7 +944,7 @@ class DetailsStreamFetchMixin:
                 if self.window:
                     self.window._return_from_empty_player()
                 if hasattr(self, 'progress_label') and self.progress_label:
-                    self.progress_label.set_text("No streams available.")
+                    self.progress_label.set_text(_("No streams available."))
             return False
 
         def on_stream_batch(torrents, is_cached=False, is_complete=False):

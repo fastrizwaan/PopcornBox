@@ -19,7 +19,7 @@
 
 import threading
 import time
-from gettext import gettext as _
+from gettext import gettext as _, ngettext
 
 import gi
 
@@ -227,8 +227,8 @@ class CloudStreamMixin:
         enabled = cloudstream.is_enabled()
         installed = cloudstream.get_installed()
         rows = cloudstream.provider_rows()
-        self.cs_badge_providers.set_label(f"{len(rows)} providers")
-        self.cs_badge_plugins.set_label(f"{len(installed)} plugins")
+        self.cs_badge_providers.set_label(ngettext("{n} provider", "{n} providers", len(rows)).format(n=len(rows)))
+        self.cs_badge_plugins.set_label(ngettext("{n} plugin", "{n} plugins", len(installed)).format(n=len(installed)))
         self.cs_badge_status.set_label(_("CloudStream enabled") if enabled else _("CloudStream disabled"))
         self.cs_badge_status.remove_css_class("plugin-enabled" if not enabled else "plugin-disabled")
         self.cs_badge_status.add_css_class("plugin-enabled" if enabled else "plugin-disabled")

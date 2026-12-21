@@ -31,7 +31,7 @@ TMDB_BUILTIN_MANIFEST_URL = "builtin://popcornbox-catalog"
 # The secondary-language addon (off by default, Hindi until the user picks
 # another language): the main catalog's sections in that language.
 # Its ids keep the "hindi" they started with, so saved settings stay valid.
-TMDB_HINDI_ADDON_ID = "popcornbox.hindi"
+TMDB_HINDI_ADDON_ID = tmdb_languages.SECONDARY_ADDON_ID
 
 
 TMDB_HINDI_MANIFEST_URL = "builtin://popcornbox-hindi"
@@ -76,11 +76,15 @@ def is_secondary_catalog(catalog_id):
 def catalog_language_code(catalog_id, language=None, country=None, network=None, home_language=None):
     """The original-language code a built-in catalog is fetched in, "" for any.
 
-    The secondary catalog is always in its own language. The others are in
-    every language, except on Home: its rows carry the primary language as
-    ``home_language``, unless filtered by language, country or network."""
+    The secondary catalog is always in its own language, if it has one. The
+    others are in every language, except on Home: its rows carry the primary
+    language as ``home_language``, unless filtered by language, country or
+    network."""
     if is_secondary_catalog(catalog_id):
-        return tmdb_languages.secondary_language()
+        # In all languages it takes filters like the others, never the primary.
+        home_language = tmdb_languages.secondary_language()
+        if home_language:
+            return home_language
     if language:
         return database.get_language_code(language) or ""
     if country or network:
@@ -241,7 +245,8 @@ def fetch_default_tmdb_catalog_page(
     lang_code = catalog_language_code(catalog_id, language, country, network, home_language)
     # Trending in the catalog's own language, with no filter that replaces it.
     recent_only = bool(sort_mode == "trending" and lang_code and not sort_by
-                       and (not language or is_secondary_catalog(catalog_id)))
+                       and (not language or (is_secondary_catalog(catalog_id)
+                                             and tmdb_languages.secondary_language())))
 
     from datetime import date, timedelta
     today = date.today().isoformat()

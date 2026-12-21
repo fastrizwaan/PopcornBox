@@ -181,7 +181,7 @@ class DetailsStreamListMixin:
             if sel_prov_name == "All Providers":
                 # The "No Streams" pill in the chip row says it.
                 return
-            empty_message = f"No streams from {sel_prov_name}"
+            empty_message = _("No streams from {provider}").format(provider=sel_prov_name)
             no_s_lbl = Gtk.Label(label=empty_message)
             no_s_lbl.add_css_class("dim-label")
             no_s_lbl.set_margin_top(16)
@@ -190,7 +190,7 @@ class DetailsStreamListMixin:
 
         catalog_only = self._showing_catalog_only_streams() and not getattr(self, "_fetching_streams", False)
         if not filtered_streams:
-            no_s_lbl = Gtk.Label(label="No streams match active provider/source filters")
+            no_s_lbl = Gtk.Label(label=_("No streams match active provider/source filters"))
             no_s_lbl.add_css_class("dim-label")
             no_s_lbl.set_margin_top(16)
             self.streams_list_box.append(no_s_lbl)
@@ -273,7 +273,7 @@ class DetailsStreamListMixin:
             ping_status = t.get("ping_status")
             status_prefix = "✅ " if ping_status is True else ("⛔ " if ping_status is False else "")
 
-            title_lbl = Gtk.Label(label=f"{status_prefix}{raw_title.splitlines()[0] if raw_title else 'Stream'}")
+            title_lbl = Gtk.Label(label=f"{status_prefix}{raw_title.splitlines()[0] if raw_title else _("Stream")}")
             title_lbl.add_css_class("ep-card-title")
             title_lbl.set_halign(Gtk.Align.START)
             title_lbl.set_wrap(True)
@@ -282,11 +282,11 @@ class DetailsStreamListMixin:
 
             meta_parts = []
             if t.get("is_external"):
-                meta_parts.append("🌐 Web Stream")
+                meta_parts.append(_("🌐 Web Stream"))
             elif is_direct_stream(t):
-                meta_parts.append("⚡ Direct Stream")
+                meta_parts.append(_("⚡ Direct Stream"))
             else:
-                meta_parts.append("🧲 Torrent")
+                meta_parts.append(_("🧲 Torrent"))
 
             if t.get("bitrate") and t.get("size"):
                 meta_parts.append(f"📶 {t.get('bitrate')}")
@@ -307,7 +307,7 @@ class DetailsStreamListMixin:
             play_btn.set_icon_name("media-playback-start-symbolic")
             play_btn.add_css_class("suggested-action")
             play_btn.add_css_class("circular")
-            play_btn.set_tooltip_text("Play Stream")
+            play_btn.set_tooltip_text(_("Play Stream"))
 
             def make_play_cb(st):
                 def on_play_clicked(b):
@@ -324,7 +324,7 @@ class DetailsStreamListMixin:
             dl_btn.set_icon_name("folder-download-symbolic")
             dl_btn.add_css_class("flat")
             dl_btn.add_css_class("circular")
-            dl_btn_tooltip = "Download Direct Stream" if is_direct_stream(t) else "Download Torrent"
+            dl_btn_tooltip = _("Download Direct Stream") if is_direct_stream(t) else _("Download Torrent")
             dl_btn.set_tooltip_text(dl_btn_tooltip)
 
             def make_dl_cb(st):
@@ -616,11 +616,11 @@ class DetailsStreamListMixin:
             self.quality_button_box.set_visible(False)
             if hasattr(self, 'row3_box'): self.row3_box.set_visible(True)
             if sel_s is not None and sel_e is not None and getattr(self, '_fetching_streams', False):
-                empty_msg = f"Searching streams for S{sel_s}E{sel_e}..."
+                empty_msg = _("Searching streams for S{season}E{episode}...").format(season=sel_s, episode=sel_e)
             elif sel_s is not None and sel_e is not None:
                 empty_msg = _("No streams available for selected episode")
             else:
-                empty_msg = "No streams available for selected source filter"
+                empty_msg = _("No streams available for selected source filter")
             self.file_dropdown.set_model(Gtk.StringList.new([empty_msg]))
             self.file_dropdown.set_selected(0)
             self.render_streams_list()
@@ -681,7 +681,7 @@ class DetailsStreamListMixin:
 
         def update_file_dropdown_ui(t_list):
             if not t_list:
-                self.file_dropdown.set_model(Gtk.StringList.new(["No working streams"]))
+                self.file_dropdown.set_model(Gtk.StringList.new([_("No working streams")]))
                 self.selected_torrent = None
                 self.render_streams_list()
                 return
@@ -690,7 +690,7 @@ class DetailsStreamListMixin:
                 addons_str = ", ".join(t.get("addon_names", []))
                 addons_suffix = f" [{addons_str}]" if addons_str else ""
                 
-                raw_title = t.get('stream_title', '').strip() or t.get('size', 'Unknown Size')
+                raw_title = t.get('stream_title', '').strip() or t.get('size', _("Unknown Size"))
                 
                 ping_status = t.get('ping_status')
                 status_prefix = ""

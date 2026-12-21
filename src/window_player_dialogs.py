@@ -220,11 +220,11 @@ class PlayerDialogsMixin:
             self.visible_dialog.spinner.set_visible(True)
 
     def _on_search_addons(self, *args):
-        dialog = Adw.Window(title="Search Addons", default_width=600, default_height=500)
+        dialog = Adw.Window(title=_("Search Addons"), default_width=600, default_height=500)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         dialog.set_content(box)
 
-        search_entry = Gtk.SearchEntry(placeholder_text="Search movies/tv...")
+        search_entry = Gtk.SearchEntry(placeholder_text=_("Search movies/tv..."))
         search_entry.set_hexpand(True)
         search_entry.set_margin_top(10)
         search_entry.set_margin_start(10)
@@ -248,7 +248,7 @@ class PlayerDialogsMixin:
             list_box.remove_all()
             for item in items:
                 row = Gtk.ListBoxRow()
-                lbl = Gtk.Label(label=f"{item.get('title', 'Unknown')} ({item.get('year', '')})")
+                lbl = Gtk.Label(label=f"{item.get('title', _("Unknown"))} ({item.get('year', '')})")
                 lbl.set_halign(Gtk.Align.START)
                 lbl.set_margin_top(10)
                 lbl.set_margin_bottom(10)

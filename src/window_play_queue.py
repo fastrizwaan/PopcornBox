@@ -20,6 +20,7 @@
 import os
 import re
 from gettext import gettext as _
+from . import i18n
 from .utils import logger, playback_trace, playback_trace_step
 import threading
 import gi
@@ -453,7 +454,7 @@ class PlayQueueMixin:
             from . import api
             magnet = api.add_trackers_to_magnet(magnet, sources=sources)
 
-        title_text = self.stream_queue_title or "Stream"
+        title_text = self.stream_queue_title or _("Stream")
         stream_name = torrent.get("filename") or torrent.get("name") or torrent.get("stream_title") or "" if isinstance(torrent, dict) else ""
         if stream_name:
             display_title = f"{title_text} ({stream_name})"
@@ -461,7 +462,7 @@ class PlayQueueMixin:
             display_title = title_text
 
         self.show_player_loading(
-            f"Connecting to stream ({self.stream_queue_index + 1}/{len(self.stream_queue)})...",
+            _("Connecting to stream ({n}/{total})...").format(n=self.stream_queue_index + 1, total=len(self.stream_queue)),
             self._player_display_title(title_text)
         )
         self._start_stream_loading_watchdog(request_id)
@@ -527,7 +528,7 @@ class PlayQueueMixin:
                 if stats.get("closed") or (stats.get("ready") is False and status_text.startswith("Error")):
                     if not failover_handled[0]:
                         failover_handled[0] = True
-                        self._show_toast(status_text or _("Stream engine failed. Trying next stream..."))
+                        self._show_toast(i18n.stream_status(status_text) or _("Stream engine failed. Trying next stream..."))
                         self._try_next_stream_in_queue()
                     return
 

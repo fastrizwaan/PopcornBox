@@ -151,7 +151,7 @@ class DetailsCreditsMixin:
             if hasattr(self, 'cast_label'):
                 self.cast_label.set_visible(False)
 
-            self.cast_title_label.set_text("Series Cast" if is_tv else "Cast")
+            self.cast_title_label.set_text(_("Series Cast") if is_tv else _("Cast"))
             for member in cast[:35]:
                 char = member.get("character") or member.get("role") or ""
                 card_btn = self._build_person_card(member, role_text=char)
@@ -169,11 +169,11 @@ class DetailsCreditsMixin:
             if crew:
                 has_creator = any(m.get("job") == "Creator" for m in crew)
                 if is_tv and has_creator:
-                    self.crew_title_label.set_text("Creators & Crew")
+                    self.crew_title_label.set_text(_("Creators & Crew"))
                 elif not is_tv:
-                    self.crew_title_label.set_text("Director & Crew")
+                    self.crew_title_label.set_text(_("Director & Crew"))
                 else:
-                    self.crew_title_label.set_text("Crew")
+                    self.crew_title_label.set_text(_("Crew"))
 
                 for member in crew[:25]:
                     job = member.get("job") or member.get("role") or "Crew"
@@ -186,7 +186,7 @@ class DetailsCreditsMixin:
 
         # Render Companies / Networks
         companies = networks if (networks and self.media_type in ["series", "anime", "tv"]) else (prod_companies or networks)
-        title = "Networks" if (networks and self.media_type in ["series", "anime", "tv"]) else "Production"
+        title = _("Networks") if (networks and self.media_type in ["series", "anime", "tv"]) else _("Production")
         self.prod_title_label.set_text(title)
 
         while child := self.prod_hbox.get_first_child():

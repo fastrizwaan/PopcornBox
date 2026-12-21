@@ -1958,7 +1958,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                                     </child>
                                                     <child>
                                                       <object class="GtkLabel" id="plugin_badge_status">
-                                                        <property name="label">Plugins enabled</property>
+                                                        <property name="label" translatable="yes">Plugins enabled</property>
                                                         <style>
                                                           <class name="plugin-pill-badge"/>
                                                           <class name="plugin-enabled"/>
@@ -2193,7 +2193,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                                     </child>
                                                     <child>
                                                       <object class="GtkLabel" id="custom_plugin_badge_status">
-                                                        <property name="label">Custom plugins enabled</property>
+                                                        <property name="label" translatable="yes">Custom plugins enabled</property>
                                                         <style>
                                                           <class name="plugin-pill-badge"/>
                                                           <class name="plugin-enabled"/>

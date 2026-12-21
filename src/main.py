@@ -128,7 +128,7 @@ class PopcornBoxApplication(Adw.Application):
             ord("n"),
             GLib.OptionFlags.NONE,
             GLib.OptionArg.NONE,
-            "Open a new window",
+            _("Open a new window"),
             None,
         )
 
@@ -175,6 +175,11 @@ class PopcornBoxApplication(Adw.Application):
             settings_sync.ensure_app_sync()
         except Exception as e:
             logger.warning(f"Could not set up settings sync: {e}")
+        try:
+            from . import tmdb_languages
+            tmdb_languages.apply_locale_defaults()
+        except Exception as e:
+            logger.warning(f"Could not apply the locale's catalog defaults: {e}")
 
         self._create_action("new-window", lambda *a: self.activate(), ["<primary>n"])
         self._create_action("quit", lambda *a: self._quit_via_windows(), ["<primary>q"])
@@ -205,7 +210,7 @@ class PopcornBoxApplication(Adw.Application):
         win.present()
 
         def show(meta):
-            stub = {"id": meta["id"], "type": meta["type"], "title": "Loading...", "medium_cover_image": ""}
+            stub = {"id": meta["id"], "type": meta["type"], "title": _("Loading..."), "medium_cover_image": ""}
             if meta["id"].startswith("tt"):
                 stub["imdb_id"] = meta["id"]
             win._on_movie_clicked(stub)

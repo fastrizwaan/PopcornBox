@@ -12,13 +12,13 @@ grep '\.blp$' po/POTFILES.in > /tmp/POTFILES_POPCORNBOX.blp
 xgettext --files-from=/tmp/POTFILES_POPCORNBOX \
          --output="$OUTPUT" --package-name="$PACKAGE_NAME" \
          --from-code="$ENCODING" --add-comments \
-         --keyword=_ --keyword=C_:1c,2
+         --keyword=_ --keyword=N_ --keyword=C_:1c,2
 
 # join pot
 xgettext --files-from=/tmp/POTFILES_POPCORNBOX.blp \
          --output="$OUTPUT" --package-name="$PACKAGE_NAME" \
          --from-code="$ENCODING" --add-comments \
-         --keyword=_ --keyword=C_:1c,2 \
+         --keyword=_ --keyword=N_ --keyword=C_:1c,2 \
          $LANGUAGE_BLP \
          --join-existing
 

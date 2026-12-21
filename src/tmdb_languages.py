@@ -17,16 +17,20 @@
 
 """The languages TMDb can list titles in, and the two the built-in catalogs use: PopcornBox Catalog's (primary) and the second catalog's (secondary)."""
 
-from . import database
+from . import database, i18n
 
 SETTING_PRIMARY = "tmdb_primary_language"
 SETTING_SECONDARY = "tmdb_secondary_language"
 
-# Primary only: titles in every language.
+# Titles in every language.
 ALL_LANGUAGES = "all"
+ALL_LANGUAGES_NAME = "All Languages"
 
-DEFAULT_PRIMARY = ALL_LANGUAGES
 DEFAULT_SECONDARY = "hi"
+
+SECONDARY_ADDON_ID = "popcornbox.hindi"
+# Set once enable_secondary_for_primary() has had its one go.
+_SETTING_SECONDARY_OFFERED = "tmdb_secondary_offered"
 
 # TMDb's /configuration/languages without "No Language", by name.
 TMDB_LANGUAGES = {
@@ -220,15 +224,55 @@ TMDB_LANGUAGES = {
 
 
 def primary_language():
-    """The primary language's code, or "" for all languages."""
-    code = database.get_setting(SETTING_PRIMARY, DEFAULT_PRIMARY)
+    """The primary language's code, or "" for all languages.
+
+    Until the user picks one it follows the locale: German titles for a German
+    system, all languages for an English one."""
+    code = database.get_setting(SETTING_PRIMARY)
+    if code is None:
+        code = i18n.locale_language()
+        return "" if code == "en" else code
     return code if code in TMDB_LANGUAGES else ""
 
 
 def secondary_language():
+    """The secondary language's code, or "" for all languages."""
     code = database.get_setting(SETTING_SECONDARY, DEFAULT_SECONDARY)
+    if code == ALL_LANGUAGES:
+        return ""
     return code if code in TMDB_LANGUAGES else DEFAULT_SECONDARY
 
 
 def secondary_language_name():
-    return TMDB_LANGUAGES[secondary_language()]
+    return TMDB_LANGUAGES.get(secondary_language(), ALL_LANGUAGES_NAME)
+
+
+def enable_secondary_for_primary():
+    """Turn the secondary catalog on, in all languages, the first time the
+    primary language is not English: Home then keeps a row of everything else.
+
+    Only once, so a user who turns it off keeps it off. A language or an
+    enabled secondary catalog the user already has is left alone. Returns
+    whether the catalog was turned on."""
+    if primary_language() in ("", "en") or database.get_setting(_SETTING_SECONDARY_OFFERED, False):
+        return False
+    addon = next((a for a in database.get_addons() if a.get("id") == SECONDARY_ADDON_ID), None)
+    if addon is None:
+        return False
+    settings = {_SETTING_SECONDARY_OFFERED: True}
+    enable = not addon.get("enabled", True)
+    if enable and database.get_setting(SETTING_SECONDARY) is None:
+        settings[SETTING_SECONDARY] = ALL_LANGUAGES
+    database.set_settings_batch(settings)
+    if enable:
+        database.set_addon_enabled(SECONDARY_ADDON_ID, True, manifest_url=addon.get("manifest_url"))
+    return enable
+
+
+def apply_locale_defaults():
+    """At startup: a non-English locale's streaming region, and the secondary
+    catalog next to its language."""
+    region = i18n.locale_region()
+    if region and i18n.locale_language() not in ("", "en") and database.get_setting("tmdb_watch_region") is None:
+        database.set_setting("tmdb_watch_region", region)
+    enable_secondary_for_primary()

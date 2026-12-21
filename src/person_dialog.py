@@ -4,6 +4,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from gettext import gettext as _
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -32,7 +33,7 @@ class PersonDetailDialog(Adw.Dialog):
         self._closed = False
         self.connect("closed", self._on_closed)
 
-        self.set_title(person_name or "Person Details")
+        self.set_title(person_name or _("Person Details"))
         self.set_content_width(840)
         self.set_content_height(680)
 
@@ -73,7 +74,7 @@ class PersonDetailDialog(Adw.Dialog):
         self.spinner.start()
         self.loading_box.append(self.spinner)
 
-        self.loading_label = Gtk.Label(label=f"Loading filmography for {person_name}...")
+        self.loading_label = Gtk.Label(label=_("Loading filmography for {name}...").format(name=person_name))
         self.loading_label.add_css_class("dim-label")
         self.loading_box.append(self.loading_label)
 
@@ -125,7 +126,7 @@ class PersonDetailDialog(Adw.Dialog):
         self.bio_label.add_css_class("person-bio-label")
         self.info_vbox.append(self.bio_label)
 
-        self.bio_toggle_btn = Gtk.Button(label="Read more")
+        self.bio_toggle_btn = Gtk.Button(label=_("Read more"))
         self.bio_toggle_btn.set_halign(Gtk.Align.START)
         self.bio_toggle_btn.add_css_class("flat")
         self.bio_toggle_btn.add_css_class("person-bio-toggle")
@@ -141,7 +142,7 @@ class PersonDetailDialog(Adw.Dialog):
         self.content_vbox.append(self.sep)
 
         # Filmography Section Header
-        self.filmo_header = Gtk.Label(label="Filmography")
+        self.filmo_header = Gtk.Label(label=_("Filmography"))
         self.filmo_header.set_halign(Gtk.Align.START)
         self.filmo_header.add_css_class("title-3")
         self.filmo_header.set_visible(False)
@@ -175,11 +176,11 @@ class PersonDetailDialog(Adw.Dialog):
         if self._bio_expanded:
             self.bio_label.set_lines(0)
             self.bio_label.set_ellipsize(Pango.EllipsizeMode.NONE)
-            btn.set_label("Read less")
+            btn.set_label(_("Read less"))
         else:
             self.bio_label.set_lines(4)
             self.bio_label.set_ellipsize(Pango.EllipsizeMode.END)
-            btn.set_label("Read more")
+            btn.set_label(_("Read more"))
 
     def _fetch_details_thread(self):
         try:
@@ -197,7 +198,7 @@ class PersonDetailDialog(Adw.Dialog):
         self.loading_box.set_visible(False)
 
         if not data:
-            self.loading_label.set_text(f"Could not load details for {self.person_name}.")
+            self.loading_label.set_text(_("Could not load details for {name}.").format(name=self.person_name))
             self.loading_box.set_visible(True)
             return False
 
@@ -221,14 +222,14 @@ class PersonDetailDialog(Adw.Dialog):
         deathday = data.get("deathday")
 
         if birthday and birthplace:
-            meta_items.append(f"Born {birthday} in {birthplace}")
+            meta_items.append(_("Born {date} in {place}").format(date=birthday, place=birthplace))
         elif birthday:
-            meta_items.append(f"Born {birthday}")
+            meta_items.append(_("Born {date}").format(date=birthday))
         elif birthplace:
-            meta_items.append(f"Born in {birthplace}")
+            meta_items.append(_("Born in {place}").format(place=birthplace))
 
         if deathday:
-            meta_items.append(f"Died {deathday}")
+            meta_items.append(_("Died {date}").format(date=deathday))
 
         self.meta_label.set_text(" • ".join(meta_items))
 
@@ -240,7 +241,7 @@ class PersonDetailDialog(Adw.Dialog):
             if len(bio) > 280:
                 self.bio_toggle_btn.set_visible(True)
         else:
-            self.bio_label.set_text("No biography available.")
+            self.bio_label.set_text(_("No biography available."))
             self.bio_label.set_visible(True)
 
         self.hero_box.set_visible(True)
@@ -249,7 +250,7 @@ class PersonDetailDialog(Adw.Dialog):
         # Filmography
         filmography = data.get("filmography") or []
         count = len(filmography)
-        self.filmo_header.set_text(f"Filmography ({count})")
+        self.filmo_header.set_text(_("Filmography ({n})").format(n=count))
         self.filmo_header.set_visible(True)
 
         # Clear existing flowbox items

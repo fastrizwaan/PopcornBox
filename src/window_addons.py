@@ -18,11 +18,12 @@
 """The Addons page: installed addons, addon catalogs, health status, install/remove and supported media types."""
 
 import gi
+import locale
 import urllib.request
 import urllib.parse
 from gettext import gettext as _
 import time
-from . import database, tmdb_languages
+from . import database, i18n, tmdb_languages
 from .utils import (
     logger,
     debug_log,
@@ -45,13 +46,15 @@ _LANGUAGE_SETTINGS = {
 }
 
 
-def _builtin_language_dropdown(setting, on_changed):
+def _builtin_language_dropdown(setting, on_changed, on_secondary_enabled=None):
     """A searchable dropdown of TMDb's languages for one built-in catalog;
-    saves the choice, then calls on_changed()."""
-    names = [(code, name) for code, name in tmdb_languages.TMDB_LANGUAGES.items()]
+    saves the choice, then calls on_changed(). Choosing a primary language may
+    turn the secondary catalog on; on_secondary_enabled() is then called."""
+    names = sorted(((code, i18n.language_name(name)) for code, name in tmdb_languages.TMDB_LANGUAGES.items()),
+                   key=lambda entry: locale.strxfrm(entry[1]))
+    names.insert(0, (tmdb_languages.ALL_LANGUAGES, _("All Languages")))
     if setting == tmdb_languages.SETTING_PRIMARY:
-        names.insert(0, (tmdb_languages.ALL_LANGUAGES, _("All Languages")))
-        current = tmdb_languages.primary_language() or tmdb_languages.ALL_LANGUAGES
+        current = tmdb_languages.primary_language()
         tooltip = _("Primary language: the language of these rows on Home. Discover shows all languages.")
     else:
         current = tmdb_languages.secondary_language()
@@ -64,13 +67,17 @@ def _builtin_language_dropdown(setting, on_changed):
     dropdown.set_search_match_mode(Gtk.StringFilterMatchMode.SUBSTRING)
     dropdown.set_valign(Gtk.Align.CENTER)
     dropdown.set_tooltip_text(tooltip)
-    dropdown.set_selected(codes.index(current))
+    dropdown.set_selected(codes.index(current or tmdb_languages.ALL_LANGUAGES))
 
     def on_selected(dd, _pspec):
         index = dd.get_selected()
         if index < len(codes):
             database.set_setting(setting, codes[index])
+            secondary_enabled = (setting == tmdb_languages.SETTING_PRIMARY
+                                 and tmdb_languages.enable_secondary_for_primary())
             on_changed()
+            if secondary_enabled and on_secondary_enabled is not None:
+                on_secondary_enabled()
     dropdown.connect("notify::selected", on_selected)
     return dropdown
 
@@ -448,7 +455,7 @@ class AddonsMixin:
         )
 
         for idx, src in enumerate(self._addon_catalog_sources):
-            name = src.get("name", "Unknown")
+            name = i18n.known_name(src.get("name", "Unknown"))
             if src.get("installed") and not src.get("is_installed_view"):
                 disp = f"{name} 🟢"
             else:
@@ -638,7 +645,7 @@ class AddonsMixin:
             has_streams = api.addon_declares_resource(addon, "stream")
 
             name_str = GLib.markup_escape_text(addon.get("name", "Unknown") or "Unknown")
-            desc_str = GLib.markup_escape_text(addon.get("description", "") or "")
+            desc_str = GLib.markup_escape_text(i18n.display(addon.get("description", "") or ""))
 
             status_tags = []
             if has_cats and not addon.get("catalogs_enabled", True):
@@ -670,7 +677,7 @@ class AddonsMixin:
             else:
                 self._apply_addon_status(status_label, False, _("Offline"))
 
-            desc_str_orig = GLib.markup_escape_text(addon.get("description", "") or "")
+            desc_str_orig = GLib.markup_escape_text(i18n.display(addon.get("description", "") or ""))
             row_state = {
                 "addon": addon,
                 "manifest_url": manifest_url,
@@ -751,7 +758,10 @@ class AddonsMixin:
 
             language_setting = _LANGUAGE_SETTINGS.get(addon.get("id"))
             if language_setting:
-                box.append(_builtin_language_dropdown(language_setting, self._on_addons_changed))
+                box.append(_builtin_language_dropdown(
+                    language_setting, self._on_addons_changed,
+                    # The list shows the secondary catalog as off until rebuilt.
+                    on_secondary_enabled=lambda: GLib.idle_add(self._populate_installed_addons)))
 
             if has_cats:
                 cat_toggle = Gtk.ToggleButton(label=_("Catalog"), valign=Gtk.Align.CENTER)
@@ -964,7 +974,7 @@ class AddonsMixin:
             mid_box.set_valign(Gtk.Align.CENTER)
 
             title_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            title_label = Gtk.Label(label=item.get("name", "Unknown"), xalign=0)
+            title_label = Gtk.Label(label=item.get("name", _("Unknown")), xalign=0)
             title_label.add_css_class("title-3")
             title_label.set_ellipsize(Pango.EllipsizeMode.END)
             title_box.append(title_label)
@@ -1065,7 +1075,7 @@ class AddonsMixin:
             api.set_addon_online_status(transport_url, True)
             api.reset_addon_session_status(transport_url)
 
-        self._show_toast(_(f"Installed addon: {addon_name}"))
+        self._show_toast(_("Installed addon: {name}").format(name=addon_name))
         self._on_addons_changed()
         self._update_catalog_row_buttons(row, addon_data, action_box, is_installed=True)
 
@@ -1083,7 +1093,7 @@ class AddonsMixin:
                 api._ADDON_SESSION_FAILURES.pop(transport_url, None)
                 api._ADDON_SESSION_BLOCKED.discard(transport_url)
 
-        self._show_toast(_(f"Uninstalled addon: {addon_name}"))
+        self._show_toast(_("Uninstalled addon: {name}").format(name=addon_name))
         self._on_addons_changed()
         self._update_catalog_row_buttons(row, addon_data, action_box, is_installed=False)
 
@@ -1124,7 +1134,7 @@ class AddonsMixin:
                         self._select_installed_addon_view()
                         self._populate_addons(scroll_to_url=url)
                     self._on_addons_changed()
-                    self._show_toast(_(f"Installed addon: {addon_name}"))
+                    self._show_toast(_("Installed addon: {name}").format(name=addon_name))
                 GLib.idle_add(on_success)
             except Exception as e:
                 logger.error(f"Failed to add addon: {e}")
@@ -1145,7 +1155,7 @@ class AddonsMixin:
                             manifest = {
                                 "id": f"offline.{addon_id}",
                                 "name": addon_id,
-                                "description": "Offline addon (Forced addition)",
+                                "description": _("Offline addon (Forced addition)"),
                                 "manifest_url": url,
                                 "types": ["movie", "series", "anime", "tv", "other"],
                                 "catalogs": [],
@@ -1154,7 +1164,7 @@ class AddonsMixin:
                             database.add_addon(manifest)
                             self._populate_addons(scroll_to_url=url)
                             self._on_addons_changed()
-                            self._show_toast(_(f"Added addon: {addon_id}"))
+                            self._show_toast(_("Added addon: {name}").format(name=addon_id))
                     dialog.connect("response", on_response)
                     dialog.present()
                 GLib.idle_add(show_force_add_dialog)
@@ -1176,7 +1186,7 @@ class AddonsMixin:
             self._update_addon_catalog_dropdown()
             self._populate_addons()
             self._on_addons_changed()
-            self._show_toast(_(f"Removed addon: {addon_name}"))
+            self._show_toast(_("Removed addon: {name}").format(name=addon_name))
 
     def _addon_filter_func(self, row):
         search_text = ""

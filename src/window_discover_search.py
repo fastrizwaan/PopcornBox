@@ -26,6 +26,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import GLib, Gtk
+from . import i18n
 from .window_common import _extract_active_discover_query
 
 
@@ -198,11 +199,11 @@ class DiscoverResultsSearchMixin:
                     cur_genre = None
                 quick_q = DiscoverResultsSearchMixin._discover_quick_filter_text(self)
                 if quick_q:
-                    msg = _(f"No results matching filter '{quick_q}'.")
+                    msg = _("No results matching filter '{query}'.").format(query=quick_q)
                 elif active_q and cur_genre:
-                    msg = _(f"No {cur_genre} items matching '{active_q}'.")
+                    msg = _("No {genre} items matching '{query}'.").format(genre=i18n.display(cur_genre), query=active_q)
                 elif active_q:
-                    msg = _(f"No items matching '{active_q}'.")
+                    msg = _("No items matching '{query}'.").format(query=active_q)
                 elif getattr(self, "current_language", None):
                     msg = _("No items found for this language.")
                 elif getattr(self, "current_country", None):
@@ -324,7 +325,7 @@ class DiscoverResultsSearchMixin:
             empty_banner = getattr(root, "_discover_empty_banner", None)
             if not any_slot_visible and filtering:
                 if not empty_banner or empty_banner.get_parent() != root:
-                    msg = _(f"No items matching '{quick_q or active_q}'.")
+                    msg = _("No items matching '{query}'.").format(query=quick_q or active_q)
                     empty_banner = self._create_empty_filter_box(msg)
                     root._discover_empty_banner = empty_banner
                     root.append(empty_banner)
