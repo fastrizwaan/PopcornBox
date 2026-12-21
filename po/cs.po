@@ -2941,7 +2941,7 @@ msgstr "Úmrtí: {}"
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
 #: src/preferences.py:652 src/playlist.blp:52
 msgid "Save Playlist"
-msgstr "Uložit seznam přehrávání"
+msgstr "Uložit frontu"
 
 #: src/playlist.py:185 src/preferences.blp:41 src/preferences.blp:89
 msgid ""
@@ -3062,7 +3062,7 @@ msgstr "Automatické načítání souborů s titulky"
 
 #: src/preferences.py:651
 msgid "Auto add files from the same folder to playlist"
-msgstr "Automatické přidávání souborů ze stejné složky do seznamu"
+msgstr "Automatické přidávání souborů ze stejné složky do fronty"
 
 #: src/preferences.py:653 src/preferences.blp:24
 msgid "Restore Saved Session"
@@ -5464,7 +5464,7 @@ msgstr "Žádné výsledky"
 
 #: src/playlist.blp:128
 msgid "Add to Playlist"
-msgstr "Přidat do seznamu"
+msgstr "Přidat do fronty"
 
 #: src/preferences.blp:15 src/shortcuts-dialog.blp:8
 msgid "General"
@@ -5891,15 +5891,15 @@ msgstr "Synchronizovat nyní"
 
 #: src/shortcuts-dialog.blp:31
 msgid "Add Files to Playlist"
-msgstr "Přidat soubory do seznamu"
+msgstr "Přidat soubory do fronty"
 
 #: src/shortcuts-dialog.blp:36
 msgid "Add Folder to Playlist"
-msgstr "Přidat složku do seznamu"
+msgstr "Přidat složku do fronty"
 
 #: src/shortcuts-dialog.blp:41
 msgid "Add URL to Playlist"
-msgstr "Přidat adresu URL do seznamu"
+msgstr "Přidat adresu URL do fronty"
 
 #: src/shortcuts-dialog.blp:46
 msgid "Open Subtitles Menu"
@@ -6157,11 +6157,11 @@ msgstr "Kapitoly"
 
 #: src/window.blp:1718
 msgid "Shuffle Playlist"
-msgstr "Přehrávat seznam náhodně"
+msgstr "Zamíchat frontu"
 
 #: src/window.blp:1731
 msgid "Loop Playlist"
-msgstr "Opakovat seznam"
+msgstr "Opakovat frontu"
 
 #: src/window.blp:1792
 msgid "Toggle Elapsed/Remaining"

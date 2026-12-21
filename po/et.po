@@ -42,50 +42,50 @@ msgstr "Uus aken"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
-msgstr ""
+msgstr "Avasta ja esita filme, sarju ja muud"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
 "PopcornBox is a Linux media client that brings built-in TMDB catalogs, "
 "compatible addons, your personal library, and video playback together in one "
 "application."
-msgstr ""
+msgstr "PopcornBox on Linuxi meediarakendus, mis koondab sisseehitatud TMDB kataloogid, ühilduvad lisad, sinu isikliku kogu ja videote esitamise ühte rakendusse."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
 "Browse movies and series from the built-in TMDB catalogs, and more from "
 "installed Stremio-compatible addons"
-msgstr ""
+msgstr "Sirvi filme ja sarju sisseehitatud TMDB kataloogidest ning rohkemgi paigaldatud Stremioga ühilduvatest lisadest"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid ""
 "Search catalog titles and filter by type, catalog, genre, year, language, "
 "and country"
-msgstr ""
+msgstr "Otsi pealkirju ja filtreeri tüübi, kataloogi, žanri, aasta, keele ja riigi järgi"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
 "Keep favorites, watch history, watched items, and continue-watching progress "
 "in your library"
-msgstr ""
+msgstr "Hoia kogus lemmikuid, ajalugu, vaadatud pealkirju ja vaatamise edenemist"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
 msgid ""
 "Play addon streams, local videos, and torrent-backed streams with the "
 "integrated MPV player"
-msgstr ""
+msgstr "Esita lisade voogusid, kohalikke videoid ja torrenteid sisseehitatud MPV pleieriga"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
 msgid ""
 "Manage audio tracks, subtitles, chapters, playback speed, and video display "
 "options"
-msgstr ""
+msgstr "Halda heliradu, subtiitreid, peatükke, esituskiirust ja videovalikuid"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
-msgstr ""
+msgstr "See toode kasutab TMDB API-t, kuid TMDB ei ole seda heaks kiitnud ega sertifitseerinud. Voogedastuse saadavuse andmed pärinevad TMDB kaudu JustWatchilt."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:41
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
@@ -108,105 +108,103 @@ msgstr "Otsi"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
 msgid "Movie details"
-msgstr ""
+msgstr "Filmi andmed"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
 msgid "Series and episodes"
-msgstr ""
+msgstr "Sarjad ja osad"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
-#, fuzzy
-#| msgid "Video Playing"
 msgid "Video player"
-msgstr "Video vaatamine"
+msgstr "Videopleier"
 
 #: src/app_prefs.py:59 src/preferences.blp:272
 msgid "Quality Priority"
-msgstr ""
+msgstr "Kvaliteedi eelistus"
 
 #: src/app_prefs.py:59
 msgid "Order used to rank streams; the first entry is preferred"
-msgstr ""
+msgstr "Voogude järjestamise kord; eelistatakse esimest"
 
 #: src/app_prefs.py:61 src/preferences_defaults.py:472
 #: src/preferences_defaults.py:557
 msgid "Provider Priority"
-msgstr ""
+msgstr "Pakkujate eelistus"
 
 #: src/app_prefs.py:62
 msgid ""
 "Stream providers, best first; only the audio language ranks above them. By "
 "default ID-based providers come first, then catalog-provided titles, then "
 "title search"
-msgstr ""
+msgstr "Voogude pakkujad, parimad eespool; neist kõrgemal on vaid heli keel. Vaikimisi on ees ID-põhised pakkujad, siis kataloogide pealkirjad, siis pealkirjaotsing"
 
 #: src/app_prefs.py:65
 msgid "Disable Torrents"
-msgstr ""
+msgstr "Keela torrentid"
 
 #: src/app_prefs.py:66
 msgid ""
 "Never search for, list or play torrent and magnet streams; only direct links "
 "are used"
-msgstr ""
+msgstr "Ära kunagi otsi, näita ega esita torrent- ja magnet-vooge; kasutatakse ainult otselinke"
 
 #: src/app_prefs.py:68
 msgid "Search Addon Catalogs by Title"
-msgstr ""
+msgstr "Otsi lisade kataloogidest pealkirja järgi"
 
 #: src/app_prefs.py:69
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
 "those entries' streams. Finds titles an addon lists under its own IDs "
 "(SiteAb), at the cost of more requests to each addon"
-msgstr ""
+msgstr "Otsi pealkirja nime järgi ka iga lisa enda kataloogidest ja küsi nende kirjete vooge. Leiab pealkirju, mida lisa loetleb oma ID-dega (SiteAb), kuid saadab igale lisale rohkem päringuid"
 
 #: src/app_prefs.py:73
 msgid "Prefer Direct Links over Torrents"
-msgstr ""
+msgstr "Eelista otselinke torrentitele"
 
 #: src/app_prefs.py:74
 msgid "Rank direct HTTP streams above torrents of the same quality"
-msgstr ""
+msgstr "Järjesta HTTP otsevood sama kvaliteediga torrentitest ettepoole"
 
 #: src/app_prefs.py:76
 msgid "Healthy Torrent Seeders"
-msgstr ""
+msgstr "Terve torrenti jagajad"
 
 #: src/app_prefs.py:77
 msgid "Torrents with more seeders than this rank with direct links"
-msgstr ""
+msgstr "Sellest rohkemate jagajatega torrentid järjestatakse koos otselinkidega"
 
 #: src/app_prefs.py:80
 msgid "Preferred Maximum Size (GB)"
-msgstr ""
+msgstr "Suurim eelistatud maht (GB)"
 
 #: src/app_prefs.py:81
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
-msgstr ""
+msgstr "Võrdsete voogude korral võidavad väiksemad failid; 0 lülitab eelistuse välja"
 
 #: src/app_prefs.py:84
 msgid "Rank Streams by Addon Priority"
-msgstr ""
+msgstr "Järjesta vood lisade eelistuse järgi"
 
 #: src/app_prefs.py:85
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
-msgstr ""
+msgstr "Sama pealkirjavaste korral näita esmalt kõrgema eelistusega lisade vooge"
 
 #: src/app_prefs.py:87
 msgid "Stream Search Delay"
-msgstr ""
+msgstr "Vooguotsingu viivitus"
 
 #: src/app_prefs.py:88
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
-msgstr ""
+msgstr "Mitu sekundit ootab andmete leht pärast andmete, piltide ja näitlejate laadimist, enne kui otsib vooge. Esitamine või osa valimine otsib kohe"
 
 #: src/app_prefs.py:92
 msgid "Providers per Set"
-msgstr ""
+msgstr "Pakkujaid rühmas"
 
 #: src/app_prefs.py:93
 msgid ""
@@ -214,11 +212,11 @@ msgid ""
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
 "set at a time and the next only when no stream is in your first-choice "
 "quality and audio; 0 asks every provider at once"
-msgstr ""
+msgstr "Pakkujad jagatakse selle suurusega rühmadesse: esmalt ID-põhised (IMDb/TMDB), siis kataloogipakkujad, siis ülejäänud, torrentilisad viimasena. Leht küsib korraga ühelt rühmalt ja liigub järgmise juurde ainult siis, kui ükski voog ei vasta esimese valiku kvaliteedile ja helile; 0 küsib kõigilt korraga"
 
 #: src/app_prefs.py:99
 msgid "Preferred Providers to Find"
-msgstr ""
+msgstr "Leitavaid eelistatud pakkujaid"
 
 #: src/app_prefs.py:100
 msgid ""
@@ -226,684 +224,672 @@ msgid ""
 "in your first-choice resolution and any of your audio languages (several "
 "streams of one provider count once). With fewer providers it ends after the "
 "last set"
-msgstr ""
+msgstr "Otsing küsib rühmadelt, kuni nii mitmel pakkujal on otsevoog sinu eelistatud eraldusvõimes ja mõnes sinu helikeeles (ühe pakkuja mitu voogu loetakse üheks). Kui pakkujaid on vähem, lõpeb otsing viimase rühmaga"
 
 #: src/app_prefs.py:106
 msgid "ID Sets in First Round"
-msgstr ""
+msgstr "ID-rühmi esimeses ringis"
 
 #: src/app_prefs.py:107
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
-msgstr ""
+msgstr "Mitmelt ID-põhiselt rühmalt küsib esimene otsinguring; iga pealkiri alustab eri rühmast"
 
 #: src/app_prefs.py:111
 msgid "Catalog Sets in First Round"
-msgstr ""
+msgstr "Kataloogirühmi esimeses ringis"
 
 #: src/app_prefs.py:112
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
-msgstr ""
+msgstr "0 küsib kataloogipakkujatelt alles pärast kõiki ID-rühmi; 1 küsib ühelt kataloogirühmalt koos esimese ID-rühmaga (kaks rühma korraga)"
 
 #: src/app_prefs.py:116
 msgid "Mix Catalog Providers into ID Sets"
-msgstr ""
+msgstr "Sega kataloogipakkujad ID-rühmadesse"
 
 #: src/app_prefs.py:117
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
-msgstr ""
+msgstr "Pane igasse ID-rühma üks kataloogipakkuja eraldi rühmade asemel (siis valikut „Kataloogirühmi esimeses ringis“ ei kasutata)"
 
 #: src/app_prefs.py:120
 msgid "Direct Stream Start Timeout"
-msgstr ""
+msgstr "Otsevoo käivitumise ajalimiit"
 
 #: src/app_prefs.py:121
 msgid "Seconds to wait for a direct stream to start before trying the next one"
-msgstr ""
+msgstr "Mitu sekundit oodata otsevoo algust, enne kui proovitakse järgmist"
 
 #: src/app_prefs.py:124
 msgid "Torrent Start Timeout"
-msgstr ""
+msgstr "Torrenti käivitumise ajalimiit"
 
 #: src/app_prefs.py:125
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
-msgstr ""
+msgstr "Mitu sekundit oodata torrenti algust, enne kui proovitakse järgmist voogu"
 
 #: src/app_prefs.py:128
 msgid "Torrent Metadata Timeout"
-msgstr ""
+msgstr "Torrenti metaandmete ajalimiit"
 
 #: src/app_prefs.py:129
 msgid "Seconds to wait for peers to send torrent metadata"
-msgstr ""
+msgstr "Mitu sekundit oodata, kuni partnerid saadavad torrenti metaandmed"
 
 #: src/app_prefs.py:132
 msgid "Torrent Stall Timeout"
-msgstr ""
+msgstr "Takerdunud torrenti ajalimiit"
 
 #: src/app_prefs.py:133
 msgid "Seconds without download progress before a torrent is given up"
-msgstr ""
+msgstr "Mitu sekundit ilma edenemiseta, enne kui torrentist loobutakse"
 
 #: src/app_prefs.py:138
 msgid "Resume Threshold"
-msgstr ""
+msgstr "Jätkamise lävi"
 
 #: src/app_prefs.py:139
 msgid "Only offer to resume when more than this many seconds were watched"
-msgstr ""
+msgstr "Paku jätkamist ainult siis, kui on vaadatud sellest rohkem sekundeid"
 
 #: src/app_prefs.py:142
-#, fuzzy
-#| msgid "Contrast"
 msgid "Content Advisory"
-msgstr "Kontrastsus"
+msgstr "Sisuhoiatus"
 
 #: src/app_prefs.py:143
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
-msgstr ""
+msgstr "Näita pealkirja alguses hetkeks alastuse, vägivalla, roppuste, uimastite ja hirmutavate stseenide taset IMDb vanemate juhendist"
 
 #: src/app_prefs.py:147
-#, fuzzy
-#| msgid "Show/Hide Subtitles"
 msgid "Show Subtitles"
-msgstr "Näita/peida subtiitrid"
+msgstr "Näita subtiitreid"
 
 #: src/app_prefs.py:148
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
 "one from the player menu"
-msgstr ""
+msgstr "Lülita subtiitrid video alguses sisse: video enda rada (ka SDH) või alla laaditud. Väljalülitatult algavad videod ilma subtiitriteta; pleieri menüüst saab need alati valida"
 
 #: src/app_prefs.py:151
 msgid "Download Subtitles Automatically"
-msgstr ""
+msgstr "Laadi subtiitrid automaatselt alla"
 
 #: src/app_prefs.py:152
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
-msgstr ""
+msgstr "Hangi esituse alguses eelistatud keeltes subtiitrid subtiitrilisadest"
 
 #: src/app_prefs.py:154
-#, fuzzy
-#| msgid "Preferred Subtitle Languages"
 msgid "Prefer Embedded Subtitles"
-msgstr "Subtiitrite eelistatud keeled"
+msgstr "Eelista sisseehitatud subtiitreid"
 
 #: src/app_prefs.py:155
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
-msgstr ""
+msgstr "Kasuta allalaadimise asemel videos olevat sobivat subtiitrirada"
 
 #: src/app_prefs.py:157
 msgid "Subtitles Downloaded per Video"
-msgstr ""
+msgstr "Allalaaditud subtiitreid video kohta"
 
 #: src/app_prefs.py:158
 msgid "How many of the best matching subtitle files to fetch"
-msgstr ""
+msgstr "Mitu kõige sobivamat subtiitrifaili hankida"
 
 #: src/app_prefs.py:163
 msgid "On Exit"
-msgstr ""
+msgstr "Sulgemisel"
 
 #: src/app_prefs.py:164
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
-msgstr ""
+msgstr "Mida teha torrentite andmetega, kui PopcornBox sulgub. Alles jäetud torrentid jätkuvad või neid jagatakse järgmisel käivitusel taustal (vaata allpool „Käivitamine“)"
 
 #: src/app_prefs.py:167
 msgid "Delete All Torrent Data"
-msgstr ""
+msgstr "Kustuta kõik torrentite andmed"
 
 #: src/app_prefs.py:168
 msgid "Keep Completed Downloads"
-msgstr ""
+msgstr "Jäta lõpetatud allalaadimised alles"
 
 #: src/app_prefs.py:169
 msgid "Keep Everything"
-msgstr ""
+msgstr "Jäta kõik alles"
 
 #: src/app_prefs.py:172
 msgid "Delete Downloads After (Days)"
-msgstr ""
+msgstr "Kustuta allalaadimised (päeva pärast)"
 
 #: src/app_prefs.py:173
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
-msgstr ""
+msgstr "Sellest vanemad torrentid ja lõpetatud allalaadimised kustutatakse käivitamisel ja sulgemisel; 0 hoiab neid, kuni need kustutad"
 
 #: src/app_prefs.py:177
 msgid "Storage Limit"
-msgstr ""
+msgstr "Salvestusruumi piirang"
 
 #: src/app_prefs.py:178
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
-msgstr ""
+msgstr "Kui torrentid ja lõpetatud allalaadimised võtavad rohkem ruumi, kustutatakse vanimad. Uusim jääb alati alles, isegi kui see on suurem"
 
 #: src/app_prefs.py:181
 msgid "Fixed Size"
-msgstr ""
+msgstr "Kindel suurus"
 
 #: src/app_prefs.py:182
 msgid "Percent of Disk"
-msgstr ""
+msgstr "Protsent kettast"
 
 #: src/app_prefs.py:183
 msgid "No Limit"
-msgstr ""
+msgstr "Piiranguta"
 
 #: src/app_prefs.py:186
 msgid "Maximum Storage (% of Disk)"
-msgstr ""
+msgstr "Suurim salvestusruum (% kettast)"
 
 #: src/app_prefs.py:187
 msgid "Share of the drive that holds the downloads"
-msgstr ""
+msgstr "Osa kettast, kus allalaadimised asuvad"
 
 #: src/app_prefs.py:190
 msgid "Maximum Storage (GB)"
-msgstr ""
+msgstr "Suurim salvestusruum (GB)"
 
 #: src/app_prefs.py:193
 msgid "Keep Free Disk Space (GB)"
-msgstr ""
+msgstr "Hoia kettaruumi vaba (GB)"
 
 #: src/app_prefs.py:194
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
 "off"
-msgstr ""
+msgstr "Kui kettal on vaba ruumi vähem, kustutatakse vanimad torrentid ja lõpetatud allalaadimised ka siis, kui piirang pole ületatud; 0 lülitab selle välja"
 
 #: src/app_prefs.py:198
 msgid "Episodes Downloaded at Once"
-msgstr ""
+msgstr "Korraga allalaaditavaid osi"
 
 #: src/app_prefs.py:199
 msgid "When downloading a whole season; the other episodes wait their turn"
-msgstr ""
+msgstr "Terve hooaja allalaadimisel; ülejäänud osad ootavad oma järjekorda"
 
 #: src/app_prefs.py:202
 msgid "Background Download Limit (KiB/s)"
-msgstr ""
+msgstr "Taustal allalaadimise piirang (KiB/s)"
 
 #: src/app_prefs.py:203
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
-msgstr ""
+msgstr "Kiirusepiirang torrentitele, mida laaditakse taustal või pärast vaatamise lõpetamist; 0 on piiranguta"
 
 #: src/app_prefs.py:206
 msgid "Download Limit (KiB/s)"
-msgstr ""
+msgstr "Allalaadimise piirang (KiB/s)"
 
 #: src/app_prefs.py:206 src/app_prefs.py:209
 msgid "Per torrent; 0 is unlimited"
-msgstr ""
+msgstr "Torrenti kohta; 0 on piiranguta"
 
 #: src/app_prefs.py:209
 msgid "Upload Limit (KiB/s)"
-msgstr ""
+msgstr "Üleslaadimise piirang (KiB/s)"
 
 #: src/app_prefs.py:212
 msgid "Maximum Peer Connections"
-msgstr ""
+msgstr "Partnerühendusi kuni"
 
 #: src/app_prefs.py:212
 msgid "Per torrent"
-msgstr ""
+msgstr "Torrenti kohta"
 
 #: src/app_prefs.py:215
 msgid "Downloads Resumed at Startup"
-msgstr ""
+msgstr "Käivitamisel jätkatavad allalaadimised"
 
 #: src/app_prefs.py:216
 msgid "Unfinished downloads restarted automatically when the app opens"
-msgstr ""
+msgstr "Lõpetamata allalaadimised, mis rakenduse avamisel automaatselt jätkuvad"
 
 #: src/app_prefs.py:219
 msgid "Completed Torrents Seeded at Startup"
-msgstr ""
+msgstr "Käivitamisel jagatavad lõpetatud torrentid"
 
 #: src/app_prefs.py:222
 msgid "DHT Peer Discovery"
-msgstr ""
+msgstr "Partnerite leidmine DHT-ga"
 
 #: src/app_prefs.py:222
 msgid "Find peers without trackers"
-msgstr ""
+msgstr "Leia partnereid ilma jälgijateta"
 
 #: src/app_prefs.py:224
 msgid "Local Peer Discovery"
-msgstr ""
+msgstr "Kohalike partnerite leidmine"
 
 #: src/app_prefs.py:224
 msgid "Find peers on your local network"
-msgstr ""
+msgstr "Leia partnereid kohtvõrgust"
 
 #: src/app_prefs.py:226
 msgid "Router Port Mapping"
-msgstr ""
+msgstr "Ruuteri pordisuunamine"
 
 #: src/app_prefs.py:226
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
-msgstr ""
+msgstr "Ava UPnP ja NAT-PMP abil port saabuvatele partneritele"
 
 #: src/app_prefs.py:230
 msgid "Streaming Service Region"
-msgstr ""
+msgstr "Voogedastusteenuste piirkond"
 
 #: src/app_prefs.py:231
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
-msgstr ""
+msgstr "Kahetäheline riigikood voogedastusteenuste kataloogide jaoks (nt US, GB, EE)"
 
 #: src/app_prefs.py:233
-#, fuzzy
-#| msgid "Watch History"
 msgid "History Size"
-msgstr "Vaatamisajalugu"
+msgstr "Ajaloo suurus"
 
 #: src/app_prefs.py:233
 msgid "Number of items kept in History"
-msgstr ""
+msgstr "Ajaloos hoitavate kirjete arv"
 
 #: src/app_prefs.py:236
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search People"
-msgstr "Teisesed subtiitrid"
+msgstr "Otsi inimesi"
 
 #: src/app_prefs.py:236
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
-msgstr ""
+msgstr "Näita otsinguga sobivaid näitlejaid ja tegijaid kaartidena enne pealkirju"
 
 #: src/app_prefs.py:238
 msgid "Custom Plugins in All Catalogs"
-msgstr ""
+msgstr "Kohandatud pluginad kõigis kataloogides"
 
 #: src/app_prefs.py:239
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
 "rows come after the addons'"
-msgstr ""
+msgstr "Vaates Avasta näitab „Kõik kataloogid“ ka kohandatud pluginate katalooge ning ilma kataloogita otsing otsib ka neist. Pluginad võivad olla aeglased, seega tulevad nende read lisade järel"
 
 #: src/app_prefs.py:249
 msgid "Theme Color"
-msgstr ""
+msgstr "Teema värv"
 
 #: src/app_prefs.py:249
 msgid "Accent used for selection, progress bars and switches"
-msgstr ""
+msgstr "Rõhuvärv valikule, edenemisribadele ja lülititele"
 
 #: src/app_prefs.py:251 src/appearance.py:22
 msgid "Default"
-msgstr ""
+msgstr "Vaikimisi"
 
 #: src/app_prefs.py:252 src/appearance.py:23 src/window.blp:1244
 msgid "Custom"
-msgstr ""
+msgstr "Kohandatud"
 
 #: src/app_prefs.py:253 src/appearance.py:24
 msgid "White"
-msgstr ""
+msgstr "Valge"
 
 #: src/app_prefs.py:254 src/appearance.py:25
 msgid "Crimson"
-msgstr ""
+msgstr "Karmiinpunane"
 
 #: src/app_prefs.py:255 src/appearance.py:26
 msgid "Ocean"
-msgstr ""
+msgstr "Ookean"
 
 #: src/app_prefs.py:256 src/appearance.py:27
 msgid "Violet"
-msgstr ""
+msgstr "Violetne"
 
 #: src/app_prefs.py:257 src/appearance.py:28
 msgid "Emerald"
-msgstr ""
+msgstr "Smaragd"
 
 #: src/app_prefs.py:258 src/appearance.py:29
 msgid "Amber"
-msgstr ""
+msgstr "Merevaik"
 
 #: src/app_prefs.py:259 src/appearance.py:30
 msgid "Rose"
-msgstr ""
+msgstr "Roosa"
 
 #: src/app_prefs.py:262 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
-msgstr ""
+msgstr "Kohandatud teema värv"
 
 #: src/app_prefs.py:262
 msgid "Accent used when the Custom theme is selected"
-msgstr ""
+msgstr "Rõhuvärv, kui valitud on kohandatud teema"
 
 #: src/app_prefs.py:264
 msgid "AMOLED Black"
-msgstr ""
+msgstr "AMOLED-must"
 
 #: src/app_prefs.py:264
 msgid "Use pure black backgrounds for OLED screens"
-msgstr ""
+msgstr "Kasuta OLED-ekraanidel täiesti musta tausta"
 
 #: src/app_prefs.py:266
 msgid "Blur Effects"
-msgstr ""
+msgstr "Hägustusefektid"
 
 #: src/app_prefs.py:267
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
 "and other plain pages. Off uses the standard GNOME colours"
-msgstr ""
+msgstr "Hägusta menüüde, dialoogide, vihjete, teavituste ja hõljuvate osade taust ning näita hägustatud töölauda allalaadimiste, lisade, eelistuste ja muude lihtsate lehtede taga. Väljalülitatult kasutatakse GNOME standardvärve"
 
 #: src/app_prefs.py:271
 msgid "Blur Amount"
-msgstr ""
+msgstr "Hägususe määr"
 
 #: src/app_prefs.py:272
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
-msgstr ""
+msgstr "Hägustuse raadius pikslites rakenduse peale joonistatud osadel; menüüd ja vihjed kasutavad töölaua hägustust"
 
 #: src/app_prefs.py:276
 msgid "Hero Banner"
-msgstr ""
+msgstr "Esiletõstu bänner"
 
 #: src/app_prefs.py:276
 msgid "Show a rotating featured title with its backdrop at the top of Home"
-msgstr ""
+msgstr "Näita avalehe ülaosas vahelduvat esiletõstetud pealkirja koos taustapildiga"
 
 #: src/app_prefs.py:278
 msgid "Show Catalog Type"
-msgstr ""
+msgstr "Näita kataloogi tüüpi"
 
 #: src/app_prefs.py:278
 msgid "Show the type suffix next to catalog names (Movie/Series)"
-msgstr ""
+msgstr "Näita kataloogi nime kõrval tüüpi (film/sari)"
 
 #: src/app_prefs.py:280
-#, fuzzy
-#| msgid "Decrease Contrast"
 msgid "Hide Unreleased Content"
-msgstr "Vähenda kontrastsust"
+msgstr "Peida ilmumata sisu"
 
 #: src/app_prefs.py:280
 msgid "Hide movies and shows that haven't been released yet"
-msgstr ""
+msgstr "Peida filmid ja sarjad, mis pole veel ilmunud"
 
 #: src/app_prefs.py:282
 msgid "1 Row"
-msgstr ""
+msgstr "1 rida"
 
 #: src/app_prefs.py:283
 msgid "2 Rows"
-msgstr ""
+msgstr "2 rida"
 
 #: src/app_prefs.py:284
 msgid "3 Rows"
-msgstr ""
+msgstr "3 rida"
 
 #: src/app_prefs.py:285
 msgid "4 Rows"
-msgstr ""
+msgstr "4 rida"
 
 #: src/app_prefs.py:288
 msgid "Continue Watching Rows"
-msgstr ""
+msgstr "„Jätka vaatamist“ read"
 
 #: src/app_prefs.py:289
 msgid "Stack Continue Watching into more rows that scroll together"
-msgstr ""
+msgstr "Jaota „Jätka vaatamist“ mitmele koos keritavale reale"
 
 #: src/app_prefs.py:292
 msgid "Catalog Rows"
-msgstr ""
+msgstr "Kataloogiread"
 
 #: src/app_prefs.py:293
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
-msgstr ""
+msgstr "Jaota iga kataloog avalehel ja vaates Avasta (kui unikaalne vaade on väljas) mitmele koos keritavale reale"
 
 #: src/app_prefs.py:296
 msgid "Hide Watched Titles"
-msgstr ""
+msgstr "Peida vaadatud pealkirjad"
 
 #: src/app_prefs.py:297
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
-msgstr ""
+msgstr "Peida vaadatuks märgitud pealkirjad avalehelt, vaatest Avasta ja kataloogidest; otsing ja kogu näitavad neid endiselt"
 
 #: src/app_prefs.py:299
 msgid "Auto Card Size"
-msgstr ""
+msgstr "Automaatne kaardi suurus"
 
 #: src/app_prefs.py:300
 msgid "Adjust card width to window size so full cards fit each row"
-msgstr ""
+msgstr "Kohanda kaardi laius aknaga, et reale mahuksid terved kaardid"
 
 #: src/app_prefs.py:302
 msgid "Card Width"
-msgstr ""
+msgstr "Kaardi laius"
 
 #: src/app_prefs.py:304 src/preferences_appearance.py:322
 msgid "Corner Radius"
-msgstr ""
+msgstr "Nurkade raadius"
 
 #: src/app_prefs.py:306
 msgid "Landscape Posters"
-msgstr ""
+msgstr "Rõhtsad plakatid"
 
 #: src/app_prefs.py:306
 msgid "Show catalog cards as wide backdrops instead of posters"
-msgstr ""
+msgstr "Näita kataloogikaarte plakatite asemel laiade piltidena"
 
 #: src/app_prefs.py:308
 msgid "Landscape Continue Watching"
-msgstr ""
+msgstr "Rõhtne „Jätka vaatamist“"
 
 #: src/app_prefs.py:309
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
-msgstr ""
+msgstr "Näita „Jätka vaatamist“ kaarte laiade piltidena, kataloogiridadest sõltumatult"
 
 #: src/app_prefs.py:311
 msgid "Landscape Live TV & Radio"
-msgstr ""
+msgstr "Rõhtne otse-TV ja raadio"
 
 #: src/app_prefs.py:312
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
-msgstr ""
+msgstr "Näita otse-TV ja raadio kaarte laialt, plakatikataloogidest sõltumatult"
 
 #: src/app_prefs.py:314
 msgid "Hide Labels"
-msgstr ""
+msgstr "Peida sildid"
 
 #: src/app_prefs.py:314
 msgid "Show only the artwork, without title, year and rating"
-msgstr ""
+msgstr "Näita ainult pilti, ilma pealkirja, aasta ja hindeta"
 
 #: src/app_prefs.py:318
 msgid "Title on Card"
-msgstr ""
+msgstr "Pealkiri kaardil"
 
 #: src/app_prefs.py:319
 msgid "Artwork Only"
-msgstr ""
+msgstr "Ainult pilt"
 
 #: src/app_prefs.py:320
 msgid "Title Under Card"
-msgstr ""
+msgstr "Pealkiri kaardi all"
 
 #: src/app_prefs.py:321
 msgid "Title, Year and Rating Under Card"
-msgstr ""
+msgstr "Pealkiri, aasta ja hinne kaardi all"
 
 #: src/app_prefs.py:330
 msgid "Movie Cards"
-msgstr ""
+msgstr "Filmikaardid"
 
 #: src/app_prefs.py:330
 msgid "Where movie cards show their title"
-msgstr ""
+msgstr "Kus filmikaardid pealkirja näitavad"
 
 #: src/app_prefs.py:332
 msgid "Series Cards"
-msgstr ""
+msgstr "Sarjakaardid"
 
 #: src/app_prefs.py:332
 msgid "Where series cards show their title"
-msgstr ""
+msgstr "Kus sarjakaardid pealkirja näitavad"
 
 #: src/app_prefs.py:335
 msgid "Anime Cards"
-msgstr ""
+msgstr "Animekaardid"
 
 #: src/app_prefs.py:335
 msgid "Where anime cards show their title"
-msgstr ""
+msgstr "Kus animekaardid pealkirja näitavad"
 
 #: src/app_prefs.py:337
 msgid "TV and Music Cards"
-msgstr ""
+msgstr "TV- ja muusikakaardid"
 
 #: src/app_prefs.py:337
 msgid "Where live TV, radio and music cards show their title"
-msgstr ""
+msgstr "Kus otse-TV, raadio ja muusika kaardid pealkirja näitavad"
 
 #: src/app_prefs.py:340
 msgid "Title Only Labels"
-msgstr ""
+msgstr "Ainult pealkirja sildid"
 
 #: src/app_prefs.py:341
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
-msgstr ""
+msgstr "Näita kaartide all ainult pealkirja, kuni kahel real; aasta ja hinne ilmuvad osutamisel"
 
 #: src/app_prefs.py:343
 msgid "Use Image Title"
-msgstr ""
+msgstr "Kasuta pealkirja logo"
 
 #: src/app_prefs.py:344
 msgid "Show the title artwork on wide cards and the Home banner"
-msgstr ""
+msgstr "Näita pealkirja logo laiadel kaartidel ja avalehe bänneril"
 
 #: src/app_prefs.py:346
 msgid "Show Text Title"
-msgstr ""
+msgstr "Näita pealkirja tekstina"
 
 #: src/app_prefs.py:347
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
-msgstr ""
+msgstr "Näita peidetud siltidega laiadel kaartidel pealkirja tekstina, kui logo puudub või logod on väljas"
 
 #: src/app_prefs.py:349
 msgid "Play Button on Hover"
-msgstr ""
+msgstr "Esitusnupp osutamisel"
 
 #: src/app_prefs.py:349
 msgid "Show a play button when hovering a card with hidden labels"
-msgstr ""
+msgstr "Näita esitusnuppu, kui osutada peidetud sildiga kaardile"
 
 #: src/app_prefs.py:351
 msgid "Play Button on TV and Music"
-msgstr ""
+msgstr "Esitusnupp TV-l ja muusikal"
 
 #: src/app_prefs.py:352
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
-msgstr ""
+msgstr "Näita esitusnuppu, kui osutada otse-TV või muusika kaardile; esitus algab kohe"
 
 #: src/app_prefs.py:354
 msgid "Card Tooltips"
-msgstr ""
+msgstr "Kaartide vihjed"
 
 #: src/app_prefs.py:354
 msgid "Show title details in a tooltip when hovering a card"
-msgstr ""
+msgstr "Näita kaardile osutamisel vihjes pealkirja andmeid"
 
 #: src/app_prefs.py:356
 msgid "Depth Style"
-msgstr ""
+msgstr "Sügavuse stiil"
 
 #: src/app_prefs.py:357
 msgid "How card artwork stands off the page"
-msgstr ""
+msgstr "Kuidas kaardi pilt lehelt esile tõuseb"
 
 #: src/app_prefs.py:359
 msgid "Flat"
-msgstr ""
+msgstr "Tasane"
 
 #: src/app_prefs.py:360
 msgid "Lifted"
-msgstr ""
+msgstr "Tõstetud"
 
 #: src/app_prefs.py:361
 msgid "Floating"
-msgstr ""
+msgstr "Hõljuv"
 
 #: src/app_prefs.py:362
 msgid "Glass"
-msgstr ""
+msgstr "Klaas"
 
 #: src/app_prefs.py:363
 msgid "Bevel"
-msgstr ""
+msgstr "Kaldservaga"
 
 #: src/app_prefs.py:364
 msgid "Framed"
-msgstr ""
+msgstr "Raamitud"
 
 #: src/app_prefs.py:365
 msgid "Cinematic Vignette"
-msgstr ""
+msgstr "Filmilik vinjett"
 
 #: src/app_prefs.py:366
 msgid "Spotlight"
-msgstr ""
+msgstr "Kohtvalgus"
 
 #: src/app_prefs.py:367 src/app_prefs.py:385
 msgid "Accent Glow"
-msgstr ""
+msgstr "Rõhukuma"
 
 #: src/app_prefs.py:368
 msgid "Neon Edge"
-msgstr ""
+msgstr "Neoonserv"
 
 #: src/app_prefs.py:373
 msgid "Hover Effect"
-msgstr ""
+msgstr "Osutamisefekt"
 
 #: src/app_prefs.py:374
 msgid "What a card does under the pointer"
-msgstr ""
+msgstr "Mida kaart kursori all teeb"
 
 #: src/app_prefs.py:376 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
@@ -916,180 +902,168 @@ msgstr "Suum"
 
 #: src/app_prefs.py:378
 msgid "Rise"
-msgstr ""
+msgstr "Tõus"
 
 #: src/app_prefs.py:379
-#, fuzzy
-#| msgid "Zoom Out"
 msgid "Pop Out"
-msgstr "Suumi välja/vähenda"
+msgstr "Esilehüpe"
 
 #: src/app_prefs.py:380
 msgid "3D Tilt"
-msgstr ""
+msgstr "3D-kalle"
 
 #: src/app_prefs.py:381
 msgid "Swing"
-msgstr ""
+msgstr "Võnkumine"
 
 #: src/app_prefs.py:382
-#, fuzzy
-#| msgid "Brightness"
 msgid "Brighten"
-msgstr "Eredus"
+msgstr "Helendus"
 
 #: src/app_prefs.py:383
 msgid "Dim"
-msgstr ""
+msgstr "Tumenemine"
 
 #: src/app_prefs.py:384
 msgid "Outline & Shadow"
-msgstr ""
+msgstr "Kontuur ja vari"
 
 #: src/app_prefs.py:386
 msgid "Spotlight Dim"
-msgstr ""
+msgstr "Hämar kohtvalgus"
 
 #: src/app_prefs.py:391
 msgid "Network Cache Size Limit (MiB)"
-msgstr ""
+msgstr "Võrgupuhvri piirang (MiB)"
 
 #: src/app_prefs.py:392
 msgid "Oldest cached responses are removed once the cache grows past this size"
-msgstr ""
+msgstr "Vanimad vastused eemaldatakse, kui puhver ületab selle suuruse"
 
 #: src/appearance.py:39
 msgid "Compact"
-msgstr ""
+msgstr "Kompaktne"
 
 #: src/appearance.py:40
 msgid "Dense"
-msgstr ""
+msgstr "Tihe"
 
 #: src/appearance.py:41
 msgid "Standard"
-msgstr ""
+msgstr "Tavaline"
 
 #: src/appearance.py:42
 msgid "Balanced"
-msgstr ""
+msgstr "Tasakaalus"
 
 #: src/appearance.py:43
 msgid "Comfort"
-msgstr ""
+msgstr "Mugav"
 
 #: src/appearance.py:44
 msgid "Large"
-msgstr ""
+msgstr "Suur"
 
 #: src/appearance.py:45
 msgid "Extra Large"
-msgstr ""
+msgstr "Väga suur"
 
 #: src/appearance.py:46
 msgid "Huge"
-msgstr ""
+msgstr "Hiiglaslik"
 
 #: src/appearance.py:49
 msgid "Sharp"
-msgstr ""
+msgstr "Terav"
 
 #: src/appearance.py:50
-#, fuzzy
-#| msgid "Subtitle"
 msgid "Subtle"
-msgstr "Subtiiter"
+msgstr "Vaoshoitud"
 
 #: src/appearance.py:51
 msgid "Classic"
-msgstr ""
+msgstr "Klassikaline"
 
 #: src/appearance.py:52
 msgid "Rounded"
-msgstr ""
+msgstr "Ümardatud"
 
 #: src/appearance.py:53
 msgid "Pill"
-msgstr ""
+msgstr "Kapsel"
 
 #: src/backup.py:207 src/backup.py:454
 #, python-brace-format
 msgid "{n} addon"
 msgid_plural "{n} addons"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} lisa"
+msgstr[1] "{n} lisa"
 
 #: src/backup.py:209 src/backup.py:456
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} favorite"
 msgid_plural "{n} favorites"
-msgstr[0] "{n} üksus"
-msgstr[1] "{n} üksust"
+msgstr[0] "{n} lemmik"
+msgstr[1] "{n} lemmikut"
 
 #: src/backup.py:211 src/backup.py:458
 #, python-brace-format
 msgid "{n} continue watching"
-msgstr ""
+msgstr "{n} pooleli"
 
 #: src/backup.py:213 src/backup.py:460
-#, fuzzy, python-brace-format
-#| msgid "Watch History"
+#, python-brace-format
 msgid "{n} history"
-msgstr "Vaatamisajalugu"
+msgstr "{n} ajaloos"
 
 #: src/backup.py:215 src/backup.py:462
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} watched"
-msgstr "{n} üksus"
+msgstr "{n} vaadatud"
 
 #: src/backup.py:217 src/backup.py:464
 #, python-brace-format
 msgid "{n} Nuvio repo"
 msgid_plural "{n} Nuvio repos"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} Nuvio hoidla"
+msgstr[1] "{n} Nuvio hoidlat"
 
 #: src/backup.py:219 src/backup.py:466
 #, python-brace-format
 msgid "{n} Nuvio scraper"
 msgid_plural "{n} Nuvio scrapers"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} Nuvio kaabits"
+msgstr[1] "{n} Nuvio kaabitsat"
 
 #: src/backup.py:221 src/backup.py:468
 #, python-brace-format
 msgid "{n} custom plugin"
 msgid_plural "{n} custom plugins"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} kohandatud plugin"
+msgstr[1] "{n} kohandatud pluginat"
 
 #: src/backup.py:222
 #, python-brace-format
 msgid "Backup created: {contents}"
-msgstr ""
+msgstr "Varukoopia loodud: {contents}"
 
 #: src/backup.py:469
-#, fuzzy, python-brace-format
-#| msgid "Reset Saturation"
+#, python-brace-format
 msgid "Restored {contents}"
-msgstr "Lähtesta värviküllastus"
+msgstr "Taastatud: {contents}"
 
 #: src/company_dialog.py:31
 msgid "Network Details"
-msgstr ""
+msgstr "Telekanali andmed"
 
 #: src/company_dialog.py:31
 msgid "Company Details"
-msgstr ""
+msgstr "Ettevõtte andmed"
 
 #: src/company_dialog.py:81
 #, python-brace-format
 msgid "Loading catalog for {name}..."
-msgstr ""
+msgstr "Kataloogi {name} laadimine…"
 
 #: src/company_dialog.py:134 src/company_dialog.py:212 src/person_dialog.py:129
 #: src/person_dialog.py:183 src/person_page.py:191 src/person_page.py:284
@@ -1138,62 +1112,62 @@ msgstr "Näita vähem"
 #: src/company_dialog.py:230
 #, python-brace-format
 msgid "Could not load catalog for {name}."
-msgstr ""
+msgstr "Kataloogi {name} ei saanud laadida."
 
 #: src/company_dialog.py:256
 msgid "TV Network"
-msgstr ""
+msgstr "Telekanal"
 
 #: src/company_dialog.py:256
 msgid "Production Company"
-msgstr ""
+msgstr "Tootja"
 
 #: src/company_dialog.py:286
 #, python-brace-format
 msgid "All ({n})"
-msgstr ""
+msgstr "Kõik ({n})"
 
 #: src/company_dialog.py:287
 #, python-brace-format
 msgid "Movies ({n})"
-msgstr ""
+msgstr "Filmid ({n})"
 
 #: src/company_dialog.py:288
 #, python-brace-format
 msgid "Series ({n})"
-msgstr ""
+msgstr "Sarjad ({n})"
 
 #: src/content_advisory.py:42
 msgid "Nudity"
-msgstr ""
+msgstr "Alastus"
 
 #: src/content_advisory.py:43
 msgid "Violence"
-msgstr ""
+msgstr "Vägivald"
 
 #: src/content_advisory.py:44
 msgid "Profanity"
-msgstr ""
+msgstr "Roppused"
 
 #: src/content_advisory.py:45
 msgid "Alcohol & Drugs"
-msgstr ""
+msgstr "Alkohol ja uimastid"
 
 #: src/content_advisory.py:46
 msgid "Frightening Scenes"
-msgstr ""
+msgstr "Hirmutavad stseenid"
 
 #: src/content_advisory.py:49
 msgid "Severe"
-msgstr ""
+msgstr "Tugev"
 
 #: src/content_advisory.py:50
 msgid "Moderate"
-msgstr ""
+msgstr "Mõõdukas"
 
 #: src/content_advisory.py:51
 msgid "Mild"
-msgstr ""
+msgstr "Kerge"
 
 #: src/continue_watching_card.py:152 src/details_actions.py:521
 #: src/details_actions.py:557 src/details_actions.py:576
@@ -1211,62 +1185,62 @@ msgstr "Eemalda"
 #: src/custom_plugin_repos.py:208
 #, python-brace-format
 msgid "{name} (needs PopcornBox {version})"
-msgstr ""
+msgstr "{name} (vajab PopcornBox {version})"
 
 #: src/custom_plugin_repos.py:320
 msgid "This repository is already installed."
-msgstr ""
+msgstr "See hoidla on juba paigaldatud."
 
 #: src/custom_plugin_repos.py:331
 #, python-brace-format
 msgid "Could not install the repository: {error}"
-msgstr ""
+msgstr "Hoidlat ei saanud paigaldada: {error}"
 
 #: src/custom_plugin_repos.py:333
 #, python-brace-format
 msgid "Installed {name} ({n} plugin)"
 msgid_plural "Installed {name} ({n} plugins)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{name} paigaldatud ({n} plugin)"
+msgstr[1] "{name} paigaldatud ({n} pluginat)"
 
 #: src/custom_plugin_repos.py:336
 #, python-brace-format
 msgid "; skipped {n}"
-msgstr ""
+msgstr "; {n} vahele jäetud"
 
 #: src/custom_plugin_repos.py:367 src/custom_plugin_repos.py:395
 #: src/custom_plugin_repos.py:420
 msgid "Repository not installed."
-msgstr ""
+msgstr "Hoidla pole paigaldatud."
 
 #: src/custom_plugin_repos.py:408
 #, python-brace-format
 msgid "Could not update the repository: {error}"
-msgstr ""
+msgstr "Hoidlat ei saanud uuendada: {error}"
 
 #: src/custom_plugin_repos.py:410
 #, python-brace-format
 msgid "{name} is up to date"
-msgstr ""
+msgstr "{name} on ajakohane"
 
 #: src/custom_plugin_repos.py:412
 #, python-brace-format
 msgid "Updated {name} ({n} change)"
 msgid_plural "Updated {name} ({n} changes)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{name} uuendatud ({n} muudatus)"
+msgstr[1] "{name} uuendatud ({n} muudatust)"
 
 #: src/custom_plugin_repos.py:425
 #, python-brace-format
 msgid "Removed {name}"
-msgstr ""
+msgstr "{name} eemaldatud"
 
 #: src/custom_plugins.py:962
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Imporditud {n} plugin: „{name}“"
+msgstr[1] "Imporditud {n} pluginat: „{name}“"
 
 #: src/details_actions.py:64 src/details_stream_list.py:276
 #: src/streams_dialog.py:39 src/window_cloudstream.py:340
@@ -1275,80 +1249,76 @@ msgstr[1] ""
 #: src/window_failover.py:656 src/window_play_queue.py:457
 #: src/window_playback.py:274 src/window_plugins.py:1023
 msgid "Stream"
-msgstr ""
+msgstr "Voog"
 
 #: src/details_actions.py:76
 msgid "today"
-msgstr ""
+msgstr "täna"
 
 #: src/details_actions.py:78
 msgid "yesterday"
-msgstr ""
+msgstr "eile"
 
 #: src/details_actions.py:80
 #, python-format
 msgid "%d days ago"
-msgstr ""
+msgstr "%d päeva tagasi"
 
 #: src/details_actions.py:176
 msgid "Message copied"
-msgstr ""
+msgstr "Sõnum kopeeritud"
 
 #: src/details_actions.py:177
 msgid "IMDb link copied"
-msgstr ""
+msgstr "IMDb link kopeeritud"
 
 #: src/details_actions.py:178
 msgid "TMDB link copied"
-msgstr ""
+msgstr "TMDB link kopeeritud"
 
 #: src/details_actions.py:179
 msgid "Stremio link copied"
-msgstr ""
+msgstr "Stremio link kopeeritud"
 
 #: src/details_actions.py:180
 msgid "Stremio app link copied"
-msgstr ""
+msgstr "Stremio rakenduse link kopeeritud"
 
 #: src/details_actions.py:181
 msgid "Nuvio link copied"
-msgstr ""
+msgstr "Nuvio link kopeeritud"
 
 #: src/details_actions.py:199
 msgid "Share via"
-msgstr ""
+msgstr "Jaga"
 
 #: src/details_actions.py:200
 msgid "Copy Message"
-msgstr ""
+msgstr "Kopeeri sõnum"
 
 #: src/details_actions.py:204
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy IMDb"
-msgstr "Kopeeri"
+msgstr "Kopeeri IMDb"
 
 #: src/details_actions.py:206
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy TMDB"
-msgstr "Kopeeri"
+msgstr "Kopeeri TMDB"
 
 #: src/details_actions.py:209
 msgid "Web Link"
-msgstr ""
+msgstr "Veebilink"
 
 #: src/details_actions.py:210
 msgid "App Link (stremio://)"
-msgstr ""
+msgstr "Rakenduse link (stremio://)"
 
 #: src/details_actions.py:211
 msgid "Copy Stremio Link"
-msgstr ""
+msgstr "Kopeeri Stremio link"
 
 #: src/details_actions.py:213
 msgid "Copy Nuvio Link"
-msgstr ""
+msgstr "Kopeeri Nuvio link"
 
 #: src/details_actions.py:225 src/details_layout.py:408 src/details_page.py:724
 #: src/movie_widget_card.py:404
@@ -1370,17 +1340,15 @@ msgstr "Vaadatuks märgitud"
 
 #: src/details_actions.py:279
 msgid "Play from Beginning"
-msgstr ""
+msgstr "Esita algusest"
 
 #: src/details_actions.py:281
 msgid "Play Best Stream"
-msgstr ""
+msgstr "Esita parim voog"
 
 #: src/details_actions.py:300
-#, fuzzy
-#| msgid "Play"
 msgid "Played Before"
-msgstr "Esita"
+msgstr "Varem esitatud"
 
 #: src/details_actions.py:512 src/details_actions.py:543
 #: src/details_actions.py:567 src/details_layout.py:438
@@ -1405,32 +1373,29 @@ msgstr "Jätka vaatamist"
 #: src/details_actions.py:523
 #, python-brace-format
 msgid "Play Season {season} Episode {episode}"
-msgstr ""
+msgstr "Esita {season}. hooaja {episode}. osa"
 
 #: src/details_actions.py:554
 msgid "Watch"
-msgstr ""
+msgstr "Vaata"
 
 #: src/details_actions.py:555
 msgid "Watch Live TV"
-msgstr ""
+msgstr "Vaata otse-TV-d"
 
 #: src/details_actions.py:557
-#, fuzzy, python-brace-format
-#| msgid "Playlist"
+#, python-brace-format
 msgid "Play {title}"
-msgstr "Esitusloend"
+msgstr "Esita {title}"
 
 #: src/details_actions.py:577
-#, fuzzy
-#| msgid "Play your videos"
 msgid "Play Movie"
-msgstr "Vaata oma videoid"
+msgstr "Esita film"
 
 #: src/details_actions.py:616
 #, python-brace-format
 msgid "{title} (Trailer)"
-msgstr ""
+msgstr "{title} (treiler)"
 
 #. Continue after a restart: the saved link has expired and its
 #. fresh copy has not arrived yet. Wait for it instead of playing
@@ -1448,23 +1413,21 @@ msgstr ""
 #: src/details_streams.py:239 src/details_streams.py:269
 #: src/details_streams.py:285 src/details_streams.py:311
 #: src/details_streams.py:397 src/details_streams.py:663
-#, fuzzy
-#| msgid "Unknown title"
 msgid "Unknown Title"
-msgstr "Teadmata pealkiri"
+msgstr "Tundmatu pealkiri"
 
 #: src/details_actions.py:627 src/window_playback.py:243
 #: src/window_playback.py:430
 msgid "Loading trailer..."
-msgstr ""
+msgstr "Treileri laadimine…"
 
 #: src/details_credits.py:57 src/details_layout.py:757
 msgid "More Like This"
-msgstr ""
+msgstr "Sarnased"
 
 #: src/details_credits.py:154
 msgid "Series Cast"
-msgstr ""
+msgstr "Sarja näitlejad"
 
 #: src/details_credits.py:154 src/details_layout.py:684
 msgid "Cast"
@@ -1472,11 +1435,11 @@ msgstr "Osatäitjad"
 
 #: src/details_credits.py:172
 msgid "Creators & Crew"
-msgstr ""
+msgstr "Loojad ja tegijad"
 
 #: src/details_credits.py:174
 msgid "Director & Crew"
-msgstr ""
+msgstr "Lavastaja ja tegijad"
 
 #: src/details_credits.py:176 src/details_layout.py:708
 msgid "Crew"
@@ -1484,27 +1447,26 @@ msgstr "Võttegrupp"
 
 #: src/details_credits.py:189
 msgid "Networks"
-msgstr ""
+msgstr "Telekanalid"
 
 #: src/details_credits.py:189 src/details_layout.py:733
 msgid "Production"
-msgstr ""
+msgstr "Tootmine"
 
 #: src/details_episodes.py:72
 msgid "Downloading the season. See the Downloads page for progress."
-msgstr ""
+msgstr "Hooaega laaditakse alla. Edenemist näed allalaadimiste lehel."
 
 #: src/details_episodes.py:101
 msgid "No items available"
-msgstr ""
+msgstr "Kirjeid pole"
 
 #: src/details_episodes.py:117 src/details_episodes.py:138
 #: src/details_episodes.py:256 src/details_page.py:885 src/details_page.py:939
 #: src/i18n.py:200 src/window_next_episode.py:453
-#, fuzzy, python-brace-format
-#| msgid "Video"
+#, python-brace-format
 msgid "Video {n}"
-msgstr "Video"
+msgstr "Video {n}"
 
 #: src/details_episodes.py:117 src/details_episodes.py:138
 #: src/details_episodes.py:256 src/details_episodes.py:318
@@ -1517,27 +1479,23 @@ msgstr "{n}. osa"
 #: src/details_page.py:85
 #, python-brace-format
 msgid "Movie {n}"
-msgstr ""
+msgstr "Film {n}"
 
 #: src/details_episodes.py:125
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No matching videos found"
-msgstr "Tulemusi ei leitud"
+msgstr "Sobivaid videoid ei leitud"
 
 #: src/details_episodes.py:125
 msgid "No matching episodes found"
-msgstr ""
+msgstr "Sobivaid osi ei leitud"
 
 #: src/details_episodes.py:125
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No matching movies found"
-msgstr "Tulemusi ei leitud"
+msgstr "Sobivaid filme ei leitud"
 
 #: src/details_episodes.py:185 src/window.blp:1517
 msgid "Watched"
-msgstr ""
+msgstr "Vaadatud"
 
 #: src/details_episodes.py:274 src/window.blp:1686
 msgid "Video"
@@ -1545,14 +1503,12 @@ msgstr "Video"
 
 #: src/details_episodes.py:276 src/window_playback.py:432
 msgid "Loading video..."
-msgstr ""
+msgstr "Video laadimine…"
 
 #: src/details_episodes.py:330
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} min"
-msgstr "{n} üksus"
+msgstr "{n} min"
 
 #: src/details_layout.py:242 src/person_page.py:69 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1488
@@ -1561,13 +1517,11 @@ msgstr "Tagasi"
 
 #: src/details_layout.py:252
 msgid "Reload Details & Streams"
-msgstr ""
+msgstr "Värskenda andmeid ja vooge"
 
 #: src/details_layout.py:309 src/person_page.py:84
-#, fuzzy
-#| msgid "Main Menu"
 msgid "Menu"
-msgstr "Põhimenüü"
+msgstr "Menüü"
 
 #: src/details_layout.py:383 src/details_page.py:700 src/download_row.py:628
 #: src/main.py:213 src/window.blp:328
@@ -1575,16 +1529,12 @@ msgid "Loading..."
 msgstr "Laadimine…"
 
 #: src/details_layout.py:402
-#, fuzzy
-#| msgid "Loop File"
 msgid "Copy Title"
-msgstr "Korda faili"
+msgstr "Kopeeri pealkiri"
 
 #: src/details_layout.py:423 src/person_page.py:166
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Online"
-msgstr "Teisesed subtiitrid"
+msgstr "Otsi veebist"
 
 #: src/details_layout.py:429
 msgid "Share"
@@ -1592,23 +1542,19 @@ msgstr "Jaga"
 
 #: src/details_layout.py:456
 msgid "More playback options"
-msgstr ""
+msgstr "Rohkem esitusvalikuid"
 
 #: src/details_layout.py:483
 msgid "Trailer"
 msgstr "Treiler"
 
 #: src/details_layout.py:490
-#, fuzzy
-#| msgid "Watch History"
 msgid "Watch Trailer"
-msgstr "Vaatamisajalugu"
+msgstr "Vaata treilerit"
 
 #: src/details_layout.py:654 src/details_page.py:756
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Ep"
-msgstr "Esita"
+msgstr "Järgmine osa"
 
 #: src/details_layout.py:868
 msgid "Previous Season"
@@ -1619,38 +1565,36 @@ msgid "Next Season"
 msgstr "Järgmine hooaeg"
 
 #: src/details_layout.py:896 src/details_page.py:784
-#, fuzzy
-#| msgid "Play your videos"
 msgid "search videos"
-msgstr "Vaata oma videoid"
+msgstr "otsi videoid"
 
 #: src/details_layout.py:903
 msgid "Download Season"
-msgstr ""
+msgstr "Laadi hooaeg alla"
 
 #: src/details_layout.py:929 src/details_page.py:771
 msgid "Back to episodes"
-msgstr ""
+msgstr "Tagasi osade juurde"
 
 #: src/details_layout.py:970 src/details_layout.py:1023 src/download_row.py:80
 #: src/streams_dialog.py:52 src/streams_dialog.py:86
 msgid "Direct"
-msgstr ""
+msgstr "Otse"
 
 #: src/details_layout.py:971 src/details_layout.py:1024
 #: src/streams_dialog.py:86 src/window_navigation.py:739
 msgid "Torrents"
-msgstr ""
+msgstr "Torrentid"
 
 #. Stands in for the three chips once a search found nothing; a click
 #. searches again.
 #: src/details_layout.py:977
 msgid "No Streams"
-msgstr ""
+msgstr "Vooge pole"
 
 #: src/details_layout.py:981
 msgid "Search for streams again"
-msgstr ""
+msgstr "Otsi vooge uuesti"
 
 #: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:72
 #: src/streams_dialog.py:173 src/subtitle_search_dialog.py:20
@@ -1665,88 +1609,84 @@ msgid "All Languages"
 msgstr "Kõik keeled"
 
 #: src/details_layout.py:1114 src/streams_dialog.py:174
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Audio language"
-msgstr "Heliriba eelistatud keeled"
+msgstr "Heli keel"
 
 #: src/details_layout.py:1120 src/details_streams_panel.py:236
 #: src/streams_dialog.py:175
 msgid "All Resolutions"
-msgstr ""
+msgstr "Kõik eraldusvõimed"
 
 #: src/details_layout.py:1121 src/streams_dialog.py:176
-#, fuzzy
-#| msgid "Reset Rotation"
 msgid "Resolution"
-msgstr "Lähtesta pööramine"
+msgstr "Eraldusvõime"
 
 #: src/details_layout.py:1132
 msgid "Stream providers"
-msgstr ""
+msgstr "Voogude pakkujad"
 
 #: src/details_page.py:486
 msgid "Content Filtered"
-msgstr ""
+msgstr "Sisu filtreeritud"
 
 #: src/details_page.py:497
 #, python-brace-format
 msgid " (Rated {rating})"
-msgstr ""
+msgstr " (hinnang {rating})"
 
 #: src/details_page.py:499
 #, python-brace-format
 msgid ""
 "This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is "
 "enabled in Preferences."
-msgstr ""
+msgstr "See sisu{rating} on filtreeritud, sest eelistustes on sees „Lastele ohutu režiim (alla 16)“."
 
 #: src/details_page.py:500
 msgid "Mature Content Filtered (Kids Safe Mode)"
-msgstr ""
+msgstr "Täiskasvanute sisu filtreeritud (lastele ohutu režiim)"
 
 #: src/details_page.py:503
 msgid "This content is filtered because '18+ Only' is enabled in Preferences."
-msgstr ""
+msgstr "See sisu on filtreeritud, sest eelistustes on sees „Ainult 18+“."
 
 #: src/details_page.py:504
 msgid "Rated Below 18 (18+ Only)"
-msgstr ""
+msgstr "Vanusepiir alla 18 (ainult 18+)"
 
 #: src/details_page.py:507
 msgid ""
 "This content is filtered because 'R-Rated & 18+ Only' is enabled in "
 "Preferences."
-msgstr ""
+msgstr "See sisu on filtreeritud, sest eelistustes on sees „Ainult R ja 18+“."
 
 #: src/details_page.py:508
 msgid "Rated Below R (R-Rated & 18+ Only)"
-msgstr ""
+msgstr "Vanusepiir alla R (ainult R ja 18+)"
 
 #: src/details_page.py:511
 msgid ""
 "This content is filtered because 'Hide 18+ / Explicit Content' is enabled in "
 "Preferences."
-msgstr ""
+msgstr "See sisu on filtreeritud, sest eelistustes on sees „Peida 18+ / otsekohene sisu“."
 
 #: src/details_page.py:512
 msgid "18+ / Explicit Content Blocked"
-msgstr ""
+msgstr "18+ / otsekohene sisu blokeeritud"
 
 #: src/details_page.py:682
 #, python-brace-format
 msgid "📦 Catalog: {addon} · {catalog}"
-msgstr ""
+msgstr "📦 Kataloog: {addon} · {catalog}"
 
 #: src/details_page.py:685
 #, python-brace-format
 msgid "📦 Addon: {addon}"
-msgstr ""
+msgstr "📦 Lisa: {addon}"
 
 #: src/details_page.py:688
 #, python-brace-format
 msgid "📦 Catalog: {catalog}"
-msgstr ""
+msgstr "📦 Kataloog: {catalog}"
 
 #. Stand-ins in place of missing details
 #: src/details_page.py:700 src/i18n.py:91
@@ -1755,44 +1695,36 @@ msgstr "Kirjeldus puudub."
 
 #: src/details_page.py:700 src/i18n.py:91
 msgid "Synopsis temporarily unavailable."
-msgstr ""
+msgstr "Sisukokkuvõte pole ajutiselt saadaval."
 
 #: src/details_page.py:707
 #, python-brace-format
 msgid "Cast: {cast}"
-msgstr ""
+msgstr "Osades: {cast}"
 
 #: src/details_page.py:752
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Video"
-msgstr "Esita"
+msgstr "Esita järgmine video"
 
 #: src/details_page.py:754
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Movie"
-msgstr "Esita"
+msgstr "Esita järgmine film"
 
 #: src/details_page.py:769
-#, fuzzy
-#| msgid "Play your videos"
 msgid "Back to videos"
-msgstr "Vaata oma videoid"
+msgstr "Tagasi videote juurde"
 
 #: src/details_page.py:773
 msgid "Back to movies"
-msgstr ""
+msgstr "Tagasi filmide juurde"
 
 #: src/details_page.py:782
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search videos..."
-msgstr "Vaatamisajalugu"
+msgstr "Otsi videoid…"
 
 #: src/details_page.py:786
 msgid "Search movies in collection..."
-msgstr ""
+msgstr "Otsi kogumikust filme…"
 
 #: src/details_page.py:809 src/details_page.py:811 src/season_queue_row.py:33
 msgid "Specials"
@@ -1806,166 +1738,160 @@ msgstr "{n}. hooaeg"
 #: src/details_page.py:941
 #, python-brace-format
 msgid "Ep {n}: {title}"
-msgstr ""
+msgstr "{n}. osa: {title}"
 
 #: src/details_page.py:1028
 msgid "Loading episodes..."
-msgstr ""
+msgstr "Osade laadimine…"
 
 #: src/details_stream_fetch.py:100
 #, python-format
 msgid "+%d more"
-msgstr ""
+msgstr "+%d veel"
 
 #: src/details_stream_fetch.py:101
 #, python-format
 msgid "Asking %s…"
-msgstr ""
+msgstr "Küsimine: %s…"
 
 #: src/details_stream_fetch.py:361
 msgid "More streams from all providers"
-msgstr ""
+msgstr "Rohkem vooge kõigilt pakkujatelt"
 
 #: src/details_stream_fetch.py:366
 msgid "Only this catalog's provider was searched. Search every provider."
-msgstr ""
+msgstr "Küsiti ainult selle kataloogi pakkujalt. Otsi kõigilt pakkujatelt."
 
 #: src/details_stream_fetch.py:430
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Küsiti veel %(n)d pakkujalt: %(k)d uut voogu"
+msgstr[1] "Küsiti veel %(n)d pakkujalt: %(k)d uut voogu"
 
 #: src/details_stream_fetch.py:433
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Küsiti veel %(n)d pakkujalt: uusi vooge pole"
+msgstr[1] "Küsiti veel %(n)d pakkujalt: uusi vooge pole"
 
 #: src/details_stream_fetch.py:460
 msgid "Search More Providers"
-msgstr ""
+msgstr "Otsi rohkematelt pakkujatelt"
 
 #: src/details_stream_fetch.py:463
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d pakkujalt pole veel küsitud. Küsi järgmistelt."
+msgstr[1] "%d pakkujalt pole veel küsitud. Küsi järgmistelt."
 
 #: src/details_stream_fetch.py:467
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search All Streams"
-msgstr "Teisesed subtiitrid"
+msgstr "Otsi kõiki vooge"
 
 #: src/details_stream_fetch.py:469
 msgid "Ask every provider not asked yet"
-msgstr ""
+msgstr "Küsi kõigilt ülejäänud pakkujatelt"
 
 #: src/details_stream_fetch.py:698
 #, python-brace-format
 msgid "Searching {what} streams..."
-msgstr ""
+msgstr "Voogude otsimine: {what}…"
 
 #: src/details_stream_fetch.py:699
 msgid "Searching streams..."
-msgstr ""
+msgstr "Voogude otsimine…"
 
 #: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
 #: src/details_streams.py:173
 msgid "No streams available."
-msgstr ""
+msgstr "Vooge pole saadaval."
 
 #: src/details_stream_list.py:87
 msgid "Show all stream types"
-msgstr ""
+msgstr "Näita kõiki vooliike"
 
 #: src/details_stream_list.py:87
 msgid "Show direct streams"
-msgstr ""
+msgstr "Näita otsevooge"
 
 #: src/details_stream_list.py:87
 msgid "Show torrent streams"
-msgstr ""
+msgstr "Näita torrentivooge"
 
 #: src/details_stream_list.py:127
 msgid "Streams Blocked"
-msgstr ""
+msgstr "Vood blokeeritud"
 
 #: src/details_stream_list.py:131
 msgid ""
 "Playback and streams are unavailable because this title is filtered by your "
 "content preferences."
-msgstr ""
+msgstr "Esitus ja vood pole saadaval, sest sinu sisueelistused filtreerivad selle pealkirja."
 
 #: src/details_stream_list.py:184
 #, python-brace-format
 msgid "No streams from {provider}"
-msgstr ""
+msgstr "Vooge pole: {provider}"
 
 #: src/details_stream_list.py:193
 msgid "No streams match active provider/source filters"
-msgstr ""
+msgstr "Ükski voog ei vasta valitud pakkuja- ja allikafiltritele"
 
 #: src/details_stream_list.py:285
 msgid "🌐 Web Stream"
-msgstr ""
+msgstr "🌐 Veebivoog"
 
 #: src/details_stream_list.py:287
 msgid "⚡ Direct Stream"
-msgstr ""
+msgstr "⚡ Otsevoog"
 
 #: src/details_stream_list.py:289
 msgid "🧲 Torrent"
-msgstr ""
+msgstr "🧲 Torrent"
 
 #: src/details_stream_list.py:310
-#, fuzzy
-#| msgid "Play"
 msgid "Play Stream"
-msgstr "Esita"
+msgstr "Esita voog"
 
 #: src/details_stream_list.py:327
 msgid "Download Direct Stream"
-msgstr ""
+msgstr "Laadi otsevoog alla"
 
 #: src/details_stream_list.py:327
 msgid "Download Torrent"
-msgstr ""
+msgstr "Laadi torrent alla"
 
 #: src/details_stream_list.py:619
 #, python-brace-format
 msgid "Searching streams for S{season}E{episode}..."
-msgstr ""
+msgstr "Voogude otsimine: S{season}E{episode}…"
 
 #: src/details_stream_list.py:621
 msgid "No streams available for selected episode"
-msgstr ""
+msgstr "Valitud osale pole vooge"
 
 #: src/details_stream_list.py:623
 msgid "No streams available for selected source filter"
-msgstr ""
+msgstr "Valitud allikafiltrile pole vooge"
 
 #: src/details_stream_list.py:684
 msgid "No working streams"
-msgstr ""
+msgstr "Töötavaid vooge pole"
 
 #: src/details_stream_list.py:693
-#, fuzzy
-#| msgid "Unknown title"
 msgid "Unknown Size"
-msgstr "Teadmata pealkiri"
+msgstr "Tundmatu suurus"
 
 #: src/details_streams.py:66
 msgid "Loading episodes…"
-msgstr ""
+msgstr "Osade laadimine…"
 
 #: src/details_streams.py:77
 msgid "Episodes could not be loaded."
-msgstr ""
+msgstr "Osi ei saanud laadida."
 
 #: src/details_streams.py:152 src/details_streams.py:154
 #: src/details_streams.py:242 src/details_streams.py:244
@@ -1973,52 +1899,52 @@ msgstr ""
 #: src/details_streams.py:288 src/details_streams.py:290
 #: src/details_streams.py:314 src/details_streams.py:316
 msgid "Loading streams to play..."
-msgstr ""
+msgstr "Esitatavate voogude laadimine…"
 
 #: src/details_streams.py:304
 msgid "No streams match active filter."
-msgstr ""
+msgstr "Ükski voog ei vasta valitud filtrile."
 
 #: src/details_streams.py:321
 msgid "No playable stream available."
-msgstr ""
+msgstr "Esitatavaid vooge pole."
 
 #: src/details_streams.py:408 src/details_streams.py:757
 #: src/window_content.py:970 src/window_playback.py:169
 msgid "Web page streams cannot be played."
-msgstr ""
+msgstr "Veebilehtede vooge ei saa esitada."
 
 #: src/details_streams.py:564
 msgid "Web page streams cannot be downloaded."
-msgstr ""
+msgstr "Veebilehtede vooge ei saa alla laadida."
 
 #: src/details_streams.py:581 src/details_streams.py:583
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
-msgstr ""
+msgstr "Taustal laaditakse alla: {name}…"
 
 #: src/details_streams.py:591
 msgid "Opening stream URL..."
-msgstr ""
+msgstr "Voo aadressi avamine…"
 
 #: src/details_streams.py:630 src/history.py:229
 msgid "Stream URL copied to clipboard"
-msgstr ""
+msgstr "Voo aadress kopeeritud lõikelauale"
 
 #: src/details_streams.py:646
 msgid "Please select a stream first."
-msgstr ""
+msgstr "Vali kõigepealt voog."
 
 #: src/details_streams.py:775
 msgid "Opening direct stream..."
-msgstr ""
+msgstr "Otsevoo avamine…"
 
 #. Stream status (player.py, libtorrent_stream.py)
 #: src/details_streams.py:832 src/i18n.py:97 src/window_player_loading.py:48
 #: src/window.blp:1447
 msgid "Fetching metadata..."
-msgstr ""
+msgstr "Metaandmete hankimine…"
 
 #. The file opened, but a slow host can take a minute
 #. to deliver the first frame (more at a resume
@@ -2033,46 +1959,44 @@ msgstr "Puhverdamine…"
 
 #: src/details_streams_panel.py:156
 msgid "Hide stream list"
-msgstr ""
+msgstr "Peida voogude loend"
 
 #: src/details_streams_panel.py:156
 msgid "Show all streams and filters"
-msgstr ""
+msgstr "Näita kõiki vooge ja filtreid"
 
 #: src/download_row.py:21 src/i18n.py:97
 msgid "Downloading"
-msgstr ""
+msgstr "Allalaadimine"
 
 #: src/download_row.py:22 src/i18n.py:99
 msgid "Seeding"
-msgstr ""
+msgstr "Jagamine"
 
 #: src/download_row.py:23
 msgid "Completed"
-msgstr ""
+msgstr "Lõpetatud"
 
 #: src/download_row.py:24 src/download_row.py:447
-#, fuzzy
-#| msgid "Pause"
 msgid "Paused"
-msgstr "Peata esitus"
+msgstr "Peatatud"
 
 #: src/download_row.py:25
 msgid "Checking"
-msgstr ""
+msgstr "Kontrollimine"
 
 #: src/download_row.py:26
 msgid "Connecting"
-msgstr ""
+msgstr "Ühendamine"
 
 #: src/download_row.py:27 src/subtitle_search_dialog.py:405
 msgid "Failed"
-msgstr ""
+msgstr "Nurjus"
 
 #: src/download_row.py:28 src/download_row.py:317 src/download_row.py:379
 #: src/download_row.py:450
 msgid "Not Downloaded"
-msgstr ""
+msgstr "Pole alla laaditud"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
@@ -2081,32 +2005,28 @@ msgstr ""
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
 #: src/window_player_ui.py:414 src/window_player_ui.py:425
-#, fuzzy
-#| msgid "Unknown title"
 msgid "Unknown"
-msgstr "Teadmata pealkiri"
+msgstr "Tundmatu"
 
 #: src/download_row.py:80 src/streams_dialog.py:54
 msgid "Torrent"
-msgstr ""
+msgstr "Torrent"
 
 #: src/download_row.py:105
 msgid "Checking..."
-msgstr ""
+msgstr "Kontrollimine…"
 
 #: src/download_row.py:123 src/download_row.py:124 src/download_row.py:195
 msgid "Resume Download"
-msgstr ""
+msgstr "Jätka allalaadimist"
 
 #: src/download_row.py:130 src/download_row.py:131 src/download_row.py:196
 msgid "Pause Download"
-msgstr ""
+msgstr "Peata allalaadimine"
 
 #: src/download_row.py:137 src/download_row.py:138
-#, fuzzy
-#| msgid "Display & Video"
 msgid "Play Video File"
-msgstr "Ekraan ja video"
+msgstr "Esita videofail"
 
 #: src/download_row.py:144 src/download_row.py:145
 #: src/window_player_dialogs.py:59 src/shortcuts-dialog.blp:21
@@ -2116,19 +2036,19 @@ msgstr "Ava kaust"
 
 #: src/download_row.py:151 src/history.py:236
 msgid "Copy Stream URL"
-msgstr ""
+msgstr "Kopeeri voo aadress"
 
 #: src/download_row.py:151
 msgid "Copy Magnet Link"
-msgstr ""
+msgstr "Kopeeri magnet-link"
 
 #: src/download_row.py:159 src/download_row.py:160
 msgid "Go to Source"
-msgstr ""
+msgstr "Ava allikas"
 
 #: src/download_row.py:167
 msgid "Source information missing for this download."
-msgstr ""
+msgstr "Selle allalaadimise allika andmed puuduvad."
 
 #: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:853
 msgid "Delete"
@@ -2141,80 +2061,77 @@ msgstr "Valikud"
 #: src/download_row.py:302
 #, python-brace-format
 msgid "{n} episodes downloaded"
-msgstr ""
+msgstr "{n} osa alla laaditud"
 
 #: src/download_row.py:337
 #, python-brace-format
 msgid "Completed ({done:.1f} MB)"
-msgstr ""
+msgstr "Lõpetatud ({done:.1f} MB)"
 
 #: src/download_row.py:355
 #, python-brace-format
 msgid "Downloading... - D: {speed} ({done:.1f} MB)"
-msgstr ""
+msgstr "Allalaadimine… - ↓ {speed} ({done:.1f} MB)"
 
 #: src/download_row.py:364
 #, python-brace-format
 msgid "Paused ({done:.1f} MB / {total:.1f} MB)"
-msgstr ""
+msgstr "Peatatud ({done:.1f} MB / {total:.1f} MB)"
 
 #: src/download_row.py:366
 #, python-brace-format
 msgid "Paused ({done:.1f} MB)"
-msgstr ""
+msgstr "Peatatud ({done:.1f} MB)"
 
 #: src/download_row.py:372
 msgid "Download failed"
-msgstr ""
+msgstr "Allalaadimine nurjus"
 
 #: src/download_row.py:373
-#, fuzzy, python-brace-format
-#| msgid "File Error"
+#, python-brace-format
 msgid "Failed: {error}"
-msgstr "Failiviga"
+msgstr "Nurjus: {error}"
 
 #: src/download_row.py:411
 #, python-brace-format
 msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
-msgstr ""
+msgstr " - ↓ {down:.1f} KiB/s | ↑ {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
 #: src/download_row.py:413 src/window_player_loading.py:218
 msgid " - Checking downloaded data..."
-msgstr ""
+msgstr " - Allalaaditud andmete kontrollimine…"
 
 #: src/download_row.py:416 src/window_player_loading.py:220
 msgid " - Connecting..."
-msgstr ""
+msgstr " - Ühendamine…"
 
 #: src/download_row.py:425
 #, python-brace-format
 msgid "Seeding - {status}"
-msgstr ""
+msgstr "Jagamine - {status}"
 
 #: src/download_row.py:432
 #, python-brace-format
 msgid " | Ratio: {ratio:.2f}"
-msgstr ""
+msgstr " | Suhe: {ratio:.2f}"
 
 #: src/download_row.py:434 src/window_player_loading.py:230
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
-msgstr ""
+msgstr " | Partnerid: {peers} / Jagajad: {seeds}"
 
 #: src/download_row.py:494
 msgid "Downloaded Media"
-msgstr ""
+msgstr "Allalaaditud meedia"
 
 #: src/download_row.py:496
 msgid "Starting stream..."
-msgstr ""
+msgstr "Voo käivitamine…"
 
 #: src/filter_overflow.py:76
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "More Filters"
-msgstr "Lähtesta ümberpööramine"
+msgstr "Rohkem filtreid"
 
 #: src/history.py:55 src/history.py:59 src/history.py:201
 msgid "Load All"
@@ -2226,13 +2143,11 @@ msgstr "Eemalda ajaloost"
 
 #: src/history.py:229
 msgid "File path copied to clipboard"
-msgstr ""
+msgstr "Faili tee kopeeritud lõikelauale"
 
 #: src/history.py:236
-#, fuzzy
-#| msgid "Loop File"
 msgid "Copy File Path"
-msgstr "Korda faili"
+msgstr "Kopeeri faili tee"
 
 #: src/history.py:240 src/playlist.py:440
 msgid "Open Item Location"
@@ -2240,7 +2155,7 @@ msgstr "Ava objekti asukoht"
 
 #: src/history.py:242
 msgid "Open Stream in Browser"
-msgstr ""
+msgstr "Ava voog brauseris"
 
 #: src/history.py:374
 msgid "Clear Watch History?"
@@ -2264,7 +2179,7 @@ msgstr "Tühjenda kõik"
 #: src/window.blp:146 src/window.blp:178 src/window.blp:180 src/window.blp:612
 #: src/window.blp:669 src/window.blp:739 src/window.blp:809 src/window.blp:879
 msgid "Anime"
-msgstr ""
+msgstr "Anime"
 
 #. Kinds
 #. Media type toggle
@@ -2292,12 +2207,12 @@ msgstr "Laadi alla"
 #: src/http_downloader.py:558
 #, python-brace-format
 msgid "Download complete: {name}"
-msgstr ""
+msgstr "Allalaadimine lõpetatud: {name}"
 
 #: src/http_downloader.py:1031
 #, python-brace-format
 msgid "Download failed: {error}"
-msgstr ""
+msgstr "Allalaadimine nurjus: {error}"
 
 #. Filters
 #: src/i18n.py:70 src/window.blp:271
@@ -2411,14 +2326,12 @@ msgid "All Providers"
 msgstr "Kõik pakkujad"
 
 #: src/i18n.py:73
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No Catalogs Found"
-msgstr "Tulemusi ei leitud"
+msgstr "Katalooge ei leitud"
 
 #: src/i18n.py:75
 msgid "Movies+Series"
-msgstr ""
+msgstr "Filmid ja sarjad"
 
 #: src/i18n.py:76 src/window_navigation.py:666 src/window.blp:630
 msgid "TV Channels"
@@ -2426,11 +2339,11 @@ msgstr "Telekanalid"
 
 #: src/i18n.py:76
 msgid "Radio / Music"
-msgstr ""
+msgstr "Raadio / muusika"
 
 #: src/i18n.py:76
 msgid "Live Streams"
-msgstr ""
+msgstr "Otseülekanded"
 
 #. Sections
 #: src/i18n.py:78
@@ -2463,11 +2376,11 @@ msgstr "Uued"
 
 #: src/i18n.py:79 src/window_unique.py:538
 msgid "Cached"
-msgstr ""
+msgstr "Puhvrist"
 
 #: src/i18n.py:79
 msgid "Cached Results"
-msgstr ""
+msgstr "Tulemused puhvrist"
 
 #: src/i18n.py:80
 msgid "Popular Movies"
@@ -2479,74 +2392,72 @@ msgstr "Populaarsed sarjad"
 
 #: src/i18n.py:80
 msgid "Popular Anime"
-msgstr ""
+msgstr "Populaarne anime"
 
 #: src/i18n.py:80
-#, fuzzy
-#| msgid "Contrast"
 msgid "Popular Content"
-msgstr "Kontrastsus"
+msgstr "Populaarne sisu"
 
 #: src/i18n.py:81
 msgid "Featured Movies"
-msgstr ""
+msgstr "Esiletõstetud filmid"
 
 #: src/i18n.py:81
 msgid "Featured Series"
-msgstr ""
+msgstr "Esiletõstetud sarjad"
 
 #: src/i18n.py:81
 msgid "Featured Anime"
-msgstr ""
+msgstr "Esiletõstetud anime"
 
 #: src/i18n.py:82
 msgid "Recent Movies"
-msgstr ""
+msgstr "Hiljutised filmid"
 
 #: src/i18n.py:82
 msgid "Recent Series"
-msgstr ""
+msgstr "Hiljutised sarjad"
 
 #: src/i18n.py:82
 msgid "New Anime"
-msgstr ""
+msgstr "Uus anime"
 
 #: src/i18n.py:83
 msgid "Trending Movies"
-msgstr ""
+msgstr "Hetkel populaarsed filmid"
 
 #: src/i18n.py:83
 msgid "Trending Series"
-msgstr ""
+msgstr "Hetkel populaarsed sarjad"
 
 #: src/i18n.py:83
 msgid "Trending Anime"
-msgstr ""
+msgstr "Hetkel populaarne anime"
 
 #. Built-in addons
 #: src/i18n.py:85
 msgid "Movie and series catalogs powered by TMDB."
-msgstr ""
+msgstr "TMDB-põhised filmide ja sarjade kataloogid."
 
 #: src/i18n.py:86
 msgid "Movie and series catalogs in your second language, powered by TMDB."
-msgstr ""
+msgstr "TMDB-põhised filmide ja sarjade kataloogid sinu teises keeles."
 
 #: src/i18n.py:87
 msgid "Subtitles for movies and series from OpenSubtitles."
-msgstr ""
+msgstr "OpenSubtitlesi subtiitrid filmidele ja sarjadele."
 
 #: src/i18n.py:88
 msgid "Provides movies and series catalogs from IMDb."
-msgstr ""
+msgstr "Pakub IMDb filmide ja sarjade katalooge."
 
 #: src/i18n.py:89
 msgid "Official Addons"
-msgstr ""
+msgstr "Ametlikud lisad"
 
 #: src/i18n.py:89
 msgid "Installed"
-msgstr ""
+msgstr "Paigaldatud"
 
 #. iso-codes only has "Modern Greek"
 #: src/i18n.py:93
@@ -2556,55 +2467,51 @@ msgstr "Kreeka"
 #. Resolutions
 #: src/i18n.py:95
 msgid "More"
-msgstr ""
+msgstr "Rohkem"
 
 #: src/i18n.py:97
 msgid "Preparing selected file..."
-msgstr ""
+msgstr "Valitud faili ettevalmistamine…"
 
 #: src/i18n.py:98
 msgid "Downloading Metadata"
-msgstr ""
+msgstr "Metaandmete allalaadimine"
 
 #: src/i18n.py:98
-#, fuzzy
-#| msgid "Open Files"
 msgid "Checking Files"
-msgstr "Ava faile"
+msgstr "Failide kontrollimine"
 
 #: src/i18n.py:98
 msgid "Checking Resume Data"
-msgstr ""
+msgstr "Jätkamisandmete kontrollimine"
 
 #: src/i18n.py:99
 msgid "Finished"
-msgstr ""
+msgstr "Valmis"
 
 #: src/i18n.py:99
 msgid "Torrent stopped"
-msgstr ""
+msgstr "Torrent peatatud"
 
 #: src/i18n.py:100
 msgid "Initializing torrent engine..."
-msgstr ""
+msgstr "Torrentimootori käivitamine…"
 
 #: src/i18n.py:100
 msgid "Launching media player..."
-msgstr ""
+msgstr "Pleieri käivitamine…"
 
 #: src/i18n.py:101
 msgid "Engine died. Retrying..."
-msgstr ""
+msgstr "Mootor seiskus. Uuesti proovimine…"
 
 #: src/i18n.py:101
-#, fuzzy
-#| msgid "Video Playing"
 msgid "Playing!"
-msgstr "Video vaatamine"
+msgstr "Esitamine!"
 
 #: src/i18n.py:101
 msgid "Verifying / Buffering..."
-msgstr ""
+msgstr "Kontrollimine / puhverdamine…"
 
 #: src/i18n.py:102 src/window_player_loading.py:188
 msgid "Connecting..."
@@ -2612,15 +2519,15 @@ msgstr "Ühendamine…"
 
 #: src/i18n.py:103
 msgid "Resuming stream..."
-msgstr ""
+msgstr "Voo jätkamine…"
 
 #: src/i18n.py:103
 msgid "Loading trailer in player..."
-msgstr ""
+msgstr "Treileri laadimine pleierisse…"
 
 #: src/i18n.py:103
 msgid "Trailer unavailable"
-msgstr ""
+msgstr "Treiler pole saadaval"
 
 #. Genres
 #: src/i18n.py:105
@@ -2645,7 +2552,7 @@ msgstr "Elulugu"
 
 #: src/i18n.py:106
 msgid "Cars"
-msgstr ""
+msgstr "Autod"
 
 #: src/i18n.py:106
 msgid "Comedy"
@@ -2657,11 +2564,11 @@ msgstr "Krimi"
 
 #: src/i18n.py:106
 msgid "Dementia"
-msgstr ""
+msgstr "Hullus"
 
 #: src/i18n.py:106
 msgid "Demons"
-msgstr ""
+msgstr "Deemonid"
 
 #: src/i18n.py:107
 msgid "Documentary"
@@ -2681,21 +2588,19 @@ msgstr "Fantaasia"
 
 #: src/i18n.py:107
 msgid "Game"
-msgstr ""
+msgstr "Mäng"
 
 #: src/i18n.py:108
 msgid "Game-Show"
-msgstr ""
+msgstr "Telemäng"
 
 #: src/i18n.py:108
 msgid "Harem"
-msgstr ""
+msgstr "Haarem"
 
 #: src/i18n.py:108
-#, fuzzy
-#| msgid "Watch History"
 msgid "Historical"
-msgstr "Vaatamisajalugu"
+msgstr "Ajalooline"
 
 #: src/i18n.py:108 src/window.blp:356 src/window.blp:697 src/window.blp:767
 #: src/window.blp:837 src/window.blp:907 src/window.blp:960 src/window.blp:1008
@@ -2713,19 +2618,19 @@ msgstr "Lastele"
 
 #: src/i18n.py:109
 msgid "Magic"
-msgstr ""
+msgstr "Maagia"
 
 #: src/i18n.py:109
 msgid "Martial Arts"
-msgstr ""
+msgstr "Võitluskunstid"
 
 #: src/i18n.py:109
 msgid "Mecha"
-msgstr ""
+msgstr "Mecha"
 
 #: src/i18n.py:109
 msgid "Military"
-msgstr ""
+msgstr "Sõjaline"
 
 #: src/i18n.py:109
 msgid "Music"
@@ -2741,15 +2646,15 @@ msgstr "Uudised"
 
 #: src/i18n.py:110
 msgid "Parody"
-msgstr ""
+msgstr "Paroodia"
 
 #: src/i18n.py:110
 msgid "Police"
-msgstr ""
+msgstr "Politsei"
 
 #: src/i18n.py:110
 msgid "Psychological"
-msgstr ""
+msgstr "Psühholoogiline"
 
 #: src/i18n.py:111
 msgid "Reality"
@@ -2757,7 +2662,7 @@ msgstr "Tõsielu"
 
 #: src/i18n.py:111
 msgid "Reality-TV"
-msgstr ""
+msgstr "Tõsielu-TV"
 
 #: src/i18n.py:111
 msgid "Romance"
@@ -2765,11 +2670,11 @@ msgstr "Romantika"
 
 #: src/i18n.py:111
 msgid "Samurai"
-msgstr ""
+msgstr "Samurai"
 
 #: src/i18n.py:111
 msgid "School"
-msgstr ""
+msgstr "Kool"
 
 #: src/i18n.py:111
 msgid "Sci-Fi"
@@ -2785,7 +2690,7 @@ msgstr "Teadusulme"
 
 #: src/i18n.py:112
 msgid "Slice of Life"
-msgstr ""
+msgstr "Argielu"
 
 #: src/i18n.py:112
 msgid "Soap"
@@ -2793,7 +2698,7 @@ msgstr "Seebiooper"
 
 #: src/i18n.py:113
 msgid "Space"
-msgstr ""
+msgstr "Kosmos"
 
 #: src/i18n.py:113
 msgid "Sport"
@@ -2801,11 +2706,11 @@ msgstr "Sport"
 
 #: src/i18n.py:113
 msgid "Sports"
-msgstr ""
+msgstr "Sport"
 
 #: src/i18n.py:113
 msgid "Super Power"
-msgstr ""
+msgstr "Supervõimed"
 
 #: src/i18n.py:113
 msgid "Supernatural"
@@ -2817,7 +2722,7 @@ msgstr "Vestlussaade"
 
 #: src/i18n.py:114
 msgid "Talk-Show"
-msgstr ""
+msgstr "Jutusaade"
 
 #: src/i18n.py:114
 msgid "Thriller"
@@ -2829,7 +2734,7 @@ msgstr "Telefilm"
 
 #: src/i18n.py:114
 msgid "Vampire"
-msgstr ""
+msgstr "Vampiirid"
 
 #: src/i18n.py:114
 msgid "War"
@@ -2846,22 +2751,22 @@ msgstr "Vestern"
 #: src/i18n.py:218
 #, python-brace-format
 msgid "Error: Buffering timeout ({seconds}s)"
-msgstr ""
+msgstr "Viga: puhverdamise aeg sai otsa ({seconds} s)"
 
 #: src/i18n.py:220
 #, python-brace-format
 msgid "Error: Metadata timeout ({seconds}s)"
-msgstr ""
+msgstr "Viga: metaandmete ooteaeg sai otsa ({seconds} s)"
 
 #: src/i18n.py:221
 #, python-brace-format
 msgid "Error: {error}"
-msgstr ""
+msgstr "Viga: {error}"
 
 #: src/i18n.py:224
 #, python-brace-format
 msgid "Initializing stream engine (Attempt {n})..."
-msgstr ""
+msgstr "Voomootori käivitamine (katse {n})…"
 
 #. Translators: a catalog title, e.g. "Popular in Japan" or "Recent in Korean"
 #: src/i18n.py:254
@@ -2883,7 +2788,7 @@ msgstr "{section} ({language})"
 
 #: src/main.py:131
 msgid "Open a new window"
-msgstr ""
+msgstr "Ava uus aken"
 
 #: src/main.py:419
 msgid ""
@@ -2894,11 +2799,14 @@ msgid ""
 "host, provide, or control any media streams. All content and streams are "
 "retrieved from third-party services, URLs, or addons configured by the user."
 msgstr ""
+"See toode kasutab TMDB API-t, kuid TMDB ei ole seda heaks kiitnud ega sertifitseerinud. Voogedastuse saadavuse andmed pärinevad TMDB kaudu JustWatchilt.\n"
+"\n"
+"PopcornBox on avatud lähtekoodiga meediakoondaja ja pleier. See ei majuta, paku ega kontrolli ühtegi voogu. Kogu sisu ja vood pärinevad kolmandate osapoolte teenustest, aadressidelt või kasutaja seadistatud lisadest."
 
 #: src/media_languages.py:562
 #, python-brace-format
 msgid "Original ({language})"
-msgstr ""
+msgstr "Originaal ({language})"
 
 #: src/media_languages.py:562 src/window_player_ui.py:208 src/options.blp:76
 #: src/options.blp:135
@@ -2909,115 +2817,115 @@ msgstr "Algne"
 #: src/movie_widget_card.py:547 src/movie_widget_card.py:551
 #, python-brace-format
 msgid "Catalog: {catalog}"
-msgstr ""
+msgstr "Kataloog: {catalog}"
 
 #: src/movie_widget.py:1320 src/movie_widget_card.py:549
 #, python-brace-format
 msgid "Addon: {addon}"
-msgstr ""
+msgstr "Lisa: {addon}"
 
 #: src/movie_widget.py:1454
 #, python-brace-format
 msgid "{n}m left"
-msgstr ""
+msgstr "{n} min jäänud"
 
 #: src/movie_widget_card.py:422
 msgid "Mark as Unwatched"
-msgstr ""
+msgstr "Märgi mittevaadatuks"
 
 #: src/movie_widget_card.py:422
 msgid "Mark as Watched"
-msgstr ""
+msgstr "Märgi vaadatuks"
 
 #: src/movie_widget_card.py:529
 #, python-brace-format
 msgid "Release: {name}"
-msgstr ""
+msgstr "Väljalase: {name}"
 
 #: src/person_dialog.py:36 src/person_page.py:64
 msgid "Person Details"
-msgstr ""
+msgstr "Isiku andmed"
 
 #: src/person_dialog.py:77
 #, python-brace-format
 msgid "Loading filmography for {name}..."
-msgstr ""
+msgstr "Filmograafia laadimine: {name}…"
 
 #. Filmography Section Header
 #: src/person_dialog.py:145 src/person_page.py:208 src/person_page.py:373
 msgid "Filmography"
-msgstr ""
+msgstr "Filmograafia"
 
 #: src/person_dialog.py:201 src/person_page.py:311
 #, python-brace-format
 msgid "Could not load details for {name}."
-msgstr ""
+msgstr "Andmeid ei saanud laadida: {name}."
 
 #: src/person_dialog.py:225
 #, python-brace-format
 msgid "Born {date} in {place}"
-msgstr ""
+msgstr "Sündinud: {date}, {place}"
 
 #: src/person_dialog.py:227
 #, python-brace-format
 msgid "Born {date}"
-msgstr ""
+msgstr "Sündinud: {date}"
 
 #: src/person_dialog.py:229
 #, python-brace-format
 msgid "Born in {place}"
-msgstr ""
+msgstr "Sünnikoht: {place}"
 
 #: src/person_dialog.py:232
 #, python-brace-format
 msgid "Died {date}"
-msgstr ""
+msgstr "Surnud: {date}"
 
 #: src/person_dialog.py:244 src/person_page.py:361
 msgid "No biography available."
-msgstr ""
+msgstr "Elulugu pole saadaval."
 
 #: src/person_dialog.py:253
 #, python-brace-format
 msgid "Filmography ({n})"
-msgstr ""
+msgstr "Filmograafia ({n})"
 
 #: src/person_page.py:76
 msgid "Reload Details"
-msgstr ""
+msgstr "Värskenda andmeid"
 
 #: src/person_page.py:123
 #, python-brace-format
 msgid "Loading filmography for {}..."
-msgstr ""
+msgstr "Filmograafia laadimine: {}…"
 
 #: src/person_page.py:123
 msgid "Loading details..."
-msgstr ""
+msgstr "Andmete laadimine…"
 
 #: src/person_page.py:312
 msgid "Could not load details."
-msgstr ""
+msgstr "Andmeid ei saanud laadida."
 
 #: src/person_page.py:340
 #, python-brace-format
 msgid "Born {} in {}"
-msgstr ""
+msgstr "Sündinud: {}, {}"
 
 #: src/person_page.py:342
 #, python-brace-format
 msgid "Born {}"
-msgstr ""
+msgstr "Sündinud: {}"
 
 #: src/person_page.py:344
 #, python-brace-format
 msgid "Born in {}"
-msgstr ""
+msgstr "Sünnikoht: {}"
 
 #: src/person_page.py:347
 #, python-brace-format
 msgid "Died {}"
-msgstr ""
+msgstr "Surnud: {}"
 
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
 #: src/preferences.py:652 src/playlist.blp:52
@@ -3052,49 +2960,49 @@ msgstr[1] "{n} üksust"
 
 #: src/preferences.py:84
 msgid "Log In to Stremio"
-msgstr ""
+msgstr "Logi Stremiosse sisse"
 
 #: src/preferences.py:96 src/preferences.blp:697
 msgid "Log In"
-msgstr ""
+msgstr "Logi sisse"
 
 #: src/preferences.py:107 src/preferences.blp:688
 msgid "Stremio Account"
-msgstr ""
+msgstr "Stremio konto"
 
 #: src/preferences.py:109
 msgid ""
 "Log in to sync your library, watchlist, and continue watching with Stremio "
 "and Nuvio."
-msgstr ""
+msgstr "Logi sisse, et sünkroonida kogu, vaatamisnimekiri ja „Jätka vaatamist“ Stremio ja Nuvioga."
 
 #: src/preferences.py:113
 msgid "Email"
-msgstr ""
+msgstr "E-post"
 
 #: src/preferences.py:118
 msgid "Password"
-msgstr ""
+msgstr "Parool"
 
 #: src/preferences.py:125
 msgid "Or Log In with AuthKey"
-msgstr ""
+msgstr "Või logi sisse AuthKey abil"
 
 #: src/preferences.py:126
 msgid "Useful for Google, Facebook or web logins"
-msgstr ""
+msgstr "Kasulik Google'i, Facebooki või veebi kaudu sisselogimisel"
 
 #: src/preferences.py:129
 msgid "Stremio AuthKey"
-msgstr ""
+msgstr "Stremio AuthKey"
 
 #: src/preferences.py:172
 msgid "Please enter your email and password, or provide an AuthKey."
-msgstr ""
+msgstr "Sisesta e-post ja parool või anna AuthKey."
 
 #: src/preferences.py:204
 msgid "Login failed"
-msgstr ""
+msgstr "Sisselogimine nurjus"
 
 #: src/preferences.py:316 src/preferences.blp:353
 msgid "Subtitle Color"
@@ -3105,38 +3013,32 @@ msgid "Subtitle Background"
 msgstr "Subtiitrite taust"
 
 #: src/preferences.py:456 src/window_player_dialogs.py:395
-#, fuzzy
-#| msgid "Save Session"
 msgid "Saved session cleared"
-msgstr "Salvesta sessioon"
+msgstr "Salvestatud seanss kustutatud"
 
 #: src/preferences.py:538 src/window_navigation.py:451 src/preferences.blp:647
 #: src/window.blp:1524
 msgid "Backup Configuration"
-msgstr ""
+msgstr "Seadistuse varundamine"
 
 #: src/preferences.py:552 src/preferences.py:562 src/window_navigation.py:462
 #: src/window_navigation.py:468
 msgid "Backup failed"
-msgstr ""
+msgstr "Varundamine nurjus"
 
 #: src/preferences.py:569 src/window_navigation.py:473 src/preferences.blp:660
 #: src/window.blp:1525
-#, fuzzy
-#| msgid "Reset Saturation"
 msgid "Restore Configuration"
-msgstr "Lähtesta värviküllastus"
+msgstr "Taasta seadistus"
 
 #: src/preferences.py:572 src/window_navigation.py:476
 msgid "PopcornBox Backups (*.zip, *.json)"
-msgstr ""
+msgstr "PopcornBoxi varukoopiad (*.zip, *.json)"
 
 #: src/preferences.py:589 src/preferences.py:627 src/window_navigation.py:492
 #: src/window_navigation.py:523
-#, fuzzy
-#| msgid "Restore Saved Session"
 msgid "Restore failed"
-msgstr "Taasta salvestatud sessioon"
+msgstr "Taastamine nurjus"
 
 #: src/preferences.py:649
 msgid "Some features require extra permission to work properly:"
@@ -3187,73 +3089,71 @@ msgstr "Kopeeri"
 
 #: src/preferences.py:697
 msgid "Connected"
-msgstr ""
+msgstr "Ühendatud"
 
 #: src/preferences.py:698
 #, python-brace-format
 msgid "Logged in as {email}"
-msgstr ""
+msgstr "Sisse logitud: {email}"
 
 #: src/preferences.py:714
 msgid "Just now"
-msgstr ""
+msgstr "Just praegu"
 
 #: src/preferences.py:717
 #, python-brace-format
 msgid "{mins}m ago"
-msgstr ""
+msgstr "{mins} min tagasi"
 
 #: src/preferences.py:720
 #, python-brace-format
 msgid "{hours}h ago"
-msgstr ""
+msgstr "{hours} h tagasi"
 
 #: src/preferences.py:723
 msgid "Last synced"
-msgstr ""
+msgstr "Viimati sünkroonitud"
 
 #: src/preferences.py:725 src/preferences.py:739 src/preferences.blp:731
 msgid "Last synced: Never"
-msgstr ""
+msgstr "Viimati sünkroonitud: mitte kunagi"
 
 #: src/preferences.py:727 src/preferences.blp:693
 msgid "Not connected"
-msgstr ""
+msgstr "Pole ühendatud"
 
 #: src/preferences.py:748 src/preferences.py:766 src/preferences.py:779
 #: src/preferences.py:786
 msgid "Syncing with Stremio..."
-msgstr ""
+msgstr "Sünkroonimine Stremioga…"
 
 #: src/preferences_appearance.py:171
 msgid "Theme"
-msgstr ""
+msgstr "Teema"
 
 #: src/preferences_appearance.py:259
-#, fuzzy
-#| msgid "Display & Video"
 msgid "Display"
-msgstr "Ekraan ja video"
+msgstr "Kuva"
 
 #: src/preferences_appearance.py:273
 msgid "Home Layout"
-msgstr ""
+msgstr "Avalehe paigutus"
 
 #: src/preferences_appearance.py:274 src/preferences.blp:532
 msgid "Changes apply to Home and Discover when this dialog closes"
-msgstr ""
+msgstr "Muudatused rakenduvad avalehel ja vaates Avasta, kui see aken suletakse"
 
 #: src/preferences_appearance.py:285 src/preferences.blp:548
 msgid "Reorder catalog rows and choose which ones are shown"
-msgstr ""
+msgstr "Muuda kataloogiridade järjekorda ja vali, milliseid näidata"
 
 #: src/preferences_appearance.py:297
 msgid "Poster Card Style"
-msgstr ""
+msgstr "Plakatikaartide stiil"
 
 #: src/preferences_appearance.py:298
 msgid "Tune card width and corner radius"
-msgstr ""
+msgstr "Kohanda kaardi laiust ja nurkade raadiust"
 
 #: src/preferences_appearance.py:300 src/preferences_defaults.py:431
 #: src/preferences_defaults.py:479 src/preferences_defaults.py:627
@@ -3264,111 +3164,105 @@ msgstr "Lähtesta"
 
 #: src/preferences_appearance.py:310 src/preferences_appearance.py:389
 msgid "Target Width"
-msgstr ""
+msgstr "Soovitud laius"
 
 #: src/preferences_appearance.py:310 src/preferences_appearance.py:389
 msgid "Width"
-msgstr ""
+msgstr "Laius"
 
 #: src/preferences_appearance.py:370
 msgid "Live Preview"
-msgstr ""
+msgstr "Reaalajas eelvaade"
 
 #: src/preferences_appearance.py:398
 #, python-brace-format
 msgid "Width: {px}px (Auto)"
-msgstr ""
+msgstr "Laius: {px} px (automaatne)"
 
 #: src/preferences_appearance.py:398
 #, python-brace-format
 msgid "Width: {px}px"
-msgstr ""
+msgstr "Laius: {px} px"
 
 #: src/preferences_appearance.py:400
 #, python-brace-format
 msgid "Corner radius: {px}px"
-msgstr ""
+msgstr "Nurkade raadius: {px} px"
 
 #: src/preferences_appearance.py:402
 #, python-brace-format
 msgid "Height: {px}px (landscape)"
-msgstr ""
+msgstr "Kõrgus: {px} px (rõhtne)"
 
 #: src/preferences_appearance.py:402
 #, python-brace-format
 msgid "Height: {px}px"
-msgstr ""
+msgstr "Kõrgus: {px} px"
 
 #: src/preferences_appearance.py:424
 msgid "Card Effects"
-msgstr ""
+msgstr "Kaardiefektid"
 
 #: src/preferences_appearance.py:425
 msgid "The live preview above shows the depth style"
-msgstr ""
+msgstr "Ülalolev eelvaade näitab sügavuse stiili"
 
 #: src/preferences_defaults.py:119
 msgid "1080p (Full HD)"
-msgstr ""
+msgstr "1080p (Full HD)"
 
 #: src/preferences_defaults.py:120
 msgid "720p (HD)"
-msgstr ""
+msgstr "720p (HD)"
 
 #: src/preferences_defaults.py:121
 msgid "4K (2160p)"
-msgstr ""
+msgstr "4K (2160p)"
 
 #: src/preferences_defaults.py:122
 msgid "Other (480p, SD, CAM…)"
-msgstr ""
+msgstr "Muu (480p, SD, CAM…)"
 
 #: src/preferences_defaults.py:155
 msgid "Move Up"
-msgstr ""
+msgstr "Liiguta üles"
 
 #: src/preferences_defaults.py:156
-#, fuzzy
-#| msgid "Move Subtitles Down"
 msgid "Move Down"
-msgstr "Nihuta subtiitrid allapoole"
+msgstr "Liiguta alla"
 
 #: src/preferences_defaults.py:255
-#, fuzzy
-#| msgid "Reset Audio Delay"
 msgid "Reset to Defaults"
-msgstr "Lähtesta heliviivitus"
+msgstr "Taasta vaikeväärtused"
 
 #: src/preferences_defaults.py:417 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
-msgstr ""
+msgstr "Vood"
 
 #: src/preferences_defaults.py:419
-#, fuzzy
-#| msgid "Disabled"
 msgid "Disabled"
-msgstr "Inaktiveeritud"
+msgstr "Keelatud"
 
 #: src/preferences_defaults.py:426 src/preferences_defaults.py:445
 #: src/preferences.blp:535
 msgid "Addon Priority"
-msgstr ""
+msgstr "Lisade eelistus"
 
 #: src/preferences_defaults.py:427
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
 "too."
-msgstr ""
+msgstr "Kõrgemal olevate lisade read on avalehel ja vaates Avasta eespool. Lülita voogude lehel sisse „Järjesta vood lisade eelistuse järgi“, et sama järjekord kehtiks ka voogude loendites."
 
 #: src/preferences_defaults.py:444
 msgid "No addons installed"
-msgstr ""
+msgstr "Lisasid pole paigaldatud"
 
 #: src/preferences_defaults.py:466
 msgid "Default: ID-based search, catalog-provided titles, then title search"
-msgstr ""
+msgstr "Vaikimisi: ID-põhine otsing, kataloogide pealkirjad, siis pealkirjaotsing"
 
 #: src/preferences_defaults.py:473
 msgid ""
@@ -3377,78 +3271,74 @@ msgid ""
 "TMDB ID come first, then providers that find the title in their own catalog, "
 "then ones that search by title. Providers not listed follow in that default "
 "order."
-msgstr ""
+msgstr "Loendis kõrgemal olevate pakkujate vooge proovitakse esimesena; neist kõrgemal on vaid heli keel. Vaikimisi on ees need, kes otsivad IMDb/TMDB ID järgi, siis need, kes leidsid pealkirja oma kataloogist, siis pealkirja järgi otsijad. Loendist puuduvad pakkujad järgnevad selles korras."
 
 #: src/preferences_defaults.py:482
-#, fuzzy
-#| msgid "Add Folder"
 msgid "Add Providers"
-msgstr "Lisa kaust"
+msgstr "Lisa pakkujaid"
 
 #: src/preferences_defaults.py:488
 msgid "ID-based search"
-msgstr ""
+msgstr "ID-põhine otsing"
 
 #: src/preferences_defaults.py:489
 msgid "Catalog-provided title"
-msgstr ""
+msgstr "Kataloogi pealkiri"
 
 #: src/preferences_defaults.py:490
 msgid "Title search"
-msgstr ""
+msgstr "Pealkirjaotsing"
 
 #: src/preferences_defaults.py:528
 msgid "No stream providers"
-msgstr ""
+msgstr "Voogude pakkujaid pole"
 
 #: src/preferences_defaults.py:529
 msgid "Install a stream addon or plugin first"
-msgstr ""
+msgstr "Paigalda kõigepealt voogude lisa või plugin"
 
 #: src/preferences_defaults.py:539
 msgid "Add to Provider Priority"
-msgstr ""
+msgstr "Lisa pakkujate eelistusse"
 
 #: src/preferences_defaults.py:616
 msgid "Show on Home and Discover"
-msgstr ""
+msgstr "Näita avalehel ja vaates Avasta"
 
 #: src/preferences_defaults.py:623 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
-msgstr ""
+msgstr "Avalehe ja Avasta kataloogid"
 
 #: src/preferences_defaults.py:624
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
-msgstr ""
+msgstr "Read kuvatakse selles järjekorras ülalt alla. Peidetud kataloogid on endiselt saadaval, kui valid vaates Avasta nende lisa."
 
 #: src/preferences_defaults.py:640
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No catalogs found"
-msgstr "Tulemusi ei leitud"
+msgstr "Katalooge ei leitud"
 
 #: src/preferences_defaults.py:641
 msgid "Install an addon with catalogs, or open Home once to load them"
-msgstr ""
+msgstr "Paigalda kataloogidega lisa või ava korra avaleht, et need laadida"
 
 #: src/preferences_defaults.py:708
 msgid "Cache cleared"
-msgstr ""
+msgstr "Puhver tühjendatud"
 
 #: src/preferences_defaults.py:719
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
-msgstr ""
+msgstr "Kas taastada lehe „{page}“ vaikeväärtused?"
 
 #: src/preferences_defaults.py:720
 msgid "Every setting on this page returns to its default value."
-msgstr ""
+msgstr "Kõik selle lehe seaded lähevad tagasi vaikeväärtustele."
 
 #: src/preferences_defaults.py:752
 msgid "Defaults restored"
-msgstr ""
+msgstr "Vaikeväärtused taastatud"
 
 #: src/preferences_page.py:58 src/preferences_page.py:81 src/preferences.blp:7
 #: src/window.blp:1531 src/window.blp:2082
@@ -3462,36 +3352,36 @@ msgstr "Taastan sessiooni…"
 #: src/season_downloads.py:540
 #, python-brace-format
 msgid "{title}: season {n} downloaded"
-msgstr ""
+msgstr "{title}: {n}. hooaeg alla laaditud"
 
 #: src/season_queue_row.py:40
 msgid "There is nothing to download."
-msgstr ""
+msgstr "Allalaadimiseks pole midagi."
 
 #: src/season_queue_row.py:42
 #, python-brace-format
 msgid "{n} episode will be downloaded."
 msgid_plural "{n} episodes will be downloaded."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Alla laaditakse {n} osa."
+msgstr[1] "Alla laaditakse {n} osa."
 
 #: src/season_queue_row.py:45
 #, python-brace-format
 msgid "{n} is already downloaded or in the queue."
 msgid_plural "{n} are already downloaded or in the queue."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} on juba alla laaditud või järjekorras."
+msgstr[1] "{n} on juba alla laaditud või järjekorras."
 
 #: src/season_queue_row.py:48
 #, python-brace-format
 msgid "{n} has not aired yet."
 msgid_plural "{n} have not aired yet."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} pole veel eetris olnud."
+msgstr[1] "{n} pole veel eetris olnud."
 
 #: src/season_queue_row.py:51
 msgid "Streams are picked in the order of your Preferences."
-msgstr ""
+msgstr "Vood valitakse sinu eelistuste järjekorras."
 
 #: src/season_queue_row.py:56
 #, python-brace-format
@@ -3501,26 +3391,26 @@ msgid ""
 msgid_plural ""
 "Downloads are deleted after {n} days, or sooner when they pass the storage "
 "limit (Preferences › Downloads)."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Allalaadimised kustutatakse {n} päeva pärast või varem, kui salvestusruumi piirang ületatakse (Eelistused › Allalaadimised)."
+msgstr[1] "Allalaadimised kustutatakse {n} päeva pärast või varem, kui salvestusruumi piirang ületatakse (Eelistused › Allalaadimised)."
 
 #: src/season_queue_row.py:61
 #, python-brace-format
 msgid "Downloads are deleted after {n} day (Preferences › Downloads)."
 msgid_plural "Downloads are deleted after {n} days (Preferences › Downloads)."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Allalaadimised kustutatakse {n} päeva pärast (Eelistused › Allalaadimised)."
+msgstr[1] "Allalaadimised kustutatakse {n} päeva pärast (Eelistused › Allalaadimised)."
 
 #: src/season_queue_row.py:64
 msgid ""
 "The oldest downloads are deleted when they pass the storage limit "
 "(Preferences › Downloads)."
-msgstr ""
+msgstr "Salvestusruumi piirangu ületamisel kustutatakse vanimad allalaadimised (Eelistused › Allalaadimised)."
 
 #: src/season_queue_row.py:71
 #, python-brace-format
 msgid "Download {season}?"
-msgstr ""
+msgstr "Kas laadida alla: {season}?"
 
 #: src/season_queue_row.py:82
 msgid "Close"
@@ -3529,41 +3419,39 @@ msgstr "Sulge"
 #: src/season_queue_row.py:91
 #, python-brace-format
 msgid "{done} of {total} downloaded"
-msgstr ""
+msgstr "{done}/{total} alla laaditud"
 
 #: src/season_queue_row.py:93
 #, python-brace-format
 msgid "{n} in progress"
-msgstr ""
+msgstr "{n} pooleli"
 
 #: src/season_queue_row.py:96
 #, python-brace-format
 msgid "finding a stream for episode {n}"
-msgstr ""
+msgstr "voo otsimine {n}. osale"
 
 #: src/season_queue_row.py:98
 msgid "waiting for free disk space"
-msgstr ""
+msgstr "vaba kettaruumi ootamine"
 
 #: src/season_queue_row.py:99
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} waiting"
-msgstr "{n} üksus"
+msgstr "{n} ootel"
 
 #: src/season_queue_row.py:102
 #, python-brace-format
 msgid "no working stream for episode {list}"
-msgstr ""
+msgstr "töötavat voogu pole osale {list}"
 
 #: src/season_queue_row.py:129
 msgid "Try the missing episodes again"
-msgstr ""
+msgstr "Proovi puuduvaid osi uuesti"
 
 #: src/season_queue_row.py:132
 msgid "Stop: episodes already started keep downloading"
-msgstr ""
+msgstr "Peata: juba alustatud osade allalaadimine jätkub"
 
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
 #: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1614
@@ -3670,16 +3558,12 @@ msgid "Increase Subtitle Delay"
 msgstr "Suurenda subtiitrite viivitust"
 
 #: src/shortcuts.py:68
-#, fuzzy
-#| msgid "Previous Subtitle Track"
 msgid "Display Previous Subtitle"
-msgstr "Eelmine subtiitrirada"
+msgstr "Näita eelmist subtiitrit"
 
 #: src/shortcuts.py:69
-#, fuzzy
-#| msgid "Next Subtitle Track"
 msgid "Display Next Subtitle"
-msgstr "Järgmine subtiitrirada"
+msgstr "Näita järgmist subtiitrit"
 
 #: src/shortcuts.py:70 src/shortcuts.py:71
 msgid "Subtitle Position"
@@ -3850,95 +3734,80 @@ msgstr "Varia"
 
 #: src/streams_dialog.py:50
 msgid "Web Stream"
-msgstr ""
+msgstr "Veebivoog"
 
 #: src/streams_dialog.py:56
 #, python-brace-format
 msgid "{} seeders"
-msgstr ""
+msgstr "{} jagajat"
 
 #: src/streams_dialog.py:178 src/window_plugins.py:168
 msgid "Provider"
-msgstr ""
+msgstr "Pakkuja"
 
 #: src/streams_dialog.py:193
 msgid "No streams match"
-msgstr ""
+msgstr "Sobivaid vooge pole"
 
 #: src/streams_dialog.py:303
-#, fuzzy
-#| msgid "Play"
 msgid "Playing"
-msgstr "Esita"
+msgstr "Esitatakse"
 
 #: src/subtitle_search_dialog.py:81 src/subtitle_search_dialog.py:92
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Subtitles"
-msgstr "Teisesed subtiitrid"
+msgstr "Otsi subtiitreid"
 
 #: src/subtitle_search_dialog.py:93
-#, fuzzy
-#| msgid "Subtitle Font"
 msgid "Subtitle addons"
-msgstr "Subtiitrite kirjatüüp"
+msgstr "Subtiitrilisad"
 
 #: src/subtitle_search_dialog.py:108
 msgid "Search movie or series title..."
-msgstr ""
+msgstr "Otsi filmi või sarja pealkirja…"
 
 #: src/subtitle_search_dialog.py:132
 msgid "S:"
-msgstr ""
+msgstr "H:"
 
 #: src/subtitle_search_dialog.py:136
 msgid "E:"
-msgstr ""
+msgstr "O:"
 
 #. Language dropdown
 #: src/subtitle_search_dialog.py:153
 msgid "Language:"
-msgstr ""
+msgstr "Keel:"
 
 #: src/subtitle_search_dialog.py:179
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Searching for subtitles..."
-msgstr "Teisesed subtiitrid"
+msgstr "Subtiitrite otsimine…"
 
 #: src/subtitle_search_dialog.py:187 src/subtitle_search_dialog.py:270
-#, fuzzy
-#| msgid "Subtitle Font"
 msgid "No Subtitles Found"
-msgstr "Subtiitrite kirjatüüp"
+msgstr "Subtiitreid ei leitud"
 
 #: src/subtitle_search_dialog.py:188 src/subtitle_search_dialog.py:271
 msgid "Try a different search title, season, episode, or language filter."
-msgstr ""
+msgstr "Proovi teist pealkirja, hooaega, osa või keelefiltrit."
 
 #: src/subtitle_search_dialog.py:273
-#, fuzzy
-#| msgid "Subtitle Scale"
 msgid "No Subtitle Addons Enabled"
-msgstr "Subtiitrite mõõtkava"
+msgstr "Ükski subtiitrilisa pole lubatud"
 
 #: src/subtitle_search_dialog.py:274
 msgid ""
 "Turn on OpenSubtitles v3 or another subtitles addon in Addons to search "
 "online."
-msgstr ""
+msgstr "Veebist otsimiseks luba lisades OpenSubtitles v3 või mõni muu subtiitrilisa."
 
 #: src/subtitle_search_dialog.py:306
-#, fuzzy
-#| msgid "No Results Found"
 msgid "0 subtitles found"
-msgstr "Tulemusi ei leitud"
+msgstr "Leiti 0 subtiitrit"
 
 #: src/subtitle_search_dialog.py:310
-#, fuzzy, python-brace-format
-#| msgid "Show/Hide Subtitles"
+#, python-brace-format
 msgid "Showing {} subtitle(s)"
-msgstr "Näita/peida subtiitrid"
+msgstr "Kuvatakse {} subtiitrit"
 
 #: src/subtitle_search_dialog.py:343
 msgid "Subtitle"
@@ -3947,123 +3816,117 @@ msgstr "Subtiiter"
 #. Right: Apply button
 #: src/subtitle_search_dialog.py:364 src/subtitle_search_dialog.py:378
 msgid "Apply"
-msgstr ""
+msgstr "Rakenda"
 
 #: src/subtitle_search_dialog.py:373
 msgid "Applying..."
-msgstr ""
+msgstr "Rakendamine…"
 
 #: src/subtitle_search_dialog.py:399
 #, python-brace-format
 msgid "Loaded subtitle: {} ({})"
-msgstr ""
+msgstr "Subtiitrid laaditud: {} ({})"
 
 #: src/subtitle_search_dialog.py:409
 msgid "Failed - Retry"
-msgstr ""
+msgstr "Nurjus - proovi uuesti"
 
 #: src/subtitle_search_dialog.py:410
-#, fuzzy
-#| msgid "Auto load subtitle file"
 msgid "Failed to download subtitle file"
-msgstr "Laadi subtiitrifail automaatselt"
+msgstr "Subtiitrifaili ei saanud alla laadida"
 
 #: src/volume_normalization.py:28
 msgid "Off"
-msgstr ""
+msgstr "Väljas"
 
 #: src/volume_normalization.py:29
 msgid "Light"
-msgstr ""
+msgstr "Kerge"
 
 #: src/volume_normalization.py:30
-#, fuzzy
-#| msgid "Clear All"
 msgid "Clear Dialogue"
-msgstr "Tühjenda kõik"
+msgstr "Selge dialoog"
 
 #: src/volume_normalization.py:31
 msgid "Night Mode"
-msgstr ""
+msgstr "Öörežiim"
 
 #: src/volume_normalization.py:32
 msgid "Even Loudness"
-msgstr ""
+msgstr "Ühtlane valjus"
 
 #: src/window.py:833
 msgid "18+ only"
-msgstr ""
+msgstr "Ainult 18+"
 
 #: src/window.py:837
 msgid "All content shown, including 18+"
-msgstr ""
+msgstr "Kuvatakse kogu sisu, ka 18+"
 
 #: src/window.py:841
 msgid "Kids mode on"
-msgstr ""
+msgstr "Lasterežiim sees"
 
 #: src/window_addons.py:58
 msgid ""
 "Primary language: the language of these rows on Home. Discover shows all "
 "languages."
-msgstr ""
+msgstr "Põhikeel: nende avalehe ridade keel. Avasta näitab kõiki keeli."
 
 #: src/window_addons.py:61
 msgid "Secondary language: the language of these movies and series"
-msgstr ""
+msgstr "Teine keel: nende filmide ja sarjade keel"
 
 #: src/window_addons.py:415
 msgid "Other"
-msgstr ""
+msgstr "Muu"
 
 #: src/window_addons.py:508
 msgid "Built in"
-msgstr ""
+msgstr "Sisseehitatud"
 
 #: src/window_addons.py:517 src/window_addons.py:554 src/window_addons.py:564
 #: src/window_addons.py:596 src/window_addons.py:678
 msgid "Offline"
-msgstr ""
+msgstr "Ühenduseta"
 
 #: src/window_addons.py:537 src/window_addons.py:596
 msgid "Online"
-msgstr ""
+msgstr "Ühendatud"
 
 #: src/window_addons.py:537
 msgid "Offline — manifest unreachable"
-msgstr ""
+msgstr "Ühenduseta — manifest pole kättesaadav"
 
 #: src/window_addons.py:544
 #, python-format
 msgid "Online — cooling down (%ds remaining%s)"
-msgstr ""
+msgstr "Ühendatud — pausil (%d s jäänud%s)"
 
 #: src/window_addons.py:549
 #, python-format
 msgid "Temporarily unavailable (%ds cooldown%s)"
-msgstr ""
+msgstr "Ajutiselt kättesaamatu (%d s paus%s)"
 
 #: src/window_addons.py:564
 msgid "Online (cached)"
-msgstr ""
+msgstr "Ühendatud (puhvrist)"
 
 #: src/window_addons.py:652 src/window_addons.py:699
 msgid "Catalogs disabled"
-msgstr ""
+msgstr "Kataloogid keelatud"
 
 #: src/window_addons.py:654 src/window_addons.py:701
-#, fuzzy
-#| msgid "Disabled"
 msgid "Media disabled"
-msgstr "Inaktiveeritud"
+msgstr "Meedia keelatud"
 
 #: src/window_addons.py:667
 msgid "Checking status…"
-msgstr ""
+msgstr "Oleku kontrollimine…"
 
 #: src/window_addons.py:769
 msgid "Enable/disable catalogs from this addon"
-msgstr ""
+msgstr "Luba/keela selle lisa kataloogid"
 
 #: src/window_addons.py:776 src/window_player_dialogs.py:209
 msgid "Media"
@@ -4071,41 +3934,39 @@ msgstr "Meedium"
 
 #: src/window_addons.py:778
 msgid "Enable/disable media streams from this addon"
-msgstr ""
+msgstr "Luba/keela selle lisa vood"
 
 #: src/window_addons.py:798
 msgid "Addon Features"
-msgstr ""
+msgstr "Lisa võimalused"
 
 #: src/window_addons.py:805
 msgid "Enable Catalogs"
-msgstr ""
+msgstr "Luba kataloogid"
 
 #: src/window_addons.py:812
 msgid "Enable Media / Streams"
-msgstr ""
+msgstr "Luba meedia / vood"
 
 #: src/window_addons.py:825 src/window_addons.py:1028 src/window_addons.py:1047
 msgid "Configure"
-msgstr ""
+msgstr "Seadista"
 
 #: src/window_addons.py:835
 msgid "Check Status"
-msgstr ""
+msgstr "Kontrolli olekut"
 
 #: src/window_addons.py:843
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy URL"
-msgstr "Kopeeri"
+msgstr "Kopeeri aadress"
 
 #: src/window_addons.py:848
 msgid "Copied URL to clipboard"
-msgstr ""
+msgstr "Aadress kopeeritud lõikelauale"
 
 #: src/window_addons.py:905
 msgid "No addons found."
-msgstr ""
+msgstr "Lisasid ei leitud."
 
 #: src/window_addons.py:1036 src/window_cloudstream.py:364
 #: src/window_cloudstream.py:573
@@ -4119,99 +3980,99 @@ msgstr "Paigalda"
 
 #: src/window_addons.py:1055
 msgid "Share addon"
-msgstr ""
+msgstr "Jaga lisa"
 
 #: src/window_addons.py:1059
 msgid "Copied addon URL to clipboard"
-msgstr ""
+msgstr "Lisa aadress kopeeritud lõikelauale"
 
 #: src/window_addons.py:1078 src/window_addons.py:1137
 #, python-brace-format
 msgid "Installed addon: {name}"
-msgstr ""
+msgstr "Lisa paigaldatud: {name}"
 
 #: src/window_addons.py:1096
 #, python-brace-format
 msgid "Uninstalled addon: {name}"
-msgstr ""
+msgstr "Lisa eemaldatud: {name}"
 
 #: src/window_addons.py:1107
 msgid "Installing addon..."
-msgstr ""
+msgstr "Lisa paigaldamine…"
 
 #: src/window_addons.py:1143
 msgid "Addon is Offline"
-msgstr ""
+msgstr "Lisa on ühenduseta"
 
 #: src/window_addons.py:1144
 msgid ""
 "Failed to connect to the addon or invalid manifest. Do you want to force add "
 "it anyway?"
-msgstr ""
+msgstr "Lisaga ei saanud ühendust või selle manifest on vigane. Kas lisada see siiski?"
 
 #: src/window_addons.py:1148
 msgid "Force Add"
-msgstr ""
+msgstr "Lisa siiski"
 
 #: src/window_addons.py:1158
 msgid "Offline addon (Forced addition)"
-msgstr ""
+msgstr "Ühenduseta lisa (sunniviisiliselt lisatud)"
 
 #: src/window_addons.py:1167
 #, python-brace-format
 msgid "Added addon: {name}"
-msgstr ""
+msgstr "Lisa lisatud: {name}"
 
 #: src/window_addons.py:1189
 #, python-brace-format
 msgid "Removed addon: {name}"
-msgstr ""
+msgstr "Lisa eemaldatud: {name}"
 
 #: src/window_catalogs.py:873
 #, python-brace-format
 msgid "Custom plugins reloaded ({count})"
-msgstr ""
+msgstr "Kohandatud pluginad uuesti laaditud ({count})"
 
 #: src/window_cloudstream.py:82 src/window.blp:1121 src/window.blp:1266
 msgid "OVERVIEW"
-msgstr ""
+msgstr "ÜLEVAADE"
 
 #: src/window_cloudstream.py:92
 msgid "Enable CloudStream plugins"
-msgstr ""
+msgstr "Luba CloudStreami pluginad"
 
 #: src/window_cloudstream.py:93
 msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
-msgstr ""
+msgstr "Kasuta CloudStreami pluginaid (.cs3) kataloogide, otsingu ja voogude jaoks."
 
 #: src/window_cloudstream.py:95
 msgid "Update plugins automatically"
-msgstr ""
+msgstr "Uuenda pluginaid automaatselt"
 
 #: src/window_cloudstream.py:96
 msgid ""
 "Repositories are checked every 6 hours; newer versions of installed plugins "
 "are installed."
-msgstr ""
+msgstr "Hoidlaid kontrollitakse iga 6 tunni järel; paigaldatud pluginate uued versioonid paigaldatakse."
 
 #: src/window_cloudstream.py:98
 msgid "Match titles without an IMDb ID"
-msgstr ""
+msgstr "Sobita pealkirju ilma IMDb ID-ta"
 
 #: src/window_cloudstream.py:99
 msgid ""
 "For titles from other catalogs, also use a provider's page whose title and "
 "year match exactly when the page names no IMDb/TMDB ID. Finds more streams, "
 "but can pick the wrong title."
-msgstr ""
+msgstr "Teiste kataloogide pealkirjade puhul kasuta ka pakkuja lehte, mille pealkiri ja aasta täpselt klapivad, kui IMDb/TMDB ID puudub. Leiab rohkem vooge, kuid võib valida vale pealkirja."
 
 #: src/window_cloudstream.py:102
 msgid "CloudStream runtime"
-msgstr ""
+msgstr "CloudStreami käituskeskkond"
 
 #: src/window_cloudstream.py:110 src/window.blp:1303
 msgid "Security Notice"
-msgstr ""
+msgstr "Turvateade"
 
 #: src/window_cloudstream.py:114
 msgid ""
@@ -4220,302 +4081,290 @@ msgid ""
 "CloudStream folder, not your files. PopcornBox ships no plugins and no "
 "content: what a plugin opens is up to its author and you. Only add "
 "repositories you trust."
-msgstr ""
+msgstr "CloudStreami pluginad on kolmandate osapoolte kood. PopcornBox käitab neid eraldi Java protsessis; Flatpakis näeb see protsess ainult oma CloudStreami kausta, mitte sinu faile. PopcornBox ei sisalda pluginaid ega sisu: mida plugin avab, sõltub selle autorist ja sinust. Lisa ainult usaldusväärseid hoidlaid."
 
 #: src/window_cloudstream.py:130 src/window_plugins.py:654
 msgid "REPOSITORIES"
-msgstr ""
+msgstr "HOIDLAD"
 
 #: src/window_cloudstream.py:131 src/window_plugins.py:661
 msgid "Check repositories for updates"
-msgstr ""
+msgstr "Kontrolli hoidlate uuendusi"
 
 #: src/window_cloudstream.py:136
 msgid ""
 "Paste a CloudStream repository: a GitHub address (https://github.com/user/"
 "repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
 "code. Then pick its plugins."
-msgstr ""
+msgstr "Kleebi CloudStreami hoidla: GitHubi aadress (https://github.com/user/repo), repo.json või plugins.json aadress, cloudstreamrepo:// link või lühikood. Seejärel vali selle pluginad."
 
 #: src/window_cloudstream.py:143
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Add repository"
-msgstr "Eemalda ajaloost"
+msgstr "Lisa hoidla"
 
 #: src/window_cloudstream.py:154
 msgid "INSTALLED PROVIDERS"
-msgstr ""
+msgstr "PAIGALDATUD PAKKUJAD"
 
 #: src/window_cloudstream.py:155 src/window.blp:1229 src/window.blp:1356
 msgid "Filter providers..."
-msgstr ""
+msgstr "Filtreeri pakkujaid…"
 
 #: src/window_cloudstream.py:157
 msgid "Reload plugins"
-msgstr ""
+msgstr "Laadi pluginad uuesti"
 
 #: src/window_cloudstream.py:166
 msgid "CloudStream"
-msgstr ""
+msgstr "CloudStream"
 
 #: src/window_cloudstream.py:230 src/window_plugins.py:74
 #: src/window_plugins.py:121
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} provider"
 msgid_plural "{n} providers"
-msgstr[0] "{n} üksus"
-msgstr[1] "{n} üksust"
+msgstr[0] "{n} pakkuja"
+msgstr[1] "{n} pakkujat"
 
 #: src/window_cloudstream.py:231
 #, python-brace-format
 msgid "{n} plugin"
 msgid_plural "{n} plugins"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} plugin"
+msgstr[1] "{n} pluginat"
 
 #: src/window_cloudstream.py:232
 msgid "CloudStream enabled"
-msgstr ""
+msgstr "CloudStream lubatud"
 
 #: src/window_cloudstream.py:232
 msgid "CloudStream disabled"
-msgstr ""
+msgstr "CloudStream keelatud"
 
 #: src/window_cloudstream.py:238
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
-msgstr ""
+msgstr "{problem}. Ehita cloudstream-bridge (vaata readme.txt) või kasuta Flatpaki."
 
 #: src/window_cloudstream.py:253
 #, python-brace-format
 msgid "{count} plugins"
-msgstr ""
+msgstr "{count} pluginat"
 
 #: src/window_cloudstream.py:254
 #, python-brace-format
 msgid "{count} installed"
-msgstr ""
+msgstr "{count} paigaldatud"
 
 #: src/window_cloudstream.py:256
 #, python-brace-format
 msgid "{count} update(s)"
-msgstr ""
+msgstr "{count} uuendust"
 
 #: src/window_cloudstream.py:258
 #, python-brace-format
 msgid "error: {error}"
-msgstr ""
+msgstr "viga: {error}"
 
 #: src/window_cloudstream.py:261
 #, python-brace-format
 msgid "checked {when}"
-msgstr ""
+msgstr "kontrollitud {when}"
 
 #: src/window_cloudstream.py:268
 msgid "Plugins…"
-msgstr ""
+msgstr "Pluginad…"
 
 #: src/window_cloudstream.py:275 src/window_plugins.py:731
 msgid "Check for updates"
-msgstr ""
+msgstr "Kontrolli uuendusi"
 
 #: src/window_cloudstream.py:277 src/window_plugins.py:737
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove repository and its plugins"
-msgstr "Eemalda ajaloost"
+msgstr "Eemalda hoidla ja selle pluginad"
 
 #: src/window_cloudstream.py:288
 #, python-brace-format
 msgid "Could not load {file}"
-msgstr ""
+msgstr "Faili {file} ei saanud laadida"
 
 #: src/window_cloudstream.py:295
 msgid "No CloudStream plugins installed"
-msgstr ""
+msgstr "CloudStreami pluginaid pole paigaldatud"
 
 #: src/window_cloudstream.py:296
 msgid "Add a repository above, then press Plugins… to choose what to install."
-msgstr ""
+msgstr "Lisa ülal hoidla ja vajuta „Pluginad…“, et valida, mida paigaldada."
 
 #: src/window_cloudstream.py:308
-#, fuzzy, python-brace-format
-#| msgid "Disabled"
+#, python-brace-format
 msgid "plugin {name}"
-msgstr "Inaktiveeritud"
+msgstr "plugin {name}"
 
 #: src/window_cloudstream.py:312
-#, fuzzy, python-brace-format
-#| msgid "Some fonts may not work"
+#, python-brace-format
 msgid "Some features may not work here: {names}"
-msgstr "Mõned kirjatüübid ei pruugi toimida"
+msgstr "Mõned võimalused ei pruugi siin töötada: {names}"
 
 #: src/window_cloudstream.py:330 src/window_cloudstream.py:510
 #: src/window_plugins.py:219 src/window_plugins.py:381
 #: src/window_plugins.py:1005 src/window_plugins.py:1259
 msgid "Test"
-msgstr ""
+msgstr "Testi"
 
 #: src/window_cloudstream.py:340
 msgid "Use this provider to find playable streams"
-msgstr ""
+msgstr "Kasuta seda pakkujat esitatavate voogude leidmiseks"
 
 #: src/window_cloudstream.py:341
 msgid "Show this provider's home rows and search it"
-msgstr ""
+msgstr "Näita selle pakkuja ridu ja otsi sellest"
 
 #: src/window_cloudstream.py:353
 msgid "Uninstall plugin"
-msgstr ""
+msgstr "Eemalda plugin"
 
 #: src/window_cloudstream.py:361
 #, python-brace-format
 msgid "Uninstall {name}?"
-msgstr ""
+msgstr "Kas eemaldada {name}?"
 
 #: src/window_cloudstream.py:362
 msgid "Every provider of this plugin is removed."
-msgstr ""
+msgstr "Kõik selle plugina pakkujad eemaldatakse."
 
 #: src/window_cloudstream.py:373
 #, python-brace-format
 msgid "{name} uninstalled"
-msgstr ""
+msgstr "{name} eemaldatud"
 
 #: src/window_cloudstream.py:420
 msgid "Paste a CloudStream repository URL"
-msgstr ""
+msgstr "Kleebi CloudStreami hoidla aadress"
 
 #: src/window_cloudstream.py:428
 #, python-brace-format
 msgid "Could not add the repository: {error}"
-msgstr ""
+msgstr "Hoidlat ei saanud lisada: {error}"
 
 #: src/window_cloudstream.py:432
 #, python-brace-format
 msgid "{name}: {count} plugins"
-msgstr ""
+msgstr "{name}: {count} pluginat"
 
 #: src/window_cloudstream.py:453
 msgid "No CloudStream repositories added"
-msgstr ""
+msgstr "CloudStreami hoidlaid pole lisatud"
 
 #: src/window_cloudstream.py:465
 #, python-brace-format
 msgid "{count} plugin update(s) available"
-msgstr ""
+msgstr "Saadaval on {count} plugina uuendust"
 
 #: src/window_cloudstream.py:466
 msgid "All CloudStream plugins are up to date"
-msgstr ""
+msgstr "Kõik CloudStreami pluginad on ajakohased"
 
 #: src/window_cloudstream.py:474 src/window_plugins.py:896
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove Repository?"
-msgstr "Eemalda ajaloost"
+msgstr "Kas eemaldada hoidla?"
 
 #: src/window_cloudstream.py:475
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
-msgstr ""
+msgstr "{name} ja selle paigaldatud pluginad ({count}) eemaldatakse."
 
 #: src/window_cloudstream.py:487
 msgid "Repository removed"
-msgstr ""
+msgstr "Hoidla eemaldatud"
 
 #: src/window_cloudstream.py:494
 msgid "Reloading CloudStream plugins…"
-msgstr ""
+msgstr "CloudStreami pluginate uuesti laadimine…"
 
 #: src/window_cloudstream.py:498
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
-msgstr ""
+msgstr "{count} CloudStreami pakkujat laaditud"
 
 #: src/window_cloudstream.py:504 src/window_plugins.py:371
 #: src/window_plugins.py:1249
 msgid "Testing..."
-msgstr ""
+msgstr "Testimine…"
 
 #: src/window_cloudstream.py:533
 msgid "CloudStream Plugins"
-msgstr ""
+msgstr "CloudStreami pluginad"
 
 #: src/window_cloudstream.py:544
 msgid "Filter plugins..."
-msgstr ""
+msgstr "Filtreeri pluginaid…"
 
 #: src/window_cloudstream.py:546
 msgid "Select all"
-msgstr ""
+msgstr "Vali kõik"
 
 #: src/window_cloudstream.py:559
 #, python-brace-format
 msgid "update {old} → {new}"
-msgstr ""
+msgstr "uuendus {old} → {new}"
 
 #: src/window_cloudstream.py:560
 msgid "installed"
-msgstr ""
+msgstr "paigaldatud"
 
 #: src/window_cloudstream.py:563
 msgid "marked as down by its author"
-msgstr ""
+msgstr "autor on märkinud mittetöötavaks"
 
 #: src/window_cloudstream.py:580
 msgid "This repository offers no plugins"
-msgstr ""
+msgstr "See hoidla ei paku pluginaid"
 
 #: src/window_cloudstream.py:607
 msgid "Select the plugins to install"
-msgstr ""
+msgstr "Vali paigaldatavad pluginad"
 
 #: src/window_cloudstream.py:614
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
-msgstr ""
+msgstr "{name} paigaldamine ({n}/{total})…"
 
 #: src/window_cloudstream.py:625
 #, python-brace-format
 msgid "Installed: {names}"
-msgstr ""
+msgstr "Paigaldatud: {names}"
 
 #: src/window_cloudstream.py:633
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
-msgstr ""
+msgstr "{count} CloudStreami pluginat paigaldatud"
 
 #: src/window_cloudstream.py:651
 msgid "uninstalled"
-msgstr ""
+msgstr "eemaldatud"
 
 #: src/window_cloudstream.py:652
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugin uninstalled"
-msgstr "Inaktiveeritud"
+msgstr "Plugin eemaldatud"
 
 #: src/window_common.py:152
 msgid "Scroll Left"
-msgstr ""
+msgstr "Keri vasakule"
 
 #: src/window_common.py:163
 msgid "Scroll Right"
-msgstr ""
+msgstr "Keri paremale"
 
 #: src/window_content.py:326 src/window_discover.py:481
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
-msgstr ""
+msgstr "Selles žanris ei leitud midagi."
 
 #: src/window_content.py:809
 msgid "Connecting to stream..."
-msgstr ""
+msgstr "Vooga ühendamine…"
 
 #: src/window_continue_watching.py:274 src/window_discover_rows.py:333
 msgid "See All"
@@ -4523,26 +4372,26 @@ msgstr "Näita kõiki"
 
 #: src/window_discover.py:460
 msgid "Loading catalogs…"
-msgstr ""
+msgstr "Kataloogide laadimine…"
 
 #: src/window_discover.py:477 src/window_discover_loading.py:325
 #: src/window_discover_search.py:208
 msgid "No items found for this language."
-msgstr ""
+msgstr "Selles keeles ei leitud midagi."
 
 #: src/window_discover.py:479 src/window_discover_loading.py:327
 #: src/window_discover_search.py:210
 msgid "No items found for this country."
-msgstr ""
+msgstr "Selle riigi kohta ei leitud midagi."
 
 #: src/window_discover.py:483 src/window_discover_loading.py:329
 #: src/window_discover_search.py:214
 msgid "No items found for this year."
-msgstr ""
+msgstr "Selle aasta kohta ei leitud midagi."
 
 #: src/window_discover.py:485
 msgid "No catalogs available for this addon."
-msgstr ""
+msgstr "Sellel lisal pole katalooge."
 
 #: src/window_discover.py:487 src/window_discover_search.py:216
 msgid "No items found for this filter."
@@ -4554,85 +4403,83 @@ msgstr "Näita kõiki katalooge"
 
 #: src/window_discover_filters.py:58
 msgid "Unique View: On (Showing deduplicated media)"
-msgstr ""
+msgstr "Unikaalne vaade: sees (ilma kordusteta)"
 
 #: src/window_discover_filters.py:60
 msgid ""
 "Unique View: Off (Deduplicate media across multiple provider streams/"
 "catalogs)"
-msgstr ""
+msgstr "Unikaalne vaade: väljas (eemaldab mitme pakkuja/kataloogi kordused)"
 
 #: src/window_discover_filters.py:414
 msgid "All Sections"
-msgstr ""
+msgstr "Kõik jaotised"
 
 #: src/window_discover_filters.py:414
 msgid "Sort By"
-msgstr ""
+msgstr "Järjesta"
 
 #: src/window_discover_loading.py:90
-#, fuzzy
-#| msgid "About PopcornBox"
 msgid "Setting up PopcornBox"
-msgstr "Rakenduse teave: Cine"
+msgstr "PopcornBoxi ettevalmistamine"
 
 #: src/window_discover_loading.py:91
 msgid ""
 "This takes a few seconds the first time. After that, PopcornBox opens right "
 "away."
-msgstr ""
+msgstr "Esimesel korral kulub selleks mõni sekund. Edaspidi avaneb PopcornBox kohe."
 
 #: src/window_discover_loading.py:93
 msgid "Loading Home"
-msgstr ""
+msgstr "Avalehe laadimine"
 
 #: src/window_discover_loading.py:96
 msgid "Loading catalogs"
-msgstr ""
+msgstr "Kataloogide laadimine"
 
 #: src/window_discover_loading.py:103
 msgid "Getting ready…"
-msgstr ""
+msgstr "Valmistumine…"
 
 #: src/window_discover_loading.py:282
 msgid "Finding the most popular movies right now…"
-msgstr ""
+msgstr "Otsime hetke populaarseimaid filme…"
 
 #: src/window_discover_loading.py:283
 msgid "Rounding up the shows everyone talks about…"
-msgstr ""
+msgstr "Kogume sarju, millest kõik räägivad…"
 
 #: src/window_discover_loading.py:284
 msgid "Checking what just landed on streaming…"
-msgstr ""
+msgstr "Vaatame, mis on voogedastusse äsja jõudnud…"
 
 #: src/window_discover_loading.py:285
 msgid "Looking for new episodes and fresh series…"
-msgstr ""
+msgstr "Otsime uusi osi ja värskeid sarju…"
 
 #: src/window_discover_loading.py:286
 msgid "Seeing what's trending this week…"
-msgstr ""
+msgstr "Vaatame, mis on sel nädalal populaarne…"
 
 #: src/window_discover_loading.py:287
 msgid "Catching up on this week's trending shows…"
-msgstr ""
+msgstr "Jõuame järele selle nädala sarjadele…"
 
 #: src/window_discover_loading.py:288
 msgid "Digging up the all-time great films…"
-msgstr ""
+msgstr "Kaevame välja kõigi aegade parimad filmid…"
 
 #: src/window_discover_loading.py:289
 msgid "Picking the highest-rated series…"
-msgstr ""
+msgstr "Valime kõrgeima hindega sarju…"
 
 #: src/window_discover_loading.py:294
 msgid "Setting the spotlight…"
-msgstr ""
+msgstr "Suuname valgusvihku…"
 
 #: src/window_discover_loading.py:296
 msgid "Putting it all together…"
-msgstr ""
+msgstr "Paneme kõik kokku…"
 
 #: src/window_discover_loading.py:304
 #, python-brace-format
@@ -4640,238 +4487,226 @@ msgid "Loading {row}…"
 msgstr "Laadimine: {row}…"
 
 #: src/window_discover_loading.py:333
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No items found."
-msgstr "Tulemusi ei leitud"
+msgstr "Midagi ei leitud."
 
 #: src/window_discover_search.py:69
 msgid "People in results: on"
-msgstr ""
+msgstr "Inimesed tulemustes: sees"
 
 #: src/window_discover_search.py:70
 msgid "People in results: off"
-msgstr ""
+msgstr "Inimesed tulemustes: väljas"
 
 #: src/window_discover_search.py:141
-#, fuzzy
-#| msgid "Clear Watch History?"
 msgid "Clear Filter"
-msgstr "Kas tühjendada vaatamisajalugu?"
+msgstr "Tühjenda filter"
 
 #: src/window_discover_search.py:148
-#, fuzzy
-#| msgid "Clear Watch History?"
 msgid "Clear Search Filter"
-msgstr "Kas tühjendada vaatamisajalugu?"
+msgstr "Tühjenda otsingufilter"
 
 #: src/window_discover_search.py:160
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Reset Filters"
-msgstr "Lähtesta ümberpööramine"
+msgstr "Lähtesta filtrid"
 
 #: src/window_discover_search.py:202
 #, python-brace-format
 msgid "No results matching filter '{query}'."
-msgstr ""
+msgstr "Filtrile „{query}“ ei vasta ükski tulemus."
 
 #: src/window_discover_search.py:204
 #, python-brace-format
 msgid "No {genre} items matching '{query}'."
-msgstr ""
+msgstr "Päringule „{query}“ ei vasta ükski kirje žanris {genre}."
 
 #: src/window_discover_search.py:206 src/window_discover_search.py:328
 #, python-brace-format
 msgid "No items matching '{query}'."
-msgstr ""
+msgstr "Päringule „{query}“ ei vasta ükski kirje."
 
 #: src/window_failover.py:315
 #, python-brace-format
 msgid "Stream too slow ({reason})"
-msgstr ""
+msgstr "Voog on liiga aeglane ({reason})"
 
 #: src/window_failover.py:316
 msgid "Stream is buffering too much, switching to another one…"
-msgstr ""
+msgstr "Voog puhverdab liiga palju, vahetamine teise vastu…"
 
 #: src/window_failover.py:449
 msgid "Refreshing stream link..."
-msgstr ""
+msgstr "Voo lingi värskendamine…"
 
 #: src/window_failover.py:609
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
-msgstr ""
+msgstr "Voog nurjus. Järgmise proovimine ({n}/{total})…"
 
 #: src/window_failover.py:626 src/window_failover.py:638
 msgid "Finding more streams..."
-msgstr ""
+msgstr "Rohkemate voogude otsimine…"
 
 #: src/window_failover.py:659
 msgid "Finding working streams..."
-msgstr ""
+msgstr "Töötavate voogude otsimine…"
 
 #: src/window_failover.py:804
 msgid "All available streams failed to play."
-msgstr ""
+msgstr "Ühtegi saadaolevat voogu ei saanud esitada."
 
 #: src/window_menus.py:120
 #, python-brace-format
 msgid "★ All {addon} {kind}"
-msgstr ""
+msgstr "★ Kõik {addon}: {kind}"
 
 #: src/window_menus.py:199
 msgid "★ All Catalogs"
-msgstr ""
+msgstr "★ Kõik kataloogid"
 
 #: src/window_menus.py:222
 msgid "★ Home"
-msgstr ""
+msgstr "★ Avaleht"
 
 #: src/window_menus.py:225
 msgid "Unique View"
-msgstr ""
+msgstr "Unikaalne vaade"
 
 #: src/window_menus.py:238 src/window_menus.py:251
 #, python-brace-format
 msgid "★ All {kind} (All Catalogs)"
-msgstr ""
+msgstr "★ Kõik: {kind} (kõik kataloogid)"
 
 #: src/window_navigation.py:382
 msgid "Import Addons"
-msgstr ""
+msgstr "Impordi lisasid"
 
 #: src/window_navigation.py:403 src/window_navigation.py:417
 msgid "Failed to import addons"
-msgstr ""
+msgstr "Lisade importimine nurjus"
 
 #: src/window_navigation.py:409
 #, python-brace-format
 msgid "Imported {n} addon"
 msgid_plural "Imported {n} addons"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Imporditud {n} lisa"
+msgstr[1] "Imporditud {n} lisa"
 
 #: src/window_navigation.py:421
 msgid "Export Addons"
-msgstr ""
+msgstr "Ekspordi lisad"
 
 #: src/window_navigation.py:437
 msgid "Exported addons successfully"
-msgstr ""
+msgstr "Lisad eksporditud"
 
 #: src/window_navigation.py:440 src/window_navigation.py:445
 msgid "Failed to export addons"
-msgstr ""
+msgstr "Lisade eksportimine nurjus"
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No in-progress items to continue watching."
-msgstr ""
+msgstr "Pooleli vaatamisi pole."
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No watched items yet."
-msgstr ""
+msgstr "Vaadatud pealkirju veel pole."
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No favorites yet."
-msgstr ""
+msgstr "Lemmikuid veel pole."
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No history yet."
-msgstr ""
+msgstr "Ajalugu veel pole."
 
 #: src/window_navigation.py:691
 msgid "No Downloads"
-msgstr ""
+msgstr "Allalaadimisi pole"
 
 #: src/window_navigation.py:692
 msgid ""
 "Downloaded movies and episodes, and torrents kept after watching, show up "
 "here"
-msgstr ""
+msgstr "Siin on allalaaditud filmid ja osad ning pärast vaatamist alles jäetud torrentid"
 
 #: src/window_navigation.py:727
 msgid "Seasons"
-msgstr ""
+msgstr "Hooajad"
 
 #: src/window_navigation.py:734
 msgid "Direct Downloads"
-msgstr ""
+msgstr "Otseallalaadimised"
 
 #: src/window_next_episode.py:308 src/window.blp:1961
 msgid "Cancel autoplay"
-msgstr ""
+msgstr "Tühista automaatesitus"
 
 #: src/window_next_episode.py:308
 msgid "Dismiss"
-msgstr ""
+msgstr "Sulge"
 
 #: src/window_next_episode.py:345 src/window.blp:2003
 msgid "Skip Intro"
-msgstr ""
+msgstr "Jäta sissejuhatus vahele"
 
 #: src/window_next_episode.py:347
 msgid "Skip Recap"
-msgstr ""
+msgstr "Jäta kokkuvõte vahele"
 
 #: src/window_next_episode.py:355
 msgid "Skip Credits"
-msgstr ""
+msgstr "Jäta lõputiitrid vahele"
 
 #: src/window_next_episode.py:443 src/window_player_ui.py:642
-#, fuzzy
-#| msgid "Play"
 msgid "Playing next"
-msgstr "Esita"
+msgstr "Järgmise esitamine"
 
 #: src/window_next_episode.py:443 src/window_player_ui.py:642
-#, fuzzy
-#| msgid "Previous"
 msgid "Playing previous"
-msgstr "Eelmine"
+msgstr "Eelmise esitamine"
 
 #: src/window_next_episode.py:455 src/window_next_episode.py:482
 #, python-brace-format
 msgid "Loading {title}..."
-msgstr ""
+msgstr "{title} laadimine…"
 
 #: src/window_next_episode.py:477
 #, python-brace-format
 msgid "{action}: Season {season} Episode {episode}"
-msgstr ""
+msgstr "{action}: {season}. hooaja {episode}. osa"
 
 #: src/window_next_episode.py:478
 #, python-brace-format
 msgid "Loading Season {season} Episode {episode}..."
-msgstr ""
+msgstr "{season}. hooaja {episode}. osa laadimine…"
 
 #: src/window_next_episode.py:480 src/window_next_episode.py:739
 #: src/window_next_episode.py:753
 #, python-brace-format
 msgid "Part {n}"
-msgstr ""
+msgstr "{n}. jagu"
 
 #: src/window_next_episode.py:739 src/window_next_episode.py:753
 #, python-brace-format
 msgid "Season {season} Episode {episode}"
-msgstr ""
+msgstr "{season}. hooaja {episode}. osa"
 
 #: src/window_next_episode.py:787
 msgid "No streams found for next episode."
-msgstr ""
+msgstr "Järgmisele osale ei leitud vooge."
 
 #: src/window_next_episode.py:831
 msgid "Stream interrupted. Trying next stream..."
-msgstr ""
+msgstr "Voog katkes. Järgmise proovimine…"
 
 #: src/window_play_queue.py:59
 msgid "Torrents are disabled in Preferences."
-msgstr ""
+msgstr "Torrentid on eelistustes keelatud."
 
 #: src/window_play_queue.py:385
 msgid "BitTorrent P2P Streaming Notice"
-msgstr ""
+msgstr "BitTorrenti P2P-voogedastuse teade"
 
 #: src/window_play_queue.py:387
 msgid ""
@@ -4880,39 +4715,42 @@ msgid ""
 "\n"
 "If you require privacy, consider using a VPN before streaming torrents."
 msgstr ""
+"BitTorrenti kaudu vaatamine ühendab otse teiste partneritega, kellele on sinu avalik IP-aadress nähtav.\n"
+"\n"
+"Kui vajad privaatsust, kaalu enne torrentite vaatamist VPN-i kasutamist."
 
 #: src/window_play_queue.py:394
 msgid "Proceed"
-msgstr ""
+msgstr "Jätka"
 
 #: src/window_play_queue.py:465
 #, python-brace-format
 msgid "Connecting to stream ({n}/{total})..."
-msgstr ""
+msgstr "Vooga ühendamine ({n}/{total})…"
 
 #: src/window_play_queue.py:531
 msgid "Stream engine failed. Trying next stream..."
-msgstr ""
+msgstr "Voomootor nurjus. Järgmise voo proovimine…"
 
 #: src/window_playback.py:713
 msgid "Stream failed to load"
-msgstr ""
+msgstr "Voo laadimine nurjus"
 
 #: src/window_playback.py:845
 msgid "Retrying trailer in safe mode..."
-msgstr ""
+msgstr "Treileri uuesti proovimine turvarežiimis…"
 
 #: src/window_playback.py:845
 msgid "Retrying in safe mode..."
-msgstr ""
+msgstr "Uuesti proovimine turvarežiimis…"
 
 #: src/window_playback.py:886
 msgid "Failed to play trailer"
-msgstr ""
+msgstr "Treileri esitamine nurjus"
 
 #: src/window_playback.py:886
 msgid "Failed to play video"
-msgstr ""
+msgstr "Video esitamine nurjus"
 
 #: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1507
 msgid "Add Folder"
@@ -4936,16 +4774,12 @@ msgid "Add Audio"
 msgstr "Lisa heli"
 
 #: src/window_player_dialogs.py:223
-#, fuzzy
-#| msgid "Search"
 msgid "Search Addons"
-msgstr "Otsi"
+msgstr "Otsi lisasid"
 
 #: src/window_player_dialogs.py:227
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search movies/tv..."
-msgstr "Vaatamisajalugu"
+msgstr "Otsi filme/telesarju…"
 
 #: src/window_player_dialogs.py:385
 msgid "Session Saved"
@@ -4983,54 +4817,52 @@ msgstr "Lisa subtiitrite riba"
 
 #: src/window_player_input.py:767
 msgid "Can't Show Video"
-msgstr ""
+msgstr "Videot ei saa kuvada"
 
 #: src/window_player_input.py:769
 msgid ""
 "Your graphics driver couldn't be loaded. Update your system (for the "
 "Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
-msgstr ""
+msgstr "Graafikadraiverit ei saanud laadida. Uuenda süsteemi (Flatpaki puhul käivita <b>flatpak update</b>) ja taaskäivita PopcornBox."
 
 #: src/window_player_input.py:1030
-#, fuzzy
-#| msgid "Media"
 msgid "Playing Media"
-msgstr "Meedium"
+msgstr "Meedia esitamine"
 
 #: src/window_player_loading.py:146
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
-msgstr ""
+msgstr "Sellel lingil on teine film („{name}“). Teise voo proovimine…"
 
 #: src/window_player_loading.py:149
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
-msgstr ""
+msgstr "Sellel lingil on teine film („{name}“)."
 
 #: src/window_player_loading.py:152
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
 "movie."
-msgstr ""
+msgstr "Selle faili pikkus on {actual}, aga „{title}“ pikkus on {expected}. See võib olla teine film."
 
 #: src/window_player_loading.py:160
 msgid "Try Another Stream"
-msgstr ""
+msgstr "Proovi teist voogu"
 
 #: src/window_player_loading.py:228
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
-msgstr ""
+msgstr " ({size:.1f} MB alla laaditud)"
 
 #: src/window_player_loading.py:305
 #, python-brace-format
 msgid "Stream timed out after {n}s"
-msgstr ""
+msgstr "Voog ei vastanud {n} sekundi jooksul"
 
 #: src/window_player_loading.py:351
 msgid "Trailer timed out after 30s"
-msgstr ""
+msgstr "Treiler ei vastanud 30 sekundi jooksul"
 
 #: src/window_player_ui.py:170 src/window_player_ui.py:179
 #: src/window_player_ui.py:248 src/window_player_ui.py:253
@@ -5040,23 +4872,19 @@ msgstr "Riba"
 
 #: src/window_player_ui.py:227
 msgid "Stereo"
-msgstr ""
+msgstr "Stereo"
 
 #: src/window_player_ui.py:229
 msgid "Mono"
-msgstr ""
+msgstr "Mono"
 
 #: src/window_player_ui.py:277
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Subtitle"
-msgstr "Teisesed subtiitrid"
+msgstr "Otsi subtiitreid"
 
 #: src/window_player_ui.py:343 src/window_player_ui.py:430
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Other Languages"
-msgstr "Heliriba eelistatud keeled"
+msgstr "Muud keeled"
 
 #: src/window_player_ui.py:354 src/window.blp:1510
 msgid "Add Audio Track"
@@ -5067,136 +4895,124 @@ msgid "Normalize Volume"
 msgstr "Normaliseeri helivaljus"
 
 #: src/window_player_ui.py:544
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No other streams found."
-msgstr "Tulemusi ei leitud"
+msgstr "Rohkem vooge ei leitud."
 
 #: src/window_player_ui.py:590
 msgid "Switching stream..."
-msgstr ""
+msgstr "Voo vahetamine…"
 
 #: src/window_player_ui.py:645
 #, python-brace-format
 msgid "Loading {}..."
-msgstr ""
+msgstr "{} laadimine…"
 
 #: src/window_player_ui.py:951 src/window_seek_preview.py:180
 msgid "Chapter"
 msgstr "Peatükk"
 
 #: src/window_plugins.py:73
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} repo"
 msgid_plural "{n} repos"
-msgstr[0] "{n} üksus"
-msgstr[1] "{n} üksust"
+msgstr[0] "{n} hoidla"
+msgstr[1] "{n} hoidlat"
 
 #: src/window_plugins.py:78 src/window_plugins.py:597 src/window.blp:1135
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugins enabled"
-msgstr "Inaktiveeritud"
+msgstr "Pluginad lubatud"
 
 #: src/window_plugins.py:82 src/window_plugins.py:601
 msgid "Plugins disabled"
-msgstr ""
+msgstr "Pluginad keelatud"
 
 #: src/window_plugins.py:98
 msgid "No repositories installed"
-msgstr ""
+msgstr "Hoidlaid pole paigaldatud"
 
 #: src/window_plugins.py:99
 msgid "Add a repository manifest URL above to install plugin providers."
-msgstr ""
+msgstr "Pakkujate paigaldamiseks lisa ülal hoidla manifesti aadress."
 
 #: src/window_plugins.py:129
 msgid "Refresh repository"
-msgstr ""
+msgstr "Värskenda hoidlat"
 
 #: src/window_plugins.py:135
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove repository"
-msgstr "Eemalda ajaloost"
+msgstr "Eemalda hoidla"
 
 #: src/window_plugins.py:157
 msgid "No providers available"
-msgstr ""
+msgstr "Pakkujaid pole"
 
 #: src/window_plugins.py:158
 msgid "Install a plugin repository above to load providers."
-msgstr ""
+msgstr "Pakkujate laadimiseks paigalda ülal pluginate hoidla."
 
 #: src/window_plugins.py:164 src/window_plugins.py:170
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugin Repo"
-msgstr "Inaktiveeritud"
+msgstr "Pluginate hoidla"
 
 #: src/window_plugins.py:212
 msgid "Provider Settings"
-msgstr ""
+msgstr "Pakkuja seaded"
 
 #: src/window_plugins.py:253
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Copy repository URL"
-msgstr "Eemalda ajaloost"
+msgstr "Kopeeri hoidla aadress"
 
 #: src/window_plugins.py:257
 msgid "Copied repository URL to clipboard"
-msgstr ""
+msgstr "Hoidla aadress kopeeritud lõikelauale"
 
 #: src/window_plugins.py:265
 msgid "Please enter a repository URL"
-msgstr ""
+msgstr "Sisesta hoidla aadress"
 
 #: src/window_plugins.py:268
 msgid "Installing plugin repository..."
-msgstr ""
+msgstr "Pluginate hoidla paigaldamine…"
 
 #: src/window_plugins.py:295
 msgid "Refreshing repository..."
-msgstr ""
+msgstr "Hoidla värskendamine…"
 
 #: src/window_plugins.py:312
 msgid "Refreshing all plugin repositories..."
-msgstr ""
+msgstr "Kõigi pluginahoidlate värskendamine…"
 
 #: src/window_plugins.py:328
 #, python-format
 msgid "Refreshed %s repository(s)"
-msgstr ""
+msgstr "%s hoidlat värskendatud"
 
 #: src/window_plugins.py:340
 #, python-format
 msgid "Removed '%s'"
-msgstr ""
+msgstr "„%s“ eemaldatud"
 
 #: src/window_plugins.py:384 src/window_plugins.py:1262
 #, python-brace-format
 msgid "✓ {name}: {n} stream found ({ms} ms)"
 msgid_plural "✓ {name}: {n} streams found ({ms} ms)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "✓ {name}: leiti {n} voog ({ms} ms)"
+msgstr[1] "✓ {name}: leiti {n} voogu ({ms} ms)"
 
 #: src/window_plugins.py:387 src/window_plugins.py:1265
 #, python-brace-format
 msgid "⚠ {name}: no streams found ({ms} ms)"
-msgstr ""
+msgstr "⚠ {name}: vooge ei leitud ({ms} ms)"
 
 #: src/window_plugins.py:389 src/window_plugins.py:1267
 #, python-brace-format
 msgid "✗ {name} test failed: {error}"
-msgstr ""
+msgstr "✗ {name} test nurjus: {error}"
 
 #: src/window_plugins.py:400
 #, python-format
 msgid "%s Settings"
-msgstr ""
+msgstr "%s seaded"
 
 #: src/window_plugins.py:408
 msgid "Save"
@@ -5204,95 +5020,91 @@ msgstr "Salvesta"
 
 #: src/window_plugins.py:424
 msgid "Loading provider settings..."
-msgstr ""
+msgstr "Pakkuja seadete laadimine…"
 
 #: src/window_plugins.py:441
 #, python-format
 msgid "Saved settings for %s"
-msgstr ""
+msgstr "%s seaded salvestatud"
 
 #: src/window_plugins.py:455
-#, fuzzy
-#| msgid "Reset Saturation"
 msgid "Provider Configuration"
-msgstr "Lähtesta värviküllastus"
+msgstr "Pakkuja seadistus"
 
 #: src/window_plugins.py:548
 msgid "No custom fields exposed"
-msgstr ""
+msgstr "Kohandatud välju pole"
 
 #: src/window_plugins.py:549
 msgid "This provider does not define editable settings fields."
-msgstr ""
+msgstr "Sellel pakkujal pole muudetavaid seadeid."
 
 #: src/window_plugins.py:555
-#, fuzzy
-#| msgid "About Permissions"
 msgid "Network Permissions"
-msgstr "Teave õiguste kohta"
+msgstr "Võrguõigused"
 
 #: src/window_plugins.py:556
 msgid "Optional comma-separated hostnames added to the Deno network allowlist."
-msgstr ""
+msgstr "Valikulised komadega eraldatud hostinimed, mis lisatakse Deno lubatud võrguaadresside loendisse."
 
 #: src/window_plugins.py:561
 msgid "Allowed Hosts"
-msgstr ""
+msgstr "Lubatud hostid"
 
 #: src/window_plugins.py:667
 msgid ""
 "Install plugins from a repository's manifest.json. PopcornBox checks for new "
 "versions and lists them here; nothing is updated until you press Update."
-msgstr ""
+msgstr "Paigalda pluginaid hoidla failist manifest.json. PopcornBox otsib uusi versioone ja näitab neid siin; midagi ei uuendata enne, kui vajutad „Uuenda“."
 
 #: src/window_plugins.py:677
 msgid "Add repository (manifest.json URL)"
-msgstr ""
+msgstr "Lisa hoidla (manifest.json aadress)"
 
 #: src/window_plugins.py:709
 #, python-brace-format
 msgid "check failed: {error}"
-msgstr ""
+msgstr "kontroll nurjus: {error}"
 
 #: src/window_plugins.py:711 src/window_plugins.py:842
 #: src/window_plugins.py:874
 #, python-brace-format
 msgid "{count} update(s) available"
-msgstr ""
+msgstr "{count} uuendust saadaval"
 
 #: src/window_plugins.py:722
 msgid "Update"
-msgstr ""
+msgstr "Uuenda"
 
 #: src/window_plugins.py:741
 msgid "new"
-msgstr ""
+msgstr "uus"
 
 #: src/window_plugins.py:741
 msgid "update"
-msgstr ""
+msgstr "uuendus"
 
 #: src/window_plugins.py:741
 msgid "removed"
-msgstr ""
+msgstr "eemaldatud"
 
 #: src/window_plugins.py:741
 msgid "missing file"
-msgstr ""
+msgstr "fail puudub"
 
 #: src/window_plugins.py:771
 msgid "Enter the URL of a repository's manifest.json"
-msgstr ""
+msgstr "Sisesta hoidla manifest.json aadress"
 
 #: src/window_plugins.py:796
 msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
-msgstr ""
+msgstr "Pluginad töötavad liivakastis, millel on ligipääs võrgule, kuid mitte sinu failidele."
 
 #: src/window_plugins.py:798
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
-msgstr ""
+msgstr "Pluginad on Pythoni skriptid, mis töötavad sinu kasutajakonto õigustega."
 
 #: src/window_plugins.py:799
 #, python-brace-format
@@ -5306,119 +5118,123 @@ msgid ""
 "\n"
 "Only add repositories from authors you trust."
 msgstr ""
+"{name}{author}\n"
+"{url}\n"
+"\n"
+"Pluginaid {count}: {names}\n"
+"\n"
+"{safety}\n"
+"\n"
+"Lisa ainult usaldusväärsete autorite hoidlaid."
 
 #: src/window_plugins.py:802
 #, python-brace-format
 msgid " by {author}"
-msgstr ""
+msgstr " , autor: {author}"
 
 #: src/window_plugins.py:806
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
-msgstr ""
+msgstr "Ei ühildu, vahele jäetud: {list}"
 
 #: src/window_plugins.py:807
 msgid "Add Plugin Repository?"
-msgstr ""
+msgstr "Kas lisada pluginate hoidla?"
 
 #: src/window_plugins.py:816
 #, python-brace-format
 msgid "Installing {name}…"
-msgstr ""
+msgstr "{name} paigaldamine…"
 
 #: src/window_plugins.py:843
 msgid "Repository is up to date"
-msgstr ""
+msgstr "Hoidla on ajakohane"
 
 #: src/window_plugins.py:860
 msgid "No plugin repositories added"
-msgstr ""
+msgstr "Pluginahoidlaid pole lisatud"
 
 #: src/window_plugins.py:875
 msgid "All repositories are up to date"
-msgstr ""
+msgstr "Kõik hoidlad on ajakohased"
 
 #: src/window_plugins.py:884
 msgid "Updating plugins…"
-msgstr ""
+msgstr "Pluginate uuendamine…"
 
 #: src/window_plugins.py:897
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
-msgstr ""
+msgstr "{name} ja selle pluginad ({count}) eemaldatakse."
 
 #: src/window_plugins.py:929
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} installed"
-msgstr "{n} üksus"
+msgstr "{n} paigaldatud"
 
 #: src/window_plugins.py:930 src/window_plugins.py:1226
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} active"
-msgstr "{n} üksus"
+msgstr "{n} aktiivset"
 
 #: src/window_plugins.py:934 src/window_plugins.py:1071 src/window.blp:1280
 msgid "Custom plugins enabled"
-msgstr ""
+msgstr "Kohandatud pluginad lubatud"
 
 #: src/window_plugins.py:938 src/window_plugins.py:1075
 msgid "Custom plugins disabled"
-msgstr ""
+msgstr "Kohandatud pluginad keelatud"
 
 #: src/window_plugins.py:953
 msgid "No custom plugins installed"
-msgstr ""
+msgstr "Kohandatud pluginaid pole paigaldatud"
 
 #: src/window_plugins.py:954
 msgid ""
 "Click 'Open Plugins Folder' above to add .py plugins, or click 'Import "
 "Plugins' to add a .py or .zip."
-msgstr ""
+msgstr ".py-pluginate lisamiseks klõpsa ülal „Ava pluginate kaust“ või .py või .zip lisamiseks „Impordi pluginaid“."
 
 #: src/window_plugins.py:970
 #, python-brace-format
 msgid "{file}, from {repo}"
-msgstr ""
+msgstr "{file}, hoidlast {repo}"
 
 #: src/window_plugins.py:1016
 msgid "Delete plugin"
-msgstr ""
+msgstr "Kustuta plugin"
 
 #: src/window_plugins.py:1025
 msgid "Use this plugin to find playable streams"
-msgstr ""
+msgstr "Kasuta seda pluginat esitatavate voogude leidmiseks"
 
 #: src/window_plugins.py:1026
 msgid "Show this plugin's catalogs for browsing"
-msgstr ""
+msgstr "Näita selle plugina katalooge sirvimiseks"
 
 #: src/window_plugins.py:1080
 msgid "Reloading custom plugins…"
-msgstr ""
+msgstr "Kohandatud pluginate uuesti laadimine…"
 
 #: src/window_plugins.py:1084 src/window.blp:1327
 msgid "Import Plugins"
-msgstr ""
+msgstr "Impordi pluginaid"
 
 #: src/window_plugins.py:1086
 msgid "Plugins (*.py, *.zip)"
-msgstr ""
+msgstr "Pluginad (*.py, *.zip)"
 
 #: src/window_plugins.py:1090
 msgid "Python Files (*.py)"
-msgstr ""
+msgstr "Pythoni failid (*.py)"
 
 #: src/window_plugins.py:1093
 msgid "Zip Archives (*.zip)"
-msgstr ""
+msgstr "Zip-arhiivid (*.zip)"
 
 #: src/window_plugins.py:1113
 msgid "Importing plugins…"
-msgstr ""
+msgstr "Pluginate importimine…"
 
 #: src/window_plugins.py:1131
 #, python-brace-format
@@ -5428,6 +5244,9 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
+"„{name}“ sisaldab Pythoni skripte. Flatpakis töötavad need liivakastis, kuid neil on siiski ligipääs võrgule.\n"
+"\n"
+"Impordi pluginaid ainult usaldusväärsetelt autoritelt ja allikatest."
 
 #: src/window_plugins.py:1136
 #, python-brace-format
@@ -5437,26 +5256,29 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
+"„{name}“ on Pythoni skript. Flatpakis töötab see liivakastis, kuid sellel on siiski ligipääs võrgule.\n"
+"\n"
+"Impordi pluginaid ainult usaldusväärsetelt autoritelt ja allikatest."
 
 #: src/window_plugins.py:1140
 msgid "Import Custom Plugins?"
-msgstr ""
+msgstr "Kas importida kohandatud pluginad?"
 
 #: src/window_plugins.py:1145 src/window.blp:1055
 msgid "Import"
-msgstr ""
+msgstr "Impordi"
 
 #: src/window_plugins.py:1162
 msgid "Enter a link to a .zip or .py plugin"
-msgstr ""
+msgstr "Sisesta .zip- või .py-plugina link"
 
 #: src/window_plugins.py:1167
 msgid "Downloading plugins…"
-msgstr ""
+msgstr "Pluginate allalaadimine…"
 
 #: src/window_plugins.py:1187
 msgid "Install Plugins from URL?"
-msgstr ""
+msgstr "Kas paigaldada pluginad aadressilt?"
 
 #: src/window_plugins.py:1189
 #, python-brace-format
@@ -5468,31 +5290,36 @@ msgid ""
 "\n"
 "{url}"
 msgstr ""
+"Selle lingi pluginad on Pythoni skriptid. Flatpakis töötavad need liivakastis, kuid neil on siiski ligipääs võrgule.\n"
+"\n"
+"Paigalda pluginaid ainult usaldusväärsetelt autoritelt ja allikatest.\n"
+"\n"
+"{url}"
 
 #: src/window_plugins.py:1236
 msgid "Stream and catalog are both off, so the plugin was disabled"
-msgstr ""
+msgstr "Vood ja kataloog on mõlemad väljas, seega plugin keelati"
 
 #: src/window_subtitles.py:741
 #, python-brace-format
 msgid "External ({language}, fits video)"
-msgstr ""
+msgstr "Välised ({language}, sobivad videoga)"
 
 #: src/window_subtitles.py:742
 msgid "Switched to subtitles made for this version of the video"
-msgstr ""
+msgstr "Vahetati selle videoversiooni jaoks tehtud subtiitrite vastu"
 
 #: src/window_subtitles.py:757
 msgid ""
 "Subtitles may be out of sync: they were made for another version of this "
 "video"
-msgstr ""
+msgstr "Subtiitrid võivad olla sünkroonist väljas: need on tehtud selle video teise versiooni jaoks"
 
 #: src/window_subtitles.py:795 src/window_subtitles.py:799
 #: src/window_tracks.py:549
 #, python-brace-format
 msgid "External ({language})"
-msgstr ""
+msgstr "Välised ({language})"
 
 #: src/window_tracks.py:655 src/window_tracks.py:683 src/options.blp:623
 #: src/options.blp:649
@@ -5500,31 +5327,25 @@ msgid "Subtitle Delay"
 msgstr "Subtiitrite viivitus"
 
 #: src/window_tracks.py:760
-#, fuzzy
-#| msgid "Subtitles"
 msgid "Subtitles: Off"
-msgstr "Subtiitrid"
+msgstr "Subtiitrid: väljas"
 
 #: src/window_tracks.py:903
-#, fuzzy
-#| msgid "Pick up where you left off after saving from the menu"
 msgid "This link can't skip to where you left off; trying another stream"
-msgstr "Jätka sealt, kus menüüst salvestades pooleli jäid"
+msgstr "See link ei saa hüpata kohta, kus pooleli jäid; teise voo proovimine"
 
 #: src/window_tracks.py:920
 #, python-brace-format
 msgid "Downloading to this point · {pct}%"
-msgstr ""
+msgstr "Allalaadimine selle kohani · {pct}%"
 
 #: src/window_tracks.py:921
 msgid "This link can't skip ahead, so it downloads up to here first"
-msgstr ""
+msgstr "See link ei saa edasi hüpata, seega laaditakse esmalt siiani alla"
 
 #: src/window_tracks.py:1208
-#, fuzzy
-#| msgid "Audio"
 msgid "Audio: Off"
-msgstr "Heli"
+msgstr "Heli: väljas"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -5640,24 +5461,20 @@ msgid "Pick up where you left off after saving from the menu"
 msgstr "Jätka sealt, kus menüüst salvestades pooleli jäid"
 
 #: src/preferences.blp:61
-#, fuzzy
-#| msgid "Restore Saved Session"
 msgid "Clear Saved Session"
-msgstr "Taasta salvestatud sessioon"
+msgstr "Kustuta salvestatud seanss"
 
 #: src/preferences.blp:73
 msgid "Also save options like brightness, subtitle delay, etc."
 msgstr "Lisaks salvesta eelistused, nagu eredus, subtiitrite viivitus jne."
 
 #: src/preferences.blp:107
-#, fuzzy
-#| msgid "About Permissions"
 msgid "Folder Permissions"
-msgstr "Teave õiguste kohta"
+msgstr "Kaustaõigused"
 
 #: src/preferences.blp:108
 msgid "Features that need access to the folder of a video"
-msgstr ""
+msgstr "Võimalused, mis vajavad ligipääsu video kaustale"
 
 #: src/preferences.blp:113
 msgid "About Permissions"
@@ -5665,7 +5482,7 @@ msgstr "Teave õiguste kohta"
 
 #: src/preferences.blp:177
 msgid "Mouse"
-msgstr ""
+msgstr "Hiir"
 
 #: src/preferences.blp:180
 msgid "Primary Click"
@@ -5688,62 +5505,58 @@ msgid "Context Menu"
 msgstr "Kontekstimenüü"
 
 #: src/preferences.blp:205
-#, fuzzy
-#| msgid "Navigation"
 msgid "Navigation Buttons"
-msgstr "Liikumine rakenduses"
+msgstr "Navigeerimisnupud"
 
 #: src/preferences.blp:208
 msgid "Show Movies Button"
-msgstr ""
+msgstr "Näita nuppu „Filmid“"
 
 #: src/preferences.blp:212
 msgid "Show Series Button"
-msgstr ""
+msgstr "Näita nuppu „Sarjad“"
 
 #: src/preferences.blp:216
 msgid "Show Anime Button"
-msgstr ""
+msgstr "Näita nuppu „Anime“"
 
 #: src/preferences.blp:224 src/preferences.blp:350
 msgid "Appearance"
-msgstr ""
+msgstr "Välimus"
 
 #: src/preferences.blp:235
 msgid "Auto Play Next Episode"
-msgstr ""
+msgstr "Esita järgmine osa automaatselt"
 
 #: src/preferences.blp:236
 msgid ""
 "Show prompt and automatically play the next episode when reaching the end"
-msgstr ""
+msgstr "Näita lõpus teadet ja esita järgmine osa automaatselt"
 
 #: src/preferences.blp:240
 msgid "Skip Intro &amp; Credits Button"
-msgstr ""
+msgstr "Sissejuhatuse ja lõputiitrite vahelejätmise nupp"
 
 #: src/preferences.blp:241
 msgid ""
 "Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, "
 "AniSkip and file chapters"
-msgstr ""
+msgstr "Paku sissejuhatuste, kokkuvõtete ja lõputiitrite vahelejätmist IntroDB, TheIntroDB, AniSkipi ja faili peatükkide abil"
 
 #: src/preferences.blp:245
 msgid "Progress Bar Thumbnail"
 msgstr "Edenemisriba pisipilt"
 
 #: src/preferences.blp:252
-#, fuzzy
-#| msgid "Audio & Volume"
 msgid "Audio &amp; Video"
-msgstr "Heli ja valjus"
+msgstr "Heli ja video"
 
 #: src/preferences.blp:256
 msgid ""
 "Light, Clear Dialogue and Night Mode turn loud scenes down, each more than "
 "the last, and keep dialogue up. Even Loudness levels the average volume of "
 "quiet recordings"
-msgstr ""
+msgstr "„Kerge“, „Selge dialoog“ ja „Öörežiim“ vaigistavad valje stseene, iga järgmine rohkem, ja hoiavad dialoogi kuuldavana. „Ühtlane valjus“ ühtlustab vaiksete salvestiste keskmist helitugevust"
 
 #: src/preferences.blp:260
 msgid "Hardware Acceleration"
@@ -5756,53 +5569,51 @@ msgstr "Kui võimalik, siis kasuta graafikaprotsessorit video dekodeerimiseks"
 #: src/preferences.blp:273
 msgid ""
 "Streams are ranked by this order; move your preferred quality to the top"
-msgstr ""
+msgstr "Vood järjestatakse selles korras; tõsta eelistatud kvaliteet kõige üles"
 
 #: src/preferences.blp:278
 msgid "Ranking"
-msgstr ""
+msgstr "Järjestus"
 
 #: src/preferences.blp:283
 msgid "Providers &amp; Timeouts"
-msgstr ""
+msgstr "Pakkujad ja ajalimiidid"
 
 #: src/preferences.blp:284
 msgid ""
 "Control how long stream providers can take to respond and how often "
 "transient failures are retried"
-msgstr ""
+msgstr "Määra, kui kaua võivad pakkujad vastata ja mitu korda ajutisi vigu uuesti proovitakse"
 
 #: src/preferences.blp:287
 msgid "Provider Request Timeout"
-msgstr ""
+msgstr "Pakkuja päringu ajalimiit"
 
 #: src/preferences.blp:288
 msgid "Seconds to wait for each provider response"
-msgstr ""
+msgstr "Mitu sekundit iga pakkuja vastust oodata"
 
 #: src/preferences.blp:298
 msgid "Retry Transient Failures"
-msgstr ""
+msgstr "Proovi ajutiste vigade korral uuesti"
 
 #: src/preferences.blp:299
 msgid "Retries per provider for timeouts and temporary server errors"
-msgstr ""
+msgstr "Kordusi pakkuja kohta ajalimiidi ületamisel ja ajutiste serverivigade korral"
 
 #: src/preferences.blp:309
 msgid "Custom Plugin Timeout"
-msgstr ""
+msgstr "Kohandatud pluginate ajalimiit"
 
 #: src/preferences.blp:310
 msgid ""
 "Seconds each custom plugin may take to find streams; slow embed sites need "
 "30 or more"
-msgstr ""
+msgstr "Mitu sekundit on igal kohandatud pluginal voogude leidmiseks; aeglased saidid vajavad 30 või rohkem"
 
 #: src/preferences.blp:329
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Automatic Subtitles"
-msgstr "Teisesed subtiitrid"
+msgstr "Automaatsed subtiitrid"
 
 #: src/preferences.blp:332
 msgid "Preferred Subtitle Languages"
@@ -5813,16 +5624,14 @@ msgid "Example: en,es,pt"
 msgstr "Näiteks: et,en,fi,"
 
 #: src/preferences.blp:340
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Audio Languages"
-msgstr "Heliriba eelistatud keeled"
+msgstr "Heli keeled"
 
 #: src/preferences.blp:341
 msgid ""
 "Streams in these languages are listed first, and the player picks the "
 "matching audio track. Example: en, hi"
-msgstr ""
+msgstr "Nendes keeltes vood on eespool ja pleier valib sobiva heliraja. Näide: en, et"
 
 #: src/preferences.blp:344
 msgid "Preferred Audio Languages"
@@ -5842,95 +5651,91 @@ msgstr "Allalaadimised"
 
 #: src/preferences.blp:457
 msgid "Torrent Data"
-msgstr ""
+msgstr "Torrentite andmed"
 
 #: src/preferences.blp:463 src/preferences.blp:469
 msgid "Applies to torrents started after the change"
-msgstr ""
+msgstr "Kehtib pärast muudatust käivitatud torrentitele"
 
 #: src/preferences.blp:468
 msgid "Peers"
-msgstr ""
+msgstr "Partnerid"
 
 #: src/preferences.blp:472
 msgid "BitTorrent P2P Privacy Notice"
-msgstr ""
+msgstr "BitTorrenti P2P privaatsusteade"
 
 #: src/preferences.blp:473
 msgid ""
 "Streaming torrents connects directly to peer swarms, making your IP address "
 "visible to peers. Use a VPN if you require privacy."
-msgstr ""
+msgstr "Torrentite vaatamine ühendab otse partneritega, kellele on sinu IP-aadress nähtav. Kui vajad privaatsust, kasuta VPN-i."
 
 #: src/preferences.blp:480
 msgid "Startup"
-msgstr ""
+msgstr "Käivitamine"
 
 #: src/preferences.blp:487 src/window.blp:498
-#, fuzzy
-#| msgid "Contrast"
 msgid "Content"
-msgstr "Kontrastsus"
+msgstr "Sisu"
 
 #: src/preferences.blp:491
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Content Filters"
-msgstr "Lähtesta ümberpööramine"
+msgstr "Sisufiltrid"
 
 #: src/preferences.blp:494
 msgid "Hide 18+ / Explicit Content"
-msgstr ""
+msgstr "Peida 18+ / otsekohene sisu"
 
 #: src/preferences.blp:495
 msgid ""
 "Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and "
 "catalogs"
-msgstr ""
+msgstr "Jäta täiskasvanute sisu (18+, XXX, alastus, softcore, ecchi) otsingust ja kataloogidest välja"
 
 #: src/preferences.blp:499
 msgid "Hide R-Rated / 16+ Content"
-msgstr ""
+msgstr "Peida R / 16+ sisu"
 
 #: src/preferences.blp:500
 msgid ""
 "Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides "
 "18+ too"
-msgstr ""
+msgstr "Jäta välja ka R, TV-MA, 16+ ja hindamata (NR) pealkirjad; sisselülitamine peidab ka 18+"
 
 #: src/preferences.blp:504
 msgid "Kids Safe Mode (Under 16)"
-msgstr ""
+msgstr "Lastele ohutu režiim (alla 16)"
 
 #: src/preferences.blp:505
 msgid ""
 "Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) "
 "using TMDB &amp; IMDb ratings"
-msgstr ""
+msgstr "Jäta välja täiskasvanute ja erootiline sisu (R, TV-MA, NC-17, 16+, 18+) TMDB ja IMDb vanusepiirangute järgi"
 
 #: src/preferences.blp:509
 msgid "R-Rated &amp; 18+ Only"
-msgstr ""
+msgstr "Ainult R ja 18+"
 
 #: src/preferences.blp:510
 msgid ""
 "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
 "R, unrated or not yet rated is hidden; turns the other filters off"
-msgstr ""
+msgstr "Näita ainult täiskasvanute pealkirju: R, TV-MA, NC-17, 16+ ja 18+. Kõik alla R-i või hindamata peidetakse; lülitab teised filtrid välja"
 
 #: src/preferences.blp:514
 msgid "18+ Only"
-msgstr ""
+msgstr "Ainult 18+"
 
 #: src/preferences.blp:515
 msgid ""
 "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
 "everything below are hidden; turns the other filters off"
-msgstr ""
+msgstr "Näita ainult 18+ pealkirju: NC-17, TV-MA, 18, R18 ja muud sellised. R, 16+ ja kõik madalam peidetakse; lülitab teised filtrid välja"
 
 #: src/preferences.blp:520
 msgid "Catalogs &amp; Library"
-msgstr ""
+msgstr "Kataloogid ja kogu"
 
 #: src/preferences.blp:527
 msgid "Addons"
@@ -5938,101 +5743,97 @@ msgstr "Lisad"
 
 #: src/preferences.blp:531
 msgid "Priority"
-msgstr ""
+msgstr "Eelistus"
 
 #: src/preferences.blp:536
 msgid "Order addons for Home rows and, optionally, stream ranking"
-msgstr ""
+msgstr "Järjesta lisad avalehe ridade ja soovi korral voogude järjestuse jaoks"
 
 #: src/preferences.blp:560
 msgid "Plugins"
-msgstr ""
+msgstr "Pluginad"
 
 #: src/preferences.blp:563
 msgid "Plugins (Nuvio)"
-msgstr ""
+msgstr "Pluginad (Nuvio)"
 
 #: src/preferences.blp:564
 msgid "Manage plugin repositories and stream providers"
-msgstr ""
+msgstr "Halda pluginahoidlaid ja voogude pakkujaid"
 
 #: src/preferences.blp:575
 msgid "Custom Plugins"
-msgstr ""
+msgstr "Kohandatud pluginad"
 
 #: src/preferences.blp:576
 msgid "Manage local drop-in Python scrapers and plugins"
-msgstr ""
+msgstr "Halda kohalikke Pythoni kaabitsaid ja pluginaid"
 
 #: src/preferences.blp:590
 msgid "Storage"
-msgstr ""
+msgstr "Salvestusruum"
 
 #: src/preferences.blp:594
 msgid "Cache"
-msgstr ""
+msgstr "Puhver"
 
 #: src/preferences.blp:597
 msgid "Poster &amp; Image Cache"
-msgstr ""
+msgstr "Plakatite ja piltide puhver"
 
 #: src/preferences.blp:602 src/preferences.blp:613 src/preferences.blp:624
-#, fuzzy
-#| msgid "Clear All"
 msgid "Clear"
-msgstr "Tühjenda kõik"
+msgstr "Tühjenda"
 
 #: src/preferences.blp:608
 msgid "Network Response Cache"
-msgstr ""
+msgstr "Võrguvastuste puhver"
 
 #: src/preferences.blp:619
 msgid "Catalog Cache"
-msgstr ""
+msgstr "Kataloogide puhver"
 
 #: src/preferences.blp:620
 msgid "Saved catalog rows and search results"
-msgstr ""
+msgstr "Salvestatud kataloogiread ja otsingutulemused"
 
 #: src/preferences.blp:633
 msgid "Network &amp; DNS"
-msgstr ""
+msgstr "Võrk ja DNS"
 
 #: src/preferences.blp:636
 msgid "DNS-over-HTTPS (DoH)"
-msgstr ""
+msgstr "DNS üle HTTPS-i (DoH)"
 
 #: src/preferences.blp:637
 msgid ""
 "Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
 "and DNS poisoning"
-msgstr ""
+msgstr "Lahenda domeenid turvaliselt Cloudflare'i ja Google'i kaudu, et vältida teenusepakkuja tsensuuri ja DNS-i mürgitamist"
 
 #: src/preferences.blp:643
 msgid "Backup &amp; Restore"
-msgstr ""
+msgstr "Varundamine ja taastamine"
 
 #: src/preferences.blp:644
 msgid "Backup or restore addons, plugins, and library data"
-msgstr ""
+msgstr "Varunda või taasta lisad, pluginad ja kogu andmed"
 
 #: src/preferences.blp:648
 msgid "Save addons, plugins, history, and favorites to a backup file"
-msgstr ""
+msgstr "Salvesta lisad, pluginad, ajalugu ja lemmikud varufaili"
 
 #: src/preferences.blp:653
 msgid "Backup…"
-msgstr ""
+msgstr "Varunda…"
 
 #: src/preferences.blp:661
 msgid "Restore addons, plugins, history, and favorites from a backup file"
-msgstr ""
+msgstr "Taasta lisad, pluginad, ajalugu ja lemmikud varufailist"
 
 #: src/preferences.blp:666
-#, fuzzy
-#| msgid "Restoring Session…"
 msgid "Restore…"
-msgstr "Taastan sessiooni…"
+msgstr "Taasta…"
 
 #: src/preferences.blp:675
 msgid "Open Config Folder"
@@ -6040,37 +5841,35 @@ msgstr "Ava seadistuste kaust"
 
 #: src/preferences.blp:684 src/preferences.blp:692
 msgid "Account"
-msgstr ""
+msgstr "Konto"
 
 #: src/preferences.blp:689
 msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
-msgstr ""
+msgstr "Sünkrooni kogu, vaatamisnimekiri ja „Jätka vaatamist“ Stremio ja Nuvioga"
 
 #: src/preferences.blp:707
-#, fuzzy
-#| msgid "Zoom Out"
 msgid "Log Out"
-msgstr "Suumi välja/vähenda"
+msgstr "Logi välja"
 
 #: src/preferences.blp:718
 msgid "Sync Library &amp; Continue Watching"
-msgstr ""
+msgstr "Sünkrooni kogu ja „Jätka vaatamist“"
 
 #: src/preferences.blp:719
 msgid "Automatically keep playback progress and favorites in sync"
-msgstr ""
+msgstr "Hoia esituse edenemine ja lemmikud automaatselt sünkroonis"
 
 #: src/preferences.blp:724
 msgid "Sync Installed Addons"
-msgstr ""
+msgstr "Sünkrooni paigaldatud lisad"
 
 #: src/preferences.blp:725
 msgid "Synchronize installed addons with Stremio and Nuvio"
-msgstr ""
+msgstr "Sünkrooni paigaldatud lisad Stremio ja Nuvioga"
 
 #: src/preferences.blp:730 src/preferences.blp:739
 msgid "Sync Now"
-msgstr ""
+msgstr "Sünkrooni kohe"
 
 #: src/shortcuts-dialog.blp:31
 msgid "Add Files to Playlist"
@@ -6098,7 +5897,7 @@ msgstr "Ava peatükkide menüü"
 
 #: src/shortcuts-dialog.blp:71
 msgid "Switch Kids Mode / 18+ Only / Show All"
-msgstr ""
+msgstr "Vaheta lasterežiimi / ainult 18+ / näita kõike"
 
 #: src/shortcuts-dialog.blp:76
 msgid "Show Shortcuts"
@@ -6122,24 +5921,24 @@ msgstr "Välju"
 
 #: src/window.blp:215
 msgid "Filter"
-msgstr ""
+msgstr "Filter"
 
 #: src/window.blp:226 src/window.blp:319
 msgid ""
 "Unique View (Deduplicate media across multiple provider streams/catalogs)"
-msgstr ""
+msgstr "Unikaalne vaade (eemaldab mitme pakkuja/kataloogi kordused)"
 
 #: src/window.blp:244
 msgid "Filter Catalogs & Genres"
-msgstr ""
+msgstr "Filtreeri katalooge ja žanre"
 
 #: src/window.blp:247
 msgid "Catalogs & Filters"
-msgstr ""
+msgstr "Kataloogid ja filtrid"
 
 #: src/window.blp:264
 msgid "Reset all Discover filters"
-msgstr ""
+msgstr "Lähtesta kõik vaate Avasta filtrid"
 
 #: src/window.blp:338 src/window.blp:681 src/window.blp:751 src/window.blp:821
 #: src/window.blp:891 src/window.blp:952 src/window.blp:1000
@@ -6154,42 +5953,36 @@ msgid "Favorites"
 msgstr "Lemmikud"
 
 #: src/window.blp:375 src/window.blp:436
-#, fuzzy
-#| msgid "PopcornBox"
 msgid "Search PopcornBox..."
-msgstr "PopcornBox"
+msgstr "Otsi PopcornBoxist…"
 
 #: src/window.blp:446
 msgid "Filter results"
-msgstr ""
+msgstr "Filtreeri tulemusi"
 
 #: src/window.blp:460
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Close filter"
-msgstr "Lähtesta ümberpööramine"
+msgstr "Sulge filter"
 
 #: src/window.blp:461
 msgid "Filter results..."
-msgstr ""
+msgstr "Filtreeri tulemusi…"
 
 #: src/window.blp:462
 msgid "Filter the shown results by title, description, date or genre"
-msgstr ""
+msgstr "Filtreeri kuvatud tulemusi pealkirja, kirjelduse, kuupäeva või žanri järgi"
 
 #: src/window.blp:471
-#, fuzzy
-#| msgid "Watch History"
 msgid "Searching..."
-msgstr "Vaatamisajalugu"
+msgstr "Otsimine…"
 
 #: src/window.blp:511
 msgid "Back to Discover"
-msgstr ""
+msgstr "Tagasi vaatesse Avasta"
 
 #: src/window.blp:542
 msgid "Unique"
-msgstr ""
+msgstr "Unikaalne"
 
 #: src/window.blp:660 src/window.blp:730 src/window.blp:800 src/window.blp:870
 #: src/window.blp:940 src/window.blp:987
@@ -6198,93 +5991,91 @@ msgstr "Kogu"
 
 #: src/window.blp:670 src/window.blp:740 src/window.blp:810 src/window.blp:880
 msgid "TV"
-msgstr ""
+msgstr "TV"
 
 #: src/window.blp:708
 msgid "Search Favorites..."
-msgstr ""
+msgstr "Otsi lemmikutest…"
 
 #: src/window.blp:778
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search History..."
-msgstr "Vaatamisajalugu"
+msgstr "Otsi ajaloost…"
 
 #: src/window.blp:848
 msgid "Search Watched..."
-msgstr ""
+msgstr "Otsi vaadatutest…"
 
 #: src/window.blp:918
 msgid "Search Continue Watching..."
-msgstr ""
+msgstr "Otsi pooleliolevatest…"
 
 #: src/window.blp:1016
 msgid "Stremio Addons"
-msgstr ""
+msgstr "Stremio lisad"
 
 #: src/window.blp:1039
 msgid "Search addons..."
-msgstr ""
+msgstr "Otsi lisasid…"
 
 #: src/window.blp:1046
 msgid "Paste Stremio addon manifest URL to install..."
-msgstr ""
+msgstr "Paigaldamiseks kleebi Stremio lisa manifesti aadress…"
 
 #: src/window.blp:1059
 msgid "Export"
-msgstr ""
+msgstr "Ekspordi"
 
 #: src/window.blp:1099
 msgid "Nuvio Plugins"
-msgstr ""
+msgstr "Nuvio pluginad"
 
 #: src/window.blp:1141
 msgid "Enable plugin providers globally"
-msgstr ""
+msgstr "Luba pluginate pakkujad"
 
 #: src/window.blp:1142
 msgid "Use plugin providers during stream discovery."
-msgstr ""
+msgstr "Kasuta voogude otsimisel pluginate pakkujaid."
 
 #: src/window.blp:1146
 msgid "Group plugin providers by repository"
-msgstr ""
+msgstr "Rühmita pluginate pakkujad hoidla järgi"
 
 #: src/window.blp:1147
 msgid "In Streams, show one provider per repository instead of one per source."
-msgstr ""
+msgstr "Näita voogudes üht pakkujat hoidla, mitte iga allika kohta."
 
 #: src/window.blp:1157
 msgid "ADD REPOSITORY"
-msgstr ""
+msgstr "LISA HOIDLA"
 
 #: src/window.blp:1174
 msgid "Plugin manifest URL"
-msgstr ""
+msgstr "Plugina manifesti aadress"
 
 #: src/window.blp:1178
 msgid "Install Plugin Repository"
-msgstr ""
+msgstr "Paigalda pluginate hoidla"
 
 #: src/window.blp:1199
 msgid "INSTALLED REPOSITORIES"
-msgstr ""
+msgstr "PAIGALDATUD HOIDLAD"
 
 #: src/window.blp:1206
 msgid "Refresh all repositories"
-msgstr ""
+msgstr "Värskenda kõiki hoidlaid"
 
 #: src/window.blp:1223
 msgid "PROVIDERS"
-msgstr ""
+msgstr "PAKKUJAD"
 
 #: src/window.blp:1286
 msgid "Enable custom scrapers globally"
-msgstr ""
+msgstr "Luba kohandatud kaabitsad"
 
 #: src/window.blp:1287
 msgid "Execute local Python scrapers during stream discovery."
-msgstr ""
+msgstr "Käivita voogude otsimisel kohalikke Pythoni kaabitsaid."
 
 #: src/window.blp:1308
 msgid ""
@@ -6292,49 +6083,43 @@ msgid ""
 "sandbox with network access but no access to your files; run from source, "
 "they have your user account permissions. Only install plugins from authors "
 "and sources you trust."
-msgstr ""
+msgstr "Kohandatud pluginad on Pythoni skriptid (.py). Flatpakis töötavad need liivakastis, millel on ligipääs võrgule, kuid mitte sinu failidele; lähtekoodist käivitades on neil sinu konto õigused. Paigalda pluginaid ainult usaldusväärsetelt autoritelt ja allikatest."
 
 #: src/window.blp:1317
-#, fuzzy
-#| msgid "Open Folder"
 msgid "Open Plugins Folder"
-msgstr "Ava kaust"
+msgstr "Ava pluginate kaust"
 
 #: src/window.blp:1318
 msgid "Drop Python (.py) scraper scripts into this folder"
-msgstr ""
+msgstr "Pane Pythoni skriptid (.py) sellesse kausta"
 
 #: src/window.blp:1328
 msgid "Copy a .py plugin, or every plugin in a .zip, into your plugins folder"
-msgstr ""
+msgstr "Kopeeri .py-plugin või kõik .zip-faili pluginad oma pluginate kausta"
 
 #: src/window.blp:1337
 msgid "Install from URL (.zip or .py, https:// or file://)"
-msgstr ""
+msgstr "Paigalda aadressilt (.zip või .py, https:// või file://)"
 
 #: src/window.blp:1350
 msgid "LOCAL SCRAPERS"
-msgstr ""
+msgstr "KOHALIKUD KAABITSAD"
 
 #: src/window.blp:1361
 msgid "Refresh Plugins"
-msgstr ""
+msgstr "Värskenda pluginaid"
 
 #: src/window.blp:1502
-#, fuzzy
-#| msgid "Media"
 msgid "Open Media"
-msgstr "Meedium"
+msgstr "Ava meedia"
 
 #: src/window.blp:1519
-#, fuzzy
-#| msgid "Play"
 msgid "Player"
-msgstr "Esita"
+msgstr "Pleier"
 
 #: src/window.blp:1520
 msgid "Addons/Plugins"
-msgstr ""
+msgstr "Lisad/pluginad"
 
 #: src/window.blp:1532
 msgid "Keyboard Shortcuts"
@@ -6345,10 +6130,8 @@ msgid "About PopcornBox"
 msgstr "Rakenduse teave: Cine"
 
 #: src/window.blp:1539
-#, fuzzy
-#| msgid "Save Session"
 msgid "Clear Session"
-msgstr "Salvesta sessioon"
+msgstr "Kustuta seanss"
 
 #: src/window.blp:1701
 msgid "Chapters"
@@ -6376,7 +6159,7 @@ msgstr "Ava…"
 
 #: src/window.blp:1923
 msgid "Play the next episode now"
-msgstr ""
+msgstr "Esita kohe järgmine osa"
 
 #: src/window.blp:1936
 msgid "Next Episode"
@@ -6384,7 +6167,7 @@ msgstr "Järgmine osa"
 
 #: src/window.blp:2016
 msgid "Hide"
-msgstr ""
+msgstr "Peida"
 
 #~ msgid "Video Options"
 #~ msgstr "Video valikud"
