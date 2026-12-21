@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:17+0530\n"
+"POT-Creation-Date: 2026-12-22 04:03+0530\n"
 "PO-Revision-Date: 2026-07-09 03:01+0000\n"
 "Last-Translator: Priit Jõerüüt <jrthwlate@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Estonian <https://hosted.weblate.org/projects/cine/app/et/>\n"
@@ -148,8 +148,8 @@ msgstr "Kvaliteedi eelistus"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "Voogude järjestamise kord; eelistatakse esimest"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:474
-#: src/preferences_defaults.py:560
+#: src/app_prefs.py:61 src/preferences_defaults.py:475
+#: src/preferences_defaults.py:561
 msgid "Provider Priority"
 msgstr "Pakkujate eelistus"
 
@@ -158,7 +158,10 @@ msgid ""
 "Stream providers, best first; only the audio language ranks above them, and "
 "within your audio languages also the resolution. By default ID-based "
 "providers come first, then catalog-provided titles, then title search"
-msgstr "Voogude pakkujad, parimad eespool; neist kõrgemal on vaid heli keel ja sinu helikeelte seas ka eraldusvõime. Vaikimisi on ees ID-põhised pakkujad, siis kataloogide pealkirjad, siis pealkirjaotsing"
+msgstr ""
+"Voogude pakkujad, parimad eespool; neist kõrgemal on vaid heli keel ja sinu "
+"helikeelte seas ka eraldusvõime. Vaikimisi on ees ID-põhised pakkujad, siis "
+"kataloogide pealkirjad, siis pealkirjaotsing"
 
 #: src/app_prefs.py:66
 msgid "Disable Torrents"
@@ -187,46 +190,56 @@ msgstr ""
 "kuid saadab igale lisale rohkem päringuid"
 
 #: src/app_prefs.py:74
+msgid "Find Direct Links for Torrent Catalogs"
+msgstr "Otsi torrentikataloogidele otselinke"
+
+#: src/app_prefs.py:75
+msgid ""
+"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
+"only torrents, also search every other source for direct links"
+msgstr "Kui torrentipakkuja kataloogist (SiteCc, SiteBg) avatud pealkirjal on ainult torrentid, otsitakse otselinke ka kõigist teistest allikatest"
+
+#: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
 msgstr "Eelista otselinke torrentitele"
 
-#: src/app_prefs.py:75
+#: src/app_prefs.py:79
 msgid "Rank direct HTTP streams above torrents of the same quality"
 msgstr "Järjesta HTTP otsevood sama kvaliteediga torrentitest ettepoole"
 
-#: src/app_prefs.py:77
+#: src/app_prefs.py:81
 msgid "Healthy Torrent Seeders"
 msgstr "Terve torrenti jagajad"
 
-#: src/app_prefs.py:78
+#: src/app_prefs.py:82
 msgid "Torrents with more seeders than this rank with direct links"
 msgstr ""
 "Sellest rohkemate jagajatega torrentid järjestatakse koos otselinkidega"
 
-#: src/app_prefs.py:81
+#: src/app_prefs.py:85
 msgid "Preferred Maximum Size (GB)"
 msgstr "Suurim eelistatud maht (GB)"
 
-#: src/app_prefs.py:82
+#: src/app_prefs.py:86
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
 msgstr ""
 "Võrdsete voogude korral võidavad väiksemad failid; 0 lülitab eelistuse välja"
 
-#: src/app_prefs.py:85
+#: src/app_prefs.py:89
 msgid "Rank Streams by Addon Priority"
 msgstr "Järjesta vood lisade eelistuse järgi"
 
-#: src/app_prefs.py:86
+#: src/app_prefs.py:90
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
 msgstr ""
 "Sama pealkirjavaste korral näita esmalt kõrgema eelistusega lisade vooge"
 
-#: src/app_prefs.py:88
+#: src/app_prefs.py:92
 msgid "Stream Search Delay"
 msgstr "Vooguotsingu viivitus"
 
-#: src/app_prefs.py:89
+#: src/app_prefs.py:93
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
@@ -234,11 +247,11 @@ msgstr ""
 "Mitu sekundit ootab andmete leht pärast andmete, piltide ja näitlejate "
 "laadimist, enne kui otsib vooge. Esitamine või osa valimine otsib kohe"
 
-#: src/app_prefs.py:93
+#: src/app_prefs.py:97
 msgid "Providers per Set"
 msgstr "Pakkujaid rühmas"
 
-#: src/app_prefs.py:94
+#: src/app_prefs.py:98
 msgid ""
 "Providers are split into sets of this many: ID-based ones (IMDb/TMDB) first, "
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
@@ -250,11 +263,11 @@ msgstr ""
 "küsib korraga ühelt rühmalt ja liigub järgmise juurde ainult siis, kui ükski "
 "voog ei vasta esimese valiku kvaliteedile ja helile; 0 küsib kõigilt korraga"
 
-#: src/app_prefs.py:100
+#: src/app_prefs.py:104
 msgid "Preferred Providers to Find"
 msgstr "Leitavaid eelistatud pakkujaid"
 
-#: src/app_prefs.py:101
+#: src/app_prefs.py:105
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
@@ -265,11 +278,11 @@ msgstr ""
 "eraldusvõimes ja mõnes sinu helikeeles (ühe pakkuja mitu voogu loetakse "
 "üheks). Kui pakkujaid on vähem, lõpeb otsing viimase rühmaga"
 
-#: src/app_prefs.py:107
+#: src/app_prefs.py:111
 msgid "ID Sets in First Round"
 msgstr "ID-rühmi esimeses ringis"
 
-#: src/app_prefs.py:108
+#: src/app_prefs.py:112
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
@@ -277,11 +290,11 @@ msgstr ""
 "Mitmelt ID-põhiselt rühmalt küsib esimene otsinguring; iga pealkiri alustab "
 "eri rühmast"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:116
 msgid "Catalog Sets in First Round"
 msgstr "Kataloogirühmi esimeses ringis"
 
-#: src/app_prefs.py:113
+#: src/app_prefs.py:117
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
@@ -289,11 +302,11 @@ msgstr ""
 "0 küsib kataloogipakkujatelt alles pärast kõiki ID-rühmi; 1 küsib ühelt "
 "kataloogirühmalt koos esimese ID-rühmaga (kaks rühma korraga)"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:121
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "Sega kataloogipakkujad ID-rühmadesse"
 
-#: src/app_prefs.py:118
+#: src/app_prefs.py:122
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
@@ -301,53 +314,53 @@ msgstr ""
 "Pane igasse ID-rühma üks kataloogipakkuja eraldi rühmade asemel (siis "
 "valikut „Kataloogirühmi esimeses ringis“ ei kasutata)"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:125
 msgid "Direct Stream Start Timeout"
 msgstr "Otsevoo käivitumise ajalimiit"
 
-#: src/app_prefs.py:122
+#: src/app_prefs.py:126
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr "Mitu sekundit oodata otsevoo algust, enne kui proovitakse järgmist"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:129
 msgid "Torrent Start Timeout"
 msgstr "Torrenti käivitumise ajalimiit"
 
-#: src/app_prefs.py:126
+#: src/app_prefs.py:130
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr ""
 "Mitu sekundit oodata torrenti algust, enne kui proovitakse järgmist voogu"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:133
 msgid "Torrent Metadata Timeout"
 msgstr "Torrenti metaandmete ajalimiit"
 
-#: src/app_prefs.py:130
+#: src/app_prefs.py:134
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "Mitu sekundit oodata, kuni partnerid saadavad torrenti metaandmed"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:137
 msgid "Torrent Stall Timeout"
 msgstr "Takerdunud torrenti ajalimiit"
 
-#: src/app_prefs.py:134
+#: src/app_prefs.py:138
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "Mitu sekundit ilma edenemiseta, enne kui torrentist loobutakse"
 
-#: src/app_prefs.py:139
+#: src/app_prefs.py:143
 msgid "Resume Threshold"
 msgstr "Jätkamise lävi"
 
-#: src/app_prefs.py:140
+#: src/app_prefs.py:144
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "Paku jätkamist ainult siis, kui on vaadatud sellest rohkem sekundeid"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:147
 msgid "Content Advisory"
 msgstr "Sisuhoiatus"
 
-#: src/app_prefs.py:144
+#: src/app_prefs.py:148
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
@@ -355,11 +368,11 @@ msgstr ""
 "Näita pealkirja alguses hetkeks alastuse, vägivalla, roppuste, uimastite ja "
 "hirmutavate stseenide taset IMDb vanemate juhendist"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:152
 msgid "Show Subtitles"
 msgstr "Näita subtiitreid"
 
-#: src/app_prefs.py:149
+#: src/app_prefs.py:153
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
@@ -369,38 +382,38 @@ msgstr ""
 "laaditud. Väljalülitatult algavad videod ilma subtiitriteta; pleieri menüüst "
 "saab need alati valida"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:156
 msgid "Download Subtitles Automatically"
 msgstr "Laadi subtiitrid automaatselt alla"
 
-#: src/app_prefs.py:153
+#: src/app_prefs.py:157
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
 msgstr "Hangi esituse alguses eelistatud keeltes subtiitrid subtiitrilisadest"
 
-#: src/app_prefs.py:155
+#: src/app_prefs.py:159
 msgid "Prefer Embedded Subtitles"
 msgstr "Eelista sisseehitatud subtiitreid"
 
-#: src/app_prefs.py:156
+#: src/app_prefs.py:160
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr "Kasuta allalaadimise asemel videos olevat sobivat subtiitrirada"
 
-#: src/app_prefs.py:158
+#: src/app_prefs.py:162
 msgid "Subtitles Downloaded per Video"
 msgstr "Allalaaditud subtiitreid video kohta"
 
-#: src/app_prefs.py:159
+#: src/app_prefs.py:163
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "Mitu kõige sobivamat subtiitrifaili hankida"
 
-#: src/app_prefs.py:164
+#: src/app_prefs.py:168
 msgid "On Exit"
 msgstr "Sulgemisel"
 
-#: src/app_prefs.py:165
+#: src/app_prefs.py:169
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
@@ -409,23 +422,23 @@ msgstr ""
 "torrentid jätkuvad või neid jagatakse järgmisel käivitusel taustal (vaata "
 "allpool „Käivitamine“)"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:172
 msgid "Delete All Torrent Data"
 msgstr "Kustuta kõik torrentite andmed"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:173
 msgid "Keep Completed Downloads"
 msgstr "Jäta lõpetatud allalaadimised alles"
 
-#: src/app_prefs.py:170
+#: src/app_prefs.py:174
 msgid "Keep Everything"
 msgstr "Jäta kõik alles"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:177
 msgid "Delete Downloads After (Days)"
 msgstr "Kustuta allalaadimised (päeva pärast)"
 
-#: src/app_prefs.py:174
+#: src/app_prefs.py:178
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
@@ -433,11 +446,11 @@ msgstr ""
 "Sellest vanemad torrentid ja lõpetatud allalaadimised kustutatakse "
 "käivitamisel ja sulgemisel; 0 hoiab neid, kuni need kustutad"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:182
 msgid "Storage Limit"
 msgstr "Salvestusruumi piirang"
 
-#: src/app_prefs.py:179
+#: src/app_prefs.py:183
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
@@ -445,35 +458,35 @@ msgstr ""
 "Kui torrentid ja lõpetatud allalaadimised võtavad rohkem ruumi, kustutatakse "
 "vanimad. Uusim jääb alati alles, isegi kui see on suurem"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:186
 msgid "Fixed Size"
 msgstr "Kindel suurus"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:187
 msgid "Percent of Disk"
 msgstr "Protsent kettast"
 
-#: src/app_prefs.py:184
+#: src/app_prefs.py:188
 msgid "No Limit"
 msgstr "Piiranguta"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:191
 msgid "Maximum Storage (% of Disk)"
 msgstr "Suurim salvestusruum (% kettast)"
 
-#: src/app_prefs.py:188
+#: src/app_prefs.py:192
 msgid "Share of the drive that holds the downloads"
 msgstr "Osa kettast, kus allalaadimised asuvad"
 
-#: src/app_prefs.py:191
+#: src/app_prefs.py:195
 msgid "Maximum Storage (GB)"
 msgstr "Suurim salvestusruum (GB)"
 
-#: src/app_prefs.py:194
+#: src/app_prefs.py:198
 msgid "Keep Free Disk Space (GB)"
 msgstr "Hoia kettaruumi vaba (GB)"
 
-#: src/app_prefs.py:195
+#: src/app_prefs.py:199
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
@@ -482,19 +495,19 @@ msgstr ""
 "Kui kettal on vaba ruumi vähem, kustutatakse vanimad torrentid ja lõpetatud "
 "allalaadimised ka siis, kui piirang pole ületatud; 0 lülitab selle välja"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:203
 msgid "Episodes Downloaded at Once"
 msgstr "Korraga allalaaditavaid osi"
 
-#: src/app_prefs.py:200
+#: src/app_prefs.py:204
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "Terve hooaja allalaadimisel; ülejäänud osad ootavad oma järjekorda"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:207
 msgid "Background Download Limit (KiB/s)"
 msgstr "Taustal allalaadimise piirang (KiB/s)"
 
-#: src/app_prefs.py:204
+#: src/app_prefs.py:208
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
@@ -502,96 +515,96 @@ msgstr ""
 "Kiirusepiirang torrentitele, mida laaditakse taustal või pärast vaatamise "
 "lõpetamist; 0 on piiranguta"
 
-#: src/app_prefs.py:207
+#: src/app_prefs.py:211
 msgid "Download Limit (KiB/s)"
 msgstr "Allalaadimise piirang (KiB/s)"
 
-#: src/app_prefs.py:207 src/app_prefs.py:210
+#: src/app_prefs.py:211 src/app_prefs.py:214
 msgid "Per torrent; 0 is unlimited"
 msgstr "Torrenti kohta; 0 on piiranguta"
 
-#: src/app_prefs.py:210
+#: src/app_prefs.py:214
 msgid "Upload Limit (KiB/s)"
 msgstr "Üleslaadimise piirang (KiB/s)"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Maximum Peer Connections"
 msgstr "Partnerühendusi kuni"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Per torrent"
 msgstr "Torrenti kohta"
 
-#: src/app_prefs.py:216
+#: src/app_prefs.py:220
 msgid "Downloads Resumed at Startup"
 msgstr "Käivitamisel jätkatavad allalaadimised"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:221
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr ""
 "Lõpetamata allalaadimised, mis rakenduse avamisel automaatselt jätkuvad"
 
-#: src/app_prefs.py:220
+#: src/app_prefs.py:224
 msgid "Completed Torrents Seeded at Startup"
 msgstr "Käivitamisel jagatavad lõpetatud torrentid"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "DHT Peer Discovery"
 msgstr "Partnerite leidmine DHT-ga"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "Find peers without trackers"
 msgstr "Leia partnereid ilma jälgijateta"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Local Peer Discovery"
 msgstr "Kohalike partnerite leidmine"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Find peers on your local network"
 msgstr "Leia partnereid kohtvõrgust"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Router Port Mapping"
 msgstr "Ruuteri pordisuunamine"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "Ava UPnP ja NAT-PMP abil port saabuvatele partneritele"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:235
 msgid "Streaming Service Region"
 msgstr "Voogedastusteenuste piirkond"
 
-#: src/app_prefs.py:232
+#: src/app_prefs.py:236
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr ""
 "Kahetäheline riigikood voogedastusteenuste kataloogide jaoks (nt US, GB, EE)"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "History Size"
 msgstr "Ajaloo suurus"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "Number of items kept in History"
 msgstr "Ajaloos hoitavate kirjete arv"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid "Search People"
 msgstr "Otsi inimesi"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
 msgstr ""
 "Näita otsinguga sobivaid näitlejaid ja tegijaid kaartidena enne pealkirju"
 
-#: src/app_prefs.py:239
+#: src/app_prefs.py:243
 msgid "Custom Plugins in All Catalogs"
 msgstr "Kohandatud pluginad kõigis kataloogides"
 
-#: src/app_prefs.py:240
+#: src/app_prefs.py:244
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
@@ -601,71 +614,71 @@ msgstr ""
 "ning ilma kataloogita otsing otsib ka neist. Pluginad võivad olla aeglased, "
 "seega tulevad nende read lisade järel"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Theme Color"
 msgstr "Teema värv"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Accent used for selection, progress bars and switches"
 msgstr "Rõhuvärv valikule, edenemisribadele ja lülititele"
 
-#: src/app_prefs.py:252 src/appearance.py:22
+#: src/app_prefs.py:256 src/appearance.py:22
 msgid "Default"
 msgstr "Vaikimisi"
 
-#: src/app_prefs.py:253 src/appearance.py:23 src/window_plugins.py:566
+#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:566
 msgid "Custom"
 msgstr "Kohandatud"
 
-#: src/app_prefs.py:254 src/appearance.py:24
+#: src/app_prefs.py:258 src/appearance.py:24
 msgid "White"
 msgstr "Valge"
 
-#: src/app_prefs.py:255 src/appearance.py:25
+#: src/app_prefs.py:259 src/appearance.py:25
 msgid "Crimson"
 msgstr "Karmiinpunane"
 
-#: src/app_prefs.py:256 src/appearance.py:26
+#: src/app_prefs.py:260 src/appearance.py:26
 msgid "Ocean"
 msgstr "Ookean"
 
-#: src/app_prefs.py:257 src/appearance.py:27
+#: src/app_prefs.py:261 src/appearance.py:27
 msgid "Violet"
 msgstr "Violetne"
 
-#: src/app_prefs.py:258 src/appearance.py:28
+#: src/app_prefs.py:262 src/appearance.py:28
 msgid "Emerald"
 msgstr "Smaragd"
 
-#: src/app_prefs.py:259 src/appearance.py:29
+#: src/app_prefs.py:263 src/appearance.py:29
 msgid "Amber"
 msgstr "Merevaik"
 
-#: src/app_prefs.py:260 src/appearance.py:30
+#: src/app_prefs.py:264 src/appearance.py:30
 msgid "Rose"
 msgstr "Roosa"
 
-#: src/app_prefs.py:263 src/preferences_appearance.py:234
+#: src/app_prefs.py:267 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "Kohandatud teema värv"
 
-#: src/app_prefs.py:263
+#: src/app_prefs.py:267
 msgid "Accent used when the Custom theme is selected"
 msgstr "Rõhuvärv, kui valitud on kohandatud teema"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "AMOLED Black"
 msgstr "AMOLED-must"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "Kasuta OLED-ekraanidel täiesti musta tausta"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:271
 msgid "Blur Effects"
 msgstr "Hägustusefektid"
 
-#: src/app_prefs.py:268
+#: src/app_prefs.py:272
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
@@ -675,11 +688,11 @@ msgstr ""
 "ning näita hägustatud töölauda allalaadimiste, lisade, eelistuste ja muude "
 "lihtsate lehtede taga. Väljalülitatult kasutatakse GNOME standardvärve"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:276
 msgid "Blur Amount"
 msgstr "Hägususe määr"
 
-#: src/app_prefs.py:273
+#: src/app_prefs.py:277
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
@@ -687,60 +700,60 @@ msgstr ""
 "Hägustuse raadius pikslites rakenduse peale joonistatud osadel; menüüd ja "
 "vihjed kasutavad töölaua hägustust"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Hero Banner"
 msgstr "Esiletõstu bänner"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr ""
 "Näita avalehe ülaosas vahelduvat esiletõstetud pealkirja koos taustapildiga"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show Catalog Type"
 msgstr "Näita kataloogi tüüpi"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "Näita kataloogi nime kõrval tüüpi (film/sari)"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide Unreleased Content"
 msgstr "Peida ilmumata sisu"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "Peida filmid ja sarjad, mis pole veel ilmunud"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:287
 msgid "1 Row"
 msgstr "1 rida"
 
-#: src/app_prefs.py:284
+#: src/app_prefs.py:288
 msgid "2 Rows"
 msgstr "2 rida"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:289
 msgid "3 Rows"
 msgstr "3 rida"
 
-#: src/app_prefs.py:286
+#: src/app_prefs.py:290
 msgid "4 Rows"
 msgstr "4 rida"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:293
 msgid "Continue Watching Rows"
 msgstr "„Jätka vaatamist“ read"
 
-#: src/app_prefs.py:290
+#: src/app_prefs.py:294
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "Jaota „Jätka vaatamist“ mitmele koos keritavale reale"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:297
 msgid "Catalog Rows"
 msgstr "Kataloogiread"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:298
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -748,11 +761,11 @@ msgstr ""
 "Jaota iga kataloog avalehel ja vaates Avasta (kui unikaalne vaade on väljas) "
 "mitmele koos keritavale reale"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:301
 msgid "Hide Watched Titles"
 msgstr "Peida vaadatud pealkirjad"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:302
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -760,113 +773,113 @@ msgstr ""
 "Peida vaadatuks märgitud pealkirjad avalehelt, vaatest Avasta ja "
 "kataloogidest; otsing ja kogu näitavad neid endiselt"
 
-#: src/app_prefs.py:300
+#: src/app_prefs.py:304
 msgid "Auto Card Size"
 msgstr "Automaatne kaardi suurus"
 
-#: src/app_prefs.py:301
+#: src/app_prefs.py:305
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "Kohanda kaardi laius aknaga, et reale mahuksid terved kaardid"
 
-#: src/app_prefs.py:303
+#: src/app_prefs.py:307
 msgid "Card Width"
 msgstr "Kaardi laius"
 
-#: src/app_prefs.py:305 src/preferences_appearance.py:322
+#: src/app_prefs.py:309 src/preferences_appearance.py:322
 msgid "Corner Radius"
 msgstr "Nurkade raadius"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Landscape Posters"
 msgstr "Rõhtsad plakatid"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "Näita kataloogikaarte plakatite asemel laiade piltidena"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:313
 msgid "Landscape Continue Watching"
 msgstr "Rõhtne „Jätka vaatamist“"
 
-#: src/app_prefs.py:310
+#: src/app_prefs.py:314
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
 "Näita „Jätka vaatamist“ kaarte laiade piltidena, kataloogiridadest "
 "sõltumatult"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:316
 msgid "Landscape Live TV & Radio"
 msgstr "Rõhtne otse-TV ja raadio"
 
-#: src/app_prefs.py:313
+#: src/app_prefs.py:317
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr ""
 "Näita otse-TV ja raadio kaarte laialt, plakatikataloogidest sõltumatult"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Hide Labels"
 msgstr "Peida sildid"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Show only the artwork, without title, year and rating"
 msgstr "Näita ainult pilti, ilma pealkirja, aasta ja hindeta"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Title on Card"
 msgstr "Pealkiri kaardil"
 
-#: src/app_prefs.py:320
+#: src/app_prefs.py:324
 msgid "Artwork Only"
 msgstr "Ainult pilt"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:325
 msgid "Title Under Card"
 msgstr "Pealkiri kaardi all"
 
-#: src/app_prefs.py:322
+#: src/app_prefs.py:326
 msgid "Title, Year and Rating Under Card"
 msgstr "Pealkiri, aasta ja hinne kaardi all"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Movie Cards"
 msgstr "Filmikaardid"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Where movie cards show their title"
 msgstr "Kus filmikaardid pealkirja näitavad"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Series Cards"
 msgstr "Sarjakaardid"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Where series cards show their title"
 msgstr "Kus sarjakaardid pealkirja näitavad"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Anime Cards"
 msgstr "Animekaardid"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Where anime cards show their title"
 msgstr "Kus animekaardid pealkirja näitavad"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "TV and Music Cards"
 msgstr "TV- ja muusikakaardid"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "Where live TV, radio and music cards show their title"
 msgstr "Kus otse-TV, raadio ja muusika kaardid pealkirja näitavad"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:345
 msgid "Title Only Labels"
 msgstr "Ainult pealkirja sildid"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -874,19 +887,19 @@ msgstr ""
 "Näita kaartide all ainult pealkirja, kuni kahel real; aasta ja hinne ilmuvad "
 "osutamisel"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:348
 msgid "Use Image Title"
 msgstr "Kasuta pealkirja logo"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:349
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "Näita pealkirja logo laiadel kaartidel ja avalehe bänneril"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:351
 msgid "Show Text Title"
 msgstr "Näita pealkirja tekstina"
 
-#: src/app_prefs.py:348
+#: src/app_prefs.py:352
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -894,19 +907,19 @@ msgstr ""
 "Näita peidetud siltidega laiadel kaartidel pealkirja tekstina, kui logo "
 "puudub või logod on väljas"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Play Button on Hover"
 msgstr "Esitusnupp osutamisel"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "Näita esitusnuppu, kui osutada peidetud sildiga kaardile"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:356
 msgid "Play Button on TV and Music"
 msgstr "Esitusnupp TV-l ja muusikal"
 
-#: src/app_prefs.py:353
+#: src/app_prefs.py:357
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -914,116 +927,116 @@ msgstr ""
 "Näita esitusnuppu, kui osutada otse-TV või muusika kaardile; esitus algab "
 "kohe"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Card Tooltips"
 msgstr "Kaartide vihjed"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "Näita kaardile osutamisel vihjes pealkirja andmeid"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:361
 msgid "Depth Style"
 msgstr "Sügavuse stiil"
 
-#: src/app_prefs.py:358
+#: src/app_prefs.py:362
 msgid "How card artwork stands off the page"
 msgstr "Kuidas kaardi pilt lehelt esile tõuseb"
 
-#: src/app_prefs.py:360
+#: src/app_prefs.py:364
 msgid "Flat"
 msgstr "Tasane"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:365
 msgid "Lifted"
 msgstr "Tõstetud"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:366
 msgid "Floating"
 msgstr "Hõljuv"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:367
 msgid "Glass"
 msgstr "Klaas"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:368
 msgid "Bevel"
 msgstr "Kaldservaga"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:369
 msgid "Framed"
 msgstr "Raamitud"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:370
 msgid "Cinematic Vignette"
 msgstr "Filmilik vinjett"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:371
 msgid "Spotlight"
 msgstr "Kohtvalgus"
 
-#: src/app_prefs.py:368 src/app_prefs.py:386
+#: src/app_prefs.py:372 src/app_prefs.py:390
 msgid "Accent Glow"
 msgstr "Rõhukuma"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:373
 msgid "Neon Edge"
 msgstr "Neoonserv"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:378
 msgid "Hover Effect"
 msgstr "Osutamisefekt"
 
-#: src/app_prefs.py:375
+#: src/app_prefs.py:379
 msgid "What a card does under the pointer"
 msgstr "Mida kaart kursori all teeb"
 
-#: src/app_prefs.py:377 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:381 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "Puudub"
 
-#: src/app_prefs.py:378 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:382 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "Suum"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:383
 msgid "Rise"
 msgstr "Tõus"
 
-#: src/app_prefs.py:380
+#: src/app_prefs.py:384
 msgid "Pop Out"
 msgstr "Esilehüpe"
 
-#: src/app_prefs.py:381
+#: src/app_prefs.py:385
 msgid "3D Tilt"
 msgstr "3D-kalle"
 
-#: src/app_prefs.py:382
+#: src/app_prefs.py:386
 msgid "Swing"
 msgstr "Võnkumine"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:387
 msgid "Brighten"
 msgstr "Helendus"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:388
 msgid "Dim"
 msgstr "Tumenemine"
 
-#: src/app_prefs.py:385
+#: src/app_prefs.py:389
 msgid "Outline & Shadow"
 msgstr "Kontuur ja vari"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:391
 msgid "Spotlight Dim"
 msgstr "Hämar kohtvalgus"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:396
 msgid "Network Cache Size Limit (MiB)"
 msgstr "Võrgupuhvri piirang (MiB)"
 
-#: src/app_prefs.py:393
+#: src/app_prefs.py:397
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "Vanimad vastused eemaldatakse, kui puhver ületab selle suuruse"
 
@@ -1158,7 +1171,7 @@ msgid "Read more"
 msgstr "Loe rohkem"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:602 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:603 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "Kataloog"
 
@@ -1263,7 +1276,7 @@ msgid "Play"
 msgstr "Esita"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:521 src/window_cloudstream.py:404
+#: src/preferences_defaults.py:522 src/window_cloudstream.py:404
 #: src/window_plugins.py:764
 msgid "Remove"
 msgstr "Eemalda"
@@ -2254,7 +2267,7 @@ msgstr "Ava voog brauseris"
 msgid "Clear Watch History?"
 msgstr "Kas tühjendada vaatamisajalugu?"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:725
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:726
 #: src/season_queue_row.py:75 src/window_addons.py:924
 #: src/window_cloudstream.py:286 src/window_cloudstream.py:403
 #: src/window_play_queue.py:393 src/window_plugins.py:317
@@ -2314,7 +2327,7 @@ msgid "Type"
 msgstr "Tüüp"
 
 #: src/i18n.py:77 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:416 src/preferences_defaults.py:645
+#: src/preferences_defaults.py:417 src/preferences_defaults.py:646
 msgid "Catalogs"
 msgstr "Kataloogid"
 
@@ -3294,9 +3307,9 @@ msgstr "Plakatikaartide stiil"
 msgid "Tune card width and corner radius"
 msgstr "Kohanda kaardi laiust ja nurkade raadiust"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:433
-#: src/preferences_defaults.py:482 src/preferences_defaults.py:630
-#: src/preferences_defaults.py:726 src/preferences.blp:366
+#: src/preferences_appearance.py:300 src/preferences_defaults.py:434
+#: src/preferences_defaults.py:483 src/preferences_defaults.py:631
+#: src/preferences_defaults.py:727 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "Lähtesta"
@@ -3346,49 +3359,49 @@ msgstr "Kaardiefektid"
 msgid "The live preview above shows the depth style"
 msgstr "Ülalolev eelvaade näitab sügavuse stiili"
 
-#: src/preferences_defaults.py:121
+#: src/preferences_defaults.py:122
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:123
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "Other (480p, SD, CAM…)"
 msgstr "Muu (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:157
+#: src/preferences_defaults.py:158
 msgid "Move Up"
 msgstr "Liiguta üles"
 
-#: src/preferences_defaults.py:158
+#: src/preferences_defaults.py:159
 msgid "Move Down"
 msgstr "Liiguta alla"
 
-#: src/preferences_defaults.py:257
+#: src/preferences_defaults.py:258
 msgid "Reset to Defaults"
 msgstr "Taasta vaikeväärtused"
 
-#: src/preferences_defaults.py:419 src/window_player_input.py:313
+#: src/preferences_defaults.py:420 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "Vood"
 
-#: src/preferences_defaults.py:421
+#: src/preferences_defaults.py:422
 msgid "Disabled"
 msgstr "Keelatud"
 
-#: src/preferences_defaults.py:428 src/preferences_defaults.py:447
+#: src/preferences_defaults.py:429 src/preferences_defaults.py:448
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "Lisade eelistus"
 
-#: src/preferences_defaults.py:429
+#: src/preferences_defaults.py:430
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3398,61 +3411,66 @@ msgstr ""
 "voogude lehel sisse „Järjesta vood lisade eelistuse järgi“, et sama "
 "järjekord kehtiks ka voogude loendites."
 
-#: src/preferences_defaults.py:446
+#: src/preferences_defaults.py:447
 msgid "No addons installed"
 msgstr "Lisasid pole paigaldatud"
 
-#: src/preferences_defaults.py:468
+#: src/preferences_defaults.py:469
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr ""
 "Vaikimisi: ID-põhine otsing, kataloogide pealkirjad, siis pealkirjaotsing"
 
-#: src/preferences_defaults.py:475
+#: src/preferences_defaults.py:476
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
 "resolution. By default providers that look titles up by IMDb/TMDB ID come "
 "first, then providers that find the title in their own catalog, then ones "
 "that search by title. Providers not listed follow in that default order."
-msgstr "Loendis kõrgemal olevate pakkujate vooge proovitakse esimesena; neist kõrgemal on vaid heli keel ja sinu helikeelte seas ka eraldusvõime. Vaikimisi on ees need, kes otsivad IMDb/TMDB ID järgi, siis need, kes leidsid pealkirja oma kataloogist, siis pealkirja järgi otsijad. Loendist puuduvad pakkujad järgnevad selles korras."
+msgstr ""
+"Loendis kõrgemal olevate pakkujate vooge proovitakse esimesena; neist "
+"kõrgemal on vaid heli keel ja sinu helikeelte seas ka eraldusvõime. "
+"Vaikimisi on ees need, kes otsivad IMDb/TMDB ID järgi, siis need, kes "
+"leidsid pealkirja oma kataloogist, siis pealkirja järgi otsijad. Loendist "
+"puuduvad pakkujad järgnevad selles korras."
 
-#: src/preferences_defaults.py:485
+#: src/preferences_defaults.py:486
 msgid "Add Providers"
 msgstr "Lisa pakkujaid"
 
-#: src/preferences_defaults.py:491
+#: src/preferences_defaults.py:492
 msgid "ID-based search"
 msgstr "ID-põhine otsing"
 
-#: src/preferences_defaults.py:492
+#: src/preferences_defaults.py:493
 msgid "Catalog-provided title"
 msgstr "Kataloogi pealkiri"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:494
 msgid "Title search"
 msgstr "Pealkirjaotsing"
 
-#: src/preferences_defaults.py:531
+#: src/preferences_defaults.py:532
 msgid "No stream providers"
 msgstr "Voogude pakkujaid pole"
 
-#: src/preferences_defaults.py:532
+#: src/preferences_defaults.py:533
 msgid "Install a stream addon or plugin first"
 msgstr "Paigalda kõigepealt voogude lisa või plugin"
 
-#: src/preferences_defaults.py:542
+#: src/preferences_defaults.py:543
 msgid "Add to Provider Priority"
 msgstr "Lisa pakkujate eelistusse"
 
-#: src/preferences_defaults.py:619
+#: src/preferences_defaults.py:620
 msgid "Show on Home and Discover"
 msgstr "Näita avalehel ja vaates Avasta"
 
-#: src/preferences_defaults.py:626 src/preferences.blp:547
+#: src/preferences_defaults.py:627 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "Avalehe ja Avasta kataloogid"
 
-#: src/preferences_defaults.py:627
+#: src/preferences_defaults.py:628
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3460,28 +3478,28 @@ msgstr ""
 "Read kuvatakse selles järjekorras ülalt alla. Peidetud kataloogid on "
 "endiselt saadaval, kui valid vaates Avasta nende lisa."
 
-#: src/preferences_defaults.py:643
+#: src/preferences_defaults.py:644
 msgid "No catalogs found"
 msgstr "Katalooge ei leitud"
 
-#: src/preferences_defaults.py:644
+#: src/preferences_defaults.py:645
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr "Paigalda kataloogidega lisa või ava korra avaleht, et need laadida"
 
-#: src/preferences_defaults.py:711
+#: src/preferences_defaults.py:712
 msgid "Cache cleared"
 msgstr "Puhver tühjendatud"
 
-#: src/preferences_defaults.py:722
+#: src/preferences_defaults.py:723
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "Kas taastada lehe „{page}“ vaikeväärtused?"
 
-#: src/preferences_defaults.py:723
+#: src/preferences_defaults.py:724
 msgid "Every setting on this page returns to its default value."
 msgstr "Kõik selle lehe seaded lähevad tagasi vaikeväärtustele."
 
-#: src/preferences_defaults.py:760
+#: src/preferences_defaults.py:761
 msgid "Defaults restored"
 msgstr "Vaikeväärtused taastatud"
 

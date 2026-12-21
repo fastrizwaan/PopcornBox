@@ -354,7 +354,7 @@ STREAM_RANKING_KEYS = (
 # Preferences that change which sources are asked for streams at all.
 STREAM_SOURCE_KEYS = ("streams_disable_torrents",)
 # Preferences that add sources: lists fetched without them are incomplete.
-STREAM_EXTRA_SOURCE_KEYS = ("streams_search_addon_catalogs",)
+STREAM_EXTRA_SOURCE_KEYS = ("streams_search_addon_catalogs", "streams_direct_for_torrent_catalogs")
 
 _app_prefs_handles = []
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:17+0530\n"
+"POT-Creation-Date: 2026-12-22 04:03+0530\n"
 "PO-Revision-Date: 2026-07-13 16:59+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/cine/"
@@ -150,8 +150,8 @@ msgid "Order used to rank streams; the first entry is preferred"
 msgstr ""
 "Ordem usada para classificar as transmissões; a primeira opção é a preferida"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:474
-#: src/preferences_defaults.py:560
+#: src/app_prefs.py:61 src/preferences_defaults.py:475
+#: src/preferences_defaults.py:561
 msgid "Provider Priority"
 msgstr "Prioridade de provedores"
 
@@ -160,7 +160,11 @@ msgid ""
 "Stream providers, best first; only the audio language ranks above them, and "
 "within your audio languages also the resolution. By default ID-based "
 "providers come first, then catalog-provided titles, then title search"
-msgstr "Provedores de transmissões, os melhores primeiro; só o idioma do áudio e, dentro dos seus idiomas de áudio, a resolução vêm antes deles. Por padrão vêm primeiro os provedores por ID, depois os títulos de catálogos e então a busca por título"
+msgstr ""
+"Provedores de transmissões, os melhores primeiro; só o idioma do áudio e, "
+"dentro dos seus idiomas de áudio, a resolução vêm antes deles. Por padrão "
+"vêm primeiro os provedores por ID, depois os títulos de catálogos e então a "
+"busca por título"
 
 #: src/app_prefs.py:66
 msgid "Disable Torrents"
@@ -189,50 +193,60 @@ msgstr ""
 "com IDs próprios (SiteAb), ao custo de mais requisições a cada complemento"
 
 #: src/app_prefs.py:74
+msgid "Find Direct Links for Torrent Catalogs"
+msgstr "Buscar links diretos para catálogos de torrents"
+
+#: src/app_prefs.py:75
+msgid ""
+"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
+"only torrents, also search every other source for direct links"
+msgstr "Quando um título aberto pelo catálogo de um provedor de torrents (SiteCc, SiteBg) só tem torrents, buscar também links diretos em todas as outras fontes"
+
+#: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
 msgstr "Preferir links diretos a torrents"
 
-#: src/app_prefs.py:75
+#: src/app_prefs.py:79
 msgid "Rank direct HTTP streams above torrents of the same quality"
 msgstr ""
 "Classificar transmissões HTTP diretas acima de torrents da mesma qualidade"
 
-#: src/app_prefs.py:77
+#: src/app_prefs.py:81
 msgid "Healthy Torrent Seeders"
 msgstr "Seeders de um torrent saudável"
 
-#: src/app_prefs.py:78
+#: src/app_prefs.py:82
 msgid "Torrents with more seeders than this rank with direct links"
 msgstr ""
 "Torrents com mais seeders do que isto são classificados junto dos links "
 "diretos"
 
-#: src/app_prefs.py:81
+#: src/app_prefs.py:85
 msgid "Preferred Maximum Size (GB)"
 msgstr "Tamanho máximo preferido (GB)"
 
-#: src/app_prefs.py:82
+#: src/app_prefs.py:86
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
 msgstr ""
 "Arquivos menores vencem o empate entre transmissões iguais; 0 desativa a "
 "preferência"
 
-#: src/app_prefs.py:85
+#: src/app_prefs.py:89
 msgid "Rank Streams by Addon Priority"
 msgstr "Classificar transmissões pela prioridade dos complementos"
 
-#: src/app_prefs.py:86
+#: src/app_prefs.py:90
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
 msgstr ""
 "Com a mesma correspondência de título, listar primeiro as transmissões dos "
 "complementos de maior prioridade"
 
-#: src/app_prefs.py:88
+#: src/app_prefs.py:92
 msgid "Stream Search Delay"
 msgstr "Atraso da busca de transmissões"
 
-#: src/app_prefs.py:89
+#: src/app_prefs.py:93
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
@@ -241,11 +255,11 @@ msgstr ""
 "e elenco, antes de buscar transmissões. Reproduzir ou escolher um episódio "
 "busca na hora"
 
-#: src/app_prefs.py:93
+#: src/app_prefs.py:97
 msgid "Providers per Set"
 msgstr "Provedores por grupo"
 
-#: src/app_prefs.py:94
+#: src/app_prefs.py:98
 msgid ""
 "Providers are split into sets of this many: ID-based ones (IMDb/TMDB) first, "
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
@@ -258,11 +272,11 @@ msgstr ""
 "passa ao próximo quando nenhuma transmissão tem sua qualidade e áudio "
 "preferidos; 0 consulta todos os provedores de uma vez"
 
-#: src/app_prefs.py:100
+#: src/app_prefs.py:104
 msgid "Preferred Providers to Find"
 msgstr "Provedores preferidos a encontrar"
 
-#: src/app_prefs.py:101
+#: src/app_prefs.py:105
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
@@ -274,11 +288,11 @@ msgstr ""
 "áudio (várias transmissões do mesmo provedor contam uma vez). Com menos "
 "provedores, termina após o último grupo"
 
-#: src/app_prefs.py:107
+#: src/app_prefs.py:111
 msgid "ID Sets in First Round"
 msgstr "Grupos por ID na primeira rodada"
 
-#: src/app_prefs.py:108
+#: src/app_prefs.py:112
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
@@ -286,11 +300,11 @@ msgstr ""
 "Quantos grupos de provedores por ID a primeira rodada consulta; cada título "
 "começa por um grupo diferente"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:116
 msgid "Catalog Sets in First Round"
 msgstr "Grupos de catálogo na primeira rodada"
 
-#: src/app_prefs.py:113
+#: src/app_prefs.py:117
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
@@ -299,11 +313,11 @@ msgstr ""
 "consulta um grupo de provedores de catálogo junto com o primeiro grupo por "
 "ID (dois grupos de uma vez)"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:121
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "Misturar provedores de catálogo nos grupos por ID"
 
-#: src/app_prefs.py:118
+#: src/app_prefs.py:122
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
@@ -312,56 +326,56 @@ msgstr ""
 "grupos próprios (nesse caso, \"Grupos de catálogo na primeira rodada\" não é "
 "usado)"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:125
 msgid "Direct Stream Start Timeout"
 msgstr "Tempo limite para iniciar transmissão direta"
 
-#: src/app_prefs.py:122
+#: src/app_prefs.py:126
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr ""
 "Segundos de espera pelo início de uma transmissão direta antes de tentar a "
 "próxima"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:129
 msgid "Torrent Start Timeout"
 msgstr "Tempo limite para iniciar torrent"
 
-#: src/app_prefs.py:126
+#: src/app_prefs.py:130
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr ""
 "Segundos de espera pelo início de um torrent antes de tentar a próxima "
 "transmissão"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:133
 msgid "Torrent Metadata Timeout"
 msgstr "Tempo limite dos metadados do torrent"
 
-#: src/app_prefs.py:130
+#: src/app_prefs.py:134
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "Segundos de espera pelos metadados do torrent enviados pelos pares"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:137
 msgid "Torrent Stall Timeout"
 msgstr "Tempo limite de torrent parado"
 
-#: src/app_prefs.py:134
+#: src/app_prefs.py:138
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "Segundos sem progresso de download antes de desistir de um torrent"
 
-#: src/app_prefs.py:139
+#: src/app_prefs.py:143
 msgid "Resume Threshold"
 msgstr "Limite para retomar"
 
-#: src/app_prefs.py:140
+#: src/app_prefs.py:144
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "Só oferecer retomar quando mais do que estes segundos foram assistidos"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:147
 msgid "Content Advisory"
 msgstr "Aviso de conteúdo"
 
-#: src/app_prefs.py:144
+#: src/app_prefs.py:148
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
@@ -369,11 +383,11 @@ msgstr ""
 "Quando um título começa, mostrar brevemente os níveis de nudez, violência, "
 "palavrões, drogas e cenas assustadoras do guia para pais do IMDb"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:152
 msgid "Show Subtitles"
 msgstr "Mostrar legendas"
 
-#: src/app_prefs.py:149
+#: src/app_prefs.py:153
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
@@ -383,11 +397,11 @@ msgstr ""
 "(inclusive SDH) ou uma baixada. Quando desativado, os vídeos começam sem "
 "legendas; você ainda pode escolher uma no menu do reprodutor"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:156
 msgid "Download Subtitles Automatically"
 msgstr "Baixar legendas automaticamente"
 
-#: src/app_prefs.py:153
+#: src/app_prefs.py:157
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
@@ -395,29 +409,29 @@ msgstr ""
 "Buscar legendas nos seus idiomas preferidos nos complementos de legendas ao "
 "iniciar a reprodução"
 
-#: src/app_prefs.py:155
+#: src/app_prefs.py:159
 msgid "Prefer Embedded Subtitles"
 msgstr "Preferir legendas incorporadas"
 
-#: src/app_prefs.py:156
+#: src/app_prefs.py:160
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr ""
 "Usar uma faixa de legenda adequada do próprio vídeo em vez de baixar uma"
 
-#: src/app_prefs.py:158
+#: src/app_prefs.py:162
 msgid "Subtitles Downloaded per Video"
 msgstr "Legendas baixadas por vídeo"
 
-#: src/app_prefs.py:159
+#: src/app_prefs.py:163
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "Quantos dos melhores arquivos de legenda buscar"
 
-#: src/app_prefs.py:164
+#: src/app_prefs.py:168
 msgid "On Exit"
 msgstr "Ao sair"
 
-#: src/app_prefs.py:165
+#: src/app_prefs.py:169
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
@@ -426,23 +440,23 @@ msgstr ""
 "mantidos são retomados ou semeados em segundo plano na próxima abertura "
 "(veja Inicialização abaixo)"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:172
 msgid "Delete All Torrent Data"
 msgstr "Excluir todos os dados de torrents"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:173
 msgid "Keep Completed Downloads"
 msgstr "Manter downloads concluídos"
 
-#: src/app_prefs.py:170
+#: src/app_prefs.py:174
 msgid "Keep Everything"
 msgstr "Manter tudo"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:177
 msgid "Delete Downloads After (Days)"
 msgstr "Excluir downloads após (dias)"
 
-#: src/app_prefs.py:174
+#: src/app_prefs.py:178
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
@@ -450,11 +464,11 @@ msgstr ""
 "Torrents mantidos e downloads concluídos mais antigos do que isto são "
 "excluídos ao iniciar e ao sair; 0 os mantém até você excluí-los"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:182
 msgid "Storage Limit"
 msgstr "Limite de armazenamento"
 
-#: src/app_prefs.py:179
+#: src/app_prefs.py:183
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
@@ -463,35 +477,35 @@ msgstr ""
 "os mais antigos são excluídos. O mais recente é sempre mantido, mesmo que "
 "seja maior"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:186
 msgid "Fixed Size"
 msgstr "Tamanho fixo"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:187
 msgid "Percent of Disk"
 msgstr "Porcentagem do disco"
 
-#: src/app_prefs.py:184
+#: src/app_prefs.py:188
 msgid "No Limit"
 msgstr "Sem limite"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:191
 msgid "Maximum Storage (% of Disk)"
 msgstr "Armazenamento máximo (% do disco)"
 
-#: src/app_prefs.py:188
+#: src/app_prefs.py:192
 msgid "Share of the drive that holds the downloads"
 msgstr "Parte da unidade que contém os downloads"
 
-#: src/app_prefs.py:191
+#: src/app_prefs.py:195
 msgid "Maximum Storage (GB)"
 msgstr "Armazenamento máximo (GB)"
 
-#: src/app_prefs.py:194
+#: src/app_prefs.py:198
 msgid "Keep Free Disk Space (GB)"
 msgstr "Manter espaço livre em disco (GB)"
 
-#: src/app_prefs.py:195
+#: src/app_prefs.py:199
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
@@ -501,19 +515,19 @@ msgstr ""
 "downloads concluídos mais antigos são excluídos, mesmo abaixo do limite de "
 "armazenamento; 0 desativa isto"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:203
 msgid "Episodes Downloaded at Once"
 msgstr "Episódios baixados ao mesmo tempo"
 
-#: src/app_prefs.py:200
+#: src/app_prefs.py:204
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "Ao baixar uma temporada inteira; os outros episódios aguardam a vez"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:207
 msgid "Background Download Limit (KiB/s)"
 msgstr "Limite de download em segundo plano (KiB/s)"
 
-#: src/app_prefs.py:204
+#: src/app_prefs.py:208
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
@@ -521,98 +535,98 @@ msgstr ""
 "Limite de velocidade para torrents baixados em segundo plano ou depois que "
 "você para de assistir; 0 é ilimitado"
 
-#: src/app_prefs.py:207
+#: src/app_prefs.py:211
 msgid "Download Limit (KiB/s)"
 msgstr "Limite de download (KiB/s)"
 
-#: src/app_prefs.py:207 src/app_prefs.py:210
+#: src/app_prefs.py:211 src/app_prefs.py:214
 msgid "Per torrent; 0 is unlimited"
 msgstr "Por torrent; 0 é ilimitado"
 
-#: src/app_prefs.py:210
+#: src/app_prefs.py:214
 msgid "Upload Limit (KiB/s)"
 msgstr "Limite de upload (KiB/s)"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Maximum Peer Connections"
 msgstr "Máximo de conexões com pares"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Per torrent"
 msgstr "Por torrent"
 
-#: src/app_prefs.py:216
+#: src/app_prefs.py:220
 msgid "Downloads Resumed at Startup"
 msgstr "Downloads retomados ao iniciar"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:221
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr ""
 "Downloads não concluídos reiniciados automaticamente quando o aplicativo abre"
 
-#: src/app_prefs.py:220
+#: src/app_prefs.py:224
 msgid "Completed Torrents Seeded at Startup"
 msgstr "Torrents concluídos semeados ao iniciar"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "DHT Peer Discovery"
 msgstr "Descoberta de pares DHT"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "Find peers without trackers"
 msgstr "Encontrar pares sem rastreadores"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Local Peer Discovery"
 msgstr "Descoberta de pares locais"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Find peers on your local network"
 msgstr "Encontrar pares na sua rede local"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Router Port Mapping"
 msgstr "Mapeamento de porta do roteador"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "Abrir uma porta com UPnP e NAT-PMP para pares de entrada"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:235
 msgid "Streaming Service Region"
 msgstr "Região dos serviços de streaming"
 
-#: src/app_prefs.py:232
+#: src/app_prefs.py:236
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr ""
 "Código de país de duas letras usado nos catálogos de serviços de streaming "
 "(ex.: US, GB, IN)"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "History Size"
 msgstr "Tamanho do histórico"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "Number of items kept in History"
 msgstr "Número de itens mantidos no histórico"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid "Search People"
 msgstr "Pesquisar pessoas"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
 msgstr ""
 "Mostrar atores e equipe cujo nome corresponde à pesquisa, como cartões antes "
 "dos títulos"
 
-#: src/app_prefs.py:239
+#: src/app_prefs.py:243
 msgid "Custom Plugins in All Catalogs"
 msgstr "Plugins personalizados em Todos os catálogos"
 
-#: src/app_prefs.py:240
+#: src/app_prefs.py:244
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
@@ -623,71 +637,71 @@ msgstr ""
 "Plugins podem ser lentos, por isso suas linhas vêm depois das dos "
 "complementos"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Theme Color"
 msgstr "Cor do tema"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Accent used for selection, progress bars and switches"
 msgstr "Cor de destaque para seleção, barras de progresso e botões"
 
-#: src/app_prefs.py:252 src/appearance.py:22
+#: src/app_prefs.py:256 src/appearance.py:22
 msgid "Default"
 msgstr "Padrão"
 
-#: src/app_prefs.py:253 src/appearance.py:23 src/window_plugins.py:566
+#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:566
 msgid "Custom"
 msgstr "Personalizado"
 
-#: src/app_prefs.py:254 src/appearance.py:24
+#: src/app_prefs.py:258 src/appearance.py:24
 msgid "White"
 msgstr "Branco"
 
-#: src/app_prefs.py:255 src/appearance.py:25
+#: src/app_prefs.py:259 src/appearance.py:25
 msgid "Crimson"
 msgstr "Carmesim"
 
-#: src/app_prefs.py:256 src/appearance.py:26
+#: src/app_prefs.py:260 src/appearance.py:26
 msgid "Ocean"
 msgstr "Oceano"
 
-#: src/app_prefs.py:257 src/appearance.py:27
+#: src/app_prefs.py:261 src/appearance.py:27
 msgid "Violet"
 msgstr "Violeta"
 
-#: src/app_prefs.py:258 src/appearance.py:28
+#: src/app_prefs.py:262 src/appearance.py:28
 msgid "Emerald"
 msgstr "Esmeralda"
 
-#: src/app_prefs.py:259 src/appearance.py:29
+#: src/app_prefs.py:263 src/appearance.py:29
 msgid "Amber"
 msgstr "Âmbar"
 
-#: src/app_prefs.py:260 src/appearance.py:30
+#: src/app_prefs.py:264 src/appearance.py:30
 msgid "Rose"
 msgstr "Rosa"
 
-#: src/app_prefs.py:263 src/preferences_appearance.py:234
+#: src/app_prefs.py:267 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "Cor do tema personalizado"
 
-#: src/app_prefs.py:263
+#: src/app_prefs.py:267
 msgid "Accent used when the Custom theme is selected"
 msgstr "Cor de destaque usada quando o tema personalizado está selecionado"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "AMOLED Black"
 msgstr "Preto AMOLED"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "Usar fundos totalmente pretos para telas OLED"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:271
 msgid "Blur Effects"
 msgstr "Efeitos de desfoque"
 
-#: src/app_prefs.py:268
+#: src/app_prefs.py:272
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
@@ -698,11 +712,11 @@ msgstr ""
 "Downloads, Complementos, Preferências e outras páginas simples. Desativado "
 "usa as cores padrão do GNOME"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:276
 msgid "Blur Amount"
 msgstr "Intensidade do desfoque"
 
-#: src/app_prefs.py:273
+#: src/app_prefs.py:277
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
@@ -710,61 +724,61 @@ msgstr ""
 "Raio do desfoque em pixels para elementos desenhados sobre o aplicativo; "
 "menus e dicas usam o da área de trabalho"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Hero Banner"
 msgstr "Banner de destaque"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr ""
 "Mostrar no topo do Início um título em destaque que se alterna, com sua "
 "imagem de fundo"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show Catalog Type"
 msgstr "Mostrar tipo de catálogo"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "Mostrar o tipo ao lado do nome do catálogo (Filme/Série)"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide Unreleased Content"
 msgstr "Ocultar conteúdo não lançado"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "Ocultar filmes e séries que ainda não foram lançados"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:287
 msgid "1 Row"
 msgstr "1 linha"
 
-#: src/app_prefs.py:284
+#: src/app_prefs.py:288
 msgid "2 Rows"
 msgstr "2 linhas"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:289
 msgid "3 Rows"
 msgstr "3 linhas"
 
-#: src/app_prefs.py:286
+#: src/app_prefs.py:290
 msgid "4 Rows"
 msgstr "4 linhas"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:293
 msgid "Continue Watching Rows"
 msgstr "Linhas de Continuar assistindo"
 
-#: src/app_prefs.py:290
+#: src/app_prefs.py:294
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "Dividir Continuar assistindo em mais linhas que rolam juntas"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:297
 msgid "Catalog Rows"
 msgstr "Linhas de catálogo"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:298
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -772,11 +786,11 @@ msgstr ""
 "Dividir cada catálogo do Início e do Descobrir (com Único desativado) em "
 "mais linhas que rolam juntas"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:301
 msgid "Hide Watched Titles"
 msgstr "Ocultar títulos assistidos"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:302
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -784,48 +798,48 @@ msgstr ""
 "Ocultar títulos marcados como assistidos do Início, do Descobrir e dos "
 "catálogos; a pesquisa e a biblioteca ainda os mostram"
 
-#: src/app_prefs.py:300
+#: src/app_prefs.py:304
 msgid "Auto Card Size"
 msgstr "Tamanho automático dos cartões"
 
-#: src/app_prefs.py:301
+#: src/app_prefs.py:305
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr ""
 "Ajustar a largura dos cartões à janela para que cada linha mostre cartões "
 "inteiros"
 
-#: src/app_prefs.py:303
+#: src/app_prefs.py:307
 msgid "Card Width"
 msgstr "Largura do cartão"
 
-#: src/app_prefs.py:305 src/preferences_appearance.py:322
+#: src/app_prefs.py:309 src/preferences_appearance.py:322
 msgid "Corner Radius"
 msgstr "Raio dos cantos"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Landscape Posters"
 msgstr "Pôsteres horizontais"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "Mostrar os cartões do catálogo como imagens largas em vez de pôsteres"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:313
 msgid "Landscape Continue Watching"
 msgstr "Continuar assistindo na horizontal"
 
-#: src/app_prefs.py:310
+#: src/app_prefs.py:314
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
 "Mostrar os cartões de Continuar assistindo como imagens largas, "
 "separadamente das linhas de catálogo"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:316
 msgid "Landscape Live TV & Radio"
 msgstr "TV ao vivo e rádio na horizontal"
 
-#: src/app_prefs.py:313
+#: src/app_prefs.py:317
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
@@ -833,67 +847,67 @@ msgstr ""
 "Mostrar cartões de TV ao vivo e rádio em formato horizontal, separadamente "
 "dos catálogos de pôsteres"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Hide Labels"
 msgstr "Ocultar rótulos"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Show only the artwork, without title, year and rating"
 msgstr "Mostrar apenas a imagem, sem título, ano e nota"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Title on Card"
 msgstr "Título no cartão"
 
-#: src/app_prefs.py:320
+#: src/app_prefs.py:324
 msgid "Artwork Only"
 msgstr "Somente imagem"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:325
 msgid "Title Under Card"
 msgstr "Título abaixo do cartão"
 
-#: src/app_prefs.py:322
+#: src/app_prefs.py:326
 msgid "Title, Year and Rating Under Card"
 msgstr "Título, ano e nota abaixo do cartão"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Movie Cards"
 msgstr "Cartões de filmes"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Where movie cards show their title"
 msgstr "Onde os cartões de filmes mostram o título"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Series Cards"
 msgstr "Cartões de séries"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Where series cards show their title"
 msgstr "Onde os cartões de séries mostram o título"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Anime Cards"
 msgstr "Cartões de anime"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Where anime cards show their title"
 msgstr "Onde os cartões de anime mostram o título"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "TV and Music Cards"
 msgstr "Cartões de TV e música"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "Where live TV, radio and music cards show their title"
 msgstr "Onde os cartões de TV ao vivo, rádio e música mostram o título"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:345
 msgid "Title Only Labels"
 msgstr "Rótulos só com título"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -901,19 +915,19 @@ msgstr ""
 "Mostrar só o título abaixo dos cartões, em até duas linhas; ano e nota "
 "aparecem ao passar o mouse"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:348
 msgid "Use Image Title"
 msgstr "Usar logotipo do título"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:349
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "Mostrar o logotipo do título nos cartões largos e no banner do Início"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:351
 msgid "Show Text Title"
 msgstr "Mostrar título em texto"
 
-#: src/app_prefs.py:348
+#: src/app_prefs.py:352
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -921,21 +935,21 @@ msgstr ""
 "Mostrar o título como texto nos cartões largos com rótulos ocultos quando "
 "não há logotipo ou os logotipos estão desativados"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Play Button on Hover"
 msgstr "Botão de reproduzir ao passar o mouse"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr ""
 "Mostrar um botão de reproduzir ao passar o mouse sobre um cartão com rótulos "
 "ocultos"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:356
 msgid "Play Button on TV and Music"
 msgstr "Botão de reproduzir em TV e música"
 
-#: src/app_prefs.py:353
+#: src/app_prefs.py:357
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -943,117 +957,117 @@ msgstr ""
 "Mostrar um botão de reproduzir ao passar o mouse sobre um cartão de TV ao "
 "vivo ou música; a reprodução começa na hora"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Card Tooltips"
 msgstr "Dicas dos cartões"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Show title details in a tooltip when hovering a card"
 msgstr ""
 "Mostrar os detalhes do título em uma dica ao passar o mouse sobre um cartão"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:361
 msgid "Depth Style"
 msgstr "Estilo de profundidade"
 
-#: src/app_prefs.py:358
+#: src/app_prefs.py:362
 msgid "How card artwork stands off the page"
 msgstr "Como a imagem do cartão se destaca da página"
 
-#: src/app_prefs.py:360
+#: src/app_prefs.py:364
 msgid "Flat"
 msgstr "Plano"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:365
 msgid "Lifted"
 msgstr "Elevado"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:366
 msgid "Floating"
 msgstr "Flutuante"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:367
 msgid "Glass"
 msgstr "Vidro"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:368
 msgid "Bevel"
 msgstr "Chanfro"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:369
 msgid "Framed"
 msgstr "Emoldurado"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:370
 msgid "Cinematic Vignette"
 msgstr "Vinheta de cinema"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:371
 msgid "Spotlight"
 msgstr "Holofote"
 
-#: src/app_prefs.py:368 src/app_prefs.py:386
+#: src/app_prefs.py:372 src/app_prefs.py:390
 msgid "Accent Glow"
 msgstr "Brilho de destaque"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:373
 msgid "Neon Edge"
 msgstr "Borda neon"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:378
 msgid "Hover Effect"
 msgstr "Efeito ao passar o mouse"
 
-#: src/app_prefs.py:375
+#: src/app_prefs.py:379
 msgid "What a card does under the pointer"
 msgstr "O que o cartão faz sob o ponteiro"
 
-#: src/app_prefs.py:377 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:381 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "Nenhum"
 
-#: src/app_prefs.py:378 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:382 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:383
 msgid "Rise"
 msgstr "Subir"
 
-#: src/app_prefs.py:380
+#: src/app_prefs.py:384
 msgid "Pop Out"
 msgstr "Saltar"
 
-#: src/app_prefs.py:381
+#: src/app_prefs.py:385
 msgid "3D Tilt"
 msgstr "Inclinação 3D"
 
-#: src/app_prefs.py:382
+#: src/app_prefs.py:386
 msgid "Swing"
 msgstr "Balanço"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:387
 msgid "Brighten"
 msgstr "Clarear"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:388
 msgid "Dim"
 msgstr "Escurecer"
 
-#: src/app_prefs.py:385
+#: src/app_prefs.py:389
 msgid "Outline & Shadow"
 msgstr "Contorno e sombra"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:391
 msgid "Spotlight Dim"
 msgstr "Holofote suave"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:396
 msgid "Network Cache Size Limit (MiB)"
 msgstr "Limite do cache de rede (MiB)"
 
-#: src/app_prefs.py:393
+#: src/app_prefs.py:397
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr ""
 "As respostas mais antigas são removidas quando o cache passa deste tamanho"
@@ -1189,7 +1203,7 @@ msgid "Read more"
 msgstr "Ler mais"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:602 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:603 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "Catálogo"
 
@@ -1294,7 +1308,7 @@ msgid "Play"
 msgstr "Reproduzir"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:521 src/window_cloudstream.py:404
+#: src/preferences_defaults.py:522 src/window_cloudstream.py:404
 #: src/window_plugins.py:764
 msgid "Remove"
 msgstr "Remover"
@@ -2291,7 +2305,7 @@ msgstr "Abrir transmissão no navegador"
 msgid "Clear Watch History?"
 msgstr "Limpar histórico de exibição?"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:725
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:726
 #: src/season_queue_row.py:75 src/window_addons.py:924
 #: src/window_cloudstream.py:286 src/window_cloudstream.py:403
 #: src/window_play_queue.py:393 src/window_plugins.py:317
@@ -2351,7 +2365,7 @@ msgid "Type"
 msgstr "Tipo"
 
 #: src/i18n.py:77 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:416 src/preferences_defaults.py:645
+#: src/preferences_defaults.py:417 src/preferences_defaults.py:646
 msgid "Catalogs"
 msgstr "Catálogos"
 
@@ -3333,9 +3347,9 @@ msgstr "Estilo dos cartões"
 msgid "Tune card width and corner radius"
 msgstr "Ajustar a largura dos cartões e o raio dos cantos"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:433
-#: src/preferences_defaults.py:482 src/preferences_defaults.py:630
-#: src/preferences_defaults.py:726 src/preferences.blp:366
+#: src/preferences_appearance.py:300 src/preferences_defaults.py:434
+#: src/preferences_defaults.py:483 src/preferences_defaults.py:631
+#: src/preferences_defaults.py:727 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "Redefinir"
@@ -3385,49 +3399,49 @@ msgstr "Efeitos dos cartões"
 msgid "The live preview above shows the depth style"
 msgstr "A prévia acima mostra o estilo de profundidade"
 
-#: src/preferences_defaults.py:121
+#: src/preferences_defaults.py:122
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:123
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "Other (480p, SD, CAM…)"
 msgstr "Outras (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:157
+#: src/preferences_defaults.py:158
 msgid "Move Up"
 msgstr "Mover para cima"
 
-#: src/preferences_defaults.py:158
+#: src/preferences_defaults.py:159
 msgid "Move Down"
 msgstr "Mover para baixo"
 
-#: src/preferences_defaults.py:257
+#: src/preferences_defaults.py:258
 msgid "Reset to Defaults"
 msgstr "Restaurar padrões"
 
-#: src/preferences_defaults.py:419 src/window_player_input.py:313
+#: src/preferences_defaults.py:420 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "Transmissões"
 
-#: src/preferences_defaults.py:421
+#: src/preferences_defaults.py:422
 msgid "Disabled"
 msgstr "Desativado"
 
-#: src/preferences_defaults.py:428 src/preferences_defaults.py:447
+#: src/preferences_defaults.py:429 src/preferences_defaults.py:448
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "Prioridade dos complementos"
 
-#: src/preferences_defaults.py:429
+#: src/preferences_defaults.py:430
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3438,60 +3452,65 @@ msgstr ""
 "complementos\" na página Transmissões para aplicar esta ordem também às "
 "listas de transmissões."
 
-#: src/preferences_defaults.py:446
+#: src/preferences_defaults.py:447
 msgid "No addons installed"
 msgstr "Nenhum complemento instalado"
 
-#: src/preferences_defaults.py:468
+#: src/preferences_defaults.py:469
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "Padrão: busca por ID, títulos de catálogos e depois busca por título"
 
-#: src/preferences_defaults.py:475
+#: src/preferences_defaults.py:476
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
 "resolution. By default providers that look titles up by IMDb/TMDB ID come "
 "first, then providers that find the title in their own catalog, then ones "
 "that search by title. Providers not listed follow in that default order."
-msgstr "As transmissões dos provedores mais acima na lista são tentadas primeiro; só o idioma do áudio e, dentro dos seus idiomas de áudio, a resolução vêm antes. Por padrão vêm primeiro os provedores que buscam por ID do IMDb/TMDB, depois os que encontram o título no próprio catálogo e então os que buscam por título. Provedores não listados seguem essa ordem."
+msgstr ""
+"As transmissões dos provedores mais acima na lista são tentadas primeiro; só "
+"o idioma do áudio e, dentro dos seus idiomas de áudio, a resolução vêm "
+"antes. Por padrão vêm primeiro os provedores que buscam por ID do IMDb/TMDB, "
+"depois os que encontram o título no próprio catálogo e então os que buscam "
+"por título. Provedores não listados seguem essa ordem."
 
-#: src/preferences_defaults.py:485
+#: src/preferences_defaults.py:486
 msgid "Add Providers"
 msgstr "Adicionar provedores"
 
-#: src/preferences_defaults.py:491
+#: src/preferences_defaults.py:492
 msgid "ID-based search"
 msgstr "Busca por ID"
 
-#: src/preferences_defaults.py:492
+#: src/preferences_defaults.py:493
 msgid "Catalog-provided title"
 msgstr "Título de catálogo"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:494
 msgid "Title search"
 msgstr "Busca por título"
 
-#: src/preferences_defaults.py:531
+#: src/preferences_defaults.py:532
 msgid "No stream providers"
 msgstr "Nenhum provedor de transmissões"
 
-#: src/preferences_defaults.py:532
+#: src/preferences_defaults.py:533
 msgid "Install a stream addon or plugin first"
 msgstr "Instale primeiro um complemento ou plugin de transmissões"
 
-#: src/preferences_defaults.py:542
+#: src/preferences_defaults.py:543
 msgid "Add to Provider Priority"
 msgstr "Adicionar à prioridade de provedores"
 
-#: src/preferences_defaults.py:619
+#: src/preferences_defaults.py:620
 msgid "Show on Home and Discover"
 msgstr "Mostrar no Início e no Descobrir"
 
-#: src/preferences_defaults.py:626 src/preferences.blp:547
+#: src/preferences_defaults.py:627 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "Catálogos do Início e do Descobrir"
 
-#: src/preferences_defaults.py:627
+#: src/preferences_defaults.py:628
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3499,30 +3518,30 @@ msgstr ""
 "As linhas são mostradas de cima para baixo nesta ordem. Catálogos ocultos "
 "continuam disponíveis ao escolher o complemento deles no Descobrir."
 
-#: src/preferences_defaults.py:643
+#: src/preferences_defaults.py:644
 msgid "No catalogs found"
 msgstr "Nenhum catálogo encontrado"
 
-#: src/preferences_defaults.py:644
+#: src/preferences_defaults.py:645
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
 "Instale um complemento com catálogos ou abra o Início uma vez para carregá-"
 "los"
 
-#: src/preferences_defaults.py:711
+#: src/preferences_defaults.py:712
 msgid "Cache cleared"
 msgstr "Cache limpo"
 
-#: src/preferences_defaults.py:722
+#: src/preferences_defaults.py:723
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "Restaurar os padrões de \"{page}\"?"
 
-#: src/preferences_defaults.py:723
+#: src/preferences_defaults.py:724
 msgid "Every setting on this page returns to its default value."
 msgstr "Todas as configurações desta página voltam ao valor padrão."
 
-#: src/preferences_defaults.py:760
+#: src/preferences_defaults.py:761
 msgid "Defaults restored"
 msgstr "Padrões restaurados"
 

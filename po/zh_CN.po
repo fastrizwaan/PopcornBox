@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:17+0530\n"
+"POT-Creation-Date: 2026-12-22 04:03+0530\n"
 "PO-Revision-Date: 2026-05-03 13:33+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -139,8 +139,8 @@ msgstr "画质优先级"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "流的排序依据;排在第一位的优先"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:474
-#: src/preferences_defaults.py:560
+#: src/app_prefs.py:61 src/preferences_defaults.py:475
+#: src/preferences_defaults.py:561
 msgid "Provider Priority"
 msgstr "提供者优先级"
 
@@ -149,7 +149,9 @@ msgid ""
 "Stream providers, best first; only the audio language ranks above them, and "
 "within your audio languages also the resolution. By default ID-based "
 "providers come first, then catalog-provided titles, then title search"
-msgstr "流提供者,最好的排在最前;只有音频语言,以及在你选择的音频语言之内的分辨率,优先级更高。默认先是基于 ID 的提供者,其次是目录提供的标题,最后是标题搜索"
+msgstr ""
+"流提供者,最好的排在最前;只有音频语言,以及在你选择的音频语言之内的分辨率,优先"
+"级更高。默认先是基于 ID 的提供者,其次是目录提供的标题,最后是标题搜索"
 
 #: src/app_prefs.py:66
 msgid "Disable Torrents"
@@ -175,43 +177,53 @@ msgstr ""
 "加组件以自有 ID 列出的标题(SiteAb),但会向每个附加组件发送更多请求"
 
 #: src/app_prefs.py:74
+msgid "Find Direct Links for Torrent Catalogs"
+msgstr "为种子目录查找直链"
+
+#: src/app_prefs.py:75
+msgid ""
+"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
+"only torrents, also search every other source for direct links"
+msgstr "从种子提供者的目录(SiteCc、SiteBg)打开的标题只有种子时,也在其他所有来源中查找直链"
+
+#: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
 msgstr "优先使用直链而非种子"
 
-#: src/app_prefs.py:75
+#: src/app_prefs.py:79
 msgid "Rank direct HTTP streams above torrents of the same quality"
 msgstr "将 HTTP 直链流排在相同画质的种子之上"
 
-#: src/app_prefs.py:77
+#: src/app_prefs.py:81
 msgid "Healthy Torrent Seeders"
 msgstr "健康种子的做种数"
 
-#: src/app_prefs.py:78
+#: src/app_prefs.py:82
 msgid "Torrents with more seeders than this rank with direct links"
 msgstr "做种数超过此值的种子与直链同级排序"
 
-#: src/app_prefs.py:81
+#: src/app_prefs.py:85
 msgid "Preferred Maximum Size (GB)"
 msgstr "首选最大文件大小(GB)"
 
-#: src/app_prefs.py:82
+#: src/app_prefs.py:86
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
 msgstr "条件相同的流中较小的文件优先;0 表示禁用此偏好"
 
-#: src/app_prefs.py:85
+#: src/app_prefs.py:89
 msgid "Rank Streams by Addon Priority"
 msgstr "按附加组件优先级排列流"
 
-#: src/app_prefs.py:86
+#: src/app_prefs.py:90
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
 msgstr "标题匹配程度相同时,优先列出高优先级附加组件的流"
 
-#: src/app_prefs.py:88
+#: src/app_prefs.py:92
 msgid "Stream Search Delay"
 msgstr "流搜索延迟"
 
-#: src/app_prefs.py:89
+#: src/app_prefs.py:93
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
@@ -219,11 +231,11 @@ msgstr ""
 "详情页在详情、图片和演员加载完成后,等待多少秒再搜索流。播放或选择分集时会立即"
 "搜索"
 
-#: src/app_prefs.py:93
+#: src/app_prefs.py:97
 msgid "Providers per Set"
 msgstr "每组提供者数量"
 
-#: src/app_prefs.py:94
+#: src/app_prefs.py:98
 msgid ""
 "Providers are split into sets of this many: ID-based ones (IMDb/TMDB) first, "
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
@@ -234,11 +246,11 @@ msgstr ""
 "加组件排在最后。详情页每次查询一组,只有在没有符合首选画质和音频的流时才查询下"
 "一组;0 表示同时查询所有提供者"
 
-#: src/app_prefs.py:100
+#: src/app_prefs.py:104
 msgid "Preferred Providers to Find"
 msgstr "需要找到的首选提供者数量"
 
-#: src/app_prefs.py:101
+#: src/app_prefs.py:105
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
@@ -248,21 +260,21 @@ msgstr ""
 "搜索会逐组查询提供者,直到有这么多提供者给出符合首选分辨率和任一音频语言的直链"
 "流(同一提供者的多个流只计一次)。提供者不足时,在最后一组之后结束"
 
-#: src/app_prefs.py:107
+#: src/app_prefs.py:111
 msgid "ID Sets in First Round"
 msgstr "首轮的 ID 组数"
 
-#: src/app_prefs.py:108
+#: src/app_prefs.py:112
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
 msgstr "首轮搜索查询多少组基于 ID 的提供者;每个标题从不同的组开始"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:116
 msgid "Catalog Sets in First Round"
 msgstr "首轮的目录组数"
 
-#: src/app_prefs.py:113
+#: src/app_prefs.py:117
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
@@ -270,11 +282,11 @@ msgstr ""
 "0 表示在所有 ID 组之后才查询目录提供者;1 表示将一组目录提供者与第一个 ID 组一"
 "起查询(同时两组)"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:121
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "将目录提供者混入 ID 组"
 
-#: src/app_prefs.py:118
+#: src/app_prefs.py:122
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
@@ -282,52 +294,52 @@ msgstr ""
 "在每个 ID 组中放入一个目录提供者,而不是让目录提供者单独成组(此时不使用“首轮的"
 "目录组数”)"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:125
 msgid "Direct Stream Start Timeout"
 msgstr "直链流启动超时"
 
-#: src/app_prefs.py:122
+#: src/app_prefs.py:126
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr "等待直链流开始的秒数,超过后尝试下一个"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:129
 msgid "Torrent Start Timeout"
 msgstr "种子启动超时"
 
-#: src/app_prefs.py:126
+#: src/app_prefs.py:130
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr "等待种子开始播放的秒数,超过后尝试下一个流"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:133
 msgid "Torrent Metadata Timeout"
 msgstr "种子元数据超时"
 
-#: src/app_prefs.py:130
+#: src/app_prefs.py:134
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "等待用户节点发送种子元数据的秒数"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:137
 msgid "Torrent Stall Timeout"
 msgstr "种子停滞超时"
 
-#: src/app_prefs.py:134
+#: src/app_prefs.py:138
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "种子无下载进度多少秒后放弃"
 
-#: src/app_prefs.py:139
+#: src/app_prefs.py:143
 msgid "Resume Threshold"
 msgstr "恢复播放阈值"
 
-#: src/app_prefs.py:140
+#: src/app_prefs.py:144
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "仅当观看时间超过此秒数时才提示恢复播放"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:147
 msgid "Content Advisory"
 msgstr "内容提示"
 
-#: src/app_prefs.py:144
+#: src/app_prefs.py:148
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
@@ -335,11 +347,11 @@ msgstr ""
 "标题开始播放时,根据 IMDb 家长指南短暂显示裸露、暴力、粗口、毒品和惊悚场景的程"
 "度"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:152
 msgid "Show Subtitles"
 msgstr "显示字幕"
 
-#: src/app_prefs.py:149
+#: src/app_prefs.py:153
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
@@ -348,38 +360,38 @@ msgstr ""
 "视频开始时打开字幕:使用视频自带的字幕轨(包括 SDH)或下载的字幕。关闭后视频启动"
 "时不显示字幕;仍可从播放器菜单中选择"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:156
 msgid "Download Subtitles Automatically"
 msgstr "自动下载字幕"
 
-#: src/app_prefs.py:153
+#: src/app_prefs.py:157
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
 msgstr "开始播放时从字幕附加组件获取首选语言的字幕"
 
-#: src/app_prefs.py:155
+#: src/app_prefs.py:159
 msgid "Prefer Embedded Subtitles"
 msgstr "优先使用内嵌字幕"
 
-#: src/app_prefs.py:156
+#: src/app_prefs.py:160
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr "使用视频中匹配的字幕轨,而不是下载字幕"
 
-#: src/app_prefs.py:158
+#: src/app_prefs.py:162
 msgid "Subtitles Downloaded per Video"
 msgstr "每个视频下载的字幕数"
 
-#: src/app_prefs.py:159
+#: src/app_prefs.py:163
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "获取多少个最匹配的字幕文件"
 
-#: src/app_prefs.py:164
+#: src/app_prefs.py:168
 msgid "On Exit"
 msgstr "退出时"
 
-#: src/app_prefs.py:165
+#: src/app_prefs.py:169
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
@@ -387,23 +399,23 @@ msgstr ""
 "PopcornBox 关闭时如何处理种子数据。保留的种子会在下次启动时在后台继续下载或做"
 "种(见下方“启动”)"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:172
 msgid "Delete All Torrent Data"
 msgstr "删除所有种子数据"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:173
 msgid "Keep Completed Downloads"
 msgstr "保留已完成的下载"
 
-#: src/app_prefs.py:170
+#: src/app_prefs.py:174
 msgid "Keep Everything"
 msgstr "全部保留"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:177
 msgid "Delete Downloads After (Days)"
 msgstr "多少天后删除下载"
 
-#: src/app_prefs.py:174
+#: src/app_prefs.py:178
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
@@ -411,11 +423,11 @@ msgstr ""
 "早于此天数的保留种子和已完成下载会在启动和退出时删除;0 表示一直保留,直到您手"
 "动删除"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:182
 msgid "Storage Limit"
 msgstr "存储限制"
 
-#: src/app_prefs.py:179
+#: src/app_prefs.py:183
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
@@ -423,35 +435,35 @@ msgstr ""
 "当保留的种子和已完成的下载超过此限制时,会删除最旧的。最新的始终保留,即使它更"
 "大"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:186
 msgid "Fixed Size"
 msgstr "固定大小"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:187
 msgid "Percent of Disk"
 msgstr "磁盘百分比"
 
-#: src/app_prefs.py:184
+#: src/app_prefs.py:188
 msgid "No Limit"
 msgstr "无限制"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:191
 msgid "Maximum Storage (% of Disk)"
 msgstr "最大存储空间(磁盘的 %)"
 
-#: src/app_prefs.py:188
+#: src/app_prefs.py:192
 msgid "Share of the drive that holds the downloads"
 msgstr "下载所在磁盘的占用比例"
 
-#: src/app_prefs.py:191
+#: src/app_prefs.py:195
 msgid "Maximum Storage (GB)"
 msgstr "最大存储空间(GB)"
 
-#: src/app_prefs.py:194
+#: src/app_prefs.py:198
 msgid "Keep Free Disk Space (GB)"
 msgstr "保留可用磁盘空间(GB)"
 
-#: src/app_prefs.py:195
+#: src/app_prefs.py:199
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
@@ -460,111 +472,111 @@ msgstr ""
 "当磁盘可用空间低于此值时,即使未达到存储限制,也会删除最旧的保留种子和已完成下"
 "载;0 表示关闭"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:203
 msgid "Episodes Downloaded at Once"
 msgstr "同时下载的集数"
 
-#: src/app_prefs.py:200
+#: src/app_prefs.py:204
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "下载整季时生效;其他分集排队等待"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:207
 msgid "Background Download Limit (KiB/s)"
 msgstr "后台下载限速(KiB/s)"
 
-#: src/app_prefs.py:204
+#: src/app_prefs.py:208
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
 msgstr "后台下载或停止观看后下载的种子的限速;0 表示不限速"
 
-#: src/app_prefs.py:207
+#: src/app_prefs.py:211
 msgid "Download Limit (KiB/s)"
 msgstr "下载限速(KiB/s)"
 
-#: src/app_prefs.py:207 src/app_prefs.py:210
+#: src/app_prefs.py:211 src/app_prefs.py:214
 msgid "Per torrent; 0 is unlimited"
 msgstr "按每个种子计算;0 表示不限速"
 
-#: src/app_prefs.py:210
+#: src/app_prefs.py:214
 msgid "Upload Limit (KiB/s)"
 msgstr "上传限速(KiB/s)"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Maximum Peer Connections"
 msgstr "最大节点连接数"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Per torrent"
 msgstr "按每个种子计算"
 
-#: src/app_prefs.py:216
+#: src/app_prefs.py:220
 msgid "Downloads Resumed at Startup"
 msgstr "启动时恢复的下载数"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:221
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr "应用打开时自动重新开始未完成的下载"
 
-#: src/app_prefs.py:220
+#: src/app_prefs.py:224
 msgid "Completed Torrents Seeded at Startup"
 msgstr "启动时做种的已完成种子数"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "DHT Peer Discovery"
 msgstr "DHT 节点发现"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "Find peers without trackers"
 msgstr "无需 Tracker 即可查找节点"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Local Peer Discovery"
 msgstr "本地节点发现"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Find peers on your local network"
 msgstr "在本地网络中查找节点"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Router Port Mapping"
 msgstr "路由器端口映射"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "使用 UPnP 和 NAT-PMP 为传入节点打开端口"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:235
 msgid "Streaming Service Region"
 msgstr "流媒体服务地区"
 
-#: src/app_prefs.py:232
+#: src/app_prefs.py:236
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr "流媒体服务目录使用的两位国家/地区代码(例如 US、GB、IN)"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "History Size"
 msgstr "历史记录数量"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "Number of items kept in History"
 msgstr "历史记录中保留的项目数"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid "Search People"
 msgstr "搜索人物"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
 msgstr "将姓名匹配的演员和制作人员以卡片形式显示在标题之前"
 
-#: src/app_prefs.py:239
+#: src/app_prefs.py:243
 msgid "Custom Plugins in All Catalogs"
 msgstr "“所有目录”中包含自定义插件"
 
-#: src/app_prefs.py:240
+#: src/app_prefs.py:244
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
@@ -573,71 +585,71 @@ msgstr ""
 "“发现”中的“所有目录”也会列出自定义插件目录,未选择目录时的搜索也会搜索它们。插"
 "件可能较慢,因此它们的行排在附加组件之后"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Theme Color"
 msgstr "主题颜色"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Accent used for selection, progress bars and switches"
 msgstr "用于选中项、进度条和开关的强调色"
 
-#: src/app_prefs.py:252 src/appearance.py:22
+#: src/app_prefs.py:256 src/appearance.py:22
 msgid "Default"
 msgstr "默认"
 
-#: src/app_prefs.py:253 src/appearance.py:23 src/window_plugins.py:566
+#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:566
 msgid "Custom"
 msgstr "自定义"
 
-#: src/app_prefs.py:254 src/appearance.py:24
+#: src/app_prefs.py:258 src/appearance.py:24
 msgid "White"
 msgstr "白色"
 
-#: src/app_prefs.py:255 src/appearance.py:25
+#: src/app_prefs.py:259 src/appearance.py:25
 msgid "Crimson"
 msgstr "绯红"
 
-#: src/app_prefs.py:256 src/appearance.py:26
+#: src/app_prefs.py:260 src/appearance.py:26
 msgid "Ocean"
 msgstr "海洋"
 
-#: src/app_prefs.py:257 src/appearance.py:27
+#: src/app_prefs.py:261 src/appearance.py:27
 msgid "Violet"
 msgstr "紫罗兰"
 
-#: src/app_prefs.py:258 src/appearance.py:28
+#: src/app_prefs.py:262 src/appearance.py:28
 msgid "Emerald"
 msgstr "翡翠"
 
-#: src/app_prefs.py:259 src/appearance.py:29
+#: src/app_prefs.py:263 src/appearance.py:29
 msgid "Amber"
 msgstr "琥珀"
 
-#: src/app_prefs.py:260 src/appearance.py:30
+#: src/app_prefs.py:264 src/appearance.py:30
 msgid "Rose"
 msgstr "玫瑰"
 
-#: src/app_prefs.py:263 src/preferences_appearance.py:234
+#: src/app_prefs.py:267 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "自定义主题颜色"
 
-#: src/app_prefs.py:263
+#: src/app_prefs.py:267
 msgid "Accent used when the Custom theme is selected"
 msgstr "选择自定义主题时使用的强调色"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "AMOLED Black"
 msgstr "AMOLED 纯黑"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "为 OLED 屏幕使用纯黑背景"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:271
 msgid "Blur Effects"
 msgstr "模糊效果"
 
-#: src/app_prefs.py:268
+#: src/app_prefs.py:272
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
@@ -646,339 +658,339 @@ msgstr ""
 "模糊菜单、对话框、工具提示、通知和浮动控件背后的内容,并在下载、附加组件、首选"
 "项等普通页面后显示模糊的桌面。关闭则使用标准 GNOME 颜色"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:276
 msgid "Blur Amount"
 msgstr "模糊程度"
 
-#: src/app_prefs.py:273
+#: src/app_prefs.py:277
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
 msgstr "应用内控件的模糊半径(像素);菜单和工具提示使用桌面自身的模糊"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Hero Banner"
 msgstr "主横幅"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr "在首页顶部轮播带背景图的精选标题"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show Catalog Type"
 msgstr "显示目录类型"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "在目录名称旁显示类型后缀(电影/剧集)"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide Unreleased Content"
 msgstr "隐藏未上映内容"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "隐藏尚未上映的电影和剧集"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:287
 msgid "1 Row"
 msgstr "1 行"
 
-#: src/app_prefs.py:284
+#: src/app_prefs.py:288
 msgid "2 Rows"
 msgstr "2 行"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:289
 msgid "3 Rows"
 msgstr "3 行"
 
-#: src/app_prefs.py:286
+#: src/app_prefs.py:290
 msgid "4 Rows"
 msgstr "4 行"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:293
 msgid "Continue Watching Rows"
 msgstr "继续观看行数"
 
-#: src/app_prefs.py:290
+#: src/app_prefs.py:294
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "将“继续观看”排成多行并一起滚动"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:297
 msgid "Catalog Rows"
 msgstr "目录行数"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:298
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
 msgstr "将首页和“发现”(关闭“去重”时)中的每个目录排成多行并一起滚动"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:301
 msgid "Hide Watched Titles"
 msgstr "隐藏已看标题"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:302
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
 msgstr "在首页、“发现”和目录中隐藏标记为已看的标题;搜索和媒体库中仍会显示"
 
-#: src/app_prefs.py:300
+#: src/app_prefs.py:304
 msgid "Auto Card Size"
 msgstr "自动卡片大小"
 
-#: src/app_prefs.py:301
+#: src/app_prefs.py:305
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "根据窗口大小调整卡片宽度,使每行容纳完整卡片"
 
-#: src/app_prefs.py:303
+#: src/app_prefs.py:307
 msgid "Card Width"
 msgstr "卡片宽度"
 
-#: src/app_prefs.py:305 src/preferences_appearance.py:322
+#: src/app_prefs.py:309 src/preferences_appearance.py:322
 msgid "Corner Radius"
 msgstr "圆角半径"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Landscape Posters"
 msgstr "横向海报"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "将目录卡片显示为宽幅背景图而不是海报"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:313
 msgid "Landscape Continue Watching"
 msgstr "横向继续观看"
 
-#: src/app_prefs.py:310
+#: src/app_prefs.py:314
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr "将“继续观看”卡片显示为宽幅背景图,与目录行分开设置"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:316
 msgid "Landscape Live TV & Radio"
 msgstr "横向直播电视和广播"
 
-#: src/app_prefs.py:313
+#: src/app_prefs.py:317
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr "以横向宽幅布局显示直播电视和广播卡片,与海报目录分开设置"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Hide Labels"
 msgstr "隐藏标签"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Show only the artwork, without title, year and rating"
 msgstr "仅显示图片,不显示标题、年份和评分"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Title on Card"
 msgstr "标题在卡片上"
 
-#: src/app_prefs.py:320
+#: src/app_prefs.py:324
 msgid "Artwork Only"
 msgstr "仅图片"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:325
 msgid "Title Under Card"
 msgstr "标题在卡片下方"
 
-#: src/app_prefs.py:322
+#: src/app_prefs.py:326
 msgid "Title, Year and Rating Under Card"
 msgstr "标题、年份和评分在卡片下方"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Movie Cards"
 msgstr "电影卡片"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Where movie cards show their title"
 msgstr "电影卡片显示标题的位置"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Series Cards"
 msgstr "剧集卡片"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Where series cards show their title"
 msgstr "剧集卡片显示标题的位置"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Anime Cards"
 msgstr "动漫卡片"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Where anime cards show their title"
 msgstr "动漫卡片显示标题的位置"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "TV and Music Cards"
 msgstr "电视和音乐卡片"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "Where live TV, radio and music cards show their title"
 msgstr "直播电视、广播和音乐卡片显示标题的位置"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:345
 msgid "Title Only Labels"
 msgstr "仅标题标签"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
 msgstr "卡片下方仅显示标题,最多两行;年份和评分在悬停时显示"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:348
 msgid "Use Image Title"
 msgstr "使用图片标题"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:349
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "在宽幅卡片和首页横幅上显示标题艺术字"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:351
 msgid "Show Text Title"
 msgstr "显示文字标题"
 
-#: src/app_prefs.py:348
+#: src/app_prefs.py:352
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
 msgstr "当没有艺术字或图片标题关闭时,在隐藏标签的宽幅卡片上以文字显示标题"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Play Button on Hover"
 msgstr "悬停时显示播放按钮"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "悬停在隐藏标签的卡片上时显示播放按钮"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:356
 msgid "Play Button on TV and Music"
 msgstr "电视和音乐的播放按钮"
 
-#: src/app_prefs.py:353
+#: src/app_prefs.py:357
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
 msgstr "悬停在直播电视或音乐卡片上时显示播放按钮;点击后立即播放"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Card Tooltips"
 msgstr "卡片工具提示"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "悬停在卡片上时以工具提示显示标题详情"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:361
 msgid "Depth Style"
 msgstr "立体样式"
 
-#: src/app_prefs.py:358
+#: src/app_prefs.py:362
 msgid "How card artwork stands off the page"
 msgstr "卡片图片如何从页面中凸显"
 
-#: src/app_prefs.py:360
+#: src/app_prefs.py:364
 msgid "Flat"
 msgstr "平面"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:365
 msgid "Lifted"
 msgstr "抬起"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:366
 msgid "Floating"
 msgstr "悬浮"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:367
 msgid "Glass"
 msgstr "玻璃"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:368
 msgid "Bevel"
 msgstr "斜面"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:369
 msgid "Framed"
 msgstr "边框"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:370
 msgid "Cinematic Vignette"
 msgstr "电影暗角"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:371
 msgid "Spotlight"
 msgstr "聚光灯"
 
-#: src/app_prefs.py:368 src/app_prefs.py:386
+#: src/app_prefs.py:372 src/app_prefs.py:390
 msgid "Accent Glow"
 msgstr "强调色光晕"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:373
 msgid "Neon Edge"
 msgstr "霓虹边缘"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:378
 msgid "Hover Effect"
 msgstr "悬停效果"
 
-#: src/app_prefs.py:375
+#: src/app_prefs.py:379
 msgid "What a card does under the pointer"
 msgstr "指针移到卡片上时的效果"
 
-#: src/app_prefs.py:377 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:381 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "无"
 
-#: src/app_prefs.py:378 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:382 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "缩放"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:383
 msgid "Rise"
 msgstr "上升"
 
-#: src/app_prefs.py:380
+#: src/app_prefs.py:384
 msgid "Pop Out"
 msgstr "弹出"
 
-#: src/app_prefs.py:381
+#: src/app_prefs.py:385
 msgid "3D Tilt"
 msgstr "3D 倾斜"
 
-#: src/app_prefs.py:382
+#: src/app_prefs.py:386
 msgid "Swing"
 msgstr "摆动"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:387
 msgid "Brighten"
 msgstr "变亮"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:388
 msgid "Dim"
 msgstr "变暗"
 
-#: src/app_prefs.py:385
+#: src/app_prefs.py:389
 msgid "Outline & Shadow"
 msgstr "轮廓和阴影"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:391
 msgid "Spotlight Dim"
 msgstr "聚光变暗"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:396
 msgid "Network Cache Size Limit (MiB)"
 msgstr "网络缓存大小限制(MiB)"
 
-#: src/app_prefs.py:393
+#: src/app_prefs.py:397
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "缓存超过此大小后会删除最旧的响应"
 
@@ -1108,7 +1120,7 @@ msgid "Read more"
 msgstr "展开"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:602 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:603 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "目录"
 
@@ -1213,7 +1225,7 @@ msgid "Play"
 msgstr "播放"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:521 src/window_cloudstream.py:404
+#: src/preferences_defaults.py:522 src/window_cloudstream.py:404
 #: src/window_plugins.py:764
 msgid "Remove"
 msgstr "移除"
@@ -2192,7 +2204,7 @@ msgstr "在浏览器中打开流"
 msgid "Clear Watch History?"
 msgstr "清除观看记录吗？"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:725
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:726
 #: src/season_queue_row.py:75 src/window_addons.py:924
 #: src/window_cloudstream.py:286 src/window_cloudstream.py:403
 #: src/window_play_queue.py:393 src/window_plugins.py:317
@@ -2252,7 +2264,7 @@ msgid "Type"
 msgstr "类型"
 
 #: src/i18n.py:77 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:416 src/preferences_defaults.py:645
+#: src/preferences_defaults.py:417 src/preferences_defaults.py:646
 msgid "Catalogs"
 msgstr "目录"
 
@@ -3224,9 +3236,9 @@ msgstr "海报卡片样式"
 msgid "Tune card width and corner radius"
 msgstr "调整卡片宽度和圆角半径"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:433
-#: src/preferences_defaults.py:482 src/preferences_defaults.py:630
-#: src/preferences_defaults.py:726 src/preferences.blp:366
+#: src/preferences_appearance.py:300 src/preferences_defaults.py:434
+#: src/preferences_defaults.py:483 src/preferences_defaults.py:631
+#: src/preferences_defaults.py:727 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "重置"
@@ -3276,49 +3288,49 @@ msgstr "卡片效果"
 msgid "The live preview above shows the depth style"
 msgstr "上方的实时预览会显示立体样式"
 
-#: src/preferences_defaults.py:121
+#: src/preferences_defaults.py:122
 msgid "1080p (Full HD)"
 msgstr "1080p(全高清)"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:123
 msgid "720p (HD)"
 msgstr "720p(高清)"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "4K (2160p)"
 msgstr "4K(2160p)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "Other (480p, SD, CAM…)"
 msgstr "其他(480p、SD、CAM…)"
 
-#: src/preferences_defaults.py:157
+#: src/preferences_defaults.py:158
 msgid "Move Up"
 msgstr "上移"
 
-#: src/preferences_defaults.py:158
+#: src/preferences_defaults.py:159
 msgid "Move Down"
 msgstr "下移"
 
-#: src/preferences_defaults.py:257
+#: src/preferences_defaults.py:258
 msgid "Reset to Defaults"
 msgstr "重置为默认值"
 
-#: src/preferences_defaults.py:419 src/window_player_input.py:313
+#: src/preferences_defaults.py:420 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "流"
 
-#: src/preferences_defaults.py:421
+#: src/preferences_defaults.py:422
 msgid "Disabled"
 msgstr "已禁用"
 
-#: src/preferences_defaults.py:428 src/preferences_defaults.py:447
+#: src/preferences_defaults.py:429 src/preferences_defaults.py:448
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "附加组件优先级"
 
-#: src/preferences_defaults.py:429
+#: src/preferences_defaults.py:430
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3327,88 +3339,91 @@ msgstr ""
 "靠前的附加组件会优先显示其首页和“发现”行。在“流”页面打开“按附加组件优先级排列"
 "流”,可将此顺序也应用于流列表。"
 
-#: src/preferences_defaults.py:446
+#: src/preferences_defaults.py:447
 msgid "No addons installed"
 msgstr "未安装附加组件"
 
-#: src/preferences_defaults.py:468
+#: src/preferences_defaults.py:469
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "默认:基于 ID 的搜索、目录提供的标题,然后是标题搜索"
 
-#: src/preferences_defaults.py:475
+#: src/preferences_defaults.py:476
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
 "resolution. By default providers that look titles up by IMDb/TMDB ID come "
 "first, then providers that find the title in their own catalog, then ones "
 "that search by title. Providers not listed follow in that default order."
-msgstr "优先尝试此列表中靠前的提供者的流;只有音频语言,以及在你选择的音频语言之内的分辨率,优先级更高。默认先是按 IMDb/TMDB ID 查找的提供者,其次是在自有目录中查找标题的提供者,最后是按标题搜索的提供者。未列出的提供者按此默认顺序排在后面。"
+msgstr ""
+"优先尝试此列表中靠前的提供者的流;只有音频语言,以及在你选择的音频语言之内的分"
+"辨率,优先级更高。默认先是按 IMDb/TMDB ID 查找的提供者,其次是在自有目录中查找"
+"标题的提供者,最后是按标题搜索的提供者。未列出的提供者按此默认顺序排在后面。"
 
-#: src/preferences_defaults.py:485
+#: src/preferences_defaults.py:486
 msgid "Add Providers"
 msgstr "添加提供者"
 
-#: src/preferences_defaults.py:491
+#: src/preferences_defaults.py:492
 msgid "ID-based search"
 msgstr "基于 ID 的搜索"
 
-#: src/preferences_defaults.py:492
+#: src/preferences_defaults.py:493
 msgid "Catalog-provided title"
 msgstr "目录提供的标题"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:494
 msgid "Title search"
 msgstr "标题搜索"
 
-#: src/preferences_defaults.py:531
+#: src/preferences_defaults.py:532
 msgid "No stream providers"
 msgstr "没有流提供者"
 
-#: src/preferences_defaults.py:532
+#: src/preferences_defaults.py:533
 msgid "Install a stream addon or plugin first"
 msgstr "请先安装流附加组件或插件"
 
-#: src/preferences_defaults.py:542
+#: src/preferences_defaults.py:543
 msgid "Add to Provider Priority"
 msgstr "添加到提供者优先级"
 
-#: src/preferences_defaults.py:619
+#: src/preferences_defaults.py:620
 msgid "Show on Home and Discover"
 msgstr "在首页和“发现”中显示"
 
-#: src/preferences_defaults.py:626 src/preferences.blp:547
+#: src/preferences_defaults.py:627 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "首页和“发现”目录"
 
-#: src/preferences_defaults.py:627
+#: src/preferences_defaults.py:628
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
 msgstr ""
 "各行按此顺序从上到下显示。在“发现”中选择对应的附加组件时,隐藏的目录仍然可用。"
 
-#: src/preferences_defaults.py:643
+#: src/preferences_defaults.py:644
 msgid "No catalogs found"
 msgstr "未找到目录"
 
-#: src/preferences_defaults.py:644
+#: src/preferences_defaults.py:645
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr "请安装带目录的附加组件,或打开一次首页以加载目录"
 
-#: src/preferences_defaults.py:711
+#: src/preferences_defaults.py:712
 msgid "Cache cleared"
 msgstr "缓存已清除"
 
-#: src/preferences_defaults.py:722
+#: src/preferences_defaults.py:723
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "要将“{page}”重置为默认值吗?"
 
-#: src/preferences_defaults.py:723
+#: src/preferences_defaults.py:724
 msgid "Every setting on this page returns to its default value."
 msgstr "此页面上的所有设置都将恢复为默认值。"
 
-#: src/preferences_defaults.py:760
+#: src/preferences_defaults.py:761
 msgid "Defaults restored"
 msgstr "已恢复默认值"
 

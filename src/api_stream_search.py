@@ -223,6 +223,22 @@ def _search_by_tiers(search, callback, tiering, abort_event):
     return result
 
 
+def _has_direct_link(cards):
+    """Whether a catalog's own result is enough on its own: it has a direct
+    link. A torrent-only result (SiteCc, SiteBg cards) still gets the other
+    providers' direct links, as "More" would, unless Preferences > Streams >
+    "Find Direct Links for Torrent Catalogs" is off."""
+    if not cards:
+        return False
+    try:
+        from . import app_prefs
+        if not app_prefs.get("streams_direct_for_torrent_catalogs"):
+            return True
+    except Exception:
+        pass
+    return any(isinstance(c, dict) and is_direct_stream(c) and not is_torrent_stream(c) for c in cards)
+
+
 def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False, catalog_addon=None, tiering=None):
     """Collect streams for one title from every enabled source.
 
@@ -432,13 +448,18 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         c_cards = search._parse_catalog_streams(search._filter_mismatched_movie_streams(list(c_raw or [])))
         if search.is_movie_request:
             c_cards = _api.drop_tiny_movie_files(c_cards, allow_network_probe=False)
-        if c_cards:
+        if _has_direct_link(c_cards):
             c_cards = [dict(c, catalog_scoped=True) for c in c_cards]
             print(f"[STREAM DEBUG] catalog-only result cards={len(c_cards)}; other sources not asked")
             if callback:
                 callback(c_cards, is_cached=catalog_cached is not None, is_complete=True)
             return c_cards
-        print("[STREAM DEBUG] catalog-only lookup found nothing; searching every source")
+        if c_cards:
+            # A torrent provider's card: its torrents stay (the search below
+            # reuses this lookup), and every source is asked for direct links.
+            print(f"[STREAM DEBUG] catalog-only lookup found torrents only ({len(c_cards)}); searching every source")
+        else:
+            print("[STREAM DEBUG] catalog-only lookup found nothing; searching every source")
 
     if catalog_only and search.catalog_future is None and catalog_addon and not search.provider_scope:
         # A Stremio addon's catalog card: ask that addon alone first, as for
@@ -458,7 +479,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             a_cards = []
         if search.abort_event and search.abort_event.is_set():
             return []
-        if a_cards:
+        if _has_direct_link(a_cards):
             a_cards = [dict(c, catalog_scoped=True, from_opened_catalog=True)
                        for c in a_cards if isinstance(c, dict)]
             print(f"[STREAM DEBUG] catalog addon-only result addon={catalog_addon!r} "
@@ -466,7 +487,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             if callback:
                 callback(a_cards, is_cached=False, is_complete=True)
             return a_cards
-        print(f"[STREAM DEBUG] catalog addon {catalog_addon!r} found nothing; searching every source")
+        print(f"[STREAM DEBUG] catalog addon {catalog_addon!r} found "
+              f"{'torrents only' if a_cards else 'nothing'}; searching every source")
 
     if search.target_custom_route:
         if not (isinstance(search.imdb_id, str) and search.imdb_id.startswith("tt")):

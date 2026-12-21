@@ -35,7 +35,7 @@ ADDON = {
 
 
 class TestCatalogPluginFirst(unittest.TestCase):
-    def _run(self, plugin_streams=True, cached_catalog=None, **kwargs):
+    def _run(self, plugin_streams=True, cached_catalog=None, plugin_torrents=False, **kwargs):
         events = []
         plugin = _CatalogPlugin()
         saved = {}
@@ -44,6 +44,10 @@ class TestCatalogPluginFirst(unittest.TestCase):
             events.append(("plugin", imdb_id, kw.get("timeout")))
             if not plugin_streams:
                 return []
+            if plugin_torrents:
+                return [{"name": "SiteAh 1080p", "title": "Heart.2026.1080p.WEB", "infoHash": "a" * 40,
+                         "seeders": 50, "quality": "1080p", "is_custom_plugin": True,
+                         "addon_name": "SiteAh", "addon_names": ["SiteAh"]}]
             return [{"name": "SiteAh 720p", "title": "Heart 720p", "url": "https://cj.example/v/0a1b2c3d4e5f.m3u8",
                      "is_http": True, "is_custom_plugin": True, "addon_name": "SiteAh", "addon_names": ["SiteAh"]}]
 
@@ -111,6 +115,32 @@ class TestCatalogPluginFirst(unittest.TestCase):
         self.assertEqual(kinds.count("plugin"), 1)  # not asked again
         self.assertTrue(results)
         self.assertFalse(any(s.get("catalog_scoped") for s in results))
+
+    def test_catalog_only_with_torrents_only_also_gets_direct_links(self):
+        """A torrent provider's card (SiteCc, SiteBg): its torrents are not
+        the whole result, every source is asked for direct links too."""
+        events, results = self._run(catalog_plugin_id="custom.siteah", catalog_only=True, plugin_torrents=True)
+        kinds = [e[0] for e in events]
+        self.assertIn("addon", kinds)
+        self.assertEqual(kinds.count("plugin"), 1)  # not asked again
+        self.assertTrue(any(s.get("infoHash") for s in results))
+        self.assertTrue(any(s.get("is_http") for s in results))
+        self.assertFalse(any(s.get("catalog_scoped") for s in results))
+
+    def test_torrent_catalog_stays_alone_when_the_setting_is_off(self):
+        from src import app_prefs
+        real_get = app_prefs.get
+        off = lambda key: False if key == "streams_direct_for_torrent_catalogs" else real_get(key)
+        with patch.object(app_prefs, "get", side_effect=off):
+            events, results = self._run(catalog_plugin_id="custom.siteah", catalog_only=True, plugin_torrents=True)
+        self.assertNotIn("addon", [e[0] for e in events])
+        self.assertTrue(results and all(s.get("catalog_scoped") for s in results))
+
+    def test_new_setting_is_on_by_default_in_streams(self):
+        from src import app_prefs
+        pref = app_prefs.PREFS["streams_direct_for_torrent_catalogs"]
+        self.assertIs(pref.default, True)
+        self.assertEqual(pref.page, "streams")
 
     def test_more_reuses_the_catalog_result(self):
         cached = [{"title": "SiteAh 720p", "stream_title": "Heart 720p", "url": "https://cj.example/v/0a1b2c3d4e5f.m3u8",

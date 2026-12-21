@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:17+0530\n"
+"POT-Creation-Date: 2026-12-22 04:03+0530\n"
 "PO-Revision-Date: 2026-04-21 12:10+0000\n"
 "Last-Translator: seja-arctic-fox <seja.czstudio@gmail.com>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/cine/app/cs/>\n"
@@ -147,8 +147,8 @@ msgstr "Priorita kvality"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "Pořadí pro řazení streamů; první položka má přednost"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:474
-#: src/preferences_defaults.py:560
+#: src/app_prefs.py:61 src/preferences_defaults.py:475
+#: src/preferences_defaults.py:561
 msgid "Provider Priority"
 msgstr "Priorita poskytovatelů"
 
@@ -157,7 +157,10 @@ msgid ""
 "Stream providers, best first; only the audio language ranks above them, and "
 "within your audio languages also the resolution. By default ID-based "
 "providers come first, then catalog-provided titles, then title search"
-msgstr "Poskytovatelé streamů, nejlepší první; výš je jen jazyk zvuku a v rámci vašich jazyků zvuku i rozlišení. Ve výchozím stavu jsou první poskytovatelé podle ID, pak tituly z katalogů, pak hledání podle názvu"
+msgstr ""
+"Poskytovatelé streamů, nejlepší první; výš je jen jazyk zvuku a v rámci "
+"vašich jazyků zvuku i rozlišení. Ve výchozím stavu jsou první poskytovatelé "
+"podle ID, pak tituly z katalogů, pak hledání podle názvu"
 
 #: src/app_prefs.py:66
 msgid "Disable Torrents"
@@ -186,44 +189,54 @@ msgstr ""
 "(SiteAb), za cenu více požadavků na každý doplněk"
 
 #: src/app_prefs.py:74
+msgid "Find Direct Links for Torrent Catalogs"
+msgstr "Hledat přímé odkazy pro katalogy torrentů"
+
+#: src/app_prefs.py:75
+msgid ""
+"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
+"only torrents, also search every other source for direct links"
+msgstr "Když má titul otevřený z katalogu poskytovatele torrentů (SiteCc, SiteBg) jen torrenty, hledat přímé odkazy i ve všech ostatních zdrojích"
+
+#: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
 msgstr "Upřednostnit přímé odkazy před torrenty"
 
-#: src/app_prefs.py:75
+#: src/app_prefs.py:79
 msgid "Rank direct HTTP streams above torrents of the same quality"
 msgstr "Řadit přímé streamy HTTP nad torrenty stejné kvality"
 
-#: src/app_prefs.py:77
+#: src/app_prefs.py:81
 msgid "Healthy Torrent Seeders"
 msgstr "Seedeři zdravého torrentu"
 
-#: src/app_prefs.py:78
+#: src/app_prefs.py:82
 msgid "Torrents with more seeders than this rank with direct links"
 msgstr "Torrenty s více seedery se řadí společně s přímými odkazy"
 
-#: src/app_prefs.py:81
+#: src/app_prefs.py:85
 msgid "Preferred Maximum Size (GB)"
 msgstr "Preferovaná největší velikost (GB)"
 
-#: src/app_prefs.py:82
+#: src/app_prefs.py:86
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
 msgstr "Při shodě vyhrávají menší soubory; 0 tuto předvolbu vypne"
 
-#: src/app_prefs.py:85
+#: src/app_prefs.py:89
 msgid "Rank Streams by Addon Priority"
 msgstr "Řadit streamy podle priority doplňků"
 
-#: src/app_prefs.py:86
+#: src/app_prefs.py:90
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
 msgstr ""
 "Při stejné shodě názvu zobrazit nejdřív streamy z doplňků s vyšší prioritou"
 
-#: src/app_prefs.py:88
+#: src/app_prefs.py:92
 msgid "Stream Search Delay"
 msgstr "Prodleva hledání streamů"
 
-#: src/app_prefs.py:89
+#: src/app_prefs.py:93
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
@@ -231,11 +244,11 @@ msgstr ""
 "Kolik sekund stránka s podrobnostmi po načtení údajů, obrázků a obsazení "
 "počká, než začne hledat streamy. Přehrání nebo výběr epizody hledá ihned"
 
-#: src/app_prefs.py:93
+#: src/app_prefs.py:97
 msgid "Providers per Set"
 msgstr "Poskytovatelů ve skupině"
 
-#: src/app_prefs.py:94
+#: src/app_prefs.py:98
 msgid ""
 "Providers are split into sets of this many: ID-based ones (IMDb/TMDB) first, "
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
@@ -247,11 +260,11 @@ msgstr ""
 "podrobnostmi se ptá vždy jedné skupiny a k další přejde, jen když žádný "
 "stream nemá preferovanou kvalitu a zvuk; 0 se zeptá všech najednou"
 
-#: src/app_prefs.py:100
+#: src/app_prefs.py:104
 msgid "Preferred Providers to Find"
 msgstr "Kolik preferovaných poskytovatelů najít"
 
-#: src/app_prefs.py:101
+#: src/app_prefs.py:105
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
@@ -263,11 +276,11 @@ msgstr ""
 "jednoho poskytovatele se počítá jednou). Je-li poskytovatelů méně, skončí po "
 "poslední skupině"
 
-#: src/app_prefs.py:107
+#: src/app_prefs.py:111
 msgid "ID Sets in First Round"
 msgstr "Skupiny podle ID v prvním kole"
 
-#: src/app_prefs.py:108
+#: src/app_prefs.py:112
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
@@ -275,11 +288,11 @@ msgstr ""
 "Kolika skupin poskytovatelů podle ID se zeptá první kolo hledání; každý "
 "titul začíná jinou skupinou"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:116
 msgid "Catalog Sets in First Round"
 msgstr "Katalogové skupiny v prvním kole"
 
-#: src/app_prefs.py:113
+#: src/app_prefs.py:117
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
@@ -288,11 +301,11 @@ msgstr ""
 "zeptá jedné katalogové skupiny zároveň s první skupinou podle ID (dvě "
 "skupiny najednou)"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:121
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "Přimíchat katalogové poskytovatele do skupin podle ID"
 
-#: src/app_prefs.py:118
+#: src/app_prefs.py:122
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
@@ -300,52 +313,52 @@ msgstr ""
 "Do každé skupiny podle ID dát jednoho katalogového poskytovatele místo "
 "vlastních skupin („Katalogové skupiny v prvním kole“ se pak nepoužije)"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:125
 msgid "Direct Stream Start Timeout"
 msgstr "Časový limit spuštění přímého streamu"
 
-#: src/app_prefs.py:122
+#: src/app_prefs.py:126
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr "Kolik sekund čekat na spuštění přímého streamu, než se zkusí další"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:129
 msgid "Torrent Start Timeout"
 msgstr "Časový limit spuštění torrentu"
 
-#: src/app_prefs.py:126
+#: src/app_prefs.py:130
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr "Kolik sekund čekat na spuštění torrentu, než se zkusí další stream"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:133
 msgid "Torrent Metadata Timeout"
 msgstr "Časový limit metadat torrentu"
 
-#: src/app_prefs.py:130
+#: src/app_prefs.py:134
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "Kolik sekund čekat, než peerové pošlou metadata torrentu"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:137
 msgid "Torrent Stall Timeout"
 msgstr "Časový limit zaseknutého torrentu"
 
-#: src/app_prefs.py:134
+#: src/app_prefs.py:138
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "Kolik sekund bez postupu stahování, než se torrent vzdá"
 
-#: src/app_prefs.py:139
+#: src/app_prefs.py:143
 msgid "Resume Threshold"
 msgstr "Práh pro pokračování"
 
-#: src/app_prefs.py:140
+#: src/app_prefs.py:144
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "Nabídnout pokračování, jen když bylo zhlédnuto více sekund"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:147
 msgid "Content Advisory"
 msgstr "Upozornění na obsah"
 
-#: src/app_prefs.py:144
+#: src/app_prefs.py:148
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
@@ -353,11 +366,11 @@ msgstr ""
 "Na začátku titulu krátce zobrazit míru nahoty, násilí, vulgarit, drog a "
 "děsivých scén z rodičovského průvodce IMDb"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:152
 msgid "Show Subtitles"
 msgstr "Zobrazit titulky"
 
-#: src/app_prefs.py:149
+#: src/app_prefs.py:153
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
@@ -367,11 +380,11 @@ msgstr ""
 "stažené. Vypnuto spouští videa bez titulků; vždy je můžete vybrat v nabídce "
 "přehrávače"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:156
 msgid "Download Subtitles Automatically"
 msgstr "Automaticky stahovat titulky"
 
-#: src/app_prefs.py:153
+#: src/app_prefs.py:157
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
@@ -379,28 +392,28 @@ msgstr ""
 "Při spuštění přehrávání stáhnout titulky v preferovaných jazycích z doplňků "
 "s titulky"
 
-#: src/app_prefs.py:155
+#: src/app_prefs.py:159
 msgid "Prefer Embedded Subtitles"
 msgstr "Upřednostnit vložené titulky"
 
-#: src/app_prefs.py:156
+#: src/app_prefs.py:160
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr "Použít vhodnou stopu titulků přímo z videa místo stahování"
 
-#: src/app_prefs.py:158
+#: src/app_prefs.py:162
 msgid "Subtitles Downloaded per Video"
 msgstr "Stažených titulků na video"
 
-#: src/app_prefs.py:159
+#: src/app_prefs.py:163
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "Kolik nejlépe odpovídajících souborů s titulky stáhnout"
 
-#: src/app_prefs.py:164
+#: src/app_prefs.py:168
 msgid "On Exit"
 msgstr "Při ukončení"
 
-#: src/app_prefs.py:165
+#: src/app_prefs.py:169
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
@@ -408,23 +421,23 @@ msgstr ""
 "Co udělat s daty torrentů při zavření PopcornBoxu. Ponechané torrenty při "
 "dalším spuštění pokračují nebo se seedují na pozadí (viz Spuštění níže)"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:172
 msgid "Delete All Torrent Data"
 msgstr "Smazat všechna data torrentů"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:173
 msgid "Keep Completed Downloads"
 msgstr "Ponechat dokončená stahování"
 
-#: src/app_prefs.py:170
+#: src/app_prefs.py:174
 msgid "Keep Everything"
 msgstr "Ponechat vše"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:177
 msgid "Delete Downloads After (Days)"
 msgstr "Smazat stažené po (dnech)"
 
-#: src/app_prefs.py:174
+#: src/app_prefs.py:178
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
@@ -432,11 +445,11 @@ msgstr ""
 "Starší ponechané torrenty a dokončená stahování se mažou při spuštění a "
 "ukončení; 0 je ponechá, dokud je nesmažete"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:182
 msgid "Storage Limit"
 msgstr "Limit úložiště"
 
-#: src/app_prefs.py:179
+#: src/app_prefs.py:183
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
@@ -444,35 +457,35 @@ msgstr ""
 "Když ponechané torrenty a dokončená stahování zaberou více, smažou se "
 "nejstarší. Nejnovější se vždy ponechá, i když je větší"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:186
 msgid "Fixed Size"
 msgstr "Pevná velikost"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:187
 msgid "Percent of Disk"
 msgstr "Procento disku"
 
-#: src/app_prefs.py:184
+#: src/app_prefs.py:188
 msgid "No Limit"
 msgstr "Bez limitu"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:191
 msgid "Maximum Storage (% of Disk)"
 msgstr "Největší úložiště (% disku)"
 
-#: src/app_prefs.py:188
+#: src/app_prefs.py:192
 msgid "Share of the drive that holds the downloads"
 msgstr "Podíl disku, na kterém jsou stažené soubory"
 
-#: src/app_prefs.py:191
+#: src/app_prefs.py:195
 msgid "Maximum Storage (GB)"
 msgstr "Největší úložiště (GB)"
 
-#: src/app_prefs.py:194
+#: src/app_prefs.py:198
 msgid "Keep Free Disk Space (GB)"
 msgstr "Ponechat volné místo na disku (GB)"
 
-#: src/app_prefs.py:195
+#: src/app_prefs.py:199
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
@@ -481,19 +494,19 @@ msgstr ""
 "Když má disk méně volného místa, smažou se nejstarší torrenty a dokončená "
 "stahování, i když nepřekračují limit úložiště; 0 to vypne"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:203
 msgid "Episodes Downloaded at Once"
 msgstr "Současně stahovaných epizod"
 
-#: src/app_prefs.py:200
+#: src/app_prefs.py:204
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "Při stahování celé řady; ostatní epizody čekají, až na ně přijde řada"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:207
 msgid "Background Download Limit (KiB/s)"
 msgstr "Limit stahování na pozadí (KiB/s)"
 
-#: src/app_prefs.py:204
+#: src/app_prefs.py:208
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
@@ -501,96 +514,96 @@ msgstr ""
 "Rychlostní limit torrentů stahovaných na pozadí nebo po ukončení sledování; "
 "0 je bez omezení"
 
-#: src/app_prefs.py:207
+#: src/app_prefs.py:211
 msgid "Download Limit (KiB/s)"
 msgstr "Limit stahování (KiB/s)"
 
-#: src/app_prefs.py:207 src/app_prefs.py:210
+#: src/app_prefs.py:211 src/app_prefs.py:214
 msgid "Per torrent; 0 is unlimited"
 msgstr "Na torrent; 0 je bez omezení"
 
-#: src/app_prefs.py:210
+#: src/app_prefs.py:214
 msgid "Upload Limit (KiB/s)"
 msgstr "Limit odesílání (KiB/s)"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Maximum Peer Connections"
 msgstr "Nejvíce spojení s peery"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Per torrent"
 msgstr "Na torrent"
 
-#: src/app_prefs.py:216
+#: src/app_prefs.py:220
 msgid "Downloads Resumed at Startup"
 msgstr "Stahování obnovená při spuštění"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:221
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr ""
 "Nedokončená stahování, která se po otevření aplikace automaticky obnoví"
 
-#: src/app_prefs.py:220
+#: src/app_prefs.py:224
 msgid "Completed Torrents Seeded at Startup"
 msgstr "Dokončené torrenty seedované při spuštění"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "DHT Peer Discovery"
 msgstr "Hledání peerů přes DHT"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "Find peers without trackers"
 msgstr "Hledat peery bez trackerů"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Local Peer Discovery"
 msgstr "Hledání místních peerů"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Find peers on your local network"
 msgstr "Hledat peery v místní síti"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Router Port Mapping"
 msgstr "Mapování portů routeru"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "Otevřít port pomocí UPnP a NAT-PMP pro příchozí peery"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:235
 msgid "Streaming Service Region"
 msgstr "Region streamovacích služeb"
 
-#: src/app_prefs.py:232
+#: src/app_prefs.py:236
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr ""
 "Dvoupísmenný kód země pro katalogy streamovacích služeb (např. US, GB, CZ)"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "History Size"
 msgstr "Velikost historie"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "Number of items kept in History"
 msgstr "Počet položek uchovaných v historii"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid "Search People"
 msgstr "Hledat osoby"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
 msgstr ""
 "Zobrazit herce a členy štábu odpovídající hledání jako karty před tituly"
 
-#: src/app_prefs.py:239
+#: src/app_prefs.py:243
 msgid "Custom Plugins in All Catalogs"
 msgstr "Vlastní pluginy ve všech katalozích"
 
-#: src/app_prefs.py:240
+#: src/app_prefs.py:244
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
@@ -600,71 +613,71 @@ msgstr ""
 "hledání bez zvoleného katalogu je prohledává také. Pluginy mohou být pomalé, "
 "proto jejich řádky následují až za doplňky"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Theme Color"
 msgstr "Barva motivu"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Accent used for selection, progress bars and switches"
 msgstr "Barva zvýraznění pro výběr, ukazatele průběhu a přepínače"
 
-#: src/app_prefs.py:252 src/appearance.py:22
+#: src/app_prefs.py:256 src/appearance.py:22
 msgid "Default"
 msgstr "Výchozí"
 
-#: src/app_prefs.py:253 src/appearance.py:23 src/window_plugins.py:566
+#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:566
 msgid "Custom"
 msgstr "Vlastní"
 
-#: src/app_prefs.py:254 src/appearance.py:24
+#: src/app_prefs.py:258 src/appearance.py:24
 msgid "White"
 msgstr "Bílá"
 
-#: src/app_prefs.py:255 src/appearance.py:25
+#: src/app_prefs.py:259 src/appearance.py:25
 msgid "Crimson"
 msgstr "Karmínová"
 
-#: src/app_prefs.py:256 src/appearance.py:26
+#: src/app_prefs.py:260 src/appearance.py:26
 msgid "Ocean"
 msgstr "Oceán"
 
-#: src/app_prefs.py:257 src/appearance.py:27
+#: src/app_prefs.py:261 src/appearance.py:27
 msgid "Violet"
 msgstr "Fialová"
 
-#: src/app_prefs.py:258 src/appearance.py:28
+#: src/app_prefs.py:262 src/appearance.py:28
 msgid "Emerald"
 msgstr "Smaragdová"
 
-#: src/app_prefs.py:259 src/appearance.py:29
+#: src/app_prefs.py:263 src/appearance.py:29
 msgid "Amber"
 msgstr "Jantarová"
 
-#: src/app_prefs.py:260 src/appearance.py:30
+#: src/app_prefs.py:264 src/appearance.py:30
 msgid "Rose"
 msgstr "Růžová"
 
-#: src/app_prefs.py:263 src/preferences_appearance.py:234
+#: src/app_prefs.py:267 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "Vlastní barva motivu"
 
-#: src/app_prefs.py:263
+#: src/app_prefs.py:267
 msgid "Accent used when the Custom theme is selected"
 msgstr "Barva zvýraznění při zvoleném vlastním motivu"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "AMOLED Black"
 msgstr "Černá AMOLED"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "Použít zcela černé pozadí pro obrazovky OLED"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:271
 msgid "Blur Effects"
 msgstr "Efekty rozostření"
 
-#: src/app_prefs.py:268
+#: src/app_prefs.py:272
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
@@ -674,11 +687,11 @@ msgstr ""
 "zobrazit rozostřenou plochu za Stahováním, Doplňky, Předvolbami a dalšími "
 "jednoduchými stránkami. Vypnuto používá standardní barvy GNOME"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:276
 msgid "Blur Amount"
 msgstr "Míra rozostření"
 
-#: src/app_prefs.py:273
+#: src/app_prefs.py:277
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
@@ -686,62 +699,62 @@ msgstr ""
 "Poloměr rozostření v pixelech pro prvky kreslené přes aplikaci; nabídky a "
 "popisky používají rozostření plochy"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Hero Banner"
 msgstr "Hlavní banner"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr ""
 "Zobrazit nahoře na stránce Domů střídající se vybraný titul s obrázkem na "
 "pozadí"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show Catalog Type"
 msgstr "Zobrazit typ katalogu"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "Zobrazit typ vedle názvu katalogu (film/seriál)"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide Unreleased Content"
 msgstr "Skrýt nevydaný obsah"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "Skrýt filmy a seriály, které ještě nevyšly"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:287
 msgid "1 Row"
 msgstr "1 řádek"
 
-#: src/app_prefs.py:284
+#: src/app_prefs.py:288
 msgid "2 Rows"
 msgstr "2 řádky"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:289
 msgid "3 Rows"
 msgstr "3 řádky"
 
-#: src/app_prefs.py:286
+#: src/app_prefs.py:290
 msgid "4 Rows"
 msgstr "4 řádky"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:293
 msgid "Continue Watching Rows"
 msgstr "Řádky Pokračovat ve sledování"
 
-#: src/app_prefs.py:290
+#: src/app_prefs.py:294
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr ""
 "Rozložit Pokračovat ve sledování do více řádků, které se posouvají společně"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:297
 msgid "Catalog Rows"
 msgstr "Řádky katalogů"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:298
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -749,11 +762,11 @@ msgstr ""
 "Rozložit každý katalog na stránkách Domů a Objevovat (s vypnutým jedinečným "
 "zobrazením) do více řádků, které se posouvají společně"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:301
 msgid "Hide Watched Titles"
 msgstr "Skrýt zhlédnuté tituly"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:302
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -761,113 +774,113 @@ msgstr ""
 "Skrýt tituly označené jako zhlédnuté na stránkách Domů, Objevovat a v "
 "katalozích; hledání a knihovna je stále zobrazují"
 
-#: src/app_prefs.py:300
+#: src/app_prefs.py:304
 msgid "Auto Card Size"
 msgstr "Automatická velikost karet"
 
-#: src/app_prefs.py:301
+#: src/app_prefs.py:305
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "Přizpůsobit šířku karet oknu, aby se do řádku vešly celé karty"
 
-#: src/app_prefs.py:303
+#: src/app_prefs.py:307
 msgid "Card Width"
 msgstr "Šířka karty"
 
-#: src/app_prefs.py:305 src/preferences_appearance.py:322
+#: src/app_prefs.py:309 src/preferences_appearance.py:322
 msgid "Corner Radius"
 msgstr "Poloměr rohů"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Landscape Posters"
 msgstr "Plakáty na šířku"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "Zobrazit karty katalogů jako široké obrázky místo plakátů"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:313
 msgid "Landscape Continue Watching"
 msgstr "Pokračovat ve sledování na šířku"
 
-#: src/app_prefs.py:310
+#: src/app_prefs.py:314
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
 "Zobrazit karty Pokračovat ve sledování jako široké obrázky nezávisle na "
 "řádcích katalogů"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:316
 msgid "Landscape Live TV & Radio"
 msgstr "Živá TV a rádio na šířku"
 
-#: src/app_prefs.py:313
+#: src/app_prefs.py:317
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr ""
 "Zobrazit karty živé TV a rádia široce nezávisle na katalozích s plakáty"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Hide Labels"
 msgstr "Skrýt popisky"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Show only the artwork, without title, year and rating"
 msgstr "Zobrazit jen obrázek bez názvu, roku a hodnocení"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Title on Card"
 msgstr "Název na kartě"
 
-#: src/app_prefs.py:320
+#: src/app_prefs.py:324
 msgid "Artwork Only"
 msgstr "Jen obrázek"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:325
 msgid "Title Under Card"
 msgstr "Název pod kartou"
 
-#: src/app_prefs.py:322
+#: src/app_prefs.py:326
 msgid "Title, Year and Rating Under Card"
 msgstr "Název, rok a hodnocení pod kartou"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Movie Cards"
 msgstr "Karty filmů"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Where movie cards show their title"
 msgstr "Kde karty filmů zobrazují název"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Series Cards"
 msgstr "Karty seriálů"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Where series cards show their title"
 msgstr "Kde karty seriálů zobrazují název"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Anime Cards"
 msgstr "Karty anime"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Where anime cards show their title"
 msgstr "Kde karty anime zobrazují název"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "TV and Music Cards"
 msgstr "Karty TV a hudby"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "Where live TV, radio and music cards show their title"
 msgstr "Kde karty živé TV, rádia a hudby zobrazují název"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:345
 msgid "Title Only Labels"
 msgstr "Popisky jen s názvem"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -875,19 +888,19 @@ msgstr ""
 "Pod kartami zobrazit jen název, nejvýše na dvou řádcích; rok a hodnocení se "
 "zobrazí po najetí myší"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:348
 msgid "Use Image Title"
 msgstr "Použít logo titulu"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:349
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "Zobrazit logo titulu na širokých kartách a v banneru na stránce Domů"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:351
 msgid "Show Text Title"
 msgstr "Zobrazit název jako text"
 
-#: src/app_prefs.py:348
+#: src/app_prefs.py:352
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -895,19 +908,19 @@ msgstr ""
 "Zobrazit název jako text na širokých kartách bez popisků, když logo chybí "
 "nebo jsou loga vypnutá"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Play Button on Hover"
 msgstr "Tlačítko přehrání po najetí"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "Zobrazit tlačítko přehrání po najetí na kartu bez popisku"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:356
 msgid "Play Button on TV and Music"
 msgstr "Tlačítko přehrání u TV a hudby"
 
-#: src/app_prefs.py:353
+#: src/app_prefs.py:357
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -915,116 +928,116 @@ msgstr ""
 "Zobrazit tlačítko přehrání po najetí na kartu živé TV nebo hudby; přehrávání "
 "začne ihned"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Card Tooltips"
 msgstr "Bubliny u karet"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "Zobrazit podrobnosti titulu v bublině po najetí na kartu"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:361
 msgid "Depth Style"
 msgstr "Styl hloubky"
 
-#: src/app_prefs.py:358
+#: src/app_prefs.py:362
 msgid "How card artwork stands off the page"
 msgstr "Jak obrázek karty vystupuje ze stránky"
 
-#: src/app_prefs.py:360
+#: src/app_prefs.py:364
 msgid "Flat"
 msgstr "Plochý"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:365
 msgid "Lifted"
 msgstr "Vyvýšený"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:366
 msgid "Floating"
 msgstr "Plovoucí"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:367
 msgid "Glass"
 msgstr "Sklo"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:368
 msgid "Bevel"
 msgstr "Zkosený"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:369
 msgid "Framed"
 msgstr "V rámečku"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:370
 msgid "Cinematic Vignette"
 msgstr "Filmová vinětace"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:371
 msgid "Spotlight"
 msgstr "Reflektor"
 
-#: src/app_prefs.py:368 src/app_prefs.py:386
+#: src/app_prefs.py:372 src/app_prefs.py:390
 msgid "Accent Glow"
 msgstr "Barevná záře"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:373
 msgid "Neon Edge"
 msgstr "Neonový okraj"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:378
 msgid "Hover Effect"
 msgstr "Efekt po najetí"
 
-#: src/app_prefs.py:375
+#: src/app_prefs.py:379
 msgid "What a card does under the pointer"
 msgstr "Co karta dělá pod ukazatelem"
 
-#: src/app_prefs.py:377 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:381 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "Žádný"
 
-#: src/app_prefs.py:378 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:382 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "Přiblížit"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:383
 msgid "Rise"
 msgstr "Zvednout"
 
-#: src/app_prefs.py:380
+#: src/app_prefs.py:384
 msgid "Pop Out"
 msgstr "Vyskočit"
 
-#: src/app_prefs.py:381
+#: src/app_prefs.py:385
 msgid "3D Tilt"
 msgstr "3D náklon"
 
-#: src/app_prefs.py:382
+#: src/app_prefs.py:386
 msgid "Swing"
 msgstr "Zakývat"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:387
 msgid "Brighten"
 msgstr "Zesvětlit"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:388
 msgid "Dim"
 msgstr "Ztmavit"
 
-#: src/app_prefs.py:385
+#: src/app_prefs.py:389
 msgid "Outline & Shadow"
 msgstr "Obrys a stín"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:391
 msgid "Spotlight Dim"
 msgstr "Tlumený reflektor"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:396
 msgid "Network Cache Size Limit (MiB)"
 msgstr "Limit síťové mezipaměti (MiB)"
 
-#: src/app_prefs.py:393
+#: src/app_prefs.py:397
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "Když mezipaměť překročí tuto velikost, odstraní se nejstarší odpovědi"
 
@@ -1164,7 +1177,7 @@ msgid "Read more"
 msgstr "Číst dále"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:602 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:603 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "Katalog"
 
@@ -1269,7 +1282,7 @@ msgid "Play"
 msgstr "Přehrát"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:521 src/window_cloudstream.py:404
+#: src/preferences_defaults.py:522 src/window_cloudstream.py:404
 #: src/window_plugins.py:764
 msgid "Remove"
 msgstr "Odebrat"
@@ -2268,7 +2281,7 @@ msgstr "Otevřít stream v prohlížeči"
 msgid "Clear Watch History?"
 msgstr "Vymazat historii sledování?"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:725
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:726
 #: src/season_queue_row.py:75 src/window_addons.py:924
 #: src/window_cloudstream.py:286 src/window_cloudstream.py:403
 #: src/window_play_queue.py:393 src/window_plugins.py:317
@@ -2328,7 +2341,7 @@ msgid "Type"
 msgstr "Typ"
 
 #: src/i18n.py:77 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:416 src/preferences_defaults.py:645
+#: src/preferences_defaults.py:417 src/preferences_defaults.py:646
 msgid "Catalogs"
 msgstr "Katalogy"
 
@@ -3307,9 +3320,9 @@ msgstr "Styl karet s plakáty"
 msgid "Tune card width and corner radius"
 msgstr "Upravit šířku karet a poloměr rohů"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:433
-#: src/preferences_defaults.py:482 src/preferences_defaults.py:630
-#: src/preferences_defaults.py:726 src/preferences.blp:366
+#: src/preferences_appearance.py:300 src/preferences_defaults.py:434
+#: src/preferences_defaults.py:483 src/preferences_defaults.py:631
+#: src/preferences_defaults.py:727 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "Obnovit"
@@ -3359,49 +3372,49 @@ msgstr "Efekty karet"
 msgid "The live preview above shows the depth style"
 msgstr "Živý náhled výše ukazuje styl hloubky"
 
-#: src/preferences_defaults.py:121
+#: src/preferences_defaults.py:122
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:123
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "Other (480p, SD, CAM…)"
 msgstr "Ostatní (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:157
+#: src/preferences_defaults.py:158
 msgid "Move Up"
 msgstr "Posunout nahoru"
 
-#: src/preferences_defaults.py:158
+#: src/preferences_defaults.py:159
 msgid "Move Down"
 msgstr "Posunout dolů"
 
-#: src/preferences_defaults.py:257
+#: src/preferences_defaults.py:258
 msgid "Reset to Defaults"
 msgstr "Obnovit výchozí"
 
-#: src/preferences_defaults.py:419 src/window_player_input.py:313
+#: src/preferences_defaults.py:420 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "Streamy"
 
-#: src/preferences_defaults.py:421
+#: src/preferences_defaults.py:422
 msgid "Disabled"
 msgstr "Zakázáno"
 
-#: src/preferences_defaults.py:428 src/preferences_defaults.py:447
+#: src/preferences_defaults.py:429 src/preferences_defaults.py:448
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "Priorita doplňků"
 
-#: src/preferences_defaults.py:429
+#: src/preferences_defaults.py:430
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3411,61 +3424,66 @@ msgstr ""
 "první. Chcete-li toto pořadí použít i pro seznamy streamů, zapněte na "
 "stránce Streamy „Řadit streamy podle priority doplňků“."
 
-#: src/preferences_defaults.py:446
+#: src/preferences_defaults.py:447
 msgid "No addons installed"
 msgstr "Žádné nainstalované doplňky"
 
-#: src/preferences_defaults.py:468
+#: src/preferences_defaults.py:469
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr ""
 "Výchozí: vyhledání podle ID, tituly z katalogů, pak hledání podle názvu"
 
-#: src/preferences_defaults.py:475
+#: src/preferences_defaults.py:476
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
 "resolution. By default providers that look titles up by IMDb/TMDB ID come "
 "first, then providers that find the title in their own catalog, then ones "
 "that search by title. Providers not listed follow in that default order."
-msgstr "Streamy poskytovatelů výše v seznamu se zkoušejí první; výš je jen jazyk zvuku a v rámci vašich jazyků zvuku i rozlišení. Ve výchozím stavu jsou první ti, kdo hledají podle ID IMDb/TMDB, pak ti, kdo titul našli ve vlastním katalogu, pak ti, kdo hledají podle názvu. Neuvedení poskytovatelé následují v tomto pořadí."
+msgstr ""
+"Streamy poskytovatelů výše v seznamu se zkoušejí první; výš je jen jazyk "
+"zvuku a v rámci vašich jazyků zvuku i rozlišení. Ve výchozím stavu jsou "
+"první ti, kdo hledají podle ID IMDb/TMDB, pak ti, kdo titul našli ve "
+"vlastním katalogu, pak ti, kdo hledají podle názvu. Neuvedení poskytovatelé "
+"následují v tomto pořadí."
 
-#: src/preferences_defaults.py:485
+#: src/preferences_defaults.py:486
 msgid "Add Providers"
 msgstr "Přidat poskytovatele"
 
-#: src/preferences_defaults.py:491
+#: src/preferences_defaults.py:492
 msgid "ID-based search"
 msgstr "Vyhledání podle ID"
 
-#: src/preferences_defaults.py:492
+#: src/preferences_defaults.py:493
 msgid "Catalog-provided title"
 msgstr "Titul z katalogu"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:494
 msgid "Title search"
 msgstr "Hledání podle názvu"
 
-#: src/preferences_defaults.py:531
+#: src/preferences_defaults.py:532
 msgid "No stream providers"
 msgstr "Žádní poskytovatelé streamů"
 
-#: src/preferences_defaults.py:532
+#: src/preferences_defaults.py:533
 msgid "Install a stream addon or plugin first"
 msgstr "Nejdřív nainstalujte doplněk nebo plugin se streamy"
 
-#: src/preferences_defaults.py:542
+#: src/preferences_defaults.py:543
 msgid "Add to Provider Priority"
 msgstr "Přidat do priority poskytovatelů"
 
-#: src/preferences_defaults.py:619
+#: src/preferences_defaults.py:620
 msgid "Show on Home and Discover"
 msgstr "Zobrazit na stránkách Domů a Objevovat"
 
-#: src/preferences_defaults.py:626 src/preferences.blp:547
+#: src/preferences_defaults.py:627 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "Katalogy stránek Domů a Objevovat"
 
-#: src/preferences_defaults.py:627
+#: src/preferences_defaults.py:628
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3473,30 +3491,30 @@ msgstr ""
 "Řádky se zobrazují shora dolů v tomto pořadí. Skryté katalogy zůstávají "
 "dostupné, když v Objevovat vyberete jejich doplněk."
 
-#: src/preferences_defaults.py:643
+#: src/preferences_defaults.py:644
 msgid "No catalogs found"
 msgstr "Nenalezeny žádné katalogy"
 
-#: src/preferences_defaults.py:644
+#: src/preferences_defaults.py:645
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
 "Nainstalujte doplněk s katalogy, nebo jednou otevřete stránku Domů, aby se "
 "načetly"
 
-#: src/preferences_defaults.py:711
+#: src/preferences_defaults.py:712
 msgid "Cache cleared"
 msgstr "Mezipaměť vymazána"
 
-#: src/preferences_defaults.py:722
+#: src/preferences_defaults.py:723
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "Obnovit výchozí nastavení stránky „{page}“?"
 
-#: src/preferences_defaults.py:723
+#: src/preferences_defaults.py:724
 msgid "Every setting on this page returns to its default value."
 msgstr "Všechna nastavení na této stránce se vrátí na výchozí hodnoty."
 
-#: src/preferences_defaults.py:760
+#: src/preferences_defaults.py:761
 msgid "Defaults restored"
 msgstr "Výchozí hodnoty obnoveny"
 

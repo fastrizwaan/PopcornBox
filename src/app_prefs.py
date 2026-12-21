@@ -70,6 +70,10 @@ _p("streams_search_addon_catalogs", "bool", False, "streams",
    _("Also find the title by name in each stream addon's own catalogs and ask for those "
      "entries' streams. Finds titles an addon lists under its own IDs (SiteAb), "
      "at the cost of more requests to each addon"))
+_p("streams_direct_for_torrent_catalogs", "bool", True, "streams",
+   _("Find Direct Links for Torrent Catalogs"),
+   _("When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has only "
+     "torrents, also search every other source for direct links"))
 _p("stream_prefer_direct", "bool", True, "streams",
    _("Prefer Direct Links over Torrents"),
    _("Rank direct HTTP streams above torrents of the same quality"))

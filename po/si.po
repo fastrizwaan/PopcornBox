@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:17+0530\n"
+"POT-Creation-Date: 2026-12-22 04:03+0530\n"
 "PO-Revision-Date: 2026-05-27 12:05+0000\n"
 "Last-Translator: Tech Lasiya <lasindurodrogo@gmail.com>\n"
 "Language-Team: Sinhala <https://hosted.weblate.org/projects/cine/app/si/>\n"
@@ -139,8 +139,8 @@ msgstr "ගුණත්ව ප්‍රමුඛතාව"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "ප්‍රවාහ පෙළගැස්වීමට ගන්නා අනුපිළිවෙල; පළමු අයිතමයට මනාපය දෙයි"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:474
-#: src/preferences_defaults.py:560
+#: src/app_prefs.py:61 src/preferences_defaults.py:475
+#: src/preferences_defaults.py:561
 msgid "Provider Priority"
 msgstr "සපයන්නන්ගේ ප්‍රමුඛතාව"
 
@@ -149,7 +149,10 @@ msgid ""
 "Stream providers, best first; only the audio language ranks above them, and "
 "within your audio languages also the resolution. By default ID-based "
 "providers come first, then catalog-provided titles, then title search"
-msgstr "ප්‍රවාහ සපයන්නන්, හොඳම අය මුලින්; ඊට ඉහළින් ඇත්තේ ශ්‍රව්‍ය භාෂාව සහ, ඔබේ ශ්‍රව්‍ය භාෂා අතර, විභේදනය පමණි. පෙරනිමියෙන් මුලින් ID මත පදනම් වූ සපයන්නන්, පසුව නාමාවලි මාතෘකා, ඉන්පසු මාතෘකා සෙවුම"
+msgstr ""
+"ප්‍රවාහ සපයන්නන්, හොඳම අය මුලින්; ඊට ඉහළින් ඇත්තේ ශ්‍රව්‍ය භාෂාව සහ, ඔබේ ශ්‍රව්‍ය භාෂා අතර, "
+"විභේදනය පමණි. පෙරනිමියෙන් මුලින් ID මත පදනම් වූ සපයන්නන්, පසුව නාමාවලි මාතෘකා, ඉන්පසු මාතෘකා "
+"සෙවුම"
 
 #: src/app_prefs.py:66
 msgid "Disable Torrents"
@@ -178,43 +181,53 @@ msgstr ""
 "ඉල්ලීම් යවයි"
 
 #: src/app_prefs.py:74
+msgid "Find Direct Links for Torrent Catalogs"
+msgstr "ටොරන්ට් නාමාවලි සඳහා සෘජු සබැඳි සොයන්න"
+
+#: src/app_prefs.py:75
+msgid ""
+"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
+"only torrents, also search every other source for direct links"
+msgstr "ටොරන්ට් සපයන්නෙකුගේ නාමාවලියෙන් (SiteCc, SiteBg) විවෘත කළ මාතෘකාවකට ටොරන්ට් පමණක් ඇත්නම්, සෘජු සබැඳි සඳහා අනෙක් සියලු මූලාශ්‍රවලද සොයන්න"
+
+#: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
 msgstr "ටොරන්ට්වලට වඩා සෘජු සබැඳිවලට මනාපය දෙන්න"
 
-#: src/app_prefs.py:75
+#: src/app_prefs.py:79
 msgid "Rank direct HTTP streams above torrents of the same quality"
 msgstr "සෘජු HTTP ප්‍රවාහ සමාන ගුණත්වයේ ටොරන්ට්වලට ඉහළින් තබන්න"
 
-#: src/app_prefs.py:77
+#: src/app_prefs.py:81
 msgid "Healthy Torrent Seeders"
 msgstr "හොඳ ටොරන්ට් එකක සීඩර් ගණන"
 
-#: src/app_prefs.py:78
+#: src/app_prefs.py:82
 msgid "Torrents with more seeders than this rank with direct links"
 msgstr "මීට වැඩි සීඩර් ඇති ටොරන්ට් සෘජු සබැඳි සමඟ පෙළගැසේ"
 
-#: src/app_prefs.py:81
+#: src/app_prefs.py:85
 msgid "Preferred Maximum Size (GB)"
 msgstr "උපරිම මනාප ප්‍රමාණය (GB)"
 
-#: src/app_prefs.py:82
+#: src/app_prefs.py:86
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
 msgstr "සමාන වූ විට කුඩා ගොනුවට මුල් තැන; 0 මනාපය අක්‍රිය කරයි"
 
-#: src/app_prefs.py:85
+#: src/app_prefs.py:89
 msgid "Rank Streams by Addon Priority"
 msgstr "ඇඩෝන ප්‍රමුඛතාව අනුව ප්‍රවාහ පෙළගස්වන්න"
 
-#: src/app_prefs.py:86
+#: src/app_prefs.py:90
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
 msgstr "මාතෘකාව සමානව ගැළපෙන විට, ඉහළ ප්‍රමුඛතාවක් ඇති ඇඩෝනවල ප්‍රවාහ මුලින් පෙන්වන්න"
 
-#: src/app_prefs.py:88
+#: src/app_prefs.py:92
 msgid "Stream Search Delay"
 msgstr "ප්‍රවාහ සෙවීමේ ප්‍රමාදය"
 
-#: src/app_prefs.py:89
+#: src/app_prefs.py:93
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
@@ -222,11 +235,11 @@ msgstr ""
 "විස්තර, රූප සහ රංගන ශිල්පීන් පූරණය වූ පසු ප්‍රවාහ සෙවීමට පෙර විස්තර පිටුව රැඳී සිටින තත්පර ගණන. "
 "වාදනය හෝ කථාංගයක් තේරීම වහාම සොයයි"
 
-#: src/app_prefs.py:93
+#: src/app_prefs.py:97
 msgid "Providers per Set"
 msgstr "කණ්ඩායමකට සපයන්නන්"
 
-#: src/app_prefs.py:94
+#: src/app_prefs.py:98
 msgid ""
 "Providers are split into sets of this many: ID-based ones (IMDb/TMDB) first, "
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
@@ -238,11 +251,11 @@ msgstr ""
 "කිසිදු ප්‍රවාහයක් ඔබේ පළමු මනාප ගුණත්වයට සහ ශ්‍රව්‍යයට නොගැළපේ නම් පමණක් ඊළඟ එකට යයි; 0 සියලු "
 "දෙනාගෙන් එකවර අසයි"
 
-#: src/app_prefs.py:100
+#: src/app_prefs.py:104
 msgid "Preferred Providers to Find"
 msgstr "සොයාගත යුතු මනාප සපයන්නන්"
 
-#: src/app_prefs.py:101
+#: src/app_prefs.py:105
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
@@ -253,11 +266,11 @@ msgstr ""
 "සෙවුම කණ්ඩායම්වලින් අසයි (එකම සපයන්නාගේ ප්‍රවාහ කිහිපයක් එකක් ලෙස ගැණේ). සපයන්නන් අඩු නම්, "
 "අවසන් කණ්ඩායමෙන් පසු සෙවුම නවතී"
 
-#: src/app_prefs.py:107
+#: src/app_prefs.py:111
 msgid "ID Sets in First Round"
 msgstr "පළමු වටයේ ID කණ්ඩායම්"
 
-#: src/app_prefs.py:108
+#: src/app_prefs.py:112
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
@@ -265,11 +278,11 @@ msgstr ""
 "සෙවුමේ පළමු වටය ID සපයන්නන්ගේ කණ්ඩායම් කීයකින් අසනවාද; සෑම මාතෘකාවක්ම වෙනස් කණ්ඩායමකින් "
 "ආරම්භ වේ"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:116
 msgid "Catalog Sets in First Round"
 msgstr "පළමු වටයේ නාමාවලි කණ්ඩායම්"
 
-#: src/app_prefs.py:113
+#: src/app_prefs.py:117
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
@@ -277,11 +290,11 @@ msgstr ""
 "0 සියලු ID කණ්ඩායම්වලින් පසුව පමණක් නාමාවලි සපයන්නන්ගෙන් අසයි; 1 පළමු ID කණ්ඩායම සමඟ එක් "
 "නාමාවලි කණ්ඩායමකින් අසයි (එකවර කණ්ඩායම් දෙකක්)"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:121
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "නාමාවලි සපයන්නන් ID කණ්ඩායම්වලට මිශ්‍ර කරන්න"
 
-#: src/app_prefs.py:118
+#: src/app_prefs.py:122
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
@@ -289,52 +302,52 @@ msgstr ""
 "වෙනම කණ්ඩායම් වෙනුවට සෑම ID කණ්ඩායමකටම එක් නාමාවලි සපයන්නෙකු දමන්න (එවිට “පළමු වටයේ "
 "නාමාවලි කණ්ඩායම්” භාවිත නොවේ)"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:125
 msgid "Direct Stream Start Timeout"
 msgstr "සෘජු ප්‍රවාහ ආරම්භයේ කාල සීමාව"
 
-#: src/app_prefs.py:122
+#: src/app_prefs.py:126
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr "ඊළඟ එක උත්සාහ කිරීමට පෙර සෘජු ප්‍රවාහයක් ආරම්භ වන තෙක් රැඳී සිටින තත්පර ගණන"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:129
 msgid "Torrent Start Timeout"
 msgstr "ටොරන්ට් ආරම්භයේ කාල සීමාව"
 
-#: src/app_prefs.py:126
+#: src/app_prefs.py:130
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr "ඊළඟ ප්‍රවාහය උත්සාහ කිරීමට පෙර ටොරන්ට් එකක් ආරම්භ වන තෙක් රැඳී සිටින තත්පර ගණන"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:133
 msgid "Torrent Metadata Timeout"
 msgstr "ටොරන්ට් පාරදත්ත කාල සීමාව"
 
-#: src/app_prefs.py:130
+#: src/app_prefs.py:134
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "Peers ටොරන්ට් පාරදත්ත එවන තෙක් රැඳී සිටින තත්පර ගණන"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:137
 msgid "Torrent Stall Timeout"
 msgstr "හිරවූ ටොරන්ට් කාල සීමාව"
 
-#: src/app_prefs.py:134
+#: src/app_prefs.py:138
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "බාගැනීමේ ප්‍රගතියක් නැතිව ටොරන්ට් එකක් අත්හැරීමට පෙර ගතවන තත්පර ගණන"
 
-#: src/app_prefs.py:139
+#: src/app_prefs.py:143
 msgid "Resume Threshold"
 msgstr "නැවත ආරම්භ කිරීමේ සීමාව"
 
-#: src/app_prefs.py:140
+#: src/app_prefs.py:144
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "මෙම තත්පර ගණනට වඩා නරඹා ඇත්නම් පමණක් නැවත ආරම්භ කිරීමට ඉඩ දෙන්න"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:147
 msgid "Content Advisory"
 msgstr "අන්තර්ගත අනතුරු ඇඟවීම"
 
-#: src/app_prefs.py:144
+#: src/app_prefs.py:148
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
@@ -342,11 +355,11 @@ msgstr ""
 "මාතෘකාවක් ආරම්භ වන විට IMDb දෙමාපිය මාර්ගෝපදේශයෙන් නිරුවත, ප්‍රචණ්ඩත්වය, අසභ්‍ය වචන, "
 "මත්ද්‍රව්‍ය සහ බියජනක දර්ශන මට්ටම් මොහොතකට පෙන්වන්න"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:152
 msgid "Show Subtitles"
 msgstr "උපසිරැසි පෙන්වන්න"
 
-#: src/app_prefs.py:149
+#: src/app_prefs.py:153
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
@@ -355,38 +368,38 @@ msgstr ""
 "වීඩියෝවක් ආරම්භ වන විට උපසිරැසි සක්‍රිය කරන්න: වීඩියෝවේම පථයක් (SDH ඇතුළුව) හෝ බාගත් එකක්. "
 "අක්‍රිය විට වීඩියෝ උපසිරැසි නැතිව ආරම්භ වේ; ඔබට සැමවිටම වාදකයේ මෙනුවෙන් එකක් තෝරාගත හැක"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:156
 msgid "Download Subtitles Automatically"
 msgstr "උපසිරැසි ස්වයංක්‍රීයව බාගන්න"
 
-#: src/app_prefs.py:153
+#: src/app_prefs.py:157
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
 msgstr "වාදනය ආරම්භ වන විට ඔබේ මනාප භාෂාවල උපසිරැසි, උපසිරැසි ඇඩෝනවලින් ලබාගන්න"
 
-#: src/app_prefs.py:155
+#: src/app_prefs.py:159
 msgid "Prefer Embedded Subtitles"
 msgstr "කාවැද්දූ උපසිරැසිවලට මනාපය දෙන්න"
 
-#: src/app_prefs.py:156
+#: src/app_prefs.py:160
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr "බාගැනීම වෙනුවට වීඩියෝව තුළ ඇති ගැළපෙන උපසිරැසි පථයක් භාවිත කරන්න"
 
-#: src/app_prefs.py:158
+#: src/app_prefs.py:162
 msgid "Subtitles Downloaded per Video"
 msgstr "වීඩියෝවකට බාගන්නා උපසිරැසි"
 
-#: src/app_prefs.py:159
+#: src/app_prefs.py:163
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "හොඳින්ම ගැළපෙන උපසිරැසි ගොනු කීයක් ලබාගත යුතුද"
 
-#: src/app_prefs.py:164
+#: src/app_prefs.py:168
 msgid "On Exit"
 msgstr "වසන විට"
 
-#: src/app_prefs.py:165
+#: src/app_prefs.py:169
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
@@ -394,23 +407,23 @@ msgstr ""
 "PopcornBox වසන විට ටොරන්ට් දත්තවලට කළ යුතු දේ. තබාගත් ටොරන්ට් ඊළඟ වර ආරම්භයේදී පසුබිමින් "
 "දිගටම බාගනී හෝ සීඩ් වේ (පහත “ආරම්භය” බලන්න)"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:172
 msgid "Delete All Torrent Data"
 msgstr "සියලු ටොරන්ට් දත්ත මකන්න"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:173
 msgid "Keep Completed Downloads"
 msgstr "නිමි බාගැනීම් තබාගන්න"
 
-#: src/app_prefs.py:170
+#: src/app_prefs.py:174
 msgid "Keep Everything"
 msgstr "සියල්ල තබාගන්න"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:177
 msgid "Delete Downloads After (Days)"
 msgstr "බාගැනීම් මකන්න (දින ගණනකට පසු)"
 
-#: src/app_prefs.py:174
+#: src/app_prefs.py:178
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
@@ -418,11 +431,11 @@ msgstr ""
 "මීට වඩා පැරණි තබාගත් ටොරන්ට් සහ නිමි බාගැනීම් ආරම්භයේදී සහ වසන විට මැකේ; 0 ඔබ මකන තෙක් "
 "ඒවා තබාගනී"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:182
 msgid "Storage Limit"
 msgstr "ගබඩා සීමාව"
 
-#: src/app_prefs.py:179
+#: src/app_prefs.py:183
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
@@ -430,35 +443,35 @@ msgstr ""
 "තබාගත් ටොරන්ට් සහ නිමි බාගැනීම් මීට වැඩි ඉඩක් ගන්නා විට පැරණිතම ඒවා මැකේ. අලුත්ම එක විශාල "
 "වුවත් සැමවිටම තබාගනී"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:186
 msgid "Fixed Size"
 msgstr "ස්ථාවර ප්‍රමාණය"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:187
 msgid "Percent of Disk"
 msgstr "තැටියේ ප්‍රතිශතය"
 
-#: src/app_prefs.py:184
+#: src/app_prefs.py:188
 msgid "No Limit"
 msgstr "සීමාවක් නැත"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:191
 msgid "Maximum Storage (% of Disk)"
 msgstr "උපරිම ගබඩාව (තැටියෙන් %)"
 
-#: src/app_prefs.py:188
+#: src/app_prefs.py:192
 msgid "Share of the drive that holds the downloads"
 msgstr "බාගැනීම් ඇති තැටියෙන් කොටස"
 
-#: src/app_prefs.py:191
+#: src/app_prefs.py:195
 msgid "Maximum Storage (GB)"
 msgstr "උපරිම ගබඩාව (GB)"
 
-#: src/app_prefs.py:194
+#: src/app_prefs.py:198
 msgid "Keep Free Disk Space (GB)"
 msgstr "නිදහස්ව තබාගන්නා තැටි ඉඩ (GB)"
 
-#: src/app_prefs.py:195
+#: src/app_prefs.py:199
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
@@ -467,112 +480,112 @@ msgstr ""
 "තැටියේ නිදහස් ඉඩ මීට අඩු වූ විට, සීමාවට අඩු වුවත් පැරණිතම තබාගත් ටොරන්ට් සහ නිමි බාගැනීම් මැකේ; "
 "0 මෙය අක්‍රිය කරයි"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:203
 msgid "Episodes Downloaded at Once"
 msgstr "එකවර බාගන්නා කථාංග"
 
-#: src/app_prefs.py:200
+#: src/app_prefs.py:204
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "සම්පූර්ණ වාරයක් බාගන්නා විට; අනෙක් කථාංග තම වාරය එනතෙක් රැඳී සිටී"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:207
 msgid "Background Download Limit (KiB/s)"
 msgstr "පසුබිම් බාගැනීමේ සීමාව (KiB/s)"
 
-#: src/app_prefs.py:204
+#: src/app_prefs.py:208
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
 msgstr "පසුබිමින් හෝ ඔබ නැරඹීම නැවැත්වූ පසු බාගන්නා ටොරන්ට්වල වේග සීමාව; 0 සීමා රහිතයි"
 
-#: src/app_prefs.py:207
+#: src/app_prefs.py:211
 msgid "Download Limit (KiB/s)"
 msgstr "බාගැනීමේ සීමාව (KiB/s)"
 
-#: src/app_prefs.py:207 src/app_prefs.py:210
+#: src/app_prefs.py:211 src/app_prefs.py:214
 msgid "Per torrent; 0 is unlimited"
 msgstr "ටොරන්ට් එකකට; 0 සීමා රහිතයි"
 
-#: src/app_prefs.py:210
+#: src/app_prefs.py:214
 msgid "Upload Limit (KiB/s)"
 msgstr "උඩුගත කිරීමේ සීමාව (KiB/s)"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Maximum Peer Connections"
 msgstr "උපරිම peer සම්බන්ධතා"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Per torrent"
 msgstr "ටොරන්ට් එකකට"
 
-#: src/app_prefs.py:216
+#: src/app_prefs.py:220
 msgid "Downloads Resumed at Startup"
 msgstr "ආරම්භයේදී දිගටම ගෙනයන බාගැනීම්"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:221
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr "යෙදුම විවෘත වන විට ස්වයංක්‍රීයව දිගටම බාගන්නා නොනිමි බාගැනීම්"
 
-#: src/app_prefs.py:220
+#: src/app_prefs.py:224
 msgid "Completed Torrents Seeded at Startup"
 msgstr "ආරම්භයේදී සීඩ් කරන නිමි ටොරන්ට්"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "DHT Peer Discovery"
 msgstr "DHT මඟින් peer සොයාගැනීම"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "Find peers without trackers"
 msgstr "ට්‍රැකර් නැතිව peers සොයාගන්න"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Local Peer Discovery"
 msgstr "ස්ථානීය peer සොයාගැනීම"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Find peers on your local network"
 msgstr "ඔබේ ස්ථානීය ජාලයේ peers සොයාගන්න"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Router Port Mapping"
 msgstr "රවුටර කවුළු යොමුකිරීම"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "පැමිණෙන peers සඳහා UPnP සහ NAT-PMP මඟින් කවුළුවක් විවෘත කරන්න"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:235
 msgid "Streaming Service Region"
 msgstr "ප්‍රවාහ සේවා කලාපය"
 
-#: src/app_prefs.py:232
+#: src/app_prefs.py:236
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr "ප්‍රවාහ සේවා නාමාවලි සඳහා අකුරු දෙකේ රට කේතය (උදා. US, GB, LK)"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "History Size"
 msgstr "ඉතිහාසයේ ප්‍රමාණය"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "Number of items kept in History"
 msgstr "ඉතිහාසයේ තබාගන්නා අයිතම ගණන"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid "Search People"
 msgstr "පුද්ගලයන් සොයන්න"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
 msgstr ""
 "ඔබේ සෙවුමට නම ගැළපෙන රංගන ශිල්පීන් සහ කාර්ය මණ්ඩලය මාතෘකාවලට පෙර කාඩ්පත් ලෙස පෙන්වන්න"
 
-#: src/app_prefs.py:239
+#: src/app_prefs.py:243
 msgid "Custom Plugins in All Catalogs"
 msgstr "අභිරුචි ප්ලගින “සියලු නාමාවලි” තුළ"
 
-#: src/app_prefs.py:240
+#: src/app_prefs.py:244
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
@@ -581,71 +594,71 @@ msgstr ""
 "“සොයා ගන්න” පිටුවේ “සියලු නාමාවලි” ඔබේ අභිරුචි ප්ලගිනවල නාමාවලි ද පෙන්වයි; නාමාවලියක් නොතෝරා "
 "කරන සෙවුම් ඒවායේත් සොයයි. ප්ලගින මන්දගාමී විය හැකි බැවින් ඒවායේ පේළි ඇඩෝනවලට පසුව එයි"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Theme Color"
 msgstr "තේමා වර්ණය"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Accent used for selection, progress bars and switches"
 msgstr "තේරීම, ප්‍රගති තීරු සහ ස්විච සඳහා උද්දීපන වර්ණය"
 
-#: src/app_prefs.py:252 src/appearance.py:22
+#: src/app_prefs.py:256 src/appearance.py:22
 msgid "Default"
 msgstr "පෙරනිමි"
 
-#: src/app_prefs.py:253 src/appearance.py:23 src/window_plugins.py:566
+#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:566
 msgid "Custom"
 msgstr "අභිරුචි"
 
-#: src/app_prefs.py:254 src/appearance.py:24
+#: src/app_prefs.py:258 src/appearance.py:24
 msgid "White"
 msgstr "සුදු"
 
-#: src/app_prefs.py:255 src/appearance.py:25
+#: src/app_prefs.py:259 src/appearance.py:25
 msgid "Crimson"
 msgstr "තද රතු"
 
-#: src/app_prefs.py:256 src/appearance.py:26
+#: src/app_prefs.py:260 src/appearance.py:26
 msgid "Ocean"
 msgstr "සාගර නිල්"
 
-#: src/app_prefs.py:257 src/appearance.py:27
+#: src/app_prefs.py:261 src/appearance.py:27
 msgid "Violet"
 msgstr "දම්"
 
-#: src/app_prefs.py:258 src/appearance.py:28
+#: src/app_prefs.py:262 src/appearance.py:28
 msgid "Emerald"
 msgstr "මරකත"
 
-#: src/app_prefs.py:259 src/appearance.py:29
+#: src/app_prefs.py:263 src/appearance.py:29
 msgid "Amber"
 msgstr "ඇම්බර්"
 
-#: src/app_prefs.py:260 src/appearance.py:30
+#: src/app_prefs.py:264 src/appearance.py:30
 msgid "Rose"
 msgstr "රෝස"
 
-#: src/app_prefs.py:263 src/preferences_appearance.py:234
+#: src/app_prefs.py:267 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "අභිරුචි තේමා වර්ණය"
 
-#: src/app_prefs.py:263
+#: src/app_prefs.py:267
 msgid "Accent used when the Custom theme is selected"
 msgstr "අභිරුචි තේමාව තෝරා ඇති විට උද්දීපන වර්ණය"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "AMOLED Black"
 msgstr "AMOLED කළු"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "OLED තිර සඳහා සම්පූර්ණ කළු පසුබිම් භාවිත කරන්න"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:271
 msgid "Blur Effects"
 msgstr "බොඳ කිරීමේ බලපෑම්"
 
-#: src/app_prefs.py:268
+#: src/app_prefs.py:272
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
@@ -655,11 +668,11 @@ msgstr ""
 "ඇඩෝන, අභිරුචි සහ අනෙක් සරල පිටු පිටුපස බොඳ වූ වැඩතලය පෙන්වන්න. අක්‍රිය විට සම්මත GNOME වර්ණ "
 "භාවිත වේ"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:276
 msgid "Blur Amount"
 msgstr "බොඳ කිරීමේ තරම"
 
-#: src/app_prefs.py:273
+#: src/app_prefs.py:277
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
@@ -667,59 +680,59 @@ msgstr ""
 "යෙදුම මත ඇඳෙන කොටස් සඳහා බොඳ කිරීමේ අරය පික්සලවලින්; මෙනු සහ මෙවලම් ඉඟි වැඩතලයේම බොඳ "
 "කිරීම භාවිත කරයි"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Hero Banner"
 msgstr "ප්‍රධාන බැනරය"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr "මුල් පිටුවේ ඉහළින් පසුබිම් රූපය සමඟ මාරුවෙන මාරුවට විශේෂාංග මාතෘකාවක් පෙන්වන්න"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show Catalog Type"
 msgstr "නාමාවලියේ වර්ගය පෙන්වන්න"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "නාමාවලියේ නම අසල වර්ගය පෙන්වන්න (චිත්‍රපට/කතාමාලා)"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide Unreleased Content"
 msgstr "නිකුත් නොවූ අන්තර්ගතය සඟවන්න"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "තවම නිකුත් වී නැති චිත්‍රපට සහ කතාමාලා සඟවන්න"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:287
 msgid "1 Row"
 msgstr "පේළි 1"
 
-#: src/app_prefs.py:284
+#: src/app_prefs.py:288
 msgid "2 Rows"
 msgstr "පේළි 2"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:289
 msgid "3 Rows"
 msgstr "පේළි 3"
 
-#: src/app_prefs.py:286
+#: src/app_prefs.py:290
 msgid "4 Rows"
 msgstr "පේළි 4"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:293
 msgid "Continue Watching Rows"
 msgstr "“නැරඹීම දිගටම” පේළි"
 
-#: src/app_prefs.py:290
+#: src/app_prefs.py:294
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "“නැරඹීම දිගටම” එකට අනුචලනය වන පේළි කිහිපයකට බෙදන්න"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:297
 msgid "Catalog Rows"
 msgstr "නාමාවලි පේළි"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:298
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -727,11 +740,11 @@ msgstr ""
 "මුල් පිටුවේ සහ “සොයා ගන්න” හි (අනන්‍ය දසුන අක්‍රිය විට) සෑම නාමාවලියක්ම එකට අනුචලනය වන පේළි "
 "කිහිපයකට බෙදන්න"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:301
 msgid "Hide Watched Titles"
 msgstr "නැරඹූ මාතෘකා සඟවන්න"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:302
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -739,110 +752,110 @@ msgstr ""
 "නැරඹූ ලෙස සලකුණු කළ මාතෘකා මුල් පිටුවෙන්, “සොයා ගන්න” වෙතින් සහ නාමාවලිවලින් සඟවන්න; සෙවුම "
 "සහ පුස්තකාලය ඒවා තවමත් පෙන්වයි"
 
-#: src/app_prefs.py:300
+#: src/app_prefs.py:304
 msgid "Auto Card Size"
 msgstr "ස්වයංක්‍රීය කාඩ්පත් ප්‍රමාණය"
 
-#: src/app_prefs.py:301
+#: src/app_prefs.py:305
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "සෑම පේළියකම සම්පූර්ණ කාඩ්පත් පෙනෙන සේ කාඩ්පත් පළල කවුළුවට ගළපන්න"
 
-#: src/app_prefs.py:303
+#: src/app_prefs.py:307
 msgid "Card Width"
 msgstr "කාඩ්පත් පළල"
 
-#: src/app_prefs.py:305 src/preferences_appearance.py:322
+#: src/app_prefs.py:309 src/preferences_appearance.py:322
 msgid "Corner Radius"
 msgstr "කොන් වක්‍රතා අරය"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Landscape Posters"
 msgstr "තිරස් පෝස්ටර්"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "නාමාවලි කාඩ්පත් පෝස්ටර් වෙනුවට පළල් රූප ලෙස පෙන්වන්න"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:313
 msgid "Landscape Continue Watching"
 msgstr "තිරස් “නැරඹීම දිගටම”"
 
-#: src/app_prefs.py:310
+#: src/app_prefs.py:314
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr "නාමාවලි පේළි කුමක් වුවත් “නැරඹීම දිගටම” කාඩ්පත් පළල් රූප ලෙස පෙන්වන්න"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:316
 msgid "Landscape Live TV & Radio"
 msgstr "තිරස් සජීවී රූපවාහිනිය සහ ගුවන්විදුලිය"
 
-#: src/app_prefs.py:313
+#: src/app_prefs.py:317
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr "පෝස්ටර් නාමාවලි කුමක් වුවත් සජීවී රූපවාහිනී සහ ගුවන්විදුලි කාඩ්පත් පළල්ව පෙන්වන්න"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Hide Labels"
 msgstr "ලේබල සඟවන්න"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Show only the artwork, without title, year and rating"
 msgstr "මාතෘකාව, වසර සහ ඇගයීම නැතිව රූපය පමණක් පෙන්වන්න"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Title on Card"
 msgstr "කාඩ්පත මත මාතෘකාව"
 
-#: src/app_prefs.py:320
+#: src/app_prefs.py:324
 msgid "Artwork Only"
 msgstr "රූපය පමණයි"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:325
 msgid "Title Under Card"
 msgstr "කාඩ්පතට පහළින් මාතෘකාව"
 
-#: src/app_prefs.py:322
+#: src/app_prefs.py:326
 msgid "Title, Year and Rating Under Card"
 msgstr "කාඩ්පතට පහළින් මාතෘකාව, වසර සහ ඇගයීම"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Movie Cards"
 msgstr "චිත්‍රපට කාඩ්පත්"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Where movie cards show their title"
 msgstr "චිත්‍රපට කාඩ්පත්වල මාතෘකාව පෙන්වන තැන"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Series Cards"
 msgstr "කතාමාලා කාඩ්පත්"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Where series cards show their title"
 msgstr "කතාමාලා කාඩ්පත්වල මාතෘකාව පෙන්වන තැන"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Anime Cards"
 msgstr "ඇනිමේ කාඩ්පත්"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Where anime cards show their title"
 msgstr "ඇනිමේ කාඩ්පත්වල මාතෘකාව පෙන්වන තැන"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "TV and Music Cards"
 msgstr "රූපවාහිනී සහ සංගීත කාඩ්පත්"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "Where live TV, radio and music cards show their title"
 msgstr "සජීවී රූපවාහිනී, ගුවන්විදුලි සහ සංගීත කාඩ්පත්වල මාතෘකාව පෙන්වන තැන"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:345
 msgid "Title Only Labels"
 msgstr "මාතෘකා ලේබල පමණයි"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -850,38 +863,38 @@ msgstr ""
 "කාඩ්පත්වලට පහළින් මාතෘකාව පමණක්, උපරිම පේළි දෙකකින් පෙන්වන්න; වසර සහ ඇගයීම මූසිකය තැබූ විට "
 "පෙනේ"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:348
 msgid "Use Image Title"
 msgstr "මාතෘකා ලාංඡනය භාවිත කරන්න"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:349
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "පළල් කාඩ්පත්වල සහ මුල් පිටුවේ බැනරයේ මාතෘකාවේ ලාංඡනය පෙන්වන්න"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:351
 msgid "Show Text Title"
 msgstr "මාතෘකාව පෙළ ලෙස පෙන්වන්න"
 
-#: src/app_prefs.py:348
+#: src/app_prefs.py:352
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
 msgstr ""
 "ලාංඡනයක් නැති විට හෝ ලාංඡන අක්‍රිය විට, ලේබල සැඟවූ පළල් කාඩ්පත්වල මාතෘකාව පෙළ ලෙස පෙන්වන්න"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Play Button on Hover"
 msgstr "මූසිකය තැබූ විට වාදන බොත්තම"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "ලේබලය සැඟවූ කාඩ්පතක් මත මූසිකය තැබූ විට වාදන බොත්තමක් පෙන්වන්න"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:356
 msgid "Play Button on TV and Music"
 msgstr "රූපවාහිනී සහ සංගීත වාදන බොත්තම"
 
-#: src/app_prefs.py:353
+#: src/app_prefs.py:357
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -889,116 +902,116 @@ msgstr ""
 "සජීවී රූපවාහිනී හෝ සංගීත කාඩ්පතක් මත මූසිකය තැබූ විට වාදන බොත්තමක් පෙන්වන්න; වාදනය වහාම ආරම්භ "
 "වේ"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Card Tooltips"
 msgstr "කාඩ්පත් ඉඟි"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "කාඩ්පතක් මත මූසිකය තැබූ විට මාතෘකාවේ විස්තර ඉඟියකින් පෙන්වන්න"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:361
 msgid "Depth Style"
 msgstr "ගැඹුරු විලාසය"
 
-#: src/app_prefs.py:358
+#: src/app_prefs.py:362
 msgid "How card artwork stands off the page"
 msgstr "කාඩ්පතේ රූපය පිටුවෙන් ඉස්මතු වන ආකාරය"
 
-#: src/app_prefs.py:360
+#: src/app_prefs.py:364
 msgid "Flat"
 msgstr "පැතලි"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:365
 msgid "Lifted"
 msgstr "උස් වූ"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:366
 msgid "Floating"
 msgstr "පාවෙන"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:367
 msgid "Glass"
 msgstr "වීදුරු"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:368
 msgid "Bevel"
 msgstr "ඇල දාරය"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:369
 msgid "Framed"
 msgstr "රාමු කළ"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:370
 msgid "Cinematic Vignette"
 msgstr "සිනමා විනෙට්"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:371
 msgid "Spotlight"
 msgstr "ආලෝක කදම්බය"
 
-#: src/app_prefs.py:368 src/app_prefs.py:386
+#: src/app_prefs.py:372 src/app_prefs.py:390
 msgid "Accent Glow"
 msgstr "උද්දීපන දීප්තිය"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:373
 msgid "Neon Edge"
 msgstr "නියොන් දාරය"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:378
 msgid "Hover Effect"
 msgstr "මූසික බලපෑම"
 
-#: src/app_prefs.py:375
+#: src/app_prefs.py:379
 msgid "What a card does under the pointer"
 msgstr "මූසිකය යටතේ කාඩ්පතක් කරන දේ"
 
-#: src/app_prefs.py:377 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:381 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "කිසිවක් නැත"
 
-#: src/app_prefs.py:378 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:382 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "විශාලනය"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:383
 msgid "Rise"
 msgstr "එසවීම"
 
-#: src/app_prefs.py:380
+#: src/app_prefs.py:384
 msgid "Pop Out"
 msgstr "ඉදිරියට පැනීම"
 
-#: src/app_prefs.py:381
+#: src/app_prefs.py:385
 msgid "3D Tilt"
 msgstr "ත්‍රිමාණ ඇලවීම"
 
-#: src/app_prefs.py:382
+#: src/app_prefs.py:386
 msgid "Swing"
 msgstr "සෙලවීම"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:387
 msgid "Brighten"
 msgstr "දීප්තිමත් කිරීම"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:388
 msgid "Dim"
 msgstr "අඳුරු කිරීම"
 
-#: src/app_prefs.py:385
+#: src/app_prefs.py:389
 msgid "Outline & Shadow"
 msgstr "දාරය සහ සෙවණැල්ල"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:391
 msgid "Spotlight Dim"
 msgstr "අඳුරු ආලෝක කදම්බය"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:396
 msgid "Network Cache Size Limit (MiB)"
 msgstr "ජාල හැඹිලි සීමාව (MiB)"
 
-#: src/app_prefs.py:393
+#: src/app_prefs.py:397
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "හැඹිලිය මෙම ප්‍රමාණය ඉක්මවූ විට පැරණිතම ප්‍රතිචාර ඉවත් කෙරේ"
 
@@ -1133,7 +1146,7 @@ msgid "Read more"
 msgstr "තව කියවන්න"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:602 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:603 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "නාමාවලිය"
 
@@ -1238,7 +1251,7 @@ msgid "Play"
 msgstr "වාදනය"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:521 src/window_cloudstream.py:404
+#: src/preferences_defaults.py:522 src/window_cloudstream.py:404
 #: src/window_plugins.py:764
 msgid "Remove"
 msgstr "ඉවත් කරන්න"
@@ -2224,7 +2237,7 @@ msgstr "ප්‍රවාහය බ්‍රව්සරයෙන් විව�
 msgid "Clear Watch History?"
 msgstr "නැරඹුම් ඉතිහාසය මකන්නද?"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:725
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:726
 #: src/season_queue_row.py:75 src/window_addons.py:924
 #: src/window_cloudstream.py:286 src/window_cloudstream.py:403
 #: src/window_play_queue.py:393 src/window_plugins.py:317
@@ -2284,7 +2297,7 @@ msgid "Type"
 msgstr "වර්ගය"
 
 #: src/i18n.py:77 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:416 src/preferences_defaults.py:645
+#: src/preferences_defaults.py:417 src/preferences_defaults.py:646
 msgid "Catalogs"
 msgstr "නාමාවලි"
 
@@ -3260,9 +3273,9 @@ msgstr "පෝස්ටර් කාඩ්පත් විලාසය"
 msgid "Tune card width and corner radius"
 msgstr "කාඩ්පත් පළල සහ කොන් අරය සකසන්න"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:433
-#: src/preferences_defaults.py:482 src/preferences_defaults.py:630
-#: src/preferences_defaults.py:726 src/preferences.blp:366
+#: src/preferences_appearance.py:300 src/preferences_defaults.py:434
+#: src/preferences_defaults.py:483 src/preferences_defaults.py:631
+#: src/preferences_defaults.py:727 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "යළි සකසන්න"
@@ -3312,49 +3325,49 @@ msgstr "කාඩ්පත් බලපෑම්"
 msgid "The live preview above shows the depth style"
 msgstr "ඉහත සජීවී පෙරදසුන ගැඹුරු විලාසය පෙන්වයි"
 
-#: src/preferences_defaults.py:121
+#: src/preferences_defaults.py:122
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:123
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "Other (480p, SD, CAM…)"
 msgstr "වෙනත් (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:157
+#: src/preferences_defaults.py:158
 msgid "Move Up"
 msgstr "ඉහළට ගෙනයන්න"
 
-#: src/preferences_defaults.py:158
+#: src/preferences_defaults.py:159
 msgid "Move Down"
 msgstr "පහළට ගෙනයන්න"
 
-#: src/preferences_defaults.py:257
+#: src/preferences_defaults.py:258
 msgid "Reset to Defaults"
 msgstr "පෙරනිමි වෙත යළි සකසන්න"
 
-#: src/preferences_defaults.py:419 src/window_player_input.py:313
+#: src/preferences_defaults.py:420 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "ප්‍රවාහ"
 
-#: src/preferences_defaults.py:421
+#: src/preferences_defaults.py:422
 msgid "Disabled"
 msgstr "අබලයි"
 
-#: src/preferences_defaults.py:428 src/preferences_defaults.py:447
+#: src/preferences_defaults.py:429 src/preferences_defaults.py:448
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "ඇඩෝන ප්‍රමුඛතාව"
 
-#: src/preferences_defaults.py:429
+#: src/preferences_defaults.py:430
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3363,60 +3376,64 @@ msgstr ""
 "ඉහළ ඇඩෝනවල පේළි මුල් පිටුවේ සහ “සොයා ගන්න” හි මුලින් පෙන්වයි. මෙම අනුපිළිවෙල ප්‍රවාහ "
 "ලැයිස්තුවලටත් යෙදීමට ප්‍රවාහ පිටුවේ “ඇඩෝන ප්‍රමුඛතාව අනුව ප්‍රවාහ පෙළගස්වන්න” සක්‍රිය කරන්න."
 
-#: src/preferences_defaults.py:446
+#: src/preferences_defaults.py:447
 msgid "No addons installed"
 msgstr "ඇඩෝන ස්ථාපනය කර නැත"
 
-#: src/preferences_defaults.py:468
+#: src/preferences_defaults.py:469
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "පෙරනිමිය: ID සෙවුම, නාමාවලි මාතෘකා, පසුව මාතෘකා සෙවුම"
 
-#: src/preferences_defaults.py:475
+#: src/preferences_defaults.py:476
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
 "resolution. By default providers that look titles up by IMDb/TMDB ID come "
 "first, then providers that find the title in their own catalog, then ones "
 "that search by title. Providers not listed follow in that default order."
-msgstr "ලැයිස්තුවේ ඉහළින් සිටින සපයන්නන්ගේ ප්‍රවාහ මුලින් උත්සාහ කෙරේ; ඊට ඉහළින් ඇත්තේ ශ්‍රව්‍ය භාෂාව සහ, ඔබේ ශ්‍රව්‍ය භාෂා අතර, විභේදනය පමණි. පෙරනිමියෙන් මුලින් එන්නේ IMDb/TMDB ID මඟින් සොයන අය, පසුව තමන්ගේ නාමාවලියේ මාතෘකාව සොයාගත් අය, ඉන්පසු මාතෘකාවෙන් සොයන අයයි. ලැයිස්තුවේ නැති සපයන්නන් එම අනුපිළිවෙලින් පසුව එයි."
+msgstr ""
+"ලැයිස්තුවේ ඉහළින් සිටින සපයන්නන්ගේ ප්‍රවාහ මුලින් උත්සාහ කෙරේ; ඊට ඉහළින් ඇත්තේ ශ්‍රව්‍ය භාෂාව සහ, "
+"ඔබේ ශ්‍රව්‍ය භාෂා අතර, විභේදනය පමණි. පෙරනිමියෙන් මුලින් එන්නේ IMDb/TMDB ID මඟින් සොයන අය, "
+"පසුව තමන්ගේ නාමාවලියේ මාතෘකාව සොයාගත් අය, ඉන්පසු මාතෘකාවෙන් සොයන අයයි. ලැයිස්තුවේ නැති "
+"සපයන්නන් එම අනුපිළිවෙලින් පසුව එයි."
 
-#: src/preferences_defaults.py:485
+#: src/preferences_defaults.py:486
 msgid "Add Providers"
 msgstr "සපයන්නන් එක් කරන්න"
 
-#: src/preferences_defaults.py:491
+#: src/preferences_defaults.py:492
 msgid "ID-based search"
 msgstr "ID සෙවුම"
 
-#: src/preferences_defaults.py:492
+#: src/preferences_defaults.py:493
 msgid "Catalog-provided title"
 msgstr "නාමාවලි මාතෘකාව"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:494
 msgid "Title search"
 msgstr "මාතෘකා සෙවුම"
 
-#: src/preferences_defaults.py:531
+#: src/preferences_defaults.py:532
 msgid "No stream providers"
 msgstr "ප්‍රවාහ සපයන්නන් නැත"
 
-#: src/preferences_defaults.py:532
+#: src/preferences_defaults.py:533
 msgid "Install a stream addon or plugin first"
 msgstr "පළමුව ප්‍රවාහ ඇඩෝනයක් හෝ ප්ලගිනයක් ස්ථාපනය කරන්න"
 
-#: src/preferences_defaults.py:542
+#: src/preferences_defaults.py:543
 msgid "Add to Provider Priority"
 msgstr "සපයන්නන්ගේ ප්‍රමුඛතාවට එක් කරන්න"
 
-#: src/preferences_defaults.py:619
+#: src/preferences_defaults.py:620
 msgid "Show on Home and Discover"
 msgstr "මුල් පිටුවේ සහ “සොයා ගන්න” හි පෙන්වන්න"
 
-#: src/preferences_defaults.py:626 src/preferences.blp:547
+#: src/preferences_defaults.py:627 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "මුල් පිටුවේ සහ “සොයා ගන්න” හි නාමාවලි"
 
-#: src/preferences_defaults.py:627
+#: src/preferences_defaults.py:628
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3424,29 +3441,29 @@ msgstr ""
 "පේළි මෙම අනුපිළිවෙලින් ඉහළ සිට පහළට පෙන්වයි. සැඟවූ නාමාවලි “සොයා ගන්න” හි ඒවායේ ඇඩෝනය තේරූ "
 "විට තවමත් ලබාගත හැක."
 
-#: src/preferences_defaults.py:643
+#: src/preferences_defaults.py:644
 msgid "No catalogs found"
 msgstr "නාමාවලි හමු නොවීය"
 
-#: src/preferences_defaults.py:644
+#: src/preferences_defaults.py:645
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
 "නාමාවලි ඇති ඇඩෝනයක් ස්ථාපනය කරන්න, නැතහොත් ඒවා පූරණය කිරීමට මුල් පිටුව වරක් විවෘත කරන්න"
 
-#: src/preferences_defaults.py:711
+#: src/preferences_defaults.py:712
 msgid "Cache cleared"
 msgstr "හැඹිලිය හිස් කළා"
 
-#: src/preferences_defaults.py:722
+#: src/preferences_defaults.py:723
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "“{page}” පෙරනිමි වෙත යළි සකසන්නද?"
 
-#: src/preferences_defaults.py:723
+#: src/preferences_defaults.py:724
 msgid "Every setting on this page returns to its default value."
 msgstr "මෙම පිටුවේ සෑම සැකසුමක්ම එහි පෙරනිමි අගයට ආපසු යයි."
 
-#: src/preferences_defaults.py:760
+#: src/preferences_defaults.py:761
 msgid "Defaults restored"
 msgstr "පෙරනිමි වෙත යළි සැකසුවා"
 

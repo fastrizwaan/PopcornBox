@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 03:17+0530\n"
+"POT-Creation-Date: 2026-12-22 04:03+0530\n"
 "PO-Revision-Date: 2026-05-03 13:21+0000\n"
 "Last-Translator: Ahmer Jamil Khan <ahmer@khan.am>\n"
 "Language-Team: Urdu <https://hosted.weblate.org/projects/cine/app/ur/>\n"
@@ -146,8 +146,8 @@ msgstr "کوالٹی کی ترجیح"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "سٹریمز کی درجہ بندی کی ترتیب؛ پہلا اندراج ترجیحی ہے"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:474
-#: src/preferences_defaults.py:560
+#: src/app_prefs.py:61 src/preferences_defaults.py:475
+#: src/preferences_defaults.py:561
 msgid "Provider Priority"
 msgstr "فراہم کنندگان کی ترجیح"
 
@@ -156,7 +156,10 @@ msgid ""
 "Stream providers, best first; only the audio language ranks above them, and "
 "within your audio languages also the resolution. By default ID-based "
 "providers come first, then catalog-provided titles, then title search"
-msgstr "سٹریم فراہم کنندگان، بہترین پہلے؛ صرف آڈیو کی زبان، اور آپ کی آڈیو زبانوں کے اندر ریزولوشن، ان سے اوپر ہیں۔ بطور ڈیفالٹ پہلے ID والے فراہم کنندگان، پھر کیٹلاگ کے عنوانات، پھر عنوان سے تلاش"
+msgstr ""
+"سٹریم فراہم کنندگان، بہترین پہلے؛ صرف آڈیو کی زبان، اور آپ کی آڈیو زبانوں کے "
+"اندر ریزولوشن، ان سے اوپر ہیں۔ بطور ڈیفالٹ پہلے ID والے فراہم کنندگان، پھر "
+"کیٹلاگ کے عنوانات، پھر عنوان سے تلاش"
 
 #: src/app_prefs.py:66
 msgid "Disable Torrents"
@@ -185,45 +188,55 @@ msgstr ""
 "(SiteAb)، مگر ہر ایڈ آن کو زیادہ درخواستیں جاتی ہیں"
 
 #: src/app_prefs.py:74
+msgid "Find Direct Links for Torrent Catalogs"
+msgstr "ٹورنٹ کیٹلاگ کے لیے براہ راست لنکس تلاش کریں"
+
+#: src/app_prefs.py:75
+msgid ""
+"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
+"only torrents, also search every other source for direct links"
+msgstr "جب کسی ٹورنٹ فراہم کنندہ کے کیٹلاگ (SiteCc، SiteBg) سے کھولے گئے عنوان میں صرف ٹورنٹس ہوں، تو براہ راست لنکس کے لیے باقی تمام ذرائع میں بھی تلاش کریں"
+
+#: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
 msgstr "ٹورنٹس پر براہ راست لنکس کو ترجیح دیں"
 
-#: src/app_prefs.py:75
+#: src/app_prefs.py:79
 msgid "Rank direct HTTP streams above torrents of the same quality"
 msgstr "ایک جیسی کوالٹی میں براہ راست HTTP سٹریمز کو ٹورنٹس سے اوپر رکھیں"
 
-#: src/app_prefs.py:77
+#: src/app_prefs.py:81
 msgid "Healthy Torrent Seeders"
 msgstr "صحت مند ٹورنٹ کے سیڈرز"
 
-#: src/app_prefs.py:78
+#: src/app_prefs.py:82
 msgid "Torrents with more seeders than this rank with direct links"
 msgstr "اس سے زیادہ سیڈرز والے ٹورنٹس براہ راست لنکس کے برابر سمجھے جائیں گے"
 
-#: src/app_prefs.py:81
+#: src/app_prefs.py:85
 msgid "Preferred Maximum Size (GB)"
 msgstr "ترجیحی زیادہ سے زیادہ سائز (GB)"
 
-#: src/app_prefs.py:82
+#: src/app_prefs.py:86
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
 msgstr ""
 "برابر سٹریمز میں چھوٹی فائل کو ترجیح ملتی ہے؛ 0 سے یہ ترجیح بند ہو جاتی ہے"
 
-#: src/app_prefs.py:85
+#: src/app_prefs.py:89
 msgid "Rank Streams by Addon Priority"
 msgstr "سٹریمز کو ایڈ آن کی ترجیح سے ترتیب دیں"
 
-#: src/app_prefs.py:86
+#: src/app_prefs.py:90
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
 msgstr ""
 "عنوان کی یکساں مطابقت پر زیادہ ترجیح والے ایڈ آنز کی سٹریمز پہلے دکھائیں"
 
-#: src/app_prefs.py:88
+#: src/app_prefs.py:92
 msgid "Stream Search Delay"
 msgstr "سٹریم تلاش کی تاخیر"
 
-#: src/app_prefs.py:89
+#: src/app_prefs.py:93
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
@@ -231,11 +244,11 @@ msgstr ""
 "تفصیلات، تصاویر اور اداکار لوڈ ہونے کے بعد سٹریمز تلاش کرنے سے پہلے صفحہ "
 "کتنے سیکنڈ انتظار کرے۔ چلانے یا قسط چننے پر فوراً تلاش ہوتی ہے"
 
-#: src/app_prefs.py:93
+#: src/app_prefs.py:97
 msgid "Providers per Set"
 msgstr "فی گروپ فراہم کنندگان"
 
-#: src/app_prefs.py:94
+#: src/app_prefs.py:98
 msgid ""
 "Providers are split into sets of this many: ID-based ones (IMDb/TMDB) first, "
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
@@ -247,11 +260,11 @@ msgstr ""
 "ایک گروپ سے پوچھتا ہے اور اگلے سے صرف تب جب آپ کی ترجیحی کوالٹی اور آڈیو کی "
 "کوئی سٹریم نہ ہو؛ 0 سب سے ایک ساتھ پوچھتا ہے"
 
-#: src/app_prefs.py:100
+#: src/app_prefs.py:104
 msgid "Preferred Providers to Find"
 msgstr "مطلوبہ ترجیحی فراہم کنندگان"
 
-#: src/app_prefs.py:101
+#: src/app_prefs.py:105
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
@@ -262,11 +275,11 @@ msgstr ""
 "ترجیحی ریزولوشن اور کسی آڈیو زبان میں براہ راست سٹریم نہ ہو (ایک فراہم کنندہ "
 "ایک بار گنا جاتا ہے)۔ کم فراہم کنندگان ہوں تو آخری گروپ پر ختم ہو جاتی ہے"
 
-#: src/app_prefs.py:107
+#: src/app_prefs.py:111
 msgid "ID Sets in First Round"
 msgstr "پہلے دور میں ID گروپس"
 
-#: src/app_prefs.py:108
+#: src/app_prefs.py:112
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
@@ -274,11 +287,11 @@ msgstr ""
 "پہلے دور میں ID والے فراہم کنندگان کے کتنے گروپس سے پوچھا جائے؛ ہر عنوان "
 "مختلف گروپ سے شروع ہوتا ہے"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:116
 msgid "Catalog Sets in First Round"
 msgstr "پہلے دور میں کیٹلاگ گروپس"
 
-#: src/app_prefs.py:113
+#: src/app_prefs.py:117
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
@@ -286,11 +299,11 @@ msgstr ""
 "0 کیٹلاگ والوں سے تمام ID گروپس کے بعد پوچھتا ہے؛ 1 پہلے ID گروپ کے ساتھ ان "
 "کے ایک گروپ سے پوچھتا ہے (ایک ساتھ دو گروپس)"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:121
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "کیٹلاگ فراہم کنندگان کو ID گروپس میں ملائیں"
 
-#: src/app_prefs.py:118
+#: src/app_prefs.py:122
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
@@ -298,52 +311,52 @@ msgstr ""
 "کیٹلاگ فراہم کنندگان کے الگ گروپس کے بجائے ہر ID گروپ میں ایک رکھیں (تب "
 "”پہلے دور میں کیٹلاگ گروپس“ استعمال نہیں ہوتا)"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:125
 msgid "Direct Stream Start Timeout"
 msgstr "براہ راست سٹریم شروع ہونے کی مہلت"
 
-#: src/app_prefs.py:122
+#: src/app_prefs.py:126
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr "اگلی سٹریم آزمانے سے پہلے براہ راست سٹریم شروع ہونے کے انتظار کے سیکنڈ"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:129
 msgid "Torrent Start Timeout"
 msgstr "ٹورنٹ شروع ہونے کی مہلت"
 
-#: src/app_prefs.py:126
+#: src/app_prefs.py:130
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr "اگلی سٹریم آزمانے سے پہلے ٹورنٹ چلنے کے انتظار کے سیکنڈ"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:133
 msgid "Torrent Metadata Timeout"
 msgstr "ٹورنٹ میٹا ڈیٹا کی مہلت"
 
-#: src/app_prefs.py:130
+#: src/app_prefs.py:134
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "پیئرز سے ٹورنٹ میٹا ڈیٹا کے انتظار کے سیکنڈ"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:137
 msgid "Torrent Stall Timeout"
 msgstr "رکے ہوئے ٹورنٹ کی مہلت"
 
-#: src/app_prefs.py:134
+#: src/app_prefs.py:138
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "ڈاؤن لوڈ میں پیش رفت کے بغیر کتنے سیکنڈ بعد ٹورنٹ چھوڑ دیا جائے"
 
-#: src/app_prefs.py:139
+#: src/app_prefs.py:143
 msgid "Resume Threshold"
 msgstr "دوبارہ جاری رکھنے کی حد"
 
-#: src/app_prefs.py:140
+#: src/app_prefs.py:144
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "صرف تب جاری رکھنے کی پیشکش کریں جب اتنے سیکنڈ سے زیادہ دیکھا گیا ہو"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:147
 msgid "Content Advisory"
 msgstr "مواد کی آگاہی"
 
-#: src/app_prefs.py:144
+#: src/app_prefs.py:148
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
@@ -351,11 +364,11 @@ msgstr ""
 "عنوان شروع ہونے پر IMDb کی والدین گائیڈ سے عریانی، تشدد، گالی گلوچ، منشیات "
 "اور خوفناک مناظر کی سطح مختصراً دکھائیں"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:152
 msgid "Show Subtitles"
 msgstr "سب ٹائٹلز دکھائیں"
 
-#: src/app_prefs.py:149
+#: src/app_prefs.py:153
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
@@ -365,11 +378,11 @@ msgstr ""
 "لوڈ کیا ہوا۔ بند ہو تو ویڈیوز بغیر سب ٹائٹلز شروع ہوتی ہیں؛ آپ پلیئر مینو سے "
 "چن سکتے ہیں"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:156
 msgid "Download Subtitles Automatically"
 msgstr "سب ٹائٹلز خودکار ڈاؤن لوڈ کریں"
 
-#: src/app_prefs.py:153
+#: src/app_prefs.py:157
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
@@ -377,28 +390,28 @@ msgstr ""
 "پلے بیک شروع ہونے پر سب ٹائٹل ایڈ آنز سے آپ کی ترجیحی زبانوں میں سب ٹائٹلز "
 "لائیں"
 
-#: src/app_prefs.py:155
+#: src/app_prefs.py:159
 msgid "Prefer Embedded Subtitles"
 msgstr "ویڈیو میں شامل سب ٹائٹلز کو ترجیح دیں"
 
-#: src/app_prefs.py:156
+#: src/app_prefs.py:160
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr "ڈاؤن لوڈ کے بجائے ویڈیو کے اندر موجود موزوں سب ٹائٹل ٹریک استعمال کریں"
 
-#: src/app_prefs.py:158
+#: src/app_prefs.py:162
 msgid "Subtitles Downloaded per Video"
 msgstr "فی ویڈیو ڈاؤن لوڈ سب ٹائٹلز"
 
-#: src/app_prefs.py:159
+#: src/app_prefs.py:163
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "بہترین مطابقت والی کتنی سب ٹائٹل فائلیں لائی جائیں"
 
-#: src/app_prefs.py:164
+#: src/app_prefs.py:168
 msgid "On Exit"
 msgstr "بند کرتے وقت"
 
-#: src/app_prefs.py:165
+#: src/app_prefs.py:169
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
@@ -406,23 +419,23 @@ msgstr ""
 "PopcornBox بند ہونے پر ٹورنٹ ڈیٹا کا کیا کیا جائے۔ محفوظ ٹورنٹس اگلی بار پس "
 "منظر میں جاری یا سیڈ ہوتے ہیں (نیچے ”آغاز“ دیکھیں)"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:172
 msgid "Delete All Torrent Data"
 msgstr "تمام ٹورنٹ ڈیٹا حذف کریں"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:173
 msgid "Keep Completed Downloads"
 msgstr "مکمل ڈاؤن لوڈز رکھیں"
 
-#: src/app_prefs.py:170
+#: src/app_prefs.py:174
 msgid "Keep Everything"
 msgstr "سب کچھ رکھیں"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:177
 msgid "Delete Downloads After (Days)"
 msgstr "ڈاؤن لوڈز حذف کریں بعد از (دن)"
 
-#: src/app_prefs.py:174
+#: src/app_prefs.py:178
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
@@ -430,11 +443,11 @@ msgstr ""
 "اس سے پرانے محفوظ ٹورنٹس اور مکمل ڈاؤن لوڈز آغاز اور اختتام پر حذف ہو جاتے "
 "ہیں؛ 0 انہیں تب تک رکھتا ہے جب تک آپ حذف نہ کریں"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:182
 msgid "Storage Limit"
 msgstr "سٹوریج کی حد"
 
-#: src/app_prefs.py:179
+#: src/app_prefs.py:183
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
@@ -442,35 +455,35 @@ msgstr ""
 "جب محفوظ ٹورنٹس اور مکمل ڈاؤن لوڈز اس سے زیادہ جگہ لیں تو سب سے پرانے حذف "
 "ہوتے ہیں۔ تازہ ترین ہمیشہ رکھا جاتا ہے، چاہے بڑا ہو"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:186
 msgid "Fixed Size"
 msgstr "مقررہ سائز"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:187
 msgid "Percent of Disk"
 msgstr "ڈسک کا فیصد"
 
-#: src/app_prefs.py:184
+#: src/app_prefs.py:188
 msgid "No Limit"
 msgstr "کوئی حد نہیں"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:191
 msgid "Maximum Storage (% of Disk)"
 msgstr "زیادہ سے زیادہ سٹوریج (ڈسک کا %)"
 
-#: src/app_prefs.py:188
+#: src/app_prefs.py:192
 msgid "Share of the drive that holds the downloads"
 msgstr "ڈاؤن لوڈز والی ڈرائیو کا حصہ"
 
-#: src/app_prefs.py:191
+#: src/app_prefs.py:195
 msgid "Maximum Storage (GB)"
 msgstr "زیادہ سے زیادہ سٹوریج (GB)"
 
-#: src/app_prefs.py:194
+#: src/app_prefs.py:198
 msgid "Keep Free Disk Space (GB)"
 msgstr "ڈسک میں خالی جگہ رکھیں (GB)"
 
-#: src/app_prefs.py:195
+#: src/app_prefs.py:199
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
@@ -479,19 +492,19 @@ msgstr ""
 "جب ڈرائیو میں اس سے کم خالی جگہ ہو تو سب سے پرانے ٹورنٹس اور ڈاؤن لوڈز حذف "
 "ہوتے ہیں، چاہے سٹوریج کی حد پوری نہ ہوئی ہو؛ 0 اسے بند کرتا ہے"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:203
 msgid "Episodes Downloaded at Once"
 msgstr "ایک ساتھ ڈاؤن لوڈ ہونے والی اقساط"
 
-#: src/app_prefs.py:200
+#: src/app_prefs.py:204
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "پورا سیزن ڈاؤن لوڈ کرتے وقت؛ باقی اقساط اپنی باری کا انتظار کرتی ہیں"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:207
 msgid "Background Download Limit (KiB/s)"
 msgstr "پس منظر ڈاؤن لوڈ کی حد (KiB/s)"
 
-#: src/app_prefs.py:204
+#: src/app_prefs.py:208
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
@@ -499,94 +512,94 @@ msgstr ""
 "پس منظر میں یا دیکھنا بند کرنے کے بعد ڈاؤن لوڈ ہونے والے ٹورنٹس کی رفتار کی "
 "حد؛ 0 لامحدود ہے"
 
-#: src/app_prefs.py:207
+#: src/app_prefs.py:211
 msgid "Download Limit (KiB/s)"
 msgstr "ڈاؤن لوڈ کی حد (KiB/s)"
 
-#: src/app_prefs.py:207 src/app_prefs.py:210
+#: src/app_prefs.py:211 src/app_prefs.py:214
 msgid "Per torrent; 0 is unlimited"
 msgstr "فی ٹورنٹ؛ 0 لامحدود ہے"
 
-#: src/app_prefs.py:210
+#: src/app_prefs.py:214
 msgid "Upload Limit (KiB/s)"
 msgstr "اپ لوڈ کی حد (KiB/s)"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Maximum Peer Connections"
 msgstr "زیادہ سے زیادہ پیئر کنکشنز"
 
-#: src/app_prefs.py:213
+#: src/app_prefs.py:217
 msgid "Per torrent"
 msgstr "فی ٹورنٹ"
 
-#: src/app_prefs.py:216
+#: src/app_prefs.py:220
 msgid "Downloads Resumed at Startup"
 msgstr "آغاز پر جاری ہونے والے ڈاؤن لوڈز"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:221
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr "ایپ کھلنے پر خود بخود دوبارہ شروع ہونے والے نامکمل ڈاؤن لوڈز"
 
-#: src/app_prefs.py:220
+#: src/app_prefs.py:224
 msgid "Completed Torrents Seeded at Startup"
 msgstr "آغاز پر سیڈ ہونے والے مکمل ٹورنٹس"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "DHT Peer Discovery"
 msgstr "DHT پیئر دریافت"
 
-#: src/app_prefs.py:223
+#: src/app_prefs.py:227
 msgid "Find peers without trackers"
 msgstr "ٹریکرز کے بغیر پیئرز ڈھونڈیں"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Local Peer Discovery"
 msgstr "مقامی پیئر دریافت"
 
-#: src/app_prefs.py:225
+#: src/app_prefs.py:229
 msgid "Find peers on your local network"
 msgstr "اپنے مقامی نیٹ ورک پر پیئرز ڈھونڈیں"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Router Port Mapping"
 msgstr "راؤٹر پورٹ میپنگ"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:231
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "آنے والے پیئرز کے لیے UPnP اور NAT-PMP سے پورٹ کھولیں"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:235
 msgid "Streaming Service Region"
 msgstr "سٹریمنگ سروس کا خطہ"
 
-#: src/app_prefs.py:232
+#: src/app_prefs.py:236
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr "سٹریمنگ سروس کیٹلاگز کے لیے دو حرفی ملکی کوڈ (مثلاً US, GB, IN)"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "History Size"
 msgstr "ہسٹری کا سائز"
 
-#: src/app_prefs.py:234
+#: src/app_prefs.py:238
 msgid "Number of items kept in History"
 msgstr "ہسٹری میں رکھے جانے والے آئٹمز کی تعداد"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid "Search People"
 msgstr "لوگوں کو تلاش کریں"
 
-#: src/app_prefs.py:237
+#: src/app_prefs.py:241
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
 msgstr ""
 "تلاش سے ملتے نام والے اداکار اور عملہ عنوانات سے پہلے کارڈز کی صورت دکھائیں"
 
-#: src/app_prefs.py:239
+#: src/app_prefs.py:243
 msgid "Custom Plugins in All Catalogs"
 msgstr "تمام کیٹلاگز میں حسب ضرورت پلگ انز"
 
-#: src/app_prefs.py:240
+#: src/app_prefs.py:244
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
@@ -596,71 +609,71 @@ msgstr ""
 "جاتے ہیں، اور کیٹلاگ چنے بغیر تلاش میں بھی شامل ہوتے ہیں۔ پلگ انز سست ہو "
 "سکتے ہیں، اس لیے ان کی قطاریں ایڈ آنز کے بعد آتی ہیں"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Theme Color"
 msgstr "تھیم کا رنگ"
 
-#: src/app_prefs.py:250
+#: src/app_prefs.py:254
 msgid "Accent used for selection, progress bars and switches"
 msgstr "انتخاب، پروگریس بار اور سوئچز کا نمایاں رنگ"
 
-#: src/app_prefs.py:252 src/appearance.py:22
+#: src/app_prefs.py:256 src/appearance.py:22
 msgid "Default"
 msgstr "ڈیفالٹ"
 
-#: src/app_prefs.py:253 src/appearance.py:23 src/window_plugins.py:566
+#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:566
 msgid "Custom"
 msgstr "حسب ضرورت"
 
-#: src/app_prefs.py:254 src/appearance.py:24
+#: src/app_prefs.py:258 src/appearance.py:24
 msgid "White"
 msgstr "سفید"
 
-#: src/app_prefs.py:255 src/appearance.py:25
+#: src/app_prefs.py:259 src/appearance.py:25
 msgid "Crimson"
 msgstr "قرمزی"
 
-#: src/app_prefs.py:256 src/appearance.py:26
+#: src/app_prefs.py:260 src/appearance.py:26
 msgid "Ocean"
 msgstr "سمندری"
 
-#: src/app_prefs.py:257 src/appearance.py:27
+#: src/app_prefs.py:261 src/appearance.py:27
 msgid "Violet"
 msgstr "بنفشی"
 
-#: src/app_prefs.py:258 src/appearance.py:28
+#: src/app_prefs.py:262 src/appearance.py:28
 msgid "Emerald"
 msgstr "زمردی"
 
-#: src/app_prefs.py:259 src/appearance.py:29
+#: src/app_prefs.py:263 src/appearance.py:29
 msgid "Amber"
 msgstr "عنبری"
 
-#: src/app_prefs.py:260 src/appearance.py:30
+#: src/app_prefs.py:264 src/appearance.py:30
 msgid "Rose"
 msgstr "گلابی"
 
-#: src/app_prefs.py:263 src/preferences_appearance.py:234
+#: src/app_prefs.py:267 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "حسب ضرورت تھیم رنگ"
 
-#: src/app_prefs.py:263
+#: src/app_prefs.py:267
 msgid "Accent used when the Custom theme is selected"
 msgstr "حسب ضرورت تھیم منتخب ہونے پر استعمال ہونے والا رنگ"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "AMOLED Black"
 msgstr "AMOLED سیاہ"
 
-#: src/app_prefs.py:265
+#: src/app_prefs.py:269
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "OLED اسکرینوں کے لیے خالص سیاہ پس منظر استعمال کریں"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:271
 msgid "Blur Effects"
 msgstr "دھندلاہٹ کے اثرات"
 
-#: src/app_prefs.py:268
+#: src/app_prefs.py:272
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
@@ -670,11 +683,11 @@ msgstr ""
 "کریں، اور ڈاؤن لوڈز، ایڈ آنز، ترجیحات اور دیگر سادہ صفحات کے پیچھے دھندلا "
 "ڈیسک ٹاپ دکھائیں۔ بند ہو تو GNOME کے معیاری رنگ استعمال ہوتے ہیں"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:276
 msgid "Blur Amount"
 msgstr "دھندلاہٹ کی مقدار"
 
-#: src/app_prefs.py:273
+#: src/app_prefs.py:277
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
@@ -682,59 +695,59 @@ msgstr ""
 "ایپ کے اوپر بنے اجزاء کے لیے پکسلز میں دھندلاہٹ؛ مینوز اور ٹول ٹپس ڈیسک ٹاپ "
 "کی دھندلاہٹ استعمال کرتے ہیں"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Hero Banner"
 msgstr "مرکزی بینر"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:281
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr "ہوم کے اوپر پس منظر تصویر کے ساتھ بدلتا نمایاں عنوان دکھائیں"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show Catalog Type"
 msgstr "کیٹلاگ کی قسم دکھائیں"
 
-#: src/app_prefs.py:279
+#: src/app_prefs.py:283
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "کیٹلاگ کے نام کے ساتھ قسم دکھائیں (فلم/سیریز)"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide Unreleased Content"
 msgstr "غیر ریلیز شدہ مواد چھپائیں"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:285
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "وہ فلمیں اور شوز چھپائیں جو ابھی ریلیز نہیں ہوئے"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:287
 msgid "1 Row"
 msgstr "1 قطار"
 
-#: src/app_prefs.py:284
+#: src/app_prefs.py:288
 msgid "2 Rows"
 msgstr "2 قطاریں"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:289
 msgid "3 Rows"
 msgstr "3 قطاریں"
 
-#: src/app_prefs.py:286
+#: src/app_prefs.py:290
 msgid "4 Rows"
 msgstr "4 قطاریں"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:293
 msgid "Continue Watching Rows"
 msgstr "”دیکھنا جاری رکھیں“ کی قطاریں"
 
-#: src/app_prefs.py:290
+#: src/app_prefs.py:294
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "”دیکھنا جاری رکھیں“ کو ساتھ سکرول ہونے والی مزید قطاروں میں رکھیں"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:297
 msgid "Catalog Rows"
 msgstr "کیٹلاگ کی قطاریں"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:298
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -742,11 +755,11 @@ msgstr ""
 "ہوم اور دریافت (منفرد بند) کے ہر کیٹلاگ کو ساتھ سکرول ہونے والی مزید قطاروں "
 "میں رکھیں"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:301
 msgid "Hide Watched Titles"
 msgstr "دیکھے ہوئے عنوانات چھپائیں"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:302
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -754,112 +767,112 @@ msgstr ""
 "دیکھے ہوئے عنوانات ہوم، دریافت اور کیٹلاگز سے چھپائیں؛ تلاش اور لائبریری میں "
 "وہ نظر آتے رہیں گے"
 
-#: src/app_prefs.py:300
+#: src/app_prefs.py:304
 msgid "Auto Card Size"
 msgstr "خودکار کارڈ سائز"
 
-#: src/app_prefs.py:301
+#: src/app_prefs.py:305
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "کارڈ کی چوڑائی ونڈو کے مطابق رکھیں تاکہ ہر قطار میں پورے کارڈ آئیں"
 
-#: src/app_prefs.py:303
+#: src/app_prefs.py:307
 msgid "Card Width"
 msgstr "کارڈ کی چوڑائی"
 
-#: src/app_prefs.py:305 src/preferences_appearance.py:322
+#: src/app_prefs.py:309 src/preferences_appearance.py:322
 msgid "Corner Radius"
 msgstr "کونوں کی گولائی"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Landscape Posters"
 msgstr "افقی پوسٹرز"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "کیٹلاگ کارڈز پوسٹر کے بجائے چوڑی تصاویر کی صورت دکھائیں"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:313
 msgid "Landscape Continue Watching"
 msgstr "افقی ”دیکھنا جاری رکھیں“"
 
-#: src/app_prefs.py:310
+#: src/app_prefs.py:314
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
 "”دیکھنا جاری رکھیں“ کے کارڈز چوڑی تصاویر میں دکھائیں، کیٹلاگ قطاروں سے الگ"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:316
 msgid "Landscape Live TV & Radio"
 msgstr "افقی لائیو ٹی وی اور ریڈیو"
 
-#: src/app_prefs.py:313
+#: src/app_prefs.py:317
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr ""
 "لائیو ٹی وی اور ریڈیو کارڈز چوڑے انداز میں دکھائیں، پوسٹر کیٹلاگز سے الگ"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Hide Labels"
 msgstr "لیبل چھپائیں"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:319
 msgid "Show only the artwork, without title, year and rating"
 msgstr "صرف تصویر دکھائیں، عنوان، سال اور ریٹنگ کے بغیر"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Title on Card"
 msgstr "عنوان کارڈ پر"
 
-#: src/app_prefs.py:320
+#: src/app_prefs.py:324
 msgid "Artwork Only"
 msgstr "صرف تصویر"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:325
 msgid "Title Under Card"
 msgstr "عنوان کارڈ کے نیچے"
 
-#: src/app_prefs.py:322
+#: src/app_prefs.py:326
 msgid "Title, Year and Rating Under Card"
 msgstr "عنوان، سال اور ریٹنگ کارڈ کے نیچے"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Movie Cards"
 msgstr "فلم کارڈز"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:335
 msgid "Where movie cards show their title"
 msgstr "فلم کارڈز اپنا عنوان کہاں دکھائیں"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Series Cards"
 msgstr "سیریز کارڈز"
 
-#: src/app_prefs.py:333
+#: src/app_prefs.py:337
 msgid "Where series cards show their title"
 msgstr "سیریز کارڈز اپنا عنوان کہاں دکھائیں"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Anime Cards"
 msgstr "اینیمے کارڈز"
 
-#: src/app_prefs.py:336
+#: src/app_prefs.py:340
 msgid "Where anime cards show their title"
 msgstr "اینیمے کارڈز اپنا عنوان کہاں دکھائیں"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "TV and Music Cards"
 msgstr "ٹی وی اور موسیقی کارڈز"
 
-#: src/app_prefs.py:338
+#: src/app_prefs.py:342
 msgid "Where live TV, radio and music cards show their title"
 msgstr "لائیو ٹی وی، ریڈیو اور موسیقی کارڈز اپنا عنوان کہاں دکھائیں"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:345
 msgid "Title Only Labels"
 msgstr "صرف عنوان والے لیبل"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -867,19 +880,19 @@ msgstr ""
 "کارڈز کے نیچے صرف عنوان دکھائیں، زیادہ سے زیادہ دو سطروں میں؛ سال اور ریٹنگ "
 "ماؤس لانے پر دکھیں"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:348
 msgid "Use Image Title"
 msgstr "عنوان کا لوگو استعمال کریں"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:349
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "چوڑے کارڈز اور ہوم بینر پر عنوان کا لوگو دکھائیں"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:351
 msgid "Show Text Title"
 msgstr "عنوان متن میں دکھائیں"
 
-#: src/app_prefs.py:348
+#: src/app_prefs.py:352
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -887,19 +900,19 @@ msgstr ""
 "جب لوگو نہ ہو یا لوگو بند ہوں تو بغیر لیبل والے چوڑے کارڈز پر عنوان متن میں "
 "دکھائیں"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Play Button on Hover"
 msgstr "ماؤس لانے پر پلے بٹن"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:354
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "بغیر لیبل والے کارڈ پر ماؤس لانے سے پلے بٹن دکھائیں"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:356
 msgid "Play Button on TV and Music"
 msgstr "ٹی وی اور موسیقی پر پلے بٹن"
 
-#: src/app_prefs.py:353
+#: src/app_prefs.py:357
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -907,116 +920,116 @@ msgstr ""
 "لائیو ٹی وی یا موسیقی کارڈ پر ماؤس لانے سے پلے بٹن دکھائیں؛ یہ فوراً چلنا "
 "شروع کرتا ہے"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Card Tooltips"
 msgstr "کارڈ ٹول ٹپس"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:359
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "کارڈ پر ماؤس لانے سے ٹول ٹپ میں عنوان کی تفصیلات دکھائیں"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:361
 msgid "Depth Style"
 msgstr "گہرائی کا انداز"
 
-#: src/app_prefs.py:358
+#: src/app_prefs.py:362
 msgid "How card artwork stands off the page"
 msgstr "کارڈ کی تصویر صفحے سے کیسے ابھرے"
 
-#: src/app_prefs.py:360
+#: src/app_prefs.py:364
 msgid "Flat"
 msgstr "سپاٹ"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:365
 msgid "Lifted"
 msgstr "اٹھا ہوا"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:366
 msgid "Floating"
 msgstr "تیرتا ہوا"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:367
 msgid "Glass"
 msgstr "شیشہ"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:368
 msgid "Bevel"
 msgstr "ترچھا کنارہ"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:369
 msgid "Framed"
 msgstr "فریم والا"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:370
 msgid "Cinematic Vignette"
 msgstr "سنیما وینیٹ"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:371
 msgid "Spotlight"
 msgstr "اسپاٹ لائٹ"
 
-#: src/app_prefs.py:368 src/app_prefs.py:386
+#: src/app_prefs.py:372 src/app_prefs.py:390
 msgid "Accent Glow"
 msgstr "نمایاں رنگ کی چمک"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:373
 msgid "Neon Edge"
 msgstr "نیون کنارہ"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:378
 msgid "Hover Effect"
 msgstr "ماؤس لانے کا اثر"
 
-#: src/app_prefs.py:375
+#: src/app_prefs.py:379
 msgid "What a card does under the pointer"
 msgstr "پوائنٹر کے نیچے کارڈ کیا کرے"
 
-#: src/app_prefs.py:377 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:381 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "کچھ نہیں"
 
-#: src/app_prefs.py:378 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:382 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "زوم"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:383
 msgid "Rise"
 msgstr "اوپر اٹھنا"
 
-#: src/app_prefs.py:380
+#: src/app_prefs.py:384
 msgid "Pop Out"
 msgstr "باہر نکلنا"
 
-#: src/app_prefs.py:381
+#: src/app_prefs.py:385
 msgid "3D Tilt"
 msgstr "3D جھکاؤ"
 
-#: src/app_prefs.py:382
+#: src/app_prefs.py:386
 msgid "Swing"
 msgstr "جھولنا"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:387
 msgid "Brighten"
 msgstr "روشن کرنا"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:388
 msgid "Dim"
 msgstr "مدھم کرنا"
 
-#: src/app_prefs.py:385
+#: src/app_prefs.py:389
 msgid "Outline & Shadow"
 msgstr "خاکہ اور سایہ"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:391
 msgid "Spotlight Dim"
 msgstr "مدھم اسپاٹ لائٹ"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:396
 msgid "Network Cache Size Limit (MiB)"
 msgstr "نیٹ ورک کیشے کی حد (MiB)"
 
-#: src/app_prefs.py:393
+#: src/app_prefs.py:397
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "کیشے اس سائز سے بڑھنے پر سب سے پرانے جوابات ہٹا دیے جاتے ہیں"
 
@@ -1151,7 +1164,7 @@ msgid "Read more"
 msgstr "مزید پڑھیں"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:602 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:603 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "کیٹلاگ"
 
@@ -1256,7 +1269,7 @@ msgid "Play"
 msgstr "چلائیں"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:521 src/window_cloudstream.py:404
+#: src/preferences_defaults.py:522 src/window_cloudstream.py:404
 #: src/window_plugins.py:764
 msgid "Remove"
 msgstr "ہٹائیں"
@@ -2247,7 +2260,7 @@ msgstr "سٹریم براؤزر میں کھولیں"
 msgid "Clear Watch History?"
 msgstr "دیکھنے کی ہسٹری صاف کریں؟"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:725
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:726
 #: src/season_queue_row.py:75 src/window_addons.py:924
 #: src/window_cloudstream.py:286 src/window_cloudstream.py:403
 #: src/window_play_queue.py:393 src/window_plugins.py:317
@@ -2307,7 +2320,7 @@ msgid "Type"
 msgstr "قسم"
 
 #: src/i18n.py:77 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:416 src/preferences_defaults.py:645
+#: src/preferences_defaults.py:417 src/preferences_defaults.py:646
 msgid "Catalogs"
 msgstr "کیٹلاگز"
 
@@ -3286,9 +3299,9 @@ msgstr "پوسٹر کارڈ کا انداز"
 msgid "Tune card width and corner radius"
 msgstr "کارڈ کی چوڑائی اور کونوں کی گولائی درست کریں"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:433
-#: src/preferences_defaults.py:482 src/preferences_defaults.py:630
-#: src/preferences_defaults.py:726 src/preferences.blp:366
+#: src/preferences_appearance.py:300 src/preferences_defaults.py:434
+#: src/preferences_defaults.py:483 src/preferences_defaults.py:631
+#: src/preferences_defaults.py:727 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "بحال کریں"
@@ -3338,49 +3351,49 @@ msgstr "کارڈ کے اثرات"
 msgid "The live preview above shows the depth style"
 msgstr "اوپر کا پیش منظر گہرائی کا انداز دکھاتا ہے"
 
-#: src/preferences_defaults.py:121
+#: src/preferences_defaults.py:122
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:123
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "Other (480p, SD, CAM…)"
 msgstr "دیگر (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:157
+#: src/preferences_defaults.py:158
 msgid "Move Up"
 msgstr "اوپر لے جائیں"
 
-#: src/preferences_defaults.py:158
+#: src/preferences_defaults.py:159
 msgid "Move Down"
 msgstr "نیچے لے جائیں"
 
-#: src/preferences_defaults.py:257
+#: src/preferences_defaults.py:258
 msgid "Reset to Defaults"
 msgstr "ڈیفالٹ پر واپس لائیں"
 
-#: src/preferences_defaults.py:419 src/window_player_input.py:313
+#: src/preferences_defaults.py:420 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "سٹریمز"
 
-#: src/preferences_defaults.py:421
+#: src/preferences_defaults.py:422
 msgid "Disabled"
 msgstr "غیر فعال"
 
-#: src/preferences_defaults.py:428 src/preferences_defaults.py:447
+#: src/preferences_defaults.py:429 src/preferences_defaults.py:448
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "ایڈ آن کی ترجیح"
 
-#: src/preferences_defaults.py:429
+#: src/preferences_defaults.py:430
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3390,60 +3403,65 @@ msgstr ""
 "فہرستوں پر بھی یہ ترتیب لاگو کرنے کے لیے سٹریمز صفحے پر ”سٹریمز کو ایڈ آن کی "
 "ترجیح سے ترتیب دیں“ آن کریں۔"
 
-#: src/preferences_defaults.py:446
+#: src/preferences_defaults.py:447
 msgid "No addons installed"
 msgstr "کوئی ایڈ آن انسٹال نہیں"
 
-#: src/preferences_defaults.py:468
+#: src/preferences_defaults.py:469
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "ڈیفالٹ: ID سے تلاش، کیٹلاگ کے عنوانات، پھر عنوان سے تلاش"
 
-#: src/preferences_defaults.py:475
+#: src/preferences_defaults.py:476
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
 "resolution. By default providers that look titles up by IMDb/TMDB ID come "
 "first, then providers that find the title in their own catalog, then ones "
 "that search by title. Providers not listed follow in that default order."
-msgstr "اس فہرست میں اوپر والے فراہم کنندگان کی سٹریمز پہلے آزمائی جاتی ہیں؛ صرف آڈیو کی زبان، اور آپ کی آڈیو زبانوں کے اندر ریزولوشن، ان سے اوپر ہیں۔ بطور ڈیفالٹ پہلے IMDb/TMDB ID سے ڈھونڈنے والے، پھر اپنے کیٹلاگ میں عنوان پانے والے، پھر عنوان سے تلاش کرنے والے آتے ہیں۔ فہرست میں نہ ہونے والے اسی ترتیب سے آتے ہیں۔"
+msgstr ""
+"اس فہرست میں اوپر والے فراہم کنندگان کی سٹریمز پہلے آزمائی جاتی ہیں؛ صرف "
+"آڈیو کی زبان، اور آپ کی آڈیو زبانوں کے اندر ریزولوشن، ان سے اوپر ہیں۔ بطور "
+"ڈیفالٹ پہلے IMDb/TMDB ID سے ڈھونڈنے والے، پھر اپنے کیٹلاگ میں عنوان پانے "
+"والے، پھر عنوان سے تلاش کرنے والے آتے ہیں۔ فہرست میں نہ ہونے والے اسی ترتیب "
+"سے آتے ہیں۔"
 
-#: src/preferences_defaults.py:485
+#: src/preferences_defaults.py:486
 msgid "Add Providers"
 msgstr "فراہم کنندگان شامل کریں"
 
-#: src/preferences_defaults.py:491
+#: src/preferences_defaults.py:492
 msgid "ID-based search"
 msgstr "ID سے تلاش"
 
-#: src/preferences_defaults.py:492
+#: src/preferences_defaults.py:493
 msgid "Catalog-provided title"
 msgstr "کیٹلاگ کا عنوان"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:494
 msgid "Title search"
 msgstr "عنوان سے تلاش"
 
-#: src/preferences_defaults.py:531
+#: src/preferences_defaults.py:532
 msgid "No stream providers"
 msgstr "کوئی سٹریم فراہم کنندہ نہیں"
 
-#: src/preferences_defaults.py:532
+#: src/preferences_defaults.py:533
 msgid "Install a stream addon or plugin first"
 msgstr "پہلے کوئی سٹریم ایڈ آن یا پلگ ان انسٹال کریں"
 
-#: src/preferences_defaults.py:542
+#: src/preferences_defaults.py:543
 msgid "Add to Provider Priority"
 msgstr "فراہم کنندگان کی ترجیح میں شامل کریں"
 
-#: src/preferences_defaults.py:619
+#: src/preferences_defaults.py:620
 msgid "Show on Home and Discover"
 msgstr "ہوم اور دریافت میں دکھائیں"
 
-#: src/preferences_defaults.py:626 src/preferences.blp:547
+#: src/preferences_defaults.py:627 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "ہوم اور دریافت کے کیٹلاگز"
 
-#: src/preferences_defaults.py:627
+#: src/preferences_defaults.py:628
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3451,29 +3469,29 @@ msgstr ""
 "قطاریں اسی ترتیب سے اوپر سے نیچے دکھائی جاتی ہیں۔ چھپے ہوئے کیٹلاگ دریافت "
 "میں ان کا ایڈ آن چننے پر دستیاب رہتے ہیں۔"
 
-#: src/preferences_defaults.py:643
+#: src/preferences_defaults.py:644
 msgid "No catalogs found"
 msgstr "کوئی کیٹلاگ نہیں ملا"
 
-#: src/preferences_defaults.py:644
+#: src/preferences_defaults.py:645
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
 "کیٹلاگز والا ایڈ آن انسٹال کریں، یا انہیں لوڈ کرنے کے لیے ایک بار ہوم کھولیں"
 
-#: src/preferences_defaults.py:711
+#: src/preferences_defaults.py:712
 msgid "Cache cleared"
 msgstr "کیشے صاف ہو گیا"
 
-#: src/preferences_defaults.py:722
+#: src/preferences_defaults.py:723
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "”{page}“ کو ڈیفالٹ پر واپس لائیں؟"
 
-#: src/preferences_defaults.py:723
+#: src/preferences_defaults.py:724
 msgid "Every setting on this page returns to its default value."
 msgstr "اس صفحے کی ہر ترتیب اپنی ڈیفالٹ قدر پر واپس آ جائے گی۔"
 
-#: src/preferences_defaults.py:760
+#: src/preferences_defaults.py:761
 msgid "Defaults restored"
 msgstr "ڈیفالٹ بحال ہو گئے"
 
