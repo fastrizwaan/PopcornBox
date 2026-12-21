@@ -1,0 +1,6165 @@
+# Bengali translations for io.github.fastrizwaan.PopcornBox package.
+# Copyright (C) 2026 THE io.github.fastrizwaan.PopcornBox'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.github.fastrizwaan.PopcornBox package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 18:34+0530\n"
+"PO-Revision-Date: 2026-12-21 18:34+0530\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: bn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/mpris.py:146
+#: src/mpris.py:366 src/window.py:610 src/window_header.py:202
+#: src/window_observers.py:546 src/window.blp:6 src/window.blp:239
+#: src/window.blp:674 src/window.blp:744 src/window.blp:814 src/window.blp:884
+#: src/window.blp:945 src/window.blp:1475 src/window.blp:1838
+msgid "PopcornBox"
+msgstr "PopcornBox"
+
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
+msgid "Play your videos"
+msgstr "আপনার ভিডিও চালান"
+
+#. TRANSLATORS: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:10
+msgid "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
+msgstr "অডিও;ভিডিও;সিনেমা;চলচ্চিত্র;টিভি;ক্লিপ;প্লেয়ার;Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
+
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:18
+#: src/shortcuts-dialog.blp:11 src/window.blp:1530
+msgid "New Window"
+msgstr "নতুন উইন্ডো"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
+msgid "Discover and play movies, series, and more"
+msgstr "সিনেমা, সিরিজ ও আরও অনেক কিছু খুঁজুন এবং চালান"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
+msgid ""
+"PopcornBox is a Linux media client that brings built-in TMDB catalogs, "
+"compatible addons, your personal library, and video playback together in one "
+"application."
+msgstr "PopcornBox হলো Linux-এর একটি মিডিয়া ক্লায়েন্ট, যা অন্তর্নির্মিত TMDB ক্যাটালগ, সামঞ্জস্যপূর্ণ অ্যাডঅন, আপনার ব্যক্তিগত লাইব্রেরি ও ভিডিও প্লেব্যাক এক অ্যাপে নিয়ে আসে।"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
+msgid ""
+"Browse movies and series from the built-in TMDB catalogs, and more from "
+"installed Stremio-compatible addons"
+msgstr "অন্তর্নির্মিত TMDB ক্যাটালগ থেকে সিনেমা ও সিরিজ দেখুন, এবং Stremio-সামঞ্জস্যপূর্ণ ইনস্টল করা অ্যাডঅন থেকে আরও"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
+msgid ""
+"Search catalog titles and filter by type, catalog, genre, year, language, "
+"and country"
+msgstr "শিরোনাম খুঁজুন এবং ধরন, ক্যাটালগ, জনরা, বছর, ভাষা ও দেশ অনুযায়ী ফিল্টার করুন"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
+msgid ""
+"Keep favorites, watch history, watched items, and continue-watching progress "
+"in your library"
+msgstr "আপনার লাইব্রেরিতে পছন্দের তালিকা, দেখার ইতিহাস, দেখা আইটেম ও চলমান কনটেন্টের অগ্রগতি রাখুন"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
+msgid ""
+"Play addon streams, local videos, and torrent-backed streams with the "
+"integrated MPV player"
+msgstr "সমন্বিত MPV প্লেয়ার দিয়ে অ্যাডঅন স্ট্রিম, স্থানীয় ভিডিও ও টরেন্ট চালান"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
+msgid ""
+"Manage audio tracks, subtitles, chapters, playback speed, and video display "
+"options"
+msgstr "অডিও ট্র্যাক, সাবটাইটেল, অধ্যায়, প্লেব্যাকের গতি ও ভিডিও অপশন নিয়ন্ত্রণ করুন"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
+msgid ""
+"This product uses the TMDB API but is not endorsed or certified by TMDB. "
+"Streaming availability data is provided by JustWatch through TMDB."
+msgstr "এই পণ্যটি TMDB API ব্যবহার করে, তবে TMDB কর্তৃক অনুমোদিত বা প্রত্যয়িত নয়। স্ট্রিমিং প্রাপ্যতার তথ্য TMDB-এর মাধ্যমে JustWatch সরবরাহ করে।"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:41
+#: src/window_header.py:124 src/window.blp:61 src/window.blp:63
+#: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
+msgid "Home"
+msgstr "হোম"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45 src/window.blp:83
+#: src/window.blp:117 src/window.blp:151 src/window.blp:185 src/window.blp:204
+#: src/window.blp:206 src/window.blp:485
+msgid "Discover"
+msgstr "আবিষ্কার"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49 src/playlist.py:119
+#: src/subtitle_search_dialog.py:113 src/playlist.blp:45
+#: src/shortcuts-dialog.blp:66 src/window.blp:346 src/window.blp:688
+#: src/window.blp:758 src/window.blp:828 src/window.blp:898
+msgid "Search"
+msgstr "খুঁজুন"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
+msgid "Movie details"
+msgstr "সিনেমার বিবরণ"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
+msgid "Series and episodes"
+msgstr "সিরিজ ও পর্ব"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
+msgid "Video player"
+msgstr "ভিডিও প্লেয়ার"
+
+#: src/app_prefs.py:59 src/preferences.blp:272
+msgid "Quality Priority"
+msgstr "মানের অগ্রাধিকার"
+
+#: src/app_prefs.py:59
+msgid "Order used to rank streams; the first entry is preferred"
+msgstr "স্ট্রিম সাজানোর ক্রম; প্রথমটি অগ্রাধিকার পায়"
+
+#: src/app_prefs.py:61 src/preferences_defaults.py:472
+#: src/preferences_defaults.py:557
+msgid "Provider Priority"
+msgstr "প্রোভাইডারের অগ্রাধিকার"
+
+#: src/app_prefs.py:62
+msgid ""
+"Stream providers, best first; only the audio language ranks above them. By "
+"default ID-based providers come first, then catalog-provided titles, then "
+"title search"
+msgstr "স্ট্রিম প্রোভাইডার, সেরাগুলো আগে; শুধু অডিওর ভাষা এগুলোর ওপরে। ডিফল্টভাবে আগে ID-ভিত্তিক প্রোভাইডার, তারপর ক্যাটালগের শিরোনাম, তারপর শিরোনাম দিয়ে অনুসন্ধান"
+
+#: src/app_prefs.py:65
+msgid "Disable Torrents"
+msgstr "টরেন্ট বন্ধ করুন"
+
+#: src/app_prefs.py:66
+msgid ""
+"Never search for, list or play torrent and magnet streams; only direct links "
+"are used"
+msgstr "টরেন্ট ও ম্যাগনেট স্ট্রিম কখনো খোঁজা, দেখানো বা চালানো হবে না; শুধু ডাইরেক্ট লিংক ব্যবহৃত হবে"
+
+#: src/app_prefs.py:68
+msgid "Search Addon Catalogs by Title"
+msgstr "অ্যাডঅনের ক্যাটালগে শিরোনাম দিয়ে খুঁজুন"
+
+#: src/app_prefs.py:69
+msgid ""
+"Also find the title by name in each stream addon's own catalogs and ask for "
+"those entries' streams. Finds titles an addon lists under its own IDs "
+"(SiteAb), at the cost of more requests to each addon"
+msgstr "প্রতিটি স্ট্রিম অ্যাডঅনের নিজস্ব ক্যাটালগেও নাম দিয়ে শিরোনাম খুঁজে সেগুলোর স্ট্রিম চাওয়া হবে। অ্যাডঅন নিজস্ব ID-তে রাখা শিরোনামও পাওয়া যায় (SiteAb), তবে প্রতিটি অ্যাডঅনে বেশি অনুরোধ যায়"
+
+#: src/app_prefs.py:73
+msgid "Prefer Direct Links over Torrents"
+msgstr "টরেন্টের চেয়ে ডাইরেক্ট লিংককে অগ্রাধিকার দিন"
+
+#: src/app_prefs.py:74
+msgid "Rank direct HTTP streams above torrents of the same quality"
+msgstr "একই মানের টরেন্টের ওপরে ডাইরেক্ট HTTP স্ট্রিম রাখুন"
+
+#: src/app_prefs.py:76
+msgid "Healthy Torrent Seeders"
+msgstr "সুস্থ টরেন্টের সিডার"
+
+#: src/app_prefs.py:77
+msgid "Torrents with more seeders than this rank with direct links"
+msgstr "এর চেয়ে বেশি সিডার থাকা টরেন্ট ডাইরেক্ট লিংকের সমান স্থান পায়"
+
+#: src/app_prefs.py:80
+msgid "Preferred Maximum Size (GB)"
+msgstr "পছন্দের সর্বোচ্চ আকার (GB)"
+
+#: src/app_prefs.py:81
+msgid "Smaller files win ties between equal streams; 0 disables the preference"
+msgstr "সমান স্ট্রিমের মধ্যে ছোট ফাইল অগ্রাধিকার পায়; 0 দিলে এটি বন্ধ থাকে"
+
+#: src/app_prefs.py:84
+msgid "Rank Streams by Addon Priority"
+msgstr "অ্যাডঅনের অগ্রাধিকার অনুযায়ী স্ট্রিম সাজান"
+
+#: src/app_prefs.py:85
+msgid ""
+"Within the same title match, list streams from higher priority addons first"
+msgstr "শিরোনামের মিল সমান হলে বেশি অগ্রাধিকারের অ্যাডঅনের স্ট্রিম আগে দেখান"
+
+#: src/app_prefs.py:87
+msgid "Stream Search Delay"
+msgstr "স্ট্রিম খোঁজার বিলম্ব"
+
+#: src/app_prefs.py:88
+msgid ""
+"Seconds a details page waits, once its details, artwork and cast are in, "
+"before searching for streams. Playing or picking an episode searches at once"
+msgstr "বিবরণ, ছবি ও অভিনয়শিল্পী লোড হওয়ার পর স্ট্রিম খোঁজার আগে পেজ কত সেকেন্ড অপেক্ষা করবে। চালালে বা পর্ব বাছলে সঙ্গে সঙ্গে খোঁজা হয়"
+
+#: src/app_prefs.py:92
+msgid "Providers per Set"
+msgstr "প্রতি সেটে প্রোভাইডার"
+
+#: src/app_prefs.py:93
+msgid ""
+"Providers are split into sets of this many: ID-based ones (IMDb/TMDB) first, "
+"then catalog ones, then the rest, torrent addons last. A details page asks a "
+"set at a time and the next only when no stream is in your first-choice "
+"quality and audio; 0 asks every provider at once"
+msgstr "প্রোভাইডারগুলো এই সংখ্যার সেটে ভাগ হয়: আগে ID-ভিত্তিক (IMDb/TMDB), তারপর ক্যাটালগের, তারপর বাকিগুলো, টরেন্ট অ্যাডঅন সবশেষে। পেজ একবারে একটি সেটকে জিজ্ঞেস করে এবং আপনার পছন্দের মান ও অডিওর স্ট্রিম না পেলেই পরেরটিতে যায়; 0 দিলে সব প্রোভাইডারকে একসঙ্গে জিজ্ঞেস করে"
+
+#: src/app_prefs.py:99
+msgid "Preferred Providers to Find"
+msgstr "যত পছন্দের প্রোভাইডার খুঁজতে হবে"
+
+#: src/app_prefs.py:100
+msgid ""
+"The search asks provider sets until this many providers had a direct stream "
+"in your first-choice resolution and any of your audio languages (several "
+"streams of one provider count once). With fewer providers it ends after the "
+"last set"
+msgstr "এতগুলো প্রোভাইডারের কাছে আপনার পছন্দের রেজোলিউশন ও কোনো একটি অডিও ভাষায় ডাইরেক্ট স্ট্রিম না পাওয়া পর্যন্ত সেটগুলোকে জিজ্ঞেস করা হয় (একই প্রোভাইডারের একাধিক স্ট্রিম একবার গোনা হয়)। প্রোভাইডার কম হলে শেষ সেটের পর থামে"
+
+#: src/app_prefs.py:106
+msgid "ID Sets in First Round"
+msgstr "প্রথম রাউন্ডে ID সেট"
+
+#: src/app_prefs.py:107
+msgid ""
+"How many sets of ID-based providers the first search round asks; each title "
+"starts at a different set"
+msgstr "প্রথম রাউন্ডে ID-ভিত্তিক প্রোভাইডারের কয়টি সেটকে জিজ্ঞেস করা হবে; প্রতিটি শিরোনাম আলাদা সেট দিয়ে শুরু হয়"
+
+#: src/app_prefs.py:111
+msgid "Catalog Sets in First Round"
+msgstr "প্রথম রাউন্ডে ক্যাটালগ সেট"
+
+#: src/app_prefs.py:112
+msgid ""
+"0 asks catalog providers only after every ID set; 1 asks one set of catalog "
+"providers together with the first ID set (two sets at once)"
+msgstr "0 দিলে সব ID সেটের পরে ক্যাটালগ প্রোভাইডারকে জিজ্ঞেস করে; 1 দিলে প্রথম ID সেটের সঙ্গে ক্যাটালগ প্রোভাইডারের একটি সেটকেও জিজ্ঞেস করে (একসঙ্গে দুটি সেট)"
+
+#: src/app_prefs.py:116
+msgid "Mix Catalog Providers into ID Sets"
+msgstr "ID সেটে ক্যাটালগ প্রোভাইডার মেশান"
+
+#: src/app_prefs.py:117
+msgid ""
+"Put one catalog provider in each ID set instead of giving catalog providers "
+"sets of their own (Catalog Sets in First Round is then unused)"
+msgstr "ক্যাটালগ প্রোভাইডারের আলাদা সেট না করে প্রতিটি ID সেটে একটি করে রাখুন (তখন \"প্রথম রাউন্ডে ক্যাটালগ সেট\" ব্যবহৃত হয় না)"
+
+#: src/app_prefs.py:120
+msgid "Direct Stream Start Timeout"
+msgstr "ডাইরেক্ট স্ট্রিম শুরুর সময়সীমা"
+
+#: src/app_prefs.py:121
+msgid "Seconds to wait for a direct stream to start before trying the next one"
+msgstr "পরের স্ট্রিম চেষ্টা করার আগে ডাইরেক্ট স্ট্রিম শুরুর জন্য কত সেকেন্ড অপেক্ষা"
+
+#: src/app_prefs.py:124
+msgid "Torrent Start Timeout"
+msgstr "টরেন্ট শুরুর সময়সীমা"
+
+#: src/app_prefs.py:125
+msgid ""
+"Seconds to wait for a torrent to start playing before trying the next stream"
+msgstr "পরের স্ট্রিম চেষ্টা করার আগে টরেন্ট চালু হওয়ার জন্য কত সেকেন্ড অপেক্ষা"
+
+#: src/app_prefs.py:128
+msgid "Torrent Metadata Timeout"
+msgstr "টরেন্ট মেটাডেটার সময়সীমা"
+
+#: src/app_prefs.py:129
+msgid "Seconds to wait for peers to send torrent metadata"
+msgstr "পিয়ার থেকে টরেন্ট মেটাডেটা পেতে কত সেকেন্ড অপেক্ষা"
+
+#: src/app_prefs.py:132
+msgid "Torrent Stall Timeout"
+msgstr "আটকে যাওয়া টরেন্টের সময়সীমা"
+
+#: src/app_prefs.py:133
+msgid "Seconds without download progress before a torrent is given up"
+msgstr "ডাউনলোড না এগোলে কত সেকেন্ড পর টরেন্ট বাদ দেওয়া হবে"
+
+#: src/app_prefs.py:138
+msgid "Resume Threshold"
+msgstr "আবার শুরু করার সীমা"
+
+#: src/app_prefs.py:139
+msgid "Only offer to resume when more than this many seconds were watched"
+msgstr "এত সেকেন্ডের বেশি দেখা হলেই কেবল আগের জায়গা থেকে চালানোর প্রস্তাব দিন"
+
+#: src/app_prefs.py:142
+msgid "Content Advisory"
+msgstr "কনটেন্ট সতর্কতা"
+
+#: src/app_prefs.py:143
+msgid ""
+"When a title starts, briefly show its nudity, violence, profanity, drug and "
+"frightening-scene levels from the IMDb Parents Guide"
+msgstr "শিরোনাম শুরু হলে IMDb-এর অভিভাবক নির্দেশিকা থেকে নগ্নতা, সহিংসতা, গালিগালাজ, মাদক ও ভীতিকর দৃশ্যের মাত্রা অল্প সময় দেখান"
+
+#: src/app_prefs.py:147
+msgid "Show Subtitles"
+msgstr "সাবটাইটেল দেখান"
+
+#: src/app_prefs.py:148
+msgid ""
+"Turn subtitles on when a video starts: the video's own track (SDH too) or a "
+"downloaded one. When off, videos start without subtitles; you can still pick "
+"one from the player menu"
+msgstr "ভিডিও শুরু হলে সাবটাইটেল চালু করুন: ভিডিওর নিজস্ব ট্র্যাক (SDH-ও) বা ডাউনলোড করা। বন্ধ থাকলে ভিডিও সাবটাইটেল ছাড়া শুরু হয়; প্লেয়ার মেনু থেকে বেছে নেওয়া যায়"
+
+#: src/app_prefs.py:151
+msgid "Download Subtitles Automatically"
+msgstr "সাবটাইটেল স্বয়ংক্রিয়ভাবে ডাউনলোড করুন"
+
+#: src/app_prefs.py:152
+msgid ""
+"Fetch subtitles in your preferred languages from subtitle addons when "
+"playback starts"
+msgstr "প্লেব্যাক শুরু হলে সাবটাইটেল অ্যাডঅন থেকে আপনার পছন্দের ভাষায় সাবটাইটেল আনুন"
+
+#: src/app_prefs.py:154
+msgid "Prefer Embedded Subtitles"
+msgstr "ভিডিওতে থাকা সাবটাইটেলকে অগ্রাধিকার দিন"
+
+#: src/app_prefs.py:155
+msgid ""
+"Use a matching subtitle track inside the video instead of downloading one"
+msgstr "ডাউনলোড না করে ভিডিওর ভেতরের উপযুক্ত সাবটাইটেল ট্র্যাক ব্যবহার করুন"
+
+#: src/app_prefs.py:157
+msgid "Subtitles Downloaded per Video"
+msgstr "প্রতি ভিডিওতে ডাউনলোড করা সাবটাইটেল"
+
+#: src/app_prefs.py:158
+msgid "How many of the best matching subtitle files to fetch"
+msgstr "সবচেয়ে মানানসই কয়টি সাবটাইটেল ফাইল আনা হবে"
+
+#: src/app_prefs.py:163
+msgid "On Exit"
+msgstr "বন্ধ করার সময়"
+
+#: src/app_prefs.py:164
+msgid ""
+"What to do with torrent data when PopcornBox closes. Kept torrents resume or "
+"seed in the background on the next launch (see Startup below)"
+msgstr "PopcornBox বন্ধ হলে টরেন্ট ডেটার কী হবে। রেখে দেওয়া টরেন্ট পরের বার চালু হলে ব্যাকগ্রাউন্ডে চলে বা সিড হয় (নিচে \"স্টার্টআপ\" দেখুন)"
+
+#: src/app_prefs.py:167
+msgid "Delete All Torrent Data"
+msgstr "সব টরেন্ট ডেটা মুছুন"
+
+#: src/app_prefs.py:168
+msgid "Keep Completed Downloads"
+msgstr "সম্পূর্ণ ডাউনলোড রাখুন"
+
+#: src/app_prefs.py:169
+msgid "Keep Everything"
+msgstr "সবকিছু রাখুন"
+
+#: src/app_prefs.py:172
+msgid "Delete Downloads After (Days)"
+msgstr "যত দিন পর ডাউনলোড মুছবে"
+
+#: src/app_prefs.py:173
+msgid ""
+"Kept torrents and finished downloads older than this are deleted at startup "
+"and on exit; 0 keeps them until you delete them"
+msgstr "এর চেয়ে পুরোনো টরেন্ট ও সম্পূর্ণ ডাউনলোড চালু ও বন্ধের সময় মুছে যায়; 0 দিলে আপনি না মোছা পর্যন্ত থাকে"
+
+#: src/app_prefs.py:177
+msgid "Storage Limit"
+msgstr "স্টোরেজের সীমা"
+
+#: src/app_prefs.py:178
+msgid ""
+"When kept torrents and finished downloads use more than this, the oldest are "
+"deleted. The newest is always kept, even if it is larger"
+msgstr "রেখে দেওয়া টরেন্ট ও সম্পূর্ণ ডাউনলোড এর বেশি জায়গা নিলে সবচেয়ে পুরোনোগুলো মুছে যায়। সবচেয়ে নতুনটি বড় হলেও সবসময় রাখা হয়"
+
+#: src/app_prefs.py:181
+msgid "Fixed Size"
+msgstr "নির্দিষ্ট আকার"
+
+#: src/app_prefs.py:182
+msgid "Percent of Disk"
+msgstr "ডিস্কের শতাংশ"
+
+#: src/app_prefs.py:183
+msgid "No Limit"
+msgstr "কোনো সীমা নেই"
+
+#: src/app_prefs.py:186
+msgid "Maximum Storage (% of Disk)"
+msgstr "সর্বোচ্চ স্টোরেজ (ডিস্কের %)"
+
+#: src/app_prefs.py:187
+msgid "Share of the drive that holds the downloads"
+msgstr "যে ড্রাইভে ডাউনলোড থাকে তার অংশ"
+
+#: src/app_prefs.py:190
+msgid "Maximum Storage (GB)"
+msgstr "সর্বোচ্চ স্টোরেজ (GB)"
+
+#: src/app_prefs.py:193
+msgid "Keep Free Disk Space (GB)"
+msgstr "ডিস্কে খালি জায়গা রাখুন (GB)"
+
+#: src/app_prefs.py:194
+msgid ""
+"When the drive has less free space than this, the oldest kept torrents and "
+"finished downloads are deleted, even under the storage limit; 0 turns this "
+"off"
+msgstr "ড্রাইভে এর চেয়ে কম খালি জায়গা থাকলে সবচেয়ে পুরোনো টরেন্ট ও ডাউনলোড মুছে যায়, স্টোরেজের সীমার নিচে থাকলেও; 0 দিলে এটি বন্ধ থাকে"
+
+#: src/app_prefs.py:198
+msgid "Episodes Downloaded at Once"
+msgstr "একসঙ্গে যত পর্ব ডাউনলোড হবে"
+
+#: src/app_prefs.py:199
+msgid "When downloading a whole season; the other episodes wait their turn"
+msgstr "পুরো সিজন ডাউনলোডের সময়; বাকি পর্বগুলো পালার অপেক্ষায় থাকে"
+
+#: src/app_prefs.py:202
+msgid "Background Download Limit (KiB/s)"
+msgstr "ব্যাকগ্রাউন্ড ডাউনলোডের সীমা (KiB/s)"
+
+#: src/app_prefs.py:203
+msgid ""
+"Speed limit for torrents downloading in the background or after you stop "
+"watching; 0 is unlimited"
+msgstr "ব্যাকগ্রাউন্ডে বা দেখা বন্ধের পর ডাউনলোড হওয়া টরেন্টের গতিসীমা; 0 মানে সীমাহীন"
+
+#: src/app_prefs.py:206
+msgid "Download Limit (KiB/s)"
+msgstr "ডাউনলোডের সীমা (KiB/s)"
+
+#: src/app_prefs.py:206 src/app_prefs.py:209
+msgid "Per torrent; 0 is unlimited"
+msgstr "প্রতি টরেন্টে; 0 মানে সীমাহীন"
+
+#: src/app_prefs.py:209
+msgid "Upload Limit (KiB/s)"
+msgstr "আপলোডের সীমা (KiB/s)"
+
+#: src/app_prefs.py:212
+msgid "Maximum Peer Connections"
+msgstr "সর্বোচ্চ পিয়ার সংযোগ"
+
+#: src/app_prefs.py:212
+msgid "Per torrent"
+msgstr "প্রতি টরেন্টে"
+
+#: src/app_prefs.py:215
+msgid "Downloads Resumed at Startup"
+msgstr "স্টার্টআপে আবার শুরু হওয়া ডাউনলোড"
+
+#: src/app_prefs.py:216
+msgid "Unfinished downloads restarted automatically when the app opens"
+msgstr "অ্যাপ খুললে যত অসম্পূর্ণ ডাউনলোড আপনাআপনি আবার শুরু হবে"
+
+#: src/app_prefs.py:219
+msgid "Completed Torrents Seeded at Startup"
+msgstr "স্টার্টআপে সিড হওয়া সম্পূর্ণ টরেন্ট"
+
+#: src/app_prefs.py:222
+msgid "DHT Peer Discovery"
+msgstr "DHT পিয়ার অনুসন্ধান"
+
+#: src/app_prefs.py:222
+msgid "Find peers without trackers"
+msgstr "ট্র্যাকার ছাড়াই পিয়ার খুঁজুন"
+
+#: src/app_prefs.py:224
+msgid "Local Peer Discovery"
+msgstr "স্থানীয় পিয়ার অনুসন্ধান"
+
+#: src/app_prefs.py:224
+msgid "Find peers on your local network"
+msgstr "আপনার স্থানীয় নেটওয়ার্কে পিয়ার খুঁজুন"
+
+#: src/app_prefs.py:226
+msgid "Router Port Mapping"
+msgstr "রাউটার পোর্ট ম্যাপিং"
+
+#: src/app_prefs.py:226
+msgid "Open a port with UPnP and NAT-PMP for incoming peers"
+msgstr "আগত পিয়ারের জন্য UPnP ও NAT-PMP দিয়ে পোর্ট খুলুন"
+
+#: src/app_prefs.py:230
+msgid "Streaming Service Region"
+msgstr "স্ট্রিমিং সেবার অঞ্চল"
+
+#: src/app_prefs.py:231
+msgid ""
+"Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
+msgstr "স্ট্রিমিং সেবার ক্যাটালগে ব্যবহৃত দুই অক্ষরের দেশের কোড (যেমন US, GB, BD)"
+
+#: src/app_prefs.py:233
+msgid "History Size"
+msgstr "ইতিহাসের আকার"
+
+#: src/app_prefs.py:233
+msgid "Number of items kept in History"
+msgstr "ইতিহাসে যত আইটেম রাখা হবে"
+
+#: src/app_prefs.py:236
+msgid "Search People"
+msgstr "ব্যক্তি খুঁজুন"
+
+#: src/app_prefs.py:236
+msgid ""
+"Show actors and crew whose names match a search, as cards before the titles"
+msgstr "অনুসন্ধানের সঙ্গে নাম মেলে এমন অভিনয়শিল্পী ও কলাকুশলীদের শিরোনামের আগে কার্ড হিসেবে দেখান"
+
+#: src/app_prefs.py:238
+msgid "Custom Plugins in All Catalogs"
+msgstr "সব ক্যাটালগে কাস্টম প্লাগইন"
+
+#: src/app_prefs.py:239
+msgid ""
+"Discover's All Catalogs also lists custom plugin catalogs, and searches "
+"without a catalog picked also search them. Plugins can be slow, so their "
+"rows come after the addons'"
+msgstr "\"আবিষ্কার\"-এর সব ক্যাটালগে কাস্টম প্লাগইনের ক্যাটালগও থাকে, এবং ক্যাটালগ না বেছে খুঁজলে সেগুলোতেও খোঁজা হয়। প্লাগইন ধীর হতে পারে, তাই এগুলোর সারি অ্যাডঅনের পরে আসে"
+
+#: src/app_prefs.py:249
+msgid "Theme Color"
+msgstr "থিমের রং"
+
+#: src/app_prefs.py:249
+msgid "Accent used for selection, progress bars and switches"
+msgstr "নির্বাচন, অগ্রগতি বার ও সুইচের অ্যাকসেন্ট রং"
+
+#: src/app_prefs.py:251 src/appearance.py:22
+msgid "Default"
+msgstr "ডিফল্ট"
+
+#: src/app_prefs.py:252 src/appearance.py:23 src/window.blp:1244
+msgid "Custom"
+msgstr "কাস্টম"
+
+#: src/app_prefs.py:253 src/appearance.py:24
+msgid "White"
+msgstr "সাদা"
+
+#: src/app_prefs.py:254 src/appearance.py:25
+msgid "Crimson"
+msgstr "ক্রিমসন"
+
+#: src/app_prefs.py:255 src/appearance.py:26
+msgid "Ocean"
+msgstr "সমুদ্র"
+
+#: src/app_prefs.py:256 src/appearance.py:27
+msgid "Violet"
+msgstr "বেগুনি"
+
+#: src/app_prefs.py:257 src/appearance.py:28
+msgid "Emerald"
+msgstr "পান্না"
+
+#: src/app_prefs.py:258 src/appearance.py:29
+msgid "Amber"
+msgstr "অ্যাম্বার"
+
+#: src/app_prefs.py:259 src/appearance.py:30
+msgid "Rose"
+msgstr "গোলাপি"
+
+#: src/app_prefs.py:262 src/preferences_appearance.py:234
+msgid "Custom Theme Color"
+msgstr "কাস্টম থিমের রং"
+
+#: src/app_prefs.py:262
+msgid "Accent used when the Custom theme is selected"
+msgstr "কাস্টম থিম বাছলে ব্যবহৃত অ্যাকসেন্ট রং"
+
+#: src/app_prefs.py:264
+msgid "AMOLED Black"
+msgstr "AMOLED কালো"
+
+#: src/app_prefs.py:264
+msgid "Use pure black backgrounds for OLED screens"
+msgstr "OLED পর্দার জন্য সম্পূর্ণ কালো পটভূমি ব্যবহার করুন"
+
+#: src/app_prefs.py:266
+msgid "Blur Effects"
+msgstr "ঝাপসা ইফেক্ট"
+
+#: src/app_prefs.py:267
+msgid ""
+"Blur what is behind menus, dialogs, tooltips, notifications and floating "
+"widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
+"and other plain pages. Off uses the standard GNOME colours"
+msgstr "মেনু, ডায়ালগ, টুলটিপ, বিজ্ঞপ্তি ও ভাসমান উইজেটের পেছনটা ঝাপসা করুন, এবং ডাউনলোড, অ্যাডঅন, পছন্দসমূহ ও অন্যান্য সাধারণ পেজের পেছনে ঝাপসা ডেস্কটপ দেখান। বন্ধ থাকলে GNOME-এর মানক রং ব্যবহৃত হয়"
+
+#: src/app_prefs.py:271
+msgid "Blur Amount"
+msgstr "ঝাপসার মাত্রা"
+
+#: src/app_prefs.py:272
+msgid ""
+"Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
+"the desktop's own blur"
+msgstr "অ্যাপের ওপরে আঁকা উইজেটের ঝাপসার ব্যাসার্ধ (পিক্সেল); মেনু ও টুলটিপ ডেস্কটপের ঝাপসা ব্যবহার করে"
+
+#: src/app_prefs.py:276
+msgid "Hero Banner"
+msgstr "হিরো ব্যানার"
+
+#: src/app_prefs.py:276
+msgid "Show a rotating featured title with its backdrop at the top of Home"
+msgstr "হোমের ওপরে পটভূমির ছবিসহ পরিবর্তনশীল নির্বাচিত শিরোনাম দেখান"
+
+#: src/app_prefs.py:278
+msgid "Show Catalog Type"
+msgstr "ক্যাটালগের ধরন দেখান"
+
+#: src/app_prefs.py:278
+msgid "Show the type suffix next to catalog names (Movie/Series)"
+msgstr "ক্যাটালগের নামের পাশে ধরন দেখান (সিনেমা/সিরিজ)"
+
+#: src/app_prefs.py:280
+msgid "Hide Unreleased Content"
+msgstr "অপ্রকাশিত কনটেন্ট লুকান"
+
+#: src/app_prefs.py:280
+msgid "Hide movies and shows that haven't been released yet"
+msgstr "এখনো মুক্তি পায়নি এমন সিনেমা ও শো লুকান"
+
+#: src/app_prefs.py:282
+msgid "1 Row"
+msgstr "১ সারি"
+
+#: src/app_prefs.py:283
+msgid "2 Rows"
+msgstr "২ সারি"
+
+#: src/app_prefs.py:284
+msgid "3 Rows"
+msgstr "৩ সারি"
+
+#: src/app_prefs.py:285
+msgid "4 Rows"
+msgstr "৪ সারি"
+
+#: src/app_prefs.py:288
+msgid "Continue Watching Rows"
+msgstr "\"দেখা চালিয়ে যান\"-এর সারি"
+
+#: src/app_prefs.py:289
+msgid "Stack Continue Watching into more rows that scroll together"
+msgstr "\"দেখা চালিয়ে যান\" একসঙ্গে স্ক্রল হওয়া একাধিক সারিতে সাজান"
+
+#: src/app_prefs.py:292
+msgid "Catalog Rows"
+msgstr "ক্যাটালগের সারি"
+
+#: src/app_prefs.py:293
+msgid ""
+"Stack each catalog on Home and Discover (Unique off) into more rows that "
+"scroll together"
+msgstr "হোম ও আবিষ্কারের (অনন্য বন্ধ থাকলে) প্রতিটি ক্যাটালগ একসঙ্গে স্ক্রল হওয়া একাধিক সারিতে সাজান"
+
+#: src/app_prefs.py:296
+msgid "Hide Watched Titles"
+msgstr "দেখা শিরোনাম লুকান"
+
+#: src/app_prefs.py:297
+msgid ""
+"Hide titles marked as watched from Home, Discover and catalogs; search and "
+"your library still show them"
+msgstr "দেখা হিসেবে চিহ্নিত শিরোনাম হোম, আবিষ্কার ও ক্যাটালগ থেকে লুকান; অনুসন্ধান ও লাইব্রেরিতে দেখা যাবে"
+
+#: src/app_prefs.py:299
+msgid "Auto Card Size"
+msgstr "কার্ডের স্বয়ংক্রিয় আকার"
+
+#: src/app_prefs.py:300
+msgid "Adjust card width to window size so full cards fit each row"
+msgstr "প্রতি সারিতে পুরো কার্ড আঁটাতে উইন্ডো অনুযায়ী কার্ডের প্রস্থ ঠিক করুন"
+
+#: src/app_prefs.py:302
+msgid "Card Width"
+msgstr "কার্ডের প্রস্থ"
+
+#: src/app_prefs.py:304 src/preferences_appearance.py:322
+msgid "Corner Radius"
+msgstr "কোণের ব্যাসার্ধ"
+
+#: src/app_prefs.py:306
+msgid "Landscape Posters"
+msgstr "আড়াআড়ি পোস্টার"
+
+#: src/app_prefs.py:306
+msgid "Show catalog cards as wide backdrops instead of posters"
+msgstr "ক্যাটালগের কার্ড পোস্টারের বদলে চওড়া ছবিতে দেখান"
+
+#: src/app_prefs.py:308
+msgid "Landscape Continue Watching"
+msgstr "আড়াআড়ি \"দেখা চালিয়ে যান\""
+
+#: src/app_prefs.py:309
+msgid ""
+"Show Continue Watching cards as wide backdrops, separately from catalog rows"
+msgstr "\"দেখা চালিয়ে যান\"-এর কার্ড চওড়া ছবিতে দেখান, ক্যাটালগ সারি থেকে আলাদাভাবে"
+
+#: src/app_prefs.py:311
+msgid "Landscape Live TV & Radio"
+msgstr "আড়াআড়ি লাইভ টিভি ও রেডিও"
+
+#: src/app_prefs.py:312
+msgid ""
+"Show Live TV and Radio cards in a wide landscape layout, separately from "
+"poster catalogs"
+msgstr "লাইভ টিভি ও রেডিও কার্ড চওড়া বিন্যাসে দেখান, পোস্টার ক্যাটালগ থেকে আলাদাভাবে"
+
+#: src/app_prefs.py:314
+msgid "Hide Labels"
+msgstr "লেবেল লুকান"
+
+#: src/app_prefs.py:314
+msgid "Show only the artwork, without title, year and rating"
+msgstr "শিরোনাম, বছর ও রেটিং ছাড়া শুধু ছবি দেখান"
+
+#: src/app_prefs.py:318
+msgid "Title on Card"
+msgstr "কার্ডের ওপর শিরোনাম"
+
+#: src/app_prefs.py:319
+msgid "Artwork Only"
+msgstr "শুধু ছবি"
+
+#: src/app_prefs.py:320
+msgid "Title Under Card"
+msgstr "কার্ডের নিচে শিরোনাম"
+
+#: src/app_prefs.py:321
+msgid "Title, Year and Rating Under Card"
+msgstr "কার্ডের নিচে শিরোনাম, বছর ও রেটিং"
+
+#: src/app_prefs.py:330
+msgid "Movie Cards"
+msgstr "সিনেমার কার্ড"
+
+#: src/app_prefs.py:330
+msgid "Where movie cards show their title"
+msgstr "সিনেমার কার্ডে শিরোনাম কোথায় থাকবে"
+
+#: src/app_prefs.py:332
+msgid "Series Cards"
+msgstr "সিরিজের কার্ড"
+
+#: src/app_prefs.py:332
+msgid "Where series cards show their title"
+msgstr "সিরিজের কার্ডে শিরোনাম কোথায় থাকবে"
+
+#: src/app_prefs.py:335
+msgid "Anime Cards"
+msgstr "অ্যানিমে কার্ড"
+
+#: src/app_prefs.py:335
+msgid "Where anime cards show their title"
+msgstr "অ্যানিমে কার্ডে শিরোনাম কোথায় থাকবে"
+
+#: src/app_prefs.py:337
+msgid "TV and Music Cards"
+msgstr "টিভি ও সংগীতের কার্ড"
+
+#: src/app_prefs.py:337
+msgid "Where live TV, radio and music cards show their title"
+msgstr "লাইভ টিভি, রেডিও ও সংগীতের কার্ডে শিরোনাম কোথায় থাকবে"
+
+#: src/app_prefs.py:340
+msgid "Title Only Labels"
+msgstr "শুধু শিরোনামের লেবেল"
+
+#: src/app_prefs.py:341
+msgid ""
+"Show just the title under cards, on up to two lines; year and rating appear "
+"on hover"
+msgstr "কার্ডের নিচে শুধু শিরোনাম দেখান, সর্বোচ্চ দুই লাইনে; বছর ও রেটিং মাউস নিলে দেখা যায়"
+
+#: src/app_prefs.py:343
+msgid "Use Image Title"
+msgstr "শিরোনামের লোগো ব্যবহার করুন"
+
+#: src/app_prefs.py:344
+msgid "Show the title artwork on wide cards and the Home banner"
+msgstr "চওড়া কার্ড ও হোম ব্যানারে শিরোনামের লোগো দেখান"
+
+#: src/app_prefs.py:346
+msgid "Show Text Title"
+msgstr "লেখায় শিরোনাম দেখান"
+
+#: src/app_prefs.py:347
+msgid ""
+"Show the title as text on wide cards with hidden labels when there is no "
+"artwork, or when image titles are off"
+msgstr "লোগো না থাকলে বা লোগো বন্ধ থাকলে লেবেল লুকানো চওড়া কার্ডে শিরোনাম লেখা হিসেবে দেখান"
+
+#: src/app_prefs.py:349
+msgid "Play Button on Hover"
+msgstr "মাউস নিলে প্লে বোতাম"
+
+#: src/app_prefs.py:349
+msgid "Show a play button when hovering a card with hidden labels"
+msgstr "লেবেল লুকানো কার্ডে মাউস নিলে প্লে বোতাম দেখান"
+
+#: src/app_prefs.py:351
+msgid "Play Button on TV and Music"
+msgstr "টিভি ও সংগীতে প্লে বোতাম"
+
+#: src/app_prefs.py:352
+msgid ""
+"Show a play button when hovering a live TV or music card; it starts playing "
+"right away"
+msgstr "লাইভ টিভি বা সংগীতের কার্ডে মাউস নিলে প্লে বোতাম দেখান; সঙ্গে সঙ্গে চালু হয়"
+
+#: src/app_prefs.py:354
+msgid "Card Tooltips"
+msgstr "কার্ডের টুলটিপ"
+
+#: src/app_prefs.py:354
+msgid "Show title details in a tooltip when hovering a card"
+msgstr "কার্ডে মাউস নিলে টুলটিপে শিরোনামের বিবরণ দেখান"
+
+#: src/app_prefs.py:356
+msgid "Depth Style"
+msgstr "গভীরতার ধরন"
+
+#: src/app_prefs.py:357
+msgid "How card artwork stands off the page"
+msgstr "কার্ডের ছবি পেজ থেকে কীভাবে ফুটে উঠবে"
+
+#: src/app_prefs.py:359
+msgid "Flat"
+msgstr "সমতল"
+
+#: src/app_prefs.py:360
+msgid "Lifted"
+msgstr "উত্তোলিত"
+
+#: src/app_prefs.py:361
+msgid "Floating"
+msgstr "ভাসমান"
+
+#: src/app_prefs.py:362
+msgid "Glass"
+msgstr "কাচ"
+
+#: src/app_prefs.py:363
+msgid "Bevel"
+msgstr "বেভেল"
+
+#: src/app_prefs.py:364
+msgid "Framed"
+msgstr "ফ্রেমযুক্ত"
+
+#: src/app_prefs.py:365
+msgid "Cinematic Vignette"
+msgstr "সিনেমাটিক ভিনিয়েট"
+
+#: src/app_prefs.py:366
+msgid "Spotlight"
+msgstr "স্পটলাইট"
+
+#: src/app_prefs.py:367 src/app_prefs.py:385
+msgid "Accent Glow"
+msgstr "অ্যাকসেন্ট আভা"
+
+#: src/app_prefs.py:368
+msgid "Neon Edge"
+msgstr "নিয়ন প্রান্ত"
+
+#: src/app_prefs.py:373
+msgid "Hover Effect"
+msgstr "হোভার ইফেক্ট"
+
+#: src/app_prefs.py:374
+msgid "What a card does under the pointer"
+msgstr "পয়েন্টারের নিচে কার্ড কী করবে"
+
+#: src/app_prefs.py:376 src/window_player_ui.py:281 src/window_player_ui.py:364
+msgid "None"
+msgstr "কোনোটি নয়"
+
+#: src/app_prefs.py:377 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
+msgid "Zoom"
+msgstr "জুম"
+
+#: src/app_prefs.py:378
+msgid "Rise"
+msgstr "ওপরে ওঠা"
+
+#: src/app_prefs.py:379
+msgid "Pop Out"
+msgstr "বেরিয়ে আসা"
+
+#: src/app_prefs.py:380
+msgid "3D Tilt"
+msgstr "3D কাত"
+
+#: src/app_prefs.py:381
+msgid "Swing"
+msgstr "দোলা"
+
+#: src/app_prefs.py:382
+msgid "Brighten"
+msgstr "উজ্জ্বল করা"
+
+#: src/app_prefs.py:383
+msgid "Dim"
+msgstr "ম্লান করা"
+
+#: src/app_prefs.py:384
+msgid "Outline & Shadow"
+msgstr "রূপরেখা ও ছায়া"
+
+#: src/app_prefs.py:386
+msgid "Spotlight Dim"
+msgstr "ম্লান স্পটলাইট"
+
+#: src/app_prefs.py:391
+msgid "Network Cache Size Limit (MiB)"
+msgstr "নেটওয়ার্ক ক্যাশের সীমা (MiB)"
+
+#: src/app_prefs.py:392
+msgid "Oldest cached responses are removed once the cache grows past this size"
+msgstr "ক্যাশ এই আকার ছাড়ালে সবচেয়ে পুরোনো উত্তরগুলো মুছে যায়"
+
+#: src/appearance.py:39
+msgid "Compact"
+msgstr "সংক্ষিপ্ত"
+
+#: src/appearance.py:40
+msgid "Dense"
+msgstr "ঘন"
+
+#: src/appearance.py:41
+msgid "Standard"
+msgstr "মানক"
+
+#: src/appearance.py:42
+msgid "Balanced"
+msgstr "ভারসাম্যপূর্ণ"
+
+#: src/appearance.py:43
+msgid "Comfort"
+msgstr "আরামদায়ক"
+
+#: src/appearance.py:44
+msgid "Large"
+msgstr "বড়"
+
+#: src/appearance.py:45
+msgid "Extra Large"
+msgstr "অনেক বড়"
+
+#: src/appearance.py:46
+msgid "Huge"
+msgstr "বিশাল"
+
+#: src/appearance.py:49
+msgid "Sharp"
+msgstr "তীক্ষ্ণ"
+
+#: src/appearance.py:50
+msgid "Subtle"
+msgstr "হালকা"
+
+#: src/appearance.py:51
+msgid "Classic"
+msgstr "ক্লাসিক"
+
+#: src/appearance.py:52
+msgid "Rounded"
+msgstr "গোলাকার"
+
+#: src/appearance.py:53
+msgid "Pill"
+msgstr "ক্যাপসুল"
+
+#: src/backup.py:207 src/backup.py:454
+#, python-brace-format
+msgid "{n} addon"
+msgid_plural "{n} addons"
+msgstr[0] "{n}টি অ্যাডঅন"
+msgstr[1] "{n}টি অ্যাডঅন"
+
+#: src/backup.py:209 src/backup.py:456
+#, python-brace-format
+msgid "{n} favorite"
+msgid_plural "{n} favorites"
+msgstr[0] "{n}টি পছন্দের"
+msgstr[1] "{n}টি পছন্দের"
+
+#: src/backup.py:211 src/backup.py:458
+#, python-brace-format
+msgid "{n} continue watching"
+msgstr "{n}টি দেখা চলছে"
+
+#: src/backup.py:213 src/backup.py:460
+#, python-brace-format
+msgid "{n} history"
+msgstr "ইতিহাসে {n}টি"
+
+#: src/backup.py:215 src/backup.py:462
+#, python-brace-format
+msgid "{n} watched"
+msgstr "{n}টি দেখা হয়েছে"
+
+#: src/backup.py:217 src/backup.py:464
+#, python-brace-format
+msgid "{n} Nuvio repo"
+msgid_plural "{n} Nuvio repos"
+msgstr[0] "{n}টি Nuvio রিপো"
+msgstr[1] "{n}টি Nuvio রিপো"
+
+#: src/backup.py:219 src/backup.py:466
+#, python-brace-format
+msgid "{n} Nuvio scraper"
+msgid_plural "{n} Nuvio scrapers"
+msgstr[0] "{n}টি Nuvio স্ক্র্যাপার"
+msgstr[1] "{n}টি Nuvio স্ক্র্যাপার"
+
+#: src/backup.py:221 src/backup.py:468
+#, python-brace-format
+msgid "{n} custom plugin"
+msgid_plural "{n} custom plugins"
+msgstr[0] "{n}টি কাস্টম প্লাগইন"
+msgstr[1] "{n}টি কাস্টম প্লাগইন"
+
+#: src/backup.py:222
+#, python-brace-format
+msgid "Backup created: {contents}"
+msgstr "ব্যাকআপ তৈরি হয়েছে: {contents}"
+
+#: src/backup.py:469
+#, python-brace-format
+msgid "Restored {contents}"
+msgstr "পুনরুদ্ধার হয়েছে: {contents}"
+
+#: src/company_dialog.py:31
+msgid "Network Details"
+msgstr "নেটওয়ার্কের বিবরণ"
+
+#: src/company_dialog.py:31
+msgid "Company Details"
+msgstr "কোম্পানির বিবরণ"
+
+#: src/company_dialog.py:81
+#, python-brace-format
+msgid "Loading catalog for {name}..."
+msgstr "{name}-এর ক্যাটালগ লোড হচ্ছে…"
+
+#: src/company_dialog.py:134 src/company_dialog.py:212 src/person_dialog.py:129
+#: src/person_dialog.py:183 src/person_page.py:191 src/person_page.py:284
+msgid "Read more"
+msgstr "আরও পড়ুন"
+
+#: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:70
+#: src/preferences_defaults.py:599 src/window_addons.py:767
+#: src/window_cloudstream.py:341 src/window_menus.py:203
+#: src/window_plugins.py:1023 src/window.blp:277
+msgid "Catalog"
+msgstr "ক্যাটালগ"
+
+#: src/company_dialog.py:165 src/details_layout.py:969
+#: src/details_layout.py:1022 src/i18n.py:71 src/person_page.py:218
+#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:410
+#: src/window_library_filters.py:46 src/window_library_filters.py:473
+#: src/window_library_filters.py:479 src/window_library_filters.py:486
+#: src/window_library_filters.py:491 src/window.blp:666 src/window.blp:736
+#: src/window.blp:806 src/window.blp:876
+msgid "All"
+msgstr "সব"
+
+#: src/company_dialog.py:170 src/company_dialog.py:326 src/i18n.py:75
+#: src/person_page.py:223 src/person_page.py:375 src/window_addons.py:411
+#: src/window_navigation.py:657 src/window.blp:68 src/window.blp:100
+#: src/window.blp:102 src/window.blp:133 src/window.blp:167 src/window.blp:575
+#: src/window.blp:667 src/window.blp:737 src/window.blp:807 src/window.blp:877
+msgid "Movies"
+msgstr "সিনেমা"
+
+#: src/company_dialog.py:174 src/company_dialog.py:326
+#: src/details_episodes.py:59 src/home_hero.py:172 src/i18n.py:75
+#: src/person_page.py:228 src/person_page.py:376
+#: src/subtitle_search_dialog.py:124 src/window_addons.py:412
+#: src/window_navigation.py:660 src/window.blp:73 src/window.blp:107
+#: src/window.blp:139 src/window.blp:141 src/window.blp:172 src/window.blp:594
+#: src/window.blp:668 src/window.blp:738 src/window.blp:808 src/window.blp:878
+msgid "Series"
+msgstr "সিরিজ"
+
+#: src/company_dialog.py:208 src/person_dialog.py:179 src/person_page.py:280
+msgid "Read less"
+msgstr "কম পড়ুন"
+
+#: src/company_dialog.py:230
+#, python-brace-format
+msgid "Could not load catalog for {name}."
+msgstr "{name}-এর ক্যাটালগ লোড করা যায়নি।"
+
+#: src/company_dialog.py:256
+msgid "TV Network"
+msgstr "টিভি নেটওয়ার্ক"
+
+#: src/company_dialog.py:256
+msgid "Production Company"
+msgstr "প্রযোজনা প্রতিষ্ঠান"
+
+#: src/company_dialog.py:286
+#, python-brace-format
+msgid "All ({n})"
+msgstr "সব ({n})"
+
+#: src/company_dialog.py:287
+#, python-brace-format
+msgid "Movies ({n})"
+msgstr "সিনেমা ({n})"
+
+#: src/company_dialog.py:288
+#, python-brace-format
+msgid "Series ({n})"
+msgstr "সিরিজ ({n})"
+
+#: src/content_advisory.py:42
+msgid "Nudity"
+msgstr "নগ্নতা"
+
+#: src/content_advisory.py:43
+msgid "Violence"
+msgstr "সহিংসতা"
+
+#: src/content_advisory.py:44
+msgid "Profanity"
+msgstr "গালিগালাজ"
+
+#: src/content_advisory.py:45
+msgid "Alcohol & Drugs"
+msgstr "মদ ও মাদক"
+
+#: src/content_advisory.py:46
+msgid "Frightening Scenes"
+msgstr "ভীতিকর দৃশ্য"
+
+#: src/content_advisory.py:49
+msgid "Severe"
+msgstr "তীব্র"
+
+#: src/content_advisory.py:50
+msgid "Moderate"
+msgstr "মাঝারি"
+
+#: src/content_advisory.py:51
+msgid "Mild"
+msgstr "মৃদু"
+
+#: src/continue_watching_card.py:152 src/details_actions.py:521
+#: src/details_actions.py:557 src/details_actions.py:576
+#: src/download_row.py:193 src/home_hero.py:539 src/movie_widget_card.py:241
+#: src/window_player_input.py:93 src/window_player_input.py:340
+msgid "Play"
+msgstr "চালান"
+
+#: src/continue_watching_card.py:170 src/movie_widget_card.py:565
+#: src/preferences_defaults.py:518 src/window_cloudstream.py:479
+#: src/window_plugins.py:902
+msgid "Remove"
+msgstr "সরান"
+
+#: src/custom_plugin_repos.py:208
+#, python-brace-format
+msgid "{name} (needs PopcornBox {version})"
+msgstr "{name} (PopcornBox {version} প্রয়োজন)"
+
+#: src/custom_plugin_repos.py:320
+msgid "This repository is already installed."
+msgstr "এই রিপোজিটরি আগে থেকেই ইনস্টল করা আছে।"
+
+#: src/custom_plugin_repos.py:331
+#, python-brace-format
+msgid "Could not install the repository: {error}"
+msgstr "রিপোজিটরি ইনস্টল করা যায়নি: {error}"
+
+#: src/custom_plugin_repos.py:333
+#, python-brace-format
+msgid "Installed {name} ({n} plugin)"
+msgid_plural "Installed {name} ({n} plugins)"
+msgstr[0] "{name} ইনস্টল হয়েছে ({n}টি প্লাগইন)"
+msgstr[1] "{name} ইনস্টল হয়েছে ({n}টি প্লাগইন)"
+
+#: src/custom_plugin_repos.py:336
+#, python-brace-format
+msgid "; skipped {n}"
+msgstr "; {n}টি বাদ দেওয়া হয়েছে"
+
+#: src/custom_plugin_repos.py:367 src/custom_plugin_repos.py:395
+#: src/custom_plugin_repos.py:420
+msgid "Repository not installed."
+msgstr "রিপোজিটরি ইনস্টল করা নেই।"
+
+#: src/custom_plugin_repos.py:408
+#, python-brace-format
+msgid "Could not update the repository: {error}"
+msgstr "রিপোজিটরি হালনাগাদ করা যায়নি: {error}"
+
+#: src/custom_plugin_repos.py:410
+#, python-brace-format
+msgid "{name} is up to date"
+msgstr "{name} হালনাগাদ আছে"
+
+#: src/custom_plugin_repos.py:412
+#, python-brace-format
+msgid "Updated {name} ({n} change)"
+msgid_plural "Updated {name} ({n} changes)"
+msgstr[0] "{name} হালনাগাদ হয়েছে ({n}টি পরিবর্তন)"
+msgstr[1] "{name} হালনাগাদ হয়েছে ({n}টি পরিবর্তন)"
+
+#: src/custom_plugin_repos.py:425
+#, python-brace-format
+msgid "Removed {name}"
+msgstr "{name} সরানো হয়েছে"
+
+#: src/custom_plugins.py:962
+#, python-brace-format
+msgid "Imported {n} plugin from '{name}'"
+msgid_plural "Imported {n} plugins from '{name}'"
+msgstr[0] "'{name}' থেকে {n}টি প্লাগইন আমদানি হয়েছে"
+msgstr[1] "'{name}' থেকে {n}টি প্লাগইন আমদানি হয়েছে"
+
+#: src/details_actions.py:64 src/details_stream_list.py:276
+#: src/streams_dialog.py:39 src/window_cloudstream.py:340
+#: src/window_content.py:792 src/window_failover.py:449
+#: src/window_failover.py:626 src/window_failover.py:638
+#: src/window_failover.py:656 src/window_play_queue.py:457
+#: src/window_playback.py:274 src/window_plugins.py:1023
+msgid "Stream"
+msgstr "স্ট্রিম"
+
+#: src/details_actions.py:76
+msgid "today"
+msgstr "আজ"
+
+#: src/details_actions.py:78
+msgid "yesterday"
+msgstr "গতকাল"
+
+#: src/details_actions.py:80
+#, python-format
+msgid "%d days ago"
+msgstr "%d দিন আগে"
+
+#: src/details_actions.py:176
+msgid "Message copied"
+msgstr "বার্তা কপি হয়েছে"
+
+#: src/details_actions.py:177
+msgid "IMDb link copied"
+msgstr "IMDb লিংক কপি হয়েছে"
+
+#: src/details_actions.py:178
+msgid "TMDB link copied"
+msgstr "TMDB লিংক কপি হয়েছে"
+
+#: src/details_actions.py:179
+msgid "Stremio link copied"
+msgstr "Stremio লিংক কপি হয়েছে"
+
+#: src/details_actions.py:180
+msgid "Stremio app link copied"
+msgstr "Stremio অ্যাপ লিংক কপি হয়েছে"
+
+#: src/details_actions.py:181
+msgid "Nuvio link copied"
+msgstr "Nuvio লিংক কপি হয়েছে"
+
+#: src/details_actions.py:199
+msgid "Share via"
+msgstr "যার মাধ্যমে শেয়ার"
+
+#: src/details_actions.py:200
+msgid "Copy Message"
+msgstr "বার্তা কপি করুন"
+
+#: src/details_actions.py:204
+msgid "Copy IMDb"
+msgstr "IMDb কপি করুন"
+
+#: src/details_actions.py:206
+msgid "Copy TMDB"
+msgstr "TMDB কপি করুন"
+
+#: src/details_actions.py:209
+msgid "Web Link"
+msgstr "ওয়েব লিংক"
+
+#: src/details_actions.py:210
+msgid "App Link (stremio://)"
+msgstr "অ্যাপ লিংক (stremio://)"
+
+#: src/details_actions.py:211
+msgid "Copy Stremio Link"
+msgstr "Stremio লিংক কপি করুন"
+
+#: src/details_actions.py:213
+msgid "Copy Nuvio Link"
+msgstr "Nuvio লিংক কপি করুন"
+
+#: src/details_actions.py:225 src/details_layout.py:408 src/details_page.py:724
+#: src/movie_widget_card.py:404
+msgid "Add to Favorites"
+msgstr "পছন্দের তালিকায় যোগ করুন"
+
+#: src/details_actions.py:238 src/details_page.py:721
+#: src/movie_widget_card.py:404
+msgid "Remove from Favorites"
+msgstr "পছন্দের তালিকা থেকে সরান"
+
+#: src/details_actions.py:245 src/details_layout.py:414 src/details_page.py:732
+msgid "Mark as Seen"
+msgstr "দেখা হয়েছে চিহ্ন দিন"
+
+#: src/details_actions.py:258 src/details_page.py:729
+msgid "Marked as Seen"
+msgstr "দেখা হয়েছে চিহ্নিত"
+
+#: src/details_actions.py:279
+msgid "Play from Beginning"
+msgstr "শুরু থেকে চালান"
+
+#: src/details_actions.py:281
+msgid "Play Best Stream"
+msgstr "সেরা স্ট্রিম চালান"
+
+#: src/details_actions.py:300
+msgid "Played Before"
+msgstr "আগে চালানো"
+
+#: src/details_actions.py:512 src/details_actions.py:543
+#: src/details_actions.py:567 src/details_layout.py:438
+msgid "Continue"
+msgstr "চালিয়ে যান"
+
+#: src/details_actions.py:517 src/details_actions.py:549
+#: src/details_actions.py:571
+#, python-brace-format
+msgid "({n}m left)"
+msgstr "({n} মিনিট বাকি)"
+
+#: src/details_actions.py:518 src/details_actions.py:551
+#: src/details_actions.py:573 src/details_layout.py:443
+#: src/window_continue_watching.py:71 src/window_continue_watching.py:270
+#: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
+#: src/window.blp:905 src/window.blp:958 src/window.blp:1006
+#: src/window.blp:1514
+msgid "Continue Watching"
+msgstr "দেখা চালিয়ে যান"
+
+#: src/details_actions.py:523
+#, python-brace-format
+msgid "Play Season {season} Episode {episode}"
+msgstr "সিজন {season} পর্ব {episode} চালান"
+
+#: src/details_actions.py:554
+msgid "Watch"
+msgstr "দেখুন"
+
+#: src/details_actions.py:555
+msgid "Watch Live TV"
+msgstr "লাইভ টিভি দেখুন"
+
+#: src/details_actions.py:557
+#, python-brace-format
+msgid "Play {title}"
+msgstr "{title} চালান"
+
+#: src/details_actions.py:577
+msgid "Play Movie"
+msgstr "সিনেমা চালান"
+
+#: src/details_actions.py:616
+#, python-brace-format
+msgid "{title} (Trailer)"
+msgstr "{title} (ট্রেলার)"
+
+#. Continue after a restart: the saved link has expired and its
+#. fresh copy has not arrived yet. Wait for it instead of playing
+#. whatever ranks best among the streams in so far.
+#. Nothing of the type the chip prefers yet (e.g. only torrents
+#. under Direct, or under All with Prefer Direct Links). Keep
+#. waiting while the search runs; a torrent is only the
+#. fallback once it ends without a direct link.
+#. Search order: streams found by IMDb/TMDB ID first, then in
+#. a provider's own catalog, then by title. Only catalog or
+#. title results are in so far: hold them a moment for an
+#. ID-based provider (the opened card's own provider counts
+#. as one), then play the best found.
+#: src/details_actions.py:616 src/details_streams.py:149
+#: src/details_streams.py:239 src/details_streams.py:269
+#: src/details_streams.py:285 src/details_streams.py:311
+#: src/details_streams.py:397 src/details_streams.py:663
+msgid "Unknown Title"
+msgstr "অজানা শিরোনাম"
+
+#: src/details_actions.py:627 src/window_playback.py:243
+#: src/window_playback.py:430
+msgid "Loading trailer..."
+msgstr "ট্রেলার লোড হচ্ছে…"
+
+#: src/details_credits.py:57 src/details_layout.py:757
+msgid "More Like This"
+msgstr "এ ধরনের আরও"
+
+#: src/details_credits.py:154
+msgid "Series Cast"
+msgstr "সিরিজের অভিনয়শিল্পী"
+
+#: src/details_credits.py:154 src/details_layout.py:684
+msgid "Cast"
+msgstr "অভিনয়শিল্পী"
+
+#: src/details_credits.py:172
+msgid "Creators & Crew"
+msgstr "নির্মাতা ও কলাকুশলী"
+
+#: src/details_credits.py:174
+msgid "Director & Crew"
+msgstr "পরিচালক ও কলাকুশলী"
+
+#: src/details_credits.py:176 src/details_layout.py:708
+msgid "Crew"
+msgstr "কলাকুশলী"
+
+#: src/details_credits.py:189
+msgid "Networks"
+msgstr "নেটওয়ার্ক"
+
+#: src/details_credits.py:189 src/details_layout.py:733
+msgid "Production"
+msgstr "প্রযোজনা"
+
+#: src/details_episodes.py:72
+msgid "Downloading the season. See the Downloads page for progress."
+msgstr "সিজন ডাউনলোড হচ্ছে। অগ্রগতি ডাউনলোড পেজে দেখুন।"
+
+#: src/details_episodes.py:101
+msgid "No items available"
+msgstr "কোনো আইটেম নেই"
+
+#: src/details_episodes.py:117 src/details_episodes.py:138
+#: src/details_episodes.py:256 src/details_page.py:885 src/details_page.py:939
+#: src/i18n.py:200 src/window_next_episode.py:453
+#, python-brace-format
+msgid "Video {n}"
+msgstr "ভিডিও {n}"
+
+#: src/details_episodes.py:117 src/details_episodes.py:138
+#: src/details_episodes.py:256 src/details_episodes.py:318
+#: src/details_page.py:885 src/i18n.py:200
+#, python-brace-format
+msgid "Episode {n}"
+msgstr "পর্ব {n}"
+
+#: src/details_episodes.py:117 src/details_episodes.py:138
+#: src/details_page.py:85
+#, python-brace-format
+msgid "Movie {n}"
+msgstr "সিনেমা {n}"
+
+#: src/details_episodes.py:125
+msgid "No matching videos found"
+msgstr "মিল আছে এমন কোনো ভিডিও পাওয়া যায়নি"
+
+#: src/details_episodes.py:125
+msgid "No matching episodes found"
+msgstr "মিল আছে এমন কোনো পর্ব পাওয়া যায়নি"
+
+#: src/details_episodes.py:125
+msgid "No matching movies found"
+msgstr "মিল আছে এমন কোনো সিনেমা পাওয়া যায়নি"
+
+#: src/details_episodes.py:185 src/window.blp:1517
+msgid "Watched"
+msgstr "দেখা হয়েছে"
+
+#: src/details_episodes.py:274 src/window.blp:1686
+msgid "Video"
+msgstr "ভিডিও"
+
+#: src/details_episodes.py:276 src/window_playback.py:432
+msgid "Loading video..."
+msgstr "ভিডিও লোড হচ্ছে…"
+
+#: src/details_episodes.py:330
+#, python-brace-format
+msgid "{n} min"
+msgstr "{n} মিনিট"
+
+#: src/details_layout.py:242 src/person_page.py:69 src/preferences_page.py:53
+#: src/window.blp:367 src/window.blp:1488
+msgid "Back"
+msgstr "ফিরুন"
+
+#: src/details_layout.py:252
+msgid "Reload Details & Streams"
+msgstr "বিবরণ ও স্ট্রিম আবার লোড করুন"
+
+#: src/details_layout.py:309 src/person_page.py:84
+msgid "Menu"
+msgstr "মেনু"
+
+#: src/details_layout.py:383 src/details_page.py:700 src/download_row.py:628
+#: src/main.py:213 src/window.blp:328
+msgid "Loading..."
+msgstr "লোড হচ্ছে…"
+
+#: src/details_layout.py:402
+msgid "Copy Title"
+msgstr "শিরোনাম কপি করুন"
+
+#: src/details_layout.py:423 src/person_page.py:166
+msgid "Search Online"
+msgstr "অনলাইনে খুঁজুন"
+
+#: src/details_layout.py:429
+msgid "Share"
+msgstr "শেয়ার করুন"
+
+#: src/details_layout.py:456
+msgid "More playback options"
+msgstr "প্লেব্যাকের আরও অপশন"
+
+#: src/details_layout.py:483
+msgid "Trailer"
+msgstr "ট্রেলার"
+
+#: src/details_layout.py:490
+msgid "Watch Trailer"
+msgstr "ট্রেলার দেখুন"
+
+#: src/details_layout.py:654 src/details_page.py:756
+msgid "Play Next Ep"
+msgstr "পরের পর্ব চালান"
+
+#: src/details_layout.py:868
+msgid "Previous Season"
+msgstr "আগের সিজন"
+
+#: src/details_layout.py:881
+msgid "Next Season"
+msgstr "পরের সিজন"
+
+#: src/details_layout.py:896 src/details_page.py:784
+msgid "search videos"
+msgstr "ভিডিও খুঁজুন"
+
+#: src/details_layout.py:903
+msgid "Download Season"
+msgstr "সিজন ডাউনলোড করুন"
+
+#: src/details_layout.py:929 src/details_page.py:771
+msgid "Back to episodes"
+msgstr "পর্বের তালিকায় ফিরুন"
+
+#: src/details_layout.py:970 src/details_layout.py:1023 src/download_row.py:80
+#: src/streams_dialog.py:52 src/streams_dialog.py:86
+msgid "Direct"
+msgstr "ডাইরেক্ট"
+
+#: src/details_layout.py:971 src/details_layout.py:1024
+#: src/streams_dialog.py:86 src/window_navigation.py:739
+msgid "Torrents"
+msgstr "টরেন্ট"
+
+#. Stands in for the three chips once a search found nothing; a click
+#. searches again.
+#: src/details_layout.py:977
+msgid "No Streams"
+msgstr "কোনো স্ট্রিম নেই"
+
+#: src/details_layout.py:981
+msgid "Search for streams again"
+msgstr "আবার স্ট্রিম খুঁজুন"
+
+#: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:72
+#: src/streams_dialog.py:173 src/subtitle_search_dialog.py:20
+#: src/window_addons.py:55 src/window_content.py:116 src/window_discover.py:249
+#: src/window_discover.py:323 src/window_discover_batches.py:258
+#: src/window_discover_batches.py:411 src/window_discover_batches.py:742
+#: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
+#: src/window_discover_filters.py:427 src/window_library_filters.py:479
+#: src/window_unique.py:254 src/window_unique.py:398
+#: src/window_unique_batches.py:267
+msgid "All Languages"
+msgstr "সব ভাষা"
+
+#: src/details_layout.py:1114 src/streams_dialog.py:174
+msgid "Audio language"
+msgstr "অডিওর ভাষা"
+
+#: src/details_layout.py:1120 src/details_streams_panel.py:236
+#: src/streams_dialog.py:175
+msgid "All Resolutions"
+msgstr "সব রেজোলিউশন"
+
+#: src/details_layout.py:1121 src/streams_dialog.py:176
+msgid "Resolution"
+msgstr "রেজোলিউশন"
+
+#: src/details_layout.py:1132
+msgid "Stream providers"
+msgstr "স্ট্রিম প্রোভাইডার"
+
+#: src/details_page.py:486
+msgid "Content Filtered"
+msgstr "কনটেন্ট ফিল্টার করা হয়েছে"
+
+#: src/details_page.py:497
+#, python-brace-format
+msgid " (Rated {rating})"
+msgstr " (রেটিং {rating})"
+
+#: src/details_page.py:499
+#, python-brace-format
+msgid ""
+"This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is "
+"enabled in Preferences."
+msgstr "এই কনটেন্ট{rating} ফিল্টার করা হয়েছে, কারণ পছন্দসমূহে \"শিশুদের নিরাপদ মোড (১৬-এর নিচে)\" চালু আছে।"
+
+#: src/details_page.py:500
+msgid "Mature Content Filtered (Kids Safe Mode)"
+msgstr "প্রাপ্তবয়স্কদের কনটেন্ট ফিল্টার করা হয়েছে (শিশুদের নিরাপদ মোড)"
+
+#: src/details_page.py:503
+msgid "This content is filtered because '18+ Only' is enabled in Preferences."
+msgstr "এই কনটেন্ট ফিল্টার করা হয়েছে, কারণ পছন্দসমূহে \"শুধু 18+\" চালু আছে।"
+
+#: src/details_page.py:504
+msgid "Rated Below 18 (18+ Only)"
+msgstr "রেটিং 18-এর নিচে (শুধু 18+)"
+
+#: src/details_page.py:507
+msgid ""
+"This content is filtered because 'R-Rated & 18+ Only' is enabled in "
+"Preferences."
+msgstr "এই কনটেন্ট ফিল্টার করা হয়েছে, কারণ পছন্দসমূহে \"শুধু R ও 18+\" চালু আছে।"
+
+#: src/details_page.py:508
+msgid "Rated Below R (R-Rated & 18+ Only)"
+msgstr "রেটিং R-এর নিচে (শুধু R ও 18+)"
+
+#: src/details_page.py:511
+msgid ""
+"This content is filtered because 'Hide 18+ / Explicit Content' is enabled in "
+"Preferences."
+msgstr "এই কনটেন্ট ফিল্টার করা হয়েছে, কারণ পছন্দসমূহে \"18+ / অশ্লীল কনটেন্ট লুকান\" চালু আছে।"
+
+#: src/details_page.py:512
+msgid "18+ / Explicit Content Blocked"
+msgstr "18+ / অশ্লীল কনটেন্ট অবরুদ্ধ"
+
+#: src/details_page.py:682
+#, python-brace-format
+msgid "📦 Catalog: {addon} · {catalog}"
+msgstr "📦 ক্যাটালগ: {addon} · {catalog}"
+
+#: src/details_page.py:685
+#, python-brace-format
+msgid "📦 Addon: {addon}"
+msgstr "📦 অ্যাডঅন: {addon}"
+
+#: src/details_page.py:688
+#, python-brace-format
+msgid "📦 Catalog: {catalog}"
+msgstr "📦 ক্যাটালগ: {catalog}"
+
+#. Stand-ins in place of missing details
+#: src/details_page.py:700 src/i18n.py:91
+msgid "No synopsis available."
+msgstr "কোনো সারসংক্ষেপ নেই।"
+
+#: src/details_page.py:700 src/i18n.py:91
+msgid "Synopsis temporarily unavailable."
+msgstr "সারসংক্ষেপ সাময়িকভাবে পাওয়া যাচ্ছে না।"
+
+#: src/details_page.py:707
+#, python-brace-format
+msgid "Cast: {cast}"
+msgstr "অভিনয়ে: {cast}"
+
+#: src/details_page.py:752
+msgid "Play Next Video"
+msgstr "পরের ভিডিও চালান"
+
+#: src/details_page.py:754
+msgid "Play Next Movie"
+msgstr "পরের সিনেমা চালান"
+
+#: src/details_page.py:769
+msgid "Back to videos"
+msgstr "ভিডিওর তালিকায় ফিরুন"
+
+#: src/details_page.py:773
+msgid "Back to movies"
+msgstr "সিনেমার তালিকায় ফিরুন"
+
+#: src/details_page.py:782
+msgid "Search videos..."
+msgstr "ভিডিও খুঁজুন…"
+
+#: src/details_page.py:786
+msgid "Search movies in collection..."
+msgstr "সংগ্রহে সিনেমা খুঁজুন…"
+
+#: src/details_page.py:809 src/details_page.py:811 src/season_queue_row.py:33
+msgid "Specials"
+msgstr "বিশেষ পর্ব"
+
+#: src/details_page.py:809 src/details_page.py:811 src/season_queue_row.py:33
+#, python-brace-format
+msgid "Season {n}"
+msgstr "সিজন {n}"
+
+#: src/details_page.py:941
+#, python-brace-format
+msgid "Ep {n}: {title}"
+msgstr "পর্ব {n}: {title}"
+
+#: src/details_page.py:1028
+msgid "Loading episodes..."
+msgstr "পর্ব লোড হচ্ছে…"
+
+#: src/details_stream_fetch.py:100
+#, python-format
+msgid "+%d more"
+msgstr "আরও %dটি"
+
+#: src/details_stream_fetch.py:101
+#, python-format
+msgid "Asking %s…"
+msgstr "%s-কে জিজ্ঞেস করা হচ্ছে…"
+
+#: src/details_stream_fetch.py:361
+msgid "More streams from all providers"
+msgstr "সব প্রোভাইডার থেকে আরও স্ট্রিম"
+
+#: src/details_stream_fetch.py:366
+msgid "Only this catalog's provider was searched. Search every provider."
+msgstr "শুধু এই ক্যাটালগের প্রোভাইডারে খোঁজা হয়েছে। সব প্রোভাইডারে খুঁজুন।"
+
+#: src/details_stream_fetch.py:430
+#, python-format
+msgid "Asked %(n)d more provider: %(k)d new stream"
+msgid_plural "Asked %(n)d more providers: %(k)d new streams"
+msgstr[0] "আরও %(n)dটি প্রোভাইডারে খোঁজা হয়েছে: %(k)dটি নতুন স্ট্রিম"
+msgstr[1] "আরও %(n)dটি প্রোভাইডারে খোঁজা হয়েছে: %(k)dটি নতুন স্ট্রিম"
+
+#: src/details_stream_fetch.py:433
+#, python-format
+msgid "Asked %(n)d more provider: no new streams"
+msgid_plural "Asked %(n)d more providers: no new streams"
+msgstr[0] "আরও %(n)dটি প্রোভাইডারে খোঁজা হয়েছে: নতুন স্ট্রিম নেই"
+msgstr[1] "আরও %(n)dটি প্রোভাইডারে খোঁজা হয়েছে: নতুন স্ট্রিম নেই"
+
+#: src/details_stream_fetch.py:460
+msgid "Search More Providers"
+msgstr "আরও প্রোভাইডারে খুঁজুন"
+
+#: src/details_stream_fetch.py:463
+#, python-format
+msgid "%d provider was not asked yet. Ask the next few."
+msgid_plural "%d providers were not asked yet. Ask the next few."
+msgstr[0] "%dটি প্রোভাইডারে এখনো খোঁজা হয়নি। পরের কয়েকটিতে খুঁজুন।"
+msgstr[1] "%dটি প্রোভাইডারে এখনো খোঁজা হয়নি। পরের কয়েকটিতে খুঁজুন।"
+
+#: src/details_stream_fetch.py:467
+msgid "Search All Streams"
+msgstr "সব স্ট্রিম খুঁজুন"
+
+#: src/details_stream_fetch.py:469
+msgid "Ask every provider not asked yet"
+msgstr "বাকি সব প্রোভাইডারে খুঁজুন"
+
+#: src/details_stream_fetch.py:698
+#, python-brace-format
+msgid "Searching {what} streams..."
+msgstr "{what} স্ট্রিম খোঁজা হচ্ছে…"
+
+#: src/details_stream_fetch.py:699
+msgid "Searching streams..."
+msgstr "স্ট্রিম খোঁজা হচ্ছে…"
+
+#: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
+#: src/details_streams.py:173
+msgid "No streams available."
+msgstr "কোনো স্ট্রিম নেই।"
+
+#: src/details_stream_list.py:87
+msgid "Show all stream types"
+msgstr "সব ধরনের স্ট্রিম দেখান"
+
+#: src/details_stream_list.py:87
+msgid "Show direct streams"
+msgstr "ডাইরেক্ট স্ট্রিম দেখান"
+
+#: src/details_stream_list.py:87
+msgid "Show torrent streams"
+msgstr "টরেন্ট স্ট্রিম দেখান"
+
+#: src/details_stream_list.py:127
+msgid "Streams Blocked"
+msgstr "স্ট্রিম অবরুদ্ধ"
+
+#: src/details_stream_list.py:131
+msgid ""
+"Playback and streams are unavailable because this title is filtered by your "
+"content preferences."
+msgstr "আপনার কনটেন্ট পছন্দ এই শিরোনামটি ফিল্টার করে, তাই প্লেব্যাক ও স্ট্রিম পাওয়া যাবে না।"
+
+#: src/details_stream_list.py:184
+#, python-brace-format
+msgid "No streams from {provider}"
+msgstr "{provider} থেকে কোনো স্ট্রিম নেই"
+
+#: src/details_stream_list.py:193
+msgid "No streams match active provider/source filters"
+msgstr "সক্রিয় প্রোভাইডার/উৎস ফিল্টারের সঙ্গে কোনো স্ট্রিম মেলে না"
+
+#: src/details_stream_list.py:285
+msgid "🌐 Web Stream"
+msgstr "🌐 ওয়েব স্ট্রিম"
+
+#: src/details_stream_list.py:287
+msgid "⚡ Direct Stream"
+msgstr "⚡ ডাইরেক্ট স্ট্রিম"
+
+#: src/details_stream_list.py:289
+msgid "🧲 Torrent"
+msgstr "🧲 টরেন্ট"
+
+#: src/details_stream_list.py:310
+msgid "Play Stream"
+msgstr "স্ট্রিম চালান"
+
+#: src/details_stream_list.py:327
+msgid "Download Direct Stream"
+msgstr "ডাইরেক্ট স্ট্রিম ডাউনলোড করুন"
+
+#: src/details_stream_list.py:327
+msgid "Download Torrent"
+msgstr "টরেন্ট ডাউনলোড করুন"
+
+#: src/details_stream_list.py:619
+#, python-brace-format
+msgid "Searching streams for S{season}E{episode}..."
+msgstr "S{season}E{episode}-এর স্ট্রিম খোঁজা হচ্ছে…"
+
+#: src/details_stream_list.py:621
+msgid "No streams available for selected episode"
+msgstr "নির্বাচিত পর্বের কোনো স্ট্রিম নেই"
+
+#: src/details_stream_list.py:623
+msgid "No streams available for selected source filter"
+msgstr "নির্বাচিত উৎস ফিল্টারে কোনো স্ট্রিম নেই"
+
+#: src/details_stream_list.py:684
+msgid "No working streams"
+msgstr "কোনো সচল স্ট্রিম নেই"
+
+#: src/details_stream_list.py:693
+msgid "Unknown Size"
+msgstr "অজানা আকার"
+
+#: src/details_streams.py:66
+msgid "Loading episodes…"
+msgstr "পর্ব লোড হচ্ছে…"
+
+#: src/details_streams.py:77
+msgid "Episodes could not be loaded."
+msgstr "পর্ব লোড করা যায়নি।"
+
+#: src/details_streams.py:152 src/details_streams.py:154
+#: src/details_streams.py:242 src/details_streams.py:244
+#: src/details_streams.py:272 src/details_streams.py:274
+#: src/details_streams.py:288 src/details_streams.py:290
+#: src/details_streams.py:314 src/details_streams.py:316
+msgid "Loading streams to play..."
+msgstr "চালানোর জন্য স্ট্রিম লোড হচ্ছে…"
+
+#: src/details_streams.py:304
+msgid "No streams match active filter."
+msgstr "সক্রিয় ফিল্টারের সঙ্গে কোনো স্ট্রিম মেলে না।"
+
+#: src/details_streams.py:321
+msgid "No playable stream available."
+msgstr "চালানোর মতো কোনো স্ট্রিম নেই।"
+
+#: src/details_streams.py:408 src/details_streams.py:757
+#: src/window_content.py:970 src/window_playback.py:169
+msgid "Web page streams cannot be played."
+msgstr "ওয়েব পেজের স্ট্রিম চালানো যায় না।"
+
+#: src/details_streams.py:564
+msgid "Web page streams cannot be downloaded."
+msgstr "ওয়েব পেজের স্ট্রিম ডাউনলোড করা যায় না।"
+
+#: src/details_streams.py:581 src/details_streams.py:583
+#: src/http_downloader.py:293
+#, python-brace-format
+msgid "Downloading {name} in background..."
+msgstr "ব্যাকগ্রাউন্ডে {name} ডাউনলোড হচ্ছে…"
+
+#: src/details_streams.py:591
+msgid "Opening stream URL..."
+msgstr "স্ট্রিমের URL খোলা হচ্ছে…"
+
+#: src/details_streams.py:630 src/history.py:229
+msgid "Stream URL copied to clipboard"
+msgstr "স্ট্রিমের URL ক্লিপবোর্ডে কপি হয়েছে"
+
+#: src/details_streams.py:646
+msgid "Please select a stream first."
+msgstr "আগে একটি স্ট্রিম বাছুন।"
+
+#: src/details_streams.py:775
+msgid "Opening direct stream..."
+msgstr "ডাইরেক্ট স্ট্রিম খোলা হচ্ছে…"
+
+#. Stream status (player.py, libtorrent_stream.py)
+#: src/details_streams.py:832 src/i18n.py:97 src/window_player_loading.py:48
+#: src/window.blp:1447
+msgid "Fetching metadata..."
+msgstr "মেটাডেটা আনা হচ্ছে…"
+
+#. The file opened, but a slow host can take a minute
+#. to deliver the first frame (more at a resume
+#. offset). Keep the loading screen and give the first
+#. frame its own timeout, so a stream that cannot keep
+#. up fails over instead of sitting on a frozen frame.
+#. playback-restart hides it once a frame is shown.
+#: src/details_streams.py:856 src/i18n.py:102 src/window_observers.py:104
+#: src/window_observers.py:389 src/window_tracks.py:933
+msgid "Buffering..."
+msgstr "বাফার হচ্ছে…"
+
+#: src/details_streams_panel.py:156
+msgid "Hide stream list"
+msgstr "স্ট্রিমের তালিকা লুকান"
+
+#: src/details_streams_panel.py:156
+msgid "Show all streams and filters"
+msgstr "সব স্ট্রিম ও ফিল্টার দেখান"
+
+#: src/download_row.py:21 src/i18n.py:97
+msgid "Downloading"
+msgstr "ডাউনলোড হচ্ছে"
+
+#: src/download_row.py:22 src/i18n.py:99
+msgid "Seeding"
+msgstr "সিড হচ্ছে"
+
+#: src/download_row.py:23
+msgid "Completed"
+msgstr "সম্পূর্ণ"
+
+#: src/download_row.py:24 src/download_row.py:447
+msgid "Paused"
+msgstr "বিরত"
+
+#: src/download_row.py:25
+msgid "Checking"
+msgstr "যাচাই হচ্ছে"
+
+#: src/download_row.py:26
+msgid "Connecting"
+msgstr "সংযোগ হচ্ছে"
+
+#: src/download_row.py:27 src/subtitle_search_dialog.py:405
+msgid "Failed"
+msgstr "ব্যর্থ"
+
+#: src/download_row.py:28 src/download_row.py:317 src/download_row.py:379
+#: src/download_row.py:450
+msgid "Not Downloaded"
+msgstr "ডাউনলোড হয়নি"
+
+#. Title
+#. Posters a CloudStream site lists without names: blank until the title's page answers.
+#: src/download_row.py:66 src/movie_widget.py:1431 src/movie_widget_card.py:484
+#: src/window_addons.py:977 src/window_player_dialogs.py:251
+#: src/window_player_ui.py:291 src/window_player_ui.py:327
+#: src/window_player_ui.py:338 src/window_player_ui.py:374
+#: src/window_player_ui.py:414 src/window_player_ui.py:425
+msgid "Unknown"
+msgstr "অজানা"
+
+#: src/download_row.py:80 src/streams_dialog.py:54
+msgid "Torrent"
+msgstr "টরেন্ট"
+
+#: src/download_row.py:105
+msgid "Checking..."
+msgstr "যাচাই হচ্ছে…"
+
+#: src/download_row.py:123 src/download_row.py:124 src/download_row.py:195
+msgid "Resume Download"
+msgstr "ডাউনলোড আবার শুরু করুন"
+
+#: src/download_row.py:130 src/download_row.py:131 src/download_row.py:196
+msgid "Pause Download"
+msgstr "ডাউনলোড থামান"
+
+#: src/download_row.py:137 src/download_row.py:138
+msgid "Play Video File"
+msgstr "ভিডিও ফাইল চালান"
+
+#: src/download_row.py:144 src/download_row.py:145
+#: src/window_player_dialogs.py:59 src/shortcuts-dialog.blp:21
+#: src/window.blp:1504 src/window.blp:1884 src/window.blp:2077
+msgid "Open Folder"
+msgstr "ফোল্ডার খুলুন"
+
+#: src/download_row.py:151 src/history.py:236
+msgid "Copy Stream URL"
+msgstr "স্ট্রিমের URL কপি করুন"
+
+#: src/download_row.py:151
+msgid "Copy Magnet Link"
+msgstr "ম্যাগনেট লিংক কপি করুন"
+
+#: src/download_row.py:159 src/download_row.py:160
+msgid "Go to Source"
+msgstr "উৎসে যান"
+
+#: src/download_row.py:167
+msgid "Source information missing for this download."
+msgstr "এই ডাউনলোডের উৎসের তথ্য নেই।"
+
+#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:853
+msgid "Delete"
+msgstr "মুছুন"
+
+#: src/download_row.py:202 src/options.blp:14
+msgid "Options"
+msgstr "অপশন"
+
+#: src/download_row.py:302
+#, python-brace-format
+msgid "{n} episodes downloaded"
+msgstr "{n}টি পর্ব ডাউনলোড হয়েছে"
+
+#: src/download_row.py:337
+#, python-brace-format
+msgid "Completed ({done:.1f} MB)"
+msgstr "সম্পূর্ণ ({done:.1f} MB)"
+
+#: src/download_row.py:355
+#, python-brace-format
+msgid "Downloading... - D: {speed} ({done:.1f} MB)"
+msgstr "ডাউনলোড হচ্ছে… - ↓ {speed} ({done:.1f} MB)"
+
+#: src/download_row.py:364
+#, python-brace-format
+msgid "Paused ({done:.1f} MB / {total:.1f} MB)"
+msgstr "বিরত ({done:.1f} MB / {total:.1f} MB)"
+
+#: src/download_row.py:366
+#, python-brace-format
+msgid "Paused ({done:.1f} MB)"
+msgstr "বিরত ({done:.1f} MB)"
+
+#: src/download_row.py:372
+msgid "Download failed"
+msgstr "ডাউনলোড ব্যর্থ"
+
+#: src/download_row.py:373
+#, python-brace-format
+msgid "Failed: {error}"
+msgstr "ব্যর্থ: {error}"
+
+#: src/download_row.py:411
+#, python-brace-format
+msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
+msgstr " - ↓ {down:.1f} KiB/s | ↑ {up:.1f} KiB/s"
+
+#. Verifying data already on disk, not downloading it.
+#: src/download_row.py:413 src/window_player_loading.py:218
+msgid " - Checking downloaded data..."
+msgstr " - ডাউনলোড করা ডেটা যাচাই হচ্ছে…"
+
+#: src/download_row.py:416 src/window_player_loading.py:220
+msgid " - Connecting..."
+msgstr " - সংযোগ হচ্ছে…"
+
+#: src/download_row.py:425
+#, python-brace-format
+msgid "Seeding - {status}"
+msgstr "সিড হচ্ছে - {status}"
+
+#: src/download_row.py:432
+#, python-brace-format
+msgid " | Ratio: {ratio:.2f}"
+msgstr " | অনুপাত: {ratio:.2f}"
+
+#: src/download_row.py:434 src/window_player_loading.py:230
+#, python-brace-format
+msgid " | Peers: {peers} / Seeds: {seeds}"
+msgstr " | পিয়ার: {peers} / সিড: {seeds}"
+
+#: src/download_row.py:494
+msgid "Downloaded Media"
+msgstr "ডাউনলোড করা মিডিয়া"
+
+#: src/download_row.py:496
+msgid "Starting stream..."
+msgstr "স্ট্রিম শুরু হচ্ছে…"
+
+#: src/filter_overflow.py:76
+msgid "More Filters"
+msgstr "আরও ফিল্টার"
+
+#: src/history.py:55 src/history.py:59 src/history.py:201
+msgid "Load All"
+msgstr "সব লোড করুন"
+
+#: src/history.py:150
+msgid "Remove from History"
+msgstr "ইতিহাস থেকে সরান"
+
+#: src/history.py:229
+msgid "File path copied to clipboard"
+msgstr "ফাইলের পাথ ক্লিপবোর্ডে কপি হয়েছে"
+
+#: src/history.py:236
+msgid "Copy File Path"
+msgstr "ফাইলের পাথ কপি করুন"
+
+#: src/history.py:240 src/playlist.py:440
+msgid "Open Item Location"
+msgstr "আইটেমের অবস্থান খুলুন"
+
+#: src/history.py:242
+msgid "Open Stream in Browser"
+msgstr "ব্রাউজারে স্ট্রিম খুলুন"
+
+#: src/history.py:374
+msgid "Clear Watch History?"
+msgstr "দেখার ইতিহাস মুছবেন?"
+
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:722
+#: src/season_queue_row.py:75 src/window_addons.py:1147
+#: src/window_cloudstream.py:363 src/window_cloudstream.py:478
+#: src/window_play_queue.py:393 src/window_plugins.py:406
+#: src/window_plugins.py:808 src/window_plugins.py:901
+#: src/window_plugins.py:1144 src/window_plugins.py:1194
+msgid "Cancel"
+msgstr "বাতিল"
+
+#: src/history.py:376 src/history.blp:16
+msgid "Clear All"
+msgstr "সব মুছুন"
+
+#: src/home_hero.py:174 src/i18n.py:75 src/window_addons.py:413
+#: src/window_navigation.py:663 src/window.blp:78 src/window.blp:112
+#: src/window.blp:146 src/window.blp:178 src/window.blp:180 src/window.blp:612
+#: src/window.blp:669 src/window.blp:739 src/window.blp:809 src/window.blp:879
+msgid "Anime"
+msgstr "অ্যানিমে"
+
+#. Kinds
+#. Media type toggle
+#: src/home_hero.py:176 src/i18n.py:75 src/subtitle_search_dialog.py:124
+#: src/window_player_ui.py:641
+msgid "Movie"
+msgstr "সিনেমা"
+
+#: src/home_hero.py:544
+msgid "Details"
+msgstr "বিবরণ"
+
+#: src/home_hero.py:567 src/window.blp:1580 src/window.blp:2071
+msgid "Previous"
+msgstr "আগেরটি"
+
+#: src/home_hero.py:567 src/window.blp:1605 src/window.blp:2072
+msgid "Next"
+msgstr "পরেরটি"
+
+#: src/http_downloader.py:147 src/season_queue_row.py:76
+msgid "Download"
+msgstr "ডাউনলোড করুন"
+
+#: src/http_downloader.py:558
+#, python-brace-format
+msgid "Download complete: {name}"
+msgstr "ডাউনলোড সম্পূর্ণ: {name}"
+
+#: src/http_downloader.py:1031
+#, python-brace-format
+msgid "Download failed: {error}"
+msgstr "ডাউনলোড ব্যর্থ: {error}"
+
+#. Filters
+#: src/i18n.py:70 src/window.blp:271
+msgid "Type"
+msgstr "ধরন"
+
+#: src/i18n.py:70 src/preferences_appearance.py:284
+#: src/preferences_defaults.py:414 src/preferences_defaults.py:642
+msgid "Catalogs"
+msgstr "ক্যাটালগসমূহ"
+
+#: src/i18n.py:70 src/window_discover_filters.py:414
+msgid "Section"
+msgstr "বিভাগ"
+
+#: src/i18n.py:70 src/window_discover_filters.py:414 src/window.blp:283
+msgid "Sort by"
+msgstr "সাজান"
+
+#: src/i18n.py:70 src/window_discover.py:258 src/window_discover.py:332
+#: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
+#: src/window_discover_filters.py:419 src/window_discover_search.py:198
+#: src/window_library_filters.py:486 src/window_library_filters.py:491
+#: src/window_unique.py:394 src/window_unique_batches.py:261 src/window.blp:289
+msgid "Genre"
+msgstr "জনরা"
+
+#: src/i18n.py:70 src/window_content.py:145 src/window_content.py:253
+#: src/window_content.py:406 src/window_discover.py:261
+#: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
+#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
+#: src/window_library_filters.py:473 src/window_unique_batches.py:264
+#: src/window.blp:295
+msgid "Year"
+msgstr "বছর"
+
+#: src/i18n.py:71 src/window_content.py:116 src/window_discover.py:249
+#: src/window_discover.py:323 src/window_discover_batches.py:258
+#: src/window_discover_batches.py:411 src/window_discover_batches.py:742
+#: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
+#: src/window_discover_filters.py:427 src/window_library_filters.py:479
+#: src/window_unique.py:254 src/window_unique.py:398
+#: src/window_unique_batches.py:267 src/window.blp:301
+msgid "Language"
+msgstr "ভাষা"
+
+#: src/i18n.py:71 src/window_content.py:119 src/window_discover.py:252
+#: src/window_discover.py:326 src/window_discover_batches.py:261
+#: src/window_discover_batches.py:414 src/window_discover_batches.py:745
+#: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
+#: src/window_discover_filters.py:431 src/window_unique.py:260
+#: src/window_unique.py:402 src/window_unique_batches.py:270 src/window.blp:307
+msgid "Country"
+msgstr "দেশ"
+
+#: src/i18n.py:71 src/window_content.py:122 src/window_discover.py:255
+#: src/window_discover.py:329 src/window_discover_batches.py:92
+#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
+#: src/window_unique_batches.py:273 src/window.blp:313
+msgid "Network"
+msgstr "নেটওয়ার্ক"
+
+#. 1. All Types (default)
+#: src/i18n.py:71 src/window_menus.py:186
+msgid "All Types"
+msgstr "সব ধরন"
+
+#: src/i18n.py:72 src/window_discover.py:258 src/window_discover.py:332
+#: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
+#: src/window_discover_filters.py:419 src/window_discover_search.py:198
+#: src/window_library_filters.py:42 src/window_library_filters.py:46
+#: src/window_library_filters.py:84 src/window_library_filters.py:86
+#: src/window_library_filters.py:87 src/window_library_filters.py:92
+#: src/window_library_filters.py:93 src/window_library_filters.py:486
+#: src/window_library_filters.py:491 src/window_unique.py:394
+#: src/window_unique_batches.py:261
+msgid "All Genres"
+msgstr "সব জনরা"
+
+#: src/i18n.py:72 src/window_content.py:145 src/window_content.py:253
+#: src/window_content.py:406 src/window_discover.py:261
+#: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
+#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
+#: src/window_library_filters.py:71 src/window_library_filters.py:72
+#: src/window_library_filters.py:473 src/window_unique_batches.py:264
+msgid "All Years"
+msgstr "সব বছর"
+
+#: src/i18n.py:72 src/window_content.py:119 src/window_discover.py:252
+#: src/window_discover.py:326 src/window_discover_batches.py:261
+#: src/window_discover_batches.py:414 src/window_discover_batches.py:745
+#: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
+#: src/window_discover_filters.py:431 src/window_unique.py:260
+#: src/window_unique.py:402 src/window_unique_batches.py:270
+msgid "All Countries"
+msgstr "সব দেশ"
+
+#: src/i18n.py:73 src/window_content.py:122 src/window_discover.py:255
+#: src/window_discover.py:329 src/window_discover_batches.py:92
+#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
+#: src/window_unique_batches.py:273
+msgid "All Networks"
+msgstr "সব নেটওয়ার্ক"
+
+#: src/i18n.py:73
+msgid "All Catalogs"
+msgstr "সব ক্যাটালগ"
+
+#: src/i18n.py:73 src/streams_dialog.py:177
+msgid "All Providers"
+msgstr "সব প্রোভাইডার"
+
+#: src/i18n.py:73
+msgid "No Catalogs Found"
+msgstr "কোনো ক্যাটালগ পাওয়া যায়নি"
+
+#: src/i18n.py:75
+msgid "Movies+Series"
+msgstr "সিনেমা+সিরিজ"
+
+#: src/i18n.py:76 src/window_navigation.py:666 src/window.blp:630
+msgid "TV Channels"
+msgstr "টিভি চ্যানেল"
+
+#: src/i18n.py:76
+msgid "Radio / Music"
+msgstr "রেডিও / সংগীত"
+
+#: src/i18n.py:76
+msgid "Live Streams"
+msgstr "লাইভ স্ট্রিম"
+
+#. Sections
+#: src/i18n.py:78
+msgid "Popular"
+msgstr "জনপ্রিয়"
+
+#: src/i18n.py:78
+msgid "Trending"
+msgstr "ট্রেন্ডিং"
+
+#: src/i18n.py:78
+msgid "New on streaming"
+msgstr "স্ট্রিমিংয়ে নতুন"
+
+#: src/i18n.py:78
+msgid "Top Rated"
+msgstr "সর্বোচ্চ রেটিং"
+
+#: src/i18n.py:79
+msgid "Featured"
+msgstr "নির্বাচিত"
+
+#: src/i18n.py:79
+msgid "Recent"
+msgstr "সাম্প্রতিক"
+
+#: src/i18n.py:79
+msgid "New"
+msgstr "নতুন"
+
+#: src/i18n.py:79 src/window_unique.py:538
+msgid "Cached"
+msgstr "ক্যাশ করা"
+
+#: src/i18n.py:79
+msgid "Cached Results"
+msgstr "ক্যাশ করা ফলাফল"
+
+#: src/i18n.py:80
+msgid "Popular Movies"
+msgstr "জনপ্রিয় সিনেমা"
+
+#: src/i18n.py:80
+msgid "Popular Series"
+msgstr "জনপ্রিয় সিরিজ"
+
+#: src/i18n.py:80
+msgid "Popular Anime"
+msgstr "জনপ্রিয় অ্যানিমে"
+
+#: src/i18n.py:80
+msgid "Popular Content"
+msgstr "জনপ্রিয় কনটেন্ট"
+
+#: src/i18n.py:81
+msgid "Featured Movies"
+msgstr "নির্বাচিত সিনেমা"
+
+#: src/i18n.py:81
+msgid "Featured Series"
+msgstr "নির্বাচিত সিরিজ"
+
+#: src/i18n.py:81
+msgid "Featured Anime"
+msgstr "নির্বাচিত অ্যানিমে"
+
+#: src/i18n.py:82
+msgid "Recent Movies"
+msgstr "সাম্প্রতিক সিনেমা"
+
+#: src/i18n.py:82
+msgid "Recent Series"
+msgstr "সাম্প্রতিক সিরিজ"
+
+#: src/i18n.py:82
+msgid "New Anime"
+msgstr "নতুন অ্যানিমে"
+
+#: src/i18n.py:83
+msgid "Trending Movies"
+msgstr "ট্রেন্ডিং সিনেমা"
+
+#: src/i18n.py:83
+msgid "Trending Series"
+msgstr "ট্রেন্ডিং সিরিজ"
+
+#: src/i18n.py:83
+msgid "Trending Anime"
+msgstr "ট্রেন্ডিং অ্যানিমে"
+
+#. Built-in addons
+#: src/i18n.py:85
+msgid "Movie and series catalogs powered by TMDB."
+msgstr "TMDB-চালিত সিনেমা ও সিরিজের ক্যাটালগ।"
+
+#: src/i18n.py:86
+msgid "Movie and series catalogs in your second language, powered by TMDB."
+msgstr "আপনার দ্বিতীয় ভাষায় TMDB-চালিত সিনেমা ও সিরিজের ক্যাটালগ।"
+
+#: src/i18n.py:87
+msgid "Subtitles for movies and series from OpenSubtitles."
+msgstr "OpenSubtitles থেকে সিনেমা ও সিরিজের সাবটাইটেল।"
+
+#: src/i18n.py:88
+msgid "Provides movies and series catalogs from IMDb."
+msgstr "IMDb থেকে সিনেমা ও সিরিজের ক্যাটালগ দেয়।"
+
+#: src/i18n.py:89
+msgid "Official Addons"
+msgstr "অফিসিয়াল অ্যাডঅন"
+
+#: src/i18n.py:89
+msgid "Installed"
+msgstr "ইনস্টল করা"
+
+#. iso-codes only has "Modern Greek"
+#: src/i18n.py:93
+msgid "Greek"
+msgstr "গ্রিক"
+
+#. Resolutions
+#: src/i18n.py:95
+msgid "More"
+msgstr "আরও"
+
+#: src/i18n.py:97
+msgid "Preparing selected file..."
+msgstr "নির্বাচিত ফাইল প্রস্তুত হচ্ছে…"
+
+#: src/i18n.py:98
+msgid "Downloading Metadata"
+msgstr "মেটাডেটা ডাউনলোড হচ্ছে"
+
+#: src/i18n.py:98
+msgid "Checking Files"
+msgstr "ফাইল যাচাই হচ্ছে"
+
+#: src/i18n.py:98
+msgid "Checking Resume Data"
+msgstr "আবার শুরুর ডেটা যাচাই হচ্ছে"
+
+#: src/i18n.py:99
+msgid "Finished"
+msgstr "শেষ"
+
+#: src/i18n.py:99
+msgid "Torrent stopped"
+msgstr "টরেন্ট থেমেছে"
+
+#: src/i18n.py:100
+msgid "Initializing torrent engine..."
+msgstr "টরেন্ট ইঞ্জিন চালু হচ্ছে…"
+
+#: src/i18n.py:100
+msgid "Launching media player..."
+msgstr "মিডিয়া প্লেয়ার চালু হচ্ছে…"
+
+#: src/i18n.py:101
+msgid "Engine died. Retrying..."
+msgstr "ইঞ্জিন বন্ধ হয়ে গেছে। আবার চেষ্টা হচ্ছে…"
+
+#: src/i18n.py:101
+msgid "Playing!"
+msgstr "চলছে!"
+
+#: src/i18n.py:101
+msgid "Verifying / Buffering..."
+msgstr "যাচাই / বাফার হচ্ছে…"
+
+#: src/i18n.py:102 src/window_player_loading.py:188
+msgid "Connecting..."
+msgstr "সংযোগ হচ্ছে…"
+
+#: src/i18n.py:103
+msgid "Resuming stream..."
+msgstr "স্ট্রিম আবার শুরু হচ্ছে…"
+
+#: src/i18n.py:103
+msgid "Loading trailer in player..."
+msgstr "প্লেয়ারে ট্রেলার লোড হচ্ছে…"
+
+#: src/i18n.py:103
+msgid "Trailer unavailable"
+msgstr "ট্রেলার নেই"
+
+#. Genres
+#: src/i18n.py:105
+msgid "Action"
+msgstr "অ্যাকশন"
+
+#: src/i18n.py:105
+msgid "Action & Adventure"
+msgstr "অ্যাকশন ও অ্যাডভেঞ্চার"
+
+#: src/i18n.py:105
+msgid "Adventure"
+msgstr "অ্যাডভেঞ্চার"
+
+#: src/i18n.py:105
+msgid "Animation"
+msgstr "অ্যানিমেশন"
+
+#: src/i18n.py:106
+msgid "Biography"
+msgstr "জীবনী"
+
+#: src/i18n.py:106
+msgid "Cars"
+msgstr "গাড়ি"
+
+#: src/i18n.py:106
+msgid "Comedy"
+msgstr "কমেডি"
+
+#: src/i18n.py:106
+msgid "Crime"
+msgstr "অপরাধ"
+
+#: src/i18n.py:106
+msgid "Dementia"
+msgstr "উন্মাদনা"
+
+#: src/i18n.py:106
+msgid "Demons"
+msgstr "দানব"
+
+#: src/i18n.py:107
+msgid "Documentary"
+msgstr "প্রামাণ্যচিত্র"
+
+#: src/i18n.py:107
+msgid "Drama"
+msgstr "ড্রামা"
+
+#: src/i18n.py:107
+msgid "Family"
+msgstr "পারিবারিক"
+
+#: src/i18n.py:107
+msgid "Fantasy"
+msgstr "ফ্যান্টাসি"
+
+#: src/i18n.py:107
+msgid "Game"
+msgstr "গেম"
+
+#: src/i18n.py:108
+msgid "Game-Show"
+msgstr "গেম শো"
+
+#: src/i18n.py:108
+msgid "Harem"
+msgstr "হারেম"
+
+#: src/i18n.py:108
+msgid "Historical"
+msgstr "ঐতিহাসিক"
+
+#: src/i18n.py:108 src/window.blp:356 src/window.blp:697 src/window.blp:767
+#: src/window.blp:837 src/window.blp:907 src/window.blp:960 src/window.blp:1008
+#: src/window.blp:1515
+msgid "History"
+msgstr "ইতিহাস"
+
+#: src/i18n.py:108
+msgid "Horror"
+msgstr "হরর"
+
+#: src/i18n.py:108
+msgid "Kids"
+msgstr "শিশুতোষ"
+
+#: src/i18n.py:109
+msgid "Magic"
+msgstr "জাদু"
+
+#: src/i18n.py:109
+msgid "Martial Arts"
+msgstr "মার্শাল আর্ট"
+
+#: src/i18n.py:109
+msgid "Mecha"
+msgstr "মেকা"
+
+#: src/i18n.py:109
+msgid "Military"
+msgstr "সামরিক"
+
+#: src/i18n.py:109
+msgid "Music"
+msgstr "সংগীত"
+
+#: src/i18n.py:110
+msgid "Mystery"
+msgstr "রহস্য"
+
+#: src/i18n.py:110
+msgid "News"
+msgstr "সংবাদ"
+
+#: src/i18n.py:110
+msgid "Parody"
+msgstr "প্যারোডি"
+
+#: src/i18n.py:110
+msgid "Police"
+msgstr "পুলিশ"
+
+#: src/i18n.py:110
+msgid "Psychological"
+msgstr "মনস্তাত্ত্বিক"
+
+#: src/i18n.py:111
+msgid "Reality"
+msgstr "রিয়েলিটি"
+
+#: src/i18n.py:111
+msgid "Reality-TV"
+msgstr "রিয়েলিটি টিভি"
+
+#: src/i18n.py:111
+msgid "Romance"
+msgstr "রোমান্স"
+
+#: src/i18n.py:111
+msgid "Samurai"
+msgstr "সামুরাই"
+
+#: src/i18n.py:111
+msgid "School"
+msgstr "স্কুল"
+
+#: src/i18n.py:111
+msgid "Sci-Fi"
+msgstr "সাই-ফাই"
+
+#: src/i18n.py:112
+msgid "Sci-Fi & Fantasy"
+msgstr "সাই-ফাই ও ফ্যান্টাসি"
+
+#: src/i18n.py:112
+msgid "Science Fiction"
+msgstr "কল্পবিজ্ঞান"
+
+#: src/i18n.py:112
+msgid "Slice of Life"
+msgstr "দৈনন্দিন জীবন"
+
+#: src/i18n.py:112
+msgid "Soap"
+msgstr "সোপ অপেরা"
+
+#: src/i18n.py:113
+msgid "Space"
+msgstr "মহাকাশ"
+
+#: src/i18n.py:113
+msgid "Sport"
+msgstr "খেলা"
+
+#: src/i18n.py:113
+msgid "Sports"
+msgstr "খেলাধুলা"
+
+#: src/i18n.py:113
+msgid "Super Power"
+msgstr "অতিমানবীয় শক্তি"
+
+#: src/i18n.py:113
+msgid "Supernatural"
+msgstr "অতিপ্রাকৃত"
+
+#: src/i18n.py:113
+msgid "Talk"
+msgstr "টক"
+
+#: src/i18n.py:114
+msgid "Talk-Show"
+msgstr "টক শো"
+
+#: src/i18n.py:114
+msgid "Thriller"
+msgstr "থ্রিলার"
+
+#: src/i18n.py:114
+msgid "TV Movie"
+msgstr "টিভি সিনেমা"
+
+#: src/i18n.py:114
+msgid "Vampire"
+msgstr "ভ্যাম্পায়ার"
+
+#: src/i18n.py:114
+msgid "War"
+msgstr "যুদ্ধ"
+
+#: src/i18n.py:115
+msgid "War & Politics"
+msgstr "যুদ্ধ ও রাজনীতি"
+
+#: src/i18n.py:115
+msgid "Western"
+msgstr "ওয়েস্টার্ন"
+
+#: src/i18n.py:218
+#, python-brace-format
+msgid "Error: Buffering timeout ({seconds}s)"
+msgstr "ত্রুটি: বাফারিংয়ের সময় শেষ ({seconds} সে.)"
+
+#: src/i18n.py:220
+#, python-brace-format
+msgid "Error: Metadata timeout ({seconds}s)"
+msgstr "ত্রুটি: মেটাডেটার সময় শেষ ({seconds} সে.)"
+
+#: src/i18n.py:221
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "ত্রুটি: {error}"
+
+#: src/i18n.py:224
+#, python-brace-format
+msgid "Initializing stream engine (Attempt {n})..."
+msgstr "স্ট্রিম ইঞ্জিন চালু হচ্ছে (চেষ্টা {n})…"
+
+#. Translators: a catalog title, e.g. "Popular in Japan" or "Recent in Korean"
+#: src/i18n.py:254
+#, python-brace-format
+msgid "{section} in {place}"
+msgstr "{section}: {place}"
+
+#. Translators: a catalog title, e.g. "Trending (All Languages)"
+#: src/i18n.py:259
+#, python-brace-format
+msgid "{section} (All Languages)"
+msgstr "{section} (সব ভাষা)"
+
+#. Translators: a catalog title, e.g. "Hindi Trending"
+#: src/i18n.py:263
+#, python-brace-format
+msgid "{language} {section}"
+msgstr "{section} ({language})"
+
+#: src/main.py:131
+msgid "Open a new window"
+msgstr "নতুন উইন্ডো খুলুন"
+
+#: src/main.py:419
+msgid ""
+"This product uses the TMDB API but is not endorsed or certified by TMDB. "
+"Streaming availability data is provided by JustWatch through TMDB.\n"
+"\n"
+"PopcornBox is an open-source media aggregator and player client. It does not "
+"host, provide, or control any media streams. All content and streams are "
+"retrieved from third-party services, URLs, or addons configured by the user."
+msgstr ""
+"এই পণ্যটি TMDB API ব্যবহার করে, তবে TMDB কর্তৃক অনুমোদিত বা প্রত্যয়িত নয়। স্ট্রিমিং প্রাপ্যতার তথ্য TMDB-এর মাধ্যমে JustWatch সরবরাহ করে।\n"
+"\n"
+"PopcornBox একটি ওপেন সোর্স মিডিয়া অ্যাগ্রিগেটর ও প্লেয়ার। এটি কোনো মিডিয়া স্ট্রিম হোস্ট, সরবরাহ বা নিয়ন্ত্রণ করে না। সব কনটেন্ট ও স্ট্রিম তৃতীয় পক্ষের সেবা, URL বা ব্যবহারকারীর ঠিক করা অ্যাডঅন থেকে আসে।"
+
+#: src/media_languages.py:562
+#, python-brace-format
+msgid "Original ({language})"
+msgstr "মূল ({language})"
+
+#: src/media_languages.py:562 src/window_player_ui.py:208 src/options.blp:76
+#: src/options.blp:135
+msgid "Original"
+msgstr "মূল"
+
+#: src/movie_widget.py:1318 src/movie_widget.py:1322
+#: src/movie_widget_card.py:547 src/movie_widget_card.py:551
+#, python-brace-format
+msgid "Catalog: {catalog}"
+msgstr "ক্যাটালগ: {catalog}"
+
+#: src/movie_widget.py:1320 src/movie_widget_card.py:549
+#, python-brace-format
+msgid "Addon: {addon}"
+msgstr "অ্যাডঅন: {addon}"
+
+#: src/movie_widget.py:1454
+#, python-brace-format
+msgid "{n}m left"
+msgstr "{n} মিনিট বাকি"
+
+#: src/movie_widget_card.py:422
+msgid "Mark as Unwatched"
+msgstr "দেখা হয়নি হিসেবে চিহ্নিত করুন"
+
+#: src/movie_widget_card.py:422
+msgid "Mark as Watched"
+msgstr "দেখা হয়েছে হিসেবে চিহ্নিত করুন"
+
+#: src/movie_widget_card.py:529
+#, python-brace-format
+msgid "Release: {name}"
+msgstr "রিলিজ: {name}"
+
+#: src/person_dialog.py:36 src/person_page.py:64
+msgid "Person Details"
+msgstr "ব্যক্তির বিবরণ"
+
+#: src/person_dialog.py:77
+#, python-brace-format
+msgid "Loading filmography for {name}..."
+msgstr "{name}-এর চলচ্চিত্র তালিকা লোড হচ্ছে…"
+
+#. Filmography Section Header
+#: src/person_dialog.py:145 src/person_page.py:208 src/person_page.py:373
+msgid "Filmography"
+msgstr "চলচ্চিত্র তালিকা"
+
+#: src/person_dialog.py:201 src/person_page.py:311
+#, python-brace-format
+msgid "Could not load details for {name}."
+msgstr "{name}-এর বিবরণ লোড করা যায়নি।"
+
+#: src/person_dialog.py:225
+#, python-brace-format
+msgid "Born {date} in {place}"
+msgstr "জন্ম: {date}, {place}"
+
+#: src/person_dialog.py:227
+#, python-brace-format
+msgid "Born {date}"
+msgstr "জন্ম: {date}"
+
+#: src/person_dialog.py:229
+#, python-brace-format
+msgid "Born in {place}"
+msgstr "জন্মস্থান: {place}"
+
+#: src/person_dialog.py:232
+#, python-brace-format
+msgid "Died {date}"
+msgstr "মৃত্যু: {date}"
+
+#: src/person_dialog.py:244 src/person_page.py:361
+msgid "No biography available."
+msgstr "কোনো জীবনী নেই।"
+
+#: src/person_dialog.py:253
+#, python-brace-format
+msgid "Filmography ({n})"
+msgstr "চলচ্চিত্র তালিকা ({n})"
+
+#: src/person_page.py:76
+msgid "Reload Details"
+msgstr "বিবরণ আবার লোড করুন"
+
+#: src/person_page.py:123
+#, python-brace-format
+msgid "Loading filmography for {}..."
+msgstr "{}-এর চলচ্চিত্র তালিকা লোড হচ্ছে…"
+
+#: src/person_page.py:123
+msgid "Loading details..."
+msgstr "বিবরণ লোড হচ্ছে…"
+
+#: src/person_page.py:312
+msgid "Could not load details."
+msgstr "বিবরণ লোড করা যায়নি।"
+
+#: src/person_page.py:340
+#, python-brace-format
+msgid "Born {} in {}"
+msgstr "জন্ম: {}, {}"
+
+#: src/person_page.py:342
+#, python-brace-format
+msgid "Born {}"
+msgstr "জন্ম: {}"
+
+#: src/person_page.py:344
+#, python-brace-format
+msgid "Born in {}"
+msgstr "জন্মস্থান: {}"
+
+#: src/person_page.py:347
+#, python-brace-format
+msgid "Died {}"
+msgstr "মৃত্যু: {}"
+
+#: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
+#: src/preferences.py:652 src/playlist.blp:52
+msgid "Save Playlist"
+msgstr "প্লেলিস্ট সংরক্ষণ করুন"
+
+#: src/playlist.py:185 src/preferences.blp:41 src/preferences.blp:89
+msgid ""
+"Requires flatpak permission to read the folder where the video is stored"
+msgstr "ভিডিওর ফোল্ডার পড়তে flatpak অনুমতি প্রয়োজন"
+
+#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:714
+#: src/window_player_input.py:344
+msgid "File Error"
+msgstr "ফাইলের ত্রুটি"
+
+#: src/playlist.py:441
+msgid "Remove from Playlist"
+msgstr "প্লেলিস্ট থেকে সরান"
+
+#: src/playlist.py:481 src/window_player_input.py:313 src/playlist.blp:16
+#: src/window.blp:1743 src/window.blp:2084
+msgid "Playlist"
+msgstr "প্লেলিস্ট"
+
+#: src/playlist.py:501
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n}টি আইটেম"
+msgstr[1] "{n}টি আইটেম"
+
+#: src/preferences.py:84
+msgid "Log In to Stremio"
+msgstr "Stremio-তে লগ ইন করুন"
+
+#: src/preferences.py:96 src/preferences.blp:697
+msgid "Log In"
+msgstr "লগ ইন"
+
+#: src/preferences.py:107 src/preferences.blp:688
+msgid "Stremio Account"
+msgstr "Stremio অ্যাকাউন্ট"
+
+#: src/preferences.py:109
+msgid ""
+"Log in to sync your library, watchlist, and continue watching with Stremio "
+"and Nuvio."
+msgstr "আপনার লাইব্রেরি, ওয়াচলিস্ট ও \"দেখা চালিয়ে যান\" Stremio ও Nuvio-এর সঙ্গে সিঙ্ক করতে লগ ইন করুন।"
+
+#: src/preferences.py:113
+msgid "Email"
+msgstr "ইমেইল"
+
+#: src/preferences.py:118
+msgid "Password"
+msgstr "পাসওয়ার্ড"
+
+#: src/preferences.py:125
+msgid "Or Log In with AuthKey"
+msgstr "অথবা AuthKey দিয়ে লগ ইন করুন"
+
+#: src/preferences.py:126
+msgid "Useful for Google, Facebook or web logins"
+msgstr "Google, Facebook বা ওয়েব লগইনের জন্য উপযোগী"
+
+#: src/preferences.py:129
+msgid "Stremio AuthKey"
+msgstr "Stremio AuthKey"
+
+#: src/preferences.py:172
+msgid "Please enter your email and password, or provide an AuthKey."
+msgstr "ইমেইল ও পাসওয়ার্ড দিন, অথবা একটি AuthKey দিন।"
+
+#: src/preferences.py:204
+msgid "Login failed"
+msgstr "লগইন ব্যর্থ"
+
+#: src/preferences.py:316 src/preferences.blp:353
+msgid "Subtitle Color"
+msgstr "সাবটাইটেলের রং"
+
+#: src/preferences.py:325 src/preferences.blp:433
+msgid "Subtitle Background"
+msgstr "সাবটাইটেলের পটভূমি"
+
+#: src/preferences.py:456 src/window_player_dialogs.py:395
+msgid "Saved session cleared"
+msgstr "সংরক্ষিত সেশন মোছা হয়েছে"
+
+#: src/preferences.py:538 src/window_navigation.py:451 src/preferences.blp:647
+#: src/window.blp:1524
+msgid "Backup Configuration"
+msgstr "কনফিগারেশনের ব্যাকআপ"
+
+#: src/preferences.py:552 src/preferences.py:562 src/window_navigation.py:462
+#: src/window_navigation.py:468
+msgid "Backup failed"
+msgstr "ব্যাকআপ ব্যর্থ"
+
+#: src/preferences.py:569 src/window_navigation.py:473 src/preferences.blp:660
+#: src/window.blp:1525
+msgid "Restore Configuration"
+msgstr "কনফিগারেশন পুনরুদ্ধার"
+
+#: src/preferences.py:572 src/window_navigation.py:476
+msgid "PopcornBox Backups (*.zip, *.json)"
+msgstr "PopcornBox ব্যাকআপ (*.zip, *.json)"
+
+#: src/preferences.py:589 src/preferences.py:627 src/window_navigation.py:492
+#: src/window_navigation.py:523
+msgid "Restore failed"
+msgstr "পুনরুদ্ধার ব্যর্থ"
+
+#: src/preferences.py:649
+msgid "Some features require extra permission to work properly:"
+msgstr "কিছু ফিচার ঠিকমতো কাজ করতে বাড়তি অনুমতি লাগে:"
+
+#: src/preferences.py:650
+msgid "Auto load subtitle file"
+msgstr "সাবটাইটেল ফাইল আপনাআপনি লোড করুন"
+
+#: src/preferences.py:651
+msgid "Auto add files from the same folder to playlist"
+msgstr "একই ফোল্ডারের ফাইল আপনাআপনি প্লেলিস্টে যোগ করুন"
+
+#: src/preferences.py:653 src/preferences.blp:24
+msgid "Restore Saved Session"
+msgstr "সংরক্ষিত সেশন পুনরুদ্ধার করুন"
+
+#: src/preferences.py:654 src/preferences.blp:72
+msgid "Save Video Position on Close"
+msgstr "বন্ধের সময় ভিডিওর অবস্থান সংরক্ষণ করুন"
+
+#: src/preferences.py:655 src/history.blp:5 src/shortcuts-dialog.blp:61
+#: src/window.blp:1529 src/window.blp:1870 src/window.blp:2083
+msgid "Watch History"
+msgstr "দেখার ইতিহাস"
+
+#: src/preferences.py:659
+msgid ""
+"If you wish to use those features, install Flatseal for granular folder "
+"control, or run this command to grant access to all folders in the system:"
+msgstr "এই ফিচারগুলো ব্যবহার করতে চাইলে ফোল্ডারভিত্তিক নিয়ন্ত্রণের জন্য Flatseal ইনস্টল করুন, অথবা সিস্টেমের সব ফোল্ডারে প্রবেশের অনুমতি দিতে এই কমান্ড চালান:"
+
+#: src/preferences.py:665
+msgid "Extra permission enabled."
+msgstr "বাড়তি অনুমতি চালু আছে।"
+
+#: src/preferences.py:681
+msgid "Copied"
+msgstr "কপি হয়েছে"
+
+#: src/preferences.py:687 src/preferences.blp:157
+msgid "Copy"
+msgstr "কপি করুন"
+
+#: src/preferences.py:697
+msgid "Connected"
+msgstr "সংযুক্ত"
+
+#: src/preferences.py:698
+#, python-brace-format
+msgid "Logged in as {email}"
+msgstr "{email} হিসেবে লগ ইন করা"
+
+#: src/preferences.py:714
+msgid "Just now"
+msgstr "এইমাত্র"
+
+#: src/preferences.py:717
+#, python-brace-format
+msgid "{mins}m ago"
+msgstr "{mins} মিনিট আগে"
+
+#: src/preferences.py:720
+#, python-brace-format
+msgid "{hours}h ago"
+msgstr "{hours} ঘণ্টা আগে"
+
+#: src/preferences.py:723
+msgid "Last synced"
+msgstr "সর্বশেষ সিঙ্ক"
+
+#: src/preferences.py:725 src/preferences.py:739 src/preferences.blp:731
+msgid "Last synced: Never"
+msgstr "সর্বশেষ সিঙ্ক: কখনো নয়"
+
+#: src/preferences.py:727 src/preferences.blp:693
+msgid "Not connected"
+msgstr "সংযুক্ত নয়"
+
+#: src/preferences.py:748 src/preferences.py:766 src/preferences.py:779
+#: src/preferences.py:786
+msgid "Syncing with Stremio..."
+msgstr "Stremio-এর সঙ্গে সিঙ্ক হচ্ছে…"
+
+#: src/preferences_appearance.py:171
+msgid "Theme"
+msgstr "থিম"
+
+#: src/preferences_appearance.py:259
+msgid "Display"
+msgstr "প্রদর্শন"
+
+#: src/preferences_appearance.py:273
+msgid "Home Layout"
+msgstr "হোমের বিন্যাস"
+
+#: src/preferences_appearance.py:274 src/preferences.blp:532
+msgid "Changes apply to Home and Discover when this dialog closes"
+msgstr "এই ডায়ালগ বন্ধ হলে পরিবর্তন হোম ও আবিষ্কারে প্রযোজ্য হয়"
+
+#: src/preferences_appearance.py:285 src/preferences.blp:548
+msgid "Reorder catalog rows and choose which ones are shown"
+msgstr "ক্যাটালগের সারি পুনর্বিন্যাস করুন এবং কোনগুলো দেখাবে বাছুন"
+
+#: src/preferences_appearance.py:297
+msgid "Poster Card Style"
+msgstr "পোস্টার কার্ডের ধরন"
+
+#: src/preferences_appearance.py:298
+msgid "Tune card width and corner radius"
+msgstr "কার্ডের প্রস্থ ও কোণের ব্যাসার্ধ ঠিক করুন"
+
+#: src/preferences_appearance.py:300 src/preferences_defaults.py:431
+#: src/preferences_defaults.py:479 src/preferences_defaults.py:627
+#: src/preferences_defaults.py:723 src/preferences.blp:366
+#: src/preferences.blp:412
+msgid "Reset"
+msgstr "রিসেট"
+
+#: src/preferences_appearance.py:310 src/preferences_appearance.py:389
+msgid "Target Width"
+msgstr "কাঙ্ক্ষিত প্রস্থ"
+
+#: src/preferences_appearance.py:310 src/preferences_appearance.py:389
+msgid "Width"
+msgstr "প্রস্থ"
+
+#: src/preferences_appearance.py:370
+msgid "Live Preview"
+msgstr "সরাসরি প্রিভিউ"
+
+#: src/preferences_appearance.py:398
+#, python-brace-format
+msgid "Width: {px}px (Auto)"
+msgstr "প্রস্থ: {px}px (স্বয়ংক্রিয়)"
+
+#: src/preferences_appearance.py:398
+#, python-brace-format
+msgid "Width: {px}px"
+msgstr "প্রস্থ: {px}px"
+
+#: src/preferences_appearance.py:400
+#, python-brace-format
+msgid "Corner radius: {px}px"
+msgstr "কোণের ব্যাসার্ধ: {px}px"
+
+#: src/preferences_appearance.py:402
+#, python-brace-format
+msgid "Height: {px}px (landscape)"
+msgstr "উচ্চতা: {px}px (আড়াআড়ি)"
+
+#: src/preferences_appearance.py:402
+#, python-brace-format
+msgid "Height: {px}px"
+msgstr "উচ্চতা: {px}px"
+
+#: src/preferences_appearance.py:424
+msgid "Card Effects"
+msgstr "কার্ডের ইফেক্ট"
+
+#: src/preferences_appearance.py:425
+msgid "The live preview above shows the depth style"
+msgstr "ওপরের প্রিভিউতে গভীরতার ধরন দেখা যায়"
+
+#: src/preferences_defaults.py:119
+msgid "1080p (Full HD)"
+msgstr "1080p (Full HD)"
+
+#: src/preferences_defaults.py:120
+msgid "720p (HD)"
+msgstr "720p (HD)"
+
+#: src/preferences_defaults.py:121
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/preferences_defaults.py:122
+msgid "Other (480p, SD, CAM…)"
+msgstr "অন্যান্য (480p, SD, CAM…)"
+
+#: src/preferences_defaults.py:155
+msgid "Move Up"
+msgstr "ওপরে নিন"
+
+#: src/preferences_defaults.py:156
+msgid "Move Down"
+msgstr "নিচে নিন"
+
+#: src/preferences_defaults.py:255
+msgid "Reset to Defaults"
+msgstr "ডিফল্টে ফিরিয়ে নিন"
+
+#: src/preferences_defaults.py:417 src/window_player_input.py:313
+#: src/preferences.blp:268
+msgid "Streams"
+msgstr "স্ট্রিম"
+
+#: src/preferences_defaults.py:419
+msgid "Disabled"
+msgstr "নিষ্ক্রিয়"
+
+#: src/preferences_defaults.py:426 src/preferences_defaults.py:445
+#: src/preferences.blp:535
+msgid "Addon Priority"
+msgstr "অ্যাডঅনের অগ্রাধিকার"
+
+#: src/preferences_defaults.py:427
+msgid ""
+"Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
+"by Addon Priority” on the Streams page to apply this order to stream lists "
+"too."
+msgstr "ওপরের অ্যাডঅনের সারি হোম ও আবিষ্কারে আগে দেখা যায়। স্ট্রিমের তালিকাতেও এই ক্রম চাইলে স্ট্রিম পেজে \"অ্যাডঅনের অগ্রাধিকার অনুযায়ী স্ট্রিম সাজান\" চালু করুন।"
+
+#: src/preferences_defaults.py:444
+msgid "No addons installed"
+msgstr "কোনো অ্যাডঅন ইনস্টল করা নেই"
+
+#: src/preferences_defaults.py:466
+msgid "Default: ID-based search, catalog-provided titles, then title search"
+msgstr "ডিফল্ট: ID-ভিত্তিক অনুসন্ধান, ক্যাটালগের শিরোনাম, তারপর শিরোনাম দিয়ে অনুসন্ধান"
+
+#: src/preferences_defaults.py:473
+msgid ""
+"Streams from providers higher in this list are tried first; only the audio "
+"language ranks above it. By default providers that look titles up by IMDb/"
+"TMDB ID come first, then providers that find the title in their own catalog, "
+"then ones that search by title. Providers not listed follow in that default "
+"order."
+msgstr "তালিকায় ওপরের প্রোভাইডারের স্ট্রিম আগে চেষ্টা করা হয়; শুধু অডিওর ভাষা এর ওপরে। ডিফল্টভাবে আগে IMDb/TMDB ID দিয়ে খোঁজা প্রোভাইডার, তারপর নিজস্ব ক্যাটালগে শিরোনাম খুঁজে পাওয়া, তারপর শিরোনাম দিয়ে খোঁজা প্রোভাইডার আসে। তালিকায় না থাকা প্রোভাইডার এই ক্রমেই আসে।"
+
+#: src/preferences_defaults.py:482
+msgid "Add Providers"
+msgstr "প্রোভাইডার যোগ করুন"
+
+#: src/preferences_defaults.py:488
+msgid "ID-based search"
+msgstr "ID-ভিত্তিক অনুসন্ধান"
+
+#: src/preferences_defaults.py:489
+msgid "Catalog-provided title"
+msgstr "ক্যাটালগের শিরোনাম"
+
+#: src/preferences_defaults.py:490
+msgid "Title search"
+msgstr "শিরোনাম দিয়ে অনুসন্ধান"
+
+#: src/preferences_defaults.py:528
+msgid "No stream providers"
+msgstr "কোনো স্ট্রিম প্রোভাইডার নেই"
+
+#: src/preferences_defaults.py:529
+msgid "Install a stream addon or plugin first"
+msgstr "আগে একটি স্ট্রিম অ্যাডঅন বা প্লাগইন ইনস্টল করুন"
+
+#: src/preferences_defaults.py:539
+msgid "Add to Provider Priority"
+msgstr "প্রোভাইডারের অগ্রাধিকারে যোগ করুন"
+
+#: src/preferences_defaults.py:616
+msgid "Show on Home and Discover"
+msgstr "হোম ও আবিষ্কারে দেখান"
+
+#: src/preferences_defaults.py:623 src/preferences.blp:547
+msgid "Home &amp; Discover Catalogs"
+msgstr "হোম ও আবিষ্কারের ক্যাটালগ"
+
+#: src/preferences_defaults.py:624
+msgid ""
+"Rows are shown top to bottom in this order. Hidden catalogs stay available "
+"when you pick their addon in Discover."
+msgstr "সারিগুলো এই ক্রমে ওপর থেকে নিচে দেখা যায়। আবিষ্কারে অ্যাডঅন বাছলে লুকানো ক্যাটালগও পাওয়া যায়।"
+
+#: src/preferences_defaults.py:640
+msgid "No catalogs found"
+msgstr "কোনো ক্যাটালগ পাওয়া যায়নি"
+
+#: src/preferences_defaults.py:641
+msgid "Install an addon with catalogs, or open Home once to load them"
+msgstr "ক্যাটালগ আছে এমন অ্যাডঅন ইনস্টল করুন, অথবা সেগুলো লোড করতে একবার হোম খুলুন"
+
+#: src/preferences_defaults.py:708
+msgid "Cache cleared"
+msgstr "ক্যাশ পরিষ্কার হয়েছে"
+
+#: src/preferences_defaults.py:719
+#, python-brace-format
+msgid "Reset “{page}” to Defaults?"
+msgstr "\"{page}\" ডিফল্টে ফিরিয়ে নেবেন?"
+
+#: src/preferences_defaults.py:720
+msgid "Every setting on this page returns to its default value."
+msgstr "এই পেজের সব সেটিং ডিফল্ট মানে ফিরে যাবে।"
+
+#: src/preferences_defaults.py:752
+msgid "Defaults restored"
+msgstr "ডিফল্ট পুনরুদ্ধার হয়েছে"
+
+#: src/preferences_page.py:58 src/preferences_page.py:81 src/preferences.blp:7
+#: src/window.blp:1531 src/window.blp:2082
+msgid "Preferences"
+msgstr "পছন্দসমূহ"
+
+#: src/save_session.py:75
+msgid "Restoring Session…"
+msgstr "সেশন পুনরুদ্ধার হচ্ছে…"
+
+#: src/season_downloads.py:540
+#, python-brace-format
+msgid "{title}: season {n} downloaded"
+msgstr "{title}: সিজন {n} ডাউনলোড হয়েছে"
+
+#: src/season_queue_row.py:40
+msgid "There is nothing to download."
+msgstr "ডাউনলোড করার কিছু নেই।"
+
+#: src/season_queue_row.py:42
+#, python-brace-format
+msgid "{n} episode will be downloaded."
+msgid_plural "{n} episodes will be downloaded."
+msgstr[0] "{n}টি পর্ব ডাউনলোড হবে।"
+msgstr[1] "{n}টি পর্ব ডাউনলোড হবে।"
+
+#: src/season_queue_row.py:45
+#, python-brace-format
+msgid "{n} is already downloaded or in the queue."
+msgid_plural "{n} are already downloaded or in the queue."
+msgstr[0] "{n}টি আগেই ডাউনলোড হয়েছে বা সারিতে আছে।"
+msgstr[1] "{n}টি আগেই ডাউনলোড হয়েছে বা সারিতে আছে।"
+
+#: src/season_queue_row.py:48
+#, python-brace-format
+msgid "{n} has not aired yet."
+msgid_plural "{n} have not aired yet."
+msgstr[0] "{n}টি এখনো প্রচারিত হয়নি।"
+msgstr[1] "{n}টি এখনো প্রচারিত হয়নি।"
+
+#: src/season_queue_row.py:51
+msgid "Streams are picked in the order of your Preferences."
+msgstr "আপনার পছন্দসমূহের ক্রমে স্ট্রিম বাছা হয়।"
+
+#: src/season_queue_row.py:56
+#, python-brace-format
+msgid ""
+"Downloads are deleted after {n} day, or sooner when they pass the storage "
+"limit (Preferences › Downloads)."
+msgid_plural ""
+"Downloads are deleted after {n} days, or sooner when they pass the storage "
+"limit (Preferences › Downloads)."
+msgstr[0] "{n} দিন পর ডাউনলোড মুছে যায়, স্টোরেজের সীমা ছাড়ালে আরও আগে (পছন্দসমূহ › ডাউনলোড)।"
+msgstr[1] "{n} দিন পর ডাউনলোড মুছে যায়, স্টোরেজের সীমা ছাড়ালে আরও আগে (পছন্দসমূহ › ডাউনলোড)।"
+
+#: src/season_queue_row.py:61
+#, python-brace-format
+msgid "Downloads are deleted after {n} day (Preferences › Downloads)."
+msgid_plural "Downloads are deleted after {n} days (Preferences › Downloads)."
+msgstr[0] "{n} দিন পর ডাউনলোড মুছে যায় (পছন্দসমূহ › ডাউনলোড)।"
+msgstr[1] "{n} দিন পর ডাউনলোড মুছে যায় (পছন্দসমূহ › ডাউনলোড)।"
+
+#: src/season_queue_row.py:64
+msgid ""
+"The oldest downloads are deleted when they pass the storage limit "
+"(Preferences › Downloads)."
+msgstr "স্টোরেজের সীমা ছাড়ালে সবচেয়ে পুরোনো ডাউনলোড মুছে যায় (পছন্দসমূহ › ডাউনলোড)।"
+
+#: src/season_queue_row.py:71
+#, python-brace-format
+msgid "Download {season}?"
+msgstr "{season} ডাউনলোড করবেন?"
+
+#: src/season_queue_row.py:82
+msgid "Close"
+msgstr "বন্ধ করুন"
+
+#: src/season_queue_row.py:91
+#, python-brace-format
+msgid "{done} of {total} downloaded"
+msgstr "{total}টির মধ্যে {done}টি ডাউনলোড হয়েছে"
+
+#: src/season_queue_row.py:93
+#, python-brace-format
+msgid "{n} in progress"
+msgstr "{n}টি চলছে"
+
+#: src/season_queue_row.py:96
+#, python-brace-format
+msgid "finding a stream for episode {n}"
+msgstr "পর্ব {n}-এর স্ট্রিম খোঁজা হচ্ছে"
+
+#: src/season_queue_row.py:98
+msgid "waiting for free disk space"
+msgstr "ডিস্কে খালি জায়গার অপেক্ষা"
+
+#: src/season_queue_row.py:99
+#, python-brace-format
+msgid "{n} waiting"
+msgstr "{n}টি অপেক্ষমাণ"
+
+#: src/season_queue_row.py:102
+#, python-brace-format
+msgid "no working stream for episode {list}"
+msgstr "পর্ব {list}-এর কোনো সচল স্ট্রিম নেই"
+
+#: src/season_queue_row.py:129
+msgid "Try the missing episodes again"
+msgstr "বাদ পড়া পর্বগুলো আবার চেষ্টা করুন"
+
+#: src/season_queue_row.py:132
+msgid "Stop: episodes already started keep downloading"
+msgstr "থামান: শুরু হওয়া পর্বগুলোর ডাউনলোড চলতে থাকবে"
+
+#: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
+#: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1614
+msgid "Volume"
+msgstr "ভলিউম"
+
+#: src/shortcuts.py:31
+msgid "Volume Increase"
+msgstr "ভলিউম বাড়ান"
+
+#: src/shortcuts.py:32
+msgid "Volume Decrease"
+msgstr "ভলিউম কমান"
+
+#: src/shortcuts.py:35 src/shortcuts.py:36 src/shortcuts.py:37
+#: src/preferences.blp:184 src/preferences.blp:196 src/window.blp:1591
+#: src/window.blp:2070
+msgid "Play/Pause"
+msgstr "চালান/থামান"
+
+#: src/shortcuts.py:38
+msgid "Show/Hide Subtitles"
+msgstr "সাবটাইটেল দেখান/লুকান"
+
+#: src/shortcuts.py:39 src/shortcuts.py:40 src/shortcuts.py:170
+#: src/shortcuts.py:234 src/window_addons.py:414
+#: src/window_player_dialogs.py:200 src/window_subtitles.py:195
+#: src/window_tracks.py:736 src/preferences.blp:325 src/window.blp:1657
+msgid "Subtitles"
+msgstr "সাবটাইটেল"
+
+#: src/shortcuts.py:39
+msgid "Next Subtitle Track"
+msgstr "পরের সাবটাইটেল ট্র্যাক"
+
+#: src/shortcuts.py:40
+msgid "Previous Subtitle Track"
+msgstr "আগের সাবটাইটেল ট্র্যাক"
+
+#: src/shortcuts.py:41 src/shortcuts.py:42
+msgid "Secondary Subtitles"
+msgstr "দ্বিতীয় সাবটাইটেল"
+
+#: src/shortcuts.py:41
+msgid "Next Secondary Subtitle Track"
+msgstr "পরের দ্বিতীয় সাবটাইটেল ট্র্যাক"
+
+#: src/shortcuts.py:42
+msgid "Previous Secondary Subtitle Track"
+msgstr "আগের দ্বিতীয় সাবটাইটেল ট্র্যাক"
+
+#: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:205
+#: src/window_tracks.py:1186 src/window.blp:1672
+msgid "Audio"
+msgstr "অডিও"
+
+#: src/shortcuts.py:43
+msgid "Next Audio Track"
+msgstr "পরের অডিও ট্র্যাক"
+
+#: src/shortcuts.py:44
+msgid "Previous Audio Track"
+msgstr "আগের অডিও ট্র্যাক"
+
+#: src/shortcuts.py:45
+msgid "Seek 10s Backward"
+msgstr "১০ সেকেন্ড পেছনে"
+
+#: src/shortcuts.py:46
+msgid "Seek 10s Forward"
+msgstr "১০ সেকেন্ড সামনে"
+
+#: src/shortcuts.py:47
+msgid "Seek 5s Backward"
+msgstr "৫ সেকেন্ড পেছনে"
+
+#: src/shortcuts.py:48
+msgid "Seek 5s Forward"
+msgstr "৫ সেকেন্ড সামনে"
+
+#: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:336
+#: src/window.blp:1759
+msgid "Fullscreen"
+msgstr "পূর্ণ পর্দা"
+
+#: src/shortcuts.py:51 src/window_observers.py:336
+msgid "Exit Fullscreen"
+msgstr "পূর্ণ পর্দা থেকে বের হন"
+
+#: src/shortcuts.py:61 src/shortcuts.py:62
+msgid "Zoom In"
+msgstr "জুম বাড়ান"
+
+#: src/shortcuts.py:63
+msgid "Zoom Out"
+msgstr "জুম কমান"
+
+#: src/shortcuts.py:66
+msgid "Decrease Subtitle Delay"
+msgstr "সাবটাইটেলের বিলম্ব কমান"
+
+#: src/shortcuts.py:67
+msgid "Increase Subtitle Delay"
+msgstr "সাবটাইটেলের বিলম্ব বাড়ান"
+
+#: src/shortcuts.py:68
+msgid "Display Previous Subtitle"
+msgstr "আগের সাবটাইটেল দেখান"
+
+#: src/shortcuts.py:69
+msgid "Display Next Subtitle"
+msgstr "পরের সাবটাইটেল দেখান"
+
+#: src/shortcuts.py:70 src/shortcuts.py:71
+msgid "Subtitle Position"
+msgstr "সাবটাইটেলের অবস্থান"
+
+#: src/shortcuts.py:70
+msgid "Move Subtitles Up"
+msgstr "সাবটাইটেল ওপরে সরান"
+
+#: src/shortcuts.py:71
+msgid "Move Subtitles Down"
+msgstr "সাবটাইটেল নিচে সরান"
+
+#: src/shortcuts.py:72 src/shortcuts.py:73 src/preferences.blp:422
+msgid "Subtitle Scale"
+msgstr "সাবটাইটেলের আকার"
+
+#: src/shortcuts.py:72
+msgid "Increase Subtitle Scale"
+msgstr "সাবটাইটেলের আকার বাড়ান"
+
+#: src/shortcuts.py:73
+msgid "Decrease Subtitle Scale"
+msgstr "সাবটাইটেলের আকার কমান"
+
+#: src/shortcuts.py:74 src/window.blp:1625
+msgid "Mute/Unmute"
+msgstr "মিউট/আনমিউট"
+
+#: src/shortcuts.py:75 src/shortcuts.py:76 src/shortcuts.py:77
+#: src/options.blp:680 src/options.blp:706
+msgid "Audio Delay"
+msgstr "অডিওর বিলম্ব"
+
+#: src/shortcuts.py:75
+msgid "Decrease Audio Delay"
+msgstr "অডিওর বিলম্ব কমান"
+
+#: src/shortcuts.py:76 src/shortcuts.py:77
+msgid "Increase Audio Delay"
+msgstr "অডিওর বিলম্ব বাড়ান"
+
+#: src/shortcuts.py:78
+msgid "Go Back One Frame"
+msgstr "এক ফ্রেম পেছনে"
+
+#: src/shortcuts.py:79
+msgid "Advance One Frame"
+msgstr "এক ফ্রেম সামনে"
+
+#: src/shortcuts.py:80
+msgid "Seek to the Previous Chapter"
+msgstr "আগের অধ্যায়ে যান"
+
+#: src/shortcuts.py:81
+msgid "Seek to the Next Chapter"
+msgstr "পরের অধ্যায়ে যান"
+
+#: src/shortcuts.py:82
+msgid "Take Screenshot With Subtitles"
+msgstr "সাবটাইটেলসহ স্ক্রিনশট নিন"
+
+#: src/shortcuts.py:83
+msgid "Take Screenshot Without Subtitles"
+msgstr "সাবটাইটেল ছাড়া স্ক্রিনশট নিন"
+
+#: src/shortcuts.py:84
+msgid "Statistics"
+msgstr "পরিসংখ্যান"
+
+#: src/shortcuts.py:85
+msgid "Statistics Overlay"
+msgstr "পরিসংখ্যান ওভারলে"
+
+#: src/shortcuts.py:86
+msgid "Set/Clear A-B Loop Points"
+msgstr "A-B লুপ বিন্দু ঠিক করুন/মুছুন"
+
+#: src/shortcuts.py:87 src/shortcuts.py:88 src/options.blp:342
+#: src/options.blp:367
+msgid "Contrast"
+msgstr "কনট্রাস্ট"
+
+#: src/shortcuts.py:87
+msgid "Decrease Contrast"
+msgstr "কনট্রাস্ট কমান"
+
+#: src/shortcuts.py:88
+msgid "Increase Contrast"
+msgstr "কনট্রাস্ট বাড়ান"
+
+#: src/shortcuts.py:89 src/shortcuts.py:90 src/options.blp:398
+#: src/options.blp:423
+msgid "Brightness"
+msgstr "উজ্জ্বলতা"
+
+#: src/shortcuts.py:89
+msgid "Decrease Brightness"
+msgstr "উজ্জ্বলতা কমান"
+
+#: src/shortcuts.py:90
+msgid "Increase Brightness"
+msgstr "উজ্জ্বলতা বাড়ান"
+
+#: src/shortcuts.py:91 src/shortcuts.py:92 src/options.blp:454
+#: src/options.blp:479
+msgid "Gamma"
+msgstr "গামা"
+
+#: src/shortcuts.py:91
+msgid "Decrease Gamma"
+msgstr "গামা কমান"
+
+#: src/shortcuts.py:92
+msgid "Increase Gamma"
+msgstr "গামা বাড়ান"
+
+#: src/shortcuts.py:93 src/shortcuts.py:94 src/options.blp:510
+#: src/options.blp:535
+msgid "Saturation"
+msgstr "স্যাচুরেশন"
+
+#: src/shortcuts.py:93
+msgid "Decrease Saturation"
+msgstr "স্যাচুরেশন কমান"
+
+#: src/shortcuts.py:94
+msgid "Increase Saturation"
+msgstr "স্যাচুরেশন বাড়ান"
+
+#: src/shortcuts.py:95 src/shortcuts.py:96 src/shortcuts.py:97
+#: src/preferences.blp:462
+msgid "Speed"
+msgstr "গতি"
+
+#: src/shortcuts.py:95
+msgid "Decrease Playback Speed"
+msgstr "প্লেব্যাকের গতি কমান"
+
+#: src/shortcuts.py:96
+msgid "Increase Playback Speed"
+msgstr "প্লেব্যাকের গতি বাড়ান"
+
+#: src/shortcuts.py:97 src/options.blp:727
+msgid "Reset Playback Speed"
+msgstr "প্লেব্যাকের গতি রিসেট করুন"
+
+#: src/shortcuts.py:154 src/shortcuts.py:237
+msgid "Display & Video"
+msgstr "প্রদর্শন ও ভিডিও"
+
+#: src/shortcuts.py:171 src/shortcuts.py:235
+msgid "Audio & Volume"
+msgstr "অডিও ও ভলিউম"
+
+#: src/shortcuts.py:172 src/shortcuts.py:236
+msgid "Navigation"
+msgstr "নেভিগেশন"
+
+#: src/shortcuts.py:173 src/shortcuts.py:238 src/preferences.blp:230
+msgid "Playback"
+msgstr "প্লেব্যাক"
+
+#: src/shortcuts.py:177 src/shortcuts.py:183 src/shortcuts.py:239
+#: src/shortcuts.py:243
+msgid "Miscellaneous"
+msgstr "বিবিধ"
+
+#: src/streams_dialog.py:50
+msgid "Web Stream"
+msgstr "ওয়েব স্ট্রিম"
+
+#: src/streams_dialog.py:56
+#, python-brace-format
+msgid "{} seeders"
+msgstr "{} জন সিডার"
+
+#: src/streams_dialog.py:178 src/window_plugins.py:168
+msgid "Provider"
+msgstr "প্রোভাইডার"
+
+#: src/streams_dialog.py:193
+msgid "No streams match"
+msgstr "কোনো স্ট্রিম মেলে না"
+
+#: src/streams_dialog.py:303
+msgid "Playing"
+msgstr "চলছে"
+
+#: src/subtitle_search_dialog.py:81 src/subtitle_search_dialog.py:92
+msgid "Search Subtitles"
+msgstr "সাবটাইটেল খুঁজুন"
+
+#: src/subtitle_search_dialog.py:93
+msgid "Subtitle addons"
+msgstr "সাবটাইটেল অ্যাডঅন"
+
+#: src/subtitle_search_dialog.py:108
+msgid "Search movie or series title..."
+msgstr "সিনেমা বা সিরিজের শিরোনাম খুঁজুন…"
+
+#: src/subtitle_search_dialog.py:132
+msgid "S:"
+msgstr "সি:"
+
+#: src/subtitle_search_dialog.py:136
+msgid "E:"
+msgstr "প:"
+
+#. Language dropdown
+#: src/subtitle_search_dialog.py:153
+msgid "Language:"
+msgstr "ভাষা:"
+
+#: src/subtitle_search_dialog.py:179
+msgid "Searching for subtitles..."
+msgstr "সাবটাইটেল খোঁজা হচ্ছে…"
+
+#: src/subtitle_search_dialog.py:187 src/subtitle_search_dialog.py:270
+msgid "No Subtitles Found"
+msgstr "কোনো সাবটাইটেল পাওয়া যায়নি"
+
+#: src/subtitle_search_dialog.py:188 src/subtitle_search_dialog.py:271
+msgid "Try a different search title, season, episode, or language filter."
+msgstr "অন্য শিরোনাম, সিজন, পর্ব বা ভাষার ফিল্টার চেষ্টা করুন।"
+
+#: src/subtitle_search_dialog.py:273
+msgid "No Subtitle Addons Enabled"
+msgstr "কোনো সাবটাইটেল অ্যাডঅন চালু নেই"
+
+#: src/subtitle_search_dialog.py:274
+msgid ""
+"Turn on OpenSubtitles v3 or another subtitles addon in Addons to search "
+"online."
+msgstr "অনলাইনে খুঁজতে অ্যাডঅনে OpenSubtitles v3 বা অন্য কোনো সাবটাইটেল অ্যাডঅন চালু করুন।"
+
+#: src/subtitle_search_dialog.py:306
+msgid "0 subtitles found"
+msgstr "০টি সাবটাইটেল পাওয়া গেছে"
+
+#: src/subtitle_search_dialog.py:310
+#, python-brace-format
+msgid "Showing {} subtitle(s)"
+msgstr "{}টি সাবটাইটেল দেখানো হচ্ছে"
+
+#: src/subtitle_search_dialog.py:343
+msgid "Subtitle"
+msgstr "সাবটাইটেল"
+
+#. Right: Apply button
+#: src/subtitle_search_dialog.py:364 src/subtitle_search_dialog.py:378
+msgid "Apply"
+msgstr "প্রয়োগ করুন"
+
+#: src/subtitle_search_dialog.py:373
+msgid "Applying..."
+msgstr "প্রয়োগ হচ্ছে…"
+
+#: src/subtitle_search_dialog.py:399
+#, python-brace-format
+msgid "Loaded subtitle: {} ({})"
+msgstr "সাবটাইটেল লোড হয়েছে: {} ({})"
+
+#: src/subtitle_search_dialog.py:409
+msgid "Failed - Retry"
+msgstr "ব্যর্থ - আবার চেষ্টা করুন"
+
+#: src/subtitle_search_dialog.py:410
+msgid "Failed to download subtitle file"
+msgstr "সাবটাইটেল ফাইল ডাউনলোড করা যায়নি"
+
+#: src/volume_normalization.py:28
+msgid "Off"
+msgstr "বন্ধ"
+
+#: src/volume_normalization.py:29
+msgid "Light"
+msgstr "হালকা"
+
+#: src/volume_normalization.py:30
+msgid "Clear Dialogue"
+msgstr "স্পষ্ট সংলাপ"
+
+#: src/volume_normalization.py:31
+msgid "Night Mode"
+msgstr "নাইট মোড"
+
+#: src/volume_normalization.py:32
+msgid "Even Loudness"
+msgstr "সমান শব্দমাত্রা"
+
+#: src/window.py:833
+msgid "18+ only"
+msgstr "শুধু 18+"
+
+#: src/window.py:837
+msgid "All content shown, including 18+"
+msgstr "18+ সহ সব কনটেন্ট দেখানো হচ্ছে"
+
+#: src/window.py:841
+msgid "Kids mode on"
+msgstr "শিশু মোড চালু"
+
+#: src/window_addons.py:58
+msgid ""
+"Primary language: the language of these rows on Home. Discover shows all "
+"languages."
+msgstr "প্রধান ভাষা: হোমে এই সারিগুলোর ভাষা। আবিষ্কারে সব ভাষা দেখা যায়।"
+
+#: src/window_addons.py:61
+msgid "Secondary language: the language of these movies and series"
+msgstr "দ্বিতীয় ভাষা: এই সিনেমা ও সিরিজগুলোর ভাষা"
+
+#: src/window_addons.py:415
+msgid "Other"
+msgstr "অন্যান্য"
+
+#: src/window_addons.py:508
+msgid "Built in"
+msgstr "অন্তর্নির্মিত"
+
+#: src/window_addons.py:517 src/window_addons.py:554 src/window_addons.py:564
+#: src/window_addons.py:596 src/window_addons.py:678
+msgid "Offline"
+msgstr "অফলাইন"
+
+#: src/window_addons.py:537 src/window_addons.py:596
+msgid "Online"
+msgstr "অনলাইন"
+
+#: src/window_addons.py:537
+msgid "Offline — manifest unreachable"
+msgstr "অফলাইন — ম্যানিফেস্টে পৌঁছানো যাচ্ছে না"
+
+#: src/window_addons.py:544
+#, python-format
+msgid "Online — cooling down (%ds remaining%s)"
+msgstr "অনলাইন — বিরতি (%d সে. বাকি%s)"
+
+#: src/window_addons.py:549
+#, python-format
+msgid "Temporarily unavailable (%ds cooldown%s)"
+msgstr "সাময়িকভাবে বন্ধ (%d সে. বিরতি%s)"
+
+#: src/window_addons.py:564
+msgid "Online (cached)"
+msgstr "অনলাইন (ক্যাশ করা)"
+
+#: src/window_addons.py:652 src/window_addons.py:699
+msgid "Catalogs disabled"
+msgstr "ক্যাটালগ বন্ধ"
+
+#: src/window_addons.py:654 src/window_addons.py:701
+msgid "Media disabled"
+msgstr "মিডিয়া বন্ধ"
+
+#: src/window_addons.py:667
+msgid "Checking status…"
+msgstr "অবস্থা যাচাই হচ্ছে…"
+
+#: src/window_addons.py:769
+msgid "Enable/disable catalogs from this addon"
+msgstr "এই অ্যাডঅনের ক্যাটালগ চালু/বন্ধ করুন"
+
+#: src/window_addons.py:776 src/window_player_dialogs.py:209
+msgid "Media"
+msgstr "মিডিয়া"
+
+#: src/window_addons.py:778
+msgid "Enable/disable media streams from this addon"
+msgstr "এই অ্যাডঅনের মিডিয়া স্ট্রিম চালু/বন্ধ করুন"
+
+#: src/window_addons.py:798
+msgid "Addon Features"
+msgstr "অ্যাডঅনের ফিচার"
+
+#: src/window_addons.py:805
+msgid "Enable Catalogs"
+msgstr "ক্যাটালগ চালু করুন"
+
+#: src/window_addons.py:812
+msgid "Enable Media / Streams"
+msgstr "মিডিয়া / স্ট্রিম চালু করুন"
+
+#: src/window_addons.py:825 src/window_addons.py:1028 src/window_addons.py:1047
+msgid "Configure"
+msgstr "কনফিগার করুন"
+
+#: src/window_addons.py:835
+msgid "Check Status"
+msgstr "অবস্থা যাচাই করুন"
+
+#: src/window_addons.py:843
+msgid "Copy URL"
+msgstr "URL কপি করুন"
+
+#: src/window_addons.py:848
+msgid "Copied URL to clipboard"
+msgstr "URL ক্লিপবোর্ডে কপি হয়েছে"
+
+#: src/window_addons.py:905
+msgid "No addons found."
+msgstr "কোনো অ্যাডঅন পাওয়া যায়নি।"
+
+#: src/window_addons.py:1036 src/window_cloudstream.py:364
+#: src/window_cloudstream.py:573
+msgid "Uninstall"
+msgstr "আনইনস্টল করুন"
+
+#: src/window_addons.py:1041 src/window_cloudstream.py:536
+#: src/window_plugins.py:809 src/window_plugins.py:1195 src/window.blp:1050
+msgid "Install"
+msgstr "ইনস্টল করুন"
+
+#: src/window_addons.py:1055
+msgid "Share addon"
+msgstr "অ্যাডঅন শেয়ার করুন"
+
+#: src/window_addons.py:1059
+msgid "Copied addon URL to clipboard"
+msgstr "অ্যাডঅনের URL ক্লিপবোর্ডে কপি হয়েছে"
+
+#: src/window_addons.py:1078 src/window_addons.py:1137
+#, python-brace-format
+msgid "Installed addon: {name}"
+msgstr "অ্যাডঅন ইনস্টল হয়েছে: {name}"
+
+#: src/window_addons.py:1096
+#, python-brace-format
+msgid "Uninstalled addon: {name}"
+msgstr "অ্যাডঅন আনইনস্টল হয়েছে: {name}"
+
+#: src/window_addons.py:1107
+msgid "Installing addon..."
+msgstr "অ্যাডঅন ইনস্টল হচ্ছে…"
+
+#: src/window_addons.py:1143
+msgid "Addon is Offline"
+msgstr "অ্যাডঅনটি অফলাইন"
+
+#: src/window_addons.py:1144
+msgid ""
+"Failed to connect to the addon or invalid manifest. Do you want to force add "
+"it anyway?"
+msgstr "অ্যাডঅনের সঙ্গে সংযোগ করা যায়নি বা ম্যানিফেস্ট সঠিক নয়। তবুও যোগ করতে চান?"
+
+#: src/window_addons.py:1148
+msgid "Force Add"
+msgstr "তবুও যোগ করুন"
+
+#: src/window_addons.py:1158
+msgid "Offline addon (Forced addition)"
+msgstr "অফলাইন অ্যাডঅন (জোর করে যোগ করা)"
+
+#: src/window_addons.py:1167
+#, python-brace-format
+msgid "Added addon: {name}"
+msgstr "অ্যাডঅন যোগ হয়েছে: {name}"
+
+#: src/window_addons.py:1189
+#, python-brace-format
+msgid "Removed addon: {name}"
+msgstr "অ্যাডঅন সরানো হয়েছে: {name}"
+
+#: src/window_catalogs.py:873
+#, python-brace-format
+msgid "Custom plugins reloaded ({count})"
+msgstr "কাস্টম প্লাগইন আবার লোড হয়েছে ({count})"
+
+#: src/window_cloudstream.py:82 src/window.blp:1121 src/window.blp:1266
+msgid "OVERVIEW"
+msgstr "সারসংক্ষেপ"
+
+#: src/window_cloudstream.py:92
+msgid "Enable CloudStream plugins"
+msgstr "CloudStream প্লাগইন চালু করুন"
+
+#: src/window_cloudstream.py:93
+msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
+msgstr "ক্যাটালগ, অনুসন্ধান ও স্ট্রিমের জন্য CloudStream (.cs3) প্লাগইন ব্যবহার করুন।"
+
+#: src/window_cloudstream.py:95
+msgid "Update plugins automatically"
+msgstr "প্লাগইন আপনাআপনি হালনাগাদ করুন"
+
+#: src/window_cloudstream.py:96
+msgid ""
+"Repositories are checked every 6 hours; newer versions of installed plugins "
+"are installed."
+msgstr "প্রতি ৬ ঘণ্টায় রিপোজিটরি যাচাই হয়; ইনস্টল করা প্লাগইনের নতুন সংস্করণ ইনস্টল হয়।"
+
+#: src/window_cloudstream.py:98
+msgid "Match titles without an IMDb ID"
+msgstr "IMDb ID ছাড়া শিরোনাম মেলান"
+
+#: src/window_cloudstream.py:99
+msgid ""
+"For titles from other catalogs, also use a provider's page whose title and "
+"year match exactly when the page names no IMDb/TMDB ID. Finds more streams, "
+"but can pick the wrong title."
+msgstr "অন্য ক্যাটালগের শিরোনামের জন্য প্রোভাইডারের এমন পেজও ব্যবহার করুন যার শিরোনাম ও বছর হুবহু মেলে কিন্তু IMDb/TMDB ID নেই। বেশি স্ট্রিম পাওয়া যায়, তবে ভুল শিরোনামও বাছা হতে পারে।"
+
+#: src/window_cloudstream.py:102
+msgid "CloudStream runtime"
+msgstr "CloudStream রানটাইম"
+
+#: src/window_cloudstream.py:110 src/window.blp:1303
+msgid "Security Notice"
+msgstr "নিরাপত্তা বিজ্ঞপ্তি"
+
+#: src/window_cloudstream.py:114
+msgid ""
+"CloudStream plugins are code written by third parties. PopcornBox runs them "
+"in a separate Java process; in the Flatpak that process sees only its own "
+"CloudStream folder, not your files. PopcornBox ships no plugins and no "
+"content: what a plugin opens is up to its author and you. Only add "
+"repositories you trust."
+msgstr "CloudStream প্লাগইন তৃতীয় পক্ষের লেখা কোড। PopcornBox এগুলো আলাদা Java প্রসেসে চালায়; Flatpak-এ সেই প্রসেস শুধু নিজের CloudStream ফোল্ডার দেখে, আপনার ফাইল নয়। PopcornBox কোনো প্লাগইন বা কনটেন্ট দেয় না: প্লাগইন কী খোলে তা এর লেখক ও আপনার ওপর নির্ভর করে। শুধু বিশ্বস্ত রিপোজিটরি যোগ করুন।"
+
+#: src/window_cloudstream.py:130 src/window_plugins.py:654
+msgid "REPOSITORIES"
+msgstr "রিপোজিটরি"
+
+#: src/window_cloudstream.py:131 src/window_plugins.py:661
+msgid "Check repositories for updates"
+msgstr "রিপোজিটরির হালনাগাদ যাচাই করুন"
+
+#: src/window_cloudstream.py:136
+msgid ""
+"Paste a CloudStream repository: a GitHub address (https://github.com/user/"
+"repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
+"code. Then pick its plugins."
+msgstr "একটি CloudStream রিপোজিটরি পেস্ট করুন: GitHub ঠিকানা (https://github.com/user/repo), repo.json বা plugins.json-এর URL, cloudstreamrepo:// লিংক বা ছোট কোড। তারপর এর প্লাগইন বাছুন।"
+
+#: src/window_cloudstream.py:143
+msgid "Add repository"
+msgstr "রিপোজিটরি যোগ করুন"
+
+#: src/window_cloudstream.py:154
+msgid "INSTALLED PROVIDERS"
+msgstr "ইনস্টল করা প্রোভাইডার"
+
+#: src/window_cloudstream.py:155 src/window.blp:1229 src/window.blp:1356
+msgid "Filter providers..."
+msgstr "প্রোভাইডার ফিল্টার করুন…"
+
+#: src/window_cloudstream.py:157
+msgid "Reload plugins"
+msgstr "প্লাগইন আবার লোড করুন"
+
+#: src/window_cloudstream.py:166
+msgid "CloudStream"
+msgstr "CloudStream"
+
+#: src/window_cloudstream.py:230 src/window_plugins.py:74
+#: src/window_plugins.py:121
+#, python-brace-format
+msgid "{n} provider"
+msgid_plural "{n} providers"
+msgstr[0] "{n}টি প্রোভাইডার"
+msgstr[1] "{n}টি প্রোভাইডার"
+
+#: src/window_cloudstream.py:231
+#, python-brace-format
+msgid "{n} plugin"
+msgid_plural "{n} plugins"
+msgstr[0] "{n}টি প্লাগইন"
+msgstr[1] "{n}টি প্লাগইন"
+
+#: src/window_cloudstream.py:232
+msgid "CloudStream enabled"
+msgstr "CloudStream চালু"
+
+#: src/window_cloudstream.py:232
+msgid "CloudStream disabled"
+msgstr "CloudStream বন্ধ"
+
+#: src/window_cloudstream.py:238
+#, python-brace-format
+msgid ""
+"{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
+msgstr "{problem}। cloudstream-bridge বিল্ড করুন (readme.txt দেখুন) অথবা Flatpak ব্যবহার করুন।"
+
+#: src/window_cloudstream.py:253
+#, python-brace-format
+msgid "{count} plugins"
+msgstr "{count}টি প্লাগইন"
+
+#: src/window_cloudstream.py:254
+#, python-brace-format
+msgid "{count} installed"
+msgstr "{count}টি ইনস্টল করা"
+
+#: src/window_cloudstream.py:256
+#, python-brace-format
+msgid "{count} update(s)"
+msgstr "{count}টি হালনাগাদ"
+
+#: src/window_cloudstream.py:258
+#, python-brace-format
+msgid "error: {error}"
+msgstr "ত্রুটি: {error}"
+
+#: src/window_cloudstream.py:261
+#, python-brace-format
+msgid "checked {when}"
+msgstr "যাচাই হয়েছে {when}"
+
+#: src/window_cloudstream.py:268
+msgid "Plugins…"
+msgstr "প্লাগইন…"
+
+#: src/window_cloudstream.py:275 src/window_plugins.py:731
+msgid "Check for updates"
+msgstr "হালনাগাদ যাচাই করুন"
+
+#: src/window_cloudstream.py:277 src/window_plugins.py:737
+msgid "Remove repository and its plugins"
+msgstr "রিপোজিটরি ও এর প্লাগইন সরান"
+
+#: src/window_cloudstream.py:288
+#, python-brace-format
+msgid "Could not load {file}"
+msgstr "{file} লোড করা যায়নি"
+
+#: src/window_cloudstream.py:295
+msgid "No CloudStream plugins installed"
+msgstr "কোনো CloudStream প্লাগইন ইনস্টল করা নেই"
+
+#: src/window_cloudstream.py:296
+msgid "Add a repository above, then press Plugins… to choose what to install."
+msgstr "ওপরে একটি রিপোজিটরি যোগ করুন, তারপর কী ইনস্টল হবে বাছতে \"প্লাগইন…\" চাপুন।"
+
+#: src/window_cloudstream.py:308
+#, python-brace-format
+msgid "plugin {name}"
+msgstr "প্লাগইন {name}"
+
+#: src/window_cloudstream.py:312
+#, python-brace-format
+msgid "Some features may not work here: {names}"
+msgstr "কিছু ফিচার এখানে কাজ নাও করতে পারে: {names}"
+
+#: src/window_cloudstream.py:330 src/window_cloudstream.py:510
+#: src/window_plugins.py:219 src/window_plugins.py:381
+#: src/window_plugins.py:1005 src/window_plugins.py:1259
+msgid "Test"
+msgstr "পরীক্ষা"
+
+#: src/window_cloudstream.py:340
+msgid "Use this provider to find playable streams"
+msgstr "চালানোর মতো স্ট্রিম খুঁজতে এই প্রোভাইডার ব্যবহার করুন"
+
+#: src/window_cloudstream.py:341
+msgid "Show this provider's home rows and search it"
+msgstr "এই প্রোভাইডারের হোম সারি দেখান ও এতে খুঁজুন"
+
+#: src/window_cloudstream.py:353
+msgid "Uninstall plugin"
+msgstr "প্লাগইন আনইনস্টল করুন"
+
+#: src/window_cloudstream.py:361
+#, python-brace-format
+msgid "Uninstall {name}?"
+msgstr "{name} আনইনস্টল করবেন?"
+
+#: src/window_cloudstream.py:362
+msgid "Every provider of this plugin is removed."
+msgstr "এই প্লাগইনের সব প্রোভাইডার সরে যাবে।"
+
+#: src/window_cloudstream.py:373
+#, python-brace-format
+msgid "{name} uninstalled"
+msgstr "{name} আনইনস্টল হয়েছে"
+
+#: src/window_cloudstream.py:420
+msgid "Paste a CloudStream repository URL"
+msgstr "একটি CloudStream রিপোজিটরির URL পেস্ট করুন"
+
+#: src/window_cloudstream.py:428
+#, python-brace-format
+msgid "Could not add the repository: {error}"
+msgstr "রিপোজিটরি যোগ করা যায়নি: {error}"
+
+#: src/window_cloudstream.py:432
+#, python-brace-format
+msgid "{name}: {count} plugins"
+msgstr "{name}: {count}টি প্লাগইন"
+
+#: src/window_cloudstream.py:453
+msgid "No CloudStream repositories added"
+msgstr "কোনো CloudStream রিপোজিটরি যোগ করা হয়নি"
+
+#: src/window_cloudstream.py:465
+#, python-brace-format
+msgid "{count} plugin update(s) available"
+msgstr "{count}টি প্লাগইনের হালনাগাদ আছে"
+
+#: src/window_cloudstream.py:466
+msgid "All CloudStream plugins are up to date"
+msgstr "সব CloudStream প্লাগইন হালনাগাদ আছে"
+
+#: src/window_cloudstream.py:474 src/window_plugins.py:896
+msgid "Remove Repository?"
+msgstr "রিপোজিটরি সরাবেন?"
+
+#: src/window_cloudstream.py:475
+#, python-brace-format
+msgid "{name} and its {count} installed plugin(s) will be removed."
+msgstr "{name} ও এর ইনস্টল করা {count}টি প্লাগইন সরে যাবে।"
+
+#: src/window_cloudstream.py:487
+msgid "Repository removed"
+msgstr "রিপোজিটরি সরানো হয়েছে"
+
+#: src/window_cloudstream.py:494
+msgid "Reloading CloudStream plugins…"
+msgstr "CloudStream প্লাগইন আবার লোড হচ্ছে…"
+
+#: src/window_cloudstream.py:498
+#, python-brace-format
+msgid "{count} CloudStream providers loaded"
+msgstr "{count}টি CloudStream প্রোভাইডার লোড হয়েছে"
+
+#: src/window_cloudstream.py:504 src/window_plugins.py:371
+#: src/window_plugins.py:1249
+msgid "Testing..."
+msgstr "পরীক্ষা হচ্ছে…"
+
+#: src/window_cloudstream.py:533
+msgid "CloudStream Plugins"
+msgstr "CloudStream প্লাগইন"
+
+#: src/window_cloudstream.py:544
+msgid "Filter plugins..."
+msgstr "প্লাগইন ফিল্টার করুন…"
+
+#: src/window_cloudstream.py:546
+msgid "Select all"
+msgstr "সব বাছুন"
+
+#: src/window_cloudstream.py:559
+#, python-brace-format
+msgid "update {old} → {new}"
+msgstr "হালনাগাদ {old} → {new}"
+
+#: src/window_cloudstream.py:560
+msgid "installed"
+msgstr "ইনস্টল করা"
+
+#: src/window_cloudstream.py:563
+msgid "marked as down by its author"
+msgstr "লেখক এটিকে অচল বলে চিহ্নিত করেছেন"
+
+#: src/window_cloudstream.py:580
+msgid "This repository offers no plugins"
+msgstr "এই রিপোজিটরিতে কোনো প্লাগইন নেই"
+
+#: src/window_cloudstream.py:607
+msgid "Select the plugins to install"
+msgstr "যেসব প্লাগইন ইনস্টল হবে বাছুন"
+
+#: src/window_cloudstream.py:614
+#, python-brace-format
+msgid "Installing {name} ({n} of {total})…"
+msgstr "{name} ইনস্টল হচ্ছে ({total}টির মধ্যে {n})…"
+
+#: src/window_cloudstream.py:625
+#, python-brace-format
+msgid "Installed: {names}"
+msgstr "ইনস্টল হয়েছে: {names}"
+
+#: src/window_cloudstream.py:633
+#, python-brace-format
+msgid "{count} CloudStream plugin(s) installed"
+msgstr "{count}টি CloudStream প্লাগইন ইনস্টল হয়েছে"
+
+#: src/window_cloudstream.py:651
+msgid "uninstalled"
+msgstr "আনইনস্টল হয়েছে"
+
+#: src/window_cloudstream.py:652
+msgid "Plugin uninstalled"
+msgstr "প্লাগইন আনইনস্টল হয়েছে"
+
+#: src/window_common.py:152
+msgid "Scroll Left"
+msgstr "বামে স্ক্রল করুন"
+
+#: src/window_common.py:163
+msgid "Scroll Right"
+msgstr "ডানে স্ক্রল করুন"
+
+#: src/window_content.py:326 src/window_discover.py:481
+#: src/window_discover_loading.py:331 src/window_discover_search.py:212
+msgid "No items found for this genre."
+msgstr "এই জনরায় কিছু পাওয়া যায়নি।"
+
+#: src/window_content.py:809
+msgid "Connecting to stream..."
+msgstr "স্ট্রিমে সংযোগ হচ্ছে…"
+
+#: src/window_continue_watching.py:274 src/window_discover_rows.py:333
+msgid "See All"
+msgstr "সব দেখুন"
+
+#: src/window_discover.py:460
+msgid "Loading catalogs…"
+msgstr "ক্যাটালগ লোড হচ্ছে…"
+
+#: src/window_discover.py:477 src/window_discover_loading.py:325
+#: src/window_discover_search.py:208
+msgid "No items found for this language."
+msgstr "এই ভাষায় কিছু পাওয়া যায়নি।"
+
+#: src/window_discover.py:479 src/window_discover_loading.py:327
+#: src/window_discover_search.py:210
+msgid "No items found for this country."
+msgstr "এই দেশের কিছু পাওয়া যায়নি।"
+
+#: src/window_discover.py:483 src/window_discover_loading.py:329
+#: src/window_discover_search.py:214
+msgid "No items found for this year."
+msgstr "এই বছরের কিছু পাওয়া যায়নি।"
+
+#: src/window_discover.py:485
+msgid "No catalogs available for this addon."
+msgstr "এই অ্যাডঅনের কোনো ক্যাটালগ নেই।"
+
+#: src/window_discover.py:487 src/window_discover_search.py:216
+msgid "No items found for this filter."
+msgstr "এই ফিল্টারে কিছু পাওয়া যায়নি।"
+
+#: src/window_discover.py:492 src/window_discover_loading.py:338
+msgid "Show All Catalogs"
+msgstr "সব ক্যাটালগ দেখান"
+
+#: src/window_discover_filters.py:58
+msgid "Unique View: On (Showing deduplicated media)"
+msgstr "অনন্য ভিউ: চালু (পুনরাবৃত্তি ছাড়া)"
+
+#: src/window_discover_filters.py:60
+msgid ""
+"Unique View: Off (Deduplicate media across multiple provider streams/"
+"catalogs)"
+msgstr "অনন্য ভিউ: বন্ধ (একাধিক প্রোভাইডার/ক্যাটালগের পুনরাবৃত্তি সরায়)"
+
+#: src/window_discover_filters.py:414
+msgid "All Sections"
+msgstr "সব বিভাগ"
+
+#: src/window_discover_filters.py:414
+msgid "Sort By"
+msgstr "সাজান"
+
+#: src/window_discover_loading.py:90
+msgid "Setting up PopcornBox"
+msgstr "PopcornBox প্রস্তুত হচ্ছে"
+
+#: src/window_discover_loading.py:91
+msgid ""
+"This takes a few seconds the first time. After that, PopcornBox opens right "
+"away."
+msgstr "প্রথমবার কয়েক সেকেন্ড লাগে। এরপর PopcornBox সঙ্গে সঙ্গে খুলবে।"
+
+#: src/window_discover_loading.py:93
+msgid "Loading Home"
+msgstr "হোম লোড হচ্ছে"
+
+#: src/window_discover_loading.py:96
+msgid "Loading catalogs"
+msgstr "ক্যাটালগ লোড হচ্ছে"
+
+#: src/window_discover_loading.py:103
+msgid "Getting ready…"
+msgstr "প্রস্তুতি চলছে…"
+
+#: src/window_discover_loading.py:282
+msgid "Finding the most popular movies right now…"
+msgstr "এই মুহূর্তের সবচেয়ে জনপ্রিয় সিনেমা খোঁজা হচ্ছে…"
+
+#: src/window_discover_loading.py:283
+msgid "Rounding up the shows everyone talks about…"
+msgstr "সবাই যেসব শো নিয়ে কথা বলছে তা জোগাড় হচ্ছে…"
+
+#: src/window_discover_loading.py:284
+msgid "Checking what just landed on streaming…"
+msgstr "স্ট্রিমিংয়ে সদ্য কী এলো দেখা হচ্ছে…"
+
+#: src/window_discover_loading.py:285
+msgid "Looking for new episodes and fresh series…"
+msgstr "নতুন পর্ব ও নতুন সিরিজ খোঁজা হচ্ছে…"
+
+#: src/window_discover_loading.py:286
+msgid "Seeing what's trending this week…"
+msgstr "এ সপ্তাহে কী ট্রেন্ডিং দেখা হচ্ছে…"
+
+#: src/window_discover_loading.py:287
+msgid "Catching up on this week's trending shows…"
+msgstr "এ সপ্তাহের ট্রেন্ডিং শো দেখে নেওয়া হচ্ছে…"
+
+#: src/window_discover_loading.py:288
+msgid "Digging up the all-time great films…"
+msgstr "সর্বকালের সেরা সিনেমা খুঁজে বের করা হচ্ছে…"
+
+#: src/window_discover_loading.py:289
+msgid "Picking the highest-rated series…"
+msgstr "সর্বোচ্চ রেটিংয়ের সিরিজ বাছা হচ্ছে…"
+
+#: src/window_discover_loading.py:294
+msgid "Setting the spotlight…"
+msgstr "স্পটলাইট সাজানো হচ্ছে…"
+
+#: src/window_discover_loading.py:296
+msgid "Putting it all together…"
+msgstr "সব একসঙ্গে সাজানো হচ্ছে…"
+
+#: src/window_discover_loading.py:304
+#, python-brace-format
+msgid "Loading {row}…"
+msgstr "{row} লোড হচ্ছে…"
+
+#: src/window_discover_loading.py:333
+msgid "No items found."
+msgstr "কিছু পাওয়া যায়নি।"
+
+#: src/window_discover_search.py:69
+msgid "People in results: on"
+msgstr "ফলাফলে ব্যক্তি: চালু"
+
+#: src/window_discover_search.py:70
+msgid "People in results: off"
+msgstr "ফলাফলে ব্যক্তি: বন্ধ"
+
+#: src/window_discover_search.py:141
+msgid "Clear Filter"
+msgstr "ফিল্টার মুছুন"
+
+#: src/window_discover_search.py:148
+msgid "Clear Search Filter"
+msgstr "অনুসন্ধান ফিল্টার মুছুন"
+
+#: src/window_discover_search.py:160
+msgid "Reset Filters"
+msgstr "ফিল্টার রিসেট করুন"
+
+#: src/window_discover_search.py:202
+#, python-brace-format
+msgid "No results matching filter '{query}'."
+msgstr "'{query}' ফিল্টারের সঙ্গে কোনো ফলাফল মেলে না।"
+
+#: src/window_discover_search.py:204
+#, python-brace-format
+msgid "No {genre} items matching '{query}'."
+msgstr "'{query}'-এর সঙ্গে কোনো {genre} আইটেম মেলে না।"
+
+#: src/window_discover_search.py:206 src/window_discover_search.py:328
+#, python-brace-format
+msgid "No items matching '{query}'."
+msgstr "'{query}'-এর সঙ্গে কোনো আইটেম মেলে না।"
+
+#: src/window_failover.py:315
+#, python-brace-format
+msgid "Stream too slow ({reason})"
+msgstr "স্ট্রিম খুব ধীর ({reason})"
+
+#: src/window_failover.py:316
+msgid "Stream is buffering too much, switching to another one…"
+msgstr "স্ট্রিম খুব বেশি বাফার হচ্ছে, অন্যটিতে যাওয়া হচ্ছে…"
+
+#: src/window_failover.py:449
+msgid "Refreshing stream link..."
+msgstr "স্ট্রিমের লিংক নবায়ন হচ্ছে…"
+
+#: src/window_failover.py:609
+#, python-brace-format
+msgid "Stream failed. Trying next stream ({n}/{total})..."
+msgstr "স্ট্রিম ব্যর্থ। পরেরটি চেষ্টা হচ্ছে ({n}/{total})…"
+
+#: src/window_failover.py:626 src/window_failover.py:638
+msgid "Finding more streams..."
+msgstr "আরও স্ট্রিম খোঁজা হচ্ছে…"
+
+#: src/window_failover.py:659
+msgid "Finding working streams..."
+msgstr "সচল স্ট্রিম খোঁজা হচ্ছে…"
+
+#: src/window_failover.py:804
+msgid "All available streams failed to play."
+msgstr "কোনো স্ট্রিমই চালানো যায়নি।"
+
+#: src/window_menus.py:120
+#, python-brace-format
+msgid "★ All {addon} {kind}"
+msgstr "★ সব {addon} {kind}"
+
+#: src/window_menus.py:199
+msgid "★ All Catalogs"
+msgstr "★ সব ক্যাটালগ"
+
+#: src/window_menus.py:222
+msgid "★ Home"
+msgstr "★ হোম"
+
+#: src/window_menus.py:225
+msgid "Unique View"
+msgstr "অনন্য ভিউ"
+
+#: src/window_menus.py:238 src/window_menus.py:251
+#, python-brace-format
+msgid "★ All {kind} (All Catalogs)"
+msgstr "★ সব {kind} (সব ক্যাটালগ)"
+
+#: src/window_navigation.py:382
+msgid "Import Addons"
+msgstr "অ্যাডঅন আমদানি করুন"
+
+#: src/window_navigation.py:403 src/window_navigation.py:417
+msgid "Failed to import addons"
+msgstr "অ্যাডঅন আমদানি করা যায়নি"
+
+#: src/window_navigation.py:409
+#, python-brace-format
+msgid "Imported {n} addon"
+msgid_plural "Imported {n} addons"
+msgstr[0] "{n}টি অ্যাডঅন আমদানি হয়েছে"
+msgstr[1] "{n}টি অ্যাডঅন আমদানি হয়েছে"
+
+#: src/window_navigation.py:421
+msgid "Export Addons"
+msgstr "অ্যাডঅন রপ্তানি করুন"
+
+#: src/window_navigation.py:437
+msgid "Exported addons successfully"
+msgstr "অ্যাডঅন সফলভাবে রপ্তানি হয়েছে"
+
+#: src/window_navigation.py:440 src/window_navigation.py:445
+msgid "Failed to export addons"
+msgstr "অ্যাডঅন রপ্তানি করা যায়নি"
+
+#: src/window_navigation.py:620 src/window_navigation.py:670
+msgid "No in-progress items to continue watching."
+msgstr "দেখা চালিয়ে যাওয়ার মতো কিছু নেই।"
+
+#: src/window_navigation.py:620 src/window_navigation.py:670
+msgid "No watched items yet."
+msgstr "এখনো কিছু দেখা হয়নি।"
+
+#: src/window_navigation.py:620 src/window_navigation.py:670
+msgid "No favorites yet."
+msgstr "এখনো পছন্দের কিছু নেই।"
+
+#: src/window_navigation.py:620 src/window_navigation.py:670
+msgid "No history yet."
+msgstr "এখনো কোনো ইতিহাস নেই।"
+
+#: src/window_navigation.py:691
+msgid "No Downloads"
+msgstr "কোনো ডাউনলোড নেই"
+
+#: src/window_navigation.py:692
+msgid ""
+"Downloaded movies and episodes, and torrents kept after watching, show up "
+"here"
+msgstr "ডাউনলোড করা সিনেমা ও পর্ব এবং দেখার পর রেখে দেওয়া টরেন্ট এখানে দেখা যায়"
+
+#: src/window_navigation.py:727
+msgid "Seasons"
+msgstr "সিজন"
+
+#: src/window_navigation.py:734
+msgid "Direct Downloads"
+msgstr "ডাইরেক্ট ডাউনলোড"
+
+#: src/window_next_episode.py:308 src/window.blp:1961
+msgid "Cancel autoplay"
+msgstr "অটোপ্লে বাতিল করুন"
+
+#: src/window_next_episode.py:308
+msgid "Dismiss"
+msgstr "বাদ দিন"
+
+#: src/window_next_episode.py:345 src/window.blp:2003
+msgid "Skip Intro"
+msgstr "ইন্ট্রো বাদ দিন"
+
+#: src/window_next_episode.py:347
+msgid "Skip Recap"
+msgstr "রিক্যাপ বাদ দিন"
+
+#: src/window_next_episode.py:355
+msgid "Skip Credits"
+msgstr "ক্রেডিট বাদ দিন"
+
+#: src/window_next_episode.py:443 src/window_player_ui.py:642
+msgid "Playing next"
+msgstr "পরেরটি চলছে"
+
+#: src/window_next_episode.py:443 src/window_player_ui.py:642
+msgid "Playing previous"
+msgstr "আগেরটি চলছে"
+
+#: src/window_next_episode.py:455 src/window_next_episode.py:482
+#, python-brace-format
+msgid "Loading {title}..."
+msgstr "{title} লোড হচ্ছে…"
+
+#: src/window_next_episode.py:477
+#, python-brace-format
+msgid "{action}: Season {season} Episode {episode}"
+msgstr "{action}: সিজন {season} পর্ব {episode}"
+
+#: src/window_next_episode.py:478
+#, python-brace-format
+msgid "Loading Season {season} Episode {episode}..."
+msgstr "সিজন {season} পর্ব {episode} লোড হচ্ছে…"
+
+#: src/window_next_episode.py:480 src/window_next_episode.py:739
+#: src/window_next_episode.py:753
+#, python-brace-format
+msgid "Part {n}"
+msgstr "অংশ {n}"
+
+#: src/window_next_episode.py:739 src/window_next_episode.py:753
+#, python-brace-format
+msgid "Season {season} Episode {episode}"
+msgstr "সিজন {season} পর্ব {episode}"
+
+#: src/window_next_episode.py:787
+msgid "No streams found for next episode."
+msgstr "পরের পর্বের কোনো স্ট্রিম পাওয়া যায়নি।"
+
+#: src/window_next_episode.py:831
+msgid "Stream interrupted. Trying next stream..."
+msgstr "স্ট্রিম বিচ্ছিন্ন হয়েছে। পরেরটি চেষ্টা হচ্ছে…"
+
+#: src/window_play_queue.py:59
+msgid "Torrents are disabled in Preferences."
+msgstr "পছন্দসমূহে টরেন্ট বন্ধ আছে।"
+
+#: src/window_play_queue.py:385
+msgid "BitTorrent P2P Streaming Notice"
+msgstr "BitTorrent P2P স্ট্রিমিং বিজ্ঞপ্তি"
+
+#: src/window_play_queue.py:387
+msgid ""
+"Streaming media via BitTorrent connects directly to peer-to-peer swarms, "
+"making your public IP address visible to other peers on the network.\n"
+"\n"
+"If you require privacy, consider using a VPN before streaming torrents."
+msgstr ""
+"BitTorrent-এ স্ট্রিমিং সরাসরি পিয়ার-টু-পিয়ার নেটওয়ার্কে যুক্ত হয়, ফলে আপনার পাবলিক IP ঠিকানা নেটওয়ার্কের অন্য পিয়াররা দেখতে পায়।\n"
+"\n"
+"গোপনীয়তা প্রয়োজন হলে টরেন্ট স্ট্রিম করার আগে VPN ব্যবহার করুন।"
+
+#: src/window_play_queue.py:394
+msgid "Proceed"
+msgstr "এগিয়ে যান"
+
+#: src/window_play_queue.py:465
+#, python-brace-format
+msgid "Connecting to stream ({n}/{total})..."
+msgstr "স্ট্রিমে সংযোগ হচ্ছে ({n}/{total})…"
+
+#: src/window_play_queue.py:531
+msgid "Stream engine failed. Trying next stream..."
+msgstr "স্ট্রিম ইঞ্জিন ব্যর্থ। পরের স্ট্রিম চেষ্টা হচ্ছে…"
+
+#: src/window_playback.py:713
+msgid "Stream failed to load"
+msgstr "স্ট্রিম লোড করা যায়নি"
+
+#: src/window_playback.py:845
+msgid "Retrying trailer in safe mode..."
+msgstr "নিরাপদ মোডে ট্রেলার আবার চেষ্টা হচ্ছে…"
+
+#: src/window_playback.py:845
+msgid "Retrying in safe mode..."
+msgstr "নিরাপদ মোডে আবার চেষ্টা হচ্ছে…"
+
+#: src/window_playback.py:886
+msgid "Failed to play trailer"
+msgstr "ট্রেলার চালানো যায়নি"
+
+#: src/window_playback.py:886
+msgid "Failed to play video"
+msgstr "ভিডিও চালানো যায়নি"
+
+#: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1507
+msgid "Add Folder"
+msgstr "ফোল্ডার যোগ করুন"
+
+#: src/window_player_dialogs.py:88 src/shortcuts-dialog.blp:16
+#: src/window.blp:1503 src/window.blp:2076
+msgid "Open Files"
+msgstr "ফাইল খুলুন"
+
+#: src/window_player_dialogs.py:91 src/playlist.blp:26 src/window.blp:1506
+msgid "Add Files"
+msgstr "ফাইল যোগ করুন"
+
+#: src/window_player_dialogs.py:95
+msgid "Add Subtitle"
+msgstr "সাবটাইটেল যোগ করুন"
+
+#: src/window_player_dialogs.py:184
+msgid "Add Audio"
+msgstr "অডিও যোগ করুন"
+
+#: src/window_player_dialogs.py:223
+msgid "Search Addons"
+msgstr "অ্যাডঅন খুঁজুন"
+
+#: src/window_player_dialogs.py:227
+msgid "Search movies/tv..."
+msgstr "সিনেমা/টিভি খুঁজুন…"
+
+#: src/window_player_dialogs.py:385
+msgid "Session Saved"
+msgstr "সেশন সংরক্ষিত হয়েছে"
+
+#: src/window_player_dialogs.py:405 src/playlist.blp:36 src/window.blp:1508
+msgid "Add URL"
+msgstr "URL যোগ করুন"
+
+#: src/window_player_dialogs.py:405 src/shortcuts-dialog.blp:26
+#: src/window.blp:1505 src/window.blp:1893 src/window.blp:2078
+msgid "Open URL"
+msgstr "URL খুলুন"
+
+#: src/window_player_dialogs.py:418
+msgid "URL"
+msgstr "URL"
+
+#: src/window_player_dialogs.py:426 src/playlist.blp:22
+msgid "Add"
+msgstr "যোগ করুন"
+
+#: src/window_player_dialogs.py:426
+msgid "Open"
+msgstr "খুলুন"
+
+#: src/window_player_input.py:93
+msgid "Pause"
+msgstr "থামান"
+
+#: src/window_player_input.py:336 src/window_player_ui.py:276
+#: src/window.blp:1509
+msgid "Add Subtitle Track"
+msgstr "সাবটাইটেল ট্র্যাক যোগ করুন"
+
+#: src/window_player_input.py:767
+msgid "Can't Show Video"
+msgstr "ভিডিও দেখানো যাচ্ছে না"
+
+#: src/window_player_input.py:769
+msgid ""
+"Your graphics driver couldn't be loaded. Update your system (for the "
+"Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
+msgstr "আপনার গ্রাফিক্স ড্রাইভার লোড করা যায়নি। সিস্টেম হালনাগাদ করুন (Flatpak-এর জন্য <b>flatpak update</b> চালান), তারপর PopcornBox আবার চালু করুন।"
+
+#: src/window_player_input.py:1030
+msgid "Playing Media"
+msgstr "মিডিয়া চলছে"
+
+#: src/window_player_loading.py:146
+#, python-brace-format
+msgid "This link holds a different movie (“{name}”). Trying another stream…"
+msgstr "এই লিংকে অন্য সিনেমা আছে (\"{name}\")। আরেকটি স্ট্রিম চেষ্টা হচ্ছে…"
+
+#: src/window_player_loading.py:149
+#, python-brace-format
+msgid "This link holds a different movie (“{name}”)."
+msgstr "এই লিংকে অন্য সিনেমা আছে (\"{name}\")।"
+
+#: src/window_player_loading.py:152
+#, python-brace-format
+msgid ""
+"This file runs {actual}, but {title} runs {expected}. It may be a different "
+"movie."
+msgstr "এই ফাইলের দৈর্ঘ্য {actual}, কিন্তু {title}-এর {expected}। এটি অন্য সিনেমা হতে পারে।"
+
+#: src/window_player_loading.py:160
+msgid "Try Another Stream"
+msgstr "অন্য স্ট্রিম চেষ্টা করুন"
+
+#: src/window_player_loading.py:228
+#, python-brace-format
+msgid " ({size:.1f} MB downloaded)"
+msgstr " ({size:.1f} MB ডাউনলোড হয়েছে)"
+
+#: src/window_player_loading.py:305
+#, python-brace-format
+msgid "Stream timed out after {n}s"
+msgstr "{n} সেকেন্ড পর স্ট্রিমের সময় শেষ"
+
+#: src/window_player_loading.py:351
+msgid "Trailer timed out after 30s"
+msgstr "৩০ সেকেন্ড পর ট্রেলারের সময় শেষ"
+
+#: src/window_player_ui.py:170 src/window_player_ui.py:179
+#: src/window_player_ui.py:248 src/window_player_ui.py:253
+#: src/window_player_ui.py:267
+msgid "Track"
+msgstr "ট্র্যাক"
+
+#: src/window_player_ui.py:227
+msgid "Stereo"
+msgstr "স্টেরিও"
+
+#: src/window_player_ui.py:229
+msgid "Mono"
+msgstr "মনো"
+
+#: src/window_player_ui.py:277
+msgid "Search Subtitle"
+msgstr "সাবটাইটেল খুঁজুন"
+
+#: src/window_player_ui.py:343 src/window_player_ui.py:430
+msgid "Other Languages"
+msgstr "অন্যান্য ভাষা"
+
+#: src/window_player_ui.py:354 src/window.blp:1510
+msgid "Add Audio Track"
+msgstr "অডিও ট্র্যাক যোগ করুন"
+
+#: src/window_player_ui.py:360 src/preferences.blp:255
+msgid "Normalize Volume"
+msgstr "ভলিউম স্বাভাবিক করুন"
+
+#: src/window_player_ui.py:544
+msgid "No other streams found."
+msgstr "আর কোনো স্ট্রিম পাওয়া যায়নি।"
+
+#: src/window_player_ui.py:590
+msgid "Switching stream..."
+msgstr "স্ট্রিম বদলানো হচ্ছে…"
+
+#: src/window_player_ui.py:645
+#, python-brace-format
+msgid "Loading {}..."
+msgstr "{} লোড হচ্ছে…"
+
+#: src/window_player_ui.py:951 src/window_seek_preview.py:180
+msgid "Chapter"
+msgstr "অধ্যায়"
+
+#: src/window_plugins.py:73
+#, python-brace-format
+msgid "{n} repo"
+msgid_plural "{n} repos"
+msgstr[0] "{n}টি রিপো"
+msgstr[1] "{n}টি রিপো"
+
+#: src/window_plugins.py:78 src/window_plugins.py:597 src/window.blp:1135
+msgid "Plugins enabled"
+msgstr "প্লাগইন চালু"
+
+#: src/window_plugins.py:82 src/window_plugins.py:601
+msgid "Plugins disabled"
+msgstr "প্লাগইন বন্ধ"
+
+#: src/window_plugins.py:98
+msgid "No repositories installed"
+msgstr "কোনো রিপোজিটরি ইনস্টল করা নেই"
+
+#: src/window_plugins.py:99
+msgid "Add a repository manifest URL above to install plugin providers."
+msgstr "প্লাগইন প্রোভাইডার ইনস্টল করতে ওপরে রিপোজিটরির ম্যানিফেস্ট URL যোগ করুন।"
+
+#: src/window_plugins.py:129
+msgid "Refresh repository"
+msgstr "রিপোজিটরি রিফ্রেশ করুন"
+
+#: src/window_plugins.py:135
+msgid "Remove repository"
+msgstr "রিপোজিটরি সরান"
+
+#: src/window_plugins.py:157
+msgid "No providers available"
+msgstr "কোনো প্রোভাইডার নেই"
+
+#: src/window_plugins.py:158
+msgid "Install a plugin repository above to load providers."
+msgstr "প্রোভাইডার লোড করতে ওপরে একটি প্লাগইন রিপোজিটরি ইনস্টল করুন।"
+
+#: src/window_plugins.py:164 src/window_plugins.py:170
+msgid "Plugin Repo"
+msgstr "প্লাগইন রিপো"
+
+#: src/window_plugins.py:212
+msgid "Provider Settings"
+msgstr "প্রোভাইডারের সেটিং"
+
+#: src/window_plugins.py:253
+msgid "Copy repository URL"
+msgstr "রিপোজিটরির URL কপি করুন"
+
+#: src/window_plugins.py:257
+msgid "Copied repository URL to clipboard"
+msgstr "রিপোজিটরির URL ক্লিপবোর্ডে কপি হয়েছে"
+
+#: src/window_plugins.py:265
+msgid "Please enter a repository URL"
+msgstr "একটি রিপোজিটরির URL দিন"
+
+#: src/window_plugins.py:268
+msgid "Installing plugin repository..."
+msgstr "প্লাগইন রিপোজিটরি ইনস্টল হচ্ছে…"
+
+#: src/window_plugins.py:295
+msgid "Refreshing repository..."
+msgstr "রিপোজিটরি রিফ্রেশ হচ্ছে…"
+
+#: src/window_plugins.py:312
+msgid "Refreshing all plugin repositories..."
+msgstr "সব প্লাগইন রিপোজিটরি রিফ্রেশ হচ্ছে…"
+
+#: src/window_plugins.py:328
+#, python-format
+msgid "Refreshed %s repository(s)"
+msgstr "%sটি রিপোজিটরি রিফ্রেশ হয়েছে"
+
+#: src/window_plugins.py:340
+#, python-format
+msgid "Removed '%s'"
+msgstr "'%s' সরানো হয়েছে"
+
+#: src/window_plugins.py:384 src/window_plugins.py:1262
+#, python-brace-format
+msgid "✓ {name}: {n} stream found ({ms} ms)"
+msgid_plural "✓ {name}: {n} streams found ({ms} ms)"
+msgstr[0] "✓ {name}: {n}টি স্ট্রিম পাওয়া গেছে ({ms} মি.সে.)"
+msgstr[1] "✓ {name}: {n}টি স্ট্রিম পাওয়া গেছে ({ms} মি.সে.)"
+
+#: src/window_plugins.py:387 src/window_plugins.py:1265
+#, python-brace-format
+msgid "⚠ {name}: no streams found ({ms} ms)"
+msgstr "⚠ {name}: কোনো স্ট্রিম পাওয়া যায়নি ({ms} মি.সে.)"
+
+#: src/window_plugins.py:389 src/window_plugins.py:1267
+#, python-brace-format
+msgid "✗ {name} test failed: {error}"
+msgstr "✗ {name}-এর পরীক্ষা ব্যর্থ: {error}"
+
+#: src/window_plugins.py:400
+#, python-format
+msgid "%s Settings"
+msgstr "%s সেটিং"
+
+#: src/window_plugins.py:408
+msgid "Save"
+msgstr "সংরক্ষণ করুন"
+
+#: src/window_plugins.py:424
+msgid "Loading provider settings..."
+msgstr "প্রোভাইডারের সেটিং লোড হচ্ছে…"
+
+#: src/window_plugins.py:441
+#, python-format
+msgid "Saved settings for %s"
+msgstr "%s-এর সেটিং সংরক্ষিত হয়েছে"
+
+#: src/window_plugins.py:455
+msgid "Provider Configuration"
+msgstr "প্রোভাইডার কনফিগারেশন"
+
+#: src/window_plugins.py:548
+msgid "No custom fields exposed"
+msgstr "কোনো কাস্টম ফিল্ড নেই"
+
+#: src/window_plugins.py:549
+msgid "This provider does not define editable settings fields."
+msgstr "এই প্রোভাইডারে সম্পাদনাযোগ্য সেটিং নেই।"
+
+#: src/window_plugins.py:555
+msgid "Network Permissions"
+msgstr "নেটওয়ার্ক অনুমতি"
+
+#: src/window_plugins.py:556
+msgid "Optional comma-separated hostnames added to the Deno network allowlist."
+msgstr "কমা দিয়ে আলাদা করা ঐচ্ছিক হোস্টনেম, যা Deno-র অনুমোদিত নেটওয়ার্ক তালিকায় যোগ হয়।"
+
+#: src/window_plugins.py:561
+msgid "Allowed Hosts"
+msgstr "অনুমোদিত হোস্ট"
+
+#: src/window_plugins.py:667
+msgid ""
+"Install plugins from a repository's manifest.json. PopcornBox checks for new "
+"versions and lists them here; nothing is updated until you press Update."
+msgstr "রিপোজিটরির manifest.json থেকে প্লাগইন ইনস্টল করুন। PopcornBox নতুন সংস্করণ খুঁজে এখানে দেখায়; আপনি \"হালনাগাদ করুন\" না চাপা পর্যন্ত কিছু হালনাগাদ হয় না।"
+
+#: src/window_plugins.py:677
+msgid "Add repository (manifest.json URL)"
+msgstr "রিপোজিটরি যোগ করুন (manifest.json URL)"
+
+#: src/window_plugins.py:709
+#, python-brace-format
+msgid "check failed: {error}"
+msgstr "যাচাই ব্যর্থ: {error}"
+
+#: src/window_plugins.py:711 src/window_plugins.py:842
+#: src/window_plugins.py:874
+#, python-brace-format
+msgid "{count} update(s) available"
+msgstr "{count}টি হালনাগাদ আছে"
+
+#: src/window_plugins.py:722
+msgid "Update"
+msgstr "হালনাগাদ করুন"
+
+#: src/window_plugins.py:741
+msgid "new"
+msgstr "নতুন"
+
+#: src/window_plugins.py:741
+msgid "update"
+msgstr "হালনাগাদ"
+
+#: src/window_plugins.py:741
+msgid "removed"
+msgstr "সরানো হয়েছে"
+
+#: src/window_plugins.py:741
+msgid "missing file"
+msgstr "ফাইল নেই"
+
+#: src/window_plugins.py:771
+msgid "Enter the URL of a repository's manifest.json"
+msgstr "রিপোজিটরির manifest.json-এর URL দিন"
+
+#: src/window_plugins.py:796
+msgid ""
+"Plugins run in a sandbox with network access but no access to your files."
+msgstr "প্লাগইন স্যান্ডবক্সে চলে; নেটওয়ার্ক ব্যবহার করতে পারে, কিন্তু আপনার ফাইলে প্রবেশ করতে পারে না।"
+
+#: src/window_plugins.py:798
+msgid ""
+"Plugins are Python scripts that run with your user account's permissions."
+msgstr "প্লাগইন হলো Python স্ক্রিপ্ট, যা আপনার ব্যবহারকারী অ্যাকাউন্টের অনুমতিতে চলে।"
+
+#: src/window_plugins.py:799
+#, python-brace-format
+msgid ""
+"{name}{author}\n"
+"{url}\n"
+"\n"
+"{count} plugin(s): {names}\n"
+"\n"
+"{safety}\n"
+"\n"
+"Only add repositories from authors you trust."
+msgstr ""
+"{name}{author}\n"
+"{url}\n"
+"\n"
+"{count}টি প্লাগইন: {names}\n"
+"\n"
+"{safety}\n"
+"\n"
+"শুধু বিশ্বস্ত লেখকের রিপোজিটরি যোগ করুন।"
+
+#: src/window_plugins.py:802
+#, python-brace-format
+msgid " by {author}"
+msgstr " লেখক: {author}"
+
+#: src/window_plugins.py:806
+#, python-brace-format
+msgid "Not compatible, skipped: {list}"
+msgstr "সামঞ্জস্যপূর্ণ নয়, বাদ দেওয়া হয়েছে: {list}"
+
+#: src/window_plugins.py:807
+msgid "Add Plugin Repository?"
+msgstr "প্লাগইন রিপোজিটরি যোগ করবেন?"
+
+#: src/window_plugins.py:816
+#, python-brace-format
+msgid "Installing {name}…"
+msgstr "{name} ইনস্টল হচ্ছে…"
+
+#: src/window_plugins.py:843
+msgid "Repository is up to date"
+msgstr "রিপোজিটরি হালনাগাদ আছে"
+
+#: src/window_plugins.py:860
+msgid "No plugin repositories added"
+msgstr "কোনো প্লাগইন রিপোজিটরি যোগ করা হয়নি"
+
+#: src/window_plugins.py:875
+msgid "All repositories are up to date"
+msgstr "সব রিপোজিটরি হালনাগাদ আছে"
+
+#: src/window_plugins.py:884
+msgid "Updating plugins…"
+msgstr "প্লাগইন হালনাগাদ হচ্ছে…"
+
+#: src/window_plugins.py:897
+#, python-brace-format
+msgid "{name} and its {count} plugin(s) will be removed."
+msgstr "{name} ও এর {count}টি প্লাগইন সরে যাবে।"
+
+#: src/window_plugins.py:929
+#, python-brace-format
+msgid "{n} installed"
+msgstr "{n}টি ইনস্টল করা"
+
+#: src/window_plugins.py:930 src/window_plugins.py:1226
+#, python-brace-format
+msgid "{n} active"
+msgstr "{n}টি সক্রিয়"
+
+#: src/window_plugins.py:934 src/window_plugins.py:1071 src/window.blp:1280
+msgid "Custom plugins enabled"
+msgstr "কাস্টম প্লাগইন চালু"
+
+#: src/window_plugins.py:938 src/window_plugins.py:1075
+msgid "Custom plugins disabled"
+msgstr "কাস্টম প্লাগইন বন্ধ"
+
+#: src/window_plugins.py:953
+msgid "No custom plugins installed"
+msgstr "কোনো কাস্টম প্লাগইন ইনস্টল করা নেই"
+
+#: src/window_plugins.py:954
+msgid ""
+"Click 'Open Plugins Folder' above to add .py plugins, or click 'Import "
+"Plugins' to add a .py or .zip."
+msgstr ".py প্লাগইন যোগ করতে ওপরে \"প্লাগইন ফোল্ডার খুলুন\"-এ ক্লিক করুন, অথবা .py বা .zip যোগ করতে \"প্লাগইন আমদানি করুন\"-এ।"
+
+#: src/window_plugins.py:970
+#, python-brace-format
+msgid "{file}, from {repo}"
+msgstr "{file}, {repo} থেকে"
+
+#: src/window_plugins.py:1016
+msgid "Delete plugin"
+msgstr "প্লাগইন মুছুন"
+
+#: src/window_plugins.py:1025
+msgid "Use this plugin to find playable streams"
+msgstr "চালানোর মতো স্ট্রিম খুঁজতে এই প্লাগইন ব্যবহার করুন"
+
+#: src/window_plugins.py:1026
+msgid "Show this plugin's catalogs for browsing"
+msgstr "এই প্লাগইনের ক্যাটালগ দেখান"
+
+#: src/window_plugins.py:1080
+msgid "Reloading custom plugins…"
+msgstr "কাস্টম প্লাগইন আবার লোড হচ্ছে…"
+
+#: src/window_plugins.py:1084 src/window.blp:1327
+msgid "Import Plugins"
+msgstr "প্লাগইন আমদানি করুন"
+
+#: src/window_plugins.py:1086
+msgid "Plugins (*.py, *.zip)"
+msgstr "প্লাগইন (*.py, *.zip)"
+
+#: src/window_plugins.py:1090
+msgid "Python Files (*.py)"
+msgstr "Python ফাইল (*.py)"
+
+#: src/window_plugins.py:1093
+msgid "Zip Archives (*.zip)"
+msgstr "Zip আর্কাইভ (*.zip)"
+
+#: src/window_plugins.py:1113
+msgid "Importing plugins…"
+msgstr "প্লাগইন আমদানি হচ্ছে…"
+
+#: src/window_plugins.py:1131
+#, python-brace-format
+msgid ""
+"'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can "
+"still reach the network.\n"
+"\n"
+"Only import plugins from authors and sources you trust."
+msgstr ""
+"'{name}'-এ Python স্ক্রিপ্ট আছে। Flatpak-এ এগুলো স্যান্ডবক্সে চলে, তবে নেটওয়ার্ক ব্যবহার করতে পারে।\n"
+"\n"
+"শুধু বিশ্বস্ত লেখক ও উৎসের প্লাগইন আমদানি করুন।"
+
+#: src/window_plugins.py:1136
+#, python-brace-format
+msgid ""
+"'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still "
+"reach the network.\n"
+"\n"
+"Only import plugins from authors and sources you trust."
+msgstr ""
+"'{name}' একটি Python স্ক্রিপ্ট। Flatpak-এ এটি স্যান্ডবক্সে চলে, তবে নেটওয়ার্ক ব্যবহার করতে পারে।\n"
+"\n"
+"শুধু বিশ্বস্ত লেখক ও উৎসের প্লাগইন আমদানি করুন।"
+
+#: src/window_plugins.py:1140
+msgid "Import Custom Plugins?"
+msgstr "কাস্টম প্লাগইন আমদানি করবেন?"
+
+#: src/window_plugins.py:1145 src/window.blp:1055
+msgid "Import"
+msgstr "আমদানি করুন"
+
+#: src/window_plugins.py:1162
+msgid "Enter a link to a .zip or .py plugin"
+msgstr "একটি .zip বা .py প্লাগইনের লিংক দিন"
+
+#: src/window_plugins.py:1167
+msgid "Downloading plugins…"
+msgstr "প্লাগইন ডাউনলোড হচ্ছে…"
+
+#: src/window_plugins.py:1187
+msgid "Install Plugins from URL?"
+msgstr "URL থেকে প্লাগইন ইনস্টল করবেন?"
+
+#: src/window_plugins.py:1189
+#, python-brace-format
+msgid ""
+"Plugins from this link are Python scripts. They run sandboxed in the "
+"Flatpak, but can still reach the network.\n"
+"\n"
+"Only install plugins from authors and sources you trust.\n"
+"\n"
+"{url}"
+msgstr ""
+"এই লিংকের প্লাগইনগুলো Python স্ক্রিপ্ট। Flatpak-এ এগুলো স্যান্ডবক্সে চলে, তবে নেটওয়ার্ক ব্যবহার করতে পারে।\n"
+"\n"
+"শুধু বিশ্বস্ত লেখক ও উৎসের প্লাগইন ইনস্টল করুন।\n"
+"\n"
+"{url}"
+
+#: src/window_plugins.py:1236
+msgid "Stream and catalog are both off, so the plugin was disabled"
+msgstr "স্ট্রিম ও ক্যাটালগ দুটোই বন্ধ, তাই প্লাগইনটি নিষ্ক্রিয় করা হয়েছে"
+
+#: src/window_subtitles.py:741
+#, python-brace-format
+msgid "External ({language}, fits video)"
+msgstr "বাহ্যিক ({language}, ভিডিওর সঙ্গে মানানসই)"
+
+#: src/window_subtitles.py:742
+msgid "Switched to subtitles made for this version of the video"
+msgstr "ভিডিওর এই সংস্করণের জন্য তৈরি সাবটাইটেলে যাওয়া হয়েছে"
+
+#: src/window_subtitles.py:757
+msgid ""
+"Subtitles may be out of sync: they were made for another version of this "
+"video"
+msgstr "সাবটাইটেলের সময় নাও মিলতে পারে: এগুলো এই ভিডিওর অন্য সংস্করণের জন্য তৈরি"
+
+#: src/window_subtitles.py:795 src/window_subtitles.py:799
+#: src/window_tracks.py:549
+#, python-brace-format
+msgid "External ({language})"
+msgstr "বাহ্যিক ({language})"
+
+#: src/window_tracks.py:655 src/window_tracks.py:683 src/options.blp:623
+#: src/options.blp:649
+msgid "Subtitle Delay"
+msgstr "সাবটাইটেলের বিলম্ব"
+
+#: src/window_tracks.py:760
+msgid "Subtitles: Off"
+msgstr "সাবটাইটেল: বন্ধ"
+
+#: src/window_tracks.py:903
+msgid "This link can't skip to where you left off; trying another stream"
+msgstr "এই লিংক আপনার আগের জায়গায় যেতে পারে না; আরেকটি স্ট্রিম চেষ্টা হচ্ছে"
+
+#: src/window_tracks.py:920
+#, python-brace-format
+msgid "Downloading to this point · {pct}%"
+msgstr "এই জায়গা পর্যন্ত ডাউনলোড হচ্ছে · {pct}%"
+
+#: src/window_tracks.py:921
+msgid "This link can't skip ahead, so it downloads up to here first"
+msgstr "এই লিংক সামনে এগোতে পারে না, তাই আগে এই পর্যন্ত ডাউনলোড হয়"
+
+#: src/window_tracks.py:1208
+msgid "Audio: Off"
+msgstr "অডিও: বন্ধ"
+
+#: src/options.blp:28
+msgid "Reset All"
+msgstr "সব রিসেট করুন"
+
+#: src/options.blp:40
+msgid "Reset Aspect Ratio"
+msgstr "আকৃতি অনুপাত রিসেট করুন"
+
+#: src/options.blp:50
+msgid "Aspect Ratio"
+msgstr "আকৃতি অনুপাত"
+
+#: src/options.blp:99
+msgid "Reset Crop"
+msgstr "ক্রপ রিসেট করুন"
+
+#: src/options.blp:109
+msgid "Crop"
+msgstr "ক্রপ"
+
+#: src/options.blp:159
+msgid "Reset Rotation"
+msgstr "ঘূর্ণন রিসেট করুন"
+
+#: src/options.blp:169
+msgid "Rotate"
+msgstr "ঘোরান"
+
+#: src/options.blp:196
+msgid "Rotate Left"
+msgstr "বামে ঘোরান"
+
+#: src/options.blp:204
+msgid "Rotate Right"
+msgstr "ডানে ঘোরান"
+
+#: src/options.blp:217
+msgid "Reset Flip"
+msgstr "উল্টানো রিসেট করুন"
+
+#: src/options.blp:227
+msgid "Flip"
+msgstr "উল্টান"
+
+#: src/options.blp:254
+msgid "Flip Horizontally"
+msgstr "আড়াআড়ি উল্টান"
+
+#: src/options.blp:262
+msgid "Flip Vertically"
+msgstr "লম্বালম্বি উল্টান"
+
+#: src/options.blp:275
+msgid "Reset Zoom"
+msgstr "জুম রিসেট করুন"
+
+#: src/options.blp:332
+msgid "Reset Contrast"
+msgstr "কনট্রাস্ট রিসেট করুন"
+
+#: src/options.blp:388
+msgid "Reset Brightness"
+msgstr "উজ্জ্বলতা রিসেট করুন"
+
+#: src/options.blp:444
+msgid "Reset Gamma"
+msgstr "গামা রিসেট করুন"
+
+#: src/options.blp:500
+msgid "Reset Saturation"
+msgstr "স্যাচুরেশন রিসেট করুন"
+
+#: src/options.blp:556
+msgid "Reset Hue"
+msgstr "হিউ রিসেট করুন"
+
+#. TRANSLATORS: Do not use "Color" or "Temperature", those are different things
+#: src/options.blp:567 src/options.blp:592
+msgid "Hue"
+msgstr "হিউ"
+
+#: src/options.blp:613
+msgid "Reset Subtitle Delay"
+msgstr "সাবটাইটেলের বিলম্ব রিসেট করুন"
+
+#: src/options.blp:670
+msgid "Reset Audio Delay"
+msgstr "অডিওর বিলম্ব রিসেট করুন"
+
+#: src/options.blp:737 src/options.blp:763
+msgid "Playback Speed"
+msgstr "প্লেব্যাকের গতি"
+
+#: src/playlist.blp:94
+msgid "No Results Found"
+msgstr "কোনো ফলাফল পাওয়া যায়নি"
+
+#: src/playlist.blp:128
+msgid "Add to Playlist"
+msgstr "প্লেলিস্টে যোগ করুন"
+
+#: src/preferences.blp:15 src/shortcuts-dialog.blp:8
+msgid "General"
+msgstr "সাধারণ"
+
+#: src/preferences.blp:20
+msgid "Open New Window for New Files"
+msgstr "নতুন ফাইলের জন্য নতুন উইন্ডো খুলুন"
+
+#: src/preferences.blp:25
+msgid "Pick up where you left off after saving from the menu"
+msgstr "মেনু থেকে সংরক্ষণের পর যেখানে ছেড়েছিলেন সেখান থেকে শুরু করুন"
+
+#: src/preferences.blp:61
+msgid "Clear Saved Session"
+msgstr "সংরক্ষিত সেশন মুছুন"
+
+#: src/preferences.blp:73
+msgid "Also save options like brightness, subtitle delay, etc."
+msgstr "উজ্জ্বলতা, সাবটাইটেলের বিলম্ব ইত্যাদি অপশনও সংরক্ষণ করুন"
+
+#: src/preferences.blp:107
+msgid "Folder Permissions"
+msgstr "ফোল্ডারের অনুমতি"
+
+#: src/preferences.blp:108
+msgid "Features that need access to the folder of a video"
+msgstr "যেসব ফিচারের ভিডিওর ফোল্ডারে প্রবেশাধিকার লাগে"
+
+#: src/preferences.blp:113
+msgid "About Permissions"
+msgstr "অনুমতি সম্পর্কে"
+
+#: src/preferences.blp:177
+msgid "Mouse"
+msgstr "মাউস"
+
+#: src/preferences.blp:180
+msgid "Primary Click"
+msgstr "প্রধান ক্লিক"
+
+#: src/preferences.blp:185
+msgid "Focus/Play/Pause"
+msgstr "ফোকাস/চালান/থামান"
+
+#: src/preferences.blp:186 src/preferences.blp:198
+msgid "Bypass"
+msgstr "উপেক্ষা করুন"
+
+#: src/preferences.blp:192
+msgid "Secondary Click"
+msgstr "দ্বিতীয় ক্লিক"
+
+#: src/preferences.blp:197
+msgid "Context Menu"
+msgstr "প্রসঙ্গ মেনু"
+
+#: src/preferences.blp:205
+msgid "Navigation Buttons"
+msgstr "নেভিগেশন বোতাম"
+
+#: src/preferences.blp:208
+msgid "Show Movies Button"
+msgstr "সিনেমা বোতাম দেখান"
+
+#: src/preferences.blp:212
+msgid "Show Series Button"
+msgstr "সিরিজ বোতাম দেখান"
+
+#: src/preferences.blp:216
+msgid "Show Anime Button"
+msgstr "অ্যানিমে বোতাম দেখান"
+
+#: src/preferences.blp:224 src/preferences.blp:350
+msgid "Appearance"
+msgstr "চেহারা"
+
+#: src/preferences.blp:235
+msgid "Auto Play Next Episode"
+msgstr "পরের পর্ব আপনাআপনি চালান"
+
+#: src/preferences.blp:236
+msgid ""
+"Show prompt and automatically play the next episode when reaching the end"
+msgstr "শেষে পৌঁছালে বার্তা দেখিয়ে পরের পর্ব আপনাআপনি চালান"
+
+#: src/preferences.blp:240
+msgid "Skip Intro &amp; Credits Button"
+msgstr "ইন্ট্রো ও ক্রেডিট বাদ দেওয়ার বোতাম"
+
+#: src/preferences.blp:241
+msgid ""
+"Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, "
+"AniSkip and file chapters"
+msgstr "IntroDB, TheIntroDB, AniSkip ও ফাইলের অধ্যায় ব্যবহার করে ইন্ট্রো, রিক্যাপ ও শেষের ক্রেডিট বাদ দেওয়ার প্রস্তাব দিন"
+
+#: src/preferences.blp:245
+msgid "Progress Bar Thumbnail"
+msgstr "অগ্রগতি বারের থাম্বনেইল"
+
+#: src/preferences.blp:252
+msgid "Audio &amp; Video"
+msgstr "অডিও ও ভিডিও"
+
+#: src/preferences.blp:256
+msgid ""
+"Light, Clear Dialogue and Night Mode turn loud scenes down, each more than "
+"the last, and keep dialogue up. Even Loudness levels the average volume of "
+"quiet recordings"
+msgstr "হালকা, স্পষ্ট সংলাপ ও নাইট মোড জোরালো দৃশ্যের শব্দ কমায়, প্রতিটি আগেরটির চেয়ে বেশি, এবং সংলাপ স্পষ্ট রাখে। সমান শব্দমাত্রা কম শব্দের রেকর্ডিংয়ের গড় ভলিউম সমান করে"
+
+#: src/preferences.blp:260
+msgid "Hardware Acceleration"
+msgstr "হার্ডওয়্যার ত্বরণ"
+
+#: src/preferences.blp:261
+msgid "Use GPU for video decoding when available"
+msgstr "সম্ভব হলে ভিডিও ডিকোডিংয়ে GPU ব্যবহার করুন"
+
+#: src/preferences.blp:273
+msgid ""
+"Streams are ranked by this order; move your preferred quality to the top"
+msgstr "স্ট্রিম এই ক্রমে সাজানো হয়; পছন্দের মান সবার ওপরে রাখুন"
+
+#: src/preferences.blp:278
+msgid "Ranking"
+msgstr "র‍্যাঙ্কিং"
+
+#: src/preferences.blp:283
+msgid "Providers &amp; Timeouts"
+msgstr "প্রোভাইডার ও সময়সীমা"
+
+#: src/preferences.blp:284
+msgid ""
+"Control how long stream providers can take to respond and how often "
+"transient failures are retried"
+msgstr "স্ট্রিম প্রোভাইডার কত সময়ের মধ্যে সাড়া দেবে এবং সাময়িক ব্যর্থতায় কতবার আবার চেষ্টা হবে তা ঠিক করুন"
+
+#: src/preferences.blp:287
+msgid "Provider Request Timeout"
+msgstr "প্রোভাইডার অনুরোধের সময়সীমা"
+
+#: src/preferences.blp:288
+msgid "Seconds to wait for each provider response"
+msgstr "প্রতিটি প্রোভাইডারের সাড়ার জন্য কত সেকেন্ড অপেক্ষা"
+
+#: src/preferences.blp:298
+msgid "Retry Transient Failures"
+msgstr "সাময়িক ব্যর্থতায় আবার চেষ্টা"
+
+#: src/preferences.blp:299
+msgid "Retries per provider for timeouts and temporary server errors"
+msgstr "সময় শেষ হলে ও সার্ভারের সাময়িক ত্রুটিতে প্রতি প্রোভাইডারে পুনঃচেষ্টা"
+
+#: src/preferences.blp:309
+msgid "Custom Plugin Timeout"
+msgstr "কাস্টম প্লাগইনের সময়সীমা"
+
+#: src/preferences.blp:310
+msgid ""
+"Seconds each custom plugin may take to find streams; slow embed sites need "
+"30 or more"
+msgstr "স্ট্রিম খুঁজতে প্রতিটি কাস্টম প্লাগইন যত সেকেন্ড পাবে; ধীর সাইটের ৩০ বা বেশি লাগে"
+
+#: src/preferences.blp:329
+msgid "Automatic Subtitles"
+msgstr "স্বয়ংক্রিয় সাবটাইটেল"
+
+#: src/preferences.blp:332
+msgid "Preferred Subtitle Languages"
+msgstr "পছন্দের সাবটাইটেল ভাষা"
+
+#: src/preferences.blp:333 src/preferences.blp:345
+msgid "Example: en,es,pt"
+msgstr "উদাহরণ: en,es,pt"
+
+#: src/preferences.blp:340
+msgid "Audio Languages"
+msgstr "অডিওর ভাষাসমূহ"
+
+#: src/preferences.blp:341
+msgid ""
+"Streams in these languages are listed first, and the player picks the "
+"matching audio track. Example: en, hi"
+msgstr "এসব ভাষার স্ট্রিম আগে দেখানো হয়, এবং প্লেয়ার মিলে যাওয়া অডিও ট্র্যাক বাছে। উদাহরণ: en, bn"
+
+#: src/preferences.blp:344
+msgid "Preferred Audio Languages"
+msgstr "পছন্দের অডিও ভাষা"
+
+#: src/preferences.blp:376
+msgid "Subtitle Font"
+msgstr "সাবটাইটেলের ফন্ট"
+
+#: src/preferences.blp:389
+msgid "Some fonts may not work"
+msgstr "কিছু ফন্ট কাজ নাও করতে পারে"
+
+#: src/preferences.blp:453 src/window.blp:1516
+msgid "Downloads"
+msgstr "ডাউনলোড"
+
+#: src/preferences.blp:457
+msgid "Torrent Data"
+msgstr "টরেন্ট ডেটা"
+
+#: src/preferences.blp:463 src/preferences.blp:469
+msgid "Applies to torrents started after the change"
+msgstr "পরিবর্তনের পর শুরু হওয়া টরেন্টে প্রযোজ্য"
+
+#: src/preferences.blp:468
+msgid "Peers"
+msgstr "পিয়ার"
+
+#: src/preferences.blp:472
+msgid "BitTorrent P2P Privacy Notice"
+msgstr "BitTorrent P2P গোপনীয়তা বিজ্ঞপ্তি"
+
+#: src/preferences.blp:473
+msgid ""
+"Streaming torrents connects directly to peer swarms, making your IP address "
+"visible to peers. Use a VPN if you require privacy."
+msgstr "টরেন্ট স্ট্রিমিং সরাসরি পিয়ারদের সঙ্গে যুক্ত হয়, ফলে তারা আপনার IP ঠিকানা দেখতে পায়। গোপনীয়তা প্রয়োজন হলে VPN ব্যবহার করুন।"
+
+#: src/preferences.blp:480
+msgid "Startup"
+msgstr "স্টার্টআপ"
+
+#: src/preferences.blp:487 src/window.blp:498
+msgid "Content"
+msgstr "কনটেন্ট"
+
+#: src/preferences.blp:491
+msgid "Content Filters"
+msgstr "কনটেন্ট ফিল্টার"
+
+#: src/preferences.blp:494
+msgid "Hide 18+ / Explicit Content"
+msgstr "18+ / অশ্লীল কনটেন্ট লুকান"
+
+#: src/preferences.blp:495
+msgid ""
+"Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and "
+"catalogs"
+msgstr "অনুসন্ধান ও ক্যাটালগ থেকে প্রাপ্তবয়স্কদের কনটেন্ট (18+, XXX, নগ্ন, সফটকোর, ecchi) বাদ দিন"
+
+#: src/preferences.blp:499
+msgid "Hide R-Rated / 16+ Content"
+msgstr "R / 16+ কনটেন্ট লুকান"
+
+#: src/preferences.blp:500
+msgid ""
+"Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides "
+"18+ too"
+msgstr "R, TV-MA, 16+ ও রেটিংহীন (NR) শিরোনামও বাদ দিন; এটি চালু করলে 18+ ও লুকানো হয়"
+
+#: src/preferences.blp:504
+msgid "Kids Safe Mode (Under 16)"
+msgstr "শিশুদের নিরাপদ মোড (১৬-এর নিচে)"
+
+#: src/preferences.blp:505
+msgid ""
+"Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) "
+"using TMDB &amp; IMDb ratings"
+msgstr "TMDB ও IMDb রেটিং দিয়ে প্রাপ্তবয়স্ক ও যৌন কনটেন্ট (R, TV-MA, NC-17, 16+, 18+) বাদ দিন"
+
+#: src/preferences.blp:509
+msgid "R-Rated &amp; 18+ Only"
+msgstr "শুধু R ও 18+"
+
+#: src/preferences.blp:510
+msgid ""
+"Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
+"R, unrated or not yet rated is hidden; turns the other filters off"
+msgstr "শুধু প্রাপ্তবয়স্কদের শিরোনাম দেখান: R, TV-MA, NC-17, 16+ ও 18+। R-এর নিচের বা রেটিংহীন সব লুকানো থাকে; অন্য ফিল্টার বন্ধ হয়ে যায়"
+
+#: src/preferences.blp:514
+msgid "18+ Only"
+msgstr "শুধু 18+"
+
+#: src/preferences.blp:515
+msgid ""
+"Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
+"everything below are hidden; turns the other filters off"
+msgstr "শুধু 18+ শিরোনাম দেখান: NC-17, TV-MA, 18, R18 ইত্যাদি। R, 16+ ও এর নিচের সব লুকানো থাকে; অন্য ফিল্টার বন্ধ হয়ে যায়"
+
+#: src/preferences.blp:520
+msgid "Catalogs &amp; Library"
+msgstr "ক্যাটালগ ও লাইব্রেরি"
+
+#: src/preferences.blp:527
+msgid "Addons"
+msgstr "অ্যাডঅন"
+
+#: src/preferences.blp:531
+msgid "Priority"
+msgstr "অগ্রাধিকার"
+
+#: src/preferences.blp:536
+msgid "Order addons for Home rows and, optionally, stream ranking"
+msgstr "হোমের সারি এবং চাইলে স্ট্রিম সাজানোর জন্য অ্যাডঅনের ক্রম ঠিক করুন"
+
+#: src/preferences.blp:560
+msgid "Plugins"
+msgstr "প্লাগইন"
+
+#: src/preferences.blp:563
+msgid "Plugins (Nuvio)"
+msgstr "প্লাগইন (Nuvio)"
+
+#: src/preferences.blp:564
+msgid "Manage plugin repositories and stream providers"
+msgstr "প্লাগইন রিপোজিটরি ও স্ট্রিম প্রোভাইডার পরিচালনা করুন"
+
+#: src/preferences.blp:575
+msgid "Custom Plugins"
+msgstr "কাস্টম প্লাগইন"
+
+#: src/preferences.blp:576
+msgid "Manage local drop-in Python scrapers and plugins"
+msgstr "স্থানীয় Python স্ক্র্যাপার ও প্লাগইন পরিচালনা করুন"
+
+#: src/preferences.blp:590
+msgid "Storage"
+msgstr "স্টোরেজ"
+
+#: src/preferences.blp:594
+msgid "Cache"
+msgstr "ক্যাশ"
+
+#: src/preferences.blp:597
+msgid "Poster &amp; Image Cache"
+msgstr "পোস্টার ও ছবির ক্যাশ"
+
+#: src/preferences.blp:602 src/preferences.blp:613 src/preferences.blp:624
+msgid "Clear"
+msgstr "পরিষ্কার করুন"
+
+#: src/preferences.blp:608
+msgid "Network Response Cache"
+msgstr "নেটওয়ার্ক উত্তরের ক্যাশ"
+
+#: src/preferences.blp:619
+msgid "Catalog Cache"
+msgstr "ক্যাটালগের ক্যাশ"
+
+#: src/preferences.blp:620
+msgid "Saved catalog rows and search results"
+msgstr "সংরক্ষিত ক্যাটালগ সারি ও অনুসন্ধানের ফলাফল"
+
+#: src/preferences.blp:633
+msgid "Network &amp; DNS"
+msgstr "নেটওয়ার্ক ও DNS"
+
+#: src/preferences.blp:636
+msgid "DNS-over-HTTPS (DoH)"
+msgstr "DNS-over-HTTPS (DoH)"
+
+#: src/preferences.blp:637
+msgid ""
+"Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
+"and DNS poisoning"
+msgstr "ISP-র সেন্সরশিপ ও DNS পয়জনিং এড়াতে Cloudflare ও Google-এর মাধ্যমে নিরাপদে ডোমেইন খুঁজুন"
+
+#: src/preferences.blp:643
+msgid "Backup &amp; Restore"
+msgstr "ব্যাকআপ ও পুনরুদ্ধার"
+
+#: src/preferences.blp:644
+msgid "Backup or restore addons, plugins, and library data"
+msgstr "অ্যাডঅন, প্লাগইন ও লাইব্রেরি ডেটার ব্যাকআপ নিন বা পুনরুদ্ধার করুন"
+
+#: src/preferences.blp:648
+msgid "Save addons, plugins, history, and favorites to a backup file"
+msgstr "অ্যাডঅন, প্লাগইন, ইতিহাস ও পছন্দের তালিকা ব্যাকআপ ফাইলে সংরক্ষণ করুন"
+
+#: src/preferences.blp:653
+msgid "Backup…"
+msgstr "ব্যাকআপ…"
+
+#: src/preferences.blp:661
+msgid "Restore addons, plugins, history, and favorites from a backup file"
+msgstr "ব্যাকআপ ফাইল থেকে অ্যাডঅন, প্লাগইন, ইতিহাস ও পছন্দের তালিকা পুনরুদ্ধার করুন"
+
+#: src/preferences.blp:666
+msgid "Restore…"
+msgstr "পুনরুদ্ধার…"
+
+#: src/preferences.blp:675
+msgid "Open Config Folder"
+msgstr "কনফিগ ফোল্ডার খুলুন"
+
+#: src/preferences.blp:684 src/preferences.blp:692
+msgid "Account"
+msgstr "অ্যাকাউন্ট"
+
+#: src/preferences.blp:689
+msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
+msgstr "লাইব্রেরি, ওয়াচলিস্ট ও \"দেখা চালিয়ে যান\" Stremio ও Nuvio-এর সঙ্গে সিঙ্ক করুন"
+
+#: src/preferences.blp:707
+msgid "Log Out"
+msgstr "লগ আউট"
+
+#: src/preferences.blp:718
+msgid "Sync Library &amp; Continue Watching"
+msgstr "লাইব্রেরি ও \"দেখা চালিয়ে যান\" সিঙ্ক করুন"
+
+#: src/preferences.blp:719
+msgid "Automatically keep playback progress and favorites in sync"
+msgstr "প্লেব্যাকের অগ্রগতি ও পছন্দের তালিকা আপনাআপনি সিঙ্ক রাখুন"
+
+#: src/preferences.blp:724
+msgid "Sync Installed Addons"
+msgstr "ইনস্টল করা অ্যাডঅন সিঙ্ক করুন"
+
+#: src/preferences.blp:725
+msgid "Synchronize installed addons with Stremio and Nuvio"
+msgstr "ইনস্টল করা অ্যাডঅন Stremio ও Nuvio-এর সঙ্গে সিঙ্ক করুন"
+
+#: src/preferences.blp:730 src/preferences.blp:739
+msgid "Sync Now"
+msgstr "এখনই সিঙ্ক করুন"
+
+#: src/shortcuts-dialog.blp:31
+msgid "Add Files to Playlist"
+msgstr "প্লেলিস্টে ফাইল যোগ করুন"
+
+#: src/shortcuts-dialog.blp:36
+msgid "Add Folder to Playlist"
+msgstr "প্লেলিস্টে ফোল্ডার যোগ করুন"
+
+#: src/shortcuts-dialog.blp:41
+msgid "Add URL to Playlist"
+msgstr "প্লেলিস্টে URL যোগ করুন"
+
+#: src/shortcuts-dialog.blp:46
+msgid "Open Subtitles Menu"
+msgstr "সাবটাইটেল মেনু খুলুন"
+
+#: src/shortcuts-dialog.blp:51
+msgid "Open Audio Menu"
+msgstr "অডিও মেনু খুলুন"
+
+#: src/shortcuts-dialog.blp:56
+msgid "Open Chapters Menu"
+msgstr "অধ্যায় মেনু খুলুন"
+
+#: src/shortcuts-dialog.blp:71
+msgid "Switch Kids Mode / 18+ Only / Show All"
+msgstr "শিশু মোড / শুধু 18+ / সব দেখান বদলান"
+
+#: src/shortcuts-dialog.blp:76
+msgid "Show Shortcuts"
+msgstr "শর্টকাট দেখান"
+
+#: src/shortcuts-dialog.blp:81
+msgid "Close Window"
+msgstr "উইন্ডো বন্ধ করুন"
+
+#: src/shortcuts-dialog.blp:86 src/window.blp:1537
+msgid "Save Session"
+msgstr "সেশন সংরক্ষণ করুন"
+
+#: src/shortcuts-dialog.blp:91 src/window.blp:1538
+msgid "Save Session and Close"
+msgstr "সেশন সংরক্ষণ করে বন্ধ করুন"
+
+#: src/shortcuts-dialog.blp:96
+msgid "Quit"
+msgstr "বের হন"
+
+#: src/window.blp:215
+msgid "Filter"
+msgstr "ফিল্টার"
+
+#: src/window.blp:226 src/window.blp:319
+msgid ""
+"Unique View (Deduplicate media across multiple provider streams/catalogs)"
+msgstr "অনন্য ভিউ (একাধিক প্রোভাইডার/ক্যাটালগের পুনরাবৃত্তি সরায়)"
+
+#: src/window.blp:244
+msgid "Filter Catalogs & Genres"
+msgstr "ক্যাটালগ ও জনরা ফিল্টার করুন"
+
+#: src/window.blp:247
+msgid "Catalogs & Filters"
+msgstr "ক্যাটালগ ও ফিল্টার"
+
+#: src/window.blp:264
+msgid "Reset all Discover filters"
+msgstr "আবিষ্কারের সব ফিল্টার রিসেট করুন"
+
+#: src/window.blp:338 src/window.blp:681 src/window.blp:751 src/window.blp:821
+#: src/window.blp:891 src/window.blp:952 src/window.blp:1000
+#: src/window.blp:1497
+msgid "Main Menu"
+msgstr "প্রধান মেনু"
+
+#: src/window.blp:355 src/window.blp:696 src/window.blp:766 src/window.blp:836
+#: src/window.blp:906 src/window.blp:959 src/window.blp:1007
+#: src/window.blp:1518
+msgid "Favorites"
+msgstr "পছন্দের তালিকা"
+
+#: src/window.blp:375 src/window.blp:436
+msgid "Search PopcornBox..."
+msgstr "PopcornBox-এ খুঁজুন…"
+
+#: src/window.blp:446
+msgid "Filter results"
+msgstr "ফলাফল ফিল্টার করুন"
+
+#: src/window.blp:460
+msgid "Close filter"
+msgstr "ফিল্টার বন্ধ করুন"
+
+#: src/window.blp:461
+msgid "Filter results..."
+msgstr "ফলাফল ফিল্টার করুন…"
+
+#: src/window.blp:462
+msgid "Filter the shown results by title, description, date or genre"
+msgstr "দেখানো ফলাফল শিরোনাম, বিবরণ, তারিখ বা জনরা দিয়ে ফিল্টার করুন"
+
+#: src/window.blp:471
+msgid "Searching..."
+msgstr "খোঁজা হচ্ছে…"
+
+#: src/window.blp:511
+msgid "Back to Discover"
+msgstr "আবিষ্কারে ফিরুন"
+
+#: src/window.blp:542
+msgid "Unique"
+msgstr "অনন্য"
+
+#: src/window.blp:660 src/window.blp:730 src/window.blp:800 src/window.blp:870
+#: src/window.blp:940 src/window.blp:987
+msgid "Library"
+msgstr "লাইব্রেরি"
+
+#: src/window.blp:670 src/window.blp:740 src/window.blp:810 src/window.blp:880
+msgid "TV"
+msgstr "টিভি"
+
+#: src/window.blp:708
+msgid "Search Favorites..."
+msgstr "পছন্দের তালিকায় খুঁজুন…"
+
+#: src/window.blp:778
+msgid "Search History..."
+msgstr "ইতিহাসে খুঁজুন…"
+
+#: src/window.blp:848
+msgid "Search Watched..."
+msgstr "দেখা তালিকায় খুঁজুন…"
+
+#: src/window.blp:918
+msgid "Search Continue Watching..."
+msgstr "\"দেখা চালিয়ে যান\"-এ খুঁজুন…"
+
+#: src/window.blp:1016
+msgid "Stremio Addons"
+msgstr "Stremio অ্যাডঅন"
+
+#: src/window.blp:1039
+msgid "Search addons..."
+msgstr "অ্যাডঅন খুঁজুন…"
+
+#: src/window.blp:1046
+msgid "Paste Stremio addon manifest URL to install..."
+msgstr "ইনস্টল করতে Stremio অ্যাডঅনের ম্যানিফেস্ট URL পেস্ট করুন…"
+
+#: src/window.blp:1059
+msgid "Export"
+msgstr "রপ্তানি করুন"
+
+#: src/window.blp:1099
+msgid "Nuvio Plugins"
+msgstr "Nuvio প্লাগইন"
+
+#: src/window.blp:1141
+msgid "Enable plugin providers globally"
+msgstr "প্লাগইন প্রোভাইডার চালু করুন"
+
+#: src/window.blp:1142
+msgid "Use plugin providers during stream discovery."
+msgstr "স্ট্রিম খোঁজার সময় প্লাগইন প্রোভাইডার ব্যবহার করুন।"
+
+#: src/window.blp:1146
+msgid "Group plugin providers by repository"
+msgstr "রিপোজিটরি অনুযায়ী প্লাগইন প্রোভাইডার ভাগ করুন"
+
+#: src/window.blp:1147
+msgid "In Streams, show one provider per repository instead of one per source."
+msgstr "স্ট্রিমে প্রতি উৎসের বদলে প্রতি রিপোজিটরিতে একটি প্রোভাইডার দেখান।"
+
+#: src/window.blp:1157
+msgid "ADD REPOSITORY"
+msgstr "রিপোজিটরি যোগ করুন"
+
+#: src/window.blp:1174
+msgid "Plugin manifest URL"
+msgstr "প্লাগইনের ম্যানিফেস্ট URL"
+
+#: src/window.blp:1178
+msgid "Install Plugin Repository"
+msgstr "প্লাগইন রিপোজিটরি ইনস্টল করুন"
+
+#: src/window.blp:1199
+msgid "INSTALLED REPOSITORIES"
+msgstr "ইনস্টল করা রিপোজিটরি"
+
+#: src/window.blp:1206
+msgid "Refresh all repositories"
+msgstr "সব রিপোজিটরি রিফ্রেশ করুন"
+
+#: src/window.blp:1223
+msgid "PROVIDERS"
+msgstr "প্রোভাইডার"
+
+#: src/window.blp:1286
+msgid "Enable custom scrapers globally"
+msgstr "কাস্টম স্ক্র্যাপার চালু করুন"
+
+#: src/window.blp:1287
+msgid "Execute local Python scrapers during stream discovery."
+msgstr "স্ট্রিম খোঁজার সময় স্থানীয় Python স্ক্র্যাপার চালান।"
+
+#: src/window.blp:1308
+msgid ""
+"Custom plugins are Python (.py) scripts. In the Flatpak they run in a "
+"sandbox with network access but no access to your files; run from source, "
+"they have your user account permissions. Only install plugins from authors "
+"and sources you trust."
+msgstr "কাস্টম প্লাগইন হলো Python (.py) স্ক্রিপ্ট। Flatpak-এ এগুলো স্যান্ডবক্সে চলে; নেটওয়ার্ক ব্যবহার করতে পারে, কিন্তু আপনার ফাইলে প্রবেশ করতে পারে না; সোর্স থেকে চালালে এগুলো আপনার অ্যাকাউন্টের অনুমতি পায়। শুধু বিশ্বস্ত লেখক ও উৎসের প্লাগইন ইনস্টল করুন।"
+
+#: src/window.blp:1317
+msgid "Open Plugins Folder"
+msgstr "প্লাগইন ফোল্ডার খুলুন"
+
+#: src/window.blp:1318
+msgid "Drop Python (.py) scraper scripts into this folder"
+msgstr "Python (.py) স্ক্রিপ্ট এই ফোল্ডারে রাখুন"
+
+#: src/window.blp:1328
+msgid "Copy a .py plugin, or every plugin in a .zip, into your plugins folder"
+msgstr "একটি .py প্লাগইন, বা .zip-এর সব প্লাগইন, আপনার প্লাগইন ফোল্ডারে কপি করুন"
+
+#: src/window.blp:1337
+msgid "Install from URL (.zip or .py, https:// or file://)"
+msgstr "URL থেকে ইনস্টল করুন (.zip বা .py, https:// বা file://)"
+
+#: src/window.blp:1350
+msgid "LOCAL SCRAPERS"
+msgstr "স্থানীয় স্ক্র্যাপার"
+
+#: src/window.blp:1361
+msgid "Refresh Plugins"
+msgstr "প্লাগইন রিফ্রেশ করুন"
+
+#: src/window.blp:1502
+msgid "Open Media"
+msgstr "মিডিয়া খুলুন"
+
+#: src/window.blp:1519
+msgid "Player"
+msgstr "প্লেয়ার"
+
+#: src/window.blp:1520
+msgid "Addons/Plugins"
+msgstr "অ্যাডঅন/প্লাগইন"
+
+#: src/window.blp:1532
+msgid "Keyboard Shortcuts"
+msgstr "কিবোর্ড শর্টকাট"
+
+#: src/window.blp:1533
+msgid "About PopcornBox"
+msgstr "PopcornBox সম্পর্কে"
+
+#: src/window.blp:1539
+msgid "Clear Session"
+msgstr "সেশন মুছুন"
+
+#: src/window.blp:1701
+msgid "Chapters"
+msgstr "অধ্যায়সমূহ"
+
+#: src/window.blp:1718
+msgid "Shuffle Playlist"
+msgstr "প্লেলিস্ট এলোমেলো করুন"
+
+#: src/window.blp:1731
+msgid "Loop Playlist"
+msgstr "প্লেলিস্ট পুনরাবৃত্তি করুন"
+
+#: src/window.blp:1792
+msgid "Toggle Elapsed/Remaining"
+msgstr "অতিবাহিত/অবশিষ্ট সময় বদলান"
+
+#: src/window.blp:1839
+msgid "Drag and drop files here"
+msgstr "ফাইল এখানে টেনে এনে ছাড়ুন"
+
+#: src/window.blp:1859
+msgid "Open…"
+msgstr "খুলুন…"
+
+#: src/window.blp:1923
+msgid "Play the next episode now"
+msgstr "এখনই পরের পর্ব চালান"
+
+#: src/window.blp:1936
+msgid "Next Episode"
+msgstr "পরের পর্ব"
+
+#: src/window.blp:2016
+msgid "Hide"
+msgstr "লুকান"
