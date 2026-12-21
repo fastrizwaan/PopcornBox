@@ -58,6 +58,13 @@ def locale_language():
     return language if language in TMDB_LANGUAGES else ""
 
 
+def locale_iso_language():
+    """The locale's ISO 639 language code ("ru" for ru_RU.UTF-8), "" for
+    C/POSIX."""
+    language = _message_locale().partition("_")[0].lower()
+    return language if re.fullmatch(r"[a-z]{2,3}", language) else ""
+
+
 def locale_region():
     """The locale's two-letter country code, "" if it names none."""
     region = _message_locale().partition("_")[2].upper()

@@ -476,16 +476,14 @@ class DetailsStreamListMixin:
         """Fill the audio dropdown from ``streams`` and keep the streams in
         the chosen language. A choice no stream has any more falls back to
         All Languages once the search is over."""
-        from .media_languages import audio_filter_options, audio_filter_label, stream_audio_filter_keys
+        from .media_languages import (audio_filter_options, audio_filter_label, default_audio_filter,
+                                      stream_matches_audio_filter)
         title_lang = self._title_audio_language()
         keys = audio_filter_options(streams, title_lang)
         if not getattr(self, "_audio_filter_user_set", False):
-            # Opens on the first chosen audio language the streams have
-            # (the options list those first); All Languages without one.
-            from .media_languages import preferred_audio_rank_sets, ORIGINAL_AUDIO
-            rank_sets = preferred_audio_rank_sets()
-            self.selected_audio_filter = next(
-                (k for k in keys if k != ORIGINAL_AUDIO and any(k in r for r in rank_sets)), None)
+            # Opens on the user's languages the streams have ("Hindi,
+            # English"), or the one they have; All Languages without one.
+            self.selected_audio_filter = default_audio_filter(keys)
         sel = getattr(self, "selected_audio_filter", None)
         if sel is not None and sel not in keys:
             if getattr(self, "_fetching_streams", False):
@@ -493,10 +491,10 @@ class DetailsStreamListMixin:
             else:
                 sel = self.selected_audio_filter = None
         if hasattr(self, "set_audio_filter_options"):
-            self.set_audio_filter_options(keys, [audio_filter_label(k, title_lang) for k in keys])
+            self.set_audio_filter_options(keys, [audio_filter_label(k, title_lang, keys) for k in keys])
         if sel is None:
             return streams
-        return [t for t in streams if sel in stream_audio_filter_keys(t, title_lang)]
+        return [t for t in streams if stream_matches_audio_filter(t, sel, title_lang)]
 
     def update_quality_dropdown(self):
         while child := self.quality_button_box.get_first_child():

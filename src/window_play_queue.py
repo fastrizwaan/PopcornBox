@@ -497,6 +497,13 @@ class PlayQueueMixin:
             self._play_stream(clean_target, display_title, headers=headers, preserve_queue=True)
             return
 
+        if isinstance(torrent, dict) and torrent.get("is_local"):
+            # A finished download (local_downloads.py); gone since: next stream.
+            if magnet and os.path.isfile(magnet):
+                self._play_stream(magnet, display_title, preserve_queue=True)
+            else:
+                self._try_next_stream_in_queue()
+            return
         if magnet and (magnet.startswith("http://") or magnet.startswith("https://")):
             self._play_stream(magnet, display_title, headers=headers, preserve_queue=True)
         elif magnet and (str(magnet).startswith("magnet:") or re.match(r'^[0-9a-fA-F]{40}$', str(magnet)) or str(magnet).endswith(".torrent") or (isinstance(magnet, str) and not str(magnet).startswith("/") and os.path.exists(str(magnet)))):
@@ -582,7 +589,9 @@ class PlayQueueMixin:
                 item_id=q_item_id,
                 media_type=q_media_type,
                 season=q_season,
-                episode=q_episode
+                episode=q_episode,
+                # From Downloads: closing the player must not delete it.
+                is_download=bool(isinstance(torrent, dict) and torrent.get("from_download")),
             )
         else:
             self._try_next_stream_in_queue()

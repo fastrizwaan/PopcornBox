@@ -105,7 +105,7 @@ def filter_streams(streams, source=0, quality=None, provider=None, audio=None, t
     source: 0 all, 1 direct links, 2 torrents. quality: a quality_order()
     bucket or None. provider: an addon name or None. audio: an audio filter
     entry (media_languages.audio_filter_options) or None."""
-    from .media_languages import stream_audio_filter_keys
+    from .media_languages import stream_matches_audio_filter
     keep = []
     for i, s in enumerate(streams):
         direct = is_direct_stream(s)
@@ -117,7 +117,7 @@ def filter_streams(streams, source=0, quality=None, provider=None, audio=None, t
             continue
         if provider and provider not in stream_providers(s):
             continue
-        if audio and audio not in stream_audio_filter_keys(s, title_language):
+        if audio and not stream_matches_audio_filter(s, audio, title_language):
             continue
         keep.append(i)
     return keep
@@ -127,10 +127,8 @@ def preferred_view(streams, title_language=""):
     """The filters a details page opens on, for streams with no page: the
     first chosen audio language they have, then the first Quality
     Priority resolution among those."""
-    from .media_languages import audio_filter_options, preferred_audio_rank_sets, ORIGINAL_AUDIO
-    keys = audio_filter_options(streams, title_language)
-    rank_sets = preferred_audio_rank_sets()
-    audio = next((k for k in keys if k != ORIGINAL_AUDIO and any(k in r for r in rank_sets)), None)
+    from .media_languages import audio_filter_options, default_audio_filter
+    audio = default_audio_filter(audio_filter_options(streams, title_language))
     in_audio = [streams[i] for i in filter_streams(streams, audio=audio, title_language=title_language)]
     quality = next((q for q in quality_order() if any(stream_quality(s) == q for s in in_audio)), None)
     return {"audio": audio, "quality": quality, "title_language": title_language}
@@ -170,7 +168,7 @@ class StreamsPopover(Gtk.Popover):
 
         filters = Gtk.Box(spacing=8, homogeneous=True)
         self._audio_dd = Gtk.DropDown.new_from_strings(
-            [_("All Languages")] + [audio_filter_label(k, self._title_language) for k in self._audios])
+            [_("All Languages")] + [audio_filter_label(k, self._title_language, self._audios) for k in self._audios])
         self._audio_dd.set_tooltip_text(_("Audio language"))
         self._quality_dd = Gtk.DropDown.new_from_strings([_("All Resolutions")] + self._qualities)
         self._quality_dd.set_tooltip_text(_("Resolution"))
@@ -235,7 +233,7 @@ class StreamsPopover(Gtk.Popover):
         try:
             for dd, old, new, value, label in (
                 (self._audio_dd, self._audios, options[0], chosen[0],
-                 lambda k: audio_filter_label(k, self._title_language)),
+                 lambda k: audio_filter_label(k, self._title_language, options[0])),
                 (self._quality_dd, self._qualities, options[1], chosen[1], str),
                 (self._provider_dd, self._providers, options[2], chosen[2], str),
             ):

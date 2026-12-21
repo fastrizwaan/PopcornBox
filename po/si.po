@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 18:34+0530\n"
+"POT-Creation-Date: 2026-12-22 03:17+0530\n"
 "PO-Revision-Date: 2026-05-27 12:05+0000\n"
 "Last-Translator: Tech Lasiya <lasindurodrogo@gmail.com>\n"
 "Language-Team: Sinhala <https://hosted.weblate.org/projects/cine/app/si/>\n"
@@ -19,12 +19,17 @@ msgstr ""
 "X-Generator: Weblate 2026.6.dev0\n"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/mpris.py:146
-#: src/mpris.py:366 src/window.py:610 src/window_header.py:202
+#: src/mpris.py:366 src/window.py:581 src/window_header.py:202
 #: src/window_observers.py:546 src/window.blp:6 src/window.blp:239
 #: src/window.blp:674 src/window.blp:744 src/window.blp:814 src/window.blp:884
-#: src/window.blp:945 src/window.blp:1475 src/window.blp:1838
+#: src/window.blp:945 src/window.blp:1115 src/window.blp:1478
 msgid "PopcornBox"
 msgstr "PopcornBox"
+
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
+msgid "Discover and play movies, series, and more"
+msgstr "චිත්‍රපට, කතාමාලා සහ තවත් දේ සොයාගෙන වාදනය කරන්න"
 
 #. TRANSLATORS: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:10
@@ -32,21 +37,19 @@ msgid "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
 msgstr "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:18
-#: src/shortcuts-dialog.blp:11 src/window.blp:1530
+#: src/shortcuts-dialog.blp:11 src/window.blp:1170
 msgid "New Window"
 msgstr "අලුත් වින්ඩෝවක්"
-
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
-msgid "Discover and play movies, series, and more"
-msgstr "චිත්‍රපට, කතාමාලා සහ තවත් දේ සොයාගෙන වාදනය කරන්න"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
 "PopcornBox combines movie and series catalogs from TMDB, your library, and a "
 "video player in one app. It does not host or provide streams; they come only "
 "from the addons and plugins you install."
-msgstr "PopcornBox මඟින් TMDB චිත්‍රපට සහ කතාමාලා නාමාවලි, ඔබේ පුස්තකාලය සහ වීඩියෝ වාදකයක් එකම යෙදුමකට ගෙන එයි. එය ප්‍රවාහ සත්කාරකත්වය හෝ සැපයීම සිදු නොකරයි; ඒවා ලැබෙන්නේ ඔබ ස්ථාපනය කරන ඇඩෝන සහ ප්ලගිනවලින් පමණි."
+msgstr ""
+"PopcornBox මඟින් TMDB චිත්‍රපට සහ කතාමාලා නාමාවලි, ඔබේ පුස්තකාලය සහ වීඩියෝ වාදකයක් එකම "
+"යෙදුමකට ගෙන එයි. එය ප්‍රවාහ සත්කාරකත්වය හෝ සැපයීම සිදු නොකරයි; ඒවා ලැබෙන්නේ ඔබ ස්ථාපනය "
+"කරන ඇඩෝන සහ ප්ලගිනවලින් පමණි."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
@@ -64,7 +67,9 @@ msgstr "ප්‍රියතම, ඉතිහාසය, නැරඹූ අය�
 msgid ""
 "Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
 "repositories, or your own Python plugins"
-msgstr "Stremio ඇඩෝන, Nuvio ප්ලගින, CloudStream ගබඩා හෝ ඔබේම Python ප්ලගින මඟින් නාමාවලි සහ ප්‍රවාහ එක් කරන්න"
+msgstr ""
+"Stremio ඇඩෝන, Nuvio ප්ලගින, CloudStream ගබඩා හෝ ඔබේම Python ප්ලගින මඟින් නාමාවලි සහ "
+"ප්‍රවාහ එක් කරන්න"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
 msgid "Skip intros and credits, and play the next episode automatically"
@@ -90,7 +95,9 @@ msgstr "වැඩිහිටි මාතෘකා සඟවන්න, නැ�
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
-msgstr "මෙම නිෂ්පාදනය TMDB API භාවිත කරයි, නමුත් TMDB විසින් අනුමත කර හෝ සහතික කර නැත. ප්‍රවාහ ලබාගත හැකි බව පිළිබඳ දත්ත TMDB හරහා JustWatch විසින් සපයයි."
+msgstr ""
+"මෙම නිෂ්පාදනය TMDB API භාවිත කරයි, නමුත් TMDB විසින් අනුමත කර හෝ සහතික කර නැත. ප්‍රවාහ "
+"ලබාගත හැකි බව පිළිබඳ දත්ත TMDB හරහා JustWatch විසින් සපයයි."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
@@ -98,9 +105,10 @@ msgstr "මෙම නිෂ්පාදනය TMDB API භාවිත කරය
 msgid "Home"
 msgstr "මුල් පිටුව"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47 src/window.blp:83
-#: src/window.blp:117 src/window.blp:151 src/window.blp:185 src/window.blp:204
-#: src/window.blp:206 src/window.blp:485
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47
+#: src/window_addons.py:438 src/window.blp:83 src/window.blp:117
+#: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
+#: src/window.blp:485
 msgid "Discover"
 msgstr "සොයා ගන්න"
 
@@ -123,7 +131,7 @@ msgstr "කතාමාලා සහ කථාංග"
 msgid "Video player"
 msgstr "වීඩියෝ වාදකය"
 
-#: src/app_prefs.py:59 src/preferences.blp:272
+#: src/app_prefs.py:59 src/preferences.blp:282
 msgid "Quality Priority"
 msgstr "ගුණත්ව ප්‍රමුඛතාව"
 
@@ -131,817 +139,866 @@ msgstr "ගුණත්ව ප්‍රමුඛතාව"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "ප්‍රවාහ පෙළගැස්වීමට ගන්නා අනුපිළිවෙල; පළමු අයිතමයට මනාපය දෙයි"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:472
-#: src/preferences_defaults.py:557
+#: src/app_prefs.py:61 src/preferences_defaults.py:474
+#: src/preferences_defaults.py:560
 msgid "Provider Priority"
 msgstr "සපයන්නන්ගේ ප්‍රමුඛතාව"
 
 #: src/app_prefs.py:62
 msgid ""
-"Stream providers, best first; only the audio language ranks above them. By "
-"default ID-based providers come first, then catalog-provided titles, then "
-"title search"
-msgstr "ප්‍රවාහ සපයන්නන්, හොඳම අය මුලින්; ඊට ඉහළින් ඇත්තේ ශ්‍රව්‍ය භාෂාව පමණි. පෙරනිමියෙන් මුලින් ID මත පදනම් වූ සපයන්නන්, පසුව නාමාවලි මාතෘකා, ඉන්පසු මාතෘකා සෙවුම"
+"Stream providers, best first; only the audio language ranks above them, and "
+"within your audio languages also the resolution. By default ID-based "
+"providers come first, then catalog-provided titles, then title search"
+msgstr "ප්‍රවාහ සපයන්නන්, හොඳම අය මුලින්; ඊට ඉහළින් ඇත්තේ ශ්‍රව්‍ය භාෂාව සහ, ඔබේ ශ්‍රව්‍ය භාෂා අතර, විභේදනය පමණි. පෙරනිමියෙන් මුලින් ID මත පදනම් වූ සපයන්නන්, පසුව නාමාවලි මාතෘකා, ඉන්පසු මාතෘකා සෙවුම"
 
-#: src/app_prefs.py:65
+#: src/app_prefs.py:66
 msgid "Disable Torrents"
 msgstr "ටොරන්ට් අබල කරන්න"
 
-#: src/app_prefs.py:66
+#: src/app_prefs.py:67
 msgid ""
 "Never search for, list or play torrent and magnet streams; only direct links "
 "are used"
-msgstr "ටොරන්ට් සහ magnet ප්‍රවාහ කිසිවිට නොසොයන්න, නොපෙන්වන්න, වාදනය නොකරන්න; සෘජු සබැඳි පමණක් භාවිත වේ"
+msgstr ""
+"ටොරන්ට් සහ magnet ප්‍රවාහ කිසිවිට නොසොයන්න, නොපෙන්වන්න, වාදනය නොකරන්න; සෘජු සබැඳි පමණක් "
+"භාවිත වේ"
 
-#: src/app_prefs.py:68
+#: src/app_prefs.py:69
 msgid "Search Addon Catalogs by Title"
 msgstr "ඇඩෝන නාමාවලි මාතෘකාවෙන් සොයන්න"
 
-#: src/app_prefs.py:69
+#: src/app_prefs.py:70
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
 "those entries' streams. Finds titles an addon lists under its own IDs "
 "(SiteAb), at the cost of more requests to each addon"
-msgstr "එක් එක් ඇඩෝනයේම නාමාවලිවලත් නමෙන් මාතෘකාව සොයා, ඒ අයිතමවල ප්‍රවාහ ඉල්ලන්න. ඇඩෝනයක් තමන්ගේම ID යටතේ ලැයිස්තුගත කරන මාතෘකා (SiteAb) සොයාගනී, නමුත් සෑම ඇඩෝනයකටම වැඩි ඉල්ලීම් යවයි"
+msgstr ""
+"එක් එක් ඇඩෝනයේම නාමාවලිවලත් නමෙන් මාතෘකාව සොයා, ඒ අයිතමවල ප්‍රවාහ ඉල්ලන්න. ඇඩෝනයක් "
+"තමන්ගේම ID යටතේ ලැයිස්තුගත කරන මාතෘකා (SiteAb) සොයාගනී, නමුත් සෑම ඇඩෝනයකටම වැඩි "
+"ඉල්ලීම් යවයි"
 
-#: src/app_prefs.py:73
+#: src/app_prefs.py:74
 msgid "Prefer Direct Links over Torrents"
 msgstr "ටොරන්ට්වලට වඩා සෘජු සබැඳිවලට මනාපය දෙන්න"
 
-#: src/app_prefs.py:74
+#: src/app_prefs.py:75
 msgid "Rank direct HTTP streams above torrents of the same quality"
 msgstr "සෘජු HTTP ප්‍රවාහ සමාන ගුණත්වයේ ටොරන්ට්වලට ඉහළින් තබන්න"
 
-#: src/app_prefs.py:76
+#: src/app_prefs.py:77
 msgid "Healthy Torrent Seeders"
 msgstr "හොඳ ටොරන්ට් එකක සීඩර් ගණන"
 
-#: src/app_prefs.py:77
+#: src/app_prefs.py:78
 msgid "Torrents with more seeders than this rank with direct links"
 msgstr "මීට වැඩි සීඩර් ඇති ටොරන්ට් සෘජු සබැඳි සමඟ පෙළගැසේ"
 
-#: src/app_prefs.py:80
+#: src/app_prefs.py:81
 msgid "Preferred Maximum Size (GB)"
 msgstr "උපරිම මනාප ප්‍රමාණය (GB)"
 
-#: src/app_prefs.py:81
+#: src/app_prefs.py:82
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
 msgstr "සමාන වූ විට කුඩා ගොනුවට මුල් තැන; 0 මනාපය අක්‍රිය කරයි"
 
-#: src/app_prefs.py:84
+#: src/app_prefs.py:85
 msgid "Rank Streams by Addon Priority"
 msgstr "ඇඩෝන ප්‍රමුඛතාව අනුව ප්‍රවාහ පෙළගස්වන්න"
 
-#: src/app_prefs.py:85
+#: src/app_prefs.py:86
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
 msgstr "මාතෘකාව සමානව ගැළපෙන විට, ඉහළ ප්‍රමුඛතාවක් ඇති ඇඩෝනවල ප්‍රවාහ මුලින් පෙන්වන්න"
 
-#: src/app_prefs.py:87
+#: src/app_prefs.py:88
 msgid "Stream Search Delay"
 msgstr "ප්‍රවාහ සෙවීමේ ප්‍රමාදය"
 
-#: src/app_prefs.py:88
+#: src/app_prefs.py:89
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
-msgstr "විස්තර, රූප සහ රංගන ශිල්පීන් පූරණය වූ පසු ප්‍රවාහ සෙවීමට පෙර විස්තර පිටුව රැඳී සිටින තත්පර ගණන. වාදනය හෝ කථාංගයක් තේරීම වහාම සොයයි"
+msgstr ""
+"විස්තර, රූප සහ රංගන ශිල්පීන් පූරණය වූ පසු ප්‍රවාහ සෙවීමට පෙර විස්තර පිටුව රැඳී සිටින තත්පර ගණන. "
+"වාදනය හෝ කථාංගයක් තේරීම වහාම සොයයි"
 
-#: src/app_prefs.py:92
+#: src/app_prefs.py:93
 msgid "Providers per Set"
 msgstr "කණ්ඩායමකට සපයන්නන්"
 
-#: src/app_prefs.py:93
+#: src/app_prefs.py:94
 msgid ""
 "Providers are split into sets of this many: ID-based ones (IMDb/TMDB) first, "
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
 "set at a time and the next only when no stream is in your first-choice "
 "quality and audio; 0 asks every provider at once"
-msgstr "සපයන්නන් මෙම ප්‍රමාණයේ කණ්ඩායම්වලට බෙදේ: මුලින් ID මත පදනම් වූ (IMDb/TMDB), පසුව නාමාවලි සපයන්නන්, පසුව අනෙක් අය, අවසානයට ටොරන්ට් ඇඩෝන. විස්තර පිටුව වරකට එක් කණ්ඩායමකින් අසන අතර, කිසිදු ප්‍රවාහයක් ඔබේ පළමු මනාප ගුණත්වයට සහ ශ්‍රව්‍යයට නොගැළපේ නම් පමණක් ඊළඟ එකට යයි; 0 සියලු දෙනාගෙන් එකවර අසයි"
+msgstr ""
+"සපයන්නන් මෙම ප්‍රමාණයේ කණ්ඩායම්වලට බෙදේ: මුලින් ID මත පදනම් වූ (IMDb/TMDB), පසුව නාමාවලි "
+"සපයන්නන්, පසුව අනෙක් අය, අවසානයට ටොරන්ට් ඇඩෝන. විස්තර පිටුව වරකට එක් කණ්ඩායමකින් අසන අතර, "
+"කිසිදු ප්‍රවාහයක් ඔබේ පළමු මනාප ගුණත්වයට සහ ශ්‍රව්‍යයට නොගැළපේ නම් පමණක් ඊළඟ එකට යයි; 0 සියලු "
+"දෙනාගෙන් එකවර අසයි"
 
-#: src/app_prefs.py:99
+#: src/app_prefs.py:100
 msgid "Preferred Providers to Find"
 msgstr "සොයාගත යුතු මනාප සපයන්නන්"
 
-#: src/app_prefs.py:100
+#: src/app_prefs.py:101
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
 "streams of one provider count once). With fewer providers it ends after the "
 "last set"
-msgstr "මෙපමණ සපයන්නන්ට ඔබේ මනාප විභේදනයෙන් සහ ඔබේ ශ්‍රව්‍ය භාෂාවකින් සෘජු ප්‍රවාහයක් ලැබෙන තෙක් සෙවුම කණ්ඩායම්වලින් අසයි (එකම සපයන්නාගේ ප්‍රවාහ කිහිපයක් එකක් ලෙස ගැණේ). සපයන්නන් අඩු නම්, අවසන් කණ්ඩායමෙන් පසු සෙවුම නවතී"
+msgstr ""
+"මෙපමණ සපයන්නන්ට ඔබේ මනාප විභේදනයෙන් සහ ඔබේ ශ්‍රව්‍ය භාෂාවකින් සෘජු ප්‍රවාහයක් ලැබෙන තෙක් "
+"සෙවුම කණ්ඩායම්වලින් අසයි (එකම සපයන්නාගේ ප්‍රවාහ කිහිපයක් එකක් ලෙස ගැණේ). සපයන්නන් අඩු නම්, "
+"අවසන් කණ්ඩායමෙන් පසු සෙවුම නවතී"
 
-#: src/app_prefs.py:106
+#: src/app_prefs.py:107
 msgid "ID Sets in First Round"
 msgstr "පළමු වටයේ ID කණ්ඩායම්"
 
-#: src/app_prefs.py:107
+#: src/app_prefs.py:108
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
-msgstr "සෙවුමේ පළමු වටය ID සපයන්නන්ගේ කණ්ඩායම් කීයකින් අසනවාද; සෑම මාතෘකාවක්ම වෙනස් කණ්ඩායමකින් ආරම්භ වේ"
+msgstr ""
+"සෙවුමේ පළමු වටය ID සපයන්නන්ගේ කණ්ඩායම් කීයකින් අසනවාද; සෑම මාතෘකාවක්ම වෙනස් කණ්ඩායමකින් "
+"ආරම්භ වේ"
 
-#: src/app_prefs.py:111
+#: src/app_prefs.py:112
 msgid "Catalog Sets in First Round"
 msgstr "පළමු වටයේ නාමාවලි කණ්ඩායම්"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:113
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
-msgstr "0 සියලු ID කණ්ඩායම්වලින් පසුව පමණක් නාමාවලි සපයන්නන්ගෙන් අසයි; 1 පළමු ID කණ්ඩායම සමඟ එක් නාමාවලි කණ්ඩායමකින් අසයි (එකවර කණ්ඩායම් දෙකක්)"
+msgstr ""
+"0 සියලු ID කණ්ඩායම්වලින් පසුව පමණක් නාමාවලි සපයන්නන්ගෙන් අසයි; 1 පළමු ID කණ්ඩායම සමඟ එක් "
+"නාමාවලි කණ්ඩායමකින් අසයි (එකවර කණ්ඩායම් දෙකක්)"
 
-#: src/app_prefs.py:116
+#: src/app_prefs.py:117
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "නාමාවලි සපයන්නන් ID කණ්ඩායම්වලට මිශ්‍ර කරන්න"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:118
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
-msgstr "වෙනම කණ්ඩායම් වෙනුවට සෑම ID කණ්ඩායමකටම එක් නාමාවලි සපයන්නෙකු දමන්න (එවිට “පළමු වටයේ නාමාවලි කණ්ඩායම්” භාවිත නොවේ)"
+msgstr ""
+"වෙනම කණ්ඩායම් වෙනුවට සෑම ID කණ්ඩායමකටම එක් නාමාවලි සපයන්නෙකු දමන්න (එවිට “පළමු වටයේ "
+"නාමාවලි කණ්ඩායම්” භාවිත නොවේ)"
 
-#: src/app_prefs.py:120
+#: src/app_prefs.py:121
 msgid "Direct Stream Start Timeout"
 msgstr "සෘජු ප්‍රවාහ ආරම්භයේ කාල සීමාව"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:122
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr "ඊළඟ එක උත්සාහ කිරීමට පෙර සෘජු ප්‍රවාහයක් ආරම්භ වන තෙක් රැඳී සිටින තත්පර ගණන"
 
-#: src/app_prefs.py:124
+#: src/app_prefs.py:125
 msgid "Torrent Start Timeout"
 msgstr "ටොරන්ට් ආරම්භයේ කාල සීමාව"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:126
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr "ඊළඟ ප්‍රවාහය උත්සාහ කිරීමට පෙර ටොරන්ට් එකක් ආරම්භ වන තෙක් රැඳී සිටින තත්පර ගණන"
 
-#: src/app_prefs.py:128
+#: src/app_prefs.py:129
 msgid "Torrent Metadata Timeout"
 msgstr "ටොරන්ට් පාරදත්ත කාල සීමාව"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:130
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "Peers ටොරන්ට් පාරදත්ත එවන තෙක් රැඳී සිටින තත්පර ගණන"
 
-#: src/app_prefs.py:132
+#: src/app_prefs.py:133
 msgid "Torrent Stall Timeout"
 msgstr "හිරවූ ටොරන්ට් කාල සීමාව"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:134
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "බාගැනීමේ ප්‍රගතියක් නැතිව ටොරන්ට් එකක් අත්හැරීමට පෙර ගතවන තත්පර ගණන"
 
-#: src/app_prefs.py:138
+#: src/app_prefs.py:139
 msgid "Resume Threshold"
 msgstr "නැවත ආරම්භ කිරීමේ සීමාව"
 
-#: src/app_prefs.py:139
+#: src/app_prefs.py:140
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "මෙම තත්පර ගණනට වඩා නරඹා ඇත්නම් පමණක් නැවත ආරම්භ කිරීමට ඉඩ දෙන්න"
 
-#: src/app_prefs.py:142
+#: src/app_prefs.py:143
 msgid "Content Advisory"
 msgstr "අන්තර්ගත අනතුරු ඇඟවීම"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:144
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
-msgstr "මාතෘකාවක් ආරම්භ වන විට IMDb දෙමාපිය මාර්ගෝපදේශයෙන් නිරුවත, ප්‍රචණ්ඩත්වය, අසභ්‍ය වචන, මත්ද්‍රව්‍ය සහ බියජනක දර්ශන මට්ටම් මොහොතකට පෙන්වන්න"
+msgstr ""
+"මාතෘකාවක් ආරම්භ වන විට IMDb දෙමාපිය මාර්ගෝපදේශයෙන් නිරුවත, ප්‍රචණ්ඩත්වය, අසභ්‍ය වචන, "
+"මත්ද්‍රව්‍ය සහ බියජනක දර්ශන මට්ටම් මොහොතකට පෙන්වන්න"
 
-#: src/app_prefs.py:147
+#: src/app_prefs.py:148
 msgid "Show Subtitles"
 msgstr "උපසිරැසි පෙන්වන්න"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:149
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
 "one from the player menu"
-msgstr "වීඩියෝවක් ආරම්භ වන විට උපසිරැසි සක්‍රිය කරන්න: වීඩියෝවේම පථයක් (SDH ඇතුළුව) හෝ බාගත් එකක්. අක්‍රිය විට වීඩියෝ උපසිරැසි නැතිව ආරම්භ වේ; ඔබට සැමවිටම වාදකයේ මෙනුවෙන් එකක් තෝරාගත හැක"
+msgstr ""
+"වීඩියෝවක් ආරම්භ වන විට උපසිරැසි සක්‍රිය කරන්න: වීඩියෝවේම පථයක් (SDH ඇතුළුව) හෝ බාගත් එකක්. "
+"අක්‍රිය විට වීඩියෝ උපසිරැසි නැතිව ආරම්භ වේ; ඔබට සැමවිටම වාදකයේ මෙනුවෙන් එකක් තෝරාගත හැක"
 
-#: src/app_prefs.py:151
+#: src/app_prefs.py:152
 msgid "Download Subtitles Automatically"
 msgstr "උපසිරැසි ස්වයංක්‍රීයව බාගන්න"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:153
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
 msgstr "වාදනය ආරම්භ වන විට ඔබේ මනාප භාෂාවල උපසිරැසි, උපසිරැසි ඇඩෝනවලින් ලබාගන්න"
 
-#: src/app_prefs.py:154
+#: src/app_prefs.py:155
 msgid "Prefer Embedded Subtitles"
 msgstr "කාවැද්දූ උපසිරැසිවලට මනාපය දෙන්න"
 
-#: src/app_prefs.py:155
+#: src/app_prefs.py:156
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr "බාගැනීම වෙනුවට වීඩියෝව තුළ ඇති ගැළපෙන උපසිරැසි පථයක් භාවිත කරන්න"
 
-#: src/app_prefs.py:157
+#: src/app_prefs.py:158
 msgid "Subtitles Downloaded per Video"
 msgstr "වීඩියෝවකට බාගන්නා උපසිරැසි"
 
-#: src/app_prefs.py:158
+#: src/app_prefs.py:159
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "හොඳින්ම ගැළපෙන උපසිරැසි ගොනු කීයක් ලබාගත යුතුද"
 
-#: src/app_prefs.py:163
+#: src/app_prefs.py:164
 msgid "On Exit"
 msgstr "වසන විට"
 
-#: src/app_prefs.py:164
+#: src/app_prefs.py:165
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
-msgstr "PopcornBox වසන විට ටොරන්ට් දත්තවලට කළ යුතු දේ. තබාගත් ටොරන්ට් ඊළඟ වර ආරම්භයේදී පසුබිමින් දිගටම බාගනී හෝ සීඩ් වේ (පහත “ආරම්භය” බලන්න)"
+msgstr ""
+"PopcornBox වසන විට ටොරන්ට් දත්තවලට කළ යුතු දේ. තබාගත් ටොරන්ට් ඊළඟ වර ආරම්භයේදී පසුබිමින් "
+"දිගටම බාගනී හෝ සීඩ් වේ (පහත “ආරම්භය” බලන්න)"
 
-#: src/app_prefs.py:167
+#: src/app_prefs.py:168
 msgid "Delete All Torrent Data"
 msgstr "සියලු ටොරන්ට් දත්ත මකන්න"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:169
 msgid "Keep Completed Downloads"
 msgstr "නිමි බාගැනීම් තබාගන්න"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:170
 msgid "Keep Everything"
 msgstr "සියල්ල තබාගන්න"
 
-#: src/app_prefs.py:172
+#: src/app_prefs.py:173
 msgid "Delete Downloads After (Days)"
 msgstr "බාගැනීම් මකන්න (දින ගණනකට පසු)"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:174
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
-msgstr "මීට වඩා පැරණි තබාගත් ටොරන්ට් සහ නිමි බාගැනීම් ආරම්භයේදී සහ වසන විට මැකේ; 0 ඔබ මකන තෙක් ඒවා තබාගනී"
+msgstr ""
+"මීට වඩා පැරණි තබාගත් ටොරන්ට් සහ නිමි බාගැනීම් ආරම්භයේදී සහ වසන විට මැකේ; 0 ඔබ මකන තෙක් "
+"ඒවා තබාගනී"
 
-#: src/app_prefs.py:177
+#: src/app_prefs.py:178
 msgid "Storage Limit"
 msgstr "ගබඩා සීමාව"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:179
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
-msgstr "තබාගත් ටොරන්ට් සහ නිමි බාගැනීම් මීට වැඩි ඉඩක් ගන්නා විට පැරණිතම ඒවා මැකේ. අලුත්ම එක විශාල වුවත් සැමවිටම තබාගනී"
+msgstr ""
+"තබාගත් ටොරන්ට් සහ නිමි බාගැනීම් මීට වැඩි ඉඩක් ගන්නා විට පැරණිතම ඒවා මැකේ. අලුත්ම එක විශාල "
+"වුවත් සැමවිටම තබාගනී"
 
-#: src/app_prefs.py:181
+#: src/app_prefs.py:182
 msgid "Fixed Size"
 msgstr "ස්ථාවර ප්‍රමාණය"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:183
 msgid "Percent of Disk"
 msgstr "තැටියේ ප්‍රතිශතය"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:184
 msgid "No Limit"
 msgstr "සීමාවක් නැත"
 
-#: src/app_prefs.py:186
+#: src/app_prefs.py:187
 msgid "Maximum Storage (% of Disk)"
 msgstr "උපරිම ගබඩාව (තැටියෙන් %)"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:188
 msgid "Share of the drive that holds the downloads"
 msgstr "බාගැනීම් ඇති තැටියෙන් කොටස"
 
-#: src/app_prefs.py:190
+#: src/app_prefs.py:191
 msgid "Maximum Storage (GB)"
 msgstr "උපරිම ගබඩාව (GB)"
 
-#: src/app_prefs.py:193
+#: src/app_prefs.py:194
 msgid "Keep Free Disk Space (GB)"
 msgstr "නිදහස්ව තබාගන්නා තැටි ඉඩ (GB)"
 
-#: src/app_prefs.py:194
+#: src/app_prefs.py:195
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
 "off"
-msgstr "තැටියේ නිදහස් ඉඩ මීට අඩු වූ විට, සීමාවට අඩු වුවත් පැරණිතම තබාගත් ටොරන්ට් සහ නිමි බාගැනීම් මැකේ; 0 මෙය අක්‍රිය කරයි"
+msgstr ""
+"තැටියේ නිදහස් ඉඩ මීට අඩු වූ විට, සීමාවට අඩු වුවත් පැරණිතම තබාගත් ටොරන්ට් සහ නිමි බාගැනීම් මැකේ; "
+"0 මෙය අක්‍රිය කරයි"
 
-#: src/app_prefs.py:198
+#: src/app_prefs.py:199
 msgid "Episodes Downloaded at Once"
 msgstr "එකවර බාගන්නා කථාංග"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:200
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "සම්පූර්ණ වාරයක් බාගන්නා විට; අනෙක් කථාංග තම වාරය එනතෙක් රැඳී සිටී"
 
-#: src/app_prefs.py:202
+#: src/app_prefs.py:203
 msgid "Background Download Limit (KiB/s)"
 msgstr "පසුබිම් බාගැනීමේ සීමාව (KiB/s)"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:204
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
 msgstr "පසුබිමින් හෝ ඔබ නැරඹීම නැවැත්වූ පසු බාගන්නා ටොරන්ට්වල වේග සීමාව; 0 සීමා රහිතයි"
 
-#: src/app_prefs.py:206
+#: src/app_prefs.py:207
 msgid "Download Limit (KiB/s)"
 msgstr "බාගැනීමේ සීමාව (KiB/s)"
 
-#: src/app_prefs.py:206 src/app_prefs.py:209
+#: src/app_prefs.py:207 src/app_prefs.py:210
 msgid "Per torrent; 0 is unlimited"
 msgstr "ටොරන්ට් එකකට; 0 සීමා රහිතයි"
 
-#: src/app_prefs.py:209
+#: src/app_prefs.py:210
 msgid "Upload Limit (KiB/s)"
 msgstr "උඩුගත කිරීමේ සීමාව (KiB/s)"
 
-#: src/app_prefs.py:212
+#: src/app_prefs.py:213
 msgid "Maximum Peer Connections"
 msgstr "උපරිම peer සම්බන්ධතා"
 
-#: src/app_prefs.py:212
+#: src/app_prefs.py:213
 msgid "Per torrent"
 msgstr "ටොරන්ට් එකකට"
 
-#: src/app_prefs.py:215
+#: src/app_prefs.py:216
 msgid "Downloads Resumed at Startup"
 msgstr "ආරම්භයේදී දිගටම ගෙනයන බාගැනීම්"
 
-#: src/app_prefs.py:216
+#: src/app_prefs.py:217
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr "යෙදුම විවෘත වන විට ස්වයංක්‍රීයව දිගටම බාගන්නා නොනිමි බාගැනීම්"
 
-#: src/app_prefs.py:219
+#: src/app_prefs.py:220
 msgid "Completed Torrents Seeded at Startup"
 msgstr "ආරම්භයේදී සීඩ් කරන නිමි ටොරන්ට්"
 
-#: src/app_prefs.py:222
+#: src/app_prefs.py:223
 msgid "DHT Peer Discovery"
 msgstr "DHT මඟින් peer සොයාගැනීම"
 
-#: src/app_prefs.py:222
+#: src/app_prefs.py:223
 msgid "Find peers without trackers"
 msgstr "ට්‍රැකර් නැතිව peers සොයාගන්න"
 
-#: src/app_prefs.py:224
+#: src/app_prefs.py:225
 msgid "Local Peer Discovery"
 msgstr "ස්ථානීය peer සොයාගැනීම"
 
-#: src/app_prefs.py:224
+#: src/app_prefs.py:225
 msgid "Find peers on your local network"
 msgstr "ඔබේ ස්ථානීය ජාලයේ peers සොයාගන්න"
 
-#: src/app_prefs.py:226
+#: src/app_prefs.py:227
 msgid "Router Port Mapping"
 msgstr "රවුටර කවුළු යොමුකිරීම"
 
-#: src/app_prefs.py:226
+#: src/app_prefs.py:227
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "පැමිණෙන peers සඳහා UPnP සහ NAT-PMP මඟින් කවුළුවක් විවෘත කරන්න"
 
-#: src/app_prefs.py:230
+#: src/app_prefs.py:231
 msgid "Streaming Service Region"
 msgstr "ප්‍රවාහ සේවා කලාපය"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:232
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr "ප්‍රවාහ සේවා නාමාවලි සඳහා අකුරු දෙකේ රට කේතය (උදා. US, GB, LK)"
 
-#: src/app_prefs.py:233
+#: src/app_prefs.py:234
 msgid "History Size"
 msgstr "ඉතිහාසයේ ප්‍රමාණය"
 
-#: src/app_prefs.py:233
+#: src/app_prefs.py:234
 msgid "Number of items kept in History"
 msgstr "ඉතිහාසයේ තබාගන්නා අයිතම ගණන"
 
-#: src/app_prefs.py:236
+#: src/app_prefs.py:237
 msgid "Search People"
 msgstr "පුද්ගලයන් සොයන්න"
 
-#: src/app_prefs.py:236
+#: src/app_prefs.py:237
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
-msgstr "ඔබේ සෙවුමට නම ගැළපෙන රංගන ශිල්පීන් සහ කාර්ය මණ්ඩලය මාතෘකාවලට පෙර කාඩ්පත් ලෙස පෙන්වන්න"
+msgstr ""
+"ඔබේ සෙවුමට නම ගැළපෙන රංගන ශිල්පීන් සහ කාර්ය මණ්ඩලය මාතෘකාවලට පෙර කාඩ්පත් ලෙස පෙන්වන්න"
 
-#: src/app_prefs.py:238
+#: src/app_prefs.py:239
 msgid "Custom Plugins in All Catalogs"
 msgstr "අභිරුචි ප්ලගින “සියලු නාමාවලි” තුළ"
 
-#: src/app_prefs.py:239
+#: src/app_prefs.py:240
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
 "rows come after the addons'"
-msgstr "“සොයා ගන්න” පිටුවේ “සියලු නාමාවලි” ඔබේ අභිරුචි ප්ලගිනවල නාමාවලි ද පෙන්වයි; නාමාවලියක් නොතෝරා කරන සෙවුම් ඒවායේත් සොයයි. ප්ලගින මන්දගාමී විය හැකි බැවින් ඒවායේ පේළි ඇඩෝනවලට පසුව එයි"
+msgstr ""
+"“සොයා ගන්න” පිටුවේ “සියලු නාමාවලි” ඔබේ අභිරුචි ප්ලගිනවල නාමාවලි ද පෙන්වයි; නාමාවලියක් නොතෝරා "
+"කරන සෙවුම් ඒවායේත් සොයයි. ප්ලගින මන්දගාමී විය හැකි බැවින් ඒවායේ පේළි ඇඩෝනවලට පසුව එයි"
 
-#: src/app_prefs.py:249
+#: src/app_prefs.py:250
 msgid "Theme Color"
 msgstr "තේමා වර්ණය"
 
-#: src/app_prefs.py:249
+#: src/app_prefs.py:250
 msgid "Accent used for selection, progress bars and switches"
 msgstr "තේරීම, ප්‍රගති තීරු සහ ස්විච සඳහා උද්දීපන වර්ණය"
 
-#: src/app_prefs.py:251 src/appearance.py:22
+#: src/app_prefs.py:252 src/appearance.py:22
 msgid "Default"
 msgstr "පෙරනිමි"
 
-#: src/app_prefs.py:252 src/appearance.py:23 src/window.blp:1244
+#: src/app_prefs.py:253 src/appearance.py:23 src/window_plugins.py:566
 msgid "Custom"
 msgstr "අභිරුචි"
 
-#: src/app_prefs.py:253 src/appearance.py:24
+#: src/app_prefs.py:254 src/appearance.py:24
 msgid "White"
 msgstr "සුදු"
 
-#: src/app_prefs.py:254 src/appearance.py:25
+#: src/app_prefs.py:255 src/appearance.py:25
 msgid "Crimson"
 msgstr "තද රතු"
 
-#: src/app_prefs.py:255 src/appearance.py:26
+#: src/app_prefs.py:256 src/appearance.py:26
 msgid "Ocean"
 msgstr "සාගර නිල්"
 
-#: src/app_prefs.py:256 src/appearance.py:27
+#: src/app_prefs.py:257 src/appearance.py:27
 msgid "Violet"
 msgstr "දම්"
 
-#: src/app_prefs.py:257 src/appearance.py:28
+#: src/app_prefs.py:258 src/appearance.py:28
 msgid "Emerald"
 msgstr "මරකත"
 
-#: src/app_prefs.py:258 src/appearance.py:29
+#: src/app_prefs.py:259 src/appearance.py:29
 msgid "Amber"
 msgstr "ඇම්බර්"
 
-#: src/app_prefs.py:259 src/appearance.py:30
+#: src/app_prefs.py:260 src/appearance.py:30
 msgid "Rose"
 msgstr "රෝස"
 
-#: src/app_prefs.py:262 src/preferences_appearance.py:234
+#: src/app_prefs.py:263 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "අභිරුචි තේමා වර්ණය"
 
-#: src/app_prefs.py:262
+#: src/app_prefs.py:263
 msgid "Accent used when the Custom theme is selected"
 msgstr "අභිරුචි තේමාව තෝරා ඇති විට උද්දීපන වර්ණය"
 
-#: src/app_prefs.py:264
+#: src/app_prefs.py:265
 msgid "AMOLED Black"
 msgstr "AMOLED කළු"
 
-#: src/app_prefs.py:264
+#: src/app_prefs.py:265
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "OLED තිර සඳහා සම්පූර්ණ කළු පසුබිම් භාවිත කරන්න"
 
-#: src/app_prefs.py:266
+#: src/app_prefs.py:267
 msgid "Blur Effects"
 msgstr "බොඳ කිරීමේ බලපෑම්"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:268
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
 "and other plain pages. Off uses the standard GNOME colours"
-msgstr "මෙනු, සංවාද, මෙවලම් ඉඟි, දැනුම්දීම් සහ පාවෙන කොටස් පිටුපස ඇති දේ බොඳ කරන්න; බාගැනීම්, ඇඩෝන, අභිරුචි සහ අනෙක් සරල පිටු පිටුපස බොඳ වූ වැඩතලය පෙන්වන්න. අක්‍රිය විට සම්මත GNOME වර්ණ භාවිත වේ"
+msgstr ""
+"මෙනු, සංවාද, මෙවලම් ඉඟි, දැනුම්දීම් සහ පාවෙන කොටස් පිටුපස ඇති දේ බොඳ කරන්න; බාගැනීම්, "
+"ඇඩෝන, අභිරුචි සහ අනෙක් සරල පිටු පිටුපස බොඳ වූ වැඩතලය පෙන්වන්න. අක්‍රිය විට සම්මත GNOME වර්ණ "
+"භාවිත වේ"
 
-#: src/app_prefs.py:271
+#: src/app_prefs.py:272
 msgid "Blur Amount"
 msgstr "බොඳ කිරීමේ තරම"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:273
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
-msgstr "යෙදුම මත ඇඳෙන කොටස් සඳහා බොඳ කිරීමේ අරය පික්සලවලින්; මෙනු සහ මෙවලම් ඉඟි වැඩතලයේම බොඳ කිරීම භාවිත කරයි"
+msgstr ""
+"යෙදුම මත ඇඳෙන කොටස් සඳහා බොඳ කිරීමේ අරය පික්සලවලින්; මෙනු සහ මෙවලම් ඉඟි වැඩතලයේම බොඳ "
+"කිරීම භාවිත කරයි"
 
-#: src/app_prefs.py:276
+#: src/app_prefs.py:277
 msgid "Hero Banner"
 msgstr "ප්‍රධාන බැනරය"
 
-#: src/app_prefs.py:276
+#: src/app_prefs.py:277
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr "මුල් පිටුවේ ඉහළින් පසුබිම් රූපය සමඟ මාරුවෙන මාරුවට විශේෂාංග මාතෘකාවක් පෙන්වන්න"
 
-#: src/app_prefs.py:278
+#: src/app_prefs.py:279
 msgid "Show Catalog Type"
 msgstr "නාමාවලියේ වර්ගය පෙන්වන්න"
 
-#: src/app_prefs.py:278
+#: src/app_prefs.py:279
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "නාමාවලියේ නම අසල වර්ගය පෙන්වන්න (චිත්‍රපට/කතාමාලා)"
 
-#: src/app_prefs.py:280
+#: src/app_prefs.py:281
 msgid "Hide Unreleased Content"
 msgstr "නිකුත් නොවූ අන්තර්ගතය සඟවන්න"
 
-#: src/app_prefs.py:280
+#: src/app_prefs.py:281
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "තවම නිකුත් වී නැති චිත්‍රපට සහ කතාමාලා සඟවන්න"
 
-#: src/app_prefs.py:282
+#: src/app_prefs.py:283
 msgid "1 Row"
 msgstr "පේළි 1"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:284
 msgid "2 Rows"
 msgstr "පේළි 2"
 
-#: src/app_prefs.py:284
+#: src/app_prefs.py:285
 msgid "3 Rows"
 msgstr "පේළි 3"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:286
 msgid "4 Rows"
 msgstr "පේළි 4"
 
-#: src/app_prefs.py:288
+#: src/app_prefs.py:289
 msgid "Continue Watching Rows"
 msgstr "“නැරඹීම දිගටම” පේළි"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:290
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "“නැරඹීම දිගටම” එකට අනුචලනය වන පේළි කිහිපයකට බෙදන්න"
 
-#: src/app_prefs.py:292
+#: src/app_prefs.py:293
 msgid "Catalog Rows"
 msgstr "නාමාවලි පේළි"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:294
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
-msgstr "මුල් පිටුවේ සහ “සොයා ගන්න” හි (අනන්‍ය දසුන අක්‍රිය විට) සෑම නාමාවලියක්ම එකට අනුචලනය වන පේළි කිහිපයකට බෙදන්න"
+msgstr ""
+"මුල් පිටුවේ සහ “සොයා ගන්න” හි (අනන්‍ය දසුන අක්‍රිය විට) සෑම නාමාවලියක්ම එකට අනුචලනය වන පේළි "
+"කිහිපයකට බෙදන්න"
 
-#: src/app_prefs.py:296
+#: src/app_prefs.py:297
 msgid "Hide Watched Titles"
 msgstr "නැරඹූ මාතෘකා සඟවන්න"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:298
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
-msgstr "නැරඹූ ලෙස සලකුණු කළ මාතෘකා මුල් පිටුවෙන්, “සොයා ගන්න” වෙතින් සහ නාමාවලිවලින් සඟවන්න; සෙවුම සහ පුස්තකාලය ඒවා තවමත් පෙන්වයි"
+msgstr ""
+"නැරඹූ ලෙස සලකුණු කළ මාතෘකා මුල් පිටුවෙන්, “සොයා ගන්න” වෙතින් සහ නාමාවලිවලින් සඟවන්න; සෙවුම "
+"සහ පුස්තකාලය ඒවා තවමත් පෙන්වයි"
 
-#: src/app_prefs.py:299
+#: src/app_prefs.py:300
 msgid "Auto Card Size"
 msgstr "ස්වයංක්‍රීය කාඩ්පත් ප්‍රමාණය"
 
-#: src/app_prefs.py:300
+#: src/app_prefs.py:301
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "සෑම පේළියකම සම්පූර්ණ කාඩ්පත් පෙනෙන සේ කාඩ්පත් පළල කවුළුවට ගළපන්න"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:303
 msgid "Card Width"
 msgstr "කාඩ්පත් පළල"
 
-#: src/app_prefs.py:304 src/preferences_appearance.py:322
+#: src/app_prefs.py:305 src/preferences_appearance.py:322
 msgid "Corner Radius"
 msgstr "කොන් වක්‍රතා අරය"
 
-#: src/app_prefs.py:306
+#: src/app_prefs.py:307
 msgid "Landscape Posters"
 msgstr "තිරස් පෝස්ටර්"
 
-#: src/app_prefs.py:306
+#: src/app_prefs.py:307
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "නාමාවලි කාඩ්පත් පෝස්ටර් වෙනුවට පළල් රූප ලෙස පෙන්වන්න"
 
-#: src/app_prefs.py:308
+#: src/app_prefs.py:309
 msgid "Landscape Continue Watching"
 msgstr "තිරස් “නැරඹීම දිගටම”"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:310
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr "නාමාවලි පේළි කුමක් වුවත් “නැරඹීම දිගටම” කාඩ්පත් පළල් රූප ලෙස පෙන්වන්න"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:312
 msgid "Landscape Live TV & Radio"
 msgstr "තිරස් සජීවී රූපවාහිනිය සහ ගුවන්විදුලිය"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:313
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr "පෝස්ටර් නාමාවලි කුමක් වුවත් සජීවී රූපවාහිනී සහ ගුවන්විදුලි කාඩ්පත් පළල්ව පෙන්වන්න"
 
-#: src/app_prefs.py:314
+#: src/app_prefs.py:315
 msgid "Hide Labels"
 msgstr "ලේබල සඟවන්න"
 
-#: src/app_prefs.py:314
+#: src/app_prefs.py:315
 msgid "Show only the artwork, without title, year and rating"
 msgstr "මාතෘකාව, වසර සහ ඇගයීම නැතිව රූපය පමණක් පෙන්වන්න"
 
-#: src/app_prefs.py:318
+#: src/app_prefs.py:319
 msgid "Title on Card"
 msgstr "කාඩ්පත මත මාතෘකාව"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:320
 msgid "Artwork Only"
 msgstr "රූපය පමණයි"
 
-#: src/app_prefs.py:320
+#: src/app_prefs.py:321
 msgid "Title Under Card"
 msgstr "කාඩ්පතට පහළින් මාතෘකාව"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:322
 msgid "Title, Year and Rating Under Card"
 msgstr "කාඩ්පතට පහළින් මාතෘකාව, වසර සහ ඇගයීම"
 
-#: src/app_prefs.py:330
+#: src/app_prefs.py:331
 msgid "Movie Cards"
 msgstr "චිත්‍රපට කාඩ්පත්"
 
-#: src/app_prefs.py:330
+#: src/app_prefs.py:331
 msgid "Where movie cards show their title"
 msgstr "චිත්‍රපට කාඩ්පත්වල මාතෘකාව පෙන්වන තැන"
 
-#: src/app_prefs.py:332
+#: src/app_prefs.py:333
 msgid "Series Cards"
 msgstr "කතාමාලා කාඩ්පත්"
 
-#: src/app_prefs.py:332
+#: src/app_prefs.py:333
 msgid "Where series cards show their title"
 msgstr "කතාමාලා කාඩ්පත්වල මාතෘකාව පෙන්වන තැන"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:336
 msgid "Anime Cards"
 msgstr "ඇනිමේ කාඩ්පත්"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:336
 msgid "Where anime cards show their title"
 msgstr "ඇනිමේ කාඩ්පත්වල මාතෘකාව පෙන්වන තැන"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:338
 msgid "TV and Music Cards"
 msgstr "රූපවාහිනී සහ සංගීත කාඩ්පත්"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:338
 msgid "Where live TV, radio and music cards show their title"
 msgstr "සජීවී රූපවාහිනී, ගුවන්විදුලි සහ සංගීත කාඩ්පත්වල මාතෘකාව පෙන්වන තැන"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:341
 msgid "Title Only Labels"
 msgstr "මාතෘකා ලේබල පමණයි"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:342
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
-msgstr "කාඩ්පත්වලට පහළින් මාතෘකාව පමණක්, උපරිම පේළි දෙකකින් පෙන්වන්න; වසර සහ ඇගයීම මූසිකය තැබූ විට පෙනේ"
+msgstr ""
+"කාඩ්පත්වලට පහළින් මාතෘකාව පමණක්, උපරිම පේළි දෙකකින් පෙන්වන්න; වසර සහ ඇගයීම මූසිකය තැබූ විට "
+"පෙනේ"
 
-#: src/app_prefs.py:343
+#: src/app_prefs.py:344
 msgid "Use Image Title"
 msgstr "මාතෘකා ලාංඡනය භාවිත කරන්න"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:345
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "පළල් කාඩ්පත්වල සහ මුල් පිටුවේ බැනරයේ මාතෘකාවේ ලාංඡනය පෙන්වන්න"
 
-#: src/app_prefs.py:346
+#: src/app_prefs.py:347
 msgid "Show Text Title"
 msgstr "මාතෘකාව පෙළ ලෙස පෙන්වන්න"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:348
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
-msgstr "ලාංඡනයක් නැති විට හෝ ලාංඡන අක්‍රිය විට, ලේබල සැඟවූ පළල් කාඩ්පත්වල මාතෘකාව පෙළ ලෙස පෙන්වන්න"
+msgstr ""
+"ලාංඡනයක් නැති විට හෝ ලාංඡන අක්‍රිය විට, ලේබල සැඟවූ පළල් කාඩ්පත්වල මාතෘකාව පෙළ ලෙස පෙන්වන්න"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:350
 msgid "Play Button on Hover"
 msgstr "මූසිකය තැබූ විට වාදන බොත්තම"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:350
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "ලේබලය සැඟවූ කාඩ්පතක් මත මූසිකය තැබූ විට වාදන බොත්තමක් පෙන්වන්න"
 
-#: src/app_prefs.py:351
+#: src/app_prefs.py:352
 msgid "Play Button on TV and Music"
 msgstr "රූපවාහිනී සහ සංගීත වාදන බොත්තම"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:353
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
-msgstr "සජීවී රූපවාහිනී හෝ සංගීත කාඩ්පතක් මත මූසිකය තැබූ විට වාදන බොත්තමක් පෙන්වන්න; වාදනය වහාම ආරම්භ වේ"
+msgstr ""
+"සජීවී රූපවාහිනී හෝ සංගීත කාඩ්පතක් මත මූසිකය තැබූ විට වාදන බොත්තමක් පෙන්වන්න; වාදනය වහාම ආරම්භ "
+"වේ"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:355
 msgid "Card Tooltips"
 msgstr "කාඩ්පත් ඉඟි"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:355
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "කාඩ්පතක් මත මූසිකය තැබූ විට මාතෘකාවේ විස්තර ඉඟියකින් පෙන්වන්න"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:357
 msgid "Depth Style"
 msgstr "ගැඹුරු විලාසය"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:358
 msgid "How card artwork stands off the page"
 msgstr "කාඩ්පතේ රූපය පිටුවෙන් ඉස්මතු වන ආකාරය"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:360
 msgid "Flat"
 msgstr "පැතලි"
 
-#: src/app_prefs.py:360
+#: src/app_prefs.py:361
 msgid "Lifted"
 msgstr "උස් වූ"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:362
 msgid "Floating"
 msgstr "පාවෙන"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:363
 msgid "Glass"
 msgstr "වීදුරු"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:364
 msgid "Bevel"
 msgstr "ඇල දාරය"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:365
 msgid "Framed"
 msgstr "රාමු කළ"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:366
 msgid "Cinematic Vignette"
 msgstr "සිනමා විනෙට්"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:367
 msgid "Spotlight"
 msgstr "ආලෝක කදම්බය"
 
-#: src/app_prefs.py:367 src/app_prefs.py:385
+#: src/app_prefs.py:368 src/app_prefs.py:386
 msgid "Accent Glow"
 msgstr "උද්දීපන දීප්තිය"
 
-#: src/app_prefs.py:368
+#: src/app_prefs.py:369
 msgid "Neon Edge"
 msgstr "නියොන් දාරය"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:374
 msgid "Hover Effect"
 msgstr "මූසික බලපෑම"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:375
 msgid "What a card does under the pointer"
 msgstr "මූසිකය යටතේ කාඩ්පතක් කරන දේ"
 
-#: src/app_prefs.py:376 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:377 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "කිසිවක් නැත"
 
-#: src/app_prefs.py:377 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:378 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "විශාලනය"
 
-#: src/app_prefs.py:378
+#: src/app_prefs.py:379
 msgid "Rise"
 msgstr "එසවීම"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:380
 msgid "Pop Out"
 msgstr "ඉදිරියට පැනීම"
 
-#: src/app_prefs.py:380
+#: src/app_prefs.py:381
 msgid "3D Tilt"
 msgstr "ත්‍රිමාණ ඇලවීම"
 
-#: src/app_prefs.py:381
+#: src/app_prefs.py:382
 msgid "Swing"
 msgstr "සෙලවීම"
 
-#: src/app_prefs.py:382
+#: src/app_prefs.py:383
 msgid "Brighten"
 msgstr "දීප්තිමත් කිරීම"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:384
 msgid "Dim"
 msgstr "අඳුරු කිරීම"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:385
 msgid "Outline & Shadow"
 msgstr "දාරය සහ සෙවණැල්ල"
 
-#: src/app_prefs.py:386
+#: src/app_prefs.py:387
 msgid "Spotlight Dim"
 msgstr "අඳුරු ආලෝක කදම්බය"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:392
 msgid "Network Cache Size Limit (MiB)"
 msgstr "ජාල හැඹිලි සීමාව (MiB)"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:393
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "හැඹිලිය මෙම ප්‍රමාණය ඉක්මවූ විට පැරණිතම ප්‍රතිචාර ඉවත් කෙරේ"
 
@@ -1075,16 +1132,14 @@ msgstr "{name} නාමාවලිය පූරණය වෙමින්…"
 msgid "Read more"
 msgstr "තව කියවන්න"
 
-#: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:70
-#: src/preferences_defaults.py:599 src/window_addons.py:767
-#: src/window_cloudstream.py:341 src/window_menus.py:203
-#: src/window_plugins.py:1023 src/window.blp:277
+#: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
+#: src/preferences_defaults.py:602 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "නාමාවලිය"
 
 #: src/company_dialog.py:165 src/details_layout.py:969
-#: src/details_layout.py:1022 src/i18n.py:71 src/person_page.py:218
-#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:410
+#: src/details_layout.py:1022 src/i18n.py:78 src/person_page.py:218
+#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:429
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
 #: src/window_library_filters.py:491 src/window.blp:666 src/window.blp:736
@@ -1092,19 +1147,20 @@ msgstr "නාමාවලිය"
 msgid "All"
 msgstr "සියල්ල"
 
-#: src/company_dialog.py:170 src/company_dialog.py:326 src/i18n.py:75
-#: src/person_page.py:223 src/person_page.py:375 src/window_addons.py:411
-#: src/window_navigation.py:657 src/window.blp:68 src/window.blp:100
-#: src/window.blp:102 src/window.blp:133 src/window.blp:167 src/window.blp:575
-#: src/window.blp:667 src/window.blp:737 src/window.blp:807 src/window.blp:877
+#: src/company_dialog.py:170 src/company_dialog.py:326 src/i18n.py:82
+#: src/person_page.py:223 src/person_page.py:375 src/plugin_page_parts.py:31
+#: src/window_addons.py:430 src/window_navigation.py:685 src/window.blp:68
+#: src/window.blp:100 src/window.blp:102 src/window.blp:133 src/window.blp:167
+#: src/window.blp:575 src/window.blp:667 src/window.blp:737 src/window.blp:807
+#: src/window.blp:877
 msgid "Movies"
 msgstr "චිත්‍රපට"
 
 #: src/company_dialog.py:174 src/company_dialog.py:326
-#: src/details_episodes.py:59 src/home_hero.py:172 src/i18n.py:75
-#: src/person_page.py:228 src/person_page.py:376
-#: src/subtitle_search_dialog.py:124 src/window_addons.py:412
-#: src/window_navigation.py:660 src/window.blp:73 src/window.blp:107
+#: src/details_episodes.py:59 src/home_hero.py:172 src/i18n.py:82
+#: src/person_page.py:228 src/person_page.py:376 src/plugin_page_parts.py:32
+#: src/subtitle_search_dialog.py:124 src/window_addons.py:431
+#: src/window_navigation.py:688 src/window.blp:73 src/window.blp:107
 #: src/window.blp:139 src/window.blp:141 src/window.blp:172 src/window.blp:594
 #: src/window.blp:668 src/window.blp:738 src/window.blp:808 src/window.blp:878
 msgid "Series"
@@ -1182,8 +1238,8 @@ msgid "Play"
 msgstr "වාදනය"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:518 src/window_cloudstream.py:479
-#: src/window_plugins.py:902
+#: src/preferences_defaults.py:521 src/window_cloudstream.py:404
+#: src/window_plugins.py:764
 msgid "Remove"
 msgstr "ඉවත් කරන්න"
 
@@ -1248,11 +1304,10 @@ msgstr[0] "“{name}” වෙතින් ප්ලගින {n}ක් ආය�
 msgstr[1] "“{name}” වෙතින් ප්ලගින {n}ක් ආයාත කළා"
 
 #: src/details_actions.py:64 src/details_stream_list.py:276
-#: src/streams_dialog.py:39 src/window_cloudstream.py:340
-#: src/window_content.py:792 src/window_failover.py:449
-#: src/window_failover.py:626 src/window_failover.py:638
-#: src/window_failover.py:656 src/window_play_queue.py:457
-#: src/window_playback.py:274 src/window_plugins.py:1023
+#: src/streams_dialog.py:39 src/window_content.py:792
+#: src/window_failover.py:449 src/window_failover.py:626
+#: src/window_failover.py:638 src/window_failover.py:656
+#: src/window_play_queue.py:457 src/window_playback.py:274
 msgid "Stream"
 msgstr "ප්‍රවාහය"
 
@@ -1371,7 +1426,7 @@ msgstr "(මිනි. {n}ක් ඉතිරියි)"
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:270
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
-#: src/window.blp:1514
+#: src/window.blp:1154
 msgid "Continue Watching"
 msgstr "නැරඹීම දිගටම"
 
@@ -1414,10 +1469,11 @@ msgstr "{title} (ප්‍රචාරක පටය)"
 #. title results are in so far: hold them a moment for an
 #. ID-based provider (the opened card's own provider counts
 #. as one), then play the best found.
-#: src/details_actions.py:616 src/details_streams.py:149
-#: src/details_streams.py:239 src/details_streams.py:269
-#: src/details_streams.py:285 src/details_streams.py:311
-#: src/details_streams.py:397 src/details_streams.py:663
+#: src/details_actions.py:616 src/details_streams.py:151
+#: src/details_streams.py:241 src/details_streams.py:271
+#: src/details_streams.py:287 src/details_streams.py:313
+#: src/details_streams.py:399 src/details_streams.py:660
+#: src/details_streams.py:715
 msgid "Unknown Title"
 msgstr "නොදන්නා මාතෘකාව"
 
@@ -1462,61 +1518,61 @@ msgstr "නිෂ්පාදනය"
 msgid "Downloading the season. See the Downloads page for progress."
 msgstr "වාරය බාගනිමින්. බාගැනීම් පිටුවේ ප්‍රගතිය බලන්න."
 
-#: src/details_episodes.py:101
+#: src/details_episodes.py:102
 msgid "No items available"
 msgstr "අයිතම නැත"
 
-#: src/details_episodes.py:117 src/details_episodes.py:138
-#: src/details_episodes.py:256 src/details_page.py:885 src/details_page.py:939
-#: src/i18n.py:200 src/window_next_episode.py:453
+#: src/details_episodes.py:118 src/details_episodes.py:139
+#: src/details_episodes.py:257 src/details_page.py:885 src/details_page.py:939
+#: src/i18n.py:207 src/window_next_episode.py:453
 #, python-brace-format
 msgid "Video {n}"
 msgstr "වීඩියෝව {n}"
 
-#: src/details_episodes.py:117 src/details_episodes.py:138
-#: src/details_episodes.py:256 src/details_episodes.py:318
-#: src/details_page.py:885 src/i18n.py:200
+#: src/details_episodes.py:118 src/details_episodes.py:139
+#: src/details_episodes.py:257 src/details_episodes.py:319
+#: src/details_page.py:885 src/i18n.py:207
 #, python-brace-format
 msgid "Episode {n}"
 msgstr "කථාංගය {n}"
 
-#: src/details_episodes.py:117 src/details_episodes.py:138
+#: src/details_episodes.py:118 src/details_episodes.py:139
 #: src/details_page.py:85
 #, python-brace-format
 msgid "Movie {n}"
 msgstr "චිත්‍රපටය {n}"
 
-#: src/details_episodes.py:125
+#: src/details_episodes.py:126
 msgid "No matching videos found"
 msgstr "ගැළපෙන වීඩියෝ හමු නොවීය"
 
-#: src/details_episodes.py:125
+#: src/details_episodes.py:126
 msgid "No matching episodes found"
 msgstr "ගැළපෙන කථාංග හමු නොවීය"
 
-#: src/details_episodes.py:125
+#: src/details_episodes.py:126
 msgid "No matching movies found"
 msgstr "ගැළපෙන චිත්‍රපට හමු නොවීය"
 
-#: src/details_episodes.py:185 src/window.blp:1517
+#: src/details_episodes.py:186 src/window.blp:1157
 msgid "Watched"
 msgstr "නැරඹුවා"
 
-#: src/details_episodes.py:274 src/window.blp:1686
+#: src/details_episodes.py:275 src/window.blp:1326
 msgid "Video"
 msgstr "වීඩියෝව"
 
-#: src/details_episodes.py:276 src/window_playback.py:432
+#: src/details_episodes.py:277 src/window_playback.py:432
 msgid "Loading video..."
 msgstr "වීඩියෝව පූරණය වෙමින්…"
 
-#: src/details_episodes.py:330
+#: src/details_episodes.py:331
 #, python-brace-format
 msgid "{n} min"
 msgstr "මිනි. {n}"
 
 #: src/details_layout.py:242 src/person_page.py:69 src/preferences_page.py:53
-#: src/window.blp:367 src/window.blp:1488
+#: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "ආපසු"
 
@@ -1529,7 +1585,7 @@ msgid "Menu"
 msgstr "මෙනුව"
 
 #: src/details_layout.py:383 src/details_page.py:700 src/download_row.py:628
-#: src/main.py:213 src/window.blp:328
+#: src/main.py:218 src/window.blp:328
 msgid "Loading..."
 msgstr "පූරණය වෙමින්…"
 
@@ -1587,7 +1643,7 @@ msgid "Direct"
 msgstr "සෘජු"
 
 #: src/details_layout.py:971 src/details_layout.py:1024
-#: src/streams_dialog.py:86 src/window_navigation.py:739
+#: src/streams_dialog.py:86 src/window_navigation.py:767
 msgid "Torrents"
 msgstr "ටොරන්ට්"
 
@@ -1601,8 +1657,8 @@ msgstr "ප්‍රවාහ නැත"
 msgid "Search for streams again"
 msgstr "ප්‍රවාහ නැවත සොයන්න"
 
-#: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:72
-#: src/streams_dialog.py:173 src/subtitle_search_dialog.py:20
+#: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
+#: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:116 src/window_discover.py:249
 #: src/window_discover.py:323 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
@@ -1613,16 +1669,16 @@ msgstr "ප්‍රවාහ නැවත සොයන්න"
 msgid "All Languages"
 msgstr "සියලු භාෂා"
 
-#: src/details_layout.py:1114 src/streams_dialog.py:174
+#: src/details_layout.py:1114 src/streams_dialog.py:172
 msgid "Audio language"
 msgstr "ශ්‍රව්‍ය භාෂාව"
 
 #: src/details_layout.py:1120 src/details_streams_panel.py:236
-#: src/streams_dialog.py:175
+#: src/streams_dialog.py:173
 msgid "All Resolutions"
 msgstr "සියලු විභේදන"
 
-#: src/details_layout.py:1121 src/streams_dialog.py:176
+#: src/details_layout.py:1121 src/streams_dialog.py:174
 msgid "Resolution"
 msgstr "විභේදනය"
 
@@ -1644,7 +1700,8 @@ msgstr " (ශ්‍රේණිගත කිරීම {rating})"
 msgid ""
 "This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is "
 "enabled in Preferences."
-msgstr "අභිරුචිවල “ළමා ආරක්ෂිත ප්‍රකාරය (16ට අඩු)” සක්‍රිය බැවින් මෙම අන්තර්ගතය{rating} පෙරා ඇත."
+msgstr ""
+"අභිරුචිවල “ළමා ආරක්ෂිත ප්‍රකාරය (16ට අඩු)” සක්‍රිය බැවින් මෙම අන්තර්ගතය{rating} පෙරා ඇත."
 
 #: src/details_page.py:500
 msgid "Mature Content Filtered (Kids Safe Mode)"
@@ -1694,11 +1751,11 @@ msgid "📦 Catalog: {catalog}"
 msgstr "📦 නාමාවලිය: {catalog}"
 
 #. Stand-ins in place of missing details
-#: src/details_page.py:700 src/i18n.py:91
+#: src/details_page.py:700 src/i18n.py:98
 msgid "No synopsis available."
 msgstr "සාරාංශයක් නැත."
 
-#: src/details_page.py:700 src/i18n.py:91
+#: src/details_page.py:700 src/i18n.py:98
 msgid "Synopsis temporarily unavailable."
 msgstr "සාරාංශය තාවකාලිකව ලබාගත නොහැක."
 
@@ -1810,7 +1867,7 @@ msgid "Searching streams..."
 msgstr "ප්‍රවාහ සොයමින්…"
 
 #: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
-#: src/details_streams.py:173
+#: src/details_streams.py:175
 msgid "No streams available."
 msgstr "ප්‍රවාහ කිසිවක් නැත."
 
@@ -1869,24 +1926,24 @@ msgstr "සෘජු ප්‍රවාහය බාගන්න"
 msgid "Download Torrent"
 msgstr "ටොරන්ට් එක බාගන්න"
 
-#: src/details_stream_list.py:619
+#: src/details_stream_list.py:617
 #, python-brace-format
 msgid "Searching streams for S{season}E{episode}..."
 msgstr "S{season}E{episode} සඳහා ප්‍රවාහ සොයමින්…"
 
-#: src/details_stream_list.py:621
+#: src/details_stream_list.py:619
 msgid "No streams available for selected episode"
 msgstr "තෝරාගත් කථාංගයට ප්‍රවාහ නැත"
 
-#: src/details_stream_list.py:623
+#: src/details_stream_list.py:621
 msgid "No streams available for selected source filter"
 msgstr "තෝරාගත් මූලාශ්‍ර පෙරහනට ප්‍රවාහ නැත"
 
-#: src/details_stream_list.py:684
+#: src/details_stream_list.py:682
 msgid "No working streams"
 msgstr "ක්‍රියා කරන ප්‍රවාහ නැත"
 
-#: src/details_stream_list.py:693
+#: src/details_stream_list.py:691
 msgid "Unknown Size"
 msgstr "නොදන්නා ප්‍රමාණය"
 
@@ -1898,56 +1955,56 @@ msgstr "කථාංග පූරණය වෙමින්…"
 msgid "Episodes could not be loaded."
 msgstr "කථාංග පූරණය කළ නොහැකි විය."
 
-#: src/details_streams.py:152 src/details_streams.py:154
-#: src/details_streams.py:242 src/details_streams.py:244
-#: src/details_streams.py:272 src/details_streams.py:274
-#: src/details_streams.py:288 src/details_streams.py:290
-#: src/details_streams.py:314 src/details_streams.py:316
+#: src/details_streams.py:154 src/details_streams.py:156
+#: src/details_streams.py:244 src/details_streams.py:246
+#: src/details_streams.py:274 src/details_streams.py:276
+#: src/details_streams.py:290 src/details_streams.py:292
+#: src/details_streams.py:316 src/details_streams.py:318
 msgid "Loading streams to play..."
 msgstr "වාදනය කළ හැකි ප්‍රවාහ පූරණය වෙමින්…"
 
-#: src/details_streams.py:304
+#: src/details_streams.py:306
 msgid "No streams match active filter."
 msgstr "සක්‍රිය පෙරහනට ගැළපෙන ප්‍රවාහ නැත."
 
-#: src/details_streams.py:321
+#: src/details_streams.py:323
 msgid "No playable stream available."
 msgstr "වාදනය කළ හැකි ප්‍රවාහ නැත."
 
-#: src/details_streams.py:408 src/details_streams.py:757
-#: src/window_content.py:970 src/window_playback.py:169
+#: src/details_streams.py:410 src/details_streams.py:809
+#: src/window_content.py:980 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "වෙබ් පිටු ප්‍රවාහ වාදනය කළ නොහැක."
 
-#: src/details_streams.py:564
+#: src/details_streams.py:568
 msgid "Web page streams cannot be downloaded."
 msgstr "වෙබ් පිටු ප්‍රවාහ බාගත නොහැක."
 
-#: src/details_streams.py:581 src/details_streams.py:583
+#: src/details_streams.py:585 src/details_streams.py:587
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "{name} පසුබිමින් බාගනිමින්…"
 
-#: src/details_streams.py:591
+#: src/details_streams.py:596
 msgid "Opening stream URL..."
 msgstr "ප්‍රවාහයේ URL විවෘත කරමින්…"
 
-#: src/details_streams.py:630 src/history.py:229
+#: src/details_streams.py:635 src/history.py:229
 msgid "Stream URL copied to clipboard"
 msgstr "ප්‍රවාහයේ URL පසුරු පුවරුවට පිටපත් කළා"
 
-#: src/details_streams.py:646
+#: src/details_streams.py:698
 msgid "Please select a stream first."
 msgstr "කරුණාකර පළමුව ප්‍රවාහයක් තෝරන්න."
 
-#: src/details_streams.py:775
+#: src/details_streams.py:827
 msgid "Opening direct stream..."
 msgstr "සෘජු ප්‍රවාහය විවෘත කරමින්…"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:832 src/i18n.py:97 src/window_player_loading.py:48
-#: src/window.blp:1447
+#: src/details_streams.py:884 src/i18n.py:104 src/window_player_loading.py:48
+#: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "පාරදත්ත ලබාගනිමින්…"
 
@@ -1957,7 +2014,7 @@ msgstr "පාරදත්ත ලබාගනිමින්…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:856 src/i18n.py:102 src/window_observers.py:104
+#: src/details_streams.py:908 src/i18n.py:109 src/window_observers.py:104
 #: src/window_observers.py:389 src/window_tracks.py:933
 msgid "Buffering..."
 msgstr "බෆර වෙමින්…"
@@ -1970,11 +2027,11 @@ msgstr "ප්‍රවාහ ලැයිස්තුව සඟවන්න"
 msgid "Show all streams and filters"
 msgstr "සියලු ප්‍රවාහ සහ පෙරහන් පෙන්වන්න"
 
-#: src/download_row.py:21 src/i18n.py:97
+#: src/download_row.py:21 src/i18n.py:104
 msgid "Downloading"
 msgstr "බාගනිමින්"
 
-#: src/download_row.py:22 src/i18n.py:99
+#: src/download_row.py:22 src/i18n.py:106
 msgid "Seeding"
 msgstr "සීඩ් කරමින්"
 
@@ -2006,7 +2063,7 @@ msgstr "බාගෙන නැත"
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
 #: src/download_row.py:66 src/movie_widget.py:1431 src/movie_widget_card.py:484
-#: src/window_addons.py:977 src/window_player_dialogs.py:251
+#: src/window_addons.py:797 src/window_player_dialogs.py:251
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
 #: src/window_player_ui.py:414 src/window_player_ui.py:425
@@ -2035,7 +2092,7 @@ msgstr "වීඩියෝ ගොනුව වාදනය කරන්න"
 
 #: src/download_row.py:144 src/download_row.py:145
 #: src/window_player_dialogs.py:59 src/shortcuts-dialog.blp:21
-#: src/window.blp:1504 src/window.blp:1884 src/window.blp:2077
+#: src/window.blp:1144 src/window.blp:1524 src/window.blp:1717
 msgid "Open Folder"
 msgstr "ෆෝල්ඩරය විවෘත කරන්න"
 
@@ -2055,11 +2112,12 @@ msgstr "මූලාශ්‍රයට යන්න"
 msgid "Source information missing for this download."
 msgstr "මෙම බාගැනීමේ මූලාශ්‍ර විස්තර නැත."
 
-#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:853
+#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:746
 msgid "Delete"
 msgstr "මකන්න"
 
-#: src/download_row.py:202 src/options.blp:14
+#: src/download_row.py:202 src/window_cloudstream.py:93
+#: src/window_plugins.py:74 src/options.blp:14
 msgid "Options"
 msgstr "විකල්ප"
 
@@ -2166,12 +2224,12 @@ msgstr "ප්‍රවාහය බ්‍රව්සරයෙන් විව�
 msgid "Clear Watch History?"
 msgstr "නැරඹුම් ඉතිහාසය මකන්නද?"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:722
-#: src/season_queue_row.py:75 src/window_addons.py:1147
-#: src/window_cloudstream.py:363 src/window_cloudstream.py:478
-#: src/window_play_queue.py:393 src/window_plugins.py:406
-#: src/window_plugins.py:808 src/window_plugins.py:901
-#: src/window_plugins.py:1144 src/window_plugins.py:1194
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:725
+#: src/season_queue_row.py:75 src/window_addons.py:924
+#: src/window_cloudstream.py:286 src/window_cloudstream.py:403
+#: src/window_play_queue.py:393 src/window_plugins.py:317
+#: src/window_plugins.py:670 src/window_plugins.py:763
+#: src/window_plugins.py:942 src/window_plugins.py:992
 msgid "Cancel"
 msgstr "අවලංගු කරන්න"
 
@@ -2179,16 +2237,17 @@ msgstr "අවලංගු කරන්න"
 msgid "Clear All"
 msgstr "සියල්ල මකන්න"
 
-#: src/home_hero.py:174 src/i18n.py:75 src/window_addons.py:413
-#: src/window_navigation.py:663 src/window.blp:78 src/window.blp:112
-#: src/window.blp:146 src/window.blp:178 src/window.blp:180 src/window.blp:612
-#: src/window.blp:669 src/window.blp:739 src/window.blp:809 src/window.blp:879
+#: src/home_hero.py:174 src/i18n.py:82 src/plugin_page_parts.py:33
+#: src/window_addons.py:432 src/window_navigation.py:691 src/window.blp:78
+#: src/window.blp:112 src/window.blp:146 src/window.blp:178 src/window.blp:180
+#: src/window.blp:612 src/window.blp:669 src/window.blp:739 src/window.blp:809
+#: src/window.blp:879
 msgid "Anime"
 msgstr "ඇනිමේ"
 
 #. Kinds
 #. Media type toggle
-#: src/home_hero.py:176 src/i18n.py:75 src/subtitle_search_dialog.py:124
+#: src/home_hero.py:176 src/i18n.py:82 src/subtitle_search_dialog.py:124
 #: src/window_player_ui.py:641
 msgid "Movie"
 msgstr "චිත්‍රපටය"
@@ -2197,11 +2256,11 @@ msgstr "චිත්‍රපටය"
 msgid "Details"
 msgstr "විස්තර"
 
-#: src/home_hero.py:567 src/window.blp:1580 src/window.blp:2071
+#: src/home_hero.py:567 src/window.blp:1220 src/window.blp:1711
 msgid "Previous"
 msgstr "පෙර"
 
-#: src/home_hero.py:567 src/window.blp:1605 src/window.blp:2072
+#: src/home_hero.py:567 src/window.blp:1245 src/window.blp:1712
 msgid "Next"
 msgstr "ඊළඟ"
 
@@ -2220,24 +2279,24 @@ msgid "Download failed: {error}"
 msgstr "බාගැනීම අසාර්ථකයි: {error}"
 
 #. Filters
-#: src/i18n.py:70 src/window.blp:271
+#: src/i18n.py:77 src/window.blp:271
 msgid "Type"
 msgstr "වර්ගය"
 
-#: src/i18n.py:70 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:414 src/preferences_defaults.py:642
+#: src/i18n.py:77 src/preferences_appearance.py:284
+#: src/preferences_defaults.py:416 src/preferences_defaults.py:645
 msgid "Catalogs"
 msgstr "නාමාවලි"
 
-#: src/i18n.py:70 src/window_discover_filters.py:414
+#: src/i18n.py:77 src/window_discover_filters.py:414
 msgid "Section"
 msgstr "කොටස"
 
-#: src/i18n.py:70 src/window_discover_filters.py:414 src/window.blp:283
+#: src/i18n.py:77 src/window_discover_filters.py:414 src/window.blp:283
 msgid "Sort by"
 msgstr "අනුපිළිවෙල"
 
-#: src/i18n.py:70 src/window_discover.py:258 src/window_discover.py:332
+#: src/i18n.py:77 src/window_discover.py:258 src/window_discover.py:332
 #: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
 #: src/window_discover_filters.py:419 src/window_discover_search.py:198
 #: src/window_library_filters.py:486 src/window_library_filters.py:491
@@ -2245,7 +2304,7 @@ msgstr "අනුපිළිවෙල"
 msgid "Genre"
 msgstr "ප්‍රභේදය"
 
-#: src/i18n.py:70 src/window_content.py:145 src/window_content.py:253
+#: src/i18n.py:77 src/window_content.py:145 src/window_content.py:253
 #: src/window_content.py:406 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
@@ -2254,7 +2313,7 @@ msgstr "ප්‍රභේදය"
 msgid "Year"
 msgstr "වසර"
 
-#: src/i18n.py:71 src/window_content.py:116 src/window_discover.py:249
+#: src/i18n.py:78 src/window_content.py:116 src/window_discover.py:249
 #: src/window_discover.py:323 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2264,7 +2323,7 @@ msgstr "වසර"
 msgid "Language"
 msgstr "භාෂාව"
 
-#: src/i18n.py:71 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:78 src/window_content.py:119 src/window_discover.py:252
 #: src/window_discover.py:326 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2273,7 +2332,7 @@ msgstr "භාෂාව"
 msgid "Country"
 msgstr "රට"
 
-#: src/i18n.py:71 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:78 src/window_content.py:122 src/window_discover.py:255
 #: src/window_discover.py:329 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273 src/window.blp:313
@@ -2281,11 +2340,11 @@ msgid "Network"
 msgstr "ජාලය"
 
 #. 1. All Types (default)
-#: src/i18n.py:71 src/window_menus.py:186
+#: src/i18n.py:78 src/window_menus.py:186
 msgid "All Types"
 msgstr "සියලු වර්ග"
 
-#: src/i18n.py:72 src/window_discover.py:258 src/window_discover.py:332
+#: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:332
 #: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
 #: src/window_discover_filters.py:419 src/window_discover_search.py:198
 #: src/window_library_filters.py:42 src/window_library_filters.py:46
@@ -2297,7 +2356,7 @@ msgstr "සියලු වර්ග"
 msgid "All Genres"
 msgstr "සියලු ප්‍රභේද"
 
-#: src/i18n.py:72 src/window_content.py:145 src/window_content.py:253
+#: src/i18n.py:79 src/window_content.py:145 src/window_content.py:253
 #: src/window_content.py:406 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
@@ -2306,7 +2365,7 @@ msgstr "සියලු ප්‍රභේද"
 msgid "All Years"
 msgstr "සියලු වසර"
 
-#: src/i18n.py:72 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:79 src/window_content.py:119 src/window_discover.py:252
 #: src/window_discover.py:326 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2315,487 +2374,492 @@ msgstr "සියලු වසර"
 msgid "All Countries"
 msgstr "සියලු රටවල්"
 
-#: src/i18n.py:73 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:80 src/window_content.py:122 src/window_discover.py:255
 #: src/window_discover.py:329 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273
 msgid "All Networks"
 msgstr "සියලු ජාල"
 
-#: src/i18n.py:73
+#: src/i18n.py:80
 msgid "All Catalogs"
 msgstr "සියලු නාමාවලි"
 
-#: src/i18n.py:73 src/streams_dialog.py:177
+#: src/i18n.py:80 src/streams_dialog.py:175
 msgid "All Providers"
 msgstr "සියලු සපයන්නන්"
 
-#: src/i18n.py:73
+#: src/i18n.py:80
 msgid "No Catalogs Found"
 msgstr "නාමාවලි හමු නොවීය"
 
-#: src/i18n.py:75
+#: src/i18n.py:82
 msgid "Movies+Series"
 msgstr "චිත්‍රපට සහ කතාමාලා"
 
-#: src/i18n.py:76 src/window_navigation.py:666 src/window.blp:630
+#: src/i18n.py:83 src/window_navigation.py:694 src/window.blp:630
 msgid "TV Channels"
 msgstr "රූපවාහිනී නාලිකා"
 
-#: src/i18n.py:76
+#: src/i18n.py:83
 msgid "Radio / Music"
 msgstr "ගුවන්විදුලිය / සංගීතය"
 
-#: src/i18n.py:76
+#: src/i18n.py:83
 msgid "Live Streams"
 msgstr "සජීවී සිදුවීම්"
 
 #. Sections
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "Popular"
 msgstr "ජනප්‍රිය"
 
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "Trending"
 msgstr "නැගී එන"
 
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "New on streaming"
 msgstr "ප්‍රවාහයට අලුත්"
 
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "Top Rated"
 msgstr "ඉහළම ඇගයීම්"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "Featured"
 msgstr "විශේෂාංගගත"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "Recent"
 msgstr "මෑත"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "New"
 msgstr "අලුත්"
 
-#: src/i18n.py:79 src/window_unique.py:538
+#: src/i18n.py:86 src/window_unique.py:538
 msgid "Cached"
 msgstr "හැඹිලියෙන්"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "Cached Results"
 msgstr "හැඹිලියේ ප්‍රතිඵල"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Movies"
 msgstr "ජනප්‍රිය චිත්‍රපට"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Series"
 msgstr "ජනප්‍රිය කතාමාලා"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Anime"
 msgstr "ජනප්‍රිය ඇනිමේ"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Content"
 msgstr "ජනප්‍රිය අන්තර්ගතය"
 
-#: src/i18n.py:81
+#: src/i18n.py:88
 msgid "Featured Movies"
 msgstr "විශේෂාංග චිත්‍රපට"
 
-#: src/i18n.py:81
+#: src/i18n.py:88
 msgid "Featured Series"
 msgstr "විශේෂාංග කතාමාලා"
 
-#: src/i18n.py:81
+#: src/i18n.py:88
 msgid "Featured Anime"
 msgstr "විශේෂාංග ඇනිමේ"
 
-#: src/i18n.py:82
+#: src/i18n.py:89
 msgid "Recent Movies"
 msgstr "මෑත චිත්‍රපට"
 
-#: src/i18n.py:82
+#: src/i18n.py:89
 msgid "Recent Series"
 msgstr "මෑත කතාමාලා"
 
-#: src/i18n.py:82
+#: src/i18n.py:89
 msgid "New Anime"
 msgstr "අලුත් ඇනිමේ"
 
-#: src/i18n.py:83
+#: src/i18n.py:90
 msgid "Trending Movies"
 msgstr "නැගී එන චිත්‍රපට"
 
-#: src/i18n.py:83
+#: src/i18n.py:90
 msgid "Trending Series"
 msgstr "නැගී එන කතාමාලා"
 
-#: src/i18n.py:83
+#: src/i18n.py:90
 msgid "Trending Anime"
 msgstr "නැගී එන ඇනිමේ"
 
 #. Built-in addons
-#: src/i18n.py:85
+#: src/i18n.py:92
 msgid "Movie and series catalogs powered by TMDB."
 msgstr "TMDB මත පදනම් වූ චිත්‍රපට සහ කතාමාලා නාමාවලි."
 
-#: src/i18n.py:86
+#: src/i18n.py:93
 msgid "Movie and series catalogs in your second language, powered by TMDB."
 msgstr "ඔබේ දෙවන භාෂාවෙන් TMDB මත පදනම් වූ චිත්‍රපට සහ කතාමාලා නාමාවලි."
 
-#: src/i18n.py:87
+#: src/i18n.py:94
 msgid "Subtitles for movies and series from OpenSubtitles."
 msgstr "චිත්‍රපට සහ කතාමාලා සඳහා OpenSubtitles උපසිරැසි."
 
-#: src/i18n.py:88
+#: src/i18n.py:95
 msgid "Provides movies and series catalogs from IMDb."
 msgstr "IMDb වෙතින් චිත්‍රපට සහ කතාමාලා නාමාවලි සපයයි."
 
-#: src/i18n.py:89
+#: src/i18n.py:96
 msgid "Official Addons"
 msgstr "නිල ඇඩෝන"
 
-#: src/i18n.py:89
+#: src/i18n.py:96 src/window_addons.py:438 src/window_addons.py:819
+#: src/window_plugins.py:553
 msgid "Installed"
 msgstr "ස්ථාපිතයි"
 
 #. iso-codes only has "Modern Greek"
-#: src/i18n.py:93
+#: src/i18n.py:100
 msgid "Greek"
 msgstr "ග්‍රීක"
 
 #. Resolutions
-#: src/i18n.py:95
+#: src/i18n.py:102 src/plugin_page_parts.py:83
 msgid "More"
 msgstr "තවත්"
 
-#: src/i18n.py:97
+#: src/i18n.py:104
 msgid "Preparing selected file..."
 msgstr "තෝරාගත් ගොනුව සූදානම් කරමින්…"
 
-#: src/i18n.py:98
+#: src/i18n.py:105
 msgid "Downloading Metadata"
 msgstr "පාරදත්ත බාගනිමින්"
 
-#: src/i18n.py:98
+#: src/i18n.py:105
 msgid "Checking Files"
 msgstr "ගොනු පරීක්ෂා කරමින්"
 
-#: src/i18n.py:98
+#: src/i18n.py:105
 msgid "Checking Resume Data"
 msgstr "නැවත ආරම්භ කිරීමේ දත්ත පරීක්ෂා කරමින්"
 
-#: src/i18n.py:99
+#: src/i18n.py:106
 msgid "Finished"
 msgstr "නිමයි"
 
-#: src/i18n.py:99
+#: src/i18n.py:106
 msgid "Torrent stopped"
 msgstr "ටොරන්ට් නැවැත්වුවා"
 
-#: src/i18n.py:100
+#: src/i18n.py:107
 msgid "Initializing torrent engine..."
 msgstr "ටොරන්ට් එන්ජිම ආරම්භ කරමින්…"
 
-#: src/i18n.py:100
+#: src/i18n.py:107
 msgid "Launching media player..."
 msgstr "වාදකය ආරම්භ කරමින්…"
 
-#: src/i18n.py:101
+#: src/i18n.py:108
 msgid "Engine died. Retrying..."
 msgstr "එන්ජිම නැවතුණා. නැවත උත්සාහ කරමින්…"
 
-#: src/i18n.py:101
+#: src/i18n.py:108
 msgid "Playing!"
 msgstr "වාදනය වෙමින්!"
 
-#: src/i18n.py:101
+#: src/i18n.py:108
 msgid "Verifying / Buffering..."
 msgstr "පරීක්ෂා කරමින් / බෆර වෙමින්…"
 
-#: src/i18n.py:102 src/window_player_loading.py:188
+#: src/i18n.py:109 src/window_player_loading.py:188
 msgid "Connecting..."
 msgstr "සම්බන්ධ වෙමින්…"
 
-#: src/i18n.py:103
+#: src/i18n.py:110
 msgid "Resuming stream..."
 msgstr "ප්‍රවාහය දිගටම ගෙනයමින්…"
 
-#: src/i18n.py:103
+#: src/i18n.py:110
 msgid "Loading trailer in player..."
 msgstr "ප්‍රචාරක පටය වාදකයට පූරණය වෙමින්…"
 
-#: src/i18n.py:103
+#: src/i18n.py:110
 msgid "Trailer unavailable"
 msgstr "ප්‍රචාරක පටය ලබාගත නොහැක"
 
 #. Genres
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Action"
 msgstr "ක්‍රියාදාම"
 
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Action & Adventure"
 msgstr "ක්‍රියාදාම සහ වික්‍රමාන්විත"
 
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Adventure"
 msgstr "වික්‍රමාන්විත"
 
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Animation"
 msgstr "සජීවිකරණ"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Biography"
 msgstr "චරිතාපදාන"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Cars"
 msgstr "මෝටර් රථ"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Comedy"
 msgstr "හාස්‍ය"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Crime"
 msgstr "අපරාධ"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Dementia"
 msgstr "උමතුව"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Demons"
 msgstr "යක්ෂයන්"
 
-#: src/i18n.py:107
+#: src/i18n.py:114 src/plugin_page_parts.py:34
 msgid "Documentary"
 msgstr "වාර්තාමය"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Drama"
 msgstr "නාට්‍ය"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Family"
 msgstr "පවුල"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Fantasy"
 msgstr "මනඃකල්පිත"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Game"
 msgstr "ක්‍රීඩාව"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Game-Show"
 msgstr "රූපවාහිනී තරග"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Harem"
 msgstr "හරම්"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Historical"
 msgstr "ඓතිහාසික"
 
-#: src/i18n.py:108 src/window.blp:356 src/window.blp:697 src/window.blp:767
+#: src/i18n.py:115 src/window.blp:356 src/window.blp:697 src/window.blp:767
 #: src/window.blp:837 src/window.blp:907 src/window.blp:960 src/window.blp:1008
-#: src/window.blp:1515
+#: src/window.blp:1155
 msgid "History"
 msgstr "ඉතිහාසය"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Horror"
 msgstr "භීෂණ"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Kids"
 msgstr "ළමා"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Magic"
 msgstr "මායා"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Martial Arts"
 msgstr "සටන් කලා"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Mecha"
 msgstr "මෙකා"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Military"
 msgstr "යුද හමුදා"
 
-#: src/i18n.py:109
+#: src/i18n.py:116 src/plugin_page_parts.py:34
 msgid "Music"
 msgstr "සංගීතය"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Mystery"
 msgstr "අභිරහස්"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "News"
 msgstr "පුවත්"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Parody"
 msgstr "විකට අනුකරණ"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Police"
 msgstr "පොලිස්"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Psychological"
 msgstr "මනෝවිද්‍යාත්මක"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Reality"
 msgstr "යථාර්ථවාදී"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Reality-TV"
 msgstr "රියැලිටි රූපවාහිනී"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Romance"
 msgstr "ආදර"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Samurai"
 msgstr "සමුරායි"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "School"
 msgstr "පාසල"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Sci-Fi"
 msgstr "විද්‍යා ප්‍රබන්ධ"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Sci-Fi & Fantasy"
 msgstr "විද්‍යා ප්‍රබන්ධ සහ මනඃකල්පිත"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Science Fiction"
 msgstr "විද්‍යා ප්‍රබන්ධ"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Slice of Life"
 msgstr "එදිනෙදා ජීවිතය"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Soap"
 msgstr "දිගු නාට්‍ය"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Space"
 msgstr "අභ්‍යවකාශය"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Sport"
 msgstr "ක්‍රීඩා"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Sports"
 msgstr "ක්‍රීඩා"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Super Power"
 msgstr "සුපිරි බලයන්"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Supernatural"
 msgstr "අද්භූත"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Talk"
 msgstr "සංවාද"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "Talk-Show"
 msgstr "කතාබහ වැඩසටහන"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "Thriller"
 msgstr "ත්‍රාසජනක"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "TV Movie"
 msgstr "රූපවාහිනී චිත්‍රපට"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "Vampire"
 msgstr "වැම්පයර්"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "War"
 msgstr "යුද්ධ"
 
-#: src/i18n.py:115
+#: src/i18n.py:122
 msgid "War & Politics"
 msgstr "යුද්ධ සහ දේශපාලන"
 
-#: src/i18n.py:115
+#: src/i18n.py:122
 msgid "Western"
 msgstr "බටහිර"
 
-#: src/i18n.py:218
+#: src/i18n.py:225
 #, python-brace-format
 msgid "Error: Buffering timeout ({seconds}s)"
 msgstr "දෝෂය: බෆර කිරීමේ කාල සීමාව ඉක්මවීය (තත්. {seconds})"
 
-#: src/i18n.py:220
+#: src/i18n.py:227
 #, python-brace-format
 msgid "Error: Metadata timeout ({seconds}s)"
 msgstr "දෝෂය: පාරදත්ත කාල සීමාව ඉක්මවීය (තත්. {seconds})"
 
-#: src/i18n.py:221
+#: src/i18n.py:228
 #, python-brace-format
 msgid "Error: {error}"
 msgstr "දෝෂය: {error}"
 
-#: src/i18n.py:224
+#: src/i18n.py:231
 #, python-brace-format
 msgid "Initializing stream engine (Attempt {n})..."
 msgstr "ප්‍රවාහ එන්ජිම ආරම්භ කරමින් (උත්සාහය {n})…"
 
 #. Translators: a catalog title, e.g. "Popular in Japan" or "Recent in Korean"
-#: src/i18n.py:254
+#: src/i18n.py:261
 #, python-brace-format
 msgid "{section} in {place}"
 msgstr "{section}: {place}"
 
 #. Translators: a catalog title, e.g. "Trending (All Languages)"
-#: src/i18n.py:259
+#: src/i18n.py:266
 #, python-brace-format
 msgid "{section} (All Languages)"
 msgstr "{section} (සියලු භාෂා)"
 
 #. Translators: a catalog title, e.g. "Hindi Trending"
-#: src/i18n.py:263
+#: src/i18n.py:270
 #, python-brace-format
 msgid "{language} {section}"
 msgstr "{section} ({language})"
+
+#: src/local_downloads.py:31 src/preferences.blp:453 src/window.blp:1156
+msgid "Downloads"
+msgstr "බාගැනීම්"
 
 #: src/main.py:131
 msgid "Open a new window"
 msgstr "අලුත් කවුළුවක් විවෘත කරන්න"
 
-#: src/main.py:419
+#: src/main.py:424
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB.\n"
@@ -2804,16 +2868,24 @@ msgid ""
 "host, provide, or control any media streams. All content and streams are "
 "retrieved from third-party services, URLs, or addons configured by the user."
 msgstr ""
-"මෙම නිෂ්පාදනය TMDB API භාවිත කරයි, නමුත් TMDB විසින් අනුමත කර හෝ සහතික කර නැත. ප්‍රවාහ ලබාගත හැකි බව පිළිබඳ දත්ත TMDB හරහා JustWatch විසින් සපයයි.\n"
+"මෙම නිෂ්පාදනය TMDB API භාවිත කරයි, නමුත් TMDB විසින් අනුමත කර හෝ සහතික කර නැත. ප්‍රවාහ "
+"ලබාගත හැකි බව පිළිබඳ දත්ත TMDB හරහා JustWatch විසින් සපයයි.\n"
 "\n"
-"PopcornBox යනු විවෘත මූලාශ්‍ර මාධ්‍ය එකතුකරන්නෙක් සහ වාදකයකි. එය කිසිදු ප්‍රවාහයක් සත්කාරකත්වය දීම, සැපයීම හෝ පාලනය කිරීම නොකරයි. සියලු අන්තර්ගතය සහ ප්‍රවාහ එන්නේ තෙවන පාර්ශ්ව සේවා, URL හෝ පරිශීලකයා සැකසූ ඇඩෝනවලිනි."
+"PopcornBox යනු විවෘත මූලාශ්‍ර මාධ්‍ය එකතුකරන්නෙක් සහ වාදකයකි. එය කිසිදු ප්‍රවාහයක් සත්කාරකත්වය "
+"දීම, සැපයීම හෝ පාලනය කිරීම නොකරයි. සියලු අන්තර්ගතය සහ ප්‍රවාහ එන්නේ තෙවන පාර්ශ්ව සේවා, URL "
+"හෝ පරිශීලකයා සැකසූ ඇඩෝනවලිනි."
 
-#: src/media_languages.py:562
+#. TRANSLATORS: joins language names in a list ("Hindi, English").
+#: src/media_languages.py:626
+msgid ", "
+msgstr ", "
+
+#: src/media_languages.py:629
 #, python-brace-format
 msgid "Original ({language})"
 msgstr "මුල් භාෂාව ({language})"
 
-#: src/media_languages.py:562 src/window_player_ui.py:208 src/options.blp:76
+#: src/media_languages.py:629 src/window_player_ui.py:208 src/options.blp:76
 #: src/options.blp:135
 msgid "Original"
 msgstr "මුල්"
@@ -2933,7 +3005,7 @@ msgid "Died {}"
 msgstr "මරණය: {}"
 
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
-#: src/preferences.py:652 src/playlist.blp:52
+#: src/preferences.py:647 src/playlist.blp:52
 msgid "Save Playlist"
 msgstr "ධාවන ලැයිස්තුව සුරකින්න"
 
@@ -2952,7 +3024,7 @@ msgid "Remove from Playlist"
 msgstr "ධාවන ලැයිස්තුවෙන් ඉවත් කරන්න"
 
 #: src/playlist.py:481 src/window_player_input.py:313 src/playlist.blp:16
-#: src/window.blp:1743 src/window.blp:2084
+#: src/window.blp:1383 src/window.blp:1724
 msgid "Playlist"
 msgstr "ධාවන ලැයිස්තුව"
 
@@ -2963,15 +3035,43 @@ msgid_plural "{n} items"
 msgstr[0] "අයිතම {n}ක්"
 msgstr[1] "අයිතම {n}ක්"
 
+#: src/plugin_page_parts.py:33 src/window_addons.py:434
+msgid "Other"
+msgstr "වෙනත්"
+
+#: src/plugin_page_parts.py:34 src/shortcuts.py:39 src/shortcuts.py:40
+#: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:433
+#: src/window_player_dialogs.py:200 src/window_subtitles.py:195
+#: src/window_tracks.py:736 src/preferences.blp:335 src/window.blp:1297
+msgid "Subtitles"
+msgstr "උපසිරැසි"
+
+#: src/plugin_page_parts.py:195 src/window_player_dialogs.py:426
+#: src/playlist.blp:22
+msgid "Add"
+msgstr "එක් කරන්න"
+
+#: src/plugin_page_parts.py:268
+msgid "Security Notice"
+msgstr "ආරක්ෂක දැන්වීම"
+
+#: src/plugin_page_parts.py:292 src/playlist.blp:94
+msgid "No Results Found"
+msgstr "ප්‍රතිඵල හමු නොවීය"
+
+#: src/plugin_page_parts.py:307
+msgid "Filter providers..."
+msgstr "සපයන්නන් පෙරන්න…"
+
 #: src/preferences.py:84
 msgid "Log In to Stremio"
 msgstr "Stremio වෙත පුරන්න"
 
-#: src/preferences.py:96 src/preferences.blp:697
+#: src/preferences.py:96 src/preferences.blp:721
 msgid "Log In"
 msgstr "පුරන්න"
 
-#: src/preferences.py:107 src/preferences.blp:688
+#: src/preferences.py:107 src/preferences.blp:712
 msgid "Stremio Account"
 msgstr "Stremio ගිණුම"
 
@@ -2979,7 +3079,9 @@ msgstr "Stremio ගිණුම"
 msgid ""
 "Log in to sync your library, watchlist, and continue watching with Stremio "
 "and Nuvio."
-msgstr "ඔබේ පුස්තකාලය, නැරඹුම් ලැයිස්තුව සහ “නැරඹීම දිගටම” Stremio සහ Nuvio සමඟ සමමුහුර්ත කිරීමට පුරන්න."
+msgstr ""
+"ඔබේ පුස්තකාලය, නැරඹුම් ලැයිස්තුව සහ “නැරඹීම දිගටම” Stremio සහ Nuvio සමඟ සමමුහුර්ත කිරීමට "
+"පුරන්න."
 
 #: src/preferences.py:113
 msgid "Email"
@@ -3009,122 +3111,124 @@ msgstr "කරුණාකර විද්‍යුත් තැපෑල සහ
 msgid "Login failed"
 msgstr "පුරීම අසාර්ථකයි"
 
-#: src/preferences.py:316 src/preferences.blp:353
+#: src/preferences.py:318 src/preferences.blp:353
 msgid "Subtitle Color"
 msgstr "උපසිරැසි වර්ණය"
 
-#: src/preferences.py:325 src/preferences.blp:433
+#: src/preferences.py:327 src/preferences.blp:433
 msgid "Subtitle Background"
 msgstr "උපසිරැසි පසුබිම"
 
-#: src/preferences.py:456 src/window_player_dialogs.py:395
+#: src/preferences.py:451 src/window_player_dialogs.py:395
 msgid "Saved session cleared"
 msgstr "සුරැකි සැසිය මැකුවා"
 
-#: src/preferences.py:538 src/window_navigation.py:451 src/preferences.blp:647
-#: src/window.blp:1524
+#: src/preferences.py:533 src/window_navigation.py:465 src/preferences.blp:671
+#: src/window.blp:1164
 msgid "Backup Configuration"
 msgstr "සැකසුම් උපස්ථ කරන්න"
 
-#: src/preferences.py:552 src/preferences.py:562 src/window_navigation.py:462
-#: src/window_navigation.py:468
+#: src/preferences.py:547 src/preferences.py:557 src/window_navigation.py:476
+#: src/window_navigation.py:482
 msgid "Backup failed"
 msgstr "උපස්ථය අසාර්ථකයි"
 
-#: src/preferences.py:569 src/window_navigation.py:473 src/preferences.blp:660
-#: src/window.blp:1525
+#: src/preferences.py:564 src/window_navigation.py:487 src/preferences.blp:684
+#: src/window.blp:1165
 msgid "Restore Configuration"
 msgstr "සැකසුම් ප්‍රතිස්ථාපනය කරන්න"
 
-#: src/preferences.py:572 src/window_navigation.py:476
+#: src/preferences.py:567 src/window_navigation.py:490
 msgid "PopcornBox Backups (*.zip, *.json)"
 msgstr "PopcornBox උපස්ථ (*.zip, *.json)"
 
-#: src/preferences.py:589 src/preferences.py:627 src/window_navigation.py:492
-#: src/window_navigation.py:523
+#: src/preferences.py:584 src/preferences.py:622 src/window_navigation.py:506
+#: src/window_navigation.py:537
 msgid "Restore failed"
 msgstr "ප්‍රතිස්ථාපනය අසාර්ථකයි"
 
-#: src/preferences.py:649
+#: src/preferences.py:644
 msgid "Some features require extra permission to work properly:"
 msgstr "සමහර විශේෂාංග නිසි ලෙස ක්‍රියා කිරීමට අමතර අවසර අවශ්‍යයි:"
 
-#: src/preferences.py:650
+#: src/preferences.py:645
 msgid "Auto load subtitle file"
 msgstr "උපසිරැසි ගොනුව ස්වයංක්‍රීයව පූරණය කරන්න"
 
-#: src/preferences.py:651
+#: src/preferences.py:646
 msgid "Auto add files from the same folder to playlist"
 msgstr "එකම ෆෝල්ඩරයේ ගොනු ධාවන ලැයිස්තුවට ස්වයංක්‍රීයව එක් කරන්න"
 
-#: src/preferences.py:653 src/preferences.blp:24
+#: src/preferences.py:648 src/preferences.blp:24
 msgid "Restore Saved Session"
 msgstr "සුරැකි සැසිය ප්‍රතිස්ථාපනය කරන්න"
 
-#: src/preferences.py:654 src/preferences.blp:72
+#: src/preferences.py:649 src/preferences.blp:72
 msgid "Save Video Position on Close"
 msgstr "වසන විට වීඩියෝවේ ස්ථානය සුරකින්න"
 
-#: src/preferences.py:655 src/history.blp:5 src/shortcuts-dialog.blp:61
-#: src/window.blp:1529 src/window.blp:1870 src/window.blp:2083
+#: src/preferences.py:650 src/history.blp:5 src/shortcuts-dialog.blp:61
+#: src/window.blp:1169 src/window.blp:1510 src/window.blp:1723
 msgid "Watch History"
 msgstr "නැරඹුම් ඉතිහාසය"
 
-#: src/preferences.py:659
+#: src/preferences.py:654
 msgid ""
 "If you wish to use those features, install Flatseal for granular folder "
 "control, or run this command to grant access to all folders in the system:"
-msgstr "ඔබට එම විශේෂාංග භාවිත කිරීමට අවශ්‍ය නම්, ෆෝල්ඩර වෙන වෙනම පාලනය කිරීමට Flatseal ස්ථාපනය කරන්න, නැතහොත් පද්ධතියේ සියලු ෆෝල්ඩරවලට ප්‍රවේශය දීමට මෙම විධානය ධාවනය කරන්න:"
+msgstr ""
+"ඔබට එම විශේෂාංග භාවිත කිරීමට අවශ්‍ය නම්, ෆෝල්ඩර වෙන වෙනම පාලනය කිරීමට Flatseal ස්ථාපනය "
+"කරන්න, නැතහොත් පද්ධතියේ සියලු ෆෝල්ඩරවලට ප්‍රවේශය දීමට මෙම විධානය ධාවනය කරන්න:"
 
-#: src/preferences.py:665
+#: src/preferences.py:660
 msgid "Extra permission enabled."
 msgstr "අමතර අවසරය සක්‍රියයි."
 
-#: src/preferences.py:681
+#: src/preferences.py:676
 msgid "Copied"
 msgstr "පිටපත් කළා"
 
-#: src/preferences.py:687 src/preferences.blp:157
+#: src/preferences.py:682 src/preferences.blp:157
 msgid "Copy"
 msgstr "පිටපත් කරන්න"
 
-#: src/preferences.py:697
+#: src/preferences.py:692
 msgid "Connected"
 msgstr "සම්බන්ධයි"
 
-#: src/preferences.py:698
+#: src/preferences.py:693
 #, python-brace-format
 msgid "Logged in as {email}"
 msgstr "{email} ලෙස පුරා ඇත"
 
-#: src/preferences.py:714
+#: src/preferences.py:709
 msgid "Just now"
 msgstr "මේ දැන්"
 
-#: src/preferences.py:717
+#: src/preferences.py:712
 #, python-brace-format
 msgid "{mins}m ago"
 msgstr "මිනි. {mins}කට පෙර"
 
-#: src/preferences.py:720
+#: src/preferences.py:715
 #, python-brace-format
 msgid "{hours}h ago"
 msgstr "පැය {hours}කට පෙර"
 
-#: src/preferences.py:723
+#: src/preferences.py:718
 msgid "Last synced"
 msgstr "අවසන් සමමුහුර්තය"
 
-#: src/preferences.py:725 src/preferences.py:739 src/preferences.blp:731
+#: src/preferences.py:720 src/preferences.py:734 src/preferences.blp:755
 msgid "Last synced: Never"
 msgstr "අවසන් සමමුහුර්තය: කිසිදා නැත"
 
-#: src/preferences.py:727 src/preferences.blp:693
+#: src/preferences.py:722 src/preferences.blp:717
 msgid "Not connected"
 msgstr "සම්බන්ධ නැත"
 
-#: src/preferences.py:748 src/preferences.py:766 src/preferences.py:779
-#: src/preferences.py:786
+#: src/preferences.py:743 src/preferences.py:761 src/preferences.py:774
+#: src/preferences.py:781
 msgid "Syncing with Stremio..."
 msgstr "Stremio සමඟ සමමුහුර්ත වෙමින්…"
 
@@ -3156,9 +3260,9 @@ msgstr "පෝස්ටර් කාඩ්පත් විලාසය"
 msgid "Tune card width and corner radius"
 msgstr "කාඩ්පත් පළල සහ කොන් අරය සකසන්න"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:431
-#: src/preferences_defaults.py:479 src/preferences_defaults.py:627
-#: src/preferences_defaults.py:723 src/preferences.blp:366
+#: src/preferences_appearance.py:300 src/preferences_defaults.py:433
+#: src/preferences_defaults.py:482 src/preferences_defaults.py:630
+#: src/preferences_defaults.py:726 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "යළි සකසන්න"
@@ -3208,141 +3312,146 @@ msgstr "කාඩ්පත් බලපෑම්"
 msgid "The live preview above shows the depth style"
 msgstr "ඉහත සජීවී පෙරදසුන ගැඹුරු විලාසය පෙන්වයි"
 
-#: src/preferences_defaults.py:119
+#: src/preferences_defaults.py:121
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:120
+#: src/preferences_defaults.py:122
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:121
+#: src/preferences_defaults.py:123
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:124
 msgid "Other (480p, SD, CAM…)"
 msgstr "වෙනත් (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:155
+#: src/preferences_defaults.py:157
 msgid "Move Up"
 msgstr "ඉහළට ගෙනයන්න"
 
-#: src/preferences_defaults.py:156
+#: src/preferences_defaults.py:158
 msgid "Move Down"
 msgstr "පහළට ගෙනයන්න"
 
-#: src/preferences_defaults.py:255
+#: src/preferences_defaults.py:257
 msgid "Reset to Defaults"
 msgstr "පෙරනිමි වෙත යළි සකසන්න"
 
-#: src/preferences_defaults.py:417 src/window_player_input.py:313
+#: src/preferences_defaults.py:419 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "ප්‍රවාහ"
 
-#: src/preferences_defaults.py:419
+#: src/preferences_defaults.py:421
 msgid "Disabled"
 msgstr "අබලයි"
 
-#: src/preferences_defaults.py:426 src/preferences_defaults.py:445
+#: src/preferences_defaults.py:428 src/preferences_defaults.py:447
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "ඇඩෝන ප්‍රමුඛතාව"
 
-#: src/preferences_defaults.py:427
+#: src/preferences_defaults.py:429
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
 "too."
-msgstr "ඉහළ ඇඩෝනවල පේළි මුල් පිටුවේ සහ “සොයා ගන්න” හි මුලින් පෙන්වයි. මෙම අනුපිළිවෙල ප්‍රවාහ ලැයිස්තුවලටත් යෙදීමට ප්‍රවාහ පිටුවේ “ඇඩෝන ප්‍රමුඛතාව අනුව ප්‍රවාහ පෙළගස්වන්න” සක්‍රිය කරන්න."
+msgstr ""
+"ඉහළ ඇඩෝනවල පේළි මුල් පිටුවේ සහ “සොයා ගන්න” හි මුලින් පෙන්වයි. මෙම අනුපිළිවෙල ප්‍රවාහ "
+"ලැයිස්තුවලටත් යෙදීමට ප්‍රවාහ පිටුවේ “ඇඩෝන ප්‍රමුඛතාව අනුව ප්‍රවාහ පෙළගස්වන්න” සක්‍රිය කරන්න."
 
-#: src/preferences_defaults.py:444
+#: src/preferences_defaults.py:446
 msgid "No addons installed"
 msgstr "ඇඩෝන ස්ථාපනය කර නැත"
 
-#: src/preferences_defaults.py:466
+#: src/preferences_defaults.py:468
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "පෙරනිමිය: ID සෙවුම, නාමාවලි මාතෘකා, පසුව මාතෘකා සෙවුම"
 
-#: src/preferences_defaults.py:473
+#: src/preferences_defaults.py:475
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
-"language ranks above it. By default providers that look titles up by IMDb/"
-"TMDB ID come first, then providers that find the title in their own catalog, "
-"then ones that search by title. Providers not listed follow in that default "
-"order."
-msgstr "ලැයිස්තුවේ ඉහළින් සිටින සපයන්නන්ගේ ප්‍රවාහ මුලින් උත්සාහ කෙරේ; ඊට ඉහළින් ඇත්තේ ශ්‍රව්‍ය භාෂාව පමණි. පෙරනිමියෙන් මුලින් එන්නේ IMDb/TMDB ID මඟින් සොයන අය, පසුව තමන්ගේ නාමාවලියේ මාතෘකාව සොයාගත් අය, ඉන්පසු මාතෘකාවෙන් සොයන අයයි. ලැයිස්තුවේ නැති සපයන්නන් එම අනුපිළිවෙලින් පසුව එයි."
+"language ranks above it, and within your audio languages also the "
+"resolution. By default providers that look titles up by IMDb/TMDB ID come "
+"first, then providers that find the title in their own catalog, then ones "
+"that search by title. Providers not listed follow in that default order."
+msgstr "ලැයිස්තුවේ ඉහළින් සිටින සපයන්නන්ගේ ප්‍රවාහ මුලින් උත්සාහ කෙරේ; ඊට ඉහළින් ඇත්තේ ශ්‍රව්‍ය භාෂාව සහ, ඔබේ ශ්‍රව්‍ය භාෂා අතර, විභේදනය පමණි. පෙරනිමියෙන් මුලින් එන්නේ IMDb/TMDB ID මඟින් සොයන අය, පසුව තමන්ගේ නාමාවලියේ මාතෘකාව සොයාගත් අය, ඉන්පසු මාතෘකාවෙන් සොයන අයයි. ලැයිස්තුවේ නැති සපයන්නන් එම අනුපිළිවෙලින් පසුව එයි."
 
-#: src/preferences_defaults.py:482
+#: src/preferences_defaults.py:485
 msgid "Add Providers"
 msgstr "සපයන්නන් එක් කරන්න"
 
-#: src/preferences_defaults.py:488
+#: src/preferences_defaults.py:491
 msgid "ID-based search"
 msgstr "ID සෙවුම"
 
-#: src/preferences_defaults.py:489
+#: src/preferences_defaults.py:492
 msgid "Catalog-provided title"
 msgstr "නාමාවලි මාතෘකාව"
 
-#: src/preferences_defaults.py:490
+#: src/preferences_defaults.py:493
 msgid "Title search"
 msgstr "මාතෘකා සෙවුම"
 
-#: src/preferences_defaults.py:528
+#: src/preferences_defaults.py:531
 msgid "No stream providers"
 msgstr "ප්‍රවාහ සපයන්නන් නැත"
 
-#: src/preferences_defaults.py:529
+#: src/preferences_defaults.py:532
 msgid "Install a stream addon or plugin first"
 msgstr "පළමුව ප්‍රවාහ ඇඩෝනයක් හෝ ප්ලගිනයක් ස්ථාපනය කරන්න"
 
-#: src/preferences_defaults.py:539
+#: src/preferences_defaults.py:542
 msgid "Add to Provider Priority"
 msgstr "සපයන්නන්ගේ ප්‍රමුඛතාවට එක් කරන්න"
 
-#: src/preferences_defaults.py:616
+#: src/preferences_defaults.py:619
 msgid "Show on Home and Discover"
 msgstr "මුල් පිටුවේ සහ “සොයා ගන්න” හි පෙන්වන්න"
 
-#: src/preferences_defaults.py:623 src/preferences.blp:547
+#: src/preferences_defaults.py:626 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "මුල් පිටුවේ සහ “සොයා ගන්න” හි නාමාවලි"
 
-#: src/preferences_defaults.py:624
+#: src/preferences_defaults.py:627
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
-msgstr "පේළි මෙම අනුපිළිවෙලින් ඉහළ සිට පහළට පෙන්වයි. සැඟවූ නාමාවලි “සොයා ගන්න” හි ඒවායේ ඇඩෝනය තේරූ විට තවමත් ලබාගත හැක."
+msgstr ""
+"පේළි මෙම අනුපිළිවෙලින් ඉහළ සිට පහළට පෙන්වයි. සැඟවූ නාමාවලි “සොයා ගන්න” හි ඒවායේ ඇඩෝනය තේරූ "
+"විට තවමත් ලබාගත හැක."
 
-#: src/preferences_defaults.py:640
+#: src/preferences_defaults.py:643
 msgid "No catalogs found"
 msgstr "නාමාවලි හමු නොවීය"
 
-#: src/preferences_defaults.py:641
+#: src/preferences_defaults.py:644
 msgid "Install an addon with catalogs, or open Home once to load them"
-msgstr "නාමාවලි ඇති ඇඩෝනයක් ස්ථාපනය කරන්න, නැතහොත් ඒවා පූරණය කිරීමට මුල් පිටුව වරක් විවෘත කරන්න"
+msgstr ""
+"නාමාවලි ඇති ඇඩෝනයක් ස්ථාපනය කරන්න, නැතහොත් ඒවා පූරණය කිරීමට මුල් පිටුව වරක් විවෘත කරන්න"
 
-#: src/preferences_defaults.py:708
+#: src/preferences_defaults.py:711
 msgid "Cache cleared"
 msgstr "හැඹිලිය හිස් කළා"
 
-#: src/preferences_defaults.py:719
+#: src/preferences_defaults.py:722
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "“{page}” පෙරනිමි වෙත යළි සකසන්නද?"
 
-#: src/preferences_defaults.py:720
+#: src/preferences_defaults.py:723
 msgid "Every setting on this page returns to its default value."
 msgstr "මෙම පිටුවේ සෑම සැකසුමක්ම එහි පෙරනිමි අගයට ආපසු යයි."
 
-#: src/preferences_defaults.py:752
+#: src/preferences_defaults.py:760
 msgid "Defaults restored"
 msgstr "පෙරනිමි වෙත යළි සැකසුවා"
 
 #: src/preferences_page.py:58 src/preferences_page.py:81 src/preferences.blp:7
-#: src/window.blp:1531 src/window.blp:2082
+#: src/window.blp:1171 src/window.blp:1722
 msgid "Preferences"
 msgstr "අභිරුචි"
 
@@ -3392,8 +3501,10 @@ msgid ""
 msgid_plural ""
 "Downloads are deleted after {n} days, or sooner when they pass the storage "
 "limit (Preferences › Downloads)."
-msgstr[0] "බාගැනීම් දින {n}කට පසු, හෝ ගබඩා සීමාව ඉක්මවුවහොත් ඊට පෙර මැකේ (අභිරුචි › බාගැනීම්)."
-msgstr[1] "බාගැනීම් දින {n}කට පසු, හෝ ගබඩා සීමාව ඉක්මවුවහොත් ඊට පෙර මැකේ (අභිරුචි › බාගැනීම්)."
+msgstr[0] ""
+"බාගැනීම් දින {n}කට පසු, හෝ ගබඩා සීමාව ඉක්මවුවහොත් ඊට පෙර මැකේ (අභිරුචි › බාගැනීම්)."
+msgstr[1] ""
+"බාගැනීම් දින {n}කට පසු, හෝ ගබඩා සීමාව ඉක්මවුවහොත් ඊට පෙර මැකේ (අභිරුචි › බාගැනීම්)."
 
 #: src/season_queue_row.py:61
 #, python-brace-format
@@ -3455,7 +3566,7 @@ msgid "Stop: episodes already started keep downloading"
 msgstr "නවත්වන්න: දැනටමත් ආරම්භ වූ කථාංග දිගටම බාගැනේ"
 
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
-#: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1614
+#: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1254
 msgid "Volume"
 msgstr "හඬ පරිමාව"
 
@@ -3468,21 +3579,14 @@ msgid "Volume Decrease"
 msgstr "හඬ අඩු කරන්න"
 
 #: src/shortcuts.py:35 src/shortcuts.py:36 src/shortcuts.py:37
-#: src/preferences.blp:184 src/preferences.blp:196 src/window.blp:1591
-#: src/window.blp:2070
+#: src/preferences.blp:184 src/preferences.blp:196 src/window.blp:1231
+#: src/window.blp:1710
 msgid "Play/Pause"
 msgstr "වාදනය/විරාමය"
 
 #: src/shortcuts.py:38
 msgid "Show/Hide Subtitles"
 msgstr "උපසිරැසි පෙන්වන්න/සඟවන්න"
-
-#: src/shortcuts.py:39 src/shortcuts.py:40 src/shortcuts.py:170
-#: src/shortcuts.py:234 src/window_addons.py:414
-#: src/window_player_dialogs.py:200 src/window_subtitles.py:195
-#: src/window_tracks.py:736 src/preferences.blp:325 src/window.blp:1657
-msgid "Subtitles"
-msgstr "උපසිරැසි"
 
 #: src/shortcuts.py:39
 msgid "Next Subtitle Track"
@@ -3505,7 +3609,7 @@ msgid "Previous Secondary Subtitle Track"
 msgstr "පෙර දෙවන උපසිරැසි පථය"
 
 #: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:205
-#: src/window_tracks.py:1186 src/window.blp:1672
+#: src/window_tracks.py:1186 src/window.blp:1312
 msgid "Audio"
 msgstr "ශ්‍රව්‍ය"
 
@@ -3534,7 +3638,7 @@ msgid "Seek 5s Forward"
 msgstr "තත්. 5ක් ඉදිරියට"
 
 #: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:336
-#: src/window.blp:1759
+#: src/window.blp:1399
 msgid "Fullscreen"
 msgstr "පූර්ණ තිරය"
 
@@ -3590,7 +3694,7 @@ msgstr "උපසිරැසි ප්‍රමාණය වැඩි කරන
 msgid "Decrease Subtitle Scale"
 msgstr "උපසිරැසි ප්‍රමාණය අඩු කරන්න"
 
-#: src/shortcuts.py:74 src/window.blp:1625
+#: src/shortcuts.py:74 src/window.blp:1265
 msgid "Mute/Unmute"
 msgstr "නිහඬ කරන්න/හඬ දෙන්න"
 
@@ -3742,15 +3846,15 @@ msgstr "වෙබ් ප්‍රවාහය"
 msgid "{} seeders"
 msgstr "සීඩර් {}"
 
-#: src/streams_dialog.py:178 src/window_plugins.py:168
+#: src/streams_dialog.py:176 src/window_plugins.py:139
 msgid "Provider"
 msgstr "සපයන්නා"
 
-#: src/streams_dialog.py:193
+#: src/streams_dialog.py:191
 msgid "No streams match"
 msgstr "ගැළපෙන ප්‍රවාහ නැත"
 
-#: src/streams_dialog.py:303
+#: src/streams_dialog.py:301
 msgid "Playing"
 msgstr "දැන් වාදනය වේ"
 
@@ -3799,7 +3903,8 @@ msgstr "උපසිරැසි ඇඩෝන සක්‍රිය කර න�
 msgid ""
 "Turn on OpenSubtitles v3 or another subtitles addon in Addons to search "
 "online."
-msgstr "අන්තර්ජාලයේ සෙවීමට ඇඩෝන තුළ OpenSubtitles v3 හෝ වෙනත් උපසිරැසි ඇඩෝනයක් සක්‍රිය කරන්න."
+msgstr ""
+"අන්තර්ජාලයේ සෙවීමට ඇඩෝන තුළ OpenSubtitles v3 හෝ වෙනත් උපසිරැසි ඇඩෝනයක් සක්‍රිය කරන්න."
 
 #: src/subtitle_search_dialog.py:306
 msgid "0 subtitles found"
@@ -3856,15 +3961,15 @@ msgstr "රාත්‍රී ප්‍රකාරය"
 msgid "Even Loudness"
 msgstr "ඒකාකාර හඬ"
 
-#: src/window.py:833
+#: src/window.py:804
 msgid "18+ only"
 msgstr "18+ පමණයි"
 
-#: src/window.py:837
+#: src/window.py:808
 msgid "All content shown, including 18+"
 msgstr "18+ ඇතුළු සියලු අන්තර්ගතය පෙන්වමින්"
 
-#: src/window.py:841
+#: src/window.py:812
 msgid "Kids mode on"
 msgstr "ළමා ප්‍රකාරය සක්‍රියයි"
 
@@ -3878,153 +3983,153 @@ msgstr "ප්‍රධාන භාෂාව: මුල් පිටුවේ �
 msgid "Secondary language: the language of these movies and series"
 msgstr "දෙවන භාෂාව: එම චිත්‍රපට සහ කතාමාලාවල භාෂාව"
 
-#: src/window_addons.py:415
-msgid "Other"
-msgstr "වෙනත්"
+#: src/window_addons.py:418 src/window_navigation.py:396
+msgid "Import Addons"
+msgstr "ඇඩෝන ආයාත කරන්න"
 
-#: src/window_addons.py:508
+#: src/window_addons.py:419 src/window_navigation.py:435
+msgid "Export Addons"
+msgstr "ඇඩෝන නිර්යාත කරන්න"
+
+#: src/window_addons.py:420 src/window_addons.py:470 src/preferences.blp:563
+msgid "Stremio Addons"
+msgstr "Stremio ඇඩෝන"
+
+#: src/window_addons.py:421 src/preferences.blp:564
+msgid ""
+"Addons bring catalogs, streams and subtitles from the web into PopcornBox."
+msgstr "ඇඩෝන මගින් වෙබයෙන් නාමාවලි, ප්‍රවාහ සහ උපසිරැසි PopcornBox වෙත ගෙනේ."
+
+#: src/window_addons.py:423
+msgid "Paste Stremio addon manifest URL to install..."
+msgstr "ස්ථාපනය කිරීමට Stremio ඇඩෝනයක මැනිෆෙස්ට URL එක අලවන්න…"
+
+#: src/window_addons.py:424 src/window_addons.py:821
+#: src/window_cloudstream.py:459 src/window_plugins.py:55
+#: src/window_plugins.py:542 src/window_plugins.py:671
+#: src/window_plugins.py:993
+msgid "Install"
+msgstr "ස්ථාපනය"
+
+#: src/window_addons.py:444
+msgid "Search addons..."
+msgstr "ඇඩෝන සොයන්න…"
+
+#: src/window_addons.py:458 src/window_addons.py:775
+msgid "No addons found."
+msgstr "ඇඩෝන හමු නොවීය."
+
+#: src/window_addons.py:531
 msgid "Built in"
 msgstr "තිළෑලි"
 
-#: src/window_addons.py:517 src/window_addons.py:554 src/window_addons.py:564
-#: src/window_addons.py:596 src/window_addons.py:678
+#: src/window_addons.py:540 src/window_addons.py:577 src/window_addons.py:587
+#: src/window_addons.py:605 src/window_addons.py:626 src/window_addons.py:702
 msgid "Offline"
 msgstr "නොබැඳි"
 
-#: src/window_addons.py:537 src/window_addons.py:596
+#: src/window_addons.py:560 src/window_addons.py:626
 msgid "Online"
 msgstr "සබැඳි"
 
-#: src/window_addons.py:537
+#: src/window_addons.py:560
 msgid "Offline — manifest unreachable"
 msgstr "නොබැඳි — මැනිෆෙස්ටයට ළඟා විය නොහැක"
 
-#: src/window_addons.py:544
+#: src/window_addons.py:567
 #, python-format
 msgid "Online — cooling down (%ds remaining%s)"
 msgstr "සබැඳි — විරාම කළා (තත්. %dක් ඉතිරියි%s)"
 
-#: src/window_addons.py:549
+#: src/window_addons.py:572
 #, python-format
 msgid "Temporarily unavailable (%ds cooldown%s)"
 msgstr "තාවකාලිකව ලබාගත නොහැක (තත්. %dක විරාමයක්%s)"
 
-#: src/window_addons.py:564
+#: src/window_addons.py:587
 msgid "Online (cached)"
 msgstr "සබැඳි (හැඹිලියෙන්)"
 
-#: src/window_addons.py:652 src/window_addons.py:699
+#: src/window_addons.py:685 src/window_plugins.py:841
 msgid "Catalogs disabled"
 msgstr "නාමාවලි අබලයි"
 
-#: src/window_addons.py:654 src/window_addons.py:701
+#: src/window_addons.py:687 src/window_plugins.py:843
 msgid "Media disabled"
 msgstr "මාධ්‍ය අබලයි"
 
-#: src/window_addons.py:667
-msgid "Checking status…"
-msgstr "තත්ත්වය පරීක්ෂා කරමින්…"
-
-#: src/window_addons.py:769
-msgid "Enable/disable catalogs from this addon"
-msgstr "මෙම ඇඩෝනයේ නාමාවලි සබල/අබල කරන්න"
-
-#: src/window_addons.py:776 src/window_player_dialogs.py:209
-msgid "Media"
-msgstr "මාධ්‍ය"
-
-#: src/window_addons.py:778
-msgid "Enable/disable media streams from this addon"
-msgstr "මෙම ඇඩෝනයේ ප්‍රවාහ සබල/අබල කරන්න"
-
-#: src/window_addons.py:798
-msgid "Addon Features"
-msgstr "ඇඩෝන විශේෂාංග"
-
-#: src/window_addons.py:805
+#: src/window_addons.py:731 src/window_plugins.py:851
 msgid "Enable Catalogs"
 msgstr "නාමාවලි සබල කරන්න"
 
-#: src/window_addons.py:812
+#: src/window_addons.py:735 src/window_plugins.py:851
 msgid "Enable Media / Streams"
 msgstr "මාධ්‍ය / ප්‍රවාහ සබල කරන්න"
 
-#: src/window_addons.py:825 src/window_addons.py:1028 src/window_addons.py:1047
+#: src/window_addons.py:740 src/window_addons.py:829
 msgid "Configure"
 msgstr "වින්‍යාස කරන්න"
 
-#: src/window_addons.py:835
+#: src/window_addons.py:742
 msgid "Check Status"
 msgstr "තත්ත්වය පරීක්ෂා කරන්න"
 
-#: src/window_addons.py:843
+#: src/window_addons.py:744 src/window_cloudstream.py:268
 msgid "Copy URL"
 msgstr "URL පිටපත් කරන්න"
 
-#: src/window_addons.py:848
+#: src/window_addons.py:744 src/window_cloudstream.py:268
 msgid "Copied URL to clipboard"
 msgstr "URL පසුරු පුවරුවට පිටපත් කළා"
 
-#: src/window_addons.py:905
-msgid "No addons found."
-msgstr "ඇඩෝන හමු නොවීය."
-
-#: src/window_addons.py:1036 src/window_cloudstream.py:364
-#: src/window_cloudstream.py:573
-msgid "Uninstall"
-msgstr "අස්ථාපනය"
-
-#: src/window_addons.py:1041 src/window_cloudstream.py:536
-#: src/window_plugins.py:809 src/window_plugins.py:1195 src/window.blp:1050
-msgid "Install"
-msgstr "ස්ථාපනය"
-
-#: src/window_addons.py:1055
+#: src/window_addons.py:830
 msgid "Share addon"
 msgstr "ඇඩෝනය බෙදාගන්න"
 
-#: src/window_addons.py:1059
+#: src/window_addons.py:830
 msgid "Copied addon URL to clipboard"
 msgstr "ඇඩෝනයේ URL පසුරු පුවරුවට පිටපත් කළා"
 
-#: src/window_addons.py:1078 src/window_addons.py:1137
+#: src/window_addons.py:832 src/window_cloudstream.py:287
+#: src/window_cloudstream.py:499
+msgid "Uninstall"
+msgstr "අස්ථාපනය"
+
+#: src/window_addons.py:853 src/window_addons.py:913
 #, python-brace-format
 msgid "Installed addon: {name}"
 msgstr "ඇඩෝනය ස්ථාපනය කළා: {name}"
 
-#: src/window_addons.py:1096
+#: src/window_addons.py:871
 #, python-brace-format
 msgid "Uninstalled addon: {name}"
 msgstr "ඇඩෝනය අස්ථාපනය කළා: {name}"
 
-#: src/window_addons.py:1107
-msgid "Installing addon..."
-msgstr "ඇඩෝනය ස්ථාපනය වෙමින්…"
-
-#: src/window_addons.py:1143
+#: src/window_addons.py:920
 msgid "Addon is Offline"
 msgstr "ඇඩෝනය නොබැඳියි"
 
-#: src/window_addons.py:1144
+#: src/window_addons.py:921
 msgid ""
 "Failed to connect to the addon or invalid manifest. Do you want to force add "
 "it anyway?"
-msgstr "ඇඩෝනයට සම්බන්ධ විය නොහැකි විය, නැතහොත් එහි මැනිෆෙස්ටය වලංගු නැත. කෙසේ හෝ එක් කරන්නද?"
+msgstr ""
+"ඇඩෝනයට සම්බන්ධ විය නොහැකි විය, නැතහොත් එහි මැනිෆෙස්ටය වලංගු නැත. කෙසේ හෝ එක් කරන්නද?"
 
-#: src/window_addons.py:1148
+#: src/window_addons.py:925
 msgid "Force Add"
 msgstr "කෙසේ හෝ එක් කරන්න"
 
-#: src/window_addons.py:1158
+#: src/window_addons.py:935
 msgid "Offline addon (Forced addition)"
 msgstr "නොබැඳි ඇඩෝනය (බලෙන් එක් කළ)"
 
-#: src/window_addons.py:1167
+#: src/window_addons.py:944
 #, python-brace-format
 msgid "Added addon: {name}"
 msgstr "ඇඩෝනය එක් කළා: {name}"
 
-#: src/window_addons.py:1189
+#: src/window_addons.py:966
 #, python-brace-format
 msgid "Removed addon: {name}"
 msgstr "ඇඩෝනය ඉවත් කළා: {name}"
@@ -4034,17 +4139,72 @@ msgstr "ඇඩෝනය ඉවත් කළා: {name}"
 msgid "Custom plugins reloaded ({count})"
 msgstr "අභිරුචි ප්ලගින නැවත පූරණය කළා ({count})"
 
-#: src/window_cloudstream.py:82 src/window.blp:1121 src/window.blp:1266
-msgid "OVERVIEW"
-msgstr "දළ විශ්ලේෂණය"
-
-#: src/window_cloudstream.py:92
+#: src/window_cloudstream.py:62
 msgid "Enable CloudStream plugins"
 msgstr "CloudStream ප්ලගින සබල කරන්න"
 
-#: src/window_cloudstream.py:93
+#: src/window_cloudstream.py:63 src/window_cloudstream.py:111
+#: src/preferences.blp:587
+msgid "CloudStream"
+msgstr "CloudStream"
+
+#: src/window_cloudstream.py:64 src/preferences.blp:588
 msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
 msgstr "නාමාවලි, සෙවුම සහ ප්‍රවාහ සඳහා CloudStream ප්ලගින (.cs3) භාවිත කරන්න."
+
+#: src/window_cloudstream.py:70 src/window_plugins.py:54
+msgid "Paste a repository link"
+msgstr "ගබඩාවක සබැඳියක් අලවන්න"
+
+#: src/window_cloudstream.py:73
+msgid ""
+"Paste a CloudStream repository: a GitHub address (https://github.com/user/"
+"repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
+"code. Then pick its plugins."
+msgstr ""
+"CloudStream ගබඩාවක් අලවන්න: GitHub ලිපිනයක් (https://github.com/user/repo), "
+"repo.json හෝ plugins.json URL එකක්, cloudstreamrepo:// සබැඳියක් හෝ කෙටි කේතයක්. "
+"ඉන්පසු එහි ප්ලගින තෝරන්න."
+
+#: src/window_cloudstream.py:75 src/window_plugins.py:57
+#: src/window_plugins.py:545
+msgid "Plugins are made by third parties. Only add sources you trust."
+msgstr "ප්ලගින තෙවන පාර්ශ්ව විසින් සාදා ඇත. ඔබ විශ්වාස කරන මූලාශ්‍ර පමණක් එක් කරන්න."
+
+#: src/window_cloudstream.py:78
+msgid "No CloudStream plugins installed"
+msgstr "CloudStream ප්ලගින ස්ථාපනය කර නැත"
+
+#: src/window_cloudstream.py:79
+msgid "Add a repository above, then press Plugins… to choose what to install."
+msgstr "ඉහතින් ගබඩාවක් එක් කර, ස්ථාපනය කළ යුතු දේ තේරීමට “ප්ලගින…” ඔබන්න."
+
+#: src/window_cloudstream.py:82
+msgid "Reload plugins"
+msgstr "ප්ලගින නැවත පූරණය කරන්න"
+
+#: src/window_cloudstream.py:84 src/window_plugins.py:64
+msgid "Providers"
+msgstr "සපයන්නන්"
+
+#: src/window_cloudstream.py:87 src/window_cloudstream.py:378
+msgid "No CloudStream repositories added"
+msgstr "CloudStream ගබඩා එක් කර නැත"
+
+#: src/window_cloudstream.py:87 src/window_plugins.py:60
+#: src/window_plugins.py:67
+msgid "Paste a repository link above to get started."
+msgstr "ආරම්භ කිරීමට ඉහතින් ගබඩාවක සබැඳියක් අලවන්න."
+
+#: src/window_cloudstream.py:89 src/window_plugins.py:536
+#: src/window_plugins.py:557
+msgid "Check repositories for updates"
+msgstr "ගබඩා යාවත්කාල පරීක්ෂා කරන්න"
+
+#: src/window_cloudstream.py:91 src/window_plugins.py:71
+#: src/window_plugins.py:558
+msgid "Repositories"
+msgstr "ගබඩා"
 
 #: src/window_cloudstream.py:95
 msgid "Update plugins automatically"
@@ -4065,288 +4225,221 @@ msgid ""
 "For titles from other catalogs, also use a provider's page whose title and "
 "year match exactly when the page names no IMDb/TMDB ID. Finds more streams, "
 "but can pick the wrong title."
-msgstr "වෙනත් නාමාවලිවල මාතෘකා සඳහා, IMDb/TMDB ID නොදෙන විට හරියටම එකම මාතෘකාව සහ වසර ඇති සපයන්නාගේ පිටුවත් භාවිත කරන්න. වැඩි ප්‍රවාහ සොයාගනී, නමුත් වැරදි මාතෘකාවක් තේරිය හැක."
+msgstr ""
+"වෙනත් නාමාවලිවල මාතෘකා සඳහා, IMDb/TMDB ID නොදෙන විට හරියටම එකම මාතෘකාව සහ වසර ඇති "
+"සපයන්නාගේ පිටුවත් භාවිත කරන්න. වැඩි ප්‍රවාහ සොයාගනී, නමුත් වැරදි මාතෘකාවක් තේරිය හැක."
 
-#: src/window_cloudstream.py:102
-msgid "CloudStream runtime"
-msgstr "CloudStream ධාවන පරිසරය"
-
-#: src/window_cloudstream.py:110 src/window.blp:1303
-msgid "Security Notice"
-msgstr "ආරක්ෂක දැන්වීම"
-
-#: src/window_cloudstream.py:114
+#: src/window_cloudstream.py:106
 msgid ""
 "CloudStream plugins are code written by third parties. PopcornBox runs them "
 "in a separate Java process; in the Flatpak that process sees only its own "
 "CloudStream folder, not your files. PopcornBox ships no plugins and no "
 "content: what a plugin opens is up to its author and you. Only add "
 "repositories you trust."
-msgstr "CloudStream ප්ලගින තෙවන පාර්ශ්ව කේතයකි. PopcornBox ඒවා වෙනම Java ක්‍රියාවලියක ධාවනය කරයි; Flatpak තුළ එම ක්‍රියාවලියට පෙනෙන්නේ එහිම CloudStream ෆෝල්ඩරය පමණි, ඔබේ ගොනු නොවේ. PopcornBox සමඟ ප්ලගින හෝ අන්තර්ගතය නොඑයි: ප්ලගිනයක් විවෘත කරන දේ එහි කතුවරයා සහ ඔබ මත රඳා පවතී. ඔබ විශ්වාස කරන ගබඩා පමණක් එක් කරන්න."
+msgstr ""
+"CloudStream ප්ලගින තෙවන පාර්ශ්ව කේතයකි. PopcornBox ඒවා වෙනම Java ක්‍රියාවලියක ධාවනය "
+"කරයි; Flatpak තුළ එම ක්‍රියාවලියට පෙනෙන්නේ එහිම CloudStream ෆෝල්ඩරය පමණි, ඔබේ ගොනු "
+"නොවේ. PopcornBox සමඟ ප්ලගින හෝ අන්තර්ගතය නොඑයි: ප්ලගිනයක් විවෘත කරන දේ එහි කතුවරයා සහ "
+"ඔබ මත රඳා පවතී. ඔබ විශ්වාස කරන ගබඩා පමණක් එක් කරන්න."
 
-#: src/window_cloudstream.py:130 src/window_plugins.py:654
-msgid "REPOSITORIES"
-msgstr "ගබඩා"
-
-#: src/window_cloudstream.py:131 src/window_plugins.py:661
-msgid "Check repositories for updates"
-msgstr "ගබඩා යාවත්කාල පරීක්ෂා කරන්න"
-
-#: src/window_cloudstream.py:136
-msgid ""
-"Paste a CloudStream repository: a GitHub address (https://github.com/user/"
-"repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
-"code. Then pick its plugins."
-msgstr "CloudStream ගබඩාවක් අලවන්න: GitHub ලිපිනයක් (https://github.com/user/repo), repo.json හෝ plugins.json URL එකක්, cloudstreamrepo:// සබැඳියක් හෝ කෙටි කේතයක්. ඉන්පසු එහි ප්ලගින තෝරන්න."
-
-#: src/window_cloudstream.py:143
-msgid "Add repository"
-msgstr "ගබඩාව එක් කරන්න"
-
-#: src/window_cloudstream.py:154
-msgid "INSTALLED PROVIDERS"
-msgstr "ස්ථාපිත සපයන්නන්"
-
-#: src/window_cloudstream.py:155 src/window.blp:1229 src/window.blp:1356
-msgid "Filter providers..."
-msgstr "සපයන්නන් පෙරන්න…"
-
-#: src/window_cloudstream.py:157
-msgid "Reload plugins"
-msgstr "ප්ලගින නැවත පූරණය කරන්න"
-
-#: src/window_cloudstream.py:166
-msgid "CloudStream"
-msgstr "CloudStream"
-
-#: src/window_cloudstream.py:230 src/window_plugins.py:74
-#: src/window_plugins.py:121
-#, python-brace-format
-msgid "{n} provider"
-msgid_plural "{n} providers"
-msgstr[0] "සපයන්නන් {n}"
-msgstr[1] "සපයන්නන් {n}"
-
-#: src/window_cloudstream.py:231
-#, python-brace-format
-msgid "{n} plugin"
-msgid_plural "{n} plugins"
-msgstr[0] "ප්ලගින {n}ක්"
-msgstr[1] "ප්ලගින {n}ක්"
-
-#: src/window_cloudstream.py:232
-msgid "CloudStream enabled"
-msgstr "CloudStream සබලයි"
-
-#: src/window_cloudstream.py:232
-msgid "CloudStream disabled"
-msgstr "CloudStream අබලයි"
-
-#: src/window_cloudstream.py:238
+#: src/window_cloudstream.py:182
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
-msgstr "{problem}. cloudstream-bridge ගොඩනඟන්න (readme.txt බලන්න) නැතහොත් Flatpak භාවිත කරන්න."
+msgstr ""
+"{problem}. cloudstream-bridge ගොඩනඟන්න (readme.txt බලන්න) නැතහොත් Flatpak භාවිත "
+"කරන්න."
 
-#: src/window_cloudstream.py:253
+#: src/window_cloudstream.py:201
 #, python-brace-format
 msgid "{count} plugins"
 msgstr "ප්ලගින {count}ක්"
 
-#: src/window_cloudstream.py:254
+#: src/window_cloudstream.py:201
 #, python-brace-format
 msgid "{count} installed"
 msgstr "{count}ක් ස්ථාපිතයි"
 
-#: src/window_cloudstream.py:256
+#: src/window_cloudstream.py:203
 #, python-brace-format
 msgid "{count} update(s)"
 msgstr "යාවත්කාල {count}ක්"
 
-#: src/window_cloudstream.py:258
+#: src/window_cloudstream.py:205
 #, python-brace-format
 msgid "error: {error}"
 msgstr "දෝෂය: {error}"
 
-#: src/window_cloudstream.py:261
+#: src/window_cloudstream.py:208
 #, python-brace-format
 msgid "checked {when}"
 msgstr "පරීක්ෂා කළේ {when}"
 
-#: src/window_cloudstream.py:268
+#: src/window_cloudstream.py:209
 msgid "Plugins…"
 msgstr "ප්ලගින…"
 
-#: src/window_cloudstream.py:275 src/window_plugins.py:731
+#: src/window_cloudstream.py:215 src/window_plugins.py:613
 msgid "Check for updates"
 msgstr "යාවත්කාල පරීක්ෂා කරන්න"
 
-#: src/window_cloudstream.py:277 src/window_plugins.py:737
+#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_plugins.py:149 src/window_plugins.py:614
+#: src/window_plugins.py:816
+msgid "Copy repository URL"
+msgstr "ගබඩාවේ URL පිටපත් කරන්න"
+
+#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_plugins.py:150 src/window_plugins.py:614
+#: src/window_plugins.py:817
+msgid "Copied repository URL to clipboard"
+msgstr "ගබඩාවේ URL පසුරු පුවරුවට පිටපත් කළා"
+
+#: src/window_cloudstream.py:218 src/window_plugins.py:616
 msgid "Remove repository and its plugins"
 msgstr "ගබඩාව සහ එහි ප්ලගින ඉවත් කරන්න"
 
-#: src/window_cloudstream.py:288
+#: src/window_cloudstream.py:237
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "{file} පූරණය කළ නොහැකි විය"
 
-#: src/window_cloudstream.py:295
-msgid "No CloudStream plugins installed"
-msgstr "CloudStream ප්ලගින ස්ථාපනය කර නැත"
+#: src/window_cloudstream.py:259
+msgid "Limited"
+msgstr "සීමිතයි"
 
-#: src/window_cloudstream.py:296
-msgid "Add a repository above, then press Plugins… to choose what to install."
-msgstr "ඉහතින් ගබඩාවක් එක් කර, ස්ථාපනය කළ යුතු දේ තේරීමට “ප්ලගින…” ඔබන්න."
-
-#: src/window_cloudstream.py:308
-#, python-brace-format
-msgid "plugin {name}"
-msgstr "ප්ලගිනය {name}"
-
-#: src/window_cloudstream.py:312
+#: src/window_cloudstream.py:262
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "සමහර විශේෂාංග මෙහි ක්‍රියා නොකළ හැක: {names}"
 
-#: src/window_cloudstream.py:330 src/window_cloudstream.py:510
-#: src/window_plugins.py:219 src/window_plugins.py:381
-#: src/window_plugins.py:1005 src/window_plugins.py:1259
+#: src/window_cloudstream.py:266 src/window_plugins.py:145
+#: src/window_plugins.py:815
 msgid "Test"
 msgstr "පරීක්ෂා කරන්න"
 
-#: src/window_cloudstream.py:340
-msgid "Use this provider to find playable streams"
-msgstr "වාදනය කළ හැකි ප්‍රවාහ සෙවීමට මෙම සපයන්නා භාවිත කරන්න"
-
-#: src/window_cloudstream.py:341
-msgid "Show this provider's home rows and search it"
-msgstr "මෙම සපයන්නාගේ පේළි පෙන්වා එහි සොයන්න"
-
-#: src/window_cloudstream.py:353
+#: src/window_cloudstream.py:270
 msgid "Uninstall plugin"
 msgstr "ප්ලගිනය අස්ථාපනය කරන්න"
 
-#: src/window_cloudstream.py:361
+#: src/window_cloudstream.py:284
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "{name} අස්ථාපනය කරන්නද?"
 
-#: src/window_cloudstream.py:362
+#: src/window_cloudstream.py:285
 msgid "Every provider of this plugin is removed."
 msgstr "මෙම ප්ලගිනයේ සියලු සපයන්නන් ඉවත් කෙරේ."
 
-#: src/window_cloudstream.py:373
+#: src/window_cloudstream.py:296
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name} අස්ථාපනය කළා"
 
-#: src/window_cloudstream.py:420
+#: src/window_cloudstream.py:345
 msgid "Paste a CloudStream repository URL"
 msgstr "CloudStream ගබඩාවක URL එකක් අලවන්න"
 
-#: src/window_cloudstream.py:428
+#: src/window_cloudstream.py:353
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "ගබඩාව එක් කළ නොහැකි විය: {error}"
 
-#: src/window_cloudstream.py:432
+#: src/window_cloudstream.py:357
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: ප්ලගින {count}ක්"
 
-#: src/window_cloudstream.py:453
-msgid "No CloudStream repositories added"
-msgstr "CloudStream ගබඩා එක් කර නැත"
-
-#: src/window_cloudstream.py:465
+#: src/window_cloudstream.py:390
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "ප්ලගින යාවත්කාල {count}ක් තිබේ"
 
-#: src/window_cloudstream.py:466
+#: src/window_cloudstream.py:391
 msgid "All CloudStream plugins are up to date"
 msgstr "සියලු CloudStream ප්ලගින යාවත්කාලීනයි"
 
-#: src/window_cloudstream.py:474 src/window_plugins.py:896
+#: src/window_cloudstream.py:399 src/window_plugins.py:758
 msgid "Remove Repository?"
 msgstr "ගබඩාව ඉවත් කරන්නද?"
 
-#: src/window_cloudstream.py:475
+#: src/window_cloudstream.py:400
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} සහ එහි ස්ථාපිත ප්ලගින {count} ඉවත් කෙරේ."
 
-#: src/window_cloudstream.py:487
+#: src/window_cloudstream.py:412
 msgid "Repository removed"
 msgstr "ගබඩාව ඉවත් කළා"
 
-#: src/window_cloudstream.py:494
+#: src/window_cloudstream.py:419
 msgid "Reloading CloudStream plugins…"
 msgstr "CloudStream ප්ලගින නැවත පූරණය වෙමින්…"
 
-#: src/window_cloudstream.py:498
+#: src/window_cloudstream.py:423
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "CloudStream සපයන්නන් {count} පූරණය කළා"
 
-#: src/window_cloudstream.py:504 src/window_plugins.py:371
-#: src/window_plugins.py:1249
-msgid "Testing..."
-msgstr "පරීක්ෂා කරමින්…"
+#: src/window_cloudstream.py:430 src/window_plugins.py:287
+#: src/window_plugins.py:1048
+#, python-brace-format
+msgid "Testing {name}…"
+msgstr "{name} පරීක්ෂා කරමින්…"
 
-#: src/window_cloudstream.py:533
+#: src/window_cloudstream.py:456
 msgid "CloudStream Plugins"
 msgstr "CloudStream ප්ලගින"
 
-#: src/window_cloudstream.py:544
+#: src/window_cloudstream.py:467
 msgid "Filter plugins..."
 msgstr "ප්ලගින පෙරන්න…"
 
-#: src/window_cloudstream.py:546
+#: src/window_cloudstream.py:469
 msgid "Select all"
 msgstr "සියල්ල තෝරන්න"
 
-#: src/window_cloudstream.py:559
+#: src/window_cloudstream.py:487
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "යාවත්කාලය {old} → {new}"
 
-#: src/window_cloudstream.py:560
+#: src/window_cloudstream.py:489
 msgid "installed"
 msgstr "ස්ථාපිතයි"
 
-#: src/window_cloudstream.py:563
+#: src/window_cloudstream.py:496
 msgid "marked as down by its author"
 msgstr "කතුවරයා ක්‍රියා නොකරන බව සලකුණු කර ඇත"
 
-#: src/window_cloudstream.py:580
+#: src/window_cloudstream.py:514
 msgid "This repository offers no plugins"
 msgstr "මෙම ගබඩාව ප්ලගින සපයන්නේ නැත"
 
-#: src/window_cloudstream.py:607
+#: src/window_cloudstream.py:541
 msgid "Select the plugins to install"
 msgstr "ස්ථාපනය කළ යුතු ප්ලගින තෝරන්න"
 
-#: src/window_cloudstream.py:614
+#: src/window_cloudstream.py:548
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "{name} ස්ථාපනය වෙමින් ({total}න් {n})…"
 
-#: src/window_cloudstream.py:625
+#: src/window_cloudstream.py:559
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "ස්ථාපනය කළා: {names}"
 
-#: src/window_cloudstream.py:633
+#: src/window_cloudstream.py:567
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "CloudStream ප්ලගින {count}ක් ස්ථාපනය කළා"
 
-#: src/window_cloudstream.py:651
+#: src/window_cloudstream.py:585
 msgid "uninstalled"
 msgstr "අස්ථාපනය කළා"
 
-#: src/window_cloudstream.py:652
+#: src/window_cloudstream.py:586
 msgid "Plugin uninstalled"
 msgstr "ප්ලගිනය අස්ථාපනය කළා"
 
@@ -4363,7 +4456,7 @@ msgstr "දකුණට අනුචලනය කරන්න"
 msgid "No items found for this genre."
 msgstr "මෙම ප්‍රභේදයට අයිතම හමු නොවීය."
 
-#: src/window_content.py:809
+#: src/window_content.py:818
 msgid "Connecting to stream..."
 msgstr "ප්‍රවාහයට සම්බන්ධ වෙමින්…"
 
@@ -4578,68 +4671,60 @@ msgstr "අනන්‍ය දසුන"
 msgid "★ All {kind} (All Catalogs)"
 msgstr "★ සියල්ල: {kind} (සියලු නාමාවලි)"
 
-#: src/window_navigation.py:382
-msgid "Import Addons"
-msgstr "ඇඩෝන ආයාත කරන්න"
-
-#: src/window_navigation.py:403 src/window_navigation.py:417
+#: src/window_navigation.py:417 src/window_navigation.py:431
 msgid "Failed to import addons"
 msgstr "ඇඩෝන ආයාත කිරීම අසාර්ථකයි"
 
-#: src/window_navigation.py:409
+#: src/window_navigation.py:423
 #, python-brace-format
 msgid "Imported {n} addon"
 msgid_plural "Imported {n} addons"
 msgstr[0] "ඇඩෝන {n}ක් ආයාත කළා"
 msgstr[1] "ඇඩෝන {n}ක් ආයාත කළා"
 
-#: src/window_navigation.py:421
-msgid "Export Addons"
-msgstr "ඇඩෝන නිර්යාත කරන්න"
-
-#: src/window_navigation.py:437
+#: src/window_navigation.py:451
 msgid "Exported addons successfully"
 msgstr "ඇඩෝන නිර්යාත කළා"
 
-#: src/window_navigation.py:440 src/window_navigation.py:445
+#: src/window_navigation.py:454 src/window_navigation.py:459
 msgid "Failed to export addons"
 msgstr "ඇඩෝන නිර්යාත කිරීම අසාර්ථකයි"
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No in-progress items to continue watching."
 msgstr "දිගටම නැරඹීමට කිසිවක් නැත."
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No watched items yet."
 msgstr "නැරඹූ අයිතම තවම නැත."
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No favorites yet."
 msgstr "ප්‍රියතම අයිතම තවම නැත."
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No history yet."
 msgstr "ඉතිහාසයක් තවම නැත."
 
-#: src/window_navigation.py:691
+#: src/window_navigation.py:719
 msgid "No Downloads"
 msgstr "බාගැනීම් නැත"
 
-#: src/window_navigation.py:692
+#: src/window_navigation.py:720
 msgid ""
 "Downloaded movies and episodes, and torrents kept after watching, show up "
 "here"
 msgstr "ඔබ බාගන්නා චිත්‍රපට සහ කථාංග මෙන්ම නැරඹීමෙන් පසු තබාගත් ටොරන්ට් මෙහි පෙනේ"
 
-#: src/window_navigation.py:727
+#: src/window_navigation.py:755
 msgid "Seasons"
 msgstr "වාර"
 
-#: src/window_navigation.py:734
+#: src/window_navigation.py:762
 msgid "Direct Downloads"
 msgstr "සෘජු බාගැනීම්"
 
-#: src/window_next_episode.py:308 src/window.blp:1961
+#: src/window_next_episode.py:308 src/window.blp:1601
 msgid "Cancel autoplay"
 msgstr "ස්වයං වාදනය අවලංගු කරන්න"
 
@@ -4647,7 +4732,7 @@ msgstr "ස්වයං වාදනය අවලංගු කරන්න"
 msgid "Dismiss"
 msgstr "වසන්න"
 
-#: src/window_next_episode.py:345 src/window.blp:2003
+#: src/window_next_episode.py:345 src/window.blp:1643
 msgid "Skip Intro"
 msgstr "හැඳින්වීම මඟහරින්න"
 
@@ -4716,7 +4801,8 @@ msgid ""
 "\n"
 "If you require privacy, consider using a VPN before streaming torrents."
 msgstr ""
-"BitTorrent ප්‍රවාහය අනෙක් peers සමඟ සෘජුව සම්බන්ධ වන බැවින් ඔබේ පොදු IP ලිපිනය ජාලයේ අනෙක් අයට පෙනේ.\n"
+"BitTorrent ප්‍රවාහය අනෙක් peers සමඟ සෘජුව සම්බන්ධ වන බැවින් ඔබේ පොදු IP ලිපිනය ජාලයේ "
+"අනෙක් අයට පෙනේ.\n"
 "\n"
 "ඔබට පෞද්ගලිකත්වය අවශ්‍ය නම්, ටොරන්ට් නැරඹීමට පෙර VPN එකක් භාවිත කිරීම සලකා බලන්න."
 
@@ -4729,7 +4815,7 @@ msgstr "ඉදිරියට යන්න"
 msgid "Connecting to stream ({n}/{total})..."
 msgstr "ප්‍රවාහයට සම්බන්ධ වෙමින් ({n}/{total})…"
 
-#: src/window_play_queue.py:531
+#: src/window_play_queue.py:538
 msgid "Stream engine failed. Trying next stream..."
 msgstr "ප්‍රවාහ එන්ජිම අසාර්ථකයි. ඊළඟ ප්‍රවාහය උත්සාහ කරමින්…"
 
@@ -4753,16 +4839,16 @@ msgstr "ප්‍රචාරක පටය වාදනය කිරීම අ�
 msgid "Failed to play video"
 msgstr "වීඩියෝව වාදනය කිරීම අසාර්ථකයි"
 
-#: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1507
+#: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1147
 msgid "Add Folder"
 msgstr "ෆෝල්ඩරය එක් කරන්න"
 
 #: src/window_player_dialogs.py:88 src/shortcuts-dialog.blp:16
-#: src/window.blp:1503 src/window.blp:2076
+#: src/window.blp:1143 src/window.blp:1716
 msgid "Open Files"
 msgstr "ගොනු විවෘත කරන්න"
 
-#: src/window_player_dialogs.py:91 src/playlist.blp:26 src/window.blp:1506
+#: src/window_player_dialogs.py:91 src/playlist.blp:26 src/window.blp:1146
 msgid "Add Files"
 msgstr "ගොනු එක් කරන්න"
 
@@ -4773,6 +4859,10 @@ msgstr "උපසිරැසි එක් කරන්න"
 #: src/window_player_dialogs.py:184
 msgid "Add Audio"
 msgstr "ශ්‍රව්‍ය එක් කරන්න"
+
+#: src/window_player_dialogs.py:209
+msgid "Media"
+msgstr "මාධ්‍ය"
 
 #: src/window_player_dialogs.py:223
 msgid "Search Addons"
@@ -4786,22 +4876,18 @@ msgstr "චිත්‍රපට/කතාමාලා සොයන්න…"
 msgid "Session Saved"
 msgstr "සැසිය සුරැකුවා"
 
-#: src/window_player_dialogs.py:405 src/playlist.blp:36 src/window.blp:1508
+#: src/window_player_dialogs.py:405 src/playlist.blp:36 src/window.blp:1148
 msgid "Add URL"
 msgstr "URL එක් කරන්න"
 
 #: src/window_player_dialogs.py:405 src/shortcuts-dialog.blp:26
-#: src/window.blp:1505 src/window.blp:1893 src/window.blp:2078
+#: src/window.blp:1145 src/window.blp:1533 src/window.blp:1718
 msgid "Open URL"
 msgstr "URL විවෘත කරන්න"
 
 #: src/window_player_dialogs.py:418
 msgid "URL"
 msgstr "URL"
-
-#: src/window_player_dialogs.py:426 src/playlist.blp:22
-msgid "Add"
-msgstr "එක් කරන්න"
 
 #: src/window_player_dialogs.py:426
 msgid "Open"
@@ -4812,7 +4898,7 @@ msgid "Pause"
 msgstr "විරාමය"
 
 #: src/window_player_input.py:336 src/window_player_ui.py:276
-#: src/window.blp:1509
+#: src/window.blp:1149
 msgid "Add Subtitle Track"
 msgstr "උපසිරැසි පථයක් එක් කරන්න"
 
@@ -4824,7 +4910,9 @@ msgstr "වීඩියෝව පෙන්විය නොහැක"
 msgid ""
 "Your graphics driver couldn't be loaded. Update your system (for the "
 "Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
-msgstr "චිත්‍රක ධාවකය පූරණය කළ නොහැකි විය. ඔබේ පද්ධතිය යාවත්කාල කරන්න (Flatpak සඳහා <b>flatpak update</b> ධාවනය කරන්න), පසුව PopcornBox නැවත අරඹන්න."
+msgstr ""
+"චිත්‍රක ධාවකය පූරණය කළ නොහැකි විය. ඔබේ පද්ධතිය යාවත්කාල කරන්න (Flatpak සඳහා <b>flatpak "
+"update</b> ධාවනය කරන්න), පසුව PopcornBox නැවත අරඹන්න."
 
 #: src/window_player_input.py:1030
 msgid "Playing Media"
@@ -4845,7 +4933,9 @@ msgstr "මෙම සබැඳියේ ඇත්තේ වෙනත් චි�
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
 "movie."
-msgstr "මෙම ගොනුවේ දිග {actual} වන අතර {title} හි දිග {expected} වේ. එය වෙනත් චිත්‍රපටයක් විය හැක."
+msgstr ""
+"මෙම ගොනුවේ දිග {actual} වන අතර {title} හි දිග {expected} වේ. එය වෙනත් චිත්‍රපටයක් විය "
+"හැක."
 
 #: src/window_player_loading.py:160
 msgid "Try Another Stream"
@@ -4887,7 +4977,7 @@ msgstr "උපසිරැසියක් සොයන්න"
 msgid "Other Languages"
 msgstr "වෙනත් භාෂා"
 
-#: src/window_player_ui.py:354 src/window.blp:1510
+#: src/window_player_ui.py:354 src/window.blp:1150
 msgid "Add Audio Track"
 msgstr "ශ්‍රව්‍ය පථයක් එක් කරන්න"
 
@@ -4912,202 +5002,239 @@ msgstr "{} පූරණය වෙමින්…"
 msgid "Chapter"
 msgstr "පරිච්ඡේදය"
 
-#: src/window_plugins.py:73
-#, python-brace-format
-msgid "{n} repo"
-msgid_plural "{n} repos"
-msgstr[0] "ගබඩා {n}ක්"
-msgstr[1] "ගබඩා {n}ක්"
+#: src/window_plugins.py:50
+msgid "Enable plugin providers globally"
+msgstr "ප්ලගින සපයන්නන් සබල කරන්න"
 
-#: src/window_plugins.py:78 src/window_plugins.py:597 src/window.blp:1135
-msgid "Plugins enabled"
-msgstr "ප්ලගින සබලයි"
+#: src/window_plugins.py:51 src/window_plugins.py:85 src/preferences.blp:575
+msgid "Nuvio Plugins"
+msgstr "Nuvio ප්ලගින"
 
-#: src/window_plugins.py:82 src/window_plugins.py:601
-msgid "Plugins disabled"
-msgstr "ප්ලගින අබලයි"
+#: src/window_plugins.py:52 src/preferences.blp:576
+msgid "Providers from Nuvio repositories that find more streams."
+msgstr "තවත් ප්‍රවාහ සොයන Nuvio ගබඩාවල සපයන්නන්."
 
-#: src/window_plugins.py:98
-msgid "No repositories installed"
-msgstr "ගබඩා ස්ථාපනය කර නැත"
-
-#: src/window_plugins.py:99
-msgid "Add a repository manifest URL above to install plugin providers."
-msgstr "සපයන්නන් ස්ථාපනය කිරීමට ඉහතින් ගබඩා මැනිෆෙස්ට URL එකක් එක් කරන්න."
-
-#: src/window_plugins.py:129
-msgid "Refresh repository"
-msgstr "ගබඩාව නැවුම් කරන්න"
-
-#: src/window_plugins.py:135
-msgid "Remove repository"
-msgstr "ගබඩාව ඉවත් කරන්න"
-
-#: src/window_plugins.py:157
+#: src/window_plugins.py:60
 msgid "No providers available"
 msgstr "සපයන්නන් නැත"
 
-#: src/window_plugins.py:158
-msgid "Install a plugin repository above to load providers."
-msgstr "සපයන්නන් පූරණය කිරීමට ඉහතින් ප්ලගින ගබඩාවක් ස්ථාපනය කරන්න."
+#: src/window_plugins.py:67
+msgid "No repositories installed"
+msgstr "ගබඩා ස්ථාපනය කර නැත"
 
-#: src/window_plugins.py:164 src/window_plugins.py:170
+#: src/window_plugins.py:70
+msgid "Refresh all repositories"
+msgstr "සියලු ගබඩා නැවුම් කරන්න"
+
+#: src/window_plugins.py:76
+msgid "Group plugin providers by repository"
+msgstr "ප්ලගින සපයන්නන් ගබඩාව අනුව කණ්ඩායම් කරන්න"
+
+#: src/window_plugins.py:77
+msgid "In Streams, show one provider per repository instead of one per source."
+msgstr "ප්‍රවාහවල මූලාශ්‍රයකට එක් සපයන්නෙකු වෙනුවට ගබඩාවකට එක් සපයන්නෙකු පෙන්වන්න."
+
+#: src/window_plugins.py:110 src/window_plugins.py:135
+#: src/window_plugins.py:141
 msgid "Plugin Repo"
 msgstr "ප්ලගින ගබඩාව"
 
-#: src/window_plugins.py:212
+#: src/window_plugins.py:115
+msgid "Refresh repository"
+msgstr "ගබඩාව නැවුම් කරන්න"
+
+#: src/window_plugins.py:118
+msgid "Remove repository"
+msgstr "ගබඩාව ඉවත් කරන්න"
+
+#: src/window_plugins.py:121
+#, python-brace-format
+msgid "{n} provider"
+msgid_plural "{n} providers"
+msgstr[0] "සපයන්නන් {n}"
+msgstr[1] "සපයන්නන් {n}"
+
+#: src/window_plugins.py:147
 msgid "Provider Settings"
 msgstr "සපයන්නාගේ සැකසුම්"
 
-#: src/window_plugins.py:253
-msgid "Copy repository URL"
-msgstr "ගබඩාවේ URL පිටපත් කරන්න"
-
-#: src/window_plugins.py:257
-msgid "Copied repository URL to clipboard"
-msgstr "ගබඩාවේ URL පසුරු පුවරුවට පිටපත් කළා"
-
-#: src/window_plugins.py:265
+#: src/window_plugins.py:189
 msgid "Please enter a repository URL"
 msgstr "කරුණාකර ගබඩා URL එකක් දෙන්න"
 
-#: src/window_plugins.py:268
-msgid "Installing plugin repository..."
-msgstr "ප්ලගින ගබඩාව ස්ථාපනය වෙමින්…"
-
-#: src/window_plugins.py:295
+#: src/window_plugins.py:211
 msgid "Refreshing repository..."
 msgstr "ගබඩාව නැවුම් කරමින්…"
 
-#: src/window_plugins.py:312
+#: src/window_plugins.py:228
 msgid "Refreshing all plugin repositories..."
 msgstr "සියලු ප්ලගින ගබඩා නැවුම් කරමින්…"
 
-#: src/window_plugins.py:328
+#: src/window_plugins.py:244
 #, python-format
 msgid "Refreshed %s repository(s)"
 msgstr "ගබඩා %sක් නැවුම් කළා"
 
-#: src/window_plugins.py:340
+#: src/window_plugins.py:256
 #, python-format
 msgid "Removed '%s'"
 msgstr "“%s” ඉවත් කළා"
 
-#: src/window_plugins.py:384 src/window_plugins.py:1262
+#: src/window_plugins.py:300
+#, python-brace-format
+msgid "✗ {name} test failed: {error}"
+msgstr "✗ {name} පරීක්ෂාව අසාර්ථකයි: {error}"
+
+#: src/window_plugins.py:302
 #, python-brace-format
 msgid "✓ {name}: {n} stream found ({ms} ms)"
 msgid_plural "✓ {name}: {n} streams found ({ms} ms)"
 msgstr[0] "✓ {name}: ප්‍රවාහ {n}ක් හමු විය ({ms} ms)"
 msgstr[1] "✓ {name}: ප්‍රවාහ {n}ක් හමු විය ({ms} ms)"
 
-#: src/window_plugins.py:387 src/window_plugins.py:1265
+#: src/window_plugins.py:305
 #, python-brace-format
 msgid "⚠ {name}: no streams found ({ms} ms)"
 msgstr "⚠ {name}: ප්‍රවාහ හමු නොවීය ({ms} ms)"
 
-#: src/window_plugins.py:389 src/window_plugins.py:1267
-#, python-brace-format
-msgid "✗ {name} test failed: {error}"
-msgstr "✗ {name} පරීක්ෂාව අසාර්ථකයි: {error}"
-
-#: src/window_plugins.py:400
+#: src/window_plugins.py:311
 #, python-format
 msgid "%s Settings"
 msgstr "%s සැකසුම්"
 
-#: src/window_plugins.py:408
+#: src/window_plugins.py:319
 msgid "Save"
 msgstr "සුරකින්න"
 
-#: src/window_plugins.py:424
+#: src/window_plugins.py:335
 msgid "Loading provider settings..."
 msgstr "සපයන්නාගේ සැකසුම් පූරණය වෙමින්…"
 
-#: src/window_plugins.py:441
+#: src/window_plugins.py:352
 #, python-format
 msgid "Saved settings for %s"
 msgstr "%s සඳහා සැකසුම් සුරැකුවා"
 
-#: src/window_plugins.py:455
+#: src/window_plugins.py:366
 msgid "Provider Configuration"
 msgstr "සපයන්නාගේ වින්‍යාසය"
 
-#: src/window_plugins.py:548
+#: src/window_plugins.py:459
 msgid "No custom fields exposed"
 msgstr "අභිරුචි ක්ෂේත්‍ර නැත"
 
-#: src/window_plugins.py:549
+#: src/window_plugins.py:460
 msgid "This provider does not define editable settings fields."
 msgstr "මෙම සපයන්නාට වෙනස් කළ හැකි සැකසුම් නැත."
 
-#: src/window_plugins.py:555
+#: src/window_plugins.py:466
 msgid "Network Permissions"
 msgstr "ජාල අවසර"
 
-#: src/window_plugins.py:556
+#: src/window_plugins.py:467
 msgid "Optional comma-separated hostnames added to the Deno network allowlist."
 msgstr "Deno ජාල අවසර ලැයිස්තුවට එක් කරන, කොමා වලින් වෙන් කළ විකල්ප සත්කාරක නාම."
 
-#: src/window_plugins.py:561
+#: src/window_plugins.py:472
 msgid "Allowed Hosts"
 msgstr "අවසර ලත් සත්කාරක"
 
-#: src/window_plugins.py:667
+#: src/window_plugins.py:530
+msgid "Enable custom scrapers globally"
+msgstr "අභිරුචි ස්ක්‍රේපර් සබල කරන්න"
+
+#: src/window_plugins.py:532 src/window_plugins.py:882
+msgid "Import Plugins"
+msgstr "ප්ලගින ආයාත කරන්න"
+
+#: src/window_plugins.py:533
+msgid "Open Plugins Folder"
+msgstr "ප්ලගින ෆෝල්ඩරය විවෘත කරන්න"
+
+#: src/window_plugins.py:535
+msgid "Refresh Plugins"
+msgstr "ප්ලගින නැවුම් කරන්න"
+
+#: src/window_plugins.py:538 src/preferences.blp:599
+msgid "Custom Plugins"
+msgstr "අභිරුචි ප්ලගින"
+
+#: src/window_plugins.py:539 src/preferences.blp:600
+msgid "Your own Python plugins, for streams and catalogs."
+msgstr "ප්‍රවාහ සහ නාමාවලි සඳහා ඔබේම Python ප්ලගින."
+
+#: src/window_plugins.py:541
+msgid "Paste a plugin or repository link"
+msgstr "ප්ලගිනයක හෝ ගබඩාවක සබැඳියක් අලවන්න"
+
+#: src/window_plugins.py:548
+msgid "No custom plugins installed"
+msgstr "අභිරුචි ප්ලගින ස්ථාපනය කර නැත"
+
+#: src/window_plugins.py:548
+msgid "Paste a link above, import a file or open the plugins folder."
+msgstr "ඉහතින් සබැඳියක් අලවන්න, ගොනුවක් ආයාත කරන්න හෝ ප්ලගින ෆෝල්ඩරය විවෘත කරන්න."
+
+#: src/window_plugins.py:560
 msgid ""
-"Install plugins from a repository's manifest.json. PopcornBox checks for new "
-"versions and lists them here; nothing is updated until you press Update."
-msgstr "ගබඩාවක manifest.json වෙතින් ප්ලගින ස්ථාපනය කරන්න. PopcornBox අලුත් අනුවාද සොයා මෙහි පෙන්වයි; ඔබ “යාවත්කාල කරන්න” ඔබන තෙක් කිසිවක් යාවත්කාල නොවේ."
+"Custom plugins are Python (.py) scripts. In the Flatpak they run in a "
+"sandbox with network access but no access to your files; run from source, "
+"they have your user account permissions. Only install plugins from authors "
+"and sources you trust."
+msgstr ""
+"අභිරුචි ප්ලගින Python ස්ක්‍රිප්ට් (.py) වේ. Flatpak තුළ ඒවා ධාවනය වන්නේ ජාල ප්‍රවේශය ඇති නමුත් "
+"ඔබේ ගොනුවලට ප්‍රවේශය නැති වැලි පෙට්ටියක ය; මූලාශ්‍ර කේතයෙන් ධාවනය කරන විට ඒවාට ඔබේ ගිණුමේ "
+"අවසර ඇත. ඔබ විශ්වාස කරන කතුවරුන්ගෙන් සහ මූලාශ්‍රවලින් පමණක් ප්ලගින ස්ථාපනය කරන්න."
 
-#: src/window_plugins.py:677
-msgid "Add repository (manifest.json URL)"
-msgstr "ගබඩාවක් එක් කරන්න (manifest.json URL)"
+#: src/window_plugins.py:590
+msgid "new"
+msgstr "අලුත්"
 
-#: src/window_plugins.py:709
+#: src/window_plugins.py:590
+msgid "update"
+msgstr "යාවත්කාලය"
+
+#: src/window_plugins.py:590
+msgid "removed"
+msgstr "ඉවත් කළා"
+
+#: src/window_plugins.py:590
+msgid "missing file"
+msgstr "ගොනුව නැත"
+
+#: src/window_plugins.py:596
+#, python-brace-format
+msgid "{n} plugin"
+msgid_plural "{n} plugins"
+msgstr[0] "ප්ලගින {n}ක්"
+msgstr[1] "ප්ලගින {n}ක්"
+
+#: src/window_plugins.py:600
 #, python-brace-format
 msgid "check failed: {error}"
 msgstr "පරීක්ෂාව අසාර්ථකයි: {error}"
 
-#: src/window_plugins.py:711 src/window_plugins.py:842
-#: src/window_plugins.py:874
-#, python-brace-format
-msgid "{count} update(s) available"
-msgstr "යාවත්කාල {count}ක් තිබේ"
-
-#: src/window_plugins.py:722
+#: src/window_plugins.py:604
 msgid "Update"
 msgstr "යාවත්කාල කරන්න"
 
-#: src/window_plugins.py:741
-msgid "new"
-msgstr "අලුත්"
-
-#: src/window_plugins.py:741
-msgid "update"
-msgstr "යාවත්කාලය"
-
-#: src/window_plugins.py:741
-msgid "removed"
-msgstr "ඉවත් කළා"
-
-#: src/window_plugins.py:741
-msgid "missing file"
-msgstr "ගොනුව නැත"
-
-#: src/window_plugins.py:771
+#: src/window_plugins.py:633
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "කරුණාකර ගබඩාවේ manifest.json URL එක දෙන්න"
 
-#: src/window_plugins.py:796
+#: src/window_plugins.py:658
 msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
-msgstr "ප්ලගින ධාවනය වන්නේ ජාල ප්‍රවේශය ඇති නමුත් ඔබේ ගොනුවලට ප්‍රවේශය නැති වැලි පෙට්ටියක (sandbox) ය."
+msgstr ""
+"ප්ලගින ධාවනය වන්නේ ජාල ප්‍රවේශය ඇති නමුත් ඔබේ ගොනුවලට ප්‍රවේශය නැති වැලි පෙට්ටියක (sandbox) "
+"ය."
 
-#: src/window_plugins.py:798
+#: src/window_plugins.py:660
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
 msgstr "ප්ලගින යනු ඔබේ පරිශීලක ගිණුමේ අවසර සමඟ ධාවනය වන Python ස්ක්‍රිප්ට් ය."
 
-#: src/window_plugins.py:799
+#: src/window_plugins.py:661
 #, python-brace-format
 msgid ""
 "{name}{author}\n"
@@ -5128,116 +5255,82 @@ msgstr ""
 "\n"
 "ඔබ විශ්වාස කරන කතුවරුන්ගේ ගබඩා පමණක් එක් කරන්න."
 
-#: src/window_plugins.py:802
+#: src/window_plugins.py:664
 #, python-brace-format
 msgid " by {author}"
 msgstr " , කතුවරයා {author}"
 
-#: src/window_plugins.py:806
+#: src/window_plugins.py:668
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
 msgstr "නොගැළපේ, මඟහැරියා: {list}"
 
-#: src/window_plugins.py:807
+#: src/window_plugins.py:669
 msgid "Add Plugin Repository?"
 msgstr "ප්ලගින ගබඩාව එක් කරන්නද?"
 
-#: src/window_plugins.py:816
+#: src/window_plugins.py:678
 #, python-brace-format
 msgid "Installing {name}…"
 msgstr "{name} ස්ථාපනය වෙමින්…"
 
-#: src/window_plugins.py:843
+#: src/window_plugins.py:704 src/window_plugins.py:736
+#, python-brace-format
+msgid "{count} update(s) available"
+msgstr "යාවත්කාල {count}ක් තිබේ"
+
+#: src/window_plugins.py:705
 msgid "Repository is up to date"
 msgstr "ගබඩාව යාවත්කාලීනයි"
 
-#: src/window_plugins.py:860
+#: src/window_plugins.py:722
 msgid "No plugin repositories added"
 msgstr "ප්ලගින ගබඩා එක් කර නැත"
 
-#: src/window_plugins.py:875
+#: src/window_plugins.py:737
 msgid "All repositories are up to date"
 msgstr "සියලු ගබඩා යාවත්කාලීනයි"
 
-#: src/window_plugins.py:884
+#: src/window_plugins.py:746
 msgid "Updating plugins…"
 msgstr "ප්ලගින යාවත්කාල වෙමින්…"
 
-#: src/window_plugins.py:897
+#: src/window_plugins.py:759
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
 msgstr "{name} සහ එහි ප්ලගින {count} ඉවත් කෙරේ."
 
-#: src/window_plugins.py:929
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n}ක් ස්ථාපිතයි"
+#. Repository plugins go away with their repository.
+#: src/window_plugins.py:819
+msgid "Delete plugin"
+msgstr "ප්ලගිනය මකන්න"
 
-#: src/window_plugins.py:930 src/window_plugins.py:1226
-#, python-brace-format
-msgid "{n} active"
-msgstr "{n}ක් සක්‍රියයි"
-
-#: src/window_plugins.py:934 src/window_plugins.py:1071 src/window.blp:1280
-msgid "Custom plugins enabled"
-msgstr "අභිරුචි ප්ලගින සබලයි"
-
-#: src/window_plugins.py:938 src/window_plugins.py:1075
-msgid "Custom plugins disabled"
-msgstr "අභිරුචි ප්ලගින අබලයි"
-
-#: src/window_plugins.py:953
-msgid "No custom plugins installed"
-msgstr "අභිරුචි ප්ලගින ස්ථාපනය කර නැත"
-
-#: src/window_plugins.py:954
-msgid ""
-"Click 'Open Plugins Folder' above to add .py plugins, or click 'Import "
-"Plugins' to add a .py or .zip."
-msgstr ".py ප්ලගින එක් කිරීමට ඉහත “ප්ලගින ෆෝල්ඩරය විවෘත කරන්න” ක්ලික් කරන්න, නැතහොත් .py හෝ .zip එකක් එක් කිරීමට “ප්ලගින ආයාත කරන්න” ක්ලික් කරන්න."
-
-#: src/window_plugins.py:970
+#: src/window_plugins.py:823
 #, python-brace-format
 msgid "{file}, from {repo}"
 msgstr "{file}, {repo} වෙතින්"
 
-#: src/window_plugins.py:1016
-msgid "Delete plugin"
-msgstr "ප්ලගිනය මකන්න"
-
-#: src/window_plugins.py:1025
-msgid "Use this plugin to find playable streams"
-msgstr "වාදනය කළ හැකි ප්‍රවාහ සෙවීමට මෙම ප්ලගිනය භාවිත කරන්න"
-
-#: src/window_plugins.py:1026
-msgid "Show this plugin's catalogs for browsing"
-msgstr "පිරික්සීමට මෙම ප්ලගිනයේ නාමාවලි පෙන්වන්න"
-
-#: src/window_plugins.py:1080
+#: src/window_plugins.py:878
 msgid "Reloading custom plugins…"
 msgstr "අභිරුචි ප්ලගින නැවත පූරණය වෙමින්…"
 
-#: src/window_plugins.py:1084 src/window.blp:1327
-msgid "Import Plugins"
-msgstr "ප්ලගින ආයාත කරන්න"
-
-#: src/window_plugins.py:1086
+#: src/window_plugins.py:884
 msgid "Plugins (*.py, *.zip)"
 msgstr "ප්ලගින (*.py, *.zip)"
 
-#: src/window_plugins.py:1090
+#: src/window_plugins.py:888
 msgid "Python Files (*.py)"
 msgstr "Python ගොනු (*.py)"
 
-#: src/window_plugins.py:1093
+#: src/window_plugins.py:891
 msgid "Zip Archives (*.zip)"
 msgstr "Zip සංරක්ෂිත (*.zip)"
 
-#: src/window_plugins.py:1113
+#: src/window_plugins.py:911
 msgid "Importing plugins…"
 msgstr "ප්ලගින ආයාත වෙමින්…"
 
-#: src/window_plugins.py:1131
+#: src/window_plugins.py:929
 #, python-brace-format
 msgid ""
 "'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can "
@@ -5245,11 +5338,12 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
-"“{name}” තුළ Python ස්ක්‍රිප්ට් ඇත. Flatpak තුළ ඒවා වැලි පෙට්ටියක ධාවනය වේ, නමුත් තවමත් ජාලයට ප්‍රවේශ විය හැක.\n"
+"“{name}” තුළ Python ස්ක්‍රිප්ට් ඇත. Flatpak තුළ ඒවා වැලි පෙට්ටියක ධාවනය වේ, නමුත් තවමත් "
+"ජාලයට ප්‍රවේශ විය හැක.\n"
 "\n"
 "ඔබ විශ්වාස කරන කතුවරුන්ගෙන් සහ මූලාශ්‍රවලින් පමණක් ප්ලගින ආයාත කරන්න."
 
-#: src/window_plugins.py:1136
+#: src/window_plugins.py:934
 #, python-brace-format
 msgid ""
 "'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still "
@@ -5257,31 +5351,32 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
-"“{name}” යනු Python ස්ක්‍රිප්ට් එකකි. Flatpak තුළ එය වැලි පෙට්ටියක ධාවනය වේ, නමුත් තවමත් ජාලයට ප්‍රවේශ විය හැක.\n"
+"“{name}” යනු Python ස්ක්‍රිප්ට් එකකි. Flatpak තුළ එය වැලි පෙට්ටියක ධාවනය වේ, නමුත් තවමත් "
+"ජාලයට ප්‍රවේශ විය හැක.\n"
 "\n"
 "ඔබ විශ්වාස කරන කතුවරුන්ගෙන් සහ මූලාශ්‍රවලින් පමණක් ප්ලගින ආයාත කරන්න."
 
-#: src/window_plugins.py:1140
+#: src/window_plugins.py:938
 msgid "Import Custom Plugins?"
 msgstr "අභිරුචි ප්ලගින ආයාත කරන්නද?"
 
-#: src/window_plugins.py:1145 src/window.blp:1055
+#: src/window_plugins.py:943
 msgid "Import"
 msgstr "ආයාත කරන්න"
 
-#: src/window_plugins.py:1162
+#: src/window_plugins.py:960
 msgid "Enter a link to a .zip or .py plugin"
 msgstr ".zip හෝ .py ප්ලගිනයකට සබැඳියක් දෙන්න"
 
-#: src/window_plugins.py:1167
+#: src/window_plugins.py:965
 msgid "Downloading plugins…"
 msgstr "ප්ලගින බාගනිමින්…"
 
-#: src/window_plugins.py:1187
+#: src/window_plugins.py:985
 msgid "Install Plugins from URL?"
 msgstr "URL එකෙන් ප්ලගින ස්ථාපනය කරන්නද?"
 
-#: src/window_plugins.py:1189
+#: src/window_plugins.py:987
 #, python-brace-format
 msgid ""
 "Plugins from this link are Python scripts. They run sandboxed in the "
@@ -5291,13 +5386,14 @@ msgid ""
 "\n"
 "{url}"
 msgstr ""
-"මෙම සබැඳියේ ප්ලගින Python ස්ක්‍රිප්ට් ය. Flatpak තුළ ඒවා වැලි පෙට්ටියක ධාවනය වේ, නමුත් තවමත් ජාලයට ප්‍රවේශ විය හැක.\n"
+"මෙම සබැඳියේ ප්ලගින Python ස්ක්‍රිප්ට් ය. Flatpak තුළ ඒවා වැලි පෙට්ටියක ධාවනය වේ, නමුත් තවමත් "
+"ජාලයට ප්‍රවේශ විය හැක.\n"
 "\n"
 "ඔබ විශ්වාස කරන කතුවරුන්ගෙන් සහ මූලාශ්‍රවලින් පමණක් ප්ලගින ස්ථාපනය කරන්න.\n"
 "\n"
 "{url}"
 
-#: src/window_plugins.py:1236
+#: src/window_plugins.py:1035
 msgid "Stream and catalog are both off, so the plugin was disabled"
 msgstr "ප්‍රවාහ සහ නාමාවලිය යන දෙකම අක්‍රිය බැවින් ප්ලගිනය අබල කළා"
 
@@ -5441,10 +5537,6 @@ msgstr "ශ්‍රව්‍ය ප්‍රමාදය යළි සකසන
 msgid "Playback Speed"
 msgstr "වාදන වේගය"
 
-#: src/playlist.blp:94
-msgid "No Results Found"
-msgstr "ප්‍රතිඵල හමු නොවීය"
-
 #: src/playlist.blp:128
 msgid "Add to Playlist"
 msgstr "ධාවන ලැයිස්තුවට එක් කරන්න"
@@ -5542,7 +5634,9 @@ msgstr "හැඳින්වීම සහ අවසන් නාමාවලි
 msgid ""
 "Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, "
 "AniSkip and file chapters"
-msgstr "IntroDB, TheIntroDB, AniSkip සහ ගොනුවේ පරිච්ඡේද භාවිතයෙන් හැඳින්වීම්, සාරාංශ සහ අවසන් නාමාවලි මඟහැරීමට ඉඩ දෙන්න"
+msgstr ""
+"IntroDB, TheIntroDB, AniSkip සහ ගොනුවේ පරිච්ඡේද භාවිතයෙන් හැඳින්වීම්, සාරාංශ සහ අවසන් "
+"නාමාවලි මඟහැරීමට ඉඩ දෙන්න"
 
 #: src/preferences.blp:245
 msgid "Progress Bar Thumbnail"
@@ -5557,7 +5651,10 @@ msgid ""
 "Light, Clear Dialogue and Night Mode turn loud scenes down, each more than "
 "the last, and keep dialogue up. Even Loudness levels the average volume of "
 "quiet recordings"
-msgstr "“සැහැල්ලු”, “පැහැදිලි දෙබස්” සහ “රාත්‍රී ප්‍රකාරය” ඝෝෂාකාරී දර්ශනවල හඬ අඩු කරයි, එකකට වඩා ඊළඟ එක වැඩියෙන්; දෙබස් ඇසෙන සේ තබයි. “ඒකාකාර හඬ” හඬ අඩු පටිගත කිරීම්වල සාමාන්‍ය හඬ සමතලා කරයි"
+msgstr ""
+"“සැහැල්ලු”, “පැහැදිලි දෙබස්” සහ “රාත්‍රී ප්‍රකාරය” ඝෝෂාකාරී දර්ශනවල හඬ අඩු කරයි, එකකට වඩා "
+"ඊළඟ එක වැඩියෙන්; දෙබස් ඇසෙන සේ තබයි. “ඒකාකාර හඬ” හඬ අඩු පටිගත කිරීම්වල සාමාන්‍ය හඬ "
+"සමතලා කරයි"
 
 #: src/preferences.blp:260
 msgid "Hardware Acceleration"
@@ -5567,76 +5664,81 @@ msgstr "දෘඪාංග ත්වරණය"
 msgid "Use GPU for video decoding when available"
 msgstr "හැකි විට වීඩියෝ විකේතනයට GPU භාවිත කරන්න"
 
+#: src/preferences.blp:272
+msgid "Audio Languages"
+msgstr "ශ්‍රව්‍ය භාෂා"
+
 #: src/preferences.blp:273
+msgid ""
+"Streams in these languages are listed first, and the player picks the "
+"matching audio track. Example: en, hi"
+msgstr ""
+"මෙම භාෂාවල ප්‍රවාහ මුලින් පෙන්වන අතර වාදකය ගැළපෙන ශ්‍රව්‍ය පථය තෝරයි. උදාහරණය: en, si"
+
+#: src/preferences.blp:276
+msgid "Preferred Audio Languages"
+msgstr "මනාප ශ්‍රව්‍ය භාෂා"
+
+#: src/preferences.blp:277 src/preferences.blp:343
+msgid "Example: en,es,pt"
+msgstr "උදාහරණය: en,si,ta"
+
+#: src/preferences.blp:283
 msgid ""
 "Streams are ranked by this order; move your preferred quality to the top"
 msgstr "ප්‍රවාහ මෙම අනුපිළිවෙලින් පෙළගැසේ; ඔබේ මනාප ගුණත්වය ඉහළටම ගෙනයන්න"
 
-#: src/preferences.blp:278
+#: src/preferences.blp:288
 msgid "Ranking"
 msgstr "පෙළගැස්ම"
 
-#: src/preferences.blp:283
+#: src/preferences.blp:293
 msgid "Providers &amp; Timeouts"
 msgstr "සපයන්නන් සහ කාල සීමා"
 
-#: src/preferences.blp:284
+#: src/preferences.blp:294
 msgid ""
 "Control how long stream providers can take to respond and how often "
 "transient failures are retried"
-msgstr "සපයන්නන්ට පිළිතුරු දීමට ලැබෙන කාලය සහ තාවකාලික අසාර්ථකවීම් කී වරක් නැවත උත්සාහ කෙරේද යන්න පාලනය කරන්න"
+msgstr ""
+"සපයන්නන්ට පිළිතුරු දීමට ලැබෙන කාලය සහ තාවකාලික අසාර්ථකවීම් කී වරක් නැවත උත්සාහ කෙරේද යන්න "
+"පාලනය කරන්න"
 
-#: src/preferences.blp:287
+#: src/preferences.blp:297
 msgid "Provider Request Timeout"
 msgstr "සපයන්නාගේ ඉල්ලීම් කාල සීමාව"
 
-#: src/preferences.blp:288
+#: src/preferences.blp:298
 msgid "Seconds to wait for each provider response"
 msgstr "එක් එක් සපයන්නාගේ ප්‍රතිචාරය සඳහා රැඳී සිටින තත්පර ගණන"
 
-#: src/preferences.blp:298
+#: src/preferences.blp:308
 msgid "Retry Transient Failures"
 msgstr "තාවකාලික අසාර්ථකවීම්වලදී නැවත උත්සාහ කරන්න"
 
-#: src/preferences.blp:299
+#: src/preferences.blp:309
 msgid "Retries per provider for timeouts and temporary server errors"
 msgstr "කාල සීමාව ඉක්මවීමෙන් හෝ තාවකාලික සේවාදායක දෝෂයකින් පසු සපයන්නෙකුට අමතර උත්සාහ"
 
-#: src/preferences.blp:309
+#: src/preferences.blp:319
 msgid "Custom Plugin Timeout"
 msgstr "අභිරුචි ප්ලගින කාල සීමාව"
 
-#: src/preferences.blp:310
+#: src/preferences.blp:320
 msgid ""
 "Seconds each custom plugin may take to find streams; slow embed sites need "
 "30 or more"
-msgstr "සෑම අභිරුචි ප්ලගිනයකටම ප්‍රවාහ සෙවීමට ලැබෙන තත්පර ගණන; මන්දගාමී අඩවිවලට 30ක් හෝ වැඩි ගණනක් අවශ්‍යයි"
+msgstr ""
+"සෑම අභිරුචි ප්ලගිනයකටම ප්‍රවාහ සෙවීමට ලැබෙන තත්පර ගණන; මන්දගාමී අඩවිවලට 30ක් හෝ වැඩි ගණනක් "
+"අවශ්‍යයි"
 
-#: src/preferences.blp:329
+#: src/preferences.blp:339
 msgid "Automatic Subtitles"
 msgstr "ස්වයංක්‍රීය උපසිරැසි"
 
-#: src/preferences.blp:332
+#: src/preferences.blp:342
 msgid "Preferred Subtitle Languages"
 msgstr "මනාප උපසිරැසි භාෂා"
-
-#: src/preferences.blp:333 src/preferences.blp:345
-msgid "Example: en,es,pt"
-msgstr "උදාහරණය: en,si,ta"
-
-#: src/preferences.blp:340
-msgid "Audio Languages"
-msgstr "ශ්‍රව්‍ය භාෂා"
-
-#: src/preferences.blp:341
-msgid ""
-"Streams in these languages are listed first, and the player picks the "
-"matching audio track. Example: en, hi"
-msgstr "මෙම භාෂාවල ප්‍රවාහ මුලින් පෙන්වන අතර වාදකය ගැළපෙන ශ්‍රව්‍ය පථය තෝරයි. උදාහරණය: en, si"
-
-#: src/preferences.blp:344
-msgid "Preferred Audio Languages"
-msgstr "මනාප ශ්‍රව්‍ය භාෂා"
 
 #: src/preferences.blp:376
 msgid "Subtitle Font"
@@ -5645,10 +5747,6 @@ msgstr "උපසිරැසි අකුරු"
 #: src/preferences.blp:389
 msgid "Some fonts may not work"
 msgstr "සමහර අකුරු ක්‍රියා නොකළ හැක"
-
-#: src/preferences.blp:453 src/window.blp:1516
-msgid "Downloads"
-msgstr "බාගැනීම්"
 
 #: src/preferences.blp:457
 msgid "Torrent Data"
@@ -5670,7 +5768,9 @@ msgstr "BitTorrent P2P පෞද්ගලිකත්ව දැන්වීම"
 msgid ""
 "Streaming torrents connects directly to peer swarms, making your IP address "
 "visible to peers. Use a VPN if you require privacy."
-msgstr "ටොරන්ට් ප්‍රවාහය අනෙක් peers සමඟ සෘජුව සම්බන්ධ වන බැවින් ඔබේ IP ලිපිනය ඔවුන්ට පෙනේ. ඔබට පෞද්ගලිකත්වය අවශ්‍ය නම් VPN එකක් භාවිත කරන්න."
+msgstr ""
+"ටොරන්ට් ප්‍රවාහය අනෙක් peers සමඟ සෘජුව සම්බන්ධ වන බැවින් ඔබේ IP ලිපිනය ඔවුන්ට පෙනේ. ඔබට "
+"පෞද්ගලිකත්වය අවශ්‍ය නම් VPN එකක් භාවිත කරන්න."
 
 #: src/preferences.blp:480
 msgid "Startup"
@@ -5692,7 +5792,8 @@ msgstr "18+ / විවෘත ලිංගික අන්තර්ගතය ස
 msgid ""
 "Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and "
 "catalogs"
-msgstr "වැඩිහිටි අන්තර්ගතය (18+, XXX, නිරුවත, softcore, ecchi) සෙවුමෙන් සහ නාමාවලිවලින් ඉවත් කරන්න"
+msgstr ""
+"වැඩිහිටි අන්තර්ගතය (18+, XXX, නිරුවත, softcore, ecchi) සෙවුමෙන් සහ නාමාවලිවලින් ඉවත් කරන්න"
 
 #: src/preferences.blp:499
 msgid "Hide R-Rated / 16+ Content"
@@ -5702,7 +5803,9 @@ msgstr "R / 16+ අන්තර්ගතය සඟවන්න"
 msgid ""
 "Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides "
 "18+ too"
-msgstr "R, TV-MA, 16+ සහ ශ්‍රේණිගත නොකළ (NR) මාතෘකාත් ඉවත් කරන්න; මෙය සක්‍රිය කළ විට 18+ ද සැඟවේ"
+msgstr ""
+"R, TV-MA, 16+ සහ ශ්‍රේණිගත නොකළ (NR) මාතෘකාත් ඉවත් කරන්න; මෙය සක්‍රිය කළ විට 18+ ද "
+"සැඟවේ"
 
 #: src/preferences.blp:504
 msgid "Kids Safe Mode (Under 16)"
@@ -5712,7 +5815,9 @@ msgstr "ළමා ආරක්ෂිත ප්‍රකාරය (16ට අඩ�
 msgid ""
 "Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) "
 "using TMDB &amp; IMDb ratings"
-msgstr "TMDB සහ IMDb ශ්‍රේණිගත කිරීම් භාවිතයෙන් වැඩිහිටි සහ කාමුක අන්තර්ගතය (R, TV-MA, NC-17, 16+, 18+) ඉවත් කරන්න"
+msgstr ""
+"TMDB සහ IMDb ශ්‍රේණිගත කිරීම් භාවිතයෙන් වැඩිහිටි සහ කාමුක අන්තර්ගතය (R, TV-MA, NC-17, 16+, "
+"18+) ඉවත් කරන්න"
 
 #: src/preferences.blp:509
 msgid "R-Rated &amp; 18+ Only"
@@ -5722,7 +5827,9 @@ msgstr "R සහ 18+ පමණයි"
 msgid ""
 "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
 "R, unrated or not yet rated is hidden; turns the other filters off"
-msgstr "වැඩිහිටි මාතෘකා පමණක් පෙන්වන්න: R, TV-MA, NC-17, 16+ සහ 18+. Rට අඩු හෝ ශ්‍රේණිගත නොකළ සියල්ල සැඟවේ; අනෙක් පෙරහන් අක්‍රිය කරයි"
+msgstr ""
+"වැඩිහිටි මාතෘකා පමණක් පෙන්වන්න: R, TV-MA, NC-17, 16+ සහ 18+. Rට අඩු හෝ ශ්‍රේණිගත නොකළ "
+"සියල්ල සැඟවේ; අනෙක් පෙරහන් අක්‍රිය කරයි"
 
 #: src/preferences.blp:514
 msgid "18+ Only"
@@ -5732,7 +5839,9 @@ msgstr "18+ පමණයි"
 msgid ""
 "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
 "everything below are hidden; turns the other filters off"
-msgstr "18+ මාතෘකා පමණක් පෙන්වන්න: NC-17, TV-MA, 18, R18 සහ එවැනි ඒවා. R, 16+ සහ ඊට අඩු සියල්ල සැඟවේ; අනෙක් පෙරහන් අක්‍රිය කරයි"
+msgstr ""
+"18+ මාතෘකා පමණක් පෙන්වන්න: NC-17, TV-MA, 18, R18 සහ එවැනි ඒවා. R, 16+ සහ ඊට අඩු "
+"සියල්ල සැඟවේ; අනෙක් පෙරහන් අක්‍රිය කරයි"
 
 #: src/preferences.blp:520
 msgid "Catalogs &amp; Library"
@@ -5750,125 +5859,111 @@ msgstr "ප්‍රමුඛතාව"
 msgid "Order addons for Home rows and, optionally, stream ranking"
 msgstr "මුල් පිටුවේ පේළි සඳහා සහ අවශ්‍ය නම් ප්‍රවාහ පෙළගැස්ම සඳහා ඇඩෝන පෙළගස්වන්න"
 
-#: src/preferences.blp:560
-msgid "Plugins"
-msgstr "ප්ලගින"
+#: src/preferences.blp:560 src/window.blp:1160
+msgid "Addons/Plugins"
+msgstr "ඇඩෝන/ප්ලගින"
 
-#: src/preferences.blp:563
-msgid "Plugins (Nuvio)"
-msgstr "ප්ලගින (Nuvio)"
-
-#: src/preferences.blp:564
-msgid "Manage plugin repositories and stream providers"
-msgstr "ප්ලගින ගබඩා සහ ප්‍රවාහ සපයන්නන් කළමනාකරණය කරන්න"
-
-#: src/preferences.blp:575
-msgid "Custom Plugins"
-msgstr "අභිරුචි ප්ලගින"
-
-#: src/preferences.blp:576
-msgid "Manage local drop-in Python scrapers and plugins"
-msgstr "ස්ථානීය Python ස්ක්‍රේපර් සහ ප්ලගින කළමනාකරණය කරන්න"
-
-#: src/preferences.blp:590
+#: src/preferences.blp:614
 msgid "Storage"
 msgstr "ගබඩාව"
 
-#: src/preferences.blp:594
+#: src/preferences.blp:618
 msgid "Cache"
 msgstr "හැඹිලිය"
 
-#: src/preferences.blp:597
+#: src/preferences.blp:621
 msgid "Poster &amp; Image Cache"
 msgstr "පෝස්ටර් සහ රූප හැඹිලිය"
 
-#: src/preferences.blp:602 src/preferences.blp:613 src/preferences.blp:624
+#: src/preferences.blp:626 src/preferences.blp:637 src/preferences.blp:648
 msgid "Clear"
 msgstr "හිස් කරන්න"
 
-#: src/preferences.blp:608
+#: src/preferences.blp:632
 msgid "Network Response Cache"
 msgstr "ජාල ප්‍රතිචාර හැඹිලිය"
 
-#: src/preferences.blp:619
+#: src/preferences.blp:643
 msgid "Catalog Cache"
 msgstr "නාමාවලි හැඹිලිය"
 
-#: src/preferences.blp:620
+#: src/preferences.blp:644
 msgid "Saved catalog rows and search results"
 msgstr "සුරැකි නාමාවලි පේළි සහ සෙවුම් ප්‍රතිඵල"
 
-#: src/preferences.blp:633
+#: src/preferences.blp:657
 msgid "Network &amp; DNS"
 msgstr "ජාලය සහ DNS"
 
-#: src/preferences.blp:636
+#: src/preferences.blp:660
 msgid "DNS-over-HTTPS (DoH)"
 msgstr "HTTPS හරහා DNS (DoH)"
 
-#: src/preferences.blp:637
+#: src/preferences.blp:661
 msgid ""
 "Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
 "and DNS poisoning"
-msgstr "අන්තර්ජාල සපයන්නාගේ වාරණය සහ DNS විෂ කිරීම මඟහැරීමට Cloudflare සහ Google හරහා වසම් ආරක්ෂිතව විසඳන්න"
+msgstr ""
+"අන්තර්ජාල සපයන්නාගේ වාරණය සහ DNS විෂ කිරීම මඟහැරීමට Cloudflare සහ Google හරහා වසම් "
+"ආරක්ෂිතව විසඳන්න"
 
-#: src/preferences.blp:643
+#: src/preferences.blp:667
 msgid "Backup &amp; Restore"
 msgstr "උපස්ථය සහ ප්‍රතිස්ථාපනය"
 
-#: src/preferences.blp:644
+#: src/preferences.blp:668
 msgid "Backup or restore addons, plugins, and library data"
 msgstr "ඔබේ ඇඩෝන, ප්ලගින සහ පුස්තකාල දත්ත උපස්ථ කරන්න හෝ ප්‍රතිස්ථාපනය කරන්න"
 
-#: src/preferences.blp:648
+#: src/preferences.blp:672
 msgid "Save addons, plugins, history, and favorites to a backup file"
 msgstr "ඇඩෝන, ප්ලගින, ඉතිහාසය සහ ප්‍රියතම උපස්ථ ගොනුවකට සුරකින්න"
 
-#: src/preferences.blp:653
+#: src/preferences.blp:677
 msgid "Backup…"
 msgstr "උපස්ථ කරන්න…"
 
-#: src/preferences.blp:661
+#: src/preferences.blp:685
 msgid "Restore addons, plugins, history, and favorites from a backup file"
 msgstr "උපස්ථ ගොනුවකින් ඇඩෝන, ප්ලගින, ඉතිහාසය සහ ප්‍රියතම ප්‍රතිස්ථාපනය කරන්න"
 
-#: src/preferences.blp:666
+#: src/preferences.blp:690
 msgid "Restore…"
 msgstr "ප්‍රතිස්ථාපනය කරන්න…"
 
-#: src/preferences.blp:675
+#: src/preferences.blp:699
 msgid "Open Config Folder"
 msgstr "වින්‍යාස ෆෝල්ඩරය විවෘත කරන්න"
 
-#: src/preferences.blp:684 src/preferences.blp:692
+#: src/preferences.blp:708 src/preferences.blp:716
 msgid "Account"
 msgstr "ගිණුම"
 
-#: src/preferences.blp:689
+#: src/preferences.blp:713
 msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
 msgstr "පුස්තකාලය, නැරඹුම් ලැයිස්තුව සහ “නැරඹීම දිගටම” Stremio සහ Nuvio සමඟ සමමුහුර්ත කරන්න"
 
-#: src/preferences.blp:707
+#: src/preferences.blp:731
 msgid "Log Out"
 msgstr "නික්මෙන්න"
 
-#: src/preferences.blp:718
+#: src/preferences.blp:742
 msgid "Sync Library &amp; Continue Watching"
 msgstr "පුස්තකාලය සහ “නැරඹීම දිගටම” සමමුහුර්ත කරන්න"
 
-#: src/preferences.blp:719
+#: src/preferences.blp:743
 msgid "Automatically keep playback progress and favorites in sync"
 msgstr "වාදන ප්‍රගතිය සහ ප්‍රියතම ස්වයංක්‍රීයව සමමුහුර්තව තබන්න"
 
-#: src/preferences.blp:724
+#: src/preferences.blp:748
 msgid "Sync Installed Addons"
 msgstr "ස්ථාපිත ඇඩෝන සමමුහුර්ත කරන්න"
 
-#: src/preferences.blp:725
+#: src/preferences.blp:749
 msgid "Synchronize installed addons with Stremio and Nuvio"
 msgstr "ස්ථාපිත ඇඩෝන Stremio සහ Nuvio සමඟ සමමුහුර්ත කරන්න"
 
-#: src/preferences.blp:730 src/preferences.blp:739
+#: src/preferences.blp:754 src/preferences.blp:763
 msgid "Sync Now"
 msgstr "දැන් සමමුහුර්ත කරන්න"
 
@@ -5908,11 +6003,11 @@ msgstr "කෙටිමං පෙන්වන්න"
 msgid "Close Window"
 msgstr "කවුළුව වසන්න"
 
-#: src/shortcuts-dialog.blp:86 src/window.blp:1537
+#: src/shortcuts-dialog.blp:86 src/window.blp:1177
 msgid "Save Session"
 msgstr "සැසිය සුරකින්න"
 
-#: src/shortcuts-dialog.blp:91 src/window.blp:1538
+#: src/shortcuts-dialog.blp:91 src/window.blp:1178
 msgid "Save Session and Close"
 msgstr "සැසිය සුරැකලා වසන්න"
 
@@ -5943,13 +6038,13 @@ msgstr "“සොයා ගන්න” හි සියලු පෙරහන�
 
 #: src/window.blp:338 src/window.blp:681 src/window.blp:751 src/window.blp:821
 #: src/window.blp:891 src/window.blp:952 src/window.blp:1000
-#: src/window.blp:1497
+#: src/window.blp:1137
 msgid "Main Menu"
 msgstr "ප්‍රධාන මෙනුව"
 
 #: src/window.blp:355 src/window.blp:696 src/window.blp:766 src/window.blp:836
 #: src/window.blp:906 src/window.blp:959 src/window.blp:1007
-#: src/window.blp:1518
+#: src/window.blp:1158
 msgid "Favorites"
 msgstr "ප්‍රියතම"
 
@@ -6010,165 +6105,218 @@ msgstr "නැරඹූ දේ තුළ සොයන්න…"
 msgid "Search Continue Watching..."
 msgstr "“නැරඹීම දිගටම” තුළ සොයන්න…"
 
-#: src/window.blp:1016
-msgid "Stremio Addons"
-msgstr "Stremio ඇඩෝන"
-
-#: src/window.blp:1039
-msgid "Search addons..."
-msgstr "ඇඩෝන සොයන්න…"
-
-#: src/window.blp:1046
-msgid "Paste Stremio addon manifest URL to install..."
-msgstr "ස්ථාපනය කිරීමට Stremio ඇඩෝනයක මැනිෆෙස්ට URL එක අලවන්න…"
-
-#: src/window.blp:1059
-msgid "Export"
-msgstr "නිර්යාත කරන්න"
-
-#: src/window.blp:1099
-msgid "Nuvio Plugins"
-msgstr "Nuvio ප්ලගින"
-
-#: src/window.blp:1141
-msgid "Enable plugin providers globally"
-msgstr "ප්ලගින සපයන්නන් සබල කරන්න"
-
 #: src/window.blp:1142
-msgid "Use plugin providers during stream discovery."
-msgstr "ප්‍රවාහ සොයන විට ප්ලගින සපයන්නන් භාවිත කරන්න."
-
-#: src/window.blp:1146
-msgid "Group plugin providers by repository"
-msgstr "ප්ලගින සපයන්නන් ගබඩාව අනුව කණ්ඩායම් කරන්න"
-
-#: src/window.blp:1147
-msgid "In Streams, show one provider per repository instead of one per source."
-msgstr "ප්‍රවාහවල මූලාශ්‍රයකට එක් සපයන්නෙකු වෙනුවට ගබඩාවකට එක් සපයන්නෙකු පෙන්වන්න."
-
-#: src/window.blp:1157
-msgid "ADD REPOSITORY"
-msgstr "ගබඩාව එක් කරන්න"
-
-#: src/window.blp:1174
-msgid "Plugin manifest URL"
-msgstr "ප්ලගින මැනිෆෙස්ට URL"
-
-#: src/window.blp:1178
-msgid "Install Plugin Repository"
-msgstr "ප්ලගින ගබඩාව ස්ථාපනය කරන්න"
-
-#: src/window.blp:1199
-msgid "INSTALLED REPOSITORIES"
-msgstr "ස්ථාපිත ගබඩා"
-
-#: src/window.blp:1206
-msgid "Refresh all repositories"
-msgstr "සියලු ගබඩා නැවුම් කරන්න"
-
-#: src/window.blp:1223
-msgid "PROVIDERS"
-msgstr "සපයන්නන්"
-
-#: src/window.blp:1286
-msgid "Enable custom scrapers globally"
-msgstr "අභිරුචි ස්ක්‍රේපර් සබල කරන්න"
-
-#: src/window.blp:1287
-msgid "Execute local Python scrapers during stream discovery."
-msgstr "ප්‍රවාහ සොයන විට ස්ථානීය Python ස්ක්‍රේපර් ධාවනය කරන්න."
-
-#: src/window.blp:1308
-msgid ""
-"Custom plugins are Python (.py) scripts. In the Flatpak they run in a "
-"sandbox with network access but no access to your files; run from source, "
-"they have your user account permissions. Only install plugins from authors "
-"and sources you trust."
-msgstr "අභිරුචි ප්ලගින Python ස්ක්‍රිප්ට් (.py) වේ. Flatpak තුළ ඒවා ධාවනය වන්නේ ජාල ප්‍රවේශය ඇති නමුත් ඔබේ ගොනුවලට ප්‍රවේශය නැති වැලි පෙට්ටියක ය; මූලාශ්‍ර කේතයෙන් ධාවනය කරන විට ඒවාට ඔබේ ගිණුමේ අවසර ඇත. ඔබ විශ්වාස කරන කතුවරුන්ගෙන් සහ මූලාශ්‍රවලින් පමණක් ප්ලගින ස්ථාපනය කරන්න."
-
-#: src/window.blp:1317
-msgid "Open Plugins Folder"
-msgstr "ප්ලගින ෆෝල්ඩරය විවෘත කරන්න"
-
-#: src/window.blp:1318
-msgid "Drop Python (.py) scraper scripts into this folder"
-msgstr "Python ස්ක්‍රිප්ට් (.py) මෙම ෆෝල්ඩරයට දමන්න"
-
-#: src/window.blp:1328
-msgid "Copy a .py plugin, or every plugin in a .zip, into your plugins folder"
-msgstr ".py ප්ලගිනයක් හෝ .zip එකක සියලු ප්ලගින ඔබේ ප්ලගින ෆෝල්ඩරයට පිටපත් කරන්න"
-
-#: src/window.blp:1337
-msgid "Install from URL (.zip or .py, https:// or file://)"
-msgstr "URL එකෙන් ස්ථාපනය කරන්න (.zip හෝ .py, https:// හෝ file://)"
-
-#: src/window.blp:1350
-msgid "LOCAL SCRAPERS"
-msgstr "ස්ථානීය ස්ක්‍රේපර්"
-
-#: src/window.blp:1361
-msgid "Refresh Plugins"
-msgstr "ප්ලගින නැවුම් කරන්න"
-
-#: src/window.blp:1502
 msgid "Open Media"
 msgstr "මාධ්‍ය විවෘත කරන්න"
 
-#: src/window.blp:1519
+#: src/window.blp:1159
 msgid "Player"
 msgstr "වාදකය"
 
-#: src/window.blp:1520
-msgid "Addons/Plugins"
-msgstr "ඇඩෝන/ප්ලගින"
-
-#: src/window.blp:1532
+#: src/window.blp:1172
 msgid "Keyboard Shortcuts"
 msgstr "යතුරුපුවරු කෙටිමං"
 
-#: src/window.blp:1533
+#: src/window.blp:1173
 msgid "About PopcornBox"
 msgstr "PopcornBox ගැන"
 
-#: src/window.blp:1539
+#: src/window.blp:1179
 msgid "Clear Session"
 msgstr "සැසිය මකන්න"
 
-#: src/window.blp:1701
+#: src/window.blp:1341
 msgid "Chapters"
 msgstr "පරිච්ඡේද"
 
-#: src/window.blp:1718
+#: src/window.blp:1358
 msgid "Shuffle Playlist"
 msgstr "ධාවන ලැයිස්තුව කලවම් කරන්න"
 
-#: src/window.blp:1731
+#: src/window.blp:1371
 msgid "Loop Playlist"
 msgstr "ධාවන ලැයිස්තුව පුනරාවර්තනය කරන්න"
 
-#: src/window.blp:1792
+#: src/window.blp:1432
 msgid "Toggle Elapsed/Remaining"
 msgstr "ගත වූ/ඉතිරි කාලය මාරු කරන්න"
 
-#: src/window.blp:1839
+#: src/window.blp:1479
 msgid "Drag and drop files here"
 msgstr "ගොනු මෙහි ඇද දමන්න"
 
-#: src/window.blp:1859
+#: src/window.blp:1499
 msgid "Open…"
 msgstr "විවෘත කරන්න…"
 
-#: src/window.blp:1923
+#: src/window.blp:1563
 msgid "Play the next episode now"
 msgstr "ඊළඟ කථාංගය දැන් වාදනය කරන්න"
 
-#: src/window.blp:1936
+#: src/window.blp:1576
 msgid "Next Episode"
 msgstr "ඊළඟ කථාංගය"
 
-#: src/window.blp:2016
+#: src/window.blp:1656
 msgid "Hide"
 msgstr "සඟවන්න"
+
+#~ msgid "Plugins"
+#~ msgstr "ප්ලගින"
+
+#~ msgid "Plugins (Nuvio)"
+#~ msgstr "ප්ලගින (Nuvio)"
+
+#~ msgid "Manage plugin repositories and stream providers"
+#~ msgstr "ප්ලගින ගබඩා සහ ප්‍රවාහ සපයන්නන් කළමනාකරණය කරන්න"
+
+#~ msgid "Manage local drop-in Python scrapers and plugins"
+#~ msgstr "ස්ථානීය Python ස්ක්‍රේපර් සහ ප්ලගින කළමනාකරණය කරන්න"
+
+#~ msgid "Checking status…"
+#~ msgstr "තත්ත්වය පරීක්ෂා කරමින්…"
+
+#~ msgid "Enable/disable catalogs from this addon"
+#~ msgstr "මෙම ඇඩෝනයේ නාමාවලි සබල/අබල කරන්න"
+
+#~ msgid "Enable/disable media streams from this addon"
+#~ msgstr "මෙම ඇඩෝනයේ ප්‍රවාහ සබල/අබල කරන්න"
+
+#~ msgid "Addon Features"
+#~ msgstr "ඇඩෝන විශේෂාංග"
+
+#~ msgid "Installing addon..."
+#~ msgstr "ඇඩෝනය ස්ථාපනය වෙමින්…"
+
+#~ msgid "OVERVIEW"
+#~ msgstr "දළ විශ්ලේෂණය"
+
+#~ msgid "CloudStream runtime"
+#~ msgstr "CloudStream ධාවන පරිසරය"
+
+#~ msgid "REPOSITORIES"
+#~ msgstr "ගබඩා"
+
+#~ msgid "Add repository"
+#~ msgstr "ගබඩාව එක් කරන්න"
+
+#~ msgid "INSTALLED PROVIDERS"
+#~ msgstr "ස්ථාපිත සපයන්නන්"
+
+#~ msgid "CloudStream enabled"
+#~ msgstr "CloudStream සබලයි"
+
+#~ msgid "CloudStream disabled"
+#~ msgstr "CloudStream අබලයි"
+
+#, python-brace-format
+#~ msgid "plugin {name}"
+#~ msgstr "ප්ලගිනය {name}"
+
+#~ msgid "Use this provider to find playable streams"
+#~ msgstr "වාදනය කළ හැකි ප්‍රවාහ සෙවීමට මෙම සපයන්නා භාවිත කරන්න"
+
+#~ msgid "Show this provider's home rows and search it"
+#~ msgstr "මෙම සපයන්නාගේ පේළි පෙන්වා එහි සොයන්න"
+
+#~ msgid "Testing..."
+#~ msgstr "පරීක්ෂා කරමින්…"
+
+#, python-brace-format
+#~ msgid "{n} repo"
+#~ msgid_plural "{n} repos"
+#~ msgstr[0] "ගබඩා {n}ක්"
+#~ msgstr[1] "ගබඩා {n}ක්"
+
+#~ msgid "Plugins enabled"
+#~ msgstr "ප්ලගින සබලයි"
+
+#~ msgid "Plugins disabled"
+#~ msgstr "ප්ලගින අබලයි"
+
+#~ msgid "Add a repository manifest URL above to install plugin providers."
+#~ msgstr "සපයන්නන් ස්ථාපනය කිරීමට ඉහතින් ගබඩා මැනිෆෙස්ට URL එකක් එක් කරන්න."
+
+#~ msgid "Install a plugin repository above to load providers."
+#~ msgstr "සපයන්නන් පූරණය කිරීමට ඉහතින් ප්ලගින ගබඩාවක් ස්ථාපනය කරන්න."
+
+#~ msgid "Installing plugin repository..."
+#~ msgstr "ප්ලගින ගබඩාව ස්ථාපනය වෙමින්…"
+
+#~ msgid ""
+#~ "Install plugins from a repository's manifest.json. PopcornBox checks for "
+#~ "new versions and lists them here; nothing is updated until you press "
+#~ "Update."
+#~ msgstr ""
+#~ "ගබඩාවක manifest.json වෙතින් ප්ලගින ස්ථාපනය කරන්න. PopcornBox අලුත් අනුවාද සොයා මෙහි "
+#~ "පෙන්වයි; ඔබ “යාවත්කාල කරන්න” ඔබන තෙක් කිසිවක් යාවත්කාල නොවේ."
+
+#~ msgid "Add repository (manifest.json URL)"
+#~ msgstr "ගබඩාවක් එක් කරන්න (manifest.json URL)"
+
+#, python-brace-format
+#~ msgid "{n} installed"
+#~ msgstr "{n}ක් ස්ථාපිතයි"
+
+#, python-brace-format
+#~ msgid "{n} active"
+#~ msgstr "{n}ක් සක්‍රියයි"
+
+#~ msgid "Custom plugins enabled"
+#~ msgstr "අභිරුචි ප්ලගින සබලයි"
+
+#~ msgid "Custom plugins disabled"
+#~ msgstr "අභිරුචි ප්ලගින අබලයි"
+
+#~ msgid ""
+#~ "Click 'Open Plugins Folder' above to add .py plugins, or click 'Import "
+#~ "Plugins' to add a .py or .zip."
+#~ msgstr ""
+#~ ".py ප්ලගින එක් කිරීමට ඉහත “ප්ලගින ෆෝල්ඩරය විවෘත කරන්න” ක්ලික් කරන්න, නැතහොත් .py හෝ .zip "
+#~ "එකක් එක් කිරීමට “ප්ලගින ආයාත කරන්න” ක්ලික් කරන්න."
+
+#~ msgid "Use this plugin to find playable streams"
+#~ msgstr "වාදනය කළ හැකි ප්‍රවාහ සෙවීමට මෙම ප්ලගිනය භාවිත කරන්න"
+
+#~ msgid "Show this plugin's catalogs for browsing"
+#~ msgstr "පිරික්සීමට මෙම ප්ලගිනයේ නාමාවලි පෙන්වන්න"
+
+#~ msgid "Export"
+#~ msgstr "නිර්යාත කරන්න"
+
+#~ msgid "Use plugin providers during stream discovery."
+#~ msgstr "ප්‍රවාහ සොයන විට ප්ලගින සපයන්නන් භාවිත කරන්න."
+
+#~ msgid "ADD REPOSITORY"
+#~ msgstr "ගබඩාව එක් කරන්න"
+
+#~ msgid "Plugin manifest URL"
+#~ msgstr "ප්ලගින මැනිෆෙස්ට URL"
+
+#~ msgid "Install Plugin Repository"
+#~ msgstr "ප්ලගින ගබඩාව ස්ථාපනය කරන්න"
+
+#~ msgid "INSTALLED REPOSITORIES"
+#~ msgstr "ස්ථාපිත ගබඩා"
+
+#~ msgid "PROVIDERS"
+#~ msgstr "සපයන්නන්"
+
+#~ msgid "Execute local Python scrapers during stream discovery."
+#~ msgstr "ප්‍රවාහ සොයන විට ස්ථානීය Python ස්ක්‍රේපර් ධාවනය කරන්න."
+
+#~ msgid "Drop Python (.py) scraper scripts into this folder"
+#~ msgstr "Python ස්ක්‍රිප්ට් (.py) මෙම ෆෝල්ඩරයට දමන්න"
+
+#~ msgid ""
+#~ "Copy a .py plugin, or every plugin in a .zip, into your plugins folder"
+#~ msgstr ".py ප්ලගිනයක් හෝ .zip එකක සියලු ප්ලගින ඔබේ ප්ලගින ෆෝල්ඩරයට පිටපත් කරන්න"
+
+#~ msgid "Install from URL (.zip or .py, https:// or file://)"
+#~ msgstr "URL එකෙන් ස්ථාපනය කරන්න (.zip හෝ .py, https:// හෝ file://)"
+
+#~ msgid "LOCAL SCRAPERS"
+#~ msgstr "ස්ථානීය ස්ක්‍රේපර්"
 
 #~ msgid ""
 #~ "Cine combines a clean interface with a high-performance engine to deliver "

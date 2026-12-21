@@ -59,7 +59,8 @@ _p("stream_quality_order", "list", list(QUALITY_TIERS), "streams",
    _("Quality Priority"), _("Order used to rank streams; the first entry is preferred"))
 _p("stream_provider_priority", "list", [], "streams",
    _("Provider Priority"),
-   _("Stream providers, best first; only the audio language ranks above them. "
+   _("Stream providers, best first; only the audio language ranks above them, and within "
+     "your audio languages also the resolution. "
      "By default ID-based providers come first, then catalog-provided titles, then title search"))
 _p("streams_disable_torrents", "bool", False, "streams",
    _("Disable Torrents"),

@@ -70,6 +70,7 @@ class DetailsEpisodesMixin:
                 custom_plugin_route_id=route_id)
             if self.window:
                 self.window._show_toast(_("Downloading the season. See the Downloads page for progress."), timeout=6)
+            self._show_downloads_page()
 
         season_queue_row.ask_download_season(self.window or self, title, season, plan, queue)
 

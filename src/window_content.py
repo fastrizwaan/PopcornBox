@@ -804,6 +804,15 @@ class ContentGridMixin:
                 lookup_ids.append(str(a))
         working_stream = database.get_working_stream(lookup_ids or p_id, season, episode) or item_data.get("selected_torrent")
 
+        # Downloaded: play that copy, the version chosen for this title.
+        from . import local_downloads
+        local = local_downloads.download_stream(lookup_ids, season, episode)
+        if local:
+            item = dict(item_data, selected_torrent=local, stream_queue_index=0,
+                        stream_queue=local_downloads.with_download_first(local, item_data.get("stream_queue")))
+            self._finish_continue_watching_play(item, local, title, p_id, position)
+            return
+
         # Fast targeted refresh if stream link is stale (e.g. app restarted after a day or two)
         if database.is_stream_stale(working_stream or item_data) and p_id:
             self.show_player_loading(_("Connecting to stream..."), title)
@@ -886,7 +895,8 @@ class ContentGridMixin:
 
         # A resume is not a quality choice: the stream played last time (maybe
         # a 720p failover) must not overwrite the user's preferred quality.
-        if working_stream and isinstance(working_stream, dict):
+        # A download stays first: it is the version chosen for this title.
+        if working_stream and isinstance(working_stream, dict) and not working_stream.get("from_download"):
             ws_key = working_stream.get("url") or working_stream.get("magnet")
             saved = [s for s in (stream_queue or []) if isinstance(s, dict) and s != working_stream
                      and (s.get("url") or s.get("magnet")) != ws_key]

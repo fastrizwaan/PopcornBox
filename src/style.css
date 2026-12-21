@@ -1434,41 +1434,101 @@ button.person-filter-btn:checked {
   min-height: 48px;
 }
 
-/* Nuvio Plugins UI */
-.plugin-pill-badge {
-  background-color: rgba(255, 255, 255, 0.08);
+/* Plugin pages (plugin_page_parts.py): Stremio Addons, Nuvio Plugins,
+   CloudStream and Custom. Rows start with a rounded tile: the logo, or an
+   initial over one of eight colours picked from the name. */
+.plugin-tile {
   border-radius: 12px;
-  padding: 3px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  color: alpha(@window_fg_color, 0.85);
+  color: white;
+  font-weight: 800;
+  font-size: 17px;
+  background-color: alpha(@window_fg_color, 0.10);
+}
+.plugin-tile picture {
+  border-radius: 12px;
+}
+.plugin-tile.plugin-tile-icon {
+  color: var(--accent-color);
+  background-color: rgb(from var(--accent-bg-color) r g b / 0.16);
+}
+.plugin-tile-0 { background-image: linear-gradient(135deg, #3584e4, #1c71d8); }
+.plugin-tile-1 { background-image: linear-gradient(135deg, #2ec27e, #26a269); }
+.plugin-tile-2 { background-image: linear-gradient(135deg, #ff7800, #e66100); }
+.plugin-tile-3 { background-image: linear-gradient(135deg, #e01b24, #c01c28); }
+.plugin-tile-4 { background-image: linear-gradient(135deg, #9141ac, #813d9c); }
+.plugin-tile-5 { background-image: linear-gradient(135deg, #e5a50a, #c88800); }
+.plugin-tile-6 { background-image: linear-gradient(135deg, #2190a4, #1a7b8c); }
+.plugin-tile-7 { background-image: linear-gradient(135deg, #986a44, #865e3c); }
+
+list.plugin-list > row.plugin-row {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+row.plugin-row .subtitle {
+  line-height: 1.35;
 }
 
-.plugin-pill-badge.plugin-enabled {
-  background-color: rgba(46, 194, 89, 0.18);
-  color: #38c172;
-}
-
-.plugin-pill-badge.plugin-disabled {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: alpha(@window_fg_color, 0.45);
-}
-
-.plugin-tag-label {
-  background-color: rgba(255, 255, 255, 0.06);
-  border-radius: 6px;
-  padding: 2px 7px;
-  font-size: 10px;
-  font-weight: 600;
-  color: alpha(@window_fg_color, 0.7);
-}
-
-.plugin-repo-label {
-  color: #3584e4;
-  font-size: 11px;
+/* Small labels: a problem with an addon or plugin, its state in a list. */
+.plugin-chip {
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 12px;
   font-weight: 700;
+  background-color: alpha(@window_fg_color, 0.08);
+  color: alpha(@window_fg_color, 0.8);
+}
+.plugin-chip-error {
+  background-color: rgb(from var(--error-bg-color) r g b / 0.2);
+  color: var(--error-color);
+}
+.plugin-chip-warning {
+  background-color: rgb(from var(--warning-bg-color) r g b / 0.2);
+  color: var(--warning-color);
+}
+.plugin-chip-success {
+  background-color: rgb(from var(--success-bg-color) r g b / 0.18);
+  color: var(--success-color);
+}
+.plugin-chip-accent {
+  background-color: rgb(from var(--accent-bg-color) r g b / 0.2);
+  color: var(--accent-color);
 }
 
+/* A page switched off: what it lists is not used, but can still be changed. */
+list.plugin-list > row.plugin-empty {
+  background: none;
+}
+.plugin-unused list.plugin-list {
+  opacity: 0.55;
+}
+
+.plugin-add-bar button {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.plugin-note {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: alpha(@window_fg_color, 0.05);
+}
+
+popover.plugin-menu > contents {
+  padding: 6px;
+}
+popover.plugin-menu button,
+popover.plugin-menu checkbutton {
+  min-width: 190px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: normal;
+}
+popover.plugin-menu separator {
+  margin: 4px 0;
+}
+.plugin-menu-destructive {
+  color: var(--destructive-color);
+}
 
 /* Filter toggle overlaid at the end of the Discover search entry */
 entry.search-with-filter {

@@ -274,31 +274,20 @@ class TestNuvioCatalogsRobustnessAndUI(unittest.TestCase):
             self.assertIn("https://example.com/repo/providers/prov1.js", requested)
 
     def test_merged_addons_plugins_ui_static_pages(self):
-        """The template has the Addons, Plugins and Custom pages; the CloudStream
-        page is built in code (window_cloudstream.py), not in window.ui."""
+        """The template holds only the empty tab stack; every tab (Addons,
+        Nuvio, CloudStream, Custom) is built in code."""
         import xml.etree.ElementTree as ET
 
         win_tree = ET.parse("src/window.ui")
         win_root = win_tree.getroot()
         win_ids = {el.attrib.get("id") for el in win_root.iter("object") if "id" in el.attrib}
         self.assertIn("page_plugins", win_ids)
-        self.assertIn("page_addons_sub", win_ids)
-        self.assertIn("page_nuvio_sub", win_ids)
-        self.assertIn("page_custom_sub", win_ids)
-        self.assertNotIn("page_cloudstream_sub", win_ids)
+        self.assertIn("plugins_sub_stack", win_ids)
+        for gone in ("page_addons_sub", "page_nuvio_sub", "page_custom_sub", "addons_listbox"):
+            self.assertNotIn(gone, win_ids)
         self.assertFalse(any(i and "cloudstream" in i for i in win_ids))
-
-        def _page_title(root, page_id):
-            for obj in root.iter("object"):
-                if obj.attrib.get("id") == page_id:
-                    for prop in obj.findall("property"):
-                        if prop.attrib.get("name") == "title":
-                            return prop.text
-            return None
-
-        self.assertEqual(_page_title(win_root, "page_addons_sub"), "Stremio Addons")
-        self.assertEqual(_page_title(win_root, "page_nuvio_sub"), "Nuvio Plugins")
-        self.assertEqual(_page_title(win_root, "page_custom_sub"), "Custom")
+        stack = next(el for el in win_root.iter("object") if el.attrib.get("id") == "plugins_sub_stack")
+        self.assertEqual(stack.findall("child"), [])
 
         menu_el = next((m for m in win_root.iter("menu") if m.attrib.get("id") == "primary_menu"), None)
         self.assertIsNotNone(menu_el)
@@ -314,9 +303,9 @@ class TestNuvioCatalogsRobustnessAndUI(unittest.TestCase):
 
         prefs_tree = ET.parse("src/preferences.ui")
         prefs_ids = {el.attrib.get("id") for el in prefs_tree.getroot().iter("object") if "id" in el.attrib}
-        self.assertIn("prefs_nuvio_plugins_row", prefs_ids)
-        self.assertIn("prefs_custom_plugins_row", prefs_ids)
-        self.assertFalse(any("cloudstream" in (i or "") for i in prefs_ids))
+        for row in ("prefs_stremio_addons_row", "prefs_nuvio_plugins_row", "prefs_cs_plugins_row",
+                    "prefs_custom_plugins_row"):
+            self.assertIn(row, prefs_ids)
 
     def test_discover_catalog_dropdown_includes_nuvio_providers(self):
         fake_win = MagicMock()

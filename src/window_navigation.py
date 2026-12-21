@@ -549,6 +549,20 @@ class NavigationMixin:
         self.main_stack.set_visible_child_name(page_name)
         self._populate_local_db_page(page_name)
         
+    def _show_downloads_after_starting(self):
+        """A download just started: pause the video if one plays, then show
+        the Downloads page with it."""
+        mpv = getattr(self, "mpv", None)
+        try:
+            if mpv is not None and not getattr(mpv, "idle_active", True) and not mpv.pause:
+                mpv.pause = True
+        except Exception as e:
+            print("Pause before Downloads failed:", e)
+        if self.main_stack.get_visible_child_name() == "downloads":
+            self._reload_downloads_page()
+            return
+        self._open_local_page("downloads")
+
     def _populate_local_db_page(self, page_name):
         from . import database
         items = []

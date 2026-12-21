@@ -268,6 +268,16 @@ template $Preferences: Adw.PreferencesDialog {
 		title: _("Streams");
 		icon-name: "popcornbox-video-symbolic";
 
+		Adw.PreferencesGroup audio_languages_group {
+			title: _("Audio Languages");
+			description: _("Streams in these languages are listed first, and the player picks the matching audio track. Example: en, hi");
+
+			Adw.EntryRow audio_lang_row {
+				title: _("Preferred Audio Languages");
+				tooltip-text: _("Example: en,es,pt");
+			}
+		}
+
 		Adw.PreferencesGroup quality_group {
 			title: _("Quality Priority");
 			description: _("Streams are ranked by this order; move your preferred quality to the top");
@@ -334,16 +344,6 @@ template $Preferences: Adw.PreferencesDialog {
 			}
 
 			// auto download / prefer embedded / count: filled in preferences.py
-		}
-
-		Adw.PreferencesGroup audio_languages_group {
-			title: _("Audio Languages");
-			description: _("Streams in these languages are listed first, and the player picks the matching audio track. Example: en, hi");
-
-			Adw.EntryRow audio_lang_row {
-				title: _("Preferred Audio Languages");
-				tooltip-text: _("Example: en,es,pt");
-			}
 		}
 
 		Adw.PreferencesGroup {
@@ -557,11 +557,35 @@ template $Preferences: Adw.PreferencesDialog {
 		}
 
 		Adw.PreferencesGroup {
-			title: _("Plugins");
+			title: _("Addons/Plugins");
+
+			Adw.ActionRow prefs_stremio_addons_row {
+				title: _("Stremio Addons");
+				subtitle: _("Addons bring catalogs, streams and subtitles from the web into PopcornBox.");
+				activatable: true;
+
+				[suffix]
+				Image {
+					icon-name: "go-next-symbolic";
+					valign: center;
+				}
+			}
 
 			Adw.ActionRow prefs_nuvio_plugins_row {
-				title: _("Plugins (Nuvio)");
-				subtitle: _("Manage plugin repositories and stream providers");
+				title: _("Nuvio Plugins");
+				subtitle: _("Providers from Nuvio repositories that find more streams.");
+				activatable: true;
+
+				[suffix]
+				Image {
+					icon-name: "go-next-symbolic";
+					valign: center;
+				}
+			}
+
+			Adw.ActionRow prefs_cs_plugins_row {
+				title: _("CloudStream");
+				subtitle: _("Use CloudStream (.cs3) plugins for catalogs, search and streams.");
 				activatable: true;
 
 				[suffix]
@@ -573,7 +597,7 @@ template $Preferences: Adw.PreferencesDialog {
 
 			Adw.ActionRow prefs_custom_plugins_row {
 				title: _("Custom Plugins");
-				subtitle: _("Manage local drop-in Python scrapers and plugins");
+				subtitle: _("Your own Python plugins, for streams and catalogs.");
 				activatable: true;
 
 				[suffix]

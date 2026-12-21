@@ -137,6 +137,31 @@ class TestCatalogDefaults(unittest.TestCase):
         self.assertEqual(i18n.display(row["title"]), "Popular (All Languages) - Movies")
 
 
+class TestAudioLanguageDefaults(unittest.TestCase):
+    def setUp(self):
+        database.DB_FILE.unlink(missing_ok=True)
+        database.reset_json_cache()
+        self.addCleanup(database.reset_json_cache)
+
+    def test_locale_then_english(self):
+        from src import media_languages
+        for name, expected in (("ru_RU.UTF-8", "ru, en"), ("pt_BR.UTF-8", "pt, en"),
+                               ("en_GB.UTF-8", "en"), ("C", "en")):
+            with names(name):
+                self.assertEqual(media_languages.default_audio_languages(), expected)
+
+    def test_filled_once_then_left_alone(self):
+        from src import media_languages
+        from src.app_settings import settings
+        with names("ru_RU.UTF-8"):
+            self.assertTrue(media_languages.seed_audio_languages())
+            self.assertEqual(settings.get_string("audio-languages"), "ru, en")
+            self.assertEqual(media_languages._parse_preferred_audio_languages(), ["ru", "en"])
+            settings.set_string("audio-languages", "")  # cleared by the user
+            self.assertFalse(media_languages.seed_audio_languages())
+            self.assertEqual(settings.get_string("audio-languages"), "")
+
+
 class TestDisplay(unittest.TestCase):
     def test_english_is_unchanged(self):
         for text in ("Popular - Movies", "Hindi Trending", "Recent in Japan", "Greek", "Turkey", "Genre",

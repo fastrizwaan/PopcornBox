@@ -363,7 +363,9 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
     def test_all_chip_plays_direct_by_language_then_torrents(self):
         page = self._series_page(0, [self._TORRENT, self._DIRECT_HI, self._DIRECT_EN], fetching=False)
         queue = self._played_queue(page)
-        self.assertEqual([s.get("name") or "torrent" for s in queue], ["en", "hi", "torrent"])
+        # "en, hi": Hindi 1080p before English 720p (resolution, then the
+        # order of the chosen languages), torrents last.
+        self.assertEqual([s.get("name") or "torrent" for s in queue], ["hi", "en", "torrent"])
         self.assertEqual(page.window.play_stream_with_failover.call_args.kwargs.get("source_idx"), 0)
 
     def test_torrents_chip_prefers_torrent_then_direct(self):

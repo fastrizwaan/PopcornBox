@@ -293,6 +293,18 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
         <property name="title" translatable="yes">Streams</property>
         <property name="icon-name">popcornbox-video-symbolic</property>
         <child>
+          <object class="AdwPreferencesGroup" id="audio_languages_group">
+            <property name="title" translatable="yes">Audio Languages</property>
+            <property name="description" translatable="yes">Streams in these languages are listed first, and the player picks the matching audio track. Example: en, hi</property>
+            <child>
+              <object class="AdwEntryRow" id="audio_lang_row">
+                <property name="title" translatable="yes">Preferred Audio Languages</property>
+                <property name="tooltip-text" translatable="yes">Example: en,es,pt</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
           <object class="AdwPreferencesGroup" id="quality_group">
             <property name="title" translatable="yes">Quality Priority</property>
             <property name="description" translatable="yes">Streams are ranked by this order; move your preferred quality to the top</property>
@@ -360,18 +372,6 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
             <child>
               <object class="AdwEntryRow" id="subtitle_lang_row">
                 <property name="title" translatable="yes">Preferred Subtitle Languages</property>
-                <property name="tooltip-text" translatable="yes">Example: en,es,pt</property>
-              </object>
-            </child>
-          </object>
-        </child>
-        <child>
-          <object class="AdwPreferencesGroup" id="audio_languages_group">
-            <property name="title" translatable="yes">Audio Languages</property>
-            <property name="description" translatable="yes">Streams in these languages are listed first, and the player picks the matching audio track. Example: en, hi</property>
-            <child>
-              <object class="AdwEntryRow" id="audio_lang_row">
-                <property name="title" translatable="yes">Preferred Audio Languages</property>
                 <property name="tooltip-text" translatable="yes">Example: en,es,pt</property>
               </object>
             </child>
@@ -604,11 +604,37 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
         </child>
         <child>
           <object class="AdwPreferencesGroup">
-            <property name="title" translatable="yes">Plugins</property>
+            <property name="title" translatable="yes">Addons/Plugins</property>
+            <child>
+              <object class="AdwActionRow" id="prefs_stremio_addons_row">
+                <property name="title" translatable="yes">Stremio Addons</property>
+                <property name="subtitle" translatable="yes">Addons bring catalogs, streams and subtitles from the web into PopcornBox.</property>
+                <property name="activatable">true</property>
+                <child type="suffix">
+                  <object class="GtkImage">
+                    <property name="icon-name">go-next-symbolic</property>
+                    <property name="valign">3</property>
+                  </object>
+                </child>
+              </object>
+            </child>
             <child>
               <object class="AdwActionRow" id="prefs_nuvio_plugins_row">
-                <property name="title" translatable="yes">Plugins (Nuvio)</property>
-                <property name="subtitle" translatable="yes">Manage plugin repositories and stream providers</property>
+                <property name="title" translatable="yes">Nuvio Plugins</property>
+                <property name="subtitle" translatable="yes">Providers from Nuvio repositories that find more streams.</property>
+                <property name="activatable">true</property>
+                <child type="suffix">
+                  <object class="GtkImage">
+                    <property name="icon-name">go-next-symbolic</property>
+                    <property name="valign">3</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="prefs_cs_plugins_row">
+                <property name="title" translatable="yes">CloudStream</property>
+                <property name="subtitle" translatable="yes">Use CloudStream (.cs3) plugins for catalogs, search and streams.</property>
                 <property name="activatable">true</property>
                 <child type="suffix">
                   <object class="GtkImage">
@@ -621,7 +647,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
             <child>
               <object class="AdwActionRow" id="prefs_custom_plugins_row">
                 <property name="title" translatable="yes">Custom Plugins</property>
-                <property name="subtitle" translatable="yes">Manage local drop-in Python scrapers and plugins</property>
+                <property name="subtitle" translatable="yes">Your own Python plugins, for streams and catalogs.</property>
                 <property name="activatable">true</property>
                 <child type="suffix">
                   <object class="GtkImage">

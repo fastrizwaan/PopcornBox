@@ -85,13 +85,15 @@ class PlayFollowsChipAndPreferences(unittest.TestCase):
         return [s["name"] for s in sorted(allowed, key=lambda s: play_rank_key(s, source_idx), reverse=True)]
 
     def test_all_goes_direct_then_torrents_by_language_then_resolution(self):
-        self.assertEqual(self._order(0), ["a", "b", "c", "d", "e", "f"])
+        # "en, hi": both languages before Tamil; among them resolution first,
+        # then the language order (English 1080p, Hindi 1080p, English 720p).
+        self.assertEqual(self._order(0), ["a", "c", "b", "d", "e", "f"])
 
     def test_torrents_prefers_torrents_then_falls_back_to_direct(self):
-        self.assertEqual(self._order(2), ["e", "f", "a", "b", "c", "d"])
+        self.assertEqual(self._order(2), ["e", "f", "a", "c", "b", "d"])
 
     def test_direct_uses_direct_links_only(self):
-        self.assertEqual(self._order(1), ["a", "b", "c", "d"])
+        self.assertEqual(self._order(1), ["a", "c", "b", "d"])
 
     def test_waits_until_the_preferred_type_is_in(self):
         self.assertTrue(play_should_wait_for_type([T_EN_1080], 0))

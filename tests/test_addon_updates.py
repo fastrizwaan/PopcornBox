@@ -261,18 +261,23 @@ class TestAddonUpdates(unittest.TestCase):
         win._show_toast.assert_called_once()
         self.assertNotIn(addon["manifest_url"], api._ADDON_ONLINE_STATUS)
 
-    def test_apply_addon_status_labels_online_and_offline(self):
-        status_label = MagicMock()
+    def test_apply_addon_status_names_only_problems(self):
+        status_label = Gtk.Label()
 
         PopcornBoxWindow._apply_addon_status(None, status_label, False, "Temporarily unavailable")
-        status_label.set_label.assert_called_with("🔴")
-        status_label.set_tooltip_text.assert_called_with("Temporarily unavailable")
+        self.assertEqual(status_label.get_label(), "Offline")
+        self.assertTrue(status_label.get_visible())
+        self.assertTrue(status_label.has_css_class("plugin-chip-error"))
+        self.assertEqual(status_label.get_tooltip_text(), "Temporarily unavailable")
 
-        status_label.reset_mock()
+        PopcornBoxWindow._apply_addon_status(None, status_label, "cooldown", "Online — cooling down")
+        self.assertTrue(status_label.get_visible())
+        self.assertTrue(status_label.has_css_class("plugin-chip-warning"))
+        self.assertFalse(status_label.has_css_class("plugin-chip-error"))
 
         PopcornBoxWindow._apply_addon_status(None, status_label, True, "Online")
-        status_label.set_label.assert_called_with("🟢")
-        status_label.set_tooltip_text.assert_called_with("Online")
+        self.assertFalse(status_label.get_visible())
+        self.assertEqual(status_label.get_tooltip_text(), "Online")
 
     def test_apply_addon_health_results_refreshes_registered_rows(self):
         url = "https://row.example/manifest.json"

@@ -678,7 +678,13 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     # dead torrents don't get that lift. Without a language preference every
     # stream scores 0 and the order is unchanged.
     lang_score = stream_language_score(t, title_language=title_lang)
-    lang_first = lang_score if (not_yt and has_seeds and ep_m >= 0) else 0
+    lifted = not_yt and has_seeds and ep_m >= 0
+    lang_first = lang_score if lifted else 0
+    # Within the user's languages, resolution comes before their order: with
+    # "hi, en" and 1080p first, Hindi 1080p, English 1080p, then Hindi 720p.
+    from .media_languages import stream_language_band
+    band = stream_language_band(lang_first)
+    res_first = -stream_quality_rank(t) if band == 2 else 0
     # Prefer Direct Links: every direct stream ranks above every torrent,
     # whatever their trust or language labels. ID-based torrent addons
     # otherwise outranked title-searched direct providers, so a torrent
@@ -689,7 +695,7 @@ def stream_sort_key_all(t, sel_s=None, sel_e=None, ep_t=None, pref_prov=None, re
     trust = api.stream_trust_key(t)
     # Dead torrents, trailers and wrong episodes don't get the provider lift.
     prov_first = provider_rank if (not_yt and has_seeds and ep_m >= 0) else 0
-    return (direct_first, pinned, lang_first, trust[0], prov_first, *trust[1:], not_yt, has_seeds, ep_m, lang_score, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
+    return (direct_first, pinned, band, res_first, lang_first, trust[0], prov_first, *trust[1:], not_yt, has_seeds, ep_m, lang_score, tier, provider_rank, addon_rank, is_remembered, ping_ok, is_pref, is_under_max, seeds, size)
 
 
 def play_rank_allows(stream, source_idx):
@@ -706,8 +712,9 @@ def play_rank_key(stream, source_idx=0, **kwargs):
     """Sort key (higher is better) for the stream Play picks and the order it
     fails over in. The selected chip comes first: Torrents (2) prefers
     torrents and falls back to direct links. Then the Preferences order of
-    stream_sort_key_all: direct before torrents (Prefer Direct Links), audio
-    language order, Provider Priority, then Quality Priority. The quality chip and the list's
+    stream_sort_key_all: direct before torrents (Prefer Direct Links), any of
+    the audio languages, then within those Quality Priority before their
+    order, then Provider Priority. The quality chip and the list's
     sort are views only; they do not change what Play picks."""
     prefers_type = 1 if (source_idx == 2 and is_torrent_stream(stream)) else 0
     return (prefers_type, *stream_sort_key_all(stream, **kwargs))

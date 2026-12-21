@@ -38,129 +38,100 @@ from gi.repository import Adw, Gio, GLib, Gtk
 class PluginsMixin:
     """The Plugins pages: Nuvio repositories and scrapers, scraper settings and custom Python plugins."""
 
+
     def _setup_plugins_page(self):
-        if not hasattr(self, "plugin_repos_listbox") or not self.plugin_repos_listbox:
+        stack = getattr(self, "plugins_sub_stack", None)
+        if stack is None or getattr(self, "plugin_repos_listbox", None) is not None:
             return
-
         from . import plugins
+        from . import plugin_page_parts as parts
 
-        self._syncing_plugin_switches = True
-        try:
-            self.plugin_enable_globally_row.set_active(plugins.is_plugins_enabled())
-            self.plugin_group_by_repo_row.set_active(plugins.is_group_by_repository())
-        finally:
-            self._syncing_plugin_switches = False
+        self.plugin_enable_switch = Gtk.Switch(valign=Gtk.Align.CENTER, active=plugins.is_plugins_enabled(),
+                                               tooltip_text=_("Enable plugin providers globally"))
+        page = parts.PluginPage("system-run-symbolic", _("Nuvio Plugins"),
+                                _("Providers from Nuvio repositories that find more streams."),
+                                self.plugin_enable_switch)
+        self.plugin_add_bar = parts.AddBar(_("Paste a repository link"),
+                                           lambda _e: self._on_install_plugin_repo_clicked(), _("Install"))
+        self.plugin_repo_url_entry = self.plugin_add_bar.entry
+        page.add_bar(self.plugin_add_bar, _("Plugins are made by third parties. Only add sources you trust."))
 
-        self.plugin_enable_globally_row.connect("notify::active", self._on_plugin_enable_globally_toggled)
+        self.plugin_providers_listbox = parts.list_box(
+            _("No providers available"), _("Paste a repository link above to get started."))
+        self.plugin_provider_search_entry = parts.search_entry(
+            self.plugin_providers_listbox, self._plugin_provider_filter_func)
+        self._plugin_providers_block, self.plugin_providers_count = page.section(
+            _("Providers"), self.plugin_providers_listbox, self.plugin_provider_search_entry)
+
+        self.plugin_repos_listbox = parts.list_box(
+            _("No repositories installed"), _("Paste a repository link above to get started."),
+            "folder-download-symbolic")
+        self.plugin_refresh_all_btn = parts.icon_button(
+            "view-refresh-symbolic", _("Refresh all repositories"), self._on_refresh_all_plugin_repos_clicked)
+        _block, self.plugin_repos_count = page.section(_("Repositories"), self.plugin_repos_listbox,
+                                                       self.plugin_refresh_all_btn)
+
+        options = Adw.PreferencesGroup(title=_("Options"))
+        self.plugin_group_by_repo_row = Adw.SwitchRow(
+            title=_("Group plugin providers by repository"),
+            subtitle=_("In Streams, show one provider per repository instead of one per source."),
+            active=plugins.is_group_by_repository())
+        options.add(self.plugin_group_by_repo_row)
+        page.append(options)
+
+        self._syncing_plugin_switches = False
+        self.plugin_enable_switch.connect("notify::active", self._on_plugin_enable_globally_toggled)
         self.plugin_group_by_repo_row.connect("notify::active", self._on_plugin_group_by_repo_toggled)
-
-        self.plugin_provider_search_entry.connect("search-changed", lambda *a: self.plugin_providers_listbox.invalidate_filter())
-        self.plugin_provider_search_entry.connect("activate", lambda *a: self.plugin_providers_listbox.invalidate_filter())
-
-        self.plugin_repo_url_entry.connect("activate", lambda *a: self._on_install_plugin_repo_clicked())
-
-        self.plugin_providers_listbox.set_filter_func(self._plugin_provider_filter_func)
+        stack.add_titled_with_icon(page, "nuvio", _("Nuvio Plugins"), "system-run-symbolic")
         self._setup_custom_plugins_page()
 
+
     def _populate_plugins(self):
+        if getattr(self, "plugin_repos_listbox", None) is None:
+            return
         from . import plugins
+        from . import plugin_page_parts as parts
 
         repos = plugins.get_installed_repositories()
         scrapers = plugins.get_all_scrapers()
-
-        repo_count = len(repos)
-        scraper_count = len(scrapers)
-        self.plugin_badge_repos.set_label(ngettext("{n} repo", "{n} repos", repo_count).format(n=repo_count))
-        self.plugin_badge_providers.set_label(ngettext("{n} provider", "{n} providers", scraper_count).format(n=scraper_count))
-
         enabled = plugins.is_plugins_enabled()
-        if enabled:
-            self.plugin_badge_status.set_label(_("Plugins enabled"))
-            self.plugin_badge_status.remove_css_class("plugin-disabled")
-            self.plugin_badge_status.add_css_class("plugin-enabled")
-        else:
-            self.plugin_badge_status.set_label(_("Plugins disabled"))
-            self.plugin_badge_status.remove_css_class("plugin-enabled")
-            self.plugin_badge_status.add_css_class("plugin-disabled")
-
         self._syncing_plugin_switches = True
         try:
-            self.plugin_enable_globally_row.set_active(enabled)
+            self.plugin_enable_switch.set_active(enabled)
             self.plugin_group_by_repo_row.set_active(plugins.is_group_by_repository())
         finally:
             self._syncing_plugin_switches = False
+        parts.set_used(self._plugin_providers_block, enabled)
+        self.plugin_repos_count.set_label(str(len(repos)) if repos else "")
 
-        while self.plugin_repos_listbox.get_first_child() is not None:
-            self.plugin_repos_listbox.remove(self.plugin_repos_listbox.get_first_child())
+        parts.clear(self.plugin_repos_listbox)
+        for repo in repos:
+            url = repo.get("manifest_url", "")
+            name = repo.get("name") or _("Plugin Repo")
+            count = int(repo.get("scraper_count") or 0)
+            description = repo.get("description") if repo.get("description") != url else ""
 
-        if not repos:
-            empty_row = Adw.ActionRow(
-                title=_("No repositories installed"),
-                subtitle=_("Add a repository manifest URL above to install plugin providers.")
-            )
-            empty_row.set_sensitive(False)
-            self.plugin_repos_listbox.append(empty_row)
-        else:
-            for repo in repos:
-                manifest_url = repo.get("manifest_url", "")
-                repo_name = repo.get("name", "Unknown") or "Unknown"
-                repo_desc = repo.get("description") or manifest_url
-                count = repo.get("scraper_count", 0)
+            def items(u=url, n=name):
+                return [(_("Refresh repository"), lambda _w: self._on_refresh_single_plugin_repo(u)),
+                        (_("Copy repository URL"), lambda _w: self._copy_to_clipboard(u, _("Copied repository URL to clipboard"))),
+                        None,
+                        (_("Remove repository"), lambda _w: self._on_remove_plugin_repo(u, n), "destructive")]
 
-                row = Adw.ActionRow(
-                    title=GLib.markup_escape_text(repo_name),
-                    subtitle=GLib.markup_escape_text(repo_desc)
-                )
-
-                icon = Gtk.Image.new_from_icon_name("software-properties-symbolic")
-                icon.set_pixel_size(18)
-                row.add_prefix(icon)
-
-                suffix_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8, valign=Gtk.Align.CENTER)
-
-                count_label = Gtk.Label(label=ngettext("{n} provider", "{n} providers", count).format(n=count), valign=Gtk.Align.CENTER)
-                count_label.add_css_class("dim-label")
-                count_label.add_css_class("caption")
-                suffix_box.append(count_label)
-
-                if manifest_url:
-                    suffix_box.append(self._copy_repo_url_button(manifest_url))
-
-                ref_btn = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text=_("Refresh repository"), valign=Gtk.Align.CENTER)
-                ref_btn.add_css_class("flat")
-                ref_btn.add_css_class("circular")
-                ref_btn.connect("clicked", lambda b, u=manifest_url: self._on_refresh_single_plugin_repo(u))
-                suffix_box.append(ref_btn)
-
-                del_btn = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Remove repository"), valign=Gtk.Align.CENTER)
-                del_btn.add_css_class("flat")
-                del_btn.add_css_class("circular")
-                del_btn.connect("clicked", lambda b, u=manifest_url, n=repo_name: self._on_remove_plugin_repo(u, n))
-                suffix_box.append(del_btn)
-
-                row.add_suffix(suffix_box)
-                self.plugin_repos_listbox.append(row)
-
+            self.plugin_repos_listbox.append(parts.row(
+                name, parts.summary(description, ngettext("{n} provider", "{n} providers", count).format(n=count), url),
+                parts.MenuButton(items), icon_name="folder-download-symbolic"))
+        parts.finish(self.plugin_repos_listbox)
         self._populate_plugin_providers_list(scrapers)
 
     def _populate_plugin_providers_list(self, scrapers=None):
         from . import plugins
+        from . import plugin_page_parts as parts
 
-        while self.plugin_providers_listbox.get_first_child() is not None:
-            self.plugin_providers_listbox.remove(self.plugin_providers_listbox.get_first_child())
-
+        parts.clear(self.plugin_providers_listbox)
         if scrapers is None:
             scrapers = plugins.get_all_scrapers()
-
-        if not scrapers:
-            empty_row = Adw.ActionRow(
-                title=_("No providers available"),
-                subtitle=_("Install a plugin repository above to load providers.")
-            )
-            empty_row.set_sensitive(False)
-            self.plugin_providers_listbox.append(empty_row)
-            return
-
+        self.plugin_providers_count.set_label(str(len(scrapers)) if scrapers else "")
+        self.plugin_provider_search_entry.set_visible(len(scrapers) > 5)
         repo_names = {r.get("manifest_url"): r.get("name", _("Plugin Repo")) for r in plugins.get_installed_repositories()}
 
         for scraper in scrapers:
@@ -168,67 +139,28 @@ class PluginsMixin:
             s_name = scraper.get("name") or scraper.get("raw_id") or _("Provider")
             s_desc = scraper.get("description") or ""
             repo_name = repo_names.get(scraper.get("repository_url"), _("Plugin Repo"))
-            supported_types = scraper.get("supported_types") or ["movie", "tv"]
-            types_str = " | ".join(supported_types)
-            version = scraper.get("version", "1.0.0")
+            types = scraper.get("supported_types") or ["movie", "tv"]
 
-            escaped_repo = GLib.markup_escape_text(f"[{repo_name}]")
-            escaped_name = GLib.markup_escape_text(s_name)
-            escaped_desc = GLib.markup_escape_text(s_desc)
+            def items(sid=s_id, sn=s_name, scraper=scraper):
+                out = [(_("Test"), lambda w: self._on_test_scraper_clicked(sid, sn, w))]
+                if plugins.scraper_has_settings(scraper):
+                    out.append((_("Provider Settings"), lambda _w: self._on_plugin_settings_clicked(sid, sn)))
+                if scraper.get("repository_url"):
+                    out.append((_("Copy repository URL"), lambda _w, u=scraper["repository_url"]:
+                                self._copy_to_clipboard(u, _("Copied repository URL to clipboard"))))
+                return out
 
-            row = Adw.ActionRow()
-            row.set_use_markup(True)
-            row.set_title(f"<span foreground='#3584e4' font_weight='bold'>{escaped_repo}</span>  <b>{escaped_name}</b>")
-            if escaped_desc:
-                row.set_subtitle(escaped_desc)
-
+            switch = Gtk.Switch(valign=Gtk.Align.CENTER, active=bool(scraper.get("enabled", True)))
+            switch.connect("notify::active", lambda s, _p, sid=s_id: self._on_scraper_switch_toggled(s, sid))
+            row = parts.row(s_name, parts.summary(s_desc, parts.media_types_text(types), repo_name),
+                            switch, parts.MenuButton(items))
+            row.set_tooltip_text(f"{s_name} v{scraper.get('version') or '1.0.0'}")
             row._provider_name = s_name.lower()
             row._provider_desc = s_desc.lower()
             row._repo_name = repo_name.lower()
-            row._supported_types = [t.lower() for t in supported_types]
-
-            pfx = Gtk.Image.new_from_icon_name("application-x-addon-symbolic")
-            pfx.set_pixel_size(18)
-            pfx.add_css_class("accent")
-            row.add_prefix(pfx)
-
-            sfx = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8, valign=Gtk.Align.CENTER)
-
-            if types_str:
-                type_badge = Gtk.Label(label=types_str, valign=Gtk.Align.CENTER)
-                type_badge.add_css_class("plugin-tag-label")
-                sfx.append(type_badge)
-
-            ver_badge = Gtk.Label(label=f"v{version}", valign=Gtk.Align.CENTER)
-            ver_badge.add_css_class("dim-label")
-            ver_badge.add_css_class("caption")
-            sfx.append(ver_badge)
-
-            if plugins.scraper_has_settings(scraper):
-                cfg_btn = Gtk.Button.new_from_icon_name("emblem-system-symbolic")
-                cfg_btn.set_valign(Gtk.Align.CENTER)
-                cfg_btn.add_css_class("flat")
-                cfg_btn.add_css_class("circular")
-                cfg_btn.set_tooltip_text(_("Provider Settings"))
-                cfg_btn.connect("clicked", lambda b, sid=s_id, sn=s_name: self._on_plugin_settings_clicked(sid, sn))
-                sfx.append(cfg_btn)
-
-            if scraper.get("repository_url"):
-                sfx.append(self._copy_repo_url_button(scraper["repository_url"]))
-
-            test_btn = Gtk.Button(label=_("Test"), valign=Gtk.Align.CENTER)
-            test_btn.add_css_class("flat")
-            test_btn.add_css_class("pill")
-            test_btn.connect("clicked", lambda b, sid=s_id, sn=s_name: self._on_test_scraper_clicked(sid, sn, b))
-            sfx.append(test_btn)
-
-            sw = Gtk.Switch(valign=Gtk.Align.CENTER)
-            sw.set_active(bool(scraper.get("enabled", True)))
-            sw.connect("notify::active", lambda s, p, sid=s_id: self._on_scraper_switch_toggled(s, sid))
-            sfx.append(sw)
-
-            row.add_suffix(sfx)
+            row._supported_types = [str(t).lower() for t in types]
             self.plugin_providers_listbox.append(row)
+        parts.finish(self.plugin_providers_listbox)
 
     def _plugin_provider_filter_func(self, row):
         if not hasattr(self, "plugin_provider_search_entry") or not self.plugin_provider_search_entry:
@@ -244,47 +176,31 @@ class PluginsMixin:
             return True
         return False
 
-    def _copy_repo_url_button(self, url):
-        """A button copying a plugin repository's URL, to share it or add it
-        on another device."""
-        btn = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER)
-        btn.add_css_class("flat")
-        btn.add_css_class("circular")
-        btn.set_tooltip_text(_("Copy repository URL"))
 
-        def on_copy(_b, u=url):
-            self.get_clipboard().set(u)
-            self._show_toast(_("Copied repository URL to clipboard"))
+    def _copy_to_clipboard(self, text, message):
+        self.get_clipboard().set(text)
+        self._show_toast(message)
 
-        btn.connect("clicked", on_copy)
-        return btn
 
     def _on_install_plugin_repo_clicked(self, *args):
-        url = self.plugin_repo_url_entry.get_text().strip()
+        entry = self.plugin_repo_url_entry
+        url = entry.get_text().strip()
         if not url:
             self._show_toast(_("Please enter a repository URL"))
             return
-
-        self.plugin_install_status_label.set_text(_("Installing plugin repository..."))
-        self.plugin_install_status_label.set_visible(True)
-        self.plugin_install_repo_btn.set_sensitive(False)
+        entry.set_sensitive(False)
 
         def worker():
             from . import plugins
             success, msg, _info = plugins.install_repository(url)
 
             def apply_result():
-                self.plugin_install_repo_btn.set_sensitive(True)
+                entry.set_sensitive(True)
                 if success:
-                    self.plugin_repo_url_entry.set_text("")
-                    self.plugin_install_status_label.set_visible(False)
+                    entry.set_text("")
                     self._populate_plugins()
                     self._on_stream_sources_changed()
-                    self._show_toast(msg)
-                else:
-                    self.plugin_install_status_label.set_text(msg)
-                    self.plugin_install_status_label.set_visible(True)
-                    self._show_toast(msg)
+                self._show_toast(msg)
                 return False
 
             GLib.idle_add(apply_result)
@@ -366,32 +282,27 @@ class PluginsMixin:
         self._refresh_nuvio_catalog_views()
         settings_sync.stream_sources_changed()
 
-    def _on_test_scraper_clicked(self, scraper_id, scraper_name, test_btn):
-        test_btn.set_sensitive(False)
-        test_btn.set_label(_("Testing..."))
+
+    def _on_test_scraper_clicked(self, scraper_id, scraper_name, _widget=None):
+        self._show_toast(_("Testing {name}…").format(name=scraper_name))
 
         def worker():
             from . import plugins
             started = time.time()
             success, count, err = plugins.test_scraper(scraper_id)
             elapsed_ms = int((time.time() - started) * 1000)
-
-            def apply_result():
-                test_btn.set_sensitive(True)
-                test_btn.set_label(_("Test"))
-                if success:
-                    if count > 0:
-                        self._show_toast(ngettext("✓ {name}: {n} stream found ({ms} ms)", "✓ {name}: {n} streams found ({ms} ms)", count).format(
-                                name=scraper_name, n=count, ms=elapsed_ms))
-                    else:
-                        self._show_toast(_("⚠ {name}: no streams found ({ms} ms)").format(name=scraper_name, ms=elapsed_ms))
-                else:
-                    self._show_toast(_("✗ {name} test failed: {error}").format(name=scraper_name, error=err))
-                return False
-
-            GLib.idle_add(apply_result)
+            GLib.idle_add(lambda: (self._show_test_result(scraper_name, success, count, err, elapsed_ms), False)[1])
 
         threading.Thread(target=worker, daemon=True, name="PluginScraperTest").start()
+
+    def _show_test_result(self, name, success, count, error, elapsed_ms):
+        if not success:
+            self._show_toast(_("✗ {name} test failed: {error}").format(name=name, error=error))
+        elif count > 0:
+            self._show_toast(ngettext("✓ {name}: {n} stream found ({ms} ms)", "✓ {name}: {n} streams found ({ms} ms)",
+                                      count).format(name=name, n=count, ms=elapsed_ms))
+        else:
+            self._show_toast(_("⚠ {name}: no streams found ({ms} ms)").format(name=name, ms=elapsed_ms))
 
     def _on_plugin_settings_clicked(self, scraper_id, scraper_name):
         from . import plugins
@@ -586,21 +497,15 @@ class PluginsMixin:
         plugins.toggle_scraper(scraper_id, switch.get_active())
         self._on_stream_sources_changed()
 
-    def _on_plugin_enable_globally_toggled(self, row, _pspec):
+
+    def _on_plugin_enable_globally_toggled(self, switch, _pspec):
         if getattr(self, "_syncing_plugin_switches", False):
             return
-        active = row.get_active()
         from . import plugins
-        plugins.set_plugins_enabled(active)
+        from . import plugin_page_parts as parts
+        plugins.set_plugins_enabled(switch.get_active())
+        parts.set_used(self._plugin_providers_block, switch.get_active())
         self._on_stream_sources_changed()
-        if active:
-            self.plugin_badge_status.set_label(_("Plugins enabled"))
-            self.plugin_badge_status.remove_css_class("plugin-disabled")
-            self.plugin_badge_status.add_css_class("plugin-enabled")
-        else:
-            self.plugin_badge_status.set_label(_("Plugins disabled"))
-            self.plugin_badge_status.remove_css_class("plugin-enabled")
-            self.plugin_badge_status.add_css_class("plugin-disabled")
 
     def _on_plugin_group_by_repo_toggled(self, row, _pspec):
         if getattr(self, "_syncing_plugin_switches", False):
@@ -612,150 +517,107 @@ class PluginsMixin:
 
     # --- Custom Drop-in Plugins UI Support ---
 
+
     def _setup_custom_plugins_page(self):
-        if not hasattr(self, "custom_plugin_listbox") or not self.custom_plugin_listbox:
+        stack = getattr(self, "plugins_sub_stack", None)
+        if stack is None or getattr(self, "custom_plugin_listbox", None) is not None:
             return
-
         from . import custom_plugins
+        from . import plugin_page_parts as parts
 
-        self._syncing_custom_plugin_switches = True
-        try:
-            self.custom_plugin_enable_globally_row.set_active(custom_plugins.is_custom_plugins_enabled())
-        finally:
-            self._syncing_custom_plugin_switches = False
+        self.custom_plugin_enable_switch = Gtk.Switch(
+            valign=Gtk.Align.CENTER, active=custom_plugins.is_custom_plugins_enabled(),
+            tooltip_text=_("Enable custom scrapers globally"))
+        more = parts.MenuButton(lambda: [
+            (_("Import Plugins"), self._on_custom_plugin_import_clicked),
+            (_("Open Plugins Folder"), lambda _w: custom_plugins.open_plugins_directory(self)),
+            None,
+            (_("Refresh Plugins"), self._on_custom_plugin_refresh_clicked),
+            (_("Check repositories for updates"), self._on_custom_repo_check_all_clicked),
+        ])
+        page = parts.PluginPage("text-x-script-symbolic", _("Custom Plugins"),
+                                _("Your own Python plugins, for streams and catalogs."),
+                                self.custom_plugin_enable_switch, more)
+        self.custom_plugin_add_bar = parts.AddBar(_("Paste a plugin or repository link"),
+                                                  self._on_custom_plugin_link_added, _("Install"))
+        self.custom_plugin_url_entry = self.custom_plugin_add_bar.entry
+        page.add_bar(self.custom_plugin_add_bar,
+                     _("Plugins are made by third parties. Only add sources you trust."))
 
-        self.custom_plugin_enable_globally_row.connect("notify::active", self._on_custom_plugin_enable_globally_toggled)
-        self.custom_plugin_open_folder_row.connect("activated", lambda *a: custom_plugins.open_plugins_directory(self))
-        self.custom_plugin_import_row.connect("activated", self._on_custom_plugin_import_clicked)
-        self.custom_plugin_url_row.connect("apply", self._on_custom_plugin_url_apply)
-        self.custom_plugin_refresh_btn.connect("clicked", self._on_custom_plugin_refresh_clicked)
-        # Same filter as the Plugins page's provider list.
-        search = getattr(self, "custom_plugin_search_entry", None)
-        if search is not None:
-            search.connect("search-changed", lambda *a: self.custom_plugin_listbox.invalidate_filter())
-            search.connect("activate", lambda *a: self.custom_plugin_listbox.invalidate_filter())
-            self.custom_plugin_listbox.set_filter_func(self._custom_plugin_filter_func)
+        self.custom_plugin_listbox = parts.list_box(
+            _("No custom plugins installed"), _("Paste a link above, import a file or open the plugins folder."),
+            "text-x-script-symbolic")
+        self.custom_plugin_search_entry = parts.search_entry(self.custom_plugin_listbox,
+                                                             self._custom_plugin_filter_func)
+        self._custom_plugins_block, self.custom_plugin_count = page.section(
+            _("Installed"), self.custom_plugin_listbox, self.custom_plugin_search_entry)
+
+        self.custom_plugin_repo_listbox = parts.list_box()
+        self.custom_plugin_repo_check_btn = parts.icon_button(
+            "view-refresh-symbolic", _("Check repositories for updates"), self._on_custom_repo_check_all_clicked)
+        self._custom_repos_block, _count = page.section(_("Repositories"), self.custom_plugin_repo_listbox,
+                                                        self.custom_plugin_repo_check_btn)
+        page.security_note(_("Custom plugins are Python (.py) scripts. In the Flatpak they run in a sandbox with "
+                             "network access but no access to your files; run from source, they have your user "
+                             "account permissions. Only install plugins from authors and sources you trust."))
+
+        self._syncing_custom_plugin_switches = False
+        self.custom_plugin_enable_switch.connect("notify::active", self._on_custom_plugin_enable_globally_toggled)
+        stack.add_titled_with_icon(page, "custom", _("Custom"), "text-x-script-symbolic")
         # Plugins load in the background at startup; rebuild catalog lists once they are ready.
         custom_plugins.add_load_listener(lambda _scrapers: GLib.idle_add(self._on_custom_plugins_loaded))
-        self._build_custom_plugin_repos_section()
-
-    # --- Custom plugin repositories (manifest.json) ---
-
-    def _build_custom_plugin_repos_section(self):
-        """A REPOSITORIES section above the plugin list: add a repository by its
-        manifest URL, check it for updates, update or remove it."""
-        local_box = self.custom_plugin_listbox.get_parent()
-        container = local_box.get_parent() if local_box is not None else None
-        if container is None or getattr(self, "custom_plugin_repo_listbox", None) is not None:
-            return
-
-        section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        header = Gtk.Box(spacing=8)
-        title = Gtk.Label(label=_("REPOSITORIES"), xalign=0, hexpand=True)
-        title.add_css_class("heading")
-        title.add_css_class("dim-label")
-        header.append(title)
-        check_btn = Gtk.Button(icon_name="view-refresh-symbolic", valign=Gtk.Align.CENTER)
-        check_btn.add_css_class("flat")
-        check_btn.add_css_class("circular")
-        check_btn.set_tooltip_text(_("Check repositories for updates"))
-        check_btn.connect("clicked", self._on_custom_repo_check_all_clicked)
-        header.append(check_btn)
-        section.append(header)
-
-        hint = Gtk.Label(
-            label=_("Install plugins from a repository's manifest.json. PopcornBox checks for new "
-                    "versions and lists them here; nothing is updated until you press Update."),
-            xalign=0, wrap=True,
-        )
-        hint.add_css_class("dim-label")
-        hint.add_css_class("caption")
-        section.append(hint)
-
-        listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        listbox.add_css_class("boxed-list")
-        entry = Adw.EntryRow(title=_("Add repository (manifest.json URL)"), show_apply_button=True)
-        entry.set_input_purpose(Gtk.InputPurpose.URL)
-        entry.connect("apply", self._on_custom_repo_add_apply)
-        listbox.append(entry)
-        section.append(listbox)
-
-        container.insert_child_after(section, local_box.get_prev_sibling())
-        self.custom_plugin_repo_listbox = listbox
-        self.custom_plugin_repo_entry = entry
-        self.custom_plugin_repo_check_btn = check_btn
         self._custom_repo_rows = []
         self._refresh_custom_plugin_repos_ui()
+
+    def _on_custom_plugin_link_added(self, entry):
+        """A .py or .zip link installs plugins; anything else is a repository."""
+        url = entry.get_text().strip()
+        path = url.split("?", 1)[0].split("#", 1)[0].lower()
+        if path.endswith((".py", ".zip")):
+            self._on_custom_plugin_url_apply(entry)
+        else:
+            self._on_custom_repo_add_apply(entry)
 
     def _refresh_custom_plugin_repos_ui(self):
         listbox = getattr(self, "custom_plugin_repo_listbox", None)
         if listbox is None:
             return
         from . import custom_plugin_repos
-        for row in getattr(self, "_custom_repo_rows", []):
-            listbox.remove(row)
-        self._custom_repo_rows = []
+        from . import plugin_page_parts as parts
+        parts.clear(listbox)
+        repos = custom_plugin_repos.get_repositories()
+        self._custom_repos_block.set_visible(bool(repos))
+        kinds = {"new": _("new"), "update": _("update"), "removed": _("removed"), "missing": _("missing file")}
 
-        for repo in custom_plugin_repos.get_repositories():
+        for repo in repos:
             url = repo["url"]
             installed = repo.get("installed") or {}
             updates = repo.get("updates") or []
-            row = Adw.ExpanderRow()
-            row.set_title(GLib.markup_escape_text(repo.get("name") or url))
-            bits = [f"{len(installed)} plugin{'s' if len(installed) != 1 else ''}"]
+            facts = [ngettext("{n} plugin", "{n} plugins", len(installed)).format(n=len(installed))]
             if repo.get("version"):
-                bits.append(f"v{repo['version']}")
+                facts.append(f"v{repo['version']}")
             if repo.get("error"):
-                bits.append(_("check failed: {error}").format(error=repo["error"]))
-            elif updates:
-                bits.append(_("{count} update(s) available").format(count=len(updates)))
-            bits.append(url)
-            row.set_subtitle(GLib.markup_escape_text(" · ".join(bits)))
-            row.set_subtitle_lines(2)
-
-            icon = Gtk.Image.new_from_icon_name("folder-download-symbolic")
-            icon.set_pixel_size(18)
-            icon.add_css_class("accent")
-            row.add_prefix(icon)
-
+                facts.append(_("check failed: {error}").format(error=repo["error"]))
+            facts.append(url)
+            update = None
             if updates:
-                upd = Gtk.Button(label=_("Update"), valign=Gtk.Align.CENTER)
-                upd.add_css_class("suggested-action")
-                upd.add_css_class("pill")
-                upd.connect("clicked", lambda b, u=url: self._on_custom_repo_update_clicked(u, b))
-                row.add_suffix(upd)
-            row.add_suffix(self._copy_repo_url_button(url))
-            chk = Gtk.Button(icon_name="view-refresh-symbolic", valign=Gtk.Align.CENTER)
-            chk.add_css_class("flat")
-            chk.add_css_class("circular")
-            chk.set_tooltip_text(_("Check for updates"))
-            chk.connect("clicked", lambda b, u=url: self._on_custom_repo_check_clicked(u, b))
-            row.add_suffix(chk)
-            rm = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER)
-            rm.add_css_class("flat")
-            rm.add_css_class("circular")
-            rm.set_tooltip_text(_("Remove repository and its plugins"))
-            rm.connect("clicked", lambda b, r=repo: self._on_custom_repo_remove_clicked(r))
-            row.add_suffix(rm)
+                update = Gtk.Button(label=_("Update"), valign=Gtk.Align.CENTER)
+                update.add_css_class("suggested-action")
+                update.set_tooltip_text("\n".join(
+                    f"{c.get('name') or c.get('id')}: {kinds.get(c.get('kind'), c.get('kind'))}"
+                    + (" " + " → ".join(v for v in (c.get("from"), c.get("to")) if v) if c.get("from") or c.get("to") else "")
+                    for c in updates))
+                update.connect("clicked", lambda b, u=url: self._on_custom_repo_update_clicked(u, b))
 
-            kinds = {"new": _("new"), "update": _("update"), "removed": _("removed"), "missing": _("missing file")}
-            for change in updates:
-                arrow = " → ".join(v for v in (change.get("from"), change.get("to")) if v)
-                child = Adw.ActionRow(
-                    title=GLib.markup_escape_text(change.get("name") or change.get("id")),
-                    subtitle=GLib.markup_escape_text(f"{kinds.get(change.get('kind'), change.get('kind'))}"
-                                                     + (f" · {arrow}" if arrow else "")),
-                )
-                row.add_row(child)
-            for pid, info in sorted(installed.items(), key=lambda kv: str(kv[1].get("name") or kv[0]).lower()):
-                child = Adw.ActionRow(
-                    title=GLib.markup_escape_text(info.get("name") or pid),
-                    subtitle=GLib.markup_escape_text(f"v{info.get('version', '')} · {info.get('filename', '')}"),
-                )
-                row.add_row(child)
+            def items(u=url, r=repo):
+                return [(_("Check for updates"), lambda w: self._on_custom_repo_check_clicked(u, w)),
+                        (_("Copy repository URL"), lambda _w: self._copy_to_clipboard(u, _("Copied repository URL to clipboard"))),
+                        None,
+                        (_("Remove repository and its plugins"), lambda _w: self._on_custom_repo_remove_clicked(r),
+                         "destructive")]
 
-            listbox.append(row)
-            self._custom_repo_rows.append(row)
+            listbox.append(parts.row(repo.get("name") or url, parts.summary("", *facts), update,
+                                     parts.MenuButton(items), icon_name="folder-download-symbolic"))
 
     def _after_custom_repo_change(self, ok, msg):
         self._refresh_custom_plugin_repos_ui()
@@ -916,137 +778,79 @@ class PluginsMixin:
         dlg.connect("response", on_response)
         dlg.present()
 
-    def _populate_custom_plugins(self):
-        if not hasattr(self, "custom_plugin_listbox") or not self.custom_plugin_listbox:
-            return
 
+    def _populate_custom_plugins(self):
+        if getattr(self, "custom_plugin_listbox", None) is None:
+            return
         from . import custom_plugins
+        from . import plugin_page_parts as parts
 
         scrapers = custom_plugins.get_all_custom_scrapers()
-        installed_count = len(scrapers)
-        active_count = len([s for s in scrapers if s.get("enabled")])
-
-        self.custom_plugin_badge_installed.set_label(_("{n} installed").format(n=installed_count))
-        self.custom_plugin_badge_active.set_label(_("{n} active").format(n=active_count))
-
         enabled = custom_plugins.is_custom_plugins_enabled()
-        if enabled:
-            self.custom_plugin_badge_status.set_label(_("Custom plugins enabled"))
-            self.custom_plugin_badge_status.remove_css_class("plugin-disabled")
-            self.custom_plugin_badge_status.add_css_class("plugin-enabled")
-        else:
-            self.custom_plugin_badge_status.set_label(_("Custom plugins disabled"))
-            self.custom_plugin_badge_status.remove_css_class("plugin-enabled")
-            self.custom_plugin_badge_status.add_css_class("plugin-disabled")
-
         self._syncing_custom_plugin_switches = True
         try:
-            self.custom_plugin_enable_globally_row.set_active(enabled)
+            self.custom_plugin_enable_switch.set_active(enabled)
         finally:
             self._syncing_custom_plugin_switches = False
-
-        while self.custom_plugin_listbox.get_first_child() is not None:
-            self.custom_plugin_listbox.remove(self.custom_plugin_listbox.get_first_child())
-
-        if not scrapers:
-            empty_row = Adw.ActionRow(
-                title=_("No custom plugins installed"),
-                subtitle=_("Click 'Open Plugins Folder' above to add .py plugins, or click 'Import Plugins' to add a .py or .zip.")
-            )
-            empty_row.set_sensitive(False)
-            self.custom_plugin_listbox.append(empty_row)
-            return
+        parts.set_used(self._custom_plugins_block, enabled)
+        self.custom_plugin_count.set_label(str(len(scrapers)) if scrapers else "")
+        self.custom_plugin_search_entry.set_visible(len(scrapers) > 5)
+        parts.clear(self.custom_plugin_listbox)
 
         for scraper in scrapers:
             s_id = scraper.get("id")
             s_name = scraper.get("name") or s_id
             s_desc = scraper.get("description") or ""
             filename = scraper.get("filename") or ""
-            version = scraper.get("version", "1.0.0")
             media_types = scraper.get("media_types") or ["movie"]
-            types_str = " | ".join(media_types)
-
             repo_name = scraper.get("repo_name") or scraper.get("repo_url")
+            caps = [c for c in ("stream", "catalog") if c in (scraper.get("capabilities") or [])]
+            switch = Gtk.Switch(valign=Gtk.Align.CENTER, active=bool(scraper.get("enabled", True)))
+            row_ctl = {"switch": switch, "pills": {}, "syncing": False, "caps": caps}
+            off = self._capability_note(s_id, caps)
+
+            def items(sid=s_id, sn=s_name, fn=filename, repo=repo_name, scraper=scraper, ctl=row_ctl):
+                return self._plugin_capability_items(sid, ctl) + [
+                    None,
+                    (_("Test"), lambda w: self._on_test_custom_scraper_clicked(sid, sn, w)),
+                    *([(_("Copy repository URL"), lambda _w: self._copy_to_clipboard(
+                        scraper["repo_url"], _("Copied repository URL to clipboard")))] if scraper.get("repo_url") else []),
+                    # Repository plugins go away with their repository.
+                    *([] if repo else [None, (_("Delete plugin"),
+                                              lambda _w: self._on_delete_custom_scraper_clicked(fn or sid), "destructive")]),
+                ]
+
             origin = _("{file}, from {repo}").format(file=filename, repo=repo_name) if repo_name else filename
-            escaped_name = GLib.markup_escape_text(s_name)
-            escaped_desc = GLib.markup_escape_text(f"{s_desc} ({origin})" if s_desc else origin)
-
-            row = Adw.ActionRow()
-            row.set_use_markup(True)
-            row.set_title(f"<b>{escaped_name}</b>")
-            if escaped_desc:
-                row.set_subtitle(escaped_desc)
-            # Matched by the "Filter providers..." entry.
-            row._filter_text = " ".join(
-                str(x) for x in (s_name, s_desc, filename, s_id, repo_name, *media_types,
-                                 *(scraper.get("capabilities") or [])) if x
-            ).lower()
-
-            pfx = Gtk.Image.new_from_icon_name("text-x-script-symbolic")
-            pfx.set_pixel_size(18)
-            pfx.add_css_class("accent")
-            row.add_prefix(pfx)
-
-            sfx = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8, valign=Gtk.Align.CENTER)
-
-            if types_str:
-                type_badge = Gtk.Label(label=types_str, valign=Gtk.Align.CENTER)
-                type_badge.add_css_class("plugin-tag-label")
-                sfx.append(type_badge)
-
-            ver_badge = Gtk.Label(label=f"v{version}", valign=Gtk.Align.CENTER)
-            ver_badge.add_css_class("dim-label")
-            ver_badge.add_css_class("caption")
-            sfx.append(ver_badge)
-
-            if scraper.get("repo_url"):
-                sfx.append(self._copy_repo_url_button(scraper["repo_url"]))
-
-            test_btn = Gtk.Button(label=_("Test"), valign=Gtk.Align.CENTER)
-            test_btn.add_css_class("flat")
-            test_btn.add_css_class("pill")
-            test_btn.connect("clicked", lambda b, sid=s_id, sn=s_name: self._on_test_custom_scraper_clicked(sid, sn, b))
-            sfx.append(test_btn)
-
-            # Repository plugins go away with their repository (REPOSITORIES above).
-            if not repo_name:
-                del_btn = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER)
-                del_btn.add_css_class("flat")
-                del_btn.add_css_class("circular")
-                del_btn.set_tooltip_text(_("Delete plugin"))
-                del_btn.connect("clicked", lambda b, fn=filename, sid=s_id: self._on_delete_custom_scraper_clicked(fn or sid))
-                sfx.append(del_btn)
-
-            caps = scraper.get("capabilities") or []
-            cap_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0, valign=Gtk.Align.CENTER)
-            cap_box.add_css_class("linked")
-            cap_labels = {"stream": _("Stream"), "catalog": _("Catalog")}
-            cap_tips = {
-                "stream": _("Use this plugin to find playable streams"),
-                "catalog": _("Show this plugin's catalogs for browsing"),
-            }
-            sw = Gtk.Switch(valign=Gtk.Align.CENTER)
-            sw.set_active(bool(scraper.get("enabled", True)))
-            row_ctl = {"switch": sw, "cap_box": cap_box, "pills": {}, "syncing": False}
-            for cap in ("stream", "catalog"):
-                if cap not in caps:
-                    continue
-                tb = Gtk.ToggleButton(label=cap_labels[cap], valign=Gtk.Align.CENTER)
-                tb.add_css_class("caption")
-                tb.set_tooltip_text(cap_tips[cap])
-                tb.set_active(bool(scraper.get(f"{cap}_enabled", True)))
-                tb.connect("toggled", lambda b, sid=s_id, c=cap, ctl=row_ctl: self._on_custom_scraper_capability_toggled(b, sid, c, ctl))
-                row_ctl["pills"][cap] = tb
-                cap_box.append(tb)
-            if row_ctl["pills"]:
-                cap_box.set_sensitive(sw.get_active())
-                sfx.append(cap_box)
-
-            sw.connect("notify::active", lambda s, p, sid=s_id, ctl=row_ctl: self._on_custom_scraper_switch_toggled(s, sid, ctl))
-            sfx.append(sw)
-
-            row.add_suffix(sfx)
+            row = parts.row(s_name, parts.summary(s_desc, parts.media_types_text(media_types), off, origin),
+                            switch, parts.MenuButton(items))
+            row.set_tooltip_text(f"{s_name} v{scraper.get('version') or '1.0.0'}")
+            row_ctl["row"] = row
+            row._filter_text = " ".join(str(x) for x in (s_name, s_desc, filename, s_id, repo_name, *media_types,
+                                                          *(scraper.get("capabilities") or [])) if x).lower()
+            switch.connect("notify::active", lambda s, _p, sid=s_id, ctl=row_ctl:
+                           self._on_custom_scraper_switch_toggled(s, sid, ctl))
             self.custom_plugin_listbox.append(row)
+        parts.finish(self.custom_plugin_listbox)
+
+    def _capability_note(self, scraper_id, caps):
+        """"Catalogs disabled" / "Media disabled" while one of two is off."""
+        from . import custom_plugins
+        if len(caps) < 2 or not custom_plugins.is_scraper_enabled(scraper_id):
+            return ""
+        if not custom_plugins.is_capability_enabled(scraper_id, "catalog"):
+            return _("Catalogs disabled")
+        if not custom_plugins.is_capability_enabled(scraper_id, "stream"):
+            return _("Media disabled")
+        return ""
+
+    def _plugin_capability_items(self, scraper_id, ctl):
+        """Menu checkboxes for what a plugin with streams and catalogs is used for."""
+        from . import custom_plugins
+        if len(ctl.get("caps") or ()) < 2 or not custom_plugins.is_scraper_enabled(scraper_id):
+            return []
+        labels = {"stream": _("Enable Media / Streams"), "catalog": _("Enable Catalogs")}
+        return [(labels[cap], lambda w, c=cap: self._on_custom_scraper_capability_toggled(w, scraper_id, c, ctl),
+                 custom_plugins.is_capability_enabled(scraper_id, cap)) for cap in ctl["caps"]]
 
     def _custom_plugin_filter_func(self, row):
         """Rows whose name, description, file, media types or capabilities
@@ -1060,21 +864,15 @@ class PluginsMixin:
             return True  # the "no plugins" placeholder
         return all(word in haystack for word in text.split())
 
-    def _on_custom_plugin_enable_globally_toggled(self, row, _pspec):
+
+    def _on_custom_plugin_enable_globally_toggled(self, switch, _pspec):
         if getattr(self, "_syncing_custom_plugin_switches", False):
             return
-        active = row.get_active()
         from . import custom_plugins
-        custom_plugins.set_custom_plugins_enabled(active)
+        from . import plugin_page_parts as parts
+        custom_plugins.set_custom_plugins_enabled(switch.get_active())
+        parts.set_used(self._custom_plugins_block, switch.get_active())
         self._on_stream_sources_changed()
-        if active:
-            self.custom_plugin_badge_status.set_label(_("Custom plugins enabled"))
-            self.custom_plugin_badge_status.remove_css_class("plugin-disabled")
-            self.custom_plugin_badge_status.add_css_class("plugin-enabled")
-        else:
-            self.custom_plugin_badge_status.set_label(_("Custom plugins disabled"))
-            self.custom_plugin_badge_status.remove_css_class("plugin-enabled")
-            self.custom_plugin_badge_status.add_css_class("plugin-disabled")
 
     def _on_custom_plugin_refresh_clicked(self, *args):
         self._show_toast(_("Reloading custom plugins…"))
@@ -1206,24 +1004,25 @@ class PluginsMixin:
             self._sync_custom_scraper_row(scraper_id, row_ctl)
         self._after_custom_plugin_toggle()
 
+
     def _sync_custom_scraper_row(self, scraper_id, row_ctl):
-        """Reflect the stored plugin/capability state in one plugin row's widgets."""
+        """Reflect the stored plugin/capability state in one plugin row."""
         from . import custom_plugins
-        enabled = custom_plugins.is_scraper_enabled(scraper_id)
         row_ctl["syncing"] = True
         try:
-            row_ctl["switch"].set_active(enabled)
-            for cap, pill in row_ctl["pills"].items():
-                pill.set_active(custom_plugins.is_capability_enabled(scraper_id, cap))
-            row_ctl["cap_box"].set_sensitive(enabled)
+            row_ctl["switch"].set_active(custom_plugins.is_scraper_enabled(scraper_id))
         finally:
             row_ctl["syncing"] = False
+        row = row_ctl.get("row")
+        refresh = row_ctl.get("refresh_subtitle")
+        if callable(refresh):
+            refresh()
+        elif row is not None and getattr(self, "custom_plugin_listbox", None) is not None \
+                and row.get_parent() is self.custom_plugin_listbox:
+            GLib.idle_add(lambda: (self._populate_custom_plugins(), False)[1])
+
 
     def _after_custom_plugin_toggle(self):
-        from . import custom_plugins
-        scrapers = custom_plugins.get_all_custom_scrapers()
-        active_count = len([s for s in scrapers if s.get("enabled")])
-        self.custom_plugin_badge_active.set_label(_("{n} active").format(n=active_count))
         self._on_stream_sources_changed()
 
     def _on_custom_scraper_capability_toggled(self, button, scraper_id, capability, row_ctl):
@@ -1244,29 +1043,16 @@ class PluginsMixin:
             self._on_stream_sources_changed()
         self._show_toast(msg)
 
-    def _on_test_custom_scraper_clicked(self, scraper_id, scraper_name, btn):
-        btn.set_sensitive(False)
-        btn.set_label(_("Testing..."))
+
+    def _on_test_custom_scraper_clicked(self, scraper_id, scraper_name, _widget=None):
+        self._show_toast(_("Testing {name}…").format(name=scraper_name))
 
         def worker():
             from . import custom_plugins
             started = time.time()
             success, count, msg = custom_plugins.test_custom_scraper(scraper_id)
             elapsed_ms = int((time.time() - started) * 1000)
-
-            def apply_result():
-                btn.set_sensitive(True)
-                btn.set_label(_("Test"))
-                if success:
-                    if count > 0:
-                        self._show_toast(ngettext("✓ {name}: {n} stream found ({ms} ms)", "✓ {name}: {n} streams found ({ms} ms)", count).format(
-                                name=scraper_name, n=count, ms=elapsed_ms))
-                    else:
-                        self._show_toast(_("⚠ {name}: no streams found ({ms} ms)").format(name=scraper_name, ms=elapsed_ms))
-                else:
-                    self._show_toast(_("✗ {name} test failed: {error}").format(name=scraper_name, error=msg))
-                return False
-
-            GLib.idle_add(apply_result)
+            GLib.idle_add(lambda: (self._show_test_result(scraper_name, success, count, msg, elapsed_ms), False)[1])
 
         threading.Thread(target=worker, daemon=True, name="CustomScraperTest").start()
+

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 18:34+0530\n"
+"POT-Creation-Date: 2026-12-22 03:17+0530\n"
 "PO-Revision-Date: 2026-05-03 13:21+0000\n"
 "Last-Translator: Ahmer Jamil Khan <ahmer@khan.am>\n"
 "Language-Team: Urdu <https://hosted.weblate.org/projects/cine/app/ur/>\n"
@@ -19,12 +19,17 @@ msgstr ""
 "X-Generator: Weblate 5.17.1\n"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/mpris.py:146
-#: src/mpris.py:366 src/window.py:610 src/window_header.py:202
+#: src/mpris.py:366 src/window.py:581 src/window_header.py:202
 #: src/window_observers.py:546 src/window.blp:6 src/window.blp:239
 #: src/window.blp:674 src/window.blp:744 src/window.blp:814 src/window.blp:884
-#: src/window.blp:945 src/window.blp:1475 src/window.blp:1838
+#: src/window.blp:945 src/window.blp:1115 src/window.blp:1478
 msgid "PopcornBox"
 msgstr "سنی"
+
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
+msgid "Discover and play movies, series, and more"
+msgstr "فلمیں، سیریز اور بہت کچھ دریافت کریں اور چلائیں"
 
 #. TRANSLATORS: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:10
@@ -32,39 +37,43 @@ msgid "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
 msgstr "آڈیو;ویڈیو;مووی;ٹی وی;فلم;کلپ;پلیئر;سنی;mpv;"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:18
-#: src/shortcuts-dialog.blp:11 src/window.blp:1530
+#: src/shortcuts-dialog.blp:11 src/window.blp:1170
 msgid "New Window"
 msgstr "نئی ونڈو"
-
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
-msgid "Discover and play movies, series, and more"
-msgstr "فلمیں، سیریز اور بہت کچھ دریافت کریں اور چلائیں"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
 "PopcornBox combines movie and series catalogs from TMDB, your library, and a "
 "video player in one app. It does not host or provide streams; they come only "
 "from the addons and plugins you install."
-msgstr "PopcornBox TMDB کے فلموں اور سیریز کے کیٹلاگز، آپ کی لائبریری اور ایک ویڈیو پلیئر کو ایک ہی ایپ میں یکجا کرتا ہے۔ یہ کوئی سٹریم ہوسٹ یا فراہم نہیں کرتا؛ سٹریمز صرف آپ کے انسٹال کردہ ایڈ آنز اور پلگ انز سے آتی ہیں۔"
+msgstr ""
+"PopcornBox TMDB کے فلموں اور سیریز کے کیٹلاگز، آپ کی لائبریری اور ایک ویڈیو "
+"پلیئر کو ایک ہی ایپ میں یکجا کرتا ہے۔ یہ کوئی سٹریم ہوسٹ یا فراہم نہیں کرتا؛ "
+"سٹریمز صرف آپ کے انسٹال کردہ ایڈ آنز اور پلگ انز سے آتی ہیں۔"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
 "Search catalog titles and filter by type, catalog, genre, year, language, "
 "and country"
-msgstr "عنوانات تلاش کریں اور قسم، کیٹلاگ، صنف، سال، زبان اور ملک کے لحاظ سے فلٹر کریں"
+msgstr ""
+"عنوانات تلاش کریں اور قسم، کیٹلاگ، صنف، سال، زبان اور ملک کے لحاظ سے فلٹر "
+"کریں"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid ""
 "Keep favorites, watch history, watched items, and continue-watching progress "
 "in your library"
-msgstr "اپنی لائبریری میں پسندیدہ، ہسٹری، دیکھے ہوئے آئٹمز اور جاری مواد کی پیش رفت محفوظ رکھیں"
+msgstr ""
+"اپنی لائبریری میں پسندیدہ، ہسٹری، دیکھے ہوئے آئٹمز اور جاری مواد کی پیش رفت "
+"محفوظ رکھیں"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
 "Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
 "repositories, or your own Python plugins"
-msgstr "Stremio ایڈ آنز، Nuvio پلگ انز، CloudStream ریپوزٹریز یا اپنے Python پلگ انز کے ذریعے کیٹلاگز اور سٹریمز شامل کریں"
+msgstr ""
+"Stremio ایڈ آنز، Nuvio پلگ انز، CloudStream ریپوزٹریز یا اپنے Python پلگ انز "
+"کے ذریعے کیٹلاگز اور سٹریمز شامل کریں"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
 msgid "Skip intros and credits, and play the next episode automatically"
@@ -74,13 +83,16 @@ msgstr "تعارف اور کریڈٹس چھوڑیں اور اگلی قسط خو�
 msgid ""
 "Manage audio tracks, subtitles, chapters, playback speed, and video display "
 "options"
-msgstr "آڈیو ٹریکس، سب ٹائٹلز، ابواب، چلنے کی رفتار اور ویڈیو کے اختیارات سنبھالیں"
+msgstr ""
+"آڈیو ٹریکس، سب ٹائٹلز، ابواب، چلنے کی رفتار اور ویڈیو کے اختیارات سنبھالیں"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:29
 msgid ""
 "Download movies, episodes, or whole seasons, and play your own files, "
 "folders, and URLs"
-msgstr "فلمیں، اقساط یا پورے سیزن ڈاؤن لوڈ کریں اور اپنی فائلیں، فولڈرز اور URL چلائیں"
+msgstr ""
+"فلمیں، اقساط یا پورے سیزن ڈاؤن لوڈ کریں اور اپنی فائلیں، فولڈرز اور URL "
+"چلائیں"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid "Hide adult titles, or turn on Kids Safe Mode"
@@ -90,7 +102,9 @@ msgstr "بالغوں کا مواد چھپائیں یا بچوں کا محفوظ 
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
-msgstr "یہ پروڈکٹ TMDB API استعمال کرتی ہے مگر TMDB سے توثیق یا تصدیق شدہ نہیں۔ سٹریمنگ دستیابی کا ڈیٹا TMDB کے ذریعے JustWatch فراہم کرتا ہے۔"
+msgstr ""
+"یہ پروڈکٹ TMDB API استعمال کرتی ہے مگر TMDB سے توثیق یا تصدیق شدہ نہیں۔ "
+"سٹریمنگ دستیابی کا ڈیٹا TMDB کے ذریعے JustWatch فراہم کرتا ہے۔"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
@@ -98,9 +112,10 @@ msgstr "یہ پروڈکٹ TMDB API استعمال کرتی ہے مگر TMDB سے
 msgid "Home"
 msgstr "ہوم"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47 src/window.blp:83
-#: src/window.blp:117 src/window.blp:151 src/window.blp:185 src/window.blp:204
-#: src/window.blp:206 src/window.blp:485
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47
+#: src/window_addons.py:438 src/window.blp:83 src/window.blp:117
+#: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
+#: src/window.blp:485
 msgid "Discover"
 msgstr "دریافت کریں"
 
@@ -123,7 +138,7 @@ msgstr "سیریز اور اقساط"
 msgid "Video player"
 msgstr "ویڈیو پلیئر"
 
-#: src/app_prefs.py:59 src/preferences.blp:272
+#: src/app_prefs.py:59 src/preferences.blp:282
 msgid "Quality Priority"
 msgstr "کوالٹی کی ترجیح"
 
@@ -131,817 +146,877 @@ msgstr "کوالٹی کی ترجیح"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "سٹریمز کی درجہ بندی کی ترتیب؛ پہلا اندراج ترجیحی ہے"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:472
-#: src/preferences_defaults.py:557
+#: src/app_prefs.py:61 src/preferences_defaults.py:474
+#: src/preferences_defaults.py:560
 msgid "Provider Priority"
 msgstr "فراہم کنندگان کی ترجیح"
 
 #: src/app_prefs.py:62
 msgid ""
-"Stream providers, best first; only the audio language ranks above them. By "
-"default ID-based providers come first, then catalog-provided titles, then "
-"title search"
-msgstr "سٹریم فراہم کنندگان، بہترین پہلے؛ صرف آڈیو کی زبان ان سے اوپر ہے۔ بطور ڈیفالٹ پہلے ID والے فراہم کنندگان، پھر کیٹلاگ کے عنوانات، پھر عنوان سے تلاش"
+"Stream providers, best first; only the audio language ranks above them, and "
+"within your audio languages also the resolution. By default ID-based "
+"providers come first, then catalog-provided titles, then title search"
+msgstr "سٹریم فراہم کنندگان، بہترین پہلے؛ صرف آڈیو کی زبان، اور آپ کی آڈیو زبانوں کے اندر ریزولوشن، ان سے اوپر ہیں۔ بطور ڈیفالٹ پہلے ID والے فراہم کنندگان، پھر کیٹلاگ کے عنوانات، پھر عنوان سے تلاش"
 
-#: src/app_prefs.py:65
+#: src/app_prefs.py:66
 msgid "Disable Torrents"
 msgstr "ٹورنٹس بند کریں"
 
-#: src/app_prefs.py:66
+#: src/app_prefs.py:67
 msgid ""
 "Never search for, list or play torrent and magnet streams; only direct links "
 "are used"
-msgstr "ٹورنٹ اور میگنٹ سٹریمز کبھی تلاش، فہرست یا چلائی نہ جائیں؛ صرف براہ راست لنکس استعمال ہوں"
+msgstr ""
+"ٹورنٹ اور میگنٹ سٹریمز کبھی تلاش، فہرست یا چلائی نہ جائیں؛ صرف براہ راست "
+"لنکس استعمال ہوں"
 
-#: src/app_prefs.py:68
+#: src/app_prefs.py:69
 msgid "Search Addon Catalogs by Title"
 msgstr "ایڈ آن کیٹلاگز میں عنوان سے تلاش کریں"
 
-#: src/app_prefs.py:69
+#: src/app_prefs.py:70
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
 "those entries' streams. Finds titles an addon lists under its own IDs "
 "(SiteAb), at the cost of more requests to each addon"
-msgstr "ہر سٹریم ایڈ آن کے اپنے کیٹلاگز میں بھی نام سے عنوان ڈھونڈیں اور ان اندراجات کی سٹریمز مانگیں۔ وہ عنوانات ملتے ہیں جنہیں ایڈ آن اپنی IDs کے تحت رکھتا ہے (SiteAb)، مگر ہر ایڈ آن کو زیادہ درخواستیں جاتی ہیں"
+msgstr ""
+"ہر سٹریم ایڈ آن کے اپنے کیٹلاگز میں بھی نام سے عنوان ڈھونڈیں اور ان اندراجات "
+"کی سٹریمز مانگیں۔ وہ عنوانات ملتے ہیں جنہیں ایڈ آن اپنی IDs کے تحت رکھتا ہے "
+"(SiteAb)، مگر ہر ایڈ آن کو زیادہ درخواستیں جاتی ہیں"
 
-#: src/app_prefs.py:73
+#: src/app_prefs.py:74
 msgid "Prefer Direct Links over Torrents"
 msgstr "ٹورنٹس پر براہ راست لنکس کو ترجیح دیں"
 
-#: src/app_prefs.py:74
+#: src/app_prefs.py:75
 msgid "Rank direct HTTP streams above torrents of the same quality"
 msgstr "ایک جیسی کوالٹی میں براہ راست HTTP سٹریمز کو ٹورنٹس سے اوپر رکھیں"
 
-#: src/app_prefs.py:76
+#: src/app_prefs.py:77
 msgid "Healthy Torrent Seeders"
 msgstr "صحت مند ٹورنٹ کے سیڈرز"
 
-#: src/app_prefs.py:77
+#: src/app_prefs.py:78
 msgid "Torrents with more seeders than this rank with direct links"
 msgstr "اس سے زیادہ سیڈرز والے ٹورنٹس براہ راست لنکس کے برابر سمجھے جائیں گے"
 
-#: src/app_prefs.py:80
+#: src/app_prefs.py:81
 msgid "Preferred Maximum Size (GB)"
 msgstr "ترجیحی زیادہ سے زیادہ سائز (GB)"
 
-#: src/app_prefs.py:81
+#: src/app_prefs.py:82
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
-msgstr "برابر سٹریمز میں چھوٹی فائل کو ترجیح ملتی ہے؛ 0 سے یہ ترجیح بند ہو جاتی ہے"
+msgstr ""
+"برابر سٹریمز میں چھوٹی فائل کو ترجیح ملتی ہے؛ 0 سے یہ ترجیح بند ہو جاتی ہے"
 
-#: src/app_prefs.py:84
+#: src/app_prefs.py:85
 msgid "Rank Streams by Addon Priority"
 msgstr "سٹریمز کو ایڈ آن کی ترجیح سے ترتیب دیں"
 
-#: src/app_prefs.py:85
+#: src/app_prefs.py:86
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
-msgstr "عنوان کی یکساں مطابقت پر زیادہ ترجیح والے ایڈ آنز کی سٹریمز پہلے دکھائیں"
+msgstr ""
+"عنوان کی یکساں مطابقت پر زیادہ ترجیح والے ایڈ آنز کی سٹریمز پہلے دکھائیں"
 
-#: src/app_prefs.py:87
+#: src/app_prefs.py:88
 msgid "Stream Search Delay"
 msgstr "سٹریم تلاش کی تاخیر"
 
-#: src/app_prefs.py:88
+#: src/app_prefs.py:89
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
-msgstr "تفصیلات، تصاویر اور اداکار لوڈ ہونے کے بعد سٹریمز تلاش کرنے سے پہلے صفحہ کتنے سیکنڈ انتظار کرے۔ چلانے یا قسط چننے پر فوراً تلاش ہوتی ہے"
+msgstr ""
+"تفصیلات، تصاویر اور اداکار لوڈ ہونے کے بعد سٹریمز تلاش کرنے سے پہلے صفحہ "
+"کتنے سیکنڈ انتظار کرے۔ چلانے یا قسط چننے پر فوراً تلاش ہوتی ہے"
 
-#: src/app_prefs.py:92
+#: src/app_prefs.py:93
 msgid "Providers per Set"
 msgstr "فی گروپ فراہم کنندگان"
 
-#: src/app_prefs.py:93
+#: src/app_prefs.py:94
 msgid ""
 "Providers are split into sets of this many: ID-based ones (IMDb/TMDB) first, "
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
 "set at a time and the next only when no stream is in your first-choice "
 "quality and audio; 0 asks every provider at once"
-msgstr "فراہم کنندگان اس تعداد کے گروپس میں تقسیم ہوتے ہیں: پہلے ID والے (IMDb/TMDB)، پھر کیٹلاگ والے، پھر باقی، ٹورنٹ ایڈ آنز آخر میں۔ صفحہ ایک وقت میں ایک گروپ سے پوچھتا ہے اور اگلے سے صرف تب جب آپ کی ترجیحی کوالٹی اور آڈیو کی کوئی سٹریم نہ ہو؛ 0 سب سے ایک ساتھ پوچھتا ہے"
+msgstr ""
+"فراہم کنندگان اس تعداد کے گروپس میں تقسیم ہوتے ہیں: پہلے ID والے (IMDb/"
+"TMDB)، پھر کیٹلاگ والے، پھر باقی، ٹورنٹ ایڈ آنز آخر میں۔ صفحہ ایک وقت میں "
+"ایک گروپ سے پوچھتا ہے اور اگلے سے صرف تب جب آپ کی ترجیحی کوالٹی اور آڈیو کی "
+"کوئی سٹریم نہ ہو؛ 0 سب سے ایک ساتھ پوچھتا ہے"
 
-#: src/app_prefs.py:99
+#: src/app_prefs.py:100
 msgid "Preferred Providers to Find"
 msgstr "مطلوبہ ترجیحی فراہم کنندگان"
 
-#: src/app_prefs.py:100
+#: src/app_prefs.py:101
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
 "streams of one provider count once). With fewer providers it ends after the "
 "last set"
-msgstr "تلاش اس وقت تک گروپس سے پوچھتی ہے جب تک اتنے فراہم کنندگان کے پاس آپ کی ترجیحی ریزولوشن اور کسی آڈیو زبان میں براہ راست سٹریم نہ ہو (ایک فراہم کنندہ ایک بار گنا جاتا ہے)۔ کم فراہم کنندگان ہوں تو آخری گروپ پر ختم ہو جاتی ہے"
+msgstr ""
+"تلاش اس وقت تک گروپس سے پوچھتی ہے جب تک اتنے فراہم کنندگان کے پاس آپ کی "
+"ترجیحی ریزولوشن اور کسی آڈیو زبان میں براہ راست سٹریم نہ ہو (ایک فراہم کنندہ "
+"ایک بار گنا جاتا ہے)۔ کم فراہم کنندگان ہوں تو آخری گروپ پر ختم ہو جاتی ہے"
 
-#: src/app_prefs.py:106
+#: src/app_prefs.py:107
 msgid "ID Sets in First Round"
 msgstr "پہلے دور میں ID گروپس"
 
-#: src/app_prefs.py:107
+#: src/app_prefs.py:108
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
-msgstr "پہلے دور میں ID والے فراہم کنندگان کے کتنے گروپس سے پوچھا جائے؛ ہر عنوان مختلف گروپ سے شروع ہوتا ہے"
+msgstr ""
+"پہلے دور میں ID والے فراہم کنندگان کے کتنے گروپس سے پوچھا جائے؛ ہر عنوان "
+"مختلف گروپ سے شروع ہوتا ہے"
 
-#: src/app_prefs.py:111
+#: src/app_prefs.py:112
 msgid "Catalog Sets in First Round"
 msgstr "پہلے دور میں کیٹلاگ گروپس"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:113
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
-msgstr "0 کیٹلاگ والوں سے تمام ID گروپس کے بعد پوچھتا ہے؛ 1 پہلے ID گروپ کے ساتھ ان کے ایک گروپ سے پوچھتا ہے (ایک ساتھ دو گروپس)"
+msgstr ""
+"0 کیٹلاگ والوں سے تمام ID گروپس کے بعد پوچھتا ہے؛ 1 پہلے ID گروپ کے ساتھ ان "
+"کے ایک گروپ سے پوچھتا ہے (ایک ساتھ دو گروپس)"
 
-#: src/app_prefs.py:116
+#: src/app_prefs.py:117
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "کیٹلاگ فراہم کنندگان کو ID گروپس میں ملائیں"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:118
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
-msgstr "کیٹلاگ فراہم کنندگان کے الگ گروپس کے بجائے ہر ID گروپ میں ایک رکھیں (تب ”پہلے دور میں کیٹلاگ گروپس“ استعمال نہیں ہوتا)"
+msgstr ""
+"کیٹلاگ فراہم کنندگان کے الگ گروپس کے بجائے ہر ID گروپ میں ایک رکھیں (تب "
+"”پہلے دور میں کیٹلاگ گروپس“ استعمال نہیں ہوتا)"
 
-#: src/app_prefs.py:120
+#: src/app_prefs.py:121
 msgid "Direct Stream Start Timeout"
 msgstr "براہ راست سٹریم شروع ہونے کی مہلت"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:122
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr "اگلی سٹریم آزمانے سے پہلے براہ راست سٹریم شروع ہونے کے انتظار کے سیکنڈ"
 
-#: src/app_prefs.py:124
+#: src/app_prefs.py:125
 msgid "Torrent Start Timeout"
 msgstr "ٹورنٹ شروع ہونے کی مہلت"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:126
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr "اگلی سٹریم آزمانے سے پہلے ٹورنٹ چلنے کے انتظار کے سیکنڈ"
 
-#: src/app_prefs.py:128
+#: src/app_prefs.py:129
 msgid "Torrent Metadata Timeout"
 msgstr "ٹورنٹ میٹا ڈیٹا کی مہلت"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:130
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "پیئرز سے ٹورنٹ میٹا ڈیٹا کے انتظار کے سیکنڈ"
 
-#: src/app_prefs.py:132
+#: src/app_prefs.py:133
 msgid "Torrent Stall Timeout"
 msgstr "رکے ہوئے ٹورنٹ کی مہلت"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:134
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "ڈاؤن لوڈ میں پیش رفت کے بغیر کتنے سیکنڈ بعد ٹورنٹ چھوڑ دیا جائے"
 
-#: src/app_prefs.py:138
+#: src/app_prefs.py:139
 msgid "Resume Threshold"
 msgstr "دوبارہ جاری رکھنے کی حد"
 
-#: src/app_prefs.py:139
+#: src/app_prefs.py:140
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "صرف تب جاری رکھنے کی پیشکش کریں جب اتنے سیکنڈ سے زیادہ دیکھا گیا ہو"
 
-#: src/app_prefs.py:142
+#: src/app_prefs.py:143
 msgid "Content Advisory"
 msgstr "مواد کی آگاہی"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:144
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
-msgstr "عنوان شروع ہونے پر IMDb کی والدین گائیڈ سے عریانی، تشدد، گالی گلوچ، منشیات اور خوفناک مناظر کی سطح مختصراً دکھائیں"
+msgstr ""
+"عنوان شروع ہونے پر IMDb کی والدین گائیڈ سے عریانی، تشدد، گالی گلوچ، منشیات "
+"اور خوفناک مناظر کی سطح مختصراً دکھائیں"
 
-#: src/app_prefs.py:147
+#: src/app_prefs.py:148
 msgid "Show Subtitles"
 msgstr "سب ٹائٹلز دکھائیں"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:149
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
 "one from the player menu"
-msgstr "ویڈیو شروع ہونے پر سب ٹائٹلز آن کریں: ویڈیو کا اپنا ٹریک (SDH بھی) یا ڈاؤن لوڈ کیا ہوا۔ بند ہو تو ویڈیوز بغیر سب ٹائٹلز شروع ہوتی ہیں؛ آپ پلیئر مینو سے چن سکتے ہیں"
+msgstr ""
+"ویڈیو شروع ہونے پر سب ٹائٹلز آن کریں: ویڈیو کا اپنا ٹریک (SDH بھی) یا ڈاؤن "
+"لوڈ کیا ہوا۔ بند ہو تو ویڈیوز بغیر سب ٹائٹلز شروع ہوتی ہیں؛ آپ پلیئر مینو سے "
+"چن سکتے ہیں"
 
-#: src/app_prefs.py:151
+#: src/app_prefs.py:152
 msgid "Download Subtitles Automatically"
 msgstr "سب ٹائٹلز خودکار ڈاؤن لوڈ کریں"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:153
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
-msgstr "پلے بیک شروع ہونے پر سب ٹائٹل ایڈ آنز سے آپ کی ترجیحی زبانوں میں سب ٹائٹلز لائیں"
+msgstr ""
+"پلے بیک شروع ہونے پر سب ٹائٹل ایڈ آنز سے آپ کی ترجیحی زبانوں میں سب ٹائٹلز "
+"لائیں"
 
-#: src/app_prefs.py:154
+#: src/app_prefs.py:155
 msgid "Prefer Embedded Subtitles"
 msgstr "ویڈیو میں شامل سب ٹائٹلز کو ترجیح دیں"
 
-#: src/app_prefs.py:155
+#: src/app_prefs.py:156
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr "ڈاؤن لوڈ کے بجائے ویڈیو کے اندر موجود موزوں سب ٹائٹل ٹریک استعمال کریں"
 
-#: src/app_prefs.py:157
+#: src/app_prefs.py:158
 msgid "Subtitles Downloaded per Video"
 msgstr "فی ویڈیو ڈاؤن لوڈ سب ٹائٹلز"
 
-#: src/app_prefs.py:158
+#: src/app_prefs.py:159
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "بہترین مطابقت والی کتنی سب ٹائٹل فائلیں لائی جائیں"
 
-#: src/app_prefs.py:163
+#: src/app_prefs.py:164
 msgid "On Exit"
 msgstr "بند کرتے وقت"
 
-#: src/app_prefs.py:164
+#: src/app_prefs.py:165
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
-msgstr "PopcornBox بند ہونے پر ٹورنٹ ڈیٹا کا کیا کیا جائے۔ محفوظ ٹورنٹس اگلی بار پس منظر میں جاری یا سیڈ ہوتے ہیں (نیچے ”آغاز“ دیکھیں)"
+msgstr ""
+"PopcornBox بند ہونے پر ٹورنٹ ڈیٹا کا کیا کیا جائے۔ محفوظ ٹورنٹس اگلی بار پس "
+"منظر میں جاری یا سیڈ ہوتے ہیں (نیچے ”آغاز“ دیکھیں)"
 
-#: src/app_prefs.py:167
+#: src/app_prefs.py:168
 msgid "Delete All Torrent Data"
 msgstr "تمام ٹورنٹ ڈیٹا حذف کریں"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:169
 msgid "Keep Completed Downloads"
 msgstr "مکمل ڈاؤن لوڈز رکھیں"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:170
 msgid "Keep Everything"
 msgstr "سب کچھ رکھیں"
 
-#: src/app_prefs.py:172
+#: src/app_prefs.py:173
 msgid "Delete Downloads After (Days)"
 msgstr "ڈاؤن لوڈز حذف کریں بعد از (دن)"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:174
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
-msgstr "اس سے پرانے محفوظ ٹورنٹس اور مکمل ڈاؤن لوڈز آغاز اور اختتام پر حذف ہو جاتے ہیں؛ 0 انہیں تب تک رکھتا ہے جب تک آپ حذف نہ کریں"
+msgstr ""
+"اس سے پرانے محفوظ ٹورنٹس اور مکمل ڈاؤن لوڈز آغاز اور اختتام پر حذف ہو جاتے "
+"ہیں؛ 0 انہیں تب تک رکھتا ہے جب تک آپ حذف نہ کریں"
 
-#: src/app_prefs.py:177
+#: src/app_prefs.py:178
 msgid "Storage Limit"
 msgstr "سٹوریج کی حد"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:179
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
-msgstr "جب محفوظ ٹورنٹس اور مکمل ڈاؤن لوڈز اس سے زیادہ جگہ لیں تو سب سے پرانے حذف ہوتے ہیں۔ تازہ ترین ہمیشہ رکھا جاتا ہے، چاہے بڑا ہو"
+msgstr ""
+"جب محفوظ ٹورنٹس اور مکمل ڈاؤن لوڈز اس سے زیادہ جگہ لیں تو سب سے پرانے حذف "
+"ہوتے ہیں۔ تازہ ترین ہمیشہ رکھا جاتا ہے، چاہے بڑا ہو"
 
-#: src/app_prefs.py:181
+#: src/app_prefs.py:182
 msgid "Fixed Size"
 msgstr "مقررہ سائز"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:183
 msgid "Percent of Disk"
 msgstr "ڈسک کا فیصد"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:184
 msgid "No Limit"
 msgstr "کوئی حد نہیں"
 
-#: src/app_prefs.py:186
+#: src/app_prefs.py:187
 msgid "Maximum Storage (% of Disk)"
 msgstr "زیادہ سے زیادہ سٹوریج (ڈسک کا %)"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:188
 msgid "Share of the drive that holds the downloads"
 msgstr "ڈاؤن لوڈز والی ڈرائیو کا حصہ"
 
-#: src/app_prefs.py:190
+#: src/app_prefs.py:191
 msgid "Maximum Storage (GB)"
 msgstr "زیادہ سے زیادہ سٹوریج (GB)"
 
-#: src/app_prefs.py:193
+#: src/app_prefs.py:194
 msgid "Keep Free Disk Space (GB)"
 msgstr "ڈسک میں خالی جگہ رکھیں (GB)"
 
-#: src/app_prefs.py:194
+#: src/app_prefs.py:195
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
 "off"
-msgstr "جب ڈرائیو میں اس سے کم خالی جگہ ہو تو سب سے پرانے ٹورنٹس اور ڈاؤن لوڈز حذف ہوتے ہیں، چاہے سٹوریج کی حد پوری نہ ہوئی ہو؛ 0 اسے بند کرتا ہے"
+msgstr ""
+"جب ڈرائیو میں اس سے کم خالی جگہ ہو تو سب سے پرانے ٹورنٹس اور ڈاؤن لوڈز حذف "
+"ہوتے ہیں، چاہے سٹوریج کی حد پوری نہ ہوئی ہو؛ 0 اسے بند کرتا ہے"
 
-#: src/app_prefs.py:198
+#: src/app_prefs.py:199
 msgid "Episodes Downloaded at Once"
 msgstr "ایک ساتھ ڈاؤن لوڈ ہونے والی اقساط"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:200
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "پورا سیزن ڈاؤن لوڈ کرتے وقت؛ باقی اقساط اپنی باری کا انتظار کرتی ہیں"
 
-#: src/app_prefs.py:202
+#: src/app_prefs.py:203
 msgid "Background Download Limit (KiB/s)"
 msgstr "پس منظر ڈاؤن لوڈ کی حد (KiB/s)"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:204
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
-msgstr "پس منظر میں یا دیکھنا بند کرنے کے بعد ڈاؤن لوڈ ہونے والے ٹورنٹس کی رفتار کی حد؛ 0 لامحدود ہے"
+msgstr ""
+"پس منظر میں یا دیکھنا بند کرنے کے بعد ڈاؤن لوڈ ہونے والے ٹورنٹس کی رفتار کی "
+"حد؛ 0 لامحدود ہے"
 
-#: src/app_prefs.py:206
+#: src/app_prefs.py:207
 msgid "Download Limit (KiB/s)"
 msgstr "ڈاؤن لوڈ کی حد (KiB/s)"
 
-#: src/app_prefs.py:206 src/app_prefs.py:209
+#: src/app_prefs.py:207 src/app_prefs.py:210
 msgid "Per torrent; 0 is unlimited"
 msgstr "فی ٹورنٹ؛ 0 لامحدود ہے"
 
-#: src/app_prefs.py:209
+#: src/app_prefs.py:210
 msgid "Upload Limit (KiB/s)"
 msgstr "اپ لوڈ کی حد (KiB/s)"
 
-#: src/app_prefs.py:212
+#: src/app_prefs.py:213
 msgid "Maximum Peer Connections"
 msgstr "زیادہ سے زیادہ پیئر کنکشنز"
 
-#: src/app_prefs.py:212
+#: src/app_prefs.py:213
 msgid "Per torrent"
 msgstr "فی ٹورنٹ"
 
-#: src/app_prefs.py:215
+#: src/app_prefs.py:216
 msgid "Downloads Resumed at Startup"
 msgstr "آغاز پر جاری ہونے والے ڈاؤن لوڈز"
 
-#: src/app_prefs.py:216
+#: src/app_prefs.py:217
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr "ایپ کھلنے پر خود بخود دوبارہ شروع ہونے والے نامکمل ڈاؤن لوڈز"
 
-#: src/app_prefs.py:219
+#: src/app_prefs.py:220
 msgid "Completed Torrents Seeded at Startup"
 msgstr "آغاز پر سیڈ ہونے والے مکمل ٹورنٹس"
 
-#: src/app_prefs.py:222
+#: src/app_prefs.py:223
 msgid "DHT Peer Discovery"
 msgstr "DHT پیئر دریافت"
 
-#: src/app_prefs.py:222
+#: src/app_prefs.py:223
 msgid "Find peers without trackers"
 msgstr "ٹریکرز کے بغیر پیئرز ڈھونڈیں"
 
-#: src/app_prefs.py:224
+#: src/app_prefs.py:225
 msgid "Local Peer Discovery"
 msgstr "مقامی پیئر دریافت"
 
-#: src/app_prefs.py:224
+#: src/app_prefs.py:225
 msgid "Find peers on your local network"
 msgstr "اپنے مقامی نیٹ ورک پر پیئرز ڈھونڈیں"
 
-#: src/app_prefs.py:226
+#: src/app_prefs.py:227
 msgid "Router Port Mapping"
 msgstr "راؤٹر پورٹ میپنگ"
 
-#: src/app_prefs.py:226
+#: src/app_prefs.py:227
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "آنے والے پیئرز کے لیے UPnP اور NAT-PMP سے پورٹ کھولیں"
 
-#: src/app_prefs.py:230
+#: src/app_prefs.py:231
 msgid "Streaming Service Region"
 msgstr "سٹریمنگ سروس کا خطہ"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:232
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr "سٹریمنگ سروس کیٹلاگز کے لیے دو حرفی ملکی کوڈ (مثلاً US, GB, IN)"
 
-#: src/app_prefs.py:233
+#: src/app_prefs.py:234
 msgid "History Size"
 msgstr "ہسٹری کا سائز"
 
-#: src/app_prefs.py:233
+#: src/app_prefs.py:234
 msgid "Number of items kept in History"
 msgstr "ہسٹری میں رکھے جانے والے آئٹمز کی تعداد"
 
-#: src/app_prefs.py:236
+#: src/app_prefs.py:237
 msgid "Search People"
 msgstr "لوگوں کو تلاش کریں"
 
-#: src/app_prefs.py:236
+#: src/app_prefs.py:237
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
-msgstr "تلاش سے ملتے نام والے اداکار اور عملہ عنوانات سے پہلے کارڈز کی صورت دکھائیں"
+msgstr ""
+"تلاش سے ملتے نام والے اداکار اور عملہ عنوانات سے پہلے کارڈز کی صورت دکھائیں"
 
-#: src/app_prefs.py:238
+#: src/app_prefs.py:239
 msgid "Custom Plugins in All Catalogs"
 msgstr "تمام کیٹلاگز میں حسب ضرورت پلگ انز"
 
-#: src/app_prefs.py:239
+#: src/app_prefs.py:240
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
 "rows come after the addons'"
-msgstr "”دریافت کریں“ کے تمام کیٹلاگز میں حسب ضرورت پلگ انز کے کیٹلاگ بھی دکھائے جاتے ہیں، اور کیٹلاگ چنے بغیر تلاش میں بھی شامل ہوتے ہیں۔ پلگ انز سست ہو سکتے ہیں، اس لیے ان کی قطاریں ایڈ آنز کے بعد آتی ہیں"
+msgstr ""
+"”دریافت کریں“ کے تمام کیٹلاگز میں حسب ضرورت پلگ انز کے کیٹلاگ بھی دکھائے "
+"جاتے ہیں، اور کیٹلاگ چنے بغیر تلاش میں بھی شامل ہوتے ہیں۔ پلگ انز سست ہو "
+"سکتے ہیں، اس لیے ان کی قطاریں ایڈ آنز کے بعد آتی ہیں"
 
-#: src/app_prefs.py:249
+#: src/app_prefs.py:250
 msgid "Theme Color"
 msgstr "تھیم کا رنگ"
 
-#: src/app_prefs.py:249
+#: src/app_prefs.py:250
 msgid "Accent used for selection, progress bars and switches"
 msgstr "انتخاب، پروگریس بار اور سوئچز کا نمایاں رنگ"
 
-#: src/app_prefs.py:251 src/appearance.py:22
+#: src/app_prefs.py:252 src/appearance.py:22
 msgid "Default"
 msgstr "ڈیفالٹ"
 
-#: src/app_prefs.py:252 src/appearance.py:23 src/window.blp:1244
+#: src/app_prefs.py:253 src/appearance.py:23 src/window_plugins.py:566
 msgid "Custom"
 msgstr "حسب ضرورت"
 
-#: src/app_prefs.py:253 src/appearance.py:24
+#: src/app_prefs.py:254 src/appearance.py:24
 msgid "White"
 msgstr "سفید"
 
-#: src/app_prefs.py:254 src/appearance.py:25
+#: src/app_prefs.py:255 src/appearance.py:25
 msgid "Crimson"
 msgstr "قرمزی"
 
-#: src/app_prefs.py:255 src/appearance.py:26
+#: src/app_prefs.py:256 src/appearance.py:26
 msgid "Ocean"
 msgstr "سمندری"
 
-#: src/app_prefs.py:256 src/appearance.py:27
+#: src/app_prefs.py:257 src/appearance.py:27
 msgid "Violet"
 msgstr "بنفشی"
 
-#: src/app_prefs.py:257 src/appearance.py:28
+#: src/app_prefs.py:258 src/appearance.py:28
 msgid "Emerald"
 msgstr "زمردی"
 
-#: src/app_prefs.py:258 src/appearance.py:29
+#: src/app_prefs.py:259 src/appearance.py:29
 msgid "Amber"
 msgstr "عنبری"
 
-#: src/app_prefs.py:259 src/appearance.py:30
+#: src/app_prefs.py:260 src/appearance.py:30
 msgid "Rose"
 msgstr "گلابی"
 
-#: src/app_prefs.py:262 src/preferences_appearance.py:234
+#: src/app_prefs.py:263 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "حسب ضرورت تھیم رنگ"
 
-#: src/app_prefs.py:262
+#: src/app_prefs.py:263
 msgid "Accent used when the Custom theme is selected"
 msgstr "حسب ضرورت تھیم منتخب ہونے پر استعمال ہونے والا رنگ"
 
-#: src/app_prefs.py:264
+#: src/app_prefs.py:265
 msgid "AMOLED Black"
 msgstr "AMOLED سیاہ"
 
-#: src/app_prefs.py:264
+#: src/app_prefs.py:265
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "OLED اسکرینوں کے لیے خالص سیاہ پس منظر استعمال کریں"
 
-#: src/app_prefs.py:266
+#: src/app_prefs.py:267
 msgid "Blur Effects"
 msgstr "دھندلاہٹ کے اثرات"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:268
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
 "and other plain pages. Off uses the standard GNOME colours"
-msgstr "مینوز، ڈائیلاگز، ٹول ٹپس، اطلاعات اور تیرتے اجزاء کے پیچھے کا حصہ دھندلا کریں، اور ڈاؤن لوڈز، ایڈ آنز، ترجیحات اور دیگر سادہ صفحات کے پیچھے دھندلا ڈیسک ٹاپ دکھائیں۔ بند ہو تو GNOME کے معیاری رنگ استعمال ہوتے ہیں"
+msgstr ""
+"مینوز، ڈائیلاگز، ٹول ٹپس، اطلاعات اور تیرتے اجزاء کے پیچھے کا حصہ دھندلا "
+"کریں، اور ڈاؤن لوڈز، ایڈ آنز، ترجیحات اور دیگر سادہ صفحات کے پیچھے دھندلا "
+"ڈیسک ٹاپ دکھائیں۔ بند ہو تو GNOME کے معیاری رنگ استعمال ہوتے ہیں"
 
-#: src/app_prefs.py:271
+#: src/app_prefs.py:272
 msgid "Blur Amount"
 msgstr "دھندلاہٹ کی مقدار"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:273
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
-msgstr "ایپ کے اوپر بنے اجزاء کے لیے پکسلز میں دھندلاہٹ؛ مینوز اور ٹول ٹپس ڈیسک ٹاپ کی دھندلاہٹ استعمال کرتے ہیں"
+msgstr ""
+"ایپ کے اوپر بنے اجزاء کے لیے پکسلز میں دھندلاہٹ؛ مینوز اور ٹول ٹپس ڈیسک ٹاپ "
+"کی دھندلاہٹ استعمال کرتے ہیں"
 
-#: src/app_prefs.py:276
+#: src/app_prefs.py:277
 msgid "Hero Banner"
 msgstr "مرکزی بینر"
 
-#: src/app_prefs.py:276
+#: src/app_prefs.py:277
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr "ہوم کے اوپر پس منظر تصویر کے ساتھ بدلتا نمایاں عنوان دکھائیں"
 
-#: src/app_prefs.py:278
+#: src/app_prefs.py:279
 msgid "Show Catalog Type"
 msgstr "کیٹلاگ کی قسم دکھائیں"
 
-#: src/app_prefs.py:278
+#: src/app_prefs.py:279
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "کیٹلاگ کے نام کے ساتھ قسم دکھائیں (فلم/سیریز)"
 
-#: src/app_prefs.py:280
+#: src/app_prefs.py:281
 msgid "Hide Unreleased Content"
 msgstr "غیر ریلیز شدہ مواد چھپائیں"
 
-#: src/app_prefs.py:280
+#: src/app_prefs.py:281
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "وہ فلمیں اور شوز چھپائیں جو ابھی ریلیز نہیں ہوئے"
 
-#: src/app_prefs.py:282
+#: src/app_prefs.py:283
 msgid "1 Row"
 msgstr "1 قطار"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:284
 msgid "2 Rows"
 msgstr "2 قطاریں"
 
-#: src/app_prefs.py:284
+#: src/app_prefs.py:285
 msgid "3 Rows"
 msgstr "3 قطاریں"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:286
 msgid "4 Rows"
 msgstr "4 قطاریں"
 
-#: src/app_prefs.py:288
+#: src/app_prefs.py:289
 msgid "Continue Watching Rows"
 msgstr "”دیکھنا جاری رکھیں“ کی قطاریں"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:290
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "”دیکھنا جاری رکھیں“ کو ساتھ سکرول ہونے والی مزید قطاروں میں رکھیں"
 
-#: src/app_prefs.py:292
+#: src/app_prefs.py:293
 msgid "Catalog Rows"
 msgstr "کیٹلاگ کی قطاریں"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:294
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
-msgstr "ہوم اور دریافت (منفرد بند) کے ہر کیٹلاگ کو ساتھ سکرول ہونے والی مزید قطاروں میں رکھیں"
+msgstr ""
+"ہوم اور دریافت (منفرد بند) کے ہر کیٹلاگ کو ساتھ سکرول ہونے والی مزید قطاروں "
+"میں رکھیں"
 
-#: src/app_prefs.py:296
+#: src/app_prefs.py:297
 msgid "Hide Watched Titles"
 msgstr "دیکھے ہوئے عنوانات چھپائیں"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:298
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
-msgstr "دیکھے ہوئے عنوانات ہوم، دریافت اور کیٹلاگز سے چھپائیں؛ تلاش اور لائبریری میں وہ نظر آتے رہیں گے"
+msgstr ""
+"دیکھے ہوئے عنوانات ہوم، دریافت اور کیٹلاگز سے چھپائیں؛ تلاش اور لائبریری میں "
+"وہ نظر آتے رہیں گے"
 
-#: src/app_prefs.py:299
+#: src/app_prefs.py:300
 msgid "Auto Card Size"
 msgstr "خودکار کارڈ سائز"
 
-#: src/app_prefs.py:300
+#: src/app_prefs.py:301
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "کارڈ کی چوڑائی ونڈو کے مطابق رکھیں تاکہ ہر قطار میں پورے کارڈ آئیں"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:303
 msgid "Card Width"
 msgstr "کارڈ کی چوڑائی"
 
-#: src/app_prefs.py:304 src/preferences_appearance.py:322
+#: src/app_prefs.py:305 src/preferences_appearance.py:322
 msgid "Corner Radius"
 msgstr "کونوں کی گولائی"
 
-#: src/app_prefs.py:306
+#: src/app_prefs.py:307
 msgid "Landscape Posters"
 msgstr "افقی پوسٹرز"
 
-#: src/app_prefs.py:306
+#: src/app_prefs.py:307
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "کیٹلاگ کارڈز پوسٹر کے بجائے چوڑی تصاویر کی صورت دکھائیں"
 
-#: src/app_prefs.py:308
+#: src/app_prefs.py:309
 msgid "Landscape Continue Watching"
 msgstr "افقی ”دیکھنا جاری رکھیں“"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:310
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
-msgstr "”دیکھنا جاری رکھیں“ کے کارڈز چوڑی تصاویر میں دکھائیں، کیٹلاگ قطاروں سے الگ"
+msgstr ""
+"”دیکھنا جاری رکھیں“ کے کارڈز چوڑی تصاویر میں دکھائیں، کیٹلاگ قطاروں سے الگ"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:312
 msgid "Landscape Live TV & Radio"
 msgstr "افقی لائیو ٹی وی اور ریڈیو"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:313
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
-msgstr "لائیو ٹی وی اور ریڈیو کارڈز چوڑے انداز میں دکھائیں، پوسٹر کیٹلاگز سے الگ"
+msgstr ""
+"لائیو ٹی وی اور ریڈیو کارڈز چوڑے انداز میں دکھائیں، پوسٹر کیٹلاگز سے الگ"
 
-#: src/app_prefs.py:314
+#: src/app_prefs.py:315
 msgid "Hide Labels"
 msgstr "لیبل چھپائیں"
 
-#: src/app_prefs.py:314
+#: src/app_prefs.py:315
 msgid "Show only the artwork, without title, year and rating"
 msgstr "صرف تصویر دکھائیں، عنوان، سال اور ریٹنگ کے بغیر"
 
-#: src/app_prefs.py:318
+#: src/app_prefs.py:319
 msgid "Title on Card"
 msgstr "عنوان کارڈ پر"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:320
 msgid "Artwork Only"
 msgstr "صرف تصویر"
 
-#: src/app_prefs.py:320
+#: src/app_prefs.py:321
 msgid "Title Under Card"
 msgstr "عنوان کارڈ کے نیچے"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:322
 msgid "Title, Year and Rating Under Card"
 msgstr "عنوان، سال اور ریٹنگ کارڈ کے نیچے"
 
-#: src/app_prefs.py:330
+#: src/app_prefs.py:331
 msgid "Movie Cards"
 msgstr "فلم کارڈز"
 
-#: src/app_prefs.py:330
+#: src/app_prefs.py:331
 msgid "Where movie cards show their title"
 msgstr "فلم کارڈز اپنا عنوان کہاں دکھائیں"
 
-#: src/app_prefs.py:332
+#: src/app_prefs.py:333
 msgid "Series Cards"
 msgstr "سیریز کارڈز"
 
-#: src/app_prefs.py:332
+#: src/app_prefs.py:333
 msgid "Where series cards show their title"
 msgstr "سیریز کارڈز اپنا عنوان کہاں دکھائیں"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:336
 msgid "Anime Cards"
 msgstr "اینیمے کارڈز"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:336
 msgid "Where anime cards show their title"
 msgstr "اینیمے کارڈز اپنا عنوان کہاں دکھائیں"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:338
 msgid "TV and Music Cards"
 msgstr "ٹی وی اور موسیقی کارڈز"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:338
 msgid "Where live TV, radio and music cards show their title"
 msgstr "لائیو ٹی وی، ریڈیو اور موسیقی کارڈز اپنا عنوان کہاں دکھائیں"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:341
 msgid "Title Only Labels"
 msgstr "صرف عنوان والے لیبل"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:342
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
-msgstr "کارڈز کے نیچے صرف عنوان دکھائیں، زیادہ سے زیادہ دو سطروں میں؛ سال اور ریٹنگ ماؤس لانے پر دکھیں"
+msgstr ""
+"کارڈز کے نیچے صرف عنوان دکھائیں، زیادہ سے زیادہ دو سطروں میں؛ سال اور ریٹنگ "
+"ماؤس لانے پر دکھیں"
 
-#: src/app_prefs.py:343
+#: src/app_prefs.py:344
 msgid "Use Image Title"
 msgstr "عنوان کا لوگو استعمال کریں"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:345
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "چوڑے کارڈز اور ہوم بینر پر عنوان کا لوگو دکھائیں"
 
-#: src/app_prefs.py:346
+#: src/app_prefs.py:347
 msgid "Show Text Title"
 msgstr "عنوان متن میں دکھائیں"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:348
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
-msgstr "جب لوگو نہ ہو یا لوگو بند ہوں تو بغیر لیبل والے چوڑے کارڈز پر عنوان متن میں دکھائیں"
+msgstr ""
+"جب لوگو نہ ہو یا لوگو بند ہوں تو بغیر لیبل والے چوڑے کارڈز پر عنوان متن میں "
+"دکھائیں"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:350
 msgid "Play Button on Hover"
 msgstr "ماؤس لانے پر پلے بٹن"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:350
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "بغیر لیبل والے کارڈ پر ماؤس لانے سے پلے بٹن دکھائیں"
 
-#: src/app_prefs.py:351
+#: src/app_prefs.py:352
 msgid "Play Button on TV and Music"
 msgstr "ٹی وی اور موسیقی پر پلے بٹن"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:353
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
-msgstr "لائیو ٹی وی یا موسیقی کارڈ پر ماؤس لانے سے پلے بٹن دکھائیں؛ یہ فوراً چلنا شروع کرتا ہے"
+msgstr ""
+"لائیو ٹی وی یا موسیقی کارڈ پر ماؤس لانے سے پلے بٹن دکھائیں؛ یہ فوراً چلنا "
+"شروع کرتا ہے"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:355
 msgid "Card Tooltips"
 msgstr "کارڈ ٹول ٹپس"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:355
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "کارڈ پر ماؤس لانے سے ٹول ٹپ میں عنوان کی تفصیلات دکھائیں"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:357
 msgid "Depth Style"
 msgstr "گہرائی کا انداز"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:358
 msgid "How card artwork stands off the page"
 msgstr "کارڈ کی تصویر صفحے سے کیسے ابھرے"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:360
 msgid "Flat"
 msgstr "سپاٹ"
 
-#: src/app_prefs.py:360
+#: src/app_prefs.py:361
 msgid "Lifted"
 msgstr "اٹھا ہوا"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:362
 msgid "Floating"
 msgstr "تیرتا ہوا"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:363
 msgid "Glass"
 msgstr "شیشہ"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:364
 msgid "Bevel"
 msgstr "ترچھا کنارہ"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:365
 msgid "Framed"
 msgstr "فریم والا"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:366
 msgid "Cinematic Vignette"
 msgstr "سنیما وینیٹ"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:367
 msgid "Spotlight"
 msgstr "اسپاٹ لائٹ"
 
-#: src/app_prefs.py:367 src/app_prefs.py:385
+#: src/app_prefs.py:368 src/app_prefs.py:386
 msgid "Accent Glow"
 msgstr "نمایاں رنگ کی چمک"
 
-#: src/app_prefs.py:368
+#: src/app_prefs.py:369
 msgid "Neon Edge"
 msgstr "نیون کنارہ"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:374
 msgid "Hover Effect"
 msgstr "ماؤس لانے کا اثر"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:375
 msgid "What a card does under the pointer"
 msgstr "پوائنٹر کے نیچے کارڈ کیا کرے"
 
-#: src/app_prefs.py:376 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:377 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "کچھ نہیں"
 
-#: src/app_prefs.py:377 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:378 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "زوم"
 
-#: src/app_prefs.py:378
+#: src/app_prefs.py:379
 msgid "Rise"
 msgstr "اوپر اٹھنا"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:380
 msgid "Pop Out"
 msgstr "باہر نکلنا"
 
-#: src/app_prefs.py:380
+#: src/app_prefs.py:381
 msgid "3D Tilt"
 msgstr "3D جھکاؤ"
 
-#: src/app_prefs.py:381
+#: src/app_prefs.py:382
 msgid "Swing"
 msgstr "جھولنا"
 
-#: src/app_prefs.py:382
+#: src/app_prefs.py:383
 msgid "Brighten"
 msgstr "روشن کرنا"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:384
 msgid "Dim"
 msgstr "مدھم کرنا"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:385
 msgid "Outline & Shadow"
 msgstr "خاکہ اور سایہ"
 
-#: src/app_prefs.py:386
+#: src/app_prefs.py:387
 msgid "Spotlight Dim"
 msgstr "مدھم اسپاٹ لائٹ"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:392
 msgid "Network Cache Size Limit (MiB)"
 msgstr "نیٹ ورک کیشے کی حد (MiB)"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:393
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "کیشے اس سائز سے بڑھنے پر سب سے پرانے جوابات ہٹا دیے جاتے ہیں"
 
@@ -1075,16 +1150,14 @@ msgstr "{name} کا کیٹلاگ لوڈ ہو رہا ہے…"
 msgid "Read more"
 msgstr "مزید پڑھیں"
 
-#: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:70
-#: src/preferences_defaults.py:599 src/window_addons.py:767
-#: src/window_cloudstream.py:341 src/window_menus.py:203
-#: src/window_plugins.py:1023 src/window.blp:277
+#: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
+#: src/preferences_defaults.py:602 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "کیٹلاگ"
 
 #: src/company_dialog.py:165 src/details_layout.py:969
-#: src/details_layout.py:1022 src/i18n.py:71 src/person_page.py:218
-#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:410
+#: src/details_layout.py:1022 src/i18n.py:78 src/person_page.py:218
+#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:429
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
 #: src/window_library_filters.py:491 src/window.blp:666 src/window.blp:736
@@ -1092,19 +1165,20 @@ msgstr "کیٹلاگ"
 msgid "All"
 msgstr "سب"
 
-#: src/company_dialog.py:170 src/company_dialog.py:326 src/i18n.py:75
-#: src/person_page.py:223 src/person_page.py:375 src/window_addons.py:411
-#: src/window_navigation.py:657 src/window.blp:68 src/window.blp:100
-#: src/window.blp:102 src/window.blp:133 src/window.blp:167 src/window.blp:575
-#: src/window.blp:667 src/window.blp:737 src/window.blp:807 src/window.blp:877
+#: src/company_dialog.py:170 src/company_dialog.py:326 src/i18n.py:82
+#: src/person_page.py:223 src/person_page.py:375 src/plugin_page_parts.py:31
+#: src/window_addons.py:430 src/window_navigation.py:685 src/window.blp:68
+#: src/window.blp:100 src/window.blp:102 src/window.blp:133 src/window.blp:167
+#: src/window.blp:575 src/window.blp:667 src/window.blp:737 src/window.blp:807
+#: src/window.blp:877
 msgid "Movies"
 msgstr "فلمیں"
 
 #: src/company_dialog.py:174 src/company_dialog.py:326
-#: src/details_episodes.py:59 src/home_hero.py:172 src/i18n.py:75
-#: src/person_page.py:228 src/person_page.py:376
-#: src/subtitle_search_dialog.py:124 src/window_addons.py:412
-#: src/window_navigation.py:660 src/window.blp:73 src/window.blp:107
+#: src/details_episodes.py:59 src/home_hero.py:172 src/i18n.py:82
+#: src/person_page.py:228 src/person_page.py:376 src/plugin_page_parts.py:32
+#: src/subtitle_search_dialog.py:124 src/window_addons.py:431
+#: src/window_navigation.py:688 src/window.blp:73 src/window.blp:107
 #: src/window.blp:139 src/window.blp:141 src/window.blp:172 src/window.blp:594
 #: src/window.blp:668 src/window.blp:738 src/window.blp:808 src/window.blp:878
 msgid "Series"
@@ -1182,8 +1256,8 @@ msgid "Play"
 msgstr "چلائیں"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:518 src/window_cloudstream.py:479
-#: src/window_plugins.py:902
+#: src/preferences_defaults.py:521 src/window_cloudstream.py:404
+#: src/window_plugins.py:764
 msgid "Remove"
 msgstr "ہٹائیں"
 
@@ -1248,11 +1322,10 @@ msgstr[0] "’{name}‘ سے {n} پلگ ان درآمد ہوا"
 msgstr[1] "’{name}‘ سے {n} پلگ انز درآمد ہوئے"
 
 #: src/details_actions.py:64 src/details_stream_list.py:276
-#: src/streams_dialog.py:39 src/window_cloudstream.py:340
-#: src/window_content.py:792 src/window_failover.py:449
-#: src/window_failover.py:626 src/window_failover.py:638
-#: src/window_failover.py:656 src/window_play_queue.py:457
-#: src/window_playback.py:274 src/window_plugins.py:1023
+#: src/streams_dialog.py:39 src/window_content.py:792
+#: src/window_failover.py:449 src/window_failover.py:626
+#: src/window_failover.py:638 src/window_failover.py:656
+#: src/window_play_queue.py:457 src/window_playback.py:274
 msgid "Stream"
 msgstr "سٹریم"
 
@@ -1371,7 +1444,7 @@ msgstr "({n} منٹ باقی)"
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:270
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
-#: src/window.blp:1514
+#: src/window.blp:1154
 msgid "Continue Watching"
 msgstr "دیکھنا جاری رکھیں"
 
@@ -1414,10 +1487,11 @@ msgstr "{title} (ٹریلر)"
 #. title results are in so far: hold them a moment for an
 #. ID-based provider (the opened card's own provider counts
 #. as one), then play the best found.
-#: src/details_actions.py:616 src/details_streams.py:149
-#: src/details_streams.py:239 src/details_streams.py:269
-#: src/details_streams.py:285 src/details_streams.py:311
-#: src/details_streams.py:397 src/details_streams.py:663
+#: src/details_actions.py:616 src/details_streams.py:151
+#: src/details_streams.py:241 src/details_streams.py:271
+#: src/details_streams.py:287 src/details_streams.py:313
+#: src/details_streams.py:399 src/details_streams.py:660
+#: src/details_streams.py:715
 msgid "Unknown Title"
 msgstr "نامعلوم عنوان"
 
@@ -1462,61 +1536,61 @@ msgstr "پروڈکشن"
 msgid "Downloading the season. See the Downloads page for progress."
 msgstr "سیزن ڈاؤن لوڈ ہو رہا ہے۔ پیش رفت ڈاؤن لوڈز صفحے پر دیکھیں۔"
 
-#: src/details_episodes.py:101
+#: src/details_episodes.py:102
 msgid "No items available"
 msgstr "کوئی آئٹم دستیاب نہیں"
 
-#: src/details_episodes.py:117 src/details_episodes.py:138
-#: src/details_episodes.py:256 src/details_page.py:885 src/details_page.py:939
-#: src/i18n.py:200 src/window_next_episode.py:453
+#: src/details_episodes.py:118 src/details_episodes.py:139
+#: src/details_episodes.py:257 src/details_page.py:885 src/details_page.py:939
+#: src/i18n.py:207 src/window_next_episode.py:453
 #, python-brace-format
 msgid "Video {n}"
 msgstr "ویڈیو {n}"
 
-#: src/details_episodes.py:117 src/details_episodes.py:138
-#: src/details_episodes.py:256 src/details_episodes.py:318
-#: src/details_page.py:885 src/i18n.py:200
+#: src/details_episodes.py:118 src/details_episodes.py:139
+#: src/details_episodes.py:257 src/details_episodes.py:319
+#: src/details_page.py:885 src/i18n.py:207
 #, python-brace-format
 msgid "Episode {n}"
 msgstr "قسط {n}"
 
-#: src/details_episodes.py:117 src/details_episodes.py:138
+#: src/details_episodes.py:118 src/details_episodes.py:139
 #: src/details_page.py:85
 #, python-brace-format
 msgid "Movie {n}"
 msgstr "فلم {n}"
 
-#: src/details_episodes.py:125
+#: src/details_episodes.py:126
 msgid "No matching videos found"
 msgstr "کوئی ملتی جلتی ویڈیو نہیں ملی"
 
-#: src/details_episodes.py:125
+#: src/details_episodes.py:126
 msgid "No matching episodes found"
 msgstr "کوئی ملتی جلتی قسط نہیں ملی"
 
-#: src/details_episodes.py:125
+#: src/details_episodes.py:126
 msgid "No matching movies found"
 msgstr "کوئی ملتی جلتی فلم نہیں ملی"
 
-#: src/details_episodes.py:185 src/window.blp:1517
+#: src/details_episodes.py:186 src/window.blp:1157
 msgid "Watched"
 msgstr "دیکھا ہوا"
 
-#: src/details_episodes.py:274 src/window.blp:1686
+#: src/details_episodes.py:275 src/window.blp:1326
 msgid "Video"
 msgstr "ویڈیو"
 
-#: src/details_episodes.py:276 src/window_playback.py:432
+#: src/details_episodes.py:277 src/window_playback.py:432
 msgid "Loading video..."
 msgstr "ویڈیو لوڈ ہو رہی ہے…"
 
-#: src/details_episodes.py:330
+#: src/details_episodes.py:331
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n} منٹ"
 
 #: src/details_layout.py:242 src/person_page.py:69 src/preferences_page.py:53
-#: src/window.blp:367 src/window.blp:1488
+#: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "واپس"
 
@@ -1529,7 +1603,7 @@ msgid "Menu"
 msgstr "مینو"
 
 #: src/details_layout.py:383 src/details_page.py:700 src/download_row.py:628
-#: src/main.py:213 src/window.blp:328
+#: src/main.py:218 src/window.blp:328
 msgid "Loading..."
 msgstr "لوڈ ہو رہا ہے…"
 
@@ -1587,7 +1661,7 @@ msgid "Direct"
 msgstr "براہ راست"
 
 #: src/details_layout.py:971 src/details_layout.py:1024
-#: src/streams_dialog.py:86 src/window_navigation.py:739
+#: src/streams_dialog.py:86 src/window_navigation.py:767
 msgid "Torrents"
 msgstr "ٹورنٹس"
 
@@ -1601,8 +1675,8 @@ msgstr "کوئی سٹریم نہیں"
 msgid "Search for streams again"
 msgstr "سٹریمز دوبارہ تلاش کریں"
 
-#: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:72
-#: src/streams_dialog.py:173 src/subtitle_search_dialog.py:20
+#: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
+#: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:116 src/window_discover.py:249
 #: src/window_discover.py:323 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
@@ -1613,16 +1687,16 @@ msgstr "سٹریمز دوبارہ تلاش کریں"
 msgid "All Languages"
 msgstr "تمام زبانیں"
 
-#: src/details_layout.py:1114 src/streams_dialog.py:174
+#: src/details_layout.py:1114 src/streams_dialog.py:172
 msgid "Audio language"
 msgstr "آڈیو کی زبان"
 
 #: src/details_layout.py:1120 src/details_streams_panel.py:236
-#: src/streams_dialog.py:175
+#: src/streams_dialog.py:173
 msgid "All Resolutions"
 msgstr "تمام ریزولوشنز"
 
-#: src/details_layout.py:1121 src/streams_dialog.py:176
+#: src/details_layout.py:1121 src/streams_dialog.py:174
 msgid "Resolution"
 msgstr "ریزولوشن"
 
@@ -1644,7 +1718,9 @@ msgstr " (ریٹنگ {rating})"
 msgid ""
 "This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is "
 "enabled in Preferences."
-msgstr "یہ مواد{rating} فلٹر کیا گیا ہے کیونکہ ترجیحات میں ”بچوں کا محفوظ موڈ (16 سے کم)“ آن ہے۔"
+msgstr ""
+"یہ مواد{rating} فلٹر کیا گیا ہے کیونکہ ترجیحات میں ”بچوں کا محفوظ موڈ (16 سے "
+"کم)“ آن ہے۔"
 
 #: src/details_page.py:500
 msgid "Mature Content Filtered (Kids Safe Mode)"
@@ -1672,7 +1748,8 @@ msgstr "R سے کم ریٹنگ (صرف R اور 18+)"
 msgid ""
 "This content is filtered because 'Hide 18+ / Explicit Content' is enabled in "
 "Preferences."
-msgstr "یہ مواد فلٹر کیا گیا ہے کیونکہ ترجیحات میں ”18+ / فحش مواد چھپائیں“ آن ہے۔"
+msgstr ""
+"یہ مواد فلٹر کیا گیا ہے کیونکہ ترجیحات میں ”18+ / فحش مواد چھپائیں“ آن ہے۔"
 
 #: src/details_page.py:512
 msgid "18+ / Explicit Content Blocked"
@@ -1694,11 +1771,11 @@ msgid "📦 Catalog: {catalog}"
 msgstr "📦 کیٹلاگ: {catalog}"
 
 #. Stand-ins in place of missing details
-#: src/details_page.py:700 src/i18n.py:91
+#: src/details_page.py:700 src/i18n.py:98
 msgid "No synopsis available."
 msgstr "کوئی خلاصہ دستیاب نہیں۔"
 
-#: src/details_page.py:700 src/i18n.py:91
+#: src/details_page.py:700 src/i18n.py:98
 msgid "Synopsis temporarily unavailable."
 msgstr "خلاصہ عارضی طور پر دستیاب نہیں۔"
 
@@ -1765,7 +1842,8 @@ msgstr "تمام فراہم کنندگان سے مزید سٹریمز"
 
 #: src/details_stream_fetch.py:366
 msgid "Only this catalog's provider was searched. Search every provider."
-msgstr "صرف اس کیٹلاگ کے فراہم کنندہ میں تلاش ہوئی۔ تمام فراہم کنندگان میں تلاش کریں۔"
+msgstr ""
+"صرف اس کیٹلاگ کے فراہم کنندہ میں تلاش ہوئی۔ تمام فراہم کنندگان میں تلاش کریں۔"
 
 #: src/details_stream_fetch.py:430
 #, python-format
@@ -1810,7 +1888,7 @@ msgid "Searching streams..."
 msgstr "سٹریمز تلاش ہو رہی ہیں…"
 
 #: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
-#: src/details_streams.py:173
+#: src/details_streams.py:175
 msgid "No streams available."
 msgstr "کوئی سٹریم دستیاب نہیں۔"
 
@@ -1834,7 +1912,9 @@ msgstr "سٹریمز بلاک ہیں"
 msgid ""
 "Playback and streams are unavailable because this title is filtered by your "
 "content preferences."
-msgstr "پلے بیک اور سٹریمز دستیاب نہیں کیونکہ آپ کی مواد کی ترجیحات اس عنوان کو فلٹر کرتی ہیں۔"
+msgstr ""
+"پلے بیک اور سٹریمز دستیاب نہیں کیونکہ آپ کی مواد کی ترجیحات اس عنوان کو فلٹر "
+"کرتی ہیں۔"
 
 #: src/details_stream_list.py:184
 #, python-brace-format
@@ -1869,24 +1949,24 @@ msgstr "براہ راست سٹریم ڈاؤن لوڈ کریں"
 msgid "Download Torrent"
 msgstr "ٹورنٹ ڈاؤن لوڈ کریں"
 
-#: src/details_stream_list.py:619
+#: src/details_stream_list.py:617
 #, python-brace-format
 msgid "Searching streams for S{season}E{episode}..."
 msgstr "S{season}E{episode} کی سٹریمز تلاش ہو رہی ہیں…"
 
-#: src/details_stream_list.py:621
+#: src/details_stream_list.py:619
 msgid "No streams available for selected episode"
 msgstr "منتخب قسط کے لیے کوئی سٹریم دستیاب نہیں"
 
-#: src/details_stream_list.py:623
+#: src/details_stream_list.py:621
 msgid "No streams available for selected source filter"
 msgstr "منتخب ماخذ فلٹر کے لیے کوئی سٹریم دستیاب نہیں"
 
-#: src/details_stream_list.py:684
+#: src/details_stream_list.py:682
 msgid "No working streams"
 msgstr "کوئی کام کرنے والی سٹریم نہیں"
 
-#: src/details_stream_list.py:693
+#: src/details_stream_list.py:691
 msgid "Unknown Size"
 msgstr "نامعلوم سائز"
 
@@ -1898,56 +1978,56 @@ msgstr "اقساط لوڈ ہو رہی ہیں…"
 msgid "Episodes could not be loaded."
 msgstr "اقساط لوڈ نہیں ہو سکیں۔"
 
-#: src/details_streams.py:152 src/details_streams.py:154
-#: src/details_streams.py:242 src/details_streams.py:244
-#: src/details_streams.py:272 src/details_streams.py:274
-#: src/details_streams.py:288 src/details_streams.py:290
-#: src/details_streams.py:314 src/details_streams.py:316
+#: src/details_streams.py:154 src/details_streams.py:156
+#: src/details_streams.py:244 src/details_streams.py:246
+#: src/details_streams.py:274 src/details_streams.py:276
+#: src/details_streams.py:290 src/details_streams.py:292
+#: src/details_streams.py:316 src/details_streams.py:318
 msgid "Loading streams to play..."
 msgstr "چلانے کے لیے سٹریمز لوڈ ہو رہی ہیں…"
 
-#: src/details_streams.py:304
+#: src/details_streams.py:306
 msgid "No streams match active filter."
 msgstr "کوئی سٹریم فعال فلٹر سے نہیں ملتی۔"
 
-#: src/details_streams.py:321
+#: src/details_streams.py:323
 msgid "No playable stream available."
 msgstr "چلانے کے قابل کوئی سٹریم دستیاب نہیں۔"
 
-#: src/details_streams.py:408 src/details_streams.py:757
-#: src/window_content.py:970 src/window_playback.py:169
+#: src/details_streams.py:410 src/details_streams.py:809
+#: src/window_content.py:980 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "ویب صفحے کی سٹریمز چلائی نہیں جا سکتیں۔"
 
-#: src/details_streams.py:564
+#: src/details_streams.py:568
 msgid "Web page streams cannot be downloaded."
 msgstr "ویب صفحے کی سٹریمز ڈاؤن لوڈ نہیں ہو سکتیں۔"
 
-#: src/details_streams.py:581 src/details_streams.py:583
+#: src/details_streams.py:585 src/details_streams.py:587
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "{name} پس منظر میں ڈاؤن لوڈ ہو رہا ہے…"
 
-#: src/details_streams.py:591
+#: src/details_streams.py:596
 msgid "Opening stream URL..."
 msgstr "سٹریم کا URL کھل رہا ہے…"
 
-#: src/details_streams.py:630 src/history.py:229
+#: src/details_streams.py:635 src/history.py:229
 msgid "Stream URL copied to clipboard"
 msgstr "سٹریم کا URL کلپ بورڈ پر کاپی ہو گیا"
 
-#: src/details_streams.py:646
+#: src/details_streams.py:698
 msgid "Please select a stream first."
 msgstr "پہلے کوئی سٹریم منتخب کریں۔"
 
-#: src/details_streams.py:775
+#: src/details_streams.py:827
 msgid "Opening direct stream..."
 msgstr "براہ راست سٹریم کھل رہی ہے…"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:832 src/i18n.py:97 src/window_player_loading.py:48
-#: src/window.blp:1447
+#: src/details_streams.py:884 src/i18n.py:104 src/window_player_loading.py:48
+#: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "میٹا ڈیٹا لایا جا رہا ہے…"
 
@@ -1957,7 +2037,7 @@ msgstr "میٹا ڈیٹا لایا جا رہا ہے…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:856 src/i18n.py:102 src/window_observers.py:104
+#: src/details_streams.py:908 src/i18n.py:109 src/window_observers.py:104
 #: src/window_observers.py:389 src/window_tracks.py:933
 msgid "Buffering..."
 msgstr "بفر ہو رہا ہے…"
@@ -1970,11 +2050,11 @@ msgstr "سٹریمز کی فہرست چھپائیں"
 msgid "Show all streams and filters"
 msgstr "تمام سٹریمز اور فلٹرز دکھائیں"
 
-#: src/download_row.py:21 src/i18n.py:97
+#: src/download_row.py:21 src/i18n.py:104
 msgid "Downloading"
 msgstr "ڈاؤن لوڈ ہو رہا ہے"
 
-#: src/download_row.py:22 src/i18n.py:99
+#: src/download_row.py:22 src/i18n.py:106
 msgid "Seeding"
 msgstr "سیڈ ہو رہا ہے"
 
@@ -2006,7 +2086,7 @@ msgstr "ڈاؤن لوڈ نہیں ہوا"
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
 #: src/download_row.py:66 src/movie_widget.py:1431 src/movie_widget_card.py:484
-#: src/window_addons.py:977 src/window_player_dialogs.py:251
+#: src/window_addons.py:797 src/window_player_dialogs.py:251
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
 #: src/window_player_ui.py:414 src/window_player_ui.py:425
@@ -2035,7 +2115,7 @@ msgstr "ویڈیو فائل چلائیں"
 
 #: src/download_row.py:144 src/download_row.py:145
 #: src/window_player_dialogs.py:59 src/shortcuts-dialog.blp:21
-#: src/window.blp:1504 src/window.blp:1884 src/window.blp:2077
+#: src/window.blp:1144 src/window.blp:1524 src/window.blp:1717
 msgid "Open Folder"
 msgstr "فولڈر کھولیں"
 
@@ -2055,11 +2135,12 @@ msgstr "ماخذ پر جائیں"
 msgid "Source information missing for this download."
 msgstr "اس ڈاؤن لوڈ کے ماخذ کی معلومات موجود نہیں۔"
 
-#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:853
+#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:746
 msgid "Delete"
 msgstr "حذف کریں"
 
-#: src/download_row.py:202 src/options.blp:14
+#: src/download_row.py:202 src/window_cloudstream.py:93
+#: src/window_plugins.py:74 src/options.blp:14
 msgid "Options"
 msgstr "اختیارات"
 
@@ -2166,12 +2247,12 @@ msgstr "سٹریم براؤزر میں کھولیں"
 msgid "Clear Watch History?"
 msgstr "دیکھنے کی ہسٹری صاف کریں؟"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:722
-#: src/season_queue_row.py:75 src/window_addons.py:1147
-#: src/window_cloudstream.py:363 src/window_cloudstream.py:478
-#: src/window_play_queue.py:393 src/window_plugins.py:406
-#: src/window_plugins.py:808 src/window_plugins.py:901
-#: src/window_plugins.py:1144 src/window_plugins.py:1194
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:725
+#: src/season_queue_row.py:75 src/window_addons.py:924
+#: src/window_cloudstream.py:286 src/window_cloudstream.py:403
+#: src/window_play_queue.py:393 src/window_plugins.py:317
+#: src/window_plugins.py:670 src/window_plugins.py:763
+#: src/window_plugins.py:942 src/window_plugins.py:992
 msgid "Cancel"
 msgstr "منسوخ کریں"
 
@@ -2179,16 +2260,17 @@ msgstr "منسوخ کریں"
 msgid "Clear All"
 msgstr "سب صاف کریں"
 
-#: src/home_hero.py:174 src/i18n.py:75 src/window_addons.py:413
-#: src/window_navigation.py:663 src/window.blp:78 src/window.blp:112
-#: src/window.blp:146 src/window.blp:178 src/window.blp:180 src/window.blp:612
-#: src/window.blp:669 src/window.blp:739 src/window.blp:809 src/window.blp:879
+#: src/home_hero.py:174 src/i18n.py:82 src/plugin_page_parts.py:33
+#: src/window_addons.py:432 src/window_navigation.py:691 src/window.blp:78
+#: src/window.blp:112 src/window.blp:146 src/window.blp:178 src/window.blp:180
+#: src/window.blp:612 src/window.blp:669 src/window.blp:739 src/window.blp:809
+#: src/window.blp:879
 msgid "Anime"
 msgstr "اینیمے"
 
 #. Kinds
 #. Media type toggle
-#: src/home_hero.py:176 src/i18n.py:75 src/subtitle_search_dialog.py:124
+#: src/home_hero.py:176 src/i18n.py:82 src/subtitle_search_dialog.py:124
 #: src/window_player_ui.py:641
 msgid "Movie"
 msgstr "فلم"
@@ -2197,11 +2279,11 @@ msgstr "فلم"
 msgid "Details"
 msgstr "تفصیلات"
 
-#: src/home_hero.py:567 src/window.blp:1580 src/window.blp:2071
+#: src/home_hero.py:567 src/window.blp:1220 src/window.blp:1711
 msgid "Previous"
 msgstr "پچھلا"
 
-#: src/home_hero.py:567 src/window.blp:1605 src/window.blp:2072
+#: src/home_hero.py:567 src/window.blp:1245 src/window.blp:1712
 msgid "Next"
 msgstr "اگلا"
 
@@ -2220,24 +2302,24 @@ msgid "Download failed: {error}"
 msgstr "ڈاؤن لوڈ ناکام: {error}"
 
 #. Filters
-#: src/i18n.py:70 src/window.blp:271
+#: src/i18n.py:77 src/window.blp:271
 msgid "Type"
 msgstr "قسم"
 
-#: src/i18n.py:70 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:414 src/preferences_defaults.py:642
+#: src/i18n.py:77 src/preferences_appearance.py:284
+#: src/preferences_defaults.py:416 src/preferences_defaults.py:645
 msgid "Catalogs"
 msgstr "کیٹلاگز"
 
-#: src/i18n.py:70 src/window_discover_filters.py:414
+#: src/i18n.py:77 src/window_discover_filters.py:414
 msgid "Section"
 msgstr "سیکشن"
 
-#: src/i18n.py:70 src/window_discover_filters.py:414 src/window.blp:283
+#: src/i18n.py:77 src/window_discover_filters.py:414 src/window.blp:283
 msgid "Sort by"
 msgstr "ترتیب بلحاظ"
 
-#: src/i18n.py:70 src/window_discover.py:258 src/window_discover.py:332
+#: src/i18n.py:77 src/window_discover.py:258 src/window_discover.py:332
 #: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
 #: src/window_discover_filters.py:419 src/window_discover_search.py:198
 #: src/window_library_filters.py:486 src/window_library_filters.py:491
@@ -2245,7 +2327,7 @@ msgstr "ترتیب بلحاظ"
 msgid "Genre"
 msgstr "صنف"
 
-#: src/i18n.py:70 src/window_content.py:145 src/window_content.py:253
+#: src/i18n.py:77 src/window_content.py:145 src/window_content.py:253
 #: src/window_content.py:406 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
@@ -2254,7 +2336,7 @@ msgstr "صنف"
 msgid "Year"
 msgstr "سال"
 
-#: src/i18n.py:71 src/window_content.py:116 src/window_discover.py:249
+#: src/i18n.py:78 src/window_content.py:116 src/window_discover.py:249
 #: src/window_discover.py:323 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2264,7 +2346,7 @@ msgstr "سال"
 msgid "Language"
 msgstr "زبان"
 
-#: src/i18n.py:71 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:78 src/window_content.py:119 src/window_discover.py:252
 #: src/window_discover.py:326 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2273,7 +2355,7 @@ msgstr "زبان"
 msgid "Country"
 msgstr "ملک"
 
-#: src/i18n.py:71 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:78 src/window_content.py:122 src/window_discover.py:255
 #: src/window_discover.py:329 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273 src/window.blp:313
@@ -2281,11 +2363,11 @@ msgid "Network"
 msgstr "نیٹ ورک"
 
 #. 1. All Types (default)
-#: src/i18n.py:71 src/window_menus.py:186
+#: src/i18n.py:78 src/window_menus.py:186
 msgid "All Types"
 msgstr "تمام اقسام"
 
-#: src/i18n.py:72 src/window_discover.py:258 src/window_discover.py:332
+#: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:332
 #: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
 #: src/window_discover_filters.py:419 src/window_discover_search.py:198
 #: src/window_library_filters.py:42 src/window_library_filters.py:46
@@ -2297,7 +2379,7 @@ msgstr "تمام اقسام"
 msgid "All Genres"
 msgstr "تمام اصناف"
 
-#: src/i18n.py:72 src/window_content.py:145 src/window_content.py:253
+#: src/i18n.py:79 src/window_content.py:145 src/window_content.py:253
 #: src/window_content.py:406 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
@@ -2306,7 +2388,7 @@ msgstr "تمام اصناف"
 msgid "All Years"
 msgstr "تمام سال"
 
-#: src/i18n.py:72 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:79 src/window_content.py:119 src/window_discover.py:252
 #: src/window_discover.py:326 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2315,487 +2397,492 @@ msgstr "تمام سال"
 msgid "All Countries"
 msgstr "تمام ممالک"
 
-#: src/i18n.py:73 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:80 src/window_content.py:122 src/window_discover.py:255
 #: src/window_discover.py:329 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273
 msgid "All Networks"
 msgstr "تمام نیٹ ورکس"
 
-#: src/i18n.py:73
+#: src/i18n.py:80
 msgid "All Catalogs"
 msgstr "تمام کیٹلاگز"
 
-#: src/i18n.py:73 src/streams_dialog.py:177
+#: src/i18n.py:80 src/streams_dialog.py:175
 msgid "All Providers"
 msgstr "تمام فراہم کنندگان"
 
-#: src/i18n.py:73
+#: src/i18n.py:80
 msgid "No Catalogs Found"
 msgstr "کوئی کیٹلاگ نہیں ملا"
 
-#: src/i18n.py:75
+#: src/i18n.py:82
 msgid "Movies+Series"
 msgstr "فلمیں+سیریز"
 
-#: src/i18n.py:76 src/window_navigation.py:666 src/window.blp:630
+#: src/i18n.py:83 src/window_navigation.py:694 src/window.blp:630
 msgid "TV Channels"
 msgstr "ٹی وی چینلز"
 
-#: src/i18n.py:76
+#: src/i18n.py:83
 msgid "Radio / Music"
 msgstr "ریڈیو / موسیقی"
 
-#: src/i18n.py:76
+#: src/i18n.py:83
 msgid "Live Streams"
 msgstr "لائیو سٹریمز"
 
 #. Sections
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "Popular"
 msgstr "مقبول"
 
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "Trending"
 msgstr "رجحان ساز"
 
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "New on streaming"
 msgstr "اسٹریمنگ پر نیا"
 
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "Top Rated"
 msgstr "بہترین درجہ بندی"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "Featured"
 msgstr "نمایاں"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "Recent"
 msgstr "حالیہ"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "New"
 msgstr "نیا"
 
-#: src/i18n.py:79 src/window_unique.py:538
+#: src/i18n.py:86 src/window_unique.py:538
 msgid "Cached"
 msgstr "کیش شدہ"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "Cached Results"
 msgstr "کیش شدہ نتائج"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Movies"
 msgstr "مقبول فلمیں"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Series"
 msgstr "مقبول سیریز"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Anime"
 msgstr "مقبول اینیمے"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Content"
 msgstr "مقبول مواد"
 
-#: src/i18n.py:81
+#: src/i18n.py:88
 msgid "Featured Movies"
 msgstr "نمایاں فلمیں"
 
-#: src/i18n.py:81
+#: src/i18n.py:88
 msgid "Featured Series"
 msgstr "نمایاں سیریز"
 
-#: src/i18n.py:81
+#: src/i18n.py:88
 msgid "Featured Anime"
 msgstr "نمایاں اینیمے"
 
-#: src/i18n.py:82
+#: src/i18n.py:89
 msgid "Recent Movies"
 msgstr "حالیہ فلمیں"
 
-#: src/i18n.py:82
+#: src/i18n.py:89
 msgid "Recent Series"
 msgstr "حالیہ سیریز"
 
-#: src/i18n.py:82
+#: src/i18n.py:89
 msgid "New Anime"
 msgstr "نیا اینیمے"
 
-#: src/i18n.py:83
+#: src/i18n.py:90
 msgid "Trending Movies"
 msgstr "رجحان ساز فلمیں"
 
-#: src/i18n.py:83
+#: src/i18n.py:90
 msgid "Trending Series"
 msgstr "رجحان ساز سیریز"
 
-#: src/i18n.py:83
+#: src/i18n.py:90
 msgid "Trending Anime"
 msgstr "رجحان ساز اینیمے"
 
 #. Built-in addons
-#: src/i18n.py:85
+#: src/i18n.py:92
 msgid "Movie and series catalogs powered by TMDB."
 msgstr "TMDB سے فلموں اور سیریز کے کیٹلاگز۔"
 
-#: src/i18n.py:86
+#: src/i18n.py:93
 msgid "Movie and series catalogs in your second language, powered by TMDB."
 msgstr "TMDB سے آپ کی دوسری زبان میں فلموں اور سیریز کے کیٹلاگز۔"
 
-#: src/i18n.py:87
+#: src/i18n.py:94
 msgid "Subtitles for movies and series from OpenSubtitles."
 msgstr "OpenSubtitles سے فلموں اور سیریز کے سب ٹائٹلز۔"
 
-#: src/i18n.py:88
+#: src/i18n.py:95
 msgid "Provides movies and series catalogs from IMDb."
 msgstr "IMDb سے فلموں اور سیریز کے کیٹلاگز فراہم کرتا ہے۔"
 
-#: src/i18n.py:89
+#: src/i18n.py:96
 msgid "Official Addons"
 msgstr "سرکاری ایڈ آنز"
 
-#: src/i18n.py:89
+#: src/i18n.py:96 src/window_addons.py:438 src/window_addons.py:819
+#: src/window_plugins.py:553
 msgid "Installed"
 msgstr "انسٹال شدہ"
 
 #. iso-codes only has "Modern Greek"
-#: src/i18n.py:93
+#: src/i18n.py:100
 msgid "Greek"
 msgstr "یونانی"
 
 #. Resolutions
-#: src/i18n.py:95
+#: src/i18n.py:102 src/plugin_page_parts.py:83
 msgid "More"
 msgstr "مزید"
 
-#: src/i18n.py:97
+#: src/i18n.py:104
 msgid "Preparing selected file..."
 msgstr "منتخب فائل تیار ہو رہی ہے…"
 
-#: src/i18n.py:98
+#: src/i18n.py:105
 msgid "Downloading Metadata"
 msgstr "میٹا ڈیٹا ڈاؤن لوڈ ہو رہا ہے"
 
-#: src/i18n.py:98
+#: src/i18n.py:105
 msgid "Checking Files"
 msgstr "فائلوں کی جانچ ہو رہی ہے"
 
-#: src/i18n.py:98
+#: src/i18n.py:105
 msgid "Checking Resume Data"
 msgstr "جاری رکھنے کے ڈیٹا کی جانچ ہو رہی ہے"
 
-#: src/i18n.py:99
+#: src/i18n.py:106
 msgid "Finished"
 msgstr "ختم"
 
-#: src/i18n.py:99
+#: src/i18n.py:106
 msgid "Torrent stopped"
 msgstr "ٹورنٹ رک گیا"
 
-#: src/i18n.py:100
+#: src/i18n.py:107
 msgid "Initializing torrent engine..."
 msgstr "ٹورنٹ انجن شروع ہو رہا ہے…"
 
-#: src/i18n.py:100
+#: src/i18n.py:107
 msgid "Launching media player..."
 msgstr "میڈیا پلیئر کھل رہا ہے…"
 
-#: src/i18n.py:101
+#: src/i18n.py:108
 msgid "Engine died. Retrying..."
 msgstr "انجن بند ہو گیا۔ دوبارہ کوشش ہو رہی ہے…"
 
-#: src/i18n.py:101
+#: src/i18n.py:108
 msgid "Playing!"
 msgstr "چل رہا ہے!"
 
-#: src/i18n.py:101
+#: src/i18n.py:108
 msgid "Verifying / Buffering..."
 msgstr "تصدیق / بفرنگ ہو رہی ہے…"
 
-#: src/i18n.py:102 src/window_player_loading.py:188
+#: src/i18n.py:109 src/window_player_loading.py:188
 msgid "Connecting..."
 msgstr "منسلک ہو رہا ہے…"
 
-#: src/i18n.py:103
+#: src/i18n.py:110
 msgid "Resuming stream..."
 msgstr "سٹریم دوبارہ جاری ہو رہی ہے…"
 
-#: src/i18n.py:103
+#: src/i18n.py:110
 msgid "Loading trailer in player..."
 msgstr "پلیئر میں ٹریلر لوڈ ہو رہا ہے…"
 
-#: src/i18n.py:103
+#: src/i18n.py:110
 msgid "Trailer unavailable"
 msgstr "ٹریلر دستیاب نہیں"
 
 #. Genres
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Action"
 msgstr "ایکشن"
 
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Action & Adventure"
 msgstr "ایکشن اور مہم جوئی"
 
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Adventure"
 msgstr "مہم جوئی"
 
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Animation"
 msgstr "اینیمیشن"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Biography"
 msgstr "سوانح حیات"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Cars"
 msgstr "گاڑیاں"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Comedy"
 msgstr "مزاحیہ"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Crime"
 msgstr "جرائم"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Dementia"
 msgstr "جنون"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Demons"
 msgstr "شیاطین"
 
-#: src/i18n.py:107
+#: src/i18n.py:114 src/plugin_page_parts.py:34
 msgid "Documentary"
 msgstr "دستاویزی"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Drama"
 msgstr "ڈراما"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Family"
 msgstr "خاندانی"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Fantasy"
 msgstr "فینٹسی"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Game"
 msgstr "گیم"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Game-Show"
 msgstr "گیم شو"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Harem"
 msgstr "حرم"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Historical"
 msgstr "تاریخی"
 
-#: src/i18n.py:108 src/window.blp:356 src/window.blp:697 src/window.blp:767
+#: src/i18n.py:115 src/window.blp:356 src/window.blp:697 src/window.blp:767
 #: src/window.blp:837 src/window.blp:907 src/window.blp:960 src/window.blp:1008
-#: src/window.blp:1515
+#: src/window.blp:1155
 msgid "History"
 msgstr "تاریخ"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Horror"
 msgstr "خوفناک"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Kids"
 msgstr "بچے"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Magic"
 msgstr "جادو"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Martial Arts"
 msgstr "مارشل آرٹس"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Mecha"
 msgstr "میکا"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Military"
 msgstr "فوجی"
 
-#: src/i18n.py:109
+#: src/i18n.py:116 src/plugin_page_parts.py:34
 msgid "Music"
 msgstr "موسیقی"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Mystery"
 msgstr "پراسرار"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "News"
 msgstr "خبریں"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Parody"
 msgstr "پیروڈی"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Police"
 msgstr "پولیس"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Psychological"
 msgstr "نفسیاتی"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Reality"
 msgstr "ریئلٹی"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Reality-TV"
 msgstr "ریئلٹی ٹی وی"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Romance"
 msgstr "رومانوی"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Samurai"
 msgstr "سامورائی"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "School"
 msgstr "اسکول"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Sci-Fi"
 msgstr "سائنس فکشن"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Sci-Fi & Fantasy"
 msgstr "سائنس فکشن اور فینٹسی"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Science Fiction"
 msgstr "سائنس فکشن"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Slice of Life"
 msgstr "روزمرہ زندگی"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Soap"
 msgstr "سوپ"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Space"
 msgstr "خلا"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Sport"
 msgstr "کھیل"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Sports"
 msgstr "کھیل"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Super Power"
 msgstr "سپر پاور"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Supernatural"
 msgstr "مافوق الفطرت"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Talk"
 msgstr "ٹاک شو"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "Talk-Show"
 msgstr "ٹاک شو"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "Thriller"
 msgstr "سنسنی خیز"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "TV Movie"
 msgstr "ٹی وی فلم"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "Vampire"
 msgstr "ویمپائر"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "War"
 msgstr "جنگ"
 
-#: src/i18n.py:115
+#: src/i18n.py:122
 msgid "War & Politics"
 msgstr "جنگ اور سیاست"
 
-#: src/i18n.py:115
+#: src/i18n.py:122
 msgid "Western"
 msgstr "ویسٹرن"
 
-#: src/i18n.py:218
+#: src/i18n.py:225
 #, python-brace-format
 msgid "Error: Buffering timeout ({seconds}s)"
 msgstr "خرابی: بفرنگ کی مہلت ختم ({seconds} سیکنڈ)"
 
-#: src/i18n.py:220
+#: src/i18n.py:227
 #, python-brace-format
 msgid "Error: Metadata timeout ({seconds}s)"
 msgstr "خرابی: میٹا ڈیٹا کی مہلت ختم ({seconds} سیکنڈ)"
 
-#: src/i18n.py:221
+#: src/i18n.py:228
 #, python-brace-format
 msgid "Error: {error}"
 msgstr "خرابی: {error}"
 
-#: src/i18n.py:224
+#: src/i18n.py:231
 #, python-brace-format
 msgid "Initializing stream engine (Attempt {n})..."
 msgstr "سٹریم انجن شروع ہو رہا ہے (کوشش {n})…"
 
 #. Translators: a catalog title, e.g. "Popular in Japan" or "Recent in Korean"
-#: src/i18n.py:254
+#: src/i18n.py:261
 #, python-brace-format
 msgid "{section} in {place}"
 msgstr "{section}: {place}"
 
 #. Translators: a catalog title, e.g. "Trending (All Languages)"
-#: src/i18n.py:259
+#: src/i18n.py:266
 #, python-brace-format
 msgid "{section} (All Languages)"
 msgstr "{section} (تمام زبانیں)"
 
 #. Translators: a catalog title, e.g. "Hindi Trending"
-#: src/i18n.py:263
+#: src/i18n.py:270
 #, python-brace-format
 msgid "{language} {section}"
 msgstr "{section} ({language})"
+
+#: src/local_downloads.py:31 src/preferences.blp:453 src/window.blp:1156
+msgid "Downloads"
+msgstr "ڈاؤن لوڈز"
 
 #: src/main.py:131
 msgid "Open a new window"
 msgstr "نئی ونڈو کھولیں"
 
-#: src/main.py:419
+#: src/main.py:424
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB.\n"
@@ -2804,16 +2891,24 @@ msgid ""
 "host, provide, or control any media streams. All content and streams are "
 "retrieved from third-party services, URLs, or addons configured by the user."
 msgstr ""
-"یہ پروڈکٹ TMDB API استعمال کرتی ہے مگر TMDB سے توثیق یا تصدیق شدہ نہیں۔ سٹریمنگ دستیابی کا ڈیٹا TMDB کے ذریعے JustWatch فراہم کرتا ہے۔\n"
+"یہ پروڈکٹ TMDB API استعمال کرتی ہے مگر TMDB سے توثیق یا تصدیق شدہ نہیں۔ "
+"سٹریمنگ دستیابی کا ڈیٹا TMDB کے ذریعے JustWatch فراہم کرتا ہے۔\n"
 "\n"
-"PopcornBox ایک اوپن سورس میڈیا ایگریگیٹر اور پلیئر ہے۔ یہ کوئی سٹریم ہوسٹ، فراہم یا کنٹرول نہیں کرتا۔ تمام مواد اور سٹریمز فریق ثالث سروسز، URLs یا صارف کے ترتیب دیے ایڈ آنز سے آتے ہیں۔"
+"PopcornBox ایک اوپن سورس میڈیا ایگریگیٹر اور پلیئر ہے۔ یہ کوئی سٹریم ہوسٹ، "
+"فراہم یا کنٹرول نہیں کرتا۔ تمام مواد اور سٹریمز فریق ثالث سروسز، URLs یا "
+"صارف کے ترتیب دیے ایڈ آنز سے آتے ہیں۔"
 
-#: src/media_languages.py:562
+#. TRANSLATORS: joins language names in a list ("Hindi, English").
+#: src/media_languages.py:626
+msgid ", "
+msgstr "، "
+
+#: src/media_languages.py:629
 #, python-brace-format
 msgid "Original ({language})"
 msgstr "اصل ({language})"
 
-#: src/media_languages.py:562 src/window_player_ui.py:208 src/options.blp:76
+#: src/media_languages.py:629 src/window_player_ui.py:208 src/options.blp:76
 #: src/options.blp:135
 msgid "Original"
 msgstr "اصل"
@@ -2933,7 +3028,7 @@ msgid "Died {}"
 msgstr "وفات: {}"
 
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
-#: src/preferences.py:652 src/playlist.blp:52
+#: src/preferences.py:647 src/playlist.blp:52
 msgid "Save Playlist"
 msgstr "پلے لسٹ کو محفوظ کریں"
 
@@ -2953,7 +3048,7 @@ msgid "Remove from Playlist"
 msgstr "پلے لسٹ سے ہٹائیں"
 
 #: src/playlist.py:481 src/window_player_input.py:313 src/playlist.blp:16
-#: src/window.blp:1743 src/window.blp:2084
+#: src/window.blp:1383 src/window.blp:1724
 msgid "Playlist"
 msgstr "پلے لسٹ"
 
@@ -2964,15 +3059,43 @@ msgid_plural "{n} items"
 msgstr[0] "{n} آئٹم"
 msgstr[1] "{n} آئٹمز"
 
+#: src/plugin_page_parts.py:33 src/window_addons.py:434
+msgid "Other"
+msgstr "دیگر"
+
+#: src/plugin_page_parts.py:34 src/shortcuts.py:39 src/shortcuts.py:40
+#: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:433
+#: src/window_player_dialogs.py:200 src/window_subtitles.py:195
+#: src/window_tracks.py:736 src/preferences.blp:335 src/window.blp:1297
+msgid "Subtitles"
+msgstr "سب ٹائٹلز"
+
+#: src/plugin_page_parts.py:195 src/window_player_dialogs.py:426
+#: src/playlist.blp:22
+msgid "Add"
+msgstr "شامل کریں"
+
+#: src/plugin_page_parts.py:268
+msgid "Security Notice"
+msgstr "سیکیورٹی نوٹس"
+
+#: src/plugin_page_parts.py:292 src/playlist.blp:94
+msgid "No Results Found"
+msgstr "کوئی نتیجہ نہیں ملا"
+
+#: src/plugin_page_parts.py:307
+msgid "Filter providers..."
+msgstr "فراہم کنندگان فلٹر کریں…"
+
 #: src/preferences.py:84
 msgid "Log In to Stremio"
 msgstr "Stremio میں لاگ ان کریں"
 
-#: src/preferences.py:96 src/preferences.blp:697
+#: src/preferences.py:96 src/preferences.blp:721
 msgid "Log In"
 msgstr "لاگ ان"
 
-#: src/preferences.py:107 src/preferences.blp:688
+#: src/preferences.py:107 src/preferences.blp:712
 msgid "Stremio Account"
 msgstr "Stremio اکاؤنٹ"
 
@@ -2980,7 +3103,9 @@ msgstr "Stremio اکاؤنٹ"
 msgid ""
 "Log in to sync your library, watchlist, and continue watching with Stremio "
 "and Nuvio."
-msgstr "لائبریری، واچ لسٹ اور ”دیکھنا جاری رکھیں“ کو Stremio اور Nuvio کے ساتھ ہم آہنگ کرنے کے لیے لاگ ان کریں۔"
+msgstr ""
+"لائبریری، واچ لسٹ اور ”دیکھنا جاری رکھیں“ کو Stremio اور Nuvio کے ساتھ ہم "
+"آہنگ کرنے کے لیے لاگ ان کریں۔"
 
 #: src/preferences.py:113
 msgid "Email"
@@ -3010,69 +3135,69 @@ msgstr "اپنا ای میل اور پاس ورڈ درج کریں، یا AuthKey
 msgid "Login failed"
 msgstr "لاگ ان ناکام"
 
-#: src/preferences.py:316 src/preferences.blp:353
+#: src/preferences.py:318 src/preferences.blp:353
 msgid "Subtitle Color"
 msgstr "سب ٹائٹل کا رنگ"
 
-#: src/preferences.py:325 src/preferences.blp:433
+#: src/preferences.py:327 src/preferences.blp:433
 msgid "Subtitle Background"
 msgstr "سب ٹائٹل پس منظر"
 
-#: src/preferences.py:456 src/window_player_dialogs.py:395
+#: src/preferences.py:451 src/window_player_dialogs.py:395
 msgid "Saved session cleared"
 msgstr "محفوظ سیشن صاف ہو گیا"
 
-#: src/preferences.py:538 src/window_navigation.py:451 src/preferences.blp:647
-#: src/window.blp:1524
+#: src/preferences.py:533 src/window_navigation.py:465 src/preferences.blp:671
+#: src/window.blp:1164
 msgid "Backup Configuration"
 msgstr "ترتیبات کا بیک اپ"
 
-#: src/preferences.py:552 src/preferences.py:562 src/window_navigation.py:462
-#: src/window_navigation.py:468
+#: src/preferences.py:547 src/preferences.py:557 src/window_navigation.py:476
+#: src/window_navigation.py:482
 msgid "Backup failed"
 msgstr "بیک اپ ناکام"
 
-#: src/preferences.py:569 src/window_navigation.py:473 src/preferences.blp:660
-#: src/window.blp:1525
+#: src/preferences.py:564 src/window_navigation.py:487 src/preferences.blp:684
+#: src/window.blp:1165
 msgid "Restore Configuration"
 msgstr "ترتیبات بحال کریں"
 
-#: src/preferences.py:572 src/window_navigation.py:476
+#: src/preferences.py:567 src/window_navigation.py:490
 msgid "PopcornBox Backups (*.zip, *.json)"
 msgstr "PopcornBox بیک اپس (*.zip, *.json)"
 
-#: src/preferences.py:589 src/preferences.py:627 src/window_navigation.py:492
-#: src/window_navigation.py:523
+#: src/preferences.py:584 src/preferences.py:622 src/window_navigation.py:506
+#: src/window_navigation.py:537
 msgid "Restore failed"
 msgstr "بحالی ناکام"
 
-#: src/preferences.py:649
+#: src/preferences.py:644
 msgid "Some features require extra permission to work properly:"
 msgstr ""
 "کچھ خصوصیات کو صحیح طریقے سے کام کرنے کے لیے اضافی اجازت کی ضرورت ہوتی ہے:"
 
-#: src/preferences.py:650
+#: src/preferences.py:645
 msgid "Auto load subtitle file"
 msgstr "ذیلی عنوان (سب ٹائٹل) فائل خودکار لوڈ کریں"
 
-#: src/preferences.py:651
+#: src/preferences.py:646
 msgid "Auto add files from the same folder to playlist"
 msgstr "اسی فولڈر سے فائلوں کو پلے لسٹ میں خودکار شامل کریں"
 
-#: src/preferences.py:653 src/preferences.blp:24
+#: src/preferences.py:648 src/preferences.blp:24
 msgid "Restore Saved Session"
 msgstr "محفوظ شدہ سیشن بحال کریں"
 
-#: src/preferences.py:654 src/preferences.blp:72
+#: src/preferences.py:649 src/preferences.blp:72
 msgid "Save Video Position on Close"
 msgstr "بند کرتے وقت ویڈیو کی پوزیشن محفوظ کریں"
 
-#: src/preferences.py:655 src/history.blp:5 src/shortcuts-dialog.blp:61
-#: src/window.blp:1529 src/window.blp:1870 src/window.blp:2083
+#: src/preferences.py:650 src/history.blp:5 src/shortcuts-dialog.blp:61
+#: src/window.blp:1169 src/window.blp:1510 src/window.blp:1723
 msgid "Watch History"
 msgstr "دیکھنے کی ہسٹری"
 
-#: src/preferences.py:659
+#: src/preferences.py:654
 msgid ""
 "If you wish to use those features, install Flatseal for granular folder "
 "control, or run this command to grant access to all folders in the system:"
@@ -3081,55 +3206,55 @@ msgstr ""
 "لیے Flatseal انسٹال کریں، یا سسٹم کے تمام فولڈرز تک رسائی دینے کے لیے یہ "
 "کمانڈ چلائیں:"
 
-#: src/preferences.py:665
+#: src/preferences.py:660
 msgid "Extra permission enabled."
 msgstr "اضافی اجازت فعال کر دی گئی۔"
 
-#: src/preferences.py:681
+#: src/preferences.py:676
 msgid "Copied"
 msgstr "کاپی ہو گیا"
 
-#: src/preferences.py:687 src/preferences.blp:157
+#: src/preferences.py:682 src/preferences.blp:157
 msgid "Copy"
 msgstr "کاپی کریں"
 
-#: src/preferences.py:697
+#: src/preferences.py:692
 msgid "Connected"
 msgstr "منسلک"
 
-#: src/preferences.py:698
+#: src/preferences.py:693
 #, python-brace-format
 msgid "Logged in as {email}"
 msgstr "{email} کے طور پر لاگ ان ہیں"
 
-#: src/preferences.py:714
+#: src/preferences.py:709
 msgid "Just now"
 msgstr "ابھی ابھی"
 
-#: src/preferences.py:717
+#: src/preferences.py:712
 #, python-brace-format
 msgid "{mins}m ago"
 msgstr "{mins} منٹ پہلے"
 
-#: src/preferences.py:720
+#: src/preferences.py:715
 #, python-brace-format
 msgid "{hours}h ago"
 msgstr "{hours} گھنٹے پہلے"
 
-#: src/preferences.py:723
+#: src/preferences.py:718
 msgid "Last synced"
 msgstr "آخری ہم آہنگی"
 
-#: src/preferences.py:725 src/preferences.py:739 src/preferences.blp:731
+#: src/preferences.py:720 src/preferences.py:734 src/preferences.blp:755
 msgid "Last synced: Never"
 msgstr "آخری ہم آہنگی: کبھی نہیں"
 
-#: src/preferences.py:727 src/preferences.blp:693
+#: src/preferences.py:722 src/preferences.blp:717
 msgid "Not connected"
 msgstr "منسلک نہیں"
 
-#: src/preferences.py:748 src/preferences.py:766 src/preferences.py:779
-#: src/preferences.py:786
+#: src/preferences.py:743 src/preferences.py:761 src/preferences.py:774
+#: src/preferences.py:781
 msgid "Syncing with Stremio..."
 msgstr "Stremio کے ساتھ ہم آہنگ ہو رہا ہے…"
 
@@ -3161,9 +3286,9 @@ msgstr "پوسٹر کارڈ کا انداز"
 msgid "Tune card width and corner radius"
 msgstr "کارڈ کی چوڑائی اور کونوں کی گولائی درست کریں"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:431
-#: src/preferences_defaults.py:479 src/preferences_defaults.py:627
-#: src/preferences_defaults.py:723 src/preferences.blp:366
+#: src/preferences_appearance.py:300 src/preferences_defaults.py:433
+#: src/preferences_defaults.py:482 src/preferences_defaults.py:630
+#: src/preferences_defaults.py:726 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "بحال کریں"
@@ -3213,141 +3338,147 @@ msgstr "کارڈ کے اثرات"
 msgid "The live preview above shows the depth style"
 msgstr "اوپر کا پیش منظر گہرائی کا انداز دکھاتا ہے"
 
-#: src/preferences_defaults.py:119
+#: src/preferences_defaults.py:121
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:120
+#: src/preferences_defaults.py:122
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:121
+#: src/preferences_defaults.py:123
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:124
 msgid "Other (480p, SD, CAM…)"
 msgstr "دیگر (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:155
+#: src/preferences_defaults.py:157
 msgid "Move Up"
 msgstr "اوپر لے جائیں"
 
-#: src/preferences_defaults.py:156
+#: src/preferences_defaults.py:158
 msgid "Move Down"
 msgstr "نیچے لے جائیں"
 
-#: src/preferences_defaults.py:255
+#: src/preferences_defaults.py:257
 msgid "Reset to Defaults"
 msgstr "ڈیفالٹ پر واپس لائیں"
 
-#: src/preferences_defaults.py:417 src/window_player_input.py:313
+#: src/preferences_defaults.py:419 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "سٹریمز"
 
-#: src/preferences_defaults.py:419
+#: src/preferences_defaults.py:421
 msgid "Disabled"
 msgstr "غیر فعال"
 
-#: src/preferences_defaults.py:426 src/preferences_defaults.py:445
+#: src/preferences_defaults.py:428 src/preferences_defaults.py:447
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "ایڈ آن کی ترجیح"
 
-#: src/preferences_defaults.py:427
+#: src/preferences_defaults.py:429
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
 "too."
-msgstr "اوپر والے ایڈ آنز ہوم اور دریافت میں اپنی قطاریں پہلے دکھاتے ہیں۔ سٹریمز کی فہرستوں پر بھی یہ ترتیب لاگو کرنے کے لیے سٹریمز صفحے پر ”سٹریمز کو ایڈ آن کی ترجیح سے ترتیب دیں“ آن کریں۔"
+msgstr ""
+"اوپر والے ایڈ آنز ہوم اور دریافت میں اپنی قطاریں پہلے دکھاتے ہیں۔ سٹریمز کی "
+"فہرستوں پر بھی یہ ترتیب لاگو کرنے کے لیے سٹریمز صفحے پر ”سٹریمز کو ایڈ آن کی "
+"ترجیح سے ترتیب دیں“ آن کریں۔"
 
-#: src/preferences_defaults.py:444
+#: src/preferences_defaults.py:446
 msgid "No addons installed"
 msgstr "کوئی ایڈ آن انسٹال نہیں"
 
-#: src/preferences_defaults.py:466
+#: src/preferences_defaults.py:468
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "ڈیفالٹ: ID سے تلاش، کیٹلاگ کے عنوانات، پھر عنوان سے تلاش"
 
-#: src/preferences_defaults.py:473
+#: src/preferences_defaults.py:475
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
-"language ranks above it. By default providers that look titles up by IMDb/"
-"TMDB ID come first, then providers that find the title in their own catalog, "
-"then ones that search by title. Providers not listed follow in that default "
-"order."
-msgstr "اس فہرست میں اوپر والے فراہم کنندگان کی سٹریمز پہلے آزمائی جاتی ہیں؛ صرف آڈیو کی زبان ان سے اوپر ہے۔ بطور ڈیفالٹ پہلے IMDb/TMDB ID سے ڈھونڈنے والے، پھر اپنے کیٹلاگ میں عنوان پانے والے، پھر عنوان سے تلاش کرنے والے آتے ہیں۔ فہرست میں نہ ہونے والے اسی ترتیب سے آتے ہیں۔"
+"language ranks above it, and within your audio languages also the "
+"resolution. By default providers that look titles up by IMDb/TMDB ID come "
+"first, then providers that find the title in their own catalog, then ones "
+"that search by title. Providers not listed follow in that default order."
+msgstr "اس فہرست میں اوپر والے فراہم کنندگان کی سٹریمز پہلے آزمائی جاتی ہیں؛ صرف آڈیو کی زبان، اور آپ کی آڈیو زبانوں کے اندر ریزولوشن، ان سے اوپر ہیں۔ بطور ڈیفالٹ پہلے IMDb/TMDB ID سے ڈھونڈنے والے، پھر اپنے کیٹلاگ میں عنوان پانے والے، پھر عنوان سے تلاش کرنے والے آتے ہیں۔ فہرست میں نہ ہونے والے اسی ترتیب سے آتے ہیں۔"
 
-#: src/preferences_defaults.py:482
+#: src/preferences_defaults.py:485
 msgid "Add Providers"
 msgstr "فراہم کنندگان شامل کریں"
 
-#: src/preferences_defaults.py:488
+#: src/preferences_defaults.py:491
 msgid "ID-based search"
 msgstr "ID سے تلاش"
 
-#: src/preferences_defaults.py:489
+#: src/preferences_defaults.py:492
 msgid "Catalog-provided title"
 msgstr "کیٹلاگ کا عنوان"
 
-#: src/preferences_defaults.py:490
+#: src/preferences_defaults.py:493
 msgid "Title search"
 msgstr "عنوان سے تلاش"
 
-#: src/preferences_defaults.py:528
+#: src/preferences_defaults.py:531
 msgid "No stream providers"
 msgstr "کوئی سٹریم فراہم کنندہ نہیں"
 
-#: src/preferences_defaults.py:529
+#: src/preferences_defaults.py:532
 msgid "Install a stream addon or plugin first"
 msgstr "پہلے کوئی سٹریم ایڈ آن یا پلگ ان انسٹال کریں"
 
-#: src/preferences_defaults.py:539
+#: src/preferences_defaults.py:542
 msgid "Add to Provider Priority"
 msgstr "فراہم کنندگان کی ترجیح میں شامل کریں"
 
-#: src/preferences_defaults.py:616
+#: src/preferences_defaults.py:619
 msgid "Show on Home and Discover"
 msgstr "ہوم اور دریافت میں دکھائیں"
 
-#: src/preferences_defaults.py:623 src/preferences.blp:547
+#: src/preferences_defaults.py:626 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "ہوم اور دریافت کے کیٹلاگز"
 
-#: src/preferences_defaults.py:624
+#: src/preferences_defaults.py:627
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
-msgstr "قطاریں اسی ترتیب سے اوپر سے نیچے دکھائی جاتی ہیں۔ چھپے ہوئے کیٹلاگ دریافت میں ان کا ایڈ آن چننے پر دستیاب رہتے ہیں۔"
+msgstr ""
+"قطاریں اسی ترتیب سے اوپر سے نیچے دکھائی جاتی ہیں۔ چھپے ہوئے کیٹلاگ دریافت "
+"میں ان کا ایڈ آن چننے پر دستیاب رہتے ہیں۔"
 
-#: src/preferences_defaults.py:640
+#: src/preferences_defaults.py:643
 msgid "No catalogs found"
 msgstr "کوئی کیٹلاگ نہیں ملا"
 
-#: src/preferences_defaults.py:641
+#: src/preferences_defaults.py:644
 msgid "Install an addon with catalogs, or open Home once to load them"
-msgstr "کیٹلاگز والا ایڈ آن انسٹال کریں، یا انہیں لوڈ کرنے کے لیے ایک بار ہوم کھولیں"
+msgstr ""
+"کیٹلاگز والا ایڈ آن انسٹال کریں، یا انہیں لوڈ کرنے کے لیے ایک بار ہوم کھولیں"
 
-#: src/preferences_defaults.py:708
+#: src/preferences_defaults.py:711
 msgid "Cache cleared"
 msgstr "کیشے صاف ہو گیا"
 
-#: src/preferences_defaults.py:719
+#: src/preferences_defaults.py:722
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "”{page}“ کو ڈیفالٹ پر واپس لائیں؟"
 
-#: src/preferences_defaults.py:720
+#: src/preferences_defaults.py:723
 msgid "Every setting on this page returns to its default value."
 msgstr "اس صفحے کی ہر ترتیب اپنی ڈیفالٹ قدر پر واپس آ جائے گی۔"
 
-#: src/preferences_defaults.py:752
+#: src/preferences_defaults.py:760
 msgid "Defaults restored"
 msgstr "ڈیفالٹ بحال ہو گئے"
 
 #: src/preferences_page.py:58 src/preferences_page.py:81 src/preferences.blp:7
-#: src/window.blp:1531 src/window.blp:2082
+#: src/window.blp:1171 src/window.blp:1722
 msgid "Preferences"
 msgstr "ترجیحات"
 
@@ -3397,8 +3528,12 @@ msgid ""
 msgid_plural ""
 "Downloads are deleted after {n} days, or sooner when they pass the storage "
 "limit (Preferences › Downloads)."
-msgstr[0] "ڈاؤن لوڈز {n} دن بعد حذف ہوتے ہیں، یا سٹوریج کی حد پار ہونے پر پہلے (ترجیحات › ڈاؤن لوڈز)۔"
-msgstr[1] "ڈاؤن لوڈز {n} دن بعد حذف ہوتے ہیں، یا سٹوریج کی حد پار ہونے پر پہلے (ترجیحات › ڈاؤن لوڈز)۔"
+msgstr[0] ""
+"ڈاؤن لوڈز {n} دن بعد حذف ہوتے ہیں، یا سٹوریج کی حد پار ہونے پر پہلے "
+"(ترجیحات › ڈاؤن لوڈز)۔"
+msgstr[1] ""
+"ڈاؤن لوڈز {n} دن بعد حذف ہوتے ہیں، یا سٹوریج کی حد پار ہونے پر پہلے "
+"(ترجیحات › ڈاؤن لوڈز)۔"
 
 #: src/season_queue_row.py:61
 #, python-brace-format
@@ -3411,7 +3546,9 @@ msgstr[1] "ڈاؤن لوڈز {n} دن بعد حذف ہوتے ہیں (ترجیح�
 msgid ""
 "The oldest downloads are deleted when they pass the storage limit "
 "(Preferences › Downloads)."
-msgstr "سٹوریج کی حد پار ہونے پر سب سے پرانے ڈاؤن لوڈز حذف ہوتے ہیں (ترجیحات › ڈاؤن لوڈز)۔"
+msgstr ""
+"سٹوریج کی حد پار ہونے پر سب سے پرانے ڈاؤن لوڈز حذف ہوتے ہیں (ترجیحات › ڈاؤن "
+"لوڈز)۔"
 
 #: src/season_queue_row.py:71
 #, python-brace-format
@@ -3460,7 +3597,7 @@ msgid "Stop: episodes already started keep downloading"
 msgstr "روکیں: شروع ہو چکی اقساط ڈاؤن لوڈ ہوتی رہیں گی"
 
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
-#: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1614
+#: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1254
 msgid "Volume"
 msgstr "آواز"
 
@@ -3473,21 +3610,14 @@ msgid "Volume Decrease"
 msgstr "آواز میں کمی"
 
 #: src/shortcuts.py:35 src/shortcuts.py:36 src/shortcuts.py:37
-#: src/preferences.blp:184 src/preferences.blp:196 src/window.blp:1591
-#: src/window.blp:2070
+#: src/preferences.blp:184 src/preferences.blp:196 src/window.blp:1231
+#: src/window.blp:1710
 msgid "Play/Pause"
 msgstr "چلائیں/روکیں"
 
 #: src/shortcuts.py:38
 msgid "Show/Hide Subtitles"
 msgstr "سب ٹائٹلز دکھائیں/چھپائیں"
-
-#: src/shortcuts.py:39 src/shortcuts.py:40 src/shortcuts.py:170
-#: src/shortcuts.py:234 src/window_addons.py:414
-#: src/window_player_dialogs.py:200 src/window_subtitles.py:195
-#: src/window_tracks.py:736 src/preferences.blp:325 src/window.blp:1657
-msgid "Subtitles"
-msgstr "سب ٹائٹلز"
 
 #: src/shortcuts.py:39
 msgid "Next Subtitle Track"
@@ -3510,7 +3640,7 @@ msgid "Previous Secondary Subtitle Track"
 msgstr "پچھلا ثانوی سب ٹائٹل ٹریک"
 
 #: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:205
-#: src/window_tracks.py:1186 src/window.blp:1672
+#: src/window_tracks.py:1186 src/window.blp:1312
 msgid "Audio"
 msgstr "آڈیو"
 
@@ -3539,7 +3669,7 @@ msgid "Seek 5s Forward"
 msgstr "5 سیکنڈ آگے بڑھیں"
 
 #: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:336
-#: src/window.blp:1759
+#: src/window.blp:1399
 msgid "Fullscreen"
 msgstr "پوری اسکرین"
 
@@ -3595,7 +3725,7 @@ msgstr "سب ٹائٹل اسکیل میں اضافہ کریں"
 msgid "Decrease Subtitle Scale"
 msgstr "سب ٹائٹل اسکیل میں کمی کریں"
 
-#: src/shortcuts.py:74 src/window.blp:1625
+#: src/shortcuts.py:74 src/window.blp:1265
 msgid "Mute/Unmute"
 msgstr "خاموش/آواز"
 
@@ -3747,15 +3877,15 @@ msgstr "ویب سٹریم"
 msgid "{} seeders"
 msgstr "{} سیڈرز"
 
-#: src/streams_dialog.py:178 src/window_plugins.py:168
+#: src/streams_dialog.py:176 src/window_plugins.py:139
 msgid "Provider"
 msgstr "فراہم کنندہ"
 
-#: src/streams_dialog.py:193
+#: src/streams_dialog.py:191
 msgid "No streams match"
 msgstr "کوئی ملتی سٹریم نہیں"
 
-#: src/streams_dialog.py:303
+#: src/streams_dialog.py:301
 msgid "Playing"
 msgstr "چل رہا ہے"
 
@@ -3804,7 +3934,9 @@ msgstr "کوئی سب ٹائٹل ایڈ آن فعال نہیں"
 msgid ""
 "Turn on OpenSubtitles v3 or another subtitles addon in Addons to search "
 "online."
-msgstr "آن لائن تلاش کے لیے ایڈ آنز میں OpenSubtitles v3 یا کوئی اور سب ٹائٹل ایڈ آن آن کریں۔"
+msgstr ""
+"آن لائن تلاش کے لیے ایڈ آنز میں OpenSubtitles v3 یا کوئی اور سب ٹائٹل ایڈ آن "
+"آن کریں۔"
 
 #: src/subtitle_search_dialog.py:306
 msgid "0 subtitles found"
@@ -3861,15 +3993,15 @@ msgstr "نائٹ موڈ"
 msgid "Even Loudness"
 msgstr "یکساں آواز"
 
-#: src/window.py:833
+#: src/window.py:804
 msgid "18+ only"
 msgstr "صرف 18+"
 
-#: src/window.py:837
+#: src/window.py:808
 msgid "All content shown, including 18+"
 msgstr "18+ سمیت تمام مواد دکھایا جا رہا ہے"
 
-#: src/window.py:841
+#: src/window.py:812
 msgid "Kids mode on"
 msgstr "بچوں کا موڈ آن ہے"
 
@@ -3883,153 +4015,154 @@ msgstr "بنیادی زبان: ہوم پر ان قطاروں کی زبان۔ د�
 msgid "Secondary language: the language of these movies and series"
 msgstr "ثانوی زبان: ان فلموں اور سیریز کی زبان"
 
-#: src/window_addons.py:415
-msgid "Other"
-msgstr "دیگر"
+#: src/window_addons.py:418 src/window_navigation.py:396
+msgid "Import Addons"
+msgstr "ایڈ آنز درآمد کریں"
 
-#: src/window_addons.py:508
+#: src/window_addons.py:419 src/window_navigation.py:435
+msgid "Export Addons"
+msgstr "ایڈ آنز برآمد کریں"
+
+#: src/window_addons.py:420 src/window_addons.py:470 src/preferences.blp:563
+msgid "Stremio Addons"
+msgstr "Stremio ایڈ آنز"
+
+#: src/window_addons.py:421 src/preferences.blp:564
+msgid ""
+"Addons bring catalogs, streams and subtitles from the web into PopcornBox."
+msgstr "ایڈ آنز ویب سے کیٹلاگز، اسٹریمز اور سب ٹائٹلز PopcornBox میں لاتے ہیں۔"
+
+#: src/window_addons.py:423
+msgid "Paste Stremio addon manifest URL to install..."
+msgstr "انسٹال کرنے کے لیے Stremio ایڈ آن مینی فیسٹ کا URL پیسٹ کریں…"
+
+#: src/window_addons.py:424 src/window_addons.py:821
+#: src/window_cloudstream.py:459 src/window_plugins.py:55
+#: src/window_plugins.py:542 src/window_plugins.py:671
+#: src/window_plugins.py:993
+msgid "Install"
+msgstr "انسٹال کریں"
+
+#: src/window_addons.py:444
+msgid "Search addons..."
+msgstr "ایڈ آنز تلاش کریں…"
+
+#: src/window_addons.py:458 src/window_addons.py:775
+msgid "No addons found."
+msgstr "کوئی ایڈ آن نہیں ملا۔"
+
+#: src/window_addons.py:531
 msgid "Built in"
 msgstr "اندرونی"
 
-#: src/window_addons.py:517 src/window_addons.py:554 src/window_addons.py:564
-#: src/window_addons.py:596 src/window_addons.py:678
+#: src/window_addons.py:540 src/window_addons.py:577 src/window_addons.py:587
+#: src/window_addons.py:605 src/window_addons.py:626 src/window_addons.py:702
 msgid "Offline"
 msgstr "آف لائن"
 
-#: src/window_addons.py:537 src/window_addons.py:596
+#: src/window_addons.py:560 src/window_addons.py:626
 msgid "Online"
 msgstr "آن لائن"
 
-#: src/window_addons.py:537
+#: src/window_addons.py:560
 msgid "Offline — manifest unreachable"
 msgstr "آف لائن — مینی فیسٹ تک رسائی نہیں"
 
-#: src/window_addons.py:544
+#: src/window_addons.py:567
 #, python-format
 msgid "Online — cooling down (%ds remaining%s)"
 msgstr "آن لائن — وقفہ (%d سیکنڈ باقی%s)"
 
-#: src/window_addons.py:549
+#: src/window_addons.py:572
 #, python-format
 msgid "Temporarily unavailable (%ds cooldown%s)"
 msgstr "عارضی طور پر دستیاب نہیں (%d سیکنڈ وقفہ%s)"
 
-#: src/window_addons.py:564
+#: src/window_addons.py:587
 msgid "Online (cached)"
 msgstr "آن لائن (کیش شدہ)"
 
-#: src/window_addons.py:652 src/window_addons.py:699
+#: src/window_addons.py:685 src/window_plugins.py:841
 msgid "Catalogs disabled"
 msgstr "کیٹلاگز بند ہیں"
 
-#: src/window_addons.py:654 src/window_addons.py:701
+#: src/window_addons.py:687 src/window_plugins.py:843
 msgid "Media disabled"
 msgstr "میڈیا بند ہے"
 
-#: src/window_addons.py:667
-msgid "Checking status…"
-msgstr "حالت کی جانچ ہو رہی ہے…"
-
-#: src/window_addons.py:769
-msgid "Enable/disable catalogs from this addon"
-msgstr "اس ایڈ آن کے کیٹلاگز آن/آف کریں"
-
-#: src/window_addons.py:776 src/window_player_dialogs.py:209
-msgid "Media"
-msgstr "میڈیا"
-
-#: src/window_addons.py:778
-msgid "Enable/disable media streams from this addon"
-msgstr "اس ایڈ آن کی سٹریمز آن/آف کریں"
-
-#: src/window_addons.py:798
-msgid "Addon Features"
-msgstr "ایڈ آن کی خصوصیات"
-
-#: src/window_addons.py:805
+#: src/window_addons.py:731 src/window_plugins.py:851
 msgid "Enable Catalogs"
 msgstr "کیٹلاگز فعال کریں"
 
-#: src/window_addons.py:812
+#: src/window_addons.py:735 src/window_plugins.py:851
 msgid "Enable Media / Streams"
 msgstr "میڈیا / سٹریمز فعال کریں"
 
-#: src/window_addons.py:825 src/window_addons.py:1028 src/window_addons.py:1047
+#: src/window_addons.py:740 src/window_addons.py:829
 msgid "Configure"
 msgstr "ترتیب دیں"
 
-#: src/window_addons.py:835
+#: src/window_addons.py:742
 msgid "Check Status"
 msgstr "حالت جانچیں"
 
-#: src/window_addons.py:843
+#: src/window_addons.py:744 src/window_cloudstream.py:268
 msgid "Copy URL"
 msgstr "URL کاپی کریں"
 
-#: src/window_addons.py:848
+#: src/window_addons.py:744 src/window_cloudstream.py:268
 msgid "Copied URL to clipboard"
 msgstr "URL کلپ بورڈ پر کاپی ہو گیا"
 
-#: src/window_addons.py:905
-msgid "No addons found."
-msgstr "کوئی ایڈ آن نہیں ملا۔"
-
-#: src/window_addons.py:1036 src/window_cloudstream.py:364
-#: src/window_cloudstream.py:573
-msgid "Uninstall"
-msgstr "ان انسٹال کریں"
-
-#: src/window_addons.py:1041 src/window_cloudstream.py:536
-#: src/window_plugins.py:809 src/window_plugins.py:1195 src/window.blp:1050
-msgid "Install"
-msgstr "انسٹال کریں"
-
-#: src/window_addons.py:1055
+#: src/window_addons.py:830
 msgid "Share addon"
 msgstr "ایڈ آن شیئر کریں"
 
-#: src/window_addons.py:1059
+#: src/window_addons.py:830
 msgid "Copied addon URL to clipboard"
 msgstr "ایڈ آن کا URL کلپ بورڈ پر کاپی ہو گیا"
 
-#: src/window_addons.py:1078 src/window_addons.py:1137
+#: src/window_addons.py:832 src/window_cloudstream.py:287
+#: src/window_cloudstream.py:499
+msgid "Uninstall"
+msgstr "ان انسٹال کریں"
+
+#: src/window_addons.py:853 src/window_addons.py:913
 #, python-brace-format
 msgid "Installed addon: {name}"
 msgstr "ایڈ آن انسٹال ہو گیا: {name}"
 
-#: src/window_addons.py:1096
+#: src/window_addons.py:871
 #, python-brace-format
 msgid "Uninstalled addon: {name}"
 msgstr "ایڈ آن ان انسٹال ہو گیا: {name}"
 
-#: src/window_addons.py:1107
-msgid "Installing addon..."
-msgstr "ایڈ آن انسٹال ہو رہا ہے…"
-
-#: src/window_addons.py:1143
+#: src/window_addons.py:920
 msgid "Addon is Offline"
 msgstr "ایڈ آن آف لائن ہے"
 
-#: src/window_addons.py:1144
+#: src/window_addons.py:921
 msgid ""
 "Failed to connect to the addon or invalid manifest. Do you want to force add "
 "it anyway?"
-msgstr "ایڈ آن سے رابطہ نہیں ہو سکا یا مینی فیسٹ غلط ہے۔ کیا آپ پھر بھی اسے شامل کرنا چاہتے ہیں؟"
+msgstr ""
+"ایڈ آن سے رابطہ نہیں ہو سکا یا مینی فیسٹ غلط ہے۔ کیا آپ پھر بھی اسے شامل "
+"کرنا چاہتے ہیں؟"
 
-#: src/window_addons.py:1148
+#: src/window_addons.py:925
 msgid "Force Add"
 msgstr "پھر بھی شامل کریں"
 
-#: src/window_addons.py:1158
+#: src/window_addons.py:935
 msgid "Offline addon (Forced addition)"
 msgstr "آف لائن ایڈ آن (زبردستی شامل)"
 
-#: src/window_addons.py:1167
+#: src/window_addons.py:944
 #, python-brace-format
 msgid "Added addon: {name}"
 msgstr "ایڈ آن شامل ہو گیا: {name}"
 
-#: src/window_addons.py:1189
+#: src/window_addons.py:966
 #, python-brace-format
 msgid "Removed addon: {name}"
 msgstr "ایڈ آن ہٹا دیا گیا: {name}"
@@ -4039,17 +4172,73 @@ msgstr "ایڈ آن ہٹا دیا گیا: {name}"
 msgid "Custom plugins reloaded ({count})"
 msgstr "حسب ضرورت پلگ انز دوبارہ لوڈ ہو گئے ({count})"
 
-#: src/window_cloudstream.py:82 src/window.blp:1121 src/window.blp:1266
-msgid "OVERVIEW"
-msgstr "جائزہ"
-
-#: src/window_cloudstream.py:92
+#: src/window_cloudstream.py:62
 msgid "Enable CloudStream plugins"
 msgstr "CloudStream پلگ انز فعال کریں"
 
-#: src/window_cloudstream.py:93
+#: src/window_cloudstream.py:63 src/window_cloudstream.py:111
+#: src/preferences.blp:587
+msgid "CloudStream"
+msgstr "CloudStream"
+
+#: src/window_cloudstream.py:64 src/preferences.blp:588
 msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
-msgstr "کیٹلاگز، تلاش اور سٹریمز کے لیے CloudStream (.cs3) پلگ انز استعمال کریں۔"
+msgstr ""
+"کیٹلاگز، تلاش اور سٹریمز کے لیے CloudStream (.cs3) پلگ انز استعمال کریں۔"
+
+#: src/window_cloudstream.py:70 src/window_plugins.py:54
+msgid "Paste a repository link"
+msgstr "ریپوزٹری کا لنک پیسٹ کریں"
+
+#: src/window_cloudstream.py:73
+msgid ""
+"Paste a CloudStream repository: a GitHub address (https://github.com/user/"
+"repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
+"code. Then pick its plugins."
+msgstr ""
+"CloudStream ریپوزٹری پیسٹ کریں: GitHub پتہ (https://github.com/user/repo)، "
+"repo.json یا plugins.json کا URL، cloudstreamrepo:// لنک یا مختصر کوڈ۔ پھر "
+"اس کے پلگ انز چنیں۔"
+
+#: src/window_cloudstream.py:75 src/window_plugins.py:57
+#: src/window_plugins.py:545
+msgid "Plugins are made by third parties. Only add sources you trust."
+msgstr "پلگ انز تیسرے فریق بناتے ہیں۔ صرف قابلِ اعتماد ذرائع شامل کریں۔"
+
+#: src/window_cloudstream.py:78
+msgid "No CloudStream plugins installed"
+msgstr "کوئی CloudStream پلگ ان انسٹال نہیں"
+
+#: src/window_cloudstream.py:79
+msgid "Add a repository above, then press Plugins… to choose what to install."
+msgstr "اوپر ریپوزٹری شامل کریں، پھر انسٹال کرنے کے لیے ”پلگ انز…“ دبائیں۔"
+
+#: src/window_cloudstream.py:82
+msgid "Reload plugins"
+msgstr "پلگ انز دوبارہ لوڈ کریں"
+
+#: src/window_cloudstream.py:84 src/window_plugins.py:64
+msgid "Providers"
+msgstr "فراہم کنندگان"
+
+#: src/window_cloudstream.py:87 src/window_cloudstream.py:378
+msgid "No CloudStream repositories added"
+msgstr "کوئی CloudStream ریپوزٹری شامل نہیں"
+
+#: src/window_cloudstream.py:87 src/window_plugins.py:60
+#: src/window_plugins.py:67
+msgid "Paste a repository link above to get started."
+msgstr "شروع کرنے کے لیے اوپر ریپوزٹری کا لنک پیسٹ کریں۔"
+
+#: src/window_cloudstream.py:89 src/window_plugins.py:536
+#: src/window_plugins.py:557
+msgid "Check repositories for updates"
+msgstr "ریپوزٹریز میں اپ ڈیٹس جانچیں"
+
+#: src/window_cloudstream.py:91 src/window_plugins.py:71
+#: src/window_plugins.py:558
+msgid "Repositories"
+msgstr "ریپوزٹریز"
 
 #: src/window_cloudstream.py:95
 msgid "Update plugins automatically"
@@ -4059,7 +4248,9 @@ msgstr "پلگ انز خودکار اپ ڈیٹ کریں"
 msgid ""
 "Repositories are checked every 6 hours; newer versions of installed plugins "
 "are installed."
-msgstr "ریپوزٹریز ہر 6 گھنٹے بعد جانچی جاتی ہیں؛ انسٹال شدہ پلگ انز کے نئے ورژن انسٹال ہو جاتے ہیں۔"
+msgstr ""
+"ریپوزٹریز ہر 6 گھنٹے بعد جانچی جاتی ہیں؛ انسٹال شدہ پلگ انز کے نئے ورژن "
+"انسٹال ہو جاتے ہیں۔"
 
 #: src/window_cloudstream.py:98
 msgid "Match titles without an IMDb ID"
@@ -4070,288 +4261,222 @@ msgid ""
 "For titles from other catalogs, also use a provider's page whose title and "
 "year match exactly when the page names no IMDb/TMDB ID. Finds more streams, "
 "but can pick the wrong title."
-msgstr "دیگر کیٹلاگز کے عنوانات کے لیے فراہم کنندہ کا وہ صفحہ بھی استعمال کریں جس کا عنوان اور سال بالکل ملتا ہو مگر IMDb/TMDB ID نہ ہو۔ زیادہ سٹریمز ملتی ہیں، مگر غلط عنوان بھی چنا جا سکتا ہے۔"
+msgstr ""
+"دیگر کیٹلاگز کے عنوانات کے لیے فراہم کنندہ کا وہ صفحہ بھی استعمال کریں جس کا "
+"عنوان اور سال بالکل ملتا ہو مگر IMDb/TMDB ID نہ ہو۔ زیادہ سٹریمز ملتی ہیں، "
+"مگر غلط عنوان بھی چنا جا سکتا ہے۔"
 
-#: src/window_cloudstream.py:102
-msgid "CloudStream runtime"
-msgstr "CloudStream رن ٹائم"
-
-#: src/window_cloudstream.py:110 src/window.blp:1303
-msgid "Security Notice"
-msgstr "سیکیورٹی نوٹس"
-
-#: src/window_cloudstream.py:114
+#: src/window_cloudstream.py:106
 msgid ""
 "CloudStream plugins are code written by third parties. PopcornBox runs them "
 "in a separate Java process; in the Flatpak that process sees only its own "
 "CloudStream folder, not your files. PopcornBox ships no plugins and no "
 "content: what a plugin opens is up to its author and you. Only add "
 "repositories you trust."
-msgstr "CloudStream پلگ انز فریق ثالث کا لکھا کوڈ ہیں۔ PopcornBox انہیں الگ Java عمل میں چلاتا ہے؛ Flatpak میں یہ عمل صرف اپنا CloudStream فولڈر دیکھتا ہے، آپ کی فائلیں نہیں۔ PopcornBox کوئی پلگ ان یا مواد ساتھ نہیں دیتا: پلگ ان کیا کھولتا ہے یہ اس کے مصنف اور آپ پر ہے۔ صرف قابل اعتماد ریپوزٹریز شامل کریں۔"
+msgstr ""
+"CloudStream پلگ انز فریق ثالث کا لکھا کوڈ ہیں۔ PopcornBox انہیں الگ Java عمل "
+"میں چلاتا ہے؛ Flatpak میں یہ عمل صرف اپنا CloudStream فولڈر دیکھتا ہے، آپ کی "
+"فائلیں نہیں۔ PopcornBox کوئی پلگ ان یا مواد ساتھ نہیں دیتا: پلگ ان کیا "
+"کھولتا ہے یہ اس کے مصنف اور آپ پر ہے۔ صرف قابل اعتماد ریپوزٹریز شامل کریں۔"
 
-#: src/window_cloudstream.py:130 src/window_plugins.py:654
-msgid "REPOSITORIES"
-msgstr "ریپوزٹریز"
-
-#: src/window_cloudstream.py:131 src/window_plugins.py:661
-msgid "Check repositories for updates"
-msgstr "ریپوزٹریز میں اپ ڈیٹس جانچیں"
-
-#: src/window_cloudstream.py:136
-msgid ""
-"Paste a CloudStream repository: a GitHub address (https://github.com/user/"
-"repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
-"code. Then pick its plugins."
-msgstr "CloudStream ریپوزٹری پیسٹ کریں: GitHub پتہ (https://github.com/user/repo)، repo.json یا plugins.json کا URL، cloudstreamrepo:// لنک یا مختصر کوڈ۔ پھر اس کے پلگ انز چنیں۔"
-
-#: src/window_cloudstream.py:143
-msgid "Add repository"
-msgstr "ریپوزٹری شامل کریں"
-
-#: src/window_cloudstream.py:154
-msgid "INSTALLED PROVIDERS"
-msgstr "انسٹال شدہ فراہم کنندگان"
-
-#: src/window_cloudstream.py:155 src/window.blp:1229 src/window.blp:1356
-msgid "Filter providers..."
-msgstr "فراہم کنندگان فلٹر کریں…"
-
-#: src/window_cloudstream.py:157
-msgid "Reload plugins"
-msgstr "پلگ انز دوبارہ لوڈ کریں"
-
-#: src/window_cloudstream.py:166
-msgid "CloudStream"
-msgstr "CloudStream"
-
-#: src/window_cloudstream.py:230 src/window_plugins.py:74
-#: src/window_plugins.py:121
-#, python-brace-format
-msgid "{n} provider"
-msgid_plural "{n} providers"
-msgstr[0] "{n} فراہم کنندہ"
-msgstr[1] "{n} فراہم کنندگان"
-
-#: src/window_cloudstream.py:231
-#, python-brace-format
-msgid "{n} plugin"
-msgid_plural "{n} plugins"
-msgstr[0] "{n} پلگ ان"
-msgstr[1] "{n} پلگ انز"
-
-#: src/window_cloudstream.py:232
-msgid "CloudStream enabled"
-msgstr "CloudStream فعال ہے"
-
-#: src/window_cloudstream.py:232
-msgid "CloudStream disabled"
-msgstr "CloudStream غیر فعال ہے"
-
-#: src/window_cloudstream.py:238
+#: src/window_cloudstream.py:182
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
-msgstr "{problem}۔ cloudstream-bridge بنائیں (readme.txt دیکھیں) یا Flatpak استعمال کریں۔"
+msgstr ""
+"{problem}۔ cloudstream-bridge بنائیں (readme.txt دیکھیں) یا Flatpak استعمال "
+"کریں۔"
 
-#: src/window_cloudstream.py:253
+#: src/window_cloudstream.py:201
 #, python-brace-format
 msgid "{count} plugins"
 msgstr "{count} پلگ انز"
 
-#: src/window_cloudstream.py:254
+#: src/window_cloudstream.py:201
 #, python-brace-format
 msgid "{count} installed"
 msgstr "{count} انسٹال شدہ"
 
-#: src/window_cloudstream.py:256
+#: src/window_cloudstream.py:203
 #, python-brace-format
 msgid "{count} update(s)"
 msgstr "{count} اپ ڈیٹس"
 
-#: src/window_cloudstream.py:258
+#: src/window_cloudstream.py:205
 #, python-brace-format
 msgid "error: {error}"
 msgstr "خرابی: {error}"
 
-#: src/window_cloudstream.py:261
+#: src/window_cloudstream.py:208
 #, python-brace-format
 msgid "checked {when}"
 msgstr "جانچ {when}"
 
-#: src/window_cloudstream.py:268
+#: src/window_cloudstream.py:209
 msgid "Plugins…"
 msgstr "پلگ انز…"
 
-#: src/window_cloudstream.py:275 src/window_plugins.py:731
+#: src/window_cloudstream.py:215 src/window_plugins.py:613
 msgid "Check for updates"
 msgstr "اپ ڈیٹس جانچیں"
 
-#: src/window_cloudstream.py:277 src/window_plugins.py:737
+#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_plugins.py:149 src/window_plugins.py:614
+#: src/window_plugins.py:816
+msgid "Copy repository URL"
+msgstr "ریپوزٹری کا URL کاپی کریں"
+
+#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_plugins.py:150 src/window_plugins.py:614
+#: src/window_plugins.py:817
+msgid "Copied repository URL to clipboard"
+msgstr "ریپوزٹری کا URL کلپ بورڈ پر کاپی ہو گیا"
+
+#: src/window_cloudstream.py:218 src/window_plugins.py:616
 msgid "Remove repository and its plugins"
 msgstr "ریپوزٹری اور اس کے پلگ انز ہٹائیں"
 
-#: src/window_cloudstream.py:288
+#: src/window_cloudstream.py:237
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "{file} لوڈ نہیں ہو سکی"
 
-#: src/window_cloudstream.py:295
-msgid "No CloudStream plugins installed"
-msgstr "کوئی CloudStream پلگ ان انسٹال نہیں"
+#: src/window_cloudstream.py:259
+msgid "Limited"
+msgstr "محدود"
 
-#: src/window_cloudstream.py:296
-msgid "Add a repository above, then press Plugins… to choose what to install."
-msgstr "اوپر ریپوزٹری شامل کریں، پھر انسٹال کرنے کے لیے ”پلگ انز…“ دبائیں۔"
-
-#: src/window_cloudstream.py:308
-#, python-brace-format
-msgid "plugin {name}"
-msgstr "پلگ ان {name}"
-
-#: src/window_cloudstream.py:312
+#: src/window_cloudstream.py:262
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "کچھ خصوصیات یہاں شاید کام نہ کریں: {names}"
 
-#: src/window_cloudstream.py:330 src/window_cloudstream.py:510
-#: src/window_plugins.py:219 src/window_plugins.py:381
-#: src/window_plugins.py:1005 src/window_plugins.py:1259
+#: src/window_cloudstream.py:266 src/window_plugins.py:145
+#: src/window_plugins.py:815
 msgid "Test"
 msgstr "جانچیں"
 
-#: src/window_cloudstream.py:340
-msgid "Use this provider to find playable streams"
-msgstr "چلانے کے قابل سٹریمز کے لیے یہ فراہم کنندہ استعمال کریں"
-
-#: src/window_cloudstream.py:341
-msgid "Show this provider's home rows and search it"
-msgstr "اس فراہم کنندہ کی قطاریں دکھائیں اور اس میں تلاش کریں"
-
-#: src/window_cloudstream.py:353
+#: src/window_cloudstream.py:270
 msgid "Uninstall plugin"
 msgstr "پلگ ان ان انسٹال کریں"
 
-#: src/window_cloudstream.py:361
+#: src/window_cloudstream.py:284
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "{name} ان انسٹال کریں؟"
 
-#: src/window_cloudstream.py:362
+#: src/window_cloudstream.py:285
 msgid "Every provider of this plugin is removed."
 msgstr "اس پلگ ان کے تمام فراہم کنندگان ہٹا دیے جائیں گے۔"
 
-#: src/window_cloudstream.py:373
+#: src/window_cloudstream.py:296
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name} ان انسٹال ہو گیا"
 
-#: src/window_cloudstream.py:420
+#: src/window_cloudstream.py:345
 msgid "Paste a CloudStream repository URL"
 msgstr "CloudStream ریپوزٹری کا URL پیسٹ کریں"
 
-#: src/window_cloudstream.py:428
+#: src/window_cloudstream.py:353
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "ریپوزٹری شامل نہیں ہو سکی: {error}"
 
-#: src/window_cloudstream.py:432
+#: src/window_cloudstream.py:357
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: {count} پلگ انز"
 
-#: src/window_cloudstream.py:453
-msgid "No CloudStream repositories added"
-msgstr "کوئی CloudStream ریپوزٹری شامل نہیں"
-
-#: src/window_cloudstream.py:465
+#: src/window_cloudstream.py:390
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "{count} پلگ ان اپ ڈیٹس دستیاب ہیں"
 
-#: src/window_cloudstream.py:466
+#: src/window_cloudstream.py:391
 msgid "All CloudStream plugins are up to date"
 msgstr "تمام CloudStream پلگ انز تازہ ترین ہیں"
 
-#: src/window_cloudstream.py:474 src/window_plugins.py:896
+#: src/window_cloudstream.py:399 src/window_plugins.py:758
 msgid "Remove Repository?"
 msgstr "ریپوزٹری ہٹائیں؟"
 
-#: src/window_cloudstream.py:475
+#: src/window_cloudstream.py:400
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} اور اس کے {count} انسٹال شدہ پلگ انز ہٹا دیے جائیں گے۔"
 
-#: src/window_cloudstream.py:487
+#: src/window_cloudstream.py:412
 msgid "Repository removed"
 msgstr "ریپوزٹری ہٹا دی گئی"
 
-#: src/window_cloudstream.py:494
+#: src/window_cloudstream.py:419
 msgid "Reloading CloudStream plugins…"
 msgstr "CloudStream پلگ انز دوبارہ لوڈ ہو رہے ہیں…"
 
-#: src/window_cloudstream.py:498
+#: src/window_cloudstream.py:423
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "{count} CloudStream فراہم کنندگان لوڈ ہو گئے"
 
-#: src/window_cloudstream.py:504 src/window_plugins.py:371
-#: src/window_plugins.py:1249
-msgid "Testing..."
-msgstr "جانچ ہو رہی ہے…"
+#: src/window_cloudstream.py:430 src/window_plugins.py:287
+#: src/window_plugins.py:1048
+#, python-brace-format
+msgid "Testing {name}…"
+msgstr "{name} کی جانچ ہو رہی ہے…"
 
-#: src/window_cloudstream.py:533
+#: src/window_cloudstream.py:456
 msgid "CloudStream Plugins"
 msgstr "CloudStream پلگ انز"
 
-#: src/window_cloudstream.py:544
+#: src/window_cloudstream.py:467
 msgid "Filter plugins..."
 msgstr "پلگ انز فلٹر کریں…"
 
-#: src/window_cloudstream.py:546
+#: src/window_cloudstream.py:469
 msgid "Select all"
 msgstr "سب منتخب کریں"
 
-#: src/window_cloudstream.py:559
+#: src/window_cloudstream.py:487
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "اپ ڈیٹ {old} ← {new}"
 
-#: src/window_cloudstream.py:560
+#: src/window_cloudstream.py:489
 msgid "installed"
 msgstr "انسٹال شدہ"
 
-#: src/window_cloudstream.py:563
+#: src/window_cloudstream.py:496
 msgid "marked as down by its author"
 msgstr "مصنف نے اسے بند قرار دیا ہے"
 
-#: src/window_cloudstream.py:580
+#: src/window_cloudstream.py:514
 msgid "This repository offers no plugins"
 msgstr "یہ ریپوزٹری کوئی پلگ ان پیش نہیں کرتی"
 
-#: src/window_cloudstream.py:607
+#: src/window_cloudstream.py:541
 msgid "Select the plugins to install"
 msgstr "انسٹال کرنے کے لیے پلگ انز منتخب کریں"
 
-#: src/window_cloudstream.py:614
+#: src/window_cloudstream.py:548
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "{name} انسٹال ہو رہا ہے ({total} میں سے {n})…"
 
-#: src/window_cloudstream.py:625
+#: src/window_cloudstream.py:559
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "انسٹال ہوئے: {names}"
 
-#: src/window_cloudstream.py:633
+#: src/window_cloudstream.py:567
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "{count} CloudStream پلگ انز انسٹال ہوئے"
 
-#: src/window_cloudstream.py:651
+#: src/window_cloudstream.py:585
 msgid "uninstalled"
 msgstr "ان انسٹال ہو گیا"
 
-#: src/window_cloudstream.py:652
+#: src/window_cloudstream.py:586
 msgid "Plugin uninstalled"
 msgstr "پلگ ان ان انسٹال ہو گیا"
 
@@ -4368,7 +4493,7 @@ msgstr "دائیں سکرول کریں"
 msgid "No items found for this genre."
 msgstr "اس صنف کا کچھ نہیں ملا۔"
 
-#: src/window_content.py:809
+#: src/window_content.py:818
 msgid "Connecting to stream..."
 msgstr "سٹریم سے منسلک ہو رہا ہے…"
 
@@ -4583,68 +4708,62 @@ msgstr "منفرد منظر"
 msgid "★ All {kind} (All Catalogs)"
 msgstr "★ تمام {kind} (تمام کیٹلاگز)"
 
-#: src/window_navigation.py:382
-msgid "Import Addons"
-msgstr "ایڈ آنز درآمد کریں"
-
-#: src/window_navigation.py:403 src/window_navigation.py:417
+#: src/window_navigation.py:417 src/window_navigation.py:431
 msgid "Failed to import addons"
 msgstr "ایڈ آنز درآمد نہیں ہو سکے"
 
-#: src/window_navigation.py:409
+#: src/window_navigation.py:423
 #, python-brace-format
 msgid "Imported {n} addon"
 msgid_plural "Imported {n} addons"
 msgstr[0] "{n} ایڈ آن درآمد ہوا"
 msgstr[1] "{n} ایڈ آنز درآمد ہوئے"
 
-#: src/window_navigation.py:421
-msgid "Export Addons"
-msgstr "ایڈ آنز برآمد کریں"
-
-#: src/window_navigation.py:437
+#: src/window_navigation.py:451
 msgid "Exported addons successfully"
 msgstr "ایڈ آنز کامیابی سے برآمد ہو گئے"
 
-#: src/window_navigation.py:440 src/window_navigation.py:445
+#: src/window_navigation.py:454 src/window_navigation.py:459
 msgid "Failed to export addons"
 msgstr "ایڈ آنز برآمد نہیں ہو سکے"
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No in-progress items to continue watching."
 msgstr "جاری رکھنے کے لیے کچھ نہیں۔"
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No watched items yet."
 msgstr "ابھی کچھ دیکھا نہیں گیا۔"
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No favorites yet."
 msgstr "ابھی کوئی پسندیدہ نہیں۔"
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No history yet."
 msgstr "ابھی کوئی ہسٹری نہیں۔"
 
-#: src/window_navigation.py:691
+#: src/window_navigation.py:719
 msgid "No Downloads"
 msgstr "کوئی ڈاؤن لوڈ نہیں"
 
-#: src/window_navigation.py:692
+#: src/window_navigation.py:720
 msgid ""
 "Downloaded movies and episodes, and torrents kept after watching, show up "
 "here"
-msgstr "ڈاؤن لوڈ شدہ فلمیں اور اقساط، اور دیکھنے کے بعد رکھے گئے ٹورنٹس یہاں نظر آتے ہیں"
+msgstr ""
+"ڈاؤن لوڈ شدہ فلمیں اور اقساط، اور دیکھنے کے بعد رکھے گئے ٹورنٹس یہاں نظر آتے "
+"ہیں"
 
-#: src/window_navigation.py:727
+#: src/window_navigation.py:755
 msgid "Seasons"
 msgstr "سیزن"
 
-#: src/window_navigation.py:734
+#: src/window_navigation.py:762
 msgid "Direct Downloads"
 msgstr "براہ راست ڈاؤن لوڈز"
 
-#: src/window_next_episode.py:308 src/window.blp:1961
+#: src/window_next_episode.py:308 src/window.blp:1601
 msgid "Cancel autoplay"
 msgstr "خودکار پلے منسوخ کریں"
 
@@ -4652,7 +4771,7 @@ msgstr "خودکار پلے منسوخ کریں"
 msgid "Dismiss"
 msgstr "برخاست کریں"
 
-#: src/window_next_episode.py:345 src/window.blp:2003
+#: src/window_next_episode.py:345 src/window.blp:1643
 msgid "Skip Intro"
 msgstr "تعارف چھوڑیں"
 
@@ -4721,7 +4840,8 @@ msgid ""
 "\n"
 "If you require privacy, consider using a VPN before streaming torrents."
 msgstr ""
-"BitTorrent کے ذریعے سٹریمنگ براہ راست پیئرز سے جڑتی ہے، جس سے آپ کا عوامی IP پتہ نیٹ ورک کے دیگر پیئرز کو نظر آتا ہے۔\n"
+"BitTorrent کے ذریعے سٹریمنگ براہ راست پیئرز سے جڑتی ہے، جس سے آپ کا عوامی IP "
+"پتہ نیٹ ورک کے دیگر پیئرز کو نظر آتا ہے۔\n"
 "\n"
 "اگر آپ کو رازداری چاہیے تو ٹورنٹ سٹریم کرنے سے پہلے VPN استعمال کریں۔"
 
@@ -4734,7 +4854,7 @@ msgstr "آگے بڑھیں"
 msgid "Connecting to stream ({n}/{total})..."
 msgstr "سٹریم سے منسلک ہو رہا ہے ({n}/{total})…"
 
-#: src/window_play_queue.py:531
+#: src/window_play_queue.py:538
 msgid "Stream engine failed. Trying next stream..."
 msgstr "سٹریم انجن ناکام۔ اگلی سٹریم آزمائی جا رہی ہے…"
 
@@ -4758,16 +4878,16 @@ msgstr "ٹریلر نہیں چل سکا"
 msgid "Failed to play video"
 msgstr "ویڈیو نہیں چل سکی"
 
-#: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1507
+#: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1147
 msgid "Add Folder"
 msgstr "فولڈر شامل کریں"
 
 #: src/window_player_dialogs.py:88 src/shortcuts-dialog.blp:16
-#: src/window.blp:1503 src/window.blp:2076
+#: src/window.blp:1143 src/window.blp:1716
 msgid "Open Files"
 msgstr "فائلیں کھولیں"
 
-#: src/window_player_dialogs.py:91 src/playlist.blp:26 src/window.blp:1506
+#: src/window_player_dialogs.py:91 src/playlist.blp:26 src/window.blp:1146
 msgid "Add Files"
 msgstr "فائلیں شامل کریں"
 
@@ -4778,6 +4898,10 @@ msgstr "سب ٹائٹل شامل کریں"
 #: src/window_player_dialogs.py:184
 msgid "Add Audio"
 msgstr "آڈیو شامل کریں"
+
+#: src/window_player_dialogs.py:209
+msgid "Media"
+msgstr "میڈیا"
 
 #: src/window_player_dialogs.py:223
 msgid "Search Addons"
@@ -4791,22 +4915,18 @@ msgstr "فلمیں/ٹی وی تلاش کریں…"
 msgid "Session Saved"
 msgstr "سیشن محفوظ ہو گیا"
 
-#: src/window_player_dialogs.py:405 src/playlist.blp:36 src/window.blp:1508
+#: src/window_player_dialogs.py:405 src/playlist.blp:36 src/window.blp:1148
 msgid "Add URL"
 msgstr "یو آر ایل شامل کریں"
 
 #: src/window_player_dialogs.py:405 src/shortcuts-dialog.blp:26
-#: src/window.blp:1505 src/window.blp:1893 src/window.blp:2078
+#: src/window.blp:1145 src/window.blp:1533 src/window.blp:1718
 msgid "Open URL"
 msgstr "یو آر ایل کھولیں"
 
 #: src/window_player_dialogs.py:418
 msgid "URL"
 msgstr "یو آر ایل"
-
-#: src/window_player_dialogs.py:426 src/playlist.blp:22
-msgid "Add"
-msgstr "شامل کریں"
 
 #: src/window_player_dialogs.py:426
 msgid "Open"
@@ -4817,7 +4937,7 @@ msgid "Pause"
 msgstr "روکیں"
 
 #: src/window_player_input.py:336 src/window_player_ui.py:276
-#: src/window.blp:1509
+#: src/window.blp:1149
 msgid "Add Subtitle Track"
 msgstr "سب ٹائٹل ٹریک شامل کریں"
 
@@ -4829,7 +4949,9 @@ msgstr "ویڈیو نہیں دکھائی جا سکتی"
 msgid ""
 "Your graphics driver couldn't be loaded. Update your system (for the "
 "Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
-msgstr "آپ کا گرافکس ڈرائیور لوڈ نہیں ہو سکا۔ اپنا سسٹم اپ ڈیٹ کریں (Flatpak کے لیے <b>flatpak update</b> چلائیں)، پھر PopcornBox دوبارہ شروع کریں۔"
+msgstr ""
+"آپ کا گرافکس ڈرائیور لوڈ نہیں ہو سکا۔ اپنا سسٹم اپ ڈیٹ کریں (Flatpak کے لیے "
+"<b>flatpak update</b> چلائیں)، پھر PopcornBox دوبارہ شروع کریں۔"
 
 #: src/window_player_input.py:1030
 msgid "Playing Media"
@@ -4850,7 +4972,9 @@ msgstr "اس لنک میں کوئی اور فلم ہے (”{name}“)۔"
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
 "movie."
-msgstr "اس فائل کا دورانیہ {actual} ہے، مگر {title} کا {expected}۔ یہ کوئی اور فلم ہو سکتی ہے۔"
+msgstr ""
+"اس فائل کا دورانیہ {actual} ہے، مگر {title} کا {expected}۔ یہ کوئی اور فلم "
+"ہو سکتی ہے۔"
 
 #: src/window_player_loading.py:160
 msgid "Try Another Stream"
@@ -4892,7 +5016,7 @@ msgstr "سب ٹائٹل تلاش کریں"
 msgid "Other Languages"
 msgstr "دیگر زبانیں"
 
-#: src/window_player_ui.py:354 src/window.blp:1510
+#: src/window_player_ui.py:354 src/window.blp:1150
 msgid "Add Audio Track"
 msgstr "آڈیو ٹریک شامل کریں"
 
@@ -4917,202 +5041,242 @@ msgstr "{} لوڈ ہو رہا ہے…"
 msgid "Chapter"
 msgstr "باب"
 
-#: src/window_plugins.py:73
-#, python-brace-format
-msgid "{n} repo"
-msgid_plural "{n} repos"
-msgstr[0] "{n} ریپو"
-msgstr[1] "{n} ریپوز"
+#: src/window_plugins.py:50
+msgid "Enable plugin providers globally"
+msgstr "پلگ ان فراہم کنندگان فعال کریں"
 
-#: src/window_plugins.py:78 src/window_plugins.py:597 src/window.blp:1135
-msgid "Plugins enabled"
-msgstr "پلگ انز فعال ہیں"
+#: src/window_plugins.py:51 src/window_plugins.py:85 src/preferences.blp:575
+msgid "Nuvio Plugins"
+msgstr "Nuvio پلگ انز"
 
-#: src/window_plugins.py:82 src/window_plugins.py:601
-msgid "Plugins disabled"
-msgstr "پلگ انز غیر فعال ہیں"
+#: src/window_plugins.py:52 src/preferences.blp:576
+msgid "Providers from Nuvio repositories that find more streams."
+msgstr "Nuvio ریپوزٹریز کے فراہم کنندگان، جو مزید اسٹریمز ڈھونڈتے ہیں۔"
 
-#: src/window_plugins.py:98
-msgid "No repositories installed"
-msgstr "کوئی ریپوزٹری انسٹال نہیں"
-
-#: src/window_plugins.py:99
-msgid "Add a repository manifest URL above to install plugin providers."
-msgstr "فراہم کنندگان انسٹال کرنے کے لیے اوپر ریپوزٹری مینی فیسٹ کا URL شامل کریں۔"
-
-#: src/window_plugins.py:129
-msgid "Refresh repository"
-msgstr "ریپوزٹری تازہ کریں"
-
-#: src/window_plugins.py:135
-msgid "Remove repository"
-msgstr "ریپوزٹری ہٹائیں"
-
-#: src/window_plugins.py:157
+#: src/window_plugins.py:60
 msgid "No providers available"
 msgstr "کوئی فراہم کنندہ دستیاب نہیں"
 
-#: src/window_plugins.py:158
-msgid "Install a plugin repository above to load providers."
-msgstr "فراہم کنندگان لوڈ کرنے کے لیے اوپر پلگ ان ریپوزٹری انسٹال کریں۔"
+#: src/window_plugins.py:67
+msgid "No repositories installed"
+msgstr "کوئی ریپوزٹری انسٹال نہیں"
 
-#: src/window_plugins.py:164 src/window_plugins.py:170
+#: src/window_plugins.py:70
+msgid "Refresh all repositories"
+msgstr "تمام ریپوزٹریز تازہ کریں"
+
+#: src/window_plugins.py:76
+msgid "Group plugin providers by repository"
+msgstr "پلگ ان فراہم کنندگان کو ریپوزٹری سے گروپ کریں"
+
+#: src/window_plugins.py:77
+msgid "In Streams, show one provider per repository instead of one per source."
+msgstr "سٹریمز میں ہر ماخذ کے بجائے فی ریپوزٹری ایک فراہم کنندہ دکھائیں۔"
+
+#: src/window_plugins.py:110 src/window_plugins.py:135
+#: src/window_plugins.py:141
 msgid "Plugin Repo"
 msgstr "پلگ ان ریپو"
 
-#: src/window_plugins.py:212
+#: src/window_plugins.py:115
+msgid "Refresh repository"
+msgstr "ریپوزٹری تازہ کریں"
+
+#: src/window_plugins.py:118
+msgid "Remove repository"
+msgstr "ریپوزٹری ہٹائیں"
+
+#: src/window_plugins.py:121
+#, python-brace-format
+msgid "{n} provider"
+msgid_plural "{n} providers"
+msgstr[0] "{n} فراہم کنندہ"
+msgstr[1] "{n} فراہم کنندگان"
+
+#: src/window_plugins.py:147
 msgid "Provider Settings"
 msgstr "فراہم کنندہ کی ترتیبات"
 
-#: src/window_plugins.py:253
-msgid "Copy repository URL"
-msgstr "ریپوزٹری کا URL کاپی کریں"
-
-#: src/window_plugins.py:257
-msgid "Copied repository URL to clipboard"
-msgstr "ریپوزٹری کا URL کلپ بورڈ پر کاپی ہو گیا"
-
-#: src/window_plugins.py:265
+#: src/window_plugins.py:189
 msgid "Please enter a repository URL"
 msgstr "ریپوزٹری کا URL درج کریں"
 
-#: src/window_plugins.py:268
-msgid "Installing plugin repository..."
-msgstr "پلگ ان ریپوزٹری انسٹال ہو رہی ہے…"
-
-#: src/window_plugins.py:295
+#: src/window_plugins.py:211
 msgid "Refreshing repository..."
 msgstr "ریپوزٹری تازہ ہو رہی ہے…"
 
-#: src/window_plugins.py:312
+#: src/window_plugins.py:228
 msgid "Refreshing all plugin repositories..."
 msgstr "تمام پلگ ان ریپوزٹریز تازہ ہو رہی ہیں…"
 
-#: src/window_plugins.py:328
+#: src/window_plugins.py:244
 #, python-format
 msgid "Refreshed %s repository(s)"
 msgstr "%s ریپوزٹریز تازہ ہو گئیں"
 
-#: src/window_plugins.py:340
+#: src/window_plugins.py:256
 #, python-format
 msgid "Removed '%s'"
 msgstr "’%s‘ ہٹا دیا گیا"
 
-#: src/window_plugins.py:384 src/window_plugins.py:1262
+#: src/window_plugins.py:300
+#, python-brace-format
+msgid "✗ {name} test failed: {error}"
+msgstr "✗ {name} کی جانچ ناکام: {error}"
+
+#: src/window_plugins.py:302
 #, python-brace-format
 msgid "✓ {name}: {n} stream found ({ms} ms)"
 msgid_plural "✓ {name}: {n} streams found ({ms} ms)"
 msgstr[0] "✓ {name}: {n} سٹریم ملی ({ms} ملی سیکنڈ)"
 msgstr[1] "✓ {name}: {n} سٹریمز ملیں ({ms} ملی سیکنڈ)"
 
-#: src/window_plugins.py:387 src/window_plugins.py:1265
+#: src/window_plugins.py:305
 #, python-brace-format
 msgid "⚠ {name}: no streams found ({ms} ms)"
 msgstr "⚠ {name}: کوئی سٹریم نہیں ملی ({ms} ملی سیکنڈ)"
 
-#: src/window_plugins.py:389 src/window_plugins.py:1267
-#, python-brace-format
-msgid "✗ {name} test failed: {error}"
-msgstr "✗ {name} کی جانچ ناکام: {error}"
-
-#: src/window_plugins.py:400
+#: src/window_plugins.py:311
 #, python-format
 msgid "%s Settings"
 msgstr "%s کی ترتیبات"
 
-#: src/window_plugins.py:408
+#: src/window_plugins.py:319
 msgid "Save"
 msgstr "محفوظ کریں"
 
-#: src/window_plugins.py:424
+#: src/window_plugins.py:335
 msgid "Loading provider settings..."
 msgstr "فراہم کنندہ کی ترتیبات لوڈ ہو رہی ہیں…"
 
-#: src/window_plugins.py:441
+#: src/window_plugins.py:352
 #, python-format
 msgid "Saved settings for %s"
 msgstr "%s کی ترتیبات محفوظ ہو گئیں"
 
-#: src/window_plugins.py:455
+#: src/window_plugins.py:366
 msgid "Provider Configuration"
 msgstr "فراہم کنندہ کی تشکیل"
 
-#: src/window_plugins.py:548
+#: src/window_plugins.py:459
 msgid "No custom fields exposed"
 msgstr "کوئی حسب ضرورت فیلڈ نہیں"
 
-#: src/window_plugins.py:549
+#: src/window_plugins.py:460
 msgid "This provider does not define editable settings fields."
 msgstr "اس فراہم کنندہ میں قابل ترمیم ترتیبات نہیں ہیں۔"
 
-#: src/window_plugins.py:555
+#: src/window_plugins.py:466
 msgid "Network Permissions"
 msgstr "نیٹ ورک کی اجازتیں"
 
-#: src/window_plugins.py:556
+#: src/window_plugins.py:467
 msgid "Optional comma-separated hostnames added to the Deno network allowlist."
-msgstr "کوما سے الگ اختیاری ہوسٹ نام جو Deno کی اجازت یافتہ نیٹ ورک فہرست میں شامل ہوتے ہیں۔"
+msgstr ""
+"کوما سے الگ اختیاری ہوسٹ نام جو Deno کی اجازت یافتہ نیٹ ورک فہرست میں شامل "
+"ہوتے ہیں۔"
 
-#: src/window_plugins.py:561
+#: src/window_plugins.py:472
 msgid "Allowed Hosts"
 msgstr "اجازت یافتہ ہوسٹس"
 
-#: src/window_plugins.py:667
+#: src/window_plugins.py:530
+msgid "Enable custom scrapers globally"
+msgstr "حسب ضرورت سکریپرز فعال کریں"
+
+#: src/window_plugins.py:532 src/window_plugins.py:882
+msgid "Import Plugins"
+msgstr "پلگ انز درآمد کریں"
+
+#: src/window_plugins.py:533
+msgid "Open Plugins Folder"
+msgstr "پلگ انز فولڈر کھولیں"
+
+#: src/window_plugins.py:535
+msgid "Refresh Plugins"
+msgstr "پلگ انز تازہ کریں"
+
+#: src/window_plugins.py:538 src/preferences.blp:599
+msgid "Custom Plugins"
+msgstr "حسب ضرورت پلگ انز"
+
+#: src/window_plugins.py:539 src/preferences.blp:600
+msgid "Your own Python plugins, for streams and catalogs."
+msgstr "اسٹریمز اور کیٹلاگز کے لیے آپ کے اپنے Python پلگ انز۔"
+
+#: src/window_plugins.py:541
+msgid "Paste a plugin or repository link"
+msgstr "پلگ ان یا ریپوزٹری کا لنک پیسٹ کریں"
+
+#: src/window_plugins.py:548
+msgid "No custom plugins installed"
+msgstr "کوئی حسب ضرورت پلگ ان انسٹال نہیں"
+
+#: src/window_plugins.py:548
+msgid "Paste a link above, import a file or open the plugins folder."
+msgstr "اوپر لنک پیسٹ کریں، فائل امپورٹ کریں یا پلگ انز کا فولڈر کھولیں۔"
+
+#: src/window_plugins.py:560
 msgid ""
-"Install plugins from a repository's manifest.json. PopcornBox checks for new "
-"versions and lists them here; nothing is updated until you press Update."
-msgstr "ریپوزٹری کی manifest.json سے پلگ انز انسٹال کریں۔ PopcornBox نئے ورژن جانچ کر یہاں دکھاتا ہے؛ جب تک آپ ”اپ ڈیٹ کریں“ نہ دبائیں کچھ اپ ڈیٹ نہیں ہوتا۔"
+"Custom plugins are Python (.py) scripts. In the Flatpak they run in a "
+"sandbox with network access but no access to your files; run from source, "
+"they have your user account permissions. Only install plugins from authors "
+"and sources you trust."
+msgstr ""
+"حسب ضرورت پلگ انز Python (.py) سکرپٹس ہیں۔ Flatpak میں وہ سینڈ باکس میں چلتی "
+"ہیں جہاں نیٹ ورک تک رسائی ہے مگر آپ کی فائلوں تک نہیں؛ سورس سے چلانے پر ان "
+"کے پاس آپ کے اکاؤنٹ کی اجازتیں ہوتی ہیں۔ صرف قابل اعتماد مصنفین اور ذرائع سے "
+"پلگ انز انسٹال کریں۔"
 
-#: src/window_plugins.py:677
-msgid "Add repository (manifest.json URL)"
-msgstr "ریپوزٹری شامل کریں (manifest.json URL)"
+#: src/window_plugins.py:590
+msgid "new"
+msgstr "نیا"
 
-#: src/window_plugins.py:709
+#: src/window_plugins.py:590
+msgid "update"
+msgstr "اپ ڈیٹ"
+
+#: src/window_plugins.py:590
+msgid "removed"
+msgstr "ہٹا دیا گیا"
+
+#: src/window_plugins.py:590
+msgid "missing file"
+msgstr "فائل غائب ہے"
+
+#: src/window_plugins.py:596
+#, python-brace-format
+msgid "{n} plugin"
+msgid_plural "{n} plugins"
+msgstr[0] "{n} پلگ ان"
+msgstr[1] "{n} پلگ انز"
+
+#: src/window_plugins.py:600
 #, python-brace-format
 msgid "check failed: {error}"
 msgstr "جانچ ناکام: {error}"
 
-#: src/window_plugins.py:711 src/window_plugins.py:842
-#: src/window_plugins.py:874
-#, python-brace-format
-msgid "{count} update(s) available"
-msgstr "{count} اپ ڈیٹس دستیاب ہیں"
-
-#: src/window_plugins.py:722
+#: src/window_plugins.py:604
 msgid "Update"
 msgstr "اپ ڈیٹ کریں"
 
-#: src/window_plugins.py:741
-msgid "new"
-msgstr "نیا"
-
-#: src/window_plugins.py:741
-msgid "update"
-msgstr "اپ ڈیٹ"
-
-#: src/window_plugins.py:741
-msgid "removed"
-msgstr "ہٹا دیا گیا"
-
-#: src/window_plugins.py:741
-msgid "missing file"
-msgstr "فائل غائب ہے"
-
-#: src/window_plugins.py:771
+#: src/window_plugins.py:633
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "ریپوزٹری کی manifest.json کا URL درج کریں"
 
-#: src/window_plugins.py:796
+#: src/window_plugins.py:658
 msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
-msgstr "پلگ انز سینڈ باکس میں چلتے ہیں جہاں نیٹ ورک تک رسائی ہے مگر آپ کی فائلوں تک نہیں۔"
+msgstr ""
+"پلگ انز سینڈ باکس میں چلتے ہیں جہاں نیٹ ورک تک رسائی ہے مگر آپ کی فائلوں تک "
+"نہیں۔"
 
-#: src/window_plugins.py:798
+#: src/window_plugins.py:660
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
 msgstr "پلگ انز Python سکرپٹس ہیں جو آپ کے صارف اکاؤنٹ کی اجازتوں سے چلتی ہیں۔"
 
-#: src/window_plugins.py:799
+#: src/window_plugins.py:661
 #, python-brace-format
 msgid ""
 "{name}{author}\n"
@@ -5133,116 +5297,82 @@ msgstr ""
 "\n"
 "صرف قابل اعتماد مصنفین کی ریپوزٹریز شامل کریں۔"
 
-#: src/window_plugins.py:802
+#: src/window_plugins.py:664
 #, python-brace-format
 msgid " by {author}"
 msgstr " از {author}"
 
-#: src/window_plugins.py:806
+#: src/window_plugins.py:668
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
 msgstr "ناموافق، چھوڑ دیے: {list}"
 
-#: src/window_plugins.py:807
+#: src/window_plugins.py:669
 msgid "Add Plugin Repository?"
 msgstr "پلگ ان ریپوزٹری شامل کریں؟"
 
-#: src/window_plugins.py:816
+#: src/window_plugins.py:678
 #, python-brace-format
 msgid "Installing {name}…"
 msgstr "{name} انسٹال ہو رہا ہے…"
 
-#: src/window_plugins.py:843
+#: src/window_plugins.py:704 src/window_plugins.py:736
+#, python-brace-format
+msgid "{count} update(s) available"
+msgstr "{count} اپ ڈیٹس دستیاب ہیں"
+
+#: src/window_plugins.py:705
 msgid "Repository is up to date"
 msgstr "ریپوزٹری تازہ ترین ہے"
 
-#: src/window_plugins.py:860
+#: src/window_plugins.py:722
 msgid "No plugin repositories added"
 msgstr "کوئی پلگ ان ریپوزٹری شامل نہیں"
 
-#: src/window_plugins.py:875
+#: src/window_plugins.py:737
 msgid "All repositories are up to date"
 msgstr "تمام ریپوزٹریز تازہ ترین ہیں"
 
-#: src/window_plugins.py:884
+#: src/window_plugins.py:746
 msgid "Updating plugins…"
 msgstr "پلگ انز اپ ڈیٹ ہو رہے ہیں…"
 
-#: src/window_plugins.py:897
+#: src/window_plugins.py:759
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
 msgstr "{name} اور اس کے {count} پلگ انز ہٹا دیے جائیں گے۔"
 
-#: src/window_plugins.py:929
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} انسٹال شدہ"
+#. Repository plugins go away with their repository.
+#: src/window_plugins.py:819
+msgid "Delete plugin"
+msgstr "پلگ ان حذف کریں"
 
-#: src/window_plugins.py:930 src/window_plugins.py:1226
-#, python-brace-format
-msgid "{n} active"
-msgstr "{n} فعال"
-
-#: src/window_plugins.py:934 src/window_plugins.py:1071 src/window.blp:1280
-msgid "Custom plugins enabled"
-msgstr "حسب ضرورت پلگ انز فعال ہیں"
-
-#: src/window_plugins.py:938 src/window_plugins.py:1075
-msgid "Custom plugins disabled"
-msgstr "حسب ضرورت پلگ انز غیر فعال ہیں"
-
-#: src/window_plugins.py:953
-msgid "No custom plugins installed"
-msgstr "کوئی حسب ضرورت پلگ ان انسٹال نہیں"
-
-#: src/window_plugins.py:954
-msgid ""
-"Click 'Open Plugins Folder' above to add .py plugins, or click 'Import "
-"Plugins' to add a .py or .zip."
-msgstr ".py پلگ انز شامل کرنے کے لیے اوپر ”پلگ انز فولڈر کھولیں“ پر کلک کریں، یا .py یا .zip شامل کرنے کے لیے ”پلگ انز درآمد کریں“ پر۔"
-
-#: src/window_plugins.py:970
+#: src/window_plugins.py:823
 #, python-brace-format
 msgid "{file}, from {repo}"
 msgstr "{file}، {repo} سے"
 
-#: src/window_plugins.py:1016
-msgid "Delete plugin"
-msgstr "پلگ ان حذف کریں"
-
-#: src/window_plugins.py:1025
-msgid "Use this plugin to find playable streams"
-msgstr "چلانے کے قابل سٹریمز کے لیے یہ پلگ ان استعمال کریں"
-
-#: src/window_plugins.py:1026
-msgid "Show this plugin's catalogs for browsing"
-msgstr "اس پلگ ان کے کیٹلاگز دیکھنے کے لیے دکھائیں"
-
-#: src/window_plugins.py:1080
+#: src/window_plugins.py:878
 msgid "Reloading custom plugins…"
 msgstr "حسب ضرورت پلگ انز دوبارہ لوڈ ہو رہے ہیں…"
 
-#: src/window_plugins.py:1084 src/window.blp:1327
-msgid "Import Plugins"
-msgstr "پلگ انز درآمد کریں"
-
-#: src/window_plugins.py:1086
+#: src/window_plugins.py:884
 msgid "Plugins (*.py, *.zip)"
 msgstr "پلگ انز (*.py, *.zip)"
 
-#: src/window_plugins.py:1090
+#: src/window_plugins.py:888
 msgid "Python Files (*.py)"
 msgstr "Python فائلیں (*.py)"
 
-#: src/window_plugins.py:1093
+#: src/window_plugins.py:891
 msgid "Zip Archives (*.zip)"
 msgstr "Zip آرکائیوز (*.zip)"
 
-#: src/window_plugins.py:1113
+#: src/window_plugins.py:911
 msgid "Importing plugins…"
 msgstr "پلگ انز درآمد ہو رہے ہیں…"
 
-#: src/window_plugins.py:1131
+#: src/window_plugins.py:929
 #, python-brace-format
 msgid ""
 "'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can "
@@ -5250,11 +5380,12 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
-"’{name}‘ میں Python سکرپٹس ہیں۔ Flatpak میں وہ سینڈ باکس میں چلتی ہیں مگر نیٹ ورک تک پہنچ سکتی ہیں۔\n"
+"’{name}‘ میں Python سکرپٹس ہیں۔ Flatpak میں وہ سینڈ باکس میں چلتی ہیں مگر "
+"نیٹ ورک تک پہنچ سکتی ہیں۔\n"
 "\n"
 "صرف قابل اعتماد مصنفین اور ذرائع سے پلگ انز درآمد کریں۔"
 
-#: src/window_plugins.py:1136
+#: src/window_plugins.py:934
 #, python-brace-format
 msgid ""
 "'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still "
@@ -5262,31 +5393,32 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
-"’{name}‘ ایک Python سکرپٹ ہے۔ Flatpak میں یہ سینڈ باکس میں چلتی ہے مگر نیٹ ورک تک پہنچ سکتی ہے۔\n"
+"’{name}‘ ایک Python سکرپٹ ہے۔ Flatpak میں یہ سینڈ باکس میں چلتی ہے مگر نیٹ "
+"ورک تک پہنچ سکتی ہے۔\n"
 "\n"
 "صرف قابل اعتماد مصنفین اور ذرائع سے پلگ انز درآمد کریں۔"
 
-#: src/window_plugins.py:1140
+#: src/window_plugins.py:938
 msgid "Import Custom Plugins?"
 msgstr "حسب ضرورت پلگ انز درآمد کریں؟"
 
-#: src/window_plugins.py:1145 src/window.blp:1055
+#: src/window_plugins.py:943
 msgid "Import"
 msgstr "درآمد کریں"
 
-#: src/window_plugins.py:1162
+#: src/window_plugins.py:960
 msgid "Enter a link to a .zip or .py plugin"
 msgstr ".zip یا .py پلگ ان کا لنک درج کریں"
 
-#: src/window_plugins.py:1167
+#: src/window_plugins.py:965
 msgid "Downloading plugins…"
 msgstr "پلگ انز ڈاؤن لوڈ ہو رہے ہیں…"
 
-#: src/window_plugins.py:1187
+#: src/window_plugins.py:985
 msgid "Install Plugins from URL?"
 msgstr "URL سے پلگ انز انسٹال کریں؟"
 
-#: src/window_plugins.py:1189
+#: src/window_plugins.py:987
 #, python-brace-format
 msgid ""
 "Plugins from this link are Python scripts. They run sandboxed in the "
@@ -5296,13 +5428,14 @@ msgid ""
 "\n"
 "{url}"
 msgstr ""
-"اس لنک کے پلگ انز Python سکرپٹس ہیں۔ Flatpak میں وہ سینڈ باکس میں چلتی ہیں مگر نیٹ ورک تک پہنچ سکتی ہیں۔\n"
+"اس لنک کے پلگ انز Python سکرپٹس ہیں۔ Flatpak میں وہ سینڈ باکس میں چلتی ہیں "
+"مگر نیٹ ورک تک پہنچ سکتی ہیں۔\n"
 "\n"
 "صرف قابل اعتماد مصنفین اور ذرائع سے پلگ انز انسٹال کریں۔\n"
 "\n"
 "{url}"
 
-#: src/window_plugins.py:1236
+#: src/window_plugins.py:1035
 msgid "Stream and catalog are both off, so the plugin was disabled"
 msgstr "سٹریم اور کیٹلاگ دونوں بند ہیں، اس لیے پلگ ان غیر فعال کر دیا گیا"
 
@@ -5319,7 +5452,8 @@ msgstr "ویڈیو کے اسی ورژن کے لیے بنے سب ٹائٹلز ل�
 msgid ""
 "Subtitles may be out of sync: they were made for another version of this "
 "video"
-msgstr "سب ٹائٹلز آگے پیچھے ہو سکتے ہیں: یہ اس ویڈیو کے کسی اور ورژن کے لیے بنے ہیں"
+msgstr ""
+"سب ٹائٹلز آگے پیچھے ہو سکتے ہیں: یہ اس ویڈیو کے کسی اور ورژن کے لیے بنے ہیں"
 
 #: src/window_subtitles.py:795 src/window_subtitles.py:799
 #: src/window_tracks.py:549
@@ -5338,7 +5472,8 @@ msgstr "سب ٹائٹلز: بند"
 
 #: src/window_tracks.py:903
 msgid "This link can't skip to where you left off; trying another stream"
-msgstr "یہ لنک وہاں نہیں جا سکتا جہاں آپ نے چھوڑا تھا؛ دوسری سٹریم آزمائی جا رہی ہے"
+msgstr ""
+"یہ لنک وہاں نہیں جا سکتا جہاں آپ نے چھوڑا تھا؛ دوسری سٹریم آزمائی جا رہی ہے"
 
 #: src/window_tracks.py:920
 #, python-brace-format
@@ -5446,10 +5581,6 @@ msgstr "آڈیو تاخیر بحال کریں"
 msgid "Playback Speed"
 msgstr "پلے بیک رفتار"
 
-#: src/playlist.blp:94
-msgid "No Results Found"
-msgstr "کوئی نتیجہ نہیں ملا"
-
 #: src/playlist.blp:128
 msgid "Add to Playlist"
 msgstr "پلے لسٹ میں شامل کریں"
@@ -5547,7 +5678,9 @@ msgstr "تعارف اور کریڈٹس چھوڑنے کا بٹن"
 msgid ""
 "Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, "
 "AniSkip and file chapters"
-msgstr "IntroDB، TheIntroDB، AniSkip اور فائل کے ابواب کی مدد سے تعارف، خلاصے اور اختتامی کریڈٹس چھوڑنے کی پیشکش کریں"
+msgstr ""
+"IntroDB، TheIntroDB، AniSkip اور فائل کے ابواب کی مدد سے تعارف، خلاصے اور "
+"اختتامی کریڈٹس چھوڑنے کی پیشکش کریں"
 
 #: src/preferences.blp:245
 msgid "Progress Bar Thumbnail"
@@ -5562,7 +5695,10 @@ msgid ""
 "Light, Clear Dialogue and Night Mode turn loud scenes down, each more than "
 "the last, and keep dialogue up. Even Loudness levels the average volume of "
 "quiet recordings"
-msgstr "ہلکا، واضح مکالمے اور نائٹ موڈ اونچے مناظر کی آواز کم کرتے ہیں، ہر ایک پچھلے سے زیادہ، اور مکالمے سنائی دیتے رہتے ہیں۔ یکساں آواز دھیمی ریکارڈنگز کی اوسط آواز برابر کرتی ہے"
+msgstr ""
+"ہلکا، واضح مکالمے اور نائٹ موڈ اونچے مناظر کی آواز کم کرتے ہیں، ہر ایک پچھلے "
+"سے زیادہ، اور مکالمے سنائی دیتے رہتے ہیں۔ یکساں آواز دھیمی ریکارڈنگز کی اوسط "
+"آواز برابر کرتی ہے"
 
 #: src/preferences.blp:260
 msgid "Hardware Acceleration"
@@ -5572,76 +5708,83 @@ msgstr "ہارڈویئر ایکسیلیریشن"
 msgid "Use GPU for video decoding when available"
 msgstr "ویڈیو ڈیکوڈنگ کے لیے دستیاب ہونے پر GPU استعمال کریں"
 
+#: src/preferences.blp:272
+msgid "Audio Languages"
+msgstr "آڈیو کی زبانیں"
+
 #: src/preferences.blp:273
+msgid ""
+"Streams in these languages are listed first, and the player picks the "
+"matching audio track. Example: en, hi"
+msgstr ""
+"ان زبانوں کی سٹریمز پہلے دکھائی جاتی ہیں، اور پلیئر ملتا ہوا آڈیو ٹریک چنتا "
+"ہے۔ مثال: en, hi"
+
+#: src/preferences.blp:276
+msgid "Preferred Audio Languages"
+msgstr "ترجیحی آڈیو زبانیں"
+
+#: src/preferences.blp:277 src/preferences.blp:343
+msgid "Example: en,es,pt"
+msgstr "مثال: en,es,pt"
+
+#: src/preferences.blp:283
 msgid ""
 "Streams are ranked by this order; move your preferred quality to the top"
 msgstr "سٹریمز اسی ترتیب سے آتی ہیں؛ اپنی پسندیدہ کوالٹی سب سے اوپر رکھیں"
 
-#: src/preferences.blp:278
+#: src/preferences.blp:288
 msgid "Ranking"
 msgstr "درجہ بندی"
 
-#: src/preferences.blp:283
+#: src/preferences.blp:293
 msgid "Providers &amp; Timeouts"
 msgstr "فراہم کنندگان اور مہلتیں"
 
-#: src/preferences.blp:284
+#: src/preferences.blp:294
 msgid ""
 "Control how long stream providers can take to respond and how often "
 "transient failures are retried"
-msgstr "طے کریں کہ سٹریم فراہم کنندگان کتنی دیر میں جواب دیں اور عارضی ناکامیوں پر کتنی بار دوبارہ کوشش ہو"
+msgstr ""
+"طے کریں کہ سٹریم فراہم کنندگان کتنی دیر میں جواب دیں اور عارضی ناکامیوں پر "
+"کتنی بار دوبارہ کوشش ہو"
 
-#: src/preferences.blp:287
+#: src/preferences.blp:297
 msgid "Provider Request Timeout"
 msgstr "فراہم کنندہ کی درخواست کی مہلت"
 
-#: src/preferences.blp:288
+#: src/preferences.blp:298
 msgid "Seconds to wait for each provider response"
 msgstr "ہر فراہم کنندہ کے جواب کے انتظار کے سیکنڈ"
 
-#: src/preferences.blp:298
+#: src/preferences.blp:308
 msgid "Retry Transient Failures"
 msgstr "عارضی ناکامیوں پر دوبارہ کوشش"
 
-#: src/preferences.blp:299
-msgid "Retries per provider for timeouts and temporary server errors"
-msgstr "مہلت ختم ہونے اور سرور کی عارضی خرابیوں پر فی فراہم کنندہ دوبارہ کوششیں"
-
 #: src/preferences.blp:309
+msgid "Retries per provider for timeouts and temporary server errors"
+msgstr ""
+"مہلت ختم ہونے اور سرور کی عارضی خرابیوں پر فی فراہم کنندہ دوبارہ کوششیں"
+
+#: src/preferences.blp:319
 msgid "Custom Plugin Timeout"
 msgstr "حسب ضرورت پلگ ان کی مہلت"
 
-#: src/preferences.blp:310
+#: src/preferences.blp:320
 msgid ""
 "Seconds each custom plugin may take to find streams; slow embed sites need "
 "30 or more"
-msgstr "ہر حسب ضرورت پلگ ان کو سٹریمز ڈھونڈنے کے لیے ملنے والے سیکنڈ؛ سست سائٹس کو 30 یا زیادہ چاہیے"
+msgstr ""
+"ہر حسب ضرورت پلگ ان کو سٹریمز ڈھونڈنے کے لیے ملنے والے سیکنڈ؛ سست سائٹس کو "
+"30 یا زیادہ چاہیے"
 
-#: src/preferences.blp:329
+#: src/preferences.blp:339
 msgid "Automatic Subtitles"
 msgstr "خودکار سب ٹائٹلز"
 
-#: src/preferences.blp:332
+#: src/preferences.blp:342
 msgid "Preferred Subtitle Languages"
 msgstr "ترجیحی سب ٹائٹل زبانیں"
-
-#: src/preferences.blp:333 src/preferences.blp:345
-msgid "Example: en,es,pt"
-msgstr "مثال: en,es,pt"
-
-#: src/preferences.blp:340
-msgid "Audio Languages"
-msgstr "آڈیو کی زبانیں"
-
-#: src/preferences.blp:341
-msgid ""
-"Streams in these languages are listed first, and the player picks the "
-"matching audio track. Example: en, hi"
-msgstr "ان زبانوں کی سٹریمز پہلے دکھائی جاتی ہیں، اور پلیئر ملتا ہوا آڈیو ٹریک چنتا ہے۔ مثال: en, hi"
-
-#: src/preferences.blp:344
-msgid "Preferred Audio Languages"
-msgstr "ترجیحی آڈیو زبانیں"
 
 #: src/preferences.blp:376
 msgid "Subtitle Font"
@@ -5650,10 +5793,6 @@ msgstr "سب ٹائٹل فونٹ"
 #: src/preferences.blp:389
 msgid "Some fonts may not work"
 msgstr "کچھ فونٹس شاید کام نہ کریں"
-
-#: src/preferences.blp:453 src/window.blp:1516
-msgid "Downloads"
-msgstr "ڈاؤن لوڈز"
 
 #: src/preferences.blp:457
 msgid "Torrent Data"
@@ -5675,7 +5814,9 @@ msgstr "BitTorrent P2P رازداری نوٹس"
 msgid ""
 "Streaming torrents connects directly to peer swarms, making your IP address "
 "visible to peers. Use a VPN if you require privacy."
-msgstr "ٹورنٹ سٹریمنگ براہ راست پیئرز سے جڑتی ہے، جس سے آپ کا IP پتہ انہیں نظر آتا ہے۔ رازداری چاہیے تو VPN استعمال کریں۔"
+msgstr ""
+"ٹورنٹ سٹریمنگ براہ راست پیئرز سے جڑتی ہے، جس سے آپ کا IP پتہ انہیں نظر آتا "
+"ہے۔ رازداری چاہیے تو VPN استعمال کریں۔"
 
 #: src/preferences.blp:480
 msgid "Startup"
@@ -5697,7 +5838,9 @@ msgstr "18+ / فحش مواد چھپائیں"
 msgid ""
 "Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and "
 "catalogs"
-msgstr "تلاش اور کیٹلاگز سے بالغوں کا مواد (18+، XXX، عریانی، سافٹ کور، ecchi) نکال دیں"
+msgstr ""
+"تلاش اور کیٹلاگز سے بالغوں کا مواد (18+، XXX، عریانی، سافٹ کور، ecchi) نکال "
+"دیں"
 
 #: src/preferences.blp:499
 msgid "Hide R-Rated / 16+ Content"
@@ -5707,7 +5850,9 @@ msgstr "R / 16+ مواد چھپائیں"
 msgid ""
 "Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides "
 "18+ too"
-msgstr "R، TV-MA، 16+ اور بغیر ریٹنگ (NR) عنوانات بھی نکال دیں؛ اسے آن کرنے سے 18+ بھی چھپ جاتا ہے"
+msgstr ""
+"R، TV-MA، 16+ اور بغیر ریٹنگ (NR) عنوانات بھی نکال دیں؛ اسے آن کرنے سے 18+ "
+"بھی چھپ جاتا ہے"
 
 #: src/preferences.blp:504
 msgid "Kids Safe Mode (Under 16)"
@@ -5717,7 +5862,9 @@ msgstr "بچوں کا محفوظ موڈ (16 سے کم)"
 msgid ""
 "Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) "
 "using TMDB &amp; IMDb ratings"
-msgstr "TMDB اور IMDb ریٹنگز کی مدد سے بالغوں کا اور شہوانی مواد (R، TV-MA، NC-17، 16+، 18+) نکال دیں"
+msgstr ""
+"TMDB اور IMDb ریٹنگز کی مدد سے بالغوں کا اور شہوانی مواد (R، TV-MA، NC-17، "
+"16+، 18+) نکال دیں"
 
 #: src/preferences.blp:509
 msgid "R-Rated &amp; 18+ Only"
@@ -5727,7 +5874,9 @@ msgstr "صرف R اور 18+"
 msgid ""
 "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
 "R, unrated or not yet rated is hidden; turns the other filters off"
-msgstr "صرف بالغوں کے عنوانات دکھائیں: R، TV-MA، NC-17، 16+ اور 18+۔ R سے کم یا بغیر ریٹنگ سب چھپ جاتا ہے؛ باقی فلٹرز بند ہو جاتے ہیں"
+msgstr ""
+"صرف بالغوں کے عنوانات دکھائیں: R، TV-MA، NC-17، 16+ اور 18+۔ R سے کم یا بغیر "
+"ریٹنگ سب چھپ جاتا ہے؛ باقی فلٹرز بند ہو جاتے ہیں"
 
 #: src/preferences.blp:514
 msgid "18+ Only"
@@ -5737,7 +5886,9 @@ msgstr "صرف 18+"
 msgid ""
 "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
 "everything below are hidden; turns the other filters off"
-msgstr "صرف 18+ عنوانات دکھائیں: NC-17، TV-MA، 18، R18 وغیرہ۔ R، 16+ اور اس سے کم سب چھپ جاتا ہے؛ باقی فلٹرز بند ہو جاتے ہیں"
+msgstr ""
+"صرف 18+ عنوانات دکھائیں: NC-17، TV-MA، 18، R18 وغیرہ۔ R، 16+ اور اس سے کم سب "
+"چھپ جاتا ہے؛ باقی فلٹرز بند ہو جاتے ہیں"
 
 #: src/preferences.blp:520
 msgid "Catalogs &amp; Library"
@@ -5753,127 +5904,116 @@ msgstr "ترجیح"
 
 #: src/preferences.blp:536
 msgid "Order addons for Home rows and, optionally, stream ranking"
-msgstr "ہوم کی قطاروں اور اختیاری طور پر سٹریم درجہ بندی کے لیے ایڈ آنز ترتیب دیں"
+msgstr ""
+"ہوم کی قطاروں اور اختیاری طور پر سٹریم درجہ بندی کے لیے ایڈ آنز ترتیب دیں"
 
-#: src/preferences.blp:560
-msgid "Plugins"
-msgstr "پلگ انز"
+#: src/preferences.blp:560 src/window.blp:1160
+msgid "Addons/Plugins"
+msgstr "ایڈ آنز/پلگ انز"
 
-#: src/preferences.blp:563
-msgid "Plugins (Nuvio)"
-msgstr "پلگ انز (Nuvio)"
-
-#: src/preferences.blp:564
-msgid "Manage plugin repositories and stream providers"
-msgstr "پلگ ان ریپوزٹریز اور سٹریم فراہم کنندگان سنبھالیں"
-
-#: src/preferences.blp:575
-msgid "Custom Plugins"
-msgstr "حسب ضرورت پلگ انز"
-
-#: src/preferences.blp:576
-msgid "Manage local drop-in Python scrapers and plugins"
-msgstr "مقامی Python سکریپرز اور پلگ انز سنبھالیں"
-
-#: src/preferences.blp:590
+#: src/preferences.blp:614
 msgid "Storage"
 msgstr "سٹوریج"
 
-#: src/preferences.blp:594
+#: src/preferences.blp:618
 msgid "Cache"
 msgstr "کیشے"
 
-#: src/preferences.blp:597
+#: src/preferences.blp:621
 msgid "Poster &amp; Image Cache"
 msgstr "پوسٹر اور تصویر کیشے"
 
-#: src/preferences.blp:602 src/preferences.blp:613 src/preferences.blp:624
+#: src/preferences.blp:626 src/preferences.blp:637 src/preferences.blp:648
 msgid "Clear"
 msgstr "صاف کریں"
 
-#: src/preferences.blp:608
+#: src/preferences.blp:632
 msgid "Network Response Cache"
 msgstr "نیٹ ورک جوابات کا کیشے"
 
-#: src/preferences.blp:619
+#: src/preferences.blp:643
 msgid "Catalog Cache"
 msgstr "کیٹلاگ کیشے"
 
-#: src/preferences.blp:620
+#: src/preferences.blp:644
 msgid "Saved catalog rows and search results"
 msgstr "محفوظ کیٹلاگ قطاریں اور تلاش کے نتائج"
 
-#: src/preferences.blp:633
+#: src/preferences.blp:657
 msgid "Network &amp; DNS"
 msgstr "نیٹ ورک اور DNS"
 
-#: src/preferences.blp:636
+#: src/preferences.blp:660
 msgid "DNS-over-HTTPS (DoH)"
 msgstr "DNS-over-HTTPS (DoH)"
 
-#: src/preferences.blp:637
+#: src/preferences.blp:661
 msgid ""
 "Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
 "and DNS poisoning"
-msgstr "ISP سنسرشپ اور DNS پوائزننگ سے بچنے کے لیے Cloudflare اور Google کے ذریعے ڈومینز محفوظ طور پر حل کریں"
+msgstr ""
+"ISP سنسرشپ اور DNS پوائزننگ سے بچنے کے لیے Cloudflare اور Google کے ذریعے "
+"ڈومینز محفوظ طور پر حل کریں"
 
-#: src/preferences.blp:643
+#: src/preferences.blp:667
 msgid "Backup &amp; Restore"
 msgstr "بیک اپ اور بحالی"
 
-#: src/preferences.blp:644
+#: src/preferences.blp:668
 msgid "Backup or restore addons, plugins, and library data"
 msgstr "ایڈ آنز، پلگ انز اور لائبریری ڈیٹا کا بیک اپ لیں یا بحال کریں"
 
-#: src/preferences.blp:648
+#: src/preferences.blp:672
 msgid "Save addons, plugins, history, and favorites to a backup file"
 msgstr "ایڈ آنز، پلگ انز، ہسٹری اور پسندیدہ بیک اپ فائل میں محفوظ کریں"
 
-#: src/preferences.blp:653
+#: src/preferences.blp:677
 msgid "Backup…"
 msgstr "بیک اپ…"
 
-#: src/preferences.blp:661
+#: src/preferences.blp:685
 msgid "Restore addons, plugins, history, and favorites from a backup file"
 msgstr "بیک اپ فائل سے ایڈ آنز، پلگ انز، ہسٹری اور پسندیدہ بحال کریں"
 
-#: src/preferences.blp:666
+#: src/preferences.blp:690
 msgid "Restore…"
 msgstr "بحال کریں…"
 
-#: src/preferences.blp:675
+#: src/preferences.blp:699
 msgid "Open Config Folder"
 msgstr "کنفگ فولڈر کھولیں"
 
-#: src/preferences.blp:684 src/preferences.blp:692
+#: src/preferences.blp:708 src/preferences.blp:716
 msgid "Account"
 msgstr "اکاؤنٹ"
 
-#: src/preferences.blp:689
+#: src/preferences.blp:713
 msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
-msgstr "لائبریری، واچ لسٹ اور ”دیکھنا جاری رکھیں“ کو Stremio اور Nuvio کے ساتھ ہم آہنگ کریں"
+msgstr ""
+"لائبریری، واچ لسٹ اور ”دیکھنا جاری رکھیں“ کو Stremio اور Nuvio کے ساتھ ہم "
+"آہنگ کریں"
 
-#: src/preferences.blp:707
+#: src/preferences.blp:731
 msgid "Log Out"
 msgstr "لاگ آؤٹ"
 
-#: src/preferences.blp:718
+#: src/preferences.blp:742
 msgid "Sync Library &amp; Continue Watching"
 msgstr "لائبریری اور ”دیکھنا جاری رکھیں“ ہم آہنگ کریں"
 
-#: src/preferences.blp:719
+#: src/preferences.blp:743
 msgid "Automatically keep playback progress and favorites in sync"
 msgstr "پلے بیک کی پیش رفت اور پسندیدہ خود بخود ہم آہنگ رکھیں"
 
-#: src/preferences.blp:724
+#: src/preferences.blp:748
 msgid "Sync Installed Addons"
 msgstr "انسٹال شدہ ایڈ آنز ہم آہنگ کریں"
 
-#: src/preferences.blp:725
+#: src/preferences.blp:749
 msgid "Synchronize installed addons with Stremio and Nuvio"
 msgstr "انسٹال شدہ ایڈ آنز کو Stremio اور Nuvio کے ساتھ ہم آہنگ کریں"
 
-#: src/preferences.blp:730 src/preferences.blp:739
+#: src/preferences.blp:754 src/preferences.blp:763
 msgid "Sync Now"
 msgstr "ابھی ہم آہنگ کریں"
 
@@ -5913,11 +6053,11 @@ msgstr "شارٹ کٹس دکھائیں"
 msgid "Close Window"
 msgstr "ونڈو بند کریں"
 
-#: src/shortcuts-dialog.blp:86 src/window.blp:1537
+#: src/shortcuts-dialog.blp:86 src/window.blp:1177
 msgid "Save Session"
 msgstr "سیشن محفوظ کریں"
 
-#: src/shortcuts-dialog.blp:91 src/window.blp:1538
+#: src/shortcuts-dialog.blp:91 src/window.blp:1178
 msgid "Save Session and Close"
 msgstr "سیشن محفوظ کریں اور بند کریں"
 
@@ -5948,13 +6088,13 @@ msgstr "دریافت کے تمام فلٹرز ری سیٹ کریں"
 
 #: src/window.blp:338 src/window.blp:681 src/window.blp:751 src/window.blp:821
 #: src/window.blp:891 src/window.blp:952 src/window.blp:1000
-#: src/window.blp:1497
+#: src/window.blp:1137
 msgid "Main Menu"
 msgstr "مین مینو"
 
 #: src/window.blp:355 src/window.blp:696 src/window.blp:766 src/window.blp:836
 #: src/window.blp:906 src/window.blp:959 src/window.blp:1007
-#: src/window.blp:1518
+#: src/window.blp:1158
 msgid "Favorites"
 msgstr "پسندیدہ"
 
@@ -6015,165 +6155,221 @@ msgstr "دیکھے ہوئے میں تلاش کریں…"
 msgid "Search Continue Watching..."
 msgstr "”دیکھنا جاری رکھیں“ میں تلاش کریں…"
 
-#: src/window.blp:1016
-msgid "Stremio Addons"
-msgstr "Stremio ایڈ آنز"
-
-#: src/window.blp:1039
-msgid "Search addons..."
-msgstr "ایڈ آنز تلاش کریں…"
-
-#: src/window.blp:1046
-msgid "Paste Stremio addon manifest URL to install..."
-msgstr "انسٹال کرنے کے لیے Stremio ایڈ آن مینی فیسٹ کا URL پیسٹ کریں…"
-
-#: src/window.blp:1059
-msgid "Export"
-msgstr "برآمد کریں"
-
-#: src/window.blp:1099
-msgid "Nuvio Plugins"
-msgstr "Nuvio پلگ انز"
-
-#: src/window.blp:1141
-msgid "Enable plugin providers globally"
-msgstr "پلگ ان فراہم کنندگان فعال کریں"
-
 #: src/window.blp:1142
-msgid "Use plugin providers during stream discovery."
-msgstr "سٹریم تلاش میں پلگ ان فراہم کنندگان استعمال کریں۔"
-
-#: src/window.blp:1146
-msgid "Group plugin providers by repository"
-msgstr "پلگ ان فراہم کنندگان کو ریپوزٹری سے گروپ کریں"
-
-#: src/window.blp:1147
-msgid "In Streams, show one provider per repository instead of one per source."
-msgstr "سٹریمز میں ہر ماخذ کے بجائے فی ریپوزٹری ایک فراہم کنندہ دکھائیں۔"
-
-#: src/window.blp:1157
-msgid "ADD REPOSITORY"
-msgstr "ریپوزٹری شامل کریں"
-
-#: src/window.blp:1174
-msgid "Plugin manifest URL"
-msgstr "پلگ ان مینی فیسٹ کا URL"
-
-#: src/window.blp:1178
-msgid "Install Plugin Repository"
-msgstr "پلگ ان ریپوزٹری انسٹال کریں"
-
-#: src/window.blp:1199
-msgid "INSTALLED REPOSITORIES"
-msgstr "انسٹال شدہ ریپوزٹریز"
-
-#: src/window.blp:1206
-msgid "Refresh all repositories"
-msgstr "تمام ریپوزٹریز تازہ کریں"
-
-#: src/window.blp:1223
-msgid "PROVIDERS"
-msgstr "فراہم کنندگان"
-
-#: src/window.blp:1286
-msgid "Enable custom scrapers globally"
-msgstr "حسب ضرورت سکریپرز فعال کریں"
-
-#: src/window.blp:1287
-msgid "Execute local Python scrapers during stream discovery."
-msgstr "سٹریم تلاش میں مقامی Python سکریپرز چلائیں۔"
-
-#: src/window.blp:1308
-msgid ""
-"Custom plugins are Python (.py) scripts. In the Flatpak they run in a "
-"sandbox with network access but no access to your files; run from source, "
-"they have your user account permissions. Only install plugins from authors "
-"and sources you trust."
-msgstr "حسب ضرورت پلگ انز Python (.py) سکرپٹس ہیں۔ Flatpak میں وہ سینڈ باکس میں چلتی ہیں جہاں نیٹ ورک تک رسائی ہے مگر آپ کی فائلوں تک نہیں؛ سورس سے چلانے پر ان کے پاس آپ کے اکاؤنٹ کی اجازتیں ہوتی ہیں۔ صرف قابل اعتماد مصنفین اور ذرائع سے پلگ انز انسٹال کریں۔"
-
-#: src/window.blp:1317
-msgid "Open Plugins Folder"
-msgstr "پلگ انز فولڈر کھولیں"
-
-#: src/window.blp:1318
-msgid "Drop Python (.py) scraper scripts into this folder"
-msgstr "Python (.py) سکرپٹس اس فولڈر میں رکھیں"
-
-#: src/window.blp:1328
-msgid "Copy a .py plugin, or every plugin in a .zip, into your plugins folder"
-msgstr ".py پلگ ان، یا .zip کے تمام پلگ انز، اپنے پلگ انز فولڈر میں کاپی کریں"
-
-#: src/window.blp:1337
-msgid "Install from URL (.zip or .py, https:// or file://)"
-msgstr "URL سے انسٹال کریں (.zip یا .py، https:// یا file://)"
-
-#: src/window.blp:1350
-msgid "LOCAL SCRAPERS"
-msgstr "مقامی سکریپرز"
-
-#: src/window.blp:1361
-msgid "Refresh Plugins"
-msgstr "پلگ انز تازہ کریں"
-
-#: src/window.blp:1502
 msgid "Open Media"
 msgstr "میڈیا کھولیں"
 
-#: src/window.blp:1519
+#: src/window.blp:1159
 msgid "Player"
 msgstr "پلیئر"
 
-#: src/window.blp:1520
-msgid "Addons/Plugins"
-msgstr "ایڈ آنز/پلگ انز"
-
-#: src/window.blp:1532
+#: src/window.blp:1172
 msgid "Keyboard Shortcuts"
 msgstr "کی بورڈ شارٹ کٹس"
 
-#: src/window.blp:1533
+#: src/window.blp:1173
 msgid "About PopcornBox"
 msgstr "سنی کے بارے میں"
 
-#: src/window.blp:1539
+#: src/window.blp:1179
 msgid "Clear Session"
 msgstr "سیشن صاف کریں"
 
-#: src/window.blp:1701
+#: src/window.blp:1341
 msgid "Chapters"
 msgstr "ابواب"
 
-#: src/window.blp:1718
+#: src/window.blp:1358
 msgid "Shuffle Playlist"
 msgstr "پلے لسٹ کو بے ترتیب کریں"
 
-#: src/window.blp:1731
+#: src/window.blp:1371
 msgid "Loop Playlist"
 msgstr "پلے لسٹ کو دہرائیں"
 
-#: src/window.blp:1792
+#: src/window.blp:1432
 msgid "Toggle Elapsed/Remaining"
 msgstr "گزرا ہوا/باقی وقت تبدیل کریں"
 
-#: src/window.blp:1839
+#: src/window.blp:1479
 msgid "Drag and drop files here"
 msgstr "فائلیں یہاں گھسیٹ کر چھوڑیں"
 
-#: src/window.blp:1859
+#: src/window.blp:1499
 msgid "Open…"
 msgstr "کھولیں…"
 
-#: src/window.blp:1923
+#: src/window.blp:1563
 msgid "Play the next episode now"
 msgstr "اگلی قسط ابھی چلائیں"
 
-#: src/window.blp:1936
+#: src/window.blp:1576
 msgid "Next Episode"
 msgstr "اگلی قسط"
 
-#: src/window.blp:2016
+#: src/window.blp:1656
 msgid "Hide"
 msgstr "چھپائیں"
+
+#~ msgid "Plugins"
+#~ msgstr "پلگ انز"
+
+#~ msgid "Plugins (Nuvio)"
+#~ msgstr "پلگ انز (Nuvio)"
+
+#~ msgid "Manage plugin repositories and stream providers"
+#~ msgstr "پلگ ان ریپوزٹریز اور سٹریم فراہم کنندگان سنبھالیں"
+
+#~ msgid "Manage local drop-in Python scrapers and plugins"
+#~ msgstr "مقامی Python سکریپرز اور پلگ انز سنبھالیں"
+
+#~ msgid "Checking status…"
+#~ msgstr "حالت کی جانچ ہو رہی ہے…"
+
+#~ msgid "Enable/disable catalogs from this addon"
+#~ msgstr "اس ایڈ آن کے کیٹلاگز آن/آف کریں"
+
+#~ msgid "Enable/disable media streams from this addon"
+#~ msgstr "اس ایڈ آن کی سٹریمز آن/آف کریں"
+
+#~ msgid "Addon Features"
+#~ msgstr "ایڈ آن کی خصوصیات"
+
+#~ msgid "Installing addon..."
+#~ msgstr "ایڈ آن انسٹال ہو رہا ہے…"
+
+#~ msgid "OVERVIEW"
+#~ msgstr "جائزہ"
+
+#~ msgid "CloudStream runtime"
+#~ msgstr "CloudStream رن ٹائم"
+
+#~ msgid "REPOSITORIES"
+#~ msgstr "ریپوزٹریز"
+
+#~ msgid "Add repository"
+#~ msgstr "ریپوزٹری شامل کریں"
+
+#~ msgid "INSTALLED PROVIDERS"
+#~ msgstr "انسٹال شدہ فراہم کنندگان"
+
+#~ msgid "CloudStream enabled"
+#~ msgstr "CloudStream فعال ہے"
+
+#~ msgid "CloudStream disabled"
+#~ msgstr "CloudStream غیر فعال ہے"
+
+#, python-brace-format
+#~ msgid "plugin {name}"
+#~ msgstr "پلگ ان {name}"
+
+#~ msgid "Use this provider to find playable streams"
+#~ msgstr "چلانے کے قابل سٹریمز کے لیے یہ فراہم کنندہ استعمال کریں"
+
+#~ msgid "Show this provider's home rows and search it"
+#~ msgstr "اس فراہم کنندہ کی قطاریں دکھائیں اور اس میں تلاش کریں"
+
+#~ msgid "Testing..."
+#~ msgstr "جانچ ہو رہی ہے…"
+
+#, python-brace-format
+#~ msgid "{n} repo"
+#~ msgid_plural "{n} repos"
+#~ msgstr[0] "{n} ریپو"
+#~ msgstr[1] "{n} ریپوز"
+
+#~ msgid "Plugins enabled"
+#~ msgstr "پلگ انز فعال ہیں"
+
+#~ msgid "Plugins disabled"
+#~ msgstr "پلگ انز غیر فعال ہیں"
+
+#~ msgid "Add a repository manifest URL above to install plugin providers."
+#~ msgstr ""
+#~ "فراہم کنندگان انسٹال کرنے کے لیے اوپر ریپوزٹری مینی فیسٹ کا URL شامل کریں۔"
+
+#~ msgid "Install a plugin repository above to load providers."
+#~ msgstr "فراہم کنندگان لوڈ کرنے کے لیے اوپر پلگ ان ریپوزٹری انسٹال کریں۔"
+
+#~ msgid "Installing plugin repository..."
+#~ msgstr "پلگ ان ریپوزٹری انسٹال ہو رہی ہے…"
+
+#~ msgid ""
+#~ "Install plugins from a repository's manifest.json. PopcornBox checks for "
+#~ "new versions and lists them here; nothing is updated until you press "
+#~ "Update."
+#~ msgstr ""
+#~ "ریپوزٹری کی manifest.json سے پلگ انز انسٹال کریں۔ PopcornBox نئے ورژن "
+#~ "جانچ کر یہاں دکھاتا ہے؛ جب تک آپ ”اپ ڈیٹ کریں“ نہ دبائیں کچھ اپ ڈیٹ نہیں "
+#~ "ہوتا۔"
+
+#~ msgid "Add repository (manifest.json URL)"
+#~ msgstr "ریپوزٹری شامل کریں (manifest.json URL)"
+
+#, python-brace-format
+#~ msgid "{n} installed"
+#~ msgstr "{n} انسٹال شدہ"
+
+#, python-brace-format
+#~ msgid "{n} active"
+#~ msgstr "{n} فعال"
+
+#~ msgid "Custom plugins enabled"
+#~ msgstr "حسب ضرورت پلگ انز فعال ہیں"
+
+#~ msgid "Custom plugins disabled"
+#~ msgstr "حسب ضرورت پلگ انز غیر فعال ہیں"
+
+#~ msgid ""
+#~ "Click 'Open Plugins Folder' above to add .py plugins, or click 'Import "
+#~ "Plugins' to add a .py or .zip."
+#~ msgstr ""
+#~ ".py پلگ انز شامل کرنے کے لیے اوپر ”پلگ انز فولڈر کھولیں“ پر کلک کریں، "
+#~ "یا .py یا .zip شامل کرنے کے لیے ”پلگ انز درآمد کریں“ پر۔"
+
+#~ msgid "Use this plugin to find playable streams"
+#~ msgstr "چلانے کے قابل سٹریمز کے لیے یہ پلگ ان استعمال کریں"
+
+#~ msgid "Show this plugin's catalogs for browsing"
+#~ msgstr "اس پلگ ان کے کیٹلاگز دیکھنے کے لیے دکھائیں"
+
+#~ msgid "Export"
+#~ msgstr "برآمد کریں"
+
+#~ msgid "Use plugin providers during stream discovery."
+#~ msgstr "سٹریم تلاش میں پلگ ان فراہم کنندگان استعمال کریں۔"
+
+#~ msgid "ADD REPOSITORY"
+#~ msgstr "ریپوزٹری شامل کریں"
+
+#~ msgid "Plugin manifest URL"
+#~ msgstr "پلگ ان مینی فیسٹ کا URL"
+
+#~ msgid "Install Plugin Repository"
+#~ msgstr "پلگ ان ریپوزٹری انسٹال کریں"
+
+#~ msgid "INSTALLED REPOSITORIES"
+#~ msgstr "انسٹال شدہ ریپوزٹریز"
+
+#~ msgid "PROVIDERS"
+#~ msgstr "فراہم کنندگان"
+
+#~ msgid "Execute local Python scrapers during stream discovery."
+#~ msgstr "سٹریم تلاش میں مقامی Python سکریپرز چلائیں۔"
+
+#~ msgid "Drop Python (.py) scraper scripts into this folder"
+#~ msgstr "Python (.py) سکرپٹس اس فولڈر میں رکھیں"
+
+#~ msgid ""
+#~ "Copy a .py plugin, or every plugin in a .zip, into your plugins folder"
+#~ msgstr ""
+#~ ".py پلگ ان، یا .zip کے تمام پلگ انز، اپنے پلگ انز فولڈر میں کاپی کریں"
+
+#~ msgid "Install from URL (.zip or .py, https:// or file://)"
+#~ msgstr "URL سے انسٹال کریں (.zip یا .py، https:// یا file://)"
+
+#~ msgid "LOCAL SCRAPERS"
+#~ msgstr "مقامی سکریپرز"
 
 #~ msgid "Video Options"
 #~ msgstr "ویڈیو آپشنز"

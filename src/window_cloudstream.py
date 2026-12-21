@@ -19,7 +19,7 @@
 
 import threading
 import time
-from gettext import gettext as _, ngettext
+from gettext import gettext as _
 
 import gi
 
@@ -31,30 +31,19 @@ from gi.repository import Adw, GLib, Gtk
 from .utils import logger
 
 
-def _heading(text):
-    label = Gtk.Label(label=text, xalign=0, hexpand=True)
-    label.add_css_class("heading")
-    label.add_css_class("dim-label")
-    return label
-
-
-def _icon_button(icon, tooltip, callback):
-    btn = Gtk.Button(icon_name=icon, valign=Gtk.Align.CENTER, tooltip_text=tooltip)
-    btn.add_css_class("flat")
-    btn.add_css_class("circular")
-    btn.connect("clicked", callback)
-    return btn
-
-
-def _pill(text, *classes):
-    label = Gtk.Label(label=text, valign=Gtk.Align.CENTER)
-    for c in classes or ("plugin-pill-badge",):
-        label.add_css_class(c)
-    return label
+def _cs_language(code):
+    """A plugin's language code ("en", "hi") as its name, in the app's language."""
+    code = str(code or "").strip()
+    if not code or code.lower() in ("all", "multi", "mul", "none"):
+        return ""
+    from . import i18n, tmdb_languages
+    english = tmdb_languages.TMDB_LANGUAGES.get(code.lower().split("-")[0])
+    return i18n.language_name(english) if english else code
 
 
 class CloudStreamMixin:
     """Plugins > CloudStream page (built in code, added to plugins_sub_stack)."""
+
 
     def _setup_cloudstream_page(self):
         stack = getattr(self, "plugins_sub_stack", None)
@@ -62,35 +51,46 @@ class CloudStreamMixin:
             return
         from . import cloudstream
         from . import database
+        from . import plugin_page_parts as parts
         if cloudstream.get_installed() and not database._is_testing():
             # Load the plugins in the background so the first Discover rows do not wait for Java.
             GLib.timeout_add_seconds(3, lambda: (threading.Thread(
                 target=cloudstream.prewarm, daemon=True, name="CloudStreamPrewarm").start(), False)[1])
-
-        scroller = Gtk.ScrolledWindow(vexpand=True, hexpand=True)
-        clamp = Adw.Clamp(maximum_size=860, tightening_threshold=600,
-                          margin_top=18, margin_bottom=32, margin_start=16, margin_end=16)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24)
-        clamp.set_child(box)
-        scroller.set_child(clamp)
-        self.cs_page_box = box
         self._cs_syncing = False
 
-        # OVERVIEW
-        overview = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        head = Gtk.Box(spacing=8)
-        head.append(_heading(_("OVERVIEW")))
-        self.cs_badge_providers = _pill("0 providers")
-        self.cs_badge_plugins = _pill("0 plugins")
-        self.cs_badge_status = _pill("", "plugin-pill-badge", "plugin-enabled")
-        for w in (self.cs_badge_providers, self.cs_badge_plugins, self.cs_badge_status):
-            head.append(w)
-        overview.append(head)
+        self.cs_enable_switch = Gtk.Switch(valign=Gtk.Align.CENTER, active=cloudstream.is_enabled(),
+                                           tooltip_text=_("Enable CloudStream plugins"))
+        page = parts.PluginPage("application-x-executable-symbolic", _("CloudStream"),
+                                _("Use CloudStream (.cs3) plugins for catalogs, search and streams."),
+                                self.cs_enable_switch)
+        self.cs_page_box = page.box
+        self.cs_runtime_banner = Adw.Banner(revealed=False, visible=False)
+        page.box.insert_child_after(self.cs_runtime_banner, page.box.get_first_child())
 
-        group = Adw.PreferencesGroup()
-        self.cs_enable_row = Adw.SwitchRow(
-            title=_("Enable CloudStream plugins"),
-            subtitle=_("Use CloudStream (.cs3) plugins for catalogs, search and streams."))
+        self.cs_add_bar = parts.AddBar(_("Paste a repository link"), self._on_cs_repo_add_apply)
+        self.cs_repo_entry = self.cs_add_bar.entry
+        self.cs_repo_entry.set_tooltip_text(_(
+            "Paste a CloudStream repository: a GitHub address (https://github.com/user/repo), a repo.json "
+            "or plugins.json URL, a cloudstreamrepo:// link or a short code. Then pick its plugins."))
+        page.add_bar(self.cs_add_bar, _("Plugins are made by third parties. Only add sources you trust."))
+
+        self.cs_provider_listbox = parts.list_box(
+            _("No CloudStream plugins installed"),
+            _("Add a repository above, then press Plugins… to choose what to install."),
+            "application-x-executable-symbolic")
+        self.cs_search_entry = parts.search_entry(self.cs_provider_listbox, self._cs_filter_func)
+        reload_btn = parts.icon_button("view-refresh-symbolic", _("Reload plugins"), self._on_cs_reload_clicked)
+        self._cs_providers_block, self.cs_providers_count = page.section(
+            _("Providers"), self.cs_provider_listbox, self.cs_search_entry, reload_btn)
+
+        self.cs_repo_listbox = parts.list_box(
+            _("No CloudStream repositories added"), _("Paste a repository link above to get started."),
+            "folder-download-symbolic")
+        self.cs_check_btn = parts.icon_button("view-refresh-symbolic", _("Check repositories for updates"),
+                                              self._on_cs_check_all_clicked)
+        _block, self.cs_repos_count = page.section(_("Repositories"), self.cs_repo_listbox, self.cs_check_btn)
+
+        options = Adw.PreferencesGroup(title=_("Options"))
         self.cs_auto_update_row = Adw.SwitchRow(
             title=_("Update plugins automatically"),
             subtitle=_("Repositories are checked every 6 hours; newer versions of installed plugins are installed."))
@@ -99,87 +99,31 @@ class CloudStreamMixin:
             subtitle=_("For titles from other catalogs, also use a provider's page whose title and year match "
                        "exactly when the page names no IMDb/TMDB ID. Finds more streams, but can pick the "
                        "wrong title."))
-        self.cs_runtime_row = Adw.ActionRow(title=_("CloudStream runtime"))
-        self.cs_runtime_row.add_prefix(Gtk.Image.new_from_icon_name("dialog-warning-symbolic"))
-        for row in (self.cs_enable_row, self.cs_auto_update_row, self.cs_title_match_row, self.cs_runtime_row):
-            group.add(row)
-        overview.append(group)
-
-        notice = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
-                         margin_start=14, margin_end=14, margin_top=14, margin_bottom=14)
-        title = Gtk.Label(label=_("Security Notice"), xalign=0)
-        title.add_css_class("heading")
-        notice.append(title)
-        body = Gtk.Label(xalign=0, wrap=True, label=_(
+        options.add(self.cs_auto_update_row)
+        options.add(self.cs_title_match_row)
+        page.append(options)
+        page.security_note(_(
             "CloudStream plugins are code written by third parties. PopcornBox runs them in a separate "
             "Java process; in the Flatpak that process sees only its own CloudStream folder, not your files. "
             "PopcornBox ships no plugins and no content: what a plugin opens is up to its author and you. "
             "Only add repositories you trust."))
-        body.add_css_class("dim-label")
-        body.add_css_class("caption")
-        notice.append(body)
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=4)
-        card.add_css_class("card")
-        card.append(notice)
-        overview.append(card)
-        box.append(overview)
 
-        # REPOSITORIES
-        repos = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        head = Gtk.Box(spacing=8)
-        head.append(_heading(_("REPOSITORIES")))
-        self.cs_check_btn = _icon_button("view-refresh-symbolic", _("Check repositories for updates"),
-                                         self._on_cs_check_all_clicked)
-        head.append(self.cs_check_btn)
-        repos.append(head)
-        hint = Gtk.Label(xalign=0, wrap=True, label=_(
-            "Paste a CloudStream repository: a GitHub address (https://github.com/user/repo), a repo.json "
-            "or plugins.json URL, a cloudstreamrepo:// link or a short code. Then pick its plugins."))
-        hint.add_css_class("dim-label")
-        hint.add_css_class("caption")
-        repos.append(hint)
-        self.cs_repo_listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        self.cs_repo_listbox.add_css_class("boxed-list")
-        self.cs_repo_entry = Adw.EntryRow(title=_("Add repository"), show_apply_button=True)
-        self.cs_repo_entry.set_input_purpose(Gtk.InputPurpose.URL)
-        self.cs_repo_entry.connect("apply", self._on_cs_repo_add_apply)
-        self.cs_repo_listbox.append(self.cs_repo_entry)
-        self._cs_repo_rows = []
-        repos.append(self.cs_repo_listbox)
-        box.append(repos)
-
-        # PROVIDERS
-        prov = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        head = Gtk.Box(spacing=8)
-        head.append(_heading(_("INSTALLED PROVIDERS")))
-        self.cs_search_entry = Gtk.SearchEntry(placeholder_text=_("Filter providers..."), width_request=220)
-        head.append(self.cs_search_entry)
-        head.append(_icon_button("view-refresh-symbolic", _("Reload plugins"), self._on_cs_reload_clicked))
-        prov.append(head)
-        self.cs_provider_listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        self.cs_provider_listbox.add_css_class("boxed-list")
-        self.cs_provider_listbox.set_filter_func(self._cs_filter_func)
-        self.cs_search_entry.connect("search-changed", lambda *a: self.cs_provider_listbox.invalidate_filter())
-        prov.append(self.cs_provider_listbox)
-        box.append(prov)
-
-        stack.add_titled_with_icon(scroller, "cloudstream", _("CloudStream"), "application-x-executable-symbolic")
+        stack.add_titled_with_icon(page, "cloudstream", _("CloudStream"), "application-x-executable-symbolic")
         # Tabs follow the order pages were added in: Custom comes last.
         custom = stack.get_child_by_name("custom")
         if custom is not None:
-            page = stack.get_page(custom)
-            title, icon = page.get_title(), page.get_icon_name()
+            page_info = stack.get_page(custom)
+            title, icon = page_info.get_title(), page_info.get_icon_name()
             stack.remove(custom)
             stack.add_titled_with_icon(custom, "custom", title, icon)
 
         self._cs_syncing = True
         try:
-            self.cs_enable_row.set_active(cloudstream.is_enabled())
             self.cs_auto_update_row.set_active(cloudstream.is_auto_update_enabled())
             self.cs_title_match_row.set_active(cloudstream.is_title_match_enabled())
         finally:
             self._cs_syncing = False
-        self.cs_enable_row.connect("notify::active", self._on_cs_enable_toggled)
+        self.cs_enable_switch.connect("notify::active", self._on_cs_enable_toggled)
         self.cs_auto_update_row.connect("notify::active", self._on_cs_auto_update_toggled)
         self.cs_title_match_row.connect("notify::active", self._on_cs_title_match_toggled)
         cloudstream.add_providers_listener(lambda: GLib.idle_add(self._on_cs_providers_changed))
@@ -219,141 +163,120 @@ class CloudStreamMixin:
         self._on_stream_sources_changed()
         return False
 
+
     def _populate_cloudstream_page(self):
         if getattr(self, "cs_page_box", None) is None:
             return
         from . import cloudstream
+        from . import plugin_page_parts as parts
         self._cs_populated = True
         enabled = cloudstream.is_enabled()
-        installed = cloudstream.get_installed()
-        rows = cloudstream.provider_rows()
-        self.cs_badge_providers.set_label(ngettext("{n} provider", "{n} providers", len(rows)).format(n=len(rows)))
-        self.cs_badge_plugins.set_label(ngettext("{n} plugin", "{n} plugins", len(installed)).format(n=len(installed)))
-        self.cs_badge_status.set_label(_("CloudStream enabled") if enabled else _("CloudStream disabled"))
-        self.cs_badge_status.remove_css_class("plugin-enabled" if not enabled else "plugin-disabled")
-        self.cs_badge_status.add_css_class("plugin-enabled" if enabled else "plugin-disabled")
+        self._cs_syncing = True
+        try:
+            self.cs_enable_switch.set_active(enabled)
+        finally:
+            self._cs_syncing = False
+        parts.set_used(self._cs_providers_block, enabled)
         ok, message = cloudstream.runtime_status()
-        self.cs_runtime_row.set_visible(not ok)
-        self.cs_runtime_row.set_subtitle(GLib.markup_escape_text(
+        self.cs_runtime_banner.set_title(GLib.markup_escape_text(
             _("{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak.").format(problem=message)))
+        self.cs_runtime_banner.set_visible(not ok)
+        self.cs_runtime_banner.set_revealed(not ok)
         self._populate_cs_repos()
-        self._populate_cs_providers(rows)
+        self._populate_cs_providers(cloudstream.provider_rows())
+
 
     def _populate_cs_repos(self):
         from . import cloudstream
-        for row in self._cs_repo_rows:
-            self.cs_repo_listbox.remove(row)
-        self._cs_repo_rows = []
+        from . import plugin_page_parts as parts
+        parts.clear(self.cs_repo_listbox)
         offered = cloudstream.repository_plugins()
-        for repo in cloudstream.get_repositories():
+        repos = cloudstream.get_repositories()
+        self.cs_repos_count.set_label(str(len(repos)) if repos else "")
+        for repo in repos:
             url = repo["url"]
             plugins = [p for p in offered if p["repo_url"] == url]
             n_inst = sum(1 for p in plugins if p["installed"])
             n_upd = sum(1 for p in plugins if p["update_available"])
-            bits = [_("{count} plugins").format(count=len(plugins)),
-                    _("{count} installed").format(count=n_inst)]
+            facts = [_("{count} plugins").format(count=len(plugins)), _("{count} installed").format(count=n_inst)]
             if n_upd:
-                bits.append(_("{count} update(s)").format(count=n_upd))
+                facts.append(_("{count} update(s)").format(count=n_upd))
             if repo.get("error"):
-                bits.append(_("error: {error}").format(error=str(repo["error"])[:120]))
+                facts.append(_("error: {error}").format(error=str(repo["error"])[:120]))
             fetched = repo.get("fetched_at")
             if fetched:
-                bits.append(_("checked {when}").format(when=time.strftime("%Y-%m-%d %H:%M", time.localtime(fetched))))
-            row = Adw.ActionRow(title=GLib.markup_escape_text(repo.get("name") or url),
-                                subtitle=GLib.markup_escape_text(" · ".join(bits) + "\n" + url))
-            row.set_subtitle_lines(3)
-            icon = Gtk.Image.new_from_icon_name("folder-download-symbolic")
-            icon.add_css_class("accent")
-            row.add_prefix(icon)
+                facts.append(_("checked {when}").format(when=time.strftime("%Y-%m-%d %H:%M", time.localtime(fetched))))
             browse = Gtk.Button(label=_("Plugins…"), valign=Gtk.Align.CENTER)
-            browse.add_css_class("pill")
             if n_upd:
                 browse.add_css_class("suggested-action")
             browse.connect("clicked", lambda _b, u=url: self._open_cs_plugin_picker(u))
-            row.add_suffix(browse)
-            row.add_suffix(self._copy_repo_url_button(url))
-            row.add_suffix(_icon_button("view-refresh-symbolic", _("Check for updates"),
-                                        lambda b, u=url: self._on_cs_repo_refresh_clicked(u, b)))
-            row.add_suffix(_icon_button("user-trash-symbolic", _("Remove repository and its plugins"),
-                                        lambda _b, r=repo: self._on_cs_repo_remove_clicked(r)))
+
+            def items(u=url, r=repo):
+                return [(_("Check for updates"), lambda w: self._on_cs_repo_refresh_clicked(u, w)),
+                        (_("Copy repository URL"), lambda _w: self._copy_to_clipboard(u, _("Copied repository URL to clipboard"))),
+                        None,
+                        (_("Remove repository and its plugins"), lambda _w: self._on_cs_repo_remove_clicked(r),
+                         "destructive")]
+
+            row = parts.row(repo.get("name") or url, parts.summary(repo.get("description"), *facts), browse,
+                            parts.MenuButton(items), icon_name="folder-download-symbolic")
+            row.set_tooltip_text(url)
             self.cs_repo_listbox.append(row)
-            self._cs_repo_rows.append(row)
+        parts.finish(self.cs_repo_listbox)
 
     def _populate_cs_providers(self, rows):
         from . import cloudstream
+        from . import plugin_page_parts as parts
         lb = self.cs_provider_listbox
-        while lb.get_first_child() is not None:
-            lb.remove(lb.get_first_child())
+        parts.clear(lb)
+        self.cs_providers_count.set_label(str(len(rows)) if rows else "")
+        self.cs_search_entry.set_visible(len(rows) > 5)
         for err in cloudstream.load_errors():
-            row = Adw.ActionRow(title=GLib.markup_escape_text(_("Could not load {file}").format(file=err.get("file", ""))),
-                                subtitle=GLib.markup_escape_text(str(err.get("error", ""))[:300]))
-            row.add_prefix(Gtk.Image.new_from_icon_name("dialog-error-symbolic"))
+            row = parts.row(err.get("file", ""), parts.summary(str(err.get("error", ""))[:300]),
+                            icon_name="dialog-error-symbolic")
+            row.set_title(GLib.markup_escape_text(_("Could not load {file}").format(file=err.get("file", ""))))
+            row.add_css_class("plugin-row-error")
             row._filter_text = str(err.get("file", "")).lower()
             lb.append(row)
-        if not rows:
-            empty = Adw.ActionRow(
-                title=_("No CloudStream plugins installed"),
-                subtitle=_("Add a repository above, then press Plugins… to choose what to install."))
-            empty.set_sensitive(False)
-            empty._filter_text = ""
-            lb.append(empty)
-            return
         for info in rows:
             lb.append(self._cs_provider_row(info))
+        parts.finish(lb)
 
     def _cs_provider_row(self, info):
+        from . import plugin_page_parts as parts
         pid = info["id"]
-        row = Adw.ActionRow(use_markup=True)
-        row.set_title(f"<b>{GLib.markup_escape_text(info['name'])}</b>")
-        bits = [b for b in (info.get("description"), info.get("plugin") and _("plugin {name}").format(name=info["plugin"]),
-                            info.get("repo_name"), info.get("language")) if b]
-        subtitle = GLib.markup_escape_text(" · ".join(bits))
-        if info.get("missing"):
-            note = _("Some features may not work here: {names}").format(names=info["missing"])
-            subtitle += ("\n" if subtitle else "") + f"<small>{GLib.markup_escape_text(note)}</small>"
-        row.set_subtitle(subtitle)
-        row.set_subtitle_lines(3 if info.get("missing") else 2)
-        row._filter_text = " ".join(str(x) for x in (info["name"], *bits, *info.get("media_types", []))).lower()
-        icon = Gtk.Image.new_from_icon_name("application-x-executable-symbolic")
-        icon.add_css_class("accent")
-        row.add_prefix(icon)
-
-        sfx = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
-        types = " | ".join(info.get("media_types") or [])
-        if info.get("nsfw"):
-            types = (types + " | 18+").strip(" |")
-        if types:
-            sfx.append(_pill(types, "plugin-tag-label"))
-        if info.get("version"):
-            ver = _pill(f"v{info['version']}", "dim-label", "caption")
-            sfx.append(ver)
-        test = Gtk.Button(label=_("Test"), valign=Gtk.Align.CENTER)
-        test.add_css_class("flat")
-        test.add_css_class("pill")
-        test.connect("clicked", lambda b, i=pid, n=info["name"]: self._on_cs_test_clicked(i, n, b))
-        sfx.append(test)
-
         switch = Gtk.Switch(valign=Gtk.Align.CENTER, active=bool(info.get("enabled", True)))
-        caps = Gtk.Box(valign=Gtk.Align.CENTER)
-        caps.add_css_class("linked")
-        ctl = {"switch": switch, "cap_box": caps, "pills": {}, "syncing": False}
-        for cap, label, tip in (("stream", _("Stream"), _("Use this provider to find playable streams")),
-                                ("catalog", _("Catalog"), _("Show this provider's home rows and search it"))):
-            tb = Gtk.ToggleButton(label=label, valign=Gtk.Align.CENTER, tooltip_text=tip,
-                                  active=bool(info.get(f"{cap}_enabled", True)))
-            tb.add_css_class("caption")
-            tb.connect("toggled", lambda b, s=pid, c=cap, x=ctl: self._on_custom_scraper_capability_toggled(b, s, c, x))
-            ctl["pills"][cap] = tb
-            caps.append(tb)
-        caps.set_sensitive(switch.get_active())
-        sfx.append(caps)
+        ctl = {"switch": switch, "pills": {}, "syncing": False, "caps": ["stream", "catalog"],
+               "refresh_subtitle": lambda: GLib.idle_add(self._refresh_cloudstream_page_if_built)}
+        types = parts.media_types_text(info.get("media_types"))
+        if info.get("nsfw"):
+            types = " · ".join(t for t in (types, "18+") if t)
+        language = _cs_language(info.get("language"))
+        plugin = info.get("plugin") if info.get("plugin") and info.get("plugin") != info["name"] else ""
+        row = parts.row(info["name"], parts.summary(info.get("description"), types, language,
+                                                    self._capability_note(pid, ctl["caps"]),
+                                                    plugin or info.get("repo_name")),
+                        parts.chip(_("Limited"), "warning") if info.get("missing") else None,
+                        switch)
+        if info.get("missing"):
+            row.set_tooltip_text(_("Some features may not work here: {names}").format(names=info["missing"]))
+
+        def items():
+            out = self._plugin_capability_items(pid, ctl) + [
+                None, (_("Test"), lambda w: self._on_cs_test_clicked(pid, info["name"], w))]
+            if info.get("main_url"):
+                out.append((_("Copy URL"), lambda _w: self._copy_to_clipboard(info["main_url"], _("Copied URL to clipboard"))))
+            if info.get("plugin_key"):
+                out += [None, (_("Uninstall plugin"), lambda w: self._on_cs_uninstall_clicked(
+                    info["plugin_key"], info.get("plugin") or info["name"], w), "destructive")]
+            return out
+
+        row.add_suffix(parts.MenuButton(items))
+        ctl["row"] = row
+        row._filter_text = " ".join(str(x) for x in (info["name"], info.get("description"), info.get("plugin"),
+                                                      info.get("repo_name"), info.get("language"), language,
+                                                      *info.get("media_types", [])) if x).lower()
         switch.connect("notify::active", lambda s, _p, i=pid, x=ctl: self._on_custom_scraper_switch_toggled(s, i, x))
-        sfx.append(switch)
-        if info.get("plugin_key"):
-            sfx.append(_icon_button("user-trash-symbolic", _("Uninstall plugin"),
-                                    lambda b, k=info["plugin_key"], n=info.get("plugin") or info["name"]:
-                                    self._on_cs_uninstall_clicked(k, n, b)))
-        row.add_suffix(sfx)
         return row
 
     def _on_cs_uninstall_clicked(self, key, name, button):
@@ -381,11 +304,12 @@ class CloudStreamMixin:
 
     # --- switches -------------------------------------------------------
 
-    def _on_cs_enable_toggled(self, row, _pspec):
+
+    def _on_cs_enable_toggled(self, switch, _pspec):
         if self._cs_syncing:
             return
         from . import cloudstream
-        cloudstream.set_enabled(row.get_active())
+        cloudstream.set_enabled(switch.get_active())
         self._populate_cloudstream_page()
         self._on_stream_sources_changed()
 
@@ -414,20 +338,21 @@ class CloudStreamMixin:
 
         threading.Thread(target=worker, daemon=True, name=f"CloudStream{name}").start()
 
-    def _on_cs_repo_add_apply(self, row, *_args):
-        url = row.get_text().strip()
+
+    def _on_cs_repo_add_apply(self, entry, *_args):
+        url = entry.get_text().strip()
         if not url:
             self._show_toast(_("Paste a CloudStream repository URL"))
             return
-        row.set_sensitive(False)
+        entry.set_sensitive(False)
         from . import cloudstream
 
         def done(repo, error):
-            row.set_sensitive(True)
+            entry.set_sensitive(True)
             if error:
                 self._show_toast(_("Could not add the repository: {error}").format(error=error))
                 return
-            row.set_text("")
+            entry.set_text("")
             self._populate_cloudstream_page()
             self._show_toast(_("{name}: {count} plugins").format(name=repo["name"], count=len(repo["plugins"])))
             self._open_cs_plugin_picker(repo["url"])
@@ -499,15 +424,13 @@ class CloudStreamMixin:
 
         self._cs_run("Reload", cloudstream.reload_plugins, done)
 
-    def _on_cs_test_clicked(self, scraper_id, name, button):
-        button.set_sensitive(False)
-        button.set_label(_("Testing..."))
+
+    def _on_cs_test_clicked(self, scraper_id, name, _widget=None):
         from . import cloudstream
+        self._show_toast(_("Testing {name}…").format(name=name))
         started = time.time()
 
         def done(result, error):
-            button.set_sensitive(True)
-            button.set_label(_("Test"))
             ok, msg = result if result else (False, error)
             ms = int((time.time() - started) * 1000)
             self._show_toast(("✓ " if ok else "✗ ") + f"{name}: {msg} ({ms} ms)")
@@ -554,24 +477,35 @@ class CloudStreamMixin:
 
         listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         listbox.add_css_class("boxed-list")
+        listbox.add_css_class("plugin-list")
         checks = []
+        from . import plugin_page_parts as parts
         for p in plugins:
-            state = (_("update {old} → {new}").format(old=p["installed_version"], new=p["version"])
-                     if p["update_available"] else _("installed") if p["installed"] else f"v{p['version']}")
-            bits = [b for b in (p.get("description"), ", ".join(p.get("tv_types") or []), p.get("language"), state) if b]
+            check = Gtk.CheckButton(valign=Gtk.Align.CENTER, active=p["update_available"],
+                                    sensitive=not p["installed"] or p["update_available"])
+            if p["update_available"]:
+                state = parts.chip(_("update {old} → {new}").format(old=p["installed_version"], new=p["version"]), "accent")
+            elif p["installed"]:
+                state = parts.chip(_("installed"))
+            else:
+                state = None
+            facts = [parts.media_types_text(t.replace("TvSeries", "tv").replace("AsianDrama", "Drama")
+                                            for t in p.get("tv_types") or []),
+                     _cs_language(p.get("language")), f"v{p['version']}"]
             if p.get("status") == 0:
-                bits.append(_("marked as down by its author"))
-            row = Adw.ActionRow(title=GLib.markup_escape_text(p["name"]),
-                                subtitle=GLib.markup_escape_text(" · ".join(bits)))
-            row.set_subtitle_lines(2)
-            check = Gtk.CheckButton(valign=Gtk.Align.CENTER)
-            check.set_active(p["update_available"])
-            check.set_sensitive(not p["installed"] or p["update_available"])
+                facts.append(_("marked as down by its author"))
+            uninstall = None
+            if p["installed"]:
+                uninstall = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Uninstall"),
+                                       valign=Gtk.Align.CENTER)
+                uninstall.add_css_class("flat")
+                uninstall.add_css_class("circular")
+            row = parts.row(p["name"], parts.summary(p.get("description"), *facts), state, uninstall,
+                            logo=p.get("icon_url") or p.get("iconUrl"))
             row.add_prefix(check)
             row.set_activatable_widget(check)
-            if p["installed"]:
-                row.add_suffix(_icon_button("user-trash-symbolic", _("Uninstall"),
-                                            lambda b, key=p["key"], r=row: self._cs_uninstall_from_picker(key, r, b)))
+            if uninstall is not None:
+                uninstall.connect("clicked", lambda b, key=p["key"], r=row: self._cs_uninstall_from_picker(key, r, b))
             row._filter_text = " ".join((p["name"], p.get("description") or "", p.get("language") or "",
                                          *(p.get("tv_types") or []))).lower()
             listbox.append(row)

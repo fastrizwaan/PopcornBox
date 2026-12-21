@@ -69,7 +69,11 @@ class TestStreamsMenu(unittest.TestCase):
     def test_without_a_page_opens_on_preferences(self):
         with patch("src.media_languages.preferred_audio_rank_sets", return_value=PREFS):
             view = streams_dialog.preferred_view(STREAMS, "sv")
-        self.assertEqual((view["audio"], view["quality"]), ("english", "1080p"))
+            # English and Hindi streams are both in: it opens on the two together.
+            from src import media_languages
+            self.assertEqual((view["audio"], view["quality"]), (media_languages.MY_LANGUAGES, "1080p"))
+            keys = media_languages.audio_filter_options(STREAMS, "sv")
+            self.assertEqual(media_languages.audio_filter_label(keys[0], "sv", keys), "English, Hindi")
 
     def test_resolutions_follow_quality_priority(self):
         with patch.object(streams_dialog, "quality_order", return_value=["720p", "1080p", "More", "4K"]):

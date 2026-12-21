@@ -257,6 +257,24 @@ def get_user_preferred_audio_languages():
     return pref_langs_str or ""
 
 
+def default_audio_languages():
+    """The locale's language, then English: "ru, en" on a Russian system,
+    "en" on an English one."""
+    from . import i18n
+    language = i18n.locale_iso_language()
+    return f"{language}, en" if language and language != "en" else "en"
+
+
+def seed_audio_languages():
+    """At startup: audio languages never set get the locale's default, once;
+    a list the user changed or cleared stays as it is."""
+    from .app_settings import db_key, settings
+    if database.get_setting(db_key("audio-languages"), None) is not None:
+        return False
+    settings.set_string("audio-languages", default_audio_languages())
+    return True
+
+
 def _parse_preferred_audio_languages():
     """Return the user's audio language preferences as a priority list, defaulting to English."""
     pref = get_user_preferred_audio_languages()
@@ -534,10 +552,52 @@ def stream_audio_filter_keys(stream, title_language=""):
     return langs
 
 
+MY_LANGUAGES = "mine"
+
+
+def stream_language_band(score):
+    """``stream_language_score`` grouped: 2 for a stream in any of
+    Preferences > Audio Languages, 1 for one naming no language we can place,
+    0 for other languages (and every stream when none are set). Resolution
+    ranks inside a band before the order of the chosen languages: with
+    "hi, en" a 1080p English stream beats a 720p Hindi one."""
+    if score == 50:
+        return 1
+    return 2 if score > 0 else 0
+
+
+def _is_preferred_key(key, rank_sets=None):
+    if key in (ORIGINAL_AUDIO, MY_LANGUAGES):
+        return False
+    return any(key in rset for rset in (rank_sets if rank_sets is not None else preferred_audio_rank_sets()))
+
+
+def stream_matches_audio_filter(stream, key, title_language=""):
+    """Whether the stream is listed under the audio filter entry ``key``
+    (None: every stream)."""
+    if key is None:
+        return True
+    keys = stream_audio_filter_keys(stream, title_language)
+    if key == MY_LANGUAGES:
+        rank_sets = preferred_audio_rank_sets()
+        return any(_is_preferred_key(k, rank_sets) for k in keys)
+    return key in keys
+
+
+def default_audio_filter(keys):
+    """The entry a stream list opens on: all of the user's languages when
+    the streams have more than one of them, else the one they have."""
+    if MY_LANGUAGES in keys:
+        return MY_LANGUAGES
+    rank_sets = preferred_audio_rank_sets()
+    return next((k for k in keys if _is_preferred_key(k, rank_sets)), None)
+
+
 def audio_filter_options(streams, title_language=""):
     """Audio filter entries for these streams, in the order the dropdown
-    lists them: the Preferences > Audio Languages ones found, in that
-    order, then Original, then the other languages (most streams first)."""
+    lists them: all of Preferences > Audio Languages together (when the
+    streams have two or more of them), each of those found in that order,
+    then Original, then the other languages (most streams first)."""
     counts = {}
     for stream in streams or []:
         for key in stream_audio_filter_keys(stream, title_language):
@@ -547,16 +607,23 @@ def audio_filter_options(streams, title_language=""):
         for key in counts:
             if key != ORIGINAL_AUDIO and key not in ordered and key in rset:
                 ordered.append(key)
+    mine = [MY_LANGUAGES] if len(ordered) > 1 else []
     if ORIGINAL_AUDIO in counts:
         ordered.append(ORIGINAL_AUDIO)
     rest = sorted((k for k in counts if k not in ordered), key=lambda k: (-counts[k], k))
-    return ordered + rest
+    return mine + ordered + rest
 
 
-def audio_filter_label(key, title_language=""):
-    """How the dropdown names an audio filter entry ("Original (Tamil)")."""
+def audio_filter_label(key, title_language="", keys=()):
+    """How the dropdown names an audio filter entry ("Original (Tamil)").
+    MY_LANGUAGES names the user's languages among ``keys``: "Hindi, English"."""
     from gettext import gettext as _
     from .i18n import known_name
+    if key == MY_LANGUAGES:
+        rank_sets = preferred_audio_rank_sets()
+        names = [audio_filter_label(k, title_language) for k in keys if _is_preferred_key(k, rank_sets)]
+        # TRANSLATORS: joins language names in a list ("Hindi, English").
+        return _(", ").join(names)
     if key == ORIGINAL_AUDIO:
         name = known_name(get_language_name(title_language)) if title_language else ""
         return _("Original ({language})").format(language=name) if name else _("Original")

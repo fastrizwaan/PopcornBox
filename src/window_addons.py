@@ -36,7 +36,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
-from gi.repository import Adw, GLib, Gtk, Pango
+from gi.repository import Adw, GLib, Gtk
 
 
 # The built-in TMDb catalogs' language settings, by addon id.
@@ -80,6 +80,13 @@ def _builtin_language_dropdown(setting, on_changed, on_secondary_enabled=None):
                 on_secondary_enabled()
     dropdown.connect("notify::selected", on_selected)
     return dropdown
+
+
+def _configure_url(manifest_url):
+    """An addon's configuration page: /configure in place of /manifest.json."""
+    if manifest_url.endswith("/manifest.json"):
+        return manifest_url[:-len("/manifest.json")] + "/configure"
+    return manifest_url
 
 
 class AddonsMixin:
@@ -401,11 +408,23 @@ class AddonsMixin:
         if cur_main == "library":
             self._refresh_active_library_view()
 
-    def _setup_addons_page(self):
-        if not hasattr(self, "addon_catalog_dropdown") or not self.addon_catalog_dropdown:
-            return
 
-        self._addon_catalog_sources = []
+    def _setup_addons_page(self):
+        stack = getattr(self, "plugins_sub_stack", None)
+        if stack is None or getattr(self, "addons_listbox", None) is not None:
+            return
+        from . import plugin_page_parts as parts
+
+        more = parts.MenuButton(lambda: [(_("Import Addons"), lambda _w: self._import_addons()),
+                                         (_("Export Addons"), lambda _w: self._export_addons())])
+        page = parts.PluginPage("application-x-addon-symbolic", _("Stremio Addons"),
+                                _("Addons bring catalogs, streams and subtitles from the web into PopcornBox."),
+                                more)
+        self.addon_add_bar = parts.AddBar(_("Paste Stremio addon manifest URL to install..."),
+                                          lambda _e: self._add_addon(), _("Install"))
+        self.addon_url_entry = self.addon_add_bar.entry
+        page.add_bar(self.addon_add_bar)
+
         self._addon_types_list = [
             ("all", _("All")),
             ("movie", _("Movies")),
@@ -414,94 +433,98 @@ class AddonsMixin:
             ("subtitles", _("Subtitles")),
             ("other", _("Other")),
         ]
+        self.addon_view_toggle = Adw.ToggleGroup(valign=Gtk.Align.CENTER)
+        self.addon_view_toggle.add_css_class("round")
+        for name, label in (("installed", _("Installed")), ("discover", _("Discover"))):
+            self.addon_view_toggle.add(Adw.Toggle(name=name, label=label))
+        self.addon_view_toggle.set_active_name("installed")
+        self.addon_catalog_dropdown = Gtk.DropDown(valign=Gtk.Align.CENTER, visible=False)
+        self.addon_type_dropdown = Gtk.DropDown(model=Gtk.StringList.new([label for _t, label in self._addon_types_list]),
+                                                valign=Gtk.Align.CENTER, visible=False)
+        self.addon_search_entry = Gtk.SearchEntry(placeholder_text=_("Search addons..."), hexpand=True,
+                                                  valign=Gtk.Align.CENTER)
+        controls = Gtk.Box(spacing=8)
+        for widget in (self.addon_view_toggle, self.addon_search_entry, self.addon_catalog_dropdown,
+                       self.addon_type_dropdown):
+            controls.append(widget)
+        page.append(controls)
 
-        # Setup type filter dropdown
-        type_labels = [label for t_val, label in self._addon_types_list]
-        self.addon_type_dropdown.set_model(Gtk.StringList.new(type_labels))
-        self.addon_type_dropdown.set_selected(0)
-        self.addon_type_dropdown.connect("notify::selected", lambda *a: self.addons_listbox.invalidate_filter())
+        self.addon_catalog_spinner = Adw.Spinner(halign=Gtk.Align.CENTER, width_request=32, height_request=32,
+                                                 margin_top=36, margin_bottom=36, visible=False)
+        self.addon_catalog_status_label = Gtk.Label(halign=Gtk.Align.CENTER, margin_top=36, margin_bottom=36,
+                                                    visible=False)
+        self.addon_catalog_status_label.add_css_class("dim-label")
+        self.addon_catalog_status_label.add_css_class("title-4")
+        self.addons_listbox = parts.list_box(_("No addons found."), "")
+        page.append(self.addon_catalog_spinner)
+        page.append(self.addon_catalog_status_label)
+        page.append(self.addons_listbox)
 
-        # Setup search entry and url entry
-        self.addon_search_entry.connect("search-changed", lambda *a: self.addons_listbox.invalidate_filter())
-        self.addon_search_entry.connect("activate", lambda *a: self.addons_listbox.invalidate_filter())
-        self.addon_url_entry.connect("changed", lambda *a: self.addons_listbox.invalidate_filter())
-        self.addon_url_entry.connect("activate", lambda *a: self._add_addon())
-
-        # Setup filter func on listbox
-        self.addons_listbox.set_filter_func(self._addon_filter_func)
-
-        # Setup catalog source dropdown
+        refilter = parts.filter_list(self.addons_listbox, self._addon_filter_func, self._addon_filtering)
+        self.addon_type_dropdown.connect("notify::selected", refilter)
+        self.addon_search_entry.connect("search-changed", refilter)
+        self.addon_view_toggle.connect("notify::active-name", self._on_addon_view_changed)
+        self._addon_catalog_sources = []
         self._update_addon_catalog_dropdown()
         self.addon_catalog_dropdown.connect("notify::selected", self._on_addon_catalog_selected)
+        stack.add_titled_with_icon(page, "addons", _("Stremio Addons"), "application-x-addon-symbolic")
+
+    def _addon_browsing(self):
+        toggle = getattr(self, "addon_view_toggle", None)
+        return toggle is not None and toggle.get_active_name() == "discover"
+
+    def _on_addon_view_changed(self, toggle, _pspec):
+        browsing = toggle.get_active_name() == "discover"
+        self.addon_catalog_dropdown.set_visible(browsing and len(self._addon_catalog_sources) > 1)
+        self.addon_type_dropdown.set_visible(browsing)
+        self._populate_addons()
+
 
     def _update_addon_catalog_dropdown(self, select_id=None):
-        if not hasattr(self, "addon_catalog_dropdown") or not self.addon_catalog_dropdown:
+        """The addon directories (Official Addons, and those installed addons
+        offer) in the Discover view's dropdown. ``select_id`` switches to Discover."""
+        dropdown = getattr(self, "addon_catalog_dropdown", None)
+        if dropdown is None:
             return
         from . import api
-        prev_selected_id = select_id
-        if not prev_selected_id and hasattr(self, "_addon_catalog_sources") and self._addon_catalog_sources:
-            cur_idx = self.addon_catalog_dropdown.get_selected()
-            if 0 <= cur_idx < len(self._addon_catalog_sources):
-                prev_selected_id = self._addon_catalog_sources[cur_idx].get("id")
-
-        self._addon_catalog_sources = api.get_addon_directory_catalogs()
-        display_names = []
-        # Start each fresh app session on the installed list. When the user
-        # has already chosen a directory during this session, keep that choice
-        # while refreshing the available sources.
-        target_idx = next(
-            (idx for idx, src in enumerate(self._addon_catalog_sources) if src.get("is_installed_view")),
-            0,
-        )
-
-        for idx, src in enumerate(self._addon_catalog_sources):
-            name = i18n.known_name(src.get("name", "Unknown"))
-            if src.get("installed") and not src.get("is_installed_view"):
-                disp = f"{name} 🟢"
-            else:
-                disp = name
-            display_names.append(disp)
-            if prev_selected_id and src.get("id") == prev_selected_id:
-                target_idx = idx
-
+        prev_id = select_id
+        sources = getattr(self, "_addon_catalog_sources", None) or []
+        if not prev_id and 0 <= dropdown.get_selected() < len(sources):
+            prev_id = sources[dropdown.get_selected()].get("id")
+        self._addon_catalog_sources = [s for s in api.get_addon_directory_catalogs() if not s.get("is_installed_view")]
+        names = [i18n.known_name(s.get("name", "Unknown")) for s in self._addon_catalog_sources]
+        target = next((i for i, s in enumerate(self._addon_catalog_sources) if prev_id and s.get("id") == prev_id), 0)
         self._updating_addon_catalog_dropdown = True
-        self.addon_catalog_dropdown.set_model(Gtk.StringList.new(display_names))
-        if 0 <= target_idx < len(display_names):
-            self.addon_catalog_dropdown.set_selected(target_idx)
-        self._updating_addon_catalog_dropdown = False
+        try:
+            dropdown.set_model(Gtk.StringList.new(names))
+            if names:
+                dropdown.set_selected(target)
+        finally:
+            self._updating_addon_catalog_dropdown = False
+        if select_id and getattr(self, "addon_view_toggle", None) is not None:
+            self.addon_view_toggle.set_active_name("discover")
+        elif getattr(self, "addon_view_toggle", None) is not None:
+            dropdown.set_visible(self._addon_browsing() and len(names) > 1)
+
 
     def _on_addon_catalog_selected(self, dropdown, pspec):
-        if getattr(self, "_updating_addon_catalog_dropdown", False):
+        if getattr(self, "_updating_addon_catalog_dropdown", False) or not self._addon_browsing():
             return
         selected = dropdown.get_selected()
-        if not hasattr(self, "_addon_catalog_sources") or selected >= len(self._addon_catalog_sources):
-            return
-        source = self._addon_catalog_sources[selected]
-        if source.get("is_installed_view"):
-            if hasattr(self, "addon_type_dropdown"):
-                self.addon_type_dropdown.set_sensitive(False)
-            self._populate_installed_addons()
-        else:
-            if hasattr(self, "addon_type_dropdown"):
-                self.addon_type_dropdown.set_sensitive(True)
-            self._load_addon_catalog(source)
+        if 0 <= selected < len(getattr(self, "_addon_catalog_sources", [])):
+            self._load_addon_catalog(self._addon_catalog_sources[selected])
+
 
     def _populate_addons(self, scroll_to_url=None):
         debug_log("_populate_addons START")
-        if not hasattr(self, "addon_catalog_dropdown") or not self.addon_catalog_dropdown:
+        dropdown = getattr(self, "addon_catalog_dropdown", None)
+        if dropdown is None or not self._addon_browsing():
             self._populate_installed_addons(scroll_to_url=scroll_to_url)
             return
-
         self._update_addon_catalog_dropdown()
-        selected = self.addon_catalog_dropdown.get_selected()
-        if hasattr(self, "_addon_catalog_sources") and 0 <= selected < len(self._addon_catalog_sources):
-            source = self._addon_catalog_sources[selected]
-            if source.get("is_installed_view"):
-                self._populate_installed_addons(scroll_to_url=scroll_to_url)
-            else:
-                self._load_addon_catalog(source)
-        else:
-            self._populate_installed_addons(scroll_to_url=scroll_to_url)
+        selected = dropdown.get_selected()
+        if 0 <= selected < len(self._addon_catalog_sources):
+            self._load_addon_catalog(self._addon_catalog_sources[selected])
 
     def _probe_addon_status_async(self, manifest_url, status_label, addon_name="Unknown", force_network=False):
         if str(manifest_url or "").startswith("builtin:"):
@@ -567,14 +590,21 @@ class AddonsMixin:
 
         threading.Thread(target=worker, daemon=True, name="AddonStatusProbe").start()
 
+
     def _apply_addon_status(self, status_label, is_on, reason):
+        """Say nothing while an addon works; name the problem when it doesn't."""
         try:
+            for kind in ("warning", "error"):
+                status_label.remove_css_class(f"plugin-chip-{kind}")
             if is_on in ("cooldown", "cooling"):
-                status_label.set_label("🟡")
+                status_label.set_label("●")
+                status_label.add_css_class("plugin-chip-warning")
             elif is_on:
-                status_label.set_label("🟢")
+                status_label.set_label("")
             else:
-                status_label.set_label("🔴")
+                status_label.set_label(_("Offline"))
+                status_label.add_css_class("plugin-chip-error")
+            status_label.set_visible(bool(status_label.get_label()))
             status_label.set_tooltip_text(reason)
         except Exception:
             pass
@@ -597,317 +627,155 @@ class AddonsMixin:
             )
         return False
 
+
     def _select_installed_addon_view(self):
-        dropdown = getattr(self, "addon_catalog_dropdown", None)
-        sources = getattr(self, "_addon_catalog_sources", []) or []
-        if dropdown is None:
-            return
-        for idx, source in enumerate(sources):
-            if source.get("is_installed_view"):
-                if dropdown.get_selected() != idx:
-                    self._updating_addon_catalog_dropdown = True
-                    try:
-                        dropdown.set_selected(idx)
-                    finally:
-                        self._updating_addon_catalog_dropdown = False
-                if hasattr(self, "addon_type_dropdown"):
-                    self.addon_type_dropdown.set_sensitive(False)
-                return
+        toggle = getattr(self, "addon_view_toggle", None)
+        if toggle is not None and toggle.get_active_name() != "installed":
+            toggle.set_active_name("installed")
+
 
     def _populate_installed_addons(self, scroll_to_url=None):
         debug_log("_populate_installed_addons START")
-        if hasattr(self, "addon_catalog_spinner"):
-            self.addon_catalog_spinner.stop()
-            self.addon_catalog_spinner.set_visible(False)
-        if hasattr(self, "addon_catalog_status_label"):
-            self.addon_catalog_status_label.set_visible(False)
+        from . import database
+        from . import plugin_page_parts as parts
+        # A directory still loading must not add its rows to this list.
+        self._addon_catalog_req_id = getattr(self, "_addon_catalog_req_id", 0) + 1
+        self.addon_catalog_spinner.set_visible(False)
+        self.addon_catalog_status_label.set_visible(False)
+        self.addons_listbox.set_visible(True)
+        parts.clear(self.addons_listbox)
 
-        while self.addons_listbox.get_first_child() is not None:
-            self.addons_listbox.remove(self.addons_listbox.get_first_child())
-
-        from . import database, api
-        addons = database.get_addons()
-        addons = sorted(
-            addons,
-            key=lambda a: (
-                0 if a.get("id") == "popcornbox.catalog" else
-                1 if a.get("id") == "popcornbox.hindi" else
-                2 if "cinemeta" in str(a.get("id", "")).lower() else 3
-            ),
-        )
+        addons = sorted(database.get_addons(), key=lambda a: (
+            0 if a.get("id") == "popcornbox.catalog" else
+            1 if a.get("id") == "popcornbox.hindi" else
+            2 if "cinemeta" in str(a.get("id", "")).lower() else 3))
         debug_log(f"_populate_installed_addons DB returned {len(addons)} addons")
         self._addon_status_widgets = {}
         target_row = None
         for addon in addons:
-            # Capabilities come from the manifest, not from health/toggle state:
-            # a disabled or offline addon must still expose its toggles.
-            has_cats = bool(addon.get("catalogs")) or api.addon_declares_resource(addon, "catalog")
-            has_streams = api.addon_declares_resource(addon, "stream")
-
-            name_str = GLib.markup_escape_text(addon.get("name", "Unknown") or "Unknown")
-            desc_str = GLib.markup_escape_text(i18n.display(addon.get("description", "") or ""))
-
-            status_tags = []
-            if has_cats and not addon.get("catalogs_enabled", True):
-                status_tags.append(_("Catalogs disabled"))
-            if has_streams and not addon.get("streams_enabled", True):
-                status_tags.append(_("Media disabled"))
-            if status_tags:
-                tag_str = " • ".join(status_tags)
-                desc_str = f"{desc_str} ({tag_str})" if desc_str else f"({tag_str})"
-
-            row = Adw.ActionRow(title=name_str, subtitle=desc_str)
-            row._is_catalog_row = False
-            row._addon_title = (addon.get("name") or "Unknown").lower()
-            row._addon_desc = (addon.get("description") or "").lower()
-            row._addon_types = [str(t).lower() for t in addon.get("types", [])]
-
-            status_box = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
-            status_label = Gtk.Label(label="⚪", valign=Gtk.Align.CENTER)
-            status_label.set_tooltip_text(_("Checking status…"))
-            status_box.append(status_label)
-            row.add_prefix(status_box)
-
-            manifest_url = addon.get("manifest_url", "")
-            if manifest_url:
-                self._addon_status_widgets[manifest_url] = status_label
-                self._probe_addon_status_async(
-                    manifest_url, status_label, addon.get("name", "Unknown")
-                )
-            else:
-                self._apply_addon_status(status_label, False, _("Offline"))
-
-            desc_str_orig = GLib.markup_escape_text(i18n.display(addon.get("description", "") or ""))
-            row_state = {
-                "addon": addon,
-                "manifest_url": manifest_url,
-                "row": row,
-                "has_cats": has_cats,
-                "has_streams": has_streams,
-                "desc_str_orig": desc_str_orig,
-                "updating_sync": False,
-                "cat_toggle": None,
-                "stream_toggle": None,
-                "cat_check": None,
-                "stream_check": None,
-            }
-
-            def update_row_subtitle(state=row_state):
-                tags = []
-                cur_addon = state["addon"]
-                if state["has_cats"] and not cur_addon.get("catalogs_enabled", True):
-                    tags.append(_("Catalogs disabled"))
-                if state["has_streams"] and not cur_addon.get("streams_enabled", True):
-                    tags.append(_("Media disabled"))
-                s = state["desc_str_orig"]
-                if tags:
-                    tag_str = " • ".join(tags)
-                    s = f"{s} ({tag_str})" if s else f"({tag_str})"
-                state["row"].set_subtitle(s)
-
-            def on_cat_changed(active, state=row_state):
-                if state["updating_sync"]:
-                    return
-                state["updating_sync"] = True
-                try:
-                    state["addon"]["catalogs_enabled"] = bool(active)
-                    cat_toggle = state["cat_toggle"]
-                    if cat_toggle and cat_toggle.get_active() != active:
-                        cat_toggle.set_active(active)
-                    cat_check = state["cat_check"]
-                    if cat_check and cat_check.get_active() != active:
-                        cat_check.set_active(active)
-                    update_row_subtitle(state)
-                finally:
-                    state["updating_sync"] = False
-                database.set_addon_catalogs_enabled(state["addon"].get("id"), active, manifest_url=state["manifest_url"])
-                if active and state["manifest_url"]:
-                    # Re-enabling is an explicit retry: drop a stale offline
-                    # verdict so the addon's catalogs are usable immediately.
-                    api.set_addon_online_status(state["manifest_url"], True)
-                self._on_addons_changed()
-
-            def on_stream_changed(active, state=row_state):
-                if state["updating_sync"]:
-                    return
-                state["updating_sync"] = True
-                try:
-                    state["addon"]["streams_enabled"] = bool(active)
-                    stream_toggle = state["stream_toggle"]
-                    if stream_toggle and stream_toggle.get_active() != active:
-                        stream_toggle.set_active(active)
-                    stream_check = state["stream_check"]
-                    if stream_check and stream_check.get_active() != active:
-                        stream_check.set_active(active)
-                    update_row_subtitle(state)
-                finally:
-                    state["updating_sync"] = False
-                database.set_addon_streams_enabled(state["addon"].get("id"), active, manifest_url=state["manifest_url"])
-                if active and state["manifest_url"]:
-                    api.set_addon_online_status(state["manifest_url"], True)
-                self._on_addons_changed()
-
-            def on_enable_changed(active, state=row_state):
-                state["addon"]["enabled"] = bool(active)
-                database.set_addon_enabled(state["addon"].get("id"), active, manifest_url=state["manifest_url"])
-                if active and state["manifest_url"]:
-                    api.set_addon_online_status(state["manifest_url"], True)
-                self._on_addons_changed()
-
-            box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
-
-            language_setting = _LANGUAGE_SETTINGS.get(addon.get("id"))
-            if language_setting:
-                box.append(_builtin_language_dropdown(
-                    language_setting, self._on_addons_changed,
-                    # The list shows the secondary catalog as off until rebuilt.
-                    on_secondary_enabled=lambda: GLib.idle_add(self._populate_installed_addons)))
-
-            if has_cats:
-                cat_toggle = Gtk.ToggleButton(label=_("Catalog"), valign=Gtk.Align.CENTER)
-                cat_toggle.set_active(addon.get("catalogs_enabled", True))
-                cat_toggle.set_tooltip_text(_("Enable/disable catalogs from this addon"))
-                cat_toggle.add_css_class("flat")
-                cat_toggle.connect("toggled", lambda btn, handler=on_cat_changed: handler(btn.get_active()))
-                row_state["cat_toggle"] = cat_toggle
-                box.append(cat_toggle)
-
-            if has_streams:
-                stream_toggle = Gtk.ToggleButton(label=_("Media"), valign=Gtk.Align.CENTER)
-                stream_toggle.set_active(addon.get("streams_enabled", True))
-                stream_toggle.set_tooltip_text(_("Enable/disable media streams from this addon"))
-                stream_toggle.add_css_class("flat")
-                stream_toggle.connect("toggled", lambda btn, handler=on_stream_changed: handler(btn.get_active()))
-                row_state["stream_toggle"] = stream_toggle
-                box.append(stream_toggle)
-
-            enable_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
-            enable_switch.set_active(addon.get("enabled", True))
-            enable_switch.connect("notify::active", lambda sw, pspec, handler=on_enable_changed: handler(sw.get_active()))
-            box.append(enable_switch)
-
-            menu_btn = Gtk.MenuButton(icon_name="view-more-symbolic", valign=Gtk.Align.CENTER)
-            menu_btn.add_css_class("flat")
-
-            popover = Gtk.Popover()
-            popover_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-            popover.set_child(popover_box)
-            menu_btn.set_popover(popover)
-
-            if has_cats or has_streams:
-                features_lbl = Gtk.Label(label=_("Addon Features"), xalign=0.0)
-                features_lbl.add_css_class("dim-label")
-                features_lbl.set_margin_top(4)
-                features_lbl.set_margin_bottom(2)
-                popover_box.append(features_lbl)
-
-            if has_cats:
-                cat_check = Gtk.CheckButton(label=_("Enable Catalogs"))
-                cat_check.set_active(addon.get("catalogs_enabled", True))
-                cat_check.connect("toggled", lambda btn, pop=popover, handler=on_cat_changed: (pop.popdown(), handler(btn.get_active())))
-                row_state["cat_check"] = cat_check
-                popover_box.append(cat_check)
-
-            if has_streams:
-                stream_check = Gtk.CheckButton(label=_("Enable Media / Streams"))
-                stream_check.set_active(addon.get("streams_enabled", True))
-                stream_check.connect("toggled", lambda btn, pop=popover, handler=on_stream_changed: (pop.popdown(), handler(btn.get_active())))
-                row_state["stream_check"] = stream_check
-                popover_box.append(stream_check)
-
-            if has_cats or has_streams:
-                sep = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
-                sep.set_margin_top(4)
-                sep.set_margin_bottom(4)
-                popover_box.append(sep)
-
-            if addon.get("behaviorHints", {}).get("configurable", False) or "/configure" in manifest_url:
-                config_btn = Gtk.Button(label=_("Configure"))
-                config_btn.add_css_class("flat")
-                def on_config(btn, m_url=manifest_url, pop=popover):
-                    pop.popdown()
-                    c_url = m_url.replace("/manifest.json", "/configure") if m_url.endswith("/manifest.json") else m_url
-                    open_uri(c_url, self)
-                config_btn.connect("clicked", on_config)
-                popover_box.append(config_btn)
-
-            if manifest_url:
-                check_status_btn = Gtk.Button(label=_("Check Status"))
-                check_status_btn.add_css_class("flat")
-                def on_check_status(btn, m_url=manifest_url, lbl=status_label, pop=popover, aname=addon.get("name", "Unknown")):
-                    pop.popdown()
-                    self._probe_addon_status_async(m_url, lbl, aname, force_network=True)
-                check_status_btn.connect("clicked", on_check_status)
-                popover_box.append(check_status_btn)
-
-            copy_btn = Gtk.Button(label=_("Copy URL"))
-            copy_btn.add_css_class("flat")
-            def on_copy(btn, m_url=manifest_url, pop=popover):
-                pop.popdown()
-                self.get_clipboard().set(m_url)
-                self._show_toast(_("Copied URL to clipboard"))
-            copy_btn.connect("clicked", on_copy)
-            popover_box.append(copy_btn)
-
-            if not str(manifest_url or "").startswith("builtin:") and addon.get("id") != "popcornbox.catalog":
-                remove_btn = Gtk.Button(label=_("Delete"))
-                remove_btn.add_css_class("flat")
-                remove_btn.add_css_class("destructive-action")
-                remove_btn.connect("clicked", lambda btn, a=addon, pop=popover: (pop.popdown(), self._remove_addon(a)))
-                popover_box.append(remove_btn)
-
-            box.append(menu_btn)
-
-            row.add_suffix(box)
+            row = self._installed_addon_row(addon)
             self.addons_listbox.append(row)
-            if scroll_to_url and manifest_url == scroll_to_url:
+            if scroll_to_url and addon.get("manifest_url") == scroll_to_url:
                 target_row = row
 
         if target_row:
             # grab_focus() returns True on success, which would keep this idle
-            # source alive and steal focus back on every tick, so the URL entry
-            # could no longer be clicked after an install. Run it once.
+            # source alive and steal focus back on every tick. Run it once.
             def _focus_once(row=target_row):
                 row.grab_focus()
                 return GLib.SOURCE_REMOVE
             GLib.idle_add(_focus_once)
         self.addons_listbox.invalidate_filter()
 
-    def _load_addon_catalog(self, source):
-        while self.addons_listbox.get_first_child() is not None:
-            self.addons_listbox.remove(self.addons_listbox.get_first_child())
-        self._addon_status_widgets = {}
+    def _installed_addon_row(self, addon):
+        from . import database, api
+        from . import plugin_page_parts as parts
+        # Capabilities come from the manifest, not from health/toggle state:
+        # a disabled or offline addon must still expose its toggles.
+        has_cats = bool(addon.get("catalogs")) or api.addon_declares_resource(addon, "catalog")
+        has_streams = api.addon_declares_resource(addon, "stream")
+        has_subtitles = api.addon_declares_resource(addon, "subtitles")
+        manifest_url = addon.get("manifest_url", "")
+        builtin = str(manifest_url or "").startswith("builtin:")
+        name = addon.get("name") or "Unknown"
 
+        def subtitle():
+            tags = []
+            if has_cats and not addon.get("catalogs_enabled", True):
+                tags.append(_("Catalogs disabled"))
+            if has_streams and not addon.get("streams_enabled", True):
+                tags.append(_("Media disabled"))
+            kinds = list(addon.get("types") or [])
+            if has_subtitles and not has_streams and not has_cats:
+                kinds = ["subtitles"]
+            return parts.summary(i18n.display(addon.get("description", "") or ""),
+                                 parts.media_types_text(kinds), *tags)
+
+        status = parts.chip("")
+        status.set_visible(False)
+        if builtin:
+            pass
+        elif manifest_url:
+            self._addon_status_widgets[manifest_url] = status
+            self._probe_addon_status_async(manifest_url, status, name)
+        else:
+            self._apply_addon_status(status, False, _("Offline"))
+
+        switch = Gtk.Switch(valign=Gtk.Align.CENTER, active=addon.get("enabled", True))
+        language_setting = _LANGUAGE_SETTINGS.get(addon.get("id"))
+        language = None
+        if language_setting:
+            language = _builtin_language_dropdown(
+                language_setting, self._on_addons_changed,
+                # The list shows the secondary catalog as off until rebuilt.
+                on_secondary_enabled=lambda: GLib.idle_add(self._populate_installed_addons))
+
+        row = parts.row(name, subtitle(), language, status, switch, logo=addon.get("logo"))
+        row._is_catalog_row = False
+
+        def set_part(key, active, store):
+            addon[key] = bool(active)
+            store(addon.get("id"), active, manifest_url=manifest_url)
+            if active and manifest_url:
+                # Turning something on is an explicit retry: drop a stale
+                # offline verdict so it is usable immediately.
+                api.set_addon_online_status(manifest_url, True)
+            row.set_subtitle(subtitle())
+            self._on_addons_changed()
+
+        switch.connect("notify::active", lambda sw, _p: set_part("enabled", sw.get_active(), database.set_addon_enabled))
+
+        def items():
+            out = []
+            if has_cats:
+                out.append((_("Enable Catalogs"), lambda w: set_part(
+                    "catalogs_enabled", w.get_active(), database.set_addon_catalogs_enabled),
+                    addon.get("catalogs_enabled", True)))
+            if has_streams:
+                out.append((_("Enable Media / Streams"), lambda w: set_part(
+                    "streams_enabled", w.get_active(), database.set_addon_streams_enabled),
+                    addon.get("streams_enabled", True)))
+            out.append(None)
+            if addon.get("behaviorHints", {}).get("configurable", False) or "/configure" in manifest_url:
+                out.append((_("Configure"), lambda _w: open_uri(_configure_url(manifest_url), self)))
+            if manifest_url and not builtin:
+                out.append((_("Check Status"), lambda _w: self._probe_addon_status_async(
+                    manifest_url, status, name, force_network=True)))
+                out.append((_("Copy URL"), lambda _w: self._copy_to_clipboard(manifest_url, _("Copied URL to clipboard"))))
+            if not builtin and addon.get("id") != "popcornbox.catalog":
+                out += [None, (_("Delete"), lambda _w: self._remove_addon(addon), "destructive")]
+            return out
+
+        row.add_suffix(parts.MenuButton(items))
+        return row
+
+
+    def _load_addon_catalog(self, source):
+        from . import plugin_page_parts as parts
+        parts.clear(self.addons_listbox)
+        self._addon_status_widgets = {}
         catalog_url = source.get("url")
         if not catalog_url:
             return
-
-        if hasattr(self, "addon_catalog_status_label"):
-            self.addon_catalog_status_label.set_visible(False)
-        if hasattr(self, "addon_catalog_spinner"):
-            self.addon_catalog_spinner.set_visible(True)
-            self.addon_catalog_spinner.start()
-
+        self.addon_catalog_status_label.set_visible(False)
+        self.addons_listbox.set_visible(False)
+        self.addon_catalog_spinner.set_visible(True)
         req_id = getattr(self, "_addon_catalog_req_id", 0) + 1
         self._addon_catalog_req_id = req_id
 
         def fetch():
             from . import api
             addons = api.fetch_addon_directory_catalog(catalog_url)
+
             def apply():
                 if getattr(self, "_addon_catalog_req_id", 0) != req_id:
                     return False
-                if hasattr(self, "addon_catalog_spinner"):
-                    self.addon_catalog_spinner.stop()
-                    self.addon_catalog_spinner.set_visible(False)
+                self.addon_catalog_spinner.set_visible(False)
                 if not addons:
-                    if hasattr(self, "addon_catalog_status_label"):
-                        self.addon_catalog_status_label.set_text(_("No addons found."))
-                        self.addon_catalog_status_label.set_visible(True)
+                    self.addon_catalog_status_label.set_text(_("No addons found."))
+                    self.addon_catalog_status_label.set_visible(True)
                     return False
-
-                if hasattr(self, "addon_catalog_status_label"):
-                    self.addon_catalog_status_label.set_visible(False)
+                self.addons_listbox.set_visible(True)
                 self._render_catalog_addons(addons)
                 self.addons_listbox.invalidate_filter()
                 return False
@@ -915,150 +783,57 @@ class AddonsMixin:
 
         threading.Thread(target=fetch, daemon=True).start()
 
+
     def _render_catalog_addons(self, addons):
         from . import database
-        from .movie_widget import load_image_into_picture, load_remote_image
+        from . import plugin_page_parts as parts
         installed_addons = database.get_addons()
         installed_urls = {a.get("manifest_url") for a in installed_addons if a.get("manifest_url")}
         installed_ids = {a.get("id") for a in installed_addons if a.get("id")}
         for item in addons:
             addon_id = item.get("id")
-            transport_url = item.get("transport_url", "")
-            is_installed = (transport_url in installed_urls) or (addon_id in installed_ids)
-
-            row = Gtk.ListBoxRow()
-            # ListBoxRow may otherwise allocate its child at natural width and
-            # center it, causing each catalog entry's logo/text to shift based
-            # on the length of its description.
-            row.set_hexpand(True)
-            row.set_halign(Gtk.Align.FILL)
+            is_installed = (item.get("transport_url", "") in installed_urls) or (addon_id in installed_ids)
+            action_box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
+            row = parts.row(item.get("name") or _("Unknown"),
+                            parts.summary(i18n.display(item.get("description", "") or ""),
+                                          parts.media_types_text(item.get("types")),
+                                          f"v{item['version']}" if item.get("version") else ""),
+                            action_box, logo=item.get("logo"))
             row._is_catalog_row = True
             row._addon_data = item
             row._addon_name = str(item.get("name", "")).lower()
             row._addon_desc = str(item.get("description", "")).lower()
             row._addon_types = [str(t).lower() for t in item.get("types", [])]
             row._addon_id = str(addon_id or "").lower()
-
-            card_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-            card_box.set_hexpand(True)
-            card_box.set_halign(Gtk.Align.FILL)
-            card_box.set_margin_top(10)
-            card_box.set_margin_bottom(10)
-            card_box.set_margin_start(14)
-            card_box.set_margin_end(14)
-
-            # Use the image itself as the fixed-width first column. A wrapper
-            # around the image can grow to its natural width and shift the text
-            # column differently for each addon.
-            logo_url = item.get("logo")
-            if logo_url:
-                logo_widget = Gtk.Picture()
-                logo_widget.set_size_request(56, 56)
-                logo_widget.set_can_shrink(True)
-                logo_widget.set_content_fit(Gtk.ContentFit.COVER)
-                load_image_into_picture(logo_url, logo_widget, width=56, height=56, crop=True, is_priority=True)
-            else:
-                logo_widget = Gtk.Image(icon_name="application-x-addon-symbolic")
-                logo_widget.set_pixel_size(32)
-                logo_widget.set_size_request(56, 56)
-            logo_widget.add_css_class("card")
-            logo_widget.set_valign(Gtk.Align.CENTER)
-            logo_widget.set_halign(Gtk.Align.CENTER)
-            logo_widget.set_hexpand(False)
-            logo_widget.set_vexpand(False)
-            card_box.append(logo_widget)
-
-            # Middle: Info
-            mid_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
-            mid_box.set_hexpand(True)
-            mid_box.set_valign(Gtk.Align.CENTER)
-
-            title_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            title_label = Gtk.Label(label=item.get("name", _("Unknown")), xalign=0)
-            title_label.add_css_class("title-3")
-            title_label.set_ellipsize(Pango.EllipsizeMode.END)
-            title_box.append(title_label)
-
-            ver = item.get("version")
-            if ver:
-                ver_label = Gtk.Label(label=f"v{ver}", xalign=0)
-                ver_label.add_css_class("dim-label")
-                ver_label.add_css_class("caption")
-                title_box.append(ver_label)
-            mid_box.append(title_box)
-
-            types = item.get("types", [])
-            if types:
-                types_str = " · ".join(str(t).title() for t in types if t)
-                type_label = Gtk.Label(label=types_str, xalign=0)
-                type_label.add_css_class("dim-label")
-                type_label.add_css_class("caption")
-                mid_box.append(type_label)
-
-            desc = item.get("description", "")
-            if desc:
-                desc_label = Gtk.Label(label=desc, xalign=0)
-                desc_label.set_wrap(True)
-                desc_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-                desc_label.set_lines(2)
-                desc_label.set_ellipsize(Pango.EllipsizeMode.END)
-                desc_label.add_css_class("body")
-                mid_box.append(desc_label)
-
-            card_box.append(mid_box)
-
-            # Right: Action Buttons
-            btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            btn_box.set_valign(Gtk.Align.CENTER)
-            self._update_catalog_row_buttons(row, item, btn_box, is_installed)
-            card_box.append(btn_box)
-
-            row.set_child(card_box)
+            self._update_catalog_row_buttons(row, item, action_box, is_installed)
             self.addons_listbox.append(row)
 
+
     def _update_catalog_row_buttons(self, row, addon_data, action_box, is_installed):
+        from . import plugin_page_parts as parts
         while action_box.get_first_child() is not None:
             action_box.remove(action_box.get_first_child())
-
-        transport_url = addon_data.get("transport_url", "")
-        configurable = addon_data.get("configurable", False) or "/configure" in transport_url
-
+        url = addon_data.get("transport_url", "")
+        configurable = addon_data.get("configurable", False) or "/configure" in url
         if is_installed:
-            if configurable:
-                cfg_btn = Gtk.Button(label=_("Configure"))
-                cfg_btn.add_css_class("flat")
-                def on_cfg(b, url=transport_url):
-                    c_url = url.replace("/manifest.json", "/configure") if url.endswith("/manifest.json") else url
-                    open_uri(c_url, self)
-                cfg_btn.connect("clicked", on_cfg)
-                action_box.append(cfg_btn)
-
-            uninst_btn = Gtk.Button(label=_("Uninstall"))
-            uninst_btn.add_css_class("destructive-action")
-            uninst_btn.connect("clicked", lambda b: self._uninstall_catalog_addon(addon_data, row, uninst_btn, action_box))
-            action_box.append(uninst_btn)
+            action_box.append(parts.chip(_("Installed"), "success"))
         else:
-            inst_btn = Gtk.Button(label=_("Install"))
-            inst_btn.add_css_class("suggested-action")
-            inst_btn.connect("clicked", lambda b: self._install_catalog_addon(addon_data, row, inst_btn, action_box))
-            action_box.append(inst_btn)
+            install = Gtk.Button(label=_("Install"), valign=Gtk.Align.CENTER)
+            install.add_css_class("suggested-action")
+            install.connect("clicked", lambda b: self._install_catalog_addon(addon_data, row, b, action_box))
+            action_box.append(install)
 
-            if configurable and addon_data.get("configuration_required", False):
-                cfg_btn = Gtk.Button(label=_("Configure"))
-                cfg_btn.add_css_class("flat")
-                def on_cfg(b, url=transport_url):
-                    c_url = url.replace("/manifest.json", "/configure") if url.endswith("/manifest.json") else url
-                    open_uri(c_url, self)
-                cfg_btn.connect("clicked", on_cfg)
-                action_box.append(cfg_btn)
+        def items():
+            out = []
+            if configurable and (is_installed or addon_data.get("configuration_required", False)):
+                out.append((_("Configure"), lambda _w: open_uri(_configure_url(url), self)))
+            out.append((_("Share addon"), lambda _w: self._copy_to_clipboard(url, _("Copied addon URL to clipboard"))))
+            if is_installed:
+                out += [None, (_("Uninstall"), lambda w: self._uninstall_catalog_addon(addon_data, row, w, action_box),
+                               "destructive")]
+            return out
 
-        share_btn = Gtk.Button(label=_("Share addon"))
-        share_btn.add_css_class("flat")
-        def on_share(b, url=transport_url):
-            self.get_clipboard().set(url)
-            self._show_toast(_("Copied addon URL to clipboard"))
-        share_btn.connect("clicked", on_share)
-        action_box.append(share_btn)
+        action_box.append(parts.MenuButton(items))
 
     def _install_catalog_addon(self, addon_data, row, install_btn, action_box):
         install_btn.set_sensitive(False)
@@ -1102,9 +877,8 @@ class AddonsMixin:
         url = self._normalize_addon_url(raw_url)
         if not url: return
         from . import database, api
-        
-        self.addon_url_entry.set_text("")
-        self._show_toast(_("Installing addon..."))
+
+        self.addon_url_entry.set_sensitive(False)
 
         def fetch_and_add():
             try:
@@ -1123,6 +897,8 @@ class AddonsMixin:
                 api.reset_addon_session_status(url)
 
                 def on_success():
+                    self.addon_url_entry.set_sensitive(True)
+                    self.addon_url_entry.set_text("")
                     is_catalog_addon = bool(manifest.get("addonCatalogs") or "addon_catalog" in manifest.get("resources", []))
                     if is_catalog_addon:
                         self._update_addon_catalog_dropdown(select_id=manifest.get("id"))
@@ -1139,6 +915,7 @@ class AddonsMixin:
             except Exception as e:
                 logger.error(f"Failed to add addon: {e}")
                 def show_force_add_dialog():
+                    self.addon_url_entry.set_sensitive(True)
                     dialog = Adw.MessageDialog(
                         heading=_("Addon is Offline"),
                         body=_("Failed to connect to the addon or invalid manifest. Do you want to force add it anyway?"),
@@ -1187,6 +964,14 @@ class AddonsMixin:
             self._populate_addons()
             self._on_addons_changed()
             self._show_toast(_("Removed addon: {name}").format(name=addon_name))
+
+    def _addon_filtering(self):
+        """True while a search or a type filter can hide addons."""
+        if self.addon_search_entry.get_text().strip():
+            return True
+        types = getattr(self, "_addon_types_list", None) or []
+        sel = self.addon_type_dropdown.get_selected()
+        return self._addon_browsing() and 0 <= sel < len(types) and types[sel][0] != "all"
 
     def _addon_filter_func(self, row):
         search_text = ""

@@ -180,6 +180,11 @@ class PopcornBoxApplication(Adw.Application):
             tmdb_languages.apply_locale_defaults()
         except Exception as e:
             logger.warning(f"Could not apply the locale's catalog defaults: {e}")
+        try:
+            from . import media_languages
+            media_languages.seed_audio_languages()
+        except Exception as e:
+            logger.warning(f"Could not set the default audio languages: {e}")
 
         self._create_action("new-window", lambda *a: self.activate(), ["<primary>n"])
         self._create_action("quit", lambda *a: self._quit_via_windows(), ["<primary>q"])

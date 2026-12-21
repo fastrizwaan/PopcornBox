@@ -26,6 +26,7 @@ src/history.py
 src/home_hero.py
 src/http_downloader.py
 src/i18n.py
+src/local_downloads.py
 src/main.py
 src/media_languages.py
 src/movie_widget.py
@@ -37,6 +38,7 @@ src/person_dialog.py
 src/person_page.py
 src/playlist.blp
 src/playlist.py
+src/plugin_page_parts.py
 src/preferences.blp
 src/preferences.py
 src/preferences_appearance.py

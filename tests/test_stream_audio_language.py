@@ -85,13 +85,46 @@ class StreamAudioLanguageTests(unittest.TestCase):
         ml._pref_audio_cache[:] = [0.0, None]
         self.assertEqual(best["url"], "http://a/2")
 
-    def test_preferred_language_lists_above_more_trusted_sources(self):
-        """The list puts the first-choice language on top even when another
-        stream comes from a more trusted (ID-based) source."""
+    def test_resolution_before_the_order_of_the_chosen_languages(self):
+        """"hi, en" with 1080p first: Hindi 1080p, English 1080p, Hindi
+        720p, English 720p; other languages after all of them."""
+        from src import window_common
+        def s(lang, q):
+            return {"title": f"Movie {q} {lang}", "quality": q, "is_http": True, "url": f"http://a/{lang}{q}"}
+        streams = [s("Tamil", "1080p"), s("English", "720p"), s("Hindi", "720p"),
+                   s("English", "1080p"), s("Hindi", "1080p")]
+        with mock.patch.object(ml, "get_user_preferred_audio_languages", return_value="hi, en"):
+            ml._pref_audio_cache[:] = [0.0, None]
+            ranked = sorted(streams, key=window_common.stream_sort_key_all, reverse=True)
+        ml._pref_audio_cache[:] = [0.0, None]
+        self.assertEqual([r["url"] for r in ranked], [
+            "http://a/Hindi1080p", "http://a/English1080p", "http://a/Hindi720p",
+            "http://a/English720p", "http://a/Tamil1080p"])
+
+    def test_dropdown_offers_all_chosen_languages_together(self):
+        streams = [{"title": "Movie 1080p Hindi"}, {"title": "Movie 1080p English"},
+                   {"title": "Movie 1080p Tamil"}]
+        with mock.patch.object(ml, "get_user_preferred_audio_languages", return_value="hi, en"):
+            ml._pref_audio_cache[:] = [0.0, None]
+            keys = ml.audio_filter_options(streams)
+            self.assertEqual(keys, [ml.MY_LANGUAGES, "hindi", "english", "tamil"])
+            self.assertEqual(ml.default_audio_filter(keys), ml.MY_LANGUAGES)
+            self.assertEqual(ml.audio_filter_label(ml.MY_LANGUAGES, "", keys), "Hindi, English")
+            shown = [s["title"] for s in streams if ml.stream_matches_audio_filter(s, ml.MY_LANGUAGES)]
+            self.assertEqual(shown, ["Movie 1080p Hindi", "Movie 1080p English"])
+            # Only one of them found: no combined entry, that one opens.
+            keys = ml.audio_filter_options(streams[1:])
+            self.assertEqual(keys, ["english", "tamil"])
+            self.assertEqual(ml.default_audio_filter(keys), "english")
+        ml._pref_audio_cache[:] = [0.0, None]
+
+    def test_same_resolution_follows_the_language_order_over_trust(self):
+        """At one resolution, the first-choice language lists on top even
+        when another stream comes from a more trusted (ID-based) source."""
         from src import window_common
         english_id = {"title": "Movie 1080p English", "quality": "1080p", "is_http": True,
                       "url": "http://a/en", "id_lookup": True, "catalog_backed": True}
-        hindi_search = {"title": "Movie 720p Hindi", "quality": "720p", "is_http": True,
+        hindi_search = {"title": "Movie 1080p Hindi", "quality": "1080p", "is_http": True,
                         "url": "http://a/hi"}
         trailer = {"title": "Trailer Hindi", "ytId": "abc", "url": "https://youtube.com/watch?v=abc"}
         streams = [english_id, trailer, hindi_search]

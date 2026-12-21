@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 18:34+0530\n"
+"POT-Creation-Date: 2026-12-22 03:17+0530\n"
 "PO-Revision-Date: 2026-12-21 18:34+0530\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -18,34 +18,39 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/mpris.py:146
-#: src/mpris.py:366 src/window.py:610 src/window_header.py:202
+#: src/mpris.py:366 src/window.py:581 src/window_header.py:202
 #: src/window_observers.py:546 src/window.blp:6 src/window.blp:239
 #: src/window.blp:674 src/window.blp:744 src/window.blp:814 src/window.blp:884
-#: src/window.blp:945 src/window.blp:1475 src/window.blp:1838
+#: src/window.blp:945 src/window.blp:1115 src/window.blp:1478
 msgid "PopcornBox"
 msgstr "PopcornBox"
-
-#. TRANSLATORS: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:10
-msgid "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
-msgstr "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;動画;ビデオ;映画;アニメ;再生;プレーヤー;"
-
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:18
-#: src/shortcuts-dialog.blp:11 src/window.blp:1530
-msgid "New Window"
-msgstr "新しいウィンドウ"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
 msgstr "映画やシリーズなどを見つけて再生"
 
+#. TRANSLATORS: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:10
+msgid "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
+msgstr ""
+"Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;動画;ビデオ;映画;アニメ;"
+"再生;プレーヤー;"
+
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:18
+#: src/shortcuts-dialog.blp:11 src/window.blp:1170
+msgid "New Window"
+msgstr "新しいウィンドウ"
+
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
 "PopcornBox combines movie and series catalogs from TMDB, your library, and a "
 "video player in one app. It does not host or provide streams; they come only "
 "from the addons and plugins you install."
-msgstr "PopcornBoxは、TMDBの映画・シリーズのカタログ、個人のライブラリ、動画プレーヤーを1つにまとめたアプリです。ストリームのホストや提供は行いません。ストリームは、インストールしたアドオンとプラグインからのみ取得されます。"
+msgstr ""
+"PopcornBoxは、TMDBの映画・シリーズのカタログ、個人のライブラリ、動画プレー"
+"ヤーを1つにまとめたアプリです。ストリームのホストや提供は行いません。ストリー"
+"ムは、インストールしたアドオンとプラグインからのみ取得されます。"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
@@ -63,7 +68,9 @@ msgstr "お気に入り、履歴、視聴済み、視聴の進み具合をライ
 msgid ""
 "Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
 "repositories, or your own Python plugins"
-msgstr "Stremioアドオン、Nuvioプラグイン、CloudStreamリポジトリ、自作のPythonプラグインでカタログとストリームを追加"
+msgstr ""
+"Stremioアドオン、Nuvioプラグイン、CloudStreamリポジトリ、自作のPythonプラグイ"
+"ンでカタログとストリームを追加"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
 msgid "Skip intros and credits, and play the next episode automatically"
@@ -79,17 +86,22 @@ msgstr "音声トラック、字幕、チャプター、再生速度、映像オ
 msgid ""
 "Download movies, episodes, or whole seasons, and play your own files, "
 "folders, and URLs"
-msgstr "映画、エピソード、シーズン全体をダウンロードし、手持ちのファイル、フォルダー、URLを再生"
+msgstr ""
+"映画、エピソード、シーズン全体をダウンロードし、手持ちのファイル、フォル"
+"ダー、URLを再生"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid "Hide adult titles, or turn on Kids Safe Mode"
-msgstr "成人向け作品を非表示にしたり、子ども向けセーフモードをオンにしたりできます"
+msgstr ""
+"成人向け作品を非表示にしたり、子ども向けセーフモードをオンにしたりできます"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
-msgstr "本製品はTMDB APIを使用していますが、TMDBによる承認または認定を受けたものではありません。配信状況のデータはTMDBを通じてJustWatchが提供しています。"
+msgstr ""
+"本製品はTMDB APIを使用していますが、TMDBによる承認または認定を受けたものでは"
+"ありません。配信状況のデータはTMDBを通じてJustWatchが提供しています。"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
@@ -97,9 +109,10 @@ msgstr "本製品はTMDB APIを使用していますが、TMDBによる承認ま
 msgid "Home"
 msgstr "ホーム"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47 src/window.blp:83
-#: src/window.blp:117 src/window.blp:151 src/window.blp:185 src/window.blp:204
-#: src/window.blp:206 src/window.blp:485
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47
+#: src/window_addons.py:438 src/window.blp:83 src/window.blp:117
+#: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
+#: src/window.blp:485
 msgid "Discover"
 msgstr "見つける"
 
@@ -122,7 +135,7 @@ msgstr "シリーズとエピソード"
 msgid "Video player"
 msgstr "動画プレーヤー"
 
-#: src/app_prefs.py:59 src/preferences.blp:272
+#: src/app_prefs.py:59 src/preferences.blp:282
 msgid "Quality Priority"
 msgstr "画質の優先順位"
 
@@ -130,817 +143,874 @@ msgstr "画質の優先順位"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "ストリームの並び順。先頭の項目が優先されます"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:472
-#: src/preferences_defaults.py:557
+#: src/app_prefs.py:61 src/preferences_defaults.py:474
+#: src/preferences_defaults.py:560
 msgid "Provider Priority"
 msgstr "プロバイダーの優先順位"
 
 #: src/app_prefs.py:62
 msgid ""
-"Stream providers, best first; only the audio language ranks above them. By "
-"default ID-based providers come first, then catalog-provided titles, then "
-"title search"
-msgstr "ストリームのプロバイダーを優先順に並べます。これより優先されるのは音声の言語だけです。既定では、IDベースのプロバイダー、カタログのタイトル、タイトル検索の順です"
+"Stream providers, best first; only the audio language ranks above them, and "
+"within your audio languages also the resolution. By default ID-based "
+"providers come first, then catalog-provided titles, then title search"
+msgstr "ストリームのプロバイダーを優先順に並べます。これより優先されるのは音声の言語と、選んだ音声言語の中での解像度だけです。既定では、IDベースのプロバイダー、カタログのタイトル、タイトル検索の順です"
 
-#: src/app_prefs.py:65
+#: src/app_prefs.py:66
 msgid "Disable Torrents"
 msgstr "トレントを無効にする"
 
-#: src/app_prefs.py:66
+#: src/app_prefs.py:67
 msgid ""
 "Never search for, list or play torrent and magnet streams; only direct links "
 "are used"
-msgstr "トレントとmagnetのストリームを検索、表示、再生しません。直接リンクのみを使用します"
+msgstr ""
+"トレントとmagnetのストリームを検索、表示、再生しません。直接リンクのみを使用"
+"します"
 
-#: src/app_prefs.py:68
+#: src/app_prefs.py:69
 msgid "Search Addon Catalogs by Title"
 msgstr "アドオンのカタログをタイトルで検索"
 
-#: src/app_prefs.py:69
+#: src/app_prefs.py:70
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
 "those entries' streams. Finds titles an addon lists under its own IDs "
 "(SiteAb), at the cost of more requests to each addon"
-msgstr "各アドオン独自のカタログからも名前でタイトルを探し、その項目のストリームを要求します。アドオンが独自のIDで掲載しているタイトル(SiteAb)が見つかりますが、アドオンへのリクエストが増えます"
+msgstr ""
+"各アドオン独自のカタログからも名前でタイトルを探し、その項目のストリームを要"
+"求します。アドオンが独自のIDで掲載しているタイトル(SiteAb)が見つかります"
+"が、アドオンへのリクエストが増えます"
 
-#: src/app_prefs.py:73
+#: src/app_prefs.py:74
 msgid "Prefer Direct Links over Torrents"
 msgstr "トレントより直接リンクを優先"
 
-#: src/app_prefs.py:74
+#: src/app_prefs.py:75
 msgid "Rank direct HTTP streams above torrents of the same quality"
 msgstr "同じ画質のトレントより直接のHTTPストリームを上位に表示します"
 
-#: src/app_prefs.py:76
+#: src/app_prefs.py:77
 msgid "Healthy Torrent Seeders"
 msgstr "良好なトレントのシーダー数"
 
-#: src/app_prefs.py:77
+#: src/app_prefs.py:78
 msgid "Torrents with more seeders than this rank with direct links"
 msgstr "シーダーがこの数より多いトレントは、直接リンクと同列に並べます"
 
-#: src/app_prefs.py:80
+#: src/app_prefs.py:81
 msgid "Preferred Maximum Size (GB)"
 msgstr "希望する最大サイズ(GB)"
 
-#: src/app_prefs.py:81
+#: src/app_prefs.py:82
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
 msgstr "条件が同じなら小さいファイルを優先します。0で無効になります"
 
-#: src/app_prefs.py:84
+#: src/app_prefs.py:85
 msgid "Rank Streams by Addon Priority"
 msgstr "アドオンの優先順位でストリームを並べる"
 
-#: src/app_prefs.py:85
+#: src/app_prefs.py:86
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
-msgstr "タイトルの一致度が同じ場合、優先順位の高いアドオンのストリームを先に表示します"
+msgstr ""
+"タイトルの一致度が同じ場合、優先順位の高いアドオンのストリームを先に表示しま"
+"す"
 
-#: src/app_prefs.py:87
+#: src/app_prefs.py:88
 msgid "Stream Search Delay"
 msgstr "ストリーム検索の待ち時間"
 
-#: src/app_prefs.py:88
+#: src/app_prefs.py:89
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
-msgstr "詳細、画像、キャストの読み込み後、ストリームを検索するまで詳細ページが待つ秒数。再生またはエピソードの選択時はすぐに検索します"
+msgstr ""
+"詳細、画像、キャストの読み込み後、ストリームを検索するまで詳細ページが待つ秒"
+"数。再生またはエピソードの選択時はすぐに検索します"
 
-#: src/app_prefs.py:92
+#: src/app_prefs.py:93
 msgid "Providers per Set"
 msgstr "1グループのプロバイダー数"
 
-#: src/app_prefs.py:93
+#: src/app_prefs.py:94
 msgid ""
 "Providers are split into sets of this many: ID-based ones (IMDb/TMDB) first, "
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
 "set at a time and the next only when no stream is in your first-choice "
 "quality and audio; 0 asks every provider at once"
-msgstr "プロバイダーをこの数のグループに分けます。IDベース(IMDb/TMDB)、カタログ、その他の順で、トレントのアドオンは最後です。詳細ページは1グループずつ問い合わせ、第1希望の画質と音声に合うストリームがない場合だけ次へ進みます。0ですべてに一度に問い合わせます"
+msgstr ""
+"プロバイダーをこの数のグループに分けます。IDベース(IMDb/TMDB)、カタログ、その"
+"他の順で、トレントのアドオンは最後です。詳細ページは1グループずつ問い合わせ、"
+"第1希望の画質と音声に合うストリームがない場合だけ次へ進みます。0ですべてに一"
+"度に問い合わせます"
 
-#: src/app_prefs.py:99
+#: src/app_prefs.py:100
 msgid "Preferred Providers to Find"
 msgstr "見つける優先プロバイダー数"
 
-#: src/app_prefs.py:100
+#: src/app_prefs.py:101
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
 "streams of one provider count once). With fewer providers it ends after the "
 "last set"
-msgstr "希望の解像度と音声言語の直接ストリームを持つプロバイダーがこの数に達するまで、検索はグループに問い合わせます(同じプロバイダーの複数のストリームは1件と数えます)。足りない場合は最後のグループで終了します"
+msgstr ""
+"希望の解像度と音声言語の直接ストリームを持つプロバイダーがこの数に達するま"
+"で、検索はグループに問い合わせます(同じプロバイダーの複数のストリームは1件と"
+"数えます)。足りない場合は最後のグループで終了します"
 
-#: src/app_prefs.py:106
+#: src/app_prefs.py:107
 msgid "ID Sets in First Round"
 msgstr "最初の検索のIDグループ数"
 
-#: src/app_prefs.py:107
+#: src/app_prefs.py:108
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
-msgstr "最初の検索で問い合わせるIDベースのプロバイダーのグループ数。タイトルごとに異なるグループから始まります"
+msgstr ""
+"最初の検索で問い合わせるIDベースのプロバイダーのグループ数。タイトルごとに異"
+"なるグループから始まります"
 
-#: src/app_prefs.py:111
+#: src/app_prefs.py:112
 msgid "Catalog Sets in First Round"
 msgstr "最初の検索のカタロググループ数"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:113
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
-msgstr "0ではすべてのIDグループの後にだけカタログのプロバイダーに問い合わせます。1では最初のIDグループと一緒に1つのカタロググループに問い合わせます(同時に2グループ)"
+msgstr ""
+"0ではすべてのIDグループの後にだけカタログのプロバイダーに問い合わせます。1で"
+"は最初のIDグループと一緒に1つのカタロググループに問い合わせます(同時に2グルー"
+"プ)"
 
-#: src/app_prefs.py:116
+#: src/app_prefs.py:117
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "カタログのプロバイダーをIDグループに混ぜる"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:118
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
-msgstr "別のグループにする代わりに、各IDグループにカタログのプロバイダーを1つ入れます(この場合「最初の検索のカタロググループ数」は使われません)"
+msgstr ""
+"別のグループにする代わりに、各IDグループにカタログのプロバイダーを1つ入れます"
+"(この場合「最初の検索のカタロググループ数」は使われません)"
 
-#: src/app_prefs.py:120
+#: src/app_prefs.py:121
 msgid "Direct Stream Start Timeout"
 msgstr "直接ストリームの開始タイムアウト"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:122
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr "次を試す前に、直接ストリームの開始を待つ秒数"
 
-#: src/app_prefs.py:124
+#: src/app_prefs.py:125
 msgid "Torrent Start Timeout"
 msgstr "トレントの開始タイムアウト"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:126
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr "次のストリームを試す前に、トレントの開始を待つ秒数"
 
-#: src/app_prefs.py:128
+#: src/app_prefs.py:129
 msgid "Torrent Metadata Timeout"
 msgstr "トレントのメタデータのタイムアウト"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:130
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "ピアがトレントのメタデータを送るのを待つ秒数"
 
-#: src/app_prefs.py:132
+#: src/app_prefs.py:133
 msgid "Torrent Stall Timeout"
 msgstr "停止したトレントのタイムアウト"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:134
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "ダウンロードが進まないトレントを諦めるまでの秒数"
 
-#: src/app_prefs.py:138
+#: src/app_prefs.py:139
 msgid "Resume Threshold"
 msgstr "再開のしきい値"
 
-#: src/app_prefs.py:139
+#: src/app_prefs.py:140
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "この秒数より長く視聴した場合だけ再開を提案します"
 
-#: src/app_prefs.py:142
+#: src/app_prefs.py:143
 msgid "Content Advisory"
 msgstr "コンテンツの注意表示"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:144
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
-msgstr "タイトルの開始時に、IMDbの保護者向けガイドによるヌード、暴力、言葉遣い、薬物、怖いシーンの度合いを短く表示します"
+msgstr ""
+"タイトルの開始時に、IMDbの保護者向けガイドによるヌード、暴力、言葉遣い、薬"
+"物、怖いシーンの度合いを短く表示します"
 
-#: src/app_prefs.py:147
+#: src/app_prefs.py:148
 msgid "Show Subtitles"
 msgstr "字幕を表示"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:149
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
 "one from the player menu"
-msgstr "動画の開始時に字幕をオンにします。動画内のトラック(SDHを含む)またはダウンロードした字幕を使います。オフの場合は字幕なしで始まりますが、プレーヤーのメニューからいつでも選べます"
+msgstr ""
+"動画の開始時に字幕をオンにします。動画内のトラック(SDHを含む)またはダウンロー"
+"ドした字幕を使います。オフの場合は字幕なしで始まりますが、プレーヤーのメ"
+"ニューからいつでも選べます"
 
-#: src/app_prefs.py:151
+#: src/app_prefs.py:152
 msgid "Download Subtitles Automatically"
 msgstr "字幕を自動でダウンロード"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:153
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
 msgstr "再生開始時に、希望する言語の字幕を字幕アドオンから取得します"
 
-#: src/app_prefs.py:154
+#: src/app_prefs.py:155
 msgid "Prefer Embedded Subtitles"
 msgstr "内蔵字幕を優先"
 
-#: src/app_prefs.py:155
+#: src/app_prefs.py:156
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr "ダウンロードせずに、動画内の一致する字幕トラックを使います"
 
-#: src/app_prefs.py:157
+#: src/app_prefs.py:158
 msgid "Subtitles Downloaded per Video"
 msgstr "動画ごとの字幕ダウンロード数"
 
-#: src/app_prefs.py:158
+#: src/app_prefs.py:159
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "一致度の高い字幕ファイルを取得する数"
 
-#: src/app_prefs.py:163
+#: src/app_prefs.py:164
 msgid "On Exit"
 msgstr "終了時"
 
-#: src/app_prefs.py:164
+#: src/app_prefs.py:165
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
-msgstr "PopcornBoxの終了時にトレントのデータをどうするかを選びます。残したトレントは次回の起動時にバックグラウンドで再開またはシードします(下の「起動時」を参照)"
+msgstr ""
+"PopcornBoxの終了時にトレントのデータをどうするかを選びます。残したトレントは"
+"次回の起動時にバックグラウンドで再開またはシードします(下の「起動時」を参照)"
 
-#: src/app_prefs.py:167
+#: src/app_prefs.py:168
 msgid "Delete All Torrent Data"
 msgstr "トレントのデータをすべて削除"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:169
 msgid "Keep Completed Downloads"
 msgstr "完了したダウンロードを残す"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:170
 msgid "Keep Everything"
 msgstr "すべて残す"
 
-#: src/app_prefs.py:172
+#: src/app_prefs.py:173
 msgid "Delete Downloads After (Days)"
 msgstr "ダウンロードを削除するまでの日数"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:174
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
-msgstr "これより古い保存済みトレントと完了したダウンロードを、起動時と終了時に削除します。0では自分で削除するまで残します"
+msgstr ""
+"これより古い保存済みトレントと完了したダウンロードを、起動時と終了時に削除し"
+"ます。0では自分で削除するまで残します"
 
-#: src/app_prefs.py:177
+#: src/app_prefs.py:178
 msgid "Storage Limit"
 msgstr "保存容量の上限"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:179
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
-msgstr "保存済みトレントと完了したダウンロードがこれを超えると、古いものから削除します。最も新しいものは、上限より大きくても必ず残します"
+msgstr ""
+"保存済みトレントと完了したダウンロードがこれを超えると、古いものから削除しま"
+"す。最も新しいものは、上限より大きくても必ず残します"
 
-#: src/app_prefs.py:181
+#: src/app_prefs.py:182
 msgid "Fixed Size"
 msgstr "固定サイズ"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:183
 msgid "Percent of Disk"
 msgstr "ディスクに対する割合"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:184
 msgid "No Limit"
 msgstr "上限なし"
 
-#: src/app_prefs.py:186
+#: src/app_prefs.py:187
 msgid "Maximum Storage (% of Disk)"
 msgstr "最大保存容量(ディスクの%)"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:188
 msgid "Share of the drive that holds the downloads"
 msgstr "ダウンロードを保存しているディスクに対する割合"
 
-#: src/app_prefs.py:190
+#: src/app_prefs.py:191
 msgid "Maximum Storage (GB)"
 msgstr "最大保存容量(GB)"
 
-#: src/app_prefs.py:193
+#: src/app_prefs.py:194
 msgid "Keep Free Disk Space (GB)"
 msgstr "確保する空き容量(GB)"
 
-#: src/app_prefs.py:194
+#: src/app_prefs.py:195
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
 "off"
-msgstr "ディスクの空きがこれを下回ると、上限内でも古い保存済みトレントと完了したダウンロードから削除します。0で無効になります"
+msgstr ""
+"ディスクの空きがこれを下回ると、上限内でも古い保存済みトレントと完了したダウ"
+"ンロードから削除します。0で無効になります"
 
-#: src/app_prefs.py:198
+#: src/app_prefs.py:199
 msgid "Episodes Downloaded at Once"
 msgstr "同時にダウンロードするエピソード数"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:200
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "シーズン全体をダウンロードするとき、残りのエピソードは順番を待ちます"
 
-#: src/app_prefs.py:202
+#: src/app_prefs.py:203
 msgid "Background Download Limit (KiB/s)"
 msgstr "バックグラウンドのダウンロード上限(KiB/s)"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:204
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
-msgstr "バックグラウンドまたは視聴をやめた後にダウンロードするトレントの速度上限。0で無制限になります"
+msgstr ""
+"バックグラウンドまたは視聴をやめた後にダウンロードするトレントの速度上限。0で"
+"無制限になります"
 
-#: src/app_prefs.py:206
+#: src/app_prefs.py:207
 msgid "Download Limit (KiB/s)"
 msgstr "ダウンロード上限(KiB/s)"
 
-#: src/app_prefs.py:206 src/app_prefs.py:209
+#: src/app_prefs.py:207 src/app_prefs.py:210
 msgid "Per torrent; 0 is unlimited"
 msgstr "トレントごと。0で無制限になります"
 
-#: src/app_prefs.py:209
+#: src/app_prefs.py:210
 msgid "Upload Limit (KiB/s)"
 msgstr "アップロード上限(KiB/s)"
 
-#: src/app_prefs.py:212
+#: src/app_prefs.py:213
 msgid "Maximum Peer Connections"
 msgstr "ピアの最大接続数"
 
-#: src/app_prefs.py:212
+#: src/app_prefs.py:213
 msgid "Per torrent"
 msgstr "トレントごと"
 
-#: src/app_prefs.py:215
+#: src/app_prefs.py:216
 msgid "Downloads Resumed at Startup"
 msgstr "起動時に再開するダウンロード数"
 
-#: src/app_prefs.py:216
+#: src/app_prefs.py:217
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr "アプリを開いたときに自動で再開する未完了のダウンロード"
 
-#: src/app_prefs.py:219
+#: src/app_prefs.py:220
 msgid "Completed Torrents Seeded at Startup"
 msgstr "起動時にシードする完了済みトレント数"
 
-#: src/app_prefs.py:222
+#: src/app_prefs.py:223
 msgid "DHT Peer Discovery"
 msgstr "DHTによるピア検出"
 
-#: src/app_prefs.py:222
+#: src/app_prefs.py:223
 msgid "Find peers without trackers"
 msgstr "トラッカーなしでピアを見つけます"
 
-#: src/app_prefs.py:224
+#: src/app_prefs.py:225
 msgid "Local Peer Discovery"
 msgstr "ローカルピアの検出"
 
-#: src/app_prefs.py:224
+#: src/app_prefs.py:225
 msgid "Find peers on your local network"
 msgstr "ローカルネットワーク上のピアを見つけます"
 
-#: src/app_prefs.py:226
+#: src/app_prefs.py:227
 msgid "Router Port Mapping"
 msgstr "ルーターのポート転送"
 
-#: src/app_prefs.py:226
+#: src/app_prefs.py:227
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "接続してくるピアのために、UPnPとNAT-PMPでポートを開きます"
 
-#: src/app_prefs.py:230
+#: src/app_prefs.py:231
 msgid "Streaming Service Region"
 msgstr "配信サービスの地域"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:232
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr "配信サービスのカタログに使う2文字の国コード(例: US, GB, JP)"
 
-#: src/app_prefs.py:233
+#: src/app_prefs.py:234
 msgid "History Size"
 msgstr "履歴の件数"
 
-#: src/app_prefs.py:233
+#: src/app_prefs.py:234
 msgid "Number of items kept in History"
 msgstr "履歴に残す項目数"
 
-#: src/app_prefs.py:236
+#: src/app_prefs.py:237
 msgid "Search People"
 msgstr "人物を検索"
 
-#: src/app_prefs.py:236
+#: src/app_prefs.py:237
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
-msgstr "検索に一致する名前の出演者やスタッフを、タイトルの前にカードで表示します"
+msgstr ""
+"検索に一致する名前の出演者やスタッフを、タイトルの前にカードで表示します"
 
-#: src/app_prefs.py:238
+#: src/app_prefs.py:239
 msgid "Custom Plugins in All Catalogs"
 msgstr "カスタムプラグインを「すべてのカタログ」に含める"
 
-#: src/app_prefs.py:239
+#: src/app_prefs.py:240
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
 "rows come after the addons'"
-msgstr "「見つける」の「すべてのカタログ」にカスタムプラグインのカタログも表示し、カタログを選ばない検索でも対象にします。プラグインは遅いことがあるため、その行はアドオンの後に表示します"
+msgstr ""
+"「見つける」の「すべてのカタログ」にカスタムプラグインのカタログも表示し、カ"
+"タログを選ばない検索でも対象にします。プラグインは遅いことがあるため、その行"
+"はアドオンの後に表示します"
 
-#: src/app_prefs.py:249
+#: src/app_prefs.py:250
 msgid "Theme Color"
 msgstr "テーマの色"
 
-#: src/app_prefs.py:249
+#: src/app_prefs.py:250
 msgid "Accent used for selection, progress bars and switches"
 msgstr "選択項目、進行状況バー、スイッチのアクセントカラー"
 
-#: src/app_prefs.py:251 src/appearance.py:22
+#: src/app_prefs.py:252 src/appearance.py:22
 msgid "Default"
 msgstr "既定"
 
-#: src/app_prefs.py:252 src/appearance.py:23 src/window.blp:1244
+#: src/app_prefs.py:253 src/appearance.py:23 src/window_plugins.py:566
 msgid "Custom"
 msgstr "カスタム"
 
-#: src/app_prefs.py:253 src/appearance.py:24
+#: src/app_prefs.py:254 src/appearance.py:24
 msgid "White"
 msgstr "白"
 
-#: src/app_prefs.py:254 src/appearance.py:25
+#: src/app_prefs.py:255 src/appearance.py:25
 msgid "Crimson"
 msgstr "クリムゾン"
 
-#: src/app_prefs.py:255 src/appearance.py:26
+#: src/app_prefs.py:256 src/appearance.py:26
 msgid "Ocean"
 msgstr "オーシャン"
 
-#: src/app_prefs.py:256 src/appearance.py:27
+#: src/app_prefs.py:257 src/appearance.py:27
 msgid "Violet"
 msgstr "バイオレット"
 
-#: src/app_prefs.py:257 src/appearance.py:28
+#: src/app_prefs.py:258 src/appearance.py:28
 msgid "Emerald"
 msgstr "エメラルド"
 
-#: src/app_prefs.py:258 src/appearance.py:29
+#: src/app_prefs.py:259 src/appearance.py:29
 msgid "Amber"
 msgstr "アンバー"
 
-#: src/app_prefs.py:259 src/appearance.py:30
+#: src/app_prefs.py:260 src/appearance.py:30
 msgid "Rose"
 msgstr "ローズ"
 
-#: src/app_prefs.py:262 src/preferences_appearance.py:234
+#: src/app_prefs.py:263 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "カスタムテーマの色"
 
-#: src/app_prefs.py:262
+#: src/app_prefs.py:263
 msgid "Accent used when the Custom theme is selected"
 msgstr "カスタムテーマを選んだときのアクセントカラー"
 
-#: src/app_prefs.py:264
+#: src/app_prefs.py:265
 msgid "AMOLED Black"
 msgstr "AMOLEDブラック"
 
-#: src/app_prefs.py:264
+#: src/app_prefs.py:265
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "有機ELディスプレイ向けに真っ黒な背景を使います"
 
-#: src/app_prefs.py:266
+#: src/app_prefs.py:267
 msgid "Blur Effects"
 msgstr "ぼかし効果"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:268
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
 "and other plain pages. Off uses the standard GNOME colours"
-msgstr "メニュー、ダイアログ、ツールチップ、通知、浮いた部品の背後をぼかし、ダウンロード、アドオン、設定などのシンプルなページの背後にぼかしたデスクトップを表示します。オフでは標準のGNOMEの色を使います"
+msgstr ""
+"メニュー、ダイアログ、ツールチップ、通知、浮いた部品の背後をぼかし、ダウン"
+"ロード、アドオン、設定などのシンプルなページの背後にぼかしたデスクトップを表"
+"示します。オフでは標準のGNOMEの色を使います"
 
-#: src/app_prefs.py:271
+#: src/app_prefs.py:272
 msgid "Blur Amount"
 msgstr "ぼかしの強さ"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:273
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
-msgstr "アプリ上に描く部品のぼかし半径(ピクセル)。メニューとツールチップはデスクトップ側のぼかしを使います"
+msgstr ""
+"アプリ上に描く部品のぼかし半径(ピクセル)。メニューとツールチップはデスクトッ"
+"プ側のぼかしを使います"
 
-#: src/app_prefs.py:276
+#: src/app_prefs.py:277
 msgid "Hero Banner"
 msgstr "ヒーローバナー"
 
-#: src/app_prefs.py:276
+#: src/app_prefs.py:277
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr "ホームの上部に、背景画像付きの注目タイトルを順番に表示します"
 
-#: src/app_prefs.py:278
+#: src/app_prefs.py:279
 msgid "Show Catalog Type"
 msgstr "カタログの種類を表示"
 
-#: src/app_prefs.py:278
+#: src/app_prefs.py:279
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "カタログ名の横に種類(映画/シリーズ)を表示します"
 
-#: src/app_prefs.py:280
+#: src/app_prefs.py:281
 msgid "Hide Unreleased Content"
 msgstr "未公開のコンテンツを隠す"
 
-#: src/app_prefs.py:280
+#: src/app_prefs.py:281
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "まだ公開されていない映画とシリーズを隠します"
 
-#: src/app_prefs.py:282
+#: src/app_prefs.py:283
 msgid "1 Row"
 msgstr "1行"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:284
 msgid "2 Rows"
 msgstr "2行"
 
-#: src/app_prefs.py:284
+#: src/app_prefs.py:285
 msgid "3 Rows"
 msgstr "3行"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:286
 msgid "4 Rows"
 msgstr "4行"
 
-#: src/app_prefs.py:288
+#: src/app_prefs.py:289
 msgid "Continue Watching Rows"
 msgstr "「続きを見る」の行数"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:290
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "「続きを見る」を、一緒にスクロールする複数の行に分けます"
 
-#: src/app_prefs.py:292
+#: src/app_prefs.py:293
 msgid "Catalog Rows"
 msgstr "カタログの行数"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:294
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
-msgstr "ホームと「見つける」(重複なし表示がオフのとき)の各カタログを、一緒にスクロールする複数の行に分けます"
+msgstr ""
+"ホームと「見つける」(重複なし表示がオフのとき)の各カタログを、一緒にスクロー"
+"ルする複数の行に分けます"
 
-#: src/app_prefs.py:296
+#: src/app_prefs.py:297
 msgid "Hide Watched Titles"
 msgstr "視聴済みのタイトルを隠す"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:298
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
-msgstr "視聴済みにしたタイトルをホーム、「見つける」、カタログで隠します。検索とライブラリには表示されます"
+msgstr ""
+"視聴済みにしたタイトルをホーム、「見つける」、カタログで隠します。検索とライ"
+"ブラリには表示されます"
 
-#: src/app_prefs.py:299
+#: src/app_prefs.py:300
 msgid "Auto Card Size"
 msgstr "カードサイズの自動調整"
 
-#: src/app_prefs.py:300
+#: src/app_prefs.py:301
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "各行にカードがぴったり収まるよう、カードの幅をウィンドウに合わせます"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:303
 msgid "Card Width"
 msgstr "カードの幅"
 
-#: src/app_prefs.py:304 src/preferences_appearance.py:322
+#: src/app_prefs.py:305 src/preferences_appearance.py:322
 msgid "Corner Radius"
 msgstr "角の丸み"
 
-#: src/app_prefs.py:306
+#: src/app_prefs.py:307
 msgid "Landscape Posters"
 msgstr "横長ポスター"
 
-#: src/app_prefs.py:306
+#: src/app_prefs.py:307
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "カタログのカードを、ポスターの代わりに横長の画像で表示します"
 
-#: src/app_prefs.py:308
+#: src/app_prefs.py:309
 msgid "Landscape Continue Watching"
 msgstr "「続きを見る」を横長にする"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:310
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr "カタログの行とは別に、「続きを見る」のカードを横長の画像で表示します"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:312
 msgid "Landscape Live TV & Radio"
 msgstr "ライブTVとラジオを横長にする"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:313
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr "ポスターのカタログとは別に、ライブTVとラジオのカードを横長で表示します"
 
-#: src/app_prefs.py:314
+#: src/app_prefs.py:315
 msgid "Hide Labels"
 msgstr "ラベルを隠す"
 
-#: src/app_prefs.py:314
+#: src/app_prefs.py:315
 msgid "Show only the artwork, without title, year and rating"
 msgstr "タイトル、年、評価を付けず、画像だけを表示します"
 
-#: src/app_prefs.py:318
+#: src/app_prefs.py:319
 msgid "Title on Card"
 msgstr "カードの上にタイトル"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:320
 msgid "Artwork Only"
 msgstr "画像のみ"
 
-#: src/app_prefs.py:320
+#: src/app_prefs.py:321
 msgid "Title Under Card"
 msgstr "カードの下にタイトル"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:322
 msgid "Title, Year and Rating Under Card"
 msgstr "カードの下にタイトル、年、評価"
 
-#: src/app_prefs.py:330
+#: src/app_prefs.py:331
 msgid "Movie Cards"
 msgstr "映画のカード"
 
-#: src/app_prefs.py:330
+#: src/app_prefs.py:331
 msgid "Where movie cards show their title"
 msgstr "映画のカードでタイトルを表示する場所"
 
-#: src/app_prefs.py:332
+#: src/app_prefs.py:333
 msgid "Series Cards"
 msgstr "シリーズのカード"
 
-#: src/app_prefs.py:332
+#: src/app_prefs.py:333
 msgid "Where series cards show their title"
 msgstr "シリーズのカードでタイトルを表示する場所"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:336
 msgid "Anime Cards"
 msgstr "アニメのカード"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:336
 msgid "Where anime cards show their title"
 msgstr "アニメのカードでタイトルを表示する場所"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:338
 msgid "TV and Music Cards"
 msgstr "TVと音楽のカード"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:338
 msgid "Where live TV, radio and music cards show their title"
 msgstr "ライブTV、ラジオ、音楽のカードでタイトルを表示する場所"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:341
 msgid "Title Only Labels"
 msgstr "ラベルはタイトルのみ"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:342
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
-msgstr "カードの下にタイトルだけを最大2行で表示します。年と評価はポインターを重ねると表示されます"
+msgstr ""
+"カードの下にタイトルだけを最大2行で表示します。年と評価はポインターを重ねると"
+"表示されます"
 
-#: src/app_prefs.py:343
+#: src/app_prefs.py:344
 msgid "Use Image Title"
 msgstr "タイトルロゴを使う"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:345
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "横長のカードとホームのバナーに作品のロゴを表示します"
 
-#: src/app_prefs.py:346
+#: src/app_prefs.py:347
 msgid "Show Text Title"
 msgstr "タイトルを文字で表示"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:348
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
-msgstr "ロゴがないかオフの場合、ラベルを隠した横長のカードにタイトルを文字で表示します"
+msgstr ""
+"ロゴがないかオフの場合、ラベルを隠した横長のカードにタイトルを文字で表示しま"
+"す"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:350
 msgid "Play Button on Hover"
 msgstr "ポインターを重ねたときの再生ボタン"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:350
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "ラベルを隠したカードにポインターを重ねると再生ボタンを表示します"
 
-#: src/app_prefs.py:351
+#: src/app_prefs.py:352
 msgid "Play Button on TV and Music"
 msgstr "TVと音楽の再生ボタン"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:353
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
-msgstr "ライブTVや音楽のカードにポインターを重ねると再生ボタンを表示し、押すとすぐに再生します"
+msgstr ""
+"ライブTVや音楽のカードにポインターを重ねると再生ボタンを表示し、押すとすぐに"
+"再生します"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:355
 msgid "Card Tooltips"
 msgstr "カードのツールチップ"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:355
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "カードにポインターを重ねると、作品の詳細をツールチップで表示します"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:357
 msgid "Depth Style"
 msgstr "奥行きのスタイル"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:358
 msgid "How card artwork stands off the page"
 msgstr "カードの画像をページから浮き立たせる方法"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:360
 msgid "Flat"
 msgstr "フラット"
 
-#: src/app_prefs.py:360
+#: src/app_prefs.py:361
 msgid "Lifted"
 msgstr "浮き出し"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:362
 msgid "Floating"
 msgstr "フローティング"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:363
 msgid "Glass"
 msgstr "ガラス"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:364
 msgid "Bevel"
 msgstr "ベベル"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:365
 msgid "Framed"
 msgstr "額縁"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:366
 msgid "Cinematic Vignette"
 msgstr "映画風ビネット"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:367
 msgid "Spotlight"
 msgstr "スポットライト"
 
-#: src/app_prefs.py:367 src/app_prefs.py:385
+#: src/app_prefs.py:368 src/app_prefs.py:386
 msgid "Accent Glow"
 msgstr "アクセントの光彩"
 
-#: src/app_prefs.py:368
+#: src/app_prefs.py:369
 msgid "Neon Edge"
 msgstr "ネオンの縁"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:374
 msgid "Hover Effect"
 msgstr "ホバー効果"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:375
 msgid "What a card does under the pointer"
 msgstr "ポインターを重ねたときのカードの動き"
 
-#: src/app_prefs.py:376 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:377 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "なし"
 
-#: src/app_prefs.py:377 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:378 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "ズーム"
 
-#: src/app_prefs.py:378
+#: src/app_prefs.py:379
 msgid "Rise"
 msgstr "持ち上げ"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:380
 msgid "Pop Out"
 msgstr "ポップ"
 
-#: src/app_prefs.py:380
+#: src/app_prefs.py:381
 msgid "3D Tilt"
 msgstr "3D傾き"
 
-#: src/app_prefs.py:381
+#: src/app_prefs.py:382
 msgid "Swing"
 msgstr "揺れ"
 
-#: src/app_prefs.py:382
+#: src/app_prefs.py:383
 msgid "Brighten"
 msgstr "明るく"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:384
 msgid "Dim"
 msgstr "暗く"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:385
 msgid "Outline & Shadow"
 msgstr "枠線と影"
 
-#: src/app_prefs.py:386
+#: src/app_prefs.py:387
 msgid "Spotlight Dim"
 msgstr "暗いスポットライト"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:392
 msgid "Network Cache Size Limit (MiB)"
 msgstr "ネットワークキャッシュの上限(MiB)"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:393
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "キャッシュがこのサイズを超えると、古い応答から削除します"
 
@@ -1069,16 +1139,14 @@ msgstr "{name}のカタログを読み込み中…"
 msgid "Read more"
 msgstr "続きを読む"
 
-#: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:70
-#: src/preferences_defaults.py:599 src/window_addons.py:767
-#: src/window_cloudstream.py:341 src/window_menus.py:203
-#: src/window_plugins.py:1023 src/window.blp:277
+#: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
+#: src/preferences_defaults.py:602 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "カタログ"
 
 #: src/company_dialog.py:165 src/details_layout.py:969
-#: src/details_layout.py:1022 src/i18n.py:71 src/person_page.py:218
-#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:410
+#: src/details_layout.py:1022 src/i18n.py:78 src/person_page.py:218
+#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:429
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
 #: src/window_library_filters.py:491 src/window.blp:666 src/window.blp:736
@@ -1086,19 +1154,20 @@ msgstr "カタログ"
 msgid "All"
 msgstr "すべて"
 
-#: src/company_dialog.py:170 src/company_dialog.py:326 src/i18n.py:75
-#: src/person_page.py:223 src/person_page.py:375 src/window_addons.py:411
-#: src/window_navigation.py:657 src/window.blp:68 src/window.blp:100
-#: src/window.blp:102 src/window.blp:133 src/window.blp:167 src/window.blp:575
-#: src/window.blp:667 src/window.blp:737 src/window.blp:807 src/window.blp:877
+#: src/company_dialog.py:170 src/company_dialog.py:326 src/i18n.py:82
+#: src/person_page.py:223 src/person_page.py:375 src/plugin_page_parts.py:31
+#: src/window_addons.py:430 src/window_navigation.py:685 src/window.blp:68
+#: src/window.blp:100 src/window.blp:102 src/window.blp:133 src/window.blp:167
+#: src/window.blp:575 src/window.blp:667 src/window.blp:737 src/window.blp:807
+#: src/window.blp:877
 msgid "Movies"
 msgstr "映画"
 
 #: src/company_dialog.py:174 src/company_dialog.py:326
-#: src/details_episodes.py:59 src/home_hero.py:172 src/i18n.py:75
-#: src/person_page.py:228 src/person_page.py:376
-#: src/subtitle_search_dialog.py:124 src/window_addons.py:412
-#: src/window_navigation.py:660 src/window.blp:73 src/window.blp:107
+#: src/details_episodes.py:59 src/home_hero.py:172 src/i18n.py:82
+#: src/person_page.py:228 src/person_page.py:376 src/plugin_page_parts.py:32
+#: src/subtitle_search_dialog.py:124 src/window_addons.py:431
+#: src/window_navigation.py:688 src/window.blp:73 src/window.blp:107
 #: src/window.blp:139 src/window.blp:141 src/window.blp:172 src/window.blp:594
 #: src/window.blp:668 src/window.blp:738 src/window.blp:808 src/window.blp:878
 msgid "Series"
@@ -1176,8 +1245,8 @@ msgid "Play"
 msgstr "再生"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:518 src/window_cloudstream.py:479
-#: src/window_plugins.py:902
+#: src/preferences_defaults.py:521 src/window_cloudstream.py:404
+#: src/window_plugins.py:764
 msgid "Remove"
 msgstr "削除"
 
@@ -1239,11 +1308,10 @@ msgid_plural "Imported {n} plugins from '{name}'"
 msgstr[0] "「{name}」からプラグイン{n}件をインポートしました"
 
 #: src/details_actions.py:64 src/details_stream_list.py:276
-#: src/streams_dialog.py:39 src/window_cloudstream.py:340
-#: src/window_content.py:792 src/window_failover.py:449
-#: src/window_failover.py:626 src/window_failover.py:638
-#: src/window_failover.py:656 src/window_play_queue.py:457
-#: src/window_playback.py:274 src/window_plugins.py:1023
+#: src/streams_dialog.py:39 src/window_content.py:792
+#: src/window_failover.py:449 src/window_failover.py:626
+#: src/window_failover.py:638 src/window_failover.py:656
+#: src/window_play_queue.py:457 src/window_playback.py:274
 msgid "Stream"
 msgstr "ストリーム"
 
@@ -1362,7 +1430,7 @@ msgstr "(残り{n}分)"
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:270
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
-#: src/window.blp:1514
+#: src/window.blp:1154
 msgid "Continue Watching"
 msgstr "続きを見る"
 
@@ -1405,10 +1473,11 @@ msgstr "{title}(予告編)"
 #. title results are in so far: hold them a moment for an
 #. ID-based provider (the opened card's own provider counts
 #. as one), then play the best found.
-#: src/details_actions.py:616 src/details_streams.py:149
-#: src/details_streams.py:239 src/details_streams.py:269
-#: src/details_streams.py:285 src/details_streams.py:311
-#: src/details_streams.py:397 src/details_streams.py:663
+#: src/details_actions.py:616 src/details_streams.py:151
+#: src/details_streams.py:241 src/details_streams.py:271
+#: src/details_streams.py:287 src/details_streams.py:313
+#: src/details_streams.py:399 src/details_streams.py:660
+#: src/details_streams.py:715
 msgid "Unknown Title"
 msgstr "不明なタイトル"
 
@@ -1451,63 +1520,65 @@ msgstr "制作"
 
 #: src/details_episodes.py:72
 msgid "Downloading the season. See the Downloads page for progress."
-msgstr "シーズンをダウンロード中です。進み具合は「ダウンロード」ページで確認できます。"
+msgstr ""
+"シーズンをダウンロード中です。進み具合は「ダウンロード」ページで確認できま"
+"す。"
 
-#: src/details_episodes.py:101
+#: src/details_episodes.py:102
 msgid "No items available"
 msgstr "項目がありません"
 
-#: src/details_episodes.py:117 src/details_episodes.py:138
-#: src/details_episodes.py:256 src/details_page.py:885 src/details_page.py:939
-#: src/i18n.py:200 src/window_next_episode.py:453
+#: src/details_episodes.py:118 src/details_episodes.py:139
+#: src/details_episodes.py:257 src/details_page.py:885 src/details_page.py:939
+#: src/i18n.py:207 src/window_next_episode.py:453
 #, python-brace-format
 msgid "Video {n}"
 msgstr "動画{n}"
 
-#: src/details_episodes.py:117 src/details_episodes.py:138
-#: src/details_episodes.py:256 src/details_episodes.py:318
-#: src/details_page.py:885 src/i18n.py:200
+#: src/details_episodes.py:118 src/details_episodes.py:139
+#: src/details_episodes.py:257 src/details_episodes.py:319
+#: src/details_page.py:885 src/i18n.py:207
 #, python-brace-format
 msgid "Episode {n}"
 msgstr "第{n}話"
 
-#: src/details_episodes.py:117 src/details_episodes.py:138
+#: src/details_episodes.py:118 src/details_episodes.py:139
 #: src/details_page.py:85
 #, python-brace-format
 msgid "Movie {n}"
 msgstr "映画{n}"
 
-#: src/details_episodes.py:125
+#: src/details_episodes.py:126
 msgid "No matching videos found"
 msgstr "一致する動画が見つかりません"
 
-#: src/details_episodes.py:125
+#: src/details_episodes.py:126
 msgid "No matching episodes found"
 msgstr "一致するエピソードが見つかりません"
 
-#: src/details_episodes.py:125
+#: src/details_episodes.py:126
 msgid "No matching movies found"
 msgstr "一致する映画が見つかりません"
 
-#: src/details_episodes.py:185 src/window.blp:1517
+#: src/details_episodes.py:186 src/window.blp:1157
 msgid "Watched"
 msgstr "視聴済み"
 
-#: src/details_episodes.py:274 src/window.blp:1686
+#: src/details_episodes.py:275 src/window.blp:1326
 msgid "Video"
 msgstr "動画"
 
-#: src/details_episodes.py:276 src/window_playback.py:432
+#: src/details_episodes.py:277 src/window_playback.py:432
 msgid "Loading video..."
 msgstr "動画を読み込み中…"
 
-#: src/details_episodes.py:330
+#: src/details_episodes.py:331
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n}分"
 
 #: src/details_layout.py:242 src/person_page.py:69 src/preferences_page.py:53
-#: src/window.blp:367 src/window.blp:1488
+#: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "戻る"
 
@@ -1520,7 +1591,7 @@ msgid "Menu"
 msgstr "メニュー"
 
 #: src/details_layout.py:383 src/details_page.py:700 src/download_row.py:628
-#: src/main.py:213 src/window.blp:328
+#: src/main.py:218 src/window.blp:328
 msgid "Loading..."
 msgstr "読み込み中…"
 
@@ -1578,7 +1649,7 @@ msgid "Direct"
 msgstr "直接"
 
 #: src/details_layout.py:971 src/details_layout.py:1024
-#: src/streams_dialog.py:86 src/window_navigation.py:739
+#: src/streams_dialog.py:86 src/window_navigation.py:767
 msgid "Torrents"
 msgstr "トレント"
 
@@ -1592,8 +1663,8 @@ msgstr "ストリームなし"
 msgid "Search for streams again"
 msgstr "ストリームを再検索"
 
-#: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:72
-#: src/streams_dialog.py:173 src/subtitle_search_dialog.py:20
+#: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
+#: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:116 src/window_discover.py:249
 #: src/window_discover.py:323 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
@@ -1604,16 +1675,16 @@ msgstr "ストリームを再検索"
 msgid "All Languages"
 msgstr "すべての言語"
 
-#: src/details_layout.py:1114 src/streams_dialog.py:174
+#: src/details_layout.py:1114 src/streams_dialog.py:172
 msgid "Audio language"
 msgstr "音声の言語"
 
 #: src/details_layout.py:1120 src/details_streams_panel.py:236
-#: src/streams_dialog.py:175
+#: src/streams_dialog.py:173
 msgid "All Resolutions"
 msgstr "すべての解像度"
 
-#: src/details_layout.py:1121 src/streams_dialog.py:176
+#: src/details_layout.py:1121 src/streams_dialog.py:174
 msgid "Resolution"
 msgstr "解像度"
 
@@ -1635,7 +1706,9 @@ msgstr " (レーティング{rating})"
 msgid ""
 "This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is "
 "enabled in Preferences."
-msgstr "設定で「子ども向けセーフモード(16歳未満)」が有効なため、このコンテンツ{rating}は制限されています。"
+msgstr ""
+"設定で「子ども向けセーフモード(16歳未満)」が有効なため、このコンテンツ"
+"{rating}は制限されています。"
 
 #: src/details_page.py:500
 msgid "Mature Content Filtered (Kids Safe Mode)"
@@ -1663,7 +1736,9 @@ msgstr "R未満のレーティング(Rと18+のみ)"
 msgid ""
 "This content is filtered because 'Hide 18+ / Explicit Content' is enabled in "
 "Preferences."
-msgstr "設定で「18+/露骨なコンテンツを隠す」が有効なため、このコンテンツは制限されています。"
+msgstr ""
+"設定で「18+/露骨なコンテンツを隠す」が有効なため、このコンテンツは制限されて"
+"います。"
 
 #: src/details_page.py:512
 msgid "18+ / Explicit Content Blocked"
@@ -1685,11 +1760,11 @@ msgid "📦 Catalog: {catalog}"
 msgstr "📦 カタログ: {catalog}"
 
 #. Stand-ins in place of missing details
-#: src/details_page.py:700 src/i18n.py:91
+#: src/details_page.py:700 src/i18n.py:98
 msgid "No synopsis available."
 msgstr "あらすじはありません。"
 
-#: src/details_page.py:700 src/i18n.py:91
+#: src/details_page.py:700 src/i18n.py:98
 msgid "Synopsis temporarily unavailable."
 msgstr "あらすじは一時的に利用できません。"
 
@@ -1756,19 +1831,23 @@ msgstr "全プロバイダーからさらにストリームを探す"
 
 #: src/details_stream_fetch.py:366
 msgid "Only this catalog's provider was searched. Search every provider."
-msgstr "このカタログのプロバイダーにだけ問い合わせました。すべてのプロバイダーを検索します。"
+msgstr ""
+"このカタログのプロバイダーにだけ問い合わせました。すべてのプロバイダーを検索"
+"します。"
 
 #: src/details_stream_fetch.py:430
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
-msgstr[0] "さらに%(n)d件のプロバイダーに問い合わせました: 新しいストリーム%(k)d件"
+msgstr[0] ""
+"さらに%(n)d件のプロバイダーに問い合わせました: 新しいストリーム%(k)d件"
 
 #: src/details_stream_fetch.py:433
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
-msgstr[0] "さらに%(n)d件のプロバイダーに問い合わせました: 新しいストリームはありません"
+msgstr[0] ""
+"さらに%(n)d件のプロバイダーに問い合わせました: 新しいストリームはありません"
 
 #: src/details_stream_fetch.py:460
 msgid "Search More Providers"
@@ -1778,7 +1857,9 @@ msgstr "ほかのプロバイダーも検索"
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
-msgstr[0] "まだ問い合わせていないプロバイダーが%d件あります。次のプロバイダーに問い合わせます。"
+msgstr[0] ""
+"まだ問い合わせていないプロバイダーが%d件あります。次のプロバイダーに問い合わ"
+"せます。"
 
 #: src/details_stream_fetch.py:467
 msgid "Search All Streams"
@@ -1798,7 +1879,7 @@ msgid "Searching streams..."
 msgstr "ストリームを検索中…"
 
 #: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
-#: src/details_streams.py:173
+#: src/details_streams.py:175
 msgid "No streams available."
 msgstr "利用できるストリームがありません。"
 
@@ -1822,7 +1903,9 @@ msgstr "ストリームをブロックしました"
 msgid ""
 "Playback and streams are unavailable because this title is filtered by your "
 "content preferences."
-msgstr "コンテンツ設定でこのタイトルが制限されているため、再生とストリームは利用できません。"
+msgstr ""
+"コンテンツ設定でこのタイトルが制限されているため、再生とストリームは利用でき"
+"ません。"
 
 #: src/details_stream_list.py:184
 #, python-brace-format
@@ -1831,7 +1914,8 @@ msgstr "{provider}のストリームはありません"
 
 #: src/details_stream_list.py:193
 msgid "No streams match active provider/source filters"
-msgstr "有効なプロバイダーまたはソースのフィルターに一致するストリームがありません"
+msgstr ""
+"有効なプロバイダーまたはソースのフィルターに一致するストリームがありません"
 
 #: src/details_stream_list.py:285
 msgid "🌐 Web Stream"
@@ -1857,24 +1941,24 @@ msgstr "直接ストリームをダウンロード"
 msgid "Download Torrent"
 msgstr "トレントをダウンロード"
 
-#: src/details_stream_list.py:619
+#: src/details_stream_list.py:617
 #, python-brace-format
 msgid "Searching streams for S{season}E{episode}..."
 msgstr "S{season}E{episode}のストリームを検索中…"
 
-#: src/details_stream_list.py:621
+#: src/details_stream_list.py:619
 msgid "No streams available for selected episode"
 msgstr "選択したエピソードのストリームはありません"
 
-#: src/details_stream_list.py:623
+#: src/details_stream_list.py:621
 msgid "No streams available for selected source filter"
 msgstr "選択したソースフィルターのストリームはありません"
 
-#: src/details_stream_list.py:684
+#: src/details_stream_list.py:682
 msgid "No working streams"
 msgstr "動作するストリームがありません"
 
-#: src/details_stream_list.py:693
+#: src/details_stream_list.py:691
 msgid "Unknown Size"
 msgstr "サイズ不明"
 
@@ -1886,56 +1970,56 @@ msgstr "エピソードを読み込み中…"
 msgid "Episodes could not be loaded."
 msgstr "エピソードを読み込めませんでした。"
 
-#: src/details_streams.py:152 src/details_streams.py:154
-#: src/details_streams.py:242 src/details_streams.py:244
-#: src/details_streams.py:272 src/details_streams.py:274
-#: src/details_streams.py:288 src/details_streams.py:290
-#: src/details_streams.py:314 src/details_streams.py:316
+#: src/details_streams.py:154 src/details_streams.py:156
+#: src/details_streams.py:244 src/details_streams.py:246
+#: src/details_streams.py:274 src/details_streams.py:276
+#: src/details_streams.py:290 src/details_streams.py:292
+#: src/details_streams.py:316 src/details_streams.py:318
 msgid "Loading streams to play..."
 msgstr "再生できるストリームを読み込み中…"
 
-#: src/details_streams.py:304
+#: src/details_streams.py:306
 msgid "No streams match active filter."
 msgstr "有効なフィルターに一致するストリームがありません。"
 
-#: src/details_streams.py:321
+#: src/details_streams.py:323
 msgid "No playable stream available."
 msgstr "再生できるストリームがありません。"
 
-#: src/details_streams.py:408 src/details_streams.py:757
-#: src/window_content.py:970 src/window_playback.py:169
+#: src/details_streams.py:410 src/details_streams.py:809
+#: src/window_content.py:980 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "Webページのストリームは再生できません。"
 
-#: src/details_streams.py:564
+#: src/details_streams.py:568
 msgid "Web page streams cannot be downloaded."
 msgstr "Webページのストリームはダウンロードできません。"
 
-#: src/details_streams.py:581 src/details_streams.py:583
+#: src/details_streams.py:585 src/details_streams.py:587
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "{name}をバックグラウンドでダウンロード中…"
 
-#: src/details_streams.py:591
+#: src/details_streams.py:596
 msgid "Opening stream URL..."
 msgstr "ストリームのURLを開いています…"
 
-#: src/details_streams.py:630 src/history.py:229
+#: src/details_streams.py:635 src/history.py:229
 msgid "Stream URL copied to clipboard"
 msgstr "ストリームのURLをクリップボードにコピーしました"
 
-#: src/details_streams.py:646
+#: src/details_streams.py:698
 msgid "Please select a stream first."
 msgstr "先にストリームを選択してください。"
 
-#: src/details_streams.py:775
+#: src/details_streams.py:827
 msgid "Opening direct stream..."
 msgstr "直接ストリームを開いています…"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:832 src/i18n.py:97 src/window_player_loading.py:48
-#: src/window.blp:1447
+#: src/details_streams.py:884 src/i18n.py:104 src/window_player_loading.py:48
+#: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "メタデータを取得中…"
 
@@ -1945,7 +2029,7 @@ msgstr "メタデータを取得中…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:856 src/i18n.py:102 src/window_observers.py:104
+#: src/details_streams.py:908 src/i18n.py:109 src/window_observers.py:104
 #: src/window_observers.py:389 src/window_tracks.py:933
 msgid "Buffering..."
 msgstr "バッファリング中…"
@@ -1958,11 +2042,11 @@ msgstr "ストリームの一覧を隠す"
 msgid "Show all streams and filters"
 msgstr "すべてのストリームとフィルターを表示"
 
-#: src/download_row.py:21 src/i18n.py:97
+#: src/download_row.py:21 src/i18n.py:104
 msgid "Downloading"
 msgstr "ダウンロード中"
 
-#: src/download_row.py:22 src/i18n.py:99
+#: src/download_row.py:22 src/i18n.py:106
 msgid "Seeding"
 msgstr "シード中"
 
@@ -1994,7 +2078,7 @@ msgstr "未ダウンロード"
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
 #: src/download_row.py:66 src/movie_widget.py:1431 src/movie_widget_card.py:484
-#: src/window_addons.py:977 src/window_player_dialogs.py:251
+#: src/window_addons.py:797 src/window_player_dialogs.py:251
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
 #: src/window_player_ui.py:414 src/window_player_ui.py:425
@@ -2023,7 +2107,7 @@ msgstr "動画ファイルを再生"
 
 #: src/download_row.py:144 src/download_row.py:145
 #: src/window_player_dialogs.py:59 src/shortcuts-dialog.blp:21
-#: src/window.blp:1504 src/window.blp:1884 src/window.blp:2077
+#: src/window.blp:1144 src/window.blp:1524 src/window.blp:1717
 msgid "Open Folder"
 msgstr "フォルダーを開く"
 
@@ -2043,11 +2127,12 @@ msgstr "ソースへ移動"
 msgid "Source information missing for this download."
 msgstr "このダウンロードのソース情報がありません。"
 
-#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:853
+#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:746
 msgid "Delete"
 msgstr "削除"
 
-#: src/download_row.py:202 src/options.blp:14
+#: src/download_row.py:202 src/window_cloudstream.py:93
+#: src/window_plugins.py:74 src/options.blp:14
 msgid "Options"
 msgstr "オプション"
 
@@ -2154,12 +2239,12 @@ msgstr "ストリームをブラウザーで開く"
 msgid "Clear Watch History?"
 msgstr "視聴履歴を消去しますか?"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:722
-#: src/season_queue_row.py:75 src/window_addons.py:1147
-#: src/window_cloudstream.py:363 src/window_cloudstream.py:478
-#: src/window_play_queue.py:393 src/window_plugins.py:406
-#: src/window_plugins.py:808 src/window_plugins.py:901
-#: src/window_plugins.py:1144 src/window_plugins.py:1194
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:725
+#: src/season_queue_row.py:75 src/window_addons.py:924
+#: src/window_cloudstream.py:286 src/window_cloudstream.py:403
+#: src/window_play_queue.py:393 src/window_plugins.py:317
+#: src/window_plugins.py:670 src/window_plugins.py:763
+#: src/window_plugins.py:942 src/window_plugins.py:992
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -2167,16 +2252,17 @@ msgstr "キャンセル"
 msgid "Clear All"
 msgstr "すべて消去"
 
-#: src/home_hero.py:174 src/i18n.py:75 src/window_addons.py:413
-#: src/window_navigation.py:663 src/window.blp:78 src/window.blp:112
-#: src/window.blp:146 src/window.blp:178 src/window.blp:180 src/window.blp:612
-#: src/window.blp:669 src/window.blp:739 src/window.blp:809 src/window.blp:879
+#: src/home_hero.py:174 src/i18n.py:82 src/plugin_page_parts.py:33
+#: src/window_addons.py:432 src/window_navigation.py:691 src/window.blp:78
+#: src/window.blp:112 src/window.blp:146 src/window.blp:178 src/window.blp:180
+#: src/window.blp:612 src/window.blp:669 src/window.blp:739 src/window.blp:809
+#: src/window.blp:879
 msgid "Anime"
 msgstr "アニメ"
 
 #. Kinds
 #. Media type toggle
-#: src/home_hero.py:176 src/i18n.py:75 src/subtitle_search_dialog.py:124
+#: src/home_hero.py:176 src/i18n.py:82 src/subtitle_search_dialog.py:124
 #: src/window_player_ui.py:641
 msgid "Movie"
 msgstr "映画"
@@ -2185,11 +2271,11 @@ msgstr "映画"
 msgid "Details"
 msgstr "詳細"
 
-#: src/home_hero.py:567 src/window.blp:1580 src/window.blp:2071
+#: src/home_hero.py:567 src/window.blp:1220 src/window.blp:1711
 msgid "Previous"
 msgstr "前へ"
 
-#: src/home_hero.py:567 src/window.blp:1605 src/window.blp:2072
+#: src/home_hero.py:567 src/window.blp:1245 src/window.blp:1712
 msgid "Next"
 msgstr "次へ"
 
@@ -2208,24 +2294,24 @@ msgid "Download failed: {error}"
 msgstr "ダウンロードに失敗しました: {error}"
 
 #. Filters
-#: src/i18n.py:70 src/window.blp:271
+#: src/i18n.py:77 src/window.blp:271
 msgid "Type"
 msgstr "種類"
 
-#: src/i18n.py:70 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:414 src/preferences_defaults.py:642
+#: src/i18n.py:77 src/preferences_appearance.py:284
+#: src/preferences_defaults.py:416 src/preferences_defaults.py:645
 msgid "Catalogs"
 msgstr "カタログ"
 
-#: src/i18n.py:70 src/window_discover_filters.py:414
+#: src/i18n.py:77 src/window_discover_filters.py:414
 msgid "Section"
 msgstr "セクション"
 
-#: src/i18n.py:70 src/window_discover_filters.py:414 src/window.blp:283
+#: src/i18n.py:77 src/window_discover_filters.py:414 src/window.blp:283
 msgid "Sort by"
 msgstr "並べ替え"
 
-#: src/i18n.py:70 src/window_discover.py:258 src/window_discover.py:332
+#: src/i18n.py:77 src/window_discover.py:258 src/window_discover.py:332
 #: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
 #: src/window_discover_filters.py:419 src/window_discover_search.py:198
 #: src/window_library_filters.py:486 src/window_library_filters.py:491
@@ -2233,7 +2319,7 @@ msgstr "並べ替え"
 msgid "Genre"
 msgstr "ジャンル"
 
-#: src/i18n.py:70 src/window_content.py:145 src/window_content.py:253
+#: src/i18n.py:77 src/window_content.py:145 src/window_content.py:253
 #: src/window_content.py:406 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
@@ -2242,7 +2328,7 @@ msgstr "ジャンル"
 msgid "Year"
 msgstr "年"
 
-#: src/i18n.py:71 src/window_content.py:116 src/window_discover.py:249
+#: src/i18n.py:78 src/window_content.py:116 src/window_discover.py:249
 #: src/window_discover.py:323 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2252,7 +2338,7 @@ msgstr "年"
 msgid "Language"
 msgstr "言語"
 
-#: src/i18n.py:71 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:78 src/window_content.py:119 src/window_discover.py:252
 #: src/window_discover.py:326 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2261,7 +2347,7 @@ msgstr "言語"
 msgid "Country"
 msgstr "国"
 
-#: src/i18n.py:71 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:78 src/window_content.py:122 src/window_discover.py:255
 #: src/window_discover.py:329 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273 src/window.blp:313
@@ -2269,11 +2355,11 @@ msgid "Network"
 msgstr "放送局"
 
 #. 1. All Types (default)
-#: src/i18n.py:71 src/window_menus.py:186
+#: src/i18n.py:78 src/window_menus.py:186
 msgid "All Types"
 msgstr "すべての種類"
 
-#: src/i18n.py:72 src/window_discover.py:258 src/window_discover.py:332
+#: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:332
 #: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
 #: src/window_discover_filters.py:419 src/window_discover_search.py:198
 #: src/window_library_filters.py:42 src/window_library_filters.py:46
@@ -2285,7 +2371,7 @@ msgstr "すべての種類"
 msgid "All Genres"
 msgstr "すべてのジャンル"
 
-#: src/i18n.py:72 src/window_content.py:145 src/window_content.py:253
+#: src/i18n.py:79 src/window_content.py:145 src/window_content.py:253
 #: src/window_content.py:406 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
@@ -2294,7 +2380,7 @@ msgstr "すべてのジャンル"
 msgid "All Years"
 msgstr "すべての年"
 
-#: src/i18n.py:72 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:79 src/window_content.py:119 src/window_discover.py:252
 #: src/window_discover.py:326 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2303,487 +2389,492 @@ msgstr "すべての年"
 msgid "All Countries"
 msgstr "すべての国"
 
-#: src/i18n.py:73 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:80 src/window_content.py:122 src/window_discover.py:255
 #: src/window_discover.py:329 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273
 msgid "All Networks"
 msgstr "すべての放送局"
 
-#: src/i18n.py:73
+#: src/i18n.py:80
 msgid "All Catalogs"
 msgstr "すべてのカタログ"
 
-#: src/i18n.py:73 src/streams_dialog.py:177
+#: src/i18n.py:80 src/streams_dialog.py:175
 msgid "All Providers"
 msgstr "すべてのプロバイダー"
 
-#: src/i18n.py:73
+#: src/i18n.py:80
 msgid "No Catalogs Found"
 msgstr "カタログが見つかりません"
 
-#: src/i18n.py:75
+#: src/i18n.py:82
 msgid "Movies+Series"
 msgstr "映画とシリーズ"
 
-#: src/i18n.py:76 src/window_navigation.py:666 src/window.blp:630
+#: src/i18n.py:83 src/window_navigation.py:694 src/window.blp:630
 msgid "TV Channels"
 msgstr "TVチャンネル"
 
-#: src/i18n.py:76
+#: src/i18n.py:83
 msgid "Radio / Music"
 msgstr "ラジオ/音楽"
 
-#: src/i18n.py:76
+#: src/i18n.py:83
 msgid "Live Streams"
 msgstr "ライブイベント"
 
 #. Sections
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "Popular"
 msgstr "人気"
 
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "Trending"
 msgstr "話題"
 
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "New on streaming"
 msgstr "配信の新着"
 
-#: src/i18n.py:78
+#: src/i18n.py:85
 msgid "Top Rated"
 msgstr "高評価"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "Featured"
 msgstr "注目"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "Recent"
 msgstr "最近"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "New"
 msgstr "新着"
 
-#: src/i18n.py:79 src/window_unique.py:538
+#: src/i18n.py:86 src/window_unique.py:538
 msgid "Cached"
 msgstr "キャッシュ済み"
 
-#: src/i18n.py:79
+#: src/i18n.py:86
 msgid "Cached Results"
 msgstr "キャッシュの結果"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Movies"
 msgstr "人気の映画"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Series"
 msgstr "人気のシリーズ"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Anime"
 msgstr "人気のアニメ"
 
-#: src/i18n.py:80
+#: src/i18n.py:87
 msgid "Popular Content"
 msgstr "人気のコンテンツ"
 
-#: src/i18n.py:81
+#: src/i18n.py:88
 msgid "Featured Movies"
 msgstr "注目の映画"
 
-#: src/i18n.py:81
+#: src/i18n.py:88
 msgid "Featured Series"
 msgstr "注目のシリーズ"
 
-#: src/i18n.py:81
+#: src/i18n.py:88
 msgid "Featured Anime"
 msgstr "注目のアニメ"
 
-#: src/i18n.py:82
+#: src/i18n.py:89
 msgid "Recent Movies"
 msgstr "最近の映画"
 
-#: src/i18n.py:82
+#: src/i18n.py:89
 msgid "Recent Series"
 msgstr "最近のシリーズ"
 
-#: src/i18n.py:82
+#: src/i18n.py:89
 msgid "New Anime"
 msgstr "新着アニメ"
 
-#: src/i18n.py:83
+#: src/i18n.py:90
 msgid "Trending Movies"
 msgstr "話題の映画"
 
-#: src/i18n.py:83
+#: src/i18n.py:90
 msgid "Trending Series"
 msgstr "話題のシリーズ"
 
-#: src/i18n.py:83
+#: src/i18n.py:90
 msgid "Trending Anime"
 msgstr "話題のアニメ"
 
 #. Built-in addons
-#: src/i18n.py:85
+#: src/i18n.py:92
 msgid "Movie and series catalogs powered by TMDB."
 msgstr "TMDBに基づく映画とシリーズのカタログ。"
 
-#: src/i18n.py:86
+#: src/i18n.py:93
 msgid "Movie and series catalogs in your second language, powered by TMDB."
 msgstr "TMDBに基づく、第2言語の映画とシリーズのカタログ。"
 
-#: src/i18n.py:87
+#: src/i18n.py:94
 msgid "Subtitles for movies and series from OpenSubtitles."
 msgstr "映画とシリーズ向けのOpenSubtitlesの字幕。"
 
-#: src/i18n.py:88
+#: src/i18n.py:95
 msgid "Provides movies and series catalogs from IMDb."
 msgstr "IMDbの映画とシリーズのカタログを提供します。"
 
-#: src/i18n.py:89
+#: src/i18n.py:96
 msgid "Official Addons"
 msgstr "公式アドオン"
 
-#: src/i18n.py:89
+#: src/i18n.py:96 src/window_addons.py:438 src/window_addons.py:819
+#: src/window_plugins.py:553
 msgid "Installed"
 msgstr "インストール済み"
 
 #. iso-codes only has "Modern Greek"
-#: src/i18n.py:93
+#: src/i18n.py:100
 msgid "Greek"
 msgstr "ギリシャ語"
 
 #. Resolutions
-#: src/i18n.py:95
+#: src/i18n.py:102 src/plugin_page_parts.py:83
 msgid "More"
 msgstr "もっと見る"
 
-#: src/i18n.py:97
+#: src/i18n.py:104
 msgid "Preparing selected file..."
 msgstr "選択したファイルを準備中…"
 
-#: src/i18n.py:98
+#: src/i18n.py:105
 msgid "Downloading Metadata"
 msgstr "メタデータをダウンロード中"
 
-#: src/i18n.py:98
+#: src/i18n.py:105
 msgid "Checking Files"
 msgstr "ファイルを確認中"
 
-#: src/i18n.py:98
+#: src/i18n.py:105
 msgid "Checking Resume Data"
 msgstr "再開データを確認中"
 
-#: src/i18n.py:99
+#: src/i18n.py:106
 msgid "Finished"
 msgstr "完了"
 
-#: src/i18n.py:99
+#: src/i18n.py:106
 msgid "Torrent stopped"
 msgstr "トレントを停止しました"
 
-#: src/i18n.py:100
+#: src/i18n.py:107
 msgid "Initializing torrent engine..."
 msgstr "トレントエンジンを起動中…"
 
-#: src/i18n.py:100
+#: src/i18n.py:107
 msgid "Launching media player..."
 msgstr "プレーヤーを起動中…"
 
-#: src/i18n.py:101
+#: src/i18n.py:108
 msgid "Engine died. Retrying..."
 msgstr "エンジンが終了しました。再試行中…"
 
-#: src/i18n.py:101
+#: src/i18n.py:108
 msgid "Playing!"
 msgstr "再生中!"
 
-#: src/i18n.py:101
+#: src/i18n.py:108
 msgid "Verifying / Buffering..."
 msgstr "確認中/バッファリング中…"
 
-#: src/i18n.py:102 src/window_player_loading.py:188
+#: src/i18n.py:109 src/window_player_loading.py:188
 msgid "Connecting..."
 msgstr "接続中…"
 
-#: src/i18n.py:103
+#: src/i18n.py:110
 msgid "Resuming stream..."
 msgstr "ストリームを再開中…"
 
-#: src/i18n.py:103
+#: src/i18n.py:110
 msgid "Loading trailer in player..."
 msgstr "予告編をプレーヤーに読み込み中…"
 
-#: src/i18n.py:103
+#: src/i18n.py:110
 msgid "Trailer unavailable"
 msgstr "予告編を利用できません"
 
 #. Genres
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Action"
 msgstr "アクション"
 
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Action & Adventure"
 msgstr "アクション&アドベンチャー"
 
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Adventure"
 msgstr "アドベンチャー"
 
-#: src/i18n.py:105
+#: src/i18n.py:112
 msgid "Animation"
 msgstr "アニメーション"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Biography"
 msgstr "伝記"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Cars"
 msgstr "車"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Comedy"
 msgstr "コメディー"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Crime"
 msgstr "犯罪"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Dementia"
 msgstr "狂気"
 
-#: src/i18n.py:106
+#: src/i18n.py:113
 msgid "Demons"
 msgstr "悪魔"
 
-#: src/i18n.py:107
+#: src/i18n.py:114 src/plugin_page_parts.py:34
 msgid "Documentary"
 msgstr "ドキュメンタリー"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Drama"
 msgstr "ドラマ"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Family"
 msgstr "ファミリー"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Fantasy"
 msgstr "ファンタジー"
 
-#: src/i18n.py:107
+#: src/i18n.py:114
 msgid "Game"
 msgstr "ゲーム"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Game-Show"
 msgstr "ゲーム番組"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Harem"
 msgstr "ハーレム"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Historical"
 msgstr "時代物"
 
-#: src/i18n.py:108 src/window.blp:356 src/window.blp:697 src/window.blp:767
+#: src/i18n.py:115 src/window.blp:356 src/window.blp:697 src/window.blp:767
 #: src/window.blp:837 src/window.blp:907 src/window.blp:960 src/window.blp:1008
-#: src/window.blp:1515
+#: src/window.blp:1155
 msgid "History"
 msgstr "歴史"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Horror"
 msgstr "ホラー"
 
-#: src/i18n.py:108
+#: src/i18n.py:115
 msgid "Kids"
 msgstr "キッズ"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Magic"
 msgstr "魔法"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Martial Arts"
 msgstr "武道"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Mecha"
 msgstr "ロボット"
 
-#: src/i18n.py:109
+#: src/i18n.py:116
 msgid "Military"
 msgstr "ミリタリー"
 
-#: src/i18n.py:109
+#: src/i18n.py:116 src/plugin_page_parts.py:34
 msgid "Music"
 msgstr "音楽"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Mystery"
 msgstr "ミステリー"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "News"
 msgstr "ニュース"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Parody"
 msgstr "パロディー"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Police"
 msgstr "警察"
 
-#: src/i18n.py:110
+#: src/i18n.py:117
 msgid "Psychological"
 msgstr "心理"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Reality"
 msgstr "リアリティ"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Reality-TV"
 msgstr "リアリティ番組"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Romance"
 msgstr "ロマンス"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Samurai"
 msgstr "侍"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "School"
 msgstr "学園"
 
-#: src/i18n.py:111
+#: src/i18n.py:118
 msgid "Sci-Fi"
 msgstr "SF"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Sci-Fi & Fantasy"
 msgstr "SF&ファンタジー"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Science Fiction"
 msgstr "サイエンスフィクション"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Slice of Life"
 msgstr "日常"
 
-#: src/i18n.py:112
+#: src/i18n.py:119
 msgid "Soap"
 msgstr "ソープオペラ"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Space"
 msgstr "宇宙"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Sport"
 msgstr "スポーツ"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Sports"
 msgstr "スポーツ"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Super Power"
 msgstr "超能力"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Supernatural"
 msgstr "超自然"
 
-#: src/i18n.py:113
+#: src/i18n.py:120
 msgid "Talk"
 msgstr "トーク"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "Talk-Show"
 msgstr "トーク番組"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "Thriller"
 msgstr "スリラー"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "TV Movie"
 msgstr "テレビ映画"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "Vampire"
 msgstr "吸血鬼"
 
-#: src/i18n.py:114
+#: src/i18n.py:121
 msgid "War"
 msgstr "戦争"
 
-#: src/i18n.py:115
+#: src/i18n.py:122
 msgid "War & Politics"
 msgstr "戦争&政治"
 
-#: src/i18n.py:115
+#: src/i18n.py:122
 msgid "Western"
 msgstr "西部劇"
 
-#: src/i18n.py:218
+#: src/i18n.py:225
 #, python-brace-format
 msgid "Error: Buffering timeout ({seconds}s)"
 msgstr "エラー: バッファリングがタイムアウトしました({seconds}秒)"
 
-#: src/i18n.py:220
+#: src/i18n.py:227
 #, python-brace-format
 msgid "Error: Metadata timeout ({seconds}s)"
 msgstr "エラー: メタデータがタイムアウトしました({seconds}秒)"
 
-#: src/i18n.py:221
+#: src/i18n.py:228
 #, python-brace-format
 msgid "Error: {error}"
 msgstr "エラー: {error}"
 
-#: src/i18n.py:224
+#: src/i18n.py:231
 #, python-brace-format
 msgid "Initializing stream engine (Attempt {n})..."
 msgstr "ストリームエンジンを起動中({n}回目)…"
 
 #. Translators: a catalog title, e.g. "Popular in Japan" or "Recent in Korean"
-#: src/i18n.py:254
+#: src/i18n.py:261
 #, python-brace-format
 msgid "{section} in {place}"
 msgstr "{place}の{section}"
 
 #. Translators: a catalog title, e.g. "Trending (All Languages)"
-#: src/i18n.py:259
+#: src/i18n.py:266
 #, python-brace-format
 msgid "{section} (All Languages)"
 msgstr "{section}(すべての言語)"
 
 #. Translators: a catalog title, e.g. "Hindi Trending"
-#: src/i18n.py:263
+#: src/i18n.py:270
 #, python-brace-format
 msgid "{language} {section}"
 msgstr "{language}の{section}"
+
+#: src/local_downloads.py:31 src/preferences.blp:453 src/window.blp:1156
+msgid "Downloads"
+msgstr "ダウンロード"
 
 #: src/main.py:131
 msgid "Open a new window"
 msgstr "新しいウィンドウを開く"
 
-#: src/main.py:419
+#: src/main.py:424
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB.\n"
@@ -2792,16 +2883,24 @@ msgid ""
 "host, provide, or control any media streams. All content and streams are "
 "retrieved from third-party services, URLs, or addons configured by the user."
 msgstr ""
-"本製品はTMDB APIを使用していますが、TMDBによる承認または認定を受けたものではありません。配信状況のデータはTMDBを通じてJustWatchが提供しています。\n"
+"本製品はTMDB APIを使用していますが、TMDBによる承認または認定を受けたものでは"
+"ありません。配信状況のデータはTMDBを通じてJustWatchが提供しています。\n"
 "\n"
-"PopcornBoxはオープンソースのメディアアグリゲーター兼プレーヤーです。ストリームのホスト、提供、管理は一切行いません。すべてのコンテンツとストリームは、第三者のサービス、URL、またはユーザーが設定したアドオンから提供されます。"
+"PopcornBoxはオープンソースのメディアアグリゲーター兼プレーヤーです。ストリー"
+"ムのホスト、提供、管理は一切行いません。すべてのコンテンツとストリームは、第"
+"三者のサービス、URL、またはユーザーが設定したアドオンから提供されます。"
 
-#: src/media_languages.py:562
+#. TRANSLATORS: joins language names in a list ("Hindi, English").
+#: src/media_languages.py:626
+msgid ", "
+msgstr "、"
+
+#: src/media_languages.py:629
 #, python-brace-format
 msgid "Original ({language})"
 msgstr "オリジナル({language})"
 
-#: src/media_languages.py:562 src/window_player_ui.py:208 src/options.blp:76
+#: src/media_languages.py:629 src/window_player_ui.py:208 src/options.blp:76
 #: src/options.blp:135
 msgid "Original"
 msgstr "オリジナル"
@@ -2921,7 +3020,7 @@ msgid "Died {}"
 msgstr "死没: {}"
 
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
-#: src/preferences.py:652 src/playlist.blp:52
+#: src/preferences.py:647 src/playlist.blp:52
 msgid "Save Playlist"
 msgstr "再生リストを保存"
 
@@ -2940,7 +3039,7 @@ msgid "Remove from Playlist"
 msgstr "再生リストから削除"
 
 #: src/playlist.py:481 src/window_player_input.py:313 src/playlist.blp:16
-#: src/window.blp:1743 src/window.blp:2084
+#: src/window.blp:1383 src/window.blp:1724
 msgid "Playlist"
 msgstr "再生リスト"
 
@@ -2950,15 +3049,43 @@ msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n}件"
 
+#: src/plugin_page_parts.py:33 src/window_addons.py:434
+msgid "Other"
+msgstr "その他"
+
+#: src/plugin_page_parts.py:34 src/shortcuts.py:39 src/shortcuts.py:40
+#: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:433
+#: src/window_player_dialogs.py:200 src/window_subtitles.py:195
+#: src/window_tracks.py:736 src/preferences.blp:335 src/window.blp:1297
+msgid "Subtitles"
+msgstr "字幕"
+
+#: src/plugin_page_parts.py:195 src/window_player_dialogs.py:426
+#: src/playlist.blp:22
+msgid "Add"
+msgstr "追加"
+
+#: src/plugin_page_parts.py:268
+msgid "Security Notice"
+msgstr "セキュリティに関する注意"
+
+#: src/plugin_page_parts.py:292 src/playlist.blp:94
+msgid "No Results Found"
+msgstr "結果が見つかりません"
+
+#: src/plugin_page_parts.py:307
+msgid "Filter providers..."
+msgstr "プロバイダーを絞り込む…"
+
 #: src/preferences.py:84
 msgid "Log In to Stremio"
 msgstr "Stremioにログイン"
 
-#: src/preferences.py:96 src/preferences.blp:697
+#: src/preferences.py:96 src/preferences.blp:721
 msgid "Log In"
 msgstr "ログイン"
 
-#: src/preferences.py:107 src/preferences.blp:688
+#: src/preferences.py:107 src/preferences.blp:712
 msgid "Stremio Account"
 msgstr "Stremioアカウント"
 
@@ -2966,7 +3093,9 @@ msgstr "Stremioアカウント"
 msgid ""
 "Log in to sync your library, watchlist, and continue watching with Stremio "
 "and Nuvio."
-msgstr "ログインすると、ライブラリ、ウォッチリスト、「続きを見る」をStremioやNuvioと同期できます。"
+msgstr ""
+"ログインすると、ライブラリ、ウォッチリスト、「続きを見る」をStremioやNuvioと"
+"同期できます。"
 
 #: src/preferences.py:113
 msgid "Email"
@@ -2996,122 +3125,125 @@ msgstr "メールアドレスとパスワード、またはAuthKeyを入力し�
 msgid "Login failed"
 msgstr "ログインに失敗しました"
 
-#: src/preferences.py:316 src/preferences.blp:353
+#: src/preferences.py:318 src/preferences.blp:353
 msgid "Subtitle Color"
 msgstr "字幕の色"
 
-#: src/preferences.py:325 src/preferences.blp:433
+#: src/preferences.py:327 src/preferences.blp:433
 msgid "Subtitle Background"
 msgstr "字幕の背景"
 
-#: src/preferences.py:456 src/window_player_dialogs.py:395
+#: src/preferences.py:451 src/window_player_dialogs.py:395
 msgid "Saved session cleared"
 msgstr "保存したセッションを消去しました"
 
-#: src/preferences.py:538 src/window_navigation.py:451 src/preferences.blp:647
-#: src/window.blp:1524
+#: src/preferences.py:533 src/window_navigation.py:465 src/preferences.blp:671
+#: src/window.blp:1164
 msgid "Backup Configuration"
 msgstr "設定をバックアップ"
 
-#: src/preferences.py:552 src/preferences.py:562 src/window_navigation.py:462
-#: src/window_navigation.py:468
+#: src/preferences.py:547 src/preferences.py:557 src/window_navigation.py:476
+#: src/window_navigation.py:482
 msgid "Backup failed"
 msgstr "バックアップに失敗しました"
 
-#: src/preferences.py:569 src/window_navigation.py:473 src/preferences.blp:660
-#: src/window.blp:1525
+#: src/preferences.py:564 src/window_navigation.py:487 src/preferences.blp:684
+#: src/window.blp:1165
 msgid "Restore Configuration"
 msgstr "設定を復元"
 
-#: src/preferences.py:572 src/window_navigation.py:476
+#: src/preferences.py:567 src/window_navigation.py:490
 msgid "PopcornBox Backups (*.zip, *.json)"
 msgstr "PopcornBoxのバックアップ (*.zip, *.json)"
 
-#: src/preferences.py:589 src/preferences.py:627 src/window_navigation.py:492
-#: src/window_navigation.py:523
+#: src/preferences.py:584 src/preferences.py:622 src/window_navigation.py:506
+#: src/window_navigation.py:537
 msgid "Restore failed"
 msgstr "復元に失敗しました"
 
-#: src/preferences.py:649
+#: src/preferences.py:644
 msgid "Some features require extra permission to work properly:"
 msgstr "一部の機能が正しく動作するには、追加の権限が必要です:"
 
-#: src/preferences.py:650
+#: src/preferences.py:645
 msgid "Auto load subtitle file"
 msgstr "字幕ファイルを自動で読み込む"
 
-#: src/preferences.py:651
+#: src/preferences.py:646
 msgid "Auto add files from the same folder to playlist"
 msgstr "同じフォルダーのファイルを再生リストに自動で追加"
 
-#: src/preferences.py:653 src/preferences.blp:24
+#: src/preferences.py:648 src/preferences.blp:24
 msgid "Restore Saved Session"
 msgstr "保存したセッションを復元"
 
-#: src/preferences.py:654 src/preferences.blp:72
+#: src/preferences.py:649 src/preferences.blp:72
 msgid "Save Video Position on Close"
 msgstr "閉じるときに再生位置を保存"
 
-#: src/preferences.py:655 src/history.blp:5 src/shortcuts-dialog.blp:61
-#: src/window.blp:1529 src/window.blp:1870 src/window.blp:2083
+#: src/preferences.py:650 src/history.blp:5 src/shortcuts-dialog.blp:61
+#: src/window.blp:1169 src/window.blp:1510 src/window.blp:1723
 msgid "Watch History"
 msgstr "視聴履歴"
 
-#: src/preferences.py:659
+#: src/preferences.py:654
 msgid ""
 "If you wish to use those features, install Flatseal for granular folder "
 "control, or run this command to grant access to all folders in the system:"
-msgstr "これらの機能を使うには、Flatsealをインストールしてフォルダーごとに管理するか、次のコマンドを実行してシステムのすべてのフォルダーへのアクセスを許可してください:"
+msgstr ""
+"これらの機能を使うには、Flatsealをインストールしてフォルダーごとに管理する"
+"か、次のコマンドを実行してシステムのすべてのフォルダーへのアクセスを許可して"
+"ください:"
 
-#: src/preferences.py:665
+#: src/preferences.py:660
 msgid "Extra permission enabled."
 msgstr "追加の権限が有効です。"
 
-#: src/preferences.py:681
+#: src/preferences.py:676
 msgid "Copied"
 msgstr "コピーしました"
 
-#: src/preferences.py:687 src/preferences.blp:157
+#: src/preferences.py:682 src/preferences.blp:157
 msgid "Copy"
 msgstr "コピー"
 
-#: src/preferences.py:697
+#: src/preferences.py:692
 msgid "Connected"
 msgstr "接続済み"
 
-#: src/preferences.py:698
+#: src/preferences.py:693
 #, python-brace-format
 msgid "Logged in as {email}"
 msgstr "{email}としてログイン中"
 
-#: src/preferences.py:714
+#: src/preferences.py:709
 msgid "Just now"
 msgstr "たった今"
 
-#: src/preferences.py:717
+#: src/preferences.py:712
 #, python-brace-format
 msgid "{mins}m ago"
 msgstr "{mins}分前"
 
-#: src/preferences.py:720
+#: src/preferences.py:715
 #, python-brace-format
 msgid "{hours}h ago"
 msgstr "{hours}時間前"
 
-#: src/preferences.py:723
+#: src/preferences.py:718
 msgid "Last synced"
 msgstr "前回の同期"
 
-#: src/preferences.py:725 src/preferences.py:739 src/preferences.blp:731
+#: src/preferences.py:720 src/preferences.py:734 src/preferences.blp:755
 msgid "Last synced: Never"
 msgstr "前回の同期: なし"
 
-#: src/preferences.py:727 src/preferences.blp:693
+#: src/preferences.py:722 src/preferences.blp:717
 msgid "Not connected"
 msgstr "未接続"
 
-#: src/preferences.py:748 src/preferences.py:766 src/preferences.py:779
-#: src/preferences.py:786
+#: src/preferences.py:743 src/preferences.py:761 src/preferences.py:774
+#: src/preferences.py:781
 msgid "Syncing with Stremio..."
 msgstr "Stremioと同期中…"
 
@@ -3143,9 +3275,9 @@ msgstr "ポスターカードのスタイル"
 msgid "Tune card width and corner radius"
 msgstr "カードの幅と角の丸みを調整します"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:431
-#: src/preferences_defaults.py:479 src/preferences_defaults.py:627
-#: src/preferences_defaults.py:723 src/preferences.blp:366
+#: src/preferences_appearance.py:300 src/preferences_defaults.py:433
+#: src/preferences_defaults.py:482 src/preferences_defaults.py:630
+#: src/preferences_defaults.py:726 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "リセット"
@@ -3195,141 +3327,148 @@ msgstr "カードの効果"
 msgid "The live preview above shows the depth style"
 msgstr "上のライブプレビューに奥行きのスタイルが表示されます"
 
-#: src/preferences_defaults.py:119
+#: src/preferences_defaults.py:121
 msgid "1080p (Full HD)"
 msgstr "1080p(フルHD)"
 
-#: src/preferences_defaults.py:120
+#: src/preferences_defaults.py:122
 msgid "720p (HD)"
 msgstr "720p(HD)"
 
-#: src/preferences_defaults.py:121
+#: src/preferences_defaults.py:123
 msgid "4K (2160p)"
 msgstr "4K(2160p)"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:124
 msgid "Other (480p, SD, CAM…)"
 msgstr "その他(480p、SD、CAMなど)"
 
-#: src/preferences_defaults.py:155
+#: src/preferences_defaults.py:157
 msgid "Move Up"
 msgstr "上へ移動"
 
-#: src/preferences_defaults.py:156
+#: src/preferences_defaults.py:158
 msgid "Move Down"
 msgstr "下へ移動"
 
-#: src/preferences_defaults.py:255
+#: src/preferences_defaults.py:257
 msgid "Reset to Defaults"
 msgstr "既定値に戻す"
 
-#: src/preferences_defaults.py:417 src/window_player_input.py:313
+#: src/preferences_defaults.py:419 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "ストリーム"
 
-#: src/preferences_defaults.py:419
+#: src/preferences_defaults.py:421
 msgid "Disabled"
 msgstr "無効"
 
-#: src/preferences_defaults.py:426 src/preferences_defaults.py:445
+#: src/preferences_defaults.py:428 src/preferences_defaults.py:447
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "アドオンの優先順位"
 
-#: src/preferences_defaults.py:427
+#: src/preferences_defaults.py:429
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
 "too."
-msgstr "上にあるアドオンほど、ホームと「見つける」で行が先に表示されます。ストリームの一覧にもこの順番を使うには、「ストリーム」ページで「アドオンの優先順位でストリームを並べる」をオンにしてください。"
+msgstr ""
+"上にあるアドオンほど、ホームと「見つける」で行が先に表示されます。ストリーム"
+"の一覧にもこの順番を使うには、「ストリーム」ページで「アドオンの優先順位でス"
+"トリームを並べる」をオンにしてください。"
 
-#: src/preferences_defaults.py:444
+#: src/preferences_defaults.py:446
 msgid "No addons installed"
 msgstr "アドオンがインストールされていません"
 
-#: src/preferences_defaults.py:466
+#: src/preferences_defaults.py:468
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "既定: ID検索、カタログのタイトル、タイトル検索の順"
 
-#: src/preferences_defaults.py:473
+#: src/preferences_defaults.py:475
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
-"language ranks above it. By default providers that look titles up by IMDb/"
-"TMDB ID come first, then providers that find the title in their own catalog, "
-"then ones that search by title. Providers not listed follow in that default "
-"order."
-msgstr "一覧で上にあるプロバイダーのストリームから試します。これより優先されるのは音声の言語だけです。既定では、IMDb/TMDBのIDで検索するもの、自分のカタログでタイトルを見つけたもの、タイトルで検索するものの順です。一覧にないプロバイダーは、この順番で後に続きます。"
+"language ranks above it, and within your audio languages also the "
+"resolution. By default providers that look titles up by IMDb/TMDB ID come "
+"first, then providers that find the title in their own catalog, then ones "
+"that search by title. Providers not listed follow in that default order."
+msgstr "一覧で上にあるプロバイダーのストリームから試します。これより優先されるのは音声の言語と、選んだ音声言語の中での解像度だけです。既定では、IMDb/TMDBのIDで検索するもの、自分のカタログでタイトルを見つけたもの、タイトルで検索するものの順です。一覧にないプロバイダーは、この順番で後に続きます。"
 
-#: src/preferences_defaults.py:482
+#: src/preferences_defaults.py:485
 msgid "Add Providers"
 msgstr "プロバイダーを追加"
 
-#: src/preferences_defaults.py:488
+#: src/preferences_defaults.py:491
 msgid "ID-based search"
 msgstr "ID検索"
 
-#: src/preferences_defaults.py:489
+#: src/preferences_defaults.py:492
 msgid "Catalog-provided title"
 msgstr "カタログのタイトル"
 
-#: src/preferences_defaults.py:490
+#: src/preferences_defaults.py:493
 msgid "Title search"
 msgstr "タイトル検索"
 
-#: src/preferences_defaults.py:528
+#: src/preferences_defaults.py:531
 msgid "No stream providers"
 msgstr "ストリームのプロバイダーがありません"
 
-#: src/preferences_defaults.py:529
+#: src/preferences_defaults.py:532
 msgid "Install a stream addon or plugin first"
 msgstr "先にストリームのアドオンまたはプラグインをインストールしてください"
 
-#: src/preferences_defaults.py:539
+#: src/preferences_defaults.py:542
 msgid "Add to Provider Priority"
 msgstr "プロバイダーの優先順位に追加"
 
-#: src/preferences_defaults.py:616
+#: src/preferences_defaults.py:619
 msgid "Show on Home and Discover"
 msgstr "ホームと「見つける」に表示"
 
-#: src/preferences_defaults.py:623 src/preferences.blp:547
+#: src/preferences_defaults.py:626 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "ホームと「見つける」のカタログ"
 
-#: src/preferences_defaults.py:624
+#: src/preferences_defaults.py:627
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
-msgstr "行はこの順番で上から表示されます。隠したカタログも、「見つける」でそのアドオンを選べば利用できます。"
+msgstr ""
+"行はこの順番で上から表示されます。隠したカタログも、「見つける」でそのアドオ"
+"ンを選べば利用できます。"
 
-#: src/preferences_defaults.py:640
+#: src/preferences_defaults.py:643
 msgid "No catalogs found"
 msgstr "カタログが見つかりません"
 
-#: src/preferences_defaults.py:641
+#: src/preferences_defaults.py:644
 msgid "Install an addon with catalogs, or open Home once to load them"
-msgstr "カタログのあるアドオンをインストールするか、ホームを一度開いて読み込んでください"
+msgstr ""
+"カタログのあるアドオンをインストールするか、ホームを一度開いて読み込んでくだ"
+"さい"
 
-#: src/preferences_defaults.py:708
+#: src/preferences_defaults.py:711
 msgid "Cache cleared"
 msgstr "キャッシュを消去しました"
 
-#: src/preferences_defaults.py:719
+#: src/preferences_defaults.py:722
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "「{page}」を既定値に戻しますか?"
 
-#: src/preferences_defaults.py:720
+#: src/preferences_defaults.py:723
 msgid "Every setting on this page returns to its default value."
 msgstr "このページのすべての設定が既定値に戻ります。"
 
-#: src/preferences_defaults.py:752
+#: src/preferences_defaults.py:760
 msgid "Defaults restored"
 msgstr "既定値に戻しました"
 
 #: src/preferences_page.py:58 src/preferences_page.py:81 src/preferences.blp:7
-#: src/window.blp:1531 src/window.blp:2082
+#: src/window.blp:1171 src/window.blp:1722
 msgid "Preferences"
 msgstr "設定"
 
@@ -3376,7 +3515,9 @@ msgid ""
 msgid_plural ""
 "Downloads are deleted after {n} days, or sooner when they pass the storage "
 "limit (Preferences › Downloads)."
-msgstr[0] "ダウンロードは{n}日後に削除されます。保存容量の上限を超えた場合は、それより早く削除されます(設定 › ダウンロード)。"
+msgstr[0] ""
+"ダウンロードは{n}日後に削除されます。保存容量の上限を超えた場合は、それより早"
+"く削除されます(設定 › ダウンロード)。"
 
 #: src/season_queue_row.py:61
 #, python-brace-format
@@ -3388,7 +3529,9 @@ msgstr[0] "ダウンロードは{n}日後に削除されます(設定 › ダウ
 msgid ""
 "The oldest downloads are deleted when they pass the storage limit "
 "(Preferences › Downloads)."
-msgstr "保存容量の上限を超えると、古いダウンロードから削除されます(設定 › ダウンロード)。"
+msgstr ""
+"保存容量の上限を超えると、古いダウンロードから削除されます(設定 › ダウンロー"
+"ド)。"
 
 #: src/season_queue_row.py:71
 #, python-brace-format
@@ -3437,7 +3580,7 @@ msgid "Stop: episodes already started keep downloading"
 msgstr "停止: 開始済みのエピソードはダウンロードを続けます"
 
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
-#: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1614
+#: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1254
 msgid "Volume"
 msgstr "音量"
 
@@ -3450,21 +3593,14 @@ msgid "Volume Decrease"
 msgstr "音量を下げる"
 
 #: src/shortcuts.py:35 src/shortcuts.py:36 src/shortcuts.py:37
-#: src/preferences.blp:184 src/preferences.blp:196 src/window.blp:1591
-#: src/window.blp:2070
+#: src/preferences.blp:184 src/preferences.blp:196 src/window.blp:1231
+#: src/window.blp:1710
 msgid "Play/Pause"
 msgstr "再生/一時停止"
 
 #: src/shortcuts.py:38
 msgid "Show/Hide Subtitles"
 msgstr "字幕の表示/非表示"
-
-#: src/shortcuts.py:39 src/shortcuts.py:40 src/shortcuts.py:170
-#: src/shortcuts.py:234 src/window_addons.py:414
-#: src/window_player_dialogs.py:200 src/window_subtitles.py:195
-#: src/window_tracks.py:736 src/preferences.blp:325 src/window.blp:1657
-msgid "Subtitles"
-msgstr "字幕"
 
 #: src/shortcuts.py:39
 msgid "Next Subtitle Track"
@@ -3487,7 +3623,7 @@ msgid "Previous Secondary Subtitle Track"
 msgstr "前の第2字幕トラック"
 
 #: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:205
-#: src/window_tracks.py:1186 src/window.blp:1672
+#: src/window_tracks.py:1186 src/window.blp:1312
 msgid "Audio"
 msgstr "音声"
 
@@ -3516,7 +3652,7 @@ msgid "Seek 5s Forward"
 msgstr "5秒進む"
 
 #: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:336
-#: src/window.blp:1759
+#: src/window.blp:1399
 msgid "Fullscreen"
 msgstr "全画面表示"
 
@@ -3572,7 +3708,7 @@ msgstr "字幕を大きくする"
 msgid "Decrease Subtitle Scale"
 msgstr "字幕を小さくする"
 
-#: src/shortcuts.py:74 src/window.blp:1625
+#: src/shortcuts.py:74 src/window.blp:1265
 msgid "Mute/Unmute"
 msgstr "ミュート/ミュート解除"
 
@@ -3724,15 +3860,15 @@ msgstr "Webストリーム"
 msgid "{} seeders"
 msgstr "シーダー{}"
 
-#: src/streams_dialog.py:178 src/window_plugins.py:168
+#: src/streams_dialog.py:176 src/window_plugins.py:139
 msgid "Provider"
 msgstr "プロバイダー"
 
-#: src/streams_dialog.py:193
+#: src/streams_dialog.py:191
 msgid "No streams match"
 msgstr "一致するストリームがありません"
 
-#: src/streams_dialog.py:303
+#: src/streams_dialog.py:301
 msgid "Playing"
 msgstr "再生中"
 
@@ -3781,7 +3917,9 @@ msgstr "有効な字幕アドオンがありません"
 msgid ""
 "Turn on OpenSubtitles v3 or another subtitles addon in Addons to search "
 "online."
-msgstr "ネットで検索するには、アドオンでOpenSubtitles v3などの字幕アドオンを有効にしてください。"
+msgstr ""
+"ネットで検索するには、アドオンでOpenSubtitles v3などの字幕アドオンを有効にし"
+"てください。"
 
 #: src/subtitle_search_dialog.py:306
 msgid "0 subtitles found"
@@ -3838,15 +3976,15 @@ msgstr "ナイトモード"
 msgid "Even Loudness"
 msgstr "音量を均一に"
 
-#: src/window.py:833
+#: src/window.py:804
 msgid "18+ only"
 msgstr "18+のみ"
 
-#: src/window.py:837
+#: src/window.py:808
 msgid "All content shown, including 18+"
 msgstr "18+を含むすべてのコンテンツを表示中"
 
-#: src/window.py:841
+#: src/window.py:812
 msgid "Kids mode on"
 msgstr "キッズモードがオンです"
 
@@ -3854,159 +3992,162 @@ msgstr "キッズモードがオンです"
 msgid ""
 "Primary language: the language of these rows on Home. Discover shows all "
 "languages."
-msgstr "メイン言語: ホームの該当する行の言語です。「見つける」ではすべての言語を表示します。"
+msgstr ""
+"メイン言語: ホームの該当する行の言語です。「見つける」ではすべての言語を表示"
+"します。"
 
 #: src/window_addons.py:61
 msgid "Secondary language: the language of these movies and series"
 msgstr "第2言語: 該当する映画とシリーズの言語です"
 
-#: src/window_addons.py:415
-msgid "Other"
-msgstr "その他"
+#: src/window_addons.py:418 src/window_navigation.py:396
+msgid "Import Addons"
+msgstr "アドオンをインポート"
 
-#: src/window_addons.py:508
+#: src/window_addons.py:419 src/window_navigation.py:435
+msgid "Export Addons"
+msgstr "アドオンをエクスポート"
+
+#: src/window_addons.py:420 src/window_addons.py:470 src/preferences.blp:563
+msgid "Stremio Addons"
+msgstr "Stremioアドオン"
+
+#: src/window_addons.py:421 src/preferences.blp:564
+msgid ""
+"Addons bring catalogs, streams and subtitles from the web into PopcornBox."
+msgstr ""
+"アドオンは、Web上のカタログ、ストリーム、字幕をPopcornBoxに追加します。"
+
+#: src/window_addons.py:423
+msgid "Paste Stremio addon manifest URL to install..."
+msgstr "StremioアドオンのマニフェストURLを貼り付けてインストール…"
+
+#: src/window_addons.py:424 src/window_addons.py:821
+#: src/window_cloudstream.py:459 src/window_plugins.py:55
+#: src/window_plugins.py:542 src/window_plugins.py:671
+#: src/window_plugins.py:993
+msgid "Install"
+msgstr "インストール"
+
+#: src/window_addons.py:444
+msgid "Search addons..."
+msgstr "アドオンを検索…"
+
+#: src/window_addons.py:458 src/window_addons.py:775
+msgid "No addons found."
+msgstr "アドオンが見つかりません。"
+
+#: src/window_addons.py:531
 msgid "Built in"
 msgstr "内蔵"
 
-#: src/window_addons.py:517 src/window_addons.py:554 src/window_addons.py:564
-#: src/window_addons.py:596 src/window_addons.py:678
+#: src/window_addons.py:540 src/window_addons.py:577 src/window_addons.py:587
+#: src/window_addons.py:605 src/window_addons.py:626 src/window_addons.py:702
 msgid "Offline"
 msgstr "オフライン"
 
-#: src/window_addons.py:537 src/window_addons.py:596
+#: src/window_addons.py:560 src/window_addons.py:626
 msgid "Online"
 msgstr "オンライン"
 
-#: src/window_addons.py:537
+#: src/window_addons.py:560
 msgid "Offline — manifest unreachable"
 msgstr "オフライン — マニフェストに接続できません"
 
-#: src/window_addons.py:544
+#: src/window_addons.py:567
 #, python-format
 msgid "Online — cooling down (%ds remaining%s)"
 msgstr "オンライン — 一時停止中(残り%d秒%s)"
 
-#: src/window_addons.py:549
+#: src/window_addons.py:572
 #, python-format
 msgid "Temporarily unavailable (%ds cooldown%s)"
 msgstr "一時的に利用できません(%d秒停止%s)"
 
-#: src/window_addons.py:564
+#: src/window_addons.py:587
 msgid "Online (cached)"
 msgstr "オンライン(キャッシュ済み)"
 
-#: src/window_addons.py:652 src/window_addons.py:699
+#: src/window_addons.py:685 src/window_plugins.py:841
 msgid "Catalogs disabled"
 msgstr "カタログは無効です"
 
-#: src/window_addons.py:654 src/window_addons.py:701
+#: src/window_addons.py:687 src/window_plugins.py:843
 msgid "Media disabled"
 msgstr "メディアは無効です"
 
-#: src/window_addons.py:667
-msgid "Checking status…"
-msgstr "状態を確認中…"
-
-#: src/window_addons.py:769
-msgid "Enable/disable catalogs from this addon"
-msgstr "このアドオンのカタログを有効/無効にする"
-
-#: src/window_addons.py:776 src/window_player_dialogs.py:209
-msgid "Media"
-msgstr "メディア"
-
-#: src/window_addons.py:778
-msgid "Enable/disable media streams from this addon"
-msgstr "このアドオンのストリームを有効/無効にする"
-
-#: src/window_addons.py:798
-msgid "Addon Features"
-msgstr "アドオンの機能"
-
-#: src/window_addons.py:805
+#: src/window_addons.py:731 src/window_plugins.py:851
 msgid "Enable Catalogs"
 msgstr "カタログを有効にする"
 
-#: src/window_addons.py:812
+#: src/window_addons.py:735 src/window_plugins.py:851
 msgid "Enable Media / Streams"
 msgstr "メディア/ストリームを有効にする"
 
-#: src/window_addons.py:825 src/window_addons.py:1028 src/window_addons.py:1047
+#: src/window_addons.py:740 src/window_addons.py:829
 msgid "Configure"
 msgstr "設定する"
 
-#: src/window_addons.py:835
+#: src/window_addons.py:742
 msgid "Check Status"
 msgstr "状態を確認"
 
-#: src/window_addons.py:843
+#: src/window_addons.py:744 src/window_cloudstream.py:268
 msgid "Copy URL"
 msgstr "URLをコピー"
 
-#: src/window_addons.py:848
+#: src/window_addons.py:744 src/window_cloudstream.py:268
 msgid "Copied URL to clipboard"
 msgstr "URLをクリップボードにコピーしました"
 
-#: src/window_addons.py:905
-msgid "No addons found."
-msgstr "アドオンが見つかりません。"
-
-#: src/window_addons.py:1036 src/window_cloudstream.py:364
-#: src/window_cloudstream.py:573
-msgid "Uninstall"
-msgstr "アンインストール"
-
-#: src/window_addons.py:1041 src/window_cloudstream.py:536
-#: src/window_plugins.py:809 src/window_plugins.py:1195 src/window.blp:1050
-msgid "Install"
-msgstr "インストール"
-
-#: src/window_addons.py:1055
+#: src/window_addons.py:830
 msgid "Share addon"
 msgstr "アドオンを共有"
 
-#: src/window_addons.py:1059
+#: src/window_addons.py:830
 msgid "Copied addon URL to clipboard"
 msgstr "アドオンのURLをクリップボードにコピーしました"
 
-#: src/window_addons.py:1078 src/window_addons.py:1137
+#: src/window_addons.py:832 src/window_cloudstream.py:287
+#: src/window_cloudstream.py:499
+msgid "Uninstall"
+msgstr "アンインストール"
+
+#: src/window_addons.py:853 src/window_addons.py:913
 #, python-brace-format
 msgid "Installed addon: {name}"
 msgstr "アドオンをインストールしました: {name}"
 
-#: src/window_addons.py:1096
+#: src/window_addons.py:871
 #, python-brace-format
 msgid "Uninstalled addon: {name}"
 msgstr "アドオンをアンインストールしました: {name}"
 
-#: src/window_addons.py:1107
-msgid "Installing addon..."
-msgstr "アドオンをインストール中…"
-
-#: src/window_addons.py:1143
+#: src/window_addons.py:920
 msgid "Addon is Offline"
 msgstr "アドオンはオフラインです"
 
-#: src/window_addons.py:1144
+#: src/window_addons.py:921
 msgid ""
 "Failed to connect to the addon or invalid manifest. Do you want to force add "
 "it anyway?"
-msgstr "アドオンに接続できないか、マニフェストが無効です。それでも追加しますか?"
+msgstr ""
+"アドオンに接続できないか、マニフェストが無効です。それでも追加しますか?"
 
-#: src/window_addons.py:1148
+#: src/window_addons.py:925
 msgid "Force Add"
 msgstr "それでも追加"
 
-#: src/window_addons.py:1158
+#: src/window_addons.py:935
 msgid "Offline addon (Forced addition)"
 msgstr "オフラインのアドオン(強制追加)"
 
-#: src/window_addons.py:1167
+#: src/window_addons.py:944
 #, python-brace-format
 msgid "Added addon: {name}"
 msgstr "アドオンを追加しました: {name}"
 
-#: src/window_addons.py:1189
+#: src/window_addons.py:966
 #, python-brace-format
 msgid "Removed addon: {name}"
 msgstr "アドオンを削除しました: {name}"
@@ -4016,17 +4157,76 @@ msgstr "アドオンを削除しました: {name}"
 msgid "Custom plugins reloaded ({count})"
 msgstr "カスタムプラグインを再読み込みしました({count}件)"
 
-#: src/window_cloudstream.py:82 src/window.blp:1121 src/window.blp:1266
-msgid "OVERVIEW"
-msgstr "概要"
-
-#: src/window_cloudstream.py:92
+#: src/window_cloudstream.py:62
 msgid "Enable CloudStream plugins"
 msgstr "CloudStreamプラグインを有効にする"
 
-#: src/window_cloudstream.py:93
+#: src/window_cloudstream.py:63 src/window_cloudstream.py:111
+#: src/preferences.blp:587
+msgid "CloudStream"
+msgstr "CloudStream"
+
+#: src/window_cloudstream.py:64 src/preferences.blp:588
 msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
 msgstr "カタログ、検索、ストリームにCloudStreamプラグイン(.cs3)を使います。"
+
+#: src/window_cloudstream.py:70 src/window_plugins.py:54
+msgid "Paste a repository link"
+msgstr "リポジトリのリンクを貼り付け"
+
+#: src/window_cloudstream.py:73
+msgid ""
+"Paste a CloudStream repository: a GitHub address (https://github.com/user/"
+"repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
+"code. Then pick its plugins."
+msgstr ""
+"CloudStreamリポジトリを貼り付けてください: GitHubのアドレス(https://"
+"github.com/user/repo)、repo.jsonまたはplugins.jsonのURL、cloudstreamrepo://リ"
+"ンク、または短縮コード。次にプラグインを選びます。"
+
+#: src/window_cloudstream.py:75 src/window_plugins.py:57
+#: src/window_plugins.py:545
+msgid "Plugins are made by third parties. Only add sources you trust."
+msgstr ""
+"プラグインは第三者が作成したものです。信頼できる提供元だけを追加してくださ"
+"い。"
+
+#: src/window_cloudstream.py:78
+msgid "No CloudStream plugins installed"
+msgstr "CloudStreamプラグインがインストールされていません"
+
+#: src/window_cloudstream.py:79
+msgid "Add a repository above, then press Plugins… to choose what to install."
+msgstr ""
+"上でリポジトリを追加し、「プラグイン…」を押してインストールするものを選んでく"
+"ださい。"
+
+#: src/window_cloudstream.py:82
+msgid "Reload plugins"
+msgstr "プラグインを再読み込み"
+
+#: src/window_cloudstream.py:84 src/window_plugins.py:64
+msgid "Providers"
+msgstr "プロバイダー"
+
+#: src/window_cloudstream.py:87 src/window_cloudstream.py:378
+msgid "No CloudStream repositories added"
+msgstr "CloudStreamリポジトリが追加されていません"
+
+#: src/window_cloudstream.py:87 src/window_plugins.py:60
+#: src/window_plugins.py:67
+msgid "Paste a repository link above to get started."
+msgstr "まず上にリポジトリのリンクを貼り付けてください。"
+
+#: src/window_cloudstream.py:89 src/window_plugins.py:536
+#: src/window_plugins.py:557
+msgid "Check repositories for updates"
+msgstr "リポジトリの更新を確認"
+
+#: src/window_cloudstream.py:91 src/window_plugins.py:71
+#: src/window_plugins.py:558
+msgid "Repositories"
+msgstr "リポジトリ"
 
 #: src/window_cloudstream.py:95
 msgid "Update plugins automatically"
@@ -4036,7 +4236,9 @@ msgstr "プラグインを自動で更新"
 msgid ""
 "Repositories are checked every 6 hours; newer versions of installed plugins "
 "are installed."
-msgstr "リポジトリを6時間ごとに確認し、インストール済みプラグインの新しいバージョンをインストールします。"
+msgstr ""
+"リポジトリを6時間ごとに確認し、インストール済みプラグインの新しいバージョンを"
+"インストールします。"
 
 #: src/window_cloudstream.py:98
 msgid "Match titles without an IMDb ID"
@@ -4047,286 +4249,223 @@ msgid ""
 "For titles from other catalogs, also use a provider's page whose title and "
 "year match exactly when the page names no IMDb/TMDB ID. Finds more streams, "
 "but can pick the wrong title."
-msgstr "ほかのカタログのタイトルで、IMDb/TMDBのIDがない場合、タイトルと年が完全に一致するプロバイダーのページも使います。より多くのストリームが見つかりますが、別の作品を選ぶことがあります。"
+msgstr ""
+"ほかのカタログのタイトルで、IMDb/TMDBのIDがない場合、タイトルと年が完全に一致"
+"するプロバイダーのページも使います。より多くのストリームが見つかりますが、別"
+"の作品を選ぶことがあります。"
 
-#: src/window_cloudstream.py:102
-msgid "CloudStream runtime"
-msgstr "CloudStreamランタイム"
-
-#: src/window_cloudstream.py:110 src/window.blp:1303
-msgid "Security Notice"
-msgstr "セキュリティに関する注意"
-
-#: src/window_cloudstream.py:114
+#: src/window_cloudstream.py:106
 msgid ""
 "CloudStream plugins are code written by third parties. PopcornBox runs them "
 "in a separate Java process; in the Flatpak that process sees only its own "
 "CloudStream folder, not your files. PopcornBox ships no plugins and no "
 "content: what a plugin opens is up to its author and you. Only add "
 "repositories you trust."
-msgstr "CloudStreamプラグインは第三者のコードです。PopcornBoxはこれを別のJavaプロセスで実行します。Flatpakでは、そのプロセスから見えるのは専用のCloudStreamフォルダーだけで、あなたのファイルは見えません。PopcornBoxにはプラグインもコンテンツも含まれません。プラグインが何を開くかは、作者とあなた次第です。信頼できるリポジトリだけを追加してください。"
+msgstr ""
+"CloudStreamプラグインは第三者のコードです。PopcornBoxはこれを別のJavaプロセス"
+"で実行します。Flatpakでは、そのプロセスから見えるのは専用のCloudStreamフォル"
+"ダーだけで、あなたのファイルは見えません。PopcornBoxにはプラグインもコンテン"
+"ツも含まれません。プラグインが何を開くかは、作者とあなた次第です。信頼できる"
+"リポジトリだけを追加してください。"
 
-#: src/window_cloudstream.py:130 src/window_plugins.py:654
-msgid "REPOSITORIES"
-msgstr "リポジトリ"
-
-#: src/window_cloudstream.py:131 src/window_plugins.py:661
-msgid "Check repositories for updates"
-msgstr "リポジトリの更新を確認"
-
-#: src/window_cloudstream.py:136
-msgid ""
-"Paste a CloudStream repository: a GitHub address (https://github.com/user/"
-"repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
-"code. Then pick its plugins."
-msgstr "CloudStreamリポジトリを貼り付けてください: GitHubのアドレス(https://github.com/user/repo)、repo.jsonまたはplugins.jsonのURL、cloudstreamrepo://リンク、または短縮コード。次にプラグインを選びます。"
-
-#: src/window_cloudstream.py:143
-msgid "Add repository"
-msgstr "リポジトリを追加"
-
-#: src/window_cloudstream.py:154
-msgid "INSTALLED PROVIDERS"
-msgstr "インストール済みのプロバイダー"
-
-#: src/window_cloudstream.py:155 src/window.blp:1229 src/window.blp:1356
-msgid "Filter providers..."
-msgstr "プロバイダーを絞り込む…"
-
-#: src/window_cloudstream.py:157
-msgid "Reload plugins"
-msgstr "プラグインを再読み込み"
-
-#: src/window_cloudstream.py:166
-msgid "CloudStream"
-msgstr "CloudStream"
-
-#: src/window_cloudstream.py:230 src/window_plugins.py:74
-#: src/window_plugins.py:121
-#, python-brace-format
-msgid "{n} provider"
-msgid_plural "{n} providers"
-msgstr[0] "プロバイダー{n}件"
-
-#: src/window_cloudstream.py:231
-#, python-brace-format
-msgid "{n} plugin"
-msgid_plural "{n} plugins"
-msgstr[0] "プラグイン{n}件"
-
-#: src/window_cloudstream.py:232
-msgid "CloudStream enabled"
-msgstr "CloudStreamを有効にしました"
-
-#: src/window_cloudstream.py:232
-msgid "CloudStream disabled"
-msgstr "CloudStreamを無効にしました"
-
-#: src/window_cloudstream.py:238
+#: src/window_cloudstream.py:182
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
-msgstr "{problem}。cloudstream-bridgeをビルドする(readme.txtを参照)か、Flatpakを使ってください。"
+msgstr ""
+"{problem}。cloudstream-bridgeをビルドする(readme.txtを参照)か、Flatpakを使っ"
+"てください。"
 
-#: src/window_cloudstream.py:253
+#: src/window_cloudstream.py:201
 #, python-brace-format
 msgid "{count} plugins"
 msgstr "プラグイン{count}件"
 
-#: src/window_cloudstream.py:254
+#: src/window_cloudstream.py:201
 #, python-brace-format
 msgid "{count} installed"
 msgstr "{count}件インストール済み"
 
-#: src/window_cloudstream.py:256
+#: src/window_cloudstream.py:203
 #, python-brace-format
 msgid "{count} update(s)"
 msgstr "更新{count}件"
 
-#: src/window_cloudstream.py:258
+#: src/window_cloudstream.py:205
 #, python-brace-format
 msgid "error: {error}"
 msgstr "エラー: {error}"
 
-#: src/window_cloudstream.py:261
+#: src/window_cloudstream.py:208
 #, python-brace-format
 msgid "checked {when}"
 msgstr "確認: {when}"
 
-#: src/window_cloudstream.py:268
+#: src/window_cloudstream.py:209
 msgid "Plugins…"
 msgstr "プラグイン…"
 
-#: src/window_cloudstream.py:275 src/window_plugins.py:731
+#: src/window_cloudstream.py:215 src/window_plugins.py:613
 msgid "Check for updates"
 msgstr "更新を確認"
 
-#: src/window_cloudstream.py:277 src/window_plugins.py:737
+#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_plugins.py:149 src/window_plugins.py:614
+#: src/window_plugins.py:816
+msgid "Copy repository URL"
+msgstr "リポジトリのURLをコピー"
+
+#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_plugins.py:150 src/window_plugins.py:614
+#: src/window_plugins.py:817
+msgid "Copied repository URL to clipboard"
+msgstr "リポジトリのURLをクリップボードにコピーしました"
+
+#: src/window_cloudstream.py:218 src/window_plugins.py:616
 msgid "Remove repository and its plugins"
 msgstr "リポジトリとそのプラグインを削除"
 
-#: src/window_cloudstream.py:288
+#: src/window_cloudstream.py:237
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "{file}を読み込めませんでした"
 
-#: src/window_cloudstream.py:295
-msgid "No CloudStream plugins installed"
-msgstr "CloudStreamプラグインがインストールされていません"
+#: src/window_cloudstream.py:259
+msgid "Limited"
+msgstr "機能制限あり"
 
-#: src/window_cloudstream.py:296
-msgid "Add a repository above, then press Plugins… to choose what to install."
-msgstr "上でリポジトリを追加し、「プラグイン…」を押してインストールするものを選んでください。"
-
-#: src/window_cloudstream.py:308
-#, python-brace-format
-msgid "plugin {name}"
-msgstr "プラグイン {name}"
-
-#: src/window_cloudstream.py:312
+#: src/window_cloudstream.py:262
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "一部の機能はここでは動作しない可能性があります: {names}"
 
-#: src/window_cloudstream.py:330 src/window_cloudstream.py:510
-#: src/window_plugins.py:219 src/window_plugins.py:381
-#: src/window_plugins.py:1005 src/window_plugins.py:1259
+#: src/window_cloudstream.py:266 src/window_plugins.py:145
+#: src/window_plugins.py:815
 msgid "Test"
 msgstr "テスト"
 
-#: src/window_cloudstream.py:340
-msgid "Use this provider to find playable streams"
-msgstr "再生できるストリームの検索にこのプロバイダーを使う"
-
-#: src/window_cloudstream.py:341
-msgid "Show this provider's home rows and search it"
-msgstr "このプロバイダーの行を表示し、検索対象にする"
-
-#: src/window_cloudstream.py:353
+#: src/window_cloudstream.py:270
 msgid "Uninstall plugin"
 msgstr "プラグインをアンインストール"
 
-#: src/window_cloudstream.py:361
+#: src/window_cloudstream.py:284
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "{name}をアンインストールしますか?"
 
-#: src/window_cloudstream.py:362
+#: src/window_cloudstream.py:285
 msgid "Every provider of this plugin is removed."
 msgstr "このプラグインのすべてのプロバイダーが削除されます。"
 
-#: src/window_cloudstream.py:373
+#: src/window_cloudstream.py:296
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name}をアンインストールしました"
 
-#: src/window_cloudstream.py:420
+#: src/window_cloudstream.py:345
 msgid "Paste a CloudStream repository URL"
 msgstr "CloudStreamリポジトリのURLを貼り付け"
 
-#: src/window_cloudstream.py:428
+#: src/window_cloudstream.py:353
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "リポジトリを追加できませんでした: {error}"
 
-#: src/window_cloudstream.py:432
+#: src/window_cloudstream.py:357
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: プラグイン{count}件"
 
-#: src/window_cloudstream.py:453
-msgid "No CloudStream repositories added"
-msgstr "CloudStreamリポジトリが追加されていません"
-
-#: src/window_cloudstream.py:465
+#: src/window_cloudstream.py:390
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "プラグインの更新が{count}件あります"
 
-#: src/window_cloudstream.py:466
+#: src/window_cloudstream.py:391
 msgid "All CloudStream plugins are up to date"
 msgstr "すべてのCloudStreamプラグインは最新です"
 
-#: src/window_cloudstream.py:474 src/window_plugins.py:896
+#: src/window_cloudstream.py:399 src/window_plugins.py:758
 msgid "Remove Repository?"
 msgstr "リポジトリを削除しますか?"
 
-#: src/window_cloudstream.py:475
+#: src/window_cloudstream.py:400
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name}と、インストール済みのプラグイン{count}件が削除されます。"
 
-#: src/window_cloudstream.py:487
+#: src/window_cloudstream.py:412
 msgid "Repository removed"
 msgstr "リポジトリを削除しました"
 
-#: src/window_cloudstream.py:494
+#: src/window_cloudstream.py:419
 msgid "Reloading CloudStream plugins…"
 msgstr "CloudStreamプラグインを再読み込み中…"
 
-#: src/window_cloudstream.py:498
+#: src/window_cloudstream.py:423
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "CloudStreamプロバイダー{count}件を読み込みました"
 
-#: src/window_cloudstream.py:504 src/window_plugins.py:371
-#: src/window_plugins.py:1249
-msgid "Testing..."
-msgstr "テスト中…"
+#: src/window_cloudstream.py:430 src/window_plugins.py:287
+#: src/window_plugins.py:1048
+#, python-brace-format
+msgid "Testing {name}…"
+msgstr "{name}をテスト中…"
 
-#: src/window_cloudstream.py:533
+#: src/window_cloudstream.py:456
 msgid "CloudStream Plugins"
 msgstr "CloudStreamプラグイン"
 
-#: src/window_cloudstream.py:544
+#: src/window_cloudstream.py:467
 msgid "Filter plugins..."
 msgstr "プラグインを絞り込む…"
 
-#: src/window_cloudstream.py:546
+#: src/window_cloudstream.py:469
 msgid "Select all"
 msgstr "すべて選択"
 
-#: src/window_cloudstream.py:559
+#: src/window_cloudstream.py:487
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "更新 {old} → {new}"
 
-#: src/window_cloudstream.py:560
+#: src/window_cloudstream.py:489
 msgid "installed"
 msgstr "インストール済み"
 
-#: src/window_cloudstream.py:563
+#: src/window_cloudstream.py:496
 msgid "marked as down by its author"
 msgstr "作者が動作不良としています"
 
-#: src/window_cloudstream.py:580
+#: src/window_cloudstream.py:514
 msgid "This repository offers no plugins"
 msgstr "このリポジトリにはプラグインがありません"
 
-#: src/window_cloudstream.py:607
+#: src/window_cloudstream.py:541
 msgid "Select the plugins to install"
 msgstr "インストールするプラグインを選択"
 
-#: src/window_cloudstream.py:614
+#: src/window_cloudstream.py:548
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "{name}をインストール中({n}/{total})…"
 
-#: src/window_cloudstream.py:625
+#: src/window_cloudstream.py:559
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "インストールしました: {names}"
 
-#: src/window_cloudstream.py:633
+#: src/window_cloudstream.py:567
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "CloudStreamプラグイン{count}件をインストールしました"
 
-#: src/window_cloudstream.py:651
+#: src/window_cloudstream.py:585
 msgid "uninstalled"
 msgstr "アンインストール済み"
 
-#: src/window_cloudstream.py:652
+#: src/window_cloudstream.py:586
 msgid "Plugin uninstalled"
 msgstr "プラグインをアンインストールしました"
 
@@ -4343,7 +4482,7 @@ msgstr "右へスクロール"
 msgid "No items found for this genre."
 msgstr "このジャンルの項目が見つかりません。"
 
-#: src/window_content.py:809
+#: src/window_content.py:818
 msgid "Connecting to stream..."
 msgstr "ストリームに接続中…"
 
@@ -4558,67 +4697,60 @@ msgstr "重複なし表示"
 msgid "★ All {kind} (All Catalogs)"
 msgstr "★ すべて: {kind}(すべてのカタログ)"
 
-#: src/window_navigation.py:382
-msgid "Import Addons"
-msgstr "アドオンをインポート"
-
-#: src/window_navigation.py:403 src/window_navigation.py:417
+#: src/window_navigation.py:417 src/window_navigation.py:431
 msgid "Failed to import addons"
 msgstr "アドオンのインポートに失敗しました"
 
-#: src/window_navigation.py:409
+#: src/window_navigation.py:423
 #, python-brace-format
 msgid "Imported {n} addon"
 msgid_plural "Imported {n} addons"
 msgstr[0] "アドオン{n}件をインポートしました"
 
-#: src/window_navigation.py:421
-msgid "Export Addons"
-msgstr "アドオンをエクスポート"
-
-#: src/window_navigation.py:437
+#: src/window_navigation.py:451
 msgid "Exported addons successfully"
 msgstr "アドオンをエクスポートしました"
 
-#: src/window_navigation.py:440 src/window_navigation.py:445
+#: src/window_navigation.py:454 src/window_navigation.py:459
 msgid "Failed to export addons"
 msgstr "アドオンのエクスポートに失敗しました"
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No in-progress items to continue watching."
 msgstr "視聴途中の項目はありません。"
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No watched items yet."
 msgstr "視聴済みの項目はまだありません。"
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No favorites yet."
 msgstr "お気に入りはまだありません。"
 
-#: src/window_navigation.py:620 src/window_navigation.py:670
+#: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No history yet."
 msgstr "履歴はまだありません。"
 
-#: src/window_navigation.py:691
+#: src/window_navigation.py:719
 msgid "No Downloads"
 msgstr "ダウンロードなし"
 
-#: src/window_navigation.py:692
+#: src/window_navigation.py:720
 msgid ""
 "Downloaded movies and episodes, and torrents kept after watching, show up "
 "here"
-msgstr "ダウンロードした映画とエピソード、視聴後に残したトレントがここに表示されます"
+msgstr ""
+"ダウンロードした映画とエピソード、視聴後に残したトレントがここに表示されます"
 
-#: src/window_navigation.py:727
+#: src/window_navigation.py:755
 msgid "Seasons"
 msgstr "シーズン"
 
-#: src/window_navigation.py:734
+#: src/window_navigation.py:762
 msgid "Direct Downloads"
 msgstr "直接ダウンロード"
 
-#: src/window_next_episode.py:308 src/window.blp:1961
+#: src/window_next_episode.py:308 src/window.blp:1601
 msgid "Cancel autoplay"
 msgstr "自動再生をキャンセル"
 
@@ -4626,7 +4758,7 @@ msgstr "自動再生をキャンセル"
 msgid "Dismiss"
 msgstr "閉じる"
 
-#: src/window_next_episode.py:345 src/window.blp:2003
+#: src/window_next_episode.py:345 src/window.blp:1643
 msgid "Skip Intro"
 msgstr "オープニングをスキップ"
 
@@ -4695,9 +4827,11 @@ msgid ""
 "\n"
 "If you require privacy, consider using a VPN before streaming torrents."
 msgstr ""
-"BitTorrentストリーミングはほかのピアと直接接続するため、あなたのグローバルIPアドレスがネットワーク上のほかのピアに見えます。\n"
+"BitTorrentストリーミングはほかのピアと直接接続するため、あなたのグローバルIP"
+"アドレスがネットワーク上のほかのピアに見えます。\n"
 "\n"
-"プライバシーが必要な場合は、トレントを再生する前にVPNの使用を検討してください。"
+"プライバシーが必要な場合は、トレントを再生する前にVPNの使用を検討してくださ"
+"い。"
 
 #: src/window_play_queue.py:394
 msgid "Proceed"
@@ -4708,7 +4842,7 @@ msgstr "続ける"
 msgid "Connecting to stream ({n}/{total})..."
 msgstr "ストリームに接続中({n}/{total})…"
 
-#: src/window_play_queue.py:531
+#: src/window_play_queue.py:538
 msgid "Stream engine failed. Trying next stream..."
 msgstr "ストリームエンジンに失敗しました。次のストリームを試しています…"
 
@@ -4732,16 +4866,16 @@ msgstr "予告編を再生できませんでした"
 msgid "Failed to play video"
 msgstr "動画を再生できませんでした"
 
-#: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1507
+#: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1147
 msgid "Add Folder"
 msgstr "フォルダーを追加"
 
 #: src/window_player_dialogs.py:88 src/shortcuts-dialog.blp:16
-#: src/window.blp:1503 src/window.blp:2076
+#: src/window.blp:1143 src/window.blp:1716
 msgid "Open Files"
 msgstr "ファイルを開く"
 
-#: src/window_player_dialogs.py:91 src/playlist.blp:26 src/window.blp:1506
+#: src/window_player_dialogs.py:91 src/playlist.blp:26 src/window.blp:1146
 msgid "Add Files"
 msgstr "ファイルを追加"
 
@@ -4752,6 +4886,10 @@ msgstr "字幕を追加"
 #: src/window_player_dialogs.py:184
 msgid "Add Audio"
 msgstr "音声を追加"
+
+#: src/window_player_dialogs.py:209
+msgid "Media"
+msgstr "メディア"
 
 #: src/window_player_dialogs.py:223
 msgid "Search Addons"
@@ -4765,22 +4903,18 @@ msgstr "映画/シリーズを検索…"
 msgid "Session Saved"
 msgstr "セッションを保存しました"
 
-#: src/window_player_dialogs.py:405 src/playlist.blp:36 src/window.blp:1508
+#: src/window_player_dialogs.py:405 src/playlist.blp:36 src/window.blp:1148
 msgid "Add URL"
 msgstr "URLを追加"
 
 #: src/window_player_dialogs.py:405 src/shortcuts-dialog.blp:26
-#: src/window.blp:1505 src/window.blp:1893 src/window.blp:2078
+#: src/window.blp:1145 src/window.blp:1533 src/window.blp:1718
 msgid "Open URL"
 msgstr "URLを開く"
 
 #: src/window_player_dialogs.py:418
 msgid "URL"
 msgstr "URL"
-
-#: src/window_player_dialogs.py:426 src/playlist.blp:22
-msgid "Add"
-msgstr "追加"
 
 #: src/window_player_dialogs.py:426
 msgid "Open"
@@ -4791,7 +4925,7 @@ msgid "Pause"
 msgstr "一時停止"
 
 #: src/window_player_input.py:336 src/window_player_ui.py:276
-#: src/window.blp:1509
+#: src/window.blp:1149
 msgid "Add Subtitle Track"
 msgstr "字幕トラックを追加"
 
@@ -4803,7 +4937,9 @@ msgstr "動画を表示できません"
 msgid ""
 "Your graphics driver couldn't be loaded. Update your system (for the "
 "Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
-msgstr "グラフィックドライバーを読み込めませんでした。システムを更新し(Flatpakの場合は<b>flatpak update</b>を実行)、PopcornBoxを再起動してください。"
+msgstr ""
+"グラフィックドライバーを読み込めませんでした。システムを更新し(Flatpakの場合"
+"は<b>flatpak update</b>を実行)、PopcornBoxを再起動してください。"
 
 #: src/window_player_input.py:1030
 msgid "Playing Media"
@@ -4824,7 +4960,9 @@ msgstr "このリンクは別の映画です(「{name}」)。"
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
 "movie."
-msgstr "このファイルの長さは{actual}ですが、{title}は{expected}です。別の映画の可能性があります。"
+msgstr ""
+"このファイルの長さは{actual}ですが、{title}は{expected}です。別の映画の可能性"
+"があります。"
 
 #: src/window_player_loading.py:160
 msgid "Try Another Stream"
@@ -4866,7 +5004,7 @@ msgstr "字幕を検索"
 msgid "Other Languages"
 msgstr "その他の言語"
 
-#: src/window_player_ui.py:354 src/window.blp:1510
+#: src/window_player_ui.py:354 src/window.blp:1150
 msgid "Add Audio Track"
 msgstr "音声トラックを追加"
 
@@ -4891,200 +5029,243 @@ msgstr "{}を読み込み中…"
 msgid "Chapter"
 msgstr "チャプター"
 
-#: src/window_plugins.py:73
-#, python-brace-format
-msgid "{n} repo"
-msgid_plural "{n} repos"
-msgstr[0] "リポジトリ{n}件"
+#: src/window_plugins.py:50
+msgid "Enable plugin providers globally"
+msgstr "プラグインのプロバイダーを有効にする"
 
-#: src/window_plugins.py:78 src/window_plugins.py:597 src/window.blp:1135
-msgid "Plugins enabled"
-msgstr "プラグインを有効にしました"
+#: src/window_plugins.py:51 src/window_plugins.py:85 src/preferences.blp:575
+msgid "Nuvio Plugins"
+msgstr "Nuvioプラグイン"
 
-#: src/window_plugins.py:82 src/window_plugins.py:601
-msgid "Plugins disabled"
-msgstr "プラグインを無効にしました"
+#: src/window_plugins.py:52 src/preferences.blp:576
+msgid "Providers from Nuvio repositories that find more streams."
+msgstr "Nuvioリポジトリのプロバイダーで、より多くのストリームを見つけます。"
 
-#: src/window_plugins.py:98
-msgid "No repositories installed"
-msgstr "リポジトリがインストールされていません"
-
-#: src/window_plugins.py:99
-msgid "Add a repository manifest URL above to install plugin providers."
-msgstr "プロバイダーをインストールするには、上でリポジトリのマニフェストURLを追加してください。"
-
-#: src/window_plugins.py:129
-msgid "Refresh repository"
-msgstr "リポジトリを更新"
-
-#: src/window_plugins.py:135
-msgid "Remove repository"
-msgstr "リポジトリを削除"
-
-#: src/window_plugins.py:157
+#: src/window_plugins.py:60
 msgid "No providers available"
 msgstr "プロバイダーがありません"
 
-#: src/window_plugins.py:158
-msgid "Install a plugin repository above to load providers."
-msgstr "プロバイダーを読み込むには、上でプラグインリポジトリをインストールしてください。"
+#: src/window_plugins.py:67
+msgid "No repositories installed"
+msgstr "リポジトリがインストールされていません"
 
-#: src/window_plugins.py:164 src/window_plugins.py:170
+#: src/window_plugins.py:70
+msgid "Refresh all repositories"
+msgstr "すべてのリポジトリを更新"
+
+#: src/window_plugins.py:76
+msgid "Group plugin providers by repository"
+msgstr "プラグインのプロバイダーをリポジトリごとにまとめる"
+
+#: src/window_plugins.py:77
+msgid "In Streams, show one provider per repository instead of one per source."
+msgstr ""
+"「ストリーム」で、ソースごとではなくリポジトリごとに1つのプロバイダーを表示し"
+"ます。"
+
+#: src/window_plugins.py:110 src/window_plugins.py:135
+#: src/window_plugins.py:141
 msgid "Plugin Repo"
 msgstr "プラグインリポジトリ"
 
-#: src/window_plugins.py:212
+#: src/window_plugins.py:115
+msgid "Refresh repository"
+msgstr "リポジトリを更新"
+
+#: src/window_plugins.py:118
+msgid "Remove repository"
+msgstr "リポジトリを削除"
+
+#: src/window_plugins.py:121
+#, python-brace-format
+msgid "{n} provider"
+msgid_plural "{n} providers"
+msgstr[0] "プロバイダー{n}件"
+
+#: src/window_plugins.py:147
 msgid "Provider Settings"
 msgstr "プロバイダーの設定"
 
-#: src/window_plugins.py:253
-msgid "Copy repository URL"
-msgstr "リポジトリのURLをコピー"
-
-#: src/window_plugins.py:257
-msgid "Copied repository URL to clipboard"
-msgstr "リポジトリのURLをクリップボードにコピーしました"
-
-#: src/window_plugins.py:265
+#: src/window_plugins.py:189
 msgid "Please enter a repository URL"
 msgstr "リポジトリのURLを入力してください"
 
-#: src/window_plugins.py:268
-msgid "Installing plugin repository..."
-msgstr "プラグインリポジトリをインストール中…"
-
-#: src/window_plugins.py:295
+#: src/window_plugins.py:211
 msgid "Refreshing repository..."
 msgstr "リポジトリを更新中…"
 
-#: src/window_plugins.py:312
+#: src/window_plugins.py:228
 msgid "Refreshing all plugin repositories..."
 msgstr "すべてのプラグインリポジトリを更新中…"
 
-#: src/window_plugins.py:328
+#: src/window_plugins.py:244
 #, python-format
 msgid "Refreshed %s repository(s)"
 msgstr "リポジトリ%s件を更新しました"
 
-#: src/window_plugins.py:340
+#: src/window_plugins.py:256
 #, python-format
 msgid "Removed '%s'"
 msgstr "「%s」を削除しました"
 
-#: src/window_plugins.py:384 src/window_plugins.py:1262
+#: src/window_plugins.py:300
+#, python-brace-format
+msgid "✗ {name} test failed: {error}"
+msgstr "✗ {name}のテストに失敗しました: {error}"
+
+#: src/window_plugins.py:302
 #, python-brace-format
 msgid "✓ {name}: {n} stream found ({ms} ms)"
 msgid_plural "✓ {name}: {n} streams found ({ms} ms)"
 msgstr[0] "✓ {name}: ストリームが{n}件見つかりました({ms} ms)"
 
-#: src/window_plugins.py:387 src/window_plugins.py:1265
+#: src/window_plugins.py:305
 #, python-brace-format
 msgid "⚠ {name}: no streams found ({ms} ms)"
 msgstr "⚠ {name}: ストリームが見つかりません({ms} ms)"
 
-#: src/window_plugins.py:389 src/window_plugins.py:1267
-#, python-brace-format
-msgid "✗ {name} test failed: {error}"
-msgstr "✗ {name}のテストに失敗しました: {error}"
-
-#: src/window_plugins.py:400
+#: src/window_plugins.py:311
 #, python-format
 msgid "%s Settings"
 msgstr "%sの設定"
 
-#: src/window_plugins.py:408
+#: src/window_plugins.py:319
 msgid "Save"
 msgstr "保存"
 
-#: src/window_plugins.py:424
+#: src/window_plugins.py:335
 msgid "Loading provider settings..."
 msgstr "プロバイダーの設定を読み込み中…"
 
-#: src/window_plugins.py:441
+#: src/window_plugins.py:352
 #, python-format
 msgid "Saved settings for %s"
 msgstr "%sの設定を保存しました"
 
-#: src/window_plugins.py:455
+#: src/window_plugins.py:366
 msgid "Provider Configuration"
 msgstr "プロバイダーの設定"
 
-#: src/window_plugins.py:548
+#: src/window_plugins.py:459
 msgid "No custom fields exposed"
 msgstr "カスタム項目なし"
 
-#: src/window_plugins.py:549
+#: src/window_plugins.py:460
 msgid "This provider does not define editable settings fields."
 msgstr "このプロバイダーには編集できる設定がありません。"
 
-#: src/window_plugins.py:555
+#: src/window_plugins.py:466
 msgid "Network Permissions"
 msgstr "ネットワークの権限"
 
-#: src/window_plugins.py:556
+#: src/window_plugins.py:467
 msgid "Optional comma-separated hostnames added to the Deno network allowlist."
 msgstr "Denoのネットワーク許可リストに追加するホスト名(任意、カンマ区切り)。"
 
-#: src/window_plugins.py:561
+#: src/window_plugins.py:472
 msgid "Allowed Hosts"
 msgstr "許可するホスト"
 
-#: src/window_plugins.py:667
+#: src/window_plugins.py:530
+msgid "Enable custom scrapers globally"
+msgstr "カスタムスクレイパーを有効にする"
+
+#: src/window_plugins.py:532 src/window_plugins.py:882
+msgid "Import Plugins"
+msgstr "プラグインをインポート"
+
+#: src/window_plugins.py:533
+msgid "Open Plugins Folder"
+msgstr "プラグインフォルダーを開く"
+
+#: src/window_plugins.py:535
+msgid "Refresh Plugins"
+msgstr "プラグインを更新"
+
+#: src/window_plugins.py:538 src/preferences.blp:599
+msgid "Custom Plugins"
+msgstr "カスタムプラグイン"
+
+#: src/window_plugins.py:539 src/preferences.blp:600
+msgid "Your own Python plugins, for streams and catalogs."
+msgstr "ストリームとカタログ用の、自作のPythonプラグイン。"
+
+#: src/window_plugins.py:541
+msgid "Paste a plugin or repository link"
+msgstr "プラグインまたはリポジトリのリンクを貼り付け"
+
+#: src/window_plugins.py:548
+msgid "No custom plugins installed"
+msgstr "カスタムプラグインがインストールされていません"
+
+#: src/window_plugins.py:548
+msgid "Paste a link above, import a file or open the plugins folder."
+msgstr ""
+"上にリンクを貼り付けるか、ファイルをインポートするか、プラグインフォルダーを"
+"開いてください。"
+
+#: src/window_plugins.py:560
 msgid ""
-"Install plugins from a repository's manifest.json. PopcornBox checks for new "
-"versions and lists them here; nothing is updated until you press Update."
-msgstr "リポジトリのmanifest.jsonからプラグインをインストールします。PopcornBoxは新しいバージョンを確認してここに表示します。「更新」を押すまで何も更新されません。"
+"Custom plugins are Python (.py) scripts. In the Flatpak they run in a "
+"sandbox with network access but no access to your files; run from source, "
+"they have your user account permissions. Only install plugins from authors "
+"and sources you trust."
+msgstr ""
+"カスタムプラグインはPythonスクリプト(.py)です。Flatpakではサンドボックス内で"
+"動作し、ネットワークにはアクセスできますが、あなたのファイルにはアクセスでき"
+"ません。ソースから実行した場合は、あなたのアカウントの権限で動作します。信頼"
+"できる作者と入手元のプラグインだけをインストールしてください。"
 
-#: src/window_plugins.py:677
-msgid "Add repository (manifest.json URL)"
-msgstr "リポジトリを追加(manifest.jsonのURL)"
+#: src/window_plugins.py:590
+msgid "new"
+msgstr "新規"
 
-#: src/window_plugins.py:709
+#: src/window_plugins.py:590
+msgid "update"
+msgstr "更新"
+
+#: src/window_plugins.py:590
+msgid "removed"
+msgstr "削除済み"
+
+#: src/window_plugins.py:590
+msgid "missing file"
+msgstr "ファイルがありません"
+
+#: src/window_plugins.py:596
+#, python-brace-format
+msgid "{n} plugin"
+msgid_plural "{n} plugins"
+msgstr[0] "プラグイン{n}件"
+
+#: src/window_plugins.py:600
 #, python-brace-format
 msgid "check failed: {error}"
 msgstr "確認に失敗しました: {error}"
 
-#: src/window_plugins.py:711 src/window_plugins.py:842
-#: src/window_plugins.py:874
-#, python-brace-format
-msgid "{count} update(s) available"
-msgstr "更新が{count}件あります"
-
-#: src/window_plugins.py:722
+#: src/window_plugins.py:604
 msgid "Update"
 msgstr "更新"
 
-#: src/window_plugins.py:741
-msgid "new"
-msgstr "新規"
-
-#: src/window_plugins.py:741
-msgid "update"
-msgstr "更新"
-
-#: src/window_plugins.py:741
-msgid "removed"
-msgstr "削除済み"
-
-#: src/window_plugins.py:741
-msgid "missing file"
-msgstr "ファイルがありません"
-
-#: src/window_plugins.py:771
+#: src/window_plugins.py:633
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "リポジトリのmanifest.jsonのURLを入力してください"
 
-#: src/window_plugins.py:796
+#: src/window_plugins.py:658
 msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
-msgstr "プラグインはサンドボックス内で動作します。ネットワークにはアクセスできますが、あなたのファイルにはアクセスできません。"
+msgstr ""
+"プラグインはサンドボックス内で動作します。ネットワークにはアクセスできます"
+"が、あなたのファイルにはアクセスできません。"
 
-#: src/window_plugins.py:798
+#: src/window_plugins.py:660
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
-msgstr "プラグインは、あなたのユーザーアカウントの権限で動作するPythonスクリプトです。"
+msgstr ""
+"プラグインは、あなたのユーザーアカウントの権限で動作するPythonスクリプトで"
+"す。"
 
-#: src/window_plugins.py:799
+#: src/window_plugins.py:661
 #, python-brace-format
 msgid ""
 "{name}{author}\n"
@@ -5105,116 +5286,82 @@ msgstr ""
 "\n"
 "信頼できる作者のリポジトリだけを追加してください。"
 
-#: src/window_plugins.py:802
+#: src/window_plugins.py:664
 #, python-brace-format
 msgid " by {author}"
 msgstr " (作者: {author})"
 
-#: src/window_plugins.py:806
+#: src/window_plugins.py:668
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
 msgstr "非対応のためスキップ: {list}"
 
-#: src/window_plugins.py:807
+#: src/window_plugins.py:669
 msgid "Add Plugin Repository?"
 msgstr "プラグインリポジトリを追加しますか?"
 
-#: src/window_plugins.py:816
+#: src/window_plugins.py:678
 #, python-brace-format
 msgid "Installing {name}…"
 msgstr "{name}をインストール中…"
 
-#: src/window_plugins.py:843
+#: src/window_plugins.py:704 src/window_plugins.py:736
+#, python-brace-format
+msgid "{count} update(s) available"
+msgstr "更新が{count}件あります"
+
+#: src/window_plugins.py:705
 msgid "Repository is up to date"
 msgstr "リポジトリは最新です"
 
-#: src/window_plugins.py:860
+#: src/window_plugins.py:722
 msgid "No plugin repositories added"
 msgstr "プラグインリポジトリが追加されていません"
 
-#: src/window_plugins.py:875
+#: src/window_plugins.py:737
 msgid "All repositories are up to date"
 msgstr "すべてのリポジトリは最新です"
 
-#: src/window_plugins.py:884
+#: src/window_plugins.py:746
 msgid "Updating plugins…"
 msgstr "プラグインを更新中…"
 
-#: src/window_plugins.py:897
+#: src/window_plugins.py:759
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
 msgstr "{name}とプラグイン{count}件が削除されます。"
 
-#: src/window_plugins.py:929
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n}件インストール済み"
+#. Repository plugins go away with their repository.
+#: src/window_plugins.py:819
+msgid "Delete plugin"
+msgstr "プラグインを削除"
 
-#: src/window_plugins.py:930 src/window_plugins.py:1226
-#, python-brace-format
-msgid "{n} active"
-msgstr "{n}件有効"
-
-#: src/window_plugins.py:934 src/window_plugins.py:1071 src/window.blp:1280
-msgid "Custom plugins enabled"
-msgstr "カスタムプラグインを有効にしました"
-
-#: src/window_plugins.py:938 src/window_plugins.py:1075
-msgid "Custom plugins disabled"
-msgstr "カスタムプラグインを無効にしました"
-
-#: src/window_plugins.py:953
-msgid "No custom plugins installed"
-msgstr "カスタムプラグインがインストールされていません"
-
-#: src/window_plugins.py:954
-msgid ""
-"Click 'Open Plugins Folder' above to add .py plugins, or click 'Import "
-"Plugins' to add a .py or .zip."
-msgstr "上の「プラグインフォルダーを開く」で.pyプラグインを追加するか、「プラグインをインポート」で.pyまたは.zipを追加してください。"
-
-#: src/window_plugins.py:970
+#: src/window_plugins.py:823
 #, python-brace-format
 msgid "{file}, from {repo}"
 msgstr "{file}({repo}より)"
 
-#: src/window_plugins.py:1016
-msgid "Delete plugin"
-msgstr "プラグインを削除"
-
-#: src/window_plugins.py:1025
-msgid "Use this plugin to find playable streams"
-msgstr "再生できるストリームの検索にこのプラグインを使う"
-
-#: src/window_plugins.py:1026
-msgid "Show this plugin's catalogs for browsing"
-msgstr "このプラグインのカタログを表示する"
-
-#: src/window_plugins.py:1080
+#: src/window_plugins.py:878
 msgid "Reloading custom plugins…"
 msgstr "カスタムプラグインを再読み込み中…"
 
-#: src/window_plugins.py:1084 src/window.blp:1327
-msgid "Import Plugins"
-msgstr "プラグインをインポート"
-
-#: src/window_plugins.py:1086
+#: src/window_plugins.py:884
 msgid "Plugins (*.py, *.zip)"
 msgstr "プラグイン (*.py, *.zip)"
 
-#: src/window_plugins.py:1090
+#: src/window_plugins.py:888
 msgid "Python Files (*.py)"
 msgstr "Pythonファイル (*.py)"
 
-#: src/window_plugins.py:1093
+#: src/window_plugins.py:891
 msgid "Zip Archives (*.zip)"
 msgstr "Zipアーカイブ (*.zip)"
 
-#: src/window_plugins.py:1113
+#: src/window_plugins.py:911
 msgid "Importing plugins…"
 msgstr "プラグインをインポート中…"
 
-#: src/window_plugins.py:1131
+#: src/window_plugins.py:929
 #, python-brace-format
 msgid ""
 "'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can "
@@ -5222,11 +5369,12 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
-"「{name}」にはPythonスクリプトが含まれています。Flatpakではサンドボックス内で動作しますが、ネットワークにはアクセスできます。\n"
+"「{name}」にはPythonスクリプトが含まれています。Flatpakではサンドボックス内で"
+"動作しますが、ネットワークにはアクセスできます。\n"
 "\n"
 "信頼できる作者と入手元のプラグインだけをインポートしてください。"
 
-#: src/window_plugins.py:1136
+#: src/window_plugins.py:934
 #, python-brace-format
 msgid ""
 "'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still "
@@ -5234,31 +5382,32 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
-"「{name}」はPythonスクリプトです。Flatpakではサンドボックス内で動作しますが、ネットワークにはアクセスできます。\n"
+"「{name}」はPythonスクリプトです。Flatpakではサンドボックス内で動作しますが、"
+"ネットワークにはアクセスできます。\n"
 "\n"
 "信頼できる作者と入手元のプラグインだけをインポートしてください。"
 
-#: src/window_plugins.py:1140
+#: src/window_plugins.py:938
 msgid "Import Custom Plugins?"
 msgstr "カスタムプラグインをインポートしますか?"
 
-#: src/window_plugins.py:1145 src/window.blp:1055
+#: src/window_plugins.py:943
 msgid "Import"
 msgstr "インポート"
 
-#: src/window_plugins.py:1162
+#: src/window_plugins.py:960
 msgid "Enter a link to a .zip or .py plugin"
 msgstr ".zipまたは.pyプラグインへのリンクを入力してください"
 
-#: src/window_plugins.py:1167
+#: src/window_plugins.py:965
 msgid "Downloading plugins…"
 msgstr "プラグインをダウンロード中…"
 
-#: src/window_plugins.py:1187
+#: src/window_plugins.py:985
 msgid "Install Plugins from URL?"
 msgstr "URLからプラグインをインストールしますか?"
 
-#: src/window_plugins.py:1189
+#: src/window_plugins.py:987
 #, python-brace-format
 msgid ""
 "Plugins from this link are Python scripts. They run sandboxed in the "
@@ -5268,13 +5417,14 @@ msgid ""
 "\n"
 "{url}"
 msgstr ""
-"このリンクのプラグインはPythonスクリプトです。Flatpakではサンドボックス内で動作しますが、ネットワークにはアクセスできます。\n"
+"このリンクのプラグインはPythonスクリプトです。Flatpakではサンドボックス内で動"
+"作しますが、ネットワークにはアクセスできます。\n"
 "\n"
 "信頼できる作者と入手元のプラグインだけをインストールしてください。\n"
 "\n"
 "{url}"
 
-#: src/window_plugins.py:1236
+#: src/window_plugins.py:1035
 msgid "Stream and catalog are both off, so the plugin was disabled"
 msgstr "ストリームとカタログの両方がオフのため、プラグインを無効にしました"
 
@@ -5291,7 +5441,8 @@ msgstr "この動画のリリース用の字幕に切り替えました"
 msgid ""
 "Subtitles may be out of sync: they were made for another version of this "
 "video"
-msgstr "字幕がずれている可能性があります。この動画の別のリリース用に作られています"
+msgstr ""
+"字幕がずれている可能性があります。この動画の別のリリース用に作られています"
 
 #: src/window_subtitles.py:795 src/window_subtitles.py:799
 #: src/window_tracks.py:549
@@ -5418,10 +5569,6 @@ msgstr "音声の遅延をリセット"
 msgid "Playback Speed"
 msgstr "再生速度"
 
-#: src/playlist.blp:94
-msgid "No Results Found"
-msgstr "結果が見つかりません"
-
 #: src/playlist.blp:128
 msgid "Add to Playlist"
 msgstr "再生リストに追加"
@@ -5519,7 +5666,9 @@ msgstr "オープニング・エンディングのスキップボタン"
 msgid ""
 "Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, "
 "AniSkip and file chapters"
-msgstr "IntroDB、TheIntroDB、AniSkip、ファイルのチャプターを使って、オープニング、あらすじ、エンディングのスキップを提案します"
+msgstr ""
+"IntroDB、TheIntroDB、AniSkip、ファイルのチャプターを使って、オープニング、あ"
+"らすじ、エンディングのスキップを提案します"
 
 #: src/preferences.blp:245
 msgid "Progress Bar Thumbnail"
@@ -5534,7 +5683,10 @@ msgid ""
 "Light, Clear Dialogue and Night Mode turn loud scenes down, each more than "
 "the last, and keep dialogue up. Even Loudness levels the average volume of "
 "quiet recordings"
-msgstr "「弱め」「セリフを明瞭に」「ナイトモード」は、この順に強く大きな音の場面を抑え、セリフを聞き取りやすく保ちます。「音量を均一に」は、音の小さい録音の平均音量をそろえます"
+msgstr ""
+"「弱め」「セリフを明瞭に」「ナイトモード」は、この順に強く大きな音の場面を抑"
+"え、セリフを聞き取りやすく保ちます。「音量を均一に」は、音の小さい録音の平均"
+"音量をそろえます"
 
 #: src/preferences.blp:260
 msgid "Hardware Acceleration"
@@ -5544,76 +5696,81 @@ msgstr "ハードウェアアクセラレーション"
 msgid "Use GPU for video decoding when available"
 msgstr "可能な場合、動画のデコードにGPUを使います"
 
+#: src/preferences.blp:272
+msgid "Audio Languages"
+msgstr "音声の言語"
+
 #: src/preferences.blp:273
+msgid ""
+"Streams in these languages are listed first, and the player picks the "
+"matching audio track. Example: en, hi"
+msgstr ""
+"これらの言語のストリームを先に表示し、プレーヤーは一致する音声トラックを選び"
+"ます。例: ja, en"
+
+#: src/preferences.blp:276
+msgid "Preferred Audio Languages"
+msgstr "希望する音声の言語"
+
+#: src/preferences.blp:277 src/preferences.blp:343
+msgid "Example: en,es,pt"
+msgstr "例: ja,en,ko"
+
+#: src/preferences.blp:283
 msgid ""
 "Streams are ranked by this order; move your preferred quality to the top"
 msgstr "ストリームはこの順番で並びます。希望の画質を一番上に移動してください"
 
-#: src/preferences.blp:278
+#: src/preferences.blp:288
 msgid "Ranking"
 msgstr "並び順"
 
-#: src/preferences.blp:283
+#: src/preferences.blp:293
 msgid "Providers &amp; Timeouts"
 msgstr "プロバイダーとタイムアウト"
 
-#: src/preferences.blp:284
+#: src/preferences.blp:294
 msgid ""
 "Control how long stream providers can take to respond and how often "
 "transient failures are retried"
-msgstr "プロバイダーの応答を待つ時間と、一時的な失敗を再試行する回数を設定します"
+msgstr ""
+"プロバイダーの応答を待つ時間と、一時的な失敗を再試行する回数を設定します"
 
-#: src/preferences.blp:287
+#: src/preferences.blp:297
 msgid "Provider Request Timeout"
 msgstr "プロバイダーへのリクエストのタイムアウト"
 
-#: src/preferences.blp:288
+#: src/preferences.blp:298
 msgid "Seconds to wait for each provider response"
 msgstr "各プロバイダーの応答を待つ秒数"
 
-#: src/preferences.blp:298
+#: src/preferences.blp:308
 msgid "Retry Transient Failures"
 msgstr "一時的な失敗を再試行"
 
-#: src/preferences.blp:299
-msgid "Retries per provider for timeouts and temporary server errors"
-msgstr "タイムアウトや一時的なサーバーエラーの後に、プロバイダーごとに再試行する回数"
-
 #: src/preferences.blp:309
+msgid "Retries per provider for timeouts and temporary server errors"
+msgstr ""
+"タイムアウトや一時的なサーバーエラーの後に、プロバイダーごとに再試行する回数"
+
+#: src/preferences.blp:319
 msgid "Custom Plugin Timeout"
 msgstr "カスタムプラグインのタイムアウト"
 
-#: src/preferences.blp:310
+#: src/preferences.blp:320
 msgid ""
 "Seconds each custom plugin may take to find streams; slow embed sites need "
 "30 or more"
-msgstr "各カスタムプラグインがストリームを探せる秒数。遅いサイトでは30以上が必要です"
+msgstr ""
+"各カスタムプラグインがストリームを探せる秒数。遅いサイトでは30以上が必要です"
 
-#: src/preferences.blp:329
+#: src/preferences.blp:339
 msgid "Automatic Subtitles"
 msgstr "自動字幕"
 
-#: src/preferences.blp:332
+#: src/preferences.blp:342
 msgid "Preferred Subtitle Languages"
 msgstr "希望する字幕の言語"
-
-#: src/preferences.blp:333 src/preferences.blp:345
-msgid "Example: en,es,pt"
-msgstr "例: ja,en,ko"
-
-#: src/preferences.blp:340
-msgid "Audio Languages"
-msgstr "音声の言語"
-
-#: src/preferences.blp:341
-msgid ""
-"Streams in these languages are listed first, and the player picks the "
-"matching audio track. Example: en, hi"
-msgstr "これらの言語のストリームを先に表示し、プレーヤーは一致する音声トラックを選びます。例: ja, en"
-
-#: src/preferences.blp:344
-msgid "Preferred Audio Languages"
-msgstr "希望する音声の言語"
 
 #: src/preferences.blp:376
 msgid "Subtitle Font"
@@ -5622,10 +5779,6 @@ msgstr "字幕のフォント"
 #: src/preferences.blp:389
 msgid "Some fonts may not work"
 msgstr "一部のフォントは動作しない場合があります"
-
-#: src/preferences.blp:453 src/window.blp:1516
-msgid "Downloads"
-msgstr "ダウンロード"
 
 #: src/preferences.blp:457
 msgid "Torrent Data"
@@ -5647,7 +5800,9 @@ msgstr "BitTorrent P2Pのプライバシーに関する注意"
 msgid ""
 "Streaming torrents connects directly to peer swarms, making your IP address "
 "visible to peers. Use a VPN if you require privacy."
-msgstr "トレントのストリーミングはほかのピアと直接接続するため、あなたのIPアドレスが相手に見えます。プライバシーが必要な場合はVPNを使ってください。"
+msgstr ""
+"トレントのストリーミングはほかのピアと直接接続するため、あなたのIPアドレスが"
+"相手に見えます。プライバシーが必要な場合はVPNを使ってください。"
 
 #: src/preferences.blp:480
 msgid "Startup"
@@ -5669,7 +5824,9 @@ msgstr "18+/露骨なコンテンツを隠す"
 msgid ""
 "Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and "
 "catalogs"
-msgstr "成人向けコンテンツ(18+、XXX、ヌード、ソフトコア、エッチ)を検索とカタログから除外します"
+msgstr ""
+"成人向けコンテンツ(18+、XXX、ヌード、ソフトコア、エッチ)を検索とカタログから"
+"除外します"
 
 #: src/preferences.blp:499
 msgid "Hide R-Rated / 16+ Content"
@@ -5679,7 +5836,9 @@ msgstr "R/16+のコンテンツを隠す"
 msgid ""
 "Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides "
 "18+ too"
-msgstr "R、TV-MA、16+、レーティングなし(NR)のタイトルも除外します。オンにすると18+も隠します"
+msgstr ""
+"R、TV-MA、16+、レーティングなし(NR)のタイトルも除外します。オンにすると18+も"
+"隠します"
 
 #: src/preferences.blp:504
 msgid "Kids Safe Mode (Under 16)"
@@ -5689,7 +5848,9 @@ msgstr "子ども向けセーフモード(16歳未満)"
 msgid ""
 "Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) "
 "using TMDB &amp; IMDb ratings"
-msgstr "TMDBとIMDbのレーティングを使って、成人向けと性的なコンテンツ(R、TV-MA、NC-17、16+、18+)を除外します"
+msgstr ""
+"TMDBとIMDbのレーティングを使って、成人向けと性的なコンテンツ(R、TV-MA、"
+"NC-17、16+、18+)を除外します"
 
 #: src/preferences.blp:509
 msgid "R-Rated &amp; 18+ Only"
@@ -5699,7 +5860,9 @@ msgstr "Rと18+のみ"
 msgid ""
 "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
 "R, unrated or not yet rated is hidden; turns the other filters off"
-msgstr "成人向けのタイトルだけを表示します: R、TV-MA、NC-17、16+、18+。R未満とレーティングなしはすべて隠し、ほかのフィルターをオフにします"
+msgstr ""
+"成人向けのタイトルだけを表示します: R、TV-MA、NC-17、16+、18+。R未満とレー"
+"ティングなしはすべて隠し、ほかのフィルターをオフにします"
 
 #: src/preferences.blp:514
 msgid "18+ Only"
@@ -5709,7 +5872,9 @@ msgstr "18+のみ"
 msgid ""
 "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
 "everything below are hidden; turns the other filters off"
-msgstr "18+のタイトルだけを表示します: NC-17、TV-MA、18、R18など。R、16+とそれ未満はすべて隠し、ほかのフィルターをオフにします"
+msgstr ""
+"18+のタイトルだけを表示します: NC-17、TV-MA、18、R18など。R、16+とそれ未満は"
+"すべて隠し、ほかのフィルターをオフにします"
 
 #: src/preferences.blp:520
 msgid "Catalogs &amp; Library"
@@ -5725,127 +5890,116 @@ msgstr "優先順位"
 
 #: src/preferences.blp:536
 msgid "Order addons for Home rows and, optionally, stream ranking"
-msgstr "ホームの行と、必要に応じてストリームの並び順に使うアドオンの順番を決めます"
+msgstr ""
+"ホームの行と、必要に応じてストリームの並び順に使うアドオンの順番を決めます"
 
-#: src/preferences.blp:560
-msgid "Plugins"
-msgstr "プラグイン"
+#: src/preferences.blp:560 src/window.blp:1160
+msgid "Addons/Plugins"
+msgstr "アドオン/プラグイン"
 
-#: src/preferences.blp:563
-msgid "Plugins (Nuvio)"
-msgstr "プラグイン(Nuvio)"
-
-#: src/preferences.blp:564
-msgid "Manage plugin repositories and stream providers"
-msgstr "プラグインリポジトリとストリームのプロバイダーを管理します"
-
-#: src/preferences.blp:575
-msgid "Custom Plugins"
-msgstr "カスタムプラグイン"
-
-#: src/preferences.blp:576
-msgid "Manage local drop-in Python scrapers and plugins"
-msgstr "ローカルのPythonスクレイパーとプラグインを管理します"
-
-#: src/preferences.blp:590
+#: src/preferences.blp:614
 msgid "Storage"
 msgstr "ストレージ"
 
-#: src/preferences.blp:594
+#: src/preferences.blp:618
 msgid "Cache"
 msgstr "キャッシュ"
 
-#: src/preferences.blp:597
+#: src/preferences.blp:621
 msgid "Poster &amp; Image Cache"
 msgstr "ポスターと画像のキャッシュ"
 
-#: src/preferences.blp:602 src/preferences.blp:613 src/preferences.blp:624
+#: src/preferences.blp:626 src/preferences.blp:637 src/preferences.blp:648
 msgid "Clear"
 msgstr "消去"
 
-#: src/preferences.blp:608
+#: src/preferences.blp:632
 msgid "Network Response Cache"
 msgstr "ネットワーク応答のキャッシュ"
 
-#: src/preferences.blp:619
+#: src/preferences.blp:643
 msgid "Catalog Cache"
 msgstr "カタログのキャッシュ"
 
-#: src/preferences.blp:620
+#: src/preferences.blp:644
 msgid "Saved catalog rows and search results"
 msgstr "保存したカタログの行と検索結果"
 
-#: src/preferences.blp:633
+#: src/preferences.blp:657
 msgid "Network &amp; DNS"
 msgstr "ネットワークとDNS"
 
-#: src/preferences.blp:636
+#: src/preferences.blp:660
 msgid "DNS-over-HTTPS (DoH)"
 msgstr "DNS over HTTPS(DoH)"
 
-#: src/preferences.blp:637
+#: src/preferences.blp:661
 msgid ""
 "Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
 "and DNS poisoning"
-msgstr "CloudflareとGoogleを通じてドメインを安全に解決し、プロバイダーの検閲やDNS汚染を回避します"
+msgstr ""
+"CloudflareとGoogleを通じてドメインを安全に解決し、プロバイダーの検閲やDNS汚染"
+"を回避します"
 
-#: src/preferences.blp:643
+#: src/preferences.blp:667
 msgid "Backup &amp; Restore"
 msgstr "バックアップと復元"
 
-#: src/preferences.blp:644
+#: src/preferences.blp:668
 msgid "Backup or restore addons, plugins, and library data"
 msgstr "アドオン、プラグイン、ライブラリのデータをバックアップまたは復元します"
 
-#: src/preferences.blp:648
+#: src/preferences.blp:672
 msgid "Save addons, plugins, history, and favorites to a backup file"
-msgstr "アドオン、プラグイン、履歴、お気に入りをバックアップファイルに保存します"
+msgstr ""
+"アドオン、プラグイン、履歴、お気に入りをバックアップファイルに保存します"
 
-#: src/preferences.blp:653
+#: src/preferences.blp:677
 msgid "Backup…"
 msgstr "バックアップ…"
 
-#: src/preferences.blp:661
+#: src/preferences.blp:685
 msgid "Restore addons, plugins, history, and favorites from a backup file"
-msgstr "アドオン、プラグイン、履歴、お気に入りをバックアップファイルから復元します"
+msgstr ""
+"アドオン、プラグイン、履歴、お気に入りをバックアップファイルから復元します"
 
-#: src/preferences.blp:666
+#: src/preferences.blp:690
 msgid "Restore…"
 msgstr "復元…"
 
-#: src/preferences.blp:675
+#: src/preferences.blp:699
 msgid "Open Config Folder"
 msgstr "設定フォルダーを開く"
 
-#: src/preferences.blp:684 src/preferences.blp:692
+#: src/preferences.blp:708 src/preferences.blp:716
 msgid "Account"
 msgstr "アカウント"
 
-#: src/preferences.blp:689
+#: src/preferences.blp:713
 msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
 msgstr "ライブラリ、ウォッチリスト、「続きを見る」をStremioやNuvioと同期します"
 
-#: src/preferences.blp:707
+#: src/preferences.blp:731
 msgid "Log Out"
 msgstr "ログアウト"
 
-#: src/preferences.blp:718
+#: src/preferences.blp:742
 msgid "Sync Library &amp; Continue Watching"
 msgstr "ライブラリと「続きを見る」を同期"
 
-#: src/preferences.blp:719
+#: src/preferences.blp:743
 msgid "Automatically keep playback progress and favorites in sync"
 msgstr "再生の進み具合とお気に入りを自動で同期します"
 
-#: src/preferences.blp:724
+#: src/preferences.blp:748
 msgid "Sync Installed Addons"
 msgstr "インストール済みアドオンを同期"
 
-#: src/preferences.blp:725
+#: src/preferences.blp:749
 msgid "Synchronize installed addons with Stremio and Nuvio"
 msgstr "インストール済みのアドオンをStremioやNuvioと同期します"
 
-#: src/preferences.blp:730 src/preferences.blp:739
+#: src/preferences.blp:754 src/preferences.blp:763
 msgid "Sync Now"
 msgstr "今すぐ同期"
 
@@ -5885,11 +6039,11 @@ msgstr "ショートカットを表示"
 msgid "Close Window"
 msgstr "ウィンドウを閉じる"
 
-#: src/shortcuts-dialog.blp:86 src/window.blp:1537
+#: src/shortcuts-dialog.blp:86 src/window.blp:1177
 msgid "Save Session"
 msgstr "セッションを保存"
 
-#: src/shortcuts-dialog.blp:91 src/window.blp:1538
+#: src/shortcuts-dialog.blp:91 src/window.blp:1178
 msgid "Save Session and Close"
 msgstr "セッションを保存して閉じる"
 
@@ -5920,13 +6074,13 @@ msgstr "「見つける」のフィルターをすべてリセット"
 
 #: src/window.blp:338 src/window.blp:681 src/window.blp:751 src/window.blp:821
 #: src/window.blp:891 src/window.blp:952 src/window.blp:1000
-#: src/window.blp:1497
+#: src/window.blp:1137
 msgid "Main Menu"
 msgstr "メインメニュー"
 
 #: src/window.blp:355 src/window.blp:696 src/window.blp:766 src/window.blp:836
 #: src/window.blp:906 src/window.blp:959 src/window.blp:1007
-#: src/window.blp:1518
+#: src/window.blp:1158
 msgid "Favorites"
 msgstr "お気に入り"
 
@@ -5987,162 +6141,221 @@ msgstr "視聴済みを検索…"
 msgid "Search Continue Watching..."
 msgstr "「続きを見る」を検索…"
 
-#: src/window.blp:1016
-msgid "Stremio Addons"
-msgstr "Stremioアドオン"
-
-#: src/window.blp:1039
-msgid "Search addons..."
-msgstr "アドオンを検索…"
-
-#: src/window.blp:1046
-msgid "Paste Stremio addon manifest URL to install..."
-msgstr "StremioアドオンのマニフェストURLを貼り付けてインストール…"
-
-#: src/window.blp:1059
-msgid "Export"
-msgstr "エクスポート"
-
-#: src/window.blp:1099
-msgid "Nuvio Plugins"
-msgstr "Nuvioプラグイン"
-
-#: src/window.blp:1141
-msgid "Enable plugin providers globally"
-msgstr "プラグインのプロバイダーを有効にする"
-
 #: src/window.blp:1142
-msgid "Use plugin providers during stream discovery."
-msgstr "ストリームの検索にプラグインのプロバイダーを使います。"
-
-#: src/window.blp:1146
-msgid "Group plugin providers by repository"
-msgstr "プラグインのプロバイダーをリポジトリごとにまとめる"
-
-#: src/window.blp:1147
-msgid "In Streams, show one provider per repository instead of one per source."
-msgstr "「ストリーム」で、ソースごとではなくリポジトリごとに1つのプロバイダーを表示します。"
-
-#: src/window.blp:1157
-msgid "ADD REPOSITORY"
-msgstr "リポジトリを追加"
-
-#: src/window.blp:1174
-msgid "Plugin manifest URL"
-msgstr "プラグインのマニフェストURL"
-
-#: src/window.blp:1178
-msgid "Install Plugin Repository"
-msgstr "プラグインリポジトリをインストール"
-
-#: src/window.blp:1199
-msgid "INSTALLED REPOSITORIES"
-msgstr "インストール済みのリポジトリ"
-
-#: src/window.blp:1206
-msgid "Refresh all repositories"
-msgstr "すべてのリポジトリを更新"
-
-#: src/window.blp:1223
-msgid "PROVIDERS"
-msgstr "プロバイダー"
-
-#: src/window.blp:1286
-msgid "Enable custom scrapers globally"
-msgstr "カスタムスクレイパーを有効にする"
-
-#: src/window.blp:1287
-msgid "Execute local Python scrapers during stream discovery."
-msgstr "ストリームの検索時にローカルのPythonスクレイパーを実行します。"
-
-#: src/window.blp:1308
-msgid ""
-"Custom plugins are Python (.py) scripts. In the Flatpak they run in a "
-"sandbox with network access but no access to your files; run from source, "
-"they have your user account permissions. Only install plugins from authors "
-"and sources you trust."
-msgstr "カスタムプラグインはPythonスクリプト(.py)です。Flatpakではサンドボックス内で動作し、ネットワークにはアクセスできますが、あなたのファイルにはアクセスできません。ソースから実行した場合は、あなたのアカウントの権限で動作します。信頼できる作者と入手元のプラグインだけをインストールしてください。"
-
-#: src/window.blp:1317
-msgid "Open Plugins Folder"
-msgstr "プラグインフォルダーを開く"
-
-#: src/window.blp:1318
-msgid "Drop Python (.py) scraper scripts into this folder"
-msgstr "このフォルダーにPythonスクリプト(.py)を入れてください"
-
-#: src/window.blp:1328
-msgid "Copy a .py plugin, or every plugin in a .zip, into your plugins folder"
-msgstr ".pyプラグイン、または.zip内のすべてのプラグインをプラグインフォルダーにコピーします"
-
-#: src/window.blp:1337
-msgid "Install from URL (.zip or .py, https:// or file://)"
-msgstr "URLからインストール(.zipまたは.py、https://またはfile://)"
-
-#: src/window.blp:1350
-msgid "LOCAL SCRAPERS"
-msgstr "ローカルスクレイパー"
-
-#: src/window.blp:1361
-msgid "Refresh Plugins"
-msgstr "プラグインを更新"
-
-#: src/window.blp:1502
 msgid "Open Media"
 msgstr "メディアを開く"
 
-#: src/window.blp:1519
+#: src/window.blp:1159
 msgid "Player"
 msgstr "プレーヤー"
 
-#: src/window.blp:1520
-msgid "Addons/Plugins"
-msgstr "アドオン/プラグイン"
-
-#: src/window.blp:1532
+#: src/window.blp:1172
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
-#: src/window.blp:1533
+#: src/window.blp:1173
 msgid "About PopcornBox"
 msgstr "PopcornBoxについて"
 
-#: src/window.blp:1539
+#: src/window.blp:1179
 msgid "Clear Session"
 msgstr "セッションを消去"
 
-#: src/window.blp:1701
+#: src/window.blp:1341
 msgid "Chapters"
 msgstr "チャプター"
 
-#: src/window.blp:1718
+#: src/window.blp:1358
 msgid "Shuffle Playlist"
 msgstr "再生リストをシャッフル"
 
-#: src/window.blp:1731
+#: src/window.blp:1371
 msgid "Loop Playlist"
 msgstr "再生リストをリピート"
 
-#: src/window.blp:1792
+#: src/window.blp:1432
 msgid "Toggle Elapsed/Remaining"
 msgstr "経過時間/残り時間を切り替え"
 
-#: src/window.blp:1839
+#: src/window.blp:1479
 msgid "Drag and drop files here"
 msgstr "ここにファイルをドラッグ&ドロップ"
 
-#: src/window.blp:1859
+#: src/window.blp:1499
 msgid "Open…"
 msgstr "開く…"
 
-#: src/window.blp:1923
+#: src/window.blp:1563
 msgid "Play the next episode now"
 msgstr "次のエピソードを今すぐ再生"
 
-#: src/window.blp:1936
+#: src/window.blp:1576
 msgid "Next Episode"
 msgstr "次のエピソード"
 
-#: src/window.blp:2016
+#: src/window.blp:1656
 msgid "Hide"
 msgstr "隠す"
+
+#~ msgid "Plugins"
+#~ msgstr "プラグイン"
+
+#~ msgid "Plugins (Nuvio)"
+#~ msgstr "プラグイン(Nuvio)"
+
+#~ msgid "Manage plugin repositories and stream providers"
+#~ msgstr "プラグインリポジトリとストリームのプロバイダーを管理します"
+
+#~ msgid "Manage local drop-in Python scrapers and plugins"
+#~ msgstr "ローカルのPythonスクレイパーとプラグインを管理します"
+
+#~ msgid "Checking status…"
+#~ msgstr "状態を確認中…"
+
+#~ msgid "Enable/disable catalogs from this addon"
+#~ msgstr "このアドオンのカタログを有効/無効にする"
+
+#~ msgid "Enable/disable media streams from this addon"
+#~ msgstr "このアドオンのストリームを有効/無効にする"
+
+#~ msgid "Addon Features"
+#~ msgstr "アドオンの機能"
+
+#~ msgid "Installing addon..."
+#~ msgstr "アドオンをインストール中…"
+
+#~ msgid "OVERVIEW"
+#~ msgstr "概要"
+
+#~ msgid "CloudStream runtime"
+#~ msgstr "CloudStreamランタイム"
+
+#~ msgid "REPOSITORIES"
+#~ msgstr "リポジトリ"
+
+#~ msgid "Add repository"
+#~ msgstr "リポジトリを追加"
+
+#~ msgid "INSTALLED PROVIDERS"
+#~ msgstr "インストール済みのプロバイダー"
+
+#~ msgid "CloudStream enabled"
+#~ msgstr "CloudStreamを有効にしました"
+
+#~ msgid "CloudStream disabled"
+#~ msgstr "CloudStreamを無効にしました"
+
+#, python-brace-format
+#~ msgid "plugin {name}"
+#~ msgstr "プラグイン {name}"
+
+#~ msgid "Use this provider to find playable streams"
+#~ msgstr "再生できるストリームの検索にこのプロバイダーを使う"
+
+#~ msgid "Show this provider's home rows and search it"
+#~ msgstr "このプロバイダーの行を表示し、検索対象にする"
+
+#~ msgid "Testing..."
+#~ msgstr "テスト中…"
+
+#, python-brace-format
+#~ msgid "{n} repo"
+#~ msgid_plural "{n} repos"
+#~ msgstr[0] "リポジトリ{n}件"
+
+#~ msgid "Plugins enabled"
+#~ msgstr "プラグインを有効にしました"
+
+#~ msgid "Plugins disabled"
+#~ msgstr "プラグインを無効にしました"
+
+#~ msgid "Add a repository manifest URL above to install plugin providers."
+#~ msgstr ""
+#~ "プロバイダーをインストールするには、上でリポジトリのマニフェストURLを追加"
+#~ "してください。"
+
+#~ msgid "Install a plugin repository above to load providers."
+#~ msgstr ""
+#~ "プロバイダーを読み込むには、上でプラグインリポジトリをインストールしてくだ"
+#~ "さい。"
+
+#~ msgid "Installing plugin repository..."
+#~ msgstr "プラグインリポジトリをインストール中…"
+
+#~ msgid ""
+#~ "Install plugins from a repository's manifest.json. PopcornBox checks for "
+#~ "new versions and lists them here; nothing is updated until you press "
+#~ "Update."
+#~ msgstr ""
+#~ "リポジトリのmanifest.jsonからプラグインをインストールします。PopcornBoxは"
+#~ "新しいバージョンを確認してここに表示します。「更新」を押すまで何も更新され"
+#~ "ません。"
+
+#~ msgid "Add repository (manifest.json URL)"
+#~ msgstr "リポジトリを追加(manifest.jsonのURL)"
+
+#, python-brace-format
+#~ msgid "{n} installed"
+#~ msgstr "{n}件インストール済み"
+
+#, python-brace-format
+#~ msgid "{n} active"
+#~ msgstr "{n}件有効"
+
+#~ msgid "Custom plugins enabled"
+#~ msgstr "カスタムプラグインを有効にしました"
+
+#~ msgid "Custom plugins disabled"
+#~ msgstr "カスタムプラグインを無効にしました"
+
+#~ msgid ""
+#~ "Click 'Open Plugins Folder' above to add .py plugins, or click 'Import "
+#~ "Plugins' to add a .py or .zip."
+#~ msgstr ""
+#~ "上の「プラグインフォルダーを開く」で.pyプラグインを追加するか、「プラグイ"
+#~ "ンをインポート」で.pyまたは.zipを追加してください。"
+
+#~ msgid "Use this plugin to find playable streams"
+#~ msgstr "再生できるストリームの検索にこのプラグインを使う"
+
+#~ msgid "Show this plugin's catalogs for browsing"
+#~ msgstr "このプラグインのカタログを表示する"
+
+#~ msgid "Export"
+#~ msgstr "エクスポート"
+
+#~ msgid "Use plugin providers during stream discovery."
+#~ msgstr "ストリームの検索にプラグインのプロバイダーを使います。"
+
+#~ msgid "ADD REPOSITORY"
+#~ msgstr "リポジトリを追加"
+
+#~ msgid "Plugin manifest URL"
+#~ msgstr "プラグインのマニフェストURL"
+
+#~ msgid "Install Plugin Repository"
+#~ msgstr "プラグインリポジトリをインストール"
+
+#~ msgid "INSTALLED REPOSITORIES"
+#~ msgstr "インストール済みのリポジトリ"
+
+#~ msgid "PROVIDERS"
+#~ msgstr "プロバイダー"
+
+#~ msgid "Execute local Python scrapers during stream discovery."
+#~ msgstr "ストリームの検索時にローカルのPythonスクレイパーを実行します。"
+
+#~ msgid "Drop Python (.py) scraper scripts into this folder"
+#~ msgstr "このフォルダーにPythonスクリプト(.py)を入れてください"
+
+#~ msgid ""
+#~ "Copy a .py plugin, or every plugin in a .zip, into your plugins folder"
+#~ msgstr ""
+#~ ".pyプラグイン、または.zip内のすべてのプラグインをプラグインフォルダーにコ"
+#~ "ピーします"
+
+#~ msgid "Install from URL (.zip or .py, https:// or file://)"
+#~ msgstr "URLからインストール(.zipまたは.py、https://またはfile://)"
+
+#~ msgid "LOCAL SCRAPERS"
+#~ msgstr "ローカルスクレイパー"

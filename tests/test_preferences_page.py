@@ -238,9 +238,19 @@ class TestPreferencesNavigation(unittest.TestCase):
         prefs = self.win._preferences_view.prefs
         self.win._go_back = MagicMock()
         self.win._open_plugins = MagicMock()
-        prefs._on_custom_plugins_activated(None)
+        prefs.prefs_custom_plugins_row.emit("activated")
         self.win._go_back.assert_not_called()
         self.win._open_plugins.assert_called_once_with(initial_tab="custom")
+
+    def test_a_row_for_every_plugins_tab(self):
+        self.win._open_preferences()
+        prefs = self.win._preferences_view.prefs
+        self.win._open_plugins = MagicMock()
+        for row, tab in ((prefs.prefs_stremio_addons_row, "addons"), (prefs.prefs_nuvio_plugins_row, "nuvio"),
+                         (prefs.prefs_cs_plugins_row, "cloudstream"), (prefs.prefs_custom_plugins_row, "custom")):
+            self.win._open_plugins.reset_mock()
+            row.emit("activated")
+            self.win._open_plugins.assert_called_once_with(initial_tab=tab)
 
 
 if __name__ == "__main__":

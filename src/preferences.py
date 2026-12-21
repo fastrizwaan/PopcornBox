@@ -246,7 +246,9 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
     stream_provider_timeout_row: Adw.SpinRow = Gtk.Template.Child()
     custom_plugin_timeout_row: Adw.SpinRow = Gtk.Template.Child()
     stream_provider_retries_row: Adw.SpinRow = Gtk.Template.Child()
+    prefs_stremio_addons_row: Adw.ActionRow = Gtk.Template.Child()
     prefs_nuvio_plugins_row: Adw.ActionRow = Gtk.Template.Child()
+    prefs_cs_plugins_row: Adw.ActionRow = Gtk.Template.Child()
     prefs_custom_plugins_row: Adw.ActionRow = Gtk.Template.Child()
     stremio_account_row: Adw.ActionRow = Gtk.Template.Child()
     stremio_login_btn: Gtk.Button = Gtk.Template.Child()
@@ -335,11 +337,10 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
         self._syncing_stremio_switch = False
         self._update_stremio_ui()
 
-        if hasattr(self, "prefs_nuvio_plugins_row") and self.prefs_nuvio_plugins_row:
-            self.prefs_nuvio_plugins_row.connect("activated", self._on_nuvio_plugins_activated)
-
-        if hasattr(self, "prefs_custom_plugins_row") and self.prefs_custom_plugins_row:
-            self.prefs_custom_plugins_row.connect("activated", self._on_custom_plugins_activated)
+        # One row per tab of the Addons/Plugins page.
+        for row, tab in ((self.prefs_stremio_addons_row, "addons"), (self.prefs_nuvio_plugins_row, "nuvio"),
+                         (self.prefs_cs_plugins_row, "cloudstream"), (self.prefs_custom_plugins_row, "custom")):
+            row.connect("activated", lambda _row, tab=tab: self._open_plugins_page(initial_tab=tab))
 
         if hasattr(self, "doh_switch_row") and self.doh_switch_row:
             doh_active = bool(database.get_setting("doh_enabled", True))
@@ -400,12 +401,6 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
             self.close()
         if hasattr(self.win, "_open_plugins"):
             self.win._open_plugins(initial_tab=initial_tab)
-
-    def _on_nuvio_plugins_activated(self, _row):
-        self._open_plugins_page()
-
-    def _on_custom_plugins_activated(self, _row):
-        self._open_plugins_page(initial_tab="custom")
 
     def _bind_ui(self):
         bindings = [

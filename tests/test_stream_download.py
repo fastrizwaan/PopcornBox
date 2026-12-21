@@ -93,6 +93,7 @@ class TestStreamDownload(unittest.TestCase):
             self.assertIn("Test Show S01E02", args[1])
             mock_dl_bg.assert_called_once()
             page.window._show_toast.assert_called_once()
+            page.window._show_downloads_after_starting.assert_called_once_with()
 
     @patch("src.window.MovieDetailsPage.__init__", return_value=None)
     def test_download_http_stream_registers_in_db_and_sandboxed_path(self, mock_init):
@@ -115,6 +116,7 @@ class TestStreamDownload(unittest.TestCase):
             toast_msg = page.window._show_toast.call_args[0][0]
             self.assertIn("Love Ka Panga S01E01", toast_msg)
             self.assertNotIn("10Gbps", toast_msg)
+            page.window._show_downloads_after_starting.assert_called_once_with()
 
             # Check download was added to database with is_http=True
             downloads = database.get_downloads()
@@ -180,6 +182,25 @@ class TestStreamDownload(unittest.TestCase):
 
             # Check that success toast callback was posted
             self.assertTrue(mock_idle_add.called)
+
+    def test_new_download_pauses_playback_and_opens_downloads(self):
+        win = MagicMock()
+        win.mpv.idle_active = False
+        win.mpv.pause = False
+        win.main_stack.get_visible_child_name.return_value = "details"
+        window.PopcornBoxWindow._show_downloads_after_starting(win)
+        self.assertTrue(win.mpv.pause)
+        win._open_local_page.assert_called_once_with("downloads")
+
+        # Nothing playing: nothing to pause. Already on Downloads: refresh it.
+        win = MagicMock()
+        win.mpv.idle_active = True
+        win.mpv.pause = False
+        win.main_stack.get_visible_child_name.return_value = "downloads"
+        window.PopcornBoxWindow._show_downloads_after_starting(win)
+        self.assertFalse(win.mpv.pause)
+        win._open_local_page.assert_not_called()
+        win._reload_downloads_page.assert_called_once_with()
 
     def test_populate_downloads_listbox_sections(self):
         """Verify that _populate_downloads_listbox creates separate sections for HTTP Downloads and Torrents."""

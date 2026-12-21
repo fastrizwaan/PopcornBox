@@ -116,6 +116,8 @@ class DetailsStreamsMixin:
         ):
             self._wait_for_episode_then_play()
             return
+        if self._play_download_instead() is True:
+            return
         # Abort trailer and live check background work, but keep stream discovery running for failover
         if hasattr(self, 'page_abort_event') and self.page_abort_event:
             self.page_abort_event.set()
@@ -212,9 +214,9 @@ class DetailsStreamsMixin:
             # A language the page chose itself is a view: Play already ranks
             # by Preferences > Audio Languages and may fail over to the next.
             # The audio dropdown's language, while any stream has it.
-            from .media_languages import stream_audio_filter_keys
+            from .media_languages import stream_matches_audio_filter
             title_lang = self._title_audio_language()
-            in_audio = [t for t in item_streams if audio in stream_audio_filter_keys(t, title_lang)]
+            in_audio = [t for t in item_streams if stream_matches_audio_filter(t, audio, title_lang)]
             item_streams = in_audio or item_streams
         t_list = [t for t in item_streams if play_rank_allows(t, source_idx)]
         raw_t_list = t_list
@@ -546,7 +548,7 @@ class DetailsStreamsMixin:
         if is_direct_http and not is_external:
             from . import http_downloader
             item_id = self.movie_stub.get("id") or self.movie_stub.get("imdb_id") if hasattr(self, "movie_stub") and isinstance(self.movie_stub, dict) else None
-            http_downloader.start_http_download(
+            started = http_downloader.start_http_download(
                 url,
                 torrent=torrent,
                 headers=headers,
@@ -557,6 +559,8 @@ class DetailsStreamsMixin:
                 episode=episode,
                 window=self.window if hasattr(self, "window") else self,
             )
+            if started:
+                self._show_downloads_page()
             return
 
         if is_external:
@@ -581,6 +585,7 @@ class DetailsStreamsMixin:
                 self.window._show_toast(_("Downloading {name} in background...").format(name=t_name), timeout=6)
             elif hasattr(self, 'progress_label') and self.progress_label:
                 self.progress_label.set_text(_("Downloading {name} in background...").format(name=t_name))
+            self._show_downloads_page()
             return
 
         try:
@@ -635,6 +640,53 @@ class DetailsStreamsMixin:
                     self.toast_overlay.add_toast(toast)
             except Exception as e:
                 print("Copy stream URL error:", e)
+
+    def _play_download_instead(self):
+        """Continue and Play on a title that is in Downloads play that copy,
+        the version chosen for it; Play Best Stream and a stream picked in the
+        list still play the web streams."""
+        if getattr(self, "_play_mode", None) == "rules" or getattr(self, "_user_explicitly_selected_stream", False):
+            return False
+        if not self.window or not hasattr(self.window, "play_stream_with_failover"):
+            return False
+        from . import local_downloads
+        is_series = self.media_type in ["series", "anime", "tv"] and not self.is_channel
+        season = getattr(self, "selected_season", None) if is_series else None
+        episode = getattr(self, "selected_episode", None) if is_series else None
+        local = local_downloads.download_stream(self._playback_ids(), season, episode)
+        if not local:
+            return False
+        self._play_mode = None
+        media_title = self.movie_stub.get("name") or self.movie_stub.get("title") or _("Unknown Title")
+        if season is not None and episode is not None:
+            try:
+                media_title = f"{media_title} (S{int(season):02d}E{int(episode):02d})"
+            except (ValueError, TypeError):
+                media_title = f"{media_title} (S{season}E{episode})"
+        details = getattr(self, "movie_details", None) or {}
+        imdb_id = (details.get("imdb_id") or details.get("id")
+                   or self.movie_stub.get("imdb_id") or self.movie_stub.get("id"))
+        # The web stream played before stays behind it, for a file gone since.
+        fallback = [s for s in (getattr(self, "remembered_working_stream", None),) if isinstance(s, dict)]
+        playback_trace("playing the downloaded copy", str(local.get("stream_title") or "")[:80])
+        self.window.play_stream_with_failover(
+            local_downloads.with_download_first(local, fallback),
+            initial_index=0,
+            title=media_title,
+            previous_page="details",
+            season=season,
+            episode=episode,
+            imdb_id=imdb_id,
+            media_type=self.media_type,
+            title_lang=self._title_audio_language(),
+        )
+        return True
+
+    def _show_downloads_page(self):
+        """Pause any video and show Downloads, where the new download is."""
+        win = getattr(self, "window", None)
+        if win is not None and hasattr(win, "_show_downloads_after_starting"):
+            win._show_downloads_after_starting()
 
     def on_download_clicked(self, btn=None):
         t_list = getattr(self, 'current_t_list', []) or []

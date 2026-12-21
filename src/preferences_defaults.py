@@ -103,9 +103,11 @@ PAGE_RESETS = {
         "auto-play-next", "show-skip-segments", "thumbnail-preview",
         "normalize-volume", "volume-normalization", "hwdec",
     ]),
-    "streams_page": ("streams", ["stream-provider-timeout", "stream-provider-retries", "custom-plugin-timeout"]),
+    "streams_page": ("streams", [
+        "audio-languages", "stream-provider-timeout", "stream-provider-retries", "custom-plugin-timeout",
+    ]),
     "subtitles_page": ("subtitles", [
-        "subtitle-languages", "audio-languages", "subtitle-color", "subtitle-font",
+        "subtitle-languages", "subtitle-color", "subtitle-font",
         "subtitle-scale", "subtitle-bg", "subtitle-bg-color",
     ]),
     "downloads_page": ("downloads", []),
@@ -471,7 +473,8 @@ class PreferencesDefaultsMixin:
         chosen_group = Adw.PreferencesGroup(
             title=_("Provider Priority"),
             description=_("Streams from providers higher in this list are tried first; only "
-                          "the audio language ranks above it. By default providers that look "
+                          "the audio language ranks above it, and within your audio languages "
+                          "also the resolution. By default providers that look "
                           "titles up by IMDb/TMDB ID come first, then providers that find the "
                           "title in their own catalog, then ones that search by title. "
                           "Providers not listed follow in that default order."),
@@ -737,7 +740,12 @@ class PreferencesDefaultsMixin:
         self._refresh_pref_widgets(keys)
 
         for gkey in gsettings_keys:
-            settings.reset(gkey)
+            if gkey == "audio-languages":
+                # The default follows the system language: "ru, en".
+                from .media_languages import default_audio_languages
+                settings.set_string(gkey, default_audio_languages())
+            else:
+                settings.reset(gkey)
 
         if page_name == "subtitles":
             self.sub_color.parse(settings.get_string("subtitle-color"))
