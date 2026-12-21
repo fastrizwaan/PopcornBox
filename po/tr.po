@@ -27,10 +27,6 @@ msgstr ""
 msgid "PopcornBox"
 msgstr "PopcornBox"
 
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
-msgid "Play your videos"
-msgstr "Videolarınızı oynatın"
-
 #. TRANSLATORS: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:10
 msgid "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
@@ -41,40 +37,39 @@ msgstr "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;Ses;Müzik;Klip;Oyn
 msgid "New Window"
 msgstr "Yeni Pencere"
 
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
 msgstr "Filmleri, dizileri ve daha fazlasını keşfedin ve oynatın"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
-"PopcornBox is a Linux media client that brings built-in TMDB catalogs, "
-"compatible addons, your personal library, and video playback together in one "
-"application."
-msgstr "PopcornBox; yerleşik TMDB kataloglarını, uyumlu eklentileri, kişisel kitaplığınızı ve video oynatmayı tek uygulamada birleştiren bir Linux medya istemcisidir."
+"PopcornBox combines movie and series catalogs from TMDB, your library, and a "
+"video player in one app. It does not host or provide streams; they come only "
+"from the addons and plugins you install."
+msgstr "PopcornBox; TMDB film ve dizi kataloglarını, kitaplığınızı ve bir video oynatıcıyı tek uygulamada birleştirir. Yayın barındırmaz veya sağlamaz; yayınlar yalnızca kurduğunuz eklentilerden gelir."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
-msgid ""
-"Browse movies and series from the built-in TMDB catalogs, and more from "
-"installed Stremio-compatible addons"
-msgstr "Yerleşik TMDB kataloglarındaki film ve dizilere, kurulu Stremio uyumlu eklentilerle daha fazlasına göz atın"
-
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid ""
 "Search catalog titles and filter by type, catalog, genre, year, language, "
 "and country"
 msgstr "Başlıkları arayın; tür, katalog, yıl, dil ve ülkeye göre süzün"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid ""
 "Keep favorites, watch history, watched items, and continue-watching progress "
 "in your library"
 msgstr "Favorilerinizi, izleme geçmişinizi, izlediklerinizi ve izlemeye devam ettiklerinizi kitaplığınızda tutun"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
-"Play addon streams, local videos, and torrent-backed streams with the "
-"integrated MPV player"
-msgstr "Eklenti yayınlarını, yerel videoları ve torrentleri bütünleşik MPV oynatıcısıyla oynatın"
+"Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
+"repositories, or your own Python plugins"
+msgstr "Stremio eklentileri, Nuvio eklentileri, CloudStream depoları veya kendi Python eklentilerinizle katalog ve yayın ekleyin"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
+msgid "Skip intros and credits, and play the next episode automatically"
+msgstr "Girişleri ve jenerikleri atlayın, sonraki bölümü otomatik oynatın"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
 msgid ""
@@ -82,40 +77,50 @@ msgid ""
 "options"
 msgstr "Ses parçalarını, altyazıları, bölümleri, oynatma hızını ve görüntü seçeneklerini yönetin"
 
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:29
+msgid ""
+"Download movies, episodes, or whole seasons, and play your own files, "
+"folders, and URLs"
+msgstr "Filmleri, bölümleri veya tüm sezonları indirin; kendi dosyalarınızı, klasörlerinizi ve URL'lerinizi oynatın"
+
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
+msgid "Hide adult titles, or turn on Kids Safe Mode"
+msgstr "Yetişkin içeriklerini gizleyin veya Çocuk Güvenli Kipi'ni açın"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
 msgstr "Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır. Yayın platformu verileri TMDB aracılığıyla JustWatch tarafından sağlanır."
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:41
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "Ana sayfa"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45 src/window.blp:83
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47 src/window.blp:83
 #: src/window.blp:117 src/window.blp:151 src/window.blp:185 src/window.blp:204
 #: src/window.blp:206 src/window.blp:485
 msgid "Discover"
 msgstr "Keşfet"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49 src/playlist.py:119
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51 src/playlist.py:119
 #: src/subtitle_search_dialog.py:113 src/playlist.blp:45
 #: src/shortcuts-dialog.blp:66 src/window.blp:346 src/window.blp:688
 #: src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "Ara"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:55
 msgid "Movie details"
 msgstr "Film ayrıntıları"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:59
 msgid "Series and episodes"
 msgstr "Diziler ve bölümler"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:63
 msgid "Video player"
 msgstr "Video oynatıcı"
 

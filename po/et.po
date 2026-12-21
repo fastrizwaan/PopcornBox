@@ -26,10 +26,6 @@ msgstr ""
 msgid "PopcornBox"
 msgstr "PopcornBox"
 
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
-msgid "Play your videos"
-msgstr "Vaata oma videoid"
-
 #. TRANSLATORS: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:10
 msgid "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
@@ -40,40 +36,39 @@ msgstr "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;filmid;videod;vaata
 msgid "New Window"
 msgstr "Uus aken"
 
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
 msgstr "Avasta ja esita filme, sarju ja muud"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
-"PopcornBox is a Linux media client that brings built-in TMDB catalogs, "
-"compatible addons, your personal library, and video playback together in one "
-"application."
-msgstr "PopcornBox on Linuxi meediarakendus, mis koondab sisseehitatud TMDB kataloogid, ühilduvad lisad, sinu isikliku kogu ja videote esitamise ühte rakendusse."
+"PopcornBox combines movie and series catalogs from TMDB, your library, and a "
+"video player in one app. It does not host or provide streams; they come only "
+"from the addons and plugins you install."
+msgstr "PopcornBox koondab ühte rakendusse TMDB filmi- ja sarjakataloogid, sinu kogu ja videopleieri. See ei majuta ega paku voogusid; need tulevad ainult sinu paigaldatud lisadest ja pluginatest."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
-msgid ""
-"Browse movies and series from the built-in TMDB catalogs, and more from "
-"installed Stremio-compatible addons"
-msgstr "Sirvi filme ja sarju sisseehitatud TMDB kataloogidest ning rohkemgi paigaldatud Stremioga ühilduvatest lisadest"
-
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid ""
 "Search catalog titles and filter by type, catalog, genre, year, language, "
 "and country"
 msgstr "Otsi pealkirju ja filtreeri tüübi, kataloogi, žanri, aasta, keele ja riigi järgi"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid ""
 "Keep favorites, watch history, watched items, and continue-watching progress "
 "in your library"
 msgstr "Hoia kogus lemmikuid, ajalugu, vaadatud pealkirju ja vaatamise edenemist"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
-"Play addon streams, local videos, and torrent-backed streams with the "
-"integrated MPV player"
-msgstr "Esita lisade voogusid, kohalikke videoid ja torrenteid sisseehitatud MPV pleieriga"
+"Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
+"repositories, or your own Python plugins"
+msgstr "Lisa katalooge ja voogusid Stremio lisade, Nuvio pluginate, CloudStreami hoidlate või oma Pythoni pluginatega"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
+msgid "Skip intros and credits, and play the next episode automatically"
+msgstr "Jäta sissejuhatused ja lõputiitrid vahele ning esita järgmine osa automaatselt"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
 msgid ""
@@ -81,40 +76,50 @@ msgid ""
 "options"
 msgstr "Halda heliradu, subtiitreid, peatükke, esituskiirust ja videovalikuid"
 
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:29
+msgid ""
+"Download movies, episodes, or whole seasons, and play your own files, "
+"folders, and URLs"
+msgstr "Laadi alla filme, osi või terveid hooaegu ning esita oma faile, kaustu ja URL-e"
+
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
+msgid "Hide adult titles, or turn on Kids Safe Mode"
+msgstr "Peida täiskasvanutele mõeldud sisu või lülita sisse lastele ohutu režiim"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
 msgstr "See toode kasutab TMDB API-t, kuid TMDB ei ole seda heaks kiitnud ega sertifitseerinud. Voogedastuse saadavuse andmed pärinevad TMDB kaudu JustWatchilt."
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:41
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "Avaleht"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45 src/window.blp:83
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47 src/window.blp:83
 #: src/window.blp:117 src/window.blp:151 src/window.blp:185 src/window.blp:204
 #: src/window.blp:206 src/window.blp:485
 msgid "Discover"
 msgstr "Avasta"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49 src/playlist.py:119
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51 src/playlist.py:119
 #: src/subtitle_search_dialog.py:113 src/playlist.blp:45
 #: src/shortcuts-dialog.blp:66 src/window.blp:346 src/window.blp:688
 #: src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "Otsi"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:55
 msgid "Movie details"
 msgstr "Filmi andmed"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:59
 msgid "Series and episodes"
 msgstr "Sarjad ja osad"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:63
 msgid "Video player"
 msgstr "Videopleier"
 

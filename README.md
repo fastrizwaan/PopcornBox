@@ -1,8 +1,8 @@
 <div align="center">
   <img src="data/icons/scalable/apps/io.github.fastrizwaan.PopcornBox.svg" alt="PopcornBox logo" width="112" height="112">
   <h1>PopcornBox</h1>
-  <p>Discover, organize and play movies, series and anime on Linux.<br>
-  A GTK4 / Libadwaita app with a built-in MPV player and support for Stremio-compatible addons.</p>
+  <p>Discover and play movies, series and anime on Linux.<br>
+  A GTK4 / Libadwaita app with a built-in mpv player, extensible with addons and plugins.</p>
 </div>
 
 ![Home](screenshots/home.webp)
@@ -16,15 +16,27 @@
 
 ## Features
 
-- **Discover:** browse movies, series and anime, and filter by type, genre, year, language, country and network.
-- **Search:** search all your catalogs at once.
-- **Library:** favorites, history, watched, continue watching and downloads.
-- **Player:** hardware decoding, audio and subtitle tracks, subtitle search, chapters, resume and next-episode autoplay.
-- **Local files:** play your own videos, folders, URLs and playlists.
-- **Extensible:** Stremio addons, Nuvio plugins, CloudStream repositories and your own Python plugins.
-- **Sync:** optional Stremio or Nuvio account sync.
+- **Discover:** built-in movie and series catalogs from [TMDB](https://www.themoviedb.org/), filtered by genre, year, language, country and network. Addons can add more, such as anime and live TV.
+- **Search:** find titles across your catalogs by name or by IMDb/TMDB ID or link, and find people.
+- **Library:** favorites, history, watched titles and Continue Watching, with optional Stremio account sync.
+- **Streams:** direct, HLS and torrent streams, filtered by audio language, resolution and provider. If one fails, the next is tried.
+- **Player:** hardware decoding, seek previews, chapters, subtitle search, volume normalization, intro and credits skipping, and next-episode autoplay.
+- **Downloads:** save movies, episodes or whole seasons.
+- **Local playback:** open your own files, folders, URLs and playlists.
+- **Content filters:** hide adult titles or turn on Kids Safe Mode.
+- **Languages:** interface fully translated into 24 languages.
+- **Backup:** save and restore your addons, plugins, library and settings.
 
-Movie and series catalogs from [TMDB](https://www.themoviedb.org/) work out of the box. PopcornBox does not host or provide any streams and ships no stream plugins; streams come only from the addons and plugins you choose to install. Plugins are third-party code, so only install ones you trust.
+## Addons and plugins
+
+PopcornBox does not host or provide streams. They come only from what you install:
+
+- Stremio addons
+- Nuvio plugins
+- CloudStream repositories
+- Your own Python plugins
+
+Plugins are third-party code, so only install ones you trust.
 
 ## Install
 

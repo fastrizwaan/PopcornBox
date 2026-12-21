@@ -19,13 +19,15 @@
   <name translate="no">PopcornBox</name>
   <summary>Discover and play movies, series, and more</summary>
   <description>
-    <p>PopcornBox is a Linux media client that brings built-in TMDB catalogs, compatible addons, your personal library, and video playback together in one application.</p>
+    <p>PopcornBox combines movie and series catalogs from TMDB, your library, and a video player in one app. It does not host or provide streams; they come only from the addons and plugins you install.</p>
     <ul>
-      <li>Browse movies and series from the built-in TMDB catalogs, and more from installed Stremio-compatible addons</li>
       <li>Search catalog titles and filter by type, catalog, genre, year, language, and country</li>
       <li>Keep favorites, watch history, watched items, and continue-watching progress in your library</li>
-      <li>Play addon streams, local videos, and torrent-backed streams with the integrated MPV player</li>
+      <li>Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream repositories, or your own Python plugins</li>
+      <li>Skip intros and credits, and play the next episode automatically</li>
       <li>Manage audio tracks, subtitles, chapters, playback speed, and video display options</li>
+      <li>Download movies, episodes, or whole seasons, and play your own files, folders, and URLs</li>
+      <li>Hide adult titles, or turn on Kids Safe Mode</li>
     </ul>
     <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data is provided by JustWatch through TMDB.</p>
   </description>
@@ -88,7 +90,6 @@
           <li>PopcornBox Secondary can list all languages, like the primary catalog</li>
           <li>Download a whole season: the button next to the episode search queues its missing episodes, and Downloads shows the progress of each season</li>
           <li>The Flatpak and its bundles include every language</li>
-          <li>Updated the application version to 5.0</li>
         </ul>
       </description>
     </release>
@@ -104,7 +105,6 @@
           <li>CloudStream matches titles without an IMDb ID by default; streams matched by ID still rank first</li>
           <li>Stream search asks four providers per set, and a set of catalog providers in the first round, by default</li>
           <li>TMDB logo in the About dialog</li>
-          <li>Updated the application version to 4.1</li>
         </ul>
       </description>
     </release>
@@ -124,7 +124,6 @@
           <li>Hide Watched Titles, and R-Rated &amp; 18+ Only and 18+ Only filters; content filters also apply to addon catalogs and the library</li>
           <li>Faster startup, details pages and search, and fewer window freezes</li>
           <li>Removed the L shortcut for looping a file</li>
-          <li>Updated the application version to 4.0</li>
         </ul>
       </description>
     </release>
@@ -137,7 +136,6 @@
           <li>Redesigned Downloads page: cards with artwork, status badges, a slim progress bar and one-click Play, Pause and Resume</li>
           <li>Streams panel and Play are hidden when every stream source is off</li>
           <li>Storage limit for kept downloads now defaults to a percentage of the disk</li>
-          <li>Updated the application version to 3.3</li>
         </ul>
       </description>
     </release>
@@ -153,7 +151,6 @@
           <li>Subtitle timing stays synced on playback and seeking, with shortcuts to step to the previous or next cue</li>
           <li>Window resizes to the video's aspect ratio; Auto Card Size and a landscape Live TV and Radio option in Appearance</li>
           <li>Backups include custom Python plugins; per-plugin test items and FFmpeg 8 HLS flags for downloads</li>
-          <li>Updated the application version to 3.2</li>
         </ul>
       </description>
     </release>
@@ -162,7 +159,6 @@
         <ul>
           <li>Redesigned Preferences as an in-window page with sidebar navigation and backdrop styling</li>
           <li>Improved HTTP and HLS download progress reporting, startup resume across app restarts, and automatic retries</li>
-          <li>Updated the application version to 3.1</li>
         </ul>
       </description>
     </release>
@@ -170,7 +166,6 @@
       <description translate="no">
         <ul>
           <li>Added plugin repositories for custom Python plugins: install from a GitHub repo, manifest.json or .py URL, with automatic updates every 6 hours</li>
-          <li>Updated the application version to 3.0</li>
         </ul>
       </description>
     </release>
@@ -178,24 +173,11 @@
       <description translate="no">
         <ul>
           <li>Added category sections, genre, and year filter capabilities for CloudStream providers</li>
-          <li>Updated the application version to 2.5</li>
         </ul>
       </description>
     </release>
-    <release version="2.4" date="2026-11-21">
-      <description translate="no">
-        <ul>
-          <li>Updated the application version to 2.4</li>
-        </ul>
-      </description>
-    </release>
-    <release version="2.3" date="2026-11-03">
-      <description translate="no">
-        <ul>
-          <li>Updated the application version to 2.3</li>
-        </ul>
-      </description>
-    </release>
+    <release version="2.4" date="2026-11-21"/>
+    <release version="2.3" date="2026-11-03"/>
     <release version="2.2" date="2026-10-22">
       <description translate="no">
         <ul>

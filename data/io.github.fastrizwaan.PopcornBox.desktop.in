@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=PopcornBox
-Comment=Play your videos
+Comment=Discover and play movies, series, and more
 Exec=popcornbox --new-window %U
 Icon=io.github.fastrizwaan.PopcornBox
 Terminal=false

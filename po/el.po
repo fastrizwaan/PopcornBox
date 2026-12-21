@@ -26,10 +26,6 @@ msgstr ""
 msgid "PopcornBox"
 msgstr "PopcornBox"
 
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
-msgid "Play your videos"
-msgstr "Αναπαράγετε τα βίντεό σας"
-
 #. TRANSLATORS: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:10
 msgid "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
@@ -40,40 +36,39 @@ msgstr "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;Ήχος;Βίντε
 msgid "New Window"
 msgstr "Νέο παράθυρο"
 
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
 msgstr "Ανακαλύψτε και αναπαράγετε ταινίες, σειρές και άλλα"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
-"PopcornBox is a Linux media client that brings built-in TMDB catalogs, "
-"compatible addons, your personal library, and video playback together in one "
-"application."
-msgstr "Το PopcornBox είναι ένας πελάτης πολυμέσων για Linux που συγκεντρώνει σε μία εφαρμογή ενσωματωμένους καταλόγους TMDB, συμβατά πρόσθετα, την προσωπική σας βιβλιοθήκη και την αναπαραγωγή βίντεο."
+"PopcornBox combines movie and series catalogs from TMDB, your library, and a "
+"video player in one app. It does not host or provide streams; they come only "
+"from the addons and plugins you install."
+msgstr "Το PopcornBox συνδυάζει σε μία εφαρμογή καταλόγους ταινιών και σειρών από το TMDB, τη βιβλιοθήκη σας και ένα πρόγραμμα αναπαραγωγής βίντεο. Δεν φιλοξενεί ούτε παρέχει ροές· προέρχονται μόνο από τα πρόσθετα και τις επεκτάσεις που εγκαθιστάτε."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
-msgid ""
-"Browse movies and series from the built-in TMDB catalogs, and more from "
-"installed Stremio-compatible addons"
-msgstr "Περιηγηθείτε σε ταινίες και σειρές από τους ενσωματωμένους καταλόγους TMDB και σε περισσότερα μέσω εγκατεστημένων προσθέτων συμβατών με το Stremio"
-
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid ""
 "Search catalog titles and filter by type, catalog, genre, year, language, "
 "and country"
 msgstr "Αναζητήστε τίτλους και φιλτράρετε κατά τύπο, κατάλογο, είδος, έτος, γλώσσα και χώρα"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid ""
 "Keep favorites, watch history, watched items, and continue-watching progress "
 "in your library"
 msgstr "Κρατήστε στη βιβλιοθήκη σας αγαπημένα, ιστορικό, όσα έχετε δει και την πρόοδο παρακολούθησης"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
-"Play addon streams, local videos, and torrent-backed streams with the "
-"integrated MPV player"
-msgstr "Αναπαράγετε ροές προσθέτων, τοπικά βίντεο και torrent με το ενσωματωμένο πρόγραμμα αναπαραγωγής MPV"
+"Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
+"repositories, or your own Python plugins"
+msgstr "Προσθέστε καταλόγους και ροές με πρόσθετα Stremio, επεκτάσεις Nuvio, αποθετήρια CloudStream ή δικές σας επεκτάσεις Python"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
+msgid "Skip intros and credits, and play the next episode automatically"
+msgstr "Παραλείψτε εισαγωγές και τίτλους τέλους και αναπαράγετε αυτόματα το επόμενο επεισόδιο"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
 msgid ""
@@ -81,40 +76,50 @@ msgid ""
 "options"
 msgstr "Διαχειριστείτε κομμάτια ήχου, υπότιτλους, κεφάλαια, ταχύτητα αναπαραγωγής και επιλογές βίντεο"
 
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:29
+msgid ""
+"Download movies, episodes, or whole seasons, and play your own files, "
+"folders, and URLs"
+msgstr "Κατεβάστε ταινίες, επεισόδια ή ολόκληρες σεζόν και αναπαράγετε δικά σας αρχεία, φακέλους και URL"
+
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
+msgid "Hide adult titles, or turn on Kids Safe Mode"
+msgstr "Αποκρύψτε τίτλους για ενηλίκους ή ενεργοποιήστε την ασφαλή λειτουργία για παιδιά"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
 msgstr "Αυτό το προϊόν χρησιμοποιεί το API του TMDB αλλά δεν έχει εγκριθεί ή πιστοποιηθεί από το TMDB. Τα δεδομένα διαθεσιμότητας streaming παρέχονται από το JustWatch μέσω του TMDB."
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:41
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "Αρχική"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45 src/window.blp:83
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47 src/window.blp:83
 #: src/window.blp:117 src/window.blp:151 src/window.blp:185 src/window.blp:204
 #: src/window.blp:206 src/window.blp:485
 msgid "Discover"
 msgstr "Ανακάλυψη"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49 src/playlist.py:119
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51 src/playlist.py:119
 #: src/subtitle_search_dialog.py:113 src/playlist.blp:45
 #: src/shortcuts-dialog.blp:66 src/window.blp:346 src/window.blp:688
 #: src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "Αναζήτηση"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:55
 msgid "Movie details"
 msgstr "Λεπτομέρειες ταινίας"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:59
 msgid "Series and episodes"
 msgstr "Σειρές και επεισόδια"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:63
 msgid "Video player"
 msgstr "Αναπαραγωγή βίντεο"
 
