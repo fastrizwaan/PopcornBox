@@ -269,10 +269,34 @@ def enable_secondary_for_primary():
     return enable
 
 
+def disable_redundant_secondary():
+    """Turn an all-languages secondary catalog off on an English system, where
+    the primary one lists every language already: it was turned on while the
+    app ran in another language.
+
+    Next to an English-only primary it is no repeat, so there it goes only if
+    enable_secondary_for_primary() turned it on. That gets its go again, for
+    when the language changes back. Returns whether the catalog was turned off."""
+    primary = primary_language()
+    if i18n.locale_language() not in ("", "en") or primary not in ("", "en") or secondary_language():
+        return False
+    if primary == "en" and not database.get_setting(_SETTING_SECONDARY_OFFERED, False):
+        return False
+    addon = next((a for a in database.get_addons() if a.get("id") == SECONDARY_ADDON_ID), None)
+    if addon is None or not addon.get("enabled", True):
+        return False
+    # Back to the default language, so turning it on by hand shows something new.
+    database.set_settings_batch({_SETTING_SECONDARY_OFFERED: False, SETTING_SECONDARY: None})
+    database.set_addon_enabled(SECONDARY_ADDON_ID, False, manifest_url=addon.get("manifest_url"))
+    return True
+
+
 def apply_locale_defaults():
     """At startup: a non-English locale's streaming region, and the secondary
-    catalog next to its language."""
+    catalog next to its language; an English one needs no second list of
+    everything."""
     region = i18n.locale_region()
     if region and i18n.locale_language() not in ("", "en") and database.get_setting("tmdb_watch_region") is None:
         database.set_setting("tmdb_watch_region", region)
-    enable_secondary_for_primary()
+    if not disable_redundant_secondary():
+        enable_secondary_for_primary()

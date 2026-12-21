@@ -97,6 +97,35 @@ class TestCatalogDefaults(unittest.TestCase):
         self.assertFalse(tmdb_languages.enable_secondary_for_primary())
         self.assertEqual(tmdb_languages.secondary_language(), "hi")
 
+    def start(self, name):
+        with names(name):
+            tmdb_languages.apply_locale_defaults()
+        return self.secondary()["enabled"]
+
+    def test_back_to_english_turns_it_off(self):
+        for name in ("en_US.UTF-8", "en_GB.UTF-8"):
+            self.assertTrue(self.start("es_ES.UTF-8"))
+            self.assertFalse(self.start(name))
+            self.assertEqual(tmdb_languages.secondary_language(), "hi")
+        self.assertTrue(self.start("es_ES.UTF-8"))
+        self.assertEqual(tmdb_languages.secondary_language(), "")
+
+    def test_english_keeps_a_secondary_that_adds_something(self):
+        database.set_addon_enabled(tmdb_languages.SECONDARY_ADDON_ID, True)
+        self.assertTrue(self.start("en_US"))  # Hindi
+        database.set_setting(tmdb_languages.SETTING_SECONDARY, "all")
+        for primary in ("en", "de"):  # picked by the user, next to one language
+            database.set_setting(tmdb_languages.SETTING_PRIMARY, primary)
+            self.assertTrue(self.start("en_US"))
+        database.set_setting(tmdb_languages.SETTING_PRIMARY, "all")
+        self.assertFalse(self.start("en_US"))
+
+    def test_turned_off_by_hand_stays_off(self):
+        self.assertTrue(self.start("es_ES"))
+        database.set_addon_enabled(tmdb_languages.SECONDARY_ADDON_ID, False)
+        self.assertFalse(self.start("en_US"))
+        self.assertFalse(self.start("es_ES"))
+
     def test_secondary_in_all_languages(self):
         database.set_setting(tmdb_languages.SETTING_SECONDARY, "all")
         code = tmdb_catalogs.catalog_language_code
