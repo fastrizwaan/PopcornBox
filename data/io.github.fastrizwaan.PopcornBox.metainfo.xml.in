@@ -79,6 +79,19 @@
   </requires>
 
   <releases>
+    <release version="5.0" date="2026-12-21">
+      <description translate="no">
+        <ul>
+          <li>Fully translated into 24 languages: Arabic, Bengali, Chinese, Czech, Dutch, Estonian, Finnish, French, German, Greek, Hindi, Italian, Japanese, Korean, Occitan, Persian, Portuguese (Brazil and Portugal), Russian, Sinhala, Spanish, Turkish, Ukrainian and Urdu</li>
+          <li>The whole interface can be translated, including filters, genres, catalog titles, languages and countries; dropdown search works in your language</li>
+          <li>The primary catalog follows your system language. When it is not English, PopcornBox Secondary is turned on with titles in all languages</li>
+          <li>PopcornBox Secondary can list all languages, like the primary catalog</li>
+          <li>Download a whole season: the button next to the episode search queues its missing episodes, and Downloads shows the progress of each season</li>
+          <li>The Flatpak and its bundles include every language</li>
+          <li>Updated the application version to 5.0</li>
+        </ul>
+      </description>
+    </release>
     <release version="4.1" date="2026-12-20">
       <description translate="no">
         <ul>
@@ -90,9 +103,6 @@
           <li>Plugin tabs are now Stremio Addons, Nuvio Plugins, CloudStream and Custom</li>
           <li>CloudStream matches titles without an IMDb ID by default; streams matched by ID still rank first</li>
           <li>Stream search asks four providers per set, and a set of catalog providers in the first round, by default</li>
-          <li>The whole interface can be translated, including filters, genres, catalog titles, languages and countries; dropdown search works in your language</li>
-          <li>The primary catalog follows your system language. When it is not English, PopcornBox Secondary is turned on with titles in all languages</li>
-          <li>PopcornBox Secondary can list all languages, like the primary catalog</li>
           <li>TMDB logo in the About dialog</li>
           <li>Updated the application version to 4.1</li>
         </ul>
