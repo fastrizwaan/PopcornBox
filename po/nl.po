@@ -43,50 +43,50 @@ msgstr "Nieuw venster"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
-msgstr ""
+msgstr "Ontdek en speel films, series en meer af"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
 "PopcornBox is a Linux media client that brings built-in TMDB catalogs, "
 "compatible addons, your personal library, and video playback together in one "
 "application."
-msgstr ""
+msgstr "PopcornBox is een mediaclient voor Linux die ingebouwde TMDB-catalogi, compatibele add-ons, je eigen bibliotheek en het afspelen van video samenbrengt in één app."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
 "Browse movies and series from the built-in TMDB catalogs, and more from "
 "installed Stremio-compatible addons"
-msgstr ""
+msgstr "Blader door films en series uit de ingebouwde TMDB-catalogi, en meer via geïnstalleerde Stremio-compatibele add-ons"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid ""
 "Search catalog titles and filter by type, catalog, genre, year, language, "
 "and country"
-msgstr ""
+msgstr "Zoek titels en filter op type, catalogus, genre, jaar, taal en land"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
 "Keep favorites, watch history, watched items, and continue-watching progress "
 "in your library"
-msgstr ""
+msgstr "Bewaar favorieten, kijkgeschiedenis, bekeken titels en voortgang in je bibliotheek"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
 msgid ""
 "Play addon streams, local videos, and torrent-backed streams with the "
 "integrated MPV player"
-msgstr ""
+msgstr "Speel add-onstreams, lokale video's en torrents af met de ingebouwde MPV-speler"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
 msgid ""
 "Manage audio tracks, subtitles, chapters, playback speed, and video display "
 "options"
-msgstr ""
+msgstr "Beheer audiosporen, ondertitels, hoofdstukken, afspeelsnelheid en video-opties"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
-msgstr ""
+msgstr "Dit product gebruikt de TMDB-API maar is niet goedgekeurd of gecertificeerd door TMDB. Gegevens over streamingaanbod worden via TMDB geleverd door JustWatch."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:41
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
@@ -109,105 +109,103 @@ msgstr "Zoeken"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
 msgid "Movie details"
-msgstr ""
+msgstr "Filmdetails"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
 msgid "Series and episodes"
-msgstr ""
+msgstr "Series en afleveringen"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
-#, fuzzy
-#| msgid "Video Playing"
 msgid "Video player"
-msgstr "Afspelen"
+msgstr "Videospeler"
 
 #: src/app_prefs.py:59 src/preferences.blp:272
 msgid "Quality Priority"
-msgstr ""
+msgstr "Kwaliteitsprioriteit"
 
 #: src/app_prefs.py:59
 msgid "Order used to rank streams; the first entry is preferred"
-msgstr ""
+msgstr "Volgorde voor het rangschikken van streams; het eerste item heeft de voorkeur"
 
 #: src/app_prefs.py:61 src/preferences_defaults.py:472
 #: src/preferences_defaults.py:557
 msgid "Provider Priority"
-msgstr ""
+msgstr "Aanbiedersprioriteit"
 
 #: src/app_prefs.py:62
 msgid ""
 "Stream providers, best first; only the audio language ranks above them. By "
 "default ID-based providers come first, then catalog-provided titles, then "
 "title search"
-msgstr ""
+msgstr "Streamaanbieders, beste eerst; alleen de audiotaal gaat voor. Standaard komen aanbieders op ID eerst, dan catalogustitels, dan zoeken op titel"
 
 #: src/app_prefs.py:65
 msgid "Disable Torrents"
-msgstr ""
+msgstr "Torrents uitschakelen"
 
 #: src/app_prefs.py:66
 msgid ""
 "Never search for, list or play torrent and magnet streams; only direct links "
 "are used"
-msgstr ""
+msgstr "Nooit torrent- en magnetstreams zoeken, tonen of afspelen; alleen directe links worden gebruikt"
 
 #: src/app_prefs.py:68
 msgid "Search Addon Catalogs by Title"
-msgstr ""
+msgstr "Add-oncatalogi op titel doorzoeken"
 
 #: src/app_prefs.py:69
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
 "those entries' streams. Finds titles an addon lists under its own IDs "
 "(SiteAb), at the cost of more requests to each addon"
-msgstr ""
+msgstr "Zoek een titel ook op naam in de eigen catalogi van elke streamadd-on en vraag de streams van die items op. Vindt titels die een add-on onder eigen ID's aanbiedt (SiteAb), maar kost meer verzoeken per add-on"
 
 #: src/app_prefs.py:73
 msgid "Prefer Direct Links over Torrents"
-msgstr ""
+msgstr "Directe links verkiezen boven torrents"
 
 #: src/app_prefs.py:74
 msgid "Rank direct HTTP streams above torrents of the same quality"
-msgstr ""
+msgstr "Plaats directe HTTP-streams boven torrents van dezelfde kwaliteit"
 
 #: src/app_prefs.py:76
 msgid "Healthy Torrent Seeders"
-msgstr ""
+msgstr "Seeders van een gezonde torrent"
 
 #: src/app_prefs.py:77
 msgid "Torrents with more seeders than this rank with direct links"
-msgstr ""
+msgstr "Torrents met meer seeders dan dit worden gelijk met directe links gerangschikt"
 
 #: src/app_prefs.py:80
 msgid "Preferred Maximum Size (GB)"
-msgstr ""
+msgstr "Maximale voorkeursgrootte (GB)"
 
 #: src/app_prefs.py:81
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
-msgstr ""
+msgstr "Bij gelijke streams winnen kleinere bestanden; 0 schakelt deze voorkeur uit"
 
 #: src/app_prefs.py:84
 msgid "Rank Streams by Addon Priority"
-msgstr ""
+msgstr "Streams rangschikken op add-onprioriteit"
 
 #: src/app_prefs.py:85
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
-msgstr ""
+msgstr "Toon bij gelijke titelovereenkomst eerst streams van add-ons met een hogere prioriteit"
 
 #: src/app_prefs.py:87
 msgid "Stream Search Delay"
-msgstr ""
+msgstr "Vertraging voor zoeken naar streams"
 
 #: src/app_prefs.py:88
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
-msgstr ""
+msgstr "Seconden die een detailpagina wacht nadat gegevens, afbeeldingen en cast zijn geladen, voordat naar streams wordt gezocht. Afspelen of een aflevering kiezen zoekt meteen"
 
 #: src/app_prefs.py:92
 msgid "Providers per Set"
-msgstr ""
+msgstr "Aanbieders per groep"
 
 #: src/app_prefs.py:93
 msgid ""
@@ -215,11 +213,11 @@ msgid ""
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
 "set at a time and the next only when no stream is in your first-choice "
 "quality and audio; 0 asks every provider at once"
-msgstr ""
+msgstr "Aanbieders worden verdeeld in groepen van deze grootte: eerst op ID (IMDb/TMDB), dan catalogusaanbieders, dan de rest, met torrentadd-ons als laatste. Een detailpagina bevraagt één groep tegelijk en gaat pas verder als geen stream je voorkeurskwaliteit en -audio heeft; 0 bevraagt alle aanbieders tegelijk"
 
 #: src/app_prefs.py:99
 msgid "Preferred Providers to Find"
-msgstr ""
+msgstr "Te vinden voorkeursaanbieders"
 
 #: src/app_prefs.py:100
 msgid ""
@@ -227,684 +225,672 @@ msgid ""
 "in your first-choice resolution and any of your audio languages (several "
 "streams of one provider count once). With fewer providers it ends after the "
 "last set"
-msgstr ""
+msgstr "Er wordt gezocht tot dit aantal aanbieders een directe stream heeft in je voorkeursresolutie en een van je audiotalen (meerdere streams van één aanbieder tellen als één). Met minder aanbieders stopt het na de laatste groep"
 
 #: src/app_prefs.py:106
 msgid "ID Sets in First Round"
-msgstr ""
+msgstr "ID-groepen in de eerste ronde"
 
 #: src/app_prefs.py:107
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
-msgstr ""
+msgstr "Hoeveel groepen aanbieders op ID de eerste zoekronde bevraagt; elke titel begint bij een andere groep"
 
 #: src/app_prefs.py:111
 msgid "Catalog Sets in First Round"
-msgstr ""
+msgstr "Catalogusgroepen in de eerste ronde"
 
 #: src/app_prefs.py:112
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
-msgstr ""
+msgstr "0 bevraagt catalogusaanbieders pas na alle ID-groepen; 1 bevraagt één groep catalogusaanbieders samen met de eerste ID-groep (twee groepen tegelijk)"
 
 #: src/app_prefs.py:116
 msgid "Mix Catalog Providers into ID Sets"
-msgstr ""
+msgstr "Catalogusaanbieders in ID-groepen mengen"
 
 #: src/app_prefs.py:117
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
-msgstr ""
+msgstr "Zet in elke ID-groep één catalogusaanbieder in plaats van aparte groepen (“Catalogusgroepen in de eerste ronde” wordt dan niet gebruikt)"
 
 #: src/app_prefs.py:120
 msgid "Direct Stream Start Timeout"
-msgstr ""
+msgstr "Tijdslimiet voor start van directe stream"
 
 #: src/app_prefs.py:121
 msgid "Seconds to wait for a direct stream to start before trying the next one"
-msgstr ""
+msgstr "Seconden wachten tot een directe stream start voordat de volgende wordt geprobeerd"
 
 #: src/app_prefs.py:124
 msgid "Torrent Start Timeout"
-msgstr ""
+msgstr "Tijdslimiet voor start van torrent"
 
 #: src/app_prefs.py:125
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
-msgstr ""
+msgstr "Seconden wachten tot een torrent start voordat de volgende stream wordt geprobeerd"
 
 #: src/app_prefs.py:128
 msgid "Torrent Metadata Timeout"
-msgstr ""
+msgstr "Tijdslimiet voor torrentmetadata"
 
 #: src/app_prefs.py:129
 msgid "Seconds to wait for peers to send torrent metadata"
-msgstr ""
+msgstr "Seconden wachten tot peers de torrentmetadata sturen"
 
 #: src/app_prefs.py:132
 msgid "Torrent Stall Timeout"
-msgstr ""
+msgstr "Tijdslimiet voor vastgelopen torrent"
 
 #: src/app_prefs.py:133
 msgid "Seconds without download progress before a torrent is given up"
-msgstr ""
+msgstr "Seconden zonder downloadvoortgang voordat een torrent wordt opgegeven"
 
 #: src/app_prefs.py:138
 msgid "Resume Threshold"
-msgstr ""
+msgstr "Drempel voor hervatten"
 
 #: src/app_prefs.py:139
 msgid "Only offer to resume when more than this many seconds were watched"
-msgstr ""
+msgstr "Alleen aanbieden om te hervatten als er meer dan dit aantal seconden is bekeken"
 
 #: src/app_prefs.py:142
-#, fuzzy
-#| msgid "Contrast"
 msgid "Content Advisory"
-msgstr "Contrast"
+msgstr "Inhoudswaarschuwing"
 
 #: src/app_prefs.py:143
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
-msgstr ""
+msgstr "Toon bij de start van een titel kort de niveaus voor naaktheid, geweld, grof taalgebruik, drugs en enge scènes uit de IMDb-ouderwijzer"
 
 #: src/app_prefs.py:147
-#, fuzzy
-#| msgid "Show/Hide Subtitles"
 msgid "Show Subtitles"
-msgstr "Ondertiteling tonen/verbergen"
+msgstr "Ondertitels tonen"
 
 #: src/app_prefs.py:148
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
 "one from the player menu"
-msgstr ""
+msgstr "Zet ondertitels aan als een video start: het eigen spoor van de video (ook SDH) of een gedownload bestand. Uit laat video's zonder ondertitels starten; je kunt er altijd een kiezen in het spelermenu"
 
 #: src/app_prefs.py:151
 msgid "Download Subtitles Automatically"
-msgstr ""
+msgstr "Ondertitels automatisch downloaden"
 
 #: src/app_prefs.py:152
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
-msgstr ""
+msgstr "Haal bij het starten ondertitels in je voorkeurstalen op bij ondertiteladd-ons"
 
 #: src/app_prefs.py:154
-#, fuzzy
-#| msgid "Preferred Subtitle Languages"
 msgid "Prefer Embedded Subtitles"
-msgstr "Voorkeurstalen voor ondertiteling"
+msgstr "Ingebouwde ondertitels verkiezen"
 
 #: src/app_prefs.py:155
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
-msgstr ""
+msgstr "Gebruik een passend ondertitelspoor uit de video in plaats van er een te downloaden"
 
 #: src/app_prefs.py:157
 msgid "Subtitles Downloaded per Video"
-msgstr ""
+msgstr "Gedownloade ondertitels per video"
 
 #: src/app_prefs.py:158
 msgid "How many of the best matching subtitle files to fetch"
-msgstr ""
+msgstr "Hoeveel van de best passende ondertitelbestanden worden opgehaald"
 
 #: src/app_prefs.py:163
 msgid "On Exit"
-msgstr ""
+msgstr "Bij afsluiten"
 
 #: src/app_prefs.py:164
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
-msgstr ""
+msgstr "Wat er met torrentgegevens gebeurt als PopcornBox sluit. Bewaarde torrents worden bij de volgende start op de achtergrond hervat of geseed (zie Opstarten hieronder)"
 
 #: src/app_prefs.py:167
 msgid "Delete All Torrent Data"
-msgstr ""
+msgstr "Alle torrentgegevens verwijderen"
 
 #: src/app_prefs.py:168
 msgid "Keep Completed Downloads"
-msgstr ""
+msgstr "Voltooide downloads bewaren"
 
 #: src/app_prefs.py:169
 msgid "Keep Everything"
-msgstr ""
+msgstr "Alles bewaren"
 
 #: src/app_prefs.py:172
 msgid "Delete Downloads After (Days)"
-msgstr ""
+msgstr "Downloads verwijderen na (dagen)"
 
 #: src/app_prefs.py:173
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
-msgstr ""
+msgstr "Bewaarde torrents en voltooide downloads die ouder zijn, worden bij starten en afsluiten verwijderd; 0 bewaart ze tot je ze verwijdert"
 
 #: src/app_prefs.py:177
 msgid "Storage Limit"
-msgstr ""
+msgstr "Opslaglimiet"
 
 #: src/app_prefs.py:178
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
-msgstr ""
+msgstr "Als bewaarde torrents en voltooide downloads meer dan dit gebruiken, worden de oudste verwijderd. De nieuwste blijft altijd bewaard, ook als die groter is"
 
 #: src/app_prefs.py:181
 msgid "Fixed Size"
-msgstr ""
+msgstr "Vaste grootte"
 
 #: src/app_prefs.py:182
 msgid "Percent of Disk"
-msgstr ""
+msgstr "Percentage van schijf"
 
 #: src/app_prefs.py:183
 msgid "No Limit"
-msgstr ""
+msgstr "Geen limiet"
 
 #: src/app_prefs.py:186
 msgid "Maximum Storage (% of Disk)"
-msgstr ""
+msgstr "Maximale opslag (% van schijf)"
 
 #: src/app_prefs.py:187
 msgid "Share of the drive that holds the downloads"
-msgstr ""
+msgstr "Deel van de schijf waarop de downloads staan"
 
 #: src/app_prefs.py:190
 msgid "Maximum Storage (GB)"
-msgstr ""
+msgstr "Maximale opslag (GB)"
 
 #: src/app_prefs.py:193
 msgid "Keep Free Disk Space (GB)"
-msgstr ""
+msgstr "Schijfruimte vrijhouden (GB)"
 
 #: src/app_prefs.py:194
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
 "off"
-msgstr ""
+msgstr "Als de schijf minder vrije ruimte heeft, worden de oudste bewaarde torrents en voltooide downloads verwijderd, ook onder de opslaglimiet; 0 schakelt dit uit"
 
 #: src/app_prefs.py:198
 msgid "Episodes Downloaded at Once"
-msgstr ""
+msgstr "Gelijktijdig gedownloade afleveringen"
 
 #: src/app_prefs.py:199
 msgid "When downloading a whole season; the other episodes wait their turn"
-msgstr ""
+msgstr "Bij het downloaden van een heel seizoen; de andere afleveringen wachten op hun beurt"
 
 #: src/app_prefs.py:202
 msgid "Background Download Limit (KiB/s)"
-msgstr ""
+msgstr "Downloadlimiet op achtergrond (KiB/s)"
 
 #: src/app_prefs.py:203
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
-msgstr ""
+msgstr "Snelheidslimiet voor torrents die op de achtergrond of na het kijken downloaden; 0 is onbeperkt"
 
 #: src/app_prefs.py:206
 msgid "Download Limit (KiB/s)"
-msgstr ""
+msgstr "Downloadlimiet (KiB/s)"
 
 #: src/app_prefs.py:206 src/app_prefs.py:209
 msgid "Per torrent; 0 is unlimited"
-msgstr ""
+msgstr "Per torrent; 0 is onbeperkt"
 
 #: src/app_prefs.py:209
 msgid "Upload Limit (KiB/s)"
-msgstr ""
+msgstr "Uploadlimiet (KiB/s)"
 
 #: src/app_prefs.py:212
 msgid "Maximum Peer Connections"
-msgstr ""
+msgstr "Maximaal aantal peerverbindingen"
 
 #: src/app_prefs.py:212
 msgid "Per torrent"
-msgstr ""
+msgstr "Per torrent"
 
 #: src/app_prefs.py:215
 msgid "Downloads Resumed at Startup"
-msgstr ""
+msgstr "Downloads hervatten bij opstarten"
 
 #: src/app_prefs.py:216
 msgid "Unfinished downloads restarted automatically when the app opens"
-msgstr ""
+msgstr "Onvoltooide downloads die automatisch hervatten als de app opent"
 
 #: src/app_prefs.py:219
 msgid "Completed Torrents Seeded at Startup"
-msgstr ""
+msgstr "Voltooide torrents seeden bij opstarten"
 
 #: src/app_prefs.py:222
 msgid "DHT Peer Discovery"
-msgstr ""
+msgstr "Peers zoeken via DHT"
 
 #: src/app_prefs.py:222
 msgid "Find peers without trackers"
-msgstr ""
+msgstr "Vind peers zonder trackers"
 
 #: src/app_prefs.py:224
 msgid "Local Peer Discovery"
-msgstr ""
+msgstr "Lokale peers zoeken"
 
 #: src/app_prefs.py:224
 msgid "Find peers on your local network"
-msgstr ""
+msgstr "Vind peers op je lokale netwerk"
 
 #: src/app_prefs.py:226
 msgid "Router Port Mapping"
-msgstr ""
+msgstr "Poorttoewijzing op router"
 
 #: src/app_prefs.py:226
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
-msgstr ""
+msgstr "Open een poort met UPnP en NAT-PMP voor inkomende peers"
 
 #: src/app_prefs.py:230
 msgid "Streaming Service Region"
-msgstr ""
+msgstr "Regio voor streamingdiensten"
 
 #: src/app_prefs.py:231
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
-msgstr ""
+msgstr "Tweeletterige landcode voor catalogi van streamingdiensten (bijv. US, GB, NL)"
 
 #: src/app_prefs.py:233
-#, fuzzy
-#| msgid "Watch History"
 msgid "History Size"
-msgstr "Kijkgeschiedenis"
+msgstr "Grootte van geschiedenis"
 
 #: src/app_prefs.py:233
 msgid "Number of items kept in History"
-msgstr ""
+msgstr "Aantal items dat in de geschiedenis wordt bewaard"
 
 #: src/app_prefs.py:236
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search People"
-msgstr "Tweede ondertiteling"
+msgstr "Personen zoeken"
 
 #: src/app_prefs.py:236
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
-msgstr ""
+msgstr "Toon acteurs en crew van wie de naam overeenkomt als kaarten vóór de titels"
 
 #: src/app_prefs.py:238
 msgid "Custom Plugins in All Catalogs"
-msgstr ""
+msgstr "Aangepaste plug-ins in alle catalogi"
 
 #: src/app_prefs.py:239
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
 "rows come after the addons'"
-msgstr ""
+msgstr "‘Alle catalogi’ in Ontdekken toont ook de catalogi van aangepaste plug-ins, en zoekopdrachten zonder gekozen catalogus doorzoeken ze mee. Plug-ins kunnen traag zijn, dus hun rijen komen na die van de add-ons"
 
 #: src/app_prefs.py:249
 msgid "Theme Color"
-msgstr ""
+msgstr "Themakleur"
 
 #: src/app_prefs.py:249
 msgid "Accent used for selection, progress bars and switches"
-msgstr ""
+msgstr "Accentkleur voor selecties, voortgangsbalken en schakelaars"
 
 #: src/app_prefs.py:251 src/appearance.py:22
 msgid "Default"
-msgstr ""
+msgstr "Standaard"
 
 #: src/app_prefs.py:252 src/appearance.py:23 src/window.blp:1244
 msgid "Custom"
-msgstr ""
+msgstr "Aangepast"
 
 #: src/app_prefs.py:253 src/appearance.py:24
 msgid "White"
-msgstr ""
+msgstr "Wit"
 
 #: src/app_prefs.py:254 src/appearance.py:25
 msgid "Crimson"
-msgstr ""
+msgstr "Karmijnrood"
 
 #: src/app_prefs.py:255 src/appearance.py:26
 msgid "Ocean"
-msgstr ""
+msgstr "Oceaan"
 
 #: src/app_prefs.py:256 src/appearance.py:27
 msgid "Violet"
-msgstr ""
+msgstr "Violet"
 
 #: src/app_prefs.py:257 src/appearance.py:28
 msgid "Emerald"
-msgstr ""
+msgstr "Smaragd"
 
 #: src/app_prefs.py:258 src/appearance.py:29
 msgid "Amber"
-msgstr ""
+msgstr "Amber"
 
 #: src/app_prefs.py:259 src/appearance.py:30
 msgid "Rose"
-msgstr ""
+msgstr "Roze"
 
 #: src/app_prefs.py:262 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
-msgstr ""
+msgstr "Aangepaste themakleur"
 
 #: src/app_prefs.py:262
 msgid "Accent used when the Custom theme is selected"
-msgstr ""
+msgstr "Accentkleur als het aangepaste thema is gekozen"
 
 #: src/app_prefs.py:264
 msgid "AMOLED Black"
-msgstr ""
+msgstr "AMOLED-zwart"
 
 #: src/app_prefs.py:264
 msgid "Use pure black backgrounds for OLED screens"
-msgstr ""
+msgstr "Gebruik volledig zwarte achtergronden voor OLED-schermen"
 
 #: src/app_prefs.py:266
 msgid "Blur Effects"
-msgstr ""
+msgstr "Vervagingseffecten"
 
 #: src/app_prefs.py:267
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
 "and other plain pages. Off uses the standard GNOME colours"
-msgstr ""
+msgstr "Vervaag wat achter menu's, dialogen, tips, meldingen en zwevende elementen ligt, en toon het vervaagde bureaublad achter Downloads, Add-ons, Voorkeuren en andere eenvoudige pagina's. Uit gebruikt de standaardkleuren van GNOME"
 
 #: src/app_prefs.py:271
 msgid "Blur Amount"
-msgstr ""
+msgstr "Mate van vervaging"
 
 #: src/app_prefs.py:272
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
-msgstr ""
+msgstr "Vervagingsstraal in pixels voor elementen die over de app worden getekend; menu's en tips gebruiken die van het bureaublad"
 
 #: src/app_prefs.py:276
 msgid "Hero Banner"
-msgstr ""
+msgstr "Uitgelichte banner"
 
 #: src/app_prefs.py:276
 msgid "Show a rotating featured title with its backdrop at the top of Home"
-msgstr ""
+msgstr "Toon bovenaan Start een wisselende uitgelichte titel met achtergrondafbeelding"
 
 #: src/app_prefs.py:278
 msgid "Show Catalog Type"
-msgstr ""
+msgstr "Catalogustype tonen"
 
 #: src/app_prefs.py:278
 msgid "Show the type suffix next to catalog names (Movie/Series)"
-msgstr ""
+msgstr "Toon het type naast de catalogusnaam (film/serie)"
 
 #: src/app_prefs.py:280
-#, fuzzy
-#| msgid "Decrease Contrast"
 msgid "Hide Unreleased Content"
-msgstr "Contrast verlagen"
+msgstr "Niet-uitgebrachte titels verbergen"
 
 #: src/app_prefs.py:280
 msgid "Hide movies and shows that haven't been released yet"
-msgstr ""
+msgstr "Verberg films en series die nog niet zijn uitgebracht"
 
 #: src/app_prefs.py:282
 msgid "1 Row"
-msgstr ""
+msgstr "1 rij"
 
 #: src/app_prefs.py:283
 msgid "2 Rows"
-msgstr ""
+msgstr "2 rijen"
 
 #: src/app_prefs.py:284
 msgid "3 Rows"
-msgstr ""
+msgstr "3 rijen"
 
 #: src/app_prefs.py:285
 msgid "4 Rows"
-msgstr ""
+msgstr "4 rijen"
 
 #: src/app_prefs.py:288
 msgid "Continue Watching Rows"
-msgstr ""
+msgstr "Rijen voor Verder kijken"
 
 #: src/app_prefs.py:289
 msgid "Stack Continue Watching into more rows that scroll together"
-msgstr ""
+msgstr "Verdeel Verder kijken over meer rijen die samen scrollen"
 
 #: src/app_prefs.py:292
 msgid "Catalog Rows"
-msgstr ""
+msgstr "Catalogusrijen"
 
 #: src/app_prefs.py:293
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
-msgstr ""
+msgstr "Verdeel elke catalogus op Start en in Ontdekken (met Uniek uit) over meer rijen die samen scrollen"
 
 #: src/app_prefs.py:296
 msgid "Hide Watched Titles"
-msgstr ""
+msgstr "Bekeken titels verbergen"
 
 #: src/app_prefs.py:297
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
-msgstr ""
+msgstr "Verberg titels die als bekeken zijn gemarkeerd op Start, in Ontdekken en catalogi; zoeken en je bibliotheek tonen ze nog wel"
 
 #: src/app_prefs.py:299
 msgid "Auto Card Size"
-msgstr ""
+msgstr "Automatische kaartgrootte"
 
 #: src/app_prefs.py:300
 msgid "Adjust card width to window size so full cards fit each row"
-msgstr ""
+msgstr "Pas de kaartbreedte aan het venster aan zodat elke rij hele kaarten bevat"
 
 #: src/app_prefs.py:302
 msgid "Card Width"
-msgstr ""
+msgstr "Kaartbreedte"
 
 #: src/app_prefs.py:304 src/preferences_appearance.py:322
 msgid "Corner Radius"
-msgstr ""
+msgstr "Hoekstraal"
 
 #: src/app_prefs.py:306
 msgid "Landscape Posters"
-msgstr ""
+msgstr "Liggende posters"
 
 #: src/app_prefs.py:306
 msgid "Show catalog cards as wide backdrops instead of posters"
-msgstr ""
+msgstr "Toon cataloguskaarten als brede afbeeldingen in plaats van posters"
 
 #: src/app_prefs.py:308
 msgid "Landscape Continue Watching"
-msgstr ""
+msgstr "Liggend Verder kijken"
 
 #: src/app_prefs.py:309
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
-msgstr ""
+msgstr "Toon kaarten van Verder kijken als brede afbeeldingen, los van de catalogusrijen"
 
 #: src/app_prefs.py:311
 msgid "Landscape Live TV & Radio"
-msgstr ""
+msgstr "Liggende live-tv en radio"
 
 #: src/app_prefs.py:312
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
-msgstr ""
+msgstr "Toon kaarten voor live-tv en radio breed, los van catalogi met posters"
 
 #: src/app_prefs.py:314
 msgid "Hide Labels"
-msgstr ""
+msgstr "Labels verbergen"
 
 #: src/app_prefs.py:314
 msgid "Show only the artwork, without title, year and rating"
-msgstr ""
+msgstr "Toon alleen de afbeelding, zonder titel, jaar en score"
 
 #: src/app_prefs.py:318
 msgid "Title on Card"
-msgstr ""
+msgstr "Titel op kaart"
 
 #: src/app_prefs.py:319
 msgid "Artwork Only"
-msgstr ""
+msgstr "Alleen afbeelding"
 
 #: src/app_prefs.py:320
 msgid "Title Under Card"
-msgstr ""
+msgstr "Titel onder kaart"
 
 #: src/app_prefs.py:321
 msgid "Title, Year and Rating Under Card"
-msgstr ""
+msgstr "Titel, jaar en score onder kaart"
 
 #: src/app_prefs.py:330
 msgid "Movie Cards"
-msgstr ""
+msgstr "Filmkaarten"
 
 #: src/app_prefs.py:330
 msgid "Where movie cards show their title"
-msgstr ""
+msgstr "Waar filmkaarten de titel tonen"
 
 #: src/app_prefs.py:332
 msgid "Series Cards"
-msgstr ""
+msgstr "Seriekaarten"
 
 #: src/app_prefs.py:332
 msgid "Where series cards show their title"
-msgstr ""
+msgstr "Waar seriekaarten de titel tonen"
 
 #: src/app_prefs.py:335
 msgid "Anime Cards"
-msgstr ""
+msgstr "Animekaarten"
 
 #: src/app_prefs.py:335
 msgid "Where anime cards show their title"
-msgstr ""
+msgstr "Waar animekaarten de titel tonen"
 
 #: src/app_prefs.py:337
 msgid "TV and Music Cards"
-msgstr ""
+msgstr "Tv- en muziekkaarten"
 
 #: src/app_prefs.py:337
 msgid "Where live TV, radio and music cards show their title"
-msgstr ""
+msgstr "Waar kaarten voor live-tv, radio en muziek de titel tonen"
 
 #: src/app_prefs.py:340
 msgid "Title Only Labels"
-msgstr ""
+msgstr "Labels met alleen titel"
 
 #: src/app_prefs.py:341
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
-msgstr ""
+msgstr "Toon onder kaarten alleen de titel, op hoogstens twee regels; jaar en score verschijnen bij aanwijzen"
 
 #: src/app_prefs.py:343
 msgid "Use Image Title"
-msgstr ""
+msgstr "Titellogo gebruiken"
 
 #: src/app_prefs.py:344
 msgid "Show the title artwork on wide cards and the Home banner"
-msgstr ""
+msgstr "Toon het logo van de titel op brede kaarten en de banner op Start"
 
 #: src/app_prefs.py:346
 msgid "Show Text Title"
-msgstr ""
+msgstr "Titel als tekst tonen"
 
 #: src/app_prefs.py:347
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
-msgstr ""
+msgstr "Toon de titel als tekst op brede kaarten zonder labels als er geen logo is of titellogo's uit staan"
 
 #: src/app_prefs.py:349
 msgid "Play Button on Hover"
-msgstr ""
+msgstr "Afspeelknop bij aanwijzen"
 
 #: src/app_prefs.py:349
 msgid "Show a play button when hovering a card with hidden labels"
-msgstr ""
+msgstr "Toon een afspeelknop bij het aanwijzen van een kaart zonder label"
 
 #: src/app_prefs.py:351
 msgid "Play Button on TV and Music"
-msgstr ""
+msgstr "Afspeelknop voor tv en muziek"
 
 #: src/app_prefs.py:352
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
-msgstr ""
+msgstr "Toon een afspeelknop bij het aanwijzen van een kaart voor live-tv of muziek; het afspelen begint meteen"
 
 #: src/app_prefs.py:354
 msgid "Card Tooltips"
-msgstr ""
+msgstr "Kaarttips"
 
 #: src/app_prefs.py:354
 msgid "Show title details in a tooltip when hovering a card"
-msgstr ""
+msgstr "Toon details van de titel in een tip bij het aanwijzen van een kaart"
 
 #: src/app_prefs.py:356
 msgid "Depth Style"
-msgstr ""
+msgstr "Dieptestijl"
 
 #: src/app_prefs.py:357
 msgid "How card artwork stands off the page"
-msgstr ""
+msgstr "Hoe de kaartafbeelding van de pagina loskomt"
 
 #: src/app_prefs.py:359
 msgid "Flat"
-msgstr ""
+msgstr "Vlak"
 
 #: src/app_prefs.py:360
 msgid "Lifted"
-msgstr ""
+msgstr "Verhoogd"
 
 #: src/app_prefs.py:361
 msgid "Floating"
-msgstr ""
+msgstr "Zwevend"
 
 #: src/app_prefs.py:362
 msgid "Glass"
-msgstr ""
+msgstr "Glas"
 
 #: src/app_prefs.py:363
 msgid "Bevel"
-msgstr ""
+msgstr "Schuine rand"
 
 #: src/app_prefs.py:364
 msgid "Framed"
-msgstr ""
+msgstr "Ingelijst"
 
 #: src/app_prefs.py:365
 msgid "Cinematic Vignette"
-msgstr ""
+msgstr "Filmisch vignet"
 
 #: src/app_prefs.py:366
 msgid "Spotlight"
-msgstr ""
+msgstr "Spotlicht"
 
 #: src/app_prefs.py:367 src/app_prefs.py:385
 msgid "Accent Glow"
-msgstr ""
+msgstr "Accentgloed"
 
 #: src/app_prefs.py:368
 msgid "Neon Edge"
-msgstr ""
+msgstr "Neonrand"
 
 #: src/app_prefs.py:373
 msgid "Hover Effect"
-msgstr ""
+msgstr "Aanwijseffect"
 
 #: src/app_prefs.py:374
 msgid "What a card does under the pointer"
-msgstr ""
+msgstr "Wat een kaart doet onder de aanwijzer"
 
 #: src/app_prefs.py:376 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
@@ -917,180 +903,168 @@ msgstr "Zoomen"
 
 #: src/app_prefs.py:378
 msgid "Rise"
-msgstr ""
+msgstr "Optillen"
 
 #: src/app_prefs.py:379
-#, fuzzy
-#| msgid "Zoom Out"
 msgid "Pop Out"
-msgstr "Uitzoomen"
+msgstr "Uitspringen"
 
 #: src/app_prefs.py:380
 msgid "3D Tilt"
-msgstr ""
+msgstr "3D-kanteling"
 
 #: src/app_prefs.py:381
 msgid "Swing"
-msgstr ""
+msgstr "Wiebelen"
 
 #: src/app_prefs.py:382
-#, fuzzy
-#| msgid "Brightness"
 msgid "Brighten"
-msgstr "Helderheid"
+msgstr "Oplichten"
 
 #: src/app_prefs.py:383
 msgid "Dim"
-msgstr ""
+msgstr "Dimmen"
 
 #: src/app_prefs.py:384
 msgid "Outline & Shadow"
-msgstr ""
+msgstr "Omtrek en schaduw"
 
 #: src/app_prefs.py:386
 msgid "Spotlight Dim"
-msgstr ""
+msgstr "Gedimd spotlicht"
 
 #: src/app_prefs.py:391
 msgid "Network Cache Size Limit (MiB)"
-msgstr ""
+msgstr "Limiet netwerkcache (MiB)"
 
 #: src/app_prefs.py:392
 msgid "Oldest cached responses are removed once the cache grows past this size"
-msgstr ""
+msgstr "De oudste antwoorden worden verwijderd zodra de cache groter wordt dan dit"
 
 #: src/appearance.py:39
 msgid "Compact"
-msgstr ""
+msgstr "Compact"
 
 #: src/appearance.py:40
 msgid "Dense"
-msgstr ""
+msgstr "Dicht"
 
 #: src/appearance.py:41
 msgid "Standard"
-msgstr ""
+msgstr "Standaard"
 
 #: src/appearance.py:42
 msgid "Balanced"
-msgstr ""
+msgstr "Gebalanceerd"
 
 #: src/appearance.py:43
 msgid "Comfort"
-msgstr ""
+msgstr "Comfortabel"
 
 #: src/appearance.py:44
 msgid "Large"
-msgstr ""
+msgstr "Groot"
 
 #: src/appearance.py:45
 msgid "Extra Large"
-msgstr ""
+msgstr "Extra groot"
 
 #: src/appearance.py:46
 msgid "Huge"
-msgstr ""
+msgstr "Enorm"
 
 #: src/appearance.py:49
 msgid "Sharp"
-msgstr ""
+msgstr "Scherp"
 
 #: src/appearance.py:50
-#, fuzzy
-#| msgid "Subtitle"
 msgid "Subtle"
-msgstr "Ondertiteling"
+msgstr "Subtiel"
 
 #: src/appearance.py:51
 msgid "Classic"
-msgstr ""
+msgstr "Klassiek"
 
 #: src/appearance.py:52
 msgid "Rounded"
-msgstr ""
+msgstr "Afgerond"
 
 #: src/appearance.py:53
 msgid "Pill"
-msgstr ""
+msgstr "Pil"
 
 #: src/backup.py:207 src/backup.py:454
 #, python-brace-format
 msgid "{n} addon"
 msgid_plural "{n} addons"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} add-on"
+msgstr[1] "{n} add-ons"
 
 #: src/backup.py:209 src/backup.py:456
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} favorite"
 msgid_plural "{n} favorites"
-msgstr[0] "{n} item"
-msgstr[1] "{n} items"
+msgstr[0] "{n} favoriet"
+msgstr[1] "{n} favorieten"
 
 #: src/backup.py:211 src/backup.py:458
 #, python-brace-format
 msgid "{n} continue watching"
-msgstr ""
+msgstr "{n} in Verder kijken"
 
 #: src/backup.py:213 src/backup.py:460
-#, fuzzy, python-brace-format
-#| msgid "Watch History"
+#, python-brace-format
 msgid "{n} history"
-msgstr "Kijkgeschiedenis"
+msgstr "{n} in geschiedenis"
 
 #: src/backup.py:215 src/backup.py:462
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} watched"
-msgstr "{n} item"
+msgstr "{n} bekeken"
 
 #: src/backup.py:217 src/backup.py:464
 #, python-brace-format
 msgid "{n} Nuvio repo"
 msgid_plural "{n} Nuvio repos"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} Nuvio-repo"
+msgstr[1] "{n} Nuvio-repo's"
 
 #: src/backup.py:219 src/backup.py:466
 #, python-brace-format
 msgid "{n} Nuvio scraper"
 msgid_plural "{n} Nuvio scrapers"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} Nuvio-scraper"
+msgstr[1] "{n} Nuvio-scrapers"
 
 #: src/backup.py:221 src/backup.py:468
 #, python-brace-format
 msgid "{n} custom plugin"
 msgid_plural "{n} custom plugins"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} aangepaste plug-in"
+msgstr[1] "{n} aangepaste plug-ins"
 
 #: src/backup.py:222
 #, python-brace-format
 msgid "Backup created: {contents}"
-msgstr ""
+msgstr "Back-up gemaakt: {contents}"
 
 #: src/backup.py:469
-#, fuzzy, python-brace-format
-#| msgid "Reset Saturation"
+#, python-brace-format
 msgid "Restored {contents}"
-msgstr "Standaard verzadigingsniveau"
+msgstr "Hersteld: {contents}"
 
 #: src/company_dialog.py:31
 msgid "Network Details"
-msgstr ""
+msgstr "Details van zender"
 
 #: src/company_dialog.py:31
 msgid "Company Details"
-msgstr ""
+msgstr "Details van bedrijf"
 
 #: src/company_dialog.py:81
 #, python-brace-format
 msgid "Loading catalog for {name}..."
-msgstr ""
+msgstr "Catalogus van {name} laden…"
 
 #: src/company_dialog.py:134 src/company_dialog.py:212 src/person_dialog.py:129
 #: src/person_dialog.py:183 src/person_page.py:191 src/person_page.py:284
@@ -1139,62 +1113,62 @@ msgstr "Minder lezen"
 #: src/company_dialog.py:230
 #, python-brace-format
 msgid "Could not load catalog for {name}."
-msgstr ""
+msgstr "Kan de catalogus van {name} niet laden."
 
 #: src/company_dialog.py:256
 msgid "TV Network"
-msgstr ""
+msgstr "Tv-zender"
 
 #: src/company_dialog.py:256
 msgid "Production Company"
-msgstr ""
+msgstr "Productiebedrijf"
 
 #: src/company_dialog.py:286
 #, python-brace-format
 msgid "All ({n})"
-msgstr ""
+msgstr "Alles ({n})"
 
 #: src/company_dialog.py:287
 #, python-brace-format
 msgid "Movies ({n})"
-msgstr ""
+msgstr "Films ({n})"
 
 #: src/company_dialog.py:288
 #, python-brace-format
 msgid "Series ({n})"
-msgstr ""
+msgstr "Series ({n})"
 
 #: src/content_advisory.py:42
 msgid "Nudity"
-msgstr ""
+msgstr "Naaktheid"
 
 #: src/content_advisory.py:43
 msgid "Violence"
-msgstr ""
+msgstr "Geweld"
 
 #: src/content_advisory.py:44
 msgid "Profanity"
-msgstr ""
+msgstr "Grof taalgebruik"
 
 #: src/content_advisory.py:45
 msgid "Alcohol & Drugs"
-msgstr ""
+msgstr "Alcohol en drugs"
 
 #: src/content_advisory.py:46
 msgid "Frightening Scenes"
-msgstr ""
+msgstr "Enge scènes"
 
 #: src/content_advisory.py:49
 msgid "Severe"
-msgstr ""
+msgstr "Ernstig"
 
 #: src/content_advisory.py:50
 msgid "Moderate"
-msgstr ""
+msgstr "Matig"
 
 #: src/content_advisory.py:51
 msgid "Mild"
-msgstr ""
+msgstr "Licht"
 
 #: src/continue_watching_card.py:152 src/details_actions.py:521
 #: src/details_actions.py:557 src/details_actions.py:576
@@ -1212,62 +1186,62 @@ msgstr "Verwijderen"
 #: src/custom_plugin_repos.py:208
 #, python-brace-format
 msgid "{name} (needs PopcornBox {version})"
-msgstr ""
+msgstr "{name} (vereist PopcornBox {version})"
 
 #: src/custom_plugin_repos.py:320
 msgid "This repository is already installed."
-msgstr ""
+msgstr "Deze repository is al geïnstalleerd."
 
 #: src/custom_plugin_repos.py:331
 #, python-brace-format
 msgid "Could not install the repository: {error}"
-msgstr ""
+msgstr "Kan de repository niet installeren: {error}"
 
 #: src/custom_plugin_repos.py:333
 #, python-brace-format
 msgid "Installed {name} ({n} plugin)"
 msgid_plural "Installed {name} ({n} plugins)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{name} geïnstalleerd ({n} plug-in)"
+msgstr[1] "{name} geïnstalleerd ({n} plug-ins)"
 
 #: src/custom_plugin_repos.py:336
 #, python-brace-format
 msgid "; skipped {n}"
-msgstr ""
+msgstr "; {n} overgeslagen"
 
 #: src/custom_plugin_repos.py:367 src/custom_plugin_repos.py:395
 #: src/custom_plugin_repos.py:420
 msgid "Repository not installed."
-msgstr ""
+msgstr "Repository niet geïnstalleerd."
 
 #: src/custom_plugin_repos.py:408
 #, python-brace-format
 msgid "Could not update the repository: {error}"
-msgstr ""
+msgstr "Kan de repository niet bijwerken: {error}"
 
 #: src/custom_plugin_repos.py:410
 #, python-brace-format
 msgid "{name} is up to date"
-msgstr ""
+msgstr "{name} is up-to-date"
 
 #: src/custom_plugin_repos.py:412
 #, python-brace-format
 msgid "Updated {name} ({n} change)"
 msgid_plural "Updated {name} ({n} changes)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{name} bijgewerkt ({n} wijziging)"
+msgstr[1] "{name} bijgewerkt ({n} wijzigingen)"
 
 #: src/custom_plugin_repos.py:425
 #, python-brace-format
 msgid "Removed {name}"
-msgstr ""
+msgstr "{name} verwijderd"
 
 #: src/custom_plugins.py:962
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} plug-in geïmporteerd uit ‘{name}’"
+msgstr[1] "{n} plug-ins geïmporteerd uit ‘{name}’"
 
 #: src/details_actions.py:64 src/details_stream_list.py:276
 #: src/streams_dialog.py:39 src/window_cloudstream.py:340
@@ -1276,80 +1250,76 @@ msgstr[1] ""
 #: src/window_failover.py:656 src/window_play_queue.py:457
 #: src/window_playback.py:274 src/window_plugins.py:1023
 msgid "Stream"
-msgstr ""
+msgstr "Stream"
 
 #: src/details_actions.py:76
 msgid "today"
-msgstr ""
+msgstr "vandaag"
 
 #: src/details_actions.py:78
 msgid "yesterday"
-msgstr ""
+msgstr "gisteren"
 
 #: src/details_actions.py:80
 #, python-format
 msgid "%d days ago"
-msgstr ""
+msgstr "%d dagen geleden"
 
 #: src/details_actions.py:176
 msgid "Message copied"
-msgstr ""
+msgstr "Bericht gekopieerd"
 
 #: src/details_actions.py:177
 msgid "IMDb link copied"
-msgstr ""
+msgstr "IMDb-link gekopieerd"
 
 #: src/details_actions.py:178
 msgid "TMDB link copied"
-msgstr ""
+msgstr "TMDB-link gekopieerd"
 
 #: src/details_actions.py:179
 msgid "Stremio link copied"
-msgstr ""
+msgstr "Stremio-link gekopieerd"
 
 #: src/details_actions.py:180
 msgid "Stremio app link copied"
-msgstr ""
+msgstr "Stremio-applink gekopieerd"
 
 #: src/details_actions.py:181
 msgid "Nuvio link copied"
-msgstr ""
+msgstr "Nuvio-link gekopieerd"
 
 #: src/details_actions.py:199
 msgid "Share via"
-msgstr ""
+msgstr "Delen via"
 
 #: src/details_actions.py:200
 msgid "Copy Message"
-msgstr ""
+msgstr "Bericht kopiëren"
 
 #: src/details_actions.py:204
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy IMDb"
-msgstr "Kopiëren"
+msgstr "IMDb kopiëren"
 
 #: src/details_actions.py:206
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy TMDB"
-msgstr "Kopiëren"
+msgstr "TMDB kopiëren"
 
 #: src/details_actions.py:209
 msgid "Web Link"
-msgstr ""
+msgstr "Weblink"
 
 #: src/details_actions.py:210
 msgid "App Link (stremio://)"
-msgstr ""
+msgstr "Applink (stremio://)"
 
 #: src/details_actions.py:211
 msgid "Copy Stremio Link"
-msgstr ""
+msgstr "Stremio-link kopiëren"
 
 #: src/details_actions.py:213
 msgid "Copy Nuvio Link"
-msgstr ""
+msgstr "Nuvio-link kopiëren"
 
 #: src/details_actions.py:225 src/details_layout.py:408 src/details_page.py:724
 #: src/movie_widget_card.py:404
@@ -1371,17 +1341,15 @@ msgstr "Gemarkeerd als gezien"
 
 #: src/details_actions.py:279
 msgid "Play from Beginning"
-msgstr ""
+msgstr "Vanaf begin afspelen"
 
 #: src/details_actions.py:281
 msgid "Play Best Stream"
-msgstr ""
+msgstr "Beste stream afspelen"
 
 #: src/details_actions.py:300
-#, fuzzy
-#| msgid "Play"
 msgid "Played Before"
-msgstr "Afspelen"
+msgstr "Eerder afgespeeld"
 
 #: src/details_actions.py:512 src/details_actions.py:543
 #: src/details_actions.py:567 src/details_layout.py:438
@@ -1406,32 +1374,29 @@ msgstr "Verder kijken"
 #: src/details_actions.py:523
 #, python-brace-format
 msgid "Play Season {season} Episode {episode}"
-msgstr ""
+msgstr "Seizoen {season} aflevering {episode} afspelen"
 
 #: src/details_actions.py:554
 msgid "Watch"
-msgstr ""
+msgstr "Kijken"
 
 #: src/details_actions.py:555
 msgid "Watch Live TV"
-msgstr ""
+msgstr "Live-tv kijken"
 
 #: src/details_actions.py:557
-#, fuzzy, python-brace-format
-#| msgid "Playlist"
+#, python-brace-format
 msgid "Play {title}"
-msgstr "Afspeellijst"
+msgstr "{title} afspelen"
 
 #: src/details_actions.py:577
-#, fuzzy
-#| msgid "Play your videos"
 msgid "Play Movie"
-msgstr "Bekijk video's"
+msgstr "Film afspelen"
 
 #: src/details_actions.py:616
 #, python-brace-format
 msgid "{title} (Trailer)"
-msgstr ""
+msgstr "{title} (trailer)"
 
 #. Continue after a restart: the saved link has expired and its
 #. fresh copy has not arrived yet. Wait for it instead of playing
@@ -1449,23 +1414,21 @@ msgstr ""
 #: src/details_streams.py:239 src/details_streams.py:269
 #: src/details_streams.py:285 src/details_streams.py:311
 #: src/details_streams.py:397 src/details_streams.py:663
-#, fuzzy
-#| msgid "Unknown title"
 msgid "Unknown Title"
-msgstr "Onbekend"
+msgstr "Onbekende titel"
 
 #: src/details_actions.py:627 src/window_playback.py:243
 #: src/window_playback.py:430
 msgid "Loading trailer..."
-msgstr ""
+msgstr "Trailer laden…"
 
 #: src/details_credits.py:57 src/details_layout.py:757
 msgid "More Like This"
-msgstr ""
+msgstr "Vergelijkbare titels"
 
 #: src/details_credits.py:154
 msgid "Series Cast"
-msgstr ""
+msgstr "Cast van serie"
 
 #: src/details_credits.py:154 src/details_layout.py:684
 msgid "Cast"
@@ -1473,11 +1436,11 @@ msgstr "Cast"
 
 #: src/details_credits.py:172
 msgid "Creators & Crew"
-msgstr ""
+msgstr "Bedenkers en crew"
 
 #: src/details_credits.py:174
 msgid "Director & Crew"
-msgstr ""
+msgstr "Regisseur en crew"
 
 #: src/details_credits.py:176 src/details_layout.py:708
 msgid "Crew"
@@ -1485,27 +1448,26 @@ msgstr "Crew"
 
 #: src/details_credits.py:189
 msgid "Networks"
-msgstr ""
+msgstr "Zenders"
 
 #: src/details_credits.py:189 src/details_layout.py:733
 msgid "Production"
-msgstr ""
+msgstr "Productie"
 
 #: src/details_episodes.py:72
 msgid "Downloading the season. See the Downloads page for progress."
-msgstr ""
+msgstr "Seizoen wordt gedownload. Bekijk de voortgang op de pagina Downloads."
 
 #: src/details_episodes.py:101
 msgid "No items available"
-msgstr ""
+msgstr "Geen items beschikbaar"
 
 #: src/details_episodes.py:117 src/details_episodes.py:138
 #: src/details_episodes.py:256 src/details_page.py:885 src/details_page.py:939
 #: src/i18n.py:200 src/window_next_episode.py:453
-#, fuzzy, python-brace-format
-#| msgid "Video"
+#, python-brace-format
 msgid "Video {n}"
-msgstr "Video"
+msgstr "Video {n}"
 
 #: src/details_episodes.py:117 src/details_episodes.py:138
 #: src/details_episodes.py:256 src/details_episodes.py:318
@@ -1518,27 +1480,23 @@ msgstr "Aflevering {n}"
 #: src/details_page.py:85
 #, python-brace-format
 msgid "Movie {n}"
-msgstr ""
+msgstr "Film {n}"
 
 #: src/details_episodes.py:125
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No matching videos found"
-msgstr "Geen resultaten gevonden"
+msgstr "Geen overeenkomende video's gevonden"
 
 #: src/details_episodes.py:125
 msgid "No matching episodes found"
-msgstr ""
+msgstr "Geen overeenkomende afleveringen gevonden"
 
 #: src/details_episodes.py:125
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No matching movies found"
-msgstr "Geen resultaten gevonden"
+msgstr "Geen overeenkomende films gevonden"
 
 #: src/details_episodes.py:185 src/window.blp:1517
 msgid "Watched"
-msgstr ""
+msgstr "Bekeken"
 
 #: src/details_episodes.py:274 src/window.blp:1686
 msgid "Video"
@@ -1546,14 +1504,12 @@ msgstr "Video"
 
 #: src/details_episodes.py:276 src/window_playback.py:432
 msgid "Loading video..."
-msgstr ""
+msgstr "Video laden…"
 
 #: src/details_episodes.py:330
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} min"
-msgstr "{n} item"
+msgstr "{n} min"
 
 #: src/details_layout.py:242 src/person_page.py:69 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1488
@@ -1562,13 +1518,11 @@ msgstr "Terug"
 
 #: src/details_layout.py:252
 msgid "Reload Details & Streams"
-msgstr ""
+msgstr "Details en streams vernieuwen"
 
 #: src/details_layout.py:309 src/person_page.py:84
-#, fuzzy
-#| msgid "Main Menu"
 msgid "Menu"
-msgstr "Hoofdmenu"
+msgstr "Menu"
 
 #: src/details_layout.py:383 src/details_page.py:700 src/download_row.py:628
 #: src/main.py:213 src/window.blp:328
@@ -1576,16 +1530,12 @@ msgid "Loading..."
 msgstr "Laden…"
 
 #: src/details_layout.py:402
-#, fuzzy
-#| msgid "Loop File"
 msgid "Copy Title"
-msgstr "Bestand herhalen"
+msgstr "Titel kopiëren"
 
 #: src/details_layout.py:423 src/person_page.py:166
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Online"
-msgstr "Tweede ondertiteling"
+msgstr "Online zoeken"
 
 #: src/details_layout.py:429
 msgid "Share"
@@ -1593,23 +1543,19 @@ msgstr "Delen"
 
 #: src/details_layout.py:456
 msgid "More playback options"
-msgstr ""
+msgstr "Meer afspeelopties"
 
 #: src/details_layout.py:483
 msgid "Trailer"
 msgstr "Trailer"
 
 #: src/details_layout.py:490
-#, fuzzy
-#| msgid "Watch History"
 msgid "Watch Trailer"
-msgstr "Kijkgeschiedenis"
+msgstr "Trailer bekijken"
 
 #: src/details_layout.py:654 src/details_page.py:756
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Ep"
-msgstr "Afspelen"
+msgstr "Volgende afl."
 
 #: src/details_layout.py:868
 msgid "Previous Season"
@@ -1620,38 +1566,36 @@ msgid "Next Season"
 msgstr "Volgend seizoen"
 
 #: src/details_layout.py:896 src/details_page.py:784
-#, fuzzy
-#| msgid "Play your videos"
 msgid "search videos"
-msgstr "Bekijk video's"
+msgstr "video's zoeken"
 
 #: src/details_layout.py:903
 msgid "Download Season"
-msgstr ""
+msgstr "Seizoen downloaden"
 
 #: src/details_layout.py:929 src/details_page.py:771
 msgid "Back to episodes"
-msgstr ""
+msgstr "Terug naar afleveringen"
 
 #: src/details_layout.py:970 src/details_layout.py:1023 src/download_row.py:80
 #: src/streams_dialog.py:52 src/streams_dialog.py:86
 msgid "Direct"
-msgstr ""
+msgstr "Direct"
 
 #: src/details_layout.py:971 src/details_layout.py:1024
 #: src/streams_dialog.py:86 src/window_navigation.py:739
 msgid "Torrents"
-msgstr ""
+msgstr "Torrents"
 
 #. Stands in for the three chips once a search found nothing; a click
 #. searches again.
 #: src/details_layout.py:977
 msgid "No Streams"
-msgstr ""
+msgstr "Geen streams"
 
 #: src/details_layout.py:981
 msgid "Search for streams again"
-msgstr ""
+msgstr "Opnieuw naar streams zoeken"
 
 #: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:72
 #: src/streams_dialog.py:173 src/subtitle_search_dialog.py:20
@@ -1666,88 +1610,84 @@ msgid "All Languages"
 msgstr "Alle talen"
 
 #: src/details_layout.py:1114 src/streams_dialog.py:174
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Audio language"
-msgstr "Voorkeurstalen voor audio"
+msgstr "Audiotaal"
 
 #: src/details_layout.py:1120 src/details_streams_panel.py:236
 #: src/streams_dialog.py:175
 msgid "All Resolutions"
-msgstr ""
+msgstr "Alle resoluties"
 
 #: src/details_layout.py:1121 src/streams_dialog.py:176
-#, fuzzy
-#| msgid "Reset Rotation"
 msgid "Resolution"
-msgstr "Draaien herstellen"
+msgstr "Resolutie"
 
 #: src/details_layout.py:1132
 msgid "Stream providers"
-msgstr ""
+msgstr "Streamaanbieders"
 
 #: src/details_page.py:486
 msgid "Content Filtered"
-msgstr ""
+msgstr "Inhoud gefilterd"
 
 #: src/details_page.py:497
 #, python-brace-format
 msgid " (Rated {rating})"
-msgstr ""
+msgstr " (kijkwijzer {rating})"
 
 #: src/details_page.py:499
 #, python-brace-format
 msgid ""
 "This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is "
 "enabled in Preferences."
-msgstr ""
+msgstr "Deze inhoud{rating} is gefilterd omdat ‘Kindveilige modus (onder 16)’ aanstaat in Voorkeuren."
 
 #: src/details_page.py:500
 msgid "Mature Content Filtered (Kids Safe Mode)"
-msgstr ""
+msgstr "Inhoud voor volwassenen gefilterd (kindveilige modus)"
 
 #: src/details_page.py:503
 msgid "This content is filtered because '18+ Only' is enabled in Preferences."
-msgstr ""
+msgstr "Deze inhoud is gefilterd omdat ‘Alleen 18+’ aanstaat in Voorkeuren."
 
 #: src/details_page.py:504
 msgid "Rated Below 18 (18+ Only)"
-msgstr ""
+msgstr "Classificatie onder 18 (alleen 18+)"
 
 #: src/details_page.py:507
 msgid ""
 "This content is filtered because 'R-Rated & 18+ Only' is enabled in "
 "Preferences."
-msgstr ""
+msgstr "Deze inhoud is gefilterd omdat ‘Alleen R en 18+’ aanstaat in Voorkeuren."
 
 #: src/details_page.py:508
 msgid "Rated Below R (R-Rated & 18+ Only)"
-msgstr ""
+msgstr "Classificatie onder R (alleen R en 18+)"
 
 #: src/details_page.py:511
 msgid ""
 "This content is filtered because 'Hide 18+ / Explicit Content' is enabled in "
 "Preferences."
-msgstr ""
+msgstr "Deze inhoud is gefilterd omdat ‘18+ / expliciete inhoud verbergen’ aanstaat in Voorkeuren."
 
 #: src/details_page.py:512
 msgid "18+ / Explicit Content Blocked"
-msgstr ""
+msgstr "18+ / expliciete inhoud geblokkeerd"
 
 #: src/details_page.py:682
 #, python-brace-format
 msgid "📦 Catalog: {addon} · {catalog}"
-msgstr ""
+msgstr "📦 Catalogus: {addon} · {catalog}"
 
 #: src/details_page.py:685
 #, python-brace-format
 msgid "📦 Addon: {addon}"
-msgstr ""
+msgstr "📦 Add-on: {addon}"
 
 #: src/details_page.py:688
 #, python-brace-format
 msgid "📦 Catalog: {catalog}"
-msgstr ""
+msgstr "📦 Catalogus: {catalog}"
 
 #. Stand-ins in place of missing details
 #: src/details_page.py:700 src/i18n.py:91
@@ -1756,44 +1696,36 @@ msgstr "Geen samenvatting beschikbaar."
 
 #: src/details_page.py:700 src/i18n.py:91
 msgid "Synopsis temporarily unavailable."
-msgstr ""
+msgstr "Synopsis tijdelijk niet beschikbaar."
 
 #: src/details_page.py:707
 #, python-brace-format
 msgid "Cast: {cast}"
-msgstr ""
+msgstr "Met: {cast}"
 
 #: src/details_page.py:752
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Video"
-msgstr "Afspelen"
+msgstr "Volgende video afspelen"
 
 #: src/details_page.py:754
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Movie"
-msgstr "Afspelen"
+msgstr "Volgende film afspelen"
 
 #: src/details_page.py:769
-#, fuzzy
-#| msgid "Play your videos"
 msgid "Back to videos"
-msgstr "Bekijk video's"
+msgstr "Terug naar video's"
 
 #: src/details_page.py:773
 msgid "Back to movies"
-msgstr ""
+msgstr "Terug naar films"
 
 #: src/details_page.py:782
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search videos..."
-msgstr "Kijkgeschiedenis"
+msgstr "Video's zoeken…"
 
 #: src/details_page.py:786
 msgid "Search movies in collection..."
-msgstr ""
+msgstr "Films in collectie zoeken…"
 
 #: src/details_page.py:809 src/details_page.py:811 src/season_queue_row.py:33
 msgid "Specials"
@@ -1807,166 +1739,160 @@ msgstr "Seizoen {n}"
 #: src/details_page.py:941
 #, python-brace-format
 msgid "Ep {n}: {title}"
-msgstr ""
+msgstr "Afl. {n}: {title}"
 
 #: src/details_page.py:1028
 msgid "Loading episodes..."
-msgstr ""
+msgstr "Afleveringen laden…"
 
 #: src/details_stream_fetch.py:100
 #, python-format
 msgid "+%d more"
-msgstr ""
+msgstr "+%d meer"
 
 #: src/details_stream_fetch.py:101
 #, python-format
 msgid "Asking %s…"
-msgstr ""
+msgstr "%s bevragen…"
 
 #: src/details_stream_fetch.py:361
 msgid "More streams from all providers"
-msgstr ""
+msgstr "Meer streams van alle aanbieders"
 
 #: src/details_stream_fetch.py:366
 msgid "Only this catalog's provider was searched. Search every provider."
-msgstr ""
+msgstr "Alleen de aanbieder van deze catalogus is bevraagd. Zoek bij alle aanbieders."
 
 #: src/details_stream_fetch.py:430
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Nog %(n)d aanbieder bevraagd: %(k)d nieuwe streams"
+msgstr[1] "Nog %(n)d aanbieders bevraagd: %(k)d nieuwe streams"
 
 #: src/details_stream_fetch.py:433
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Nog %(n)d aanbieder bevraagd: geen nieuwe streams"
+msgstr[1] "Nog %(n)d aanbieders bevraagd: geen nieuwe streams"
 
 #: src/details_stream_fetch.py:460
 msgid "Search More Providers"
-msgstr ""
+msgstr "Meer aanbieders doorzoeken"
 
 #: src/details_stream_fetch.py:463
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d aanbieder is nog niet bevraagd. Bevraag de volgende."
+msgstr[1] "%d aanbieders zijn nog niet bevraagd. Bevraag de volgende."
 
 #: src/details_stream_fetch.py:467
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search All Streams"
-msgstr "Tweede ondertiteling"
+msgstr "Alle streams zoeken"
 
 #: src/details_stream_fetch.py:469
 msgid "Ask every provider not asked yet"
-msgstr ""
+msgstr "Bevraag alle overige aanbieders"
 
 #: src/details_stream_fetch.py:698
 #, python-brace-format
 msgid "Searching {what} streams..."
-msgstr ""
+msgstr "Streams zoeken: {what}…"
 
 #: src/details_stream_fetch.py:699
 msgid "Searching streams..."
-msgstr ""
+msgstr "Streams zoeken…"
 
 #: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
 #: src/details_streams.py:173
 msgid "No streams available."
-msgstr ""
+msgstr "Geen streams beschikbaar."
 
 #: src/details_stream_list.py:87
 msgid "Show all stream types"
-msgstr ""
+msgstr "Alle soorten streams tonen"
 
 #: src/details_stream_list.py:87
 msgid "Show direct streams"
-msgstr ""
+msgstr "Directe streams tonen"
 
 #: src/details_stream_list.py:87
 msgid "Show torrent streams"
-msgstr ""
+msgstr "Torrentstreams tonen"
 
 #: src/details_stream_list.py:127
 msgid "Streams Blocked"
-msgstr ""
+msgstr "Streams geblokkeerd"
 
 #: src/details_stream_list.py:131
 msgid ""
 "Playback and streams are unavailable because this title is filtered by your "
 "content preferences."
-msgstr ""
+msgstr "Afspelen en streams zijn niet beschikbaar omdat deze titel door je inhoudsvoorkeuren wordt gefilterd."
 
 #: src/details_stream_list.py:184
 #, python-brace-format
 msgid "No streams from {provider}"
-msgstr ""
+msgstr "Geen streams van {provider}"
 
 #: src/details_stream_list.py:193
 msgid "No streams match active provider/source filters"
-msgstr ""
+msgstr "Geen streams voldoen aan de actieve filters voor aanbieder/bron"
 
 #: src/details_stream_list.py:285
 msgid "🌐 Web Stream"
-msgstr ""
+msgstr "🌐 Webstream"
 
 #: src/details_stream_list.py:287
 msgid "⚡ Direct Stream"
-msgstr ""
+msgstr "⚡ Directe stream"
 
 #: src/details_stream_list.py:289
 msgid "🧲 Torrent"
-msgstr ""
+msgstr "🧲 Torrent"
 
 #: src/details_stream_list.py:310
-#, fuzzy
-#| msgid "Play"
 msgid "Play Stream"
-msgstr "Afspelen"
+msgstr "Stream afspelen"
 
 #: src/details_stream_list.py:327
 msgid "Download Direct Stream"
-msgstr ""
+msgstr "Directe stream downloaden"
 
 #: src/details_stream_list.py:327
 msgid "Download Torrent"
-msgstr ""
+msgstr "Torrent downloaden"
 
 #: src/details_stream_list.py:619
 #, python-brace-format
 msgid "Searching streams for S{season}E{episode}..."
-msgstr ""
+msgstr "Streams zoeken voor S{season}E{episode}…"
 
 #: src/details_stream_list.py:621
 msgid "No streams available for selected episode"
-msgstr ""
+msgstr "Geen streams beschikbaar voor de gekozen aflevering"
 
 #: src/details_stream_list.py:623
 msgid "No streams available for selected source filter"
-msgstr ""
+msgstr "Geen streams beschikbaar voor het gekozen bronfilter"
 
 #: src/details_stream_list.py:684
 msgid "No working streams"
-msgstr ""
+msgstr "Geen werkende streams"
 
 #: src/details_stream_list.py:693
-#, fuzzy
-#| msgid "Unknown title"
 msgid "Unknown Size"
-msgstr "Onbekend"
+msgstr "Onbekende grootte"
 
 #: src/details_streams.py:66
 msgid "Loading episodes…"
-msgstr ""
+msgstr "Afleveringen laden…"
 
 #: src/details_streams.py:77
 msgid "Episodes could not be loaded."
-msgstr ""
+msgstr "Kan afleveringen niet laden."
 
 #: src/details_streams.py:152 src/details_streams.py:154
 #: src/details_streams.py:242 src/details_streams.py:244
@@ -1974,52 +1900,52 @@ msgstr ""
 #: src/details_streams.py:288 src/details_streams.py:290
 #: src/details_streams.py:314 src/details_streams.py:316
 msgid "Loading streams to play..."
-msgstr ""
+msgstr "Streams laden om af te spelen…"
 
 #: src/details_streams.py:304
 msgid "No streams match active filter."
-msgstr ""
+msgstr "Geen streams voldoen aan het actieve filter."
 
 #: src/details_streams.py:321
 msgid "No playable stream available."
-msgstr ""
+msgstr "Geen afspeelbare streams beschikbaar."
 
 #: src/details_streams.py:408 src/details_streams.py:757
 #: src/window_content.py:970 src/window_playback.py:169
 msgid "Web page streams cannot be played."
-msgstr ""
+msgstr "Streams van webpagina's kunnen niet worden afgespeeld."
 
 #: src/details_streams.py:564
 msgid "Web page streams cannot be downloaded."
-msgstr ""
+msgstr "Streams van webpagina's kunnen niet worden gedownload."
 
 #: src/details_streams.py:581 src/details_streams.py:583
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
-msgstr ""
+msgstr "{name} wordt op de achtergrond gedownload…"
 
 #: src/details_streams.py:591
 msgid "Opening stream URL..."
-msgstr ""
+msgstr "Stream-URL openen…"
 
 #: src/details_streams.py:630 src/history.py:229
 msgid "Stream URL copied to clipboard"
-msgstr ""
+msgstr "Stream-URL naar klembord gekopieerd"
 
 #: src/details_streams.py:646
 msgid "Please select a stream first."
-msgstr ""
+msgstr "Kies eerst een stream."
 
 #: src/details_streams.py:775
 msgid "Opening direct stream..."
-msgstr ""
+msgstr "Directe stream openen…"
 
 #. Stream status (player.py, libtorrent_stream.py)
 #: src/details_streams.py:832 src/i18n.py:97 src/window_player_loading.py:48
 #: src/window.blp:1447
 msgid "Fetching metadata..."
-msgstr ""
+msgstr "Metadata ophalen…"
 
 #. The file opened, but a slow host can take a minute
 #. to deliver the first frame (more at a resume
@@ -2034,46 +1960,44 @@ msgstr "Bufferen…"
 
 #: src/details_streams_panel.py:156
 msgid "Hide stream list"
-msgstr ""
+msgstr "Lijst met streams verbergen"
 
 #: src/details_streams_panel.py:156
 msgid "Show all streams and filters"
-msgstr ""
+msgstr "Alle streams en filters tonen"
 
 #: src/download_row.py:21 src/i18n.py:97
 msgid "Downloading"
-msgstr ""
+msgstr "Downloaden"
 
 #: src/download_row.py:22 src/i18n.py:99
 msgid "Seeding"
-msgstr ""
+msgstr "Seeden"
 
 #: src/download_row.py:23
 msgid "Completed"
-msgstr ""
+msgstr "Voltooid"
 
 #: src/download_row.py:24 src/download_row.py:447
-#, fuzzy
-#| msgid "Pause"
 msgid "Paused"
-msgstr "Pauzeren"
+msgstr "Gepauzeerd"
 
 #: src/download_row.py:25
 msgid "Checking"
-msgstr ""
+msgstr "Controleren"
 
 #: src/download_row.py:26
 msgid "Connecting"
-msgstr ""
+msgstr "Verbinden"
 
 #: src/download_row.py:27 src/subtitle_search_dialog.py:405
 msgid "Failed"
-msgstr ""
+msgstr "Mislukt"
 
 #: src/download_row.py:28 src/download_row.py:317 src/download_row.py:379
 #: src/download_row.py:450
 msgid "Not Downloaded"
-msgstr ""
+msgstr "Niet gedownload"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
@@ -2082,32 +2006,28 @@ msgstr ""
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
 #: src/window_player_ui.py:414 src/window_player_ui.py:425
-#, fuzzy
-#| msgid "Unknown title"
 msgid "Unknown"
 msgstr "Onbekend"
 
 #: src/download_row.py:80 src/streams_dialog.py:54
 msgid "Torrent"
-msgstr ""
+msgstr "Torrent"
 
 #: src/download_row.py:105
 msgid "Checking..."
-msgstr ""
+msgstr "Controleren…"
 
 #: src/download_row.py:123 src/download_row.py:124 src/download_row.py:195
 msgid "Resume Download"
-msgstr ""
+msgstr "Download hervatten"
 
 #: src/download_row.py:130 src/download_row.py:131 src/download_row.py:196
 msgid "Pause Download"
-msgstr ""
+msgstr "Download pauzeren"
 
 #: src/download_row.py:137 src/download_row.py:138
-#, fuzzy
-#| msgid "Display & Video"
 msgid "Play Video File"
-msgstr "Weergave en video"
+msgstr "Videobestand afspelen"
 
 #: src/download_row.py:144 src/download_row.py:145
 #: src/window_player_dialogs.py:59 src/shortcuts-dialog.blp:21
@@ -2117,19 +2037,19 @@ msgstr "Map openen"
 
 #: src/download_row.py:151 src/history.py:236
 msgid "Copy Stream URL"
-msgstr ""
+msgstr "Stream-URL kopiëren"
 
 #: src/download_row.py:151
 msgid "Copy Magnet Link"
-msgstr ""
+msgstr "Magnetlink kopiëren"
 
 #: src/download_row.py:159 src/download_row.py:160
 msgid "Go to Source"
-msgstr ""
+msgstr "Naar bron"
 
 #: src/download_row.py:167
 msgid "Source information missing for this download."
-msgstr ""
+msgstr "De brongegevens van deze download ontbreken."
 
 #: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:853
 msgid "Delete"
@@ -2142,80 +2062,77 @@ msgstr "Opties"
 #: src/download_row.py:302
 #, python-brace-format
 msgid "{n} episodes downloaded"
-msgstr ""
+msgstr "{n} afleveringen gedownload"
 
 #: src/download_row.py:337
 #, python-brace-format
 msgid "Completed ({done:.1f} MB)"
-msgstr ""
+msgstr "Voltooid ({done:.1f} MB)"
 
 #: src/download_row.py:355
 #, python-brace-format
 msgid "Downloading... - D: {speed} ({done:.1f} MB)"
-msgstr ""
+msgstr "Downloaden… - D: {speed} ({done:.1f} MB)"
 
 #: src/download_row.py:364
 #, python-brace-format
 msgid "Paused ({done:.1f} MB / {total:.1f} MB)"
-msgstr ""
+msgstr "Gepauzeerd ({done:.1f} MB / {total:.1f} MB)"
 
 #: src/download_row.py:366
 #, python-brace-format
 msgid "Paused ({done:.1f} MB)"
-msgstr ""
+msgstr "Gepauzeerd ({done:.1f} MB)"
 
 #: src/download_row.py:372
 msgid "Download failed"
-msgstr ""
+msgstr "Downloaden mislukt"
 
 #: src/download_row.py:373
-#, fuzzy, python-brace-format
-#| msgid "File Error"
+#, python-brace-format
 msgid "Failed: {error}"
-msgstr "Bestandsfout"
+msgstr "Mislukt: {error}"
 
 #: src/download_row.py:411
 #, python-brace-format
 msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
-msgstr ""
+msgstr " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
 #: src/download_row.py:413 src/window_player_loading.py:218
 msgid " - Checking downloaded data..."
-msgstr ""
+msgstr " - Gedownloade gegevens controleren…"
 
 #: src/download_row.py:416 src/window_player_loading.py:220
 msgid " - Connecting..."
-msgstr ""
+msgstr " - Verbinden…"
 
 #: src/download_row.py:425
 #, python-brace-format
 msgid "Seeding - {status}"
-msgstr ""
+msgstr "Seeden - {status}"
 
 #: src/download_row.py:432
 #, python-brace-format
 msgid " | Ratio: {ratio:.2f}"
-msgstr ""
+msgstr " | Ratio: {ratio:.2f}"
 
 #: src/download_row.py:434 src/window_player_loading.py:230
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
-msgstr ""
+msgstr " | Peers: {peers} / Seeds: {seeds}"
 
 #: src/download_row.py:494
 msgid "Downloaded Media"
-msgstr ""
+msgstr "Gedownloade media"
 
 #: src/download_row.py:496
 msgid "Starting stream..."
-msgstr ""
+msgstr "Stream starten…"
 
 #: src/filter_overflow.py:76
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "More Filters"
-msgstr "Spiegelen herstellen"
+msgstr "Meer filters"
 
 #: src/history.py:55 src/history.py:59 src/history.py:201
 msgid "Load All"
@@ -2227,13 +2144,11 @@ msgstr "Verwijderen uit geschiedenis"
 
 #: src/history.py:229
 msgid "File path copied to clipboard"
-msgstr ""
+msgstr "Bestandspad naar klembord gekopieerd"
 
 #: src/history.py:236
-#, fuzzy
-#| msgid "Loop File"
 msgid "Copy File Path"
-msgstr "Bestand herhalen"
+msgstr "Bestandspad kopiëren"
 
 #: src/history.py:240 src/playlist.py:440
 msgid "Open Item Location"
@@ -2241,7 +2156,7 @@ msgstr "Locatie van item openen"
 
 #: src/history.py:242
 msgid "Open Stream in Browser"
-msgstr ""
+msgstr "Stream in browser openen"
 
 #: src/history.py:374
 msgid "Clear Watch History?"
@@ -2265,7 +2180,7 @@ msgstr "Alles wissen"
 #: src/window.blp:146 src/window.blp:178 src/window.blp:180 src/window.blp:612
 #: src/window.blp:669 src/window.blp:739 src/window.blp:809 src/window.blp:879
 msgid "Anime"
-msgstr ""
+msgstr "Anime"
 
 #. Kinds
 #. Media type toggle
@@ -2293,12 +2208,12 @@ msgstr "Downloaden"
 #: src/http_downloader.py:558
 #, python-brace-format
 msgid "Download complete: {name}"
-msgstr ""
+msgstr "Download voltooid: {name}"
 
 #: src/http_downloader.py:1031
 #, python-brace-format
 msgid "Download failed: {error}"
-msgstr ""
+msgstr "Downloaden mislukt: {error}"
 
 #. Filters
 #: src/i18n.py:70 src/window.blp:271
@@ -2412,14 +2327,12 @@ msgid "All Providers"
 msgstr "Alle aanbieders"
 
 #: src/i18n.py:73
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No Catalogs Found"
-msgstr "Geen resultaten gevonden"
+msgstr "Geen catalogi gevonden"
 
 #: src/i18n.py:75
 msgid "Movies+Series"
-msgstr ""
+msgstr "Films en series"
 
 #: src/i18n.py:76 src/window_navigation.py:666 src/window.blp:630
 msgid "TV Channels"
@@ -2427,11 +2340,11 @@ msgstr "Tv-kanalen"
 
 #: src/i18n.py:76
 msgid "Radio / Music"
-msgstr ""
+msgstr "Radio / muziek"
 
 #: src/i18n.py:76
 msgid "Live Streams"
-msgstr ""
+msgstr "Livestreams"
 
 #. Sections
 #: src/i18n.py:78
@@ -2464,11 +2377,11 @@ msgstr "Nieuw"
 
 #: src/i18n.py:79 src/window_unique.py:538
 msgid "Cached"
-msgstr ""
+msgstr "Uit cache"
 
 #: src/i18n.py:79
 msgid "Cached Results"
-msgstr ""
+msgstr "Resultaten uit cache"
 
 #: src/i18n.py:80
 msgid "Popular Movies"
@@ -2480,74 +2393,72 @@ msgstr "Populaire series"
 
 #: src/i18n.py:80
 msgid "Popular Anime"
-msgstr ""
+msgstr "Populaire anime"
 
 #: src/i18n.py:80
-#, fuzzy
-#| msgid "Contrast"
 msgid "Popular Content"
-msgstr "Contrast"
+msgstr "Populaire titels"
 
 #: src/i18n.py:81
 msgid "Featured Movies"
-msgstr ""
+msgstr "Uitgelichte films"
 
 #: src/i18n.py:81
 msgid "Featured Series"
-msgstr ""
+msgstr "Uitgelichte series"
 
 #: src/i18n.py:81
 msgid "Featured Anime"
-msgstr ""
+msgstr "Uitgelichte anime"
 
 #: src/i18n.py:82
 msgid "Recent Movies"
-msgstr ""
+msgstr "Recente films"
 
 #: src/i18n.py:82
 msgid "Recent Series"
-msgstr ""
+msgstr "Recente series"
 
 #: src/i18n.py:82
 msgid "New Anime"
-msgstr ""
+msgstr "Nieuwe anime"
 
 #: src/i18n.py:83
 msgid "Trending Movies"
-msgstr ""
+msgstr "Trending films"
 
 #: src/i18n.py:83
 msgid "Trending Series"
-msgstr ""
+msgstr "Trending series"
 
 #: src/i18n.py:83
 msgid "Trending Anime"
-msgstr ""
+msgstr "Trending anime"
 
 #. Built-in addons
 #: src/i18n.py:85
 msgid "Movie and series catalogs powered by TMDB."
-msgstr ""
+msgstr "Catalogi met films en series op basis van TMDB."
 
 #: src/i18n.py:86
 msgid "Movie and series catalogs in your second language, powered by TMDB."
-msgstr ""
+msgstr "Catalogi met films en series in je tweede taal, op basis van TMDB."
 
 #: src/i18n.py:87
 msgid "Subtitles for movies and series from OpenSubtitles."
-msgstr ""
+msgstr "Ondertitels van OpenSubtitles voor films en series."
 
 #: src/i18n.py:88
 msgid "Provides movies and series catalogs from IMDb."
-msgstr ""
+msgstr "Biedt catalogi met films en series van IMDb."
 
 #: src/i18n.py:89
 msgid "Official Addons"
-msgstr ""
+msgstr "Officiële add-ons"
 
 #: src/i18n.py:89
 msgid "Installed"
-msgstr ""
+msgstr "Geïnstalleerd"
 
 #. iso-codes only has "Modern Greek"
 #: src/i18n.py:93
@@ -2557,55 +2468,51 @@ msgstr "Grieks"
 #. Resolutions
 #: src/i18n.py:95
 msgid "More"
-msgstr ""
+msgstr "Meer"
 
 #: src/i18n.py:97
 msgid "Preparing selected file..."
-msgstr ""
+msgstr "Gekozen bestand voorbereiden…"
 
 #: src/i18n.py:98
 msgid "Downloading Metadata"
-msgstr ""
+msgstr "Metadata downloaden"
 
 #: src/i18n.py:98
-#, fuzzy
-#| msgid "Open Files"
 msgid "Checking Files"
-msgstr "Bestanden openen"
+msgstr "Bestanden controleren"
 
 #: src/i18n.py:98
 msgid "Checking Resume Data"
-msgstr ""
+msgstr "Hervattingsgegevens controleren"
 
 #: src/i18n.py:99
 msgid "Finished"
-msgstr ""
+msgstr "Klaar"
 
 #: src/i18n.py:99
 msgid "Torrent stopped"
-msgstr ""
+msgstr "Torrent gestopt"
 
 #: src/i18n.py:100
 msgid "Initializing torrent engine..."
-msgstr ""
+msgstr "Torrentengine starten…"
 
 #: src/i18n.py:100
 msgid "Launching media player..."
-msgstr ""
+msgstr "Mediaspeler starten…"
 
 #: src/i18n.py:101
 msgid "Engine died. Retrying..."
-msgstr ""
+msgstr "Engine is gestopt. Opnieuw proberen…"
 
 #: src/i18n.py:101
-#, fuzzy
-#| msgid "Video Playing"
 msgid "Playing!"
-msgstr "Afspelen"
+msgstr "Wordt afgespeeld!"
 
 #: src/i18n.py:101
 msgid "Verifying / Buffering..."
-msgstr ""
+msgstr "Controleren / bufferen…"
 
 #: src/i18n.py:102 src/window_player_loading.py:188
 msgid "Connecting..."
@@ -2613,15 +2520,15 @@ msgstr "Verbinden…"
 
 #: src/i18n.py:103
 msgid "Resuming stream..."
-msgstr ""
+msgstr "Stream hervatten…"
 
 #: src/i18n.py:103
 msgid "Loading trailer in player..."
-msgstr ""
+msgstr "Trailer in speler laden…"
 
 #: src/i18n.py:103
 msgid "Trailer unavailable"
-msgstr ""
+msgstr "Trailer niet beschikbaar"
 
 #. Genres
 #: src/i18n.py:105
@@ -2646,7 +2553,7 @@ msgstr "Biografie"
 
 #: src/i18n.py:106
 msgid "Cars"
-msgstr ""
+msgstr "Auto's"
 
 #: src/i18n.py:106
 msgid "Comedy"
@@ -2658,11 +2565,11 @@ msgstr "Misdaad"
 
 #: src/i18n.py:106
 msgid "Dementia"
-msgstr ""
+msgstr "Waanzin"
 
 #: src/i18n.py:106
 msgid "Demons"
-msgstr ""
+msgstr "Demonen"
 
 #: src/i18n.py:107
 msgid "Documentary"
@@ -2682,21 +2589,19 @@ msgstr "Fantasy"
 
 #: src/i18n.py:107
 msgid "Game"
-msgstr ""
+msgstr "Game"
 
 #: src/i18n.py:108
 msgid "Game-Show"
-msgstr ""
+msgstr "Spelprogramma"
 
 #: src/i18n.py:108
 msgid "Harem"
-msgstr ""
+msgstr "Harem"
 
 #: src/i18n.py:108
-#, fuzzy
-#| msgid "Watch History"
 msgid "Historical"
-msgstr "Kijkgeschiedenis"
+msgstr "Historisch"
 
 #: src/i18n.py:108 src/window.blp:356 src/window.blp:697 src/window.blp:767
 #: src/window.blp:837 src/window.blp:907 src/window.blp:960 src/window.blp:1008
@@ -2714,19 +2619,19 @@ msgstr "Kinderen"
 
 #: src/i18n.py:109
 msgid "Magic"
-msgstr ""
+msgstr "Magie"
 
 #: src/i18n.py:109
 msgid "Martial Arts"
-msgstr ""
+msgstr "Vechtsport"
 
 #: src/i18n.py:109
 msgid "Mecha"
-msgstr ""
+msgstr "Mecha"
 
 #: src/i18n.py:109
 msgid "Military"
-msgstr ""
+msgstr "Militair"
 
 #: src/i18n.py:109
 msgid "Music"
@@ -2742,15 +2647,15 @@ msgstr "Nieuws"
 
 #: src/i18n.py:110
 msgid "Parody"
-msgstr ""
+msgstr "Parodie"
 
 #: src/i18n.py:110
 msgid "Police"
-msgstr ""
+msgstr "Politie"
 
 #: src/i18n.py:110
 msgid "Psychological"
-msgstr ""
+msgstr "Psychologisch"
 
 #: src/i18n.py:111
 msgid "Reality"
@@ -2758,7 +2663,7 @@ msgstr "Reality"
 
 #: src/i18n.py:111
 msgid "Reality-TV"
-msgstr ""
+msgstr "Reality-tv"
 
 #: src/i18n.py:111
 msgid "Romance"
@@ -2766,11 +2671,11 @@ msgstr "Romantiek"
 
 #: src/i18n.py:111
 msgid "Samurai"
-msgstr ""
+msgstr "Samoerai"
 
 #: src/i18n.py:111
 msgid "School"
-msgstr ""
+msgstr "School"
 
 #: src/i18n.py:111
 msgid "Sci-Fi"
@@ -2786,7 +2691,7 @@ msgstr "Sciencefiction"
 
 #: src/i18n.py:112
 msgid "Slice of Life"
-msgstr ""
+msgstr "Alledaags leven"
 
 #: src/i18n.py:112
 msgid "Soap"
@@ -2794,7 +2699,7 @@ msgstr "Soap"
 
 #: src/i18n.py:113
 msgid "Space"
-msgstr ""
+msgstr "Ruimte"
 
 #: src/i18n.py:113
 msgid "Sport"
@@ -2802,11 +2707,11 @@ msgstr "Sport"
 
 #: src/i18n.py:113
 msgid "Sports"
-msgstr ""
+msgstr "Sport"
 
 #: src/i18n.py:113
 msgid "Super Power"
-msgstr ""
+msgstr "Superkrachten"
 
 #: src/i18n.py:113
 msgid "Supernatural"
@@ -2818,7 +2723,7 @@ msgstr "Talkshow"
 
 #: src/i18n.py:114
 msgid "Talk-Show"
-msgstr ""
+msgstr "Talkshow"
 
 #: src/i18n.py:114
 msgid "Thriller"
@@ -2830,7 +2735,7 @@ msgstr "Tv-film"
 
 #: src/i18n.py:114
 msgid "Vampire"
-msgstr ""
+msgstr "Vampiers"
 
 #: src/i18n.py:114
 msgid "War"
@@ -2847,22 +2752,22 @@ msgstr "Western"
 #: src/i18n.py:218
 #, python-brace-format
 msgid "Error: Buffering timeout ({seconds}s)"
-msgstr ""
+msgstr "Fout: tijdslimiet voor bufferen verstreken ({seconds} s)"
 
 #: src/i18n.py:220
 #, python-brace-format
 msgid "Error: Metadata timeout ({seconds}s)"
-msgstr ""
+msgstr "Fout: tijdslimiet voor metadata verstreken ({seconds} s)"
 
 #: src/i18n.py:221
 #, python-brace-format
 msgid "Error: {error}"
-msgstr ""
+msgstr "Fout: {error}"
 
 #: src/i18n.py:224
 #, python-brace-format
 msgid "Initializing stream engine (Attempt {n})..."
-msgstr ""
+msgstr "Streamengine starten (poging {n})…"
 
 #. Translators: a catalog title, e.g. "Popular in Japan" or "Recent in Korean"
 #: src/i18n.py:254
@@ -2884,7 +2789,7 @@ msgstr "{section} ({language})"
 
 #: src/main.py:131
 msgid "Open a new window"
-msgstr ""
+msgstr "Nieuw venster openen"
 
 #: src/main.py:419
 msgid ""
@@ -2895,11 +2800,14 @@ msgid ""
 "host, provide, or control any media streams. All content and streams are "
 "retrieved from third-party services, URLs, or addons configured by the user."
 msgstr ""
+"Dit product gebruikt de TMDB-API maar is niet goedgekeurd of gecertificeerd door TMDB. Gegevens over streamingaanbod worden via TMDB geleverd door JustWatch.\n"
+"\n"
+"PopcornBox is een opensource-mediaverzamelaar en -speler. Het host, levert of beheert geen mediastreams. Alle inhoud en streams komen van diensten van derden, URL's of door de gebruiker ingestelde add-ons."
 
 #: src/media_languages.py:562
 #, python-brace-format
 msgid "Original ({language})"
-msgstr ""
+msgstr "Origineel ({language})"
 
 #: src/media_languages.py:562 src/window_player_ui.py:208 src/options.blp:76
 #: src/options.blp:135
@@ -2910,115 +2818,115 @@ msgstr "Origineel"
 #: src/movie_widget_card.py:547 src/movie_widget_card.py:551
 #, python-brace-format
 msgid "Catalog: {catalog}"
-msgstr ""
+msgstr "Catalogus: {catalog}"
 
 #: src/movie_widget.py:1320 src/movie_widget_card.py:549
 #, python-brace-format
 msgid "Addon: {addon}"
-msgstr ""
+msgstr "Add-on: {addon}"
 
 #: src/movie_widget.py:1454
 #, python-brace-format
 msgid "{n}m left"
-msgstr ""
+msgstr "nog {n} min"
 
 #: src/movie_widget_card.py:422
 msgid "Mark as Unwatched"
-msgstr ""
+msgstr "Als niet bekeken markeren"
 
 #: src/movie_widget_card.py:422
 msgid "Mark as Watched"
-msgstr ""
+msgstr "Als bekeken markeren"
 
 #: src/movie_widget_card.py:529
 #, python-brace-format
 msgid "Release: {name}"
-msgstr ""
+msgstr "Release: {name}"
 
 #: src/person_dialog.py:36 src/person_page.py:64
 msgid "Person Details"
-msgstr ""
+msgstr "Persoonsgegevens"
 
 #: src/person_dialog.py:77
 #, python-brace-format
 msgid "Loading filmography for {name}..."
-msgstr ""
+msgstr "Filmografie van {name} laden…"
 
 #. Filmography Section Header
 #: src/person_dialog.py:145 src/person_page.py:208 src/person_page.py:373
 msgid "Filmography"
-msgstr ""
+msgstr "Filmografie"
 
 #: src/person_dialog.py:201 src/person_page.py:311
 #, python-brace-format
 msgid "Could not load details for {name}."
-msgstr ""
+msgstr "Kan details van {name} niet laden."
 
 #: src/person_dialog.py:225
 #, python-brace-format
 msgid "Born {date} in {place}"
-msgstr ""
+msgstr "Geboren: {date}, {place}"
 
 #: src/person_dialog.py:227
 #, python-brace-format
 msgid "Born {date}"
-msgstr ""
+msgstr "Geboren: {date}"
 
 #: src/person_dialog.py:229
 #, python-brace-format
 msgid "Born in {place}"
-msgstr ""
+msgstr "Geboorteplaats: {place}"
 
 #: src/person_dialog.py:232
 #, python-brace-format
 msgid "Died {date}"
-msgstr ""
+msgstr "Overleden: {date}"
 
 #: src/person_dialog.py:244 src/person_page.py:361
 msgid "No biography available."
-msgstr ""
+msgstr "Geen biografie beschikbaar."
 
 #: src/person_dialog.py:253
 #, python-brace-format
 msgid "Filmography ({n})"
-msgstr ""
+msgstr "Filmografie ({n})"
 
 #: src/person_page.py:76
 msgid "Reload Details"
-msgstr ""
+msgstr "Details vernieuwen"
 
 #: src/person_page.py:123
 #, python-brace-format
 msgid "Loading filmography for {}..."
-msgstr ""
+msgstr "Filmografie van {} laden…"
 
 #: src/person_page.py:123
 msgid "Loading details..."
-msgstr ""
+msgstr "Details laden…"
 
 #: src/person_page.py:312
 msgid "Could not load details."
-msgstr ""
+msgstr "Kan details niet laden."
 
 #: src/person_page.py:340
 #, python-brace-format
 msgid "Born {} in {}"
-msgstr ""
+msgstr "Geboren: {}, {}"
 
 #: src/person_page.py:342
 #, python-brace-format
 msgid "Born {}"
-msgstr ""
+msgstr "Geboren: {}"
 
 #: src/person_page.py:344
 #, python-brace-format
 msgid "Born in {}"
-msgstr ""
+msgstr "Geboorteplaats: {}"
 
 #: src/person_page.py:347
 #, python-brace-format
 msgid "Died {}"
-msgstr ""
+msgstr "Overleden: {}"
 
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
 #: src/preferences.py:652 src/playlist.blp:52
@@ -3055,49 +2963,49 @@ msgstr[1] "{n} items"
 
 #: src/preferences.py:84
 msgid "Log In to Stremio"
-msgstr ""
+msgstr "Inloggen bij Stremio"
 
 #: src/preferences.py:96 src/preferences.blp:697
 msgid "Log In"
-msgstr ""
+msgstr "Inloggen"
 
 #: src/preferences.py:107 src/preferences.blp:688
 msgid "Stremio Account"
-msgstr ""
+msgstr "Stremio-account"
 
 #: src/preferences.py:109
 msgid ""
 "Log in to sync your library, watchlist, and continue watching with Stremio "
 "and Nuvio."
-msgstr ""
+msgstr "Log in om je bibliotheek, kijklijst en Verder kijken te synchroniseren met Stremio en Nuvio."
 
 #: src/preferences.py:113
 msgid "Email"
-msgstr ""
+msgstr "E-mail"
 
 #: src/preferences.py:118
 msgid "Password"
-msgstr ""
+msgstr "Wachtwoord"
 
 #: src/preferences.py:125
 msgid "Or Log In with AuthKey"
-msgstr ""
+msgstr "Of log in met AuthKey"
 
 #: src/preferences.py:126
 msgid "Useful for Google, Facebook or web logins"
-msgstr ""
+msgstr "Handig voor inloggen via Google, Facebook of web"
 
 #: src/preferences.py:129
 msgid "Stremio AuthKey"
-msgstr ""
+msgstr "Stremio-AuthKey"
 
 #: src/preferences.py:172
 msgid "Please enter your email and password, or provide an AuthKey."
-msgstr ""
+msgstr "Voer je e-mailadres en wachtwoord in, of geef een AuthKey op."
 
 #: src/preferences.py:204
 msgid "Login failed"
-msgstr ""
+msgstr "Inloggen mislukt"
 
 #: src/preferences.py:316 src/preferences.blp:353
 msgid "Subtitle Color"
@@ -3108,38 +3016,32 @@ msgid "Subtitle Background"
 msgstr "Ondertitelachtergrond"
 
 #: src/preferences.py:456 src/window_player_dialogs.py:395
-#, fuzzy
-#| msgid "Save Session"
 msgid "Saved session cleared"
-msgstr "Sessie opslaan"
+msgstr "Opgeslagen sessie gewist"
 
 #: src/preferences.py:538 src/window_navigation.py:451 src/preferences.blp:647
 #: src/window.blp:1524
 msgid "Backup Configuration"
-msgstr ""
+msgstr "Back-up van configuratie"
 
 #: src/preferences.py:552 src/preferences.py:562 src/window_navigation.py:462
 #: src/window_navigation.py:468
 msgid "Backup failed"
-msgstr ""
+msgstr "Back-up mislukt"
 
 #: src/preferences.py:569 src/window_navigation.py:473 src/preferences.blp:660
 #: src/window.blp:1525
-#, fuzzy
-#| msgid "Reset Saturation"
 msgid "Restore Configuration"
-msgstr "Standaard verzadigingsniveau"
+msgstr "Configuratie herstellen"
 
 #: src/preferences.py:572 src/window_navigation.py:476
 msgid "PopcornBox Backups (*.zip, *.json)"
-msgstr ""
+msgstr "PopcornBox-back-ups (*.zip, *.json)"
 
 #: src/preferences.py:589 src/preferences.py:627 src/window_navigation.py:492
 #: src/window_navigation.py:523
-#, fuzzy
-#| msgid "Restore Saved Session"
 msgid "Restore failed"
-msgstr "Opgeslagen sessie herstellen"
+msgstr "Herstellen mislukt"
 
 #: src/preferences.py:649
 msgid "Some features require extra permission to work properly:"
@@ -3189,73 +3091,71 @@ msgstr "Kopiëren"
 
 #: src/preferences.py:697
 msgid "Connected"
-msgstr ""
+msgstr "Verbonden"
 
 #: src/preferences.py:698
 #, python-brace-format
 msgid "Logged in as {email}"
-msgstr ""
+msgstr "Ingelogd als {email}"
 
 #: src/preferences.py:714
 msgid "Just now"
-msgstr ""
+msgstr "Zojuist"
 
 #: src/preferences.py:717
 #, python-brace-format
 msgid "{mins}m ago"
-msgstr ""
+msgstr "{mins} min geleden"
 
 #: src/preferences.py:720
 #, python-brace-format
 msgid "{hours}h ago"
-msgstr ""
+msgstr "{hours} u geleden"
 
 #: src/preferences.py:723
 msgid "Last synced"
-msgstr ""
+msgstr "Laatste synchronisatie"
 
 #: src/preferences.py:725 src/preferences.py:739 src/preferences.blp:731
 msgid "Last synced: Never"
-msgstr ""
+msgstr "Laatste synchronisatie: nooit"
 
 #: src/preferences.py:727 src/preferences.blp:693
 msgid "Not connected"
-msgstr ""
+msgstr "Niet verbonden"
 
 #: src/preferences.py:748 src/preferences.py:766 src/preferences.py:779
 #: src/preferences.py:786
 msgid "Syncing with Stremio..."
-msgstr ""
+msgstr "Synchroniseren met Stremio…"
 
 #: src/preferences_appearance.py:171
 msgid "Theme"
-msgstr ""
+msgstr "Thema"
 
 #: src/preferences_appearance.py:259
-#, fuzzy
-#| msgid "Display & Video"
 msgid "Display"
-msgstr "Weergave en video"
+msgstr "Weergave"
 
 #: src/preferences_appearance.py:273
 msgid "Home Layout"
-msgstr ""
+msgstr "Indeling van Start"
 
 #: src/preferences_appearance.py:274 src/preferences.blp:532
 msgid "Changes apply to Home and Discover when this dialog closes"
-msgstr ""
+msgstr "Wijzigingen gelden voor Start en Ontdekken zodra dit venster wordt gesloten"
 
 #: src/preferences_appearance.py:285 src/preferences.blp:548
 msgid "Reorder catalog rows and choose which ones are shown"
-msgstr ""
+msgstr "Wijzig de volgorde van catalogusrijen en kies welke worden getoond"
 
 #: src/preferences_appearance.py:297
 msgid "Poster Card Style"
-msgstr ""
+msgstr "Stijl van posterkaarten"
 
 #: src/preferences_appearance.py:298
 msgid "Tune card width and corner radius"
-msgstr ""
+msgstr "Pas de kaartbreedte en hoekstraal aan"
 
 #: src/preferences_appearance.py:300 src/preferences_defaults.py:431
 #: src/preferences_defaults.py:479 src/preferences_defaults.py:627
@@ -3266,111 +3166,105 @@ msgstr "Standaardwaarde"
 
 #: src/preferences_appearance.py:310 src/preferences_appearance.py:389
 msgid "Target Width"
-msgstr ""
+msgstr "Gewenste breedte"
 
 #: src/preferences_appearance.py:310 src/preferences_appearance.py:389
 msgid "Width"
-msgstr ""
+msgstr "Breedte"
 
 #: src/preferences_appearance.py:370
 msgid "Live Preview"
-msgstr ""
+msgstr "Livevoorbeeld"
 
 #: src/preferences_appearance.py:398
 #, python-brace-format
 msgid "Width: {px}px (Auto)"
-msgstr ""
+msgstr "Breedte: {px}px (automatisch)"
 
 #: src/preferences_appearance.py:398
 #, python-brace-format
 msgid "Width: {px}px"
-msgstr ""
+msgstr "Breedte: {px}px"
 
 #: src/preferences_appearance.py:400
 #, python-brace-format
 msgid "Corner radius: {px}px"
-msgstr ""
+msgstr "Hoekstraal: {px}px"
 
 #: src/preferences_appearance.py:402
 #, python-brace-format
 msgid "Height: {px}px (landscape)"
-msgstr ""
+msgstr "Hoogte: {px}px (liggend)"
 
 #: src/preferences_appearance.py:402
 #, python-brace-format
 msgid "Height: {px}px"
-msgstr ""
+msgstr "Hoogte: {px}px"
 
 #: src/preferences_appearance.py:424
 msgid "Card Effects"
-msgstr ""
+msgstr "Kaarteffecten"
 
 #: src/preferences_appearance.py:425
 msgid "The live preview above shows the depth style"
-msgstr ""
+msgstr "Het livevoorbeeld hierboven toont de dieptestijl"
 
 #: src/preferences_defaults.py:119
 msgid "1080p (Full HD)"
-msgstr ""
+msgstr "1080p (Full HD)"
 
 #: src/preferences_defaults.py:120
 msgid "720p (HD)"
-msgstr ""
+msgstr "720p (HD)"
 
 #: src/preferences_defaults.py:121
 msgid "4K (2160p)"
-msgstr ""
+msgstr "4K (2160p)"
 
 #: src/preferences_defaults.py:122
 msgid "Other (480p, SD, CAM…)"
-msgstr ""
+msgstr "Overig (480p, SD, CAM…)"
 
 #: src/preferences_defaults.py:155
 msgid "Move Up"
-msgstr ""
+msgstr "Omhoog verplaatsen"
 
 #: src/preferences_defaults.py:156
-#, fuzzy
-#| msgid "Move Subtitles Down"
 msgid "Move Down"
-msgstr "Ondertiteling omlaag verplaatsen"
+msgstr "Omlaag verplaatsen"
 
 #: src/preferences_defaults.py:255
-#, fuzzy
-#| msgid "Reset Audio Delay"
 msgid "Reset to Defaults"
-msgstr "Standaard audiovertraging"
+msgstr "Standaardwaarden herstellen"
 
 #: src/preferences_defaults.py:417 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
-msgstr ""
+msgstr "Streams"
 
 #: src/preferences_defaults.py:419
-#, fuzzy
-#| msgid "Disabled"
 msgid "Disabled"
 msgstr "Uitgeschakeld"
 
 #: src/preferences_defaults.py:426 src/preferences_defaults.py:445
 #: src/preferences.blp:535
 msgid "Addon Priority"
-msgstr ""
+msgstr "Add-onprioriteit"
 
 #: src/preferences_defaults.py:427
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
 "too."
-msgstr ""
+msgstr "Rijen van hogere add-ons komen eerst op Start en in Ontdekken. Zet ‘Streams rangschikken op add-onprioriteit’ aan op de pagina Streams om deze volgorde ook voor streams te gebruiken."
 
 #: src/preferences_defaults.py:444
 msgid "No addons installed"
-msgstr ""
+msgstr "Geen add-ons geïnstalleerd"
 
 #: src/preferences_defaults.py:466
 msgid "Default: ID-based search, catalog-provided titles, then title search"
-msgstr ""
+msgstr "Standaard: opzoeken op ID, catalogustitels, dan zoeken op titel"
 
 #: src/preferences_defaults.py:473
 msgid ""
@@ -3379,78 +3273,74 @@ msgid ""
 "TMDB ID come first, then providers that find the title in their own catalog, "
 "then ones that search by title. Providers not listed follow in that default "
 "order."
-msgstr ""
+msgstr "Streams van aanbieders hoger in deze lijst worden eerst geprobeerd; alleen de audiotaal gaat voor. Standaard komen aanbieders die op IMDb/TMDB-ID zoeken eerst, dan die de titel in hun eigen catalogus vonden, dan die op titel zoeken. Aanbieders die hier niet staan, volgen in die volgorde."
 
 #: src/preferences_defaults.py:482
-#, fuzzy
-#| msgid "Add Folder"
 msgid "Add Providers"
-msgstr "Map toevoegen"
+msgstr "Aanbieders toevoegen"
 
 #: src/preferences_defaults.py:488
 msgid "ID-based search"
-msgstr ""
+msgstr "Opzoeken op ID"
 
 #: src/preferences_defaults.py:489
 msgid "Catalog-provided title"
-msgstr ""
+msgstr "Catalogustitel"
 
 #: src/preferences_defaults.py:490
 msgid "Title search"
-msgstr ""
+msgstr "Zoeken op titel"
 
 #: src/preferences_defaults.py:528
 msgid "No stream providers"
-msgstr ""
+msgstr "Geen streamaanbieders"
 
 #: src/preferences_defaults.py:529
 msgid "Install a stream addon or plugin first"
-msgstr ""
+msgstr "Installeer eerst een add-on of plug-in voor streams"
 
 #: src/preferences_defaults.py:539
 msgid "Add to Provider Priority"
-msgstr ""
+msgstr "Aan aanbiedersprioriteit toevoegen"
 
 #: src/preferences_defaults.py:616
 msgid "Show on Home and Discover"
-msgstr ""
+msgstr "Tonen op Start en in Ontdekken"
 
 #: src/preferences_defaults.py:623 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
-msgstr ""
+msgstr "Catalogi op Start en in Ontdekken"
 
 #: src/preferences_defaults.py:624
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
-msgstr ""
+msgstr "Rijen worden in deze volgorde van boven naar beneden getoond. Verborgen catalogi blijven beschikbaar als je hun add-on kiest in Ontdekken."
 
 #: src/preferences_defaults.py:640
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No catalogs found"
-msgstr "Geen resultaten gevonden"
+msgstr "Geen catalogi gevonden"
 
 #: src/preferences_defaults.py:641
 msgid "Install an addon with catalogs, or open Home once to load them"
-msgstr ""
+msgstr "Installeer een add-on met catalogi, of open Start één keer om ze te laden"
 
 #: src/preferences_defaults.py:708
 msgid "Cache cleared"
-msgstr ""
+msgstr "Cache gewist"
 
 #: src/preferences_defaults.py:719
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
-msgstr ""
+msgstr "‘{page}’ terugzetten naar standaardwaarden?"
 
 #: src/preferences_defaults.py:720
 msgid "Every setting on this page returns to its default value."
-msgstr ""
+msgstr "Elke instelling op deze pagina krijgt de standaardwaarde terug."
 
 #: src/preferences_defaults.py:752
 msgid "Defaults restored"
-msgstr ""
+msgstr "Standaardwaarden hersteld"
 
 #: src/preferences_page.py:58 src/preferences_page.py:81 src/preferences.blp:7
 #: src/window.blp:1531 src/window.blp:2082
@@ -3464,36 +3354,36 @@ msgstr "Sessie herstellen…"
 #: src/season_downloads.py:540
 #, python-brace-format
 msgid "{title}: season {n} downloaded"
-msgstr ""
+msgstr "{title}: seizoen {n} gedownload"
 
 #: src/season_queue_row.py:40
 msgid "There is nothing to download."
-msgstr ""
+msgstr "Er is niets om te downloaden."
 
 #: src/season_queue_row.py:42
 #, python-brace-format
 msgid "{n} episode will be downloaded."
 msgid_plural "{n} episodes will be downloaded."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} aflevering wordt gedownload."
+msgstr[1] "{n} afleveringen worden gedownload."
 
 #: src/season_queue_row.py:45
 #, python-brace-format
 msgid "{n} is already downloaded or in the queue."
 msgid_plural "{n} are already downloaded or in the queue."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} is al gedownload of staat in de wachtrij."
+msgstr[1] "{n} zijn al gedownload of staan in de wachtrij."
 
 #: src/season_queue_row.py:48
 #, python-brace-format
 msgid "{n} has not aired yet."
 msgid_plural "{n} have not aired yet."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} is nog niet uitgezonden."
+msgstr[1] "{n} zijn nog niet uitgezonden."
 
 #: src/season_queue_row.py:51
 msgid "Streams are picked in the order of your Preferences."
-msgstr ""
+msgstr "Streams worden gekozen in de volgorde van je Voorkeuren."
 
 #: src/season_queue_row.py:56
 #, python-brace-format
@@ -3503,26 +3393,26 @@ msgid ""
 msgid_plural ""
 "Downloads are deleted after {n} days, or sooner when they pass the storage "
 "limit (Preferences › Downloads)."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Downloads worden na {n} dag verwijderd, of eerder als ze de opslaglimiet overschrijden (Voorkeuren › Downloads)."
+msgstr[1] "Downloads worden na {n} dagen verwijderd, of eerder als ze de opslaglimiet overschrijden (Voorkeuren › Downloads)."
 
 #: src/season_queue_row.py:61
 #, python-brace-format
 msgid "Downloads are deleted after {n} day (Preferences › Downloads)."
 msgid_plural "Downloads are deleted after {n} days (Preferences › Downloads)."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Downloads worden na {n} dag verwijderd (Voorkeuren › Downloads)."
+msgstr[1] "Downloads worden na {n} dagen verwijderd (Voorkeuren › Downloads)."
 
 #: src/season_queue_row.py:64
 msgid ""
 "The oldest downloads are deleted when they pass the storage limit "
 "(Preferences › Downloads)."
-msgstr ""
+msgstr "De oudste downloads worden verwijderd als ze de opslaglimiet overschrijden (Voorkeuren › Downloads)."
 
 #: src/season_queue_row.py:71
 #, python-brace-format
 msgid "Download {season}?"
-msgstr ""
+msgstr "{season} downloaden?"
 
 #: src/season_queue_row.py:82
 msgid "Close"
@@ -3531,41 +3421,39 @@ msgstr "Sluiten"
 #: src/season_queue_row.py:91
 #, python-brace-format
 msgid "{done} of {total} downloaded"
-msgstr ""
+msgstr "{done} van {total} gedownload"
 
 #: src/season_queue_row.py:93
 #, python-brace-format
 msgid "{n} in progress"
-msgstr ""
+msgstr "{n} bezig"
 
 #: src/season_queue_row.py:96
 #, python-brace-format
 msgid "finding a stream for episode {n}"
-msgstr ""
+msgstr "stream zoeken voor aflevering {n}"
 
 #: src/season_queue_row.py:98
 msgid "waiting for free disk space"
-msgstr ""
+msgstr "wachten op vrije schijfruimte"
 
 #: src/season_queue_row.py:99
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} waiting"
-msgstr "{n} item"
+msgstr "{n} wachten"
 
 #: src/season_queue_row.py:102
 #, python-brace-format
 msgid "no working stream for episode {list}"
-msgstr ""
+msgstr "geen werkende stream voor aflevering {list}"
 
 #: src/season_queue_row.py:129
 msgid "Try the missing episodes again"
-msgstr ""
+msgstr "Gemiste afleveringen opnieuw proberen"
 
 #: src/season_queue_row.py:132
 msgid "Stop: episodes already started keep downloading"
-msgstr ""
+msgstr "Stoppen: al begonnen afleveringen blijven downloaden"
 
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
 #: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1614
@@ -3672,16 +3560,12 @@ msgid "Increase Subtitle Delay"
 msgstr "Ondertitelvertraging verhogen"
 
 #: src/shortcuts.py:68
-#, fuzzy
-#| msgid "Previous Subtitle Track"
 msgid "Display Previous Subtitle"
-msgstr "Vorige ondertitelspoor"
+msgstr "Vorige ondertitel tonen"
 
 #: src/shortcuts.py:69
-#, fuzzy
-#| msgid "Next Subtitle Track"
 msgid "Display Next Subtitle"
-msgstr "Volgende ondertitelspoor"
+msgstr "Volgende ondertitel tonen"
 
 #: src/shortcuts.py:70 src/shortcuts.py:71
 msgid "Subtitle Position"
@@ -3852,95 +3736,80 @@ msgstr "Overig"
 
 #: src/streams_dialog.py:50
 msgid "Web Stream"
-msgstr ""
+msgstr "Webstream"
 
 #: src/streams_dialog.py:56
 #, python-brace-format
 msgid "{} seeders"
-msgstr ""
+msgstr "{} seeders"
 
 #: src/streams_dialog.py:178 src/window_plugins.py:168
 msgid "Provider"
-msgstr ""
+msgstr "Aanbieder"
 
 #: src/streams_dialog.py:193
 msgid "No streams match"
-msgstr ""
+msgstr "Geen overeenkomende streams"
 
 #: src/streams_dialog.py:303
-#, fuzzy
-#| msgid "Play"
 msgid "Playing"
-msgstr "Afspelen"
+msgstr "Wordt afgespeeld"
 
 #: src/subtitle_search_dialog.py:81 src/subtitle_search_dialog.py:92
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Subtitles"
-msgstr "Tweede ondertiteling"
+msgstr "Ondertitels zoeken"
 
 #: src/subtitle_search_dialog.py:93
-#, fuzzy
-#| msgid "Subtitle Font"
 msgid "Subtitle addons"
-msgstr "Lettertype van ondertiteling"
+msgstr "Ondertiteladd-ons"
 
 #: src/subtitle_search_dialog.py:108
 msgid "Search movie or series title..."
-msgstr ""
+msgstr "Film- of serietitel zoeken…"
 
 #: src/subtitle_search_dialog.py:132
 msgid "S:"
-msgstr ""
+msgstr "S:"
 
 #: src/subtitle_search_dialog.py:136
 msgid "E:"
-msgstr ""
+msgstr "A:"
 
 #. Language dropdown
 #: src/subtitle_search_dialog.py:153
 msgid "Language:"
-msgstr ""
+msgstr "Taal:"
 
 #: src/subtitle_search_dialog.py:179
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Searching for subtitles..."
-msgstr "Tweede ondertiteling"
+msgstr "Ondertitels zoeken…"
 
 #: src/subtitle_search_dialog.py:187 src/subtitle_search_dialog.py:270
-#, fuzzy
-#| msgid "Subtitle Font"
 msgid "No Subtitles Found"
-msgstr "Lettertype van ondertiteling"
+msgstr "Geen ondertitels gevonden"
 
 #: src/subtitle_search_dialog.py:188 src/subtitle_search_dialog.py:271
 msgid "Try a different search title, season, episode, or language filter."
-msgstr ""
+msgstr "Probeer een andere titel, een ander seizoen, een andere aflevering of een ander taalfilter."
 
 #: src/subtitle_search_dialog.py:273
-#, fuzzy
-#| msgid "Subtitle Scale"
 msgid "No Subtitle Addons Enabled"
-msgstr "Grootte van ondertiteling"
+msgstr "Geen ondertiteladd-on ingeschakeld"
 
 #: src/subtitle_search_dialog.py:274
 msgid ""
 "Turn on OpenSubtitles v3 or another subtitles addon in Addons to search "
 "online."
-msgstr ""
+msgstr "Zet OpenSubtitles v3 of een andere ondertiteladd-on aan in Add-ons om online te zoeken."
 
 #: src/subtitle_search_dialog.py:306
-#, fuzzy
-#| msgid "No Results Found"
 msgid "0 subtitles found"
-msgstr "Geen resultaten gevonden"
+msgstr "0 ondertitels gevonden"
 
 #: src/subtitle_search_dialog.py:310
-#, fuzzy, python-brace-format
-#| msgid "Show/Hide Subtitles"
+#, python-brace-format
 msgid "Showing {} subtitle(s)"
-msgstr "Ondertiteling tonen/verbergen"
+msgstr "{} ondertitel(s) getoond"
 
 #: src/subtitle_search_dialog.py:343
 msgid "Subtitle"
@@ -3949,123 +3818,117 @@ msgstr "Ondertiteling"
 #. Right: Apply button
 #: src/subtitle_search_dialog.py:364 src/subtitle_search_dialog.py:378
 msgid "Apply"
-msgstr ""
+msgstr "Toepassen"
 
 #: src/subtitle_search_dialog.py:373
 msgid "Applying..."
-msgstr ""
+msgstr "Toepassen…"
 
 #: src/subtitle_search_dialog.py:399
 #, python-brace-format
 msgid "Loaded subtitle: {} ({})"
-msgstr ""
+msgstr "Ondertitel geladen: {} ({})"
 
 #: src/subtitle_search_dialog.py:409
 msgid "Failed - Retry"
-msgstr ""
+msgstr "Mislukt - opnieuw"
 
 #: src/subtitle_search_dialog.py:410
-#, fuzzy
-#| msgid "Auto load subtitle file"
 msgid "Failed to download subtitle file"
-msgstr "Ondertitelbestand automatisch laden"
+msgstr "Kan ondertitelbestand niet downloaden"
 
 #: src/volume_normalization.py:28
 msgid "Off"
-msgstr ""
+msgstr "Uit"
 
 #: src/volume_normalization.py:29
 msgid "Light"
-msgstr ""
+msgstr "Licht"
 
 #: src/volume_normalization.py:30
-#, fuzzy
-#| msgid "Clear All"
 msgid "Clear Dialogue"
-msgstr "Alles wissen"
+msgstr "Heldere dialoog"
 
 #: src/volume_normalization.py:31
 msgid "Night Mode"
-msgstr ""
+msgstr "Nachtmodus"
 
 #: src/volume_normalization.py:32
 msgid "Even Loudness"
-msgstr ""
+msgstr "Gelijk volume"
 
 #: src/window.py:833
 msgid "18+ only"
-msgstr ""
+msgstr "Alleen 18+"
 
 #: src/window.py:837
 msgid "All content shown, including 18+"
-msgstr ""
+msgstr "Alle inhoud wordt getoond, ook 18+"
 
 #: src/window.py:841
 msgid "Kids mode on"
-msgstr ""
+msgstr "Kindermodus aan"
 
 #: src/window_addons.py:58
 msgid ""
 "Primary language: the language of these rows on Home. Discover shows all "
 "languages."
-msgstr ""
+msgstr "Eerste taal: de taal van deze rijen op Start. Ontdekken toont alle talen."
 
 #: src/window_addons.py:61
 msgid "Secondary language: the language of these movies and series"
-msgstr ""
+msgstr "Tweede taal: de taal van deze films en series"
 
 #: src/window_addons.py:415
 msgid "Other"
-msgstr ""
+msgstr "Overig"
 
 #: src/window_addons.py:508
 msgid "Built in"
-msgstr ""
+msgstr "Ingebouwd"
 
 #: src/window_addons.py:517 src/window_addons.py:554 src/window_addons.py:564
 #: src/window_addons.py:596 src/window_addons.py:678
 msgid "Offline"
-msgstr ""
+msgstr "Offline"
 
 #: src/window_addons.py:537 src/window_addons.py:596
 msgid "Online"
-msgstr ""
+msgstr "Online"
 
 #: src/window_addons.py:537
 msgid "Offline — manifest unreachable"
-msgstr ""
+msgstr "Offline — manifest onbereikbaar"
 
 #: src/window_addons.py:544
 #, python-format
 msgid "Online — cooling down (%ds remaining%s)"
-msgstr ""
+msgstr "Online — pauzeert (nog %d s%s)"
 
 #: src/window_addons.py:549
 #, python-format
 msgid "Temporarily unavailable (%ds cooldown%s)"
-msgstr ""
+msgstr "Tijdelijk niet beschikbaar (%d s pauze%s)"
 
 #: src/window_addons.py:564
 msgid "Online (cached)"
-msgstr ""
+msgstr "Online (uit cache)"
 
 #: src/window_addons.py:652 src/window_addons.py:699
 msgid "Catalogs disabled"
-msgstr ""
+msgstr "Catalogi uitgeschakeld"
 
 #: src/window_addons.py:654 src/window_addons.py:701
-#, fuzzy
-#| msgid "Disabled"
 msgid "Media disabled"
-msgstr "Uitgeschakeld"
+msgstr "Media uitgeschakeld"
 
 #: src/window_addons.py:667
 msgid "Checking status…"
-msgstr ""
+msgstr "Status controleren…"
 
 #: src/window_addons.py:769
 msgid "Enable/disable catalogs from this addon"
-msgstr ""
+msgstr "Catalogi van deze add-on in-/uitschakelen"
 
 #: src/window_addons.py:776 src/window_player_dialogs.py:209
 msgid "Media"
@@ -4073,41 +3936,39 @@ msgstr "Media"
 
 #: src/window_addons.py:778
 msgid "Enable/disable media streams from this addon"
-msgstr ""
+msgstr "Mediastreams van deze add-on in-/uitschakelen"
 
 #: src/window_addons.py:798
 msgid "Addon Features"
-msgstr ""
+msgstr "Functies van add-on"
 
 #: src/window_addons.py:805
 msgid "Enable Catalogs"
-msgstr ""
+msgstr "Catalogi inschakelen"
 
 #: src/window_addons.py:812
 msgid "Enable Media / Streams"
-msgstr ""
+msgstr "Media / streams inschakelen"
 
 #: src/window_addons.py:825 src/window_addons.py:1028 src/window_addons.py:1047
 msgid "Configure"
-msgstr ""
+msgstr "Configureren"
 
 #: src/window_addons.py:835
 msgid "Check Status"
-msgstr ""
+msgstr "Status controleren"
 
 #: src/window_addons.py:843
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy URL"
-msgstr "Kopiëren"
+msgstr "URL kopiëren"
 
 #: src/window_addons.py:848
 msgid "Copied URL to clipboard"
-msgstr ""
+msgstr "URL naar klembord gekopieerd"
 
 #: src/window_addons.py:905
 msgid "No addons found."
-msgstr ""
+msgstr "Geen add-ons gevonden."
 
 #: src/window_addons.py:1036 src/window_cloudstream.py:364
 #: src/window_cloudstream.py:573
@@ -4121,99 +3982,99 @@ msgstr "Installeren"
 
 #: src/window_addons.py:1055
 msgid "Share addon"
-msgstr ""
+msgstr "Add-on delen"
 
 #: src/window_addons.py:1059
 msgid "Copied addon URL to clipboard"
-msgstr ""
+msgstr "Add-on-URL naar klembord gekopieerd"
 
 #: src/window_addons.py:1078 src/window_addons.py:1137
 #, python-brace-format
 msgid "Installed addon: {name}"
-msgstr ""
+msgstr "Add-on geïnstalleerd: {name}"
 
 #: src/window_addons.py:1096
 #, python-brace-format
 msgid "Uninstalled addon: {name}"
-msgstr ""
+msgstr "Add-on verwijderd: {name}"
 
 #: src/window_addons.py:1107
 msgid "Installing addon..."
-msgstr ""
+msgstr "Add-on installeren…"
 
 #: src/window_addons.py:1143
 msgid "Addon is Offline"
-msgstr ""
+msgstr "Add-on is offline"
 
 #: src/window_addons.py:1144
 msgid ""
 "Failed to connect to the addon or invalid manifest. Do you want to force add "
 "it anyway?"
-msgstr ""
+msgstr "Kan geen verbinding maken met de add-on, of het manifest is ongeldig. Toch toevoegen?"
 
 #: src/window_addons.py:1148
 msgid "Force Add"
-msgstr ""
+msgstr "Toch toevoegen"
 
 #: src/window_addons.py:1158
 msgid "Offline addon (Forced addition)"
-msgstr ""
+msgstr "Offline add-on (geforceerd toegevoegd)"
 
 #: src/window_addons.py:1167
 #, python-brace-format
 msgid "Added addon: {name}"
-msgstr ""
+msgstr "Add-on toegevoegd: {name}"
 
 #: src/window_addons.py:1189
 #, python-brace-format
 msgid "Removed addon: {name}"
-msgstr ""
+msgstr "Add-on verwijderd: {name}"
 
 #: src/window_catalogs.py:873
 #, python-brace-format
 msgid "Custom plugins reloaded ({count})"
-msgstr ""
+msgstr "Aangepaste plug-ins opnieuw geladen ({count})"
 
 #: src/window_cloudstream.py:82 src/window.blp:1121 src/window.blp:1266
 msgid "OVERVIEW"
-msgstr ""
+msgstr "OVERZICHT"
 
 #: src/window_cloudstream.py:92
 msgid "Enable CloudStream plugins"
-msgstr ""
+msgstr "CloudStream-plug-ins inschakelen"
 
 #: src/window_cloudstream.py:93
 msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
-msgstr ""
+msgstr "Gebruik CloudStream-plug-ins (.cs3) voor catalogi, zoeken en streams."
 
 #: src/window_cloudstream.py:95
 msgid "Update plugins automatically"
-msgstr ""
+msgstr "Plug-ins automatisch bijwerken"
 
 #: src/window_cloudstream.py:96
 msgid ""
 "Repositories are checked every 6 hours; newer versions of installed plugins "
 "are installed."
-msgstr ""
+msgstr "Repositories worden elke 6 uur gecontroleerd; nieuwe versies van geïnstalleerde plug-ins worden geïnstalleerd."
 
 #: src/window_cloudstream.py:98
 msgid "Match titles without an IMDb ID"
-msgstr ""
+msgstr "Titels zonder IMDb-ID koppelen"
 
 #: src/window_cloudstream.py:99
 msgid ""
 "For titles from other catalogs, also use a provider's page whose title and "
 "year match exactly when the page names no IMDb/TMDB ID. Finds more streams, "
 "but can pick the wrong title."
-msgstr ""
+msgstr "Gebruik voor titels uit andere catalogi ook de pagina van een aanbieder met exact dezelfde titel en hetzelfde jaar als er geen IMDb/TMDB-ID staat. Vindt meer streams, maar kan de verkeerde titel kiezen."
 
 #: src/window_cloudstream.py:102
 msgid "CloudStream runtime"
-msgstr ""
+msgstr "CloudStream-runtime"
 
 #: src/window_cloudstream.py:110 src/window.blp:1303
 msgid "Security Notice"
-msgstr ""
+msgstr "Beveiligingswaarschuwing"
 
 #: src/window_cloudstream.py:114
 msgid ""
@@ -4222,302 +4083,290 @@ msgid ""
 "CloudStream folder, not your files. PopcornBox ships no plugins and no "
 "content: what a plugin opens is up to its author and you. Only add "
 "repositories you trust."
-msgstr ""
+msgstr "CloudStream-plug-ins zijn code van derden. PopcornBox voert ze uit in een apart Java-proces; in de Flatpak ziet dat proces alleen de eigen CloudStream-map, niet je bestanden. PopcornBox levert geen plug-ins of inhoud: wat een plug-in opent, hangt af van de maker en van jou. Voeg alleen repositories toe die je vertrouwt."
 
 #: src/window_cloudstream.py:130 src/window_plugins.py:654
 msgid "REPOSITORIES"
-msgstr ""
+msgstr "REPOSITORIES"
 
 #: src/window_cloudstream.py:131 src/window_plugins.py:661
 msgid "Check repositories for updates"
-msgstr ""
+msgstr "Repositories op updates controleren"
 
 #: src/window_cloudstream.py:136
 msgid ""
 "Paste a CloudStream repository: a GitHub address (https://github.com/user/"
 "repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
 "code. Then pick its plugins."
-msgstr ""
+msgstr "Plak een CloudStream-repository: een GitHub-adres (https://github.com/user/repo), een URL van repo.json of plugins.json, een cloudstreamrepo://-link of een korte code. Kies daarna de plug-ins."
 
 #: src/window_cloudstream.py:143
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Add repository"
-msgstr "Verwijderen uit geschiedenis"
+msgstr "Repository toevoegen"
 
 #: src/window_cloudstream.py:154
 msgid "INSTALLED PROVIDERS"
-msgstr ""
+msgstr "GEÏNSTALLEERDE AANBIEDERS"
 
 #: src/window_cloudstream.py:155 src/window.blp:1229 src/window.blp:1356
 msgid "Filter providers..."
-msgstr ""
+msgstr "Aanbieders filteren…"
 
 #: src/window_cloudstream.py:157
 msgid "Reload plugins"
-msgstr ""
+msgstr "Plug-ins opnieuw laden"
 
 #: src/window_cloudstream.py:166
 msgid "CloudStream"
-msgstr ""
+msgstr "CloudStream"
 
 #: src/window_cloudstream.py:230 src/window_plugins.py:74
 #: src/window_plugins.py:121
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} provider"
 msgid_plural "{n} providers"
-msgstr[0] "{n} item"
-msgstr[1] "{n} items"
+msgstr[0] "{n} aanbieder"
+msgstr[1] "{n} aanbieders"
 
 #: src/window_cloudstream.py:231
 #, python-brace-format
 msgid "{n} plugin"
 msgid_plural "{n} plugins"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} plug-in"
+msgstr[1] "{n} plug-ins"
 
 #: src/window_cloudstream.py:232
 msgid "CloudStream enabled"
-msgstr ""
+msgstr "CloudStream ingeschakeld"
 
 #: src/window_cloudstream.py:232
 msgid "CloudStream disabled"
-msgstr ""
+msgstr "CloudStream uitgeschakeld"
 
 #: src/window_cloudstream.py:238
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
-msgstr ""
+msgstr "{problem}. Bouw de cloudstream-bridge (zie readme.txt) of gebruik de Flatpak."
 
 #: src/window_cloudstream.py:253
 #, python-brace-format
 msgid "{count} plugins"
-msgstr ""
+msgstr "{count} plug-ins"
 
 #: src/window_cloudstream.py:254
 #, python-brace-format
 msgid "{count} installed"
-msgstr ""
+msgstr "{count} geïnstalleerd"
 
 #: src/window_cloudstream.py:256
 #, python-brace-format
 msgid "{count} update(s)"
-msgstr ""
+msgstr "{count} update(s)"
 
 #: src/window_cloudstream.py:258
 #, python-brace-format
 msgid "error: {error}"
-msgstr ""
+msgstr "fout: {error}"
 
 #: src/window_cloudstream.py:261
 #, python-brace-format
 msgid "checked {when}"
-msgstr ""
+msgstr "gecontroleerd {when}"
 
 #: src/window_cloudstream.py:268
 msgid "Plugins…"
-msgstr ""
+msgstr "Plug-ins…"
 
 #: src/window_cloudstream.py:275 src/window_plugins.py:731
 msgid "Check for updates"
-msgstr ""
+msgstr "Controleren op updates"
 
 #: src/window_cloudstream.py:277 src/window_plugins.py:737
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove repository and its plugins"
-msgstr "Verwijderen uit geschiedenis"
+msgstr "Repository en plug-ins verwijderen"
 
 #: src/window_cloudstream.py:288
 #, python-brace-format
 msgid "Could not load {file}"
-msgstr ""
+msgstr "Kan {file} niet laden"
 
 #: src/window_cloudstream.py:295
 msgid "No CloudStream plugins installed"
-msgstr ""
+msgstr "Geen CloudStream-plug-ins geïnstalleerd"
 
 #: src/window_cloudstream.py:296
 msgid "Add a repository above, then press Plugins… to choose what to install."
-msgstr ""
+msgstr "Voeg hierboven een repository toe en druk op Plug-ins… om te kiezen wat je installeert."
 
 #: src/window_cloudstream.py:308
-#, fuzzy, python-brace-format
-#| msgid "Disabled"
+#, python-brace-format
 msgid "plugin {name}"
-msgstr "Uitgeschakeld"
+msgstr "plug-in {name}"
 
 #: src/window_cloudstream.py:312
-#, fuzzy, python-brace-format
-#| msgid "Some fonts may not work"
+#, python-brace-format
 msgid "Some features may not work here: {names}"
-msgstr "Let op: sommige lettertypen werken mogelijk niet"
+msgstr "Sommige functies werken hier mogelijk niet: {names}"
 
 #: src/window_cloudstream.py:330 src/window_cloudstream.py:510
 #: src/window_plugins.py:219 src/window_plugins.py:381
 #: src/window_plugins.py:1005 src/window_plugins.py:1259
 msgid "Test"
-msgstr ""
+msgstr "Testen"
 
 #: src/window_cloudstream.py:340
 msgid "Use this provider to find playable streams"
-msgstr ""
+msgstr "Gebruik deze aanbieder om afspeelbare streams te vinden"
 
 #: src/window_cloudstream.py:341
 msgid "Show this provider's home rows and search it"
-msgstr ""
+msgstr "Toon de startrijen van deze aanbieder en doorzoek hem"
 
 #: src/window_cloudstream.py:353
 msgid "Uninstall plugin"
-msgstr ""
+msgstr "Plug-in verwijderen"
 
 #: src/window_cloudstream.py:361
 #, python-brace-format
 msgid "Uninstall {name}?"
-msgstr ""
+msgstr "{name} verwijderen?"
 
 #: src/window_cloudstream.py:362
 msgid "Every provider of this plugin is removed."
-msgstr ""
+msgstr "Alle aanbieders van deze plug-in worden verwijderd."
 
 #: src/window_cloudstream.py:373
 #, python-brace-format
 msgid "{name} uninstalled"
-msgstr ""
+msgstr "{name} verwijderd"
 
 #: src/window_cloudstream.py:420
 msgid "Paste a CloudStream repository URL"
-msgstr ""
+msgstr "Plak de URL van een CloudStream-repository"
 
 #: src/window_cloudstream.py:428
 #, python-brace-format
 msgid "Could not add the repository: {error}"
-msgstr ""
+msgstr "Kan de repository niet toevoegen: {error}"
 
 #: src/window_cloudstream.py:432
 #, python-brace-format
 msgid "{name}: {count} plugins"
-msgstr ""
+msgstr "{name}: {count} plug-ins"
 
 #: src/window_cloudstream.py:453
 msgid "No CloudStream repositories added"
-msgstr ""
+msgstr "Geen CloudStream-repositories toegevoegd"
 
 #: src/window_cloudstream.py:465
 #, python-brace-format
 msgid "{count} plugin update(s) available"
-msgstr ""
+msgstr "{count} plug-inupdate(s) beschikbaar"
 
 #: src/window_cloudstream.py:466
 msgid "All CloudStream plugins are up to date"
-msgstr ""
+msgstr "Alle CloudStream-plug-ins zijn up-to-date"
 
 #: src/window_cloudstream.py:474 src/window_plugins.py:896
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove Repository?"
-msgstr "Verwijderen uit geschiedenis"
+msgstr "Repository verwijderen?"
 
 #: src/window_cloudstream.py:475
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
-msgstr ""
+msgstr "{name} en de {count} geïnstalleerde plug-in(s) worden verwijderd."
 
 #: src/window_cloudstream.py:487
 msgid "Repository removed"
-msgstr ""
+msgstr "Repository verwijderd"
 
 #: src/window_cloudstream.py:494
 msgid "Reloading CloudStream plugins…"
-msgstr ""
+msgstr "CloudStream-plug-ins opnieuw laden…"
 
 #: src/window_cloudstream.py:498
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
-msgstr ""
+msgstr "{count} CloudStream-aanbieders geladen"
 
 #: src/window_cloudstream.py:504 src/window_plugins.py:371
 #: src/window_plugins.py:1249
 msgid "Testing..."
-msgstr ""
+msgstr "Testen…"
 
 #: src/window_cloudstream.py:533
 msgid "CloudStream Plugins"
-msgstr ""
+msgstr "CloudStream-plug-ins"
 
 #: src/window_cloudstream.py:544
 msgid "Filter plugins..."
-msgstr ""
+msgstr "Plug-ins filteren…"
 
 #: src/window_cloudstream.py:546
 msgid "Select all"
-msgstr ""
+msgstr "Alles selecteren"
 
 #: src/window_cloudstream.py:559
 #, python-brace-format
 msgid "update {old} → {new}"
-msgstr ""
+msgstr "update {old} → {new}"
 
 #: src/window_cloudstream.py:560
 msgid "installed"
-msgstr ""
+msgstr "geïnstalleerd"
 
 #: src/window_cloudstream.py:563
 msgid "marked as down by its author"
-msgstr ""
+msgstr "door de maker als defect gemarkeerd"
 
 #: src/window_cloudstream.py:580
 msgid "This repository offers no plugins"
-msgstr ""
+msgstr "Deze repository biedt geen plug-ins"
 
 #: src/window_cloudstream.py:607
 msgid "Select the plugins to install"
-msgstr ""
+msgstr "Kies de plug-ins om te installeren"
 
 #: src/window_cloudstream.py:614
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
-msgstr ""
+msgstr "{name} installeren ({n} van {total})…"
 
 #: src/window_cloudstream.py:625
 #, python-brace-format
 msgid "Installed: {names}"
-msgstr ""
+msgstr "Geïnstalleerd: {names}"
 
 #: src/window_cloudstream.py:633
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
-msgstr ""
+msgstr "{count} CloudStream-plug-in(s) geïnstalleerd"
 
 #: src/window_cloudstream.py:651
 msgid "uninstalled"
-msgstr ""
+msgstr "verwijderd"
 
 #: src/window_cloudstream.py:652
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugin uninstalled"
-msgstr "Uitgeschakeld"
+msgstr "Plug-in verwijderd"
 
 #: src/window_common.py:152
 msgid "Scroll Left"
-msgstr ""
+msgstr "Naar links scrollen"
 
 #: src/window_common.py:163
 msgid "Scroll Right"
-msgstr ""
+msgstr "Naar rechts scrollen"
 
 #: src/window_content.py:326 src/window_discover.py:481
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
-msgstr ""
+msgstr "Geen items gevonden voor dit genre."
 
 #: src/window_content.py:809
 msgid "Connecting to stream..."
-msgstr ""
+msgstr "Verbinden met stream…"
 
 #: src/window_continue_watching.py:274 src/window_discover_rows.py:333
 msgid "See All"
@@ -4525,26 +4374,26 @@ msgstr "Alles bekijken"
 
 #: src/window_discover.py:460
 msgid "Loading catalogs…"
-msgstr ""
+msgstr "Catalogi laden…"
 
 #: src/window_discover.py:477 src/window_discover_loading.py:325
 #: src/window_discover_search.py:208
 msgid "No items found for this language."
-msgstr ""
+msgstr "Geen items gevonden voor deze taal."
 
 #: src/window_discover.py:479 src/window_discover_loading.py:327
 #: src/window_discover_search.py:210
 msgid "No items found for this country."
-msgstr ""
+msgstr "Geen items gevonden voor dit land."
 
 #: src/window_discover.py:483 src/window_discover_loading.py:329
 #: src/window_discover_search.py:214
 msgid "No items found for this year."
-msgstr ""
+msgstr "Geen items gevonden voor dit jaar."
 
 #: src/window_discover.py:485
 msgid "No catalogs available for this addon."
-msgstr ""
+msgstr "Deze add-on heeft geen catalogi."
 
 #: src/window_discover.py:487 src/window_discover_search.py:216
 msgid "No items found for this filter."
@@ -4556,85 +4405,83 @@ msgstr "Alle catalogi tonen"
 
 #: src/window_discover_filters.py:58
 msgid "Unique View: On (Showing deduplicated media)"
-msgstr ""
+msgstr "Unieke weergave: aan (zonder dubbele titels)"
 
 #: src/window_discover_filters.py:60
 msgid ""
 "Unique View: Off (Deduplicate media across multiple provider streams/"
 "catalogs)"
-msgstr ""
+msgstr "Unieke weergave: uit (verwijdert dubbele titels van meerdere aanbieders/catalogi)"
 
 #: src/window_discover_filters.py:414
 msgid "All Sections"
-msgstr ""
+msgstr "Alle secties"
 
 #: src/window_discover_filters.py:414
 msgid "Sort By"
-msgstr ""
+msgstr "Sorteren op"
 
 #: src/window_discover_loading.py:90
-#, fuzzy
-#| msgid "About PopcornBox"
 msgid "Setting up PopcornBox"
-msgstr "Over Cine"
+msgstr "PopcornBox voorbereiden"
 
 #: src/window_discover_loading.py:91
 msgid ""
 "This takes a few seconds the first time. After that, PopcornBox opens right "
 "away."
-msgstr ""
+msgstr "De eerste keer duurt dit een paar seconden. Daarna opent PopcornBox meteen."
 
 #: src/window_discover_loading.py:93
 msgid "Loading Home"
-msgstr ""
+msgstr "Start laden"
 
 #: src/window_discover_loading.py:96
 msgid "Loading catalogs"
-msgstr ""
+msgstr "Catalogi laden"
 
 #: src/window_discover_loading.py:103
 msgid "Getting ready…"
-msgstr ""
+msgstr "Bijna klaar…"
 
 #: src/window_discover_loading.py:282
 msgid "Finding the most popular movies right now…"
-msgstr ""
+msgstr "De populairste films van dit moment zoeken…"
 
 #: src/window_discover_loading.py:283
 msgid "Rounding up the shows everyone talks about…"
-msgstr ""
+msgstr "De series verzamelen waar iedereen het over heeft…"
 
 #: src/window_discover_loading.py:284
 msgid "Checking what just landed on streaming…"
-msgstr ""
+msgstr "Kijken wat er net op streaming is verschenen…"
 
 #: src/window_discover_loading.py:285
 msgid "Looking for new episodes and fresh series…"
-msgstr ""
+msgstr "Nieuwe afleveringen en verse series zoeken…"
 
 #: src/window_discover_loading.py:286
 msgid "Seeing what's trending this week…"
-msgstr ""
+msgstr "Kijken wat deze week trending is…"
 
 #: src/window_discover_loading.py:287
 msgid "Catching up on this week's trending shows…"
-msgstr ""
+msgstr "De trending series van deze week inhalen…"
 
 #: src/window_discover_loading.py:288
 msgid "Digging up the all-time great films…"
-msgstr ""
+msgstr "De beste films aller tijden opgraven…"
 
 #: src/window_discover_loading.py:289
 msgid "Picking the highest-rated series…"
-msgstr ""
+msgstr "De best beoordeelde series uitkiezen…"
 
 #: src/window_discover_loading.py:294
 msgid "Setting the spotlight…"
-msgstr ""
+msgstr "De spots richten…"
 
 #: src/window_discover_loading.py:296
 msgid "Putting it all together…"
-msgstr ""
+msgstr "Alles klaarzetten…"
 
 #: src/window_discover_loading.py:304
 #, python-brace-format
@@ -4642,238 +4489,226 @@ msgid "Loading {row}…"
 msgstr "{row} laden…"
 
 #: src/window_discover_loading.py:333
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No items found."
-msgstr "Geen resultaten gevonden"
+msgstr "Geen items gevonden."
 
 #: src/window_discover_search.py:69
 msgid "People in results: on"
-msgstr ""
+msgstr "Personen in resultaten: aan"
 
 #: src/window_discover_search.py:70
 msgid "People in results: off"
-msgstr ""
+msgstr "Personen in resultaten: uit"
 
 #: src/window_discover_search.py:141
-#, fuzzy
-#| msgid "Clear Watch History?"
 msgid "Clear Filter"
-msgstr "Kijkgeschiedenis wissen?"
+msgstr "Filter wissen"
 
 #: src/window_discover_search.py:148
-#, fuzzy
-#| msgid "Clear Watch History?"
 msgid "Clear Search Filter"
-msgstr "Kijkgeschiedenis wissen?"
+msgstr "Zoekfilter wissen"
 
 #: src/window_discover_search.py:160
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Reset Filters"
-msgstr "Spiegelen herstellen"
+msgstr "Filters herstellen"
 
 #: src/window_discover_search.py:202
 #, python-brace-format
 msgid "No results matching filter '{query}'."
-msgstr ""
+msgstr "Geen resultaten voor filter ‘{query}’."
 
 #: src/window_discover_search.py:204
 #, python-brace-format
 msgid "No {genre} items matching '{query}'."
-msgstr ""
+msgstr "Geen {genre}-items komen overeen met ‘{query}’."
 
 #: src/window_discover_search.py:206 src/window_discover_search.py:328
 #, python-brace-format
 msgid "No items matching '{query}'."
-msgstr ""
+msgstr "Geen items komen overeen met ‘{query}’."
 
 #: src/window_failover.py:315
 #, python-brace-format
 msgid "Stream too slow ({reason})"
-msgstr ""
+msgstr "Stream te traag ({reason})"
 
 #: src/window_failover.py:316
 msgid "Stream is buffering too much, switching to another one…"
-msgstr ""
+msgstr "Stream buffert te vaak, overschakelen naar een andere…"
 
 #: src/window_failover.py:449
 msgid "Refreshing stream link..."
-msgstr ""
+msgstr "Streamlink vernieuwen…"
 
 #: src/window_failover.py:609
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
-msgstr ""
+msgstr "Stream mislukt. Volgende proberen ({n}/{total})…"
 
 #: src/window_failover.py:626 src/window_failover.py:638
 msgid "Finding more streams..."
-msgstr ""
+msgstr "Meer streams zoeken…"
 
 #: src/window_failover.py:659
 msgid "Finding working streams..."
-msgstr ""
+msgstr "Werkende streams zoeken…"
 
 #: src/window_failover.py:804
 msgid "All available streams failed to play."
-msgstr ""
+msgstr "Geen van de beschikbare streams kon worden afgespeeld."
 
 #: src/window_menus.py:120
 #, python-brace-format
 msgid "★ All {addon} {kind}"
-msgstr ""
+msgstr "★ Alles {addon}: {kind}"
 
 #: src/window_menus.py:199
 msgid "★ All Catalogs"
-msgstr ""
+msgstr "★ Alle catalogi"
 
 #: src/window_menus.py:222
 msgid "★ Home"
-msgstr ""
+msgstr "★ Start"
 
 #: src/window_menus.py:225
 msgid "Unique View"
-msgstr ""
+msgstr "Unieke weergave"
 
 #: src/window_menus.py:238 src/window_menus.py:251
 #, python-brace-format
 msgid "★ All {kind} (All Catalogs)"
-msgstr ""
+msgstr "★ Alles: {kind} (alle catalogi)"
 
 #: src/window_navigation.py:382
 msgid "Import Addons"
-msgstr ""
+msgstr "Add-ons importeren"
 
 #: src/window_navigation.py:403 src/window_navigation.py:417
 msgid "Failed to import addons"
-msgstr ""
+msgstr "Add-ons importeren mislukt"
 
 #: src/window_navigation.py:409
 #, python-brace-format
 msgid "Imported {n} addon"
 msgid_plural "Imported {n} addons"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} add-on geïmporteerd"
+msgstr[1] "{n} add-ons geïmporteerd"
 
 #: src/window_navigation.py:421
 msgid "Export Addons"
-msgstr ""
+msgstr "Add-ons exporteren"
 
 #: src/window_navigation.py:437
 msgid "Exported addons successfully"
-msgstr ""
+msgstr "Add-ons geëxporteerd"
 
 #: src/window_navigation.py:440 src/window_navigation.py:445
 msgid "Failed to export addons"
-msgstr ""
+msgstr "Add-ons exporteren mislukt"
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No in-progress items to continue watching."
-msgstr ""
+msgstr "Niets om verder te kijken."
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No watched items yet."
-msgstr ""
+msgstr "Nog niets bekeken."
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No favorites yet."
-msgstr ""
+msgstr "Nog geen favorieten."
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No history yet."
-msgstr ""
+msgstr "Nog geen geschiedenis."
 
 #: src/window_navigation.py:691
 msgid "No Downloads"
-msgstr ""
+msgstr "Geen downloads"
 
 #: src/window_navigation.py:692
 msgid ""
 "Downloaded movies and episodes, and torrents kept after watching, show up "
 "here"
-msgstr ""
+msgstr "Gedownloade films en afleveringen, en torrents die na het kijken zijn bewaard, verschijnen hier"
 
 #: src/window_navigation.py:727
 msgid "Seasons"
-msgstr ""
+msgstr "Seizoenen"
 
 #: src/window_navigation.py:734
 msgid "Direct Downloads"
-msgstr ""
+msgstr "Directe downloads"
 
 #: src/window_next_episode.py:308 src/window.blp:1961
 msgid "Cancel autoplay"
-msgstr ""
+msgstr "Automatisch afspelen annuleren"
 
 #: src/window_next_episode.py:308
 msgid "Dismiss"
-msgstr ""
+msgstr "Sluiten"
 
 #: src/window_next_episode.py:345 src/window.blp:2003
 msgid "Skip Intro"
-msgstr ""
+msgstr "Intro overslaan"
 
 #: src/window_next_episode.py:347
 msgid "Skip Recap"
-msgstr ""
+msgstr "Samenvatting overslaan"
 
 #: src/window_next_episode.py:355
 msgid "Skip Credits"
-msgstr ""
+msgstr "Aftiteling overslaan"
 
 #: src/window_next_episode.py:443 src/window_player_ui.py:642
-#, fuzzy
-#| msgid "Play"
 msgid "Playing next"
-msgstr "Afspelen"
+msgstr "Volgende wordt afgespeeld"
 
 #: src/window_next_episode.py:443 src/window_player_ui.py:642
-#, fuzzy
-#| msgid "Previous"
 msgid "Playing previous"
-msgstr "Vorige"
+msgstr "Vorige wordt afgespeeld"
 
 #: src/window_next_episode.py:455 src/window_next_episode.py:482
 #, python-brace-format
 msgid "Loading {title}..."
-msgstr ""
+msgstr "{title} laden…"
 
 #: src/window_next_episode.py:477
 #, python-brace-format
 msgid "{action}: Season {season} Episode {episode}"
-msgstr ""
+msgstr "{action}: seizoen {season} aflevering {episode}"
 
 #: src/window_next_episode.py:478
 #, python-brace-format
 msgid "Loading Season {season} Episode {episode}..."
-msgstr ""
+msgstr "Seizoen {season} aflevering {episode} laden…"
 
 #: src/window_next_episode.py:480 src/window_next_episode.py:739
 #: src/window_next_episode.py:753
 #, python-brace-format
 msgid "Part {n}"
-msgstr ""
+msgstr "Deel {n}"
 
 #: src/window_next_episode.py:739 src/window_next_episode.py:753
 #, python-brace-format
 msgid "Season {season} Episode {episode}"
-msgstr ""
+msgstr "Seizoen {season} aflevering {episode}"
 
 #: src/window_next_episode.py:787
 msgid "No streams found for next episode."
-msgstr ""
+msgstr "Geen streams gevonden voor de volgende aflevering."
 
 #: src/window_next_episode.py:831
 msgid "Stream interrupted. Trying next stream..."
-msgstr ""
+msgstr "Stream weggevallen. Volgende proberen…"
 
 #: src/window_play_queue.py:59
 msgid "Torrents are disabled in Preferences."
-msgstr ""
+msgstr "Torrents zijn uitgeschakeld in Voorkeuren."
 
 #: src/window_play_queue.py:385
 msgid "BitTorrent P2P Streaming Notice"
-msgstr ""
+msgstr "Waarschuwing over BitTorrent P2P-streaming"
 
 #: src/window_play_queue.py:387
 msgid ""
@@ -4882,39 +4717,42 @@ msgid ""
 "\n"
 "If you require privacy, consider using a VPN before streaming torrents."
 msgstr ""
+"Streamen via BitTorrent maakt rechtstreeks verbinding met andere peers, waardoor je openbare IP-adres voor hen zichtbaar is.\n"
+"\n"
+"Heb je privacy nodig, overweeg dan een VPN te gebruiken voordat je torrents streamt."
 
 #: src/window_play_queue.py:394
 msgid "Proceed"
-msgstr ""
+msgstr "Doorgaan"
 
 #: src/window_play_queue.py:465
 #, python-brace-format
 msgid "Connecting to stream ({n}/{total})..."
-msgstr ""
+msgstr "Verbinden met stream ({n}/{total})…"
 
 #: src/window_play_queue.py:531
 msgid "Stream engine failed. Trying next stream..."
-msgstr ""
+msgstr "Streamengine mislukt. Volgende stream proberen…"
 
 #: src/window_playback.py:713
 msgid "Stream failed to load"
-msgstr ""
+msgstr "Stream laden mislukt"
 
 #: src/window_playback.py:845
 msgid "Retrying trailer in safe mode..."
-msgstr ""
+msgstr "Trailer opnieuw proberen in veilige modus…"
 
 #: src/window_playback.py:845
 msgid "Retrying in safe mode..."
-msgstr ""
+msgstr "Opnieuw proberen in veilige modus…"
 
 #: src/window_playback.py:886
 msgid "Failed to play trailer"
-msgstr ""
+msgstr "Trailer afspelen mislukt"
 
 #: src/window_playback.py:886
 msgid "Failed to play video"
-msgstr ""
+msgstr "Video afspelen mislukt"
 
 #: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1507
 msgid "Add Folder"
@@ -4938,16 +4776,12 @@ msgid "Add Audio"
 msgstr "Audio toevoegen"
 
 #: src/window_player_dialogs.py:223
-#, fuzzy
-#| msgid "Search"
 msgid "Search Addons"
-msgstr "Zoeken"
+msgstr "Add-ons zoeken"
 
 #: src/window_player_dialogs.py:227
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search movies/tv..."
-msgstr "Kijkgeschiedenis"
+msgstr "Films/tv zoeken…"
 
 #: src/window_player_dialogs.py:385
 msgid "Session Saved"
@@ -4985,54 +4819,52 @@ msgstr "Ondertitelspoor toevoegen"
 
 #: src/window_player_input.py:767
 msgid "Can't Show Video"
-msgstr ""
+msgstr "Kan geen video tonen"
 
 #: src/window_player_input.py:769
 msgid ""
 "Your graphics driver couldn't be loaded. Update your system (for the "
 "Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
-msgstr ""
+msgstr "Je grafische stuurprogramma kon niet worden geladen. Werk je systeem bij (voer voor de Flatpak <b>flatpak update</b> uit) en start PopcornBox opnieuw."
 
 #: src/window_player_input.py:1030
-#, fuzzy
-#| msgid "Media"
 msgid "Playing Media"
-msgstr "Media"
+msgstr "Media wordt afgespeeld"
 
 #: src/window_player_loading.py:146
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
-msgstr ""
+msgstr "Deze link bevat een andere film (‘{name}’). Andere stream proberen…"
 
 #: src/window_player_loading.py:149
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
-msgstr ""
+msgstr "Deze link bevat een andere film (‘{name}’)."
 
 #: src/window_player_loading.py:152
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
 "movie."
-msgstr ""
+msgstr "Dit bestand duurt {actual}, maar {title} duurt {expected}. Het kan een andere film zijn."
 
 #: src/window_player_loading.py:160
 msgid "Try Another Stream"
-msgstr ""
+msgstr "Andere stream proberen"
 
 #: src/window_player_loading.py:228
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
-msgstr ""
+msgstr " ({size:.1f} MB gedownload)"
 
 #: src/window_player_loading.py:305
 #, python-brace-format
 msgid "Stream timed out after {n}s"
-msgstr ""
+msgstr "Stream reageerde niet binnen {n} s"
 
 #: src/window_player_loading.py:351
 msgid "Trailer timed out after 30s"
-msgstr ""
+msgstr "Trailer reageerde niet binnen 30 s"
 
 #: src/window_player_ui.py:170 src/window_player_ui.py:179
 #: src/window_player_ui.py:248 src/window_player_ui.py:253
@@ -5042,23 +4874,19 @@ msgstr "Spoor"
 
 #: src/window_player_ui.py:227
 msgid "Stereo"
-msgstr ""
+msgstr "Stereo"
 
 #: src/window_player_ui.py:229
 msgid "Mono"
-msgstr ""
+msgstr "Mono"
 
 #: src/window_player_ui.py:277
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Subtitle"
-msgstr "Tweede ondertiteling"
+msgstr "Ondertitel zoeken"
 
 #: src/window_player_ui.py:343 src/window_player_ui.py:430
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Other Languages"
-msgstr "Voorkeurstalen voor audio"
+msgstr "Andere talen"
 
 #: src/window_player_ui.py:354 src/window.blp:1510
 msgid "Add Audio Track"
@@ -5069,136 +4897,124 @@ msgid "Normalize Volume"
 msgstr "Volumeniveau normaliseren"
 
 #: src/window_player_ui.py:544
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No other streams found."
-msgstr "Geen resultaten gevonden"
+msgstr "Geen andere streams gevonden."
 
 #: src/window_player_ui.py:590
 msgid "Switching stream..."
-msgstr ""
+msgstr "Van stream wisselen…"
 
 #: src/window_player_ui.py:645
 #, python-brace-format
 msgid "Loading {}..."
-msgstr ""
+msgstr "{} laden…"
 
 #: src/window_player_ui.py:951 src/window_seek_preview.py:180
 msgid "Chapter"
 msgstr "Hoofdstuk"
 
 #: src/window_plugins.py:73
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} repo"
 msgid_plural "{n} repos"
-msgstr[0] "{n} item"
-msgstr[1] "{n} items"
+msgstr[0] "{n} repo"
+msgstr[1] "{n} repo's"
 
 #: src/window_plugins.py:78 src/window_plugins.py:597 src/window.blp:1135
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugins enabled"
-msgstr "Uitgeschakeld"
+msgstr "Plug-ins ingeschakeld"
 
 #: src/window_plugins.py:82 src/window_plugins.py:601
 msgid "Plugins disabled"
-msgstr ""
+msgstr "Plug-ins uitgeschakeld"
 
 #: src/window_plugins.py:98
 msgid "No repositories installed"
-msgstr ""
+msgstr "Geen repositories geïnstalleerd"
 
 #: src/window_plugins.py:99
 msgid "Add a repository manifest URL above to install plugin providers."
-msgstr ""
+msgstr "Voeg hierboven de manifest-URL van een repository toe om aanbieders te installeren."
 
 #: src/window_plugins.py:129
 msgid "Refresh repository"
-msgstr ""
+msgstr "Repository vernieuwen"
 
 #: src/window_plugins.py:135
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove repository"
-msgstr "Verwijderen uit geschiedenis"
+msgstr "Repository verwijderen"
 
 #: src/window_plugins.py:157
 msgid "No providers available"
-msgstr ""
+msgstr "Geen aanbieders beschikbaar"
 
 #: src/window_plugins.py:158
 msgid "Install a plugin repository above to load providers."
-msgstr ""
+msgstr "Installeer hierboven een plug-inrepository om aanbieders te laden."
 
 #: src/window_plugins.py:164 src/window_plugins.py:170
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugin Repo"
-msgstr "Uitgeschakeld"
+msgstr "Plug-inrepository"
 
 #: src/window_plugins.py:212
 msgid "Provider Settings"
-msgstr ""
+msgstr "Aanbiederinstellingen"
 
 #: src/window_plugins.py:253
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Copy repository URL"
-msgstr "Verwijderen uit geschiedenis"
+msgstr "Repository-URL kopiëren"
 
 #: src/window_plugins.py:257
 msgid "Copied repository URL to clipboard"
-msgstr ""
+msgstr "Repository-URL naar klembord gekopieerd"
 
 #: src/window_plugins.py:265
 msgid "Please enter a repository URL"
-msgstr ""
+msgstr "Voer de URL van een repository in"
 
 #: src/window_plugins.py:268
 msgid "Installing plugin repository..."
-msgstr ""
+msgstr "Plug-inrepository installeren…"
 
 #: src/window_plugins.py:295
 msgid "Refreshing repository..."
-msgstr ""
+msgstr "Repository vernieuwen…"
 
 #: src/window_plugins.py:312
 msgid "Refreshing all plugin repositories..."
-msgstr ""
+msgstr "Alle plug-inrepositories vernieuwen…"
 
 #: src/window_plugins.py:328
 #, python-format
 msgid "Refreshed %s repository(s)"
-msgstr ""
+msgstr "%s repositories vernieuwd"
 
 #: src/window_plugins.py:340
 #, python-format
 msgid "Removed '%s'"
-msgstr ""
+msgstr "‘%s’ verwijderd"
 
 #: src/window_plugins.py:384 src/window_plugins.py:1262
 #, python-brace-format
 msgid "✓ {name}: {n} stream found ({ms} ms)"
 msgid_plural "✓ {name}: {n} streams found ({ms} ms)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "✓ {name}: {n} stream gevonden ({ms} ms)"
+msgstr[1] "✓ {name}: {n} streams gevonden ({ms} ms)"
 
 #: src/window_plugins.py:387 src/window_plugins.py:1265
 #, python-brace-format
 msgid "⚠ {name}: no streams found ({ms} ms)"
-msgstr ""
+msgstr "⚠ {name}: geen streams gevonden ({ms} ms)"
 
 #: src/window_plugins.py:389 src/window_plugins.py:1267
 #, python-brace-format
 msgid "✗ {name} test failed: {error}"
-msgstr ""
+msgstr "✗ Test van {name} mislukt: {error}"
 
 #: src/window_plugins.py:400
 #, python-format
 msgid "%s Settings"
-msgstr ""
+msgstr "Instellingen van %s"
 
 #: src/window_plugins.py:408
 msgid "Save"
@@ -5206,95 +5022,91 @@ msgstr "Opslaan"
 
 #: src/window_plugins.py:424
 msgid "Loading provider settings..."
-msgstr ""
+msgstr "Aanbiederinstellingen laden…"
 
 #: src/window_plugins.py:441
 #, python-format
 msgid "Saved settings for %s"
-msgstr ""
+msgstr "Instellingen van %s opgeslagen"
 
 #: src/window_plugins.py:455
-#, fuzzy
-#| msgid "Reset Saturation"
 msgid "Provider Configuration"
-msgstr "Standaard verzadigingsniveau"
+msgstr "Aanbiederconfiguratie"
 
 #: src/window_plugins.py:548
 msgid "No custom fields exposed"
-msgstr ""
+msgstr "Geen aangepaste velden"
 
 #: src/window_plugins.py:549
 msgid "This provider does not define editable settings fields."
-msgstr ""
+msgstr "Deze aanbieder heeft geen aanpasbare instellingen."
 
 #: src/window_plugins.py:555
-#, fuzzy
-#| msgid "About Permissions"
 msgid "Network Permissions"
-msgstr "Over machtigingen"
+msgstr "Netwerkrechten"
 
 #: src/window_plugins.py:556
 msgid "Optional comma-separated hostnames added to the Deno network allowlist."
-msgstr ""
+msgstr "Optionele hostnamen, gescheiden door komma's, die aan de toegestane netwerklijst van Deno worden toegevoegd."
 
 #: src/window_plugins.py:561
 msgid "Allowed Hosts"
-msgstr ""
+msgstr "Toegestane hosts"
 
 #: src/window_plugins.py:667
 msgid ""
 "Install plugins from a repository's manifest.json. PopcornBox checks for new "
 "versions and lists them here; nothing is updated until you press Update."
-msgstr ""
+msgstr "Installeer plug-ins via de manifest.json van een repository. PopcornBox zoekt nieuwe versies en toont ze hier; er wordt niets bijgewerkt tot je op Bijwerken drukt."
 
 #: src/window_plugins.py:677
 msgid "Add repository (manifest.json URL)"
-msgstr ""
+msgstr "Repository toevoegen (URL van manifest.json)"
 
 #: src/window_plugins.py:709
 #, python-brace-format
 msgid "check failed: {error}"
-msgstr ""
+msgstr "controle mislukt: {error}"
 
 #: src/window_plugins.py:711 src/window_plugins.py:842
 #: src/window_plugins.py:874
 #, python-brace-format
 msgid "{count} update(s) available"
-msgstr ""
+msgstr "{count} update(s) beschikbaar"
 
 #: src/window_plugins.py:722
 msgid "Update"
-msgstr ""
+msgstr "Bijwerken"
 
 #: src/window_plugins.py:741
 msgid "new"
-msgstr ""
+msgstr "nieuw"
 
 #: src/window_plugins.py:741
 msgid "update"
-msgstr ""
+msgstr "update"
 
 #: src/window_plugins.py:741
 msgid "removed"
-msgstr ""
+msgstr "verwijderd"
 
 #: src/window_plugins.py:741
 msgid "missing file"
-msgstr ""
+msgstr "bestand ontbreekt"
 
 #: src/window_plugins.py:771
 msgid "Enter the URL of a repository's manifest.json"
-msgstr ""
+msgstr "Voer de URL van de manifest.json van een repository in"
 
 #: src/window_plugins.py:796
 msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
-msgstr ""
+msgstr "Plug-ins draaien in een sandbox met netwerktoegang, maar zonder toegang tot je bestanden."
 
 #: src/window_plugins.py:798
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
-msgstr ""
+msgstr "Plug-ins zijn Python-scripts die met de rechten van je gebruikersaccount draaien."
 
 #: src/window_plugins.py:799
 #, python-brace-format
@@ -5308,119 +5120,123 @@ msgid ""
 "\n"
 "Only add repositories from authors you trust."
 msgstr ""
+"{name}{author}\n"
+"{url}\n"
+"\n"
+"{count} plug-in(s): {names}\n"
+"\n"
+"{safety}\n"
+"\n"
+"Voeg alleen repositories toe van makers die je vertrouwt."
 
 #: src/window_plugins.py:802
 #, python-brace-format
 msgid " by {author}"
-msgstr ""
+msgstr " door {author}"
 
 #: src/window_plugins.py:806
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
-msgstr ""
+msgstr "Niet compatibel, overgeslagen: {list}"
 
 #: src/window_plugins.py:807
 msgid "Add Plugin Repository?"
-msgstr ""
+msgstr "Plug-inrepository toevoegen?"
 
 #: src/window_plugins.py:816
 #, python-brace-format
 msgid "Installing {name}…"
-msgstr ""
+msgstr "{name} installeren…"
 
 #: src/window_plugins.py:843
 msgid "Repository is up to date"
-msgstr ""
+msgstr "Repository is up-to-date"
 
 #: src/window_plugins.py:860
 msgid "No plugin repositories added"
-msgstr ""
+msgstr "Geen plug-inrepositories toegevoegd"
 
 #: src/window_plugins.py:875
 msgid "All repositories are up to date"
-msgstr ""
+msgstr "Alle repositories zijn up-to-date"
 
 #: src/window_plugins.py:884
 msgid "Updating plugins…"
-msgstr ""
+msgstr "Plug-ins bijwerken…"
 
 #: src/window_plugins.py:897
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
-msgstr ""
+msgstr "{name} en de {count} plug-in(s) worden verwijderd."
 
 #: src/window_plugins.py:929
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} installed"
-msgstr "{n} item"
+msgstr "{n} geïnstalleerd"
 
 #: src/window_plugins.py:930 src/window_plugins.py:1226
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} active"
-msgstr "{n} item"
+msgstr "{n} actief"
 
 #: src/window_plugins.py:934 src/window_plugins.py:1071 src/window.blp:1280
 msgid "Custom plugins enabled"
-msgstr ""
+msgstr "Aangepaste plug-ins ingeschakeld"
 
 #: src/window_plugins.py:938 src/window_plugins.py:1075
 msgid "Custom plugins disabled"
-msgstr ""
+msgstr "Aangepaste plug-ins uitgeschakeld"
 
 #: src/window_plugins.py:953
 msgid "No custom plugins installed"
-msgstr ""
+msgstr "Geen aangepaste plug-ins geïnstalleerd"
 
 #: src/window_plugins.py:954
 msgid ""
 "Click 'Open Plugins Folder' above to add .py plugins, or click 'Import "
 "Plugins' to add a .py or .zip."
-msgstr ""
+msgstr "Klik hierboven op ‘Plug-inmap openen’ om .py-plug-ins toe te voegen, of op ‘Plug-ins importeren’ voor een .py of .zip."
 
 #: src/window_plugins.py:970
 #, python-brace-format
 msgid "{file}, from {repo}"
-msgstr ""
+msgstr "{file}, van {repo}"
 
 #: src/window_plugins.py:1016
 msgid "Delete plugin"
-msgstr ""
+msgstr "Plug-in verwijderen"
 
 #: src/window_plugins.py:1025
 msgid "Use this plugin to find playable streams"
-msgstr ""
+msgstr "Gebruik deze plug-in om afspeelbare streams te vinden"
 
 #: src/window_plugins.py:1026
 msgid "Show this plugin's catalogs for browsing"
-msgstr ""
+msgstr "Toon de catalogi van deze plug-in om in te bladeren"
 
 #: src/window_plugins.py:1080
 msgid "Reloading custom plugins…"
-msgstr ""
+msgstr "Aangepaste plug-ins opnieuw laden…"
 
 #: src/window_plugins.py:1084 src/window.blp:1327
 msgid "Import Plugins"
-msgstr ""
+msgstr "Plug-ins importeren"
 
 #: src/window_plugins.py:1086
 msgid "Plugins (*.py, *.zip)"
-msgstr ""
+msgstr "Plug-ins (*.py, *.zip)"
 
 #: src/window_plugins.py:1090
 msgid "Python Files (*.py)"
-msgstr ""
+msgstr "Python-bestanden (*.py)"
 
 #: src/window_plugins.py:1093
 msgid "Zip Archives (*.zip)"
-msgstr ""
+msgstr "Zip-archieven (*.zip)"
 
 #: src/window_plugins.py:1113
 msgid "Importing plugins…"
-msgstr ""
+msgstr "Plug-ins importeren…"
 
 #: src/window_plugins.py:1131
 #, python-brace-format
@@ -5430,6 +5246,9 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
+"‘{name}’ bevat Python-scripts. In de Flatpak draaien ze in een sandbox, maar ze hebben wel netwerktoegang.\n"
+"\n"
+"Importeer alleen plug-ins van makers en bronnen die je vertrouwt."
 
 #: src/window_plugins.py:1136
 #, python-brace-format
@@ -5439,26 +5258,29 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
+"‘{name}’ is een Python-script. In de Flatpak draait het in een sandbox, maar het heeft wel netwerktoegang.\n"
+"\n"
+"Importeer alleen plug-ins van makers en bronnen die je vertrouwt."
 
 #: src/window_plugins.py:1140
 msgid "Import Custom Plugins?"
-msgstr ""
+msgstr "Aangepaste plug-ins importeren?"
 
 #: src/window_plugins.py:1145 src/window.blp:1055
 msgid "Import"
-msgstr ""
+msgstr "Importeren"
 
 #: src/window_plugins.py:1162
 msgid "Enter a link to a .zip or .py plugin"
-msgstr ""
+msgstr "Voer een link naar een .zip- of .py-plug-in in"
 
 #: src/window_plugins.py:1167
 msgid "Downloading plugins…"
-msgstr ""
+msgstr "Plug-ins downloaden…"
 
 #: src/window_plugins.py:1187
 msgid "Install Plugins from URL?"
-msgstr ""
+msgstr "Plug-ins vanaf URL installeren?"
 
 #: src/window_plugins.py:1189
 #, python-brace-format
@@ -5470,31 +5292,36 @@ msgid ""
 "\n"
 "{url}"
 msgstr ""
+"De plug-ins van deze link zijn Python-scripts. In de Flatpak draaien ze in een sandbox, maar ze hebben wel netwerktoegang.\n"
+"\n"
+"Installeer alleen plug-ins van makers en bronnen die je vertrouwt.\n"
+"\n"
+"{url}"
 
 #: src/window_plugins.py:1236
 msgid "Stream and catalog are both off, so the plugin was disabled"
-msgstr ""
+msgstr "Streams en catalogus staan beide uit, dus de plug-in is uitgeschakeld"
 
 #: src/window_subtitles.py:741
 #, python-brace-format
 msgid "External ({language}, fits video)"
-msgstr ""
+msgstr "Extern ({language}, past bij de video)"
 
 #: src/window_subtitles.py:742
 msgid "Switched to subtitles made for this version of the video"
-msgstr ""
+msgstr "Overgeschakeld naar ondertitels voor deze versie van de video"
 
 #: src/window_subtitles.py:757
 msgid ""
 "Subtitles may be out of sync: they were made for another version of this "
 "video"
-msgstr ""
+msgstr "Ondertitels lopen mogelijk niet gelijk: ze zijn gemaakt voor een andere versie van deze video"
 
 #: src/window_subtitles.py:795 src/window_subtitles.py:799
 #: src/window_tracks.py:549
 #, python-brace-format
 msgid "External ({language})"
-msgstr ""
+msgstr "Extern ({language})"
 
 #: src/window_tracks.py:655 src/window_tracks.py:683 src/options.blp:623
 #: src/options.blp:649
@@ -5502,31 +5329,25 @@ msgid "Subtitle Delay"
 msgstr "Ondertitelvertraging"
 
 #: src/window_tracks.py:760
-#, fuzzy
-#| msgid "Subtitles"
 msgid "Subtitles: Off"
-msgstr "Ondertiteling"
+msgstr "Ondertitels: uit"
 
 #: src/window_tracks.py:903
-#, fuzzy
-#| msgid "Pick up where you left off after saving from the menu"
 msgid "This link can't skip to where you left off; trying another stream"
-msgstr "Ga verder waar u gebleven bent na het opslaan vanuit het menu"
+msgstr "Deze link kan niet springen naar waar je was gebleven; andere stream proberen"
 
 #: src/window_tracks.py:920
 #, python-brace-format
 msgid "Downloading to this point · {pct}%"
-msgstr ""
+msgstr "Downloaden tot dit punt · {pct}%"
 
 #: src/window_tracks.py:921
 msgid "This link can't skip ahead, so it downloads up to here first"
-msgstr ""
+msgstr "Deze link kan niet vooruitspringen, dus er wordt eerst tot hier gedownload"
 
 #: src/window_tracks.py:1208
-#, fuzzy
-#| msgid "Audio"
 msgid "Audio: Off"
-msgstr "Audio"
+msgstr "Audio: uit"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -5642,10 +5463,8 @@ msgid "Pick up where you left off after saving from the menu"
 msgstr "Ga verder waar u gebleven bent na het opslaan vanuit het menu"
 
 #: src/preferences.blp:61
-#, fuzzy
-#| msgid "Restore Saved Session"
 msgid "Clear Saved Session"
-msgstr "Opgeslagen sessie herstellen"
+msgstr "Opgeslagen sessie wissen"
 
 #: src/preferences.blp:73
 msgid "Also save options like brightness, subtitle delay, etc."
@@ -5653,14 +5472,12 @@ msgstr ""
 "Aanvullende opties eveneens onthouden, zoals helderheid, ondertiteling, etc."
 
 #: src/preferences.blp:107
-#, fuzzy
-#| msgid "About Permissions"
 msgid "Folder Permissions"
-msgstr "Over machtigingen"
+msgstr "Maprechten"
 
 #: src/preferences.blp:108
 msgid "Features that need access to the folder of a video"
-msgstr ""
+msgstr "Functies die toegang tot de map van een video nodig hebben"
 
 #: src/preferences.blp:113
 msgid "About Permissions"
@@ -5668,7 +5485,7 @@ msgstr "Over machtigingen"
 
 #: src/preferences.blp:177
 msgid "Mouse"
-msgstr ""
+msgstr "Muis"
 
 #: src/preferences.blp:180
 msgid "Primary Click"
@@ -5691,62 +5508,58 @@ msgid "Context Menu"
 msgstr "Contextmenu"
 
 #: src/preferences.blp:205
-#, fuzzy
-#| msgid "Navigation"
 msgid "Navigation Buttons"
-msgstr "Navigatie"
+msgstr "Navigatieknoppen"
 
 #: src/preferences.blp:208
 msgid "Show Movies Button"
-msgstr ""
+msgstr "Knop Films tonen"
 
 #: src/preferences.blp:212
 msgid "Show Series Button"
-msgstr ""
+msgstr "Knop Series tonen"
 
 #: src/preferences.blp:216
 msgid "Show Anime Button"
-msgstr ""
+msgstr "Knop Anime tonen"
 
 #: src/preferences.blp:224 src/preferences.blp:350
 msgid "Appearance"
-msgstr ""
+msgstr "Uiterlijk"
 
 #: src/preferences.blp:235
 msgid "Auto Play Next Episode"
-msgstr ""
+msgstr "Volgende aflevering automatisch afspelen"
 
 #: src/preferences.blp:236
 msgid ""
 "Show prompt and automatically play the next episode when reaching the end"
-msgstr ""
+msgstr "Toon aan het einde een melding en speel de volgende aflevering automatisch af"
 
 #: src/preferences.blp:240
 msgid "Skip Intro &amp; Credits Button"
-msgstr ""
+msgstr "Knop om intro en aftiteling over te slaan"
 
 #: src/preferences.blp:241
 msgid ""
 "Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, "
 "AniSkip and file chapters"
-msgstr ""
+msgstr "Bied aan om intro's, samenvattingen en aftiteling over te slaan met IntroDB, TheIntroDB, AniSkip en de hoofdstukken van het bestand"
 
 #: src/preferences.blp:245
 msgid "Progress Bar Thumbnail"
 msgstr "Voorvertoning voortgangsbalk"
 
 #: src/preferences.blp:252
-#, fuzzy
-#| msgid "Audio & Volume"
 msgid "Audio &amp; Video"
-msgstr "Audio en volume"
+msgstr "Audio en video"
 
 #: src/preferences.blp:256
 msgid ""
 "Light, Clear Dialogue and Night Mode turn loud scenes down, each more than "
 "the last, and keep dialogue up. Even Loudness levels the average volume of "
 "quiet recordings"
-msgstr ""
+msgstr "Licht, Heldere dialoog en Nachtmodus dempen luide scènes, elk meer dan de vorige, en houden dialoog hoorbaar. Gelijk volume egaliseert het gemiddelde volume van zachte opnamen"
 
 #: src/preferences.blp:260
 msgid "Hardware Acceleration"
@@ -5759,53 +5572,51 @@ msgstr "Gebruik GPU voor videodecodering indien beschikbaar"
 #: src/preferences.blp:273
 msgid ""
 "Streams are ranked by this order; move your preferred quality to the top"
-msgstr ""
+msgstr "Streams worden in deze volgorde gerangschikt; zet je voorkeurskwaliteit bovenaan"
 
 #: src/preferences.blp:278
 msgid "Ranking"
-msgstr ""
+msgstr "Rangschikking"
 
 #: src/preferences.blp:283
 msgid "Providers &amp; Timeouts"
-msgstr ""
+msgstr "Aanbieders en tijdslimieten"
 
 #: src/preferences.blp:284
 msgid ""
 "Control how long stream providers can take to respond and how often "
 "transient failures are retried"
-msgstr ""
+msgstr "Bepaal hoelang streamaanbieders mogen antwoorden en hoe vaak tijdelijke fouten opnieuw worden geprobeerd"
 
 #: src/preferences.blp:287
 msgid "Provider Request Timeout"
-msgstr ""
+msgstr "Tijdslimiet voor aanbieders"
 
 #: src/preferences.blp:288
 msgid "Seconds to wait for each provider response"
-msgstr ""
+msgstr "Seconden wachten op het antwoord van elke aanbieder"
 
 #: src/preferences.blp:298
 msgid "Retry Transient Failures"
-msgstr ""
+msgstr "Tijdelijke fouten opnieuw proberen"
 
 #: src/preferences.blp:299
 msgid "Retries per provider for timeouts and temporary server errors"
-msgstr ""
+msgstr "Nieuwe pogingen per aanbieder bij een verstreken tijdslimiet of tijdelijke serverfout"
 
 #: src/preferences.blp:309
 msgid "Custom Plugin Timeout"
-msgstr ""
+msgstr "Tijdslimiet voor aangepaste plug-ins"
 
 #: src/preferences.blp:310
 msgid ""
 "Seconds each custom plugin may take to find streams; slow embed sites need "
 "30 or more"
-msgstr ""
+msgstr "Seconden die elke aangepaste plug-in krijgt om streams te vinden; trage sites hebben 30 of meer nodig"
 
 #: src/preferences.blp:329
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Automatic Subtitles"
-msgstr "Tweede ondertiteling"
+msgstr "Automatische ondertitels"
 
 #: src/preferences.blp:332
 msgid "Preferred Subtitle Languages"
@@ -5816,16 +5627,14 @@ msgid "Example: en,es,pt"
 msgstr "Voorbeeld: nl-NL,nl,en,de"
 
 #: src/preferences.blp:340
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Audio Languages"
-msgstr "Voorkeurstalen voor audio"
+msgstr "Audiotalen"
 
 #: src/preferences.blp:341
 msgid ""
 "Streams in these languages are listed first, and the player picks the "
 "matching audio track. Example: en, hi"
-msgstr ""
+msgstr "Streams in deze talen komen eerst en de speler kiest het passende audiospoor. Voorbeeld: en, nl"
 
 #: src/preferences.blp:344
 msgid "Preferred Audio Languages"
@@ -5845,95 +5654,91 @@ msgstr "Downloads"
 
 #: src/preferences.blp:457
 msgid "Torrent Data"
-msgstr ""
+msgstr "Torrentgegevens"
 
 #: src/preferences.blp:463 src/preferences.blp:469
 msgid "Applies to torrents started after the change"
-msgstr ""
+msgstr "Geldt voor torrents die na de wijziging worden gestart"
 
 #: src/preferences.blp:468
 msgid "Peers"
-msgstr ""
+msgstr "Peers"
 
 #: src/preferences.blp:472
 msgid "BitTorrent P2P Privacy Notice"
-msgstr ""
+msgstr "Privacywaarschuwing over BitTorrent P2P"
 
 #: src/preferences.blp:473
 msgid ""
 "Streaming torrents connects directly to peer swarms, making your IP address "
 "visible to peers. Use a VPN if you require privacy."
-msgstr ""
+msgstr "Torrents streamen maakt rechtstreeks verbinding met andere peers, waardoor zij je IP-adres zien. Gebruik een VPN als je privacy nodig hebt."
 
 #: src/preferences.blp:480
 msgid "Startup"
-msgstr ""
+msgstr "Opstarten"
 
 #: src/preferences.blp:487 src/window.blp:498
-#, fuzzy
-#| msgid "Contrast"
 msgid "Content"
-msgstr "Contrast"
+msgstr "Inhoud"
 
 #: src/preferences.blp:491
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Content Filters"
-msgstr "Spiegelen herstellen"
+msgstr "Inhoudsfilters"
 
 #: src/preferences.blp:494
 msgid "Hide 18+ / Explicit Content"
-msgstr ""
+msgstr "18+ / expliciete inhoud verbergen"
 
 #: src/preferences.blp:495
 msgid ""
 "Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and "
 "catalogs"
-msgstr ""
+msgstr "Weer inhoud voor volwassenen (18+, XXX, naakt, softcore, ecchi) uit zoekresultaten en catalogi"
 
 #: src/preferences.blp:499
 msgid "Hide R-Rated / 16+ Content"
-msgstr ""
+msgstr "R / 16+ verbergen"
 
 #: src/preferences.blp:500
 msgid ""
 "Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides "
 "18+ too"
-msgstr ""
+msgstr "Weer ook titels met R, TV-MA, 16+ en zonder classificatie (NR); dit inschakelen verbergt ook 18+"
 
 #: src/preferences.blp:504
 msgid "Kids Safe Mode (Under 16)"
-msgstr ""
+msgstr "Kindveilige modus (onder 16)"
 
 #: src/preferences.blp:505
 msgid ""
 "Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) "
 "using TMDB &amp; IMDb ratings"
-msgstr ""
+msgstr "Weer erotische en volwassen inhoud (R, TV-MA, NC-17, 16+, 18+) op basis van TMDB- en IMDb-classificaties"
 
 #: src/preferences.blp:509
 msgid "R-Rated &amp; 18+ Only"
-msgstr ""
+msgstr "Alleen R en 18+"
 
 #: src/preferences.blp:510
 msgid ""
 "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
 "R, unrated or not yet rated is hidden; turns the other filters off"
-msgstr ""
+msgstr "Toon alleen titels voor volwassenen: R, TV-MA, NC-17, 16+ en 18+. Alles onder R of zonder classificatie wordt verborgen; schakelt de andere filters uit"
 
 #: src/preferences.blp:514
 msgid "18+ Only"
-msgstr ""
+msgstr "Alleen 18+"
 
 #: src/preferences.blp:515
 msgid ""
 "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
 "everything below are hidden; turns the other filters off"
-msgstr ""
+msgstr "Toon alleen 18+-titels: NC-17, TV-MA, 18, R18 en vergelijkbaar. R, 16+ en alles daaronder wordt verborgen; schakelt de andere filters uit"
 
 #: src/preferences.blp:520
 msgid "Catalogs &amp; Library"
-msgstr ""
+msgstr "Catalogi en bibliotheek"
 
 #: src/preferences.blp:527
 msgid "Addons"
@@ -5941,101 +5746,97 @@ msgstr "Add-ons"
 
 #: src/preferences.blp:531
 msgid "Priority"
-msgstr ""
+msgstr "Prioriteit"
 
 #: src/preferences.blp:536
 msgid "Order addons for Home rows and, optionally, stream ranking"
-msgstr ""
+msgstr "Bepaal de volgorde van add-ons voor de rijen op Start en, als je wilt, voor het rangschikken van streams"
 
 #: src/preferences.blp:560
 msgid "Plugins"
-msgstr ""
+msgstr "Plug-ins"
 
 #: src/preferences.blp:563
 msgid "Plugins (Nuvio)"
-msgstr ""
+msgstr "Plug-ins (Nuvio)"
 
 #: src/preferences.blp:564
 msgid "Manage plugin repositories and stream providers"
-msgstr ""
+msgstr "Beheer plug-inrepositories en streamaanbieders"
 
 #: src/preferences.blp:575
 msgid "Custom Plugins"
-msgstr ""
+msgstr "Aangepaste plug-ins"
 
 #: src/preferences.blp:576
 msgid "Manage local drop-in Python scrapers and plugins"
-msgstr ""
+msgstr "Beheer lokale Python-scrapers en -plug-ins"
 
 #: src/preferences.blp:590
 msgid "Storage"
-msgstr ""
+msgstr "Opslag"
 
 #: src/preferences.blp:594
 msgid "Cache"
-msgstr ""
+msgstr "Cache"
 
 #: src/preferences.blp:597
 msgid "Poster &amp; Image Cache"
-msgstr ""
+msgstr "Cache voor posters en afbeeldingen"
 
 #: src/preferences.blp:602 src/preferences.blp:613 src/preferences.blp:624
-#, fuzzy
-#| msgid "Clear All"
 msgid "Clear"
-msgstr "Alles wissen"
+msgstr "Wissen"
 
 #: src/preferences.blp:608
 msgid "Network Response Cache"
-msgstr ""
+msgstr "Cache voor netwerkantwoorden"
 
 #: src/preferences.blp:619
 msgid "Catalog Cache"
-msgstr ""
+msgstr "Cataloguscache"
 
 #: src/preferences.blp:620
 msgid "Saved catalog rows and search results"
-msgstr ""
+msgstr "Opgeslagen catalogusrijen en zoekresultaten"
 
 #: src/preferences.blp:633
 msgid "Network &amp; DNS"
-msgstr ""
+msgstr "Netwerk en DNS"
 
 #: src/preferences.blp:636
 msgid "DNS-over-HTTPS (DoH)"
-msgstr ""
+msgstr "DNS-over-HTTPS (DoH)"
 
 #: src/preferences.blp:637
 msgid ""
 "Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
 "and DNS poisoning"
-msgstr ""
+msgstr "Zoek domeinen veilig op via Cloudflare en Google om censuur door providers en DNS-vergiftiging te omzeilen"
 
 #: src/preferences.blp:643
 msgid "Backup &amp; Restore"
-msgstr ""
+msgstr "Back-up en herstel"
 
 #: src/preferences.blp:644
 msgid "Backup or restore addons, plugins, and library data"
-msgstr ""
+msgstr "Maak een back-up van add-ons, plug-ins en bibliotheekgegevens of herstel ze"
 
 #: src/preferences.blp:648
 msgid "Save addons, plugins, history, and favorites to a backup file"
-msgstr ""
+msgstr "Sla add-ons, plug-ins, geschiedenis en favorieten op in een back-upbestand"
 
 #: src/preferences.blp:653
 msgid "Backup…"
-msgstr ""
+msgstr "Back-up…"
 
 #: src/preferences.blp:661
 msgid "Restore addons, plugins, history, and favorites from a backup file"
-msgstr ""
+msgstr "Herstel add-ons, plug-ins, geschiedenis en favorieten uit een back-upbestand"
 
 #: src/preferences.blp:666
-#, fuzzy
-#| msgid "Restoring Session…"
 msgid "Restore…"
-msgstr "Sessie herstellen…"
+msgstr "Herstellen…"
 
 #: src/preferences.blp:675
 msgid "Open Config Folder"
@@ -6043,37 +5844,35 @@ msgstr "Configuratiemap openen"
 
 #: src/preferences.blp:684 src/preferences.blp:692
 msgid "Account"
-msgstr ""
+msgstr "Account"
 
 #: src/preferences.blp:689
 msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
-msgstr ""
+msgstr "Synchroniseer je bibliotheek, kijklijst en Verder kijken met Stremio en Nuvio"
 
 #: src/preferences.blp:707
-#, fuzzy
-#| msgid "Zoom Out"
 msgid "Log Out"
-msgstr "Uitzoomen"
+msgstr "Uitloggen"
 
 #: src/preferences.blp:718
 msgid "Sync Library &amp; Continue Watching"
-msgstr ""
+msgstr "Bibliotheek en Verder kijken synchroniseren"
 
 #: src/preferences.blp:719
 msgid "Automatically keep playback progress and favorites in sync"
-msgstr ""
+msgstr "Houd afspeelvoortgang en favorieten automatisch gelijk"
 
 #: src/preferences.blp:724
 msgid "Sync Installed Addons"
-msgstr ""
+msgstr "Geïnstalleerde add-ons synchroniseren"
 
 #: src/preferences.blp:725
 msgid "Synchronize installed addons with Stremio and Nuvio"
-msgstr ""
+msgstr "Synchroniseer geïnstalleerde add-ons met Stremio en Nuvio"
 
 #: src/preferences.blp:730 src/preferences.blp:739
 msgid "Sync Now"
-msgstr ""
+msgstr "Nu synchroniseren"
 
 #: src/shortcuts-dialog.blp:31
 msgid "Add Files to Playlist"
@@ -6101,7 +5900,7 @@ msgstr "Hoofdstukmenu openen"
 
 #: src/shortcuts-dialog.blp:71
 msgid "Switch Kids Mode / 18+ Only / Show All"
-msgstr ""
+msgstr "Wisselen tussen kindermodus / alleen 18+ / alles tonen"
 
 #: src/shortcuts-dialog.blp:76
 msgid "Show Shortcuts"
@@ -6125,24 +5924,24 @@ msgstr "Afsluiten"
 
 #: src/window.blp:215
 msgid "Filter"
-msgstr ""
+msgstr "Filter"
 
 #: src/window.blp:226 src/window.blp:319
 msgid ""
 "Unique View (Deduplicate media across multiple provider streams/catalogs)"
-msgstr ""
+msgstr "Unieke weergave (verwijdert dubbele titels van meerdere aanbieders/catalogi)"
 
 #: src/window.blp:244
 msgid "Filter Catalogs & Genres"
-msgstr ""
+msgstr "Catalogi en genres filteren"
 
 #: src/window.blp:247
 msgid "Catalogs & Filters"
-msgstr ""
+msgstr "Catalogi en filters"
 
 #: src/window.blp:264
 msgid "Reset all Discover filters"
-msgstr ""
+msgstr "Alle filters van Ontdekken herstellen"
 
 #: src/window.blp:338 src/window.blp:681 src/window.blp:751 src/window.blp:821
 #: src/window.blp:891 src/window.blp:952 src/window.blp:1000
@@ -6157,42 +5956,36 @@ msgid "Favorites"
 msgstr "Favorieten"
 
 #: src/window.blp:375 src/window.blp:436
-#, fuzzy
-#| msgid "PopcornBox"
 msgid "Search PopcornBox..."
-msgstr "PopcornBox"
+msgstr "Zoeken in PopcornBox…"
 
 #: src/window.blp:446
 msgid "Filter results"
-msgstr ""
+msgstr "Resultaten filteren"
 
 #: src/window.blp:460
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Close filter"
-msgstr "Spiegelen herstellen"
+msgstr "Filter sluiten"
 
 #: src/window.blp:461
 msgid "Filter results..."
-msgstr ""
+msgstr "Resultaten filteren…"
 
 #: src/window.blp:462
 msgid "Filter the shown results by title, description, date or genre"
-msgstr ""
+msgstr "Filter de getoonde resultaten op titel, beschrijving, datum of genre"
 
 #: src/window.blp:471
-#, fuzzy
-#| msgid "Watch History"
 msgid "Searching..."
-msgstr "Kijkgeschiedenis"
+msgstr "Zoeken…"
 
 #: src/window.blp:511
 msgid "Back to Discover"
-msgstr ""
+msgstr "Terug naar Ontdekken"
 
 #: src/window.blp:542
 msgid "Unique"
-msgstr ""
+msgstr "Uniek"
 
 #: src/window.blp:660 src/window.blp:730 src/window.blp:800 src/window.blp:870
 #: src/window.blp:940 src/window.blp:987
@@ -6201,93 +5994,91 @@ msgstr "Bibliotheek"
 
 #: src/window.blp:670 src/window.blp:740 src/window.blp:810 src/window.blp:880
 msgid "TV"
-msgstr ""
+msgstr "Tv"
 
 #: src/window.blp:708
 msgid "Search Favorites..."
-msgstr ""
+msgstr "Zoeken in favorieten…"
 
 #: src/window.blp:778
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search History..."
-msgstr "Kijkgeschiedenis"
+msgstr "Zoeken in geschiedenis…"
 
 #: src/window.blp:848
 msgid "Search Watched..."
-msgstr ""
+msgstr "Zoeken in bekeken titels…"
 
 #: src/window.blp:918
 msgid "Search Continue Watching..."
-msgstr ""
+msgstr "Zoeken in Verder kijken…"
 
 #: src/window.blp:1016
 msgid "Stremio Addons"
-msgstr ""
+msgstr "Stremio-add-ons"
 
 #: src/window.blp:1039
 msgid "Search addons..."
-msgstr ""
+msgstr "Add-ons zoeken…"
 
 #: src/window.blp:1046
 msgid "Paste Stremio addon manifest URL to install..."
-msgstr ""
+msgstr "Plak de manifest-URL van een Stremio-add-on om te installeren…"
 
 #: src/window.blp:1059
 msgid "Export"
-msgstr ""
+msgstr "Exporteren"
 
 #: src/window.blp:1099
 msgid "Nuvio Plugins"
-msgstr ""
+msgstr "Nuvio-plug-ins"
 
 #: src/window.blp:1141
 msgid "Enable plugin providers globally"
-msgstr ""
+msgstr "Plug-inaanbieders inschakelen"
 
 #: src/window.blp:1142
 msgid "Use plugin providers during stream discovery."
-msgstr ""
+msgstr "Gebruik plug-inaanbieders bij het zoeken naar streams."
 
 #: src/window.blp:1146
 msgid "Group plugin providers by repository"
-msgstr ""
+msgstr "Plug-inaanbieders per repository groeperen"
 
 #: src/window.blp:1147
 msgid "In Streams, show one provider per repository instead of one per source."
-msgstr ""
+msgstr "Toon in Streams één aanbieder per repository in plaats van één per bron."
 
 #: src/window.blp:1157
 msgid "ADD REPOSITORY"
-msgstr ""
+msgstr "REPOSITORY TOEVOEGEN"
 
 #: src/window.blp:1174
 msgid "Plugin manifest URL"
-msgstr ""
+msgstr "Manifest-URL van plug-in"
 
 #: src/window.blp:1178
 msgid "Install Plugin Repository"
-msgstr ""
+msgstr "Plug-inrepository installeren"
 
 #: src/window.blp:1199
 msgid "INSTALLED REPOSITORIES"
-msgstr ""
+msgstr "GEÏNSTALLEERDE REPOSITORIES"
 
 #: src/window.blp:1206
 msgid "Refresh all repositories"
-msgstr ""
+msgstr "Alle repositories vernieuwen"
 
 #: src/window.blp:1223
 msgid "PROVIDERS"
-msgstr ""
+msgstr "AANBIEDERS"
 
 #: src/window.blp:1286
 msgid "Enable custom scrapers globally"
-msgstr ""
+msgstr "Aangepaste scrapers inschakelen"
 
 #: src/window.blp:1287
 msgid "Execute local Python scrapers during stream discovery."
-msgstr ""
+msgstr "Voer lokale Python-scrapers uit bij het zoeken naar streams."
 
 #: src/window.blp:1308
 msgid ""
@@ -6295,49 +6086,43 @@ msgid ""
 "sandbox with network access but no access to your files; run from source, "
 "they have your user account permissions. Only install plugins from authors "
 "and sources you trust."
-msgstr ""
+msgstr "Aangepaste plug-ins zijn Python-scripts (.py). In de Flatpak draaien ze in een sandbox met netwerktoegang, maar zonder toegang tot je bestanden; vanuit de broncode hebben ze de rechten van je account. Installeer alleen plug-ins van makers en bronnen die je vertrouwt."
 
 #: src/window.blp:1317
-#, fuzzy
-#| msgid "Open Folder"
 msgid "Open Plugins Folder"
-msgstr "Map openen"
+msgstr "Plug-inmap openen"
 
 #: src/window.blp:1318
 msgid "Drop Python (.py) scraper scripts into this folder"
-msgstr ""
+msgstr "Zet Python-scripts (.py) in deze map"
 
 #: src/window.blp:1328
 msgid "Copy a .py plugin, or every plugin in a .zip, into your plugins folder"
-msgstr ""
+msgstr "Kopieer een .py-plug-in, of alle plug-ins uit een .zip, naar je plug-inmap"
 
 #: src/window.blp:1337
 msgid "Install from URL (.zip or .py, https:// or file://)"
-msgstr ""
+msgstr "Installeren vanaf URL (.zip of .py, https:// of file://)"
 
 #: src/window.blp:1350
 msgid "LOCAL SCRAPERS"
-msgstr ""
+msgstr "LOKALE SCRAPERS"
 
 #: src/window.blp:1361
 msgid "Refresh Plugins"
-msgstr ""
+msgstr "Plug-ins vernieuwen"
 
 #: src/window.blp:1502
-#, fuzzy
-#| msgid "Media"
 msgid "Open Media"
-msgstr "Media"
+msgstr "Media openen"
 
 #: src/window.blp:1519
-#, fuzzy
-#| msgid "Play"
 msgid "Player"
-msgstr "Afspelen"
+msgstr "Speler"
 
 #: src/window.blp:1520
 msgid "Addons/Plugins"
-msgstr ""
+msgstr "Add-ons/plug-ins"
 
 #: src/window.blp:1532
 msgid "Keyboard Shortcuts"
@@ -6348,10 +6133,8 @@ msgid "About PopcornBox"
 msgstr "Over Cine"
 
 #: src/window.blp:1539
-#, fuzzy
-#| msgid "Save Session"
 msgid "Clear Session"
-msgstr "Sessie opslaan"
+msgstr "Sessie wissen"
 
 #: src/window.blp:1701
 msgid "Chapters"
@@ -6379,7 +6162,7 @@ msgstr "Openen…"
 
 #: src/window.blp:1923
 msgid "Play the next episode now"
-msgstr ""
+msgstr "Volgende aflevering nu afspelen"
 
 #: src/window.blp:1936
 msgid "Next Episode"
@@ -6387,7 +6170,7 @@ msgstr "Volgende aflevering"
 
 #: src/window.blp:2016
 msgid "Hide"
-msgstr ""
+msgstr "Verbergen"
 
 #~ msgid "Video Options"
 #~ msgstr "Video-opties"
