@@ -42,50 +42,50 @@ msgstr "Νέο παράθυρο"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
-msgstr ""
+msgstr "Ανακαλύψτε και αναπαράγετε ταινίες, σειρές και άλλα"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
 "PopcornBox is a Linux media client that brings built-in TMDB catalogs, "
 "compatible addons, your personal library, and video playback together in one "
 "application."
-msgstr ""
+msgstr "Το PopcornBox είναι ένας πελάτης πολυμέσων για Linux που συγκεντρώνει σε μία εφαρμογή ενσωματωμένους καταλόγους TMDB, συμβατά πρόσθετα, την προσωπική σας βιβλιοθήκη και την αναπαραγωγή βίντεο."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
 "Browse movies and series from the built-in TMDB catalogs, and more from "
 "installed Stremio-compatible addons"
-msgstr ""
+msgstr "Περιηγηθείτε σε ταινίες και σειρές από τους ενσωματωμένους καταλόγους TMDB και σε περισσότερα μέσω εγκατεστημένων προσθέτων συμβατών με το Stremio"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid ""
 "Search catalog titles and filter by type, catalog, genre, year, language, "
 "and country"
-msgstr ""
+msgstr "Αναζητήστε τίτλους και φιλτράρετε κατά τύπο, κατάλογο, είδος, έτος, γλώσσα και χώρα"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
 "Keep favorites, watch history, watched items, and continue-watching progress "
 "in your library"
-msgstr ""
+msgstr "Κρατήστε στη βιβλιοθήκη σας αγαπημένα, ιστορικό, όσα έχετε δει και την πρόοδο παρακολούθησης"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
 msgid ""
 "Play addon streams, local videos, and torrent-backed streams with the "
 "integrated MPV player"
-msgstr ""
+msgstr "Αναπαράγετε ροές προσθέτων, τοπικά βίντεο και torrent με το ενσωματωμένο πρόγραμμα αναπαραγωγής MPV"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
 msgid ""
 "Manage audio tracks, subtitles, chapters, playback speed, and video display "
 "options"
-msgstr ""
+msgstr "Διαχειριστείτε κομμάτια ήχου, υπότιτλους, κεφάλαια, ταχύτητα αναπαραγωγής και επιλογές βίντεο"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
-msgstr ""
+msgstr "Αυτό το προϊόν χρησιμοποιεί το API του TMDB αλλά δεν έχει εγκριθεί ή πιστοποιηθεί από το TMDB. Τα δεδομένα διαθεσιμότητας streaming παρέχονται από το JustWatch μέσω του TMDB."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:41
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
@@ -108,105 +108,103 @@ msgstr "Αναζήτηση"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
 msgid "Movie details"
-msgstr ""
+msgstr "Λεπτομέρειες ταινίας"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
 msgid "Series and episodes"
-msgstr ""
+msgstr "Σειρές και επεισόδια"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
-#, fuzzy
-#| msgid "Video Playing"
 msgid "Video player"
 msgstr "Αναπαραγωγή βίντεο"
 
 #: src/app_prefs.py:59 src/preferences.blp:272
 msgid "Quality Priority"
-msgstr ""
+msgstr "Προτεραιότητα ποιότητας"
 
 #: src/app_prefs.py:59
 msgid "Order used to rank streams; the first entry is preferred"
-msgstr ""
+msgstr "Σειρά κατάταξης των ροών· προτιμάται το πρώτο στοιχείο"
 
 #: src/app_prefs.py:61 src/preferences_defaults.py:472
 #: src/preferences_defaults.py:557
 msgid "Provider Priority"
-msgstr ""
+msgstr "Προτεραιότητα παρόχων"
 
 #: src/app_prefs.py:62
 msgid ""
 "Stream providers, best first; only the audio language ranks above them. By "
 "default ID-based providers come first, then catalog-provided titles, then "
 "title search"
-msgstr ""
+msgstr "Πάροχοι ροών, οι καλύτεροι πρώτοι· μόνο η γλώσσα ήχου προηγείται. Από προεπιλογή προηγούνται οι πάροχοι με ID, έπειτα οι τίτλοι καταλόγων και μετά η αναζήτηση τίτλου"
 
 #: src/app_prefs.py:65
 msgid "Disable Torrents"
-msgstr ""
+msgstr "Απενεργοποίηση torrent"
 
 #: src/app_prefs.py:66
 msgid ""
 "Never search for, list or play torrent and magnet streams; only direct links "
 "are used"
-msgstr ""
+msgstr "Να μη γίνεται ποτέ αναζήτηση, εμφάνιση ή αναπαραγωγή ροών torrent και magnet· χρησιμοποιούνται μόνο άμεσοι σύνδεσμοι"
 
 #: src/app_prefs.py:68
 msgid "Search Addon Catalogs by Title"
-msgstr ""
+msgstr "Αναζήτηση με τίτλο στους καταλόγους προσθέτων"
 
 #: src/app_prefs.py:69
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
 "those entries' streams. Finds titles an addon lists under its own IDs "
 "(SiteAb), at the cost of more requests to each addon"
-msgstr ""
+msgstr "Εύρεση του τίτλου με το όνομά του και στους δικούς του καταλόγους κάθε προσθέτου ροών, και αίτημα για τις ροές τους. Βρίσκει τίτλους που ένα πρόσθετο καταχωρίζει με δικά του ID (SiteAb), με κόστος περισσότερα αιτήματα προς κάθε πρόσθετο"
 
 #: src/app_prefs.py:73
 msgid "Prefer Direct Links over Torrents"
-msgstr ""
+msgstr "Προτίμηση άμεσων συνδέσμων έναντι torrent"
 
 #: src/app_prefs.py:74
 msgid "Rank direct HTTP streams above torrents of the same quality"
-msgstr ""
+msgstr "Κατάταξη των άμεσων ροών HTTP πάνω από torrent ίδιας ποιότητας"
 
 #: src/app_prefs.py:76
 msgid "Healthy Torrent Seeders"
-msgstr ""
+msgstr "Seeders υγιούς torrent"
 
 #: src/app_prefs.py:77
 msgid "Torrents with more seeders than this rank with direct links"
-msgstr ""
+msgstr "Τα torrent με περισσότερους seeders κατατάσσονται μαζί με τους άμεσους συνδέσμους"
 
 #: src/app_prefs.py:80
 msgid "Preferred Maximum Size (GB)"
-msgstr ""
+msgstr "Μέγιστο προτιμώμενο μέγεθος (GB)"
 
 #: src/app_prefs.py:81
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
-msgstr ""
+msgstr "Σε ισοβαθμία προηγούνται τα μικρότερα αρχεία· το 0 απενεργοποιεί την προτίμηση"
 
 #: src/app_prefs.py:84
 msgid "Rank Streams by Addon Priority"
-msgstr ""
+msgstr "Κατάταξη ροών κατά προτεραιότητα προσθέτων"
 
 #: src/app_prefs.py:85
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
-msgstr ""
+msgstr "Με ίδια αντιστοίχιση τίτλου, εμφάνιση πρώτα των ροών από πρόσθετα υψηλότερης προτεραιότητας"
 
 #: src/app_prefs.py:87
 msgid "Stream Search Delay"
-msgstr ""
+msgstr "Καθυστέρηση αναζήτησης ροών"
 
 #: src/app_prefs.py:88
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
-msgstr ""
+msgstr "Δευτερόλεπτα που περιμένει η σελίδα λεπτομερειών, αφού φορτωθούν στοιχεία, εικόνες και ηθοποιοί, πριν αναζητήσει ροές. Η αναπαραγωγή ή η επιλογή επεισοδίου ξεκινά αμέσως την αναζήτηση"
 
 #: src/app_prefs.py:92
 msgid "Providers per Set"
-msgstr ""
+msgstr "Πάροχοι ανά ομάδα"
 
 #: src/app_prefs.py:93
 msgid ""
@@ -214,11 +212,11 @@ msgid ""
 "then catalog ones, then the rest, torrent addons last. A details page asks a "
 "set at a time and the next only when no stream is in your first-choice "
 "quality and audio; 0 asks every provider at once"
-msgstr ""
+msgstr "Οι πάροχοι χωρίζονται σε ομάδες αυτού του μεγέθους: πρώτα όσοι βασίζονται σε ID (IMDb/TMDB), μετά οι πάροχοι καταλόγων, μετά οι υπόλοιποι, με τα πρόσθετα torrent τελευταία. Η σελίδα λεπτομερειών ρωτά μία ομάδα τη φορά και προχωρά στην επόμενη μόνο αν καμία ροή δεν έχει την ποιότητα και τον ήχο πρώτης επιλογής σας· το 0 ρωτά όλους μαζί"
 
 #: src/app_prefs.py:99
 msgid "Preferred Providers to Find"
-msgstr ""
+msgstr "Προτιμώμενοι πάροχοι προς εύρεση"
 
 #: src/app_prefs.py:100
 msgid ""
@@ -226,684 +224,672 @@ msgid ""
 "in your first-choice resolution and any of your audio languages (several "
 "streams of one provider count once). With fewer providers it ends after the "
 "last set"
-msgstr ""
+msgstr "Η αναζήτηση ρωτά ομάδες μέχρι τόσοι πάροχοι να έχουν άμεση ροή στην ανάλυση πρώτης επιλογής και σε μία από τις γλώσσες ήχου σας (πολλές ροές ενός παρόχου μετρούν ως μία). Με λιγότερους παρόχους τελειώνει μετά την τελευταία ομάδα"
 
 #: src/app_prefs.py:106
 msgid "ID Sets in First Round"
-msgstr ""
+msgstr "Ομάδες ID στον πρώτο γύρο"
 
 #: src/app_prefs.py:107
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
-msgstr ""
+msgstr "Πόσες ομάδες παρόχων με ID ρωτά ο πρώτος γύρος αναζήτησης· κάθε τίτλος ξεκινά από διαφορετική ομάδα"
 
 #: src/app_prefs.py:111
 msgid "Catalog Sets in First Round"
-msgstr ""
+msgstr "Ομάδες καταλόγων στον πρώτο γύρο"
 
 #: src/app_prefs.py:112
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
-msgstr ""
+msgstr "Το 0 ρωτά τους παρόχους καταλόγων μόνο μετά από όλες τις ομάδες ID· το 1 ρωτά μία ομάδα παρόχων καταλόγων μαζί με την πρώτη ομάδα ID (δύο ομάδες ταυτόχρονα)"
 
 #: src/app_prefs.py:116
 msgid "Mix Catalog Providers into ID Sets"
-msgstr ""
+msgstr "Ανάμειξη παρόχων καταλόγων στις ομάδες ID"
 
 #: src/app_prefs.py:117
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
-msgstr ""
+msgstr "Τοποθέτηση ενός παρόχου καταλόγων σε κάθε ομάδα ID αντί για ξεχωριστές ομάδες (τότε το «Ομάδες καταλόγων στον πρώτο γύρο» δεν χρησιμοποιείται)"
 
 #: src/app_prefs.py:120
 msgid "Direct Stream Start Timeout"
-msgstr ""
+msgstr "Χρονικό όριο έναρξης άμεσης ροής"
 
 #: src/app_prefs.py:121
 msgid "Seconds to wait for a direct stream to start before trying the next one"
-msgstr ""
+msgstr "Δευτερόλεπτα αναμονής για την έναρξη άμεσης ροής πριν δοκιμαστεί η επόμενη"
 
 #: src/app_prefs.py:124
 msgid "Torrent Start Timeout"
-msgstr ""
+msgstr "Χρονικό όριο έναρξης torrent"
 
 #: src/app_prefs.py:125
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
-msgstr ""
+msgstr "Δευτερόλεπτα αναμονής για την έναρξη ενός torrent πριν δοκιμαστεί η επόμενη ροή"
 
 #: src/app_prefs.py:128
 msgid "Torrent Metadata Timeout"
-msgstr ""
+msgstr "Χρονικό όριο μεταδεδομένων torrent"
 
 #: src/app_prefs.py:129
 msgid "Seconds to wait for peers to send torrent metadata"
-msgstr ""
+msgstr "Δευτερόλεπτα αναμονής για τα μεταδεδομένα torrent από τους ομότιμους"
 
 #: src/app_prefs.py:132
 msgid "Torrent Stall Timeout"
-msgstr ""
+msgstr "Χρονικό όριο στάσης torrent"
 
 #: src/app_prefs.py:133
 msgid "Seconds without download progress before a torrent is given up"
-msgstr ""
+msgstr "Δευτερόλεπτα χωρίς πρόοδο λήψης πριν εγκαταλειφθεί ένα torrent"
 
 #: src/app_prefs.py:138
 msgid "Resume Threshold"
-msgstr ""
+msgstr "Όριο συνέχισης"
 
 #: src/app_prefs.py:139
 msgid "Only offer to resume when more than this many seconds were watched"
-msgstr ""
+msgstr "Να προτείνεται συνέχιση μόνο όταν έχουν προβληθεί περισσότερα δευτερόλεπτα"
 
 #: src/app_prefs.py:142
-#, fuzzy
-#| msgid "Contrast"
 msgid "Content Advisory"
-msgstr "Αντίθεση"
+msgstr "Προειδοποίηση περιεχομένου"
 
 #: src/app_prefs.py:143
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
-msgstr ""
+msgstr "Στην έναρξη ενός τίτλου, σύντομη εμφάνιση των επιπέδων γυμνού, βίας, βωμολοχίας, ναρκωτικών και τρομακτικών σκηνών από τον οδηγό γονέων του IMDb"
 
 #: src/app_prefs.py:147
-#, fuzzy
-#| msgid "Show/Hide Subtitles"
 msgid "Show Subtitles"
-msgstr "Εμφάνιση/απόκρυψη υποτίτλων"
+msgstr "Εμφάνιση υποτίτλων"
 
 #: src/app_prefs.py:148
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
 "one from the player menu"
-msgstr ""
+msgstr "Ενεργοποίηση υποτίτλων στην έναρξη ενός βίντεο: το κομμάτι του βίντεο (και SDH) ή υπότιτλοι από λήψη. Αν είναι ανενεργό, τα βίντεο ξεκινούν χωρίς υπότιτλους· μπορείτε πάντα να επιλέξετε από το μενού αναπαραγωγής"
 
 #: src/app_prefs.py:151
 msgid "Download Subtitles Automatically"
-msgstr ""
+msgstr "Αυτόματη λήψη υποτίτλων"
 
 #: src/app_prefs.py:152
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
-msgstr ""
+msgstr "Λήψη υποτίτλων στις προτιμώμενες γλώσσες σας από τα πρόσθετα υποτίτλων όταν ξεκινά η αναπαραγωγή"
 
 #: src/app_prefs.py:154
-#, fuzzy
-#| msgid "Preferred Subtitle Languages"
 msgid "Prefer Embedded Subtitles"
-msgstr "Προτιμώμενες γλώσσες υποτίτλων"
+msgstr "Προτίμηση ενσωματωμένων υποτίτλων"
 
 #: src/app_prefs.py:155
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
-msgstr ""
+msgstr "Χρήση κατάλληλου κομματιού υποτίτλων μέσα από το βίντεο αντί για λήψη"
 
 #: src/app_prefs.py:157
 msgid "Subtitles Downloaded per Video"
-msgstr ""
+msgstr "Υπότιτλοι προς λήψη ανά βίντεο"
 
 #: src/app_prefs.py:158
 msgid "How many of the best matching subtitle files to fetch"
-msgstr ""
+msgstr "Πόσα από τα καλύτερα αρχεία υποτίτλων θα ληφθούν"
 
 #: src/app_prefs.py:163
 msgid "On Exit"
-msgstr ""
+msgstr "Κατά την έξοδο"
 
 #: src/app_prefs.py:164
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
-msgstr ""
+msgstr "Τι γίνεται με τα δεδομένα torrent όταν κλείνει το PopcornBox. Όσα torrent διατηρούνται συνεχίζουν ή διαμοιράζονται στο παρασκήνιο στην επόμενη εκκίνηση (δείτε «Εκκίνηση» παρακάτω)"
 
 #: src/app_prefs.py:167
 msgid "Delete All Torrent Data"
-msgstr ""
+msgstr "Διαγραφή όλων των δεδομένων torrent"
 
 #: src/app_prefs.py:168
 msgid "Keep Completed Downloads"
-msgstr ""
+msgstr "Διατήρηση ολοκληρωμένων λήψεων"
 
 #: src/app_prefs.py:169
 msgid "Keep Everything"
-msgstr ""
+msgstr "Διατήρηση όλων"
 
 #: src/app_prefs.py:172
 msgid "Delete Downloads After (Days)"
-msgstr ""
+msgstr "Διαγραφή λήψεων μετά από (ημέρες)"
 
 #: src/app_prefs.py:173
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
-msgstr ""
+msgstr "Τα παλαιότερα torrent και οι ολοκληρωμένες λήψεις διαγράφονται στην εκκίνηση και στην έξοδο· το 0 τα διατηρεί μέχρι να τα διαγράψετε"
 
 #: src/app_prefs.py:177
 msgid "Storage Limit"
-msgstr ""
+msgstr "Όριο αποθήκευσης"
 
 #: src/app_prefs.py:178
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
-msgstr ""
+msgstr "Όταν τα torrent και οι ολοκληρωμένες λήψεις ξεπερνούν το όριο, διαγράφονται τα παλαιότερα. Το νεότερο διατηρείται πάντα, ακόμη κι αν είναι μεγαλύτερο"
 
 #: src/app_prefs.py:181
 msgid "Fixed Size"
-msgstr ""
+msgstr "Σταθερό μέγεθος"
 
 #: src/app_prefs.py:182
 msgid "Percent of Disk"
-msgstr ""
+msgstr "Ποσοστό δίσκου"
 
 #: src/app_prefs.py:183
 msgid "No Limit"
-msgstr ""
+msgstr "Χωρίς όριο"
 
 #: src/app_prefs.py:186
 msgid "Maximum Storage (% of Disk)"
-msgstr ""
+msgstr "Μέγιστος χώρος (% του δίσκου)"
 
 #: src/app_prefs.py:187
 msgid "Share of the drive that holds the downloads"
-msgstr ""
+msgstr "Μερίδιο του δίσκου όπου βρίσκονται οι λήψεις"
 
 #: src/app_prefs.py:190
 msgid "Maximum Storage (GB)"
-msgstr ""
+msgstr "Μέγιστος χώρος (GB)"
 
 #: src/app_prefs.py:193
 msgid "Keep Free Disk Space (GB)"
-msgstr ""
+msgstr "Διατήρηση ελεύθερου χώρου (GB)"
 
 #: src/app_prefs.py:194
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
 "off"
-msgstr ""
+msgstr "Όταν ο δίσκος έχει λιγότερο ελεύθερο χώρο, διαγράφονται τα παλαιότερα torrent και ολοκληρωμένες λήψεις, ακόμη και κάτω από το όριο αποθήκευσης· το 0 το απενεργοποιεί"
 
 #: src/app_prefs.py:198
 msgid "Episodes Downloaded at Once"
-msgstr ""
+msgstr "Ταυτόχρονες λήψεις επεισοδίων"
 
 #: src/app_prefs.py:199
 msgid "When downloading a whole season; the other episodes wait their turn"
-msgstr ""
+msgstr "Κατά τη λήψη ολόκληρης σεζόν· τα υπόλοιπα επεισόδια περιμένουν τη σειρά τους"
 
 #: src/app_prefs.py:202
 msgid "Background Download Limit (KiB/s)"
-msgstr ""
+msgstr "Όριο λήψης στο παρασκήνιο (KiB/s)"
 
 #: src/app_prefs.py:203
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
-msgstr ""
+msgstr "Όριο ταχύτητας για torrent που λαμβάνονται στο παρασκήνιο ή αφού σταματήσετε να βλέπετε· 0 σημαίνει χωρίς όριο"
 
 #: src/app_prefs.py:206
 msgid "Download Limit (KiB/s)"
-msgstr ""
+msgstr "Όριο λήψης (KiB/s)"
 
 #: src/app_prefs.py:206 src/app_prefs.py:209
 msgid "Per torrent; 0 is unlimited"
-msgstr ""
+msgstr "Ανά torrent· 0 σημαίνει χωρίς όριο"
 
 #: src/app_prefs.py:209
 msgid "Upload Limit (KiB/s)"
-msgstr ""
+msgstr "Όριο αποστολής (KiB/s)"
 
 #: src/app_prefs.py:212
 msgid "Maximum Peer Connections"
-msgstr ""
+msgstr "Μέγιστες συνδέσεις ομότιμων"
 
 #: src/app_prefs.py:212
 msgid "Per torrent"
-msgstr ""
+msgstr "Ανά torrent"
 
 #: src/app_prefs.py:215
 msgid "Downloads Resumed at Startup"
-msgstr ""
+msgstr "Λήψεις που συνεχίζουν στην εκκίνηση"
 
 #: src/app_prefs.py:216
 msgid "Unfinished downloads restarted automatically when the app opens"
-msgstr ""
+msgstr "Ημιτελείς λήψεις που ξεκινούν ξανά αυτόματα όταν ανοίγει η εφαρμογή"
 
 #: src/app_prefs.py:219
 msgid "Completed Torrents Seeded at Startup"
-msgstr ""
+msgstr "Ολοκληρωμένα torrent που διαμοιράζονται στην εκκίνηση"
 
 #: src/app_prefs.py:222
 msgid "DHT Peer Discovery"
-msgstr ""
+msgstr "Εύρεση ομότιμων μέσω DHT"
 
 #: src/app_prefs.py:222
 msgid "Find peers without trackers"
-msgstr ""
+msgstr "Εύρεση ομότιμων χωρίς trackers"
 
 #: src/app_prefs.py:224
 msgid "Local Peer Discovery"
-msgstr ""
+msgstr "Εύρεση τοπικών ομότιμων"
 
 #: src/app_prefs.py:224
 msgid "Find peers on your local network"
-msgstr ""
+msgstr "Εύρεση ομότιμων στο τοπικό σας δίκτυο"
 
 #: src/app_prefs.py:226
 msgid "Router Port Mapping"
-msgstr ""
+msgstr "Αντιστοίχιση θυρών δρομολογητή"
 
 #: src/app_prefs.py:226
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
-msgstr ""
+msgstr "Άνοιγμα θύρας με UPnP και NAT-PMP για εισερχόμενους ομότιμους"
 
 #: src/app_prefs.py:230
 msgid "Streaming Service Region"
-msgstr ""
+msgstr "Περιοχή υπηρεσιών streaming"
 
 #: src/app_prefs.py:231
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
-msgstr ""
+msgstr "Κωδικός χώρας δύο γραμμάτων για τους καταλόγους υπηρεσιών streaming (π.χ. US, GB, GR)"
 
 #: src/app_prefs.py:233
-#, fuzzy
-#| msgid "Watch History"
 msgid "History Size"
-msgstr "Ιστορικό παρακολούθησης"
+msgstr "Μέγεθος ιστορικού"
 
 #: src/app_prefs.py:233
 msgid "Number of items kept in History"
-msgstr ""
+msgstr "Πλήθος στοιχείων που διατηρούνται στο ιστορικό"
 
 #: src/app_prefs.py:236
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search People"
-msgstr "Δευτερεύοντες υπότιτλοι"
+msgstr "Αναζήτηση προσώπων"
 
 #: src/app_prefs.py:236
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
-msgstr ""
+msgstr "Εμφάνιση ηθοποιών και συντελεστών με αντίστοιχο όνομα ως καρτών πριν από τους τίτλους"
 
 #: src/app_prefs.py:238
 msgid "Custom Plugins in All Catalogs"
-msgstr ""
+msgstr "Προσαρμοσμένες επεκτάσεις σε όλους τους καταλόγους"
 
 #: src/app_prefs.py:239
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
 "rows come after the addons'"
-msgstr ""
+msgstr "Το «Όλοι οι κατάλογοι» στην Ανακάλυψη εμφανίζει και τους καταλόγους προσαρμοσμένων επεκτάσεων, και οι αναζητήσεις χωρίς επιλεγμένο κατάλογο τους περιλαμβάνουν. Μπορεί να είναι αργές, γι’ αυτό οι γραμμές τους ακολουθούν τα πρόσθετα"
 
 #: src/app_prefs.py:249
 msgid "Theme Color"
-msgstr ""
+msgstr "Χρώμα θέματος"
 
 #: src/app_prefs.py:249
 msgid "Accent used for selection, progress bars and switches"
-msgstr ""
+msgstr "Χρώμα έμφασης για επιλογή, γραμμές προόδου και διακόπτες"
 
 #: src/app_prefs.py:251 src/appearance.py:22
 msgid "Default"
-msgstr ""
+msgstr "Προεπιλογή"
 
 #: src/app_prefs.py:252 src/appearance.py:23 src/window.blp:1244
 msgid "Custom"
-msgstr ""
+msgstr "Προσαρμοσμένο"
 
 #: src/app_prefs.py:253 src/appearance.py:24
 msgid "White"
-msgstr ""
+msgstr "Λευκό"
 
 #: src/app_prefs.py:254 src/appearance.py:25
 msgid "Crimson"
-msgstr ""
+msgstr "Πορφυρό"
 
 #: src/app_prefs.py:255 src/appearance.py:26
 msgid "Ocean"
-msgstr ""
+msgstr "Ωκεανός"
 
 #: src/app_prefs.py:256 src/appearance.py:27
 msgid "Violet"
-msgstr ""
+msgstr "Βιολετί"
 
 #: src/app_prefs.py:257 src/appearance.py:28
 msgid "Emerald"
-msgstr ""
+msgstr "Σμαραγδί"
 
 #: src/app_prefs.py:258 src/appearance.py:29
 msgid "Amber"
-msgstr ""
+msgstr "Κεχριμπάρι"
 
 #: src/app_prefs.py:259 src/appearance.py:30
 msgid "Rose"
-msgstr ""
+msgstr "Ροζ"
 
 #: src/app_prefs.py:262 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
-msgstr ""
+msgstr "Προσαρμοσμένο χρώμα θέματος"
 
 #: src/app_prefs.py:262
 msgid "Accent used when the Custom theme is selected"
-msgstr ""
+msgstr "Χρώμα έμφασης όταν είναι επιλεγμένο το προσαρμοσμένο θέμα"
 
 #: src/app_prefs.py:264
 msgid "AMOLED Black"
-msgstr ""
+msgstr "Μαύρο AMOLED"
 
 #: src/app_prefs.py:264
 msgid "Use pure black backgrounds for OLED screens"
-msgstr ""
+msgstr "Χρήση απόλυτα μαύρου φόντου για οθόνες OLED"
 
 #: src/app_prefs.py:266
 msgid "Blur Effects"
-msgstr ""
+msgstr "Εφέ θολώματος"
 
 #: src/app_prefs.py:267
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
 "and other plain pages. Off uses the standard GNOME colours"
-msgstr ""
+msgstr "Θόλωμα πίσω από μενού, διαλόγους, συμβουλές, ειδοποιήσεις και αιωρούμενα στοιχεία, και εμφάνιση της θολής επιφάνειας εργασίας πίσω από τις Λήψεις, τα Πρόσθετα, τις Προτιμήσεις και άλλες απλές σελίδες. Αν είναι ανενεργό, χρησιμοποιούνται τα τυπικά χρώματα του GNOME"
 
 #: src/app_prefs.py:271
 msgid "Blur Amount"
-msgstr ""
+msgstr "Ένταση θολώματος"
 
 #: src/app_prefs.py:272
 msgid ""
 "Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
 "the desktop's own blur"
-msgstr ""
+msgstr "Ακτίνα θολώματος σε εικονοστοιχεία για στοιχεία πάνω από την εφαρμογή· μενού και συμβουλές χρησιμοποιούν της επιφάνειας εργασίας"
 
 #: src/app_prefs.py:276
 msgid "Hero Banner"
-msgstr ""
+msgstr "Κεντρικό πλαίσιο"
 
 #: src/app_prefs.py:276
 msgid "Show a rotating featured title with its backdrop at the top of Home"
-msgstr ""
+msgstr "Εμφάνιση εναλλασσόμενου προβεβλημένου τίτλου με εικόνα φόντου στην κορυφή της Αρχικής"
 
 #: src/app_prefs.py:278
 msgid "Show Catalog Type"
-msgstr ""
+msgstr "Εμφάνιση τύπου καταλόγου"
 
 #: src/app_prefs.py:278
 msgid "Show the type suffix next to catalog names (Movie/Series)"
-msgstr ""
+msgstr "Εμφάνιση του τύπου δίπλα στο όνομα καταλόγου (Ταινία/Σειρά)"
 
 #: src/app_prefs.py:280
-#, fuzzy
-#| msgid "Decrease Contrast"
 msgid "Hide Unreleased Content"
-msgstr "Μείωση αντίθεσης"
+msgstr "Απόκρυψη ακυκλοφόρητου περιεχομένου"
 
 #: src/app_prefs.py:280
 msgid "Hide movies and shows that haven't been released yet"
-msgstr ""
+msgstr "Απόκρυψη ταινιών και σειρών που δεν έχουν κυκλοφορήσει ακόμη"
 
 #: src/app_prefs.py:282
 msgid "1 Row"
-msgstr ""
+msgstr "1 γραμμή"
 
 #: src/app_prefs.py:283
 msgid "2 Rows"
-msgstr ""
+msgstr "2 γραμμές"
 
 #: src/app_prefs.py:284
 msgid "3 Rows"
-msgstr ""
+msgstr "3 γραμμές"
 
 #: src/app_prefs.py:285
 msgid "4 Rows"
-msgstr ""
+msgstr "4 γραμμές"
 
 #: src/app_prefs.py:288
 msgid "Continue Watching Rows"
-msgstr ""
+msgstr "Γραμμές στη Συνέχεια παρακολούθησης"
 
 #: src/app_prefs.py:289
 msgid "Stack Continue Watching into more rows that scroll together"
-msgstr ""
+msgstr "Διάταξη της Συνέχειας παρακολούθησης σε περισσότερες γραμμές που κυλούν μαζί"
 
 #: src/app_prefs.py:292
 msgid "Catalog Rows"
-msgstr ""
+msgstr "Γραμμές καταλόγων"
 
 #: src/app_prefs.py:293
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
-msgstr ""
+msgstr "Διάταξη κάθε καταλόγου στην Αρχική και στην Ανακάλυψη (με ανενεργή τη μοναδική προβολή) σε περισσότερες γραμμές που κυλούν μαζί"
 
 #: src/app_prefs.py:296
 msgid "Hide Watched Titles"
-msgstr ""
+msgstr "Απόκρυψη όσων έχετε δει"
 
 #: src/app_prefs.py:297
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
-msgstr ""
+msgstr "Απόκρυψη τίτλων που έχετε δει από την Αρχική, την Ανακάλυψη και τους καταλόγους· η αναζήτηση και η βιβλιοθήκη τους εμφανίζουν ακόμη"
 
 #: src/app_prefs.py:299
 msgid "Auto Card Size"
-msgstr ""
+msgstr "Αυτόματο μέγεθος καρτών"
 
 #: src/app_prefs.py:300
 msgid "Adjust card width to window size so full cards fit each row"
-msgstr ""
+msgstr "Προσαρμογή του πλάτους των καρτών στο παράθυρο ώστε κάθε γραμμή να χωρά ολόκληρες κάρτες"
 
 #: src/app_prefs.py:302
 msgid "Card Width"
-msgstr ""
+msgstr "Πλάτος κάρτας"
 
 #: src/app_prefs.py:304 src/preferences_appearance.py:322
 msgid "Corner Radius"
-msgstr ""
+msgstr "Ακτίνα γωνιών"
 
 #: src/app_prefs.py:306
 msgid "Landscape Posters"
-msgstr ""
+msgstr "Οριζόντιες αφίσες"
 
 #: src/app_prefs.py:306
 msgid "Show catalog cards as wide backdrops instead of posters"
-msgstr ""
+msgstr "Εμφάνιση των καρτών καταλόγου με πλατιές εικόνες αντί για αφίσες"
 
 #: src/app_prefs.py:308
 msgid "Landscape Continue Watching"
-msgstr ""
+msgstr "Οριζόντια Συνέχεια παρακολούθησης"
 
 #: src/app_prefs.py:309
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
-msgstr ""
+msgstr "Εμφάνιση των καρτών Συνέχειας παρακολούθησης με πλατιές εικόνες, ανεξάρτητα από τις γραμμές καταλόγων"
 
 #: src/app_prefs.py:311
 msgid "Landscape Live TV & Radio"
-msgstr ""
+msgstr "Οριζόντια ζωντανή τηλεόραση και ραδιόφωνο"
 
 #: src/app_prefs.py:312
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
-msgstr ""
+msgstr "Εμφάνιση των καρτών ζωντανής τηλεόρασης και ραδιοφώνου σε πλατιά μορφή, ανεξάρτητα από τους καταλόγους αφισών"
 
 #: src/app_prefs.py:314
 msgid "Hide Labels"
-msgstr ""
+msgstr "Απόκρυψη ετικετών"
 
 #: src/app_prefs.py:314
 msgid "Show only the artwork, without title, year and rating"
-msgstr ""
+msgstr "Εμφάνιση μόνο της εικόνας, χωρίς τίτλο, έτος και βαθμολογία"
 
 #: src/app_prefs.py:318
 msgid "Title on Card"
-msgstr ""
+msgstr "Τίτλος πάνω στην κάρτα"
 
 #: src/app_prefs.py:319
 msgid "Artwork Only"
-msgstr ""
+msgstr "Μόνο εικόνα"
 
 #: src/app_prefs.py:320
 msgid "Title Under Card"
-msgstr ""
+msgstr "Τίτλος κάτω από την κάρτα"
 
 #: src/app_prefs.py:321
 msgid "Title, Year and Rating Under Card"
-msgstr ""
+msgstr "Τίτλος, έτος και βαθμολογία κάτω από την κάρτα"
 
 #: src/app_prefs.py:330
 msgid "Movie Cards"
-msgstr ""
+msgstr "Κάρτες ταινιών"
 
 #: src/app_prefs.py:330
 msgid "Where movie cards show their title"
-msgstr ""
+msgstr "Πού εμφανίζουν τον τίτλο οι κάρτες ταινιών"
 
 #: src/app_prefs.py:332
 msgid "Series Cards"
-msgstr ""
+msgstr "Κάρτες σειρών"
 
 #: src/app_prefs.py:332
 msgid "Where series cards show their title"
-msgstr ""
+msgstr "Πού εμφανίζουν τον τίτλο οι κάρτες σειρών"
 
 #: src/app_prefs.py:335
 msgid "Anime Cards"
-msgstr ""
+msgstr "Κάρτες anime"
 
 #: src/app_prefs.py:335
 msgid "Where anime cards show their title"
-msgstr ""
+msgstr "Πού εμφανίζουν τον τίτλο οι κάρτες anime"
 
 #: src/app_prefs.py:337
 msgid "TV and Music Cards"
-msgstr ""
+msgstr "Κάρτες τηλεόρασης και μουσικής"
 
 #: src/app_prefs.py:337
 msgid "Where live TV, radio and music cards show their title"
-msgstr ""
+msgstr "Πού εμφανίζουν τον τίτλο οι κάρτες ζωντανής τηλεόρασης, ραδιοφώνου και μουσικής"
 
 #: src/app_prefs.py:340
 msgid "Title Only Labels"
-msgstr ""
+msgstr "Ετικέτες μόνο με τίτλο"
 
 #: src/app_prefs.py:341
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
-msgstr ""
+msgstr "Εμφάνιση μόνο του τίτλου κάτω από τις κάρτες, έως δύο γραμμές· έτος και βαθμολογία εμφανίζονται με τον δείκτη από πάνω"
 
 #: src/app_prefs.py:343
 msgid "Use Image Title"
-msgstr ""
+msgstr "Χρήση λογοτύπου τίτλου"
 
 #: src/app_prefs.py:344
 msgid "Show the title artwork on wide cards and the Home banner"
-msgstr ""
+msgstr "Εμφάνιση του λογοτύπου του τίτλου στις πλατιές κάρτες και στο κεντρικό πλαίσιο της Αρχικής"
 
 #: src/app_prefs.py:346
 msgid "Show Text Title"
-msgstr ""
+msgstr "Εμφάνιση τίτλου ως κειμένου"
 
 #: src/app_prefs.py:347
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
-msgstr ""
+msgstr "Εμφάνιση του τίτλου ως κειμένου στις πλατιές κάρτες χωρίς ετικέτες όταν λείπει το λογότυπο ή τα λογότυπα είναι ανενεργά"
 
 #: src/app_prefs.py:349
 msgid "Play Button on Hover"
-msgstr ""
+msgstr "Κουμπί αναπαραγωγής στην κατάδειξη"
 
 #: src/app_prefs.py:349
 msgid "Show a play button when hovering a card with hidden labels"
-msgstr ""
+msgstr "Εμφάνιση κουμπιού αναπαραγωγής όταν ο δείκτης είναι πάνω σε κάρτα χωρίς ετικέτα"
 
 #: src/app_prefs.py:351
 msgid "Play Button on TV and Music"
-msgstr ""
+msgstr "Κουμπί αναπαραγωγής για τηλεόραση και μουσική"
 
 #: src/app_prefs.py:352
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
-msgstr ""
+msgstr "Εμφάνιση κουμπιού αναπαραγωγής όταν ο δείκτης είναι πάνω σε κάρτα ζωντανής τηλεόρασης ή μουσικής· η αναπαραγωγή ξεκινά αμέσως"
 
 #: src/app_prefs.py:354
 msgid "Card Tooltips"
-msgstr ""
+msgstr "Συμβουλές καρτών"
 
 #: src/app_prefs.py:354
 msgid "Show title details in a tooltip when hovering a card"
-msgstr ""
+msgstr "Εμφάνιση λεπτομερειών του τίτλου σε συμβουλή όταν ο δείκτης είναι πάνω στην κάρτα"
 
 #: src/app_prefs.py:356
 msgid "Depth Style"
-msgstr ""
+msgstr "Στυλ βάθους"
 
 #: src/app_prefs.py:357
 msgid "How card artwork stands off the page"
-msgstr ""
+msgstr "Πώς ξεχωρίζει η εικόνα της κάρτας από τη σελίδα"
 
 #: src/app_prefs.py:359
 msgid "Flat"
-msgstr ""
+msgstr "Επίπεδο"
 
 #: src/app_prefs.py:360
 msgid "Lifted"
-msgstr ""
+msgstr "Ανυψωμένο"
 
 #: src/app_prefs.py:361
 msgid "Floating"
-msgstr ""
+msgstr "Αιωρούμενο"
 
 #: src/app_prefs.py:362
 msgid "Glass"
-msgstr ""
+msgstr "Γυαλί"
 
 #: src/app_prefs.py:363
 msgid "Bevel"
-msgstr ""
+msgstr "Λοξότμητο"
 
 #: src/app_prefs.py:364
 msgid "Framed"
-msgstr ""
+msgstr "Με κορνίζα"
 
 #: src/app_prefs.py:365
 msgid "Cinematic Vignette"
-msgstr ""
+msgstr "Κινηματογραφικό βινιετάρισμα"
 
 #: src/app_prefs.py:366
 msgid "Spotlight"
-msgstr ""
+msgstr "Προβολέας"
 
 #: src/app_prefs.py:367 src/app_prefs.py:385
 msgid "Accent Glow"
-msgstr ""
+msgstr "Λάμψη έμφασης"
 
 #: src/app_prefs.py:368
 msgid "Neon Edge"
-msgstr ""
+msgstr "Περίγραμμα νέον"
 
 #: src/app_prefs.py:373
 msgid "Hover Effect"
-msgstr ""
+msgstr "Εφέ κατάδειξης"
 
 #: src/app_prefs.py:374
 msgid "What a card does under the pointer"
-msgstr ""
+msgstr "Τι κάνει μια κάρτα κάτω από τον δείκτη"
 
 #: src/app_prefs.py:376 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
@@ -916,180 +902,168 @@ msgstr "Μεγέθυνση"
 
 #: src/app_prefs.py:378
 msgid "Rise"
-msgstr ""
+msgstr "Ανύψωση"
 
 #: src/app_prefs.py:379
-#, fuzzy
-#| msgid "Zoom Out"
 msgid "Pop Out"
-msgstr "Σμίκρυνση"
+msgstr "Προβολή προς τα έξω"
 
 #: src/app_prefs.py:380
 msgid "3D Tilt"
-msgstr ""
+msgstr "Κλίση 3D"
 
 #: src/app_prefs.py:381
 msgid "Swing"
-msgstr ""
+msgstr "Κούνημα"
 
 #: src/app_prefs.py:382
-#, fuzzy
-#| msgid "Brightness"
 msgid "Brighten"
-msgstr "Φωτεινότητα"
+msgstr "Φώτισμα"
 
 #: src/app_prefs.py:383
 msgid "Dim"
-msgstr ""
+msgstr "Σκοτείνιασμα"
 
 #: src/app_prefs.py:384
 msgid "Outline & Shadow"
-msgstr ""
+msgstr "Περίγραμμα και σκιά"
 
 #: src/app_prefs.py:386
 msgid "Spotlight Dim"
-msgstr ""
+msgstr "Αχνός προβολέας"
 
 #: src/app_prefs.py:391
 msgid "Network Cache Size Limit (MiB)"
-msgstr ""
+msgstr "Όριο προσωρινής μνήμης δικτύου (MiB)"
 
 #: src/app_prefs.py:392
 msgid "Oldest cached responses are removed once the cache grows past this size"
-msgstr ""
+msgstr "Οι παλαιότερες αποκρίσεις αφαιρούνται όταν η προσωρινή μνήμη ξεπεράσει αυτό το μέγεθος"
 
 #: src/appearance.py:39
 msgid "Compact"
-msgstr ""
+msgstr "Συμπαγές"
 
 #: src/appearance.py:40
 msgid "Dense"
-msgstr ""
+msgstr "Πυκνό"
 
 #: src/appearance.py:41
 msgid "Standard"
-msgstr ""
+msgstr "Τυπικό"
 
 #: src/appearance.py:42
 msgid "Balanced"
-msgstr ""
+msgstr "Ισορροπημένο"
 
 #: src/appearance.py:43
 msgid "Comfort"
-msgstr ""
+msgstr "Άνετο"
 
 #: src/appearance.py:44
 msgid "Large"
-msgstr ""
+msgstr "Μεγάλο"
 
 #: src/appearance.py:45
 msgid "Extra Large"
-msgstr ""
+msgstr "Πολύ μεγάλο"
 
 #: src/appearance.py:46
 msgid "Huge"
-msgstr ""
+msgstr "Τεράστιο"
 
 #: src/appearance.py:49
 msgid "Sharp"
-msgstr ""
+msgstr "Αιχμηρό"
 
 #: src/appearance.py:50
-#, fuzzy
-#| msgid "Subtitle"
 msgid "Subtle"
-msgstr "Υπότιτλοι"
+msgstr "Διακριτικό"
 
 #: src/appearance.py:51
 msgid "Classic"
-msgstr ""
+msgstr "Κλασικό"
 
 #: src/appearance.py:52
 msgid "Rounded"
-msgstr ""
+msgstr "Στρογγυλεμένο"
 
 #: src/appearance.py:53
 msgid "Pill"
-msgstr ""
+msgstr "Κάψουλα"
 
 #: src/backup.py:207 src/backup.py:454
 #, python-brace-format
 msgid "{n} addon"
 msgid_plural "{n} addons"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} πρόσθετο"
+msgstr[1] "{n} πρόσθετα"
 
 #: src/backup.py:209 src/backup.py:456
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} favorite"
 msgid_plural "{n} favorites"
-msgstr[0] "{n} αντικείμενο"
-msgstr[1] "{n} αντικείμενα"
+msgstr[0] "{n} αγαπημένο"
+msgstr[1] "{n} αγαπημένα"
 
 #: src/backup.py:211 src/backup.py:458
 #, python-brace-format
 msgid "{n} continue watching"
-msgstr ""
+msgstr "{n} για συνέχεια"
 
 #: src/backup.py:213 src/backup.py:460
-#, fuzzy, python-brace-format
-#| msgid "Watch History"
+#, python-brace-format
 msgid "{n} history"
-msgstr "Ιστορικό παρακολούθησης"
+msgstr "{n} στο ιστορικό"
 
 #: src/backup.py:215 src/backup.py:462
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} watched"
-msgstr "{n} αντικείμενο"
+msgstr "{n} προβλήθηκαν"
 
 #: src/backup.py:217 src/backup.py:464
 #, python-brace-format
 msgid "{n} Nuvio repo"
 msgid_plural "{n} Nuvio repos"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} αποθετήριο Nuvio"
+msgstr[1] "{n} αποθετήρια Nuvio"
 
 #: src/backup.py:219 src/backup.py:466
 #, python-brace-format
 msgid "{n} Nuvio scraper"
 msgid_plural "{n} Nuvio scrapers"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} scraper Nuvio"
+msgstr[1] "{n} scraper Nuvio"
 
 #: src/backup.py:221 src/backup.py:468
 #, python-brace-format
 msgid "{n} custom plugin"
 msgid_plural "{n} custom plugins"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} προσαρμοσμένη επέκταση"
+msgstr[1] "{n} προσαρμοσμένες επεκτάσεις"
 
 #: src/backup.py:222
 #, python-brace-format
 msgid "Backup created: {contents}"
-msgstr ""
+msgstr "Δημιουργήθηκε αντίγραφο ασφαλείας: {contents}"
 
 #: src/backup.py:469
-#, fuzzy, python-brace-format
-#| msgid "Reset Saturation"
+#, python-brace-format
 msgid "Restored {contents}"
-msgstr "Επαναφορά κορεσμού"
+msgstr "Επαναφέρθηκαν: {contents}"
 
 #: src/company_dialog.py:31
 msgid "Network Details"
-msgstr ""
+msgstr "Λεπτομέρειες δικτύου"
 
 #: src/company_dialog.py:31
 msgid "Company Details"
-msgstr ""
+msgstr "Λεπτομέρειες εταιρείας"
 
 #: src/company_dialog.py:81
 #, python-brace-format
 msgid "Loading catalog for {name}..."
-msgstr ""
+msgstr "Φόρτωση καταλόγου {name}…"
 
 #: src/company_dialog.py:134 src/company_dialog.py:212 src/person_dialog.py:129
 #: src/person_dialog.py:183 src/person_page.py:191 src/person_page.py:284
@@ -1138,62 +1112,62 @@ msgstr "Λιγότερα"
 #: src/company_dialog.py:230
 #, python-brace-format
 msgid "Could not load catalog for {name}."
-msgstr ""
+msgstr "Αδυναμία φόρτωσης του καταλόγου {name}."
 
 #: src/company_dialog.py:256
 msgid "TV Network"
-msgstr ""
+msgstr "Τηλεοπτικό δίκτυο"
 
 #: src/company_dialog.py:256
 msgid "Production Company"
-msgstr ""
+msgstr "Εταιρεία παραγωγής"
 
 #: src/company_dialog.py:286
 #, python-brace-format
 msgid "All ({n})"
-msgstr ""
+msgstr "Όλα ({n})"
 
 #: src/company_dialog.py:287
 #, python-brace-format
 msgid "Movies ({n})"
-msgstr ""
+msgstr "Ταινίες ({n})"
 
 #: src/company_dialog.py:288
 #, python-brace-format
 msgid "Series ({n})"
-msgstr ""
+msgstr "Σειρές ({n})"
 
 #: src/content_advisory.py:42
 msgid "Nudity"
-msgstr ""
+msgstr "Γυμνό"
 
 #: src/content_advisory.py:43
 msgid "Violence"
-msgstr ""
+msgstr "Βία"
 
 #: src/content_advisory.py:44
 msgid "Profanity"
-msgstr ""
+msgstr "Βωμολοχία"
 
 #: src/content_advisory.py:45
 msgid "Alcohol & Drugs"
-msgstr ""
+msgstr "Αλκοόλ και ναρκωτικά"
 
 #: src/content_advisory.py:46
 msgid "Frightening Scenes"
-msgstr ""
+msgstr "Τρομακτικές σκηνές"
 
 #: src/content_advisory.py:49
 msgid "Severe"
-msgstr ""
+msgstr "Έντονο"
 
 #: src/content_advisory.py:50
 msgid "Moderate"
-msgstr ""
+msgstr "Μέτριο"
 
 #: src/content_advisory.py:51
 msgid "Mild"
-msgstr ""
+msgstr "Ήπιο"
 
 #: src/continue_watching_card.py:152 src/details_actions.py:521
 #: src/details_actions.py:557 src/details_actions.py:576
@@ -1211,62 +1185,62 @@ msgstr "Αφαίρεση"
 #: src/custom_plugin_repos.py:208
 #, python-brace-format
 msgid "{name} (needs PopcornBox {version})"
-msgstr ""
+msgstr "{name} (απαιτεί PopcornBox {version})"
 
 #: src/custom_plugin_repos.py:320
 msgid "This repository is already installed."
-msgstr ""
+msgstr "Αυτό το αποθετήριο είναι ήδη εγκατεστημένο."
 
 #: src/custom_plugin_repos.py:331
 #, python-brace-format
 msgid "Could not install the repository: {error}"
-msgstr ""
+msgstr "Αδυναμία εγκατάστασης αποθετηρίου: {error}"
 
 #: src/custom_plugin_repos.py:333
 #, python-brace-format
 msgid "Installed {name} ({n} plugin)"
 msgid_plural "Installed {name} ({n} plugins)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Το {name} εγκαταστάθηκε ({n} επέκταση)"
+msgstr[1] "Το {name} εγκαταστάθηκε ({n} επεκτάσεις)"
 
 #: src/custom_plugin_repos.py:336
 #, python-brace-format
 msgid "; skipped {n}"
-msgstr ""
+msgstr "· {n} παραλείφθηκαν"
 
 #: src/custom_plugin_repos.py:367 src/custom_plugin_repos.py:395
 #: src/custom_plugin_repos.py:420
 msgid "Repository not installed."
-msgstr ""
+msgstr "Το αποθετήριο δεν είναι εγκατεστημένο."
 
 #: src/custom_plugin_repos.py:408
 #, python-brace-format
 msgid "Could not update the repository: {error}"
-msgstr ""
+msgstr "Αδυναμία ενημέρωσης αποθετηρίου: {error}"
 
 #: src/custom_plugin_repos.py:410
 #, python-brace-format
 msgid "{name} is up to date"
-msgstr ""
+msgstr "Το {name} είναι ενημερωμένο"
 
 #: src/custom_plugin_repos.py:412
 #, python-brace-format
 msgid "Updated {name} ({n} change)"
 msgid_plural "Updated {name} ({n} changes)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Το {name} ενημερώθηκε ({n} αλλαγή)"
+msgstr[1] "Το {name} ενημερώθηκε ({n} αλλαγές)"
 
 #: src/custom_plugin_repos.py:425
 #, python-brace-format
 msgid "Removed {name}"
-msgstr ""
+msgstr "Το {name} αφαιρέθηκε"
 
 #: src/custom_plugins.py:962
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Εισήχθη {n} επέκταση από το «{name}»"
+msgstr[1] "Εισήχθησαν {n} επεκτάσεις από το «{name}»"
 
 #: src/details_actions.py:64 src/details_stream_list.py:276
 #: src/streams_dialog.py:39 src/window_cloudstream.py:340
@@ -1275,80 +1249,76 @@ msgstr[1] ""
 #: src/window_failover.py:656 src/window_play_queue.py:457
 #: src/window_playback.py:274 src/window_plugins.py:1023
 msgid "Stream"
-msgstr ""
+msgstr "Ροή"
 
 #: src/details_actions.py:76
 msgid "today"
-msgstr ""
+msgstr "σήμερα"
 
 #: src/details_actions.py:78
 msgid "yesterday"
-msgstr ""
+msgstr "χθες"
 
 #: src/details_actions.py:80
 #, python-format
 msgid "%d days ago"
-msgstr ""
+msgstr "πριν από %d ημέρες"
 
 #: src/details_actions.py:176
 msgid "Message copied"
-msgstr ""
+msgstr "Το μήνυμα αντιγράφηκε"
 
 #: src/details_actions.py:177
 msgid "IMDb link copied"
-msgstr ""
+msgstr "Ο σύνδεσμος IMDb αντιγράφηκε"
 
 #: src/details_actions.py:178
 msgid "TMDB link copied"
-msgstr ""
+msgstr "Ο σύνδεσμος TMDB αντιγράφηκε"
 
 #: src/details_actions.py:179
 msgid "Stremio link copied"
-msgstr ""
+msgstr "Ο σύνδεσμος Stremio αντιγράφηκε"
 
 #: src/details_actions.py:180
 msgid "Stremio app link copied"
-msgstr ""
+msgstr "Ο σύνδεσμος εφαρμογής Stremio αντιγράφηκε"
 
 #: src/details_actions.py:181
 msgid "Nuvio link copied"
-msgstr ""
+msgstr "Ο σύνδεσμος Nuvio αντιγράφηκε"
 
 #: src/details_actions.py:199
 msgid "Share via"
-msgstr ""
+msgstr "Κοινοποίηση μέσω"
 
 #: src/details_actions.py:200
 msgid "Copy Message"
-msgstr ""
+msgstr "Αντιγραφή μηνύματος"
 
 #: src/details_actions.py:204
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy IMDb"
-msgstr "Αντιγραφή"
+msgstr "Αντιγραφή IMDb"
 
 #: src/details_actions.py:206
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy TMDB"
-msgstr "Αντιγραφή"
+msgstr "Αντιγραφή TMDB"
 
 #: src/details_actions.py:209
 msgid "Web Link"
-msgstr ""
+msgstr "Σύνδεσμος ιστού"
 
 #: src/details_actions.py:210
 msgid "App Link (stremio://)"
-msgstr ""
+msgstr "Σύνδεσμος εφαρμογής (stremio://)"
 
 #: src/details_actions.py:211
 msgid "Copy Stremio Link"
-msgstr ""
+msgstr "Αντιγραφή συνδέσμου Stremio"
 
 #: src/details_actions.py:213
 msgid "Copy Nuvio Link"
-msgstr ""
+msgstr "Αντιγραφή συνδέσμου Nuvio"
 
 #: src/details_actions.py:225 src/details_layout.py:408 src/details_page.py:724
 #: src/movie_widget_card.py:404
@@ -1370,17 +1340,15 @@ msgstr "Σημάνθηκε ως προβεβλημένο"
 
 #: src/details_actions.py:279
 msgid "Play from Beginning"
-msgstr ""
+msgstr "Αναπαραγωγή από την αρχή"
 
 #: src/details_actions.py:281
 msgid "Play Best Stream"
-msgstr ""
+msgstr "Αναπαραγωγή καλύτερης ροής"
 
 #: src/details_actions.py:300
-#, fuzzy
-#| msgid "Play"
 msgid "Played Before"
-msgstr "Αναπαραγωγή"
+msgstr "Έχει αναπαραχθεί"
 
 #: src/details_actions.py:512 src/details_actions.py:543
 #: src/details_actions.py:567 src/details_layout.py:438
@@ -1405,32 +1373,29 @@ msgstr "Συνέχεια παρακολούθησης"
 #: src/details_actions.py:523
 #, python-brace-format
 msgid "Play Season {season} Episode {episode}"
-msgstr ""
+msgstr "Αναπαραγωγή σεζόν {season} επεισόδιο {episode}"
 
 #: src/details_actions.py:554
 msgid "Watch"
-msgstr ""
+msgstr "Παρακολούθηση"
 
 #: src/details_actions.py:555
 msgid "Watch Live TV"
-msgstr ""
+msgstr "Ζωντανή τηλεόραση"
 
 #: src/details_actions.py:557
-#, fuzzy, python-brace-format
-#| msgid "Playlist"
+#, python-brace-format
 msgid "Play {title}"
-msgstr "Λίστα αναπαραγωγής"
+msgstr "Αναπαραγωγή: {title}"
 
 #: src/details_actions.py:577
-#, fuzzy
-#| msgid "Play your videos"
 msgid "Play Movie"
-msgstr "Αναπαράγετε τα βίντεό σας"
+msgstr "Αναπαραγωγή ταινίας"
 
 #: src/details_actions.py:616
 #, python-brace-format
 msgid "{title} (Trailer)"
-msgstr ""
+msgstr "{title} (τρέιλερ)"
 
 #. Continue after a restart: the saved link has expired and its
 #. fresh copy has not arrived yet. Wait for it instead of playing
@@ -1449,20 +1414,20 @@ msgstr ""
 #: src/details_streams.py:285 src/details_streams.py:311
 #: src/details_streams.py:397 src/details_streams.py:663
 msgid "Unknown Title"
-msgstr ""
+msgstr "Άγνωστος τίτλος"
 
 #: src/details_actions.py:627 src/window_playback.py:243
 #: src/window_playback.py:430
 msgid "Loading trailer..."
-msgstr ""
+msgstr "Φόρτωση τρέιλερ…"
 
 #: src/details_credits.py:57 src/details_layout.py:757
 msgid "More Like This"
-msgstr ""
+msgstr "Παρόμοια"
 
 #: src/details_credits.py:154
 msgid "Series Cast"
-msgstr ""
+msgstr "Ηθοποιοί σειράς"
 
 #: src/details_credits.py:154 src/details_layout.py:684
 msgid "Cast"
@@ -1470,11 +1435,11 @@ msgstr "Ηθοποιοί"
 
 #: src/details_credits.py:172
 msgid "Creators & Crew"
-msgstr ""
+msgstr "Δημιουργοί και συντελεστές"
 
 #: src/details_credits.py:174
 msgid "Director & Crew"
-msgstr ""
+msgstr "Σκηνοθέτης και συντελεστές"
 
 #: src/details_credits.py:176 src/details_layout.py:708
 msgid "Crew"
@@ -1482,27 +1447,26 @@ msgstr "Συντελεστές"
 
 #: src/details_credits.py:189
 msgid "Networks"
-msgstr ""
+msgstr "Δίκτυα"
 
 #: src/details_credits.py:189 src/details_layout.py:733
 msgid "Production"
-msgstr ""
+msgstr "Παραγωγή"
 
 #: src/details_episodes.py:72
 msgid "Downloading the season. See the Downloads page for progress."
-msgstr ""
+msgstr "Γίνεται λήψη της σεζόν. Δείτε την πρόοδο στη σελίδα Λήψεις."
 
 #: src/details_episodes.py:101
 msgid "No items available"
-msgstr ""
+msgstr "Δεν υπάρχουν στοιχεία"
 
 #: src/details_episodes.py:117 src/details_episodes.py:138
 #: src/details_episodes.py:256 src/details_page.py:885 src/details_page.py:939
 #: src/i18n.py:200 src/window_next_episode.py:453
-#, fuzzy, python-brace-format
-#| msgid "Video"
+#, python-brace-format
 msgid "Video {n}"
-msgstr "Βίντεο"
+msgstr "Βίντεο {n}"
 
 #: src/details_episodes.py:117 src/details_episodes.py:138
 #: src/details_episodes.py:256 src/details_episodes.py:318
@@ -1515,27 +1479,23 @@ msgstr "Επεισόδιο {n}"
 #: src/details_page.py:85
 #, python-brace-format
 msgid "Movie {n}"
-msgstr ""
+msgstr "Ταινία {n}"
 
 #: src/details_episodes.py:125
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No matching videos found"
-msgstr "Δεν βρέθηκαν αποτελέσματα"
+msgstr "Δεν βρέθηκαν αντίστοιχα βίντεο"
 
 #: src/details_episodes.py:125
 msgid "No matching episodes found"
-msgstr ""
+msgstr "Δεν βρέθηκαν αντίστοιχα επεισόδια"
 
 #: src/details_episodes.py:125
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No matching movies found"
-msgstr "Δεν βρέθηκαν αποτελέσματα"
+msgstr "Δεν βρέθηκαν αντίστοιχες ταινίες"
 
 #: src/details_episodes.py:185 src/window.blp:1517
 msgid "Watched"
-msgstr ""
+msgstr "Προβλήθηκε"
 
 #: src/details_episodes.py:274 src/window.blp:1686
 msgid "Video"
@@ -1543,14 +1503,12 @@ msgstr "Βίντεο"
 
 #: src/details_episodes.py:276 src/window_playback.py:432
 msgid "Loading video..."
-msgstr ""
+msgstr "Φόρτωση βίντεο…"
 
 #: src/details_episodes.py:330
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} min"
-msgstr "{n} αντικείμενο"
+msgstr "{n} λεπτά"
 
 #: src/details_layout.py:242 src/person_page.py:69 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1488
@@ -1559,13 +1517,11 @@ msgstr "Πίσω"
 
 #: src/details_layout.py:252
 msgid "Reload Details & Streams"
-msgstr ""
+msgstr "Ανανέωση λεπτομερειών και ροών"
 
 #: src/details_layout.py:309 src/person_page.py:84
-#, fuzzy
-#| msgid "Main Menu"
 msgid "Menu"
-msgstr "Κύριο μενού"
+msgstr "Μενού"
 
 #: src/details_layout.py:383 src/details_page.py:700 src/download_row.py:628
 #: src/main.py:213 src/window.blp:328
@@ -1573,16 +1529,12 @@ msgid "Loading..."
 msgstr "Φόρτωση…"
 
 #: src/details_layout.py:402
-#, fuzzy
-#| msgid "Loop File"
 msgid "Copy Title"
-msgstr "Επανάληψη αρχείου"
+msgstr "Αντιγραφή τίτλου"
 
 #: src/details_layout.py:423 src/person_page.py:166
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Online"
-msgstr "Δευτερεύοντες υπότιτλοι"
+msgstr "Αναζήτηση στο διαδίκτυο"
 
 #: src/details_layout.py:429
 msgid "Share"
@@ -1590,23 +1542,19 @@ msgstr "Κοινοποίηση"
 
 #: src/details_layout.py:456
 msgid "More playback options"
-msgstr ""
+msgstr "Περισσότερες επιλογές αναπαραγωγής"
 
 #: src/details_layout.py:483
 msgid "Trailer"
 msgstr "Τρέιλερ"
 
 #: src/details_layout.py:490
-#, fuzzy
-#| msgid "Watch History"
 msgid "Watch Trailer"
-msgstr "Ιστορικό παρακολούθησης"
+msgstr "Προβολή τρέιλερ"
 
 #: src/details_layout.py:654 src/details_page.py:756
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Ep"
-msgstr "Αναπαραγωγή"
+msgstr "Επόμενο επ."
 
 #: src/details_layout.py:868
 msgid "Previous Season"
@@ -1617,38 +1565,36 @@ msgid "Next Season"
 msgstr "Επόμενη σεζόν"
 
 #: src/details_layout.py:896 src/details_page.py:784
-#, fuzzy
-#| msgid "Play your videos"
 msgid "search videos"
-msgstr "Αναπαράγετε τα βίντεό σας"
+msgstr "αναζήτηση βίντεο"
 
 #: src/details_layout.py:903
 msgid "Download Season"
-msgstr ""
+msgstr "Λήψη σεζόν"
 
 #: src/details_layout.py:929 src/details_page.py:771
 msgid "Back to episodes"
-msgstr ""
+msgstr "Πίσω στα επεισόδια"
 
 #: src/details_layout.py:970 src/details_layout.py:1023 src/download_row.py:80
 #: src/streams_dialog.py:52 src/streams_dialog.py:86
 msgid "Direct"
-msgstr ""
+msgstr "Άμεσα"
 
 #: src/details_layout.py:971 src/details_layout.py:1024
 #: src/streams_dialog.py:86 src/window_navigation.py:739
 msgid "Torrents"
-msgstr ""
+msgstr "Torrent"
 
 #. Stands in for the three chips once a search found nothing; a click
 #. searches again.
 #: src/details_layout.py:977
 msgid "No Streams"
-msgstr ""
+msgstr "Καμία ροή"
 
 #: src/details_layout.py:981
 msgid "Search for streams again"
-msgstr ""
+msgstr "Νέα αναζήτηση ροών"
 
 #: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:72
 #: src/streams_dialog.py:173 src/subtitle_search_dialog.py:20
@@ -1663,88 +1609,84 @@ msgid "All Languages"
 msgstr "Όλες οι γλώσσες"
 
 #: src/details_layout.py:1114 src/streams_dialog.py:174
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Audio language"
-msgstr "Προτιμώμενες γλώσσες ήχου"
+msgstr "Γλώσσα ήχου"
 
 #: src/details_layout.py:1120 src/details_streams_panel.py:236
 #: src/streams_dialog.py:175
 msgid "All Resolutions"
-msgstr ""
+msgstr "Όλες οι αναλύσεις"
 
 #: src/details_layout.py:1121 src/streams_dialog.py:176
-#, fuzzy
-#| msgid "Reset Rotation"
 msgid "Resolution"
-msgstr "Επαναφορά περιστροφής"
+msgstr "Ανάλυση"
 
 #: src/details_layout.py:1132
 msgid "Stream providers"
-msgstr ""
+msgstr "Πάροχοι ροών"
 
 #: src/details_page.py:486
 msgid "Content Filtered"
-msgstr ""
+msgstr "Το περιεχόμενο φιλτραρίστηκε"
 
 #: src/details_page.py:497
 #, python-brace-format
 msgid " (Rated {rating})"
-msgstr ""
+msgstr " (κατάταξη {rating})"
 
 #: src/details_page.py:499
 #, python-brace-format
 msgid ""
 "This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is "
 "enabled in Preferences."
-msgstr ""
+msgstr "Αυτό το περιεχόμενο{rating} φιλτράρεται επειδή η «Ασφαλής λειτουργία για παιδιά (κάτω των 16)» είναι ενεργή στις Προτιμήσεις."
 
 #: src/details_page.py:500
 msgid "Mature Content Filtered (Kids Safe Mode)"
-msgstr ""
+msgstr "Το περιεχόμενο για ενηλίκους φιλτραρίστηκε (ασφαλής λειτουργία για παιδιά)"
 
 #: src/details_page.py:503
 msgid "This content is filtered because '18+ Only' is enabled in Preferences."
-msgstr ""
+msgstr "Αυτό το περιεχόμενο φιλτράρεται επειδή το «Μόνο 18+» είναι ενεργό στις Προτιμήσεις."
 
 #: src/details_page.py:504
 msgid "Rated Below 18 (18+ Only)"
-msgstr ""
+msgstr "Κατάταξη κάτω από 18 (μόνο 18+)"
 
 #: src/details_page.py:507
 msgid ""
 "This content is filtered because 'R-Rated & 18+ Only' is enabled in "
 "Preferences."
-msgstr ""
+msgstr "Αυτό το περιεχόμενο φιλτράρεται επειδή το «Μόνο R και 18+» είναι ενεργό στις Προτιμήσεις."
 
 #: src/details_page.py:508
 msgid "Rated Below R (R-Rated & 18+ Only)"
-msgstr ""
+msgstr "Κατάταξη κάτω από R (μόνο R και 18+)"
 
 #: src/details_page.py:511
 msgid ""
 "This content is filtered because 'Hide 18+ / Explicit Content' is enabled in "
 "Preferences."
-msgstr ""
+msgstr "Αυτό το περιεχόμενο φιλτράρεται επειδή η «Απόκρυψη περιεχομένου 18+ / ακατάλληλου» είναι ενεργή στις Προτιμήσεις."
 
 #: src/details_page.py:512
 msgid "18+ / Explicit Content Blocked"
-msgstr ""
+msgstr "Αποκλείστηκε περιεχόμενο 18+ / ακατάλληλο"
 
 #: src/details_page.py:682
 #, python-brace-format
 msgid "📦 Catalog: {addon} · {catalog}"
-msgstr ""
+msgstr "📦 Κατάλογος: {addon} · {catalog}"
 
 #: src/details_page.py:685
 #, python-brace-format
 msgid "📦 Addon: {addon}"
-msgstr ""
+msgstr "📦 Πρόσθετο: {addon}"
 
 #: src/details_page.py:688
 #, python-brace-format
 msgid "📦 Catalog: {catalog}"
-msgstr ""
+msgstr "📦 Κατάλογος: {catalog}"
 
 #. Stand-ins in place of missing details
 #: src/details_page.py:700 src/i18n.py:91
@@ -1753,44 +1695,36 @@ msgstr "Δεν υπάρχει διαθέσιμη περίληψη."
 
 #: src/details_page.py:700 src/i18n.py:91
 msgid "Synopsis temporarily unavailable."
-msgstr ""
+msgstr "Η σύνοψη δεν είναι προσωρινά διαθέσιμη."
 
 #: src/details_page.py:707
 #, python-brace-format
 msgid "Cast: {cast}"
-msgstr ""
+msgstr "Ηθοποιοί: {cast}"
 
 #: src/details_page.py:752
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Video"
-msgstr "Αναπαραγωγή"
+msgstr "Αναπαραγωγή επόμενου βίντεο"
 
 #: src/details_page.py:754
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Movie"
-msgstr "Αναπαραγωγή"
+msgstr "Αναπαραγωγή επόμενης ταινίας"
 
 #: src/details_page.py:769
-#, fuzzy
-#| msgid "Play your videos"
 msgid "Back to videos"
-msgstr "Αναπαράγετε τα βίντεό σας"
+msgstr "Πίσω στα βίντεο"
 
 #: src/details_page.py:773
 msgid "Back to movies"
-msgstr ""
+msgstr "Πίσω στις ταινίες"
 
 #: src/details_page.py:782
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search videos..."
-msgstr "Ιστορικό παρακολούθησης"
+msgstr "Αναζήτηση βίντεο…"
 
 #: src/details_page.py:786
 msgid "Search movies in collection..."
-msgstr ""
+msgstr "Αναζήτηση ταινιών στη συλλογή…"
 
 #: src/details_page.py:809 src/details_page.py:811 src/season_queue_row.py:33
 msgid "Specials"
@@ -1804,164 +1738,160 @@ msgstr "Σεζόν {n}"
 #: src/details_page.py:941
 #, python-brace-format
 msgid "Ep {n}: {title}"
-msgstr ""
+msgstr "Επ. {n}: {title}"
 
 #: src/details_page.py:1028
 msgid "Loading episodes..."
-msgstr ""
+msgstr "Φόρτωση επεισοδίων…"
 
 #: src/details_stream_fetch.py:100
 #, python-format
 msgid "+%d more"
-msgstr ""
+msgstr "+%d ακόμη"
 
 #: src/details_stream_fetch.py:101
 #, python-format
 msgid "Asking %s…"
-msgstr ""
+msgstr "Ερώτηση στο %s…"
 
 #: src/details_stream_fetch.py:361
 msgid "More streams from all providers"
-msgstr ""
+msgstr "Περισσότερες ροές από όλους τους παρόχους"
 
 #: src/details_stream_fetch.py:366
 msgid "Only this catalog's provider was searched. Search every provider."
-msgstr ""
+msgstr "Ρωτήθηκε μόνο ο πάροχος αυτού του καταλόγου. Αναζήτηση σε όλους τους παρόχους."
 
 #: src/details_stream_fetch.py:430
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ρωτήθηκε %(n)d ακόμη πάροχος: %(k)d νέες ροές"
+msgstr[1] "Ρωτήθηκαν %(n)d ακόμη πάροχοι: %(k)d νέες ροές"
 
 #: src/details_stream_fetch.py:433
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ρωτήθηκε %(n)d ακόμη πάροχος: καμία νέα ροή"
+msgstr[1] "Ρωτήθηκαν %(n)d ακόμη πάροχοι: καμία νέα ροή"
 
 #: src/details_stream_fetch.py:460
 msgid "Search More Providers"
-msgstr ""
+msgstr "Αναζήτηση σε περισσότερους παρόχους"
 
 #: src/details_stream_fetch.py:463
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d πάροχος δεν έχει ρωτηθεί ακόμη. Ερώτηση στους επόμενους."
+msgstr[1] "%d πάροχοι δεν έχουν ρωτηθεί ακόμη. Ερώτηση στους επόμενους."
 
 #: src/details_stream_fetch.py:467
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search All Streams"
-msgstr "Δευτερεύοντες υπότιτλοι"
+msgstr "Αναζήτηση όλων των ροών"
 
 #: src/details_stream_fetch.py:469
 msgid "Ask every provider not asked yet"
-msgstr ""
+msgstr "Ερώτηση σε όλους τους υπόλοιπους παρόχους"
 
 #: src/details_stream_fetch.py:698
 #, python-brace-format
 msgid "Searching {what} streams..."
-msgstr ""
+msgstr "Αναζήτηση ροών: {what}…"
 
 #: src/details_stream_fetch.py:699
 msgid "Searching streams..."
-msgstr ""
+msgstr "Αναζήτηση ροών…"
 
 #: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
 #: src/details_streams.py:173
 msgid "No streams available."
-msgstr ""
+msgstr "Δεν υπάρχουν διαθέσιμες ροές."
 
 #: src/details_stream_list.py:87
 msgid "Show all stream types"
-msgstr ""
+msgstr "Εμφάνιση όλων των τύπων ροών"
 
 #: src/details_stream_list.py:87
 msgid "Show direct streams"
-msgstr ""
+msgstr "Εμφάνιση άμεσων ροών"
 
 #: src/details_stream_list.py:87
 msgid "Show torrent streams"
-msgstr ""
+msgstr "Εμφάνιση ροών torrent"
 
 #: src/details_stream_list.py:127
 msgid "Streams Blocked"
-msgstr ""
+msgstr "Οι ροές αποκλείστηκαν"
 
 #: src/details_stream_list.py:131
 msgid ""
 "Playback and streams are unavailable because this title is filtered by your "
 "content preferences."
-msgstr ""
+msgstr "Η αναπαραγωγή και οι ροές δεν είναι διαθέσιμες επειδή ο τίτλος φιλτράρεται από τις προτιμήσεις περιεχομένου σας."
 
 #: src/details_stream_list.py:184
 #, python-brace-format
 msgid "No streams from {provider}"
-msgstr ""
+msgstr "Καμία ροή από {provider}"
 
 #: src/details_stream_list.py:193
 msgid "No streams match active provider/source filters"
-msgstr ""
+msgstr "Καμία ροή δεν ταιριάζει με τα ενεργά φίλτρα παρόχου/πηγής"
 
 #: src/details_stream_list.py:285
 msgid "🌐 Web Stream"
-msgstr ""
+msgstr "🌐 Ροή ιστού"
 
 #: src/details_stream_list.py:287
 msgid "⚡ Direct Stream"
-msgstr ""
+msgstr "⚡ Άμεση ροή"
 
 #: src/details_stream_list.py:289
 msgid "🧲 Torrent"
-msgstr ""
+msgstr "🧲 Torrent"
 
 #: src/details_stream_list.py:310
-#, fuzzy
-#| msgid "Play"
 msgid "Play Stream"
-msgstr "Αναπαραγωγή"
+msgstr "Αναπαραγωγή ροής"
 
 #: src/details_stream_list.py:327
 msgid "Download Direct Stream"
-msgstr ""
+msgstr "Λήψη άμεσης ροής"
 
 #: src/details_stream_list.py:327
 msgid "Download Torrent"
-msgstr ""
+msgstr "Λήψη torrent"
 
 #: src/details_stream_list.py:619
 #, python-brace-format
 msgid "Searching streams for S{season}E{episode}..."
-msgstr ""
+msgstr "Αναζήτηση ροών για S{season}E{episode}…"
 
 #: src/details_stream_list.py:621
 msgid "No streams available for selected episode"
-msgstr ""
+msgstr "Δεν υπάρχουν ροές για το επιλεγμένο επεισόδιο"
 
 #: src/details_stream_list.py:623
 msgid "No streams available for selected source filter"
-msgstr ""
+msgstr "Δεν υπάρχουν ροές για το επιλεγμένο φίλτρο πηγής"
 
 #: src/details_stream_list.py:684
 msgid "No working streams"
-msgstr ""
+msgstr "Καμία ροή που λειτουργεί"
 
 #: src/details_stream_list.py:693
 msgid "Unknown Size"
-msgstr ""
+msgstr "Άγνωστο μέγεθος"
 
 #: src/details_streams.py:66
 msgid "Loading episodes…"
-msgstr ""
+msgstr "Φόρτωση επεισοδίων…"
 
 #: src/details_streams.py:77
 msgid "Episodes could not be loaded."
-msgstr ""
+msgstr "Αδυναμία φόρτωσης επεισοδίων."
 
 #: src/details_streams.py:152 src/details_streams.py:154
 #: src/details_streams.py:242 src/details_streams.py:244
@@ -1969,52 +1899,52 @@ msgstr ""
 #: src/details_streams.py:288 src/details_streams.py:290
 #: src/details_streams.py:314 src/details_streams.py:316
 msgid "Loading streams to play..."
-msgstr ""
+msgstr "Φόρτωση ροών για αναπαραγωγή…"
 
 #: src/details_streams.py:304
 msgid "No streams match active filter."
-msgstr ""
+msgstr "Καμία ροή δεν ταιριάζει με το ενεργό φίλτρο."
 
 #: src/details_streams.py:321
 msgid "No playable stream available."
-msgstr ""
+msgstr "Δεν υπάρχουν ροές που να αναπαράγονται."
 
 #: src/details_streams.py:408 src/details_streams.py:757
 #: src/window_content.py:970 src/window_playback.py:169
 msgid "Web page streams cannot be played."
-msgstr ""
+msgstr "Οι ροές ιστοσελίδων δεν μπορούν να αναπαραχθούν."
 
 #: src/details_streams.py:564
 msgid "Web page streams cannot be downloaded."
-msgstr ""
+msgstr "Δεν είναι δυνατή η λήψη ροών ιστοσελίδων."
 
 #: src/details_streams.py:581 src/details_streams.py:583
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
-msgstr ""
+msgstr "Λήψη του {name} στο παρασκήνιο…"
 
 #: src/details_streams.py:591
 msgid "Opening stream URL..."
-msgstr ""
+msgstr "Άνοιγμα διεύθυνσης ροής…"
 
 #: src/details_streams.py:630 src/history.py:229
 msgid "Stream URL copied to clipboard"
-msgstr ""
+msgstr "Η διεύθυνση της ροής αντιγράφηκε στο πρόχειρο"
 
 #: src/details_streams.py:646
 msgid "Please select a stream first."
-msgstr ""
+msgstr "Επιλέξτε πρώτα μια ροή."
 
 #: src/details_streams.py:775
 msgid "Opening direct stream..."
-msgstr ""
+msgstr "Άνοιγμα άμεσης ροής…"
 
 #. Stream status (player.py, libtorrent_stream.py)
 #: src/details_streams.py:832 src/i18n.py:97 src/window_player_loading.py:48
 #: src/window.blp:1447
 msgid "Fetching metadata..."
-msgstr ""
+msgstr "Λήψη μεταδεδομένων…"
 
 #. The file opened, but a slow host can take a minute
 #. to deliver the first frame (more at a resume
@@ -2029,46 +1959,44 @@ msgstr "Φόρτωση στην ενδιάμεση μνήμη…"
 
 #: src/details_streams_panel.py:156
 msgid "Hide stream list"
-msgstr ""
+msgstr "Απόκρυψη λίστας ροών"
 
 #: src/details_streams_panel.py:156
 msgid "Show all streams and filters"
-msgstr ""
+msgstr "Εμφάνιση όλων των ροών και φίλτρων"
 
 #: src/download_row.py:21 src/i18n.py:97
 msgid "Downloading"
-msgstr ""
+msgstr "Λήψη"
 
 #: src/download_row.py:22 src/i18n.py:99
 msgid "Seeding"
-msgstr ""
+msgstr "Διαμοιρασμός"
 
 #: src/download_row.py:23
 msgid "Completed"
-msgstr ""
+msgstr "Ολοκληρώθηκε"
 
 #: src/download_row.py:24 src/download_row.py:447
-#, fuzzy
-#| msgid "Pause"
 msgid "Paused"
-msgstr "Παύση"
+msgstr "Σε παύση"
 
 #: src/download_row.py:25
 msgid "Checking"
-msgstr ""
+msgstr "Έλεγχος"
 
 #: src/download_row.py:26
 msgid "Connecting"
-msgstr ""
+msgstr "Σύνδεση"
 
 #: src/download_row.py:27 src/subtitle_search_dialog.py:405
 msgid "Failed"
-msgstr ""
+msgstr "Απέτυχε"
 
 #: src/download_row.py:28 src/download_row.py:317 src/download_row.py:379
 #: src/download_row.py:450
 msgid "Not Downloaded"
-msgstr ""
+msgstr "Δεν έχει ληφθεί"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
@@ -2078,29 +2006,27 @@ msgstr ""
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
 #: src/window_player_ui.py:414 src/window_player_ui.py:425
 msgid "Unknown"
-msgstr ""
+msgstr "Άγνωστο"
 
 #: src/download_row.py:80 src/streams_dialog.py:54
 msgid "Torrent"
-msgstr ""
+msgstr "Torrent"
 
 #: src/download_row.py:105
 msgid "Checking..."
-msgstr ""
+msgstr "Έλεγχος…"
 
 #: src/download_row.py:123 src/download_row.py:124 src/download_row.py:195
 msgid "Resume Download"
-msgstr ""
+msgstr "Συνέχιση λήψης"
 
 #: src/download_row.py:130 src/download_row.py:131 src/download_row.py:196
 msgid "Pause Download"
-msgstr ""
+msgstr "Παύση λήψης"
 
 #: src/download_row.py:137 src/download_row.py:138
-#, fuzzy
-#| msgid "Display & Video"
 msgid "Play Video File"
-msgstr "Προβολή και βίντεο"
+msgstr "Αναπαραγωγή αρχείου βίντεο"
 
 #: src/download_row.py:144 src/download_row.py:145
 #: src/window_player_dialogs.py:59 src/shortcuts-dialog.blp:21
@@ -2110,19 +2036,19 @@ msgstr "Άνοιγμα φακέλου"
 
 #: src/download_row.py:151 src/history.py:236
 msgid "Copy Stream URL"
-msgstr ""
+msgstr "Αντιγραφή διεύθυνσης ροής"
 
 #: src/download_row.py:151
 msgid "Copy Magnet Link"
-msgstr ""
+msgstr "Αντιγραφή συνδέσμου magnet"
 
 #: src/download_row.py:159 src/download_row.py:160
 msgid "Go to Source"
-msgstr ""
+msgstr "Μετάβαση στην πηγή"
 
 #: src/download_row.py:167
 msgid "Source information missing for this download."
-msgstr ""
+msgstr "Λείπουν οι πληροφορίες πηγής αυτής της λήψης."
 
 #: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:853
 msgid "Delete"
@@ -2135,80 +2061,77 @@ msgstr "Ρυθμίσεις"
 #: src/download_row.py:302
 #, python-brace-format
 msgid "{n} episodes downloaded"
-msgstr ""
+msgstr "Λήφθηκαν {n} επεισόδια"
 
 #: src/download_row.py:337
 #, python-brace-format
 msgid "Completed ({done:.1f} MB)"
-msgstr ""
+msgstr "Ολοκληρώθηκε ({done:.1f} MB)"
 
 #: src/download_row.py:355
 #, python-brace-format
 msgid "Downloading... - D: {speed} ({done:.1f} MB)"
-msgstr ""
+msgstr "Λήψη… - ↓ {speed} ({done:.1f} MB)"
 
 #: src/download_row.py:364
 #, python-brace-format
 msgid "Paused ({done:.1f} MB / {total:.1f} MB)"
-msgstr ""
+msgstr "Σε παύση ({done:.1f} MB / {total:.1f} MB)"
 
 #: src/download_row.py:366
 #, python-brace-format
 msgid "Paused ({done:.1f} MB)"
-msgstr ""
+msgstr "Σε παύση ({done:.1f} MB)"
 
 #: src/download_row.py:372
 msgid "Download failed"
-msgstr ""
+msgstr "Η λήψη απέτυχε"
 
 #: src/download_row.py:373
-#, fuzzy, python-brace-format
-#| msgid "File Error"
+#, python-brace-format
 msgid "Failed: {error}"
-msgstr "Σφάλμα αρχείου"
+msgstr "Απέτυχε: {error}"
 
 #: src/download_row.py:411
 #, python-brace-format
 msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
-msgstr ""
+msgstr " - ↓ {down:.1f} KiB/s | ↑ {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
 #: src/download_row.py:413 src/window_player_loading.py:218
 msgid " - Checking downloaded data..."
-msgstr ""
+msgstr " - Έλεγχος ληφθέντων δεδομένων…"
 
 #: src/download_row.py:416 src/window_player_loading.py:220
 msgid " - Connecting..."
-msgstr ""
+msgstr " - Σύνδεση…"
 
 #: src/download_row.py:425
 #, python-brace-format
 msgid "Seeding - {status}"
-msgstr ""
+msgstr "Διαμοιρασμός - {status}"
 
 #: src/download_row.py:432
 #, python-brace-format
 msgid " | Ratio: {ratio:.2f}"
-msgstr ""
+msgstr " | Αναλογία: {ratio:.2f}"
 
 #: src/download_row.py:434 src/window_player_loading.py:230
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
-msgstr ""
+msgstr " | Ομότιμοι: {peers} / Seeds: {seeds}"
 
 #: src/download_row.py:494
 msgid "Downloaded Media"
-msgstr ""
+msgstr "Ληφθέντα πολυμέσα"
 
 #: src/download_row.py:496
 msgid "Starting stream..."
-msgstr ""
+msgstr "Έναρξη ροής…"
 
 #: src/filter_overflow.py:76
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "More Filters"
-msgstr "Επαναφορά αναστροφής"
+msgstr "Περισσότερα φίλτρα"
 
 #: src/history.py:55 src/history.py:59 src/history.py:201
 msgid "Load All"
@@ -2220,13 +2143,11 @@ msgstr "Αφαίρεση από το ιστορικό"
 
 #: src/history.py:229
 msgid "File path copied to clipboard"
-msgstr ""
+msgstr "Η διαδρομή του αρχείου αντιγράφηκε στο πρόχειρο"
 
 #: src/history.py:236
-#, fuzzy
-#| msgid "Loop File"
 msgid "Copy File Path"
-msgstr "Επανάληψη αρχείου"
+msgstr "Αντιγραφή διαδρομής αρχείου"
 
 #: src/history.py:240 src/playlist.py:440
 msgid "Open Item Location"
@@ -2234,7 +2155,7 @@ msgstr "Άνοιγμα τοποθεσίας αντικειμένου"
 
 #: src/history.py:242
 msgid "Open Stream in Browser"
-msgstr ""
+msgstr "Άνοιγμα ροής στον περιηγητή"
 
 #: src/history.py:374
 msgid "Clear Watch History?"
@@ -2258,7 +2179,7 @@ msgstr "Καθαρισμός όλων"
 #: src/window.blp:146 src/window.blp:178 src/window.blp:180 src/window.blp:612
 #: src/window.blp:669 src/window.blp:739 src/window.blp:809 src/window.blp:879
 msgid "Anime"
-msgstr ""
+msgstr "Anime"
 
 #. Kinds
 #. Media type toggle
@@ -2286,12 +2207,12 @@ msgstr "Λήψη"
 #: src/http_downloader.py:558
 #, python-brace-format
 msgid "Download complete: {name}"
-msgstr ""
+msgstr "Η λήψη ολοκληρώθηκε: {name}"
 
 #: src/http_downloader.py:1031
 #, python-brace-format
 msgid "Download failed: {error}"
-msgstr ""
+msgstr "Η λήψη απέτυχε: {error}"
 
 #. Filters
 #: src/i18n.py:70 src/window.blp:271
@@ -2405,14 +2326,12 @@ msgid "All Providers"
 msgstr "Όλοι οι πάροχοι"
 
 #: src/i18n.py:73
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No Catalogs Found"
-msgstr "Δεν βρέθηκαν αποτελέσματα"
+msgstr "Δεν βρέθηκαν κατάλογοι"
 
 #: src/i18n.py:75
 msgid "Movies+Series"
-msgstr ""
+msgstr "Ταινίες και σειρές"
 
 #: src/i18n.py:76 src/window_navigation.py:666 src/window.blp:630
 msgid "TV Channels"
@@ -2420,11 +2339,11 @@ msgstr "Τηλεοπτικά κανάλια"
 
 #: src/i18n.py:76
 msgid "Radio / Music"
-msgstr ""
+msgstr "Ραδιόφωνο / Μουσική"
 
 #: src/i18n.py:76
 msgid "Live Streams"
-msgstr ""
+msgstr "Ζωντανές ροές"
 
 #. Sections
 #: src/i18n.py:78
@@ -2457,11 +2376,11 @@ msgstr "Νέα"
 
 #: src/i18n.py:79 src/window_unique.py:538
 msgid "Cached"
-msgstr ""
+msgstr "Από προσωρινή μνήμη"
 
 #: src/i18n.py:79
 msgid "Cached Results"
-msgstr ""
+msgstr "Αποτελέσματα από προσωρινή μνήμη"
 
 #: src/i18n.py:80
 msgid "Popular Movies"
@@ -2473,74 +2392,72 @@ msgstr "Δημοφιλείς σειρές"
 
 #: src/i18n.py:80
 msgid "Popular Anime"
-msgstr ""
+msgstr "Δημοφιλή anime"
 
 #: src/i18n.py:80
-#, fuzzy
-#| msgid "Contrast"
 msgid "Popular Content"
-msgstr "Αντίθεση"
+msgstr "Δημοφιλές περιεχόμενο"
 
 #: src/i18n.py:81
 msgid "Featured Movies"
-msgstr ""
+msgstr "Προβεβλημένες ταινίες"
 
 #: src/i18n.py:81
 msgid "Featured Series"
-msgstr ""
+msgstr "Προβεβλημένες σειρές"
 
 #: src/i18n.py:81
 msgid "Featured Anime"
-msgstr ""
+msgstr "Προβεβλημένα anime"
 
 #: src/i18n.py:82
 msgid "Recent Movies"
-msgstr ""
+msgstr "Πρόσφατες ταινίες"
 
 #: src/i18n.py:82
 msgid "Recent Series"
-msgstr ""
+msgstr "Πρόσφατες σειρές"
 
 #: src/i18n.py:82
 msgid "New Anime"
-msgstr ""
+msgstr "Νέα anime"
 
 #: src/i18n.py:83
 msgid "Trending Movies"
-msgstr ""
+msgstr "Ταινίες σε τάση"
 
 #: src/i18n.py:83
 msgid "Trending Series"
-msgstr ""
+msgstr "Σειρές σε τάση"
 
 #: src/i18n.py:83
 msgid "Trending Anime"
-msgstr ""
+msgstr "Anime σε τάση"
 
 #. Built-in addons
 #: src/i18n.py:85
 msgid "Movie and series catalogs powered by TMDB."
-msgstr ""
+msgstr "Κατάλογοι ταινιών και σειρών από το TMDB."
 
 #: src/i18n.py:86
 msgid "Movie and series catalogs in your second language, powered by TMDB."
-msgstr ""
+msgstr "Κατάλογοι ταινιών και σειρών στη δεύτερη γλώσσα σας, από το TMDB."
 
 #: src/i18n.py:87
 msgid "Subtitles for movies and series from OpenSubtitles."
-msgstr ""
+msgstr "Υπότιτλοι από το OpenSubtitles για ταινίες και σειρές."
 
 #: src/i18n.py:88
 msgid "Provides movies and series catalogs from IMDb."
-msgstr ""
+msgstr "Παρέχει καταλόγους ταινιών και σειρών από το IMDb."
 
 #: src/i18n.py:89
 msgid "Official Addons"
-msgstr ""
+msgstr "Επίσημα πρόσθετα"
 
 #: src/i18n.py:89
 msgid "Installed"
-msgstr ""
+msgstr "Εγκατεστημένο"
 
 #. iso-codes only has "Modern Greek"
 #: src/i18n.py:93
@@ -2550,55 +2467,51 @@ msgstr "Ελληνικά"
 #. Resolutions
 #: src/i18n.py:95
 msgid "More"
-msgstr ""
+msgstr "Περισσότερα"
 
 #: src/i18n.py:97
 msgid "Preparing selected file..."
-msgstr ""
+msgstr "Προετοιμασία επιλεγμένου αρχείου…"
 
 #: src/i18n.py:98
 msgid "Downloading Metadata"
-msgstr ""
+msgstr "Λήψη μεταδεδομένων"
 
 #: src/i18n.py:98
-#, fuzzy
-#| msgid "Open Files"
 msgid "Checking Files"
-msgstr "Άνοιγμα αρχείων"
+msgstr "Έλεγχος αρχείων"
 
 #: src/i18n.py:98
 msgid "Checking Resume Data"
-msgstr ""
+msgstr "Έλεγχος δεδομένων συνέχισης"
 
 #: src/i18n.py:99
 msgid "Finished"
-msgstr ""
+msgstr "Τέλος"
 
 #: src/i18n.py:99
 msgid "Torrent stopped"
-msgstr ""
+msgstr "Το torrent σταμάτησε"
 
 #: src/i18n.py:100
 msgid "Initializing torrent engine..."
-msgstr ""
+msgstr "Εκκίνηση μηχανής torrent…"
 
 #: src/i18n.py:100
 msgid "Launching media player..."
-msgstr ""
+msgstr "Εκκίνηση προγράμματος αναπαραγωγής…"
 
 #: src/i18n.py:101
 msgid "Engine died. Retrying..."
-msgstr ""
+msgstr "Η μηχανή σταμάτησε. Νέα προσπάθεια…"
 
 #: src/i18n.py:101
-#, fuzzy
-#| msgid "Video Playing"
 msgid "Playing!"
-msgstr "Αναπαραγωγή βίντεο"
+msgstr "Αναπαράγεται!"
 
 #: src/i18n.py:101
 msgid "Verifying / Buffering..."
-msgstr ""
+msgstr "Επαλήθευση / αποθήκευση στην ενδιάμεση μνήμη…"
 
 #: src/i18n.py:102 src/window_player_loading.py:188
 msgid "Connecting..."
@@ -2606,15 +2519,15 @@ msgstr "Σύνδεση…"
 
 #: src/i18n.py:103
 msgid "Resuming stream..."
-msgstr ""
+msgstr "Συνέχιση ροής…"
 
 #: src/i18n.py:103
 msgid "Loading trailer in player..."
-msgstr ""
+msgstr "Φόρτωση τρέιλερ στο πρόγραμμα αναπαραγωγής…"
 
 #: src/i18n.py:103
 msgid "Trailer unavailable"
-msgstr ""
+msgstr "Το τρέιλερ δεν είναι διαθέσιμο"
 
 #. Genres
 #: src/i18n.py:105
@@ -2639,7 +2552,7 @@ msgstr "Βιογραφία"
 
 #: src/i18n.py:106
 msgid "Cars"
-msgstr ""
+msgstr "Αυτοκίνητα"
 
 #: src/i18n.py:106
 msgid "Comedy"
@@ -2651,11 +2564,11 @@ msgstr "Έγκλημα"
 
 #: src/i18n.py:106
 msgid "Dementia"
-msgstr ""
+msgstr "Παράνοια"
 
 #: src/i18n.py:106
 msgid "Demons"
-msgstr ""
+msgstr "Δαίμονες"
 
 #: src/i18n.py:107
 msgid "Documentary"
@@ -2675,21 +2588,19 @@ msgstr "Φαντασία"
 
 #: src/i18n.py:107
 msgid "Game"
-msgstr ""
+msgstr "Παιχνίδι"
 
 #: src/i18n.py:108
 msgid "Game-Show"
-msgstr ""
+msgstr "Τηλεπαιχνίδι"
 
 #: src/i18n.py:108
 msgid "Harem"
-msgstr ""
+msgstr "Χαρέμι"
 
 #: src/i18n.py:108
-#, fuzzy
-#| msgid "Watch History"
 msgid "Historical"
-msgstr "Ιστορικό παρακολούθησης"
+msgstr "Ιστορικό"
 
 #: src/i18n.py:108 src/window.blp:356 src/window.blp:697 src/window.blp:767
 #: src/window.blp:837 src/window.blp:907 src/window.blp:960 src/window.blp:1008
@@ -2707,19 +2618,19 @@ msgstr "Παιδικά"
 
 #: src/i18n.py:109
 msgid "Magic"
-msgstr ""
+msgstr "Μαγεία"
 
 #: src/i18n.py:109
 msgid "Martial Arts"
-msgstr ""
+msgstr "Πολεμικές τέχνες"
 
 #: src/i18n.py:109
 msgid "Mecha"
-msgstr ""
+msgstr "Mecha"
 
 #: src/i18n.py:109
 msgid "Military"
-msgstr ""
+msgstr "Στρατιωτικό"
 
 #: src/i18n.py:109
 msgid "Music"
@@ -2735,15 +2646,15 @@ msgstr "Ειδήσεις"
 
 #: src/i18n.py:110
 msgid "Parody"
-msgstr ""
+msgstr "Παρωδία"
 
 #: src/i18n.py:110
 msgid "Police"
-msgstr ""
+msgstr "Αστυνομικό"
 
 #: src/i18n.py:110
 msgid "Psychological"
-msgstr ""
+msgstr "Ψυχολογικό"
 
 #: src/i18n.py:111
 msgid "Reality"
@@ -2751,7 +2662,7 @@ msgstr "Ριάλιτι"
 
 #: src/i18n.py:111
 msgid "Reality-TV"
-msgstr ""
+msgstr "Ριάλιτι"
 
 #: src/i18n.py:111
 msgid "Romance"
@@ -2759,11 +2670,11 @@ msgstr "Ρομαντική"
 
 #: src/i18n.py:111
 msgid "Samurai"
-msgstr ""
+msgstr "Σαμουράι"
 
 #: src/i18n.py:111
 msgid "School"
-msgstr ""
+msgstr "Σχολείο"
 
 #: src/i18n.py:111
 msgid "Sci-Fi"
@@ -2779,7 +2690,7 @@ msgstr "Επιστημονική φαντασία"
 
 #: src/i18n.py:112
 msgid "Slice of Life"
-msgstr ""
+msgstr "Καθημερινή ζωή"
 
 #: src/i18n.py:112
 msgid "Soap"
@@ -2787,7 +2698,7 @@ msgstr "Σαπουνόπερα"
 
 #: src/i18n.py:113
 msgid "Space"
-msgstr ""
+msgstr "Διάστημα"
 
 #: src/i18n.py:113
 msgid "Sport"
@@ -2795,11 +2706,11 @@ msgstr "Αθλητικά"
 
 #: src/i18n.py:113
 msgid "Sports"
-msgstr ""
+msgstr "Αθλητικά"
 
 #: src/i18n.py:113
 msgid "Super Power"
-msgstr ""
+msgstr "Υπερδυνάμεις"
 
 #: src/i18n.py:113
 msgid "Supernatural"
@@ -2811,7 +2722,7 @@ msgstr "Εκπομπή λόγου"
 
 #: src/i18n.py:114
 msgid "Talk-Show"
-msgstr ""
+msgstr "Τοκ σόου"
 
 #: src/i18n.py:114
 msgid "Thriller"
@@ -2823,7 +2734,7 @@ msgstr "Τηλεταινία"
 
 #: src/i18n.py:114
 msgid "Vampire"
-msgstr ""
+msgstr "Βρικόλακες"
 
 #: src/i18n.py:114
 msgid "War"
@@ -2840,22 +2751,22 @@ msgstr "Γουέστερν"
 #: src/i18n.py:218
 #, python-brace-format
 msgid "Error: Buffering timeout ({seconds}s)"
-msgstr ""
+msgstr "Σφάλμα: έληξε το όριο αποθήκευσης στην ενδιάμεση μνήμη ({seconds} δ.)"
 
 #: src/i18n.py:220
 #, python-brace-format
 msgid "Error: Metadata timeout ({seconds}s)"
-msgstr ""
+msgstr "Σφάλμα: έληξε το όριο μεταδεδομένων ({seconds} δ.)"
 
 #: src/i18n.py:221
 #, python-brace-format
 msgid "Error: {error}"
-msgstr ""
+msgstr "Σφάλμα: {error}"
 
 #: src/i18n.py:224
 #, python-brace-format
 msgid "Initializing stream engine (Attempt {n})..."
-msgstr ""
+msgstr "Εκκίνηση μηχανής ροών (προσπάθεια {n})…"
 
 #. Translators: a catalog title, e.g. "Popular in Japan" or "Recent in Korean"
 #: src/i18n.py:254
@@ -2877,7 +2788,7 @@ msgstr "{section} ({language})"
 
 #: src/main.py:131
 msgid "Open a new window"
-msgstr ""
+msgstr "Άνοιγμα νέου παραθύρου"
 
 #: src/main.py:419
 msgid ""
@@ -2888,11 +2799,14 @@ msgid ""
 "host, provide, or control any media streams. All content and streams are "
 "retrieved from third-party services, URLs, or addons configured by the user."
 msgstr ""
+"Αυτό το προϊόν χρησιμοποιεί το API του TMDB αλλά δεν έχει εγκριθεί ή πιστοποιηθεί από το TMDB. Τα δεδομένα διαθεσιμότητας streaming παρέχονται από το JustWatch μέσω του TMDB.\n"
+"\n"
+"Το PopcornBox είναι πρόγραμμα ανοιχτού κώδικα για συγκέντρωση και αναπαραγωγή πολυμέσων. Δεν φιλοξενεί, δεν παρέχει και δεν ελέγχει καμία ροή. Όλο το περιεχόμενο και οι ροές προέρχονται από υπηρεσίες τρίτων, διευθύνσεις ή πρόσθετα που ρυθμίζει ο χρήστης."
 
 #: src/media_languages.py:562
 #, python-brace-format
 msgid "Original ({language})"
-msgstr ""
+msgstr "Πρωτότυπο ({language})"
 
 #: src/media_languages.py:562 src/window_player_ui.py:208 src/options.blp:76
 #: src/options.blp:135
@@ -2903,115 +2817,115 @@ msgstr "Αρχικό"
 #: src/movie_widget_card.py:547 src/movie_widget_card.py:551
 #, python-brace-format
 msgid "Catalog: {catalog}"
-msgstr ""
+msgstr "Κατάλογος: {catalog}"
 
 #: src/movie_widget.py:1320 src/movie_widget_card.py:549
 #, python-brace-format
 msgid "Addon: {addon}"
-msgstr ""
+msgstr "Πρόσθετο: {addon}"
 
 #: src/movie_widget.py:1454
 #, python-brace-format
 msgid "{n}m left"
-msgstr ""
+msgstr "απομένουν {n} λεπτά"
 
 #: src/movie_widget_card.py:422
 msgid "Mark as Unwatched"
-msgstr ""
+msgstr "Σήμανση ως μη προβεβλημένο"
 
 #: src/movie_widget_card.py:422
 msgid "Mark as Watched"
-msgstr ""
+msgstr "Σήμανση ως προβεβλημένο"
 
 #: src/movie_widget_card.py:529
 #, python-brace-format
 msgid "Release: {name}"
-msgstr ""
+msgstr "Έκδοση: {name}"
 
 #: src/person_dialog.py:36 src/person_page.py:64
 msgid "Person Details"
-msgstr ""
+msgstr "Λεπτομέρειες προσώπου"
 
 #: src/person_dialog.py:77
 #, python-brace-format
 msgid "Loading filmography for {name}..."
-msgstr ""
+msgstr "Φόρτωση φιλμογραφίας: {name}…"
 
 #. Filmography Section Header
 #: src/person_dialog.py:145 src/person_page.py:208 src/person_page.py:373
 msgid "Filmography"
-msgstr ""
+msgstr "Φιλμογραφία"
 
 #: src/person_dialog.py:201 src/person_page.py:311
 #, python-brace-format
 msgid "Could not load details for {name}."
-msgstr ""
+msgstr "Αδυναμία φόρτωσης λεπτομερειών: {name}."
 
 #: src/person_dialog.py:225
 #, python-brace-format
 msgid "Born {date} in {place}"
-msgstr ""
+msgstr "Γέννηση: {date}, {place}"
 
 #: src/person_dialog.py:227
 #, python-brace-format
 msgid "Born {date}"
-msgstr ""
+msgstr "Γέννηση: {date}"
 
 #: src/person_dialog.py:229
 #, python-brace-format
 msgid "Born in {place}"
-msgstr ""
+msgstr "Τόπος γέννησης: {place}"
 
 #: src/person_dialog.py:232
 #, python-brace-format
 msgid "Died {date}"
-msgstr ""
+msgstr "Θάνατος: {date}"
 
 #: src/person_dialog.py:244 src/person_page.py:361
 msgid "No biography available."
-msgstr ""
+msgstr "Δεν υπάρχει βιογραφικό."
 
 #: src/person_dialog.py:253
 #, python-brace-format
 msgid "Filmography ({n})"
-msgstr ""
+msgstr "Φιλμογραφία ({n})"
 
 #: src/person_page.py:76
 msgid "Reload Details"
-msgstr ""
+msgstr "Ανανέωση λεπτομερειών"
 
 #: src/person_page.py:123
 #, python-brace-format
 msgid "Loading filmography for {}..."
-msgstr ""
+msgstr "Φόρτωση φιλμογραφίας: {}…"
 
 #: src/person_page.py:123
 msgid "Loading details..."
-msgstr ""
+msgstr "Φόρτωση λεπτομερειών…"
 
 #: src/person_page.py:312
 msgid "Could not load details."
-msgstr ""
+msgstr "Αδυναμία φόρτωσης λεπτομερειών."
 
 #: src/person_page.py:340
 #, python-brace-format
 msgid "Born {} in {}"
-msgstr ""
+msgstr "Γέννηση: {}, {}"
 
 #: src/person_page.py:342
 #, python-brace-format
 msgid "Born {}"
-msgstr ""
+msgstr "Γέννηση: {}"
 
 #: src/person_page.py:344
 #, python-brace-format
 msgid "Born in {}"
-msgstr ""
+msgstr "Τόπος γέννησης: {}"
 
 #: src/person_page.py:347
 #, python-brace-format
 msgid "Died {}"
-msgstr ""
+msgstr "Θάνατος: {}"
 
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
 #: src/preferences.py:652 src/playlist.blp:52
@@ -3048,49 +2962,49 @@ msgstr[1] "{n} αντικείμενα"
 
 #: src/preferences.py:84
 msgid "Log In to Stremio"
-msgstr ""
+msgstr "Σύνδεση στο Stremio"
 
 #: src/preferences.py:96 src/preferences.blp:697
 msgid "Log In"
-msgstr ""
+msgstr "Σύνδεση"
 
 #: src/preferences.py:107 src/preferences.blp:688
 msgid "Stremio Account"
-msgstr ""
+msgstr "Λογαριασμός Stremio"
 
 #: src/preferences.py:109
 msgid ""
 "Log in to sync your library, watchlist, and continue watching with Stremio "
 "and Nuvio."
-msgstr ""
+msgstr "Συνδεθείτε για συγχρονισμό της βιβλιοθήκης, της λίστας και της Συνέχειας παρακολούθησης με το Stremio και το Nuvio."
 
 #: src/preferences.py:113
 msgid "Email"
-msgstr ""
+msgstr "Email"
 
 #: src/preferences.py:118
 msgid "Password"
-msgstr ""
+msgstr "Κωδικός πρόσβασης"
 
 #: src/preferences.py:125
 msgid "Or Log In with AuthKey"
-msgstr ""
+msgstr "Ή σύνδεση με AuthKey"
 
 #: src/preferences.py:126
 msgid "Useful for Google, Facebook or web logins"
-msgstr ""
+msgstr "Χρήσιμο για συνδέσεις μέσω Google, Facebook ή ιστού"
 
 #: src/preferences.py:129
 msgid "Stremio AuthKey"
-msgstr ""
+msgstr "AuthKey Stremio"
 
 #: src/preferences.py:172
 msgid "Please enter your email and password, or provide an AuthKey."
-msgstr ""
+msgstr "Εισαγάγετε email και κωδικό, ή δώστε ένα AuthKey."
 
 #: src/preferences.py:204
 msgid "Login failed"
-msgstr ""
+msgstr "Η σύνδεση απέτυχε"
 
 #: src/preferences.py:316 src/preferences.blp:353
 msgid "Subtitle Color"
@@ -3101,38 +3015,32 @@ msgid "Subtitle Background"
 msgstr "Υπόβαθρο υποτίτλων"
 
 #: src/preferences.py:456 src/window_player_dialogs.py:395
-#, fuzzy
-#| msgid "Save Session"
 msgid "Saved session cleared"
-msgstr "Αποθήκευση συνεδρίας"
+msgstr "Η αποθηκευμένη συνεδρία διαγράφηκε"
 
 #: src/preferences.py:538 src/window_navigation.py:451 src/preferences.blp:647
 #: src/window.blp:1524
 msgid "Backup Configuration"
-msgstr ""
+msgstr "Αντίγραφο ασφαλείας ρυθμίσεων"
 
 #: src/preferences.py:552 src/preferences.py:562 src/window_navigation.py:462
 #: src/window_navigation.py:468
 msgid "Backup failed"
-msgstr ""
+msgstr "Το αντίγραφο ασφαλείας απέτυχε"
 
 #: src/preferences.py:569 src/window_navigation.py:473 src/preferences.blp:660
 #: src/window.blp:1525
-#, fuzzy
-#| msgid "Reset Saturation"
 msgid "Restore Configuration"
-msgstr "Επαναφορά κορεσμού"
+msgstr "Επαναφορά ρυθμίσεων"
 
 #: src/preferences.py:572 src/window_navigation.py:476
 msgid "PopcornBox Backups (*.zip, *.json)"
-msgstr ""
+msgstr "Αντίγραφα ασφαλείας PopcornBox (*.zip, *.json)"
 
 #: src/preferences.py:589 src/preferences.py:627 src/window_navigation.py:492
 #: src/window_navigation.py:523
-#, fuzzy
-#| msgid "Restore Saved Session"
 msgid "Restore failed"
-msgstr "Επαναφορά αποθηκευμένης συνεδρίας"
+msgstr "Η επαναφορά απέτυχε"
 
 #: src/preferences.py:649
 msgid "Some features require extra permission to work properly:"
@@ -3183,73 +3091,71 @@ msgstr "Αντιγραφή"
 
 #: src/preferences.py:697
 msgid "Connected"
-msgstr ""
+msgstr "Συνδεδεμένο"
 
 #: src/preferences.py:698
 #, python-brace-format
 msgid "Logged in as {email}"
-msgstr ""
+msgstr "Συνδεθήκατε ως {email}"
 
 #: src/preferences.py:714
 msgid "Just now"
-msgstr ""
+msgstr "Μόλις τώρα"
 
 #: src/preferences.py:717
 #, python-brace-format
 msgid "{mins}m ago"
-msgstr ""
+msgstr "πριν από {mins} λεπτά"
 
 #: src/preferences.py:720
 #, python-brace-format
 msgid "{hours}h ago"
-msgstr ""
+msgstr "πριν από {hours} ώρες"
 
 #: src/preferences.py:723
 msgid "Last synced"
-msgstr ""
+msgstr "Τελευταίος συγχρονισμός"
 
 #: src/preferences.py:725 src/preferences.py:739 src/preferences.blp:731
 msgid "Last synced: Never"
-msgstr ""
+msgstr "Τελευταίος συγχρονισμός: ποτέ"
 
 #: src/preferences.py:727 src/preferences.blp:693
 msgid "Not connected"
-msgstr ""
+msgstr "Μη συνδεδεμένο"
 
 #: src/preferences.py:748 src/preferences.py:766 src/preferences.py:779
 #: src/preferences.py:786
 msgid "Syncing with Stremio..."
-msgstr ""
+msgstr "Συγχρονισμός με το Stremio…"
 
 #: src/preferences_appearance.py:171
 msgid "Theme"
-msgstr ""
+msgstr "Θέμα"
 
 #: src/preferences_appearance.py:259
-#, fuzzy
-#| msgid "Display & Video"
 msgid "Display"
-msgstr "Προβολή και βίντεο"
+msgstr "Εμφάνιση"
 
 #: src/preferences_appearance.py:273
 msgid "Home Layout"
-msgstr ""
+msgstr "Διάταξη Αρχικής"
 
 #: src/preferences_appearance.py:274 src/preferences.blp:532
 msgid "Changes apply to Home and Discover when this dialog closes"
-msgstr ""
+msgstr "Οι αλλαγές εφαρμόζονται στην Αρχική και στην Ανακάλυψη όταν κλείσει αυτό το παράθυρο"
 
 #: src/preferences_appearance.py:285 src/preferences.blp:548
 msgid "Reorder catalog rows and choose which ones are shown"
-msgstr ""
+msgstr "Αλλάξτε τη σειρά των γραμμών καταλόγων και επιλέξτε ποιες εμφανίζονται"
 
 #: src/preferences_appearance.py:297
 msgid "Poster Card Style"
-msgstr ""
+msgstr "Στυλ καρτών αφίσας"
 
 #: src/preferences_appearance.py:298
 msgid "Tune card width and corner radius"
-msgstr ""
+msgstr "Ρύθμιση πλάτους καρτών και ακτίνας γωνιών"
 
 #: src/preferences_appearance.py:300 src/preferences_defaults.py:431
 #: src/preferences_defaults.py:479 src/preferences_defaults.py:627
@@ -3260,111 +3166,105 @@ msgstr "Επαναφορά"
 
 #: src/preferences_appearance.py:310 src/preferences_appearance.py:389
 msgid "Target Width"
-msgstr ""
+msgstr "Επιθυμητό πλάτος"
 
 #: src/preferences_appearance.py:310 src/preferences_appearance.py:389
 msgid "Width"
-msgstr ""
+msgstr "Πλάτος"
 
 #: src/preferences_appearance.py:370
 msgid "Live Preview"
-msgstr ""
+msgstr "Ζωντανή προεπισκόπηση"
 
 #: src/preferences_appearance.py:398
 #, python-brace-format
 msgid "Width: {px}px (Auto)"
-msgstr ""
+msgstr "Πλάτος: {px}px (αυτόματο)"
 
 #: src/preferences_appearance.py:398
 #, python-brace-format
 msgid "Width: {px}px"
-msgstr ""
+msgstr "Πλάτος: {px}px"
 
 #: src/preferences_appearance.py:400
 #, python-brace-format
 msgid "Corner radius: {px}px"
-msgstr ""
+msgstr "Ακτίνα γωνιών: {px}px"
 
 #: src/preferences_appearance.py:402
 #, python-brace-format
 msgid "Height: {px}px (landscape)"
-msgstr ""
+msgstr "Ύψος: {px}px (οριζόντιο)"
 
 #: src/preferences_appearance.py:402
 #, python-brace-format
 msgid "Height: {px}px"
-msgstr ""
+msgstr "Ύψος: {px}px"
 
 #: src/preferences_appearance.py:424
 msgid "Card Effects"
-msgstr ""
+msgstr "Εφέ καρτών"
 
 #: src/preferences_appearance.py:425
 msgid "The live preview above shows the depth style"
-msgstr ""
+msgstr "Η παραπάνω προεπισκόπηση δείχνει το στυλ βάθους"
 
 #: src/preferences_defaults.py:119
 msgid "1080p (Full HD)"
-msgstr ""
+msgstr "1080p (Full HD)"
 
 #: src/preferences_defaults.py:120
 msgid "720p (HD)"
-msgstr ""
+msgstr "720p (HD)"
 
 #: src/preferences_defaults.py:121
 msgid "4K (2160p)"
-msgstr ""
+msgstr "4K (2160p)"
 
 #: src/preferences_defaults.py:122
 msgid "Other (480p, SD, CAM…)"
-msgstr ""
+msgstr "Άλλα (480p, SD, CAM…)"
 
 #: src/preferences_defaults.py:155
 msgid "Move Up"
-msgstr ""
+msgstr "Μετακίνηση πάνω"
 
 #: src/preferences_defaults.py:156
-#, fuzzy
-#| msgid "Move Subtitles Down"
 msgid "Move Down"
-msgstr "Μετακίνηση υποτίτλων κάτω"
+msgstr "Μετακίνηση κάτω"
 
 #: src/preferences_defaults.py:255
-#, fuzzy
-#| msgid "Reset Audio Delay"
 msgid "Reset to Defaults"
-msgstr "Επαναφορά καθυστέρησης ήχου"
+msgstr "Επαναφορά προεπιλογών"
 
 #: src/preferences_defaults.py:417 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
-msgstr ""
+msgstr "Ροές"
 
 #: src/preferences_defaults.py:419
-#, fuzzy
-#| msgid "Disabled"
 msgid "Disabled"
-msgstr "Απενεργοποιημένο"
+msgstr "Ανενεργό"
 
 #: src/preferences_defaults.py:426 src/preferences_defaults.py:445
 #: src/preferences.blp:535
 msgid "Addon Priority"
-msgstr ""
+msgstr "Προτεραιότητα προσθέτων"
 
 #: src/preferences_defaults.py:427
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
 "too."
-msgstr ""
+msgstr "Οι γραμμές των πιο ψηλών προσθέτων εμφανίζονται πρώτες στην Αρχική και στην Ανακάλυψη. Ενεργοποιήστε την «Κατάταξη ροών κατά προτεραιότητα προσθέτων» στη σελίδα Ροές για να ισχύει η σειρά και στις λίστες ροών."
 
 #: src/preferences_defaults.py:444
 msgid "No addons installed"
-msgstr ""
+msgstr "Δεν υπάρχουν εγκατεστημένα πρόσθετα"
 
 #: src/preferences_defaults.py:466
 msgid "Default: ID-based search, catalog-provided titles, then title search"
-msgstr ""
+msgstr "Προεπιλογή: αναζήτηση με ID, τίτλοι καταλόγων, μετά αναζήτηση τίτλου"
 
 #: src/preferences_defaults.py:473
 msgid ""
@@ -3373,78 +3273,74 @@ msgid ""
 "TMDB ID come first, then providers that find the title in their own catalog, "
 "then ones that search by title. Providers not listed follow in that default "
 "order."
-msgstr ""
+msgstr "Οι ροές παρόχων που είναι πιο ψηλά στη λίστα δοκιμάζονται πρώτες· μόνο η γλώσσα ήχου προηγείται. Από προεπιλογή προηγούνται όσοι αναζητούν με ID IMDb/TMDB, μετά όσοι βρήκαν τον τίτλο στον δικό τους κατάλογο, μετά όσοι αναζητούν με τίτλο. Οι πάροχοι εκτός λίστας ακολουθούν με αυτή τη σειρά."
 
 #: src/preferences_defaults.py:482
-#, fuzzy
-#| msgid "Add Folder"
 msgid "Add Providers"
-msgstr "Προσθήκη φακέλου"
+msgstr "Προσθήκη παρόχων"
 
 #: src/preferences_defaults.py:488
 msgid "ID-based search"
-msgstr ""
+msgstr "Αναζήτηση με ID"
 
 #: src/preferences_defaults.py:489
 msgid "Catalog-provided title"
-msgstr ""
+msgstr "Τίτλος καταλόγου"
 
 #: src/preferences_defaults.py:490
 msgid "Title search"
-msgstr ""
+msgstr "Αναζήτηση τίτλου"
 
 #: src/preferences_defaults.py:528
 msgid "No stream providers"
-msgstr ""
+msgstr "Δεν υπάρχουν πάροχοι ροών"
 
 #: src/preferences_defaults.py:529
 msgid "Install a stream addon or plugin first"
-msgstr ""
+msgstr "Εγκαταστήστε πρώτα ένα πρόσθετο ή μια επέκταση ροών"
 
 #: src/preferences_defaults.py:539
 msgid "Add to Provider Priority"
-msgstr ""
+msgstr "Προσθήκη στην προτεραιότητα παρόχων"
 
 #: src/preferences_defaults.py:616
 msgid "Show on Home and Discover"
-msgstr ""
+msgstr "Εμφάνιση στην Αρχική και στην Ανακάλυψη"
 
 #: src/preferences_defaults.py:623 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
-msgstr ""
+msgstr "Κατάλογοι Αρχικής και Ανακάλυψης"
 
 #: src/preferences_defaults.py:624
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
-msgstr ""
+msgstr "Οι γραμμές εμφανίζονται από πάνω προς τα κάτω με αυτή τη σειρά. Οι κρυφοί κατάλογοι παραμένουν διαθέσιμοι όταν επιλέγετε το πρόσθετό τους στην Ανακάλυψη."
 
 #: src/preferences_defaults.py:640
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No catalogs found"
-msgstr "Δεν βρέθηκαν αποτελέσματα"
+msgstr "Δεν βρέθηκαν κατάλογοι"
 
 #: src/preferences_defaults.py:641
 msgid "Install an addon with catalogs, or open Home once to load them"
-msgstr ""
+msgstr "Εγκαταστήστε ένα πρόσθετο με καταλόγους ή ανοίξτε μία φορά την Αρχική για να φορτωθούν"
 
 #: src/preferences_defaults.py:708
 msgid "Cache cleared"
-msgstr ""
+msgstr "Η προσωρινή μνήμη εκκαθαρίστηκε"
 
 #: src/preferences_defaults.py:719
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
-msgstr ""
+msgstr "Επαναφορά προεπιλογών για «{page}»;"
 
 #: src/preferences_defaults.py:720
 msgid "Every setting on this page returns to its default value."
-msgstr ""
+msgstr "Κάθε ρύθμιση αυτής της σελίδας επιστρέφει στην προεπιλεγμένη τιμή."
 
 #: src/preferences_defaults.py:752
 msgid "Defaults restored"
-msgstr ""
+msgstr "Οι προεπιλογές επαναφέρθηκαν"
 
 #: src/preferences_page.py:58 src/preferences_page.py:81 src/preferences.blp:7
 #: src/window.blp:1531 src/window.blp:2082
@@ -3458,36 +3354,36 @@ msgstr "Ανάκτηση συνεδρίας…"
 #: src/season_downloads.py:540
 #, python-brace-format
 msgid "{title}: season {n} downloaded"
-msgstr ""
+msgstr "{title}: λήφθηκε η σεζόν {n}"
 
 #: src/season_queue_row.py:40
 msgid "There is nothing to download."
-msgstr ""
+msgstr "Δεν υπάρχει τίποτα για λήψη."
 
 #: src/season_queue_row.py:42
 #, python-brace-format
 msgid "{n} episode will be downloaded."
 msgid_plural "{n} episodes will be downloaded."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Θα ληφθεί {n} επεισόδιο."
+msgstr[1] "Θα ληφθούν {n} επεισόδια."
 
 #: src/season_queue_row.py:45
 #, python-brace-format
 msgid "{n} is already downloaded or in the queue."
 msgid_plural "{n} are already downloaded or in the queue."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} έχει ήδη ληφθεί ή είναι στην ουρά."
+msgstr[1] "{n} έχουν ήδη ληφθεί ή είναι στην ουρά."
 
 #: src/season_queue_row.py:48
 #, python-brace-format
 msgid "{n} has not aired yet."
 msgid_plural "{n} have not aired yet."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} δεν έχει προβληθεί ακόμη."
+msgstr[1] "{n} δεν έχουν προβληθεί ακόμη."
 
 #: src/season_queue_row.py:51
 msgid "Streams are picked in the order of your Preferences."
-msgstr ""
+msgstr "Οι ροές επιλέγονται με τη σειρά των Προτιμήσεών σας."
 
 #: src/season_queue_row.py:56
 #, python-brace-format
@@ -3497,26 +3393,26 @@ msgid ""
 msgid_plural ""
 "Downloads are deleted after {n} days, or sooner when they pass the storage "
 "limit (Preferences › Downloads)."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Οι λήψεις διαγράφονται μετά από {n} ημέρα, ή νωρίτερα αν ξεπεράσουν το όριο αποθήκευσης (Προτιμήσεις › Λήψεις)."
+msgstr[1] "Οι λήψεις διαγράφονται μετά από {n} ημέρες, ή νωρίτερα αν ξεπεράσουν το όριο αποθήκευσης (Προτιμήσεις › Λήψεις)."
 
 #: src/season_queue_row.py:61
 #, python-brace-format
 msgid "Downloads are deleted after {n} day (Preferences › Downloads)."
 msgid_plural "Downloads are deleted after {n} days (Preferences › Downloads)."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Οι λήψεις διαγράφονται μετά από {n} ημέρα (Προτιμήσεις › Λήψεις)."
+msgstr[1] "Οι λήψεις διαγράφονται μετά από {n} ημέρες (Προτιμήσεις › Λήψεις)."
 
 #: src/season_queue_row.py:64
 msgid ""
 "The oldest downloads are deleted when they pass the storage limit "
 "(Preferences › Downloads)."
-msgstr ""
+msgstr "Οι παλαιότερες λήψεις διαγράφονται όταν ξεπεραστεί το όριο αποθήκευσης (Προτιμήσεις › Λήψεις)."
 
 #: src/season_queue_row.py:71
 #, python-brace-format
 msgid "Download {season}?"
-msgstr ""
+msgstr "Λήψη: {season};"
 
 #: src/season_queue_row.py:82
 msgid "Close"
@@ -3525,41 +3421,39 @@ msgstr "Κλείσιμο"
 #: src/season_queue_row.py:91
 #, python-brace-format
 msgid "{done} of {total} downloaded"
-msgstr ""
+msgstr "Λήφθηκαν {done} από {total}"
 
 #: src/season_queue_row.py:93
 #, python-brace-format
 msgid "{n} in progress"
-msgstr ""
+msgstr "{n} σε εξέλιξη"
 
 #: src/season_queue_row.py:96
 #, python-brace-format
 msgid "finding a stream for episode {n}"
-msgstr ""
+msgstr "εύρεση ροής για το επεισόδιο {n}"
 
 #: src/season_queue_row.py:98
 msgid "waiting for free disk space"
-msgstr ""
+msgstr "αναμονή για ελεύθερο χώρο στον δίσκο"
 
 #: src/season_queue_row.py:99
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} waiting"
-msgstr "{n} αντικείμενο"
+msgstr "{n} σε αναμονή"
 
 #: src/season_queue_row.py:102
 #, python-brace-format
 msgid "no working stream for episode {list}"
-msgstr ""
+msgstr "καμία ροή που λειτουργεί για το επεισόδιο {list}"
 
 #: src/season_queue_row.py:129
 msgid "Try the missing episodes again"
-msgstr ""
+msgstr "Νέα προσπάθεια για τα επεισόδια που λείπουν"
 
 #: src/season_queue_row.py:132
 msgid "Stop: episodes already started keep downloading"
-msgstr ""
+msgstr "Διακοπή: όσα επεισόδια ξεκίνησαν συνεχίζουν να λαμβάνονται"
 
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
 #: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1614
@@ -3666,16 +3560,12 @@ msgid "Increase Subtitle Delay"
 msgstr "Αύξηση καθυστέρησης υποτίτλων"
 
 #: src/shortcuts.py:68
-#, fuzzy
-#| msgid "Previous Subtitle Track"
 msgid "Display Previous Subtitle"
-msgstr "Προηγούμενο κομμάτι υποτίτλων"
+msgstr "Εμφάνιση προηγούμενου υποτίτλου"
 
 #: src/shortcuts.py:69
-#, fuzzy
-#| msgid "Next Subtitle Track"
 msgid "Display Next Subtitle"
-msgstr "Επόμενο κομμάτι υποτίτλων"
+msgstr "Εμφάνιση επόμενου υποτίτλου"
 
 #: src/shortcuts.py:70 src/shortcuts.py:71
 msgid "Subtitle Position"
@@ -3846,95 +3736,80 @@ msgstr "Διάφορα"
 
 #: src/streams_dialog.py:50
 msgid "Web Stream"
-msgstr ""
+msgstr "Ροή ιστού"
 
 #: src/streams_dialog.py:56
 #, python-brace-format
 msgid "{} seeders"
-msgstr ""
+msgstr "{} seeders"
 
 #: src/streams_dialog.py:178 src/window_plugins.py:168
 msgid "Provider"
-msgstr ""
+msgstr "Πάροχος"
 
 #: src/streams_dialog.py:193
 msgid "No streams match"
-msgstr ""
+msgstr "Καμία αντίστοιχη ροή"
 
 #: src/streams_dialog.py:303
-#, fuzzy
-#| msgid "Play"
 msgid "Playing"
-msgstr "Αναπαραγωγή"
+msgstr "Αναπαράγεται"
 
 #: src/subtitle_search_dialog.py:81 src/subtitle_search_dialog.py:92
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Subtitles"
-msgstr "Δευτερεύοντες υπότιτλοι"
+msgstr "Αναζήτηση υποτίτλων"
 
 #: src/subtitle_search_dialog.py:93
-#, fuzzy
-#| msgid "Subtitle Font"
 msgid "Subtitle addons"
-msgstr "Γραμματοσειρά υποτίτλων"
+msgstr "Πρόσθετα υποτίτλων"
 
 #: src/subtitle_search_dialog.py:108
 msgid "Search movie or series title..."
-msgstr ""
+msgstr "Αναζήτηση τίτλου ταινίας ή σειράς…"
 
 #: src/subtitle_search_dialog.py:132
 msgid "S:"
-msgstr ""
+msgstr "Σ:"
 
 #: src/subtitle_search_dialog.py:136
 msgid "E:"
-msgstr ""
+msgstr "Ε:"
 
 #. Language dropdown
 #: src/subtitle_search_dialog.py:153
 msgid "Language:"
-msgstr ""
+msgstr "Γλώσσα:"
 
 #: src/subtitle_search_dialog.py:179
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Searching for subtitles..."
-msgstr "Δευτερεύοντες υπότιτλοι"
+msgstr "Αναζήτηση υποτίτλων…"
 
 #: src/subtitle_search_dialog.py:187 src/subtitle_search_dialog.py:270
-#, fuzzy
-#| msgid "Subtitle Font"
 msgid "No Subtitles Found"
-msgstr "Γραμματοσειρά υποτίτλων"
+msgstr "Δεν βρέθηκαν υπότιτλοι"
 
 #: src/subtitle_search_dialog.py:188 src/subtitle_search_dialog.py:271
 msgid "Try a different search title, season, episode, or language filter."
-msgstr ""
+msgstr "Δοκιμάστε άλλον τίτλο, σεζόν, επεισόδιο ή φίλτρο γλώσσας."
 
 #: src/subtitle_search_dialog.py:273
-#, fuzzy
-#| msgid "Subtitle Scale"
 msgid "No Subtitle Addons Enabled"
-msgstr "Κλίμακα υποτίτλων"
+msgstr "Κανένα ενεργό πρόσθετο υποτίτλων"
 
 #: src/subtitle_search_dialog.py:274
 msgid ""
 "Turn on OpenSubtitles v3 or another subtitles addon in Addons to search "
 "online."
-msgstr ""
+msgstr "Ενεργοποιήστε το OpenSubtitles v3 ή άλλο πρόσθετο υποτίτλων στα Πρόσθετα για αναζήτηση στο διαδίκτυο."
 
 #: src/subtitle_search_dialog.py:306
-#, fuzzy
-#| msgid "No Results Found"
 msgid "0 subtitles found"
-msgstr "Δεν βρέθηκαν αποτελέσματα"
+msgstr "Βρέθηκαν 0 υπότιτλοι"
 
 #: src/subtitle_search_dialog.py:310
-#, fuzzy, python-brace-format
-#| msgid "Show/Hide Subtitles"
+#, python-brace-format
 msgid "Showing {} subtitle(s)"
-msgstr "Εμφάνιση/απόκρυψη υποτίτλων"
+msgstr "Εμφανίζονται {} υπότιτλοι"
 
 #: src/subtitle_search_dialog.py:343
 msgid "Subtitle"
@@ -3943,123 +3818,117 @@ msgstr "Υπότιτλοι"
 #. Right: Apply button
 #: src/subtitle_search_dialog.py:364 src/subtitle_search_dialog.py:378
 msgid "Apply"
-msgstr ""
+msgstr "Εφαρμογή"
 
 #: src/subtitle_search_dialog.py:373
 msgid "Applying..."
-msgstr ""
+msgstr "Εφαρμογή…"
 
 #: src/subtitle_search_dialog.py:399
 #, python-brace-format
 msgid "Loaded subtitle: {} ({})"
-msgstr ""
+msgstr "Φορτώθηκε υπότιτλος: {} ({})"
 
 #: src/subtitle_search_dialog.py:409
 msgid "Failed - Retry"
-msgstr ""
+msgstr "Απέτυχε - Νέα προσπάθεια"
 
 #: src/subtitle_search_dialog.py:410
-#, fuzzy
-#| msgid "Auto load subtitle file"
 msgid "Failed to download subtitle file"
-msgstr "Αυτόματη φόρτωση αρχείου υποτίτλων"
+msgstr "Αποτυχία λήψης αρχείου υποτίτλων"
 
 #: src/volume_normalization.py:28
 msgid "Off"
-msgstr ""
+msgstr "Ανενεργό"
 
 #: src/volume_normalization.py:29
 msgid "Light"
-msgstr ""
+msgstr "Ελαφρύ"
 
 #: src/volume_normalization.py:30
-#, fuzzy
-#| msgid "Clear All"
 msgid "Clear Dialogue"
-msgstr "Καθαρισμός όλων"
+msgstr "Καθαρός διάλογος"
 
 #: src/volume_normalization.py:31
 msgid "Night Mode"
-msgstr ""
+msgstr "Νυχτερινή λειτουργία"
 
 #: src/volume_normalization.py:32
 msgid "Even Loudness"
-msgstr ""
+msgstr "Ομοιόμορφη ένταση"
 
 #: src/window.py:833
 msgid "18+ only"
-msgstr ""
+msgstr "Μόνο 18+"
 
 #: src/window.py:837
 msgid "All content shown, including 18+"
-msgstr ""
+msgstr "Εμφανίζεται όλο το περιεχόμενο, και 18+"
 
 #: src/window.py:841
 msgid "Kids mode on"
-msgstr ""
+msgstr "Παιδική λειτουργία ενεργή"
 
 #: src/window_addons.py:58
 msgid ""
 "Primary language: the language of these rows on Home. Discover shows all "
 "languages."
-msgstr ""
+msgstr "Κύρια γλώσσα: η γλώσσα αυτών των γραμμών στην Αρχική. Η Ανακάλυψη εμφανίζει όλες τις γλώσσες."
 
 #: src/window_addons.py:61
 msgid "Secondary language: the language of these movies and series"
-msgstr ""
+msgstr "Δευτερεύουσα γλώσσα: η γλώσσα αυτών των ταινιών και σειρών"
 
 #: src/window_addons.py:415
 msgid "Other"
-msgstr ""
+msgstr "Άλλο"
 
 #: src/window_addons.py:508
 msgid "Built in"
-msgstr ""
+msgstr "Ενσωματωμένο"
 
 #: src/window_addons.py:517 src/window_addons.py:554 src/window_addons.py:564
 #: src/window_addons.py:596 src/window_addons.py:678
 msgid "Offline"
-msgstr ""
+msgstr "Εκτός σύνδεσης"
 
 #: src/window_addons.py:537 src/window_addons.py:596
 msgid "Online"
-msgstr ""
+msgstr "Σε σύνδεση"
 
 #: src/window_addons.py:537
 msgid "Offline — manifest unreachable"
-msgstr ""
+msgstr "Εκτός σύνδεσης — το manifest δεν είναι προσβάσιμο"
 
 #: src/window_addons.py:544
 #, python-format
 msgid "Online — cooling down (%ds remaining%s)"
-msgstr ""
+msgstr "Σε σύνδεση — σε παύση (απομένουν %d δ.%s)"
 
 #: src/window_addons.py:549
 #, python-format
 msgid "Temporarily unavailable (%ds cooldown%s)"
-msgstr ""
+msgstr "Προσωρινά μη διαθέσιμο (παύση %d δ.%s)"
 
 #: src/window_addons.py:564
 msgid "Online (cached)"
-msgstr ""
+msgstr "Σε σύνδεση (από προσωρινή μνήμη)"
 
 #: src/window_addons.py:652 src/window_addons.py:699
 msgid "Catalogs disabled"
-msgstr ""
+msgstr "Κατάλογοι ανενεργοί"
 
 #: src/window_addons.py:654 src/window_addons.py:701
-#, fuzzy
-#| msgid "Disabled"
 msgid "Media disabled"
-msgstr "Απενεργοποιημένο"
+msgstr "Πολυμέσα ανενεργά"
 
 #: src/window_addons.py:667
 msgid "Checking status…"
-msgstr ""
+msgstr "Έλεγχος κατάστασης…"
 
 #: src/window_addons.py:769
 msgid "Enable/disable catalogs from this addon"
-msgstr ""
+msgstr "Ενεργοποίηση/απενεργοποίηση καταλόγων αυτού του προσθέτου"
 
 #: src/window_addons.py:776 src/window_player_dialogs.py:209
 msgid "Media"
@@ -4067,41 +3936,39 @@ msgstr "Μέσα"
 
 #: src/window_addons.py:778
 msgid "Enable/disable media streams from this addon"
-msgstr ""
+msgstr "Ενεργοποίηση/απενεργοποίηση ροών αυτού του προσθέτου"
 
 #: src/window_addons.py:798
 msgid "Addon Features"
-msgstr ""
+msgstr "Λειτουργίες προσθέτου"
 
 #: src/window_addons.py:805
 msgid "Enable Catalogs"
-msgstr ""
+msgstr "Ενεργοποίηση καταλόγων"
 
 #: src/window_addons.py:812
 msgid "Enable Media / Streams"
-msgstr ""
+msgstr "Ενεργοποίηση πολυμέσων / ροών"
 
 #: src/window_addons.py:825 src/window_addons.py:1028 src/window_addons.py:1047
 msgid "Configure"
-msgstr ""
+msgstr "Ρύθμιση"
 
 #: src/window_addons.py:835
 msgid "Check Status"
-msgstr ""
+msgstr "Έλεγχος κατάστασης"
 
 #: src/window_addons.py:843
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy URL"
-msgstr "Αντιγραφή"
+msgstr "Αντιγραφή διεύθυνσης"
 
 #: src/window_addons.py:848
 msgid "Copied URL to clipboard"
-msgstr ""
+msgstr "Η διεύθυνση αντιγράφηκε στο πρόχειρο"
 
 #: src/window_addons.py:905
 msgid "No addons found."
-msgstr ""
+msgstr "Δεν βρέθηκαν πρόσθετα."
 
 #: src/window_addons.py:1036 src/window_cloudstream.py:364
 #: src/window_cloudstream.py:573
@@ -4115,99 +3982,99 @@ msgstr "Εγκατάσταση"
 
 #: src/window_addons.py:1055
 msgid "Share addon"
-msgstr ""
+msgstr "Κοινοποίηση προσθέτου"
 
 #: src/window_addons.py:1059
 msgid "Copied addon URL to clipboard"
-msgstr ""
+msgstr "Η διεύθυνση του προσθέτου αντιγράφηκε στο πρόχειρο"
 
 #: src/window_addons.py:1078 src/window_addons.py:1137
 #, python-brace-format
 msgid "Installed addon: {name}"
-msgstr ""
+msgstr "Εγκαταστάθηκε το πρόσθετο: {name}"
 
 #: src/window_addons.py:1096
 #, python-brace-format
 msgid "Uninstalled addon: {name}"
-msgstr ""
+msgstr "Απεγκαταστάθηκε το πρόσθετο: {name}"
 
 #: src/window_addons.py:1107
 msgid "Installing addon..."
-msgstr ""
+msgstr "Εγκατάσταση προσθέτου…"
 
 #: src/window_addons.py:1143
 msgid "Addon is Offline"
-msgstr ""
+msgstr "Το πρόσθετο είναι εκτός σύνδεσης"
 
 #: src/window_addons.py:1144
 msgid ""
 "Failed to connect to the addon or invalid manifest. Do you want to force add "
 "it anyway?"
-msgstr ""
+msgstr "Αδυναμία σύνδεσης στο πρόσθετο ή μη έγκυρο manifest. Θέλετε να προστεθεί ούτως ή άλλως;"
 
 #: src/window_addons.py:1148
 msgid "Force Add"
-msgstr ""
+msgstr "Προσθήκη ούτως ή άλλως"
 
 #: src/window_addons.py:1158
 msgid "Offline addon (Forced addition)"
-msgstr ""
+msgstr "Πρόσθετο εκτός σύνδεσης (αναγκαστική προσθήκη)"
 
 #: src/window_addons.py:1167
 #, python-brace-format
 msgid "Added addon: {name}"
-msgstr ""
+msgstr "Προστέθηκε το πρόσθετο: {name}"
 
 #: src/window_addons.py:1189
 #, python-brace-format
 msgid "Removed addon: {name}"
-msgstr ""
+msgstr "Αφαιρέθηκε το πρόσθετο: {name}"
 
 #: src/window_catalogs.py:873
 #, python-brace-format
 msgid "Custom plugins reloaded ({count})"
-msgstr ""
+msgstr "Οι προσαρμοσμένες επεκτάσεις φορτώθηκαν ξανά ({count})"
 
 #: src/window_cloudstream.py:82 src/window.blp:1121 src/window.blp:1266
 msgid "OVERVIEW"
-msgstr ""
+msgstr "ΕΠΙΣΚΟΠΗΣΗ"
 
 #: src/window_cloudstream.py:92
 msgid "Enable CloudStream plugins"
-msgstr ""
+msgstr "Ενεργοποίηση επεκτάσεων CloudStream"
 
 #: src/window_cloudstream.py:93
 msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
-msgstr ""
+msgstr "Χρήση επεκτάσεων CloudStream (.cs3) για καταλόγους, αναζήτηση και ροές."
 
 #: src/window_cloudstream.py:95
 msgid "Update plugins automatically"
-msgstr ""
+msgstr "Αυτόματη ενημέρωση επεκτάσεων"
 
 #: src/window_cloudstream.py:96
 msgid ""
 "Repositories are checked every 6 hours; newer versions of installed plugins "
 "are installed."
-msgstr ""
+msgstr "Τα αποθετήρια ελέγχονται κάθε 6 ώρες· νέες εκδόσεις εγκατεστημένων επεκτάσεων εγκαθίστανται."
 
 #: src/window_cloudstream.py:98
 msgid "Match titles without an IMDb ID"
-msgstr ""
+msgstr "Αντιστοίχιση τίτλων χωρίς ID IMDb"
 
 #: src/window_cloudstream.py:99
 msgid ""
 "For titles from other catalogs, also use a provider's page whose title and "
 "year match exactly when the page names no IMDb/TMDB ID. Finds more streams, "
 "but can pick the wrong title."
-msgstr ""
+msgstr "Για τίτλους άλλων καταλόγων, χρήση και σελίδας παρόχου με ακριβώς ίδιο τίτλο και έτος όταν δεν αναφέρει ID IMDb/TMDB. Βρίσκει περισσότερες ροές, αλλά μπορεί να επιλέξει λάθος τίτλο."
 
 #: src/window_cloudstream.py:102
 msgid "CloudStream runtime"
-msgstr ""
+msgstr "Περιβάλλον CloudStream"
 
 #: src/window_cloudstream.py:110 src/window.blp:1303
 msgid "Security Notice"
-msgstr ""
+msgstr "Ειδοποίηση ασφαλείας"
 
 #: src/window_cloudstream.py:114
 msgid ""
@@ -4216,302 +4083,290 @@ msgid ""
 "CloudStream folder, not your files. PopcornBox ships no plugins and no "
 "content: what a plugin opens is up to its author and you. Only add "
 "repositories you trust."
-msgstr ""
+msgstr "Οι επεκτάσεις CloudStream είναι κώδικας τρίτων. Το PopcornBox τις εκτελεί σε ξεχωριστή διεργασία Java· στο Flatpak η διεργασία βλέπει μόνο τον δικό της φάκελο CloudStream, όχι τα αρχεία σας. Το PopcornBox δεν περιλαμβάνει επεκτάσεις ή περιεχόμενο: το τι ανοίγει μια επέκταση εξαρτάται από τον δημιουργό της και από εσάς. Προσθέστε μόνο αποθετήρια που εμπιστεύεστε."
 
 #: src/window_cloudstream.py:130 src/window_plugins.py:654
 msgid "REPOSITORIES"
-msgstr ""
+msgstr "ΑΠΟΘΕΤΗΡΙΑ"
 
 #: src/window_cloudstream.py:131 src/window_plugins.py:661
 msgid "Check repositories for updates"
-msgstr ""
+msgstr "Έλεγχος αποθετηρίων για ενημερώσεις"
 
 #: src/window_cloudstream.py:136
 msgid ""
 "Paste a CloudStream repository: a GitHub address (https://github.com/user/"
 "repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
 "code. Then pick its plugins."
-msgstr ""
+msgstr "Επικολλήστε ένα αποθετήριο CloudStream: διεύθυνση GitHub (https://github.com/user/repo), διεύθυνση repo.json ή plugins.json, σύνδεσμο cloudstreamrepo:// ή σύντομο κωδικό. Μετά επιλέξτε τις επεκτάσεις του."
 
 #: src/window_cloudstream.py:143
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Add repository"
-msgstr "Αφαίρεση από το ιστορικό"
+msgstr "Προσθήκη αποθετηρίου"
 
 #: src/window_cloudstream.py:154
 msgid "INSTALLED PROVIDERS"
-msgstr ""
+msgstr "ΕΓΚΑΤΕΣΤΗΜΕΝΟΙ ΠΑΡΟΧΟΙ"
 
 #: src/window_cloudstream.py:155 src/window.blp:1229 src/window.blp:1356
 msgid "Filter providers..."
-msgstr ""
+msgstr "Φιλτράρισμα παρόχων…"
 
 #: src/window_cloudstream.py:157
 msgid "Reload plugins"
-msgstr ""
+msgstr "Επαναφόρτωση επεκτάσεων"
 
 #: src/window_cloudstream.py:166
 msgid "CloudStream"
-msgstr ""
+msgstr "CloudStream"
 
 #: src/window_cloudstream.py:230 src/window_plugins.py:74
 #: src/window_plugins.py:121
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} provider"
 msgid_plural "{n} providers"
-msgstr[0] "{n} αντικείμενο"
-msgstr[1] "{n} αντικείμενα"
+msgstr[0] "{n} πάροχος"
+msgstr[1] "{n} πάροχοι"
 
 #: src/window_cloudstream.py:231
 #, python-brace-format
 msgid "{n} plugin"
 msgid_plural "{n} plugins"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} επέκταση"
+msgstr[1] "{n} επεκτάσεις"
 
 #: src/window_cloudstream.py:232
 msgid "CloudStream enabled"
-msgstr ""
+msgstr "Το CloudStream ενεργοποιήθηκε"
 
 #: src/window_cloudstream.py:232
 msgid "CloudStream disabled"
-msgstr ""
+msgstr "Το CloudStream απενεργοποιήθηκε"
 
 #: src/window_cloudstream.py:238
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
-msgstr ""
+msgstr "{problem}. Μεταγλωττίστε το cloudstream-bridge (δείτε το readme.txt) ή χρησιμοποιήστε το Flatpak."
 
 #: src/window_cloudstream.py:253
 #, python-brace-format
 msgid "{count} plugins"
-msgstr ""
+msgstr "{count} επεκτάσεις"
 
 #: src/window_cloudstream.py:254
 #, python-brace-format
 msgid "{count} installed"
-msgstr ""
+msgstr "{count} εγκατεστημένες"
 
 #: src/window_cloudstream.py:256
 #, python-brace-format
 msgid "{count} update(s)"
-msgstr ""
+msgstr "{count} ενημερώσεις"
 
 #: src/window_cloudstream.py:258
 #, python-brace-format
 msgid "error: {error}"
-msgstr ""
+msgstr "σφάλμα: {error}"
 
 #: src/window_cloudstream.py:261
 #, python-brace-format
 msgid "checked {when}"
-msgstr ""
+msgstr "ελέγχθηκε {when}"
 
 #: src/window_cloudstream.py:268
 msgid "Plugins…"
-msgstr ""
+msgstr "Επεκτάσεις…"
 
 #: src/window_cloudstream.py:275 src/window_plugins.py:731
 msgid "Check for updates"
-msgstr ""
+msgstr "Έλεγχος για ενημερώσεις"
 
 #: src/window_cloudstream.py:277 src/window_plugins.py:737
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove repository and its plugins"
-msgstr "Αφαίρεση από το ιστορικό"
+msgstr "Αφαίρεση αποθετηρίου και επεκτάσεών του"
 
 #: src/window_cloudstream.py:288
 #, python-brace-format
 msgid "Could not load {file}"
-msgstr ""
+msgstr "Αδυναμία φόρτωσης {file}"
 
 #: src/window_cloudstream.py:295
 msgid "No CloudStream plugins installed"
-msgstr ""
+msgstr "Καμία εγκατεστημένη επέκταση CloudStream"
 
 #: src/window_cloudstream.py:296
 msgid "Add a repository above, then press Plugins… to choose what to install."
-msgstr ""
+msgstr "Προσθέστε ένα αποθετήριο παραπάνω και πατήστε «Επεκτάσεις…» για να επιλέξετε τι θα εγκατασταθεί."
 
 #: src/window_cloudstream.py:308
-#, fuzzy, python-brace-format
-#| msgid "Disabled"
+#, python-brace-format
 msgid "plugin {name}"
-msgstr "Απενεργοποιημένο"
+msgstr "επέκταση {name}"
 
 #: src/window_cloudstream.py:312
-#, fuzzy, python-brace-format
-#| msgid "Some fonts may not work"
+#, python-brace-format
 msgid "Some features may not work here: {names}"
-msgstr "Μερικές γραμματοσειρές ίσως να μη λειτουργούν"
+msgstr "Ορισμένες λειτουργίες ίσως δεν λειτουργούν εδώ: {names}"
 
 #: src/window_cloudstream.py:330 src/window_cloudstream.py:510
 #: src/window_plugins.py:219 src/window_plugins.py:381
 #: src/window_plugins.py:1005 src/window_plugins.py:1259
 msgid "Test"
-msgstr ""
+msgstr "Δοκιμή"
 
 #: src/window_cloudstream.py:340
 msgid "Use this provider to find playable streams"
-msgstr ""
+msgstr "Χρήση αυτού του παρόχου για εύρεση ροών"
 
 #: src/window_cloudstream.py:341
 msgid "Show this provider's home rows and search it"
-msgstr ""
+msgstr "Εμφάνιση των γραμμών αυτού του παρόχου και αναζήτηση σε αυτόν"
 
 #: src/window_cloudstream.py:353
 msgid "Uninstall plugin"
-msgstr ""
+msgstr "Απεγκατάσταση επέκτασης"
 
 #: src/window_cloudstream.py:361
 #, python-brace-format
 msgid "Uninstall {name}?"
-msgstr ""
+msgstr "Απεγκατάσταση: {name};"
 
 #: src/window_cloudstream.py:362
 msgid "Every provider of this plugin is removed."
-msgstr ""
+msgstr "Θα αφαιρεθούν όλοι οι πάροχοι αυτής της επέκτασης."
 
 #: src/window_cloudstream.py:373
 #, python-brace-format
 msgid "{name} uninstalled"
-msgstr ""
+msgstr "Το {name} απεγκαταστάθηκε"
 
 #: src/window_cloudstream.py:420
 msgid "Paste a CloudStream repository URL"
-msgstr ""
+msgstr "Επικολλήστε τη διεύθυνση ενός αποθετηρίου CloudStream"
 
 #: src/window_cloudstream.py:428
 #, python-brace-format
 msgid "Could not add the repository: {error}"
-msgstr ""
+msgstr "Αδυναμία προσθήκης αποθετηρίου: {error}"
 
 #: src/window_cloudstream.py:432
 #, python-brace-format
 msgid "{name}: {count} plugins"
-msgstr ""
+msgstr "{name}: {count} επεκτάσεις"
 
 #: src/window_cloudstream.py:453
 msgid "No CloudStream repositories added"
-msgstr ""
+msgstr "Δεν έχουν προστεθεί αποθετήρια CloudStream"
 
 #: src/window_cloudstream.py:465
 #, python-brace-format
 msgid "{count} plugin update(s) available"
-msgstr ""
+msgstr "Διαθέσιμες ενημερώσεις επεκτάσεων: {count}"
 
 #: src/window_cloudstream.py:466
 msgid "All CloudStream plugins are up to date"
-msgstr ""
+msgstr "Όλες οι επεκτάσεις CloudStream είναι ενημερωμένες"
 
 #: src/window_cloudstream.py:474 src/window_plugins.py:896
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove Repository?"
-msgstr "Αφαίρεση από το ιστορικό"
+msgstr "Αφαίρεση αποθετηρίου;"
 
 #: src/window_cloudstream.py:475
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
-msgstr ""
+msgstr "Θα αφαιρεθεί το {name} και οι εγκατεστημένες επεκτάσεις του ({count})."
 
 #: src/window_cloudstream.py:487
 msgid "Repository removed"
-msgstr ""
+msgstr "Το αποθετήριο αφαιρέθηκε"
 
 #: src/window_cloudstream.py:494
 msgid "Reloading CloudStream plugins…"
-msgstr ""
+msgstr "Επαναφόρτωση επεκτάσεων CloudStream…"
 
 #: src/window_cloudstream.py:498
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
-msgstr ""
+msgstr "Φορτώθηκαν {count} πάροχοι CloudStream"
 
 #: src/window_cloudstream.py:504 src/window_plugins.py:371
 #: src/window_plugins.py:1249
 msgid "Testing..."
-msgstr ""
+msgstr "Δοκιμή…"
 
 #: src/window_cloudstream.py:533
 msgid "CloudStream Plugins"
-msgstr ""
+msgstr "Επεκτάσεις CloudStream"
 
 #: src/window_cloudstream.py:544
 msgid "Filter plugins..."
-msgstr ""
+msgstr "Φιλτράρισμα επεκτάσεων…"
 
 #: src/window_cloudstream.py:546
 msgid "Select all"
-msgstr ""
+msgstr "Επιλογή όλων"
 
 #: src/window_cloudstream.py:559
 #, python-brace-format
 msgid "update {old} → {new}"
-msgstr ""
+msgstr "ενημέρωση {old} → {new}"
 
 #: src/window_cloudstream.py:560
 msgid "installed"
-msgstr ""
+msgstr "εγκατεστημένη"
 
 #: src/window_cloudstream.py:563
 msgid "marked as down by its author"
-msgstr ""
+msgstr "σημειωμένη ως μη λειτουργική από τον δημιουργό"
 
 #: src/window_cloudstream.py:580
 msgid "This repository offers no plugins"
-msgstr ""
+msgstr "Αυτό το αποθετήριο δεν προσφέρει επεκτάσεις"
 
 #: src/window_cloudstream.py:607
 msgid "Select the plugins to install"
-msgstr ""
+msgstr "Επιλέξτε επεκτάσεις για εγκατάσταση"
 
 #: src/window_cloudstream.py:614
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
-msgstr ""
+msgstr "Εγκατάσταση {name} ({n} από {total})…"
 
 #: src/window_cloudstream.py:625
 #, python-brace-format
 msgid "Installed: {names}"
-msgstr ""
+msgstr "Εγκαταστάθηκαν: {names}"
 
 #: src/window_cloudstream.py:633
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
-msgstr ""
+msgstr "Εγκαταστάθηκαν επεκτάσεις CloudStream: {count}"
 
 #: src/window_cloudstream.py:651
 msgid "uninstalled"
-msgstr ""
+msgstr "απεγκαταστάθηκε"
 
 #: src/window_cloudstream.py:652
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugin uninstalled"
-msgstr "Απενεργοποιημένο"
+msgstr "Η επέκταση απεγκαταστάθηκε"
 
 #: src/window_common.py:152
 msgid "Scroll Left"
-msgstr ""
+msgstr "Κύλιση αριστερά"
 
 #: src/window_common.py:163
 msgid "Scroll Right"
-msgstr ""
+msgstr "Κύλιση δεξιά"
 
 #: src/window_content.py:326 src/window_discover.py:481
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
-msgstr ""
+msgstr "Δεν βρέθηκε τίποτα για αυτό το είδος."
 
 #: src/window_content.py:809
 msgid "Connecting to stream..."
-msgstr ""
+msgstr "Σύνδεση στη ροή…"
 
 #: src/window_continue_watching.py:274 src/window_discover_rows.py:333
 msgid "See All"
@@ -4519,26 +4374,26 @@ msgstr "Προβολή όλων"
 
 #: src/window_discover.py:460
 msgid "Loading catalogs…"
-msgstr ""
+msgstr "Φόρτωση καταλόγων…"
 
 #: src/window_discover.py:477 src/window_discover_loading.py:325
 #: src/window_discover_search.py:208
 msgid "No items found for this language."
-msgstr ""
+msgstr "Δεν βρέθηκε τίποτα για αυτή τη γλώσσα."
 
 #: src/window_discover.py:479 src/window_discover_loading.py:327
 #: src/window_discover_search.py:210
 msgid "No items found for this country."
-msgstr ""
+msgstr "Δεν βρέθηκε τίποτα για αυτή τη χώρα."
 
 #: src/window_discover.py:483 src/window_discover_loading.py:329
 #: src/window_discover_search.py:214
 msgid "No items found for this year."
-msgstr ""
+msgstr "Δεν βρέθηκε τίποτα για αυτό το έτος."
 
 #: src/window_discover.py:485
 msgid "No catalogs available for this addon."
-msgstr ""
+msgstr "Αυτό το πρόσθετο δεν έχει καταλόγους."
 
 #: src/window_discover.py:487 src/window_discover_search.py:216
 msgid "No items found for this filter."
@@ -4550,85 +4405,83 @@ msgstr "Εμφάνιση όλων των καταλόγων"
 
 #: src/window_discover_filters.py:58
 msgid "Unique View: On (Showing deduplicated media)"
-msgstr ""
+msgstr "Μοναδική προβολή: ενεργή (χωρίς διπλότυπα)"
 
 #: src/window_discover_filters.py:60
 msgid ""
 "Unique View: Off (Deduplicate media across multiple provider streams/"
 "catalogs)"
-msgstr ""
+msgstr "Μοναδική προβολή: ανενεργή (αφαιρεί διπλότυπα από πολλούς παρόχους/καταλόγους)"
 
 #: src/window_discover_filters.py:414
 msgid "All Sections"
-msgstr ""
+msgstr "Όλες οι ενότητες"
 
 #: src/window_discover_filters.py:414
 msgid "Sort By"
-msgstr ""
+msgstr "Ταξινόμηση κατά"
 
 #: src/window_discover_loading.py:90
-#, fuzzy
-#| msgid "About PopcornBox"
 msgid "Setting up PopcornBox"
-msgstr "Σχετικά με το Cine"
+msgstr "Προετοιμασία του PopcornBox"
 
 #: src/window_discover_loading.py:91
 msgid ""
 "This takes a few seconds the first time. After that, PopcornBox opens right "
 "away."
-msgstr ""
+msgstr "Την πρώτη φορά χρειάζονται λίγα δευτερόλεπτα. Μετά το PopcornBox ανοίγει αμέσως."
 
 #: src/window_discover_loading.py:93
 msgid "Loading Home"
-msgstr ""
+msgstr "Φόρτωση Αρχικής"
 
 #: src/window_discover_loading.py:96
 msgid "Loading catalogs"
-msgstr ""
+msgstr "Φόρτωση καταλόγων"
 
 #: src/window_discover_loading.py:103
 msgid "Getting ready…"
-msgstr ""
+msgstr "Ετοιμασίες…"
 
 #: src/window_discover_loading.py:282
 msgid "Finding the most popular movies right now…"
-msgstr ""
+msgstr "Εύρεση των πιο δημοφιλών ταινιών της στιγμής…"
 
 #: src/window_discover_loading.py:283
 msgid "Rounding up the shows everyone talks about…"
-msgstr ""
+msgstr "Συγκέντρωση των σειρών που όλοι συζητούν…"
 
 #: src/window_discover_loading.py:284
 msgid "Checking what just landed on streaming…"
-msgstr ""
+msgstr "Έλεγχος για όσα μόλις κυκλοφόρησαν στο streaming…"
 
 #: src/window_discover_loading.py:285
 msgid "Looking for new episodes and fresh series…"
-msgstr ""
+msgstr "Αναζήτηση νέων επεισοδίων και σειρών…"
 
 #: src/window_discover_loading.py:286
 msgid "Seeing what's trending this week…"
-msgstr ""
+msgstr "Μια ματιά στις τάσεις της εβδομάδας…"
 
 #: src/window_discover_loading.py:287
 msgid "Catching up on this week's trending shows…"
-msgstr ""
+msgstr "Ενημέρωση για τις σειρές της εβδομάδας…"
 
 #: src/window_discover_loading.py:288
 msgid "Digging up the all-time great films…"
-msgstr ""
+msgstr "Αναζήτηση των καλύτερων ταινιών όλων των εποχών…"
 
 #: src/window_discover_loading.py:289
 msgid "Picking the highest-rated series…"
-msgstr ""
+msgstr "Επιλογή των σειρών με την υψηλότερη βαθμολογία…"
 
 #: src/window_discover_loading.py:294
 msgid "Setting the spotlight…"
-msgstr ""
+msgstr "Ρύθμιση των προβολέων…"
 
 #: src/window_discover_loading.py:296
 msgid "Putting it all together…"
-msgstr ""
+msgstr "Τελευταίες πινελιές…"
 
 #: src/window_discover_loading.py:304
 #, python-brace-format
@@ -4636,238 +4489,226 @@ msgid "Loading {row}…"
 msgstr "Φόρτωση: {row}…"
 
 #: src/window_discover_loading.py:333
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No items found."
-msgstr "Δεν βρέθηκαν αποτελέσματα"
+msgstr "Δεν βρέθηκαν στοιχεία."
 
 #: src/window_discover_search.py:69
 msgid "People in results: on"
-msgstr ""
+msgstr "Πρόσωπα στα αποτελέσματα: ναι"
 
 #: src/window_discover_search.py:70
 msgid "People in results: off"
-msgstr ""
+msgstr "Πρόσωπα στα αποτελέσματα: όχι"
 
 #: src/window_discover_search.py:141
-#, fuzzy
-#| msgid "Clear Watch History?"
 msgid "Clear Filter"
-msgstr "Καθαρισμός ιστορικού παρακολούθησης;"
+msgstr "Εκκαθάριση φίλτρου"
 
 #: src/window_discover_search.py:148
-#, fuzzy
-#| msgid "Clear Watch History?"
 msgid "Clear Search Filter"
-msgstr "Καθαρισμός ιστορικού παρακολούθησης;"
+msgstr "Εκκαθάριση φίλτρου αναζήτησης"
 
 #: src/window_discover_search.py:160
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Reset Filters"
-msgstr "Επαναφορά αναστροφής"
+msgstr "Επαναφορά φίλτρων"
 
 #: src/window_discover_search.py:202
 #, python-brace-format
 msgid "No results matching filter '{query}'."
-msgstr ""
+msgstr "Κανένα αποτέλεσμα για το φίλτρο «{query}»."
 
 #: src/window_discover_search.py:204
 #, python-brace-format
 msgid "No {genre} items matching '{query}'."
-msgstr ""
+msgstr "Κανένα στοιχείο {genre} δεν ταιριάζει με «{query}»."
 
 #: src/window_discover_search.py:206 src/window_discover_search.py:328
 #, python-brace-format
 msgid "No items matching '{query}'."
-msgstr ""
+msgstr "Κανένα στοιχείο δεν ταιριάζει με «{query}»."
 
 #: src/window_failover.py:315
 #, python-brace-format
 msgid "Stream too slow ({reason})"
-msgstr ""
+msgstr "Πολύ αργή ροή ({reason})"
 
 #: src/window_failover.py:316
 msgid "Stream is buffering too much, switching to another one…"
-msgstr ""
+msgstr "Η ροή διακόπτεται πολύ συχνά, αλλαγή σε άλλη…"
 
 #: src/window_failover.py:449
 msgid "Refreshing stream link..."
-msgstr ""
+msgstr "Ανανέωση συνδέσμου ροής…"
 
 #: src/window_failover.py:609
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
-msgstr ""
+msgstr "Η ροή απέτυχε. Δοκιμή της επόμενης ({n}/{total})…"
 
 #: src/window_failover.py:626 src/window_failover.py:638
 msgid "Finding more streams..."
-msgstr ""
+msgstr "Αναζήτηση περισσότερων ροών…"
 
 #: src/window_failover.py:659
 msgid "Finding working streams..."
-msgstr ""
+msgstr "Αναζήτηση ροών που λειτουργούν…"
 
 #: src/window_failover.py:804
 msgid "All available streams failed to play."
-msgstr ""
+msgstr "Καμία από τις διαθέσιμες ροές δεν αναπαράχθηκε."
 
 #: src/window_menus.py:120
 #, python-brace-format
 msgid "★ All {addon} {kind}"
-msgstr ""
+msgstr "★ Όλα {addon}: {kind}"
 
 #: src/window_menus.py:199
 msgid "★ All Catalogs"
-msgstr ""
+msgstr "★ Όλοι οι κατάλογοι"
 
 #: src/window_menus.py:222
 msgid "★ Home"
-msgstr ""
+msgstr "★ Αρχική"
 
 #: src/window_menus.py:225
 msgid "Unique View"
-msgstr ""
+msgstr "Μοναδική προβολή"
 
 #: src/window_menus.py:238 src/window_menus.py:251
 #, python-brace-format
 msgid "★ All {kind} (All Catalogs)"
-msgstr ""
+msgstr "★ Όλα: {kind} (όλοι οι κατάλογοι)"
 
 #: src/window_navigation.py:382
 msgid "Import Addons"
-msgstr ""
+msgstr "Εισαγωγή προσθέτων"
 
 #: src/window_navigation.py:403 src/window_navigation.py:417
 msgid "Failed to import addons"
-msgstr ""
+msgstr "Αποτυχία εισαγωγής προσθέτων"
 
 #: src/window_navigation.py:409
 #, python-brace-format
 msgid "Imported {n} addon"
 msgid_plural "Imported {n} addons"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Εισήχθη {n} πρόσθετο"
+msgstr[1] "Εισήχθησαν {n} πρόσθετα"
 
 #: src/window_navigation.py:421
 msgid "Export Addons"
-msgstr ""
+msgstr "Εξαγωγή προσθέτων"
 
 #: src/window_navigation.py:437
 msgid "Exported addons successfully"
-msgstr ""
+msgstr "Τα πρόσθετα εξήχθησαν επιτυχώς"
 
 #: src/window_navigation.py:440 src/window_navigation.py:445
 msgid "Failed to export addons"
-msgstr ""
+msgstr "Αποτυχία εξαγωγής προσθέτων"
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No in-progress items to continue watching."
-msgstr ""
+msgstr "Δεν υπάρχει κάτι για συνέχεια παρακολούθησης."
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No watched items yet."
-msgstr ""
+msgstr "Δεν έχετε δει τίποτα ακόμη."
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No favorites yet."
-msgstr ""
+msgstr "Δεν υπάρχουν αγαπημένα ακόμη."
 
 #: src/window_navigation.py:620 src/window_navigation.py:670
 msgid "No history yet."
-msgstr ""
+msgstr "Δεν υπάρχει ιστορικό ακόμη."
 
 #: src/window_navigation.py:691
 msgid "No Downloads"
-msgstr ""
+msgstr "Καμία λήψη"
 
 #: src/window_navigation.py:692
 msgid ""
 "Downloaded movies and episodes, and torrents kept after watching, show up "
 "here"
-msgstr ""
+msgstr "Εδώ εμφανίζονται οι ταινίες και τα επεισόδια που λάβατε, και τα torrent που διατηρήθηκαν μετά την προβολή"
 
 #: src/window_navigation.py:727
 msgid "Seasons"
-msgstr ""
+msgstr "Σεζόν"
 
 #: src/window_navigation.py:734
 msgid "Direct Downloads"
-msgstr ""
+msgstr "Άμεσες λήψεις"
 
 #: src/window_next_episode.py:308 src/window.blp:1961
 msgid "Cancel autoplay"
-msgstr ""
+msgstr "Ακύρωση αυτόματης αναπαραγωγής"
 
 #: src/window_next_episode.py:308
 msgid "Dismiss"
-msgstr ""
+msgstr "Κλείσιμο"
 
 #: src/window_next_episode.py:345 src/window.blp:2003
 msgid "Skip Intro"
-msgstr ""
+msgstr "Παράλειψη εισαγωγής"
 
 #: src/window_next_episode.py:347
 msgid "Skip Recap"
-msgstr ""
+msgstr "Παράλειψη περίληψης"
 
 #: src/window_next_episode.py:355
 msgid "Skip Credits"
-msgstr ""
+msgstr "Παράλειψη τίτλων"
 
 #: src/window_next_episode.py:443 src/window_player_ui.py:642
-#, fuzzy
-#| msgid "Play"
 msgid "Playing next"
-msgstr "Αναπαραγωγή"
+msgstr "Αναπαραγωγή επόμενου"
 
 #: src/window_next_episode.py:443 src/window_player_ui.py:642
-#, fuzzy
-#| msgid "Previous"
 msgid "Playing previous"
-msgstr "Προηγούμενο"
+msgstr "Αναπαραγωγή προηγούμενου"
 
 #: src/window_next_episode.py:455 src/window_next_episode.py:482
 #, python-brace-format
 msgid "Loading {title}..."
-msgstr ""
+msgstr "Φόρτωση: {title}…"
 
 #: src/window_next_episode.py:477
 #, python-brace-format
 msgid "{action}: Season {season} Episode {episode}"
-msgstr ""
+msgstr "{action}: σεζόν {season} επεισόδιο {episode}"
 
 #: src/window_next_episode.py:478
 #, python-brace-format
 msgid "Loading Season {season} Episode {episode}..."
-msgstr ""
+msgstr "Φόρτωση σεζόν {season} επεισόδιο {episode}…"
 
 #: src/window_next_episode.py:480 src/window_next_episode.py:739
 #: src/window_next_episode.py:753
 #, python-brace-format
 msgid "Part {n}"
-msgstr ""
+msgstr "Μέρος {n}"
 
 #: src/window_next_episode.py:739 src/window_next_episode.py:753
 #, python-brace-format
 msgid "Season {season} Episode {episode}"
-msgstr ""
+msgstr "Σεζόν {season} επεισόδιο {episode}"
 
 #: src/window_next_episode.py:787
 msgid "No streams found for next episode."
-msgstr ""
+msgstr "Δεν βρέθηκαν ροές για το επόμενο επεισόδιο."
 
 #: src/window_next_episode.py:831
 msgid "Stream interrupted. Trying next stream..."
-msgstr ""
+msgstr "Η ροή διακόπηκε. Δοκιμή της επόμενης…"
 
 #: src/window_play_queue.py:59
 msgid "Torrents are disabled in Preferences."
-msgstr ""
+msgstr "Τα torrent είναι ανενεργά στις Προτιμήσεις."
 
 #: src/window_play_queue.py:385
 msgid "BitTorrent P2P Streaming Notice"
-msgstr ""
+msgstr "Ειδοποίηση για ροές P2P BitTorrent"
 
 #: src/window_play_queue.py:387
 msgid ""
@@ -4876,39 +4717,42 @@ msgid ""
 "\n"
 "If you require privacy, consider using a VPN before streaming torrents."
 msgstr ""
+"Η αναπαραγωγή μέσω BitTorrent συνδέεται απευθείας με ομότιμους, κάνοντας τη δημόσια διεύθυνση IP σας ορατή στους άλλους ομότιμους του δικτύου.\n"
+"\n"
+"Αν χρειάζεστε ιδιωτικότητα, εξετάστε τη χρήση VPN πριν αναπαράγετε torrent."
 
 #: src/window_play_queue.py:394
 msgid "Proceed"
-msgstr ""
+msgstr "Συνέχεια"
 
 #: src/window_play_queue.py:465
 #, python-brace-format
 msgid "Connecting to stream ({n}/{total})..."
-msgstr ""
+msgstr "Σύνδεση στη ροή ({n}/{total})…"
 
 #: src/window_play_queue.py:531
 msgid "Stream engine failed. Trying next stream..."
-msgstr ""
+msgstr "Η μηχανή ροών απέτυχε. Δοκιμή της επόμενης ροής…"
 
 #: src/window_playback.py:713
 msgid "Stream failed to load"
-msgstr ""
+msgstr "Αποτυχία φόρτωσης ροής"
 
 #: src/window_playback.py:845
 msgid "Retrying trailer in safe mode..."
-msgstr ""
+msgstr "Νέα προσπάθεια του τρέιλερ σε ασφαλή λειτουργία…"
 
 #: src/window_playback.py:845
 msgid "Retrying in safe mode..."
-msgstr ""
+msgstr "Νέα προσπάθεια σε ασφαλή λειτουργία…"
 
 #: src/window_playback.py:886
 msgid "Failed to play trailer"
-msgstr ""
+msgstr "Αποτυχία αναπαραγωγής τρέιλερ"
 
 #: src/window_playback.py:886
 msgid "Failed to play video"
-msgstr ""
+msgstr "Αποτυχία αναπαραγωγής βίντεο"
 
 #: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1507
 msgid "Add Folder"
@@ -4932,16 +4776,12 @@ msgid "Add Audio"
 msgstr "Προσθήκη ήχου"
 
 #: src/window_player_dialogs.py:223
-#, fuzzy
-#| msgid "Search"
 msgid "Search Addons"
-msgstr "Αναζήτηση"
+msgstr "Αναζήτηση προσθέτων"
 
 #: src/window_player_dialogs.py:227
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search movies/tv..."
-msgstr "Ιστορικό παρακολούθησης"
+msgstr "Αναζήτηση ταινιών/σειρών…"
 
 #: src/window_player_dialogs.py:385
 msgid "Session Saved"
@@ -4979,54 +4819,52 @@ msgstr "Προσθήκη κομματιού υποτίτλων"
 
 #: src/window_player_input.py:767
 msgid "Can't Show Video"
-msgstr ""
+msgstr "Αδυναμία προβολής βίντεο"
 
 #: src/window_player_input.py:769
 msgid ""
 "Your graphics driver couldn't be loaded. Update your system (for the "
 "Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η φόρτωση του οδηγού γραφικών. Ενημερώστε το σύστημά σας (για το Flatpak εκτελέστε <b>flatpak update</b>) και επανεκκινήστε το PopcornBox."
 
 #: src/window_player_input.py:1030
-#, fuzzy
-#| msgid "Media"
 msgid "Playing Media"
-msgstr "Μέσα"
+msgstr "Αναπαραγωγή πολυμέσων"
 
 #: src/window_player_loading.py:146
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
-msgstr ""
+msgstr "Αυτός ο σύνδεσμος περιέχει άλλη ταινία («{name}»). Δοκιμή άλλης ροής…"
 
 #: src/window_player_loading.py:149
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
-msgstr ""
+msgstr "Αυτός ο σύνδεσμος περιέχει άλλη ταινία («{name}»)."
 
 #: src/window_player_loading.py:152
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
 "movie."
-msgstr ""
+msgstr "Αυτό το αρχείο διαρκεί {actual}, αλλά το «{title}» διαρκεί {expected}. Ίσως είναι άλλη ταινία."
 
 #: src/window_player_loading.py:160
 msgid "Try Another Stream"
-msgstr ""
+msgstr "Δοκιμή άλλης ροής"
 
 #: src/window_player_loading.py:228
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
-msgstr ""
+msgstr " (λήφθηκαν {size:.1f} MB)"
 
 #: src/window_player_loading.py:305
 #, python-brace-format
 msgid "Stream timed out after {n}s"
-msgstr ""
+msgstr "Η ροή δεν αποκρίθηκε σε {n} δ."
 
 #: src/window_player_loading.py:351
 msgid "Trailer timed out after 30s"
-msgstr ""
+msgstr "Το τρέιλερ δεν αποκρίθηκε σε 30 δ."
 
 #: src/window_player_ui.py:170 src/window_player_ui.py:179
 #: src/window_player_ui.py:248 src/window_player_ui.py:253
@@ -5036,23 +4874,19 @@ msgstr "Κομμάτι"
 
 #: src/window_player_ui.py:227
 msgid "Stereo"
-msgstr ""
+msgstr "Στερεοφωνικό"
 
 #: src/window_player_ui.py:229
 msgid "Mono"
-msgstr ""
+msgstr "Μονοφωνικό"
 
 #: src/window_player_ui.py:277
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Subtitle"
-msgstr "Δευτερεύοντες υπότιτλοι"
+msgstr "Αναζήτηση υποτίτλου"
 
 #: src/window_player_ui.py:343 src/window_player_ui.py:430
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Other Languages"
-msgstr "Προτιμώμενες γλώσσες ήχου"
+msgstr "Άλλες γλώσσες"
 
 #: src/window_player_ui.py:354 src/window.blp:1510
 msgid "Add Audio Track"
@@ -5063,136 +4897,124 @@ msgid "Normalize Volume"
 msgstr "Κανονικοποίηση έντασης"
 
 #: src/window_player_ui.py:544
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No other streams found."
-msgstr "Δεν βρέθηκαν αποτελέσματα"
+msgstr "Δεν βρέθηκαν άλλες ροές."
 
 #: src/window_player_ui.py:590
 msgid "Switching stream..."
-msgstr ""
+msgstr "Αλλαγή ροής…"
 
 #: src/window_player_ui.py:645
 #, python-brace-format
 msgid "Loading {}..."
-msgstr ""
+msgstr "Φόρτωση: {}…"
 
 #: src/window_player_ui.py:951 src/window_seek_preview.py:180
 msgid "Chapter"
 msgstr "Κεφάλαιο"
 
 #: src/window_plugins.py:73
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} repo"
 msgid_plural "{n} repos"
-msgstr[0] "{n} αντικείμενο"
-msgstr[1] "{n} αντικείμενα"
+msgstr[0] "{n} αποθετήριο"
+msgstr[1] "{n} αποθετήρια"
 
 #: src/window_plugins.py:78 src/window_plugins.py:597 src/window.blp:1135
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugins enabled"
-msgstr "Απενεργοποιημένο"
+msgstr "Οι επεκτάσεις ενεργοποιήθηκαν"
 
 #: src/window_plugins.py:82 src/window_plugins.py:601
 msgid "Plugins disabled"
-msgstr ""
+msgstr "Οι επεκτάσεις απενεργοποιήθηκαν"
 
 #: src/window_plugins.py:98
 msgid "No repositories installed"
-msgstr ""
+msgstr "Κανένα εγκατεστημένο αποθετήριο"
 
 #: src/window_plugins.py:99
 msgid "Add a repository manifest URL above to install plugin providers."
-msgstr ""
+msgstr "Προσθέστε παραπάνω τη διεύθυνση manifest ενός αποθετηρίου για να εγκαταστήσετε παρόχους."
 
 #: src/window_plugins.py:129
 msgid "Refresh repository"
-msgstr ""
+msgstr "Ανανέωση αποθετηρίου"
 
 #: src/window_plugins.py:135
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove repository"
-msgstr "Αφαίρεση από το ιστορικό"
+msgstr "Αφαίρεση αποθετηρίου"
 
 #: src/window_plugins.py:157
 msgid "No providers available"
-msgstr ""
+msgstr "Δεν υπάρχουν πάροχοι"
 
 #: src/window_plugins.py:158
 msgid "Install a plugin repository above to load providers."
-msgstr ""
+msgstr "Εγκαταστήστε παραπάνω ένα αποθετήριο επεκτάσεων για να φορτωθούν πάροχοι."
 
 #: src/window_plugins.py:164 src/window_plugins.py:170
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugin Repo"
-msgstr "Απενεργοποιημένο"
+msgstr "Αποθετήριο επεκτάσεων"
 
 #: src/window_plugins.py:212
 msgid "Provider Settings"
-msgstr ""
+msgstr "Ρυθμίσεις παρόχου"
 
 #: src/window_plugins.py:253
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Copy repository URL"
-msgstr "Αφαίρεση από το ιστορικό"
+msgstr "Αντιγραφή διεύθυνσης αποθετηρίου"
 
 #: src/window_plugins.py:257
 msgid "Copied repository URL to clipboard"
-msgstr ""
+msgstr "Η διεύθυνση του αποθετηρίου αντιγράφηκε στο πρόχειρο"
 
 #: src/window_plugins.py:265
 msgid "Please enter a repository URL"
-msgstr ""
+msgstr "Εισαγάγετε τη διεύθυνση ενός αποθετηρίου"
 
 #: src/window_plugins.py:268
 msgid "Installing plugin repository..."
-msgstr ""
+msgstr "Εγκατάσταση αποθετηρίου επεκτάσεων…"
 
 #: src/window_plugins.py:295
 msgid "Refreshing repository..."
-msgstr ""
+msgstr "Ανανέωση αποθετηρίου…"
 
 #: src/window_plugins.py:312
 msgid "Refreshing all plugin repositories..."
-msgstr ""
+msgstr "Ανανέωση όλων των αποθετηρίων επεκτάσεων…"
 
 #: src/window_plugins.py:328
 #, python-format
 msgid "Refreshed %s repository(s)"
-msgstr ""
+msgstr "Ανανεώθηκαν %s αποθετήρια"
 
 #: src/window_plugins.py:340
 #, python-format
 msgid "Removed '%s'"
-msgstr ""
+msgstr "Το «%s» αφαιρέθηκε"
 
 #: src/window_plugins.py:384 src/window_plugins.py:1262
 #, python-brace-format
 msgid "✓ {name}: {n} stream found ({ms} ms)"
 msgid_plural "✓ {name}: {n} streams found ({ms} ms)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "✓ {name}: βρέθηκε {n} ροή ({ms} ms)"
+msgstr[1] "✓ {name}: βρέθηκαν {n} ροές ({ms} ms)"
 
 #: src/window_plugins.py:387 src/window_plugins.py:1265
 #, python-brace-format
 msgid "⚠ {name}: no streams found ({ms} ms)"
-msgstr ""
+msgstr "⚠ {name}: δεν βρέθηκαν ροές ({ms} ms)"
 
 #: src/window_plugins.py:389 src/window_plugins.py:1267
 #, python-brace-format
 msgid "✗ {name} test failed: {error}"
-msgstr ""
+msgstr "✗ Η δοκιμή {name} απέτυχε: {error}"
 
 #: src/window_plugins.py:400
 #, python-format
 msgid "%s Settings"
-msgstr ""
+msgstr "Ρυθμίσεις: %s"
 
 #: src/window_plugins.py:408
 msgid "Save"
@@ -5200,95 +5022,91 @@ msgstr "Αποθήκευση"
 
 #: src/window_plugins.py:424
 msgid "Loading provider settings..."
-msgstr ""
+msgstr "Φόρτωση ρυθμίσεων παρόχου…"
 
 #: src/window_plugins.py:441
 #, python-format
 msgid "Saved settings for %s"
-msgstr ""
+msgstr "Αποθηκεύτηκαν οι ρυθμίσεις: %s"
 
 #: src/window_plugins.py:455
-#, fuzzy
-#| msgid "Reset Saturation"
 msgid "Provider Configuration"
-msgstr "Επαναφορά κορεσμού"
+msgstr "Διαμόρφωση παρόχου"
 
 #: src/window_plugins.py:548
 msgid "No custom fields exposed"
-msgstr ""
+msgstr "Χωρίς προσαρμοσμένα πεδία"
 
 #: src/window_plugins.py:549
 msgid "This provider does not define editable settings fields."
-msgstr ""
+msgstr "Αυτός ο πάροχος δεν έχει επεξεργάσιμες ρυθμίσεις."
 
 #: src/window_plugins.py:555
-#, fuzzy
-#| msgid "About Permissions"
 msgid "Network Permissions"
-msgstr "Σχετικά με τις άδειες"
+msgstr "Δικαιώματα δικτύου"
 
 #: src/window_plugins.py:556
 msgid "Optional comma-separated hostnames added to the Deno network allowlist."
-msgstr ""
+msgstr "Προαιρετικά ονόματα υπολογιστών, χωρισμένα με κόμμα, που προστίθενται στη λίστα επιτρεπόμενων δικτύου του Deno."
 
 #: src/window_plugins.py:561
 msgid "Allowed Hosts"
-msgstr ""
+msgstr "Επιτρεπόμενοι υπολογιστές"
 
 #: src/window_plugins.py:667
 msgid ""
 "Install plugins from a repository's manifest.json. PopcornBox checks for new "
 "versions and lists them here; nothing is updated until you press Update."
-msgstr ""
+msgstr "Εγκαταστήστε επεκτάσεις από το manifest.json ενός αποθετηρίου. Το PopcornBox ελέγχει για νέες εκδόσεις και τις εμφανίζει εδώ· τίποτα δεν ενημερώνεται μέχρι να πατήσετε «Ενημέρωση»."
 
 #: src/window_plugins.py:677
 msgid "Add repository (manifest.json URL)"
-msgstr ""
+msgstr "Προσθήκη αποθετηρίου (διεύθυνση manifest.json)"
 
 #: src/window_plugins.py:709
 #, python-brace-format
 msgid "check failed: {error}"
-msgstr ""
+msgstr "ο έλεγχος απέτυχε: {error}"
 
 #: src/window_plugins.py:711 src/window_plugins.py:842
 #: src/window_plugins.py:874
 #, python-brace-format
 msgid "{count} update(s) available"
-msgstr ""
+msgstr "διαθέσιμες ενημερώσεις: {count}"
 
 #: src/window_plugins.py:722
 msgid "Update"
-msgstr ""
+msgstr "Ενημέρωση"
 
 #: src/window_plugins.py:741
 msgid "new"
-msgstr ""
+msgstr "νέα"
 
 #: src/window_plugins.py:741
 msgid "update"
-msgstr ""
+msgstr "ενημέρωση"
 
 #: src/window_plugins.py:741
 msgid "removed"
-msgstr ""
+msgstr "αφαιρέθηκε"
 
 #: src/window_plugins.py:741
 msgid "missing file"
-msgstr ""
+msgstr "λείπει το αρχείο"
 
 #: src/window_plugins.py:771
 msgid "Enter the URL of a repository's manifest.json"
-msgstr ""
+msgstr "Εισαγάγετε τη διεύθυνση manifest.json ενός αποθετηρίου"
 
 #: src/window_plugins.py:796
 msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
-msgstr ""
+msgstr "Οι επεκτάσεις εκτελούνται σε απομονωμένο περιβάλλον με πρόσβαση στο δίκτυο αλλά χωρίς πρόσβαση στα αρχεία σας."
 
 #: src/window_plugins.py:798
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
-msgstr ""
+msgstr "Οι επεκτάσεις είναι σενάρια Python που εκτελούνται με τα δικαιώματα του λογαριασμού σας."
 
 #: src/window_plugins.py:799
 #, python-brace-format
@@ -5302,119 +5120,123 @@ msgid ""
 "\n"
 "Only add repositories from authors you trust."
 msgstr ""
+"{name}{author}\n"
+"{url}\n"
+"\n"
+"Επεκτάσεις ({count}): {names}\n"
+"\n"
+"{safety}\n"
+"\n"
+"Προσθέστε μόνο αποθετήρια δημιουργών που εμπιστεύεστε."
 
 #: src/window_plugins.py:802
 #, python-brace-format
 msgid " by {author}"
-msgstr ""
+msgstr " από {author}"
 
 #: src/window_plugins.py:806
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
-msgstr ""
+msgstr "Μη συμβατές, παραλείφθηκαν: {list}"
 
 #: src/window_plugins.py:807
 msgid "Add Plugin Repository?"
-msgstr ""
+msgstr "Προσθήκη αποθετηρίου επεκτάσεων;"
 
 #: src/window_plugins.py:816
 #, python-brace-format
 msgid "Installing {name}…"
-msgstr ""
+msgstr "Εγκατάσταση {name}…"
 
 #: src/window_plugins.py:843
 msgid "Repository is up to date"
-msgstr ""
+msgstr "Το αποθετήριο είναι ενημερωμένο"
 
 #: src/window_plugins.py:860
 msgid "No plugin repositories added"
-msgstr ""
+msgstr "Δεν έχουν προστεθεί αποθετήρια επεκτάσεων"
 
 #: src/window_plugins.py:875
 msgid "All repositories are up to date"
-msgstr ""
+msgstr "Όλα τα αποθετήρια είναι ενημερωμένα"
 
 #: src/window_plugins.py:884
 msgid "Updating plugins…"
-msgstr ""
+msgstr "Ενημέρωση επεκτάσεων…"
 
 #: src/window_plugins.py:897
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
-msgstr ""
+msgstr "Θα αφαιρεθεί το {name} και οι επεκτάσεις του ({count})."
 
 #: src/window_plugins.py:929
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} installed"
-msgstr "{n} αντικείμενο"
+msgstr "{n} εγκατεστημένες"
 
 #: src/window_plugins.py:930 src/window_plugins.py:1226
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} active"
-msgstr "{n} αντικείμενο"
+msgstr "{n} ενεργές"
 
 #: src/window_plugins.py:934 src/window_plugins.py:1071 src/window.blp:1280
 msgid "Custom plugins enabled"
-msgstr ""
+msgstr "Οι προσαρμοσμένες επεκτάσεις ενεργοποιήθηκαν"
 
 #: src/window_plugins.py:938 src/window_plugins.py:1075
 msgid "Custom plugins disabled"
-msgstr ""
+msgstr "Οι προσαρμοσμένες επεκτάσεις απενεργοποιήθηκαν"
 
 #: src/window_plugins.py:953
 msgid "No custom plugins installed"
-msgstr ""
+msgstr "Καμία εγκατεστημένη προσαρμοσμένη επέκταση"
 
 #: src/window_plugins.py:954
 msgid ""
 "Click 'Open Plugins Folder' above to add .py plugins, or click 'Import "
 "Plugins' to add a .py or .zip."
-msgstr ""
+msgstr "Πατήστε «Άνοιγμα φακέλου επεκτάσεων» παραπάνω για προσθήκη επεκτάσεων .py, ή «Εισαγωγή επεκτάσεων» για προσθήκη .py ή .zip."
 
 #: src/window_plugins.py:970
 #, python-brace-format
 msgid "{file}, from {repo}"
-msgstr ""
+msgstr "{file}, από {repo}"
 
 #: src/window_plugins.py:1016
 msgid "Delete plugin"
-msgstr ""
+msgstr "Διαγραφή επέκτασης"
 
 #: src/window_plugins.py:1025
 msgid "Use this plugin to find playable streams"
-msgstr ""
+msgstr "Χρήση αυτής της επέκτασης για εύρεση ροών"
 
 #: src/window_plugins.py:1026
 msgid "Show this plugin's catalogs for browsing"
-msgstr ""
+msgstr "Εμφάνιση των καταλόγων αυτής της επέκτασης για περιήγηση"
 
 #: src/window_plugins.py:1080
 msgid "Reloading custom plugins…"
-msgstr ""
+msgstr "Επαναφόρτωση προσαρμοσμένων επεκτάσεων…"
 
 #: src/window_plugins.py:1084 src/window.blp:1327
 msgid "Import Plugins"
-msgstr ""
+msgstr "Εισαγωγή επεκτάσεων"
 
 #: src/window_plugins.py:1086
 msgid "Plugins (*.py, *.zip)"
-msgstr ""
+msgstr "Επεκτάσεις (*.py, *.zip)"
 
 #: src/window_plugins.py:1090
 msgid "Python Files (*.py)"
-msgstr ""
+msgstr "Αρχεία Python (*.py)"
 
 #: src/window_plugins.py:1093
 msgid "Zip Archives (*.zip)"
-msgstr ""
+msgstr "Αρχειοθήκες Zip (*.zip)"
 
 #: src/window_plugins.py:1113
 msgid "Importing plugins…"
-msgstr ""
+msgstr "Εισαγωγή επεκτάσεων…"
 
 #: src/window_plugins.py:1131
 #, python-brace-format
@@ -5424,6 +5246,9 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
+"Το «{name}» περιέχει σενάρια Python. Στο Flatpak εκτελούνται σε απομονωμένο περιβάλλον, αλλά έχουν πρόσβαση στο δίκτυο.\n"
+"\n"
+"Εισαγάγετε μόνο επεκτάσεις από δημιουργούς και πηγές που εμπιστεύεστε."
 
 #: src/window_plugins.py:1136
 #, python-brace-format
@@ -5433,26 +5258,29 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
+"Το «{name}» είναι σενάριο Python. Στο Flatpak εκτελείται σε απομονωμένο περιβάλλον, αλλά έχει πρόσβαση στο δίκτυο.\n"
+"\n"
+"Εισαγάγετε μόνο επεκτάσεις από δημιουργούς και πηγές που εμπιστεύεστε."
 
 #: src/window_plugins.py:1140
 msgid "Import Custom Plugins?"
-msgstr ""
+msgstr "Εισαγωγή προσαρμοσμένων επεκτάσεων;"
 
 #: src/window_plugins.py:1145 src/window.blp:1055
 msgid "Import"
-msgstr ""
+msgstr "Εισαγωγή"
 
 #: src/window_plugins.py:1162
 msgid "Enter a link to a .zip or .py plugin"
-msgstr ""
+msgstr "Εισαγάγετε σύνδεσμο για επέκταση .zip ή .py"
 
 #: src/window_plugins.py:1167
 msgid "Downloading plugins…"
-msgstr ""
+msgstr "Λήψη επεκτάσεων…"
 
 #: src/window_plugins.py:1187
 msgid "Install Plugins from URL?"
-msgstr ""
+msgstr "Εγκατάσταση επεκτάσεων από διεύθυνση;"
 
 #: src/window_plugins.py:1189
 #, python-brace-format
@@ -5464,31 +5292,36 @@ msgid ""
 "\n"
 "{url}"
 msgstr ""
+"Οι επεκτάσεις αυτού του συνδέσμου είναι σενάρια Python. Στο Flatpak εκτελούνται σε απομονωμένο περιβάλλον, αλλά έχουν πρόσβαση στο δίκτυο.\n"
+"\n"
+"Εγκαταστήστε μόνο επεκτάσεις από δημιουργούς και πηγές που εμπιστεύεστε.\n"
+"\n"
+"{url}"
 
 #: src/window_plugins.py:1236
 msgid "Stream and catalog are both off, so the plugin was disabled"
-msgstr ""
+msgstr "Οι ροές και ο κατάλογος είναι ανενεργά, οπότε η επέκταση απενεργοποιήθηκε"
 
 #: src/window_subtitles.py:741
 #, python-brace-format
 msgid "External ({language}, fits video)"
-msgstr ""
+msgstr "Εξωτερικοί ({language}, ταιριάζουν με το βίντεο)"
 
 #: src/window_subtitles.py:742
 msgid "Switched to subtitles made for this version of the video"
-msgstr ""
+msgstr "Έγινε αλλαγή σε υπότιτλους για αυτή την έκδοση του βίντεο"
 
 #: src/window_subtitles.py:757
 msgid ""
 "Subtitles may be out of sync: they were made for another version of this "
 "video"
-msgstr ""
+msgstr "Οι υπότιτλοι ίσως δεν είναι συγχρονισμένοι: φτιάχτηκαν για άλλη έκδοση αυτού του βίντεο"
 
 #: src/window_subtitles.py:795 src/window_subtitles.py:799
 #: src/window_tracks.py:549
 #, python-brace-format
 msgid "External ({language})"
-msgstr ""
+msgstr "Εξωτερικοί ({language})"
 
 #: src/window_tracks.py:655 src/window_tracks.py:683 src/options.blp:623
 #: src/options.blp:649
@@ -5496,32 +5329,25 @@ msgid "Subtitle Delay"
 msgstr "Καθυστέρηση υποτίτλων"
 
 #: src/window_tracks.py:760
-#, fuzzy
-#| msgid "Subtitles"
 msgid "Subtitles: Off"
-msgstr "Υπότιτλοι"
+msgstr "Υπότιτλοι: ανενεργοί"
 
 #: src/window_tracks.py:903
-#, fuzzy
-#| msgid "Pick up where you left off after saving from the menu"
 msgid "This link can't skip to where you left off; trying another stream"
-msgstr ""
-"Συνεχίστε από το σημείο που βρισκόσασταν όταν αποθηκεύσατε από το μενού"
+msgstr "Αυτός ο σύνδεσμος δεν μπορεί να μεταβεί εκεί που σταματήσατε· δοκιμή άλλης ροής"
 
 #: src/window_tracks.py:920
 #, python-brace-format
 msgid "Downloading to this point · {pct}%"
-msgstr ""
+msgstr "Λήψη έως αυτό το σημείο · {pct}%"
 
 #: src/window_tracks.py:921
 msgid "This link can't skip ahead, so it downloads up to here first"
-msgstr ""
+msgstr "Αυτός ο σύνδεσμος δεν μπορεί να προχωρήσει μπροστά, γι’ αυτό γίνεται πρώτα λήψη έως εδώ"
 
 #: src/window_tracks.py:1208
-#, fuzzy
-#| msgid "Audio"
 msgid "Audio: Off"
-msgstr "Ήχος"
+msgstr "Ήχος: ανενεργός"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -5638,10 +5464,8 @@ msgstr ""
 "Συνεχίστε από το σημείο που βρισκόσασταν όταν αποθηκεύσατε από το μενού"
 
 #: src/preferences.blp:61
-#, fuzzy
-#| msgid "Restore Saved Session"
 msgid "Clear Saved Session"
-msgstr "Επαναφορά αποθηκευμένης συνεδρίας"
+msgstr "Εκκαθάριση αποθηκευμένης συνεδρίας"
 
 #: src/preferences.blp:73
 msgid "Also save options like brightness, subtitle delay, etc."
@@ -5649,14 +5473,12 @@ msgstr ""
 "Επίσης αποθηκεύει ρυθμίσεις όπως φωτεινότητα, καθυστέρηση υποτίτλων, κ.ά."
 
 #: src/preferences.blp:107
-#, fuzzy
-#| msgid "About Permissions"
 msgid "Folder Permissions"
-msgstr "Σχετικά με τις άδειες"
+msgstr "Δικαιώματα φακέλων"
 
 #: src/preferences.blp:108
 msgid "Features that need access to the folder of a video"
-msgstr ""
+msgstr "Λειτουργίες που χρειάζονται πρόσβαση στον φάκελο ενός βίντεο"
 
 #: src/preferences.blp:113
 msgid "About Permissions"
@@ -5664,7 +5486,7 @@ msgstr "Σχετικά με τις άδειες"
 
 #: src/preferences.blp:177
 msgid "Mouse"
-msgstr ""
+msgstr "Ποντίκι"
 
 #: src/preferences.blp:180
 msgid "Primary Click"
@@ -5687,62 +5509,58 @@ msgid "Context Menu"
 msgstr "Μενού επιλογών"
 
 #: src/preferences.blp:205
-#, fuzzy
-#| msgid "Navigation"
 msgid "Navigation Buttons"
-msgstr "Πλοήγηση"
+msgstr "Κουμπιά πλοήγησης"
 
 #: src/preferences.blp:208
 msgid "Show Movies Button"
-msgstr ""
+msgstr "Εμφάνιση κουμπιού «Ταινίες»"
 
 #: src/preferences.blp:212
 msgid "Show Series Button"
-msgstr ""
+msgstr "Εμφάνιση κουμπιού «Σειρές»"
 
 #: src/preferences.blp:216
 msgid "Show Anime Button"
-msgstr ""
+msgstr "Εμφάνιση κουμπιού «Anime»"
 
 #: src/preferences.blp:224 src/preferences.blp:350
 msgid "Appearance"
-msgstr ""
+msgstr "Εμφάνιση εφαρμογής"
 
 #: src/preferences.blp:235
 msgid "Auto Play Next Episode"
-msgstr ""
+msgstr "Αυτόματη αναπαραγωγή επόμενου επεισοδίου"
 
 #: src/preferences.blp:236
 msgid ""
 "Show prompt and automatically play the next episode when reaching the end"
-msgstr ""
+msgstr "Εμφάνιση ειδοποίησης και αυτόματη αναπαραγωγή του επόμενου επεισοδίου στο τέλος"
 
 #: src/preferences.blp:240
 msgid "Skip Intro &amp; Credits Button"
-msgstr ""
+msgstr "Κουμπί παράλειψης εισαγωγής και τίτλων"
 
 #: src/preferences.blp:241
 msgid ""
 "Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, "
 "AniSkip and file chapters"
-msgstr ""
+msgstr "Πρόταση παράλειψης εισαγωγών, περιλήψεων και τίτλων τέλους μέσω IntroDB, TheIntroDB, AniSkip και των κεφαλαίων του αρχείου"
 
 #: src/preferences.blp:245
 msgid "Progress Bar Thumbnail"
 msgstr "Μικρογραφία γραμμής προόδου"
 
 #: src/preferences.blp:252
-#, fuzzy
-#| msgid "Audio & Volume"
 msgid "Audio &amp; Video"
-msgstr "Ήχος και ένταση"
+msgstr "Ήχος και βίντεο"
 
 #: src/preferences.blp:256
 msgid ""
 "Light, Clear Dialogue and Night Mode turn loud scenes down, each more than "
 "the last, and keep dialogue up. Even Loudness levels the average volume of "
 "quiet recordings"
-msgstr ""
+msgstr "Τα «Ελαφρύ», «Καθαρός διάλογος» και «Νυχτερινή λειτουργία» χαμηλώνουν τις δυνατές σκηνές, το καθένα περισσότερο από το προηγούμενο, και κρατούν τον διάλογο ευδιάκριτο. Η «Ομοιόμορφη ένταση» εξισώνει τη μέση ένταση χαμηλών ηχογραφήσεων"
 
 #: src/preferences.blp:260
 msgid "Hardware Acceleration"
@@ -5755,53 +5573,51 @@ msgstr "Χρήση της GPU για αποκωδικοποίηση βίντεο
 #: src/preferences.blp:273
 msgid ""
 "Streams are ranked by this order; move your preferred quality to the top"
-msgstr ""
+msgstr "Οι ροές κατατάσσονται με αυτή τη σειρά· βάλτε την προτιμώμενη ποιότητα στην κορυφή"
 
 #: src/preferences.blp:278
 msgid "Ranking"
-msgstr ""
+msgstr "Κατάταξη"
 
 #: src/preferences.blp:283
 msgid "Providers &amp; Timeouts"
-msgstr ""
+msgstr "Πάροχοι και χρονικά όρια"
 
 #: src/preferences.blp:284
 msgid ""
 "Control how long stream providers can take to respond and how often "
 "transient failures are retried"
-msgstr ""
+msgstr "Ορίστε πόσο χρόνο έχουν οι πάροχοι για να αποκριθούν και πόσες φορές επαναλαμβάνονται τα προσωρινά σφάλματα"
 
 #: src/preferences.blp:287
 msgid "Provider Request Timeout"
-msgstr ""
+msgstr "Χρονικό όριο αιτήματος παρόχου"
 
 #: src/preferences.blp:288
 msgid "Seconds to wait for each provider response"
-msgstr ""
+msgstr "Δευτερόλεπτα αναμονής για την απόκριση κάθε παρόχου"
 
 #: src/preferences.blp:298
 msgid "Retry Transient Failures"
-msgstr ""
+msgstr "Επανάληψη σε προσωρινά σφάλματα"
 
 #: src/preferences.blp:299
 msgid "Retries per provider for timeouts and temporary server errors"
-msgstr ""
+msgstr "Επαναλήψεις ανά πάροχο μετά από λήξη χρόνου και προσωρινά σφάλματα διακομιστή"
 
 #: src/preferences.blp:309
 msgid "Custom Plugin Timeout"
-msgstr ""
+msgstr "Χρονικό όριο προσαρμοσμένων επεκτάσεων"
 
 #: src/preferences.blp:310
 msgid ""
 "Seconds each custom plugin may take to find streams; slow embed sites need "
 "30 or more"
-msgstr ""
+msgstr "Δευτερόλεπτα που έχει κάθε προσαρμοσμένη επέκταση για να βρει ροές· οι αργοί ιστότοποι χρειάζονται 30 ή περισσότερα"
 
 #: src/preferences.blp:329
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Automatic Subtitles"
-msgstr "Δευτερεύοντες υπότιτλοι"
+msgstr "Αυτόματοι υπότιτλοι"
 
 #: src/preferences.blp:332
 msgid "Preferred Subtitle Languages"
@@ -5812,16 +5628,14 @@ msgid "Example: en,es,pt"
 msgstr "Παράδειγμα: el,en,es"
 
 #: src/preferences.blp:340
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Audio Languages"
-msgstr "Προτιμώμενες γλώσσες ήχου"
+msgstr "Γλώσσες ήχου"
 
 #: src/preferences.blp:341
 msgid ""
 "Streams in these languages are listed first, and the player picks the "
 "matching audio track. Example: en, hi"
-msgstr ""
+msgstr "Οι ροές σε αυτές τις γλώσσες εμφανίζονται πρώτες και επιλέγεται το αντίστοιχο κομμάτι ήχου. Παράδειγμα: en, el"
 
 #: src/preferences.blp:344
 msgid "Preferred Audio Languages"
@@ -5841,95 +5655,91 @@ msgstr "Λήψεις"
 
 #: src/preferences.blp:457
 msgid "Torrent Data"
-msgstr ""
+msgstr "Δεδομένα torrent"
 
 #: src/preferences.blp:463 src/preferences.blp:469
 msgid "Applies to torrents started after the change"
-msgstr ""
+msgstr "Ισχύει για torrent που ξεκινούν μετά την αλλαγή"
 
 #: src/preferences.blp:468
 msgid "Peers"
-msgstr ""
+msgstr "Ομότιμοι"
 
 #: src/preferences.blp:472
 msgid "BitTorrent P2P Privacy Notice"
-msgstr ""
+msgstr "Ειδοποίηση απορρήτου BitTorrent P2P"
 
 #: src/preferences.blp:473
 msgid ""
 "Streaming torrents connects directly to peer swarms, making your IP address "
 "visible to peers. Use a VPN if you require privacy."
-msgstr ""
+msgstr "Η αναπαραγωγή torrent συνδέεται απευθείας με ομότιμους, που βλέπουν τη διεύθυνση IP σας. Χρησιμοποιήστε VPN αν χρειάζεστε ιδιωτικότητα."
 
 #: src/preferences.blp:480
 msgid "Startup"
-msgstr ""
+msgstr "Εκκίνηση"
 
 #: src/preferences.blp:487 src/window.blp:498
-#, fuzzy
-#| msgid "Contrast"
 msgid "Content"
-msgstr "Αντίθεση"
+msgstr "Περιεχόμενο"
 
 #: src/preferences.blp:491
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Content Filters"
-msgstr "Επαναφορά αναστροφής"
+msgstr "Φίλτρα περιεχομένου"
 
 #: src/preferences.blp:494
 msgid "Hide 18+ / Explicit Content"
-msgstr ""
+msgstr "Απόκρυψη περιεχομένου 18+ / ακατάλληλου"
 
 #: src/preferences.blp:495
 msgid ""
 "Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and "
 "catalogs"
-msgstr ""
+msgstr "Εξαίρεση περιεχομένου για ενηλίκους (18+, XXX, γυμνό, softcore, ecchi) από αναζήτηση και καταλόγους"
 
 #: src/preferences.blp:499
 msgid "Hide R-Rated / 16+ Content"
-msgstr ""
+msgstr "Απόκρυψη περιεχομένου R / 16+"
 
 #: src/preferences.blp:500
 msgid ""
 "Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides "
 "18+ too"
-msgstr ""
+msgstr "Εξαίρεση και τίτλων R, TV-MA, 16+ και χωρίς κατάταξη (NR)· η ενεργοποίηση κρύβει και τα 18+"
 
 #: src/preferences.blp:504
 msgid "Kids Safe Mode (Under 16)"
-msgstr ""
+msgstr "Ασφαλής λειτουργία για παιδιά (κάτω των 16)"
 
 #: src/preferences.blp:505
 msgid ""
 "Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) "
 "using TMDB &amp; IMDb ratings"
-msgstr ""
+msgstr "Εξαίρεση ερωτικού περιεχομένου και περιεχομένου για ενηλίκους (R, TV-MA, NC-17, 16+, 18+) με βάση τις κατατάξεις TMDB και IMDb"
 
 #: src/preferences.blp:509
 msgid "R-Rated &amp; 18+ Only"
-msgstr ""
+msgstr "Μόνο R και 18+"
 
 #: src/preferences.blp:510
 msgid ""
 "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
 "R, unrated or not yet rated is hidden; turns the other filters off"
-msgstr ""
+msgstr "Εμφάνιση μόνο τίτλων για ενηλίκους: R, TV-MA, NC-17, 16+ και 18+. Ό,τι είναι κάτω από R ή χωρίς κατάταξη κρύβεται· απενεργοποιεί τα άλλα φίλτρα"
 
 #: src/preferences.blp:514
 msgid "18+ Only"
-msgstr ""
+msgstr "Μόνο 18+"
 
 #: src/preferences.blp:515
 msgid ""
 "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
 "everything below are hidden; turns the other filters off"
-msgstr ""
+msgstr "Εμφάνιση μόνο τίτλων 18+: NC-17, TV-MA, 18, R18 και παρόμοια. Τα R, 16+ και όλα τα χαμηλότερα κρύβονται· απενεργοποιεί τα άλλα φίλτρα"
 
 #: src/preferences.blp:520
 msgid "Catalogs &amp; Library"
-msgstr ""
+msgstr "Κατάλογοι και βιβλιοθήκη"
 
 #: src/preferences.blp:527
 msgid "Addons"
@@ -5937,101 +5747,97 @@ msgstr "Πρόσθετα"
 
 #: src/preferences.blp:531
 msgid "Priority"
-msgstr ""
+msgstr "Προτεραιότητα"
 
 #: src/preferences.blp:536
 msgid "Order addons for Home rows and, optionally, stream ranking"
-msgstr ""
+msgstr "Σειρά προσθέτων για τις γραμμές της Αρχικής και, αν θέλετε, για την κατάταξη ροών"
 
 #: src/preferences.blp:560
 msgid "Plugins"
-msgstr ""
+msgstr "Επεκτάσεις"
 
 #: src/preferences.blp:563
 msgid "Plugins (Nuvio)"
-msgstr ""
+msgstr "Επεκτάσεις (Nuvio)"
 
 #: src/preferences.blp:564
 msgid "Manage plugin repositories and stream providers"
-msgstr ""
+msgstr "Διαχείριση αποθετηρίων επεκτάσεων και παρόχων ροών"
 
 #: src/preferences.blp:575
 msgid "Custom Plugins"
-msgstr ""
+msgstr "Προσαρμοσμένες επεκτάσεις"
 
 #: src/preferences.blp:576
 msgid "Manage local drop-in Python scrapers and plugins"
-msgstr ""
+msgstr "Διαχείριση τοπικών scraper και επεκτάσεων Python"
 
 #: src/preferences.blp:590
 msgid "Storage"
-msgstr ""
+msgstr "Αποθήκευση"
 
 #: src/preferences.blp:594
 msgid "Cache"
-msgstr ""
+msgstr "Προσωρινή μνήμη"
 
 #: src/preferences.blp:597
 msgid "Poster &amp; Image Cache"
-msgstr ""
+msgstr "Προσωρινή μνήμη αφισών και εικόνων"
 
 #: src/preferences.blp:602 src/preferences.blp:613 src/preferences.blp:624
-#, fuzzy
-#| msgid "Clear All"
 msgid "Clear"
-msgstr "Καθαρισμός όλων"
+msgstr "Εκκαθάριση"
 
 #: src/preferences.blp:608
 msgid "Network Response Cache"
-msgstr ""
+msgstr "Προσωρινή μνήμη αποκρίσεων δικτύου"
 
 #: src/preferences.blp:619
 msgid "Catalog Cache"
-msgstr ""
+msgstr "Προσωρινή μνήμη καταλόγων"
 
 #: src/preferences.blp:620
 msgid "Saved catalog rows and search results"
-msgstr ""
+msgstr "Αποθηκευμένες γραμμές καταλόγων και αποτελέσματα αναζήτησης"
 
 #: src/preferences.blp:633
 msgid "Network &amp; DNS"
-msgstr ""
+msgstr "Δίκτυο και DNS"
 
 #: src/preferences.blp:636
 msgid "DNS-over-HTTPS (DoH)"
-msgstr ""
+msgstr "DNS μέσω HTTPS (DoH)"
 
 #: src/preferences.blp:637
 msgid ""
 "Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
 "and DNS poisoning"
-msgstr ""
+msgstr "Ασφαλής επίλυση ονομάτων μέσω Cloudflare και Google για παράκαμψη λογοκρισίας παρόχου και αλλοίωσης DNS"
 
 #: src/preferences.blp:643
 msgid "Backup &amp; Restore"
-msgstr ""
+msgstr "Αντίγραφα ασφαλείας και επαναφορά"
 
 #: src/preferences.blp:644
 msgid "Backup or restore addons, plugins, and library data"
-msgstr ""
+msgstr "Αντίγραφο ασφαλείας ή επαναφορά προσθέτων, επεκτάσεων και δεδομένων βιβλιοθήκης"
 
 #: src/preferences.blp:648
 msgid "Save addons, plugins, history, and favorites to a backup file"
-msgstr ""
+msgstr "Αποθήκευση προσθέτων, επεκτάσεων, ιστορικού και αγαπημένων σε αρχείο αντιγράφου"
 
 #: src/preferences.blp:653
 msgid "Backup…"
-msgstr ""
+msgstr "Αντίγραφο ασφαλείας…"
 
 #: src/preferences.blp:661
 msgid "Restore addons, plugins, history, and favorites from a backup file"
-msgstr ""
+msgstr "Επαναφορά προσθέτων, επεκτάσεων, ιστορικού και αγαπημένων από αρχείο αντιγράφου"
 
 #: src/preferences.blp:666
-#, fuzzy
-#| msgid "Restoring Session…"
 msgid "Restore…"
-msgstr "Ανάκτηση συνεδρίας…"
+msgstr "Επαναφορά…"
 
 #: src/preferences.blp:675
 msgid "Open Config Folder"
@@ -6039,37 +5845,35 @@ msgstr "Άνοιγμα φακέλου ρυθμίσεων"
 
 #: src/preferences.blp:684 src/preferences.blp:692
 msgid "Account"
-msgstr ""
+msgstr "Λογαριασμός"
 
 #: src/preferences.blp:689
 msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
-msgstr ""
+msgstr "Συγχρονισμός βιβλιοθήκης, λίστας και Συνέχειας παρακολούθησης με το Stremio και το Nuvio"
 
 #: src/preferences.blp:707
-#, fuzzy
-#| msgid "Zoom Out"
 msgid "Log Out"
-msgstr "Σμίκρυνση"
+msgstr "Αποσύνδεση"
 
 #: src/preferences.blp:718
 msgid "Sync Library &amp; Continue Watching"
-msgstr ""
+msgstr "Συγχρονισμός βιβλιοθήκης και Συνέχειας παρακολούθησης"
 
 #: src/preferences.blp:719
 msgid "Automatically keep playback progress and favorites in sync"
-msgstr ""
+msgstr "Αυτόματος συγχρονισμός προόδου αναπαραγωγής και αγαπημένων"
 
 #: src/preferences.blp:724
 msgid "Sync Installed Addons"
-msgstr ""
+msgstr "Συγχρονισμός εγκατεστημένων προσθέτων"
 
 #: src/preferences.blp:725
 msgid "Synchronize installed addons with Stremio and Nuvio"
-msgstr ""
+msgstr "Συγχρονισμός των εγκατεστημένων προσθέτων με το Stremio και το Nuvio"
 
 #: src/preferences.blp:730 src/preferences.blp:739
 msgid "Sync Now"
-msgstr ""
+msgstr "Συγχρονισμός τώρα"
 
 #: src/shortcuts-dialog.blp:31
 msgid "Add Files to Playlist"
@@ -6097,7 +5901,7 @@ msgstr "Άνοιγμα μενού κεφαλαίων"
 
 #: src/shortcuts-dialog.blp:71
 msgid "Switch Kids Mode / 18+ Only / Show All"
-msgstr ""
+msgstr "Εναλλαγή παιδικής λειτουργίας / μόνο 18+ / εμφάνισης όλων"
 
 #: src/shortcuts-dialog.blp:76
 msgid "Show Shortcuts"
@@ -6121,24 +5925,24 @@ msgstr "Έξοδος"
 
 #: src/window.blp:215
 msgid "Filter"
-msgstr ""
+msgstr "Φίλτρο"
 
 #: src/window.blp:226 src/window.blp:319
 msgid ""
 "Unique View (Deduplicate media across multiple provider streams/catalogs)"
-msgstr ""
+msgstr "Μοναδική προβολή (αφαιρεί διπλότυπα από πολλούς παρόχους/καταλόγους)"
 
 #: src/window.blp:244
 msgid "Filter Catalogs & Genres"
-msgstr ""
+msgstr "Φιλτράρισμα καταλόγων και ειδών"
 
 #: src/window.blp:247
 msgid "Catalogs & Filters"
-msgstr ""
+msgstr "Κατάλογοι και φίλτρα"
 
 #: src/window.blp:264
 msgid "Reset all Discover filters"
-msgstr ""
+msgstr "Επαναφορά όλων των φίλτρων Ανακάλυψης"
 
 #: src/window.blp:338 src/window.blp:681 src/window.blp:751 src/window.blp:821
 #: src/window.blp:891 src/window.blp:952 src/window.blp:1000
@@ -6153,42 +5957,36 @@ msgid "Favorites"
 msgstr "Αγαπημένα"
 
 #: src/window.blp:375 src/window.blp:436
-#, fuzzy
-#| msgid "PopcornBox"
 msgid "Search PopcornBox..."
-msgstr "PopcornBox"
+msgstr "Αναζήτηση στο PopcornBox…"
 
 #: src/window.blp:446
 msgid "Filter results"
-msgstr ""
+msgstr "Φιλτράρισμα αποτελεσμάτων"
 
 #: src/window.blp:460
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Close filter"
-msgstr "Επαναφορά αναστροφής"
+msgstr "Κλείσιμο φίλτρου"
 
 #: src/window.blp:461
 msgid "Filter results..."
-msgstr ""
+msgstr "Φιλτράρισμα αποτελεσμάτων…"
 
 #: src/window.blp:462
 msgid "Filter the shown results by title, description, date or genre"
-msgstr ""
+msgstr "Φιλτράρισμα των αποτελεσμάτων κατά τίτλο, περιγραφή, ημερομηνία ή είδος"
 
 #: src/window.blp:471
-#, fuzzy
-#| msgid "Watch History"
 msgid "Searching..."
-msgstr "Ιστορικό παρακολούθησης"
+msgstr "Αναζήτηση…"
 
 #: src/window.blp:511
 msgid "Back to Discover"
-msgstr ""
+msgstr "Πίσω στην Ανακάλυψη"
 
 #: src/window.blp:542
 msgid "Unique"
-msgstr ""
+msgstr "Μοναδικά"
 
 #: src/window.blp:660 src/window.blp:730 src/window.blp:800 src/window.blp:870
 #: src/window.blp:940 src/window.blp:987
@@ -6197,93 +5995,91 @@ msgstr "Βιβλιοθήκη"
 
 #: src/window.blp:670 src/window.blp:740 src/window.blp:810 src/window.blp:880
 msgid "TV"
-msgstr ""
+msgstr "Τηλεόραση"
 
 #: src/window.blp:708
 msgid "Search Favorites..."
-msgstr ""
+msgstr "Αναζήτηση στα αγαπημένα…"
 
 #: src/window.blp:778
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search History..."
-msgstr "Ιστορικό παρακολούθησης"
+msgstr "Αναζήτηση στο ιστορικό…"
 
 #: src/window.blp:848
 msgid "Search Watched..."
-msgstr ""
+msgstr "Αναζήτηση σε όσα έχετε δει…"
 
 #: src/window.blp:918
 msgid "Search Continue Watching..."
-msgstr ""
+msgstr "Αναζήτηση στη Συνέχεια παρακολούθησης…"
 
 #: src/window.blp:1016
 msgid "Stremio Addons"
-msgstr ""
+msgstr "Πρόσθετα Stremio"
 
 #: src/window.blp:1039
 msgid "Search addons..."
-msgstr ""
+msgstr "Αναζήτηση προσθέτων…"
 
 #: src/window.blp:1046
 msgid "Paste Stremio addon manifest URL to install..."
-msgstr ""
+msgstr "Επικολλήστε τη διεύθυνση manifest ενός προσθέτου Stremio για εγκατάσταση…"
 
 #: src/window.blp:1059
 msgid "Export"
-msgstr ""
+msgstr "Εξαγωγή"
 
 #: src/window.blp:1099
 msgid "Nuvio Plugins"
-msgstr ""
+msgstr "Επεκτάσεις Nuvio"
 
 #: src/window.blp:1141
 msgid "Enable plugin providers globally"
-msgstr ""
+msgstr "Ενεργοποίηση παρόχων επεκτάσεων"
 
 #: src/window.blp:1142
 msgid "Use plugin providers during stream discovery."
-msgstr ""
+msgstr "Χρήση παρόχων επεκτάσεων στην αναζήτηση ροών."
 
 #: src/window.blp:1146
 msgid "Group plugin providers by repository"
-msgstr ""
+msgstr "Ομαδοποίηση παρόχων επεκτάσεων ανά αποθετήριο"
 
 #: src/window.blp:1147
 msgid "In Streams, show one provider per repository instead of one per source."
-msgstr ""
+msgstr "Στις Ροές, εμφάνιση ενός παρόχου ανά αποθετήριο αντί για έναν ανά πηγή."
 
 #: src/window.blp:1157
 msgid "ADD REPOSITORY"
-msgstr ""
+msgstr "ΠΡΟΣΘΗΚΗ ΑΠΟΘΕΤΗΡΙΟΥ"
 
 #: src/window.blp:1174
 msgid "Plugin manifest URL"
-msgstr ""
+msgstr "Διεύθυνση manifest επέκτασης"
 
 #: src/window.blp:1178
 msgid "Install Plugin Repository"
-msgstr ""
+msgstr "Εγκατάσταση αποθετηρίου επεκτάσεων"
 
 #: src/window.blp:1199
 msgid "INSTALLED REPOSITORIES"
-msgstr ""
+msgstr "ΕΓΚΑΤΕΣΤΗΜΕΝΑ ΑΠΟΘΕΤΗΡΙΑ"
 
 #: src/window.blp:1206
 msgid "Refresh all repositories"
-msgstr ""
+msgstr "Ανανέωση όλων των αποθετηρίων"
 
 #: src/window.blp:1223
 msgid "PROVIDERS"
-msgstr ""
+msgstr "ΠΑΡΟΧΟΙ"
 
 #: src/window.blp:1286
 msgid "Enable custom scrapers globally"
-msgstr ""
+msgstr "Ενεργοποίηση προσαρμοσμένων scraper"
 
 #: src/window.blp:1287
 msgid "Execute local Python scrapers during stream discovery."
-msgstr ""
+msgstr "Εκτέλεση τοπικών scraper Python στην αναζήτηση ροών."
 
 #: src/window.blp:1308
 msgid ""
@@ -6291,49 +6087,43 @@ msgid ""
 "sandbox with network access but no access to your files; run from source, "
 "they have your user account permissions. Only install plugins from authors "
 "and sources you trust."
-msgstr ""
+msgstr "Οι προσαρμοσμένες επεκτάσεις είναι σενάρια Python (.py). Στο Flatpak εκτελούνται σε απομονωμένο περιβάλλον με πρόσβαση στο δίκτυο αλλά όχι στα αρχεία σας· από τον πηγαίο κώδικα έχουν τα δικαιώματα του λογαριασμού σας. Εγκαταστήστε μόνο επεκτάσεις από δημιουργούς και πηγές που εμπιστεύεστε."
 
 #: src/window.blp:1317
-#, fuzzy
-#| msgid "Open Folder"
 msgid "Open Plugins Folder"
-msgstr "Άνοιγμα φακέλου"
+msgstr "Άνοιγμα φακέλου επεκτάσεων"
 
 #: src/window.blp:1318
 msgid "Drop Python (.py) scraper scripts into this folder"
-msgstr ""
+msgstr "Βάλτε σενάρια Python (.py) σε αυτόν τον φάκελο"
 
 #: src/window.blp:1328
 msgid "Copy a .py plugin, or every plugin in a .zip, into your plugins folder"
-msgstr ""
+msgstr "Αντιγραφή μιας επέκτασης .py, ή όλων όσων περιέχει ένα .zip, στον φάκελο επεκτάσεων"
 
 #: src/window.blp:1337
 msgid "Install from URL (.zip or .py, https:// or file://)"
-msgstr ""
+msgstr "Εγκατάσταση από διεύθυνση (.zip ή .py, https:// ή file://)"
 
 #: src/window.blp:1350
 msgid "LOCAL SCRAPERS"
-msgstr ""
+msgstr "ΤΟΠΙΚΑ SCRAPER"
 
 #: src/window.blp:1361
 msgid "Refresh Plugins"
-msgstr ""
+msgstr "Ανανέωση επεκτάσεων"
 
 #: src/window.blp:1502
-#, fuzzy
-#| msgid "Media"
 msgid "Open Media"
-msgstr "Μέσα"
+msgstr "Άνοιγμα πολυμέσων"
 
 #: src/window.blp:1519
-#, fuzzy
-#| msgid "Play"
 msgid "Player"
 msgstr "Αναπαραγωγή"
 
 #: src/window.blp:1520
 msgid "Addons/Plugins"
-msgstr ""
+msgstr "Πρόσθετα/Επεκτάσεις"
 
 #: src/window.blp:1532
 msgid "Keyboard Shortcuts"
@@ -6344,10 +6134,8 @@ msgid "About PopcornBox"
 msgstr "Σχετικά με το Cine"
 
 #: src/window.blp:1539
-#, fuzzy
-#| msgid "Save Session"
 msgid "Clear Session"
-msgstr "Αποθήκευση συνεδρίας"
+msgstr "Εκκαθάριση συνεδρίας"
 
 #: src/window.blp:1701
 msgid "Chapters"
@@ -6375,7 +6163,7 @@ msgstr "Άνοιγμα…"
 
 #: src/window.blp:1923
 msgid "Play the next episode now"
-msgstr ""
+msgstr "Αναπαραγωγή του επόμενου επεισοδίου τώρα"
 
 #: src/window.blp:1936
 msgid "Next Episode"
@@ -6383,7 +6171,7 @@ msgstr "Επόμενο επεισόδιο"
 
 #: src/window.blp:2016
 msgid "Hide"
-msgstr ""
+msgstr "Απόκρυψη"
 
 #~ msgid "Video Options"
 #~ msgstr "Ρυθμίσεις βίντεο"
