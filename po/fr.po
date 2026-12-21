@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 04:03+0530\n"
+"POT-Creation-Date: 2026-12-22 04:49+0530\n"
 "PO-Revision-Date: 2026-06-28 15:00+0000\n"
 "Last-Translator: Mimolet <themimolet@proton.me>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/cine/app/fr/>\n"
@@ -18,11 +18,12 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "X-Generator: Weblate 2026.7.dev0\n"
 
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/mpris.py:146
-#: src/mpris.py:366 src/window.py:581 src/window_header.py:202
-#: src/window_observers.py:546 src/window.blp:6 src/window.blp:239
-#: src/window.blp:674 src/window.blp:744 src/window.blp:814 src/window.blp:884
-#: src/window.blp:945 src/window.blp:1115 src/window.blp:1478
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:142
+#: src/home_source.py:159 src/mpris.py:146 src/mpris.py:366 src/window.py:582
+#: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
+#: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
+#: src/window.blp:884 src/window.blp:945 src/window.blp:1115
+#: src/window.blp:1478
 msgid "PopcornBox"
 msgstr "PopcornBox"
 
@@ -202,7 +203,10 @@ msgstr "Chercher des liens directs pour les catalogues torrent"
 msgid ""
 "When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
 "only torrents, also search every other source for direct links"
-msgstr "Quand un titre ouvert depuis le catalogue d’un fournisseur de torrents (SiteCc, SiteBg) n’a que des torrents, chercher aussi des liens directs dans toutes les autres sources"
+msgstr ""
+"Quand un titre ouvert depuis le catalogue d’un fournisseur de torrents (SiteCc, "
+"SiteBg) n’a que des torrents, chercher aussi des liens directs dans "
+"toutes les autres sources"
 
 #: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
@@ -1741,7 +1745,7 @@ msgstr "Relancer la recherche de flux"
 #: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:116 src/window_discover.py:249
-#: src/window_discover.py:323 src/window_discover_batches.py:258
+#: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
 #: src/window_discover_filters.py:427 src/window_library_filters.py:479
@@ -2358,6 +2362,18 @@ msgstr "Précédent"
 msgid "Next"
 msgstr "Suivant"
 
+#: src/home_source.py:109
+msgid "Choose What Home Shows"
+msgstr "Choisir ce qu’affiche l’accueil"
+
+#: src/home_source.py:148
+msgid "Fill Home From"
+msgstr "Remplir l’accueil depuis"
+
+#: src/home_source.py:170
+msgid "Every catalog together"
+msgstr "Tous les catalogues ensemble"
+
 #: src/http_downloader.py:147 src/season_queue_row.py:76
 msgid "Download"
 msgstr "Télécharger"
@@ -2390,7 +2406,7 @@ msgstr "Section"
 msgid "Sort by"
 msgstr "Trier par"
 
-#: src/i18n.py:77 src/window_discover.py:258 src/window_discover.py:332
+#: src/i18n.py:77 src/window_discover.py:258 src/window_discover.py:341
 #: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
 #: src/window_discover_filters.py:419 src/window_discover_search.py:198
 #: src/window_library_filters.py:486 src/window_library_filters.py:491
@@ -2408,7 +2424,7 @@ msgid "Year"
 msgstr "Année"
 
 #: src/i18n.py:78 src/window_content.py:116 src/window_discover.py:249
-#: src/window_discover.py:323 src/window_discover_batches.py:258
+#: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
 #: src/window_discover_filters.py:427 src/window_library_filters.py:479
@@ -2418,7 +2434,7 @@ msgid "Language"
 msgstr "Langue"
 
 #: src/i18n.py:78 src/window_content.py:119 src/window_discover.py:252
-#: src/window_discover.py:326 src/window_discover_batches.py:261
+#: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
 #: src/window_discover_filters.py:431 src/window_unique.py:260
@@ -2427,7 +2443,7 @@ msgid "Country"
 msgstr "Pays"
 
 #: src/i18n.py:78 src/window_content.py:122 src/window_discover.py:255
-#: src/window_discover.py:329 src/window_discover_batches.py:92
+#: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273 src/window.blp:313
 msgid "Network"
@@ -2438,7 +2454,7 @@ msgstr "Chaîne"
 msgid "All Types"
 msgstr "Tous les types"
 
-#: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:332
+#: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:341
 #: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
 #: src/window_discover_filters.py:419 src/window_discover_search.py:198
 #: src/window_library_filters.py:42 src/window_library_filters.py:46
@@ -2460,7 +2476,7 @@ msgid "All Years"
 msgstr "Toutes les années"
 
 #: src/i18n.py:79 src/window_content.py:119 src/window_discover.py:252
-#: src/window_discover.py:326 src/window_discover_batches.py:261
+#: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
 #: src/window_discover_filters.py:431 src/window_unique.py:260
@@ -2469,7 +2485,7 @@ msgid "All Countries"
 msgstr "Tous les pays"
 
 #: src/i18n.py:80 src/window_content.py:122 src/window_discover.py:255
-#: src/window_discover.py:329 src/window_discover_batches.py:92
+#: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273
 msgid "All Networks"
@@ -4088,15 +4104,15 @@ msgstr "Mode nuit"
 msgid "Even Loudness"
 msgstr "Volume homogène"
 
-#: src/window.py:804
+#: src/window.py:805
 msgid "18+ only"
 msgstr "18+ uniquement"
 
-#: src/window.py:808
+#: src/window.py:809
 msgid "All content shown, including 18+"
 msgstr "Tout le contenu affiché, y compris 18+"
 
-#: src/window.py:812
+#: src/window.py:813
 msgid "Kids mode on"
 msgstr "Mode enfants activé"
 
@@ -4593,7 +4609,7 @@ msgstr "Défiler vers la gauche"
 msgid "Scroll Right"
 msgstr "Défiler vers la droite"
 
-#: src/window_content.py:326 src/window_discover.py:481
+#: src/window_content.py:326 src/window_discover.py:491
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
 msgstr "Aucun élément pour ce genre."
@@ -4606,34 +4622,34 @@ msgstr "Connexion au flux…"
 msgid "See All"
 msgstr "Tout voir"
 
-#: src/window_discover.py:460
+#: src/window_discover.py:470
 msgid "Loading catalogs…"
 msgstr "Chargement des catalogues…"
 
-#: src/window_discover.py:477 src/window_discover_loading.py:325
+#: src/window_discover.py:487 src/window_discover_loading.py:325
 #: src/window_discover_search.py:208
 msgid "No items found for this language."
 msgstr "Aucun élément pour cette langue."
 
-#: src/window_discover.py:479 src/window_discover_loading.py:327
+#: src/window_discover.py:489 src/window_discover_loading.py:327
 #: src/window_discover_search.py:210
 msgid "No items found for this country."
 msgstr "Aucun élément pour ce pays."
 
-#: src/window_discover.py:483 src/window_discover_loading.py:329
+#: src/window_discover.py:493 src/window_discover_loading.py:329
 #: src/window_discover_search.py:214
 msgid "No items found for this year."
 msgstr "Aucun élément pour cette année."
 
-#: src/window_discover.py:485
+#: src/window_discover.py:495
 msgid "No catalogs available for this addon."
 msgstr "Aucun catalogue disponible pour cette extension."
 
-#: src/window_discover.py:487 src/window_discover_search.py:216
+#: src/window_discover.py:497 src/window_discover_search.py:216
 msgid "No items found for this filter."
 msgstr "Aucun élément pour ce filtre."
 
-#: src/window_discover.py:492 src/window_discover_loading.py:338
+#: src/window_discover.py:502 src/window_discover_loading.py:338
 msgid "Show All Catalogs"
 msgstr "Afficher tous les catalogues"
 

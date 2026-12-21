@@ -169,6 +169,21 @@ class DiscoverDropdownsMixin:
         window_addons.AddonsMixin._update_supported_media_types(self)
 
     def _populate_discover_catalog_dropdown(self, chosen_type):
+        items = DiscoverDropdownsMixin._discover_catalog_items_for(self, chosen_type)
+        self._discover_catalog_items = items
+        if hasattr(self, "catalog_dropdown") and self.catalog_dropdown:
+            prior_sync = getattr(self, "_syncing_discover_toolbar", False)
+            self._syncing_discover_toolbar = True
+            try:
+                self.catalog_dropdown.set_model(Gtk.StringList.new([it["display_name"] for it in items]))
+                self.catalog_dropdown.set_selected(0)
+            finally:
+                self._syncing_discover_toolbar = prior_sync
+
+    def _discover_catalog_items_for(self, chosen_type):
+        """Discover's catalog sources for chosen_type, in menu order: the
+        built-in catalogs, "All Catalogs" / "All Providers", then each addon,
+        Nuvio plugin and custom plugin that has browsable catalogs."""
         from . import api, tmdb_helper
         all_addons = api.database.get_addons()
         items = []
@@ -286,16 +301,7 @@ class DiscoverDropdownsMixin:
                 "addon_name": display_name,
                 "_source": "custom_plugin",
             })
-
-        self._discover_catalog_items = items
-        if hasattr(self, "catalog_dropdown") and self.catalog_dropdown:
-            prior_sync = getattr(self, "_syncing_discover_toolbar", False)
-            self._syncing_discover_toolbar = True
-            try:
-                self.catalog_dropdown.set_model(Gtk.StringList.new([it["display_name"] for it in items]))
-                self.catalog_dropdown.set_selected(0)
-            finally:
-                self._syncing_discover_toolbar = prior_sync
+        return items
 
     def _populate_discover_section_dropdown(self, addon, chosen_type, catalog_item=None):
         from . import api, tmdb_helper

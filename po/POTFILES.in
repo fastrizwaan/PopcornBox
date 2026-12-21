@@ -24,6 +24,7 @@ src/filter_overflow.py
 src/history.blp
 src/history.py
 src/home_hero.py
+src/home_source.py
 src/http_downloader.py
 src/i18n.py
 src/local_downloads.py

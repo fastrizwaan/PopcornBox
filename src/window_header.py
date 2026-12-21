@@ -230,14 +230,19 @@ class HeaderMixin:
                 # Title already sits in a custom box (library header): put icon + label first.
                 title.set_visible(False)
                 icon = self._new_app_icon_image()
-                parent.insert_child_after(icon, None)
-                parent.insert_child_after(label, icon)
                 if title is getattr(self, "library_window_title", None):
-                    # Swapped for the Discover filters while they show.
-                    self._library_app_title = (icon, label)
+                    # On Home the name is a menu of what Home is filled
+                    # from (home_source.py). Swapped for the Discover
+                    # filters while they show.
+                    app_title_widget = self._build_library_app_title(icon, label)
+                    parent.insert_child_after(app_title_widget, None)
+                    self._library_app_title = (app_title_widget,)
                     sync = getattr(self, "_sync_header_filters", None)
                     if callable(sync):
                         sync()
+                else:
+                    parent.insert_child_after(icon, None)
+                    parent.insert_child_after(label, icon)
                 continue
             if header.get_title_widget() is not title:
                 continue

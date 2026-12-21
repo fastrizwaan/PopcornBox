@@ -66,6 +66,9 @@ class HomeHeroMixin:
         if pool is None:
             pool = target_box._hero_pool = {}
         key = hero_source_key(m_type, c_id, c_name)
+        if key is None and getattr(target_box, "_home_source", None) and items:
+            # Home filled from one source: its first rows feed the banner.
+            key = ("source", str(m_type), str(c_id))
         if key is not None:
             pool[key] = list(items or [])
         elif getattr(target_box, "_hero_fallback", None) is None and items:

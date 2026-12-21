@@ -288,6 +288,15 @@ class DiscoverFeedMixin:
             return
         from . import database
 
+        home_source = None
+        if (DiscoverFeedMixin._is_home_category(self) and (filter_media_type or "all") == "all"
+                and hasattr(self, "_home_source_url")):
+            # Home filled from the source chosen in its header title menu.
+            home_source = self._home_source_url()
+            if home_source and not filter_addon_url:
+                filter_addon_url = home_source
+        self._home_source_active = bool(home_source) and filter_addon_url == home_source
+
         self._current_discover_type = filter_media_type or "all"
         self._current_discover_addon = filter_addon_url
 
@@ -372,7 +381,7 @@ class DiscoverFeedMixin:
                 self._sync_cards_in_container(target_box)
                 self._on_discover_results_search_changed()
                 
-                if is_home and self._current_discover_type in ("all", "movie_series") and not self._current_discover_addon and not cur_genre and not cur_lang and not cur_country and not cur_network:
+                if is_home and self._current_discover_type in ("all", "movie_series") and (not self._current_discover_addon or self._home_source_active) and not cur_genre and not cur_lang and not cur_country and not cur_network:
                     self._update_continue_watching_section()
                 elif not is_home and isinstance(target_box, Gtk.Box):
                     # Ensure no continue watching widgets exist in non-home discover boxes
@@ -432,9 +441,10 @@ class DiscoverFeedMixin:
         self.discover_box = new_box
         
         # Continue Watching Section ONLY on Home feed when no filters are active
-        if is_home and (not filter_media_type or filter_media_type in ("all", "movie_series")) and not filter_addon_url and not cur_genre and not cur_lang and not cur_country and not cur_network:
+        if is_home and (not filter_media_type or filter_media_type in ("all", "movie_series")) and (not filter_addon_url or self._home_source_active) and not cur_genre and not cur_lang and not cur_country and not cur_network:
             # The hero banner is added by the first row that has backdrops.
             new_box._is_home_feed = True
+            new_box._home_source = filter_addon_url if self._home_source_active else None
             self._update_continue_watching_section()
 
         # Setup Sequential Row Loading List
@@ -495,6 +505,8 @@ class DiscoverFeedMixin:
             reset_btn.set_halign(Gtk.Align.CENTER)
 
             def _on_reset_clicked(_b):
+                if hasattr(self, "_leave_home_source"):
+                    self._leave_home_source()
                 self._current_discover_addon = None
                 self.current_genre = None
                 self.current_year = None

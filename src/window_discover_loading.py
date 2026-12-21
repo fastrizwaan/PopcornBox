@@ -341,6 +341,8 @@ class DiscoverLoadingMixin:
         reset_btn.set_halign(Gtk.Align.CENTER)
 
         def _on_reset_empty_batch(_b):
+            if hasattr(self, "_leave_home_source"):
+                self._leave_home_source()
             self._current_discover_addon = None
             self.current_genre = None
             self.current_year = None

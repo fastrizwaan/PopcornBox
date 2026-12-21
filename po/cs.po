@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 04:03+0530\n"
+"POT-Creation-Date: 2026-12-22 04:49+0530\n"
 "PO-Revision-Date: 2026-04-21 12:10+0000\n"
 "Last-Translator: seja-arctic-fox <seja.czstudio@gmail.com>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/cine/app/cs/>\n"
@@ -18,11 +18,12 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
 "X-Generator: Weblate 2026.7.dev0\n"
 
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/mpris.py:146
-#: src/mpris.py:366 src/window.py:581 src/window_header.py:202
-#: src/window_observers.py:546 src/window.blp:6 src/window.blp:239
-#: src/window.blp:674 src/window.blp:744 src/window.blp:814 src/window.blp:884
-#: src/window.blp:945 src/window.blp:1115 src/window.blp:1478
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:142
+#: src/home_source.py:159 src/mpris.py:146 src/mpris.py:366 src/window.py:582
+#: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
+#: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
+#: src/window.blp:884 src/window.blp:945 src/window.blp:1115
+#: src/window.blp:1478
 msgid "PopcornBox"
 msgstr "PopcornBox"
 
@@ -196,7 +197,9 @@ msgstr "Hledat přímé odkazy pro katalogy torrentů"
 msgid ""
 "When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
 "only torrents, also search every other source for direct links"
-msgstr "Když má titul otevřený z katalogu poskytovatele torrentů (SiteCc, SiteBg) jen torrenty, hledat přímé odkazy i ve všech ostatních zdrojích"
+msgstr ""
+"Když má titul otevřený z katalogu poskytovatele torrentů (SiteCc, SiteBg) "
+"jen torrenty, hledat přímé odkazy i ve všech ostatních zdrojích"
 
 #: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
@@ -1707,7 +1710,7 @@ msgstr "Znovu hledat streamy"
 #: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:116 src/window_discover.py:249
-#: src/window_discover.py:323 src/window_discover_batches.py:258
+#: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
 #: src/window_discover_filters.py:427 src/window_library_filters.py:479
@@ -2321,6 +2324,18 @@ msgstr "Předchozí"
 msgid "Next"
 msgstr "Další"
 
+#: src/home_source.py:109
+msgid "Choose What Home Shows"
+msgstr "Vyberte, co zobrazí Domů"
+
+#: src/home_source.py:148
+msgid "Fill Home From"
+msgstr "Naplnit Domů z"
+
+#: src/home_source.py:170
+msgid "Every catalog together"
+msgstr "Všechny katalogy dohromady"
+
 #: src/http_downloader.py:147 src/season_queue_row.py:76
 msgid "Download"
 msgstr "Stáhnout"
@@ -2353,7 +2368,7 @@ msgstr "Sekce"
 msgid "Sort by"
 msgstr "Řadit podle"
 
-#: src/i18n.py:77 src/window_discover.py:258 src/window_discover.py:332
+#: src/i18n.py:77 src/window_discover.py:258 src/window_discover.py:341
 #: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
 #: src/window_discover_filters.py:419 src/window_discover_search.py:198
 #: src/window_library_filters.py:486 src/window_library_filters.py:491
@@ -2371,7 +2386,7 @@ msgid "Year"
 msgstr "Rok"
 
 #: src/i18n.py:78 src/window_content.py:116 src/window_discover.py:249
-#: src/window_discover.py:323 src/window_discover_batches.py:258
+#: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
 #: src/window_discover_filters.py:427 src/window_library_filters.py:479
@@ -2381,7 +2396,7 @@ msgid "Language"
 msgstr "Jazyk"
 
 #: src/i18n.py:78 src/window_content.py:119 src/window_discover.py:252
-#: src/window_discover.py:326 src/window_discover_batches.py:261
+#: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
 #: src/window_discover_filters.py:431 src/window_unique.py:260
@@ -2390,7 +2405,7 @@ msgid "Country"
 msgstr "Země"
 
 #: src/i18n.py:78 src/window_content.py:122 src/window_discover.py:255
-#: src/window_discover.py:329 src/window_discover_batches.py:92
+#: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273 src/window.blp:313
 msgid "Network"
@@ -2401,7 +2416,7 @@ msgstr "Stanice"
 msgid "All Types"
 msgstr "Všechny typy"
 
-#: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:332
+#: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:341
 #: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
 #: src/window_discover_filters.py:419 src/window_discover_search.py:198
 #: src/window_library_filters.py:42 src/window_library_filters.py:46
@@ -2423,7 +2438,7 @@ msgid "All Years"
 msgstr "Všechny roky"
 
 #: src/i18n.py:79 src/window_content.py:119 src/window_discover.py:252
-#: src/window_discover.py:326 src/window_discover_batches.py:261
+#: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
 #: src/window_discover_filters.py:431 src/window_unique.py:260
@@ -2432,7 +2447,7 @@ msgid "All Countries"
 msgstr "Všechny země"
 
 #: src/i18n.py:80 src/window_content.py:122 src/window_discover.py:255
-#: src/window_discover.py:329 src/window_discover_batches.py:92
+#: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273
 msgid "All Networks"
@@ -4041,15 +4056,15 @@ msgstr "Noční režim"
 msgid "Even Loudness"
 msgstr "Vyrovnaná hlasitost"
 
-#: src/window.py:804
+#: src/window.py:805
 msgid "18+ only"
 msgstr "Jen 18+"
 
-#: src/window.py:808
+#: src/window.py:809
 msgid "All content shown, including 18+"
 msgstr "Zobrazuje se veškerý obsah včetně 18+"
 
-#: src/window.py:812
+#: src/window.py:813
 msgid "Kids mode on"
 msgstr "Dětský režim zapnut"
 
@@ -4540,7 +4555,7 @@ msgstr "Posunout doleva"
 msgid "Scroll Right"
 msgstr "Posunout doprava"
 
-#: src/window_content.py:326 src/window_discover.py:481
+#: src/window_content.py:326 src/window_discover.py:491
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
 msgstr "Pro tento žánr nic nenalezeno."
@@ -4553,34 +4568,34 @@ msgstr "Připojování ke streamu…"
 msgid "See All"
 msgstr "Zobrazit vše"
 
-#: src/window_discover.py:460
+#: src/window_discover.py:470
 msgid "Loading catalogs…"
 msgstr "Načítání katalogů…"
 
-#: src/window_discover.py:477 src/window_discover_loading.py:325
+#: src/window_discover.py:487 src/window_discover_loading.py:325
 #: src/window_discover_search.py:208
 msgid "No items found for this language."
 msgstr "Pro tento jazyk nic nenalezeno."
 
-#: src/window_discover.py:479 src/window_discover_loading.py:327
+#: src/window_discover.py:489 src/window_discover_loading.py:327
 #: src/window_discover_search.py:210
 msgid "No items found for this country."
 msgstr "Pro tuto zemi nic nenalezeno."
 
-#: src/window_discover.py:483 src/window_discover_loading.py:329
+#: src/window_discover.py:493 src/window_discover_loading.py:329
 #: src/window_discover_search.py:214
 msgid "No items found for this year."
 msgstr "Pro tento rok nic nenalezeno."
 
-#: src/window_discover.py:485
+#: src/window_discover.py:495
 msgid "No catalogs available for this addon."
 msgstr "Tento doplněk nemá žádné katalogy."
 
-#: src/window_discover.py:487 src/window_discover_search.py:216
+#: src/window_discover.py:497 src/window_discover_search.py:216
 msgid "No items found for this filter."
 msgstr "Pro tento filtr nebylo nic nalezeno."
 
-#: src/window_discover.py:492 src/window_discover_loading.py:338
+#: src/window_discover.py:502 src/window_discover_loading.py:338
 msgid "Show All Catalogs"
 msgstr "Zobrazit všechny katalogy"
 
