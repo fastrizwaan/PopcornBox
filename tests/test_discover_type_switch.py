@@ -101,6 +101,18 @@ class TypeSwitchTests(unittest.TestCase):
         win.switch("tv")
         self.assertEqual(win.section_dropdown.selected, 0)
 
+    def test_an_addon_section_and_its_genre_are_left(self):
+        win = Window()
+        win.pick("Films (Plugin)")
+        win.section_dropdown.selected = win.section_dropdown.names.index("Top")
+        win.genre_dropdown = SimpleNamespace(
+            get_selected_item=lambda: SimpleNamespace(get_string=lambda: "India"))
+        restored = []
+        win._restore_dropdown_selection = lambda _dd, _items, value: restored.append(value)
+        self.assertEqual(win.switch("movie"), "Films (Plugin)")
+        self.assertEqual(win.section_dropdown.selected, 0)
+        self.assertNotIn("India", restored)
+
     def test_tv_channels_lists_live_catalogs_only(self):
         win = Window()
         win.switch("tv")
@@ -134,6 +146,52 @@ class TypeSwitchTests(unittest.TestCase):
         self.assertEqual(_section_type("Live Channels", mixed), "tv")
         self.assertEqual(_section_type("TV Shows", mixed), "series")
         self.assertEqual(_section_type("Live Action", {"Movie", "TvSeries"}), "movie_series")
+
+
+class ChannelGenreRowTests(unittest.TestCase):
+    def test_a_declared_category_loads_and_others_are_skipped(self):
+        import threading
+        import time
+        from gi.repository import GLib, Gtk
+        from src.window_discover_batches import DiscoverBatchesMixin
+
+        class Loader(DiscoverBatchesMixin):
+            def __getattr__(self, name):
+                if name.startswith(("_discover", "current_", "main_", "library_", "category_")):
+                    raise AttributeError(name)
+                return lambda *a, **k: None
+
+        def shown(genre):
+            win = Loader()
+            win.discover_request_id, win._discover_next_row_index = 1, 0
+            win._discover_abort_event, win._discover_views = threading.Event(), {}
+            win._discover_catalog_list = [{
+                "title": "Live", "media_type": "tv", "catalog_id": "c", "manifest_url": "https://a.example/manifest.json",
+                "extra": [{"name": "genre", "options": ["India", "Cricket"]}]}]
+            win.current_genre, win.discover_box = genre, Gtk.Box()
+            rows = []
+            win._populate_discover_row_slot = lambda _s, _r, items, _b, partial=False: rows.append(len(items))
+            win._load_next_discover_batch(1)
+            deadline = time.monotonic() + 5
+            while win._discover_is_loading_rows and time.monotonic() < deadline:
+                GLib.MainContext.default().iteration(False)
+                time.sleep(0.005)
+            return rows
+
+        # The channel's own genre is not the category it was asked by.
+        channel = {"id": "x:1", "title": "Channel", "type": "tv", "genres": ["News"]}
+        with patch("src.api.fetch_items", side_effect=lambda **k: [dict(channel)]) as fetch, \
+             patch("src.api.hydrate_missing_catalog_items"), \
+             patch("src.database.hydrate_items_from_metadata"), \
+             patch("src.database.get_cached_catalog", return_value=None), \
+             patch("src.database.save_cached_catalog"), \
+             patch("src.database.is_adult_content_hidden", return_value=False), \
+             patch("src.database.is_kids_safe_mode", return_value=False):
+            self.assertEqual(shown("India"), [1])
+            self.assertEqual(fetch.call_args.kwargs["genre"], "India")
+            fetch.reset_mock()
+            self.assertEqual(shown("Drama"), [])
+            fetch.assert_not_called()
 
 
 if __name__ == "__main__":

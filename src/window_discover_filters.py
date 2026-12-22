@@ -249,14 +249,19 @@ class DiscoverFiltersMixin:
         return catalog.get("manifest_url"), sections[index].get("catalog_id")
 
     def _restore_discover_section(self, key):
-        """Pick the section ``key`` again if the selected catalog still lists
-        it; return the active section's catalog declaration."""
+        """Pick the section ``key`` again if the built-in catalog is still
+        selected; return the active section's catalog declaration.
+
+        Its sections exist for every type. An addon's section is one list of
+        one type: kept, "TV Channels" showed that list instead of them all."""
         sections = getattr(self, "_discover_section_items", None) or []
         catalog = window_discover_dropdowns.DiscoverDropdownsMixin._get_selected_discover_catalog_item(self)
         index = 0
         # Two entries are "Sort by" and one section: that dropdown is hidden.
         if key and len(sections) > 2 and isinstance(catalog, dict) and catalog.get("manifest_url") == key[0]:
             index = next((i for i, s in enumerate(sections) if i and s.get("catalog_id") == key[1]), 0)
+        if index and sections[index].get("_source") != "tmdb_catalog":
+            index = 0
         if index:
             self.section_dropdown.set_selected(index)
         return sections[index].get("cat") if sections else None
@@ -287,6 +292,9 @@ class DiscoverFiltersMixin:
             addon = cat_info.get("addon") if isinstance(cat_info, dict) else None
             self._populate_discover_section_dropdown(addon, chosen_type, cat_info)
             active_cat = self._restore_discover_section(prior_section)
+            if prior_section and not self.section_dropdown.get_selected():
+                # The genre belonged to the section that was left.
+                prior["genre"] = None
             self._populate_discover_genre_dropdown(addon, chosen_type, active_cat)
             self._populate_discover_year_dropdown(addon, chosen_type, active_cat)
             self._populate_discover_language_dropdown(addon, chosen_type, active_cat)

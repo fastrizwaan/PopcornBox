@@ -35,6 +35,7 @@ from .window_common import (
 )
 from .window_discover import _first_feed_child
 from . import catalog_lanes
+from . import window_discover_dropdowns
 
 
 def _children(box):
@@ -418,7 +419,11 @@ class DiscoverBatchesMixin:
                             debug_log(f"discover row SKIPPED: '{row_title}' — genre '{current_g}' not supported")
                             return (row_info, [])
 
-                        if current_g and m_type in ("tv", "channel", "live", "music", "radio", "podcast"):
+                        # A channel catalog answers the categories it declares
+                        # ("India", "Cricket"), never a TMDb genre.
+                        channel_genre = bool(current_g) and m_type in (
+                            "tv", "channel", "live", "music", "radio", "podcast")
+                        if channel_genre and current_g not in window_discover_dropdowns.declared_genre_options([row_info]):
                             debug_log(f"discover row SKIPPED: '{row_title}' — narrative genres do not apply to {m_type}")
                             return (row_info, [])
 
@@ -469,7 +474,7 @@ class DiscoverBatchesMixin:
                         cached = database.get_cached_catalog(cache_key, max_age_hours=database.CATALOG_CACHE_HOURS)
                         if not cached:
                             cached = database.get_cached_catalog(cache_key.replace(f":row{DISCOVER_ROW_CARD_LIMIT}", ":row36"), max_age_hours=database.CATALOG_CACHE_HOURS)
-                        if not cached and fetch_genre:
+                        if not cached and fetch_genre and not channel_genre:
                             base_cached = database.get_cached_catalog(f"discover:{m_url}:{c_id}:{m_type}{year_suffix}{lang_suffix}{country_suffix}:row{DISCOVER_ROW_CARD_LIMIT}", max_age_hours=database.CATALOG_CACHE_HOURS)
                             if not base_cached:
                                 base_cached = database.get_cached_catalog(f"discover:{m_url}:{c_id}:{m_type}{year_suffix}{lang_suffix}{country_suffix}:row36", max_age_hours=database.CATALOG_CACHE_HOURS)
@@ -486,7 +491,9 @@ class DiscoverBatchesMixin:
                             if current_c and (supports_country_extra or api.catalog_supports_genre(row_info, current_c) or country_lang):
                                 for it in cached:
                                     it.setdefault("country", current_c)
-                            if current_g:
+                            # Channels are already the category asked for; their
+                            # cards name no genre to check it by.
+                            if current_g and not channel_genre:
                                 cached = api.filter_items_by_genre(cached, current_g, media_type=m_type)
                             elif cached and m_type:
                                 cached = [it for it in cached if api.is_item_type_compatible(it, m_type)]
@@ -560,7 +567,7 @@ class DiscoverBatchesMixin:
                                     it.setdefault("country", current_c)
                             if not _is_event_set(abort_ev):
                                 database.save_cached_catalog(cache_key, items)
-                            if current_g:
+                            if current_g and not channel_genre:
                                 items = api.filter_items_by_genre(items, current_g, media_type=m_type)
                             elif m_type:
                                 items = [it for it in items if api.is_item_type_compatible(it, m_type)]
