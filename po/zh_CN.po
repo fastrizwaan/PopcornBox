@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 09:22+0530\n"
+"POT-Creation-Date: 2026-12-22 23:01+0530\n"
 "PO-Revision-Date: 2026-05-03 13:33+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -20,11 +20,11 @@ msgstr ""
 "X-Generator: Weblate 5.17.1\n"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
-#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
-#: src/window_header.py:203 src/window_observers.py:546 src/window.blp:6
+#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:577
+#: src/window_header.py:203 src/window_observers.py:574 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
-#: src/window.blp:1478
+#: src/window.blp:1472
 msgid "PopcornBox"
 msgstr "PopcornBox"
 
@@ -90,7 +90,7 @@ msgstr "隐藏成人内容,或开启儿童安全模式"
 msgid "Back up and restore your addons, plugins, library and settings"
 msgstr "备份和恢复你的附加组件、插件、媒体库和设置"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:428
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:425
 msgid ""
 "PopcornBox is a media player and catalog browser. It does not host, provide, "
 "index or link to any video content, and it comes with no stream sources."
@@ -98,7 +98,7 @@ msgstr ""
 "PopcornBox 是一款媒体播放器和目录浏览器。它不托管、不提供、不索引也不链接任何"
 "视频内容，并且不附带任何流媒体来源。"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:33 src/main.py:430
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:33 src/main.py:427
 msgid ""
 "Addons and plugins are made by third parties and are not affiliated with or "
 "endorsed by PopcornBox, including any that use its name. You are responsible "
@@ -109,7 +109,7 @@ msgstr ""
 "称的附加组件和插件。你需要对自己安装和观看的内容负责：只使用你有权访问的来"
 "源，并遵守你所在国家的版权法。"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:34 src/main.py:426
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:34 src/main.py:423
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -124,7 +124,7 @@ msgid "Home"
 msgstr "首页"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49
-#: src/window_addons.py:438 src/window.blp:83 src/window.blp:117
+#: src/window_addons.py:446 src/window.blp:83 src/window.blp:117
 #: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
 #: src/window.blp:485
 msgid "Discover"
@@ -151,7 +151,7 @@ msgstr "剧集和分集"
 msgid "Video player"
 msgstr "视频播放器"
 
-#: src/app_prefs.py:59 src/preferences.blp:282
+#: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
 msgstr "画质优先级"
 
@@ -159,8 +159,8 @@ msgstr "画质优先级"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "流的排序依据;排在第一位的优先"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:476
-#: src/preferences_defaults.py:562
+#: src/app_prefs.py:61 src/preferences_defaults.py:479
+#: src/preferences_defaults.py:565
 msgid "Provider Priority"
 msgstr "提供者优先级"
 
@@ -684,9 +684,11 @@ msgstr "模糊程度"
 
 #: src/app_prefs.py:277
 msgid ""
-"Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
-"the desktop's own blur"
-msgstr "应用内控件的模糊半径(像素);菜单和工具提示使用桌面自身的模糊"
+"Blur radius in pixels for dialogs, notifications and floating widgets; the "
+"see-through window, menus and tooltips use the desktop's own blur"
+msgstr ""
+"对话框、通知和浮动控件的模糊半径(像素);透明窗口、菜单和工具提示使用桌面自身的"
+"模糊"
 
 #: src/app_prefs.py:281
 msgid "Hero Banner"
@@ -1150,13 +1152,13 @@ msgid "Read more"
 msgstr "展开"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:604 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:607 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "目录"
 
-#: src/company_dialog.py:165 src/details_layout.py:969
-#: src/details_layout.py:1022 src/i18n.py:78 src/person_page.py:218
-#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:429
+#: src/company_dialog.py:165 src/details_layout.py:989
+#: src/details_layout.py:1043 src/i18n.py:78 src/person_page.py:218
+#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:437
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
 #: src/window_library_filters.py:491 src/window.blp:666 src/window.blp:736
@@ -1166,7 +1168,7 @@ msgstr "全部"
 
 #: src/company_dialog.py:170 src/company_dialog.py:326 src/i18n.py:82
 #: src/person_page.py:223 src/person_page.py:375 src/plugin_page_parts.py:31
-#: src/window_addons.py:430 src/window_navigation.py:685 src/window.blp:68
+#: src/window_addons.py:438 src/window_navigation.py:685 src/window.blp:68
 #: src/window.blp:100 src/window.blp:102 src/window.blp:133 src/window.blp:167
 #: src/window.blp:575 src/window.blp:667 src/window.blp:737 src/window.blp:807
 #: src/window.blp:877
@@ -1176,7 +1178,7 @@ msgstr "电影"
 #: src/company_dialog.py:174 src/company_dialog.py:326
 #: src/details_episodes.py:59 src/home_hero.py:172 src/i18n.py:82
 #: src/person_page.py:228 src/person_page.py:376 src/plugin_page_parts.py:32
-#: src/subtitle_search_dialog.py:124 src/window_addons.py:431
+#: src/subtitle_search_dialog.py:124 src/window_addons.py:439
 #: src/window_navigation.py:688 src/window.blp:73 src/window.blp:107
 #: src/window.blp:139 src/window.blp:141 src/window.blp:172 src/window.blp:594
 #: src/window.blp:668 src/window.blp:738 src/window.blp:808 src/window.blp:878
@@ -1250,12 +1252,12 @@ msgstr "轻微"
 #: src/continue_watching_card.py:152 src/details_actions.py:521
 #: src/details_actions.py:557 src/details_actions.py:576
 #: src/download_row.py:193 src/home_hero.py:539 src/movie_widget_card.py:241
-#: src/window_player_input.py:93 src/window_player_input.py:340
+#: src/window_player_input.py:90 src/window_player_input.py:337
 msgid "Play"
 msgstr "播放"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:523 src/window_cloudstream.py:409
+#: src/preferences_defaults.py:526 src/window_cloudstream.py:409
 #: src/window_plugins.py:767
 msgid "Remove"
 msgstr "移除"
@@ -1311,16 +1313,16 @@ msgstr[0] "已更新 {name}({n} 项更改)"
 msgid "Removed {name}"
 msgstr "已移除 {name}"
 
-#: src/custom_plugins.py:1041
+#: src/custom_plugins.py:1045
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
 msgstr[0] "已从“{name}”导入 {n} 个插件"
 
-#: src/details_actions.py:64 src/details_stream_list.py:276
-#: src/streams_dialog.py:39 src/window_content.py:793
-#: src/window_failover.py:451 src/window_failover.py:628
-#: src/window_failover.py:640 src/window_failover.py:658
+#: src/details_actions.py:64 src/details_stream_list.py:280
+#: src/streams_dialog.py:39 src/window_content.py:789
+#: src/window_failover.py:504 src/window_failover.py:681
+#: src/window_failover.py:693 src/window_failover.py:711
 #: src/window_play_queue.py:457 src/window_playback.py:274
 msgid "Stream"
 msgstr "流"
@@ -1394,7 +1396,7 @@ msgstr "复制 Stremio 链接"
 msgid "Copy Nuvio Link"
 msgstr "复制 Nuvio 链接"
 
-#: src/details_actions.py:225 src/details_layout.py:408 src/details_page.py:724
+#: src/details_actions.py:225 src/details_layout.py:427 src/details_page.py:724
 #: src/movie_widget_card.py:404
 msgid "Add to Favorites"
 msgstr "添加到收藏"
@@ -1404,7 +1406,7 @@ msgstr "添加到收藏"
 msgid "Remove from Favorites"
 msgstr "从收藏中移除"
 
-#: src/details_actions.py:245 src/details_layout.py:414 src/details_page.py:732
+#: src/details_actions.py:245 src/details_layout.py:433 src/details_page.py:732
 msgid "Mark as Seen"
 msgstr "标记为已看"
 
@@ -1425,7 +1427,7 @@ msgid "Played Before"
 msgstr "播放过的"
 
 #: src/details_actions.py:512 src/details_actions.py:543
-#: src/details_actions.py:567 src/details_layout.py:438
+#: src/details_actions.py:567 src/details_layout.py:457
 msgid "Continue"
 msgstr "继续"
 
@@ -1436,7 +1438,7 @@ msgid "({n}m left)"
 msgstr "(剩余 {n} 分钟)"
 
 #: src/details_actions.py:518 src/details_actions.py:551
-#: src/details_actions.py:573 src/details_layout.py:443
+#: src/details_actions.py:573 src/details_layout.py:462
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:277
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
@@ -1496,7 +1498,7 @@ msgstr "未知标题"
 msgid "Loading trailer..."
 msgstr "正在加载预告片…"
 
-#: src/details_credits.py:57 src/details_layout.py:757
+#: src/details_credits.py:57 src/details_layout.py:776
 msgid "More Like This"
 msgstr "相似内容"
 
@@ -1504,7 +1506,7 @@ msgstr "相似内容"
 msgid "Series Cast"
 msgstr "剧集演员"
 
-#: src/details_credits.py:154 src/details_layout.py:684
+#: src/details_credits.py:154 src/details_layout.py:703
 msgid "Cast"
 msgstr "演员"
 
@@ -1516,7 +1518,7 @@ msgstr "主创和制作人员"
 msgid "Director & Crew"
 msgstr "导演和制作人员"
 
-#: src/details_credits.py:176 src/details_layout.py:708
+#: src/details_credits.py:176 src/details_layout.py:727
 msgid "Crew"
 msgstr "制作人员"
 
@@ -1524,7 +1526,7 @@ msgstr "制作人员"
 msgid "Networks"
 msgstr "电视网"
 
-#: src/details_credits.py:189 src/details_layout.py:733
+#: src/details_credits.py:189 src/details_layout.py:752
 msgid "Production"
 msgstr "制作"
 
@@ -1537,14 +1539,14 @@ msgid "No items available"
 msgstr "没有可用项目"
 
 #: src/details_episodes.py:118 src/details_episodes.py:139
-#: src/details_episodes.py:257 src/details_page.py:885 src/details_page.py:939
+#: src/details_episodes.py:258 src/details_page.py:885 src/details_page.py:939
 #: src/i18n.py:207 src/window_next_episode.py:453
 #, python-brace-format
 msgid "Video {n}"
 msgstr "视频 {n}"
 
 #: src/details_episodes.py:118 src/details_episodes.py:139
-#: src/details_episodes.py:257 src/details_episodes.py:319
+#: src/details_episodes.py:258 src/details_episodes.py:320
 #: src/details_page.py:885 src/i18n.py:207
 #, python-brace-format
 msgid "Episode {n}"
@@ -1568,135 +1570,135 @@ msgstr "未找到匹配的分集"
 msgid "No matching movies found"
 msgstr "未找到匹配的电影"
 
-#: src/details_episodes.py:186 src/window.blp:1157
+#: src/details_episodes.py:187 src/window.blp:1157
 msgid "Watched"
 msgstr "已看"
 
-#: src/details_episodes.py:275 src/window.blp:1326
+#: src/details_episodes.py:276 src/window.blp:1320
 msgid "Video"
 msgstr "视频"
 
-#: src/details_episodes.py:277 src/window_playback.py:436
+#: src/details_episodes.py:278 src/window_playback.py:436
 msgid "Loading video..."
 msgstr "正在加载视频…"
 
-#: src/details_episodes.py:331
+#: src/details_episodes.py:332
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n} 分钟"
 
-#: src/details_layout.py:242 src/person_page.py:69 src/preferences_page.py:53
+#: src/details_layout.py:261 src/person_page.py:69 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "返回"
 
-#: src/details_layout.py:252
+#: src/details_layout.py:271
 msgid "Reload Details & Streams"
 msgstr "重新加载详情和流"
 
-#: src/details_layout.py:309 src/person_page.py:84
+#: src/details_layout.py:328 src/person_page.py:84
 msgid "Menu"
 msgstr "菜单"
 
-#: src/details_layout.py:383 src/details_page.py:700 src/download_row.py:628
-#: src/main.py:218 src/window.blp:328
+#: src/details_layout.py:402 src/details_page.py:700 src/download_row.py:628
+#: src/main.py:217 src/window.blp:328
 msgid "Loading..."
 msgstr "正在加载…"
 
-#: src/details_layout.py:402
+#: src/details_layout.py:421
 msgid "Copy Title"
 msgstr "复制标题"
 
-#: src/details_layout.py:423 src/person_page.py:166
+#: src/details_layout.py:442 src/person_page.py:166
 msgid "Search Online"
 msgstr "在线搜索"
 
-#: src/details_layout.py:429
+#: src/details_layout.py:448
 msgid "Share"
 msgstr "分享"
 
-#: src/details_layout.py:456
+#: src/details_layout.py:475
 msgid "More playback options"
 msgstr "更多播放选项"
 
-#: src/details_layout.py:483
+#: src/details_layout.py:502
 msgid "Trailer"
 msgstr "预告片"
 
-#: src/details_layout.py:490
+#: src/details_layout.py:509
 msgid "Watch Trailer"
 msgstr "观看预告片"
 
-#: src/details_layout.py:654 src/details_page.py:756
+#: src/details_layout.py:673 src/details_page.py:756
 msgid "Play Next Ep"
 msgstr "播放下一集"
 
-#: src/details_layout.py:868
+#: src/details_layout.py:887
 msgid "Previous Season"
 msgstr "上一季"
 
-#: src/details_layout.py:881
+#: src/details_layout.py:901
 msgid "Next Season"
 msgstr "下一季"
 
-#: src/details_layout.py:896 src/details_page.py:784
+#: src/details_layout.py:916 src/details_page.py:784
 msgid "search videos"
 msgstr "搜索视频"
 
-#: src/details_layout.py:903
+#: src/details_layout.py:923
 msgid "Download Season"
 msgstr "下载整季"
 
-#: src/details_layout.py:929 src/details_page.py:771
+#: src/details_layout.py:949 src/details_page.py:771
 msgid "Back to episodes"
 msgstr "返回分集"
 
-#: src/details_layout.py:970 src/details_layout.py:1023 src/download_row.py:80
+#: src/details_layout.py:990 src/details_layout.py:1044 src/download_row.py:80
 #: src/streams_dialog.py:52 src/streams_dialog.py:86
 msgid "Direct"
 msgstr "直链"
 
-#: src/details_layout.py:971 src/details_layout.py:1024
+#: src/details_layout.py:991 src/details_layout.py:1045
 #: src/streams_dialog.py:86 src/window_navigation.py:767
 msgid "Torrents"
 msgstr "种子"
 
 #. Stands in for the three chips once a search found nothing; a click
 #. searches again.
-#: src/details_layout.py:977
+#: src/details_layout.py:997
 msgid "No Streams"
 msgstr "没有流"
 
-#: src/details_layout.py:981
+#: src/details_layout.py:1001
 msgid "Search for streams again"
 msgstr "重新搜索流"
 
-#: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
+#: src/details_layout.py:1134 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
-#: src/window_discover.py:332 src/window_discover_batches.py:258
-#: src/window_discover_batches.py:411 src/window_discover_batches.py:742
-#: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
-#: src/window_discover_filters.py:427 src/window_library_filters.py:479
+#: src/window_discover.py:332 src/window_discover_batches.py:259
+#: src/window_discover_batches.py:412 src/window_discover_batches.py:770
+#: src/window_discover_batches.py:928 src/window_discover_catalogs.py:109
+#: src/window_discover_filters.py:463 src/window_library_filters.py:479
 #: src/window_unique.py:254 src/window_unique.py:398
 #: src/window_unique_batches.py:267
 msgid "All Languages"
 msgstr "所有语言"
 
-#: src/details_layout.py:1114 src/streams_dialog.py:172
+#: src/details_layout.py:1135 src/streams_dialog.py:172
 msgid "Audio language"
 msgstr "音频语言"
 
-#: src/details_layout.py:1120 src/details_streams_panel.py:236
+#: src/details_layout.py:1142 src/details_streams_panel.py:236
 #: src/streams_dialog.py:173
 msgid "All Resolutions"
 msgstr "所有分辨率"
 
-#: src/details_layout.py:1121 src/streams_dialog.py:174
+#: src/details_layout.py:1143 src/streams_dialog.py:174
 msgid "Resolution"
 msgstr "分辨率"
 
-#: src/details_layout.py:1132
+#: src/details_layout.py:1155
 msgid "Stream providers"
 msgstr "流提供者"
 
@@ -1833,50 +1835,50 @@ msgstr "正在查询 %s…"
 msgid "More streams from all providers"
 msgstr "来自所有提供者的更多流"
 
-#: src/details_stream_fetch.py:397
+#: src/details_stream_fetch.py:399
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr "仅搜索了此目录的提供者。搜索所有提供者。"
 
-#: src/details_stream_fetch.py:461
+#: src/details_stream_fetch.py:463
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
 msgstr[0] "又查询了 %(n)d 个提供者:%(k)d 个新流"
 
-#: src/details_stream_fetch.py:464
+#: src/details_stream_fetch.py:466
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
 msgstr[0] "又查询了 %(n)d 个提供者:没有新流"
 
-#: src/details_stream_fetch.py:491
+#: src/details_stream_fetch.py:494
 msgid "Search More Providers"
 msgstr "搜索更多提供者"
 
-#: src/details_stream_fetch.py:494
+#: src/details_stream_fetch.py:497
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
 msgstr[0] "还有 %d 个提供者未查询。查询接下来的几个。"
 
-#: src/details_stream_fetch.py:498
+#: src/details_stream_fetch.py:503
 msgid "Search All Streams"
 msgstr "搜索所有流"
 
-#: src/details_stream_fetch.py:500
+#: src/details_stream_fetch.py:505
 msgid "Ask every provider not asked yet"
 msgstr "查询所有尚未查询的提供者"
 
-#: src/details_stream_fetch.py:729
+#: src/details_stream_fetch.py:736
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "正在搜索{what}流…"
 
-#: src/details_stream_fetch.py:730
+#: src/details_stream_fetch.py:737
 msgid "Searching streams..."
 msgstr "正在搜索流…"
 
-#: src/details_stream_fetch.py:969 src/details_stream_fetch.py:978
+#: src/details_stream_fetch.py:976 src/details_stream_fetch.py:985
 #: src/details_streams.py:174
 msgid "No streams available."
 msgstr "没有可用的流。"
@@ -1908,52 +1910,52 @@ msgstr "此标题被您的内容偏好过滤,因此无法播放,也没有可用�
 msgid "No streams from {provider}"
 msgstr "{provider} 没有流"
 
-#: src/details_stream_list.py:193
+#: src/details_stream_list.py:195
 msgid "No streams match active provider/source filters"
 msgstr "没有流符合当前的提供者/来源筛选条件"
 
-#: src/details_stream_list.py:285
+#: src/details_stream_list.py:289
 msgid "🌐 Web Stream"
 msgstr "🌐 网页流"
 
-#: src/details_stream_list.py:287
+#: src/details_stream_list.py:291
 msgid "⚡ Direct Stream"
 msgstr "⚡ 直链流"
 
-#: src/details_stream_list.py:289
+#: src/details_stream_list.py:293
 msgid "🧲 Torrent"
 msgstr "🧲 种子"
 
-#: src/details_stream_list.py:310
+#: src/details_stream_list.py:314
 msgid "Play Stream"
 msgstr "播放流"
 
-#: src/details_stream_list.py:327
+#: src/details_stream_list.py:331
 msgid "Download Direct Stream"
 msgstr "下载直链流"
 
-#: src/details_stream_list.py:327
+#: src/details_stream_list.py:331
 msgid "Download Torrent"
 msgstr "下载种子"
 
-#: src/details_stream_list.py:617
+#: src/details_stream_list.py:621
 #, python-brace-format
 msgid "Searching streams for S{season}E{episode}..."
 msgstr "正在搜索 S{season}E{episode} 的流…"
 
-#: src/details_stream_list.py:619
+#: src/details_stream_list.py:623
 msgid "No streams available for selected episode"
 msgstr "所选分集没有可用的流"
 
-#: src/details_stream_list.py:621
+#: src/details_stream_list.py:625
 msgid "No streams available for selected source filter"
 msgstr "所选来源筛选条件没有可用的流"
 
-#: src/details_stream_list.py:682
+#: src/details_stream_list.py:686
 msgid "No working streams"
 msgstr "没有可用的有效流"
 
-#: src/details_stream_list.py:691
+#: src/details_stream_list.py:695
 msgid "Unknown Size"
 msgstr "未知大小"
 
@@ -1965,13 +1967,17 @@ msgstr "正在加载分集…"
 msgid "Episodes could not be loaded."
 msgstr "无法加载分集。"
 
-#: src/details_streams.py:153 src/details_streams.py:155
-#: src/details_streams.py:243 src/details_streams.py:245
-#: src/details_streams.py:273 src/details_streams.py:275
-#: src/details_streams.py:289 src/details_streams.py:291
-#: src/details_streams.py:315 src/details_streams.py:317
+#: src/details_streams.py:153 src/details_streams.py:243
+#: src/details_streams.py:273 src/details_streams.py:289
+#: src/details_streams.py:315
 msgid "Loading streams to play..."
 msgstr "正在加载要播放的流…"
+
+#: src/details_streams.py:155 src/details_streams.py:245
+#: src/details_streams.py:275 src/details_streams.py:291
+#: src/details_streams.py:317
+msgid "Finding streams"
+msgstr "正在查找流"
 
 #: src/details_streams.py:305
 msgid "No streams match active filter."
@@ -1982,7 +1988,7 @@ msgid "No playable stream available."
 msgstr "没有可播放的流。"
 
 #: src/details_streams.py:409 src/details_streams.py:808
-#: src/window_content.py:981 src/window_playback.py:169
+#: src/window_content.py:977 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "网页流无法播放。"
 
@@ -2009,11 +2015,11 @@ msgid "Please select a stream first."
 msgstr "请先选择一个流。"
 
 #: src/details_streams.py:826
-msgid "Opening direct stream..."
-msgstr "正在打开直链流…"
+msgid "Opening the stream"
+msgstr "正在打开流"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:48
+#: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:57
 #: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "正在获取元数据…"
@@ -2024,8 +2030,8 @@ msgstr "正在获取元数据…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:907 src/i18n.py:109 src/window_observers.py:104
-#: src/window_observers.py:389 src/window_tracks.py:933
+#: src/details_streams.py:907 src/i18n.py:109 src/window_observers.py:110
+#: src/window_observers.py:410 src/window_tracks.py:933
 msgid "Buffering..."
 msgstr "正在缓冲…"
 
@@ -2057,7 +2063,7 @@ msgstr "已暂停"
 msgid "Checking"
 msgstr "正在检查"
 
-#: src/download_row.py:26
+#: src/download_row.py:26 src/window_failover.py:367 src/loading_info.py:118
 msgid "Connecting"
 msgstr "正在连接"
 
@@ -2073,7 +2079,7 @@ msgstr "未下载"
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
 #: src/download_row.py:66 src/movie_widget.py:1402 src/movie_widget_card.py:484
-#: src/window_addons.py:797 src/window_player_dialogs.py:251
+#: src/window_addons.py:813 src/window_player_dialogs.py:247
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
 #: src/window_player_ui.py:414 src/window_player_ui.py:425
@@ -2101,8 +2107,8 @@ msgid "Play Video File"
 msgstr "播放视频文件"
 
 #: src/download_row.py:144 src/download_row.py:145
-#: src/window_player_dialogs.py:59 src/shortcuts-dialog.blp:21
-#: src/window.blp:1144 src/window.blp:1524 src/window.blp:1717
+#: src/window_player_dialogs.py:55 src/shortcuts-dialog.blp:21
+#: src/window.blp:1144 src/window.blp:1518 src/window.blp:1711
 msgid "Open Folder"
 msgstr "打开文件夹"
 
@@ -2122,7 +2128,7 @@ msgstr "前往来源"
 msgid "Source information missing for this download."
 msgstr "缺少此下载的来源信息。"
 
-#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:746
+#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:762
 msgid "Delete"
 msgstr "删除"
 
@@ -2171,11 +2177,11 @@ msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
 msgstr " - 下载:{down:.1f} KiB/s | 上传:{up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
-#: src/download_row.py:413 src/window_player_loading.py:218
+#: src/download_row.py:413 src/window_player_loading.py:374
 msgid " - Checking downloaded data..."
 msgstr " - 正在检查已下载的数据…"
 
-#: src/download_row.py:416 src/window_player_loading.py:220
+#: src/download_row.py:416 src/window_player_loading.py:376
 msgid " - Connecting..."
 msgstr " - 正在连接…"
 
@@ -2189,7 +2195,7 @@ msgstr "正在做种 - {status}"
 msgid " | Ratio: {ratio:.2f}"
 msgstr " | 分享率:{ratio:.2f}"
 
-#: src/download_row.py:434 src/window_player_loading.py:230
+#: src/download_row.py:434 src/window_player_loading.py:386
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
 msgstr " | 节点:{peers} / 种子:{seeds}"
@@ -2234,8 +2240,8 @@ msgstr "在浏览器中打开流"
 msgid "Clear Watch History?"
 msgstr "清除观看记录吗？"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
-#: src/season_queue_row.py:75 src/window_addons.py:924
+#: src/history.py:375 src/preferences.py:91 src/preferences_defaults.py:730
+#: src/season_queue_row.py:75 src/window_addons.py:940
 #: src/window_cloudstream.py:291 src/window_cloudstream.py:408
 #: src/window_play_queue.py:393 src/window_plugins.py:317
 #: src/window_plugins.py:673 src/window_plugins.py:766
@@ -2248,7 +2254,7 @@ msgid "Clear All"
 msgstr "清除全部"
 
 #: src/home_hero.py:174 src/i18n.py:82 src/plugin_page_parts.py:33
-#: src/window_addons.py:432 src/window_navigation.py:691 src/window.blp:78
+#: src/window_addons.py:440 src/window_navigation.py:691 src/window.blp:78
 #: src/window.blp:112 src/window.blp:146 src/window.blp:178 src/window.blp:180
 #: src/window.blp:612 src/window.blp:669 src/window.blp:739 src/window.blp:809
 #: src/window.blp:879
@@ -2266,11 +2272,11 @@ msgstr "电影"
 msgid "Details"
 msgstr "详情"
 
-#: src/home_hero.py:567 src/window.blp:1220 src/window.blp:1711
+#: src/home_hero.py:567 src/window.blp:1214 src/window.blp:1705
 msgid "Previous"
 msgstr "上一个"
 
-#: src/home_hero.py:567 src/window.blp:1245 src/window.blp:1712
+#: src/home_hero.py:567 src/window.blp:1239 src/window.blp:1706
 msgid "Next"
 msgstr "下一个"
 
@@ -2310,57 +2316,57 @@ msgid "Type"
 msgstr "类型"
 
 #: src/i18n.py:77 src/preferences_appearance.py:285
-#: src/preferences_defaults.py:418 src/preferences_defaults.py:647
+#: src/preferences_defaults.py:418 src/preferences_defaults.py:650
 msgid "Catalogs"
 msgstr "目录"
 
-#: src/i18n.py:77 src/window_discover_filters.py:414
+#: src/i18n.py:77 src/window_discover_filters.py:450
 msgid "Section"
 msgstr "分区"
 
-#: src/i18n.py:77 src/window_discover_filters.py:414 src/window.blp:283
+#: src/i18n.py:77 src/window_discover_filters.py:450 src/window.blp:283
 msgid "Sort by"
 msgstr "排序方式"
 
 #: src/i18n.py:77 src/window_discover.py:258 src/window_discover.py:341
-#: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
-#: src/window_discover_filters.py:419 src/window_discover_search.py:198
+#: src/window_discover_batches.py:406 src/window_discover_catalogs.py:106
+#: src/window_discover_filters.py:455 src/window_discover_search.py:198
 #: src/window_library_filters.py:486 src/window_library_filters.py:491
 #: src/window_unique.py:394 src/window_unique_batches.py:261 src/window.blp:289
 msgid "Genre"
 msgstr "题材"
 
 #: src/i18n.py:77 src/window_content.py:146 src/window_content.py:254
-#: src/window_content.py:407 src/window_discover.py:261
-#: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
-#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
+#: src/window_content.py:403 src/window_discover.py:261
+#: src/window_discover_batches.py:409 src/window_discover_catalogs.py:103
+#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:459
 #: src/window_library_filters.py:473 src/window_unique_batches.py:264
 #: src/window.blp:295
 msgid "Year"
 msgstr "年份"
 
 #: src/i18n.py:78 src/window_content.py:117 src/window_discover.py:249
-#: src/window_discover.py:332 src/window_discover_batches.py:258
-#: src/window_discover_batches.py:411 src/window_discover_batches.py:742
-#: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
-#: src/window_discover_filters.py:427 src/window_library_filters.py:479
+#: src/window_discover.py:332 src/window_discover_batches.py:259
+#: src/window_discover_batches.py:412 src/window_discover_batches.py:770
+#: src/window_discover_batches.py:928 src/window_discover_catalogs.py:109
+#: src/window_discover_filters.py:463 src/window_library_filters.py:479
 #: src/window_unique.py:254 src/window_unique.py:398
 #: src/window_unique_batches.py:267 src/window.blp:301
 msgid "Language"
 msgstr "语言"
 
 #: src/i18n.py:78 src/window_content.py:120 src/window_discover.py:252
-#: src/window_discover.py:335 src/window_discover_batches.py:261
-#: src/window_discover_batches.py:414 src/window_discover_batches.py:745
-#: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
-#: src/window_discover_filters.py:431 src/window_unique.py:260
+#: src/window_discover.py:335 src/window_discover_batches.py:262
+#: src/window_discover_batches.py:415 src/window_discover_batches.py:773
+#: src/window_discover_batches.py:931 src/window_discover_catalogs.py:112
+#: src/window_discover_filters.py:467 src/window_unique.py:260
 #: src/window_unique.py:402 src/window_unique_batches.py:270 src/window.blp:307
 msgid "Country"
 msgstr "国家/地区"
 
 #: src/i18n.py:78 src/window_content.py:123 src/window_discover.py:255
-#: src/window_discover.py:338 src/window_discover_batches.py:92
-#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
+#: src/window_discover.py:338 src/window_discover_batches.py:93
+#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:471
 #: src/window_unique_batches.py:273 src/window.blp:313
 msgid "Network"
 msgstr "电视网"
@@ -2371,8 +2377,8 @@ msgid "All Types"
 msgstr "所有类型"
 
 #: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:341
-#: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
-#: src/window_discover_filters.py:419 src/window_discover_search.py:198
+#: src/window_discover_batches.py:406 src/window_discover_catalogs.py:106
+#: src/window_discover_filters.py:455 src/window_discover_search.py:198
 #: src/window_library_filters.py:42 src/window_library_filters.py:46
 #: src/window_library_filters.py:84 src/window_library_filters.py:86
 #: src/window_library_filters.py:87 src/window_library_filters.py:92
@@ -2383,26 +2389,26 @@ msgid "All Genres"
 msgstr "所有题材"
 
 #: src/i18n.py:79 src/window_content.py:146 src/window_content.py:254
-#: src/window_content.py:407 src/window_discover.py:261
-#: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
-#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
+#: src/window_content.py:403 src/window_discover.py:261
+#: src/window_discover_batches.py:409 src/window_discover_catalogs.py:103
+#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:459
 #: src/window_library_filters.py:71 src/window_library_filters.py:72
 #: src/window_library_filters.py:473 src/window_unique_batches.py:264
 msgid "All Years"
 msgstr "所有年份"
 
 #: src/i18n.py:79 src/window_content.py:120 src/window_discover.py:252
-#: src/window_discover.py:335 src/window_discover_batches.py:261
-#: src/window_discover_batches.py:414 src/window_discover_batches.py:745
-#: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
-#: src/window_discover_filters.py:431 src/window_unique.py:260
+#: src/window_discover.py:335 src/window_discover_batches.py:262
+#: src/window_discover_batches.py:415 src/window_discover_batches.py:773
+#: src/window_discover_batches.py:931 src/window_discover_catalogs.py:112
+#: src/window_discover_filters.py:467 src/window_unique.py:260
 #: src/window_unique.py:402 src/window_unique_batches.py:270
 msgid "All Countries"
 msgstr "所有国家/地区"
 
 #: src/i18n.py:80 src/window_content.py:123 src/window_discover.py:255
-#: src/window_discover.py:338 src/window_discover_batches.py:92
-#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
+#: src/window_discover.py:338 src/window_discover_batches.py:93
+#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:471
 #: src/window_unique_batches.py:273
 msgid "All Networks"
 msgstr "所有电视网"
@@ -2545,7 +2551,7 @@ msgstr "提供 IMDb 的电影和剧集目录。"
 msgid "Official Addons"
 msgstr "官方附加组件"
 
-#: src/i18n.py:96 src/window_addons.py:438 src/window_addons.py:819
+#: src/i18n.py:96 src/window_addons.py:446 src/window_addons.py:835
 #: src/window_plugins.py:553
 msgid "Installed"
 msgstr "已安装"
@@ -2604,7 +2610,7 @@ msgstr "正在播放!"
 msgid "Verifying / Buffering..."
 msgstr "正在校验/缓冲…"
 
-#: src/i18n.py:109 src/window_player_loading.py:188
+#: src/i18n.py:109 src/window_player_loading.py:344
 msgid "Connecting..."
 msgstr "正在连接…"
 
@@ -2877,11 +2883,11 @@ msgstr "{section}(所有语言)"
 msgid "{language} {section}"
 msgstr "{language}{section}"
 
-#: src/local_downloads.py:31 src/preferences.blp:453 src/window.blp:1156
+#: src/local_downloads.py:31 src/preferences.blp:405 src/window.blp:1156
 msgid "Downloads"
 msgstr "下载"
 
-#: src/main.py:131
+#: src/main.py:130
 msgid "Open a new window"
 msgstr "打开新窗口"
 
@@ -3015,17 +3021,17 @@ msgid "Died {}"
 msgstr "逝世于 {}"
 
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
-#: src/preferences.py:647 src/playlist.blp:52
+#: src/preferences.py:626 src/playlist.blp:52
 msgid "Save Playlist"
 msgstr "保存播放列表"
 
-#: src/playlist.py:185 src/preferences.blp:41 src/preferences.blp:89
+#: src/playlist.py:185 src/preferences.blp:41
 msgid ""
 "Requires flatpak permission to read the folder where the video is stored"
 msgstr "需要flatpak权限才能读取存储视频的文件夹"
 
-#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:718
-#: src/window_player_input.py:344
+#: src/playlist.py:325 src/window_observers.py:266 src/window_playback.py:720
+#: src/window_player_input.py:341
 msgid "File Error"
 msgstr "文件错误"
 
@@ -3033,8 +3039,8 @@ msgstr "文件错误"
 msgid "Remove from Playlist"
 msgstr "从播放列表中移除"
 
-#: src/playlist.py:481 src/window_player_input.py:313 src/playlist.blp:16
-#: src/window.blp:1383 src/window.blp:1724
+#: src/playlist.py:481 src/window_player_input.py:310 src/playlist.blp:16
+#: src/window.blp:1377 src/window.blp:1718
 msgid "Playlist"
 msgstr "播放列表"
 
@@ -3044,18 +3050,18 @@ msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} 个项目"
 
-#: src/plugin_page_parts.py:33 src/window_addons.py:434
+#: src/plugin_page_parts.py:33 src/window_addons.py:442
 msgid "Other"
 msgstr "其他"
 
 #: src/plugin_page_parts.py:34 src/shortcuts.py:39 src/shortcuts.py:40
-#: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:433
-#: src/window_player_dialogs.py:200 src/window_subtitles.py:195
-#: src/window_tracks.py:736 src/preferences.blp:335 src/window.blp:1297
+#: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:441
+#: src/window_player_dialogs.py:196 src/window_subtitles.py:195
+#: src/window_tracks.py:736 src/preferences.blp:287 src/window.blp:1291
 msgid "Subtitles"
 msgstr "字幕"
 
-#: src/plugin_page_parts.py:195 src/window_player_dialogs.py:426
+#: src/plugin_page_parts.py:195 src/window_player_dialogs.py:400
 #: src/playlist.blp:22
 msgid "Add"
 msgstr "添加"
@@ -3068,114 +3074,106 @@ msgstr "安全提示"
 msgid "Filter providers..."
 msgstr "筛选提供者…"
 
-#: src/preferences.py:84
+#: src/preferences.py:83
 msgid "Log In to Stremio"
 msgstr "登录 Stremio"
 
-#: src/preferences.py:96 src/preferences.blp:721
+#: src/preferences.py:95 src/preferences.blp:673
 msgid "Log In"
 msgstr "登录"
 
-#: src/preferences.py:107 src/preferences.blp:712
+#: src/preferences.py:106 src/preferences.blp:664
 msgid "Stremio Account"
 msgstr "Stremio 帐户"
 
-#: src/preferences.py:109
+#: src/preferences.py:108
 msgid ""
 "Log in to sync your library, watchlist, and continue watching with Stremio "
 "and Nuvio."
 msgstr "登录以与 Stremio 和 Nuvio 同步媒体库、待看列表和继续观看。"
 
-#: src/preferences.py:113
+#: src/preferences.py:112
 msgid "Email"
 msgstr "电子邮件"
 
-#: src/preferences.py:118
+#: src/preferences.py:117
 msgid "Password"
 msgstr "密码"
 
-#: src/preferences.py:125
+#: src/preferences.py:124
 msgid "Or Log In with AuthKey"
 msgstr "或使用 AuthKey 登录"
 
-#: src/preferences.py:126
+#: src/preferences.py:125
 msgid "Useful for Google, Facebook or web logins"
 msgstr "适用于 Google、Facebook 或网页登录"
 
-#: src/preferences.py:129
+#: src/preferences.py:128
 msgid "Stremio AuthKey"
 msgstr "Stremio AuthKey"
 
-#: src/preferences.py:172
+#: src/preferences.py:171
 msgid "Please enter your email and password, or provide an AuthKey."
 msgstr "请输入电子邮件和密码,或提供 AuthKey。"
 
-#: src/preferences.py:204
+#: src/preferences.py:203
 msgid "Login failed"
 msgstr "登录失败"
 
-#: src/preferences.py:318 src/preferences.blp:353
+#: src/preferences.py:314 src/preferences.blp:305
 msgid "Subtitle Color"
 msgstr "字幕颜色"
 
-#: src/preferences.py:327 src/preferences.blp:433
+#: src/preferences.py:323 src/preferences.blp:385
 msgid "Subtitle Background"
 msgstr "字幕背景"
 
-#: src/preferences.py:451 src/window_player_dialogs.py:395
-msgid "Saved session cleared"
-msgstr "已清除保存的会话"
-
-#: src/preferences.py:533 src/window_navigation.py:465 src/preferences.blp:671
+#: src/preferences.py:512 src/window_navigation.py:465 src/preferences.blp:623
 #: src/window.blp:1164
 msgid "Backup Configuration"
 msgstr "备份配置"
 
-#: src/preferences.py:547 src/preferences.py:557 src/window_navigation.py:476
+#: src/preferences.py:526 src/preferences.py:536 src/window_navigation.py:476
 #: src/window_navigation.py:482
 msgid "Backup failed"
 msgstr "备份失败"
 
-#: src/preferences.py:564 src/window_navigation.py:487 src/preferences.blp:684
+#: src/preferences.py:543 src/window_navigation.py:487 src/preferences.blp:636
 #: src/window.blp:1165
 msgid "Restore Configuration"
 msgstr "恢复配置"
 
-#: src/preferences.py:567 src/window_navigation.py:490
+#: src/preferences.py:546 src/window_navigation.py:490
 msgid "PopcornBox Backups (*.zip, *.json)"
 msgstr "PopcornBox 备份(*.zip、*.json)"
 
-#: src/preferences.py:584 src/preferences.py:622 src/window_navigation.py:506
+#: src/preferences.py:563 src/preferences.py:601 src/window_navigation.py:506
 #: src/window_navigation.py:537
 msgid "Restore failed"
 msgstr "恢复失败"
 
-#: src/preferences.py:644
+#: src/preferences.py:623
 msgid "Some features require extra permission to work properly:"
 msgstr "某些功能需要额外权限才能正常工作："
 
-#: src/preferences.py:645
+#: src/preferences.py:624
 msgid "Auto load subtitle file"
 msgstr "自动加载字幕文件"
 
-#: src/preferences.py:646
+#: src/preferences.py:625
 msgid "Auto add files from the same folder to playlist"
 msgstr "自动将同文件夹下的文件添加到播放列表"
 
-#: src/preferences.py:648 src/preferences.blp:24
-msgid "Restore Saved Session"
-msgstr "恢复已保存的会话"
-
-#: src/preferences.py:649 src/preferences.blp:72
+#: src/preferences.py:627 src/preferences.blp:24
 msgid "Save Video Position on Close"
 msgstr "关闭时保存视频位置"
 
-#: src/preferences.py:650 src/history.blp:5 src/shortcuts-dialog.blp:61
-#: src/window.blp:1169 src/window.blp:1510 src/window.blp:1723
+#: src/preferences.py:628 src/history.blp:5 src/shortcuts-dialog.blp:61
+#: src/window.blp:1169 src/window.blp:1504 src/window.blp:1717
 msgid "Watch History"
 msgstr "观看记录"
 
-#: src/preferences.py:654
+#: src/preferences.py:632
 msgid ""
 "If you wish to use those features, install Flatseal for granular folder "
 "control, or run this command to grant access to all folders in the system:"
@@ -3183,55 +3181,55 @@ msgstr ""
 "如果您想使用这些功能，请安装 Flatseal 以进行细粒度的文件夹控制，或运行此命令"
 "以授予对系统中所有文件夹的访问权限："
 
-#: src/preferences.py:660
+#: src/preferences.py:638
 msgid "Extra permission enabled."
 msgstr "已启用额外权限。"
 
-#: src/preferences.py:676
+#: src/preferences.py:654
 msgid "Copied"
 msgstr "已复制"
 
-#: src/preferences.py:682 src/preferences.blp:157
+#: src/preferences.py:660 src/preferences.blp:109
 msgid "Copy"
 msgstr "复制"
 
-#: src/preferences.py:692
+#: src/preferences.py:670
 msgid "Connected"
 msgstr "已连接"
 
-#: src/preferences.py:693
+#: src/preferences.py:671
 #, python-brace-format
 msgid "Logged in as {email}"
 msgstr "已登录为 {email}"
 
-#: src/preferences.py:709
+#: src/preferences.py:687
 msgid "Just now"
 msgstr "刚刚"
 
-#: src/preferences.py:712
+#: src/preferences.py:690
 #, python-brace-format
 msgid "{mins}m ago"
 msgstr "{mins} 分钟前"
 
-#: src/preferences.py:715
+#: src/preferences.py:693
 #, python-brace-format
 msgid "{hours}h ago"
 msgstr "{hours} 小时前"
 
-#: src/preferences.py:718
+#: src/preferences.py:696
 msgid "Last synced"
 msgstr "上次同步"
 
-#: src/preferences.py:720 src/preferences.py:734 src/preferences.blp:755
+#: src/preferences.py:698 src/preferences.py:712 src/preferences.blp:707
 msgid "Last synced: Never"
 msgstr "上次同步:从未"
 
-#: src/preferences.py:722 src/preferences.blp:717
+#: src/preferences.py:700 src/preferences.blp:669
 msgid "Not connected"
 msgstr "未连接"
 
-#: src/preferences.py:743 src/preferences.py:761 src/preferences.py:774
-#: src/preferences.py:781
+#: src/preferences.py:721 src/preferences.py:739 src/preferences.py:752
+#: src/preferences.py:759
 msgid "Syncing with Stremio..."
 msgstr "正在与 Stremio 同步…"
 
@@ -3247,11 +3245,11 @@ msgstr "显示"
 msgid "Home Layout"
 msgstr "首页布局"
 
-#: src/preferences_appearance.py:274 src/preferences.blp:532
+#: src/preferences_appearance.py:274 src/preferences.blp:484
 msgid "Changes apply to Home and Discover when this dialog closes"
 msgstr "关闭此对话框后,更改将应用于首页和“发现”"
 
-#: src/preferences_appearance.py:286 src/preferences.blp:548
+#: src/preferences_appearance.py:286 src/preferences.blp:500
 msgid "Reorder catalog rows and choose which ones are shown"
 msgstr "重新排列目录行并选择显示哪些"
 
@@ -3263,10 +3261,10 @@ msgstr "海报卡片样式"
 msgid "Tune card width and corner radius"
 msgstr "调整卡片宽度和圆角半径"
 
-#: src/preferences_appearance.py:301 src/preferences_defaults.py:435
-#: src/preferences_defaults.py:484 src/preferences_defaults.py:632
-#: src/preferences_defaults.py:728 src/preferences.blp:366
-#: src/preferences.blp:412
+#: src/preferences_appearance.py:301 src/preferences_defaults.py:438
+#: src/preferences_defaults.py:487 src/preferences_defaults.py:635
+#: src/preferences_defaults.py:731 src/preferences.blp:318
+#: src/preferences.blp:364
 msgid "Reset"
 msgstr "重置"
 
@@ -3343,8 +3341,8 @@ msgstr "下移"
 msgid "Reset to Defaults"
 msgstr "重置为默认值"
 
-#: src/preferences_defaults.py:421 src/window_player_input.py:313
-#: src/preferences.blp:268
+#: src/preferences_defaults.py:421 src/window_player_input.py:310
+#: src/preferences.blp:220
 msgid "Streams"
 msgstr "流"
 
@@ -3352,12 +3350,12 @@ msgstr "流"
 msgid "Disabled"
 msgstr "已禁用"
 
-#: src/preferences_defaults.py:430 src/preferences_defaults.py:449
-#: src/preferences.blp:535
+#: src/preferences_defaults.py:433 src/preferences_defaults.py:452
+#: src/preferences.blp:487
 msgid "Addon Priority"
 msgstr "附加组件优先级"
 
-#: src/preferences_defaults.py:431
+#: src/preferences_defaults.py:434
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3366,15 +3364,15 @@ msgstr ""
 "靠前的附加组件会优先显示其首页和“发现”行。在“流”页面打开“按附加组件优先级排列"
 "流”,可将此顺序也应用于流列表。"
 
-#: src/preferences_defaults.py:448
+#: src/preferences_defaults.py:451
 msgid "No addons installed"
 msgstr "未安装附加组件"
 
-#: src/preferences_defaults.py:470
+#: src/preferences_defaults.py:473
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "默认:基于 ID 的搜索、目录提供的标题,然后是标题搜索"
 
-#: src/preferences_defaults.py:477
+#: src/preferences_defaults.py:480
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
@@ -3386,82 +3384,78 @@ msgstr ""
 "辨率,优先级更高。默认先是按 IMDb/TMDB ID 查找的提供者,其次是在自有目录中查找"
 "标题的提供者,最后是按标题搜索的提供者。未列出的提供者按此默认顺序排在后面。"
 
-#: src/preferences_defaults.py:487
+#: src/preferences_defaults.py:490
 msgid "Add Providers"
 msgstr "添加提供者"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:496
 msgid "ID-based search"
 msgstr "基于 ID 的搜索"
 
-#: src/preferences_defaults.py:494
+#: src/preferences_defaults.py:497
 msgid "Catalog-provided title"
 msgstr "目录提供的标题"
 
-#: src/preferences_defaults.py:495
+#: src/preferences_defaults.py:498
 msgid "Title search"
 msgstr "标题搜索"
 
-#: src/preferences_defaults.py:533
+#: src/preferences_defaults.py:536
 msgid "No stream providers"
 msgstr "没有流提供者"
 
-#: src/preferences_defaults.py:534
+#: src/preferences_defaults.py:537
 msgid "Install a stream addon or plugin first"
 msgstr "请先安装流附加组件或插件"
 
-#: src/preferences_defaults.py:544
+#: src/preferences_defaults.py:547
 msgid "Add to Provider Priority"
 msgstr "添加到提供者优先级"
 
-#: src/preferences_defaults.py:621
+#: src/preferences_defaults.py:624
 msgid "Show on Home and Discover"
 msgstr "在首页和“发现”中显示"
 
-#: src/preferences_defaults.py:628 src/preferences.blp:547
+#: src/preferences_defaults.py:631 src/preferences.blp:499
 msgid "Home &amp; Discover Catalogs"
 msgstr "首页和“发现”目录"
 
-#: src/preferences_defaults.py:629
+#: src/preferences_defaults.py:632
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
 msgstr ""
 "各行按此顺序从上到下显示。在“发现”中选择对应的附加组件时,隐藏的目录仍然可用。"
 
-#: src/preferences_defaults.py:645
+#: src/preferences_defaults.py:648
 msgid "No catalogs found"
 msgstr "未找到目录"
 
-#: src/preferences_defaults.py:646
+#: src/preferences_defaults.py:649
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr "请安装带目录的附加组件,或打开一次首页以加载目录"
 
-#: src/preferences_defaults.py:713
+#: src/preferences_defaults.py:716
 msgid "Cache cleared"
 msgstr "缓存已清除"
 
-#: src/preferences_defaults.py:724
+#: src/preferences_defaults.py:727
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "要将“{page}”重置为默认值吗?"
 
-#: src/preferences_defaults.py:725
+#: src/preferences_defaults.py:728
 msgid "Every setting on this page returns to its default value."
 msgstr "此页面上的所有设置都将恢复为默认值。"
 
-#: src/preferences_defaults.py:762
+#: src/preferences_defaults.py:765
 msgid "Defaults restored"
 msgstr "已恢复默认值"
 
 #: src/preferences_page.py:58 src/preferences_page.py:81 src/preferences.blp:7
-#: src/window.blp:1171 src/window.blp:1722
+#: src/window.blp:1171 src/window.blp:1716
 msgid "Preferences"
 msgstr "偏好设置"
-
-#: src/save_session.py:75
-msgid "Restoring Session…"
-msgstr "正在恢复会话…"
 
 #: src/season_downloads.py:541
 #, python-brace-format
@@ -3563,7 +3557,7 @@ msgid "Stop: episodes already started keep downloading"
 msgstr "停止:已开始的分集会继续下载"
 
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
-#: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1254
+#: src/shortcuts.py:34 src/window_observers.py:456 src/window.blp:1248
 msgid "Volume"
 msgstr "音量"
 
@@ -3576,8 +3570,8 @@ msgid "Volume Decrease"
 msgstr "音量减"
 
 #: src/shortcuts.py:35 src/shortcuts.py:36 src/shortcuts.py:37
-#: src/preferences.blp:184 src/preferences.blp:196 src/window.blp:1231
-#: src/window.blp:1710
+#: src/preferences.blp:136 src/preferences.blp:148 src/window.blp:1225
+#: src/window.blp:1704
 msgid "Play/Pause"
 msgstr "播放/暂停"
 
@@ -3605,8 +3599,8 @@ msgstr "下一条次要字幕轨道"
 msgid "Previous Secondary Subtitle Track"
 msgstr "上一条次要字幕轨道"
 
-#: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:205
-#: src/window_tracks.py:1186 src/window.blp:1312
+#: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:201
+#: src/window_tracks.py:1186 src/window.blp:1306
 msgid "Audio"
 msgstr "音频"
 
@@ -3634,12 +3628,12 @@ msgstr "后退 5 秒"
 msgid "Seek 5s Forward"
 msgstr "前进 5 秒"
 
-#: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:336
-#: src/window.blp:1399
+#: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:343
+#: src/window.blp:1393
 msgid "Fullscreen"
 msgstr "全屏"
 
-#: src/shortcuts.py:51 src/window_observers.py:336
+#: src/shortcuts.py:51 src/window_observers.py:343
 msgid "Exit Fullscreen"
 msgstr "退出全屏"
 
@@ -3679,7 +3673,7 @@ msgstr "上移字幕"
 msgid "Move Subtitles Down"
 msgstr "下移字幕"
 
-#: src/shortcuts.py:72 src/shortcuts.py:73 src/preferences.blp:422
+#: src/shortcuts.py:72 src/shortcuts.py:73 src/preferences.blp:374
 msgid "Subtitle Scale"
 msgstr "字幕大小"
 
@@ -3691,7 +3685,7 @@ msgstr "增大字幕"
 msgid "Decrease Subtitle Scale"
 msgstr "减小字幕"
 
-#: src/shortcuts.py:74 src/window.blp:1265
+#: src/shortcuts.py:74 src/window.blp:1259
 msgid "Mute/Unmute"
 msgstr "静音/取消静音"
 
@@ -3797,7 +3791,7 @@ msgid "Increase Saturation"
 msgstr "增加饱和度"
 
 #: src/shortcuts.py:95 src/shortcuts.py:96 src/shortcuts.py:97
-#: src/preferences.blp:462
+#: src/preferences.blp:414
 msgid "Speed"
 msgstr "播放速度"
 
@@ -3825,7 +3819,7 @@ msgstr "音频与音量"
 msgid "Navigation"
 msgstr "导航"
 
-#: src/shortcuts.py:173 src/shortcuts.py:238 src/preferences.blp:230
+#: src/shortcuts.py:173 src/shortcuts.py:238 src/preferences.blp:182
 msgid "Playback"
 msgstr "回放"
 
@@ -3957,15 +3951,15 @@ msgstr "夜间模式"
 msgid "Even Loudness"
 msgstr "均衡响度"
 
-#: src/window.py:805
+#: src/window.py:790
 msgid "18+ only"
 msgstr "仅 18+"
 
-#: src/window.py:809
+#: src/window.py:794
 msgid "All content shown, including 18+"
 msgstr "显示所有内容,包括 18+"
 
-#: src/window.py:813
+#: src/window.py:798
 msgid "Kids mode on"
 msgstr "儿童模式已开启"
 
@@ -3979,157 +3973,157 @@ msgstr "主要语言:首页上这些行的语言。“发现”显示所有语�
 msgid "Secondary language: the language of these movies and series"
 msgstr "次要语言:这些电影和剧集的语言"
 
-#: src/window_addons.py:418 src/window_navigation.py:396
+#: src/window_addons.py:426 src/window_navigation.py:396
 msgid "Import Addons"
 msgstr "导入附加组件"
 
-#: src/window_addons.py:419 src/window_navigation.py:435
+#: src/window_addons.py:427 src/window_navigation.py:435
 msgid "Export Addons"
 msgstr "导出附加组件"
 
-#: src/window_addons.py:420 src/window_addons.py:470 src/preferences.blp:563
+#: src/window_addons.py:428 src/window_addons.py:478 src/preferences.blp:515
 msgid "Stremio Addons"
 msgstr "Stremio 附加组件"
 
-#: src/window_addons.py:421 src/preferences.blp:564
+#: src/window_addons.py:429 src/preferences.blp:516
 msgid ""
 "Addons bring catalogs, streams and subtitles from the web into PopcornBox."
 msgstr "插件将网络上的目录、流媒体和字幕带入 PopcornBox。"
 
-#: src/window_addons.py:423
+#: src/window_addons.py:431
 msgid "Paste Stremio addon manifest URL to install..."
 msgstr "粘贴 Stremio 附加组件清单 URL 以安装…"
 
-#: src/window_addons.py:424 src/window_addons.py:821
+#: src/window_addons.py:432 src/window_addons.py:837
 #: src/window_cloudstream.py:464 src/window_plugins.py:55
 #: src/window_plugins.py:542 src/window_plugins.py:674
 #: src/window_plugins.py:996
 msgid "Install"
 msgstr "安装"
 
-#: src/window_addons.py:444
+#: src/window_addons.py:452
 msgid "Search addons..."
 msgstr "搜索附加组件…"
 
-#: src/window_addons.py:458 src/window_addons.py:775
+#: src/window_addons.py:466 src/window_addons.py:791
 msgid "No addons found."
 msgstr "未找到附加组件。"
 
-#: src/window_addons.py:531
+#: src/window_addons.py:539
 msgid "Built in"
 msgstr "内置"
 
-#: src/window_addons.py:540 src/window_addons.py:577 src/window_addons.py:587
-#: src/window_addons.py:605 src/window_addons.py:626 src/window_addons.py:702
+#: src/window_addons.py:548 src/window_addons.py:585 src/window_addons.py:595
+#: src/window_addons.py:613 src/window_addons.py:634 src/window_addons.py:713
 msgid "Offline"
 msgstr "离线"
 
-#: src/window_addons.py:560 src/window_addons.py:626
+#: src/window_addons.py:568 src/window_addons.py:634
 msgid "Online"
 msgstr "在线"
 
-#: src/window_addons.py:560
+#: src/window_addons.py:568
 msgid "Offline — manifest unreachable"
 msgstr "离线 — 无法访问清单"
 
-#: src/window_addons.py:567
+#: src/window_addons.py:575
 #, python-format
 msgid "Online — cooling down (%ds remaining%s)"
 msgstr "在线 — 冷却中(剩余 %d 秒%s)"
 
-#: src/window_addons.py:572
+#: src/window_addons.py:580
 #, python-format
 msgid "Temporarily unavailable (%ds cooldown%s)"
 msgstr "暂时不可用(冷却 %d 秒%s)"
 
-#: src/window_addons.py:587
+#: src/window_addons.py:595
 msgid "Online (cached)"
 msgstr "在线(已缓存)"
 
-#: src/window_addons.py:685 src/window_plugins.py:844
+#: src/window_addons.py:696 src/window_plugins.py:844
 msgid "Catalogs disabled"
 msgstr "目录已禁用"
 
-#: src/window_addons.py:687 src/window_plugins.py:846
+#: src/window_addons.py:698 src/window_plugins.py:846
 msgid "Media disabled"
 msgstr "媒体已禁用"
 
-#: src/window_addons.py:731 src/window_plugins.py:854
+#: src/window_addons.py:747 src/window_plugins.py:854
 msgid "Enable Catalogs"
 msgstr "启用目录"
 
-#: src/window_addons.py:735 src/window_plugins.py:854
+#: src/window_addons.py:751 src/window_plugins.py:854
 msgid "Enable Media / Streams"
 msgstr "启用媒体/流"
 
-#: src/window_addons.py:740 src/window_addons.py:829
+#: src/window_addons.py:756 src/window_addons.py:845
 msgid "Configure"
 msgstr "配置"
 
-#: src/window_addons.py:742
+#: src/window_addons.py:758
 msgid "Check Status"
 msgstr "检查状态"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:273
+#: src/window_addons.py:760 src/window_cloudstream.py:273
 msgid "Copy URL"
 msgstr "复制 URL"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:273
+#: src/window_addons.py:760 src/window_cloudstream.py:273
 msgid "Copied URL to clipboard"
 msgstr "URL 已复制到剪贴板"
 
-#: src/window_addons.py:830
+#: src/window_addons.py:846
 msgid "Share addon"
 msgstr "分享附加组件"
 
-#: src/window_addons.py:830
+#: src/window_addons.py:846
 msgid "Copied addon URL to clipboard"
 msgstr "附加组件 URL 已复制到剪贴板"
 
-#: src/window_addons.py:832 src/window_cloudstream.py:292
+#: src/window_addons.py:848 src/window_cloudstream.py:292
 #: src/window_cloudstream.py:504
 msgid "Uninstall"
 msgstr "卸载"
 
-#: src/window_addons.py:853 src/window_addons.py:913
+#: src/window_addons.py:869 src/window_addons.py:929
 #, python-brace-format
 msgid "Installed addon: {name}"
 msgstr "已安装附加组件:{name}"
 
-#: src/window_addons.py:871
+#: src/window_addons.py:887
 #, python-brace-format
 msgid "Uninstalled addon: {name}"
 msgstr "已卸载附加组件:{name}"
 
-#: src/window_addons.py:920
+#: src/window_addons.py:936
 msgid "Addon is Offline"
 msgstr "附加组件离线"
 
-#: src/window_addons.py:921
+#: src/window_addons.py:937
 msgid ""
 "Failed to connect to the addon or invalid manifest. Do you want to force add "
 "it anyway?"
 msgstr "无法连接到附加组件或清单无效。仍要强制添加吗?"
 
-#: src/window_addons.py:925
+#: src/window_addons.py:941
 msgid "Force Add"
 msgstr "强制添加"
 
-#: src/window_addons.py:935
+#: src/window_addons.py:951
 msgid "Offline addon (Forced addition)"
 msgstr "离线附加组件(强制添加)"
 
-#: src/window_addons.py:944
+#: src/window_addons.py:960
 #, python-brace-format
 msgid "Added addon: {name}"
 msgstr "已添加附加组件:{name}"
 
-#: src/window_addons.py:966
+#: src/window_addons.py:982
 #, python-brace-format
 msgid "Removed addon: {name}"
 msgstr "已移除附加组件:{name}"
 
-#: src/window_catalogs.py:873
+#: src/window_catalogs.py:876
 #, python-brace-format
 msgid "Custom plugins reloaded ({count})"
 msgstr "已重新加载自定义插件({count})"
@@ -4139,11 +4133,11 @@ msgid "Enable CloudStream plugins"
 msgstr "启用 CloudStream 插件"
 
 #: src/window_cloudstream.py:63 src/window_cloudstream.py:111
-#: src/preferences.blp:587
+#: src/preferences.blp:539
 msgid "CloudStream"
 msgstr "CloudStream"
 
-#: src/window_cloudstream.py:64 src/preferences.blp:588
+#: src/window_cloudstream.py:64 src/preferences.blp:540
 msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
 msgstr "使用 CloudStream(.cs3)插件提供目录、搜索和流。"
 
@@ -4456,7 +4450,7 @@ msgstr "向右滚动"
 msgid "No items found for this genre."
 msgstr "没有此题材的内容。"
 
-#: src/window_content.py:819
+#: src/window_content.py:815
 msgid "Connecting to stream..."
 msgstr "正在连接到流…"
 
@@ -4495,21 +4489,21 @@ msgstr "没有符合此筛选条件的内容。"
 msgid "Show All Catalogs"
 msgstr "显示所有目录"
 
-#: src/window_discover_filters.py:58
+#: src/window_discover_filters.py:59
 msgid "Unique View: On (Showing deduplicated media)"
 msgstr "去重视图:开(显示去重后的媒体)"
 
-#: src/window_discover_filters.py:60
+#: src/window_discover_filters.py:61
 msgid ""
 "Unique View: Off (Deduplicate media across multiple provider streams/"
 "catalogs)"
 msgstr "去重视图:关(合并多个提供者和目录中的重复媒体)"
 
-#: src/window_discover_filters.py:414
+#: src/window_discover_filters.py:450
 msgid "All Sections"
 msgstr "所有分区"
 
-#: src/window_discover_filters.py:414
+#: src/window_discover_filters.py:450
 msgid "Sort By"
 msgstr "排序方式"
 
@@ -4619,33 +4613,37 @@ msgstr "没有符合“{query}”的{genre}内容。"
 msgid "No items matching '{query}'."
 msgstr "没有符合“{query}”的内容。"
 
-#: src/window_failover.py:315
+#: src/window_failover.py:316
 #, python-brace-format
 msgid "Stream too slow ({reason})"
 msgstr "流速度太慢({reason})"
 
-#: src/window_failover.py:316
+#: src/window_failover.py:318
 msgid "Stream is buffering too much, switching to another one…"
 msgstr "流缓冲过于频繁,正在切换到另一个…"
 
-#: src/window_failover.py:451
+#: src/window_failover.py:368
+msgid "The connection dropped, trying again"
+msgstr "连接中断,正在重试"
+
+#: src/window_failover.py:504
 msgid "Refreshing stream link..."
 msgstr "正在刷新流链接…"
 
-#: src/window_failover.py:611
+#: src/window_failover.py:664
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
 msgstr "流播放失败。正在尝试下一个({n}/{total})…"
 
-#: src/window_failover.py:628 src/window_failover.py:640
+#: src/window_failover.py:681 src/window_failover.py:693
 msgid "Finding more streams..."
 msgstr "正在查找更多流…"
 
-#: src/window_failover.py:661
+#: src/window_failover.py:714
 msgid "Finding working streams..."
 msgstr "正在查找有效的流…"
 
-#: src/window_failover.py:806
+#: src/window_failover.py:859
 msgid "All available streams failed to play."
 msgstr "所有可用的流都无法播放。"
 
@@ -4723,7 +4721,7 @@ msgstr "季"
 msgid "Direct Downloads"
 msgstr "直接下载"
 
-#: src/window_next_episode.py:308 src/window.blp:1601
+#: src/window_next_episode.py:308 src/window.blp:1595
 msgid "Cancel autoplay"
 msgstr "取消自动播放"
 
@@ -4731,7 +4729,7 @@ msgstr "取消自动播放"
 msgid "Dismiss"
 msgstr "关闭"
 
-#: src/window_next_episode.py:345 src/window.blp:1643
+#: src/window_next_episode.py:345 src/window.blp:1637
 msgid "Skip Intro"
 msgstr "跳过片头"
 
@@ -4809,103 +4807,102 @@ msgstr ""
 msgid "Proceed"
 msgstr "继续"
 
-#: src/window_play_queue.py:465
-#, python-brace-format
-msgid "Connecting to stream ({n}/{total})..."
-msgstr "正在连接到流({n}/{total})…"
-
-#: src/window_play_queue.py:538
+#: src/window_play_queue.py:545
 msgid "Stream engine failed. Trying next stream..."
 msgstr "流引擎失败。正在尝试下一个流…"
 
-#: src/window_playback.py:717
+#: src/window_playback.py:719
 msgid "Stream failed to load"
 msgstr "流加载失败"
 
-#: src/window_playback.py:849
-msgid "Retrying trailer in safe mode..."
-msgstr "正在以安全模式重试预告片…"
+#: src/window_playback.py:853
+msgid "Trying another way to load the trailer"
+msgstr "正在尝试用其他方式加载预告片"
 
-#: src/window_playback.py:849
-msgid "Retrying in safe mode..."
-msgstr "正在以安全模式重试…"
+#: src/window_playback.py:853
+msgid "Trying another way to load the video"
+msgstr "正在尝试用其他方式加载视频"
 
-#: src/window_playback.py:890
+#: src/window_playback.py:854
+msgid "YouTube took too long"
+msgstr "YouTube 响应时间过长"
+
+#: src/window_playback.py:854
+msgid "YouTube refused the first try"
+msgstr "YouTube 拒绝了首次尝试"
+
+#: src/window_playback.py:895
 msgid "Failed to play trailer"
 msgstr "播放预告片失败"
 
-#: src/window_playback.py:890
+#: src/window_playback.py:895
 msgid "Failed to play video"
 msgstr "播放视频失败"
 
-#: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1147
+#: src/window_player_dialogs.py:55 src/playlist.blp:31 src/window.blp:1147
 msgid "Add Folder"
 msgstr "添加文件夹"
 
-#: src/window_player_dialogs.py:88 src/shortcuts-dialog.blp:16
-#: src/window.blp:1143 src/window.blp:1716
+#: src/window_player_dialogs.py:84 src/shortcuts-dialog.blp:16
+#: src/window.blp:1143 src/window.blp:1710
 msgid "Open Files"
 msgstr "打开文件"
 
-#: src/window_player_dialogs.py:91 src/playlist.blp:26 src/window.blp:1146
+#: src/window_player_dialogs.py:87 src/playlist.blp:26 src/window.blp:1146
 msgid "Add Files"
 msgstr "添加文件"
 
-#: src/window_player_dialogs.py:95
+#: src/window_player_dialogs.py:91
 msgid "Add Subtitle"
 msgstr "添加字幕"
 
-#: src/window_player_dialogs.py:184
+#: src/window_player_dialogs.py:180
 msgid "Add Audio"
 msgstr "添加音频"
 
-#: src/window_player_dialogs.py:209
+#: src/window_player_dialogs.py:205
 msgid "Media"
 msgstr "媒体"
 
-#: src/window_player_dialogs.py:223
+#: src/window_player_dialogs.py:219
 msgid "Search Addons"
 msgstr "搜索附加组件"
 
-#: src/window_player_dialogs.py:227
+#: src/window_player_dialogs.py:223
 msgid "Search movies/tv..."
 msgstr "搜索电影/电视…"
 
-#: src/window_player_dialogs.py:385
-msgid "Session Saved"
-msgstr "会话已保存"
-
-#: src/window_player_dialogs.py:405 src/playlist.blp:36 src/window.blp:1148
+#: src/window_player_dialogs.py:379 src/playlist.blp:36 src/window.blp:1148
 msgid "Add URL"
 msgstr "添加 URL"
 
-#: src/window_player_dialogs.py:405 src/shortcuts-dialog.blp:26
-#: src/window.blp:1145 src/window.blp:1533 src/window.blp:1718
+#: src/window_player_dialogs.py:379 src/shortcuts-dialog.blp:26
+#: src/window.blp:1145 src/window.blp:1527 src/window.blp:1712
 msgid "Open URL"
 msgstr "打开 URL"
 
-#: src/window_player_dialogs.py:418
+#: src/window_player_dialogs.py:392
 msgid "URL"
 msgstr "URL"
 
-#: src/window_player_dialogs.py:426
+#: src/window_player_dialogs.py:400
 msgid "Open"
 msgstr "打开"
 
-#: src/window_player_input.py:93
+#: src/window_player_input.py:90
 msgid "Pause"
 msgstr "暂停"
 
-#: src/window_player_input.py:336 src/window_player_ui.py:276
+#: src/window_player_input.py:333 src/window_player_ui.py:276
 #: src/window.blp:1149
 msgid "Add Subtitle Track"
 msgstr "添加字幕轨道"
 
-#: src/window_player_input.py:767
+#: src/window_player_input.py:761
 msgid "Can't Show Video"
 msgstr "无法显示视频"
 
-#: src/window_player_input.py:769
+#: src/window_player_input.py:763
 msgid ""
 "Your graphics driver couldn't be loaded. Update your system (for the "
 "Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
@@ -4913,44 +4910,155 @@ msgstr ""
 "无法加载显卡驱动。请更新系统(Flatpak 请运行 <b>flatpak update</b>),然后重新启"
 "动 PopcornBox。"
 
-#: src/window_player_input.py:1030
+#: src/window_player_input.py:1031
 msgid "Playing Media"
 msgstr "正在播放媒体"
 
-#: src/window_player_loading.py:146
+#. Playback ran out of data.
+#: src/window_player_loading.py:155
+msgid "Buffering"
+msgstr "正在缓冲"
+
+#: src/window_player_loading.py:302
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
 msgstr "此链接是另一部电影(“{name}”)。正在尝试其他流…"
 
-#: src/window_player_loading.py:149
+#: src/window_player_loading.py:305
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
 msgstr "此链接是另一部电影(“{name}”)。"
 
-#: src/window_player_loading.py:152
+#: src/window_player_loading.py:308
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
 "movie."
 msgstr "此文件时长 {actual},而 {title} 时长为 {expected}。它可能是另一部电影。"
 
-#: src/window_player_loading.py:160
+#: src/window_player_loading.py:316
 msgid "Try Another Stream"
 msgstr "尝试其他流"
 
-#: src/window_player_loading.py:228
+#: src/window_player_loading.py:384
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
 msgstr " (已下载 {size:.1f} MB)"
 
-#: src/window_player_loading.py:305
+#: src/window_player_loading.py:467
 #, python-brace-format
 msgid "Stream timed out after {n}s"
 msgstr "流在 {n} 秒后超时"
 
-#: src/window_player_loading.py:351
-msgid "Trailer timed out after 30s"
-msgstr "预告片在 30 秒后超时"
+#: src/window_player_loading.py:514
+msgid "YouTube did not send the trailer in time"
+msgstr "YouTube 未能及时发送预告片"
+
+#: src/loading_info.py:45
+msgid "Downloaded file"
+msgstr "已下载的文件"
+
+#: src/loading_info.py:66
+msgid "it took too long to answer"
+msgstr "响应时间过长"
+
+#: src/loading_info.py:68
+msgid "it stopped right away"
+msgstr "立即停止了"
+
+#: src/loading_info.py:70
+msgid "it was too slow"
+msgstr "速度太慢"
+
+#: src/loading_info.py:72
+msgid "the server is too busy"
+msgstr "服务器太忙"
+
+#: src/loading_info.py:74
+msgid "the server refused it"
+msgstr "服务器拒绝了请求"
+
+#: src/loading_info.py:76
+msgid "the file is gone"
+msgstr "文件已不存在"
+
+#: src/loading_info.py:78
+msgid "the server has a problem"
+msgstr "服务器出现问题"
+
+#: src/loading_info.py:80
+msgid "it is not a playable video"
+msgstr "不是可播放的视频"
+
+#: src/loading_info.py:81
+msgid "it did not open"
+msgstr "未能打开"
+
+#: src/loading_info.py:86
+#, python-brace-format
+msgid "{name} skipped: {reason}"
+msgstr "已跳过 {name}:{reason}"
+
+#: src/loading_info.py:87
+msgid "Last stream"
+msgstr "上一个流"
+
+#: src/loading_info.py:98
+#, python-brace-format
+msgid "{n} MB/s"
+msgstr "{n} MB/秒"
+
+#: src/loading_info.py:99
+#, python-brace-format
+msgid "{n} KB/s"
+msgstr "{n} KB/秒"
+
+#: src/loading_info.py:103
+#, python-brace-format
+msgid "{n} s"
+msgstr "{n} 秒"
+
+#: src/loading_info.py:111
+msgid "Starting"
+msgstr "正在开始"
+
+#: src/loading_info.py:114
+msgid "Loading video"
+msgstr "正在加载视频"
+
+#: src/loading_info.py:116
+#, python-brace-format
+msgid "Waiting for {name}"
+msgstr "正在等待 {name}"
+
+#: src/loading_info.py:116
+msgid "Waiting for the server"
+msgstr "正在等待服务器"
+
+#: src/loading_info.py:118
+#, python-brace-format
+msgid "Connecting to {name}"
+msgstr "正在连接 {name}"
+
+#: src/loading_info.py:120
+#, python-brace-format
+msgid "{n} of {total}"
+msgstr "第 {n} 个,共 {total} 个"
+
+#: src/loading_info.py:130
+#, python-brace-format
+msgid "Next stream in {n} s"
+msgstr "{n} 秒后切换到下一个流"
+
+#: src/loading_info.py:130
+#, python-brace-format
+msgid "Looking for another stream in {n} s"
+msgstr "{n} 秒后查找其他流"
+
+#: src/loading_info.py:138
+#, python-brace-format
+msgid "Links found: {n}"
+msgstr "已找到链接:{n}"
 
 #: src/window_player_ui.py:170 src/window_player_ui.py:179
 #: src/window_player_ui.py:248 src/window_player_ui.py:253
@@ -4978,7 +5086,7 @@ msgstr "其他语言"
 msgid "Add Audio Track"
 msgstr "添加音频轨道"
 
-#: src/window_player_ui.py:360 src/preferences.blp:255
+#: src/window_player_ui.py:360 src/preferences.blp:207
 msgid "Normalize Volume"
 msgstr "音量标准化"
 
@@ -4995,7 +5103,7 @@ msgstr "正在切换流…"
 msgid "Loading {}..."
 msgstr "正在加载 {}…"
 
-#: src/window_player_ui.py:951 src/window_seek_preview.py:180
+#: src/window_player_ui.py:953 src/window_seek_preview.py:180
 msgid "Chapter"
 msgstr "章节"
 
@@ -5003,11 +5111,11 @@ msgstr "章节"
 msgid "Enable plugin providers globally"
 msgstr "全局启用插件提供者"
 
-#: src/window_plugins.py:51 src/window_plugins.py:85 src/preferences.blp:575
+#: src/window_plugins.py:51 src/window_plugins.py:85 src/preferences.blp:527
 msgid "Nuvio Plugins"
 msgstr "Nuvio 插件"
 
-#: src/window_plugins.py:52 src/preferences.blp:576
+#: src/window_plugins.py:52 src/preferences.blp:528
 msgid "Providers from Nuvio repositories that find more streams."
 msgstr "来自 Nuvio 仓库、能找到更多流媒体的提供者。"
 
@@ -5150,11 +5258,11 @@ msgstr "打开插件文件夹"
 msgid "Refresh Plugins"
 msgstr "刷新插件"
 
-#: src/window_plugins.py:538 src/preferences.blp:599
+#: src/window_plugins.py:538 src/preferences.blp:551
 msgid "Custom Plugins"
 msgstr "自定义插件"
 
-#: src/window_plugins.py:539 src/preferences.blp:600
+#: src/window_plugins.py:539 src/preferences.blp:552
 msgid "Your own Python plugins, for streams and catalogs."
 msgstr "你自己的 Python 插件，用于流媒体和目录。"
 
@@ -5547,87 +5655,79 @@ msgid "Open New Window for New Files"
 msgstr "为新文件打开新窗口"
 
 #: src/preferences.blp:25
-msgid "Pick up where you left off after saving from the menu"
-msgstr "从菜单保存后，从上次中断的地方继续"
-
-#: src/preferences.blp:61
-msgid "Clear Saved Session"
-msgstr "清除保存的会话"
-
-#: src/preferences.blp:73
 msgid "Also save options like brightness, subtitle delay, etc."
 msgstr "也保存像亮度，字幕延迟等选项。"
 
-#: src/preferences.blp:107
+#: src/preferences.blp:59
 msgid "Folder Permissions"
 msgstr "文件夹权限"
 
-#: src/preferences.blp:108
+#: src/preferences.blp:60
 msgid "Features that need access to the folder of a video"
 msgstr "需要访问视频所在文件夹的功能"
 
-#: src/preferences.blp:113
+#: src/preferences.blp:65
 msgid "About Permissions"
 msgstr "关于权限"
 
-#: src/preferences.blp:177
+#: src/preferences.blp:129
 msgid "Mouse"
 msgstr "鼠标"
 
-#: src/preferences.blp:180
+#: src/preferences.blp:132
 msgid "Primary Click"
 msgstr "主键点击"
 
-#: src/preferences.blp:185
+#: src/preferences.blp:137
 msgid "Focus/Play/Pause"
 msgstr "聚焦/播放/暂停"
 
-#: src/preferences.blp:186 src/preferences.blp:198
+#: src/preferences.blp:138 src/preferences.blp:150
 msgid "Bypass"
 msgstr "跳过"
 
-#: src/preferences.blp:192
+#: src/preferences.blp:144
 msgid "Secondary Click"
 msgstr "辅助键点击"
 
-#: src/preferences.blp:197
+#: src/preferences.blp:149
 msgid "Context Menu"
 msgstr "上下文菜单"
 
-#: src/preferences.blp:205
+#: src/preferences.blp:157
 msgid "Navigation Buttons"
 msgstr "导航按钮"
 
-#: src/preferences.blp:208
+#: src/preferences.blp:160
 msgid "Show Movies Button"
 msgstr "显示电影按钮"
 
-#: src/preferences.blp:212
+#: src/preferences.blp:164
 msgid "Show Series Button"
 msgstr "显示剧集按钮"
 
-#: src/preferences.blp:216
+#: src/preferences.blp:168
 msgid "Show Anime Button"
 msgstr "显示动漫按钮"
 
-#: src/preferences.blp:224 src/preferences.blp:350
+#: src/preferences.blp:176 src/preferences.blp:302
 msgid "Appearance"
 msgstr "外观"
 
-#: src/preferences.blp:235
+#: src/preferences.blp:187
 msgid "Auto Play Next Episode"
 msgstr "自动播放下一集"
 
-#: src/preferences.blp:236
+#: src/preferences.blp:188
 msgid ""
 "Show prompt and automatically play the next episode when reaching the end"
 msgstr "播放到结尾时显示提示并自动播放下一集"
 
-#: src/preferences.blp:240
+#: src/preferences.blp:192
 msgid "Skip Intro &amp; Credits Button"
 msgstr "跳过片头和片尾按钮"
 
-#: src/preferences.blp:241
+#: src/preferences.blp:193
 msgid ""
 "Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, "
 "AniSkip and file chapters"
@@ -5635,15 +5735,15 @@ msgstr ""
 "使用 IntroDB、TheIntroDB、AniSkip 和文件章节提供跳过片头、前情提要和片尾的选"
 "项"
 
-#: src/preferences.blp:245
+#: src/preferences.blp:197
 msgid "Progress Bar Thumbnail"
 msgstr "进度条缩略图"
 
-#: src/preferences.blp:252
+#: src/preferences.blp:204
 msgid "Audio &amp; Video"
 msgstr "音频和视频"
 
-#: src/preferences.blp:256
+#: src/preferences.blp:208
 msgid ""
 "Light, Clear Dialogue and Night Mode turn loud scenes down, each more than "
 "the last, and keep dialogue up. Even Loudness levels the average volume of "
@@ -5652,110 +5752,110 @@ msgstr ""
 "“轻度”“清晰对白”和“夜间模式”依次更多地降低响亮场景的音量,同时保持对白清晰。"
 "“均衡响度”会调整音量偏低的录音的平均音量"
 
-#: src/preferences.blp:260
+#: src/preferences.blp:212
 msgid "Hardware Acceleration"
 msgstr "硬件加速"
 
-#: src/preferences.blp:261
+#: src/preferences.blp:213
 msgid "Use GPU for video decoding when available"
 msgstr "可用时使用 GPU 进行视频解码"
 
-#: src/preferences.blp:272
+#: src/preferences.blp:224
 msgid "Audio Languages"
 msgstr "音频语言"
 
-#: src/preferences.blp:273
+#: src/preferences.blp:225
 msgid ""
 "Streams in these languages are listed first, and the player picks the "
 "matching audio track. Example: en, hi"
 msgstr "优先列出这些语言的流,播放器会选择匹配的音轨。示例:en, hi"
 
-#: src/preferences.blp:276
+#: src/preferences.blp:228
 msgid "Preferred Audio Languages"
 msgstr "首选音频语言"
 
-#: src/preferences.blp:277 src/preferences.blp:343
+#: src/preferences.blp:229 src/preferences.blp:295
 msgid "Example: en,es,pt"
 msgstr "示例：zh,en,ja"
 
-#: src/preferences.blp:283
+#: src/preferences.blp:235
 msgid ""
 "Streams are ranked by this order; move your preferred quality to the top"
 msgstr "流按此顺序排列;请将首选画质移到顶部"
 
-#: src/preferences.blp:288
+#: src/preferences.blp:240
 msgid "Ranking"
 msgstr "排序"
 
-#: src/preferences.blp:293
+#: src/preferences.blp:245
 msgid "Providers &amp; Timeouts"
 msgstr "提供者和超时"
 
-#: src/preferences.blp:294
+#: src/preferences.blp:246
 msgid ""
 "Control how long stream providers can take to respond and how often "
 "transient failures are retried"
 msgstr "控制流提供者的响应时限以及临时故障的重试次数"
 
-#: src/preferences.blp:297
+#: src/preferences.blp:249
 msgid "Provider Request Timeout"
 msgstr "提供者请求超时"
 
-#: src/preferences.blp:298
+#: src/preferences.blp:250
 msgid "Seconds to wait for each provider response"
 msgstr "等待每个提供者响应的秒数"
 
-#: src/preferences.blp:308
+#: src/preferences.blp:260
 msgid "Retry Transient Failures"
 msgstr "重试临时故障"
 
-#: src/preferences.blp:309
+#: src/preferences.blp:261
 msgid "Retries per provider for timeouts and temporary server errors"
 msgstr "每个提供者在超时和服务器临时错误时的重试次数"
 
-#: src/preferences.blp:319
+#: src/preferences.blp:271
 msgid "Custom Plugin Timeout"
 msgstr "自定义插件超时"
 
-#: src/preferences.blp:320
+#: src/preferences.blp:272
 msgid ""
 "Seconds each custom plugin may take to find streams; slow embed sites need "
 "30 or more"
 msgstr "每个自定义插件查找流的最长秒数;较慢的嵌入网站需要 30 秒或更长"
 
-#: src/preferences.blp:339
+#: src/preferences.blp:291
 msgid "Automatic Subtitles"
 msgstr "自动字幕"
 
-#: src/preferences.blp:342
+#: src/preferences.blp:294
 msgid "Preferred Subtitle Languages"
 msgstr "首选字幕语言"
 
-#: src/preferences.blp:376
+#: src/preferences.blp:328
 msgid "Subtitle Font"
 msgstr "字幕字体"
 
-#: src/preferences.blp:389
+#: src/preferences.blp:341
 msgid "Some fonts may not work"
 msgstr "某些字体可能无法使用"
 
-#: src/preferences.blp:457
+#: src/preferences.blp:409
 msgid "Torrent Data"
 msgstr "种子数据"
 
-#: src/preferences.blp:463 src/preferences.blp:469
+#: src/preferences.blp:415 src/preferences.blp:421
 msgid "Applies to torrents started after the change"
 msgstr "适用于更改后启动的种子"
 
-#: src/preferences.blp:468
+#: src/preferences.blp:420
 msgid "Peers"
 msgstr "节点"
 
-#: src/preferences.blp:472
+#: src/preferences.blp:424
 msgid "BitTorrent P2P Privacy Notice"
 msgstr "BitTorrent P2P 隐私提示"
 
-#: src/preferences.blp:473
+#: src/preferences.blp:425
 msgid ""
 "Streaming torrents connects directly to peer swarms, making your IP address "
 "visible to peers. Use a VPN if you require privacy."
@@ -5763,53 +5863,53 @@ msgstr ""
 "播放种子会直接连接到点对点网络,其他节点可以看到您的 IP 地址。如需隐私保护,请"
 "使用 VPN。"
 
-#: src/preferences.blp:480
+#: src/preferences.blp:432
 msgid "Startup"
 msgstr "启动"
 
-#: src/preferences.blp:487 src/window.blp:498
+#: src/preferences.blp:439 src/window.blp:498
 msgid "Content"
 msgstr "内容"
 
-#: src/preferences.blp:491
+#: src/preferences.blp:443
 msgid "Content Filters"
 msgstr "内容过滤"
 
-#: src/preferences.blp:494
+#: src/preferences.blp:446
 msgid "Hide 18+ / Explicit Content"
 msgstr "隐藏 18+ / 露骨内容"
 
-#: src/preferences.blp:495
+#: src/preferences.blp:447
 msgid ""
 "Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and "
 "catalogs"
 msgstr "从搜索和目录中过滤成人内容(18+、XXX、裸露、软色情、ecchi)"
 
-#: src/preferences.blp:499
+#: src/preferences.blp:451
 msgid "Hide R-Rated / 16+ Content"
 msgstr "隐藏 R 级 / 16+ 内容"
 
-#: src/preferences.blp:500
+#: src/preferences.blp:452
 msgid ""
 "Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides "
 "18+ too"
 msgstr "同时过滤 R、TV-MA、16+ 和未分级(NR)的标题;开启后也会隐藏 18+"
 
-#: src/preferences.blp:504
+#: src/preferences.blp:456
 msgid "Kids Safe Mode (Under 16)"
 msgstr "儿童安全模式(16 岁以下)"
 
-#: src/preferences.blp:505
+#: src/preferences.blp:457
 msgid ""
 "Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) "
 "using TMDB &amp; IMDb ratings"
 msgstr "根据 TMDB 和 IMDb 分级过滤成人和情色内容(R、TV-MA、NC-17、16+、18+)"
 
-#: src/preferences.blp:509
+#: src/preferences.blp:461
 msgid "R-Rated &amp; 18+ Only"
 msgstr "仅 R 级和 18+"
 
-#: src/preferences.blp:510
+#: src/preferences.blp:462
 msgid ""
 "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
 "R, unrated or not yet rated is hidden; turns the other filters off"
@@ -5817,11 +5917,11 @@ msgstr ""
 "仅显示成人标题:R、TV-MA、NC-17、16+ 和 18+。低于 R 级、未分级或尚未分级的内容"
 "都会隐藏;会关闭其他过滤器"
 
-#: src/preferences.blp:514
+#: src/preferences.blp:466
 msgid "18+ Only"
 msgstr "仅 18+"
 
-#: src/preferences.blp:515
+#: src/preferences.blp:467
 msgid ""
 "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
 "everything below are hidden; turns the other filters off"
@@ -5829,125 +5929,125 @@ msgstr ""
 "仅显示 18+ 标题:NC-17、TV-MA、18、R18 等。R 级、16+ 及以下的内容都会隐藏;会关"
 "闭其他过滤器"
 
-#: src/preferences.blp:520
+#: src/preferences.blp:472
 msgid "Catalogs &amp; Library"
 msgstr "目录和媒体库"
 
-#: src/preferences.blp:527
+#: src/preferences.blp:479
 msgid "Addons"
 msgstr "附加组件"
 
-#: src/preferences.blp:531
+#: src/preferences.blp:483
 msgid "Priority"
 msgstr "优先级"
 
-#: src/preferences.blp:536
+#: src/preferences.blp:488
 msgid "Order addons for Home rows and, optionally, stream ranking"
 msgstr "为首页行排列附加组件,并可选择用于流排序"
 
-#: src/preferences.blp:560 src/window.blp:1160
+#: src/preferences.blp:512 src/window.blp:1160
 msgid "Addons/Plugins"
 msgstr "附加组件/插件"
 
-#: src/preferences.blp:614
+#: src/preferences.blp:566
 msgid "Storage"
 msgstr "存储"
 
-#: src/preferences.blp:618
+#: src/preferences.blp:570
 msgid "Cache"
 msgstr "缓存"
 
-#: src/preferences.blp:621
+#: src/preferences.blp:573
 msgid "Poster &amp; Image Cache"
 msgstr "海报和图片缓存"
 
-#: src/preferences.blp:626 src/preferences.blp:637 src/preferences.blp:648
+#: src/preferences.blp:578 src/preferences.blp:589 src/preferences.blp:600
 msgid "Clear"
 msgstr "清除"
 
-#: src/preferences.blp:632
+#: src/preferences.blp:584
 msgid "Network Response Cache"
 msgstr "网络响应缓存"
 
-#: src/preferences.blp:643
+#: src/preferences.blp:595
 msgid "Catalog Cache"
 msgstr "目录缓存"
 
-#: src/preferences.blp:644
+#: src/preferences.blp:596
 msgid "Saved catalog rows and search results"
 msgstr "已保存的目录行和搜索结果"
 
-#: src/preferences.blp:657
+#: src/preferences.blp:609
 msgid "Network &amp; DNS"
 msgstr "网络和 DNS"
 
-#: src/preferences.blp:660
+#: src/preferences.blp:612
 msgid "DNS-over-HTTPS (DoH)"
 msgstr "DNS-over-HTTPS(DoH)"
 
-#: src/preferences.blp:661
+#: src/preferences.blp:613
 msgid ""
 "Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
 "and DNS poisoning"
 msgstr "通过 Cloudflare 和 Google 安全解析域名,以绕过运营商审查和 DNS 污染"
 
-#: src/preferences.blp:667
+#: src/preferences.blp:619
 msgid "Backup &amp; Restore"
 msgstr "备份和恢复"
 
-#: src/preferences.blp:668
+#: src/preferences.blp:620
 msgid "Backup or restore addons, plugins, and library data"
 msgstr "备份或恢复附加组件、插件和媒体库数据"
 
-#: src/preferences.blp:672
+#: src/preferences.blp:624
 msgid "Save addons, plugins, history, and favorites to a backup file"
 msgstr "将附加组件、插件、历史记录和收藏保存到备份文件"
 
-#: src/preferences.blp:677
+#: src/preferences.blp:629
 msgid "Backup…"
 msgstr "备份…"
 
-#: src/preferences.blp:685
+#: src/preferences.blp:637
 msgid "Restore addons, plugins, history, and favorites from a backup file"
 msgstr "从备份文件恢复附加组件、插件、历史记录和收藏"
 
-#: src/preferences.blp:690
+#: src/preferences.blp:642
 msgid "Restore…"
 msgstr "恢复…"
 
-#: src/preferences.blp:699
+#: src/preferences.blp:651
 msgid "Open Config Folder"
 msgstr "打开配置文件夹"
 
-#: src/preferences.blp:708 src/preferences.blp:716
+#: src/preferences.blp:660 src/preferences.blp:668
 msgid "Account"
 msgstr "帐户"
 
-#: src/preferences.blp:713
+#: src/preferences.blp:665
 msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
 msgstr "与 Stremio 和 Nuvio 同步媒体库、待看列表和继续观看"
 
-#: src/preferences.blp:731
+#: src/preferences.blp:683
 msgid "Log Out"
 msgstr "退出登录"
 
-#: src/preferences.blp:742
+#: src/preferences.blp:694
 msgid "Sync Library &amp; Continue Watching"
 msgstr "同步媒体库和继续观看"
 
-#: src/preferences.blp:743
+#: src/preferences.blp:695
 msgid "Automatically keep playback progress and favorites in sync"
 msgstr "自动保持播放进度和收藏同步"
 
-#: src/preferences.blp:748
+#: src/preferences.blp:700
 msgid "Sync Installed Addons"
 msgstr "同步已安装的附加组件"
 
-#: src/preferences.blp:749
+#: src/preferences.blp:701
 msgid "Synchronize installed addons with Stremio and Nuvio"
 msgstr "与 Stremio 和 Nuvio 同步已安装的附加组件"
 
-#: src/preferences.blp:754 src/preferences.blp:763
+#: src/preferences.blp:706 src/preferences.blp:715
 msgid "Sync Now"
 msgstr "立即同步"
 
@@ -5987,15 +6087,7 @@ msgstr "显示快捷键"
 msgid "Close Window"
 msgstr "关闭窗口"
 
-#: src/shortcuts-dialog.blp:86 src/window.blp:1177
-msgid "Save Session"
-msgstr "保存会话"
-
-#: src/shortcuts-dialog.blp:91 src/window.blp:1178
-msgid "Save Session and Close"
-msgstr "保存会话并关闭"
-
-#: src/shortcuts-dialog.blp:96
+#: src/shortcuts-dialog.blp:86
 msgid "Quit"
 msgstr "退出"
 
@@ -6105,45 +6197,81 @@ msgstr "键盘快捷键"
 msgid "About PopcornBox"
 msgstr "关于Cine"
 
-#: src/window.blp:1179
-msgid "Clear Session"
-msgstr "清除会话"
-
-#: src/window.blp:1341
+#: src/window.blp:1335
 msgid "Chapters"
 msgstr "章节"
 
-#: src/window.blp:1358
+#: src/window.blp:1352
 msgid "Shuffle Playlist"
 msgstr "随机播放列表"
 
-#: src/window.blp:1371
+#: src/window.blp:1365
 msgid "Loop Playlist"
 msgstr "列表循环"
 
-#: src/window.blp:1432
+#: src/window.blp:1426
 msgid "Toggle Elapsed/Remaining"
 msgstr "切换 已播放/剩余时间"
 
-#: src/window.blp:1479
+#: src/window.blp:1473
 msgid "Drag and drop files here"
 msgstr "将文件拖放至此处"
 
-#: src/window.blp:1499
+#: src/window.blp:1493
 msgid "Open…"
 msgstr "打开…"
 
-#: src/window.blp:1563
+#: src/window.blp:1557
 msgid "Play the next episode now"
 msgstr "立即播放下一集"
 
-#: src/window.blp:1576
+#: src/window.blp:1570
 msgid "Next Episode"
 msgstr "下一集"
 
-#: src/window.blp:1656
+#: src/window.blp:1650
 msgid "Hide"
 msgstr "隐藏"
+
+#~ msgid "Saved session cleared"
+#~ msgstr "已清除保存的会话"
+
+#~ msgid "Restore Saved Session"
+#~ msgstr "恢复已保存的会话"
+
+#~ msgid "Restoring Session…"
+#~ msgstr "正在恢复会话…"
+
+#, python-brace-format
+#~ msgid "Connecting to stream ({n}/{total})..."
+#~ msgstr "正在连接到流({n}/{total})…"
+
+#~ msgid "Retrying trailer in safe mode..."
+#~ msgstr "正在以安全模式重试预告片…"
+
+#~ msgid "Retrying in safe mode..."
+#~ msgstr "正在以安全模式重试…"
+
+#~ msgid "Session Saved"
+#~ msgstr "会话已保存"
+
+#~ msgid "Trailer timed out after 30s"
+#~ msgstr "预告片在 30 秒后超时"
+
+#~ msgid "Pick up where you left off after saving from the menu"
+#~ msgstr "从菜单保存后，从上次中断的地方继续"
+
+#~ msgid "Clear Saved Session"
+#~ msgstr "清除保存的会话"
+
+#~ msgid "Save Session"
+#~ msgstr "保存会话"
+
+#~ msgid "Save Session and Close"
+#~ msgstr "保存会话并关闭"
+
+#~ msgid "Clear Session"
+#~ msgstr "清除会话"
 
 #~ msgid ""
 #~ "Search catalog titles and filter by type, catalog, genre, year, language, "

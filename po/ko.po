@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 09:22+0530\n"
+"POT-Creation-Date: 2026-12-22 23:01+0530\n"
 "PO-Revision-Date: 2026-07-09 03:01+0000\n"
 "Last-Translator: JAEHUN JEONG <nisnas@gmail.com>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/cine/app/ko/>\n"
@@ -19,11 +19,11 @@ msgstr ""
 "X-Generator: Weblate 2026.7.1.dev0\n"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
-#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
-#: src/window_header.py:203 src/window_observers.py:546 src/window.blp:6
+#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:577
+#: src/window_header.py:203 src/window_observers.py:574 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
-#: src/window.blp:1478
+#: src/window.blp:1472
 msgid "PopcornBox"
 msgstr "PopcornBox"
 
@@ -95,7 +95,7 @@ msgstr "성인용 콘텐츠를 숨기거나 어린이 보호 모드를 켜세요
 msgid "Back up and restore your addons, plugins, library and settings"
 msgstr "애드온, 플러그인, 라이브러리, 설정을 백업하고 복원"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:428
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:425
 msgid ""
 "PopcornBox is a media player and catalog browser. It does not host, provide, "
 "index or link to any video content, and it comes with no stream sources."
@@ -104,7 +104,7 @@ msgstr ""
 "도 호스팅, 제공, 색인하거나 링크하지 않으며, 스트림 소스도 함께 제공되지 않습"
 "니다."
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:33 src/main.py:430
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:33 src/main.py:427
 msgid ""
 "Addons and plugins are made by third parties and are not affiliated with or "
 "endorsed by PopcornBox, including any that use its name. You are responsible "
@@ -116,7 +116,7 @@ msgstr ""
 "한 책임은 사용자에게 있습니다. 접근 권한이 있는 소스만 사용하고 해당 국가의 "
 "저작권법을 따르세요."
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:34 src/main.py:426
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:34 src/main.py:423
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -131,7 +131,7 @@ msgid "Home"
 msgstr "홈"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49
-#: src/window_addons.py:438 src/window.blp:83 src/window.blp:117
+#: src/window_addons.py:446 src/window.blp:83 src/window.blp:117
 #: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
 #: src/window.blp:485
 msgid "Discover"
@@ -158,7 +158,7 @@ msgstr "시리즈와 에피소드"
 msgid "Video player"
 msgstr "동영상 플레이어"
 
-#: src/app_prefs.py:59 src/preferences.blp:282
+#: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
 msgstr "화질 우선순위"
 
@@ -166,8 +166,8 @@ msgstr "화질 우선순위"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "스트림 순위를 정하는 순서이며, 첫 번째 항목을 가장 선호합니다"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:476
-#: src/preferences_defaults.py:562
+#: src/app_prefs.py:61 src/preferences_defaults.py:479
+#: src/preferences_defaults.py:565
 msgid "Provider Priority"
 msgstr "제공자 우선순위"
 
@@ -707,11 +707,11 @@ msgstr "흐림 정도"
 
 #: src/app_prefs.py:277
 msgid ""
-"Blur radius in pixels for widgets drawn over the app; menus and tooltips use "
-"the desktop's own blur"
+"Blur radius in pixels for dialogs, notifications and floating widgets; the "
+"see-through window, menus and tooltips use the desktop's own blur"
 msgstr ""
-"앱 위에 그려지는 위젯의 흐림 반경(픽셀)입니다. 메뉴와 도움말은 데스크톱의 흐"
-"림을 사용합니다"
+"대화 상자, 알림, 떠 있는 위젯의 흐림 반경(픽셀)입니다. 투명 창, 메뉴, 도움말"
+"은 데스크톱의 흐림을 사용합니다"
 
 #: src/app_prefs.py:281
 msgid "Hero Banner"
@@ -1187,13 +1187,13 @@ msgid "Read more"
 msgstr "더 보기"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:604 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:607 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "카탈로그"
 
-#: src/company_dialog.py:165 src/details_layout.py:969
-#: src/details_layout.py:1022 src/i18n.py:78 src/person_page.py:218
-#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:429
+#: src/company_dialog.py:165 src/details_layout.py:989
+#: src/details_layout.py:1043 src/i18n.py:78 src/person_page.py:218
+#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:437
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
 #: src/window_library_filters.py:491 src/window.blp:666 src/window.blp:736
@@ -1203,7 +1203,7 @@ msgstr "전체"
 
 #: src/company_dialog.py:170 src/company_dialog.py:326 src/i18n.py:82
 #: src/person_page.py:223 src/person_page.py:375 src/plugin_page_parts.py:31
-#: src/window_addons.py:430 src/window_navigation.py:685 src/window.blp:68
+#: src/window_addons.py:438 src/window_navigation.py:685 src/window.blp:68
 #: src/window.blp:100 src/window.blp:102 src/window.blp:133 src/window.blp:167
 #: src/window.blp:575 src/window.blp:667 src/window.blp:737 src/window.blp:807
 #: src/window.blp:877
@@ -1213,7 +1213,7 @@ msgstr "영화"
 #: src/company_dialog.py:174 src/company_dialog.py:326
 #: src/details_episodes.py:59 src/home_hero.py:172 src/i18n.py:82
 #: src/person_page.py:228 src/person_page.py:376 src/plugin_page_parts.py:32
-#: src/subtitle_search_dialog.py:124 src/window_addons.py:431
+#: src/subtitle_search_dialog.py:124 src/window_addons.py:439
 #: src/window_navigation.py:688 src/window.blp:73 src/window.blp:107
 #: src/window.blp:139 src/window.blp:141 src/window.blp:172 src/window.blp:594
 #: src/window.blp:668 src/window.blp:738 src/window.blp:808 src/window.blp:878
@@ -1287,12 +1287,12 @@ msgstr "약함"
 #: src/continue_watching_card.py:152 src/details_actions.py:521
 #: src/details_actions.py:557 src/details_actions.py:576
 #: src/download_row.py:193 src/home_hero.py:539 src/movie_widget_card.py:241
-#: src/window_player_input.py:93 src/window_player_input.py:340
+#: src/window_player_input.py:90 src/window_player_input.py:337
 msgid "Play"
 msgstr "재생"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:523 src/window_cloudstream.py:409
+#: src/preferences_defaults.py:526 src/window_cloudstream.py:409
 #: src/window_plugins.py:767
 msgid "Remove"
 msgstr "제거"
@@ -1348,16 +1348,16 @@ msgstr[0] "{name} 업데이트됨(변경 {n}개)"
 msgid "Removed {name}"
 msgstr "{name} 제거됨"
 
-#: src/custom_plugins.py:1041
+#: src/custom_plugins.py:1045
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
 msgstr[0] "'{name}'에서 플러그인 {n}개를 가져왔습니다"
 
-#: src/details_actions.py:64 src/details_stream_list.py:276
-#: src/streams_dialog.py:39 src/window_content.py:793
-#: src/window_failover.py:451 src/window_failover.py:628
-#: src/window_failover.py:640 src/window_failover.py:658
+#: src/details_actions.py:64 src/details_stream_list.py:280
+#: src/streams_dialog.py:39 src/window_content.py:789
+#: src/window_failover.py:504 src/window_failover.py:681
+#: src/window_failover.py:693 src/window_failover.py:711
 #: src/window_play_queue.py:457 src/window_playback.py:274
 msgid "Stream"
 msgstr "스트림"
@@ -1431,7 +1431,7 @@ msgstr "Stremio 링크 복사"
 msgid "Copy Nuvio Link"
 msgstr "Nuvio 링크 복사"
 
-#: src/details_actions.py:225 src/details_layout.py:408 src/details_page.py:724
+#: src/details_actions.py:225 src/details_layout.py:427 src/details_page.py:724
 #: src/movie_widget_card.py:404
 msgid "Add to Favorites"
 msgstr "즐겨찾기에 추가"
@@ -1441,7 +1441,7 @@ msgstr "즐겨찾기에 추가"
 msgid "Remove from Favorites"
 msgstr "즐겨찾기에서 제거"
 
-#: src/details_actions.py:245 src/details_layout.py:414 src/details_page.py:732
+#: src/details_actions.py:245 src/details_layout.py:433 src/details_page.py:732
 msgid "Mark as Seen"
 msgstr "시청함으로 표시"
 
@@ -1462,7 +1462,7 @@ msgid "Played Before"
 msgstr "이전에 재생함"
 
 #: src/details_actions.py:512 src/details_actions.py:543
-#: src/details_actions.py:567 src/details_layout.py:438
+#: src/details_actions.py:567 src/details_layout.py:457
 msgid "Continue"
 msgstr "계속"
 
@@ -1473,7 +1473,7 @@ msgid "({n}m left)"
 msgstr "({n}분 남음)"
 
 #: src/details_actions.py:518 src/details_actions.py:551
-#: src/details_actions.py:573 src/details_layout.py:443
+#: src/details_actions.py:573 src/details_layout.py:462
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:277
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
@@ -1533,7 +1533,7 @@ msgstr "알 수 없는 제목"
 msgid "Loading trailer..."
 msgstr "예고편 불러오는 중…"
 
-#: src/details_credits.py:57 src/details_layout.py:757
+#: src/details_credits.py:57 src/details_layout.py:776
 msgid "More Like This"
 msgstr "비슷한 작품"
 
@@ -1541,7 +1541,7 @@ msgstr "비슷한 작품"
 msgid "Series Cast"
 msgstr "시리즈 출연진"
 
-#: src/details_credits.py:154 src/details_layout.py:684
+#: src/details_credits.py:154 src/details_layout.py:703
 msgid "Cast"
 msgstr "출연진"
 
@@ -1553,7 +1553,7 @@ msgstr "제작자 및 제작진"
 msgid "Director & Crew"
 msgstr "감독 및 제작진"
 
-#: src/details_credits.py:176 src/details_layout.py:708
+#: src/details_credits.py:176 src/details_layout.py:727
 msgid "Crew"
 msgstr "제작진"
 
@@ -1561,7 +1561,7 @@ msgstr "제작진"
 msgid "Networks"
 msgstr "방송사"
 
-#: src/details_credits.py:189 src/details_layout.py:733
+#: src/details_credits.py:189 src/details_layout.py:752
 msgid "Production"
 msgstr "제작"
 
@@ -1575,14 +1575,14 @@ msgid "No items available"
 msgstr "항목이 없습니다"
 
 #: src/details_episodes.py:118 src/details_episodes.py:139
-#: src/details_episodes.py:257 src/details_page.py:885 src/details_page.py:939
+#: src/details_episodes.py:258 src/details_page.py:885 src/details_page.py:939
 #: src/i18n.py:207 src/window_next_episode.py:453
 #, python-brace-format
 msgid "Video {n}"
 msgstr "동영상 {n}"
 
 #: src/details_episodes.py:118 src/details_episodes.py:139
-#: src/details_episodes.py:257 src/details_episodes.py:319
+#: src/details_episodes.py:258 src/details_episodes.py:320
 #: src/details_page.py:885 src/i18n.py:207
 #, python-brace-format
 msgid "Episode {n}"
@@ -1606,135 +1606,135 @@ msgstr "일치하는 에피소드가 없습니다"
 msgid "No matching movies found"
 msgstr "일치하는 영화가 없습니다"
 
-#: src/details_episodes.py:186 src/window.blp:1157
+#: src/details_episodes.py:187 src/window.blp:1157
 msgid "Watched"
 msgstr "시청함"
 
-#: src/details_episodes.py:275 src/window.blp:1326
+#: src/details_episodes.py:276 src/window.blp:1320
 msgid "Video"
 msgstr "비디오"
 
-#: src/details_episodes.py:277 src/window_playback.py:436
+#: src/details_episodes.py:278 src/window_playback.py:436
 msgid "Loading video..."
 msgstr "동영상 불러오는 중…"
 
-#: src/details_episodes.py:331
+#: src/details_episodes.py:332
 #, python-brace-format
 msgid "{n} min"
 msgstr "{n}분"
 
-#: src/details_layout.py:242 src/person_page.py:69 src/preferences_page.py:53
+#: src/details_layout.py:261 src/person_page.py:69 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "뒤로"
 
-#: src/details_layout.py:252
+#: src/details_layout.py:271
 msgid "Reload Details & Streams"
 msgstr "상세 정보와 스트림 새로 고침"
 
-#: src/details_layout.py:309 src/person_page.py:84
+#: src/details_layout.py:328 src/person_page.py:84
 msgid "Menu"
 msgstr "메뉴"
 
-#: src/details_layout.py:383 src/details_page.py:700 src/download_row.py:628
-#: src/main.py:218 src/window.blp:328
+#: src/details_layout.py:402 src/details_page.py:700 src/download_row.py:628
+#: src/main.py:217 src/window.blp:328
 msgid "Loading..."
 msgstr "불러오는 중…"
 
-#: src/details_layout.py:402
+#: src/details_layout.py:421
 msgid "Copy Title"
 msgstr "제목 복사"
 
-#: src/details_layout.py:423 src/person_page.py:166
+#: src/details_layout.py:442 src/person_page.py:166
 msgid "Search Online"
 msgstr "온라인 검색"
 
-#: src/details_layout.py:429
+#: src/details_layout.py:448
 msgid "Share"
 msgstr "공유"
 
-#: src/details_layout.py:456
+#: src/details_layout.py:475
 msgid "More playback options"
 msgstr "기타 재생 옵션"
 
-#: src/details_layout.py:483
+#: src/details_layout.py:502
 msgid "Trailer"
 msgstr "예고편"
 
-#: src/details_layout.py:490
+#: src/details_layout.py:509
 msgid "Watch Trailer"
 msgstr "예고편 보기"
 
-#: src/details_layout.py:654 src/details_page.py:756
+#: src/details_layout.py:673 src/details_page.py:756
 msgid "Play Next Ep"
 msgstr "다음 화 재생"
 
-#: src/details_layout.py:868
+#: src/details_layout.py:887
 msgid "Previous Season"
 msgstr "이전 시즌"
 
-#: src/details_layout.py:881
+#: src/details_layout.py:901
 msgid "Next Season"
 msgstr "다음 시즌"
 
-#: src/details_layout.py:896 src/details_page.py:784
+#: src/details_layout.py:916 src/details_page.py:784
 msgid "search videos"
 msgstr "동영상 검색"
 
-#: src/details_layout.py:903
+#: src/details_layout.py:923
 msgid "Download Season"
 msgstr "시즌 다운로드"
 
-#: src/details_layout.py:929 src/details_page.py:771
+#: src/details_layout.py:949 src/details_page.py:771
 msgid "Back to episodes"
 msgstr "에피소드로 돌아가기"
 
-#: src/details_layout.py:970 src/details_layout.py:1023 src/download_row.py:80
+#: src/details_layout.py:990 src/details_layout.py:1044 src/download_row.py:80
 #: src/streams_dialog.py:52 src/streams_dialog.py:86
 msgid "Direct"
 msgstr "직접"
 
-#: src/details_layout.py:971 src/details_layout.py:1024
+#: src/details_layout.py:991 src/details_layout.py:1045
 #: src/streams_dialog.py:86 src/window_navigation.py:767
 msgid "Torrents"
 msgstr "토렌트"
 
 #. Stands in for the three chips once a search found nothing; a click
 #. searches again.
-#: src/details_layout.py:977
+#: src/details_layout.py:997
 msgid "No Streams"
 msgstr "스트림 없음"
 
-#: src/details_layout.py:981
+#: src/details_layout.py:1001
 msgid "Search for streams again"
 msgstr "스트림 다시 검색"
 
-#: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
+#: src/details_layout.py:1134 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
-#: src/window_discover.py:332 src/window_discover_batches.py:258
-#: src/window_discover_batches.py:411 src/window_discover_batches.py:742
-#: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
-#: src/window_discover_filters.py:427 src/window_library_filters.py:479
+#: src/window_discover.py:332 src/window_discover_batches.py:259
+#: src/window_discover_batches.py:412 src/window_discover_batches.py:770
+#: src/window_discover_batches.py:928 src/window_discover_catalogs.py:109
+#: src/window_discover_filters.py:463 src/window_library_filters.py:479
 #: src/window_unique.py:254 src/window_unique.py:398
 #: src/window_unique_batches.py:267
 msgid "All Languages"
 msgstr "모든 언어"
 
-#: src/details_layout.py:1114 src/streams_dialog.py:172
+#: src/details_layout.py:1135 src/streams_dialog.py:172
 msgid "Audio language"
 msgstr "오디오 언어"
 
-#: src/details_layout.py:1120 src/details_streams_panel.py:236
+#: src/details_layout.py:1142 src/details_streams_panel.py:236
 #: src/streams_dialog.py:173
 msgid "All Resolutions"
 msgstr "모든 해상도"
 
-#: src/details_layout.py:1121 src/streams_dialog.py:174
+#: src/details_layout.py:1143 src/streams_dialog.py:174
 msgid "Resolution"
 msgstr "해상도"
 
-#: src/details_layout.py:1132
+#: src/details_layout.py:1155
 msgid "Stream providers"
 msgstr "스트림 제공자"
 
@@ -1875,50 +1875,50 @@ msgstr "%s에 요청하는 중…"
 msgid "More streams from all providers"
 msgstr "모든 제공자에서 스트림 더 찾기"
 
-#: src/details_stream_fetch.py:397
+#: src/details_stream_fetch.py:399
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr "이 카탈로그의 제공자에만 요청했습니다. 모든 제공자에서 검색합니다."
 
-#: src/details_stream_fetch.py:461
+#: src/details_stream_fetch.py:463
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
 msgstr[0] "제공자 %(n)d곳에 더 요청함: 새 스트림 %(k)d개"
 
-#: src/details_stream_fetch.py:464
+#: src/details_stream_fetch.py:466
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
 msgstr[0] "제공자 %(n)d곳에 더 요청함: 새 스트림 없음"
 
-#: src/details_stream_fetch.py:491
+#: src/details_stream_fetch.py:494
 msgid "Search More Providers"
 msgstr "더 많은 제공자 검색"
 
-#: src/details_stream_fetch.py:494
+#: src/details_stream_fetch.py:497
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
 msgstr[0] "아직 요청하지 않은 제공자가 %d곳 있습니다. 다음 몇 곳에 요청합니다."
 
-#: src/details_stream_fetch.py:498
+#: src/details_stream_fetch.py:503
 msgid "Search All Streams"
 msgstr "모든 스트림 검색"
 
-#: src/details_stream_fetch.py:500
+#: src/details_stream_fetch.py:505
 msgid "Ask every provider not asked yet"
 msgstr "아직 요청하지 않은 모든 제공자에 요청"
 
-#: src/details_stream_fetch.py:729
+#: src/details_stream_fetch.py:736
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "{what} 스트림 검색 중…"
 
-#: src/details_stream_fetch.py:730
+#: src/details_stream_fetch.py:737
 msgid "Searching streams..."
 msgstr "스트림 검색 중…"
 
-#: src/details_stream_fetch.py:969 src/details_stream_fetch.py:978
+#: src/details_stream_fetch.py:976 src/details_stream_fetch.py:985
 #: src/details_streams.py:174
 msgid "No streams available."
 msgstr "사용할 수 있는 스트림이 없습니다."
@@ -1951,52 +1951,52 @@ msgstr ""
 msgid "No streams from {provider}"
 msgstr "{provider}에서 제공하는 스트림이 없습니다"
 
-#: src/details_stream_list.py:193
+#: src/details_stream_list.py:195
 msgid "No streams match active provider/source filters"
 msgstr "현재 제공자/소스 필터와 일치하는 스트림이 없습니다"
 
-#: src/details_stream_list.py:285
+#: src/details_stream_list.py:289
 msgid "🌐 Web Stream"
 msgstr "🌐 웹 스트림"
 
-#: src/details_stream_list.py:287
+#: src/details_stream_list.py:291
 msgid "⚡ Direct Stream"
 msgstr "⚡ 직접 스트림"
 
-#: src/details_stream_list.py:289
+#: src/details_stream_list.py:293
 msgid "🧲 Torrent"
 msgstr "🧲 토렌트"
 
-#: src/details_stream_list.py:310
+#: src/details_stream_list.py:314
 msgid "Play Stream"
 msgstr "스트림 재생"
 
-#: src/details_stream_list.py:327
+#: src/details_stream_list.py:331
 msgid "Download Direct Stream"
 msgstr "직접 스트림 다운로드"
 
-#: src/details_stream_list.py:327
+#: src/details_stream_list.py:331
 msgid "Download Torrent"
 msgstr "토렌트 다운로드"
 
-#: src/details_stream_list.py:617
+#: src/details_stream_list.py:621
 #, python-brace-format
 msgid "Searching streams for S{season}E{episode}..."
 msgstr "S{season}E{episode} 스트림 검색 중…"
 
-#: src/details_stream_list.py:619
+#: src/details_stream_list.py:623
 msgid "No streams available for selected episode"
 msgstr "선택한 에피소드의 스트림이 없습니다"
 
-#: src/details_stream_list.py:621
+#: src/details_stream_list.py:625
 msgid "No streams available for selected source filter"
 msgstr "선택한 소스 필터에 맞는 스트림이 없습니다"
 
-#: src/details_stream_list.py:682
+#: src/details_stream_list.py:686
 msgid "No working streams"
 msgstr "작동하는 스트림 없음"
 
-#: src/details_stream_list.py:691
+#: src/details_stream_list.py:695
 msgid "Unknown Size"
 msgstr "크기 알 수 없음"
 
@@ -2008,13 +2008,17 @@ msgstr "에피소드 불러오는 중…"
 msgid "Episodes could not be loaded."
 msgstr "에피소드를 불러오지 못했습니다."
 
-#: src/details_streams.py:153 src/details_streams.py:155
-#: src/details_streams.py:243 src/details_streams.py:245
-#: src/details_streams.py:273 src/details_streams.py:275
-#: src/details_streams.py:289 src/details_streams.py:291
-#: src/details_streams.py:315 src/details_streams.py:317
+#: src/details_streams.py:153 src/details_streams.py:243
+#: src/details_streams.py:273 src/details_streams.py:289
+#: src/details_streams.py:315
 msgid "Loading streams to play..."
 msgstr "재생할 스트림 불러오는 중…"
+
+#: src/details_streams.py:155 src/details_streams.py:245
+#: src/details_streams.py:275 src/details_streams.py:291
+#: src/details_streams.py:317
+msgid "Finding streams"
+msgstr "스트림 찾는 중"
 
 #: src/details_streams.py:305
 msgid "No streams match active filter."
@@ -2025,7 +2029,7 @@ msgid "No playable stream available."
 msgstr "재생할 수 있는 스트림이 없습니다."
 
 #: src/details_streams.py:409 src/details_streams.py:808
-#: src/window_content.py:981 src/window_playback.py:169
+#: src/window_content.py:977 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "웹페이지 스트림은 재생할 수 없습니다."
 
@@ -2052,11 +2056,11 @@ msgid "Please select a stream first."
 msgstr "먼저 스트림을 선택하세요."
 
 #: src/details_streams.py:826
-msgid "Opening direct stream..."
-msgstr "직접 스트림 여는 중…"
+msgid "Opening the stream"
+msgstr "스트림 여는 중"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:48
+#: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:57
 #: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "메타데이터 가져오는 중…"
@@ -2067,8 +2071,8 @@ msgstr "메타데이터 가져오는 중…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:907 src/i18n.py:109 src/window_observers.py:104
-#: src/window_observers.py:389 src/window_tracks.py:933
+#: src/details_streams.py:907 src/i18n.py:109 src/window_observers.py:110
+#: src/window_observers.py:410 src/window_tracks.py:933
 msgid "Buffering..."
 msgstr "버퍼링 중…"
 
@@ -2100,7 +2104,7 @@ msgstr "일시 정지됨"
 msgid "Checking"
 msgstr "확인 중"
 
-#: src/download_row.py:26
+#: src/download_row.py:26 src/window_failover.py:367 src/loading_info.py:118
 msgid "Connecting"
 msgstr "연결 중"
 
@@ -2116,7 +2120,7 @@ msgstr "다운로드 안 됨"
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
 #: src/download_row.py:66 src/movie_widget.py:1402 src/movie_widget_card.py:484
-#: src/window_addons.py:797 src/window_player_dialogs.py:251
+#: src/window_addons.py:813 src/window_player_dialogs.py:247
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
 #: src/window_player_ui.py:414 src/window_player_ui.py:425
@@ -2144,8 +2148,8 @@ msgid "Play Video File"
 msgstr "동영상 파일 재생"
 
 #: src/download_row.py:144 src/download_row.py:145
-#: src/window_player_dialogs.py:59 src/shortcuts-dialog.blp:21
-#: src/window.blp:1144 src/window.blp:1524 src/window.blp:1717
+#: src/window_player_dialogs.py:55 src/shortcuts-dialog.blp:21
+#: src/window.blp:1144 src/window.blp:1518 src/window.blp:1711
 msgid "Open Folder"
 msgstr "폴더 열기"
 
@@ -2165,7 +2169,7 @@ msgstr "소스로 이동"
 msgid "Source information missing for this download."
 msgstr "이 다운로드의 소스 정보가 없습니다."
 
-#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:746
+#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:762
 msgid "Delete"
 msgstr "삭제"
 
@@ -2214,11 +2218,11 @@ msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
 msgstr " - ↓ {down:.1f} KiB/s | ↑ {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
-#: src/download_row.py:413 src/window_player_loading.py:218
+#: src/download_row.py:413 src/window_player_loading.py:374
 msgid " - Checking downloaded data..."
 msgstr " - 다운로드한 데이터 확인 중…"
 
-#: src/download_row.py:416 src/window_player_loading.py:220
+#: src/download_row.py:416 src/window_player_loading.py:376
 msgid " - Connecting..."
 msgstr " - 연결 중…"
 
@@ -2232,7 +2236,7 @@ msgstr "시드 중 - {status}"
 msgid " | Ratio: {ratio:.2f}"
 msgstr " | 비율: {ratio:.2f}"
 
-#: src/download_row.py:434 src/window_player_loading.py:230
+#: src/download_row.py:434 src/window_player_loading.py:386
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
 msgstr " | 피어: {peers} / 시드: {seeds}"
@@ -2277,8 +2281,8 @@ msgstr "브라우저에서 스트림 열기"
 msgid "Clear Watch History?"
 msgstr "시청 기록을 지우시겠습니까?"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
-#: src/season_queue_row.py:75 src/window_addons.py:924
+#: src/history.py:375 src/preferences.py:91 src/preferences_defaults.py:730
+#: src/season_queue_row.py:75 src/window_addons.py:940
 #: src/window_cloudstream.py:291 src/window_cloudstream.py:408
 #: src/window_play_queue.py:393 src/window_plugins.py:317
 #: src/window_plugins.py:673 src/window_plugins.py:766
@@ -2291,7 +2295,7 @@ msgid "Clear All"
 msgstr "모두 지우기"
 
 #: src/home_hero.py:174 src/i18n.py:82 src/plugin_page_parts.py:33
-#: src/window_addons.py:432 src/window_navigation.py:691 src/window.blp:78
+#: src/window_addons.py:440 src/window_navigation.py:691 src/window.blp:78
 #: src/window.blp:112 src/window.blp:146 src/window.blp:178 src/window.blp:180
 #: src/window.blp:612 src/window.blp:669 src/window.blp:739 src/window.blp:809
 #: src/window.blp:879
@@ -2309,11 +2313,11 @@ msgstr "영화"
 msgid "Details"
 msgstr "세부 정보"
 
-#: src/home_hero.py:567 src/window.blp:1220 src/window.blp:1711
+#: src/home_hero.py:567 src/window.blp:1214 src/window.blp:1705
 msgid "Previous"
 msgstr "이전"
 
-#: src/home_hero.py:567 src/window.blp:1245 src/window.blp:1712
+#: src/home_hero.py:567 src/window.blp:1239 src/window.blp:1706
 msgid "Next"
 msgstr "다음"
 
@@ -2353,57 +2357,57 @@ msgid "Type"
 msgstr "유형"
 
 #: src/i18n.py:77 src/preferences_appearance.py:285
-#: src/preferences_defaults.py:418 src/preferences_defaults.py:647
+#: src/preferences_defaults.py:418 src/preferences_defaults.py:650
 msgid "Catalogs"
 msgstr "카탈로그"
 
-#: src/i18n.py:77 src/window_discover_filters.py:414
+#: src/i18n.py:77 src/window_discover_filters.py:450
 msgid "Section"
 msgstr "섹션"
 
-#: src/i18n.py:77 src/window_discover_filters.py:414 src/window.blp:283
+#: src/i18n.py:77 src/window_discover_filters.py:450 src/window.blp:283
 msgid "Sort by"
 msgstr "정렬 기준"
 
 #: src/i18n.py:77 src/window_discover.py:258 src/window_discover.py:341
-#: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
-#: src/window_discover_filters.py:419 src/window_discover_search.py:198
+#: src/window_discover_batches.py:406 src/window_discover_catalogs.py:106
+#: src/window_discover_filters.py:455 src/window_discover_search.py:198
 #: src/window_library_filters.py:486 src/window_library_filters.py:491
 #: src/window_unique.py:394 src/window_unique_batches.py:261 src/window.blp:289
 msgid "Genre"
 msgstr "장르"
 
 #: src/i18n.py:77 src/window_content.py:146 src/window_content.py:254
-#: src/window_content.py:407 src/window_discover.py:261
-#: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
-#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
+#: src/window_content.py:403 src/window_discover.py:261
+#: src/window_discover_batches.py:409 src/window_discover_catalogs.py:103
+#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:459
 #: src/window_library_filters.py:473 src/window_unique_batches.py:264
 #: src/window.blp:295
 msgid "Year"
 msgstr "연도"
 
 #: src/i18n.py:78 src/window_content.py:117 src/window_discover.py:249
-#: src/window_discover.py:332 src/window_discover_batches.py:258
-#: src/window_discover_batches.py:411 src/window_discover_batches.py:742
-#: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
-#: src/window_discover_filters.py:427 src/window_library_filters.py:479
+#: src/window_discover.py:332 src/window_discover_batches.py:259
+#: src/window_discover_batches.py:412 src/window_discover_batches.py:770
+#: src/window_discover_batches.py:928 src/window_discover_catalogs.py:109
+#: src/window_discover_filters.py:463 src/window_library_filters.py:479
 #: src/window_unique.py:254 src/window_unique.py:398
 #: src/window_unique_batches.py:267 src/window.blp:301
 msgid "Language"
 msgstr "언어"
 
 #: src/i18n.py:78 src/window_content.py:120 src/window_discover.py:252
-#: src/window_discover.py:335 src/window_discover_batches.py:261
-#: src/window_discover_batches.py:414 src/window_discover_batches.py:745
-#: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
-#: src/window_discover_filters.py:431 src/window_unique.py:260
+#: src/window_discover.py:335 src/window_discover_batches.py:262
+#: src/window_discover_batches.py:415 src/window_discover_batches.py:773
+#: src/window_discover_batches.py:931 src/window_discover_catalogs.py:112
+#: src/window_discover_filters.py:467 src/window_unique.py:260
 #: src/window_unique.py:402 src/window_unique_batches.py:270 src/window.blp:307
 msgid "Country"
 msgstr "국가"
 
 #: src/i18n.py:78 src/window_content.py:123 src/window_discover.py:255
-#: src/window_discover.py:338 src/window_discover_batches.py:92
-#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
+#: src/window_discover.py:338 src/window_discover_batches.py:93
+#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:471
 #: src/window_unique_batches.py:273 src/window.blp:313
 msgid "Network"
 msgstr "방송사"
@@ -2414,8 +2418,8 @@ msgid "All Types"
 msgstr "모든 유형"
 
 #: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:341
-#: src/window_discover_batches.py:405 src/window_discover_catalogs.py:106
-#: src/window_discover_filters.py:419 src/window_discover_search.py:198
+#: src/window_discover_batches.py:406 src/window_discover_catalogs.py:106
+#: src/window_discover_filters.py:455 src/window_discover_search.py:198
 #: src/window_library_filters.py:42 src/window_library_filters.py:46
 #: src/window_library_filters.py:84 src/window_library_filters.py:86
 #: src/window_library_filters.py:87 src/window_library_filters.py:92
@@ -2426,26 +2430,26 @@ msgid "All Genres"
 msgstr "모든 장르"
 
 #: src/i18n.py:79 src/window_content.py:146 src/window_content.py:254
-#: src/window_content.py:407 src/window_discover.py:261
-#: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
-#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
+#: src/window_content.py:403 src/window_discover.py:261
+#: src/window_discover_batches.py:409 src/window_discover_catalogs.py:103
+#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:459
 #: src/window_library_filters.py:71 src/window_library_filters.py:72
 #: src/window_library_filters.py:473 src/window_unique_batches.py:264
 msgid "All Years"
 msgstr "모든 연도"
 
 #: src/i18n.py:79 src/window_content.py:120 src/window_discover.py:252
-#: src/window_discover.py:335 src/window_discover_batches.py:261
-#: src/window_discover_batches.py:414 src/window_discover_batches.py:745
-#: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
-#: src/window_discover_filters.py:431 src/window_unique.py:260
+#: src/window_discover.py:335 src/window_discover_batches.py:262
+#: src/window_discover_batches.py:415 src/window_discover_batches.py:773
+#: src/window_discover_batches.py:931 src/window_discover_catalogs.py:112
+#: src/window_discover_filters.py:467 src/window_unique.py:260
 #: src/window_unique.py:402 src/window_unique_batches.py:270
 msgid "All Countries"
 msgstr "모든 국가"
 
 #: src/i18n.py:80 src/window_content.py:123 src/window_discover.py:255
-#: src/window_discover.py:338 src/window_discover_batches.py:92
-#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
+#: src/window_discover.py:338 src/window_discover_batches.py:93
+#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:471
 #: src/window_unique_batches.py:273
 msgid "All Networks"
 msgstr "모든 방송사"
@@ -2588,7 +2592,7 @@ msgstr "IMDb의 영화 및 시리즈 카탈로그를 제공합니다."
 msgid "Official Addons"
 msgstr "공식 애드온"
 
-#: src/i18n.py:96 src/window_addons.py:438 src/window_addons.py:819
+#: src/i18n.py:96 src/window_addons.py:446 src/window_addons.py:835
 #: src/window_plugins.py:553
 msgid "Installed"
 msgstr "설치됨"
@@ -2647,7 +2651,7 @@ msgstr "재생 중!"
 msgid "Verifying / Buffering..."
 msgstr "확인 / 버퍼링 중…"
 
-#: src/i18n.py:109 src/window_player_loading.py:188
+#: src/i18n.py:109 src/window_player_loading.py:344
 msgid "Connecting..."
 msgstr "연결 중…"
 
@@ -2920,11 +2924,11 @@ msgstr "{section} (모든 언어)"
 msgid "{language} {section}"
 msgstr "{language} {section}"
 
-#: src/local_downloads.py:31 src/preferences.blp:453 src/window.blp:1156
+#: src/local_downloads.py:31 src/preferences.blp:405 src/window.blp:1156
 msgid "Downloads"
 msgstr "다운로드"
 
-#: src/main.py:131
+#: src/main.py:130
 msgid "Open a new window"
 msgstr "새 창 열기"
 
@@ -3058,17 +3062,17 @@ msgid "Died {}"
 msgstr "사망: {}"
 
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
-#: src/preferences.py:647 src/playlist.blp:52
+#: src/preferences.py:626 src/playlist.blp:52
 msgid "Save Playlist"
 msgstr "재생목록 저장"
 
-#: src/playlist.py:185 src/preferences.blp:41 src/preferences.blp:89
+#: src/playlist.py:185 src/preferences.blp:41
 msgid ""
 "Requires flatpak permission to read the folder where the video is stored"
 msgstr "동영상이 저장된 폴더를 읽으려면 Flatpak 권한이 필요합니다"
 
-#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:718
-#: src/window_player_input.py:344
+#: src/playlist.py:325 src/window_observers.py:266 src/window_playback.py:720
+#: src/window_player_input.py:341
 msgid "File Error"
 msgstr "파일 오류"
 
@@ -3076,8 +3080,8 @@ msgstr "파일 오류"
 msgid "Remove from Playlist"
 msgstr "재생 목록에서 제거"
 
-#: src/playlist.py:481 src/window_player_input.py:313 src/playlist.blp:16
-#: src/window.blp:1383 src/window.blp:1724
+#: src/playlist.py:481 src/window_player_input.py:310 src/playlist.blp:16
+#: src/window.blp:1377 src/window.blp:1718
 msgid "Playlist"
 msgstr "재생목록"
 
@@ -3087,18 +3091,18 @@ msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n}개 항목"
 
-#: src/plugin_page_parts.py:33 src/window_addons.py:434
+#: src/plugin_page_parts.py:33 src/window_addons.py:442
 msgid "Other"
 msgstr "기타"
 
 #: src/plugin_page_parts.py:34 src/shortcuts.py:39 src/shortcuts.py:40
-#: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:433
-#: src/window_player_dialogs.py:200 src/window_subtitles.py:195
-#: src/window_tracks.py:736 src/preferences.blp:335 src/window.blp:1297
+#: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:441
+#: src/window_player_dialogs.py:196 src/window_subtitles.py:195
+#: src/window_tracks.py:736 src/preferences.blp:287 src/window.blp:1291
 msgid "Subtitles"
 msgstr "자막"
 
-#: src/plugin_page_parts.py:195 src/window_player_dialogs.py:426
+#: src/plugin_page_parts.py:195 src/window_player_dialogs.py:400
 #: src/playlist.blp:22
 msgid "Add"
 msgstr "추가"
@@ -3111,19 +3115,19 @@ msgstr "보안 안내"
 msgid "Filter providers..."
 msgstr "제공자 필터링…"
 
-#: src/preferences.py:84
+#: src/preferences.py:83
 msgid "Log In to Stremio"
 msgstr "Stremio에 로그인"
 
-#: src/preferences.py:96 src/preferences.blp:721
+#: src/preferences.py:95 src/preferences.blp:673
 msgid "Log In"
 msgstr "로그인"
 
-#: src/preferences.py:107 src/preferences.blp:712
+#: src/preferences.py:106 src/preferences.blp:664
 msgid "Stremio Account"
 msgstr "Stremio 계정"
 
-#: src/preferences.py:109
+#: src/preferences.py:108
 msgid ""
 "Log in to sync your library, watchlist, and continue watching with Stremio "
 "and Nuvio."
@@ -3131,96 +3135,88 @@ msgstr ""
 "로그인하여 라이브러리, 보고 싶은 목록, 이어보기를 Stremio 및 Nuvio와 동기화하"
 "세요."
 
-#: src/preferences.py:113
+#: src/preferences.py:112
 msgid "Email"
 msgstr "이메일"
 
-#: src/preferences.py:118
+#: src/preferences.py:117
 msgid "Password"
 msgstr "비밀번호"
 
-#: src/preferences.py:125
+#: src/preferences.py:124
 msgid "Or Log In with AuthKey"
 msgstr "또는 AuthKey로 로그인"
 
-#: src/preferences.py:126
+#: src/preferences.py:125
 msgid "Useful for Google, Facebook or web logins"
 msgstr "Google, Facebook 또는 웹 로그인에 유용합니다"
 
-#: src/preferences.py:129
+#: src/preferences.py:128
 msgid "Stremio AuthKey"
 msgstr "Stremio AuthKey"
 
-#: src/preferences.py:172
+#: src/preferences.py:171
 msgid "Please enter your email and password, or provide an AuthKey."
 msgstr "이메일과 비밀번호를 입력하거나 AuthKey를 입력하세요."
 
-#: src/preferences.py:204
+#: src/preferences.py:203
 msgid "Login failed"
 msgstr "로그인 실패"
 
-#: src/preferences.py:318 src/preferences.blp:353
+#: src/preferences.py:314 src/preferences.blp:305
 msgid "Subtitle Color"
 msgstr "자막 색상"
 
-#: src/preferences.py:327 src/preferences.blp:433
+#: src/preferences.py:323 src/preferences.blp:385
 msgid "Subtitle Background"
 msgstr "자막 배경"
 
-#: src/preferences.py:451 src/window_player_dialogs.py:395
-msgid "Saved session cleared"
-msgstr "저장된 세션을 지웠습니다"
-
-#: src/preferences.py:533 src/window_navigation.py:465 src/preferences.blp:671
+#: src/preferences.py:512 src/window_navigation.py:465 src/preferences.blp:623
 #: src/window.blp:1164
 msgid "Backup Configuration"
 msgstr "설정 백업"
 
-#: src/preferences.py:547 src/preferences.py:557 src/window_navigation.py:476
+#: src/preferences.py:526 src/preferences.py:536 src/window_navigation.py:476
 #: src/window_navigation.py:482
 msgid "Backup failed"
 msgstr "백업 실패"
 
-#: src/preferences.py:564 src/window_navigation.py:487 src/preferences.blp:684
+#: src/preferences.py:543 src/window_navigation.py:487 src/preferences.blp:636
 #: src/window.blp:1165
 msgid "Restore Configuration"
 msgstr "설정 복원"
 
-#: src/preferences.py:567 src/window_navigation.py:490
+#: src/preferences.py:546 src/window_navigation.py:490
 msgid "PopcornBox Backups (*.zip, *.json)"
 msgstr "PopcornBox 백업(*.zip, *.json)"
 
-#: src/preferences.py:584 src/preferences.py:622 src/window_navigation.py:506
+#: src/preferences.py:563 src/preferences.py:601 src/window_navigation.py:506
 #: src/window_navigation.py:537
 msgid "Restore failed"
 msgstr "복원 실패"
 
-#: src/preferences.py:644
+#: src/preferences.py:623
 msgid "Some features require extra permission to work properly:"
 msgstr "일부 기능을 올바르게 사용하려면 추가 권한이 필요합니다:"
 
-#: src/preferences.py:645
+#: src/preferences.py:624
 msgid "Auto load subtitle file"
 msgstr "자막 파일 자동 불러오기"
 
-#: src/preferences.py:646
+#: src/preferences.py:625
 msgid "Auto add files from the same folder to playlist"
 msgstr "같은 폴더의 파일을 재생 목록에 자동 추가"
 
-#: src/preferences.py:648 src/preferences.blp:24
-msgid "Restore Saved Session"
-msgstr "저장된 세션 복원"
-
-#: src/preferences.py:649 src/preferences.blp:72
+#: src/preferences.py:627 src/preferences.blp:24
 msgid "Save Video Position on Close"
 msgstr "종료 시 동영상 재생 위치 저장"
 
-#: src/preferences.py:650 src/history.blp:5 src/shortcuts-dialog.blp:61
-#: src/window.blp:1169 src/window.blp:1510 src/window.blp:1723
+#: src/preferences.py:628 src/history.blp:5 src/shortcuts-dialog.blp:61
+#: src/window.blp:1169 src/window.blp:1504 src/window.blp:1717
 msgid "Watch History"
 msgstr "시청 기록"
 
-#: src/preferences.py:654
+#: src/preferences.py:632
 msgid ""
 "If you wish to use those features, install Flatseal for granular folder "
 "control, or run this command to grant access to all folders in the system:"
@@ -3228,55 +3224,55 @@ msgstr ""
 "이 기능을 사용하려면 세부적인 폴더 권한 설정을 위해 Flatseal을 설치하거나, 시"
 "스템의 모든 폴더에 대한 접근 권한을 부여하는 다음 명령어를 실행하세요:"
 
-#: src/preferences.py:660
+#: src/preferences.py:638
 msgid "Extra permission enabled."
 msgstr "추가 권한이 활성화되었습니다."
 
-#: src/preferences.py:676
+#: src/preferences.py:654
 msgid "Copied"
 msgstr "복사됨"
 
-#: src/preferences.py:682 src/preferences.blp:157
+#: src/preferences.py:660 src/preferences.blp:109
 msgid "Copy"
 msgstr "복사"
 
-#: src/preferences.py:692
+#: src/preferences.py:670
 msgid "Connected"
 msgstr "연결됨"
 
-#: src/preferences.py:693
+#: src/preferences.py:671
 #, python-brace-format
 msgid "Logged in as {email}"
 msgstr "{email}(으)로 로그인됨"
 
-#: src/preferences.py:709
+#: src/preferences.py:687
 msgid "Just now"
 msgstr "방금 전"
 
-#: src/preferences.py:712
+#: src/preferences.py:690
 #, python-brace-format
 msgid "{mins}m ago"
 msgstr "{mins}분 전"
 
-#: src/preferences.py:715
+#: src/preferences.py:693
 #, python-brace-format
 msgid "{hours}h ago"
 msgstr "{hours}시간 전"
 
-#: src/preferences.py:718
+#: src/preferences.py:696
 msgid "Last synced"
 msgstr "마지막 동기화"
 
-#: src/preferences.py:720 src/preferences.py:734 src/preferences.blp:755
+#: src/preferences.py:698 src/preferences.py:712 src/preferences.blp:707
 msgid "Last synced: Never"
 msgstr "마지막 동기화: 없음"
 
-#: src/preferences.py:722 src/preferences.blp:717
+#: src/preferences.py:700 src/preferences.blp:669
 msgid "Not connected"
 msgstr "연결되지 않음"
 
-#: src/preferences.py:743 src/preferences.py:761 src/preferences.py:774
-#: src/preferences.py:781
+#: src/preferences.py:721 src/preferences.py:739 src/preferences.py:752
+#: src/preferences.py:759
 msgid "Syncing with Stremio..."
 msgstr "Stremio와 동기화 중…"
 
@@ -3292,11 +3288,11 @@ msgstr "표시"
 msgid "Home Layout"
 msgstr "홈 레이아웃"
 
-#: src/preferences_appearance.py:274 src/preferences.blp:532
+#: src/preferences_appearance.py:274 src/preferences.blp:484
 msgid "Changes apply to Home and Discover when this dialog closes"
 msgstr "이 대화 상자를 닫으면 변경 사항이 홈과 탐색에 적용됩니다"
 
-#: src/preferences_appearance.py:286 src/preferences.blp:548
+#: src/preferences_appearance.py:286 src/preferences.blp:500
 msgid "Reorder catalog rows and choose which ones are shown"
 msgstr "카탈로그 줄의 순서를 바꾸고 표시할 항목을 선택합니다"
 
@@ -3308,10 +3304,10 @@ msgstr "포스터 카드 스타일"
 msgid "Tune card width and corner radius"
 msgstr "카드 너비와 모서리 반경을 조절합니다"
 
-#: src/preferences_appearance.py:301 src/preferences_defaults.py:435
-#: src/preferences_defaults.py:484 src/preferences_defaults.py:632
-#: src/preferences_defaults.py:728 src/preferences.blp:366
-#: src/preferences.blp:412
+#: src/preferences_appearance.py:301 src/preferences_defaults.py:438
+#: src/preferences_defaults.py:487 src/preferences_defaults.py:635
+#: src/preferences_defaults.py:731 src/preferences.blp:318
+#: src/preferences.blp:364
 msgid "Reset"
 msgstr "초기화"
 
@@ -3388,8 +3384,8 @@ msgstr "아래로 이동"
 msgid "Reset to Defaults"
 msgstr "기본값으로 재설정"
 
-#: src/preferences_defaults.py:421 src/window_player_input.py:313
-#: src/preferences.blp:268
+#: src/preferences_defaults.py:421 src/window_player_input.py:310
+#: src/preferences.blp:220
 msgid "Streams"
 msgstr "스트림"
 
@@ -3397,12 +3393,12 @@ msgstr "스트림"
 msgid "Disabled"
 msgstr "사용 안 함"
 
-#: src/preferences_defaults.py:430 src/preferences_defaults.py:449
-#: src/preferences.blp:535
+#: src/preferences_defaults.py:433 src/preferences_defaults.py:452
+#: src/preferences.blp:487
 msgid "Addon Priority"
 msgstr "애드온 우선순위"
 
-#: src/preferences_defaults.py:431
+#: src/preferences_defaults.py:434
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3411,15 +3407,15 @@ msgstr ""
 "위에 있는 애드온의 줄이 홈과 탐색에 먼저 표시됩니다. 스트림 목록에도 이 순서"
 "를 적용하려면 스트림 페이지에서 '애드온 우선순위로 스트림 정렬'을 켜세요."
 
-#: src/preferences_defaults.py:448
+#: src/preferences_defaults.py:451
 msgid "No addons installed"
 msgstr "설치된 애드온이 없습니다"
 
-#: src/preferences_defaults.py:470
+#: src/preferences_defaults.py:473
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "기본값: ID 기반 조회, 카탈로그 제목, 제목 검색 순"
 
-#: src/preferences_defaults.py:477
+#: src/preferences_defaults.py:480
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
@@ -3432,43 +3428,43 @@ msgstr ""
 "회하는 제공자, 자체 카탈로그에서 제목을 찾은 제공자, 제목으로 검색하는 제공"
 "자 순입니다. 목록에 없는 제공자는 이 순서로 뒤에 이어집니다."
 
-#: src/preferences_defaults.py:487
+#: src/preferences_defaults.py:490
 msgid "Add Providers"
 msgstr "제공자 추가"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:496
 msgid "ID-based search"
 msgstr "ID 기반 조회"
 
-#: src/preferences_defaults.py:494
+#: src/preferences_defaults.py:497
 msgid "Catalog-provided title"
 msgstr "카탈로그 제목"
 
-#: src/preferences_defaults.py:495
+#: src/preferences_defaults.py:498
 msgid "Title search"
 msgstr "제목 검색"
 
-#: src/preferences_defaults.py:533
+#: src/preferences_defaults.py:536
 msgid "No stream providers"
 msgstr "스트림 제공자가 없습니다"
 
-#: src/preferences_defaults.py:534
+#: src/preferences_defaults.py:537
 msgid "Install a stream addon or plugin first"
 msgstr "먼저 스트림 애드온이나 플러그인을 설치하세요"
 
-#: src/preferences_defaults.py:544
+#: src/preferences_defaults.py:547
 msgid "Add to Provider Priority"
 msgstr "제공자 우선순위에 추가"
 
-#: src/preferences_defaults.py:621
+#: src/preferences_defaults.py:624
 msgid "Show on Home and Discover"
 msgstr "홈과 탐색에 표시"
 
-#: src/preferences_defaults.py:628 src/preferences.blp:547
+#: src/preferences_defaults.py:631 src/preferences.blp:499
 msgid "Home &amp; Discover Catalogs"
 msgstr "홈 및 탐색 카탈로그"
 
-#: src/preferences_defaults.py:629
+#: src/preferences_defaults.py:632
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3476,39 +3472,35 @@ msgstr ""
 "줄은 이 순서대로 위에서 아래로 표시됩니다. 숨긴 카탈로그도 탐색에서 해당 애드"
 "온을 선택하면 볼 수 있습니다."
 
-#: src/preferences_defaults.py:645
+#: src/preferences_defaults.py:648
 msgid "No catalogs found"
 msgstr "카탈로그를 찾을 수 없습니다"
 
-#: src/preferences_defaults.py:646
+#: src/preferences_defaults.py:649
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr "카탈로그가 있는 애드온을 설치하거나 홈을 한 번 열어 불러오세요"
 
-#: src/preferences_defaults.py:713
+#: src/preferences_defaults.py:716
 msgid "Cache cleared"
 msgstr "캐시를 지웠습니다"
 
-#: src/preferences_defaults.py:724
+#: src/preferences_defaults.py:727
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "'{page}'을(를) 기본값으로 재설정할까요?"
 
-#: src/preferences_defaults.py:725
+#: src/preferences_defaults.py:728
 msgid "Every setting on this page returns to its default value."
 msgstr "이 페이지의 모든 설정이 기본값으로 돌아갑니다."
 
-#: src/preferences_defaults.py:762
+#: src/preferences_defaults.py:765
 msgid "Defaults restored"
 msgstr "기본값을 복원했습니다"
 
 #: src/preferences_page.py:58 src/preferences_page.py:81 src/preferences.blp:7
-#: src/window.blp:1171 src/window.blp:1722
+#: src/window.blp:1171 src/window.blp:1716
 msgid "Preferences"
 msgstr "환경설정"
-
-#: src/save_session.py:75
-msgid "Restoring Session…"
-msgstr "세션 복원…"
 
 #: src/season_downloads.py:541
 #, python-brace-format
@@ -3614,7 +3606,7 @@ msgid "Stop: episodes already started keep downloading"
 msgstr "중지: 이미 시작된 에피소드는 계속 다운로드됩니다"
 
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
-#: src/shortcuts.py:34 src/window_observers.py:431 src/window.blp:1254
+#: src/shortcuts.py:34 src/window_observers.py:456 src/window.blp:1248
 msgid "Volume"
 msgstr "음량"
 
@@ -3627,8 +3619,8 @@ msgid "Volume Decrease"
 msgstr "음량 감소"
 
 #: src/shortcuts.py:35 src/shortcuts.py:36 src/shortcuts.py:37
-#: src/preferences.blp:184 src/preferences.blp:196 src/window.blp:1231
-#: src/window.blp:1710
+#: src/preferences.blp:136 src/preferences.blp:148 src/window.blp:1225
+#: src/window.blp:1704
 msgid "Play/Pause"
 msgstr "재생/일시 정지"
 
@@ -3656,8 +3648,8 @@ msgstr "다음 보조 자막 트랙"
 msgid "Previous Secondary Subtitle Track"
 msgstr "이전 보조 자막 트랙"
 
-#: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:205
-#: src/window_tracks.py:1186 src/window.blp:1312
+#: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:201
+#: src/window_tracks.py:1186 src/window.blp:1306
 msgid "Audio"
 msgstr "오디오"
 
@@ -3685,12 +3677,12 @@ msgstr "5초 뒤로 이동"
 msgid "Seek 5s Forward"
 msgstr "5초 앞으로 이동"
 
-#: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:336
-#: src/window.blp:1399
+#: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:343
+#: src/window.blp:1393
 msgid "Fullscreen"
 msgstr "전체화면"
 
-#: src/shortcuts.py:51 src/window_observers.py:336
+#: src/shortcuts.py:51 src/window_observers.py:343
 msgid "Exit Fullscreen"
 msgstr "전체화면 종료"
 
@@ -3730,7 +3722,7 @@ msgstr "자막 위치 올리기"
 msgid "Move Subtitles Down"
 msgstr "자막 위치 내리기"
 
-#: src/shortcuts.py:72 src/shortcuts.py:73 src/preferences.blp:422
+#: src/shortcuts.py:72 src/shortcuts.py:73 src/preferences.blp:374
 msgid "Subtitle Scale"
 msgstr "자막 크기"
 
@@ -3742,7 +3734,7 @@ msgstr "자막 크기 증가"
 msgid "Decrease Subtitle Scale"
 msgstr "자막 크기 감소"
 
-#: src/shortcuts.py:74 src/window.blp:1265
+#: src/shortcuts.py:74 src/window.blp:1259
 msgid "Mute/Unmute"
 msgstr "음소거/해제"
 
@@ -3848,7 +3840,7 @@ msgid "Increase Saturation"
 msgstr "채도 증가"
 
 #: src/shortcuts.py:95 src/shortcuts.py:96 src/shortcuts.py:97
-#: src/preferences.blp:462
+#: src/preferences.blp:414
 msgid "Speed"
 msgstr "속도"
 
@@ -3876,7 +3868,7 @@ msgstr "오디오 및 음량"
 msgid "Navigation"
 msgstr "탬색"
 
-#: src/shortcuts.py:173 src/shortcuts.py:238 src/preferences.blp:230
+#: src/shortcuts.py:173 src/shortcuts.py:238 src/preferences.blp:182
 msgid "Playback"
 msgstr "재생"
 
@@ -4010,15 +4002,15 @@ msgstr "야간 모드"
 msgid "Even Loudness"
 msgstr "음량 균일화"
 
-#: src/window.py:805
+#: src/window.py:790
 msgid "18+ only"
 msgstr "18+만"
 
-#: src/window.py:809
+#: src/window.py:794
 msgid "All content shown, including 18+"
 msgstr "18+를 포함한 모든 콘텐츠 표시 중"
 
-#: src/window.py:813
+#: src/window.py:798
 msgid "Kids mode on"
 msgstr "어린이 모드 켜짐"
 
@@ -4034,158 +4026,158 @@ msgstr ""
 msgid "Secondary language: the language of these movies and series"
 msgstr "보조 언어: 이 영화와 시리즈의 언어입니다"
 
-#: src/window_addons.py:418 src/window_navigation.py:396
+#: src/window_addons.py:426 src/window_navigation.py:396
 msgid "Import Addons"
 msgstr "애드온 가져오기"
 
-#: src/window_addons.py:419 src/window_navigation.py:435
+#: src/window_addons.py:427 src/window_navigation.py:435
 msgid "Export Addons"
 msgstr "애드온 내보내기"
 
-#: src/window_addons.py:420 src/window_addons.py:470 src/preferences.blp:563
+#: src/window_addons.py:428 src/window_addons.py:478 src/preferences.blp:515
 msgid "Stremio Addons"
 msgstr "Stremio 애드온"
 
-#: src/window_addons.py:421 src/preferences.blp:564
+#: src/window_addons.py:429 src/preferences.blp:516
 msgid ""
 "Addons bring catalogs, streams and subtitles from the web into PopcornBox."
 msgstr "애드온은 웹의 카탈로그, 스트림, 자막을 PopcornBox로 가져옵니다."
 
-#: src/window_addons.py:423
+#: src/window_addons.py:431
 msgid "Paste Stremio addon manifest URL to install..."
 msgstr "설치할 Stremio 애드온 매니페스트 URL을 붙여넣으세요…"
 
-#: src/window_addons.py:424 src/window_addons.py:821
+#: src/window_addons.py:432 src/window_addons.py:837
 #: src/window_cloudstream.py:464 src/window_plugins.py:55
 #: src/window_plugins.py:542 src/window_plugins.py:674
 #: src/window_plugins.py:996
 msgid "Install"
 msgstr "설치"
 
-#: src/window_addons.py:444
+#: src/window_addons.py:452
 msgid "Search addons..."
 msgstr "애드온 검색…"
 
-#: src/window_addons.py:458 src/window_addons.py:775
+#: src/window_addons.py:466 src/window_addons.py:791
 msgid "No addons found."
 msgstr "애드온을 찾을 수 없습니다."
 
-#: src/window_addons.py:531
+#: src/window_addons.py:539
 msgid "Built in"
 msgstr "내장"
 
-#: src/window_addons.py:540 src/window_addons.py:577 src/window_addons.py:587
-#: src/window_addons.py:605 src/window_addons.py:626 src/window_addons.py:702
+#: src/window_addons.py:548 src/window_addons.py:585 src/window_addons.py:595
+#: src/window_addons.py:613 src/window_addons.py:634 src/window_addons.py:713
 msgid "Offline"
 msgstr "오프라인"
 
-#: src/window_addons.py:560 src/window_addons.py:626
+#: src/window_addons.py:568 src/window_addons.py:634
 msgid "Online"
 msgstr "온라인"
 
-#: src/window_addons.py:560
+#: src/window_addons.py:568
 msgid "Offline — manifest unreachable"
 msgstr "오프라인 — 매니페스트에 연결할 수 없음"
 
-#: src/window_addons.py:567
+#: src/window_addons.py:575
 #, python-format
 msgid "Online — cooling down (%ds remaining%s)"
 msgstr "온라인 — 대기 중(%d초 남음%s)"
 
-#: src/window_addons.py:572
+#: src/window_addons.py:580
 #, python-format
 msgid "Temporarily unavailable (%ds cooldown%s)"
 msgstr "일시적으로 사용할 수 없음(%d초 대기%s)"
 
-#: src/window_addons.py:587
+#: src/window_addons.py:595
 msgid "Online (cached)"
 msgstr "온라인(캐시됨)"
 
-#: src/window_addons.py:685 src/window_plugins.py:844
+#: src/window_addons.py:696 src/window_plugins.py:844
 msgid "Catalogs disabled"
 msgstr "카탈로그 꺼짐"
 
-#: src/window_addons.py:687 src/window_plugins.py:846
+#: src/window_addons.py:698 src/window_plugins.py:846
 msgid "Media disabled"
 msgstr "미디어 꺼짐"
 
-#: src/window_addons.py:731 src/window_plugins.py:854
+#: src/window_addons.py:747 src/window_plugins.py:854
 msgid "Enable Catalogs"
 msgstr "카탈로그 사용"
 
-#: src/window_addons.py:735 src/window_plugins.py:854
+#: src/window_addons.py:751 src/window_plugins.py:854
 msgid "Enable Media / Streams"
 msgstr "미디어 / 스트림 사용"
 
-#: src/window_addons.py:740 src/window_addons.py:829
+#: src/window_addons.py:756 src/window_addons.py:845
 msgid "Configure"
 msgstr "설정"
 
-#: src/window_addons.py:742
+#: src/window_addons.py:758
 msgid "Check Status"
 msgstr "상태 확인"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:273
+#: src/window_addons.py:760 src/window_cloudstream.py:273
 msgid "Copy URL"
 msgstr "URL 복사"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:273
+#: src/window_addons.py:760 src/window_cloudstream.py:273
 msgid "Copied URL to clipboard"
 msgstr "URL을 클립보드에 복사했습니다"
 
-#: src/window_addons.py:830
+#: src/window_addons.py:846
 msgid "Share addon"
 msgstr "애드온 공유"
 
-#: src/window_addons.py:830
+#: src/window_addons.py:846
 msgid "Copied addon URL to clipboard"
 msgstr "애드온 URL을 클립보드에 복사했습니다"
 
-#: src/window_addons.py:832 src/window_cloudstream.py:292
+#: src/window_addons.py:848 src/window_cloudstream.py:292
 #: src/window_cloudstream.py:504
 msgid "Uninstall"
 msgstr "제거"
 
-#: src/window_addons.py:853 src/window_addons.py:913
+#: src/window_addons.py:869 src/window_addons.py:929
 #, python-brace-format
 msgid "Installed addon: {name}"
 msgstr "애드온 설치됨: {name}"
 
-#: src/window_addons.py:871
+#: src/window_addons.py:887
 #, python-brace-format
 msgid "Uninstalled addon: {name}"
 msgstr "애드온 제거됨: {name}"
 
-#: src/window_addons.py:920
+#: src/window_addons.py:936
 msgid "Addon is Offline"
 msgstr "애드온이 오프라인 상태입니다"
 
-#: src/window_addons.py:921
+#: src/window_addons.py:937
 msgid ""
 "Failed to connect to the addon or invalid manifest. Do you want to force add "
 "it anyway?"
 msgstr ""
 "애드온에 연결할 수 없거나 매니페스트가 올바르지 않습니다. 그래도 추가할까요?"
 
-#: src/window_addons.py:925
+#: src/window_addons.py:941
 msgid "Force Add"
 msgstr "그래도 추가"
 
-#: src/window_addons.py:935
+#: src/window_addons.py:951
 msgid "Offline addon (Forced addition)"
 msgstr "오프라인 애드온(강제 추가)"
 
-#: src/window_addons.py:944
+#: src/window_addons.py:960
 #, python-brace-format
 msgid "Added addon: {name}"
 msgstr "애드온 추가됨: {name}"
 
-#: src/window_addons.py:966
+#: src/window_addons.py:982
 #, python-brace-format
 msgid "Removed addon: {name}"
 msgstr "애드온 제거됨: {name}"
 
-#: src/window_catalogs.py:873
+#: src/window_catalogs.py:876
 #, python-brace-format
 msgid "Custom plugins reloaded ({count})"
 msgstr "사용자 플러그인을 다시 불러왔습니다({count})"
@@ -4195,11 +4187,11 @@ msgid "Enable CloudStream plugins"
 msgstr "CloudStream 플러그인 사용"
 
 #: src/window_cloudstream.py:63 src/window_cloudstream.py:111
-#: src/preferences.blp:587
+#: src/preferences.blp:539
 msgid "CloudStream"
 msgstr "CloudStream"
 
-#: src/window_cloudstream.py:64 src/preferences.blp:588
+#: src/window_cloudstream.py:64 src/preferences.blp:540
 msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
 msgstr "카탈로그, 검색, 스트림에 CloudStream(.cs3) 플러그인을 사용합니다."
 
@@ -4518,7 +4510,7 @@ msgstr "오른쪽으로 스크롤"
 msgid "No items found for this genre."
 msgstr "이 장르의 항목이 없습니다."
 
-#: src/window_content.py:819
+#: src/window_content.py:815
 msgid "Connecting to stream..."
 msgstr "스트림에 연결 중…"
 
@@ -4557,21 +4549,21 @@ msgstr "이 필터에 해당하는 항목이 없습니다."
 msgid "Show All Catalogs"
 msgstr "모든 카탈로그 표시"
 
-#: src/window_discover_filters.py:58
+#: src/window_discover_filters.py:59
 msgid "Unique View: On (Showing deduplicated media)"
 msgstr "고유 보기: 켜짐(중복 제거)"
 
-#: src/window_discover_filters.py:60
+#: src/window_discover_filters.py:61
 msgid ""
 "Unique View: Off (Deduplicate media across multiple provider streams/"
 "catalogs)"
 msgstr "고유 보기: 꺼짐(여러 제공자/카탈로그의 중복 항목을 제거합니다)"
 
-#: src/window_discover_filters.py:414
+#: src/window_discover_filters.py:450
 msgid "All Sections"
 msgstr "모든 섹션"
 
-#: src/window_discover_filters.py:414
+#: src/window_discover_filters.py:450
 msgid "Sort By"
 msgstr "정렬 기준"
 
@@ -4681,33 +4673,37 @@ msgstr "'{query}'와 일치하는 {genre} 항목이 없습니다."
 msgid "No items matching '{query}'."
 msgstr "'{query}'와 일치하는 항목이 없습니다."
 
-#: src/window_failover.py:315
+#: src/window_failover.py:316
 #, python-brace-format
 msgid "Stream too slow ({reason})"
 msgstr "스트림이 너무 느립니다({reason})"
 
-#: src/window_failover.py:316
+#: src/window_failover.py:318
 msgid "Stream is buffering too much, switching to another one…"
 msgstr "버퍼링이 너무 잦아 다른 스트림으로 전환합니다…"
 
-#: src/window_failover.py:451
+#: src/window_failover.py:368
+msgid "The connection dropped, trying again"
+msgstr "연결이 끊겨 다시 시도 중"
+
+#: src/window_failover.py:504
 msgid "Refreshing stream link..."
 msgstr "스트림 링크를 새로 고치는 중…"
 
-#: src/window_failover.py:611
+#: src/window_failover.py:664
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
 msgstr "스트림 실패. 다음 스트림 시도 중({n}/{total})…"
 
-#: src/window_failover.py:628 src/window_failover.py:640
+#: src/window_failover.py:681 src/window_failover.py:693
 msgid "Finding more streams..."
 msgstr "스트림을 더 찾는 중…"
 
-#: src/window_failover.py:661
+#: src/window_failover.py:714
 msgid "Finding working streams..."
 msgstr "작동하는 스트림을 찾는 중…"
 
-#: src/window_failover.py:806
+#: src/window_failover.py:859
 msgid "All available streams failed to play."
 msgstr "재생할 수 있는 스트림이 없었습니다."
 
@@ -4785,7 +4781,7 @@ msgstr "시즌"
 msgid "Direct Downloads"
 msgstr "직접 다운로드"
 
-#: src/window_next_episode.py:308 src/window.blp:1601
+#: src/window_next_episode.py:308 src/window.blp:1595
 msgid "Cancel autoplay"
 msgstr "자동 재생 취소"
 
@@ -4793,7 +4789,7 @@ msgstr "자동 재생 취소"
 msgid "Dismiss"
 msgstr "닫기"
 
-#: src/window_next_episode.py:345 src/window.blp:1643
+#: src/window_next_episode.py:345 src/window.blp:1637
 msgid "Skip Intro"
 msgstr "오프닝 건너뛰기"
 
@@ -4871,103 +4867,102 @@ msgstr ""
 msgid "Proceed"
 msgstr "계속"
 
-#: src/window_play_queue.py:465
-#, python-brace-format
-msgid "Connecting to stream ({n}/{total})..."
-msgstr "스트림에 연결 중({n}/{total})…"
-
-#: src/window_play_queue.py:538
+#: src/window_play_queue.py:545
 msgid "Stream engine failed. Trying next stream..."
 msgstr "스트림 엔진 실패. 다음 스트림 시도 중…"
 
-#: src/window_playback.py:717
+#: src/window_playback.py:719
 msgid "Stream failed to load"
 msgstr "스트림을 불러오지 못했습니다"
 
-#: src/window_playback.py:849
-msgid "Retrying trailer in safe mode..."
-msgstr "안전 모드로 예고편 다시 시도 중…"
+#: src/window_playback.py:853
+msgid "Trying another way to load the trailer"
+msgstr "다른 방법으로 예고편 불러오는 중"
 
-#: src/window_playback.py:849
-msgid "Retrying in safe mode..."
-msgstr "안전 모드로 다시 시도 중…"
+#: src/window_playback.py:853
+msgid "Trying another way to load the video"
+msgstr "다른 방법으로 동영상 불러오는 중"
 
-#: src/window_playback.py:890
+#: src/window_playback.py:854
+msgid "YouTube took too long"
+msgstr "YouTube 응답이 너무 오래 걸림"
+
+#: src/window_playback.py:854
+msgid "YouTube refused the first try"
+msgstr "YouTube가 첫 시도를 거부함"
+
+#: src/window_playback.py:895
 msgid "Failed to play trailer"
 msgstr "예고편을 재생하지 못했습니다"
 
-#: src/window_playback.py:890
+#: src/window_playback.py:895
 msgid "Failed to play video"
 msgstr "동영상을 재생하지 못했습니다"
 
-#: src/window_player_dialogs.py:59 src/playlist.blp:31 src/window.blp:1147
+#: src/window_player_dialogs.py:55 src/playlist.blp:31 src/window.blp:1147
 msgid "Add Folder"
 msgstr "폴더 추가"
 
-#: src/window_player_dialogs.py:88 src/shortcuts-dialog.blp:16
-#: src/window.blp:1143 src/window.blp:1716
+#: src/window_player_dialogs.py:84 src/shortcuts-dialog.blp:16
+#: src/window.blp:1143 src/window.blp:1710
 msgid "Open Files"
 msgstr "파일 열기"
 
-#: src/window_player_dialogs.py:91 src/playlist.blp:26 src/window.blp:1146
+#: src/window_player_dialogs.py:87 src/playlist.blp:26 src/window.blp:1146
 msgid "Add Files"
 msgstr "파일 추가"
 
-#: src/window_player_dialogs.py:95
+#: src/window_player_dialogs.py:91
 msgid "Add Subtitle"
 msgstr "자막 추가"
 
-#: src/window_player_dialogs.py:184
+#: src/window_player_dialogs.py:180
 msgid "Add Audio"
 msgstr "오디오 추가"
 
-#: src/window_player_dialogs.py:209
+#: src/window_player_dialogs.py:205
 msgid "Media"
 msgstr "미디어"
 
-#: src/window_player_dialogs.py:223
+#: src/window_player_dialogs.py:219
 msgid "Search Addons"
 msgstr "애드온 검색"
 
-#: src/window_player_dialogs.py:227
+#: src/window_player_dialogs.py:223
 msgid "Search movies/tv..."
 msgstr "영화/TV 검색…"
 
-#: src/window_player_dialogs.py:385
-msgid "Session Saved"
-msgstr "세션 저장됨"
-
-#: src/window_player_dialogs.py:405 src/playlist.blp:36 src/window.blp:1148
+#: src/window_player_dialogs.py:379 src/playlist.blp:36 src/window.blp:1148
 msgid "Add URL"
 msgstr "URL 추가"
 
-#: src/window_player_dialogs.py:405 src/shortcuts-dialog.blp:26
-#: src/window.blp:1145 src/window.blp:1533 src/window.blp:1718
+#: src/window_player_dialogs.py:379 src/shortcuts-dialog.blp:26
+#: src/window.blp:1145 src/window.blp:1527 src/window.blp:1712
 msgid "Open URL"
 msgstr "URL 열기"
 
-#: src/window_player_dialogs.py:418
+#: src/window_player_dialogs.py:392
 msgid "URL"
 msgstr "URL"
 
-#: src/window_player_dialogs.py:426
+#: src/window_player_dialogs.py:400
 msgid "Open"
 msgstr "열기"
 
-#: src/window_player_input.py:93
+#: src/window_player_input.py:90
 msgid "Pause"
 msgstr "일시 정지"
 
-#: src/window_player_input.py:336 src/window_player_ui.py:276
+#: src/window_player_input.py:333 src/window_player_ui.py:276
 #: src/window.blp:1149
 msgid "Add Subtitle Track"
 msgstr "자막 트랙 추가"
 
-#: src/window_player_input.py:767
+#: src/window_player_input.py:761
 msgid "Can't Show Video"
 msgstr "동영상을 표시할 수 없음"
 
-#: src/window_player_input.py:769
+#: src/window_player_input.py:763
 msgid ""
 "Your graphics driver couldn't be loaded. Update your system (for the "
 "Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
@@ -4975,22 +4970,27 @@ msgstr ""
 "그래픽 드라이버를 불러오지 못했습니다. 시스템을 업데이트한 후(Flatpak은 "
 "<b>flatpak update</b> 실행) PopcornBox를 다시 시작하세요."
 
-#: src/window_player_input.py:1030
+#: src/window_player_input.py:1031
 msgid "Playing Media"
 msgstr "미디어 재생 중"
 
-#: src/window_player_loading.py:146
+#. Playback ran out of data.
+#: src/window_player_loading.py:155
+msgid "Buffering"
+msgstr "버퍼링 중"
+
+#: src/window_player_loading.py:302
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
 msgstr ""
 "이 링크에는 다른 영화(\"{name}\")가 들어 있습니다. 다른 스트림 시도 중…"
 
-#: src/window_player_loading.py:149
+#: src/window_player_loading.py:305
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
 msgstr "이 링크에는 다른 영화(\"{name}\")가 들어 있습니다."
 
-#: src/window_player_loading.py:152
+#: src/window_player_loading.py:308
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
@@ -4999,23 +4999,129 @@ msgstr ""
 "이 파일의 길이는 {actual}인데 {title}의 길이는 {expected}입니다. 다른 영화일 "
 "수 있습니다."
 
-#: src/window_player_loading.py:160
+#: src/window_player_loading.py:316
 msgid "Try Another Stream"
 msgstr "다른 스트림 시도"
 
-#: src/window_player_loading.py:228
+#: src/window_player_loading.py:384
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
 msgstr " ({size:.1f} MB 다운로드됨)"
 
-#: src/window_player_loading.py:305
+#: src/window_player_loading.py:467
 #, python-brace-format
 msgid "Stream timed out after {n}s"
 msgstr "{n}초 후 스트림 시간 초과"
 
-#: src/window_player_loading.py:351
-msgid "Trailer timed out after 30s"
-msgstr "30초 후 예고편 시간 초과"
+#: src/window_player_loading.py:514
+msgid "YouTube did not send the trailer in time"
+msgstr "YouTube가 예고편을 제때 보내지 않음"
+
+#: src/loading_info.py:45
+msgid "Downloaded file"
+msgstr "다운로드한 파일"
+
+#: src/loading_info.py:66
+msgid "it took too long to answer"
+msgstr "응답이 너무 오래 걸림"
+
+#: src/loading_info.py:68
+msgid "it stopped right away"
+msgstr "바로 멈춤"
+
+#: src/loading_info.py:70
+msgid "it was too slow"
+msgstr "너무 느림"
+
+#: src/loading_info.py:72
+msgid "the server is too busy"
+msgstr "서버가 너무 바쁨"
+
+#: src/loading_info.py:74
+msgid "the server refused it"
+msgstr "서버가 거부함"
+
+#: src/loading_info.py:76
+msgid "the file is gone"
+msgstr "파일이 더 이상 없음"
+
+#: src/loading_info.py:78
+msgid "the server has a problem"
+msgstr "서버에 문제가 있음"
+
+#: src/loading_info.py:80
+msgid "it is not a playable video"
+msgstr "재생할 수 있는 동영상이 아님"
+
+#: src/loading_info.py:81
+msgid "it did not open"
+msgstr "열리지 않음"
+
+#: src/loading_info.py:86
+#, python-brace-format
+msgid "{name} skipped: {reason}"
+msgstr "{name} 건너뜀: {reason}"
+
+#: src/loading_info.py:87
+msgid "Last stream"
+msgstr "이전 스트림"
+
+#: src/loading_info.py:98
+#, python-brace-format
+msgid "{n} MB/s"
+msgstr "{n}MB/초"
+
+#: src/loading_info.py:99
+#, python-brace-format
+msgid "{n} KB/s"
+msgstr "{n}KB/초"
+
+#: src/loading_info.py:103
+#, python-brace-format
+msgid "{n} s"
+msgstr "{n}초"
+
+#: src/loading_info.py:111
+msgid "Starting"
+msgstr "시작하는 중"
+
+#: src/loading_info.py:114
+msgid "Loading video"
+msgstr "동영상 불러오는 중"
+
+#: src/loading_info.py:116
+#, python-brace-format
+msgid "Waiting for {name}"
+msgstr "{name} 기다리는 중"
+
+#: src/loading_info.py:116
+msgid "Waiting for the server"
+msgstr "서버 기다리는 중"
+
+#: src/loading_info.py:118
+#, python-brace-format
+msgid "Connecting to {name}"
+msgstr "{name}에 연결 중"
+
+#: src/loading_info.py:120
+#, python-brace-format
+msgid "{n} of {total}"
+msgstr "{n}/{total}"
+
+#: src/loading_info.py:130
+#, python-brace-format
+msgid "Next stream in {n} s"
+msgstr "{n}초 후 다음 스트림"
+
+#: src/loading_info.py:130
+#, python-brace-format
+msgid "Looking for another stream in {n} s"
+msgstr "{n}초 후 다른 스트림 찾기"
+
+#: src/loading_info.py:138
+#, python-brace-format
+msgid "Links found: {n}"
+msgstr "찾은 링크: {n}"
 
 #: src/window_player_ui.py:170 src/window_player_ui.py:179
 #: src/window_player_ui.py:248 src/window_player_ui.py:253
@@ -5043,7 +5149,7 @@ msgstr "다른 언어"
 msgid "Add Audio Track"
 msgstr "오디오 트랙 추가"
 
-#: src/window_player_ui.py:360 src/preferences.blp:255
+#: src/window_player_ui.py:360 src/preferences.blp:207
 msgid "Normalize Volume"
 msgstr "음량 평준화"
 
@@ -5060,7 +5166,7 @@ msgstr "스트림 전환 중…"
 msgid "Loading {}..."
 msgstr "{} 불러오는 중…"
 
-#: src/window_player_ui.py:951 src/window_seek_preview.py:180
+#: src/window_player_ui.py:953 src/window_seek_preview.py:180
 msgid "Chapter"
 msgstr "챕터"
 
@@ -5068,11 +5174,11 @@ msgstr "챕터"
 msgid "Enable plugin providers globally"
 msgstr "플러그인 제공자 사용"
 
-#: src/window_plugins.py:51 src/window_plugins.py:85 src/preferences.blp:575
+#: src/window_plugins.py:51 src/window_plugins.py:85 src/preferences.blp:527
 msgid "Nuvio Plugins"
 msgstr "Nuvio 플러그인"
 
-#: src/window_plugins.py:52 src/preferences.blp:576
+#: src/window_plugins.py:52 src/preferences.blp:528
 msgid "Providers from Nuvio repositories that find more streams."
 msgstr "더 많은 스트림을 찾아 주는 Nuvio 저장소의 제공자입니다."
 
@@ -5216,11 +5322,11 @@ msgstr "플러그인 폴더 열기"
 msgid "Refresh Plugins"
 msgstr "플러그인 새로 고침"
 
-#: src/window_plugins.py:538 src/preferences.blp:599
+#: src/window_plugins.py:538 src/preferences.blp:551
 msgid "Custom Plugins"
 msgstr "사용자 플러그인"
 
-#: src/window_plugins.py:539 src/preferences.blp:600
+#: src/window_plugins.py:539 src/preferences.blp:552
 msgid "Your own Python plugins, for streams and catalogs."
 msgstr "스트림과 카탈로그를 위한 직접 만든 Python 플러그인입니다."
 
@@ -5619,87 +5725,79 @@ msgid "Open New Window for New Files"
 msgstr "새 파일 열기 시 새 윈도우 사용"
 
 #: src/preferences.blp:25
-msgid "Pick up where you left off after saving from the menu"
-msgstr "메뉴에서 저장한 지점부터 이어서 시작"
-
-#: src/preferences.blp:61
-msgid "Clear Saved Session"
-msgstr "저장된 세션 지우기"
-
-#: src/preferences.blp:73
 msgid "Also save options like brightness, subtitle delay, etc."
 msgstr "밝기, 자막 지연 시간 등의 설정도 함께 저장."
 
-#: src/preferences.blp:107
+#: src/preferences.blp:59
 msgid "Folder Permissions"
 msgstr "폴더 권한"
 
-#: src/preferences.blp:108
+#: src/preferences.blp:60
 msgid "Features that need access to the folder of a video"
 msgstr "동영상 폴더에 접근해야 하는 기능"
 
-#: src/preferences.blp:113
+#: src/preferences.blp:65
 msgid "About Permissions"
 msgstr "권한 정보"
 
-#: src/preferences.blp:177
+#: src/preferences.blp:129
 msgid "Mouse"
 msgstr "마우스"
 
-#: src/preferences.blp:180
+#: src/preferences.blp:132
 msgid "Primary Click"
 msgstr "기본 클릭"
 
-#: src/preferences.blp:185
+#: src/preferences.blp:137
 msgid "Focus/Play/Pause"
 msgstr "포커스/재생/일시 정지"
 
-#: src/preferences.blp:186 src/preferences.blp:198
+#: src/preferences.blp:138 src/preferences.blp:150
 msgid "Bypass"
 msgstr "우회"
 
-#: src/preferences.blp:192
+#: src/preferences.blp:144
 msgid "Secondary Click"
 msgstr "보조 클릭"
 
-#: src/preferences.blp:197
+#: src/preferences.blp:149
 msgid "Context Menu"
 msgstr "콘텍스트 메뉴"
 
-#: src/preferences.blp:205
+#: src/preferences.blp:157
 msgid "Navigation Buttons"
 msgstr "탐색 버튼"
 
-#: src/preferences.blp:208
+#: src/preferences.blp:160
 msgid "Show Movies Button"
 msgstr "영화 버튼 표시"
 
-#: src/preferences.blp:212
+#: src/preferences.blp:164
 msgid "Show Series Button"
 msgstr "시리즈 버튼 표시"
 
-#: src/preferences.blp:216
+#: src/preferences.blp:168
 msgid "Show Anime Button"
 msgstr "애니 버튼 표시"
 
-#: src/preferences.blp:224 src/preferences.blp:350
+#: src/preferences.blp:176 src/preferences.blp:302
 msgid "Appearance"
 msgstr "모양"
 
-#: src/preferences.blp:235
+#: src/preferences.blp:187
 msgid "Auto Play Next Episode"
 msgstr "다음 에피소드 자동 재생"
 
-#: src/preferences.blp:236
+#: src/preferences.blp:188
 msgid ""
 "Show prompt and automatically play the next episode when reaching the end"
 msgstr "끝에 가까워지면 알림을 표시하고 다음 에피소드를 자동 재생합니다"
 
-#: src/preferences.blp:240
+#: src/preferences.blp:192
 msgid "Skip Intro &amp; Credits Button"
 msgstr "오프닝 및 크레딧 건너뛰기 버튼"
 
-#: src/preferences.blp:241
+#: src/preferences.blp:193
 msgid ""
 "Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, "
 "AniSkip and file chapters"
@@ -5707,15 +5805,15 @@ msgstr ""
 "IntroDB, TheIntroDB, AniSkip 및 파일의 챕터를 이용해 오프닝, 지난 줄거리, 엔"
 "딩 크레딧 건너뛰기를 제안합니다"
 
-#: src/preferences.blp:245
+#: src/preferences.blp:197
 msgid "Progress Bar Thumbnail"
 msgstr "탐색시 화면 미리보기"
 
-#: src/preferences.blp:252
+#: src/preferences.blp:204
 msgid "Audio &amp; Video"
 msgstr "오디오 및 비디오"
 
-#: src/preferences.blp:256
+#: src/preferences.blp:208
 msgid ""
 "Light, Clear Dialogue and Night Mode turn loud scenes down, each more than "
 "the last, and keep dialogue up. Even Loudness levels the average volume of "
@@ -5724,19 +5822,19 @@ msgstr ""
 "약하게, 또렷한 대사, 야간 모드는 뒤로 갈수록 큰 소리 장면을 더 줄이고 대사는 "
 "잘 들리게 합니다. 음량 균일화는 소리가 작은 영상의 평균 음량을 맞춥니다"
 
-#: src/preferences.blp:260
+#: src/preferences.blp:212
 msgid "Hardware Acceleration"
 msgstr "하드웨어 가속"
 
-#: src/preferences.blp:261
+#: src/preferences.blp:213
 msgid "Use GPU for video decoding when available"
 msgstr "가능한 경우 비디오 디코딩에 GPU 사용"
 
-#: src/preferences.blp:272
+#: src/preferences.blp:224
 msgid "Audio Languages"
 msgstr "오디오 언어"
 
-#: src/preferences.blp:273
+#: src/preferences.blp:225
 msgid ""
 "Streams in these languages are listed first, and the player picks the "
 "matching audio track. Example: en, hi"
@@ -5744,55 +5842,55 @@ msgstr ""
 "이 언어의 스트림을 먼저 표시하고 플레이어가 일치하는 오디오 트랙을 선택합니"
 "다. 예: en, ko"
 
-#: src/preferences.blp:276
+#: src/preferences.blp:228
 msgid "Preferred Audio Languages"
 msgstr "선호하는 오디오 언어"
 
-#: src/preferences.blp:277 src/preferences.blp:343
+#: src/preferences.blp:229 src/preferences.blp:295
 msgid "Example: en,es,pt"
 msgstr "예시: en,es,pt"
 
-#: src/preferences.blp:283
+#: src/preferences.blp:235
 msgid ""
 "Streams are ranked by this order; move your preferred quality to the top"
 msgstr "스트림은 이 순서로 순위가 매겨집니다. 선호하는 화질을 맨 위로 옮기세요"
 
-#: src/preferences.blp:288
+#: src/preferences.blp:240
 msgid "Ranking"
 msgstr "순위"
 
-#: src/preferences.blp:293
+#: src/preferences.blp:245
 msgid "Providers &amp; Timeouts"
 msgstr "제공자 및 제한 시간"
 
-#: src/preferences.blp:294
+#: src/preferences.blp:246
 msgid ""
 "Control how long stream providers can take to respond and how often "
 "transient failures are retried"
 msgstr ""
 "스트림 제공자의 응답 대기 시간과 일시적 오류의 재시도 횟수를 조절합니다"
 
-#: src/preferences.blp:297
+#: src/preferences.blp:249
 msgid "Provider Request Timeout"
 msgstr "제공자 요청 제한 시간"
 
-#: src/preferences.blp:298
+#: src/preferences.blp:250
 msgid "Seconds to wait for each provider response"
 msgstr "각 제공자의 응답을 기다리는 시간(초)"
 
-#: src/preferences.blp:308
+#: src/preferences.blp:260
 msgid "Retry Transient Failures"
 msgstr "일시적 오류 재시도"
 
-#: src/preferences.blp:309
+#: src/preferences.blp:261
 msgid "Retries per provider for timeouts and temporary server errors"
 msgstr "시간 초과 및 일시적 서버 오류 시 제공자별 재시도 횟수"
 
-#: src/preferences.blp:319
+#: src/preferences.blp:271
 msgid "Custom Plugin Timeout"
 msgstr "사용자 플러그인 제한 시간"
 
-#: src/preferences.blp:320
+#: src/preferences.blp:272
 msgid ""
 "Seconds each custom plugin may take to find streams; slow embed sites need "
 "30 or more"
@@ -5800,39 +5898,39 @@ msgstr ""
 "각 사용자 플러그인이 스트림을 찾는 데 쓸 수 있는 시간(초)입니다. 느린 사이트"
 "는 30초 이상 필요합니다"
 
-#: src/preferences.blp:339
+#: src/preferences.blp:291
 msgid "Automatic Subtitles"
 msgstr "자동 자막"
 
-#: src/preferences.blp:342
+#: src/preferences.blp:294
 msgid "Preferred Subtitle Languages"
 msgstr "선호하는 자막 언어"
 
-#: src/preferences.blp:376
+#: src/preferences.blp:328
 msgid "Subtitle Font"
 msgstr "자막 폰트"
 
-#: src/preferences.blp:389
+#: src/preferences.blp:341
 msgid "Some fonts may not work"
 msgstr "일부 폰트는 지원되지 않을 수 있음"
 
-#: src/preferences.blp:457
+#: src/preferences.blp:409
 msgid "Torrent Data"
 msgstr "토렌트 데이터"
 
-#: src/preferences.blp:463 src/preferences.blp:469
+#: src/preferences.blp:415 src/preferences.blp:421
 msgid "Applies to torrents started after the change"
 msgstr "변경 후 시작한 토렌트부터 적용됩니다"
 
-#: src/preferences.blp:468
+#: src/preferences.blp:420
 msgid "Peers"
 msgstr "피어"
 
-#: src/preferences.blp:472
+#: src/preferences.blp:424
 msgid "BitTorrent P2P Privacy Notice"
 msgstr "BitTorrent P2P 개인정보 안내"
 
-#: src/preferences.blp:473
+#: src/preferences.blp:425
 msgid ""
 "Streaming torrents connects directly to peer swarms, making your IP address "
 "visible to peers. Use a VPN if you require privacy."
@@ -5840,23 +5938,23 @@ msgstr ""
 "토렌트 스트리밍은 피어에 직접 연결되어 IP 주소가 노출됩니다. 개인정보 보호가 "
 "필요하면 VPN을 사용하세요."
 
-#: src/preferences.blp:480
+#: src/preferences.blp:432
 msgid "Startup"
 msgstr "시작"
 
-#: src/preferences.blp:487 src/window.blp:498
+#: src/preferences.blp:439 src/window.blp:498
 msgid "Content"
 msgstr "콘텐츠"
 
-#: src/preferences.blp:491
+#: src/preferences.blp:443
 msgid "Content Filters"
 msgstr "콘텐츠 필터"
 
-#: src/preferences.blp:494
+#: src/preferences.blp:446
 msgid "Hide 18+ / Explicit Content"
 msgstr "18+ / 노골적 콘텐츠 숨기기"
 
-#: src/preferences.blp:495
+#: src/preferences.blp:447
 msgid ""
 "Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and "
 "catalogs"
@@ -5864,11 +5962,11 @@ msgstr ""
 "검색과 카탈로그에서 성인 콘텐츠(18+, XXX, 누드, 소프트코어, 엣치)를 제외합니"
 "다"
 
-#: src/preferences.blp:499
+#: src/preferences.blp:451
 msgid "Hide R-Rated / 16+ Content"
 msgstr "R / 16+ 콘텐츠 숨기기"
 
-#: src/preferences.blp:500
+#: src/preferences.blp:452
 msgid ""
 "Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides "
 "18+ too"
@@ -5876,11 +5974,11 @@ msgstr ""
 "R, TV-MA, 16+, 등급 없음(NR) 작품도 제외합니다. 이 설정을 켜면 18+도 숨겨집니"
 "다"
 
-#: src/preferences.blp:504
+#: src/preferences.blp:456
 msgid "Kids Safe Mode (Under 16)"
 msgstr "어린이 보호 모드(16세 미만)"
 
-#: src/preferences.blp:505
+#: src/preferences.blp:457
 msgid ""
 "Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) "
 "using TMDB &amp; IMDb ratings"
@@ -5888,11 +5986,11 @@ msgstr ""
 "TMDB와 IMDb 등급을 이용해 성인 및 선정적 콘텐츠(R, TV-MA, NC-17, 16+, 18+)를 "
 "제외합니다"
 
-#: src/preferences.blp:509
+#: src/preferences.blp:461
 msgid "R-Rated &amp; 18+ Only"
 msgstr "R 및 18+만"
 
-#: src/preferences.blp:510
+#: src/preferences.blp:462
 msgid ""
 "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
 "R, unrated or not yet rated is hidden; turns the other filters off"
@@ -5900,11 +5998,11 @@ msgstr ""
 "성인 등급 작품만 표시합니다: R, TV-MA, NC-17, 16+, 18+. R 미만이거나 등급이 "
 "없는 작품은 숨겨지며 다른 필터는 꺼집니다"
 
-#: src/preferences.blp:514
+#: src/preferences.blp:466
 msgid "18+ Only"
 msgstr "18+만"
 
-#: src/preferences.blp:515
+#: src/preferences.blp:467
 msgid ""
 "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
 "everything below are hidden; turns the other filters off"
@@ -5912,63 +6010,63 @@ msgstr ""
 "18+ 작품만 표시합니다: NC-17, TV-MA, 18, R18 등. R, 16+ 및 그 미만은 모두 숨"
 "겨지며 다른 필터는 꺼집니다"
 
-#: src/preferences.blp:520
+#: src/preferences.blp:472
 msgid "Catalogs &amp; Library"
 msgstr "카탈로그 및 라이브러리"
 
-#: src/preferences.blp:527
+#: src/preferences.blp:479
 msgid "Addons"
 msgstr "애드온"
 
-#: src/preferences.blp:531
+#: src/preferences.blp:483
 msgid "Priority"
 msgstr "우선순위"
 
-#: src/preferences.blp:536
+#: src/preferences.blp:488
 msgid "Order addons for Home rows and, optionally, stream ranking"
 msgstr "홈 줄과 (선택 시) 스트림 순위에 적용할 애드온 순서를 정합니다"
 
-#: src/preferences.blp:560 src/window.blp:1160
+#: src/preferences.blp:512 src/window.blp:1160
 msgid "Addons/Plugins"
 msgstr "애드온/플러그인"
 
-#: src/preferences.blp:614
+#: src/preferences.blp:566
 msgid "Storage"
 msgstr "저장 공간"
 
-#: src/preferences.blp:618
+#: src/preferences.blp:570
 msgid "Cache"
 msgstr "캐시"
 
-#: src/preferences.blp:621
+#: src/preferences.blp:573
 msgid "Poster &amp; Image Cache"
 msgstr "포스터 및 이미지 캐시"
 
-#: src/preferences.blp:626 src/preferences.blp:637 src/preferences.blp:648
+#: src/preferences.blp:578 src/preferences.blp:589 src/preferences.blp:600
 msgid "Clear"
 msgstr "지우기"
 
-#: src/preferences.blp:632
+#: src/preferences.blp:584
 msgid "Network Response Cache"
 msgstr "네트워크 응답 캐시"
 
-#: src/preferences.blp:643
+#: src/preferences.blp:595
 msgid "Catalog Cache"
 msgstr "카탈로그 캐시"
 
-#: src/preferences.blp:644
+#: src/preferences.blp:596
 msgid "Saved catalog rows and search results"
 msgstr "저장된 카탈로그 줄과 검색 결과"
 
-#: src/preferences.blp:657
+#: src/preferences.blp:609
 msgid "Network &amp; DNS"
 msgstr "네트워크 및 DNS"
 
-#: src/preferences.blp:660
+#: src/preferences.blp:612
 msgid "DNS-over-HTTPS (DoH)"
 msgstr "DNS-over-HTTPS(DoH)"
 
-#: src/preferences.blp:661
+#: src/preferences.blp:613
 msgid ""
 "Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
 "and DNS poisoning"
@@ -5976,63 +6074,63 @@ msgstr ""
 "통신사 검열과 DNS 변조를 피하기 위해 Cloudflare와 Google을 통해 도메인을 안전"
 "하게 조회합니다"
 
-#: src/preferences.blp:667
+#: src/preferences.blp:619
 msgid "Backup &amp; Restore"
 msgstr "백업 및 복원"
 
-#: src/preferences.blp:668
+#: src/preferences.blp:620
 msgid "Backup or restore addons, plugins, and library data"
 msgstr "애드온, 플러그인, 라이브러리 데이터를 백업하거나 복원합니다"
 
-#: src/preferences.blp:672
+#: src/preferences.blp:624
 msgid "Save addons, plugins, history, and favorites to a backup file"
 msgstr "애드온, 플러그인, 기록, 즐겨찾기를 백업 파일에 저장합니다"
 
-#: src/preferences.blp:677
+#: src/preferences.blp:629
 msgid "Backup…"
 msgstr "백업…"
 
-#: src/preferences.blp:685
+#: src/preferences.blp:637
 msgid "Restore addons, plugins, history, and favorites from a backup file"
 msgstr "백업 파일에서 애드온, 플러그인, 기록, 즐겨찾기를 복원합니다"
 
-#: src/preferences.blp:690
+#: src/preferences.blp:642
 msgid "Restore…"
 msgstr "복원…"
 
-#: src/preferences.blp:699
+#: src/preferences.blp:651
 msgid "Open Config Folder"
 msgstr "설정 폴더 열기"
 
-#: src/preferences.blp:708 src/preferences.blp:716
+#: src/preferences.blp:660 src/preferences.blp:668
 msgid "Account"
 msgstr "계정"
 
-#: src/preferences.blp:713
+#: src/preferences.blp:665
 msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
 msgstr "라이브러리, 보고 싶은 목록, 이어보기를 Stremio 및 Nuvio와 동기화합니다"
 
-#: src/preferences.blp:731
+#: src/preferences.blp:683
 msgid "Log Out"
 msgstr "로그아웃"
 
-#: src/preferences.blp:742
+#: src/preferences.blp:694
 msgid "Sync Library &amp; Continue Watching"
 msgstr "라이브러리 및 이어보기 동기화"
 
-#: src/preferences.blp:743
+#: src/preferences.blp:695
 msgid "Automatically keep playback progress and favorites in sync"
 msgstr "재생 진행 상황과 즐겨찾기를 자동으로 동기화합니다"
 
-#: src/preferences.blp:748
+#: src/preferences.blp:700
 msgid "Sync Installed Addons"
 msgstr "설치된 애드온 동기화"
 
-#: src/preferences.blp:749
+#: src/preferences.blp:701
 msgid "Synchronize installed addons with Stremio and Nuvio"
 msgstr "설치된 애드온을 Stremio 및 Nuvio와 동기화합니다"
 
-#: src/preferences.blp:754 src/preferences.blp:763
+#: src/preferences.blp:706 src/preferences.blp:715
 msgid "Sync Now"
 msgstr "지금 동기화"
 
@@ -6072,15 +6170,7 @@ msgstr "단축키 보기"
 msgid "Close Window"
 msgstr "윈도우 닫기"
 
-#: src/shortcuts-dialog.blp:86 src/window.blp:1177
-msgid "Save Session"
-msgstr "세션 저장"
-
-#: src/shortcuts-dialog.blp:91 src/window.blp:1178
-msgid "Save Session and Close"
-msgstr "세션 저장 후 닫기"
-
-#: src/shortcuts-dialog.blp:96
+#: src/shortcuts-dialog.blp:86
 msgid "Quit"
 msgstr "나가기"
 
@@ -6190,45 +6280,81 @@ msgstr "키보드 단축키"
 msgid "About PopcornBox"
 msgstr "Cine에 대해"
 
-#: src/window.blp:1179
-msgid "Clear Session"
-msgstr "세션 지우기"
-
-#: src/window.blp:1341
+#: src/window.blp:1335
 msgid "Chapters"
 msgstr "챕터"
 
-#: src/window.blp:1358
+#: src/window.blp:1352
 msgid "Shuffle Playlist"
 msgstr "재생목록 무작위 재생"
 
-#: src/window.blp:1371
+#: src/window.blp:1365
 msgid "Loop Playlist"
 msgstr "반복 재생"
 
-#: src/window.blp:1432
+#: src/window.blp:1426
 msgid "Toggle Elapsed/Remaining"
 msgstr "재생 시간/남은 시간 전환"
 
-#: src/window.blp:1479
+#: src/window.blp:1473
 msgid "Drag and drop files here"
 msgstr "여기에 파일을 끌어다 놓으세요"
 
-#: src/window.blp:1499
+#: src/window.blp:1493
 msgid "Open…"
 msgstr "열기…"
 
-#: src/window.blp:1563
+#: src/window.blp:1557
 msgid "Play the next episode now"
 msgstr "지금 다음 에피소드 재생"
 
-#: src/window.blp:1576
+#: src/window.blp:1570
 msgid "Next Episode"
 msgstr "다음 에피소드"
 
-#: src/window.blp:1656
+#: src/window.blp:1650
 msgid "Hide"
 msgstr "숨기기"
+
+#~ msgid "Saved session cleared"
+#~ msgstr "저장된 세션을 지웠습니다"
+
+#~ msgid "Restore Saved Session"
+#~ msgstr "저장된 세션 복원"
+
+#~ msgid "Restoring Session…"
+#~ msgstr "세션 복원…"
+
+#, python-brace-format
+#~ msgid "Connecting to stream ({n}/{total})..."
+#~ msgstr "스트림에 연결 중({n}/{total})…"
+
+#~ msgid "Retrying trailer in safe mode..."
+#~ msgstr "안전 모드로 예고편 다시 시도 중…"
+
+#~ msgid "Retrying in safe mode..."
+#~ msgstr "안전 모드로 다시 시도 중…"
+
+#~ msgid "Session Saved"
+#~ msgstr "세션 저장됨"
+
+#~ msgid "Trailer timed out after 30s"
+#~ msgstr "30초 후 예고편 시간 초과"
+
+#~ msgid "Pick up where you left off after saving from the menu"
+#~ msgstr "메뉴에서 저장한 지점부터 이어서 시작"
+
+#~ msgid "Clear Saved Session"
+#~ msgstr "저장된 세션 지우기"
+
+#~ msgid "Save Session"
+#~ msgstr "세션 저장"
+
+#~ msgid "Save Session and Close"
+#~ msgstr "세션 저장 후 닫기"
+
+#~ msgid "Clear Session"
+#~ msgstr "세션 지우기"
 
 #~ msgid ""
 #~ "Search catalog titles and filter by type, catalog, genre, year, language, "
