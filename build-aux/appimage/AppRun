@@ -16,7 +16,7 @@ GL=$LIB/GL/default
 POPCORNBOX_HOST_VARS="PATH PYTHONPATH PYTHONHOME PYTHONNOUSERSITE GI_TYPELIB_PATH XDG_DATA_DIRS
 GIO_MODULE_DIR GIO_LAUNCH_DESKTOP GTK_PATH GSK_RENDERER FONTCONFIG_FILE SSL_CERT_FILE SSL_CERT_DIR
 LOCPATH GCONV_PATH GLYCIN_DATA_DIR GLYCIN_DISABLE_SANDBOX LIBGL_DRIVERS_PATH GBM_BACKENDS_PATH
-LIBVA_DRIVERS_PATH VDPAU_DRIVER_PATH DRIRC_CONFIGDIR __EGL_VENDOR_LIBRARY_DIRS LC_NUMERIC"
+LIBVA_DRIVERS_PATH VDPAU_DRIVER_PATH DRIRC_CONFIGDIR __EGL_VENDOR_LIBRARY_DIRS VK_DRIVER_FILES LC_NUMERIC"
 for v in $POPCORNBOX_HOST_VARS; do
     eval "if [ \"\${$v+x}\" = x ]; then export POPCORNBOX_HOST_SET_$v=1 POPCORNBOX_HOST_$v=\"\$$v\"; fi"
 done
@@ -54,18 +54,18 @@ export SSL_CERT_FILE="$RT/etc/ssl/cert.pem"
 export SSL_CERT_DIR="$RT/etc/ssl/certs"
 export LC_NUMERIC=C
 
-# Graphics: the bundled Mesa, plus the host's own vendor drivers (NVIDIA)
-# through glvnd. The host's vendor files come first, as glvnd tries them in
-# this order: NVIDIA's on NVIDIA systems, and the host's Mesa entry loads the
-# bundled Mesa by name. GTK draws with OpenGL: its Vulkan renderer would load
-# the host's Vulkan drivers into a process running the bundled glibc.
-export __EGL_VENDOR_LIBRARY_DIRS="/etc/glvnd/egl_vendor.d:/usr/share/glvnd/egl_vendor.d:$GL/share/glvnd/egl_vendor.d"
+# Graphics: the bundled Mesa, for OpenGL (EGL) and Vulkan. Host drivers are
+# built against the host's libraries, not the bundled glibc and libraries this
+# process runs on; NVIDIA's don't start here (GL draws no frames, Vulkan fails
+# to create an instance), so on NVIDIA GTK and mpv draw with Mesa's software
+# renderers. GTK uses the renderer the app picks (Vulkan) and falls back to
+# GL; GSK_RENDERER still overrides it.
+export __EGL_VENDOR_LIBRARY_DIRS="$GL/share/glvnd/egl_vendor.d"
 export LIBGL_DRIVERS_PATH="$GL/lib/dri"
 export GBM_BACKENDS_PATH="$GL/lib/gbm"
 export DRIRC_CONFIGDIR="$GL/share/drirc.d"
 export VDPAU_DRIVER_PATH="$GL/lib/vdpau"
 export LIBVA_DRIVERS_PATH="$GL/lib/dri:/usr/lib64/dri:/usr/lib/@TRIPLET@/dri:/usr/lib/dri"
-export GSK_RENDERER="${GSK_RENDERER:-gl}"
 
 # Files that name absolute paths are written for this mount point.
 CFG="${XDG_RUNTIME_DIR:-/tmp}/popcornbox-appimage-$(id -u)-${HERE##*/}"
@@ -100,5 +100,16 @@ for d in "$RT/share/glycin-loaders"/*/; do
 done
 export GLYCIN_DATA_DIR="$CFG"
 export GLYCIN_DISABLE_SANDBOX=1
+
+# Vulkan: the bundled Mesa drivers only. Their manifests name the runtime's
+# /usr/lib path, so they are written for this mount point.
+mkdir -p "$CFG/vulkan"
+VK_DRIVER_FILES=
+for f in "$GL/lib/vulkan/icd.d"/*.json; do
+    [ -f "$f" ] || continue
+    sed "s|\"/usr/lib/@TRIPLET@/GL/default/lib/|\"$GL/lib/|" "$f" > "$CFG/vulkan/$(basename "$f")"
+    VK_DRIVER_FILES="${VK_DRIVER_FILES:+$VK_DRIVER_FILES:}$CFG/vulkan/$(basename "$f")"
+done
+export VK_DRIVER_FILES
 
 exec "$RT/bin/python3" "$HERE/app/bin/popcornbox" "$@"
