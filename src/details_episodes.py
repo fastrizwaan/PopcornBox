@@ -30,7 +30,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
-from gi.repository import GLib, Gtk
+from gi.repository import GLib, Gtk, Pango
 
 
 class DetailsEpisodesMixin:
@@ -178,6 +178,7 @@ class DetailsEpisodesMixin:
             ep_name_lbl.add_css_class("ep-card-title")
             ep_name_lbl.set_halign(Gtk.Align.START)
             ep_name_lbl.set_wrap(True)
+            ep_name_lbl.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
             ep_name_lbl.set_hexpand(True)
             title_row.append(ep_name_lbl)
 

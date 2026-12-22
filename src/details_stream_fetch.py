@@ -28,7 +28,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
-from gi.repository import GLib, Gtk
+from gi.repository import Adw, GLib, Gtk
 from .window_common import (
     _streams_match,
     _stream_identity,
@@ -394,6 +394,8 @@ class DetailsStreamFetchMixin:
         btn.set_halign(Gtk.Align.CENTER)
         btn.set_margin_top(12)
         btn.set_margin_bottom(12)
+        btn.add_css_class("panel-pill")
+        btn.set_can_shrink(True)
         btn.set_tooltip_text(_("Only this catalog's provider was searched. Search every provider."))
         btn.connect("clicked", self._search_all_stream_sources)
         return btn
@@ -484,8 +486,9 @@ class DetailsStreamFetchMixin:
         left = self._more_tiers_left()
         if left <= 0:
             return None
-        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        box.set_halign(Gtk.Align.CENTER)
+        # Side by side when both fit, else on two lines: a plain row was wider
+        # than the panel and pushed its right edge out of the window.
+        box = Adw.WrapBox(child_spacing=8, line_spacing=8, align=0.5)
         box.set_margin_top(12)
         box.set_margin_bottom(12)
         more = Gtk.Button(label=_("Search More Providers"))
@@ -494,11 +497,15 @@ class DetailsStreamFetchMixin:
             ngettext("%d provider was not asked yet. Ask the next few.",
                      "%d providers were not asked yet. Ask the next few.", left) % left)
         more.connect("clicked", lambda *_a: self.fetch_torrents_async(tier_request="more"))
+        more.add_css_class("panel-pill")
+        more.set_can_shrink(True)
         box.append(more)
         every = Gtk.Button(label=_("Search All Streams"))
         every.add_css_class("pill")
         every.set_tooltip_text(_("Ask every provider not asked yet"))
         every.connect("clicked", lambda *_a: self.fetch_torrents_async(tier_request="all"))
+        every.add_css_class("panel-pill")
+        every.set_can_shrink(True)
         box.append(every)
         return box
 

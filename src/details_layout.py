@@ -1227,6 +1227,8 @@ class DetailsLayoutMixin:
         self.progress_label = Gtk.Label(label="")
         self.progress_label.set_halign(Gtk.Align.CENTER)
         self.progress_label.set_justify(Gtk.Justification.CENTER)
+        self.progress_label.set_wrap(True)
+        self.progress_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self.progress_label.add_css_class("dim-label")
         # Only takes space with a message: an empty label still reserved a
         # text line (plus box spacing) under the collapsed stream card.
@@ -1248,6 +1250,8 @@ class DetailsLayoutMixin:
         self.sidebar_stack.set_visible_child_name("episodes" if is_multi_item else "streams")
         # Pages differ in height (the compact streams card is short).
         self.sidebar_stack.set_vhomogeneous(False)
+        # The hidden page's width must not widen the shown one past the panel.
+        self.sidebar_stack.set_hhomogeneous(False)
         self.sidebar_stack.connect("notify::visible-child-name", lambda *_a: self._apply_streams_expanded())
         self.stream_expand_btn.set_active(bool(database.get_setting("streams_panel_expanded", False)))
         self.stream_expand_btn.connect("toggled", self._on_stream_expand_toggled)

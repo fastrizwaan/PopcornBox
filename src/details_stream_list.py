@@ -184,6 +184,8 @@ class DetailsStreamListMixin:
             empty_message = _("No streams from {provider}").format(provider=sel_prov_name)
             no_s_lbl = Gtk.Label(label=empty_message)
             no_s_lbl.add_css_class("dim-label")
+            no_s_lbl.set_wrap(True)
+            no_s_lbl.set_justify(Gtk.Justification.CENTER)
             no_s_lbl.set_margin_top(16)
             self.streams_list_box.append(no_s_lbl)
             return
@@ -192,6 +194,8 @@ class DetailsStreamListMixin:
         if not filtered_streams:
             no_s_lbl = Gtk.Label(label=_("No streams match active provider/source filters"))
             no_s_lbl.add_css_class("dim-label")
+            no_s_lbl.set_wrap(True)
+            no_s_lbl.set_justify(Gtk.Justification.CENTER)
             no_s_lbl.set_margin_top(16)
             self.streams_list_box.append(no_s_lbl)
             if catalog_only:

@@ -114,6 +114,31 @@ class TestCatalogOnlyPage(unittest.TestCase):
             child = child.get_next_sibling()
         return out
 
+    def test_panel_content_fits_its_fixed_width(self):
+        """Wider content pushed the panel's right edge out of the window."""
+        from gi.repository import Adw, Gdk
+        Adw.init()
+        css = Gtk.CssProvider()
+        css.load_from_path("src/style.css")
+        display = Gdk.Display.get_default()
+        Gtk.StyleContext.add_provider_for_display(display, css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.addCleanup(Gtk.StyleContext.remove_provider_for_display, display, css)
+        page = self._make_page({"id": "x:1", "title": "Show", "type": "series"})
+        page._more_tiers_left = lambda: 5
+        page.stream_full_revealer.set_visible(True)
+        page.season_download_btn.set_visible(True)
+        page.selected_season = page.selected_episode = 1
+        page.current_episodes = [{"season": 1, "episode": 1, "id": "v", "title": "Unbroken" * 20}]
+        page.render_episodes_list()
+        page.torrents = [_stream("Show S01E01 " + "Unbroken" * 20)]
+        page.update_quality_dropdown()
+        page.progress_label.set_text("Downloading " + "a long file name " * 10)
+        self.assertIsNotNone(page.streams_list_box.get_last_child())
+        for name in ("episodes", "streams"):
+            page.sidebar_stack.set_visible_child_name(name)
+            needed = page.sidebar_box.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+            self.assertLessEqual(needed, page.SIDEBAR_WIDTH, name)
+
     def test_first_fetch_is_catalog_only_and_more_searches_all(self):
         page = self._make_page()
         kwargs = self._fetch(page)

@@ -1103,6 +1103,13 @@ button.stream-chip.active .stream-chip-count {
   opacity: 0.85;
 }
 
+/* "Search More Providers" / "Search All Streams": narrower than Adwaita's
+   pill, so both fit on one line of the panel. */
+button.pill.panel-pill {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
 /* Episode rows (compact, Stremio-like) */
 .ep-card-row {
   background: transparent;
