@@ -17,6 +17,7 @@
 
 """Judging streams against the requested title: cleaning titles, quality from resolution, strict title matches, movie verdicts and filtering, trust order, adult markers and language mismatches."""
 
+import functools
 import re
 import html
 import unicodedata
@@ -452,10 +453,27 @@ def classify_movie_stream(stream, target_title, expected_year=None, strict=False
     return MATCH_UNKNOWN, False
 
 
+@functools.lru_cache(maxsize=256)
+def split_post_title(title, media_type=None):
+    """(title, year) of a catalog post named after its release ("Film (2011)
+    Dual Audio 480p [400MB] | 720p"). A title with no such tail is returned as
+    it is, with no year: "Blade Runner 2049" keeps its number."""
+    text = str(title or "").strip()
+    series = str(media_type or "").lower() in ("series", "tv", "anime", "show")
+    if _release_tail_start(text, series) is None:
+        return text, None
+    clean, year = clean_media_title(text, media_type)
+    return (clean, year) if clean else (text, None)
+
+
 def movie_stream_verdict(stream, target_title, expected_year=None, strict=False):
     """The stream's verdict for this title and year, judged once and cached."""
     if not isinstance(stream, dict) or not target_title:
         return MATCH_UNKNOWN
+    # Before its details are in, a card's title can be a whole post name,
+    # whose release words no stream of the film has.
+    target_title, post_year = split_post_title(str(target_title), "movie")
+    expected_year = expected_year or post_year
     key = _verdict_key(target_title, expected_year, strict)
     cached = stream.get(TITLE_VERDICT_KEY)
     if isinstance(cached, dict) and cached.get("key") == key:

@@ -94,6 +94,12 @@ class DetailsStreamsMixin:
                        f"S{self.selected_season}E{self.selected_episode}")
         GLib.idle_add(self.on_watch_clicked, None)
 
+    def _playing_title(self):
+        """The title the player shows: a post's name without its release words."""
+        from .stream_matching import split_post_title
+        name = self.movie_stub.get("name") or self.movie_stub.get("title") or _("Unknown Title")
+        return split_post_title(str(name), self.media_type)[0]
+
     def on_watch_clicked(self, btn=None):
         if hasattr(self, "_open_stream_gate"):
             self._open_stream_gate("watch")  # playing needs its streams now
@@ -147,7 +153,7 @@ class DetailsStreamsMixin:
                 ready_st = None
         # If streams have not populated yet and no stream is ready, wait for streams to populate and auto-play
         if not getattr(self, 'torrents', None) and not ready_st:
-            media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
+            media_title = self._playing_title()
             self._auto_play_on_streams_loaded = True
             if hasattr(self, 'progress_label') and self.progress_label:
                 self.progress_label.set_text(_("Loading streams to play..."))
@@ -237,7 +243,7 @@ class DetailsStreamsMixin:
             # Continue after a restart: the saved link has expired and its
             # fresh copy has not arrived yet. Wait for it instead of playing
             # whatever ranks best among the streams in so far.
-            media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
+            media_title = self._playing_title()
             self._auto_play_on_streams_loaded = True
             if hasattr(self, 'progress_label') and self.progress_label:
                 self.progress_label.set_text(_("Loading streams to play..."))
@@ -267,7 +273,7 @@ class DetailsStreamsMixin:
                 # under Direct, or under All with Prefer Direct Links). Keep
                 # waiting while the search runs; a torrent is only the
                 # fallback once it ends without a direct link.
-                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
+                media_title = self._playing_title()
                 self._auto_play_on_streams_loaded = True
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text(_("Loading streams to play..."))
@@ -283,7 +289,7 @@ class DetailsStreamsMixin:
                 # title results are in so far: hold them a moment for an
                 # ID-based provider (the opened card's own provider counts
                 # as one), then play the best found.
-                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
+                media_title = self._playing_title()
                 self._auto_play_on_streams_loaded = True
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text(_("Loading streams to play..."))
@@ -309,7 +315,7 @@ class DetailsStreamsMixin:
 
         if not getattr(self, 'selected_torrent', None):
             if getattr(self, '_fetching_streams', False):
-                media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
+                media_title = self._playing_title()
                 self._auto_play_on_streams_loaded = True
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text(_("Loading streams to play..."))
@@ -395,7 +401,7 @@ class DetailsStreamsMixin:
             name="PlaybackPreferenceSave",
         ).start()
 
-        media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
+        media_title = self._playing_title()
         if self.media_type in ["series", "anime", "tv"] and not self.is_channel and getattr(self, "selected_season", None) is not None:
             try:
                 s_int = int(self.selected_season)
@@ -656,7 +662,7 @@ class DetailsStreamsMixin:
         if not local:
             return False
         self._play_mode = None
-        media_title = self.movie_stub.get("name") or self.movie_stub.get("title") or _("Unknown Title")
+        media_title = self._playing_title()
         if season is not None and episode is not None:
             try:
                 media_title = f"{media_title} (S{int(season):02d}E{int(episode):02d})"
@@ -711,7 +717,7 @@ class DetailsStreamsMixin:
         if self.window and hasattr(self.window, "_cancel_all_background_fetching"):
             self.window._cancel_all_background_fetching()
         
-        media_title = self.movie_stub.get("name") or self.movie_stub.get("title", _("Unknown Title"))
+        media_title = self._playing_title()
         if self.media_type in ["series", "anime", "tv"] and not self.is_channel and getattr(self, "selected_season", None) is not None:
             try:
                 s_int = int(self.selected_season)

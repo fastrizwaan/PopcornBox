@@ -200,5 +200,17 @@ class PictureTests(_Case):
         self.assertEqual(options["volume-gain"], 0.0)
 
 
+class PostNameTests(unittest.TestCase):
+    def test_a_card_named_after_its_release_still_finds_its_artwork(self):
+        from src.window_player_loading import PlayerLoadingMixin
+        stub = {"id": "site:1", "type": "movie", "title": "Some Film (2011) Dual Audio WEB-DL 480p [400MB] | 720p"}
+        player = PlayerLoadingMixin()
+        player._loading_info = {"title": "Some Film"}
+        player._current_playing_item = None
+        player.details_box = MagicMock()
+        player.details_box.get_first_child.return_value = MagicMock(movie_details={}, movie_stub=stub)
+        self.assertEqual(player._loading_title(), ("Some Film", stub))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -210,6 +210,25 @@ class TestStreamReloadLifecycle(unittest.TestCase):
         self.assertTrue(play.called)
         self.assertEqual(len(calls), 2)
 
+    def test_play_before_the_details_are_in_knows_the_film_by_its_post_name(self):
+        page = self._make_page(stub={
+            "id": "site:post-1", "type": "movie",
+            "title": "Some Film (2011) Dual Audio {Hindi-English} WEB-DL 480p [400MB] | 720p [1.2GB] | 1080p [2.4GB]"})
+        page.media_type = "movie"
+        page.window = MagicMock()
+        page.source_idx = 0
+        page._fetching_streams = False
+        page.torrents = [
+            {"title": name, "stream_title": name, "quality": "1080p", "is_http": True,
+             "addon_names": ["SiteOne"], "url": f"https://one.example/{i}.mkv"}
+            for i, name in enumerate(("Some Film 2011 1080p BluRay x264", "Some.Film.2011.Hindi.English.1080p.mkv",
+                                      "Another Story 2015 1080p WEB-DL"))]
+        page.on_watch_clicked()
+        play = page.window.play_stream_with_failover
+        play.assert_called_once()
+        self.assertEqual({s["url"][-5:] for s in play.call_args.args[0]}, {"0.mkv", "1.mkv"})
+        self.assertEqual(play.call_args.kwargs["title"], "Some Film")
+
     def test_provider_filter_without_streams_resets_to_all(self):
         from gi.repository import Gtk
 

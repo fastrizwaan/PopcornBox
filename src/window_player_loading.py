@@ -34,6 +34,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Adw, GLib, Gtk
 from .loading_screen import LoadingScreen
+from .stream_matching import split_post_title
 from .stream_types import is_youtube_full_video
 from .window_common import (
     stream_loading_timeout_seconds,
@@ -144,6 +145,7 @@ class PlayerLoadingMixin:
         for item in (getattr(self, "_current_playing_item", None), getattr(page, "movie_details", None),
                      getattr(page, "movie_stub", None)):
             name = str(item.get("title") or item.get("name") or "") if isinstance(item, dict) else ""
+            name = split_post_title(name, item.get("type"))[0] if name else ""
             if name and (name == shown or shown.startswith((f"{name} ", f"{name} ·"))) and item.get("id"):
                 return name, item
         return shown, None
