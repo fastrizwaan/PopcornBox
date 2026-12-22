@@ -64,6 +64,8 @@ def failure_reason(error):
         return any(word in text for word in words)
     if has("timed out", "timeout"):
         return _("it took too long to answer")
+    if has("ended early"):
+        return _("it stopped right away")
     if has("too slow"):
         return _("it was too slow")
     if has("429", "too many requests"):

@@ -817,6 +817,8 @@ class PlayerUiMixin:
             overlay.cancel()
 
     def _update_progress(self, curr_time, update_bar=True):
+        if getattr(self, "_ended_early", False) is True:
+            return  # The end of a film that never played is no position.
         try:
             if getattr(self, "_is_hls_proxy_active", False):
                 curr_time = round(float(curr_time or 0.0) + getattr(self, "_hls_time_offset", 0.0), 1)

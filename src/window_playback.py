@@ -600,6 +600,7 @@ class PlaybackMixin:
         self._hls_fast_start_error = False
         self._mpv_file_loaded = False
         self._hold_sound_for_picture()
+        self._load_start = float(seek_target or 0.0)
         self._tracks_restored_for_file = False
         self._subtitles_configured_for_file = False
         self._audio_configured_for_file = False

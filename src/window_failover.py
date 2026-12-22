@@ -21,6 +21,7 @@ import gi
 from gettext import gettext as _
 import time
 from .utils import (
+    idle_add_once,
     logger,
 )
 import threading
@@ -319,6 +320,57 @@ class StreamFailoverMixin:
         # host would buffer just the same. Playback resumes at the position
         # reached (_play_stream seeks there while media has started).
         self._advance_to_next_stream_in_queue(getattr(self, "stream_request_id", 0), current)
+
+    # A film that reaches its end this soon after opening did not play.
+    EARLY_END_SECONDS = 5
+    EARLY_END_MIN_REMAINING = 60
+
+    def _is_early_end(self, duration):
+        """Whether mpv reached the end of a direct stream that has only just
+        opened: a connection lost while opening looks like the end of the file,
+        and keep-open then parks on it."""
+        loaded_at = getattr(self, "_file_loaded_at", None)
+        current = self._current_queue_stream()
+        if loaded_at is None or not current or not is_direct_stream(current):
+            return False
+        if getattr(self, "_picture_drawn", False) and time.monotonic() - loaded_at > self.EARLY_END_SECONDS:
+            return False
+        remaining = float(duration or 0) - float(getattr(self, "_load_start", 0.0) or 0.0)
+        return remaining > self.EARLY_END_MIN_REMAINING
+
+    def _note_end_reached(self, duration):
+        """mpv reached the end of the file (its event thread). True when the
+        file ended early and another try is on its way."""
+        if getattr(self, "_ended_early", False):
+            return True
+        if not self._is_early_end(duration):
+            return False
+        # Set here, before the clock jumps to the end of the film.
+        self._ended_early = True
+        idle_add_once(self._on_early_end, int(getattr(self, "_file_load_seq", 0) or 0))
+        return True
+
+    def _on_early_end(self, load_seq):
+        """Open the stream once more, then go on to the next one."""
+        if load_seq != int(getattr(self, "_file_load_seq", 0) or 0):
+            return
+        stream = self._current_queue_stream()
+        if not stream:
+            return
+        self._last_stream_error = self._last_stream_cause = "ended early"
+        url = stream.get("url")
+        if url and not stream.get("_early_end_retried"):
+            from . import api
+            stream["_early_end_retried"] = True
+            logger.warning("[FAILOVER] Stream ended as soon as it opened; opening it again")
+            title = self.stream_queue_title or "Stream"
+            self.show_player_loading(_("Connecting"), title, stream=stream,
+                                     note=_("The connection dropped, trying again"))
+            self._start_stream_loading_watchdog(getattr(self, "stream_request_id", 0))
+            self._play_stream(url, title, headers=api.extract_stream_headers(stream), preserve_queue=True)
+            return
+        logger.warning("[FAILOVER] Stream ended as soon as it opened, twice; going on")
+        self._try_next_stream_in_queue()
 
     def _try_next_stream_in_queue(self):
         request_id = getattr(self, "stream_request_id", 0)

@@ -57,6 +57,8 @@ class MpvObserversMixin:
             self._mpv_file_loaded = False
             self._playback_ready = self._picture_drawn = False
             self._frame_expected = True
+            self._file_loaded_at = None
+            self._ended_early = False
             self._hls_clock_checked = False
             self._file_load_seq = int(getattr(self, "_file_load_seq", 0) or 0) + 1
             self._subtitles_configured_for_file = False
@@ -88,6 +90,7 @@ class MpvObserversMixin:
         def on_files_loaded(_event):
             playback_trace("mpv file-loaded")
             sync_debug.log("mpv file-loaded")
+            self._file_loaded_at = time.monotonic()
             load_seq = int(getattr(self, "_file_load_seq", 0) or 0)
             def update():
                 try:
@@ -382,6 +385,11 @@ class MpvObserversMixin:
         def on_duration_change(_name, value):
             idle_add_once(self._update_duration, float(value or 0))
 
+        @self.mpv.property_observer("eof-reached")
+        def on_eof_reached(_name, reached):
+            if reached:
+                self._note_end_reached(getattr(self.mpv, "duration", None))
+
         @self.mpv.property_observer("cache-speed")
         def on_cache_speed(_name, value):
             self._cache_speed = value
@@ -539,7 +547,10 @@ class MpvObserversMixin:
 
         @self.mpv.property_observer("pause")
         def on_pause_change(_name, paused):
-            if self.mpv.eof_reached:  # allow to replay at eof, requires keep-open
+            # Parked at the end (keep-open): rewind, so that it can be replayed.
+            # The rewind also takes back eof-reached, before its own observer
+            # may have run.
+            if self.mpv.eof_reached and not self._note_end_reached(self.mpv.duration):
                 self.mpv.seek(0, reference="absolute")
 
             idle_add_once(self._sync_inhibit)
