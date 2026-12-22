@@ -37,6 +37,14 @@ index or link to any video content, and it comes with no stream sources.
 
 ## Install
 
+Download it from the [latest release](https://github.com/fastrizwaan/PopcornBox/releases/latest), for x86_64 or ARM (aarch64):
+
+- **Flatpak:** `flatpak install --user PopcornBox-<version>-<arch>.flatpak`. Flatpak installs the GNOME 51 runtime from Flathub if needed.
+- **AppImage:** make it executable and run it: `chmod +x PopcornBox-<version>-<arch>.AppImage`. Custom and CloudStream plugins run in a bubblewrap sandbox; on systems that don't allow one, they are off.
+- **Tarball:** `popcornbox-<version>-<arch>.tar.gz` holds the app's files, for repackaging.
+
+### Build from source
+
 PopcornBox is built as a Flatpak. You need `flatpak`, `flatpak-builder` and the GNOME 51 runtime and SDK:
 
 ```bash
@@ -46,7 +54,7 @@ cd PopcornBox
 flatpak run io.github.fastrizwaan.PopcornBox
 ```
 
-### Flatpak bundle
+#### Flatpak bundle
 
 To share the installed build as a single file, run this after building:
 

@@ -83,6 +83,15 @@
   </requires>
 
   <releases>
+    <release version="5.1.1" date="2026-12-22">
+      <description translate="no">
+        <ul>
+          <li>Downloads for ARM (aarch64) computers</li>
+          <li>An AppImage that runs on most distributions without installing anything; custom and CloudStream plugins run there in a bubblewrap sandbox, and are off where the system doesn't allow one</li>
+          <li>A tarball of the app's files, for repackaging</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.1" date="2026-12-22">
       <description translate="no">
         <ul>
