@@ -363,7 +363,7 @@ class StreamFailoverMixin:
             from . import api
             stream["_early_end_retried"] = True
             logger.warning("[FAILOVER] Stream ended as soon as it opened; opening it again")
-            title = self.stream_queue_title or "Stream"
+            title = self.stream_queue_title or _("Stream")
             self.show_player_loading(_("Connecting"), title, stream=stream,
                                      note=_("The connection dropped, trying again"))
             self._start_stream_loading_watchdog(getattr(self, "stream_request_id", 0))
@@ -427,7 +427,7 @@ class StreamFailoverMixin:
                 logger.info("[FAILOVER] Retrying stream without its Referer")
                 self._start_stream_loading_watchdog(request_id)
                 no_referer = {k: v for k, v in st_headers.items() if k.lower() != "referer"}
-                self._play_stream(st_url, self.stream_queue_title or "Stream", headers=no_referer, preserve_queue=True)
+                self._play_stream(st_url, self.stream_queue_title or _("Stream"), headers=no_referer, preserve_queue=True)
                 return
 
         if (
@@ -458,7 +458,7 @@ class StreamFailoverMixin:
                         self._start_stream_loading_watchdog(request_id)
                         fallback_headers = dict(st_headers)
                         fallback_headers['User-Agent'] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-                        self._play_stream(magnet, self.stream_queue_title or "Stream", headers=fallback_headers, preserve_queue=True)
+                        self._play_stream(magnet, self.stream_queue_title or _("Stream"), headers=fallback_headers, preserve_queue=True)
                         return
                 elif not brings_referer and any(k.lower() in ('user-agent', 'referer') for k in st_headers):
                     # Not for a stream with its provider's Referer: such CDNs
@@ -466,7 +466,7 @@ class StreamFailoverMixin:
                     logger.info("[FAILOVER] Retrying stream without User-Agent/Referer (bypass 428/429 bot blocks)")
                     self._start_stream_loading_watchdog(request_id)
                     fallback_headers = {k: v for k, v in st_headers.items() if k.lower() not in ('user-agent', 'referer')}
-                    self._play_stream(magnet, self.stream_queue_title or "Stream", headers=fallback_headers, preserve_queue=True)
+                    self._play_stream(magnet, self.stream_queue_title or _("Stream"), headers=fallback_headers, preserve_queue=True)
                     return
 
         # Record this stream as failed so it is never retried in this playback session
