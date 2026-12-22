@@ -88,13 +88,9 @@
         <ul>
           <li>Choose the source Home is filled from: the PopcornBox title opens a searchable menu of catalogs, a button returns to PopcornBox, and Home starts at the top when the source changes</li>
           <li>Continue Watching shows only while PopcornBox fills Home; Preferences, Appearance can keep it for other sources</li>
-          <li>Redesigned plugin pages for Stremio Addons, Nuvio Plugins, CloudStream and Custom, with search and an Installed/Discover toggle for addons</li>
-          <li>Starting a download pauses playback and opens Downloads; Continue and Play use the downloaded copy when there is one</li>
           <li>Audio Languages moves to the top of Streams; within the chosen languages, resolution ranks first, and the language filter offers them together</li>
-          <li>Titles opened from a torrent catalog also get direct links from other sources (on by default)</li>
           <li>Play no longer waits more than 30 seconds for a preferred kind of stream</li>
-          <li>Stream matching learns provider and host names from your installed addons and plugins</li>
-          <li>The About dialog states that PopcornBox hosts no video and ships no stream sources</li>
+          <li>The About dialog and store description state that PopcornBox hosts no video and ships no stream sources</li>
           <li>Fixed a crash when leaving Preferences, and an all-languages secondary catalog repeating rows on English systems</li>
           <li>Records thread stacks when the app stops responding, to help diagnose freezes</li>
           <li>Updated the application version to 5.1</li>
