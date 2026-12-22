@@ -9,25 +9,25 @@ class TestWordBasedStreamSearch(unittest.TestCase):
     def test_modern_family_rejects_family_malayalam_and_unrelated_files(self):
         bad_streams = [
             {
-                "name": "UHDMovies",
+                "name": "UHDFilms",
                 "title": "🎬 Family (2023) | Malayalam | 1080p",
                 "url": "https://cdn.example.com/Family.2023.Malayalam.1080p.WEB-DL.mkv",
             },
             {
-                "name": "SiteAl",
+                "name": "FilmCrate",
                 "title": "Family (2023) Malayalam Full Movie",
                 "url": "https://cdn.example.com/opaque/12345",
             },
             {
-                "name": "SiteAa",
+                "name": "HDVault4u",
                 "title": "Modern Family S01E01",
                 "behaviorHints": {"filename": "Family.2023.Malayalam.1080p.WEB-DL.mkv"},
                 "url": "https://cdn.example.com/file/abc",
             },
             {
-                "name": "TopCartoons",
-                "title": "TopCartoons • Unknown",
-                "url": "https://ww.topcartoons.tv/video/Dexters-Laboratory-Ol-McDexter.mp4",
+                "name": "TopToons",
+                "title": "TopToons • Unknown",
+                "url": "https://ww.toptoons.tv/video/Dexters-Laboratory-Ol-McDexter.mp4",
             },
         ]
         for s in bad_streams:
@@ -45,23 +45,23 @@ class TestWordBasedStreamSearch(unittest.TestCase):
     def test_modern_family_accepts_valid_streams(self):
         good_streams = [
             {
-                "name": "SiteBz • 480p",
+                "name": "1Seasons • 480p",
                 "title": "🍿 Modern Family (2009) | S1E1\n480p • Multi-Audio",
                 "url": "https://pixeldrain.com/api/file/6r3RAeip",
             },
             {
-                "name": "SiteBy VF",
+                "name": "Movex VF",
                 "title": "🍿 S1 E1 - Pilot | Modern Family\n1080p • Dual-Audio",
                 "url": "https://zebi.senpai-stream.club/tv/1421/S1/E1/master.m3u8",
             },
             {
-                "name": "DahmerMovies",
+                "name": "DahlFilms",
                 "title": "Modern Family (2009) - S01E01 - Pilot [Bluray-1080p].mkv",
                 "url": "https://a.111477.xyz/tvs/Modern%20Family/Season%201/Modern.Family.S01E01.1080p.mkv",
             },
             {
-                "name": "UHDMovies",
-                "title": "UHDMovies - 1080p [2.5 GB]",
+                "name": "UHDFilms",
+                "title": "UHDFilms - 1080p [2.5 GB]",
                 "url": "https://cdn.example.com/stream/8472920182",
             },
         ]
@@ -80,12 +80,12 @@ class TestWordBasedStreamSearch(unittest.TestCase):
     def test_family_does_not_match_modern_family_or_family_man(self):
         wrong_for_family = [
             {
-                "name": "SiteBg",
+                "name": "Torrentflow",
                 "title": "Modern.Family.S01E01.1080p.WEB-DL.mkv",
                 "url": "https://cdn.example.com/Modern.Family.S01E01.1080p.WEB-DL.mkv",
             },
             {
-                "name": "SiteAy",
+                "name": "VidStone",
                 "title": "🎬 Modern Family - (2009) | S1E1",
                 "url": "https://cdn.example.com/tv/123.m3u8",
             },
@@ -108,7 +108,7 @@ class TestWordBasedStreamSearch(unittest.TestCase):
             )
 
         right_for_family = {
-            "name": "SiteAa",
+            "name": "HDVault4u",
             "title": "🎬 Family (2023) | Malayalam | 1080p",
             "url": "https://cdn.example.com/Family.2023.Malayalam.1080p.WEB-DL.mkv",
         }
@@ -116,18 +116,18 @@ class TestWordBasedStreamSearch(unittest.TestCase):
 
     def test_episode_matcher_rejects_explicit_full_movie_for_series(self):
         movie_stream = {
-            "name": "SiteAd",
+            "name": "Bollyreel",
             "title": "Some Show - Hindi Malayalam Movie Full Movie HDRip",
             "url": "https://cdn.example.com/stream/abc",
         }
         self.assertEqual(api.match_stream_to_episode(movie_stream, 1, 1), api.MATCH_MISMATCH)
 
     def test_plugins_execute_scraper_rejects_mismatched_selected_log(self):
-        scraper = {"id": "test:siteaa", "name": "SiteAa", "code": "module.exports={getStreams:()=>[]}"}
+        scraper = {"id": "test:hdvault4u", "name": "HDVault4u", "code": "module.exports={getStreams:()=>[]}"}
         fake_stdout = (
-            '[SiteAa] TMDB Info: "Modern Family" (2009)\n'
-            '[SiteAa] Selected: "Download Family (2023) Malayalam Full Movie" (https://example.com/family)\n'
-            + json.dumps([{"name": "SiteAa", "title": "Modern Family S01E01", "url": "https://example.com/abc"}])
+            '[HDVault4u] TMDB Info: "Modern Family" (2009)\n'
+            '[HDVault4u] Selected: "Download Family (2023) Malayalam Full Movie" (https://example.com/family)\n'
+            + json.dumps([{"name": "HDVault4u", "title": "Modern Family S01E01", "url": "https://example.com/abc"}])
         )
         proc = MagicMock()
         proc.returncode = 0
@@ -217,8 +217,8 @@ class TestWordBasedStreamSearch(unittest.TestCase):
 
     def test_filter_non_media_html_streams_drops_shorteners_and_keeps_video(self):
         shortener_stream = {
-            "name": "UHDMovies",
-            "title": "UHDMovies - 1080p",
+            "name": "UHDFilms",
+            "title": "UHDFilms - 1080p",
             "url": "https://en.thenaukriadda.in/?sid=THpveVRFRjJp",
         }
         generic_root_html = {
@@ -226,9 +226,9 @@ class TestWordBasedStreamSearch(unittest.TestCase):
             "title": "SomeAddon - 1080p",
             "url": "https://example-redirect.test/?sid=abc123",
         }
-        valid_siteay = {
-            "name": "🪨 SiteAy",
-            "title": "🪨 SiteAy | 480p",
+        valid_vidstone = {
+            "name": "🪨 VidStone",
+            "title": "🪨 VidStone | 480p",
             "url": "https://vercetti.org/movie/P6e0z/bigtits.m3u8",
         }
         valid_bare_video = {
@@ -242,22 +242,22 @@ class TestWordBasedStreamSearch(unittest.TestCase):
 
         with patch.object(api, "_probe_url_returns_html", side_effect=_fake_probe):
             kept = api.filter_non_media_html_streams(
-                [shortener_stream, generic_root_html, valid_siteay, valid_bare_video],
+                [shortener_stream, generic_root_html, valid_vidstone, valid_bare_video],
                 allow_network_probe=True,
             )
 
-        self.assertEqual([s["url"] for s in kept], [valid_siteay["url"], valid_bare_video["url"]])
+        self.assertEqual([s["url"] for s in kept], [valid_vidstone["url"], valid_bare_video["url"]])
 
     def test_filter_non_media_drops_cf_challenge_wrapper_and_sibling_redirects(self):
         import urllib.error
         bulk_wrapper = {
-            "name": "DahmerMovies",
-            "title": "DahmerMovies 1080p",
+            "name": "DahlFilms",
+            "title": "DahlFilms 1080p",
             "url": "https://p.cf-test-cdn.invalid/bulk?u=https%3A%2F%2Fa.cf-test-cdn.invalid%2Fmovies%2FTest.mkv",
         }
         sibling_mkv = {
-            "name": "DahmerMovies",
-            "title": "DahmerMovies 1080p",
+            "name": "DahlFilms",
+            "title": "DahlFilms 1080p",
             "url": "https://a.cf-test-cdn.invalid/movies/Test.2026.1080p.mkv",
         }
         pixeldrain_stream = {
@@ -359,11 +359,11 @@ class TestWordBasedStreamSearch(unittest.TestCase):
 
     def test_you_can_see_everything_rejects_see_variants_and_vice_versa(self):
         wrong_streams = [
-            {"name": "SiteAl", "title": "🎬 See • 1080p", "url": "https://cdn.example.com/1"},
-            {"name": "UHDMovies", "title": "See - 1080p", "url": "https://cdn.example.com/2"},
-            {"name": "SiteBg", "title": "See S01E01 1080p", "url": "https://cdn.example.com/3"},
+            {"name": "FilmCrate", "title": "🎬 See • 1080p", "url": "https://cdn.example.com/1"},
+            {"name": "UHDFilms", "title": "See - 1080p", "url": "https://cdn.example.com/2"},
+            {"name": "Torrentflow", "title": "See S01E01 1080p", "url": "https://cdn.example.com/3"},
             {"name": "Provider", "title": "See\n1080p • 2.1 GB", "url": "https://cdn.example.com/4"},
-            {"name": "SiteAa", "title": "See.2019.S01E01.1080p.WEB-DL.mkv", "url": "https://cdn.example.com/See.2019.S01E01.1080p.WEB-DL.mkv"},
+            {"name": "HDVault4u", "title": "See.2019.S01E01.1080p.WEB-DL.mkv", "url": "https://cdn.example.com/See.2019.S01E01.1080p.WEB-DL.mkv"},
         ]
         for s in wrong_streams:
             self.assertEqual(
@@ -373,9 +373,9 @@ class TestWordBasedStreamSearch(unittest.TestCase):
             )
 
         right_streams = [
-            {"name": "🪨 SiteAy | 360p | 🌍 [Nova]", "title": "🎬 You Can See Everything - (2026)\n💎 360p", "url": "https://vercetti.org/movie/abc/playlist.m3u8"},
+            {"name": "🪨 VidStone | 360p | 🌍 [Nova]", "title": "🎬 You Can See Everything - (2026)\n💎 360p", "url": "https://vercetti.org/movie/abc/playlist.m3u8"},
             {"name": "🏰 SiteCb", "title": "You Can See Everything (2026)\n1080P • 869 MB", "url": "https://img1.hscow.com/hls_mps/abc/index_287.m3u8"},
-            {"name": "SiteBz", "title": "🍿 You Can See Everything (2026)\n🌟 2160p", "url": "https://example.workers.dev/abc"},
+            {"name": "1Seasons", "title": "🍿 You Can See Everything (2026)\n🌟 2160p", "url": "https://example.workers.dev/abc"},
         ]
         for s in right_streams:
             self.assertEqual(
@@ -393,38 +393,38 @@ class TestWordBasedStreamSearch(unittest.TestCase):
     def test_nuvio_provider_streams_survive_process_raw_streams(self):
         raw_streams = [
             {
-                "name": "SiteAa - SiteBl 10Gbps 2160p",
-                "title": "The Matrix (1999) REMASTERED UHD 2160p 10bit HDR BluRay\n💾 12.5 GB • SiteBl",
-                "url": "https://pixel.sitebl.mov/?id=23b18ca583293b84aacf8398",
-                "addon_name": "SiteAa",
+                "name": "4kVault - HostCloud 10Gbps 2160p",
+                "title": "The Matrix (1999) REMASTERED UHD 2160p 10bit HDR BluRay\n💾 12.5 GB • HOSTCLOUD",
+                "url": "https://pixel.hostcloud.mov/?id=23b18ca583293b84aacf8398",
+                "addon_name": "4kVault",
                 "is_nuvio_plugin": True,
             },
             {
-                "name": "SiteBg | 👤 372 | 2160P",
+                "name": "Torrentflow | 👤 372 | 2160P",
                 "title": "🎬 The Matrix - 1999\n🔥 2160p | DV • HDR10 • English • 👥 372",
                 "infoHash": "0123456789abcdef0123456789abcdef01234567",
-                "addon_name": "SiteBg",
+                "addon_name": "Torrentflow",
                 "is_nuvio_plugin": True,
             },
             {
-                "name": "StreamFlix",
+                "name": "StreamReel",
                 "title": "The Matrix - Premium Quality\n1080p • 2h 16m",
-                "url": "https://s3.ap-southeast-1.wasabisys.com/streamflix/movies/1999/thematrix.mkv",
-                "addon_name": "StreamFlix",
+                "url": "https://s3.ap-southeast-1.wasabisys.com/streamreel/movies/1999/thematrix.mkv",
+                "addon_name": "StreamReel",
                 "is_nuvio_plugin": True,
             },
             {
-                "name": "StreamFlix",
+                "name": "StreamReel",
                 "title": "The Matrix - Standard Quality\n720p • 2h 16m",
-                "url": "https://bb.streamflixserver.site/file/streamflix/movies/1999/thematrix.mkv",
-                "addon_name": "StreamFlix",
+                "url": "https://bb.streamreelserver.site/file/streamreel/movies/1999/thematrix.mkv",
+                "addon_name": "StreamReel",
                 "is_nuvio_plugin": True,
             },
             {
-                "name": "Purstream | hd | Dual-Audio",
+                "name": "Purflow | hd | Dual-Audio",
                 "title": "🎬 The Matrix - 1999\n🔥 hdp | 🔊 Dual-Audio",
-                "url": "https://cdn.example.com/purstream/matrix.m3u8",
-                "addon_name": "Purstream",
+                "url": "https://cdn.example.com/purflow/matrix.m3u8",
+                "addon_name": "Purflow",
                 "is_nuvio_plugin": True,
             },
         ]
@@ -457,9 +457,9 @@ class TestWordBasedStreamSearch(unittest.TestCase):
             )
 
     def test_double_encoded_url_and_episode_title_in_filename(self):
-        # Double-encoded Dahmermovies URL
+        # Double-encoded Dahlfilms URL
         s_dahmer = {
-            "name": "DahmerMovies",
+            "name": "DahlFilms",
             "title": "Dexter&#39;s Laboratory 1996 S01E02",
             "url": "https://a.111477.xyz/tvs/Dexter's%20Laboratory/Season%201/tvs%2FDexter%2527s%2520Laboratory%25201996%2520S01E02.mkv",
         }
@@ -467,11 +467,11 @@ class TestWordBasedStreamSearch(unittest.TestCase):
             api.match_stream_to_episode(s_dahmer, 1, 2, ep_title="Changes", series_title="Dexter's Laboratory"),
             api.MATCH_EXACT,
         )
-        # Episode title appended to series filename (TopCartoons)
+        # Episode title appended to series filename (TopToons)
         s_top = {
-            "name": "TopCartoons",
-            "title": "TopCartoons\nUnknown",
-            "url": "https://ww.topcartoons.tv/video/Dexters-Laboratory-Changes.mp4",
+            "name": "TopToons",
+            "title": "TopToons\nUnknown",
+            "url": "https://ww.toptoons.tv/video/Dexters-Laboratory-Changes.mp4",
         }
         self.assertNotEqual(
             api.match_stream_to_episode(s_top, 1, 2, ep_title="Changes", series_title="Dexter's Laboratory"),

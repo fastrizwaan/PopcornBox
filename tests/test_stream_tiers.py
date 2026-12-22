@@ -54,11 +54,11 @@ class TestBuildPlan(_StatsDir):
         self.assertEqual(plan, [["A", "B", "C", "D", "C1", "C2"], ["T1"]])
 
     def test_torrent_addons_are_never_in_id_sets(self):
-        providers = [("SiteBg", "torrent"), ("A", "id"), ("B", "id"), ("T1", "title")]
+        providers = [("Torrentflow", "torrent"), ("A", "id"), ("B", "id"), ("T1", "title")]
         plan = stream_tiers.build_plan(providers, 2)
-        self.assertEqual(plan, [["A", "B"], ["T1", "SiteBg"]])
-        plan = stream_tiers.build_plan([("SiteBg", "torrent"), ("A", "id")], 1, id_sets=2)
-        self.assertEqual(plan, [["A"], ["SiteBg"]])
+        self.assertEqual(plan, [["A", "B"], ["T1", "Torrentflow"]])
+        plan = stream_tiers.build_plan([("Torrentflow", "torrent"), ("A", "id")], 1, id_sets=2)
+        self.assertEqual(plan, [["A"], ["Torrentflow"]])
 
     def test_every_group_has_three(self):
         providers = ([(f"I{i}", "id") for i in range(93)] + [(f"C{i}", "catalog") for i in range(7)]
@@ -140,7 +140,7 @@ class TestWebPageUrl(unittest.TestCase):
     def test_pages_are_not_media(self):
         from src.stream_types import is_web_page_url
         self.assertTrue(is_web_page_url(
-            "https://www.fzmovies.cms/movie-J%C3%A3o_1080P-.html/season-0/episode-0-"))
+            "https://www.fzfilms.cms/movie-J%C3%A3o_1080P-.html/season-0/episode-0-"))
         self.assertTrue(is_web_page_url("https://h.example/watch.htm"))
         for url in ("https://x.example/v/film.mp4", "https://x.example/master.m3u8?next=a.html",
                     "https://cdn.example/stream.php?id=4", "https://pixeldrain.dev/u/negn6f",
@@ -317,10 +317,10 @@ class TestTieredSearchEndToEnd(_StatsDir):
         self.assertEqual(tiering["searched_to"], 1)  # the preferred stream ended the search
 
     def test_web_page_decoy_is_not_a_preferred_stream(self):
-        decoy = "https://www.fzmovies.cms/movie-Film_1080P-.html/season-0/episode-0-"
+        decoy = "https://www.fzfilms.cms/movie-Film_1080P-.html/season-0/episode-0-"
         started, results, tiering, took = self._run({"A": (0.05, "1080p", decoy), "C": (0.05, "1080p")})
         self.assertIn("C", started)  # the decoy did not end the search
-        self.assertFalse(any("fzmovies" in str(s.get("url")) for s in results))
+        self.assertFalse(any("fzfilms" in str(s.get("url")) for s in results))
         self.assertTrue(any(s.get("url", "").startswith("https://c.example/") for s in results))
 
     def test_search_more_stops_at_the_first_new_streams(self):
@@ -354,13 +354,13 @@ class TestTitleLanguageForSearch(unittest.TestCase):
         self.assertEqual(page._title_language_for_search(), "en")
 
     def test_catalog_entry_language_is_not_trusted(self):
-        # A Tamil film from a SiteAb catalog was taken for English: its
+        # A Tamil film from a ChanVerse catalog was taken for English: its
         # unlabeled "Original Audio" 1080p ended the search.
         page = self._page({"id": "chan:abc"}, {"language": "English"})
         self.assertEqual(page._title_language_for_search(), "")
-        orig = {"title": "Film\nSiteAl (Original Audio) DASH\n1080p", "name": "X 1080p", "quality": "1080p",
+        orig = {"title": "Film\nFilmCrateIN (Original Audio) DASH\n1080p", "name": "X 1080p", "quality": "1080p",
                 "url": "https://x.example/a.mpd"}
-        tamil = dict(orig, title="Film\nSiteAl (Tamil Audio)\nAudio: Tamil\n1080p")
+        tamil = dict(orig, title="Film\nFilmCrateIN (Tamil Audio)\nAudio: Tamil\n1080p")
         with patch("src.media_languages.preferred_audio_rank_sets",
                    return_value=[{"en", "eng", "english"}, {"hi", "hin", "hindi"}]):
             self.assertFalse(stream_tiers.is_satisfying([orig, tamil], page._title_language_for_search()))

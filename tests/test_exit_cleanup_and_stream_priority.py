@@ -305,12 +305,14 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
     def test_is_torrent_addon(self):
         from src import api
         # Torrent addons
-        self.assertTrue(api.is_torrent_addon({"name": "SiteBg", "manifest_url": "https://sitebg.strem.fun/manifest.json"}))
-        self.assertTrue(api.is_torrent_addon({"name": "KnightCrawler", "manifest_url": "https://knightcrawler.elfhosted.com/manifest.json"}))
-        self.assertTrue(api.is_torrent_addon({"name": "TorrentClaw", "id": "org.torrentclaw"}))
-        self.assertTrue(api.is_torrent_addon({"name": "SiteBr+", "id": "tpb-addon"}))
-        self.assertTrue(api.is_torrent_addon({"name": "sitebq", "id": "sitebq-torrents"}))
-        self.assertTrue(api.is_torrent_addon({"name": "SiteCc.mx", "description": "Download SiteCc torrents"}))
+        self.assertTrue(api.is_torrent_addon({"name": "Torrentflow", "manifest_url": "https://torrentflow.strem.fun/manifest.json"}))
+        # Known by what its manifest says, not by its name.
+        self.assertTrue(api.is_torrent_addon({"name": "NightCrawl", "manifest_url": "https://nightcrawl.elfhosted.com/manifest.json",
+                                              "description": "Provides torrent streams"}))
+        self.assertTrue(api.is_torrent_addon({"name": "TorrentGrip", "id": "org.torrentgrip"}))
+        self.assertTrue(api.is_torrent_addon({"name": "TheOpenBay+", "id": "tpb-addon", "description": "Magnet links"}))
+        self.assertTrue(api.is_torrent_addon({"name": "4242x", "id": "4242x-torrents"}))
+        self.assertTrue(api.is_torrent_addon({"name": "QTX.mx", "description": "Download QTX torrents"}))
 
         # Direct addons
         self.assertFalse(api.is_torrent_addon({"name": "IPTV-Org", "id": "local.iptv-org", "manifest_url": "https://iptv.org/manifest.json"}))
@@ -331,8 +333,8 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
             "enabled": True,
         }
         torrent_addon = {
-            "name": "SiteBg",
-            "manifest_url": "https://sitebg.strem.fun/manifest.json",
+            "name": "Torrentflow",
+            "manifest_url": "https://torrentflow.strem.fun/manifest.json",
             "resources": [{"name": "stream", "types": ["movie"]}],
             "types": ["movie"],
             "idPrefixes": ["tt"],
@@ -365,7 +367,7 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
         # Direct addon must have been queried first!
         self.assertTrue(len(order_of_calls) >= 2)
         self.assertEqual(order_of_calls[0], "DirectAddon")
-        self.assertEqual(order_of_calls[1], "SiteBg")
+        self.assertEqual(order_of_calls[1], "Torrentflow")
         # Direct stream must be ranked above torrent stream in results
         self.assertTrue(results[0].get("is_http"))
 
@@ -382,8 +384,8 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
             "enabled": True,
         }
         torrent_addon = {
-            "name": "SiteBg",
-            "manifest_url": "https://sitebg.strem.fun/manifest.json",
+            "name": "Torrentflow",
+            "manifest_url": "https://torrentflow.strem.fun/manifest.json",
             "resources": [{"name": "stream", "types": ["movie"]}],
             "types": ["movie"],
             "idPrefixes": ["tt"],
@@ -409,7 +411,7 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
                 api.get_torrents_streamed("tt12345", media_type="movie", source_scope="direct", force_refresh=True)
 
         self.assertIn("DirectAddon", called_addons)
-        self.assertNotIn("SiteBg", called_addons)
+        self.assertNotIn("Torrentflow", called_addons)
 
         # Test source_scope == "torrent"
         called_addons = []
@@ -429,7 +431,7 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
 
                 api.get_torrents_streamed("tt12345", media_type="movie", source_scope="torrent", force_refresh=True)
 
-        self.assertIn("SiteBg", called_addons)
+        self.assertIn("Torrentflow", called_addons)
         self.assertNotIn("DirectAddon", called_addons)
 
     def test_torrent_scope_asks_custom_torrent_plugins(self):
@@ -438,13 +440,13 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
         from types import SimpleNamespace
         from src import api, custom_plugins
 
-        sitebg = SimpleNamespace(id="custom.sitebg", name="SiteBg", description="", formats=[])
-        direct = SimpleNamespace(id="custom.siteau", name="SiteAu", description="", formats=[])
+        torrentflow = SimpleNamespace(id="custom.torrentflow", name="Torrentflow", description="", formats=[])
+        direct = SimpleNamespace(id="custom.plumify", name="Plumify", description="", formats=[])
         called = []
 
         def fake_exec(scraper, **kwargs):
             called.append(scraper.name)
-            if scraper is sitebg:
+            if scraper is torrentflow:
                 return [{"magnet": "magnet:?xt=urn:btih:" + "a" * 40, "infoHash": "a" * 40,
                          "name": "Torrent Stream", "is_torrent": True, "seeders": 50, "quality": "1080p"}]
             return [{"url": "https://direct.example/stream.mp4", "name": "Direct", "is_http": True, "quality": "1080p"}]
@@ -457,12 +459,12 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
              patch("src.api.database.save_cached_streams_partial", side_effect=lambda *args, **kwargs: args[2]), \
              patch.object(api, "fetch_items", return_value=[]), \
              patch.object(custom_plugins, "is_custom_plugins_enabled", return_value=True), \
-             patch.object(custom_plugins, "get_enabled_scrapers_for_type", return_value=[sitebg, direct]), \
+             patch.object(custom_plugins, "get_enabled_scrapers_for_type", return_value=[torrentflow, direct]), \
              patch.object(custom_plugins, "execute_custom_scraper", side_effect=fake_exec):
             api.get_torrents_streamed("tt12345", media_type="movie", source_scope="torrent", force_refresh=True)
 
-        self.assertIn("SiteBg", called)
-        self.assertNotIn("SiteAu", called)
+        self.assertIn("Torrentflow", called)
+        self.assertNotIn("Plumify", called)
 
     def test_is_torrent_addon_pipe_and_dynamic_registration(self):
         from src import api

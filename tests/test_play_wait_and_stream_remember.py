@@ -170,8 +170,8 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
     def test_known_stream_providers_classifies_addons_and_plugins(self):
         from src import app_prefs
         addons = [
-            {"name": "SiteBg", "resources": ["stream"], "idPrefixes": ["tt"]},
-            {"name": "SiteAb", "resources": [{"name": "stream", "idPrefixes": ["chan:"]}], "idPrefixes": ["chan:"]},
+            {"name": "Torrentflow", "resources": ["stream"], "idPrefixes": ["tt"]},
+            {"name": "ChanVerse", "resources": [{"name": "stream", "idPrefixes": ["chan:"]}], "idPrefixes": ["chan:"]},
             {"name": "NoPrefix", "resources": ["stream"]},
             {"name": "MetaOnly", "resources": ["catalog"]},
         ]
@@ -188,8 +188,8 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
                 patch("src.custom_plugins.get_all_custom_scrapers", return_value=customs):
             known = app_prefs.known_stream_providers()
         self.assertEqual(known, [
-            ("IdPlug", "id"), ("NoPrefix", "id"), ("SiteBg", "id"), ("NuvioPlug", "id"),
-            ("SiteAb", "catalog"), ("CatPlug", "catalog"), ("TitlePlug", "title"),
+            ("IdPlug", "id"), ("NoPrefix", "id"), ("Torrentflow", "id"), ("NuvioPlug", "id"),
+            ("ChanVerse", "catalog"), ("CatPlug", "catalog"), ("TitlePlug", "title"),
         ])
 
     def test_play_waits_for_an_id_based_stream(self):
@@ -197,7 +197,7 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
                                        SEARCH_TIER_ID, SEARCH_TIER_CATALOG, SEARCH_TIER_TITLE)
         from src import app_prefs
         title = {"url": "https://t/1.mp4", "is_http": True, "is_custom_plugin": True, "addon_names": ["TitlePlug"]}
-        catalog = {"url": "https://c/1.mp4", "is_http": True, "own_page": True, "addon_names": ["SiteAb"]}
+        catalog = {"url": "https://c/1.mp4", "is_http": True, "own_page": True, "addon_names": ["ChanVerse"]}
         by_id = {"url": "https://i/1.mp4", "is_http": True, "id_source": "imdb", "addon_names": ["Addon"]}
         opened = dict(title, from_opened_catalog=True)
         app_prefs._effective_cache["key"] = None
@@ -212,7 +212,7 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
             self.assertFalse(play_should_wait_for_id_stream([opened]))
             self.assertFalse(play_should_wait_for_id_stream([]))
             # A torrent addon asked by IMDb ID is not an ID-found stream.
-            torrent = {"infoHash": "abc", "id_source": "imdb", "addon_names": ["SiteBg"]}
+            torrent = {"infoHash": "abc", "id_source": "imdb", "addon_names": ["Torrentflow"]}
             self.assertEqual(stream_search_tier(torrent), SEARCH_TIER_TITLE)
             self.assertTrue(play_should_wait_for_id_stream([torrent]))
         app_prefs._effective_cache["key"] = None
@@ -220,8 +220,8 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
     def test_resume_queue_follows_type_resolution_then_remembered(self):
         from src.window_common import order_resume_queue
         rem_720 = {"url": "https://r/720.m3u8", "quality": "720p", "is_http": True, "addon_names": ["SiteCb"]}
-        saved_1080 = {"url": "https://s/1080.m3u8", "quality": "1080p", "is_http": True, "addon_names": ["SiteBe"]}
-        torrent_1080 = {"magnet": "magnet:?xt=urn:btih:" + "c" * 40, "quality": "1080p", "seeders": 90, "addon_names": ["SiteBg"]}
+        saved_1080 = {"url": "https://s/1080.m3u8", "quality": "1080p", "is_http": True, "addon_names": ["StreamIdx"]}
+        torrent_1080 = {"magnet": "magnet:?xt=urn:btih:" + "c" * 40, "quality": "1080p", "seeders": 90, "addon_names": ["Torrentflow"]}
         settings = {"default_source_idx": 1}
         with patch("src.database.get_setting", side_effect=lambda k, d=None: settings.get(k, d)):
             ordered = order_resume_queue([rem_720, torrent_1080, saved_1080], remembered=rem_720)
@@ -239,7 +239,7 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         over the remembered 720p one, and does not rewrite preferred_quality."""
         from src.window import PopcornBoxWindow
         rem_720 = {"url": "https://r/720.m3u8", "quality": "720p", "is_http": True, "addon_names": ["SiteCb"]}
-        saved_1080 = {"url": "https://s/1080.m3u8", "quality": "1080p", "is_http": True, "addon_names": ["SiteBe"]}
+        saved_1080 = {"url": "https://s/1080.m3u8", "quality": "1080p", "is_http": True, "addon_names": ["StreamIdx"]}
         item = {"id": "tt9561862", "type": "movie", "title": "LDR", "position": 600,
                 "stream_url": rem_720["url"], "stream_queue": [rem_720, saved_1080], "stream_queue_index": 1}
         win = PopcornBoxWindow.__new__(PopcornBoxWindow)
@@ -256,7 +256,7 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         self.assertEqual(win.play_stream_with_failover.call_args.kwargs["initial_index"], 0)
         self.assertEqual(settings["preferred_quality"], "1080p")
         self.assertNotIn("preferred_quality_tt9561862", settings)
-        self.assertEqual(settings["preferred_direct_provider_tt9561862"], "SiteBe")
+        self.assertEqual(settings["preferred_direct_provider_tt9561862"], "StreamIdx")
 
     def test_on_watch_clicked_waits_when_streams_not_loaded(self):
         """Verify clicking play before streams load arms auto-play and shows loading without failing."""
@@ -517,7 +517,7 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
             "is_http": True,
             "stream_title": "Movie 1080p",
             "quality": "1080p",
-            "addon_names": ["SiteBg"]
+            "addon_names": ["Torrentflow"]
         }
 
         # Save continue watching with alias IDs
@@ -550,23 +550,23 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
             "imdb_id": "tt43986787",
             "title": "Orijinal",
             "type": "movie",
-            "catalog_plugin_id": "custom.siteao",
+            "catalog_plugin_id": "custom.einthara",
         }
         page = MovieDetailsPage(movie_data, on_back=lambda: None)
         page.window = MagicMock()
         stream = {
-            "url": "https://cdn1.siteao.io/d/movie.mp4",
+            "url": "https://cdn1.einthara.io/d/movie.mp4",
             "is_http": True,
             "is_custom_plugin": True,
-            "addon_name": "SiteAo",
-            "stream_title": "SiteAo 1080p",
+            "addon_name": "Einthara",
+            "stream_title": "Einthara 1080p",
         }
         page.selected_torrent = stream
         page._start_streaming(stream["url"], None)
 
         cw = database.get_continue_watching_item(["tt43986787"])
         self.assertIsNotNone(cw)
-        self.assertEqual(cw.get("catalog_plugin_id"), "custom.siteao")
+        self.assertEqual(cw.get("catalog_plugin_id"), "custom.einthara")
         self.assertEqual((cw.get("selected_torrent") or {}).get("url"), stream["url"])
         self.assertEqual(database.get_working_stream("tt43986787").get("url"), stream["url"])
 

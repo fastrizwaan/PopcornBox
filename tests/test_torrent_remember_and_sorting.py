@@ -93,16 +93,16 @@ class TestTorrentRememberAndSorting(unittest.TestCase):
         from src import api
         # Mock stream data similar to the user's screenshot
         stream_zero_seed = {
-            "name": "SiteBg",
-            "title": "Goof.Troop.S01E02.720p.WEB.H264-SHIIIT\n👤 0 💾 712.82 MB ⚙️ SiteBr",
+            "name": "Torrentflow",
+            "title": "Goof.Troop.S01E02.720p.WEB.H264-SHIIIT\n👤 0 💾 712.82 MB ⚙️ TheOpenBay",
             "stream_title": "Goof.Troop.S01E02.720p.WEB.H264-SHIIIT",
             "url": "magnet:?xt=urn:btih:0000000000000000000000000000000000000001",
             "is_http": False,
             "seeders": 0
         }
         stream_season_pack = {
-            "name": "TorrentClaw",
-            "title": "TorrentClaw\n👤 13\n720p - Web-dl - Complete Season 1 - 36.7 GB",
+            "name": "TorrentGrip",
+            "title": "TorrentGrip\n👤 13\n720p - Web-dl - Complete Season 1 - 36.7 GB",
             "stream_title": "Goof Troop 1992 Season 1 Complete 720p WEB-DL x264 [i_c]",
             "url": "magnet:?xt=urn:btih:0000000000000000000000000000000000000002",
             "is_http": False,

@@ -36,11 +36,11 @@ def _st(name, quality, lang="", torrent=False):
 
 
 STREAMS = [
-    _st("SiteAy", "720p", "Hindi"),
-    _st("SiteBf", "1080p", "English"),
-    _st("SiteBf", "1080p", "Hindi"),
-    _st("SiteAh", "1080p"),
-    _st("SiteBg", "1080p", "English", torrent=True),
+    _st("VidStone", "720p", "Hindi"),
+    _st("IdPlay", "1080p", "English"),
+    _st("IdPlay", "1080p", "Hindi"),
+    _st("FilmJoy", "1080p"),
+    _st("Torrentflow", "1080p", "English", torrent=True),
 ]
 
 

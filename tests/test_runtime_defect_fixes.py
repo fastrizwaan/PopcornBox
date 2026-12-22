@@ -294,19 +294,19 @@ class TestRuntimeDefectFixes(unittest.TestCase):
         old_stream = {
             "url": "https://debrid.example/old",
             "is_http": True,
-            "addon_names": ["SiteBg"],
+            "addon_names": ["Torrentflow"],
             "quality": "1080p",
         }
         fresh = {
             "url": "https://debrid.example/new",
             "is_http": True,
-            "addon_names": ["SiteBg"],
+            "addon_names": ["Torrentflow"],
             "quality": "1080p",
         }
 
         with patch.object(api, "get_torrents", return_value=[fresh]) as mock_get:
             refreshed, candidates = api.refresh_stream(
-                "tt1234567", media_type="movie", old_stream=old_stream, provider="SiteBg"
+                "tt1234567", media_type="movie", old_stream=old_stream, provider="Torrentflow"
             )
 
         self.assertEqual(refreshed["url"], fresh["url"])

@@ -68,7 +68,7 @@ class TestAllTabAndProviders(unittest.TestCase):
         self.assertFalse(api.is_direct_stream(s_hash))
 
         # 3. .torrent file url
-        s_torrent_file = {"url": "https://sitecc.mx/torrent/download/12345.torrent"}
+        s_torrent_file = {"url": "https://qtx.mx/torrent/download/12345.torrent"}
         self.assertTrue(api.is_torrent_stream(s_torrent_file))
         self.assertFalse(api.is_direct_stream(s_torrent_file))
 
@@ -84,9 +84,9 @@ class TestAllTabAndProviders(unittest.TestCase):
 
     def test_all_tab_quality_grouping_and_sorting(self):
         torrents = [
-            {"addon_name": "SiteBg", "quality": "4K", "is_http": False, "is_torrent": True, "seeders": 100, "url": "magnet:?xt=urn:btih:1111"},
-            {"addon_name": "CineStream", "quality": "1080p", "is_http": True, "is_torrent": False, "url": "https://example.com/1080.mp4"},
-            {"addon_name": "SiteCc", "quality": "720p", "is_http": False, "is_torrent": True, "seeders": 50, "url": "magnet:?xt=urn:btih:2222"},
+            {"addon_name": "Torrentflow", "quality": "4K", "is_http": False, "is_torrent": True, "seeders": 100, "url": "magnet:?xt=urn:btih:1111"},
+            {"addon_name": "FilmStream", "quality": "1080p", "is_http": True, "is_torrent": False, "url": "https://example.com/1080.mp4"},
+            {"addon_name": "QTX", "quality": "720p", "is_http": False, "is_torrent": True, "seeders": 50, "url": "magnet:?xt=urn:btih:2222"},
             {"addon_name": "SiteAb", "quality": "480p", "is_http": True, "is_torrent": False, "url": "https://example.com/480.m3u8"},
         ]
 
@@ -106,12 +106,12 @@ class TestAllTabAndProviders(unittest.TestCase):
 
     def test_source_and_quality_filtering_combinations(self):
         sample_streams = [
-            {"addon_name": "SiteBg", "quality": "4K", "is_torrent": True, "is_http": False, "url": "magnet:?xt=urn:btih:1"},
-            {"addon_name": "SiteBg", "quality": "1080p", "is_torrent": True, "is_http": False, "url": "magnet:?xt=urn:btih:2"},
-            {"addon_name": "SiteCc", "quality": "720p", "is_torrent": True, "is_http": False, "url": "magnet:?xt=urn:btih:3"},
+            {"addon_name": "Torrentflow", "quality": "4K", "is_torrent": True, "is_http": False, "url": "magnet:?xt=urn:btih:1"},
+            {"addon_name": "Torrentflow", "quality": "1080p", "is_torrent": True, "is_http": False, "url": "magnet:?xt=urn:btih:2"},
+            {"addon_name": "QTX", "quality": "720p", "is_torrent": True, "is_http": False, "url": "magnet:?xt=urn:btih:3"},
             {"addon_name": "SiteAb", "quality": "4K", "is_torrent": False, "is_http": True, "url": "https://example.com/4k.m3u8"},
-            {"addon_name": "CineStream", "quality": "1080p", "is_torrent": False, "is_http": True, "url": "https://example.com/1080.m3u8"},
-            {"addon_name": "SiteAq", "quality": "720p", "is_torrent": False, "is_http": True, "url": "https://example.com/720.m3u8"},
+            {"addon_name": "FilmStream", "quality": "1080p", "is_torrent": False, "is_http": True, "url": "https://example.com/1080.m3u8"},
+            {"addon_name": "DudeReels", "quality": "720p", "is_torrent": False, "is_http": True, "url": "https://example.com/720.m3u8"},
         ]
 
         # 1. All + All: All torrents and all direct streams across all resolutions
@@ -141,26 +141,26 @@ class TestAllTabAndProviders(unittest.TestCase):
         # 5. Direct + 1080p: Only direct streams for 1080p
         direct_1080 = [t for t in sample_streams if window.is_direct_stream(t) and window._normalize_stream_quality(t) == "1080p"]
         self.assertEqual(len(direct_1080), 1)
-        self.assertEqual(direct_1080[0]["addon_name"], "CineStream")
+        self.assertEqual(direct_1080[0]["addon_name"], "FilmStream")
 
         # 6. Torrents + 1080p: Only torrent streams for 1080p
         torrents_1080 = [t for t in sample_streams if window.is_torrent_stream(t) and window._normalize_stream_quality(t) == "1080p"]
         self.assertEqual(len(torrents_1080), 1)
-        self.assertEqual(torrents_1080[0]["addon_name"], "SiteBg")
+        self.assertEqual(torrents_1080[0]["addon_name"], "Torrentflow")
 
     def test_provider_matches_helper(self):
-        s1 = {"addon_name": "SiteBg", "addon_names": ["SiteBg"]}
+        s1 = {"addon_name": "Torrentflow", "addon_names": ["Torrentflow"]}
         s2 = {"addon_name": "SiteAb"}
-        s3 = {"addon_names": ["CineStream"]}
+        s3 = {"addon_names": ["FilmStream"]}
 
-        self.assertTrue(window._stream_matches_provider(s1, "SiteBg"))
+        self.assertTrue(window._stream_matches_provider(s1, "Torrentflow"))
         self.assertTrue(window._stream_matches_provider(s2, "SiteAb"))
-        self.assertTrue(window._stream_matches_provider(s3, "CineStream"))
+        self.assertTrue(window._stream_matches_provider(s3, "FilmStream"))
         self.assertFalse(window._stream_matches_provider(s1, "UnknownProvider"))
 
     def test_api_cache_merge_for_all_query(self):
-        direct_streams = [{"url": "https://direct.mp4", "addon_name": "CineStream", "is_http": True, "is_torrent": False}]
-        torrent_streams = [{"url": "magnet:?xt=urn:btih:abc", "addon_name": "SiteBg", "is_http": False, "is_torrent": True}]
+        direct_streams = [{"url": "https://direct.mp4", "addon_name": "FilmStream", "is_http": True, "is_torrent": False}]
+        torrent_streams = [{"url": "magnet:?xt=urn:btih:abc", "addon_name": "Torrentflow", "is_http": False, "is_torrent": True}]
 
         key = "tt_test_movie:movie"
         d_key = key + ":source:direct"

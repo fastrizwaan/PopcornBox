@@ -239,11 +239,11 @@ class TestContinueWatching(unittest.TestCase):
     def test_scraper_image_filtering_and_canonical_fallback(self):
         from src import database
         scraper_urls = [
-            "https://siteas.tw/wp-content/uploads/2026/11/Download-Awkwafina.webp",
-            "https://bflixcdn.xyz/wp-content/uploads/2026/11/cold-call.jpg",
-            "https://siteag.tv/wp-content/uploads/2026/09/Vasiyat-150x150.webp",
-            "https://new14.siteaa.cl/wp-content/uploads/movie.jpg",
-            "https://one.1siteaf.beer/wp-content/uploads/poster.jpg"
+            "https://filmsmod.tw/wp-content/uploads/2026/11/Download-Awkwafina.webp",
+            "https://breelcdn.xyz/wp-content/uploads/2026/11/cold-call.jpg",
+            "https://filmdoze.tv/wp-content/uploads/2026/09/Vasiyat-150x150.webp",
+            "https://new14.hdvault4u.cl/wp-content/uploads/movie.jpg",
+            "https://one.1filmvood.beer/wp-content/uploads/poster.jpg"
         ]
         canonical_urls = [
             "https://image.tmdb.org/t/p/w500/nUPnA0I1MTaZRVCsUQc5DS5JA8W.jpg",
@@ -265,7 +265,7 @@ class TestContinueWatching(unittest.TestCase):
             "id": "tt38992068",
             "title": "Awkwafina: The Unlikely Cook",
             "type": "movie",
-            "medium_cover_image": "https://siteas.tw/wp-content/uploads/2026/11/Download-Awkwafina.webp",
+            "medium_cover_image": "https://filmsmod.tw/wp-content/uploads/2026/11/Download-Awkwafina.webp",
             "last_watched": 5000
         })
 
@@ -284,8 +284,8 @@ class TestContinueWatching(unittest.TestCase):
         existing_meta = {
             "id": "tt9999991",
             "title": "Test Title",
-            "medium_cover_image": "https://siteas.tw/wp-content/uploads/bad.jpg",
-            "poster": "https://siteas.tw/wp-content/uploads/bad.jpg"
+            "medium_cover_image": "https://filmsmod.tw/wp-content/uploads/bad.jpg",
+            "poster": "https://filmsmod.tw/wp-content/uploads/bad.jpg"
         }
         database.save_cached_metadata("tt9999991", "movie", existing_meta)
         
@@ -293,7 +293,7 @@ class TestContinueWatching(unittest.TestCase):
         movie_widget.fetch_fallback_poster(
             "tt9999991", "movie", None,
             title="Test Title",
-            failed_poster_url="https://siteas.tw/wp-content/uploads/bad.jpg"
+            failed_poster_url="https://filmsmod.tw/wp-content/uploads/bad.jpg"
         )
         updated = database.get_cached_metadata("tt9999991", "movie")
         # Should have fallen back to canonical Metahub or not kept the scraper poster

@@ -50,7 +50,7 @@ def _direct(name, lang, quality):
 
 def _torrent(name, lang, quality, seeds=900):
     return {"name": name, "title": f"Show.S01E01.{quality}.WEB-DL.{lang}", "quality": quality,
-            "infoHash": (name * 40)[:40], "seeders": seeds, "addon_names": ["SiteBg"]}
+            "infoHash": (name * 40)[:40], "seeders": seeds, "addon_names": ["Torrentflow"]}
 
 
 D_EN_1080 = _direct("a", "English", "1080p")

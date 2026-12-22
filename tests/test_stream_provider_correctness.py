@@ -686,9 +686,9 @@ class TestAddonPluginCoexistence(unittest.TestCase):
         """When plugins are enabled, resolve_all_provider_ids must resolve TMDB ID even if addons only declare tt."""
         from src import tmdb_helper
         mock_addon = {
-            "id": "sitebg",
-            "name": "SiteBg",
-            "manifest_url": "https://sitebg.strem.fun/manifest.json",
+            "id": "torrentflow",
+            "name": "Torrentflow",
+            "manifest_url": "https://torrentflow.strem.fun/manifest.json",
             "enabled": True,
             "streams_enabled": True,
             "idPrefixes": ["tt"],
@@ -711,9 +711,9 @@ class TestAddonPluginCoexistence(unittest.TestCase):
     def test_get_torrents_streamed_fetches_both_addons_and_plugins_without_known_tmdb_id(self):
         """When known_tmdb_id is None, both addons and plugins must receive and execute their requests."""
         mock_addon = {
-            "id": "sitebg",
-            "name": "SiteBg",
-            "manifest_url": "https://sitebg.test/manifest.json",
+            "id": "torrentflow",
+            "name": "Torrentflow",
+            "manifest_url": "https://torrentflow.test/manifest.json",
             "enabled": True,
             "streams_enabled": True,
             "idPrefixes": ["tt"],
@@ -765,7 +765,7 @@ class TestAddonPluginCoexistence(unittest.TestCase):
             result = api.get_torrents_streamed("tt0133093", "movie", force_refresh=True)
 
         addon_names = {s.get("addon_name") for s in result}
-        self.assertIn("SiteBg", addon_names, "Addon stream must be present in results")
+        self.assertIn("Torrentflow", addon_names, "Addon stream must be present in results")
         self.assertIn("FastScraper", addon_names, "Plugin stream must be present in results")
         self.assertTrue(any(s.get("is_nuvio_plugin") for s in result), "Result must contain plugin stream")
 
@@ -776,8 +776,8 @@ class TestAddonPluginCoexistence(unittest.TestCase):
             "hash": hashlib.md5(b"addon_url").hexdigest(),
             "url": "https://addon.test/movie.mp4",
             "is_http": True,
-            "addon_name": "SiteBg",
-            "addon_names": ["SiteBg"],
+            "addon_name": "Torrentflow",
+            "addon_names": ["Torrentflow"],
             "quality": "1080p",
             "stream_title": "1080p",
             "saved_at": __import__("time").time(),
@@ -789,9 +789,9 @@ class TestAddonPluginCoexistence(unittest.TestCase):
         )
 
         mock_addon = {
-            "id": "sitebg",
-            "name": "SiteBg",
-            "manifest_url": "https://sitebg.test/manifest.json",
+            "id": "torrentflow",
+            "name": "Torrentflow",
+            "manifest_url": "https://torrentflow.test/manifest.json",
             "enabled": True,
             "streams_enabled": True,
             "idPrefixes": ["tt"],
@@ -841,10 +841,10 @@ class TestAddonPluginCoexistence(unittest.TestCase):
         """When an addon and a plugin return identical stream URLs, the merged stream must carry plugin metadata."""
         addon_raw = {
             "url": "https://shared.test/stream.mp4",
-            "name": "SiteBg",
+            "name": "Torrentflow",
             "title": "1080p WebRip",
-            "addon_name": "SiteBg",
-            "addon_names": ["SiteBg"],
+            "addon_name": "Torrentflow",
+            "addon_names": ["Torrentflow"],
             "is_nuvio_plugin": False,
         }
         plugin_raw = {
@@ -860,7 +860,7 @@ class TestAddonPluginCoexistence(unittest.TestCase):
         merged = api.process_raw_streams([addon_raw, plugin_raw])
         self.assertEqual(len(merged), 1, "Duplicate streams must collapse to 1 entry")
         entry = merged[0]
-        self.assertIn("SiteBg", entry.get("addon_names", []))
+        self.assertIn("Torrentflow", entry.get("addon_names", []))
         self.assertIn("PluginProvider", entry.get("addon_names", []))
         self.assertTrue(entry.get("is_nuvio_plugin"), "Merged stream must retain is_nuvio_plugin flag")
         self.assertEqual(entry.get("plugin_scraper_id"), "repo:plugin")
@@ -869,12 +869,12 @@ class TestAddonPluginCoexistence(unittest.TestCase):
 
 class TestCatalogOwnPageStreams(unittest.TestCase):
     """A catalog plugin's streams for its own card page are kept even when
-    the host label does not name the film (e.g. "StreamTape 720p")."""
+    the host label does not name the film (e.g. "StreamBand 720p")."""
 
     STREAM = {
-        "name": "StreamTape",
-        "title": "StreamTape 720p",
-        "url": "https://streamtape.to/get_video?id=abc123&expires=1",
+        "name": "StreamBand",
+        "title": "StreamBand 720p",
+        "url": "https://streamband.to/get_video?id=abc123&expires=1",
         "addon_name": "SiteAc",
         "is_custom_plugin": True,
     }

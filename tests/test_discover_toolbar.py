@@ -380,11 +380,11 @@ class TestDiscoverToolbar(unittest.TestCase):
 
     def test_live_tv_catalog_offers_its_declared_country_options(self):
         """A TV catalog whose genre extra lists countries shows them as a Country filter, without TMDb filters."""
-        clown = {
-            "name": "SiteAb",
+        jester = {
+            "name": "ChanVerse",
             "manifest_url": "https://cnc/manifest.json",
             "catalogs": [{
-                "type": "tv", "id": "chan_SiteBp_tv", "name": "SiteBp",
+                "type": "tv", "id": "chan_SiteBp_tv", "name": "Jester IPTV",
                 "extra": [
                     {"name": "genre", "options": ["India", "United States", "United Kingdom", "Canada", "PPV & Events"]},
                     {"name": "skip"},
@@ -394,10 +394,10 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.win._init_discover_toolbar()
         self.win._discover_catalog_items = [
             {"display_name": "Catalog", "addon": None, "manifest_url": None},
-            {"display_name": "SiteAb", "addon": clown, "manifest_url": clown["manifest_url"]},
+            {"display_name": "ChanVerse", "addon": jester, "manifest_url": jester["manifest_url"]},
         ]
-        self.win.catalog_dropdown.set_model(Gtk.StringList.new(["Catalog", "SiteAb"]))
-        with patch("src.api.get_addon_catalogs", return_value=clown["catalogs"]), \
+        self.win.catalog_dropdown.set_model(Gtk.StringList.new(["Catalog", "ChanVerse"]))
+        with patch("src.api.get_addon_catalogs", return_value=jester["catalogs"]), \
              patch("src.api.is_catalog_browsable", return_value=True):
             self.win.catalog_dropdown.set_selected(1)
             self.win._on_discover_catalog_changed(self.win.catalog_dropdown, None)
@@ -979,23 +979,23 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.assertEqual(title_label.get_text(), "Popular - Movies · Horror · 2026")
 
     def test_get_discover_catalog_list_with_custom_catalog_types(self):
-        """When an addon uses a custom type in catalog manifests (e.g. SiteAa), filtering by 'movie' must retain movie catalogs."""
+        """When an addon uses a custom type in catalog manifests (e.g. HdVault), filtering by 'movie' must retain movie catalogs."""
         self.win.current_genre = None
         self.win.current_year = None
         self.win.current_sort = "Popular"
         self.win._discover_catalog_list_cache = {}
 
         mock_addon = {
-            "name": "SiteAa",
-            "manifest_url": "https://siteaa.thevolecitor.qzz.io/manifest.json",
+            "name": "HdVault",
+            "manifest_url": "https://hdvault.thevolecitor.qzz.io/manifest.json",
             "enabled": True,
             "resources": ["catalog", "stream"],
-            "types": ["movie", "series", "SiteAa"],
+            "types": ["movie", "series", "HdVault"],
             "catalogs": [
-                {"id": "siteaa-featured-movies", "name": "Featured Movies", "type": "SiteAa"},
-                {"id": "siteaa-featured-series", "name": "Featured Series", "type": "SiteAa"},
-                {"id": "siteaa-popular-movies", "name": "Popular Movies", "type": "SiteAa"},
-                {"id": "siteaa-popular-series", "name": "Popular Series", "type": "SiteAa"}
+                {"id": "hdvault-featured-movies", "name": "Featured Movies", "type": "HdVault"},
+                {"id": "hdvault-featured-series", "name": "Featured Series", "type": "HdVault"},
+                {"id": "hdvault-popular-movies", "name": "Popular Movies", "type": "HdVault"},
+                {"id": "hdvault-popular-series", "name": "Popular Series", "type": "HdVault"}
             ]
         }
 
@@ -1016,8 +1016,8 @@ class TestDiscoverToolbar(unittest.TestCase):
 
         self.assertEqual(len(rows), 2)
         catalog_ids = [r["catalog_id"] for r in rows]
-        self.assertIn("siteaa-featured-movies", catalog_ids)
-        self.assertIn("siteaa-popular-movies", catalog_ids)
+        self.assertIn("hdvault-featured-movies", catalog_ids)
+        self.assertIn("hdvault-popular-movies", catalog_ids)
         # Verify media_type is normalized to movie
         for r in rows:
             self.assertEqual(r["media_type"], "movie")
@@ -1406,11 +1406,11 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.win.current_sort = "Popular"
         self.win._discover_catalog_list_cache = {}
         cnc = {
-            "name": "SiteAb",
+            "name": "ChanVerse",
             "manifest_url": "https://cnc/manifest.json",
             "enabled": True,
             "catalogs": [
-                {"id": "clown", "name": "SiteBp", "type": "tv",
+                {"id": "jester", "name": "Jester IPTV", "type": "tv",
                  "extra": [{"name": "genre", "options": ["India", "Canada"]}]},
                 {"id": "sportz", "name": "SiteBo", "type": "tv",
                  "extra": [{"name": "genre", "options": ["Cricket"]}]},
@@ -1423,7 +1423,7 @@ class TestDiscoverToolbar(unittest.TestCase):
              patch("src.api.is_catalog_browsable", return_value=True):
             rows = PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="tv", filter_addon_url=cnc["manifest_url"])
 
-        self.assertEqual([row["catalog_id"] for row in rows], ["clown"])
+        self.assertEqual([row["catalog_id"] for row in rows], ["jester"])
 
     def test_get_discover_catalog_list_skips_unsupported_genre_catalogs(self):
         """Verify that catalogs not supporting the selected genre (e.g. TV channels/sports) are excluded."""

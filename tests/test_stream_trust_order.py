@@ -30,14 +30,14 @@ from src import api
 def _streams():
     return [
         # Stremio addon torrent: best quality and most seeds, but title-searched.
-        {"name": "SiteBg", "title": "Love.2015.2160p.BluRay", "infoHash": "a" * 40,
+        {"name": "Torrentflow", "title": "Love.2015.2160p.BluRay", "infoHash": "a" * 40,
          "seeders": 900, "addon_names": ["SomeAddon"]},
         # Nuvio plugin direct stream, 1080p.
         {"name": "NuvioThing 1080p", "title": "Love 1080p", "url": "https://n.example/love.m3u8",
          "is_http": True, "is_nuvio_plugin": True, "addon_names": ["NuvioThing"]},
         # Custom plugin that looks up strictly by IMDb/TMDB ID, only 720p.
-        {"name": "SiteBf Luna 720p", "title": "Love\n720p | HLS", "url": "https://i.example/love.m3u8",
-         "is_http": True, "is_custom_plugin": True, "id_lookup": True, "addon_names": ["SiteBf"]},
+        {"name": "IdPlay Luna 720p", "title": "Love\n720p | HLS", "url": "https://i.example/love.m3u8",
+         "is_http": True, "is_custom_plugin": True, "id_lookup": True, "addon_names": ["IdPlay"]},
         # The catalog provider whose card was opened, only 480p.
         {"name": "SiteAc 480p", "title": "SiteAc 480p", "url": "https://k.example/love-480.mp4",
          "is_http": True, "is_custom_plugin": True, "addon_names": ["SiteAc"]},
@@ -51,23 +51,23 @@ def _providers(streams):
 class TestStreamTrustOrder(unittest.TestCase):
     def test_pipeline_ranks_catalog_then_id_based_then_others(self):
         ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SiteAc")
-        self.assertEqual(_providers(ranked)[:2], ["SiteAc", "SiteBf"])
+        self.assertEqual(_providers(ranked)[:2], ["SiteAc", "IdPlay"])
         self.assertEqual(set(_providers(ranked)[2:]), {"SomeAddon", "NuvioThing"})
 
     def test_id_based_first_without_catalog_card(self):
         ranked = api.process_raw_streams(_streams(), title="Love")
-        self.assertEqual(_providers(ranked)[0], "SiteBf")
+        self.assertEqual(_providers(ranked)[0], "IdPlay")
 
     def test_details_page_sort_keeps_trust_order(self):
         from src.window import stream_sort_key_all
         ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SiteAc")
         resorted = sorted(reversed(ranked), key=stream_sort_key_all, reverse=True)
-        self.assertEqual(_providers(resorted)[:2], ["SiteAc", "SiteBf"])
+        self.assertEqual(_providers(resorted)[:2], ["SiteAc", "IdPlay"])
 
     def test_id_based_stream_without_title_in_label_is_kept(self):
-        """An ID-found stream labelled only "Auto | SiteAh" must not be dropped by the title-text check."""
-        s = {"name": "SiteAh Auto", "title": "Auto | SiteAh", "url": "https://h.example/hls/x/1/master.m3u8",
-             "is_http": True, "is_custom_plugin": True, "addon_name": "SiteAh (Luffy)", "addon_names": ["SiteAh (Luffy)"]}
+        """An ID-found stream labelled only "Auto | Filmjoy" must not be dropped by the title-text check."""
+        s = {"name": "Filmjoy Auto", "title": "Auto | Filmjoy", "url": "https://h.example/hls/x/1/master.m3u8",
+             "is_http": True, "is_custom_plugin": True, "addon_name": "Filmjoy (Ruffy)", "addon_names": ["Filmjoy (Ruffy)"]}
         self.assertEqual(api.strict_stream_title_mismatch(s, "M3GAN 2.0"), api.MATCH_MISMATCH)
         self.assertEqual(api.strict_stream_title_mismatch(dict(s, id_lookup=True), "M3GAN 2.0"), api.MATCH_UNKNOWN)
 
@@ -126,7 +126,7 @@ def _tiered_streams():
         {"name": "Namer 720p", "title": "Love.2015.720p.WEB", "url": "https://n.example/v/1b2c3d4e5f6a7b8c.m3u8",
          "is_http": True, "is_nuvio_plugin": True, "addon_names": ["Namer"]},
         # Stremio addon queried by IMDb ID, no catalog of its own.
-        {"name": "SiteBg", "title": "Love.2015.480p", "infoHash": "b" * 40, "seeders": 10,
+        {"name": "Torrentflow", "title": "Love.2015.480p", "infoHash": "b" * 40, "seeders": 10,
          "id_source": "imdb", "addon_names": ["IdAddon"]},
         # Stremio addon with an IMDb-keyed catalog, queried by IMDb ID.
         {"name": "CatAddon 480p", "title": "480p", "url": "https://c.example/v/2c3d4e5f6a7b8c9d.mp4",
@@ -203,8 +203,8 @@ class TestStreamTrustTiers(unittest.TestCase):
 
 class TestWidescreenQuality(unittest.TestCase):
     def test_cropped_heights_map_to_standard_tiers(self):
-        cases = {"SiteAh 1600p": "4K", "SiteAh 800p": "1080p", "SiteAh 534p": "720p",
-                 "SiteAh 266p": "360p", "3840x1600": "4K", "1920x800": "1080p",
+        cases = {"Filmjoy 1600p": "4K", "Filmjoy 800p": "1080p", "Filmjoy 534p": "720p",
+                 "Filmjoy 266p": "360p", "3840x1600": "4K", "1920x800": "1080p",
                  "Movie.2160p": "4K", "Blade Runner 2049 1080p": "1080p"}
         for text, expected in cases.items():
             self.assertEqual(api._extract_quality(text)[0], expected, text)

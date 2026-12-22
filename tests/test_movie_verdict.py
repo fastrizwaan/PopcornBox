@@ -13,7 +13,7 @@ WRONG_FILE = ("https://x.r2.cloudflarestorage.com/hax/f7942b8483b0407d9ba5316b74
               "%20%282022%29%20720p.mkv%22")
 
 
-def _direct(title, url="https://cdn.example/a1b2c3d4e5f60718.mp4", size="864.97 MB", addon="SiteAr", **extra):
+def _direct(title, url="https://cdn.example/a1b2c3d4e5f60718.mp4", size="864.97 MB", addon="FilmsDrive", **extra):
     return {"stream_title": title, "title": title, "url": url, "is_http": True, "size": size,
             "addon_name": addon, "addon_names": [addon], **extra}
 
@@ -38,7 +38,7 @@ class TestVerdict(unittest.TestCase):
     def test_real_file_of_another_year_beats_a_searched_title_label(self):
         # A bridge names the file after the search ("Up.1976...") while the
         # link is another film: the real file's other year decides.
-        wrong = _direct("SiteAn 1080p", url="https://cdn.example/Denise.Calls.Up.1995.1080p.BluRay.mkv",
+        wrong = _direct("VegaFilms 1080p", url="https://cdn.example/Denise.Calls.Up.1995.1080p.BluRay.mkv",
                         behaviorHints={"filename": "Up.1976.1080p.BluRay.REMUX.mkv"})
         self.assertEqual(sm.classify_movie_stream(wrong, "Up!", "1976"), (sm.MATCH_MISMATCH, True))
         # A translated title of the same year is still this film.
@@ -47,16 +47,16 @@ class TestVerdict(unittest.TestCase):
         self.assertEqual(sm.classify_movie_stream(translated, "Up", "2009"), (sm.MATCH_UNKNOWN, False))
 
     def test_strict_mode_needs_the_title_for_title_searched_direct_links(self):
-        label_only = _direct("SiteBl - Instant [1080p]")
+        label_only = _direct("HostCloud - Instant [1080p]", name="HostCloud [Instant]")
         self.assertEqual(sm.movie_stream_verdict(dict(label_only), "Rizwan", None, strict=True), sm.MATCH_MISMATCH)
         # Found by IMDb/TMDB ID: the ID proves the film, labels need not name it.
         by_id = dict(label_only, id_lookup=True)
         self.assertEqual(sm.movie_stream_verdict(by_id, "Rizwan", None, strict=True), sm.MATCH_UNKNOWN)
 
     def test_mirrors_of_a_proven_wrong_file_are_rejected_and_marked(self):
-        wrong = _direct("Rizwan - SiteBl - FSL Server [720p]", url=WRONG_FILE)
-        mirror = _direct("Rizwan - SiteBl - Instant [720p]", url="https://video-downloads.googleusercontent.com/x")
-        other = _direct("Rizwan - SiteBl - Instant [1080p]", url="https://video-downloads.googleusercontent.com/y",
+        wrong = _direct("Rizwan - HostCloud - FSL Server [720p]", url=WRONG_FILE)
+        mirror = _direct("Rizwan - HostCloud - Instant [720p]", url="https://video-downloads.googleusercontent.com/x")
+        other = _direct("Rizwan - HostCloud - Instant [1080p]", url="https://video-downloads.googleusercontent.com/y",
                         size="2.06 GB")
         kept, rejected = sm.filter_movie_streams([wrong, mirror, other], "Rizwan", "2020", strict=True)
         self.assertEqual(kept, [other])
@@ -67,7 +67,7 @@ class TestVerdict(unittest.TestCase):
 
     def test_label_only_rejections_do_not_take_mirrors(self):
         label_wrong = _direct("Riwaj (2019) 720p", url="https://video-downloads.googleusercontent.com/z")
-        same_size = _direct("Rizwan - SiteBl - Instant [720p]", url="https://video-downloads.googleusercontent.com/w")
+        same_size = _direct("Rizwan - HostCloud - Instant [720p]", url="https://video-downloads.googleusercontent.com/w")
         kept, _rejected = sm.filter_movie_streams([label_wrong, same_size], "Rizwan", "2020", strict=True)
         self.assertEqual(kept, [same_size])
 
@@ -114,7 +114,7 @@ class TestTitleRule(unittest.TestCase):
                    ["Iron Man 2 (2010) 1080p BluRay", "Iron Man Collection 720p", "Homem de Ferro 2008 [1080p]"])
         self.check("Family", 2023, ["Family (2023) 1080p WEB-DL"], ["Modern Family S01E01 1080p WEB-DL"])
         self.check("Rizwan", 2020, ["Rizwan 2020 WebRip 1080p Hindi DD 2.0 x264 ESub.mkv"],
-                   ["Download Three Thousand Years of Longing (2022) WEB-DL English 720p -sitears.com.mkv"])
+                   ["Download Three Thousand Years of Longing (2022) WEB-DL English 720p -filmsdrives.com.mkv"])
 
     def test_youtube_made_up_file_name_is_not_evidence(self):
         video = {"url": "https://www.youtube.com/watch?v=PuhuMyd0P1M", "filename": "Rizwan (2020).mp4",
@@ -124,8 +124,9 @@ class TestTitleRule(unittest.TestCase):
 
     def test_labels_without_a_film_name_say_nothing(self):
         from src import title_match as tm
-        for label in ("1080p | WEB | 2.85 GB | 👤 17", "SiteBl - Instant [1080p]", "YouTube • Netplex • 2:45:17"):
-            self.assertEqual(tm.judge_name(label, "Jawan", 2023), tm.UNKNOWN, label)
+        # The stream's host ("HostCloud") comes with it, as a label word.
+        for label in ("1080p | WEB | 2.85 GB | 👤 17", "HostCloud - Instant [1080p]", "YouTube • Netplex • 2:45:17"):
+            self.assertEqual(tm.judge_name(label, "Jawan", 2023, labels=frozenset({"hostcloud"})), tm.UNKNOWN, label)
 
 
 if __name__ == "__main__":

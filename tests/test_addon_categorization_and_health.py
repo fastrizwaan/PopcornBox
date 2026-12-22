@@ -61,9 +61,9 @@ class TestAddonCategorizationAndHealth(unittest.TestCase):
         }
 
         stream_only_addon = {
-            "id": "org.sitebg",
-            "name": "SiteBg",
-            "manifest_url": "https://sitebg.strem.fun/manifest.json",
+            "id": "org.torrentflow",
+            "name": "Torrentflow",
+            "manifest_url": "https://torrentflow.strem.fun/manifest.json",
             "enabled": True,
             "catalogs_enabled": True,
             "streams_enabled": True,
@@ -79,7 +79,7 @@ class TestAddonCategorizationAndHealth(unittest.TestCase):
         self.assertTrue(api.is_search_provider(catalog_addon, media_type="movie"))
         self.assertFalse(api.is_search_provider(stream_only_addon, media_type="movie"))
 
-        # Stream Provider Checks (Cinemeta excluded, SiteBg included)
+        # Stream Provider Checks (Cinemeta excluded, Torrentflow included)
         self.assertFalse(api.is_stream_provider(catalog_addon, media_type="movie"))
         self.assertTrue(api.is_stream_provider(stream_only_addon, media_type="movie"))
 
@@ -185,8 +185,8 @@ class TestAddonCategorizationAndHealth(unittest.TestCase):
             ]
         }
         stream_addon = {
-            "id": "org.sitebg",
-            "name": "SiteBg",
+            "id": "org.torrentflow",
+            "name": "Torrentflow",
             "manifest_url": "https://online-catalog.com/manifest.json",
             "enabled": True,
             "catalogs_enabled": True,
@@ -216,8 +216,8 @@ class TestAddonCategorizationAndHealth(unittest.TestCase):
             ]
         }
         stream_addon = {
-            "id": "org.sitebg",
-            "name": "SiteBg",
+            "id": "org.torrentflow",
+            "name": "Torrentflow",
             "manifest_url": "https://stream-addon.com/manifest.json",
             "enabled": True,
             "catalogs_enabled": True,
@@ -284,8 +284,8 @@ class TestAddonCategorizationAndHealth(unittest.TestCase):
             "catalogs": [{"type": "movie", "id": "top"}]
         }
         stream_addon = {
-            "id": "org.sitebg",
-            "name": "SiteBg",
+            "id": "org.torrentflow",
+            "name": "Torrentflow",
             "manifest_url": "https://online-catalog.com/manifest.json",
             "enabled": True,
             "streams_enabled": True,
@@ -299,7 +299,7 @@ class TestAddonCategorizationAndHealth(unittest.TestCase):
             
             stream_addons = api.get_stream_addons(media_type="movie", item_id="tt1234567", only_working=True)
             self.assertEqual(len(stream_addons), 1)
-            self.assertEqual(stream_addons[0]["name"], "SiteBg")
+            self.assertEqual(stream_addons[0]["name"], "Torrentflow")
 
 if __name__ == '__main__':
     unittest.main()

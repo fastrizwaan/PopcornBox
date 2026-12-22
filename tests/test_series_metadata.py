@@ -66,8 +66,8 @@ class TestSeriesMetadata(unittest.TestCase):
             "id": "tt43439241",
             "title": "Headline",
             "description": "Dhaka, 2006. An investigative journalist uncovers...",
-            "medium_cover_image": "https://siteai.biz/poster.jpg",
-            "background": "https://siteai.biz/bg.jpg",
+            "medium_cover_image": "https://siteca.biz/poster.jpg",
+            "background": "https://siteca.biz/bg.jpg",
             "genres": ["Drama", "Bengali Web Series"],
             "year": "2026",
             "type": "series"
@@ -76,7 +76,7 @@ class TestSeriesMetadata(unittest.TestCase):
         self.assertEqual(merged["title"], "Headline")
         self.assertEqual(merged["description"], "Dhaka, 2006. An investigative journalist uncovers...")
         self.assertEqual(len(merged["videos"]), 2)
-        self.assertEqual(merged["medium_cover_image"], "https://siteai.biz/poster.jpg")
+        self.assertEqual(merged["medium_cover_image"], "https://siteca.biz/poster.jpg")
         self.assertEqual(merged["imdbRating"], "6.9")
         self.assertEqual(merged["year"], "2026")
 

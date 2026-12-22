@@ -7,13 +7,13 @@ from src import media_languages as ml
 class StreamAudioLanguageTests(unittest.TestCase):
     def test_detects_names_codes_pairs_and_flags(self):
         cases = {
-            "Movie.2020.1080p.BluRay.x264-SiteCc": [],
+            "Movie.2020.1080p.BluRay.x264-QTX": [],
             "Movie 2020 1080p WEB-DL Tamil": ["tamil"],
             "Movie [Hin-Eng] 1080p": ["hindi", "english"],
             "Movie 1080p Multi Audio 🇬🇧 / 🇮🇳": ["english", "hindi"],
             "Movie 1080p HINDI": ["hindi"],
             "Movie.2020.MULTi.VOSTFR.1080p": ["french"],
-            # SiteAu names the audio in each language's own script.
+            # Plumify names the audio in each language's own script.
             "Show S01E01\n1080p? | HLS | 🔊 हिन्दी, తెలుగు": ["hindi", "telugu"],
             "Película 1080p Español Latino": ["spanish"],
             "Фильм 1080p Русский": ["russian"],
@@ -25,7 +25,7 @@ class StreamAudioLanguageTests(unittest.TestCase):
                 self.assertEqual(ml.stream_audio_languages({"title": title}), expected)
 
     def test_reads_description_and_filename_hint(self):
-        stream = {"name": "SiteBg\n1080p", "description": "Movie 💾 2 GB\nTelugu",
+        stream = {"name": "Torrentflow\n1080p", "description": "Movie 💾 2 GB\nTelugu",
                   "behaviorHints": {"filename": "movie.mkv"}}
         self.assertEqual(ml.stream_audio_languages(stream), ["telugu"])
 
@@ -56,11 +56,11 @@ class StreamAudioLanguageTests(unittest.TestCase):
         streams = [
             {"title": "Up 480p Audio: Hindi, English", "quality": "480p", "is_http": True,
              "url": "http://a/bridge", "addon_name": "Bridge", "addon_names": ["Bridge"]},
-            {"title": "SiteAu 1080p", "quality": "1080p", "is_http": True,
-             "url": "http://a/peach", "addon_name": "SiteAu", "addon_names": ["SiteAu"]},
+            {"title": "Plumify 1080p", "quality": "1080p", "is_http": True,
+             "url": "http://a/peach", "addon_name": "Plumify", "addon_names": ["Plumify"]},
         ]
         with mock.patch.object(ml, "get_user_preferred_audio_languages", return_value="en, hi"), \
-                mock.patch.object(app_prefs, "provider_priority", return_value=["SiteAu"]):
+                mock.patch.object(app_prefs, "provider_priority", return_value=["Plumify"]):
             ml._pref_audio_cache[:] = [0.0, None]
             best = max(streams, key=lambda t: window_common.stream_sort_key_all(t, title_lang="en"))
         ml._pref_audio_cache[:] = [0.0, None]
@@ -192,13 +192,13 @@ class TmdbOriginalLanguageTests(unittest.TestCase):
 
 class SubtitleListIsNotAudioTests(unittest.TestCase):
     def test_subtitle_languages_are_not_audio_languages(self):
-        stream = {"stream_title": "SiteAa 1080p - Film • 🎧 Audio: Hindi, Tamil, Telugu • 📝 Subtitles: English"}
+        stream = {"stream_title": "HDVault4u 1080p - Film • 🎧 Audio: Hindi, Tamil, Telugu • 📝 Subtitles: English"}
         self.assertEqual(ml.stream_audio_languages(stream), ["hindi", "tamil", "telugu"])
         self.assertEqual(ml.stream_audio_languages({"title": "Film 1080p Hindi | Subs: English, French"}), ["hindi"])
 
 
 class SingleAudioTrackGuessTests(unittest.TestCase):
-    HLS = {"title": "SiteAu · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}
+    HLS = {"title": "Plumify · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}
     ENG_VIDEO = [{"type": "video", "lang": "eng"}]
 
     def _guess(self, tracks, stream, video=None):
@@ -220,7 +220,7 @@ class SingleAudioTrackGuessTests(unittest.TestCase):
         self.assertEqual(self._guess([{"lang": "eng"}], stream, self.ENG_VIDEO), "")
 
     def test_real_english_tag_kept_when_video_is_not_english(self):
-        # SiteAt's English dub of "Gajab Raat": video "und", audio "eng".
+        # NetGlass's English dub of "Gajab Raat": video "und", audio "eng".
         stream = {"title": "Gajab Raat 1080p | Hindi | 1.76 GB", "is_http": True}
         self.assertEqual(self._guess([{"lang": "eng"}], stream, [{"type": "video", "lang": None}]), "")
         self.assertEqual(self._guess([{"lang": "eng"}], self.HLS), "")

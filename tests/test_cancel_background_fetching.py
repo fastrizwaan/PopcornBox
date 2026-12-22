@@ -205,7 +205,7 @@ class TestCancelBackgroundFetching(unittest.TestCase):
 
     def test_extend_stream_queue(self):
         win = MagicMock()
-        win.stream_queue = [{"url": "http://example.com/stream1.mp4", "is_http": True, "addon_name": "SiteAx"}]
+        win.stream_queue = [{"url": "http://example.com/stream1.mp4", "is_http": True, "addon_name": "Vidchain"}]
         win.stream_queue_index = 0
         win._waiting_for_more_streams = True
         win._stream_waiting_watchdog_id = 42
@@ -217,8 +217,8 @@ class TestCancelBackgroundFetching(unittest.TestCase):
             setattr(win, name, getattr(PopcornBoxWindow, name).__get__(win))
 
         new_streams = [
-            {"url": "http://example.com/stream1.mp4", "is_http": True, "addon_name": "SiteAx"},
-            {"url": "http://example.com/stream2.mp4", "is_http": True, "addon_name": "Showbox"},
+            {"url": "http://example.com/stream1.mp4", "is_http": True, "addon_name": "Vidchain"},
+            {"url": "http://example.com/stream2.mp4", "is_http": True, "addon_name": "Showcrate"},
         ]
 
         with patch("gi.repository.GLib.source_remove"):

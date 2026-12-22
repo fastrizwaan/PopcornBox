@@ -60,17 +60,17 @@ class TestYouTubeStreamSorting(unittest.TestCase):
 
         # 7. Non-YouTube streams must NOT be identified as YouTube
         self.assertFalse(api.is_youtube_stream({
-            "name": "SiteBg\n1080p",
+            "name": "Torrentflow\n1080p",
             "title": "YouTube: The Documentary (2020) 1080p",
             "is_torrent": True,
             "infoHash": "abcdef1234567890",
             "seeders": 150
         }))
         self.assertFalse(api.is_youtube_stream({
-            "name": "SiteAw [1080p]",
-            "url": "https://siteaw.stream/play.mp4",
+            "name": "VidOrigin [1080p]",
+            "url": "https://vidorigin.stream/play.mp4",
             "is_http": True,
-            "addon_name": "SiteAw"
+            "addon_name": "VidOrigin"
         }))
         self.assertFalse(api.is_youtube_stream({
             "name": "Local Torrent",
@@ -93,7 +93,7 @@ class TestYouTubeStreamSorting(unittest.TestCase):
             },
             # 720p Torrent with 15 seeds
             {
-                "name": "SiteBg 720p",
+                "name": "Torrentflow 720p",
                 "title": "Night.of.the.Living.Dead.720p.WEB-DL",
                 "infoHash": "720a" * 10,
                 "quality": "720p",
@@ -102,7 +102,7 @@ class TestYouTubeStreamSorting(unittest.TestCase):
             },
             # 1080p Torrent with 120 seeds
             {
-                "name": "SiteBg 1080p",
+                "name": "Torrentflow 1080p",
                 "title": "Night.of.the.Living.Dead.1080p.BluRay",
                 "infoHash": "1080a" * 10,
                 "quality": "1080p",
@@ -120,7 +120,7 @@ class TestYouTubeStreamSorting(unittest.TestCase):
             },
             # 4K Torrent with 50 seeds
             {
-                "name": "SiteBg 4K",
+                "name": "Torrentflow 4K",
                 "title": "Night.of.the.Living.Dead.2160p.UHD",
                 "infoHash": "4ka" * 10,
                 "quality": "4K",
@@ -129,7 +129,7 @@ class TestYouTubeStreamSorting(unittest.TestCase):
             },
             # Dead torrent with 0 seeds
             {
-                "name": "SiteBg Dead",
+                "name": "Torrentflow Dead",
                 "title": "Night.of.the.Living.Dead.1080p.Dead",
                 "infoHash": "deada" * 10,
                 "quality": "1080p",

@@ -16,7 +16,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk  # noqa: E402
 
-ROUTE = "siteac:https://thesiteac.example/vajood-2026-punjabi-movie/"
+ROUTE = "siteac:https://siteac.example/vajood-2026-punjabi-movie/"
 STUB = {"id": ROUTE, "title": "Vajood", "type": "movie", "catalog_plugin_id": "custom.siteac"}
 
 
@@ -152,8 +152,8 @@ class TestCatalogOnlyPage(unittest.TestCase):
 
     def test_remembered_link_of_another_provider_searches_all(self):
         page = self._make_page()
-        page.remembered_working_stream = _stream("x", is_custom_plugin=True, custom_plugin_id="custom.siteat",
-                                                 addon_name="SiteAt", addon_names=["SiteAt"])
+        page.remembered_working_stream = _stream("x", is_custom_plugin=True, custom_plugin_id="custom.netglass",
+                                                 addon_name="NetGlass", addon_names=["NetGlass"])
         self.assertFalse(self._fetch(page)["catalog_only"])
 
     def test_remembered_link_of_the_catalog_plugin_stays_scoped(self):
@@ -193,22 +193,22 @@ class TestCatalogAddonFirst(unittest.TestCase):
     def test_owner_addon_found_only_for_its_own_ids(self):
         addons = [
             {"name": "Cinemeta", "resources": ["catalog", "meta"], "idPrefixes": ["tt"]},
-            {"name": "SiteAb", "resources": ["catalog", "stream"], "idPrefixes": ["chan:"]},
+            {"name": "ChanVerse", "resources": ["catalog", "stream"], "idPrefixes": ["chan:"]},
         ]
         with patch("src.database.get_addons", return_value=addons):
-            self.assertEqual(self._page("chan:abc")._catalog_stream_addon(), "SiteAb")
+            self.assertEqual(self._page("chan:abc")._catalog_stream_addon(), "ChanVerse")
             self.assertIsNone(self._page("tt0111161")._catalog_stream_addon())
 
     def test_catalog_only_until_more_or_another_providers_link(self):
         page = self._page("chan:abc")
-        self.assertTrue(page._wants_catalog_only_streams(None, None, None, "SiteAb"))
+        self.assertTrue(page._wants_catalog_only_streams(None, None, None, "ChanVerse"))
         self.assertFalse(page._wants_catalog_only_streams(None, None, None, None))
         page._catalog_streams_expanded = True
-        self.assertFalse(page._wants_catalog_only_streams(None, None, None, "SiteAb"))
+        self.assertFalse(page._wants_catalog_only_streams(None, None, None, "ChanVerse"))
         other = self._page("chan:abc", remembered={"url": "https://x", "addon_names": ["Other"]})
-        self.assertFalse(other._wants_catalog_only_streams(None, None, None, "SiteAb"))
-        own = self._page("chan:abc", remembered={"url": "https://x", "addon_names": ["SiteAb"]})
-        self.assertTrue(own._wants_catalog_only_streams(None, None, None, "SiteAb"))
+        self.assertFalse(other._wants_catalog_only_streams(None, None, None, "ChanVerse"))
+        own = self._page("chan:abc", remembered={"url": "https://x", "addon_names": ["ChanVerse"]})
+        self.assertTrue(own._wants_catalog_only_streams(None, None, None, "ChanVerse"))
 
 if __name__ == "__main__":
     unittest.main()

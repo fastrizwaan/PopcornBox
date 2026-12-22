@@ -20,8 +20,8 @@ from src import api
 
 
 class _CatalogPlugin:
-    id = "custom.siteah"
-    name = "SiteAh"
+    id = "custom.filmjoy"
+    name = "Filmjoy"
 
 
 ADDON = {
@@ -45,11 +45,11 @@ class TestCatalogPluginFirst(unittest.TestCase):
             if not plugin_streams:
                 return []
             if plugin_torrents:
-                return [{"name": "SiteAh 1080p", "title": "Heart.2026.1080p.WEB", "infoHash": "a" * 40,
+                return [{"name": "Filmjoy 1080p", "title": "Heart.2026.1080p.WEB", "infoHash": "a" * 40,
                          "seeders": 50, "quality": "1080p", "is_custom_plugin": True,
-                         "addon_name": "SiteAh", "addon_names": ["SiteAh"]}]
-            return [{"name": "SiteAh 720p", "title": "Heart 720p", "url": "https://cj.example/v/0a1b2c3d4e5f.m3u8",
-                     "is_http": True, "is_custom_plugin": True, "addon_name": "SiteAh", "addon_names": ["SiteAh"]}]
+                         "addon_name": "Filmjoy", "addon_names": ["Filmjoy"]}]
+            return [{"name": "Filmjoy 720p", "title": "Heart 720p", "url": "https://cj.example/v/0a1b2c3d4e5f.m3u8",
+                     "is_http": True, "is_custom_plugin": True, "addon_name": "Filmjoy", "addon_names": ["Filmjoy"]}]
 
         def fake_req(addon, url, **kw):
             events.append(("addon", url))
@@ -83,33 +83,33 @@ class TestCatalogPluginFirst(unittest.TestCase):
         return events, results
 
     def test_imdb_id_card_from_custom_catalog(self):
-        events, results = self._run(catalog_plugin_id="custom.siteah")
+        events, results = self._run(catalog_plugin_id="custom.filmjoy")
         kinds = [e[0] for e in events]
         # The plugin runs, and its streams reach the UI, before the addon is asked.
         self.assertEqual(kinds[0], "plugin")
         self.assertLess(kinds.index("callback"), kinds.index("addon"))
-        self.assertEqual(events[kinds.index("callback")][1], ["SiteAh"])
+        self.assertEqual(events[kinds.index("callback")][1], ["Filmjoy"])
         # Asked once only, and ranked first despite the addon's better quality.
         self.assertEqual(kinds.count("plugin"), 1)
-        self.assertEqual(results[0]["addon_names"][0], "SiteAh")
+        self.assertEqual(results[0]["addon_names"][0], "Filmjoy")
         self.assertTrue(results[0]["from_opened_catalog"])
         self.assertEqual(len(results), 2)
 
     def test_catalog_only_asks_just_the_catalog_plugin(self):
-        events, results = self._run(catalog_plugin_id="custom.siteah", catalog_only=True)
+        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True)
         kinds = [e[0] for e in events]
         self.assertEqual(kinds.count("plugin"), 1)
         self.assertNotIn("addon", kinds)
-        self.assertEqual([s["addon_names"][0] for s in results], ["SiteAh"])
+        self.assertEqual([s["addon_names"][0] for s in results], ["Filmjoy"])
         self.assertTrue(all(s.get("catalog_scoped") for s in results))
         # One final callback, complete, with the plugin's streams only.
-        self.assertEqual([e for e in events if e[0] == "callback"], [("callback", ["SiteAh"], True)])
+        self.assertEqual([e for e in events if e[0] == "callback"], [("callback", ["Filmjoy"], True)])
         # Slow site scrapers get the longer time limit, and the result is kept.
         self.assertEqual(events[0][2], api.CATALOG_PLUGIN_TIMEOUT)
         self.assertTrue(any(":catalog:" in k for k in self.saved))
 
     def test_catalog_only_without_streams_searches_everything(self):
-        events, results = self._run(catalog_plugin_id="custom.siteah", catalog_only=True, plugin_streams=False)
+        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, plugin_streams=False)
         kinds = [e[0] for e in events]
         self.assertIn("addon", kinds)
         self.assertEqual(kinds.count("plugin"), 1)  # not asked again
@@ -117,9 +117,9 @@ class TestCatalogPluginFirst(unittest.TestCase):
         self.assertFalse(any(s.get("catalog_scoped") for s in results))
 
     def test_catalog_only_with_torrents_only_also_gets_direct_links(self):
-        """A torrent provider's card (SiteCc, SiteBg): its torrents are not
+        """A torrent provider's card (QTX, Torrentflow): its torrents are not
         the whole result, every source is asked for direct links too."""
-        events, results = self._run(catalog_plugin_id="custom.siteah", catalog_only=True, plugin_torrents=True)
+        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, plugin_torrents=True)
         kinds = [e[0] for e in events]
         self.assertIn("addon", kinds)
         self.assertEqual(kinds.count("plugin"), 1)  # not asked again
@@ -132,7 +132,7 @@ class TestCatalogPluginFirst(unittest.TestCase):
         any search, not all at once."""
         tiering = {"plan": None, "search": (0, None), "auto": False, "size": 4, "pinned": [],
                    "title_language": "en", "title_key": "tt7654321"}
-        events, results = self._run(catalog_plugin_id="custom.siteah", catalog_only=True,
+        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True,
                                     plugin_streams=False, tiering=tiering)
         self.assertIn("addon", [e[0] for e in events])
         self.assertTrue(tiering.get("plan"))
@@ -140,7 +140,7 @@ class TestCatalogPluginFirst(unittest.TestCase):
     def test_catalog_result_alone_leaves_the_sets_unplanned(self):
         tiering = {"plan": None, "search": (0, None), "auto": False, "size": 4, "pinned": [],
                    "title_language": "en", "title_key": "tt7654321"}
-        events, results = self._run(catalog_plugin_id="custom.siteah", catalog_only=True, tiering=tiering)
+        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, tiering=tiering)
         self.assertNotIn("addon", [e[0] for e in events])
         self.assertFalse(tiering.get("plan"))
 
@@ -149,7 +149,7 @@ class TestCatalogPluginFirst(unittest.TestCase):
         real_get = app_prefs.get
         off = lambda key: False if key == "streams_direct_for_torrent_catalogs" else real_get(key)
         with patch.object(app_prefs, "get", side_effect=off):
-            events, results = self._run(catalog_plugin_id="custom.siteah", catalog_only=True, plugin_torrents=True)
+            events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, plugin_torrents=True)
         self.assertNotIn("addon", [e[0] for e in events])
         self.assertTrue(results and all(s.get("catalog_scoped") for s in results))
 
@@ -160,14 +160,14 @@ class TestCatalogPluginFirst(unittest.TestCase):
         self.assertEqual(pref.page, "streams")
 
     def test_more_reuses_the_catalog_result(self):
-        cached = [{"title": "SiteAh 720p", "stream_title": "Heart 720p", "url": "https://cj.example/v/0a1b2c3d4e5f.m3u8",
-                   "is_http": True, "is_custom_plugin": True, "addon_name": "SiteAh", "addon_names": ["SiteAh"],
+        cached = [{"title": "Filmjoy 720p", "stream_title": "Heart 720p", "url": "https://cj.example/v/0a1b2c3d4e5f.m3u8",
+                   "is_http": True, "is_custom_plugin": True, "addon_name": "Filmjoy", "addon_names": ["Filmjoy"],
                    "saved_at": __import__("time").time()}]
-        events, results = self._run(catalog_plugin_id="custom.siteah", cached_catalog=cached, force_refresh=False)
+        events, results = self._run(catalog_plugin_id="custom.filmjoy", cached_catalog=cached, force_refresh=False)
         kinds = [e[0] for e in events]
         self.assertNotIn("plugin", kinds)
         self.assertIn("addon", kinds)
-        self.assertEqual(results[0]["addon_names"][0], "SiteAh")
+        self.assertEqual(results[0]["addon_names"][0], "Filmjoy")
         self.assertEqual(len(results), 2)
 
     def test_catalog_only_ignored_without_a_catalog_plugin(self):

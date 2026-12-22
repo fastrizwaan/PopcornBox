@@ -147,9 +147,9 @@ class TestCountryFilter(unittest.TestCase):
         self.assertTrue(api.catalog_supports_filter(named, "Hindi"))
         self.assertEqual(api.catalog_language_for_country(named, "India"), "Hindi")
 
-        # Slug ids ("te_series", "tamilmv-now") are language sections too, and the
+        # Slug ids ("te_series", "tamilfx-now") are language sections too, and the
         # language the section is named for wins over one it merely lists.
-        slug = {"id": "tamilmv-now", "name": "Tamilmv Recent", "type": "movie",
+        slug = {"id": "tamilfx-now", "name": "Tamilfx Recent", "type": "movie",
                 "extra": [{"name": "genre", "options": ["Tamil", "Hindi", "Malayalam"]}]}
         self.assertEqual(api.catalog_language_for_country(slug, "India"), "Tamil")
 

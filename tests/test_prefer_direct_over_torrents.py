@@ -13,11 +13,11 @@ sys.modules.setdefault("mpv", MagicMock())
 from src import app_prefs  # noqa: E402
 from src.window_common import stream_sort_key_all  # noqa: E402
 
-TORRENT = {"name": "SiteBg\n1080p", "title": "RRR.2022.1080p.WEB-DL.Hindi.Telugu", "infoHash": "a" * 40,
+TORRENT = {"name": "Torrentflow\n1080p", "title": "RRR.2022.1080p.WEB-DL.Hindi.Telugu", "infoHash": "a" * 40,
            "seeders": 900, "quality": "1080p", "id_lookup": True, "catalog_backed": True,
-           "addon_names": ["SiteBg"]}
-DIRECT = {"name": "SiteAy 1080p", "title": "SiteAy | 1080p", "url": "https://v.example/rrr.m3u8",
-          "is_http": True, "quality": "1080p", "addon_names": ["SiteAy"]}
+           "addon_names": ["Torrentflow"]}
+DIRECT = {"name": "VidStone 1080p", "title": "VidStone | 1080p", "url": "https://v.example/rrr.m3u8",
+          "is_http": True, "quality": "1080p", "addon_names": ["VidStone"]}
 DIRECT_720 = dict(DIRECT, name="Other 720p", quality="720p", url="https://o.example/rrr-720.m3u8")
 
 

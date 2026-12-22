@@ -823,8 +823,8 @@ class TestNextEpisodePrefetch(unittest.TestCase):
         raw_streams = [
             {"name": "Valid Direct", "url": "https://cdn.example.com/movie.mp4"},
             {"name": "External URL", "externalUrl": "https://example.com/watch-movie"},
-            {"name": "Embed SiteBc", "url": "https://sitebc.pro/embed/movie/123"},
-            {"name": "Embed SiteAw", "url": "https://siteaw.to/embed/movie/123"},
+            {"name": "Embed Vidquick", "url": "https://vidquick.pro/embed/movie/123"},
+            {"name": "Embed Vidorigin", "url": "https://vidorigin.to/embed/movie/123"},
             {"name": "External Flag", "is_external": True, "url": "https://some-web-page.com/player"},
         ]
         processed = api.process_raw_streams(raw_streams)

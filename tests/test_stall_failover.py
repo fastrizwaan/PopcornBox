@@ -33,7 +33,7 @@ if res_file.exists():
 from src import window_failover, window_playback  # noqa: E402
 from src.window import PopcornBoxWindow as W  # noqa: E402
 
-DIRECT = {"url": "https://pengu.uk/play/a", "is_http": True, "addon_name": "PenguPlay"}
+DIRECT = {"url": "https://pengu.uk/play/a", "is_http": True, "addon_name": "PengoPlay"}
 NEXT = {"url": "https://cdn.example/b.mp4", "is_http": True, "addon_name": "Other"}
 TORRENT = {"magnet": "magnet:?xt=urn:btih:abc", "infoHash": "abc", "is_torrent": True}
 
@@ -187,7 +187,7 @@ class TestStreamSaysHls(unittest.TestCase):
 
     def test_label_in_title_or_filename(self):
         says = window_playback._stream_says_hls
-        self.assertTrue(says({"url": self.URL, "stream_title": "PenguPlay 1080p - Show S01E01 \u2022 1080p \u2022 HLS \u2022"}, self.URL))
+        self.assertTrue(says({"url": self.URL, "stream_title": "PengoPlay 1080p - Show S01E01 \u2022 1080p \u2022 HLS \u2022"}, self.URL))
         self.assertTrue(says({"url": self.URL, "filename": "HLS"}, self.URL))
         self.assertFalse(says({"url": self.URL, "stream_title": "Show 1080p MP4 BluRay"}, self.URL))
         self.assertFalse(says({"url": self.URL, "stream_title": "Flashlight.S01E01"}, self.URL))

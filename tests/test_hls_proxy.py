@@ -208,7 +208,7 @@ class TestHlsProxy(unittest.TestCase):
         return session, fake_urlopen
 
     def test_mostly_placeholder_segments_fail_preparation(self):
-        """SiteAy's Nova served stand-in pictures for most of a film; mpv skipped
+        """VidStone's Nova served stand-in pictures for most of a film; mpv skipped
         them and the timeline ran to 100%."""
         session, fake = self._placeholder_session(lambda i: i not in (0, 1, 2, 4))
         with patch("urllib.request.urlopen", side_effect=fake):
@@ -641,7 +641,7 @@ class TestHlsMasterTrimming(unittest.TestCase):
 
 
 def _jpeg_wrapped_ts(picture_bytes=139162, packets=40):
-    """A whole JPEG in front of MPEG-TS, as SiteBe's /staticp/ segments.
+    """A whole JPEG in front of MPEG-TS, as StreamIdx's /staticp/ segments.
     The picture holds a few 0x47 bytes 188 apart that are not TS."""
     picture = bytearray(b"\xff\xd8\xff\xfe" + b"\x00" * (picture_bytes - 4))
     for pos in (5000, 5188, 5376, 90000, 90188, 90376):
@@ -697,7 +697,7 @@ if __name__ == "__main__":
     unittest.main()
 
 
-# Shaped like SiteAu's "Hexon Nitro" master: the ladder ascends, so the
+# Shaped like Plumify's "Hexon Nitro" master: the ladder ascends, so the
 # variant MPV plays (highest BANDWIDTH) is listed last, and its segments are
 # pictures on an image CDN, some gone (404) or 1x1 PNG stand-ins.
 LADDER_MASTER = """#EXTM3U
@@ -767,7 +767,7 @@ class TestPlayedVariantSegments(unittest.TestCase):
             self._probe(self._cdn(segments))
 
     def test_stand_in_first_segment_still_finds_the_disguise(self):
-        """SiteAy's Nova: the first segment was a 72-byte WebP stand-in, so
+        """VidStone's Nova: the first segment was a 72-byte WebP stand-in, so
         the stream looked plain and mpv, given the picture-wrapped segments,
         skipped to the end (time-pos 8091 of 8091 s)."""
         webp = bytes.fromhex("524946464000000057454250565038580a000000") + b"\0" * 52

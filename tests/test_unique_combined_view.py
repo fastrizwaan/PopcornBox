@@ -159,7 +159,7 @@ class TestUniqueCombinedView(unittest.TestCase):
         win._load_next_unique_batch.assert_called_once()
 
     def test_picked_section_does_not_bring_back_previous_section(self):
-        # SiteAe: Popular Series was open, then Trending Now was picked.
+        # KeepTV: Popular Series was open, then Trending Now was picked.
         # Popular Series came back first and Unique hid Trending's titles.
         win = MagicMock()
         win.unique_flowbox = Gtk.FlowBox()
@@ -169,7 +169,7 @@ class TestUniqueCombinedView(unittest.TestCase):
         win.unique_exhausted_catalogs = set()
         win.category_btn_stack.get_visible_child_name.return_value = "all"
         win._current_discover_type = "all"
-        url = "custom://catalog/custom.siteae"
+        url = "custom://catalog/custom.keeptv"
         win._current_discover_addon = url
         win._discover_result_search_query.return_value = ""
         win.current_discover_search_query = ""

@@ -20,7 +20,7 @@ class TestDoH(unittest.TestCase):
         self.assertTrue(doh._is_ip_literal("::1"))
         self.assertTrue(doh._is_ip_literal("2606:4700:4700::1111"))
         self.assertFalse(doh._is_ip_literal("example.com"))
-        self.assertFalse(doh._is_ip_literal("thesiteac.com"))
+        self.assertFalse(doh._is_ip_literal("siteac.com"))
         self.assertFalse(doh._is_ip_literal(""))
 
     def test_should_bypass_doh(self):
@@ -32,7 +32,7 @@ class TestDoH(unittest.TestCase):
         self.assertTrue(doh._should_bypass_doh("cloudflare-dns.com"))
         self.assertTrue(doh._should_bypass_doh("dns.google"))
         self.assertTrue(doh._should_bypass_doh("192.168.1.1"))
-        self.assertFalse(doh._should_bypass_doh("thesiteac.com"))
+        self.assertFalse(doh._should_bypass_doh("siteac.com"))
         self.assertFalse(doh._should_bypass_doh("v3-cinemeta.strem.io"))
 
     def test_doh_resolve_caching(self):
@@ -41,18 +41,18 @@ class TestDoH(unittest.TestCase):
         mock_response.read.return_value = json.dumps({
             "Status": 0,
             "Answer": [
-                {"name": "thesiteac.com", "type": 1, "data": "104.21.57.231"},
-                {"name": "thesiteac.com", "type": 1, "data": "172.67.193.123"},
+                {"name": "siteac.com", "type": 1, "data": "104.21.57.231"},
+                {"name": "siteac.com", "type": 1, "data": "172.67.193.123"},
             ]
         }).encode("utf-8")
 
         with patch("urllib.request.urlopen", return_value=mock_response) as mock_urlopen:
-            ips = doh.doh_resolve("thesiteac.com")
+            ips = doh.doh_resolve("siteac.com")
             self.assertEqual(ips, ["104.21.57.231", "172.67.193.123"])
             self.assertEqual(mock_urlopen.call_count, 1)
 
             # Second call should hit in-memory cache without urlopen
-            cached_ips = doh.doh_resolve("thesiteac.com")
+            cached_ips = doh.doh_resolve("siteac.com")
             self.assertEqual(cached_ips, ["104.21.57.231", "172.67.193.123"])
             self.assertEqual(mock_urlopen.call_count, 1)
 

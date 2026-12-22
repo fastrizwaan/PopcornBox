@@ -28,10 +28,10 @@ class TestTinyMovieFiles(unittest.TestCase):
         def fake_urlopen(req, *a, **k):
             return _response(sizes[req.full_url.split("?")[0]])
 
-        streams = [{"url": PROMO, "name": "SiteAl"}, {"url": FILM, "name": "SiteAu"}]
+        streams = [{"url": PROMO, "name": "FilmCrate"}, {"url": FILM, "name": "Plumify"}]
         with patch("urllib.request.urlopen", side_effect=fake_urlopen):
             kept = api.drop_tiny_movie_files(streams)
-        self.assertEqual([s["name"] for s in kept], ["SiteAu"])
+        self.assertEqual([s["name"] for s in kept], ["Plumify"])
         # The measurement travels with the stream, so the cache knows it too.
         self.assertEqual(kept[0]["behaviorHints"]["videoSize"], 3_124_500_626)
 

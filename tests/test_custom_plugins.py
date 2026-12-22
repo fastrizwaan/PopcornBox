@@ -367,17 +367,17 @@ class Scraper:
                 "title": "1080p | 👤 100 | 2.5 GB",
                 "infoHash": "aabbccddeeff00112233445566778899aabbccdd",
                 "is_custom_plugin": True,
-                "custom_plugin_id": "custom.sitecc",
-                "addon_name": "SiteCc (Popcorn)",
+                "custom_plugin_id": "custom.qtx",
+                "addon_name": "QTX (Popcorn)",
             }
         ]
         processed = api.process_raw_streams(raw)
         self.assertEqual(len(processed), 1)
         entry = processed[0]
         self.assertEqual(entry["hash"], "aabbccddeeff00112233445566778899aabbccdd")
-        self.assertEqual(entry["addon_name"], "SiteCc (Popcorn)")
+        self.assertEqual(entry["addon_name"], "QTX (Popcorn)")
         self.assertTrue(entry["is_custom_plugin"])
-        self.assertEqual(entry["custom_plugin_id"], "custom.sitecc")
+        self.assertEqual(entry["custom_plugin_id"], "custom.qtx")
 
 
     def test_catalog_support(self):
@@ -719,11 +719,11 @@ class TestCustomPluginZipImport(unittest.TestCase):
 
     def test_imports_every_plugin_in_zip(self):
         zpath = self._make_zip({
-            "PopcornBox-plugins/sitead.py": _zip_plugin("custom.sitead", "SiteAd"),
-            "PopcornBox-plugins/sitecc.py": _zip_plugin("custom.sitecc", "SiteCc"),
+            "PopcornBox-plugins/bollyreel.py": _zip_plugin("custom.bollyreel", "BollyReel"),
+            "PopcornBox-plugins/qtx.py": _zip_plugin("custom.qtx", "QTX"),
             "PopcornBox-plugins/README.txt": "readme",
             "PopcornBox-plugins/_helper.py": "x = 1",
-            "__MACOSX/PopcornBox-plugins/._sitecc.py": "junk",
+            "__MACOSX/PopcornBox-plugins/._qtx.py": "junk",
             "PopcornBox-plugins/broken.py": "<html>",
         })
         ok, msg = custom_plugins.import_plugin_file(zpath)
@@ -731,23 +731,23 @@ class TestCustomPluginZipImport(unittest.TestCase):
         self.assertIn("2 plugins", msg)
         self.assertIn("1 skipped", msg)
         p_dir = custom_plugins.get_custom_plugins_dir()
-        self.assertEqual(sorted(p.name for p in p_dir.glob("*.py")), ["sitead.py", "sitecc.py"])
+        self.assertEqual(sorted(p.name for p in p_dir.glob("*.py")), ["bollyreel.py", "qtx.py"])
         self.assertNotEqual((p_dir / "README.txt").read_text(), "readme")
         ids = sorted(s["id"] for s in custom_plugins.get_all_custom_scrapers())
-        self.assertEqual(ids, ["custom.sitead", "custom.sitecc"])
+        self.assertEqual(ids, ["custom.bollyreel", "custom.qtx"])
 
     def test_renamed_plugin_replaces_old_file(self):
         p_dir = custom_plugins.get_custom_plugins_dir()
-        (p_dir / "sitead_scraper.py").write_text(_zip_plugin("custom.sitead", "SiteAd"), encoding="utf-8")
+        (p_dir / "bollyreel_scraper.py").write_text(_zip_plugin("custom.bollyreel", "Bollyreel"), encoding="utf-8")
         (p_dir / "mine.py").write_text(_zip_plugin("custom.mine", "Mine"), encoding="utf-8")
         custom_plugins.load_all_custom_scrapers(force_reload=True)
 
-        zpath = self._make_zip({"sitead.py": _zip_plugin("custom.sitead", "SiteAd")})
+        zpath = self._make_zip({"bollyreel.py": _zip_plugin("custom.bollyreel", "BollyReel")})
         ok, msg = custom_plugins.import_plugin_file(zpath)
         self.assertTrue(ok, msg)
-        self.assertEqual(sorted(p.name for p in p_dir.glob("*.py")), ["sitead.py", "mine.py"])
+        self.assertEqual(sorted(p.name for p in p_dir.glob("*.py")), ["bollyreel.py", "mine.py"])
         names = {s["id"]: s["name"] for s in custom_plugins.get_all_custom_scrapers()}
-        self.assertEqual(names["custom.sitead"], "SiteAd")
+        self.assertEqual(names["custom.bollyreel"], "BollyReel")
 
     def test_zip_without_plugins_fails(self):
         zpath = self._make_zip({"README.txt": "nothing here"})
@@ -788,25 +788,25 @@ class TestCustomPluginUrlImport(TestCustomPluginZipImport):
     def test_zip_over_http(self):
         import zipfile
         with zipfile.ZipFile(self.www / "pack.zip", "w") as zf:
-            zf.writestr("pack/sitecc.py", _zip_plugin("custom.sitecc", "SiteCc"))
-            zf.writestr("pack/sitebg.py", _zip_plugin("custom.sitebg", "SiteBg"))
+            zf.writestr("pack/qtx.py", _zip_plugin("custom.qtx", "QTX"))
+            zf.writestr("pack/torrentflow.py", _zip_plugin("custom.torrentflow", "Torrentflow"))
         ok, msg = custom_plugins.import_plugin_url(f"{self.base}/pack.zip")
         self.assertTrue(ok, msg)
-        self.assertEqual(self._installed(), ["sitebg.py", "sitecc.py"])
+        self.assertEqual(self._installed(), ["qtx.py", "torrentflow.py"])
 
     def test_py_over_http(self):
-        (self.www / "sitecc.py").write_text(_zip_plugin("custom.sitecc", "SiteCc"), encoding="utf-8")
-        ok, msg = custom_plugins.import_plugin_url(f"{self.base}/sitecc.py")
+        (self.www / "qtx.py").write_text(_zip_plugin("custom.qtx", "QTX"), encoding="utf-8")
+        ok, msg = custom_plugins.import_plugin_url(f"{self.base}/qtx.py")
         self.assertTrue(ok, msg)
-        self.assertEqual(self._installed(), ["sitecc.py"])
+        self.assertEqual(self._installed(), ["qtx.py"])
 
     def test_zip_without_extension_is_detected(self):
         import zipfile
         with zipfile.ZipFile(self.www / "download", "w") as zf:
-            zf.writestr("sitecc.py", _zip_plugin("custom.sitecc", "SiteCc"))
+            zf.writestr("qtx.py", _zip_plugin("custom.qtx", "QTX"))
         ok, msg = custom_plugins.import_plugin_url(f"{self.base}/download")
         self.assertTrue(ok, msg)
-        self.assertEqual(self._installed(), ["sitecc.py"])
+        self.assertEqual(self._installed(), ["qtx.py"])
 
     def test_html_page_is_rejected(self):
         (self.www / "page").write_text("<html><body>Not found</body></html>")

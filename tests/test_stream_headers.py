@@ -193,7 +193,7 @@ class TestStreamHeaders(unittest.TestCase):
         )
         self.assertEqual(mpv_props.get("user-agent"), "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0")
 
-    # SiteAb/SiteAl streams: the CDN answers 429 without the stream's own
+    # ChanVerse/FilmCrate streams: the CDN answers 429 without the stream's own
     # Referer, 403 on DASH links without X-MB-Token and on MP4 links with
     # FFmpeg's default User-Agent.
     HAKUNA_DASH = {

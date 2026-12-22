@@ -1,5 +1,5 @@
 """Masters the proxy rewrites for FFmpeg: one whose ?token= is also required
-on its playlists (SiteBe's /pla/ playlists; FFmpeg would request them
+on its playlists (StreamIdx's /pla/ playlists; FFmpeg would request them
 without it and get 403), and one naming more playlists than FFmpeg opens
 quickly."""
 

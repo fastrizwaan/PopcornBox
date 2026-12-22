@@ -327,7 +327,7 @@ class TestGenreDropdownWindow(unittest.TestCase):
 
 class TestStrictImdbGenreFiltering(unittest.TestCase):
     def test_catalog_supports_genre(self):
-        # 1. TorrentClaw popular (no extra genre support)
+        # 1. TorrentGrip popular (no extra genre support)
         tc_popular = {"type": "movie", "id": "tc-popular", "extra": [{"name": "skip"}]}
         self.assertFalse(api.catalog_supports_genre(tc_popular, "Animation"))
         self.assertFalse(api.catalog_supports_genre(tc_popular, "Action"))
@@ -335,7 +335,7 @@ class TestStrictImdbGenreFiltering(unittest.TestCase):
         self.assertTrue(api.catalog_supports_genre(tc_popular, None))
         self.assertTrue(api.catalog_supports_genre(tc_popular, "All"))
 
-        # 2. TorrentClaw streaming (restricted options)
+        # 2. TorrentGrip streaming (restricted options)
         tc_streaming = {
             "type": "movie",
             "id": "tc-streaming-top",

@@ -1,4 +1,4 @@
-"""Cards from addons with opaque ids (SiteAb "chan:...") keep their own film.
+"""Cards from addons with opaque ids (ChanVerse "chan:...") keep their own film.
 
 '#Cult' (Telugu) and 'Cult' (Kannada) both matched 'Cult', and TMDb's order
 picked the Telugu one; five different 'My Lucky Star' films all became the
@@ -53,7 +53,7 @@ class TestExactTitleRanking(unittest.TestCase):
 
 class TestRouteOwnerAddonMeta(unittest.TestCase):
     ADDON = {
-        "id": "com.siteab.test", "name": "SiteAb", "enabled": True,
+        "id": "com.chanverse.test", "name": "ChanVerse", "enabled": True,
         "manifest_url": "https://cnc.example/u/x/manifest.json",
         "resources": ["catalog", "meta", "stream"], "types": ["movie", "series", "other"],
         "idPrefixes": ["chan:", "tt", "tmdb:"], "catalogs": [],
@@ -80,8 +80,8 @@ class TestRouteOwnerAddonMeta(unittest.TestCase):
         with patch.object(api, "_get_cached_request", return_value={"meta": self.MLS_2024}) as get:
             self.assertEqual(api._route_owner_addon_meta("chan:MLS2024", "other")["releaseInfo"], "2024")
             self.assertIn("/meta/other/chan:MLS2024.json", get.call_args[0][0])
-            # Scraper-plugin routes ("sitean:https://...") are not addon ids.
-            self.assertIsNone(api._route_owner_addon_meta("sitean:https://v.example/x", "movie"))
+            # Scraper-plugin routes ("vegafilms:https://...") are not addon ids.
+            self.assertIsNone(api._route_owner_addon_meta("vegafilms:https://v.example/x", "movie"))
 
     def test_series_keeps_addon_year_and_all_episodes(self):
         """'Lovely Runner (2025) Season 1 ... (Hindi + Korean)' is the 2024 show:
@@ -106,7 +106,7 @@ class TestRouteOwnerAddonMeta(unittest.TestCase):
         self.assertEqual(len(meta["videos"]), 16)
 
     def test_other_typed_card_with_episodes_is_a_series(self):
-        """SiteAb types series "other" and names them plainly ("Mirzapur",
+        """ChanVerse types series "other" and names them plainly ("Mirzapur",
         "Bloodlines"): the addon's episode list makes it a series, so the
         page lists episodes instead of treating it as a film."""
         videos = [{"id": f"chan:BL{e}", "season": 1, "episode": e} for e in range(1, 7)]
@@ -152,7 +152,7 @@ class TestRouteOwnerAddonMeta(unittest.TestCase):
 
 class TestAddonOwnsItemId(unittest.TestCase):
     """Streams an addon returns for its own id are the opened card's: a card
-    named "The Detective Is Already Dead [Hindi]" lost all 15 SiteAb streams
+    named "The Detective Is Already Dead [Hindi]" lost all 15 ChanVerse streams
     (files "The.Detective.Is.Already.Dead.1080p.Hindi...") to the title check."""
 
     CNC = {"idPrefixes": ["chan:", "tt", "tmdb:", "tvdb:", "mal:", "kitsu:", "anilist:", "anidb:", "tvmaze:"]}
@@ -167,7 +167,7 @@ class TestAddonOwnsItemId(unittest.TestCase):
     def test_own_page_streams_pass_the_title_check(self):
         from src.stream_matching import filter_movie_streams
         stream = {"url": "https://cdn.example/a.mp4", "is_http": True,
-                  "filename": "The.Detective.Is.Already.Dead.1080p.Hindi-SiteAl.mp4"}
+                  "filename": "The.Detective.Is.Already.Dead.1080p.Hindi-FilmCrateIN.mp4"}
         title = "The Detective Is Already Dead [Hindi]"
         kept, _ = filter_movie_streams([dict(stream, own_page=True)], title, "2021", strict=True)
         self.assertEqual(len(kept), 1)
@@ -176,7 +176,7 @@ class TestAddonOwnsItemId(unittest.TestCase):
 
 class TestTrailingTitleTags(unittest.TestCase):
     """"Thiruchitrambalam [Hindi]" searched TMDb with the tag, found nothing,
-    so the card never got an IMDb id and PenguPlay (IMDb ids only) was never
+    so the card never got an IMDb id and PengoPlay (IMDb ids only) was never
     asked for streams."""
 
     def test_trailing_language_tags_dropped(self):
@@ -217,18 +217,18 @@ class TestOwnerEpisodeStreams(unittest.TestCase):
 
     def test_own_episode_streams_survive_parsing(self):
         from src.stream_processing import process_raw_streams
-        raw = [{"url": f"https://cdn.example/hai.{q}.mp4", "is_http": True, "addon_name": "SiteAb",
-                "behaviorHints": {"filename": f"Hai.Taubba.{q}.Hindi-SiteAl.mp4"}}
+        raw = [{"url": f"https://cdn.example/hai.{q}.mp4", "is_http": True, "addon_name": "ChanVerse",
+                "behaviorHints": {"filename": f"Hai.Taubba.{q}.Hindi-FilmCrateIN.mp4"}}
                for q in ("1080p", "720p", "480p")]
         own = process_raw_streams([dict(s, own_page=True) for s in raw], season=1, episode=1, title="Hai Taubba")
         self.assertEqual(len(own), 3)
 
 
 class TestSiblingSeasons(unittest.TestCase):
-    """SiteAn posts "Maxton Hall (Season 2 - 3)" and a separate "Season 1":
+    """VegaFilms posts "Maxton Hall (Season 2 - 3)" and a separate "Season 1":
     the S2-3 card listed no Season 1."""
     ADDON = {
-        "id": "com.siteab.test", "name": "SiteAb", "enabled": True,
+        "id": "com.chanverse.test", "name": "ChanVerse", "enabled": True,
         "manifest_url": "https://cnc.example/u/x/manifest.json",
         "resources": ["catalog", "meta", "stream"], "types": ["series", "other"],
         "idPrefixes": ["chan:", "tt"], "catalogs": [],

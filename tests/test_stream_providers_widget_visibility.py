@@ -67,9 +67,9 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             },
         ]
         self.stream_addon = {
-            "id": "sitebg",
-            "name": "SiteBg",
-            "manifest_url": "https://sitebg.strem.fun/manifest.json",
+            "id": "torrentflow",
+            "name": "Torrentflow",
+            "manifest_url": "https://torrentflow.strem.fun/manifest.json",
             "resources": ["stream"],
             "types": ["movie", "series"],
             "enabled": True,
@@ -152,7 +152,7 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
 
         movie_stub = {"id": "tt0106179", "title": "Iron Man", "type": "movie"}
         off_addon = dict(self.stream_addon, streams_enabled=False)
-        remembered = {"url": "https://cdn.example/old.m3u8", "name": "SiteBg 1080p"}
+        remembered = {"url": "https://cdn.example/old.m3u8", "name": "Torrentflow 1080p"}
         resume = {"id": "tt0106179", "position": 120.0, "stream_queue": [remembered]}
         with patch("src.database.get_addons", return_value=list(self.catalog_addons) + [off_addon]), \
              patch("src.plugins.is_plugins_enabled", return_value=True), \
@@ -164,7 +164,7 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
              patch("src.window.MovieDetailsPage.load_details_async"), \
              patch("src.window.MovieDetailsPage.fetch_torrents_async"):
             page = MovieDetailsPage(movie_stub, on_back=lambda: None)
-            page.torrents = [{"name": "SiteBg 1080p", "infoHash": "a" * 40}]  # cached cards
+            page.torrents = [{"name": "Torrentflow 1080p", "infoHash": "a" * 40}]  # cached cards
             page.update_sidebar_visibility()
             self.assertFalse(page.sidebar_box.get_visible())
             self.assertFalse(page._can_play_streams("tt0106179", {}, remembered, resume))
@@ -246,12 +246,12 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
 
         movie_stub = {"id": "tt9911161", "title": "The Shawshank Redemption", "type": "movie"}
         streams = [
-            {"url": "https://a.example/1.mkv", "is_http": True, "quality": "1080p", "addon_names": ["SiteAa"],
+            {"url": "https://a.example/1.mkv", "is_http": True, "quality": "1080p", "addon_names": ["HdVault"],
              "stream_title": "The.Shawshank.Redemption.1994.1080p.BluRay.x264", "size": "2 GB"},
             {"url": "https://a.example/2.mkv", "is_http": True, "quality": "720p", "addon_names": ["Vega"],
              "stream_title": "The.Shawshank.Redemption.1994.720p.BluRay.x264", "size": "1 GB"},
             {"magnet": "magnet:?xt=urn:btih:" + "a" * 40, "is_http": False, "quality": "4K",
-             "addon_names": ["CineStream"], "stream_title": "The.Shawshank.Redemption.1994.2160p.UHD.BluRay.x265", "size": "9 GB", "seeders": 5},
+             "addon_names": ["FilmStream"], "stream_title": "The.Shawshank.Redemption.1994.2160p.UHD.BluRay.x265", "size": "9 GB", "seeders": 5},
         ]
         addons_with_stream = list(self.catalog_addons) + [self.stream_addon]
         with patch("src.database.get_addons", return_value=addons_with_stream), \
@@ -314,12 +314,12 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
 
         movie_stub = {"id": "tt9911161", "title": "The Shawshank Redemption", "type": "movie"}
         streams = [
-            {"url": "https://a.example/1.mkv", "is_http": True, "quality": "1080p", "addon_names": ["SiteAa"],
+            {"url": "https://a.example/1.mkv", "is_http": True, "quality": "1080p", "addon_names": ["HdVault"],
              "stream_title": "The.Shawshank.Redemption.1994.1080p.BluRay.x264", "size": "2 GB"},
             {"url": "https://a.example/2.mkv", "is_http": True, "quality": "720p", "addon_names": ["Vega"],
              "stream_title": "The.Shawshank.Redemption.1994.720p.BluRay.x264", "size": "1 GB"},
             {"magnet": "magnet:?xt=urn:btih:" + "a" * 40, "is_http": False, "quality": "4K",
-             "addon_names": ["CineStream"], "stream_title": "The.Shawshank.Redemption.1994.2160p.UHD.BluRay.x265", "size": "9 GB", "seeders": 5},
+             "addon_names": ["FilmStream"], "stream_title": "The.Shawshank.Redemption.1994.2160p.UHD.BluRay.x265", "size": "9 GB", "seeders": 5},
         ]
         addons_with_stream = list(self.catalog_addons) + [self.stream_addon]
         settings = {"default_source_idx": 0}
@@ -389,7 +389,7 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
         s720 = {"url": "https://c.example/720/index.m3u8", "is_http": True, "quality": "720p",
                 "addon_names": ["SiteCb"], "stream_title": "Quiet Harbour 720p"}
         s1080 = {"url": "https://s.example/1080.m3u8", "is_http": True, "quality": "1080p",
-                 "addon_names": ["SiteBe"], "stream_title": "Quiet Harbour 1080p"}
+                 "addon_names": ["StreamIdx"], "stream_title": "Quiet Harbour 1080p"}
         addons_with_stream = list(self.catalog_addons) + [self.stream_addon]
         settings = {"default_source_idx": 1, "preferred_quality": "720p", "preferred_quality_tt7000001": "720p"}
         with patch("src.database.get_addons", return_value=addons_with_stream), \

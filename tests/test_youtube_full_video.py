@@ -37,7 +37,7 @@ class TestYouTubeFullVideo(unittest.TestCase):
 
     def test_non_youtube_plugin_stream_is_not(self):
         self.assertFalse(is_youtube_full_video({
-            "custom_plugin_id": "custom.sitead", "url": "https://cdn.example.com/a.mkv", "name": "SiteAd 1080p",
+            "custom_plugin_id": "custom.bollyreel", "url": "https://cdn.example.com/a.mkv", "name": "BollyReel 1080p",
         }))
 
     def test_parsed_plugin_upload_is_not_a_trailer(self):

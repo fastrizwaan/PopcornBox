@@ -3,7 +3,7 @@ Tests for explicit stream selection and failover isolation:
 - Exact stream identity matching in _find_stream_index_exact
 - Failover queue candidate isolation (direct streams only fail over to direct streams; torrents to torrents)
 - _extend_stream_queue boundary enforcement (never mix torrents into direct stream queue)
-- SiteAj extractor filtering of unplayable Googleusercontent links and support for cflare direct streams
+- GDReel extractor filtering of unplayable Googleusercontent links and support for cflare direct streams
 """
 import os
 import subprocess
@@ -45,19 +45,19 @@ class TestStreamSelectionAndFailover(unittest.TestCase):
     def test_find_stream_index_exact_distinguishes_same_provider_streams(self):
         """Streams with same provider, title and quality but different URLs must have distinct indices."""
         stream_a = {
-            "name": "SiteAd 1080p (Cloud Resume)",
+            "name": "Bollyreel 1080p (Cloud Resume)",
             "url": "https://workers.dev/link1",
             "stream_title": "Ramayana: Rise of a Legend",
             "quality": "1080p",
-            "addon_name": "SiteAd",
+            "addon_name": "Bollyreel",
             "is_http": True,
         }
         stream_b = {
-            "name": "SiteAd 1080p (Quick Download)",
+            "name": "Bollyreel 1080p (Quick Download)",
             "url": "https://cloudpaglu.site/link2",
             "stream_title": "Ramayana: Rise of a Legend",
             "quality": "1080p",
-            "addon_name": "SiteAd",
+            "addon_name": "Bollyreel",
             "is_http": True,
         }
         stream_list = [stream_a, stream_b]

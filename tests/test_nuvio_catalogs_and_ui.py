@@ -57,9 +57,9 @@ class TestNuvioCatalogsRobustnessAndUI(unittest.TestCase):
     def test_nuvio_get_catalogs_exposes_enabled_providers(self):
         scrapers = [
             {
-                "id": "https://repo.test/manifest.json:allanime",
-                "raw_id": "allanime",
-                "name": "AllAnime",
+                "id": "https://repo.test/manifest.json:everyanime",
+                "raw_id": "everyanime",
+                "name": "EveryAnime",
                 "repository_url": "https://repo.test/manifest.json",
                 "supported_types": ["movie", "tv"],
                 "content_language": ["en", "ja"],
@@ -94,21 +94,21 @@ class TestNuvioCatalogsRobustnessAndUI(unittest.TestCase):
              patch.object(plugins, "get_all_scrapers", return_value=scrapers):
             cats = plugins.get_catalogs("movie")
             names = {c["addon_name"] for c in cats}
-            self.assertIn("AllAnime", names)
+            self.assertIn("EveryAnime", names)
             # Stream-only scrapers have no catalog handler to browse.
             self.assertNotIn("StreamsOnly", names)
             self.assertNotIn("DisabledProv", names)
             self.assertTrue(all(c["manifest_url"].startswith("nuvio://catalog/") for c in cats))
             self.assertEqual(
                 plugins.scraper_id_from_catalog_url(cats[0]["manifest_url"]),
-                "https://repo.test/manifest.json:allanime",
+                "https://repo.test/manifest.json:everyanime",
             )
 
     def test_nuvio_fetch_catalog_items_never_synthesizes_tmdb_rows(self):
         """A stream-only plugin has no catalog: Discover must not invent TMDb rows for it."""
         scraper = {
-            "id": "https://repo.test/manifest.json:sitebw",
-            "name": "SiteBw",
+            "id": "https://repo.test/manifest.json:desireel",
+            "name": "DesiReel",
             "supported_types": ["movie"],
             "content_language": ["hi", "ta"],
             "enabled": True,
@@ -313,8 +313,8 @@ class TestNuvioCatalogsRobustnessAndUI(unittest.TestCase):
         fake_win._syncing_discover_toolbar = False
         fake_cats = [
             {
-                "addon_name": "AllAnime",
-                "manifest_url": "nuvio://catalog/repo%3Aallanime",
+                "addon_name": "EveryAnime",
+                "manifest_url": "nuvio://catalog/repo%3Aeveryanime",
                 "catalog_id": "popular",
                 "catalog_name": "Popular",
                 "type": "movie",
@@ -326,7 +326,7 @@ class TestNuvioCatalogsRobustnessAndUI(unittest.TestCase):
              patch("src.custom_plugins.get_catalogs", return_value=[]):
             PopcornBoxWindow._populate_discover_catalog_dropdown(fake_win, "movie")
             display_names = [it["display_name"] for it in fake_win._discover_catalog_items]
-            self.assertIn("AllAnime (Nuvio)", display_names)
+            self.assertIn("EveryAnime (Nuvio)", display_names)
 
     def test_plugin_settings_dialog_respects_default_value(self):
         fields = [
@@ -361,7 +361,7 @@ class TestNuvioCatalogsRobustnessAndUI(unittest.TestCase):
              patch("src.window_plugins.Adw.Dialog", side_effect=_FakeDialog), \
              patch("src.window_plugins.GLib.idle_add", side_effect=lambda fn, *a: fn(*a)), \
              patch("src.window_plugins.threading.Thread") as mock_thread:
-            PopcornBoxWindow._on_plugin_settings_clicked(fake_win, "repo:siteao", "SiteAo")
+            PopcornBoxWindow._on_plugin_settings_clicked(fake_win, "repo:einthara", "Einthara")
             worker_fn = mock_thread.call_args.kwargs["target"]
             worker_fn()
 

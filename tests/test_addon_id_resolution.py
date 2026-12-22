@@ -48,7 +48,7 @@ class TestAddonIdResolution(unittest.TestCase):
             self.assertEqual(resolve_to_imdb_id("hub:s:123", "series"), "tt0343818")
 
     def test_provider_encoded_ids_are_decoded(self):
-        """SiteBw dsx: IDs carry the TMDB key inside base64 JSON."""
+        """DesiReel dsx: IDs carry the TMDB key inside base64 JSON."""
         from src.tmdb_helper import _decode_provider_item_id
 
         movie_id = _make_dsx({"s": "movie", "k": "#m1164892", "t": "Escape"})
@@ -78,7 +78,7 @@ class TestAddonIdResolution(unittest.TestCase):
         item_id = _make_dsx({"s": "movie", "k": "#m1164892", "t": "Escape"})
         addons = [
             {"manifest_url": "https://torrent.test/manifest.json", "idPrefixes": ["tt"], "enabled": True},
-            {"manifest_url": "https://sitebw.test/manifest.json", "idPrefixes": ["dsx:", "tt", "tmdb:"], "enabled": True},
+            {"manifest_url": "https://desireel.test/manifest.json", "idPrefixes": ["dsx:", "tt", "tmdb:"], "enabled": True},
         ]
 
         def fake_request(url, *args, **kwargs):

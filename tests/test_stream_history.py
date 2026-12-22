@@ -12,12 +12,12 @@ sys.modules.setdefault("mpv", MagicMock())
 
 def _stream(title, url, **extra):
     return dict({"stream_title": title, "title": title, "url": url, "is_http": True,
-                 "quality": "1080p", "addon_name": "SiteAt", "addon_names": ["SiteAt"]}, **extra)
+                 "quality": "1080p", "addon_name": "NetGlass", "addon_names": ["NetGlass"]}, **extra)
 
 
-ENGLISH = _stream("SiteAt 1080p (English) Gajab Raat 1080p | English | 1.76 GB",
+ENGLISH = _stream("NetGlass 1080p (English) Gajab Raat 1080p | English | 1.76 GB",
                   "https://cdn.example/resource/aaa.mp4?sign=1&t=1")
-HINDI = _stream("SiteAt 1080p (Hindi) Gajab Raat 1080p | Hindi | 1.76 GB",
+HINDI = _stream("NetGlass 1080p (Hindi) Gajab Raat 1080p | Hindi | 1.76 GB",
                 "https://cdn.example/resource/bbb.mp4?sign=2&t=2")
 
 
@@ -82,7 +82,7 @@ class StreamHistoryStoreTests(_DbTestCase):
 
     def test_merges_history_saved_under_other_ids(self):
         from src import database
-        route = "siteat:https://siteat.live/watch/gajab-raat"
+        route = "netglass:https://netglass.live/watch/gajab-raat"
         database.save_working_stream(route, None, None, ENGLISH)
         database.save_working_stream("tt39631280", None, None, HINDI)
         history = database.get_stream_history([route, "tt39631280"])
@@ -130,13 +130,13 @@ class StreamHistoryLabelTests(_UiTestCase):
         from src.details_page import stream_history_label
         now = time.time()
         entry = dict(ENGLISH, played_at=now - 3 * 86400)
-        self.assertEqual(stream_history_label(entry, now), "English · SiteAt · 1080p · 1.76 GB — 3 days ago")
+        self.assertEqual(stream_history_label(entry, now), "English · NetGlass · 1080p · 1.76 GB — 3 days ago")
         self.assertTrue(stream_history_label(dict(HINDI, played_at=now), now).endswith("— today"))
 
     def test_label_prefers_audio_track_that_played(self):
         from src.details_page import stream_history_label
         entry = dict(HINDI, audio_track_lang="eng")
-        self.assertTrue(stream_history_label(entry).startswith("English · SiteAt"))
+        self.assertTrue(stream_history_label(entry).startswith("English · NetGlass"))
 
 
 class PlayedBeforeMenuTests(_DbTestCase, _UiTestCase):

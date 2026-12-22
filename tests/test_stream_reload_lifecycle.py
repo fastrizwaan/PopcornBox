@@ -123,7 +123,7 @@ class TestStreamReloadLifecycle(unittest.TestCase):
         stale = {"title": "Gajab Raat 1080p | Hindi", "url": "https://x/a.mp4", "is_http": True}
         other = {"title": "Other 1080p", "url": "https://x/b.mp4", "is_http": True}
         database.save_cached_streams("tt39631280:movie", [stale])
-        database.save_cached_streams("tt39631280:movie:provider:siteat", [stale])
+        database.save_cached_streams("tt39631280:movie:provider:netglass", [stale])
         database.save_cached_streams("tt396312800:movie", [other])
         database.save_working_stream("tt39631280", None, None, stale)
 
@@ -133,7 +133,7 @@ class TestStreamReloadLifecycle(unittest.TestCase):
             page.reload_btn.emit("clicked")
 
         self.assertIsNone(database.get_cached_streams("tt39631280:movie"))
-        self.assertIsNone(database.get_cached_streams("tt39631280:movie:provider:siteat"))
+        self.assertIsNone(database.get_cached_streams("tt39631280:movie:provider:netglass"))
         # Another title whose id starts the same keeps its cache.
         self.assertTrue(database.get_cached_streams("tt396312800:movie"))
         # The last working stream stays.

@@ -381,23 +381,23 @@ class TestNuvioPlugins(unittest.TestCase):
             self.assertEqual(plugins.refresh_due_repositories(), 0)
         refresh.assert_not_called()
 
-    def test_siteao_asset_filename_and_id_queried_nuvio_matching(self):
+    def test_einthara_asset_filename_and_id_queried_nuvio_matching(self):
         from src import stream_matching as sm
         self.assertTrue(sm.is_opaque_identifier("D0449.mp4"))
         self.assertFalse(sm.is_opaque_identifier("M3GAN.mkv"))
 
-    def test_sitebi_random_file_code_is_not_another_title(self):
+    def test_mixbox_random_file_code_is_not_another_title(self):
         from src import stream_matching as sm
         for code in ("1nn94nq0ikqgp9l.mp4", "4ddvmdn4bmv4pw.mp4", "gjj0kjnmie4gmv.mp4", "vkk7z3p7sq8dr6z.mp4"):
             self.assertTrue(sm.is_opaque_identifier(code), code)
         for name in ("Sukumari2026.mp4", "Interstellar.2014.mkv", "Spider-Man.mkv", "Mission.Impossible.2.mkv"):
             self.assertFalse(sm.is_opaque_identifier(name), name)
         stream = {
-            "name": "SiteAd 480p (SiteBi)",
-            "title": "SiteAd 480p (SiteBi) 480",
+            "name": "BollyReel 480p (MixBox)",
+            "title": "BollyReel 480p (MixBox) 480",
             "url": "https://nwb9pvzgc3.mxcontent.net/v2/1nn94nq0ikqgp9l.mp4?s=x&e=1",
-            "addon_name": "SiteAd",
-            "addon_names": ["SiteAd"],
+            "addon_name": "BollyReel",
+            "addon_names": ["BollyReel"],
             "is_custom_plugin": True,
             "id_lookup": False,
             "behaviorHints": {},
@@ -407,15 +407,15 @@ class TestNuvioPlugins(unittest.TestCase):
         other = dict(stream, url="https://cdn.example/Kantara.2022.1080p.mp4")
         self.assertEqual(sm.strict_stream_title_mismatch(other, "Oh..! Sukumari"), sm.MATCH_MISMATCH)
 
-        siteao_stream = {
-            "name": "SiteAo | 480p | Hindi",
+        einthara_stream = {
+            "name": "Einthara | 480p | Hindi",
             "title": "🎦 3 Idiots - (2009)\n💎 480p | 🗣️ Hindi\n🎞️ MP4",
-            "url": "https://cdn1.siteao.io/etv/content/D0449.mp4?e=1796469365",
-            "addon_name": "Einthustan",
+            "url": "https://cdn1.einthara.io/etv/content/D0449.mp4?e=1796469365",
+            "addon_name": "Eintharastan",
             "is_nuvio_plugin": True,
             "plugin_scraper_tmdb_id": "20453",
         }
-        kept, rejected = sm.filter_movie_streams([siteao_stream], "3 Idiots", "2009", strict=True)
+        kept, rejected = sm.filter_movie_streams([einthara_stream], "3 Idiots", "2009", strict=True)
         self.assertEqual(len(kept), 1)
         self.assertEqual(rejected, [])
 

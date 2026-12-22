@@ -66,8 +66,8 @@ class TestAddonUpdates(unittest.TestCase):
         self.assertEqual(url, "https://v3-cinemeta.strem.io/manifest.json")
 
         # 3. Missing scheme defaults to https:// and appends manifest.json
-        url = PopcornBoxWindow._normalize_addon_url(None, "sitebg.strem.fun")
-        self.assertEqual(url, "https://sitebg.strem.fun/manifest.json")
+        url = PopcornBoxWindow._normalize_addon_url(None, "torrentflow.strem.fun")
+        self.assertEqual(url, "https://torrentflow.strem.fun/manifest.json")
 
         # 4. http:// URL preserved
         url = PopcornBoxWindow._normalize_addon_url(None, "http://localhost:7000/manifest.json")

@@ -18,7 +18,7 @@ def _obfuscated(text):
 
 class TestSearchesByTitle(unittest.TestCase):
     def test_id_based_embed(self):
-        code = "const url = `https://siteax.pro/api/b/movie/${tmdbId}`; const p = new URLSearchParams();"
+        code = "const url = `https://vidchain.pro/api/b/movie/${tmdbId}`; const p = new URLSearchParams();"
         self.assertFalse(searches_by_title(code))
 
     def test_site_search(self):

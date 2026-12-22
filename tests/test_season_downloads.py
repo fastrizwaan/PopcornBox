@@ -231,7 +231,7 @@ class TestRanking(QueueCase):
         wrong = http(3)
         self.assertEqual(self.rank([
             wrong, {"url": "https://www.youtube.com/watch?v=x"}, {"externalUrl": "https://site.example"},
-            {"url": "file:///etc/passwd"}, {"url": "https://siteaw.example/embed/1"},
+            {"url": "file:///etc/passwd"}, {"url": "https://vidorigin.example/embed/1"},
         ]), [])
 
     def test_torrents_are_left_out_when_disabled(self):

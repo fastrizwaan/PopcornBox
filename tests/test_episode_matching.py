@@ -21,36 +21,36 @@ class TestEpisodeMatching(unittest.TestCase):
 
         self.raw_streams = [
             {
-                "name": "SiteAa HubDrive 1080P",
+                "name": "4kVault HostDrive 1080P",
                 "title": "Jaadugar.A.Witch.in.Mongolia.S01E01.All.That.Is.In.the.Heavens.and.All.That.Is.In.the.Earth.1080p.REPACK.AMZN.WEB-DL.Multi.DDP2.0.H.264-4kHd-Hub.Com.mkv\nSize: 1.66 GB",
                 "url": "https://example.com/e1.mkv",
                 "size": "1.66 GB",
                 "is_http": True,
             },
             {
-                "name": "SiteAa HubDrive 1080P",
+                "name": "4kVault HostDrive 1080P",
                 "title": "Jaadugar.A.Witch.in.Mongolia.S01E02.The.Roses.That.Bloom.m.In.Safar.1080p.AMZN.WEB-DL.Multi.DDP2.0.H.265-4kHd-Hub.Com.mkv\nSize: 1.35 GB",
                 "url": "https://example.com/e2.mkv",
                 "size": "1.35 GB",
                 "is_http": True,
             },
             {
-                "name": "SiteAa HubDrive 1080P",
+                "name": "4kVault HostDrive 1080P",
                 "title": "Jaadugar.A.Witch.in.Mongolia.S01E01.All.That.Is.In.the.Heavens.and.All.That.Is.In.the.Earth.1080p.REPACK.AMZN.WEB-DL.Multi.DDP2.0.H.265-4kHd-Hub.Com.mkv\nSize: 1.25 GB",
                 "url": "https://example.com/e1_v2.mkv",
                 "size": "1.25 GB",
                 "is_http": True,
             },
             {
-                "name": "SiteAa 1080p",
-                "title": "[FSL] [ 1.64 GB] Jaadugar.A.Witch.in.Mongolia.S01E03.An.Undying.Flame.1080p.AMZN.WEB-DL.Multi.DDP2.0.H.264-SiteAa.Co",
+                "name": "4kVault 1080p",
+                "title": "[FSL] [ 1.64 GB] Jaadugar.A.Witch.in.Mongolia.S01E03.An.Undying.Flame.1080p.AMZN.WEB-DL.Multi.DDP2.0.H.264-4kVault.Co",
                 "url": "https://example.com/e3_fsl.mkv",
                 "size": "1.64 GB",
                 "is_http": True,
             },
             {
-                "name": "SiteAa 1080p",
-                "title": "[PixelDrain] [ 1.64 GB] Jaadugar.A.Witch.in.Mongolia.S01E03.An.Undying.Flame.1080p.AMZN.WEB-DL.Multi.DDP2.0.H.264-SiteAa.Co",
+                "name": "4kVault 1080p",
+                "title": "[PixelDrain] [ 1.64 GB] Jaadugar.A.Witch.in.Mongolia.S01E03.An.Undying.Flame.1080p.AMZN.WEB-DL.Multi.DDP2.0.H.264-4kVault.Co",
                 "url": "https://example.com/e3_pixeldrain.mkv",
                 "size": "1.64 GB",
                 "is_http": True,

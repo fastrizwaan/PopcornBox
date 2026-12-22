@@ -76,12 +76,12 @@ class TestRoutePageImdb(unittest.TestCase):
 
     def test_one_imdb_link_is_the_title(self):
         html = '<a href="https://www.imdb.com/title/tt42481138/">IMDb</a>'
-        self.assertEqual(self.lookup(html, "siteaa:https://site/bombay-stories/"), "tt42481138")
+        self.assertEqual(self.lookup(html, "hdvault4u:https://site/bombay-stories/"), "tt42481138")
 
     def test_several_or_none_say_nothing(self):
         two = 'imdb.com/title/tt0000001/ imdb.com/title/tt0000002/'
-        self.assertIsNone(self.lookup(two, "siteaa:https://site/a/"))
-        self.assertIsNone(self.lookup("no links", "siteaa:https://site/b/"))
+        self.assertIsNone(self.lookup(two, "hdvault4u:https://site/a/"))
+        self.assertIsNone(self.lookup("no links", "hdvault4u:https://site/b/"))
         self.assertIsNone(self.lookup(two, "chan:12345"))  # not a page
 
     def test_plugin_hook_names_the_ids(self):
@@ -99,12 +99,12 @@ class TestRoutePageImdb(unittest.TestCase):
                     patch.object(tmdb_helper, "_tmdb_id_to_imdb",
                                  side_effect=lambda i, k: "tt33043892" if (i, k) == ("259909", "tv") else None), \
                     patch("urllib.request.urlopen", side_effect=AssertionError("page fetched")):
-                self.assertEqual(custom_plugins.route_page_imdb_id("sitebe:https://site/x"), expected, ids)
+                self.assertEqual(custom_plugins.route_page_imdb_id("streamidx:https://site/x"), expected, ids)
         custom_plugins._ROUTE_PAGE_IMDB.clear()
         with patch("src.database._is_testing", return_value=False), \
                 patch.object(custom_plugins, "_route_owner", return_value=owner), \
                 patch.object(custom_plugins, "_plugin_item_ids", return_value=None):
-            self.assertIsNone(custom_plugins.route_page_imdb_id("sitebe:https://site/x"))
+            self.assertIsNone(custom_plugins.route_page_imdb_id("streamidx:https://site/x"))
         self.assertNotIn("https://site/x", custom_plugins._ROUTE_PAGE_IMDB)  # a failure is not remembered
 
     def test_page_imdb_must_agree_with_the_card_title(self):
@@ -114,9 +114,9 @@ class TestRoutePageImdb(unittest.TestCase):
                 patch.object(api.tmdb_helper, "resolve_tmdb_ref", return_value=("1727033", "movie")), \
                 patch.object(api.tmdb_helper, "get_tmdb_api_key", return_value="key"), \
                 patch.object(api, "_get_cached_request", return_value=tmdb):
-            self.assertEqual(api._verified_route_imdb("siteaa:https://site/x/", "BOMBAY STORIES", "series"),
+            self.assertEqual(api._verified_route_imdb("hdvault4u:https://site/x/", "BOMBAY STORIES", "series"),
                              "tt42481138")
-            self.assertIsNone(api._verified_route_imdb("siteaa:https://site/x/", "Friends Sex and Games", "series"))
+            self.assertIsNone(api._verified_route_imdb("hdvault4u:https://site/x/", "Friends Sex and Games", "series"))
 
 
 if __name__ == "__main__":

@@ -351,7 +351,7 @@ class TestStremioSync(unittest.TestCase):
             "types": ["movie"]
         }, sync_to_remote=False)
 
-        # 2. Remote addons: Cinemeta and SiteBg
+        # 2. Remote addons: Cinemeta and Torrentflow
         remote_addons_data = [
             {
                 "transportUrl": "https://v3-cinemeta.strem.io/manifest.json",
@@ -366,11 +366,11 @@ class TestStremioSync(unittest.TestCase):
                 "flags": {"protected": True}
             },
             {
-                "transportUrl": "https://sitebg.strem.fun/manifest.json",
+                "transportUrl": "https://torrentflow.strem.fun/manifest.json",
                 "transportName": "http",
                 "manifest": {
-                    "id": "sitebg",
-                    "name": "SiteBg",
+                    "id": "torrentflow",
+                    "name": "Torrentflow",
                     "version": "1.0.14",
                     "resources": ["stream"],
                     "types": ["movie", "series"]
@@ -393,21 +393,21 @@ class TestStremioSync(unittest.TestCase):
 
         summary = stremio_sync.sync_addons()
         self.assertEqual(summary["status"], "success")
-        # SiteBg was pulled
+        # Torrentflow was pulled
         self.assertEqual(summary["pulled_addons"], 1)
         # Custom local addon was pushed
         self.assertGreater(summary["pushed_addons"], 0)
 
-        # Verify SiteBg is installed in local database
+        # Verify Torrentflow is installed in local database
         installed = database.get_addons()
         installed_ids = [a.get("id") for a in installed]
-        self.assertIn("sitebg", installed_ids)
+        self.assertIn("torrentflow", installed_ids)
 
         # Verify pushed payload includes local-addon-1
         self.assertTrue(len(pushed_payloads) > 0)
         pushed_urls = [a.get("transportUrl") for a in pushed_payloads[0]["addons"]]
         self.assertIn("https://local-custom.com/manifest.json", pushed_urls)
-        self.assertIn("https://sitebg.strem.fun/manifest.json", pushed_urls)
+        self.assertIn("https://torrentflow.strem.fun/manifest.json", pushed_urls)
 
     def test_sanitize_stremio_manifest(self):
         from src import stremio_sync
@@ -464,8 +464,8 @@ class TestStremioSync(unittest.TestCase):
                         "transportUrl": "https://elfhosted.com/manifest.json",
                         "transportName": "http",
                         "manifest": {
-                            "id": "stremio.addons.mediafusiondev",
-                            "name": "MediaFusion DEV",
+                            "id": "stremio.addons.mediafusedev",
+                            "name": "MediaFuse DEV",
                             "version": "4.2.14",
                             "types": None,  # Buggy None value
                             "resources": ["catalog"],
@@ -493,7 +493,7 @@ class TestStremioSync(unittest.TestCase):
         summary = stremio_sync.sync_addons()
         self.assertEqual(summary["status"], "success")
 
-        # Verify that because MediaFusion DEV had types=None, it was healed and re-pushed via addonCollectionSet
+        # Verify that because MediaFuse DEV had types=None, it was healed and re-pushed via addonCollectionSet
         self.assertTrue(len(pushed_payloads) > 0)
         pushed_addons = pushed_payloads[0]["addons"]
         mf = next(a for a in pushed_addons if a["transportUrl"] == "https://elfhosted.com/manifest.json")

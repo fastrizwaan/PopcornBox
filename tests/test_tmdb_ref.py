@@ -83,8 +83,8 @@ class TestTmdbLinks(unittest.TestCase):
 
 class TestReleaseLanguage(unittest.TestCase):
     def test_other_language_release_is_another_film(self):
-        korean = {"name": "SiteBe Server 1 1080p",
-                  "title": "Oh My Ghost (2022)\n1080p | HLS | Oh.My.Ghost.2022.KOREAN.1080p.WEBRip.x264.AAC-[SiteCc.MX].mp4"}
+        korean = {"name": "StreamIdx Server 1 1080p",
+                  "title": "Oh My Ghost (2022)\n1080p | HLS | Oh.My.Ghost.2022.KOREAN.1080p.WEBRip.x264.AAC-[QTX.MX].mp4"}
         self.assertEqual(stream_language_mismatch(korean, "ta"), "ko")
         self.assertEqual(stream_language_mismatch(korean, "ko"), "")
 

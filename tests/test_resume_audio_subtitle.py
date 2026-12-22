@@ -477,10 +477,10 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         """Movie name matching rejects unrelated substring match (e.g. Muskurahatein for Musk)."""
         from src import api
         stream = {
-            "title": "🎬CineStream 🧊 1080p • SiteAb Bridge",
-            "url": "https://qrtgf.b-cdn.net/s3/upload/videos/2026/08/[Fibwatch.Com]Muskurahatein.(2017).Hindi.1080P.mkv",
+            "title": "🎬FilmStream 🧊 1080p • ChanVerse Bridge",
+            "url": "https://qrtgf.b-cdn.net/s3/upload/videos/2026/08/[Fibview.Com]Muskurahatein.(2017).Hindi.1080P.mkv",
             "behaviorHints": {
-                "filename": "Musk.2026.1080p-CineTmdb.mkv",
+                "filename": "Musk.2026.1080p-FilmTmdb.mkv",
             }
         }
         res = api.match_stream_to_movie(stream, target_title="Musk", expected_year=2026)
@@ -503,10 +503,11 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         """Opaque CDN resource hashes must not be treated as conflicting titles."""
         from src import api
         stream = {
-            "title": "🎬CineStream 🧊 1080p",
+            "title": "🎬FilmStream 🧊 1080p",
+            "addon_name": "FilmStream",
             "url": "https://bcdnxw.hakunaymatata.com/resource/47e474a252957c4090155ac7a2b53068.mp4?sign=abc",
             "behaviorHints": {
-                "filename": "Musk.2026.1080p-CineTmdb.mp4"
+                "filename": "Musk.2026.1080p-FilmTmdb.mp4"
             }
         }
         res = api.match_stream_to_movie(stream, target_title="Musk", expected_year=2026)
@@ -527,27 +528,27 @@ class TestResumeAudioSubtitle(unittest.TestCase):
     def test_match_stream_to_movie_keeps_streams_without_year_or_within_one(self):
         """No stated year, or a year within +-1, is not evidence of another film."""
         from src import api
-        for title in ("Love.2014.1080p.WEB", "Love.2015.UNRATED.1080p", "SiteBg 1080p"):
-            stream = {"title": title, "url": "https://example.com/a.mkv"}
+        for title in ("Love.2014.1080p.WEB", "Love.2015.UNRATED.1080p", "Torrentflow 1080p"):
+            stream = {"title": title, "url": "https://example.com/a.mkv", "addon_name": "Torrentflow"}
             self.assertEqual(api.match_stream_to_movie(stream, target_title="Love", expected_year=2015), api.MATCH_UNKNOWN, title)
 
     def test_adult_marked_streams_dropped_for_non_adult_title(self):
         """An adult-marked stream for a normal title is a wrong match and must never be listed."""
         from src import api
         streams = [
-            {"name": "SiteBg", "title": "Love.2015.1080p.BluRay", "infoHash": "a" * 40, "addon_names": ["SiteBg"]},
+            {"name": "Torrentflow", "title": "Love.2015.1080p.BluRay", "infoHash": "a" * 40, "addon_names": ["Torrentflow"]},
             {"name": "Addon", "title": "Love (2015) Hindi ULLU Web Series 1080p", "url": "https://x/a.mp4", "addon_names": ["Addon"]},
             {"name": "Addon", "title": "Love 2015", "url": "https://x/c.mp4",
              "behaviorHints": {"filename": "Love.2015.HotShots.Original.mp4"}, "addon_names": ["Addon"]},
         ]
         kept = api.process_raw_streams(streams, title="Love", expected_year="2015")
-        self.assertEqual([k.get("addon_names") for k in kept], [["SiteBg"]])
+        self.assertEqual([k.get("addon_names") for k in kept], [["Torrentflow"]])
 
     def test_adult_marked_stream_kept_from_opened_catalog_provider(self):
         """Streams from the catalog provider whose card was opened are the user's own choice."""
         from src import api
-        stream = {"name": "SiteAg", "title": "SiteAg 1080p", "url": "https://x/Love.2015.Ullu.Original.mp4", "addon_names": ["SiteAg"]}
-        self.assertEqual(len(api.process_raw_streams([stream], title="Love", expected_year="2015", preferred_provider="SiteAg")), 1)
+        stream = {"name": "Filmdoze", "title": "Filmdoze 1080p", "url": "https://x/Love.2015.Ullu.Original.mp4", "addon_names": ["Filmdoze"]}
+        self.assertEqual(len(api.process_raw_streams([stream], title="Love", expected_year="2015", preferred_provider="Filmdoze")), 1)
         self.assertEqual(len(api.process_raw_streams([stream], title="Love", expected_year="2015", preferred_provider="SiteAc")), 0)
 
     def test_numbered_titles_match_their_own_releases(self):
@@ -560,15 +561,16 @@ class TestResumeAudioSubtitle(unittest.TestCase):
             self.assertTrue(api.check_movie_title_mismatch(target, name), name)
 
     def test_match_stream_to_movie_accepts_tuner_and_various_stream_formats(self):
-        """Streams for Tuner (torrents, SiteCc badges, opaque links) must be accepted."""
+        """Streams for Tuner (torrents, QTX badges, opaque links) must be accepted."""
         from src import api
         test_streams = [
             # Standard scene torrent
             {
-                "title": "SiteBg 2160p",
+                "title": "Torrentflow 2160p",
+                "addon_name": "Torrentflow",
                 "url": "magnet:?xt=urn:btih:90c6258c02ef2151362baf673b39c52a9fe6915c&dn=Tuner.2025.2160p",
             },
-            # SiteCc stream badge format (quality | seeds | size)
+            # QTX stream badge format (quality | seeds | size)
             {
                 "name": "Popcorn 1080p",
                 "title": "1080p | 👤 15 | 2.1 GB",
@@ -584,12 +586,12 @@ class TestResumeAudioSubtitle(unittest.TestCase):
             self.assertEqual(api.match_stream_to_movie(s, target_title="Tuner"), api.MATCH_UNKNOWN)
         # A file named after another title is refused, also when it is a translation.
         self.assertEqual(api.match_stream_to_movie({
-            "title": "SiteBg 1080p",
+            "title": "Torrentflow 1080p",
             "url": "magnet:?xt=urn:btih:b785ad68e920fd3647eb5c933145e93a6995dd45&dn=El.Afinador.2026",
         }, target_title="Tuner"), api.MATCH_MISMATCH)
 
-    def test_match_stream_to_movie_accepts_shaun_the_sheep_sitecc_streams(self):
-        """Multi-word title movie (Shaun the Sheep) with SiteCc badges must be accepted."""
+    def test_match_stream_to_movie_accepts_shaun_the_sheep_qtx_streams(self):
+        """Multi-word title movie (Shaun the Sheep) with QTX badges must be accepted."""
         from src import api
         stream = {
             "name": "Popcorn 1080p",

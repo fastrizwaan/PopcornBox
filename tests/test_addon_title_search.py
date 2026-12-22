@@ -1,6 +1,6 @@
 """Finding a title in an addon's own catalogs by name.
 
-SiteAb answers nothing for the TMDb id of "Roktofolok", yet its SiteAl
+ChanVerse answers nothing for the TMDb id of "Roktofolok", yet its FilmCrateIN
 catalog lists "Roktofolok [Hindi]" and its Netflix catalog the same show as
 "Bloodlines" (a TMDb alternative title).
 """
@@ -10,7 +10,7 @@ from unittest.mock import patch
 from src import api
 
 ADDON = {
-    "id": "com.siteab.test", "name": "SiteAb", "enabled": True,
+    "id": "com.chanverse.test", "name": "ChanVerse", "enabled": True,
     "manifest_url": "https://cnc.example/u/x/manifest.json",
     "resources": ["catalog", "meta", "stream"], "types": ["movie", "series", "other"],
     "idPrefixes": ["chan:", "tt", "tmdb:"],
@@ -46,7 +46,7 @@ class TestFindAddonTitleIds(unittest.TestCase):
     def setUp(self):
         self.patches = [
             patch.object(api, "_get_search_catalogs_for_addon",
-                         side_effect=lambda a, t, cache_only=False: ["chan_SiteAl_other"] if t == "other" else []),
+                         side_effect=lambda a, t, cache_only=False: ["chan_FilmCrateIN_other"] if t == "other" else []),
             patch.object(api, "fetch_items", side_effect=_fetch_items),
             patch.object(api, "_route_owner_addon_meta", side_effect=lambda i, t="movie": META.get(i, {})),
             patch.object(api, "route_owner_own_id", side_effect=_own_id),
@@ -69,7 +69,7 @@ class TestFindAddonTitleIds(unittest.TestCase):
     def test_alternative_title_needs_a_matching_year(self):
         ids = api.find_addon_title_ids(ADDON, "Roktofolok", "series", "2026", 1, 3, alt_titles=["Bloodlines"])
         # Netflix's "Bloodlines" (2026) gives its own S1E3 id; the yearless
-        # SiteAl "Bloodlines" is not trusted.
+        # FilmCrateIN "Bloodlines" is not trusted.
         self.assertEqual(ids, ["chan:nf-blood-1-3"])
 
     def test_wrong_year_is_skipped(self):

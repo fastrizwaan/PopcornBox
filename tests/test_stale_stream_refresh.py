@@ -105,20 +105,20 @@ class TestStaleStreamRefresh(unittest.TestCase):
 
         # Stream saved 2 days ago with old token
         s1 = {
-            "url": "https://sitebg.strem.fun/realdebrid/token_day_1/playback/Show.S01E03.1080p.mkv?expires=1726000000",
+            "url": "https://torrentflow.strem.fun/truedebrid/token_day_1/playback/Show.S01E03.1080p.mkv?expires=1726000000",
             "is_http": True,
-            "addon_names": ["SiteBg [RD+]"],
+            "addon_names": ["Torrentflow [RD+]"],
             "filename": "Show.S01E03.1080p.mkv",
             "stream_title": "Show (S01E03) 1080p BluRay",
             "quality": "1080p",
             "size_gb": 1.5
         }
 
-        # Fresh stream fetched from SiteBg with new token
+        # Fresh stream fetched from Torrentflow with new token
         s2 = {
-            "url": "https://sitebg.strem.fun/realdebrid/token_day_3/playback/Show.S01E03.1080p.mkv?expires=1726172800",
+            "url": "https://torrentflow.strem.fun/truedebrid/token_day_3/playback/Show.S01E03.1080p.mkv?expires=1726172800",
             "is_http": True,
-            "addon_names": ["SiteBg [RD+]"],
+            "addon_names": ["Torrentflow [RD+]"],
             "filename": "Show.S01E03.1080p.mkv",
             "stream_title": "Show (S01E03) 1080p BluRay",
             "quality": "1080p",
@@ -197,7 +197,7 @@ class TestStaleStreamRefresh(unittest.TestCase):
         target = {
             "url": "https://old-link.com/stale.mp4",
             "is_http": True,
-            "addon_names": ["SiteBg"],
+            "addon_names": ["Torrentflow"],
             "filename": "Movie.2024.1080p.mkv",
             "stream_title": "Movie 2024 1080p",
             "quality": "1080p"
@@ -207,7 +207,7 @@ class TestStaleStreamRefresh(unittest.TestCase):
             {
                 "url": "https://fresh-link.com/new_token.mp4",
                 "is_http": True,
-                "addon_names": ["SiteBg"],
+                "addon_names": ["Torrentflow"],
                 "filename": "Movie.2024.1080p.mkv",
                 "stream_title": "Movie 2024 1080p",
                 "quality": "1080p"
@@ -227,7 +227,7 @@ class TestStaleStreamRefresh(unittest.TestCase):
                 "tt9999999",
                 media_type="movie",
                 old_stream=target,
-                provider="SiteBg"
+                provider="Torrentflow"
             )
 
             self.assertIsNotNone(refreshed)
@@ -244,34 +244,34 @@ class TestStaleStreamRefresh(unittest.TestCase):
             "selected_torrent": {
                 "url": "https://debrid.com/stream.mp4",
                 "is_http": True,
-                "addon_names": ["Torbox"]
+                "addon_names": ["Torcrate"]
             }
         }
         database.save_continue_watching(item)
 
         cw = database.get_continue_watching()
         self.assertEqual(len(cw), 1)
-        self.assertEqual(cw[0].get("provider"), "Torbox")
+        self.assertEqual(cw[0].get("provider"), "Torcrate")
 
     def test_queue_prioritizes_same_provider_on_failover(self):
         # Setup a mock window with stream queue containing streams from multiple providers
         win = MagicMock()
         win.stream_request_id = 1
         win.stream_queue_index = 0
-        s0_torbox = {"url": "http://torbox.com/s0", "addon_names": ["Torbox"]}
+        s0_torcrate = {"url": "http://torcrate.com/s0", "addon_names": ["Torcrate"]}
         s1_other = {"url": "http://other.com/s1", "addon_names": ["OtherProvider"]}
-        s2_torbox = {"url": "http://torbox.com/s2", "addon_names": ["Torbox"]}
+        s2_torcrate = {"url": "http://torcrate.com/s2", "addon_names": ["Torcrate"]}
         s3_third = {"url": "http://third.com/s3", "addon_names": ["ThirdProvider"]}
 
-        win.stream_queue = [s0_torbox, s1_other, s2_torbox, s3_third]
+        win.stream_queue = [s0_torcrate, s1_other, s2_torcrate, s3_third]
 
         # Import the method and call it on mock window
         from src.window import PopcornBoxWindow
-        PopcornBoxWindow._advance_to_next_stream_in_queue(win, request_id=1, failed_st=s0_torbox)
+        PopcornBoxWindow._advance_to_next_stream_in_queue(win, request_id=1, failed_st=s0_torcrate)
 
-        # After s0 failed, s2 (also from Torbox) should be moved before s1 and s3!
+        # After s0 failed, s2 (also from Torcrate) should be moved before s1 and s3!
         self.assertEqual(win.stream_queue_index, 1)
-        self.assertEqual(win.stream_queue[1], s2_torbox)
+        self.assertEqual(win.stream_queue[1], s2_torcrate)
         self.assertEqual(win.stream_queue[2], s1_other)
         self.assertEqual(win.stream_queue[3], s3_third)
 
@@ -286,7 +286,7 @@ class TestStaleStreamRefresh(unittest.TestCase):
         queue = [{
             "url": "http://stream.com/video.mp4",
             "quality": "1080p",
-            "addon_names": ["Torbox"]
+            "addon_names": ["Torcrate"]
         }]
 
         from src.window import PopcornBoxWindow
@@ -301,7 +301,7 @@ class TestStaleStreamRefresh(unittest.TestCase):
         )
         self.assertIsNotNone(win._current_playing_item)
         self.assertEqual(win._current_playing_item["quality"], "1080p")
-        self.assertEqual(win._current_playing_item["provider"], "Torbox")
+        self.assertEqual(win._current_playing_item["provider"], "Torcrate")
 
     def test_auto_heal_apply_refreshed_sets_last_refreshed(self):
         win = MagicMock()
@@ -312,7 +312,7 @@ class TestStaleStreamRefresh(unittest.TestCase):
         failed_st = {
             "url": "http://provider.com/stale.mp4",
             "is_http": True,
-            "addon_names": ["Torbox"],
+            "addon_names": ["Torcrate"],
             "_refreshed": False
         }
         win.stream_queue = [failed_st]
@@ -324,7 +324,7 @@ class TestStaleStreamRefresh(unittest.TestCase):
         refreshed_st = {
             "url": "http://provider.com/fresh.mp4",
             "is_http": True,
-            "addon_names": ["Torbox"]
+            "addon_names": ["Torcrate"]
         }
 
         from src.window import PopcornBoxWindow
@@ -419,7 +419,7 @@ class TestStaleStreamRefresh(unittest.TestCase):
         cached_data = [{
             "hash": "1111111111111111111111111111111111111111",
             "title": "Fresh Movie Stream",
-            "addon_names": ["SiteBg"]
+            "addon_names": ["Torrentflow"]
         }]
         cb_calls = []
         def callback(torrents, is_cached=False, is_complete=False):
@@ -438,16 +438,16 @@ class TestStaleStreamRefresh(unittest.TestCase):
         stale_data = [{
             "hash": "oldoldoldoldoldoldoldoldoldoldoldoldoldold",
             "title": "Old Movie Stream",
-            "addon_names": ["SiteBg"]
+            "addon_names": ["Torrentflow"]
         }]
         fresh_raw = [{
             "infoHash": "newnewnewnewnewnewnewnewnewnewnewnewnewnew",
             "title": "New 4K Stream",
-            "name": "SiteBg"
+            "name": "Torrentflow"
         }]
         addon = {
-            "name": "SiteBg",
-            "manifest_url": "https://sitebg.strem.fun/manifest.json",
+            "name": "Torrentflow",
+            "manifest_url": "https://torrentflow.strem.fun/manifest.json",
             "types": ["movie"],
             "resources": [{"name": "stream", "types": ["movie"], "idPrefixes": ["tt"]}],
             "enabled": True,
@@ -486,11 +486,11 @@ class TestStaleStreamRefresh(unittest.TestCase):
             "is_http": True,
             "saved_at": time.time() - 20000,
             "title": "Debrid Stream",
-            "addon_names": ["Torbox"]
+            "addon_names": ["Torcrate"]
         }]
         addon = {
-            "name": "Torbox",
-            "manifest_url": "https://torbox.addon/manifest.json",
+            "name": "Torcrate",
+            "manifest_url": "https://torcrate.addon/manifest.json",
             "types": ["movie"],
             "resources": [{"name": "stream", "types": ["movie"], "idPrefixes": ["tt"]}],
             "enabled": True,

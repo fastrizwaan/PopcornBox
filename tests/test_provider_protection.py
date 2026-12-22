@@ -217,13 +217,13 @@ class TestProviderProtection(unittest.TestCase):
         self.assertTrue("ratelimit" in warn.lower() or "aguarde" in warn.lower() or "banned" in warn.lower())
 
     def test_check_stream_rate_limit_warning_generic(self):
-        """Verifies detection of generic English rate-limit notices (SiteBg, MediaFusion, etc.)."""
-        sitebg_limit = {
-            "name": "SiteBg",
+        """Verifies detection of generic English rate-limit notices (Torrentflow, MediaFuse, etc.)."""
+        torrentflow_limit = {
+            "name": "Torrentflow",
             "title": "Rate limit exceeded, try again in 5 minutes",
             "url": "https://example.com/dummy"
         }
-        self.assertIsNotNone(api.check_stream_rate_limit_warning(sitebg_limit))
+        self.assertIsNotNone(api.check_stream_rate_limit_warning(torrentflow_limit))
 
         clean_stream = {
             "name": "Hydra Torrents",
@@ -287,11 +287,11 @@ class TestProviderProtection(unittest.TestCase):
         self.assertGreaterEqual(api.get_provider_cooldown_remaining(host), 100)
 
     def test_request_addon_streams_short_429_waits_and_retries(self):
-        """SiteAb answers a second quick stream request with 429 and
+        """ChanVerse answers a second quick stream request with 429 and
         Retry-After: 5. That is pacing: wait it out and retry, with no host
         cooldown and no failure toward the session block."""
         manifest = "https://cnc-pace.test/u/x/manifest.json"
-        addon = {"name": "SiteAb Bridge", "manifest_url": manifest}
+        addon = {"name": "ChanVerse Bridge", "manifest_url": manifest}
         url = "https://cnc-pace.test/u/x/stream/movie/chan:abc.json"
         host = "cnc-pace.test"
 

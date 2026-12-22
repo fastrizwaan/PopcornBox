@@ -7,7 +7,7 @@ class TestExpiringUrlsAndBingeGroup(unittest.TestCase):
         from src.api import has_likely_expiring_playback_credentials
 
         # Positive tests (various signed/expiring parameters)
-        url1 = "https://ggplay-gf.vercel.app/hls/manifest.m3u8?url=https%3A%2F%2Fnebula.bright67.online&referer=https%3A%2F%2Fsiteah.pk%2F&exp=1793180253&sig=e58c86c5e7ee7aea5d19fbb92e58fc28"
+        url1 = "https://ggplay-gf.vercel.app/hls/manifest.m3u8?url=https%3A%2F%2Fnebula.bright67.online&referer=https%3A%2F%2Ffilmjoy.pk%2F&exp=1793180253&sig=e58c86c5e7ee7aea5d19fbb92e58fc28"
         self.assertTrue(has_likely_expiring_playback_credentials(url1))
 
         url2 = "https://cdn.example.com/video.mp4?token=abcdef123456"
@@ -110,13 +110,13 @@ class TestExpiringUrlsAndBingeGroup(unittest.TestCase):
             "url": "https://example.com/stream.m3u8?exp=1793180253&sig=abc",
             "is_http": True,
             "behaviorHints": {
-                "bingeGroup": "sitebg|1080p|qxr",
+                "bingeGroup": "torrentflow|1080p|qxr",
                 "filename": "show.s01e01.mkv"
             }
         }
         norm = database._normalize_stream_for_storage(stream)
         self.assertIsNotNone(norm)
-        self.assertEqual(norm.get("binge_group"), "sitebg|1080p|qxr")
+        self.assertEqual(norm.get("binge_group"), "torrentflow|1080p|qxr")
         self.assertTrue(norm.get("has_expiring_credentials"))
         self.assertEqual(norm.get("expires_at"), 1793180253.0)
 
@@ -124,11 +124,11 @@ class TestExpiringUrlsAndBingeGroup(unittest.TestCase):
         from src.api import stream_matches_binge_group
 
         stream1 = {
-            "binge_group": "sitebg|1080p|qxr",
+            "binge_group": "torrentflow|1080p|qxr",
             "title": "Episode 1"
         }
-        self.assertTrue(stream_matches_binge_group(stream1, "sitebg|1080p|qxr"))
-        self.assertTrue(stream_matches_binge_group(stream1, "  SiteBg|1080P|QXR  "))
+        self.assertTrue(stream_matches_binge_group(stream1, "torrentflow|1080p|qxr"))
+        self.assertTrue(stream_matches_binge_group(stream1, "  TORRENTFLOW|1080P|QXR  "))
         self.assertFalse(stream_matches_binge_group(stream1, "watchnext|720p"))
 
         stream2 = {
@@ -137,31 +137,31 @@ class TestExpiringUrlsAndBingeGroup(unittest.TestCase):
             }
         }
         self.assertTrue(stream_matches_binge_group(stream2, "watchnext|720p"))
-        self.assertFalse(stream_matches_binge_group(stream2, "sitebg|1080p|qxr"))
+        self.assertFalse(stream_matches_binge_group(stream2, "torrentflow|1080p|qxr"))
 
     def test_find_best_matching_stream_with_binge_group(self):
         from src.api import find_best_matching_stream
 
         target = {
-            "addon_name": "SiteBg",
+            "addon_name": "Torrentflow",
             "quality": "1080p",
-            "binge_group": "sitebg|1080p|qxr",
+            "binge_group": "torrentflow|1080p|qxr",
             "filename": "show.s01e01.1080p.qxr.mkv",
             "is_http": True
         }
 
         candidates = [
             {
-                "addon_name": "SiteBg",
+                "addon_name": "Torrentflow",
                 "quality": "720p",
-                "binge_group": "sitebg|720p|other",
+                "binge_group": "torrentflow|720p|other",
                 "filename": "show.s01e02.720p.mkv",
                 "is_http": True
             },
             {
-                "addon_name": "SiteBg",
+                "addon_name": "Torrentflow",
                 "quality": "1080p",
-                "binge_group": "sitebg|1080p|qxr",
+                "binge_group": "torrentflow|1080p|qxr",
                 "filename": "show.s01e02.1080p.qxr.mkv",
                 "is_http": True
             },
@@ -176,7 +176,7 @@ class TestExpiringUrlsAndBingeGroup(unittest.TestCase):
 
         matched = find_best_matching_stream(target, candidates)
         self.assertIsNotNone(matched)
-        self.assertEqual(matched["binge_group"], "sitebg|1080p|qxr")
+        self.assertEqual(matched["binge_group"], "torrentflow|1080p|qxr")
         self.assertEqual(matched["filename"], "show.s01e02.1080p.qxr.mkv")
 
     def test_get_torrents_streamed_uncached_cache_miss(self):

@@ -106,7 +106,7 @@ class TestStreamDownload(unittest.TestCase):
 
         torrent = {
             "url": "https://video-downloads.googleusercontent.com/test",
-            "filename": "SiteAa Download [Server : 10Gbps] SiteAa Download [Server : 10Gbps]",
+            "filename": "4kVault Download [Server : 10Gbps] 4kVault Download [Server : 10Gbps]",
             "is_http": True,
         }
 

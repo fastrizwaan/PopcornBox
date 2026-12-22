@@ -10,9 +10,9 @@ class TestCatalogOriginAndAdultFiltering(unittest.TestCase):
         # Reset DB addons in-memory mock or test harness
         self.mock_addons = [
             {
-                "id": "torrentclaw",
-                "name": "TorrentClaw",
-                "manifest_url": "https://torrentclaw.com/api/stremio/manifest.json",
+                "id": "torrentgrip",
+                "name": "TorrentGrip",
+                "manifest_url": "https://torrentgrip.com/api/stremio/manifest.json",
                 "enabled": True,
                 "catalogs_enabled": True,
                 "streams_enabled": True,
@@ -137,17 +137,17 @@ class TestCatalogOriginAndAdultFiltering(unittest.TestCase):
         items = api.fetch_items(
             media_type="movie",
             catalog_id="tc-recent",
-            catalog_url="https://torrentclaw.com/api/stremio/manifest.json",
+            catalog_url="https://torrentgrip.com/api/stremio/manifest.json",
             page=1
         )
 
         self.assertIsNotNone(items)
         self.assertEqual(len(items), 1)
         item = items[0]
-        self.assertEqual(item.get("addon_name"), "TorrentClaw")
+        self.assertEqual(item.get("addon_name"), "TorrentGrip")
         self.assertEqual(item.get("catalog_name"), "Recent")
         self.assertEqual(item.get("catalog_id"), "tc-recent")
-        self.assertEqual(item.get("manifest_url"), "https://torrentclaw.com/api/stremio/manifest.json")
+        self.assertEqual(item.get("manifest_url"), "https://torrentgrip.com/api/stremio/manifest.json")
 
 
 if __name__ == "__main__":

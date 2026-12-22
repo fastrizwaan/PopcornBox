@@ -1,8 +1,8 @@
 """Failover stays within the provider sets and recovers hakunaymatata links.
 
-"Operation Kabul": every SiteBf 1080p Hindi link (hakunaymatata.com, sent
-with sitebd.xyz's Referer, which the CDN answers with 429) failed; the
-refresh of SiteBf then asked every provider at once, and a 720p link
+"Operation Kabul": every IdPlay 1080p Hindi link (hakunaymatata.com, sent
+with vidspark.xyz's Referer, which the CDN answers with 429) failed; the
+refresh of IdPlay then asked every provider at once, and a 720p link
 played.
 """
 import os
@@ -40,10 +40,10 @@ if res_file.exists():
 from src import api  # noqa: E402
 from src.window import PopcornBoxWindow as W  # noqa: E402
 
-SiteBd = {
+VIDSPARK = {
     "User-Agent": "Mozilla/5.0 Test",
-    "Referer": "https://sitebd.xyz/",
-    "Origin": "https://sitebd.xyz",
+    "Referer": "https://vidspark.xyz/",
+    "Origin": "https://vidspark.xyz",
 }
 
 
@@ -72,10 +72,10 @@ class Host:
 
 def _hakuna_stream():
     return {
-        "url": "https://bcdnt.hakunaymatata.com/sitean/x.mp4?sign=s",
+        "url": "https://bcdnt.hakunaymatata.com/vegafilms/x.mp4?sign=s",
         "is_http": True,
-        "headers": dict(SiteBd),
-        "addon_names": ["SiteBf"],
+        "headers": dict(VIDSPARK),
+        "addon_names": ["IdPlay"],
         "_refreshed": True,
     }
 
@@ -92,7 +92,7 @@ class TestHakunaRefererRetry(unittest.TestCase):
         self.assertEqual(url, st["url"])
         self.assertNotIn("Referer", headers)
         self.assertEqual(headers.get("User-Agent"), "Mozilla/5.0 Test")
-        self.assertEqual(headers.get("Origin"), "https://sitebd.xyz")
+        self.assertEqual(headers.get("Origin"), "https://vidspark.xyz")
 
     def test_retry_happens_once_per_link(self):
         st = _hakuna_stream()
@@ -137,9 +137,9 @@ class TestRefreshAsksOnlyTheFailedProvider(unittest.TestCase):
         api._REFRESH_RESULT_CACHE.clear()
         with patch("src.plugins.is_plugins_enabled", return_value=False), \
              patch.object(api, "get_torrents", return_value=[]) as get_torrents:
-            api.refresh_stream("tt34375721", old_stream=_hakuna_stream(), provider="SiteBf")
+            api.refresh_stream("tt34375721", old_stream=_hakuna_stream(), provider="IdPlay")
         get_torrents.assert_called_once()
-        self.assertEqual(get_torrents.call_args.kwargs.get("provider"), "SiteBf")
+        self.assertEqual(get_torrents.call_args.kwargs.get("provider"), "IdPlay")
 
 
 if __name__ == "__main__":
