@@ -807,6 +807,7 @@ class PlayerInputMixin:
         try:
             glGetIntegerv(GL_FRAMEBUFFER_BINDING, self.fbo)
 
+            new_frame = self.mpv_ctx.update()
             self.mpv_ctx.render(
                 flip_y=True,
                 opengl_fbo={
@@ -815,6 +816,8 @@ class PlayerInputMixin:
                     "fbo": self.fbo.value,
                 },
             )
+            if new_frame:
+                self._on_frame_drawn()
             return True
         except Exception as e:
             logger.error(f"Render error: {e}", exc_info=True)
@@ -970,6 +973,10 @@ class PlayerInputMixin:
         if stack is not None and hasattr(stack, "get_visible_child_name"):
             if stack.get_visible_child_name() != "player":
                 return
+        if getattr(self, "is_loading_stream", False) is True:
+            # Resizing would move the loading screen: done when it goes away.
+            self._fit_window_after_loading = True
+            return
         if self._is_window_fullscreen_or_maximized():
             return
         mpv_inst = getattr(self, "mpv", None)

@@ -332,6 +332,11 @@ class TestPlayerNavigation(unittest.TestCase):
         self.win.mpv.__getitem__ = lambda _s, k: False if k == "fullscreen" else None
         props = {"vid": 1, "video-params/dw": 1920, "video-params/dh": 1080}
         self.win.mpv._get_property = lambda k: props.get(k)
+        # Not while the loading screen shows: it would move the spinner.
+        self.win.is_loading_stream = True
+        self.win._fit_window_to_video()
+        self.assertEqual(anim_calls, [])
+        self.win.is_loading_stream = False
         self.win._fit_window_to_video()
         self.assertEqual(anim_calls[-1], (1400, 788))
         self.assertEqual(tuple(cur_size), (1400, 788))

@@ -15,16 +15,19 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The words under the player's loading spinner: which link is being opened,
-how far it has got, when the player moves on and why the last link failed."""
+"""The words on the player's loading screen: one short line on what it is
+doing, and one on the link, on what comes next or on why the last one failed."""
 
-import urllib.parse
 from gettext import gettext as _
 
 from .stream_types import is_torrent_stream
 
-# Shorter waits need no countdown.
-COUNTDOWN_AFTER_SECONDS = 5
+# A wait shorter than this needs no count of seconds.
+COUNT_AFTER_SECONDS = 4
+# The next stream is announced this long before it is tried.
+ANNOUNCE_NEXT_SECONDS = 10
+# How long the last link's failure is told.
+NOTE_SECONDS = 5
 
 
 def provider_name(stream):
@@ -34,20 +37,8 @@ def provider_name(stream):
     return str((names[0] if isinstance(names, list) and names else stream.get("addon_name")) or "").strip()
 
 
-def _host(stream):
-    url = str(stream.get("url") or "")
-    if not url.startswith(("http://", "https://")):
-        return ""
-    host = (urllib.parse.urlsplit(url).hostname or "").lower().removeprefix("www.")
-    if host in ("localhost", "127.0.0.1", "::1"):
-        return ""
-    # A storage host's long random name says nothing: "….r2.example.com".
-    parts = host.split(".")
-    return ".".join(parts[-3:]) if len(host) > 32 and len(parts) > 3 else host
-
-
 def describe_stream(stream):
-    """"CineSite · 1080p · 1.4 GB · cdn.example.com"."""
+    """"1080p · 1.4 GB"."""
     if not isinstance(stream, dict):
         return ""
     if stream.get("is_local"):
@@ -61,8 +52,8 @@ def describe_stream(stream):
     size = size.strip() if isinstance(size, str) and any(c.isdigit() for c in size) else ""
     if size.isdigit():
         size = ""
-    where = _("Torrent") if is_torrent_stream(stream) else _host(stream)
-    return " · ".join(part for part in (provider_name(stream), quality, size, where) if part)
+    name = provider_name(stream) if is_torrent_stream(stream) else ""
+    return " · ".join(part for part in (name, quality, size) if part)
 
 
 def failure_reason(error):
@@ -90,8 +81,8 @@ def failure_reason(error):
 
 def failure_note(stream, error):
     """What happened to the link tried before this one."""
-    return _("{name} did not play: {reason}.").format(
-        name=provider_name(stream) or _("The last stream"), reason=failure_reason(error))
+    return _("{name} skipped: {reason}").format(
+        name=provider_name(stream) or _("Last stream"), reason=failure_reason(error))
 
 
 def speed_text(bytes_per_second):
@@ -106,28 +97,41 @@ def speed_text(bytes_per_second):
     return _("{n} KB/s").format(n=f"{speed / 1024:.0f}")
 
 
-def progress_line(waited, started=False, opened=False, speed=None, remaining=None, has_next=False):
-    """How far the link has got: ``started`` once the player asks the server,
-    ``opened`` once the server sends the video."""
+def seconds_text(waited):
+    return _("{n} s").format(n=int(waited))
+
+
+def status_line(name, waited, started=False, opened=False, playing=False, speed=None, position=None):
+    """What the player is doing with a link: ``started`` once it asks the
+    server, ``opened`` once the server sends the video, ``playing`` once only
+    the picture is missing. ``position`` is (number, total) in the queue."""
+    if playing:
+        return _("Starting")
     if opened:
-        line = _("Connected. Loading the video")
         rate = speed_text(speed)
-        if rate:
-            line += f" · {rate}"
-    elif started:
-        line = _("Waiting for the server to answer")
-    else:
-        line = _("Preparing the link")
-    line += " · " + _("{n} s").format(n=int(waited))
-    if remaining is not None and waited >= COUNTDOWN_AFTER_SECONDS and remaining > 0:
-        line += "\n" + (_("Trying the next stream in {n} s") if has_next
-                        else _("Looking for other streams in {n} s")).format(n=int(remaining + 0.999))
-    return line
+        return _("Loading video") + (f" · {rate}" if rate else "")
+    if started and waited >= COUNT_AFTER_SECONDS:
+        text = _("Waiting for {name}").format(name=name) if name else _("Waiting for the server")
+        return f"{text} · {seconds_text(waited)}"
+    text = _("Connecting to {name}").format(name=name) if name else _("Connecting")
+    if position and position[1] > 1:
+        text += " · " + _("{n} of {total}").format(n=position[0], total=position[1])
+    return text
+
+
+def detail_line(stream, waited, note=None, remaining=None, has_next=False):
+    """The line below: why the last link failed, then the link itself, then
+    when the player moves on."""
+    if note and waited < NOTE_SECONDS:
+        return note
+    if remaining is not None and 0 < remaining <= ANNOUNCE_NEXT_SECONDS and waited >= COUNT_AFTER_SECONDS:
+        text = _("Next stream in {n} s") if has_next else _("Looking for another stream in {n} s")
+        return text.format(n=int(remaining + 0.999))
+    return describe_stream(stream) or note or ""
 
 
 def search_line(waited, found):
     """While the providers are still being asked for links."""
-    line = _("Asking your providers for links")
     if found:
-        line += " · " + _("{n} found so far").format(n=found)
-    return line + " · " + _("{n} s").format(n=int(waited))
+        return _("Links found: {n}").format(n=found)
+    return seconds_text(waited) if waited >= COUNT_AFTER_SECONDS else ""

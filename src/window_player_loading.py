@@ -32,7 +32,8 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
-from gi.repository import Adw, GLib, Gtk, Pango
+from gi.repository import Adw, GLib, Gtk
+from .loading_screen import LoadingScreen
 from .stream_types import is_youtube_full_video
 from .window_common import (
     stream_loading_timeout_seconds,
@@ -40,17 +41,22 @@ from .window_common import (
     _is_torrent_stream,
 )
 
+# A file whose first frame has not been drawn this long after mpv was ready
+# is played as it is.
+PICTURE_WAIT_MS = 6000
+
 
 class PlayerLoadingMixin:
     """Player loading overlay, stream/trailer loading watchdogs and the wrong-file check."""
 
     def show_player_loading(self, text=None, title=None, stream=None, note=None):
-        """Show the loading screen. ``stream`` is the link being opened, which
-        the lines under ``text`` describe; ``note`` is one more line there."""
+        """Show the loading screen. ``stream`` is the link being opened, whose
+        progress then takes the place of ``text``; ``note`` tells what went
+        wrong before."""
         if text is None:
             text = _("Fetching metadata...")
         self._loading_info = {
-            "stream": stream, "note": note, "since": time.monotonic(),
+            "text": text, "title": title, "stream": stream, "note": note, "since": time.monotonic(),
             "load_seq": int(getattr(self, "_file_load_seq", 0) or 0),
         }
         self._cache_speed = None
@@ -89,7 +95,8 @@ class PlayerLoadingMixin:
             self.player_loading_box.set_visible(True)
         if hasattr(self, "spinner") and hasattr(self.spinner, "set_visible"):
             self.spinner.set_visible(True)
-        if hasattr(self, "player_buffering_label") and hasattr(self.player_buffering_label, "set_text"):
+        if (getattr(self, "_loading_screen", None) is None and hasattr(self, "player_buffering_label")
+                and hasattr(self.player_buffering_label, "set_text")):
             self.player_buffering_label.set_text(text)
         self._start_loading_detail()
 
@@ -99,16 +106,12 @@ class PlayerLoadingMixin:
             self._show_ui()
 
     def _start_loading_detail(self):
-        """Keep the lines under the loading text up to date, once a second."""
-        box = getattr(self, "player_loading_box", None)
-        if not isinstance(box, Gtk.Box):
+        """Keep the loading screen's texts up to date, once a second."""
+        if not isinstance(getattr(self, "player_loading_box", None), Gtk.Box):
             return
-        if getattr(self, "_loading_detail_label", None) is None:
-            label = Gtk.Label(justify=Gtk.Justification.CENTER, halign=Gtk.Align.CENTER, wrap=True,
-                              max_width_chars=60, ellipsize=Pango.EllipsizeMode.NONE)
-            label.add_css_class("player-loading-detail")
-            box.append(label)
-            self._loading_detail_label = label
+        if getattr(self, "_loading_screen", None) is None:
+            self._loading_screen = LoadingScreen(
+                self.player_loading_box, getattr(self, "spinner", None), self.player_buffering_label)
         self._refresh_loading_detail()
         if not getattr(self, "_loading_detail_id", None):
             self._loading_detail_id = GLib.timeout_add_seconds(1, self._on_loading_detail_tick)
@@ -121,35 +124,117 @@ class PlayerLoadingMixin:
         return GLib.SOURCE_CONTINUE
 
     def _refresh_loading_detail(self):
-        text = self._loading_detail_text()
-        self._loading_detail_label.set_text(text)
-        self._loading_detail_label.set_visible(bool(text))
+        screen = getattr(self, "_loading_screen", None)
+        # A resume that downloads up to its point writes its own text.
+        if screen is None or getattr(self, "_seek_progress_shown", False):
+            return
+        if getattr(self, "is_loading_stream", False):
+            screen.set_title(*self._loading_title())
+        else:
+            screen.set_title("")
+        status, detail = self._loading_texts()
+        screen.set_texts(status.rstrip(".…"), detail)
 
-    def _loading_detail_text(self):
+    def _loading_title(self):
+        """(title, item) of what is being loaded; the item, for its artwork,
+        only when one of that title is at hand."""
+        shown = str((getattr(self, "_loading_info", None) or {}).get("title") or "")
+        box = getattr(self, "details_box", None)
+        page = box.get_first_child() if box is not None else None
+        for item in (getattr(self, "_current_playing_item", None), getattr(page, "movie_details", None),
+                     getattr(page, "movie_stub", None)):
+            name = str(item.get("title") or item.get("name") or "") if isinstance(item, dict) else ""
+            if name and (name == shown or shown.startswith((f"{name} ", f"{name} ·"))) and item.get("id"):
+                return name, item
+        return shown, None
+
+    def _loading_texts(self):
+        """(status, detail) for the loading screen."""
         if not getattr(self, "is_loading_stream", False):
-            # Playback ran out of data: only the speed is news.
-            return loading_info.speed_text(getattr(self, "_cache_speed", None))
+            # Playback ran out of data.
+            return _("Buffering"), loading_info.speed_text(getattr(self, "_cache_speed", None))
         info = getattr(self, "_loading_info", None) or {}
         now = time.monotonic()
         waited = now - info.get("since", now)
-        stream = info.get("stream")
-        lines = [loading_info.describe_stream(stream)]
+        stream, note, text = info.get("stream"), info.get("note"), info.get("text") or ""
         started = int(getattr(self, "_file_load_seq", 0) or 0) > info.get("load_seq", 0)
-        if not _is_torrent_stream(stream) if stream is not None else started:
-            deadline = getattr(self, "_stream_loading_deadline", None) if stream is not None else None
-            lines.append(loading_info.progress_line(
-                waited, started=started, opened=started and bool(getattr(self, "_mpv_file_loaded", False)),
-                speed=getattr(self, "_cache_speed", None),
-                remaining=deadline - now if deadline else None,
-                has_next=self.stream_queue_index + 1 < len(self.stream_queue or [])))
-        elif stream is None:
+        opened = started and bool(getattr(self, "_mpv_file_loaded", False))
+        if stream is None:
             found = self._links_found_so_far()
-            if found is not None:
-                lines.append(loading_info.search_line(waited, found))
-            elif waited >= 3:
-                lines.append(_("Still working on it") + " · " + _("{n} s").format(n=int(waited)))
-        lines.append(info.get("note"))
-        return "\n".join(line for line in lines if line)
+            if opened:
+                text = loading_info.status_line("", waited, True, True, getattr(self, "_playback_ready", False),
+                                                getattr(self, "_cache_speed", None))
+            if note:
+                return text, note
+            return text, loading_info.search_line(waited, found if not started else None)
+        if _is_torrent_stream(stream) and not opened:
+            return text, loading_info.detail_line(stream, waited, note)
+        deadline = getattr(self, "_stream_loading_deadline", None)
+        number, total = self.stream_queue_index + 1, len(self.stream_queue or [])
+        return (
+            loading_info.status_line(
+                loading_info.provider_name(stream), waited, started, opened,
+                getattr(self, "_playback_ready", False), getattr(self, "_cache_speed", None), (number, total)),
+            loading_info.detail_line(stream, waited, note, deadline - now if deadline else None, number < total),
+        )
+
+    # -- sound and picture start together ---------------------------------
+
+    def _hold_sound_for_picture(self):
+        """Silence the file about to load until its picture is on screen:
+        mpv's own gain, so the volume and mute the user sees stay theirs."""
+        self._playback_ready = False
+        self._picture_drawn = False
+        try:
+            if getattr(self, "_held_gain", None) is None:
+                self._held_gain = float(self.mpv["volume-gain"])
+            self.mpv["volume-gain"] = -96
+        except Exception as e:
+            self._held_gain = None
+            logger.debug(f"[PLAYER] sound not held: {e}")
+
+    def _release_sound(self):
+        gain, self._held_gain = getattr(self, "_held_gain", None), None
+        if gain is None:
+            return
+        try:
+            self.mpv["volume-gain"] = gain
+        except Exception as e:
+            logger.debug(f"[PLAYER] sound not released: {e}")
+
+    def _on_playback_ready(self, load_seq):
+        """mpv can play the file: wait for its first drawn frame."""
+        if load_seq != int(getattr(self, "_file_load_seq", 0) or 0):
+            return
+        self._playback_ready = True
+        if (not getattr(self, "is_loading_stream", False) or getattr(self, "_picture_drawn", False)
+                or not self._file_has_picture()):
+            self.hide_player_loading()
+            return
+        self._refresh_loading_detail()
+
+        def give_up():
+            if (load_seq == int(getattr(self, "_file_load_seq", 0) or 0)
+                    and getattr(self, "is_loading_stream", False) and getattr(self, "_playback_ready", False)):
+                logger.info("[PLAYER] no frame drawn yet; showing the player anyway")
+                self.hide_player_loading()
+            return GLib.SOURCE_REMOVE
+        GLib.timeout_add(PICTURE_WAIT_MS, give_up)
+
+    def _file_has_picture(self):
+        try:
+            return any(t.get("type") == "video" and t.get("selected") and not t.get("albumart")
+                       for t in self.mpv.track_list or [])
+        except Exception:
+            return False
+
+    def _on_frame_drawn(self):
+        """A new video frame was drawn (called while drawing)."""
+        if getattr(self, "_picture_drawn", False) or not getattr(self, "_frame_expected", False):
+            return
+        self._picture_drawn = True
+        if getattr(self, "_playback_ready", False) and getattr(self, "is_loading_stream", False):
+            GLib.idle_add(self._hide_player_loading_ui, priority=GLib.PRIORITY_HIGH_IDLE)
 
     def _links_found_so_far(self):
         """How many links the open details page's search has, or None when it
@@ -306,7 +391,11 @@ class PlayerLoadingMixin:
 
     def update_player_loading(self, text):
         def _apply():
-            if hasattr(self, "player_buffering_label"):
+            if isinstance(getattr(self, "_loading_info", None), dict):
+                self._loading_info["text"] = text
+            if getattr(self, "_loading_screen", None) is not None:
+                self._refresh_loading_detail()
+            elif hasattr(self, "player_buffering_label"):
                 self.player_buffering_label.set_text(text)
             if getattr(self, "is_loading_stream", False):
                 if hasattr(self, "player_loading_box") and not self.player_loading_box.get_visible():
@@ -469,3 +558,7 @@ class PlayerLoadingMixin:
         self._cancel_stream_waiting_watchdog()
         if hasattr(self, "player_loading_box"):
             self.player_loading_box.set_visible(False)
+        self._release_sound()
+        if getattr(self, "_fit_window_after_loading", False) is True:
+            self._fit_window_after_loading = False
+            self._fit_window_to_video()

@@ -923,11 +923,11 @@ class TracksMixin:
             box.set_visible(True)
             if hasattr(self, "spinner"):
                 self.spinner.set_visible(True)
-            state["shown"] = True
+            state["shown"] = self._seek_progress_shown = True
 
         def clear():
             if state["shown"]:
-                state["shown"] = False
+                state["shown"] = self._seek_progress_shown = False
                 label = getattr(self, "player_buffering_label", None)
                 if label is not None:
                     label.set_text(_("Buffering..."))

@@ -469,16 +469,8 @@ class PlayQueueMixin:
             note = loading_info.failure_note(
                 before[1], getattr(self, "_last_stream_cause", None) or getattr(self, "_last_stream_error", None))
         self._last_stream_error = self._last_stream_cause = None
-        name, total = loading_info.provider_name(torrent), len(self.stream_queue)
-        if name and total > 1:
-            text = _("Connecting to {name} ({n} of {total})...").format(
-                name=name, n=self.stream_queue_index + 1, total=total)
-        elif name:
-            text = _("Connecting to {name}...").format(name=name)
-        elif total > 1:
-            text = _("Connecting to stream ({n}/{total})...").format(n=self.stream_queue_index + 1, total=total)
-        else:
-            text = _("Connecting to stream...")
+        text = loading_info.status_line(loading_info.provider_name(torrent), 0,
+                                        position=(self.stream_queue_index + 1, len(self.stream_queue)))
         self.show_player_loading(text, self._player_display_title(title_text), stream=torrent, note=note)
         self._start_stream_loading_watchdog(request_id)
 

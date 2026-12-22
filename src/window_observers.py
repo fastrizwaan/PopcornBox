@@ -55,6 +55,8 @@ class MpvObserversMixin:
             idle_add_once(self.spinner.set_visible, True)
             self.loaded_path = str(self.mpv.path)
             self._mpv_file_loaded = False
+            self._playback_ready = self._picture_drawn = False
+            self._frame_expected = True
             self._hls_clock_checked = False
             self._file_load_seq = int(getattr(self, "_file_load_seq", 0) or 0) + 1
             self._subtitles_configured_for_file = False
@@ -68,9 +70,10 @@ class MpvObserversMixin:
         def on_playback_restart(_event):
             playback_trace("mpv playback-restart")
             sync_debug.milestone("video frame (playback-restart)", f"time-pos={self.mpv.time_pos}")
+            load_seq = int(getattr(self, "_file_load_seq", 0) or 0)
+            self._playback_ready = True
             def update():
-                self.hide_player_loading()
-                self.spinner.set_visible(False)
+                self._on_playback_ready(load_seq)
                 if hasattr(self, "gl_area"):
                     self.gl_area.queue_render()
             idle_add_once(update)
@@ -94,7 +97,7 @@ class MpvObserversMixin:
                     self._hls_loading_target = None
                     self._next_episode_transition_in_progress = False
                     self._update_playlist_nav_sensitivity()
-                    if getattr(self, "is_loading_stream", False) and getattr(self, "stream_queue", None):
+                    if getattr(self, "is_loading_stream", False):
                         # The file opened, but a slow host can take a minute
                         # to deliver the first frame (more at a resume
                         # offset). Keep the loading screen and give the first
@@ -102,11 +105,12 @@ class MpvObserversMixin:
                         # up fails over instead of sitting on a frozen frame.
                         # playback-restart hides it once a frame is shown.
                         self.update_player_loading(_("Buffering..."))
-                        self._start_stream_loading_watchdog(getattr(self, "stream_request_id", 0))
+                        if getattr(self, "stream_queue", None):
+                            self._start_stream_loading_watchdog(getattr(self, "stream_request_id", 0))
                     else:
                         self.hide_player_loading()
+                        self.spinner.set_visible(False)
                     self._start_skip_segment_lookup()
-                    self.spinner.set_visible(False)
                     self._fit_window_to_video()
                     if hasattr(self, "gl_area"):
                         self.gl_area.queue_render()
@@ -357,7 +361,9 @@ class MpvObserversMixin:
                     if baseline is None:
                         self._time_pos_baseline = float(value)
                     elif abs(float(value) - baseline) > 0.05:
-                        idle_add_once(self.hide_player_loading)
+                        # Once mpv is ready the first drawn frame ends the wait.
+                        if not getattr(self, "_playback_ready", False):
+                            idle_add_once(self.hide_player_loading)
             idle_add_once(self._update_progress, float(value or 0))
 
         @self.mpv.property_observer("demuxer-cache-time")
@@ -383,8 +389,11 @@ class MpvObserversMixin:
         @self.mpv.property_observer("paused-for-cache")
         def on_paused_for_cache(_name, paused):
             idle_add_once(self._on_cache_stall_change, bool(paused))
+            self._cache_paused = bool(paused)
             def update():
                 if paused:
+                    if not self._cache_paused:
+                        return  # Over already: no flash of the loading screen.
                     if hasattr(self, "player_loading_box"):
                         self.player_loading_box.set_visible(True)
                     if hasattr(self, "spinner"):
@@ -395,7 +404,10 @@ class MpvObserversMixin:
                 else:
                     if not getattr(self, "is_loading_stream", False):
                         self.hide_player_loading()
-            idle_add_once(update)
+            if paused:
+                timeout_add_once(400, update)
+            else:
+                idle_add_once(update)
 
         @self.mpv.property_observer("mute")
         def on_mute_change(_name, muted):

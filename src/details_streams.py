@@ -152,7 +152,7 @@ class DetailsStreamsMixin:
             if hasattr(self, 'progress_label') and self.progress_label:
                 self.progress_label.set_text(_("Loading streams to play..."))
             if self.window:
-                self.window.show_player_loading(_("Loading streams to play..."), media_title)
+                self.window.show_player_loading(_("Finding streams"), media_title)
             playback_trace("waiting for streams (auto-play armed)")
             if not getattr(self, '_fetching_streams', False):
                 self.fetch_torrents_async(force=False)
@@ -242,7 +242,7 @@ class DetailsStreamsMixin:
             if hasattr(self, 'progress_label') and self.progress_label:
                 self.progress_label.set_text(_("Loading streams to play..."))
             if self.window:
-                self.window.show_player_loading(_("Loading streams to play..."), media_title)
+                self.window.show_player_loading(_("Finding streams"), media_title)
             playback_trace("waiting for the remembered stream")
             return
         # Play Best Stream follows the ranking rules alone.
@@ -272,7 +272,7 @@ class DetailsStreamsMixin:
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text(_("Loading streams to play..."))
                 if self.window:
-                    self.window.show_player_loading(_("Loading streams to play..."), media_title)
+                    self.window.show_player_loading(_("Finding streams"), media_title)
                 playback_trace("waiting for streams (auto-play armed)",
                                f"cards={len(item_streams)} none of the preferred type yet")
                 return
@@ -288,7 +288,7 @@ class DetailsStreamsMixin:
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text(_("Loading streams to play..."))
                 if self.window:
-                    self.window.show_player_loading(_("Loading streams to play..."), media_title)
+                    self.window.show_player_loading(_("Finding streams"), media_title)
                 playback_trace("waiting for streams (auto-play armed)",
                                f"cards={len(item_streams)} no ID-based stream yet")
                 return
@@ -314,7 +314,7 @@ class DetailsStreamsMixin:
                 if hasattr(self, 'progress_label') and self.progress_label:
                     self.progress_label.set_text(_("Loading streams to play..."))
                 if self.window:
-                    self.window.show_player_loading(_("Loading streams to play..."), media_title)
+                    self.window.show_player_loading(_("Finding streams"), media_title)
                 return
             if self.window:
                 self.window._return_from_empty_player()
@@ -823,7 +823,7 @@ class DetailsStreamsMixin:
 
         if magnet.startswith("http://") or magnet.startswith("https://"):
             if self.window:
-                self.window.show_player_loading(_("Opening direct stream..."), media_title)
+                self.window.show_player_loading(_("Opening the stream"), media_title)
                 imdb_id = (
                     getattr(self, "movie_details", {}).get("imdb_id")
                     or getattr(self, "movie_details", {}).get("id")

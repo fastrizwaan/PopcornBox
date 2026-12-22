@@ -599,6 +599,7 @@ class PlaybackMixin:
         self._hls_fallback_audio_lang = None
         self._hls_fast_start_error = False
         self._mpv_file_loaded = False
+        self._hold_sound_for_picture()
         self._tracks_restored_for_file = False
         self._subtitles_configured_for_file = False
         self._audio_configured_for_file = False
@@ -848,9 +849,8 @@ class PlaybackMixin:
         title = curr_item.get("title") or curr_item.get("stream_title") or "YouTube"
         is_tr = self._is_playing_trailer() or bool(curr_item.get("is_trailer"))
 
-        msg = _("Trying another way to load the trailer...") if is_tr else _("Trying another way to load the video...")
-        note = (_("YouTube took too long to answer the first time.") if timed_out
-                else _("YouTube did not play it the first time."))
+        msg = _("Trying another way to load the trailer") if is_tr else _("Trying another way to load the video")
+        note = _("YouTube took too long") if timed_out else _("YouTube refused the first try")
         self.show_player_loading(msg, title=title, note=note)
 
         req_id = getattr(self, "stream_request_id", 0)

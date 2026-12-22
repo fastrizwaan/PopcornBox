@@ -20,22 +20,26 @@ OTHER = {"addon_names": ["OtherSite"], "quality": "720", "url": "https://x.examp
 
 class TextTests(unittest.TestCase):
     def test_a_link_is_described(self):
-        self.assertEqual(info.describe_stream(LINK), "CineSite · 1080p · 1.4 GB · cdn.example.com")
-        self.assertEqual(info.describe_stream(OTHER), "OtherSite · 720p · x.example.org")
+        self.assertEqual(info.describe_stream(LINK), "1080p · 1.4 GB")
+        self.assertEqual(info.describe_stream(OTHER), "720p")
         self.assertEqual(info.describe_stream({"url": "http://127.0.0.1:80/x", "quality": "Unknown", "size": None}), "")
-        self.assertEqual(info.describe_stream({"url": f"https://{'a' * 40}.r2.storage.example/x"}), "r2.storage.example")
 
-    def test_progress(self):
-        self.assertEqual(info.progress_line(2.7), "Preparing the link · 2 s")
-        self.assertEqual(info.progress_line(3, started=True, remaining=17), "Waiting for the server to answer · 3 s")
-        self.assertEqual(info.progress_line(12, started=True, remaining=7.2, has_next=True),
-                         "Waiting for the server to answer · 12 s\nTrying the next stream in 8 s")
-        self.assertEqual(info.progress_line(4, True, True, speed=2.5 * 1048576),
-                         "Connected. Loading the video · 2.5 MB/s · 4 s")
+    def test_status(self):
+        self.assertEqual(info.status_line("CineSite", 1, position=(2, 14)), "Connecting to CineSite · 2 of 14")
+        self.assertEqual(info.status_line("CineSite", 1, started=True, position=(1, 1)), "Connecting to CineSite")
+        self.assertEqual(info.status_line("CineSite", 7.9, started=True), "Waiting for CineSite · 7 s")
+        self.assertEqual(info.status_line("CineSite", 9, True, True, speed=2.5 * 1048576), "Loading video · 2.5 MB/s")
+        self.assertEqual(info.status_line("CineSite", 9, True, True, True), "Starting")
+
+    def test_the_line_below(self):
+        self.assertEqual(info.detail_line(LINK, 1, "Why"), "Why")
+        self.assertEqual(info.detail_line(LINK, 6, "Why"), "1080p · 1.4 GB")
+        self.assertEqual(info.detail_line(LINK, 12, None, 7.2, True), "Next stream in 8 s")
+        self.assertEqual(info.detail_line(LINK, 12, None, 30, True), "1080p · 1.4 GB")
 
     def test_failures_in_plain_words(self):
-        self.assertEqual(info.failure_note(LINK, "timed out"), "CineSite did not play: it took too long to answer.")
-        self.assertEqual(info.failure_note({}, "loading failed"), "The last stream did not play: it did not open.")
+        self.assertEqual(info.failure_note(LINK, "timed out"), "CineSite skipped: it took too long to answer")
+        self.assertEqual(info.failure_note({}, "loading failed"), "Last stream skipped: it did not open")
         self.assertIn("refused", info.failure_reason("HTTP error 403 Forbidden"))
 
 
@@ -56,17 +60,17 @@ class _Player(PlayerLoadingMixin, PlayQueueMixin):
         raise AttributeError(name)
 
 
-class ScreenTests(unittest.TestCase):
+class _Case(unittest.TestCase):
     def _lines(self, player):
         context = GLib.MainContext.default()
         while context.iteration(False):
             pass
-        return player._loading_detail_label.get_text().split("\n")
+        return player.player_buffering_label.get_text(), player._loading_screen.detail.get_text()
 
     def _play(self, player):
         # The real screen also switches pages; only its text matters here.
-        def shown(text, _title=None):
-            player.player_buffering_label.set_text(text)
+        def shown(_text, _title=None):
+            player.is_loading_stream = True
             player._start_loading_detail()
         player._show_player_loading_ui = shown
         with patch("src.api.is_provider_in_cooldown", return_value=False), \
@@ -75,49 +79,92 @@ class ScreenTests(unittest.TestCase):
         self.addCleanup(player._cancel_stream_loading_watchdog)
         return self._lines(player)
 
+
+class ScreenTests(_Case):
     def test_the_link_its_progress_and_the_failed_one_are_named(self):
         player = _Player([dict(LINK), dict(OTHER)])
-        self.assertEqual(self._play(player),
-                         ["CineSite · 1080p · 1.4 GB · cdn.example.com", "Preparing the link · 0 s"])
-        self.assertEqual(player.player_buffering_label.get_text(), "Connecting to CineSite (1 of 2)...")
+        self.assertEqual(self._play(player), ("Connecting to CineSite · 1 of 2", "1080p · 1.4 GB"))
 
         player._file_load_seq, player._mpv_file_loaded, player._cache_speed = 1, True, 900 * 1024
         player._refresh_loading_detail()
-        self.assertEqual(self._lines(player)[1], "Connected. Loading the video · 900 KB/s · 0 s")
+        self.assertEqual(self._lines(player)[0], "Loading video · 900 KB/s")
 
         player._last_stream_cause = "timed out"
         player.stream_queue_index = 1
-        lines = self._play(player)
-        self.assertEqual(lines[1:], ["Preparing the link · 0 s", "CineSite did not play: it took too long to answer."])
-        self.assertEqual(player.player_buffering_label.get_text(), "Connecting to OtherSite (2 of 2)...")
-
-    def test_a_single_link_has_no_count(self):
-        player = _Player([dict(LINK)])
-        self._play(player)
-        self.assertEqual(player.player_buffering_label.get_text(), "Connecting to CineSite...")
+        self.assertEqual(self._play(player), ("Connecting to OtherSite · 2 of 2",
+                                              "CineSite skipped: it took too long to answer"))
 
     def test_a_new_request_forgets_the_old_failure(self):
         player = _Player([dict(LINK)])
         player._loading_attempt = (0, dict(OTHER))
         player._last_stream_error = "timed out"
-        self.assertEqual(len(self._play(player)), 2)
+        self.assertEqual(self._play(player), ("Connecting to CineSite", "1080p · 1.4 GB"))
 
     def test_the_search_for_links_counts_them(self):
         player = _Player([])
-        page = MagicMock(_fetching_streams=True, torrents=[1, 2, 3])
         player.details_box = MagicMock()
-        player.details_box.get_first_child.return_value = page
+        player.details_box.get_first_child.return_value = MagicMock(_fetching_streams=True, torrents=[1, 2, 3])
         player.is_loading_stream = True
-        player._loading_info = {"stream": None, "since": time.monotonic() - 6}
-        self.assertEqual(player._loading_detail_text(), "Asking your providers for links · 3 found so far · 6 s")
+        player._loading_info = {"text": "Searching", "stream": None, "since": time.monotonic() - 6}
+        self.assertEqual(player._loading_texts(), ("Searching", "Links found: 3"))
 
-    def test_a_trailer_says_what_it_waits_for(self):
-        player = _Player([])
-        player.is_loading_stream = True
-        player._loading_info = {"stream": None, "since": time.monotonic() - 6, "load_seq": 3, "note": "First try failed."}
-        self.assertEqual(player._loading_detail_text(), "Still working on it · 6 s\nFirst try failed.")
-        player._file_load_seq = 4
-        self.assertEqual(player._loading_detail_text(), "Waiting for the server to answer · 6 s\nFirst try failed.")
+    def test_no_text_moves_the_spinner(self):
+        from src.loading_screen import LoadingScreen
+        box, spinner, label = Gtk.Box(orientation=Gtk.Orientation.VERTICAL), Gtk.Image(), Gtk.Label()
+        box.append(spinner)
+        box.append(label)
+        screen = LoadingScreen(box, spinner, label)
+        heights = set()
+        for texts in (("", ""), ("One", ""), ("One", "Two"), ("1\n2\n3", "Two")):
+            for visible in (True, False):
+                spinner.set_visible(visible)
+                screen.set_texts(*texts)
+                heights.add(box.measure(Gtk.Orientation.VERTICAL, -1)[1])
+        screen.set_title("Film")
+        heights.add(box.measure(Gtk.Orientation.VERTICAL, -1)[1])
+        self.assertEqual(len(heights), 1, heights)
+
+
+class PictureTests(_Case):
+    """The loading screen and the silence end with the first drawn frame."""
+
+    def _loading(self, tracks):
+        player = _Player([dict(LINK)])
+        self._play(player)
+        player.mpv = MagicMock(track_list=tracks)
+        options = {"volume-gain": 0.0}
+        player.mpv.__getitem__.side_effect = options.__getitem__
+        player.mpv.__setitem__.side_effect = options.__setitem__
+        player._file_load_seq = 1
+        player._hold_sound_for_picture()
+        player._frame_expected = True
+        self.assertEqual(options["volume-gain"], -96)
+        return player, options
+
+    def test_sound_waits_for_the_picture(self):
+        player, options = self._loading([{"type": "video", "selected": True}])
+        player._on_playback_ready(1)
+        self._lines(player)
+        self.assertTrue(player.is_loading_stream)
+        self.assertEqual(options["volume-gain"], -96)
+        player._on_frame_drawn()
+        self._lines(player)
+        self.assertFalse(player.is_loading_stream)
+        self.assertEqual(options["volume-gain"], 0.0)
+
+    def test_audio_without_a_picture_starts_at_once(self):
+        player, options = self._loading([{"type": "audio", "selected": True},
+                                         {"type": "video", "selected": True, "albumart": True}])
+        player._on_playback_ready(1)
+        self._lines(player)
+        self.assertFalse(player.is_loading_stream)
+        self.assertEqual(options["volume-gain"], 0.0)
+
+    def test_a_second_hold_keeps_the_users_gain(self):
+        player, options = self._loading([])
+        player._hold_sound_for_picture()
+        player._release_sound()
+        self.assertEqual(options["volume-gain"], 0.0)
 
 
 if __name__ == "__main__":
