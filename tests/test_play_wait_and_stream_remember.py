@@ -360,6 +360,43 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         queue = self._played_queue(page)
         self.assertEqual(queue, [self._TORRENT])
 
+    def test_all_chip_stops_waiting_for_direct_after_the_limit(self):
+        """A search that stalls must not hold Play forever: once the wait
+        limit passes, the torrent found so far plays."""
+        from src.window_common import PREFERRED_TYPE_WAIT_SECONDS
+        page = self._series_page(0, [self._TORRENT], fetching=True)
+        clock = [1000.0]
+        timers = []
+        with patch("src.details_stream_fetch.time.monotonic", side_effect=lambda: clock[0]), \
+             patch("src.details_stream_fetch.GLib.timeout_add_seconds",
+                   side_effect=lambda s, fn: timers.append((s, fn)) or 1):
+            self.assertIsNone(self._played_queue(page))
+            self.assertEqual([s for s, _fn in timers], [PREFERRED_TYPE_WAIT_SECONDS])
+            # Still inside the limit: a second click keeps waiting.
+            clock[0] += PREFERRED_TYPE_WAIT_SECONDS - 1
+            self.assertIsNone(self._played_queue(page))
+            clock[0] += 2
+            self.assertEqual(self._played_queue(page), [self._TORRENT])
+        self.assertEqual(len(timers), 1)
+
+    def test_wait_limit_timer_plays_without_another_click(self):
+        from src.window_common import PREFERRED_TYPE_WAIT_SECONDS
+        page = self._series_page(0, [self._TORRENT], fetching=True)
+        clock = [1000.0]
+        timers = []
+        with patch("src.details_stream_fetch.time.monotonic", side_effect=lambda: clock[0]), \
+             patch("src.details_stream_fetch.GLib.timeout_add_seconds",
+                   side_effect=lambda s, fn: timers.append(fn) or 1), \
+             patch.object(page, "_is_current_details_page", return_value=True):
+            self.assertIsNone(self._played_queue(page))
+            self.assertTrue(page._auto_play_on_streams_loaded)
+            clock[0] += PREFERRED_TYPE_WAIT_SECONDS
+            with patch("src.database.get_working_stream", return_value=None), \
+                 patch("src.media_languages.get_user_preferred_audio_languages", return_value="en, hi"):
+                timers[0]()
+        self.assertFalse(page._auto_play_on_streams_loaded)
+        self.assertEqual(page.window.play_stream_with_failover.call_args.args[0], [self._TORRENT])
+
     def test_all_chip_plays_direct_by_language_then_torrents(self):
         page = self._series_page(0, [self._TORRENT, self._DIRECT_HI, self._DIRECT_EN], fetching=False)
         queue = self._played_queue(page)

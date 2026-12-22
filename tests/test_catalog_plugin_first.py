@@ -127,6 +127,23 @@ class TestCatalogPluginFirst(unittest.TestCase):
         self.assertTrue(any(s.get("is_http") for s in results))
         self.assertFalse(any(s.get("catalog_scoped") for s in results))
 
+    def test_fallback_after_an_empty_catalog_searches_in_provider_sets(self):
+        """The catalog had nothing: every source is searched in sets, as in
+        any search, not all at once."""
+        tiering = {"plan": None, "search": (0, None), "auto": False, "size": 4, "pinned": [],
+                   "title_language": "en", "title_key": "tt7654321"}
+        events, results = self._run(catalog_plugin_id="custom.siteah", catalog_only=True,
+                                    plugin_streams=False, tiering=tiering)
+        self.assertIn("addon", [e[0] for e in events])
+        self.assertTrue(tiering.get("plan"))
+
+    def test_catalog_result_alone_leaves_the_sets_unplanned(self):
+        tiering = {"plan": None, "search": (0, None), "auto": False, "size": 4, "pinned": [],
+                   "title_language": "en", "title_key": "tt7654321"}
+        events, results = self._run(catalog_plugin_id="custom.siteah", catalog_only=True, tiering=tiering)
+        self.assertNotIn("addon", [e[0] for e in events])
+        self.assertFalse(tiering.get("plan"))
+
     def test_torrent_catalog_stays_alone_when_the_setting_is_off(self):
         from src import app_prefs
         real_get = app_prefs.get

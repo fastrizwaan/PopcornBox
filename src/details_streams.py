@@ -43,7 +43,6 @@ from .window_common import (
     is_user_picked_stream,
     play_rank_allows,
     play_rank_key,
-    play_should_wait_for_type,
 )
 
 
@@ -263,7 +262,7 @@ class DetailsStreamsMixin:
         else:
             ready_ok = isinstance(ready_st, dict) and play_rank_allows(ready_st, source_idx)
             if (getattr(self, '_fetching_streams', False) and not ready_ok
-                    and play_should_wait_for_type(item_streams, source_idx)):
+                    and self._play_waits_for_type(item_streams, source_idx)):
                 # Nothing of the type the chip prefers yet (e.g. only torrents
                 # under Direct, or under All with Prefer Direct Links). Keep
                 # waiting while the search runs; a torrent is only the

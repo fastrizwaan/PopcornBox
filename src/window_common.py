@@ -728,6 +728,12 @@ SEARCH_TIER_TITLE = 2
 # search runs, waiting for one an ID-based provider found.
 ID_STREAM_GRACE_SECONDS = 10
 
+# How long Play waits, while the search runs, for a stream of the type the
+# chip prefers (a direct link under All with Prefer Direct Links) before it
+# plays the best of the others found (a torrent). Most searches end sooner;
+# this keeps Play from waiting on one that stalls.
+PREFERRED_TYPE_WAIT_SECONDS = 30
+
 
 def stream_search_tier(stream):
     """How the stream was found, best first: SEARCH_TIER_ID (looked up by

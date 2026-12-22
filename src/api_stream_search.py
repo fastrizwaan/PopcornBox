@@ -490,6 +490,11 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         print(f"[STREAM DEBUG] catalog addon {catalog_addon!r} found "
               f"{'torrents only' if a_cards else 'nothing'}; searching every source")
 
+    # Past this point the opened catalog's own result was not enough, so
+    # every source is searched; in provider sets like any other search
+    # (asking them all at once could stall Play behind the slowest).
+    catalog_only = False
+
     if search.target_custom_route:
         if not (isinstance(search.imdb_id, str) and search.imdb_id.startswith("tt")):
             route_tmdb_id = search.known_tmdb_id

@@ -39,7 +39,9 @@ from .window_common import (
     _normalize_stream_quality,
     play_rank_allows,
     play_should_wait_for_id_stream,
+    play_should_wait_for_type,
     ID_STREAM_GRACE_SECONDS,
+    PREFERRED_TYPE_WAIT_SECONDS,
 )
 
 
@@ -319,6 +321,10 @@ class DetailsStreamFetchMixin:
         if not play_should_wait_for_id_stream(streams):
             return False
         gen = getattr(self, '_fetch_gen', 0)
+        type_wait = getattr(self, '_type_wait', None)
+        if (isinstance(type_wait, tuple) and type_wait[0] == gen
+                and time.monotonic() - type_wait[1] >= PREFERRED_TYPE_WAIT_SECONDS):
+            return False  # Play already waited its limit in this search
         started = getattr(self, '_id_stream_wait', None)
         now = time.monotonic()
         if not started or started[0] != gen:
@@ -335,6 +341,31 @@ class DetailsStreamFetchMixin:
             GLib.timeout_add_seconds(ID_STREAM_GRACE_SECONDS, _grace_over)
             return True
         return now - started[1] < ID_STREAM_GRACE_SECONDS
+
+    def _play_waits_for_type(self, streams, source_idx):
+        """True while Play should keep waiting for a stream of the chip's
+        preferred type: at most PREFERRED_TYPE_WAIT_SECONDS from the first
+        wait of this search. A timer then plays the best found."""
+        if not play_should_wait_for_type(streams, source_idx):
+            return False
+        gen = getattr(self, '_fetch_gen', 0)
+        started = getattr(self, '_type_wait', None)
+        now = time.monotonic()
+        if not started or started[0] != gen:
+            self._type_wait = (gen, now)
+
+            def _wait_over():
+                if (self._is_current_details_page() and getattr(self, '_fetch_gen', 0) == gen
+                        and getattr(self, '_auto_play_on_streams_loaded', False)
+                        and getattr(self, '_fetching_streams', False)
+                        and getattr(self, 'torrents', None)):
+                    self._auto_play_on_streams_loaded = False
+                    playback_trace("auto-play: no preferred stream type in time, playing the best found")
+                    self.on_watch_clicked(None)
+                return GLib.SOURCE_REMOVE
+            GLib.timeout_add_seconds(PREFERRED_TYPE_WAIT_SECONDS, _wait_over)
+            return True
+        return now - started[1] < PREFERRED_TYPE_WAIT_SECONDS
 
     def has_unsearched_provider_sets(self):
         """True while the tiered search has provider sets it did not ask."""
@@ -982,7 +1013,9 @@ class DetailsStreamFetchMixin:
         live_channel = bool(getattr(self, "is_channel", False))
         tiering = self._stream_tiering(
             stream_item_key, tier_request, background,
-            tiered=not (provider_scope or catalog_only or live_channel),
+            # A catalog-only search uses it only when the catalog's own
+            # result is not enough and every source is searched.
+            tiered=not (provider_scope or live_channel),
             catalog_names=[getattr(catalog_scraper, "name", None), catalog_addon],
         )
         if tiering is not None and not background:
