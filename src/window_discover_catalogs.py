@@ -707,7 +707,12 @@ class DiscoverCatalogListMixin:
         # order, then addon priority. Empty by default (historic order).
         is_hidden, user_catalog_rank, user_addon_rank = user_catalog_rankers()
         if not filter_addon_url:
-            rows = [row for row in rows if not is_hidden(row)]
+            shown = [row for row in rows if not is_hidden(row)]
+            # A type picked by name ("TV Channels") whose catalogs are all
+            # hidden lists them anyway: hiding keeps them out of the mixed
+            # feeds, and an empty page would answer nothing.
+            if shown or is_home or (filter_media_type or "all") in ("all", "movie_series"):
+                rows = shown
 
         # Custom plugins in All Catalogs are slow: their rows load last.
         def plugin_last(row):

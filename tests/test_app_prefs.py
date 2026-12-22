@@ -327,7 +327,7 @@ class TestCatalogOrder(_TempDbCase):
          "catalogs": [{"id": "top", "name": "Top", "type": "movie"}]},
     ]
 
-    def _rows(self):
+    def _rows(self, media_type="all", is_home=False):
         win = PopcornBoxWindow.__new__(PopcornBoxWindow)
         win._discover_catalog_list_cache = {}
         win.current_sort = "Popular"
@@ -336,7 +336,8 @@ class TestCatalogOrder(_TempDbCase):
              patch("src.api.is_addon_online", return_value=True), \
              patch("src.api.get_addon_catalogs", side_effect=lambda a, **_k: a["catalogs"]), \
              patch("src.api.is_catalog_browsable", return_value=True):
-            rows = PopcornBoxWindow._get_discover_catalog_list(win, filter_media_type="all")
+            rows = PopcornBoxWindow._get_discover_catalog_list(
+                win, filter_media_type=media_type, is_home=is_home)
         return [r["manifest_url"] for r in rows if r.get("catalog_id") == "top"]
 
     def test_default_then_addon_priority_then_hidden(self):
@@ -345,6 +346,16 @@ class TestCatalogOrder(_TempDbCase):
         self.assertEqual(self._rows(), ["https://beta/manifest.json", "https://alpha/manifest.json"])
         app_prefs.set("hidden_catalogs", [app_prefs.catalog_row_key("https://beta/manifest.json", "top", "movie")])
         self.assertEqual(self._rows(), ["https://alpha/manifest.json"])
+
+    def test_a_picked_type_with_only_hidden_catalogs_lists_them(self):
+        """"TV Channels" was empty with every channel catalog hidden."""
+        beta, alpha = "https://beta/manifest.json", "https://alpha/manifest.json"
+        app_prefs.set("hidden_catalogs", [app_prefs.catalog_row_key(beta, "top", "movie")])
+        self.assertEqual(self._rows("movie"), [alpha])
+        app_prefs.set("hidden_catalogs", [app_prefs.catalog_row_key(u, "top", "movie") for u in (alpha, beta)])
+        self.assertEqual(self._rows(), [])
+        self.assertEqual(self._rows("movie", is_home=True), [])
+        self.assertEqual(self._rows("movie"), [alpha, beta])
 
     def test_explicit_catalog_order_wins(self):
         app_prefs.set("addon_priority_order", ["https://alpha/manifest.json"])
