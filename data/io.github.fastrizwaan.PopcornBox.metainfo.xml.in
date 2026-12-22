@@ -83,6 +83,25 @@
   </requires>
 
   <releases>
+    <release version="5.2" date="2026-12-23">
+      <description translate="no">
+        <ul>
+          <li>The loading screen shows the film's logo or title and what is happening: the links found in your languages and resolution, the provider being asked, and the audio and resolution about to play; sound and picture start together</li>
+          <li>When the catalog you opened a film from has no stream in your preferred resolution and audio, the other providers are searched too</li>
+          <li>Fixed Play waiting forever when pressed right after starting the app, or before a film's details had loaded</li>
+          <li>A stream that ends as soon as it opens is tried again</li>
+          <li>Discover: genres match the chosen catalog, TV Channels lists every channel catalog with its own categories, and the filters are compact and evenly spaced</li>
+          <li>One card for a film that a plugin lists in several posts</li>
+          <li>The secondary catalog is named after its language</li>
+          <li>The shared message holds web links only</li>
+          <li>The audio menu names YouTube sound by its language instead of its link</li>
+          <li>The see-through window and menus are blurred at every Blur Amount</li>
+          <li>Removed Save Session and restoring it at startup</li>
+          <li>Completed and corrected the Tamil translation, and translated the new messages in every language</li>
+          <li>Updated the application version to 5.2</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.1.1" date="2026-12-22">
       <description translate="no">
         <ul>
