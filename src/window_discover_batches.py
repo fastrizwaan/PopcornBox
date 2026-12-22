@@ -540,17 +540,31 @@ class DiscoverBatchesMixin:
                             row_info.get("_source") in ("custom_plugin", "nuvio_plugin")
                             or str(m_url or "").startswith(("custom://", "nuvio://"))
                         )
-                        items = api.fetch_items(
-                            media_type=m_type,
-                            catalog_id=c_id,
-                            catalog_url=m_url,
-                            genre=fetch_genre or "",
-                            page=1,
-                            limit=DISCOVER_ROW_CARD_LIMIT,
-                            timeout=8.0 if is_plugin_row else 2.5,
-                            is_cancelled=(lambda: _is_event_set(abort_ev)),
-                            extra_filters={"year": current_y, "language": current_l, "country": current_c, "network": cur_network},
-                        )
+
+                        def _ask_catalog():
+                            return api.fetch_items(
+                                media_type=m_type,
+                                catalog_id=c_id,
+                                catalog_url=m_url,
+                                genre=fetch_genre or "",
+                                page=1,
+                                limit=DISCOVER_ROW_CARD_LIMIT,
+                                # A picked genre is often a page the addon has
+                                # yet to load from its own site.
+                                timeout=8.0 if is_plugin_row or fetch_genre else 2.5,
+                                is_cancelled=(lambda: _is_event_set(abort_ev)),
+                                extra_filters={"year": current_y, "language": current_l, "country": current_c, "network": cur_network},
+                            )
+
+                        # Often one catalog alone has the picked genre: a failed
+                        # request, or a host resting after two, left the page
+                        # empty. Wait for the host and ask once more.
+                        if fetch_genre and not is_plugin_row:
+                            api.wait_until_host_is_asked_again(m_url, _row_cancelled)
+                        items = _ask_catalog()
+                        if items is None and fetch_genre and not is_plugin_row and not _row_cancelled():
+                            api.wait_until_host_is_asked_again(m_url, _row_cancelled)
+                            items = _ask_catalog()
                         if _is_event_set(abort_ev):
                             return None
                         if items is None and current_g and not channel_genre:

@@ -2,6 +2,7 @@
 Channels" lists live channels only."""
 
 import sys
+import time
 import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -239,7 +240,7 @@ class GenreRowCacheTests(unittest.TestCase):
                   {"id": "x:2", "title": "Cartoon", "type": "movie", "genres": ["Animation"]},
                   {"id": "x:3", "title": "War Film", "type": "movie", "genres": ["War"]}]
 
-    def _shown(self, fetched):
+    def _shown(self, *answers):
         import threading
         import time
         from gi.repository import GLib, Gtk
@@ -258,7 +259,7 @@ class GenreRowCacheTests(unittest.TestCase):
         win.current_genre, win.discover_box = "Animation", Gtk.Box()
         shown = []
         win._populate_discover_row_slot = lambda _s, _r, items, _b, partial=False: shown.extend(i["title"] for i in items)
-        with patch("src.api.fetch_items", return_value=fetched) as fetch, \
+        with patch("src.api.fetch_items", side_effect=answers) as fetch, \
              patch("src.api.hydrate_missing_catalog_items"), \
              patch("src.database.hydrate_items_from_metadata"), \
              patch("src.database.get_cached_metadata", return_value=None), \
@@ -280,7 +281,19 @@ class GenreRowCacheTests(unittest.TestCase):
         self.assertEqual(self._shown([]), [])
 
     def test_unreachable_catalog_shows_known_matches_only(self):
-        self.assertEqual(self._shown(None), ["Cartoon"])
+        self.assertEqual(self._shown(None, None), ["Cartoon"])
+
+    def test_a_failed_request_is_made_again(self):
+        toon = [{"id": "x:9", "title": "Toon", "type": "movie", "genres": []}]
+        self.assertEqual(self._shown(None, toon), ["Toon"])
+
+    def test_a_resting_host_is_waited_for(self):
+        from src import api_requests
+        toon = [{"id": "x:9", "title": "Toon", "type": "movie", "genres": []}]
+        with patch.object(api_requests, "_OFFLINE_HOST_COOLDOWN", 0.3), \
+             patch.dict(api_requests._OFFLINE_HOSTS, {"a.example": time.time()}):
+            self.assertEqual(self._shown(toon), ["Toon"])
+            self.assertFalse(api_requests._is_host_marked_offline("a.example"))
 
 
 if __name__ == "__main__":

@@ -734,6 +734,18 @@ def _is_host_marked_offline(host, now=None):
     return last_fail is not None and (now or time.time()) - last_fail < _OFFLINE_HOST_COOLDOWN
 
 
+def wait_until_host_is_asked_again(url, is_cancelled=None):
+    """Wait out the short rest a host gets after repeated failures
+    (_OFFLINE_HOST_COOLDOWN), for a request the page has nothing without.
+    Not a rate limit's long cooldown. Worker threads only."""
+    host = _get_provider_host(url)
+    deadline = time.time() + _OFFLINE_HOST_COOLDOWN + 1
+    while _is_host_marked_offline(host) and time.time() < deadline:
+        if is_cancelled and is_cancelled():
+            return
+        time.sleep(0.1)
+
+
 def _record_offline_host_failure(host):
     """Increment consecutive failure count and trip the host breaker once threshold is reached."""
     if not host:
