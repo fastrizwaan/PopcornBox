@@ -26,11 +26,6 @@ if not hasattr(mpv, "ShutdownError") or not (isinstance(getattr(mpv, "ShutdownEr
 from typing import cast
 from gettext import gettext as _
 
-from .save_session import (
-    restore_last_playlist,
-    is_same_playlist,
-)
-
 from .utils import (
     logger,
     debug_log,
@@ -329,7 +324,7 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
 
     APP_ICON_NAME = "io.github.fastrizwaan.PopcornBox"
 
-    def __init__(self, is_activate=False, **kwargs):
+    def __init__(self, **kwargs):
         debug_log("PopcornBoxWindow.__init__ BEGIN")
         super().__init__(**kwargs)
         debug_log("PopcornBoxWindow.__init__ super().__init__ DONE (GTK template bound)")
@@ -675,9 +670,6 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         from . import settings_sync
         settings_sync.connect_window(self)
 
-        if settings.get_boolean("save-session") and is_activate:
-            restore_last_playlist(self, self.app, self.mpv)
-
     def _setup_actions(self):
         self._create_action("clear-and-add", self._on_clear_and_add)
         self._create_action_stateful("select-subtitle", self._on_subtitle_selected, "i")
@@ -708,7 +700,6 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         self._create_action("open-sub-menu", self._on_open_sub_menu)
         self._create_action("open-audio-menu", self._on_open_audio_menu)
         self._create_action("open-chapters-menu", self._on_open_chapters_menu)
-        self._create_action("save-session", self._on_save_session)
         self._create_action("open-addons", self._open_addons)
         self._create_action("open-plugins", self._open_plugins)
         self._create_action("install-plugin-repo", self._on_install_plugin_repo_clicked)
@@ -719,10 +710,6 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         self._create_action("export-addons", self._export_addons)
         self._create_action("backup-config", self._on_backup_config)
         self._create_action("restore-config", self._on_restore_config)
-        self._create_action(
-            "save-session-close", lambda *a: self._on_save_session(close=True)
-        )
-        self._create_action("clear-session", self._on_clear_session)
         self._create_action("search-addons", self._on_search_addons)
         self._create_action("open-search", self._open_search)
         self._create_action("close-search", self._close_search)
@@ -752,8 +739,6 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         self.app.set_accels_for_action("win.open-sub-menu", ["<primary>s"])
         self.app.set_accels_for_action("win.open-audio-menu", ["<primary>a"])
         self.app.set_accels_for_action("win.open-chapters-menu", ["<primary>c"])
-        self.app.set_accels_for_action("win.save-session", ["<shift><primary>s"])
-        self.app.set_accels_for_action("win.save-session-close", ["<shift>q"])
 
         self._create_action("quit", lambda *a: self.close())
         self.app.set_accels_for_action("win.quit", ["q", "<primary>w"])
@@ -1029,14 +1014,6 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         for btn in buttons:
             popover = btn.props.popover
             popover.connect("closed", self._hide_ui_timeout)
-
-            if btn == self.primary_menu_btn:
-
-                def on_popv_closed(*args):
-                    if is_same_playlist(self.mpv.playlist):
-                        self.mpv.write_watch_later_config()
-
-                popover.connect("closed", on_popv_closed)
 
         # TODO: remove for gnome 51
         # Somehow because the options menu contains other menus popovers inside,

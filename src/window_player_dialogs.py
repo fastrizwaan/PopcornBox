@@ -19,18 +19,14 @@
 
 import os
 import mpv
-import shutil
 from typing import cast
 from gettext import gettext as _
 from urllib.parse import urlparse
-from .save_session import save_last_playlist_file
 from .utils import (
     logger,
     idle_add_once,
     display,
     SUB_EXTS,
-    CONFIG_DIR,
-    LAST_PLAYLIST_FILE,
 )
 from .playlist import Playlist
 from .preferences import settings
@@ -375,28 +371,6 @@ class PlayerDialogsMixin:
             return
         self._show_ui()
         self.chapters_menu_btn.popup()
-
-    def _on_save_session(self, *args, close=False):
-        settings.set_boolean("save-session", True)
-        save_last_playlist_file(self.mpv)
-        if close:
-            self.close()
-        else:
-            idle_add_once(self._show_toast, _("Session Saved"))
-
-    def _on_clear_session(self, *args):
-        def _clear_worker():
-            try:
-                if os.path.exists(LAST_PLAYLIST_FILE):
-                    os.remove(LAST_PLAYLIST_FILE)
-                watch_later_dir = os.path.join(CONFIG_DIR, "watch_later")
-                if os.path.exists(watch_later_dir):
-                    shutil.rmtree(watch_later_dir)
-                idle_add_once(self._show_toast, _("Saved session cleared"))
-            except Exception as e:
-                logger.error(f"Error clearing session: {e}")
-
-        threading.Thread(target=_clear_worker, daemon=True, name="ClearSessionWorker").start()
 
     def _on_open_url(self, *args, add=False):
         mode = "append-play" if add else "replace"

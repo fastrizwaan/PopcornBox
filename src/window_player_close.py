@@ -17,7 +17,6 @@
 
 """Closing the player: stopping playback, saving progress and returning to the page the player was opened from."""
 
-from .save_session import is_same_playlist
 from .utils import logger
 from .preferences import settings
 import threading
@@ -134,7 +133,7 @@ class PlayerCloseMixin:
         # Ensure MPV watch later config is written before stopping playback
         if hasattr(self, 'mpv'):
             try:
-                if is_same_playlist(self.mpv.playlist) or settings.get_boolean("save-video-position"):
+                if settings.get_boolean("save-video-position"):
                     self.mpv.write_watch_later_config()
             except Exception:
                 pass

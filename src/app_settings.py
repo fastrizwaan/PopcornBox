@@ -43,7 +43,6 @@ SCHEMA = {
     "volume": ("i", 100),
     "show-remaining": ("b", False),
     "thumbnail-preview": ("b", False),
-    "save-session": ("b", False),
     "is-maximized": ("b", False),
     "left-click": ("i", 2),
     "right-click": ("i", 0),

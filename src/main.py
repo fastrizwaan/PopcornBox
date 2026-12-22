@@ -41,7 +41,6 @@ from gi.repository import Adw, Gio, GLib, Gtk
 from .window import PopcornBoxWindow, CineWindow
 from .preferences import Preferences, settings
 from .mpris import MPRIS
-from .save_session import is_same_playlist
 from .utils import logger, debug_log
 from . import doh
 
@@ -196,7 +195,7 @@ class PopcornBoxApplication(Adw.Application):
 
     def do_activate(self):
         debug_log("PopcornBoxApplication.do_activate START - Instantiating PopcornBoxWindow")
-        win = PopcornBoxWindow(application=self, is_activate=True)
+        win = PopcornBoxWindow(application=self)
         debug_log("PopcornBoxApplication.do_activate - PopcornBoxWindow created, calling win.present()")
         win.present()
         debug_log("PopcornBoxApplication.do_activate DONE - win.present() finished")
@@ -211,7 +210,7 @@ class PopcornBoxApplication(Adw.Application):
         """Open parsed stremio:// / nuvio:// detail links in the browsing UI."""
         win = cast(PopcornBoxWindow, self._live_window())
         if not win:
-            win = PopcornBoxWindow(application=self, is_activate=True)
+            win = PopcornBoxWindow(application=self)
         win.present()
 
         def show(meta):
@@ -302,8 +301,6 @@ class PopcornBoxApplication(Adw.Application):
             win.present()
         else:
             win.present()
-            if is_same_playlist(win.mpv.playlist):
-                win.mpv.write_watch_later_config()
             win.mpv.stop()
 
         if hasattr(win, "_ensure_video_output_ready"):

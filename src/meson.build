@@ -150,7 +150,6 @@ popcornbox_sources = [
   'window_backdrop.py',
   'stall_watch.py',
   'preferences_appearance.py',
-  'save_session.py',
   'shortcuts.py',
   'stremio_sync.py',
   'subtitle_fit.py',

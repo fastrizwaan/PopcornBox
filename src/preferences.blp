@@ -21,54 +21,6 @@ template $Preferences: Adw.PreferencesDialog {
 			}
 
 			Adw.ActionRow {
-				title: _("Restore Saved Session");
-				subtitle: _("Pick up where you left off after saving from the menu");
-				activatable-widget: save_session_switch;
-
-				[suffix]
-				MenuButton {
-					map => $_on_btn_warning_map();
-					icon-name: "info-outline-symbolic";
-					valign: center;
-
-					styles [
-						"flat",
-					]
-
-					popover: Popover {
-						Label {
-							max-width-chars: 35;
-							label: _("Requires flatpak permission to read the folder where the video is stored");
-							wrap: true;
-							justify: center;
-
-							styles [
-								"warning",
-							]
-						}
-					};
-				}
-
-				[suffix]
-				Switch save_session_switch {
-					valign: center;
-				}
-
-				[suffix]
-				Button clear_session_btn {
-					valign: center;
-					icon-name: "user-trash-symbolic";
-					tooltip-text: _("Clear Saved Session");
-					margin-start: 8;
-
-					styles [
-						"circular",
-						"flat",
-					]
-				}
-			}
-
-			Adw.ActionRow {
 				title: _("Save Video Position on Close");
 				subtitle: _("Also save options like brightness, subtitle delay, etc.");
 				activatable-widget: save_position_switch;

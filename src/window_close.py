@@ -20,7 +20,6 @@
 import mpv
 
 from .preferences import settings
-from .save_session import is_same_playlist
 from .utils import logger
 from . import seek_proxy
 
@@ -128,9 +127,8 @@ class CloseCleanupMixin:
                 self.preview_player = None
             self._free_render_context()
             if hasattr(self, "mpv") and self.mpv:
-                same_playlist = is_same_playlist(self.mpv.playlist)
                 save_pos = settings.get_boolean("save-video-position")
-                if same_playlist or save_pos:
+                if save_pos:
                     self.mpv.quit_watch_later()
                 else:
                     self.mpv.quit()

@@ -23,9 +23,6 @@ import ctypes
 from typing import cast
 from gettext import gettext as _
 import shlex
-from .save_session import (
-    is_same_playlist,
-)
 from .utils import (
     logger,
     is_local_path,
@@ -355,9 +352,6 @@ class PlayerInputMixin:
 
     def _on_drop(self, _target, value, _x, _y):
         first_file = True
-
-        if is_same_playlist(self.mpv.playlist):
-            self.mpv.write_watch_later_config()
 
         items: list[Gio.File] | list[str] = []
 

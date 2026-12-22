@@ -20,7 +20,6 @@
 import gi
 import os
 import sys
-import shutil
 import subprocess
 import webbrowser
 import ctypes
@@ -242,26 +241,16 @@ try:
     MPV_CONF = join(CONFIG_DIR, "mpv.conf")
     WATCH_HISTORY_JSONL = join(CONFIG_DIR, "watch_history.jsonl")
 
-    OLD_PL_FILE = join(CONFIG_DIR, "last-playlist.m3u8")
-    PLAYLIST_DIR = join(CONFIG_DIR, "last-playlist")
-    LAST_PLAYLIST_FILE = join(PLAYLIST_DIR, "last-playlist.m3u8")
-
     os.makedirs(CONFIG_DIR, exist_ok=True)
-    os.makedirs(PLAYLIST_DIR, exist_ok=True)
 
     for file in [
         INPUT_CONF,
         MPV_CONF,
         WATCH_HISTORY_JSONL,
-        LAST_PLAYLIST_FILE,
     ]:
         if not os.path.exists(file):
             with open(file, "w"):
                 pass
-
-    if os.path.exists(OLD_PL_FILE):
-        # PLAYLIST_DIR was created above, so the old file always moves there.
-        shutil.move(OLD_PL_FILE, os.path.join(PLAYLIST_DIR, os.path.basename(OLD_PL_FILE)))
 except Exception as e:
     logger.error(f"Error creating files/folders: {e}", exc_info=True)
 

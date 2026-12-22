@@ -97,7 +97,7 @@ LIVE_HOME_KEYS = HOME_STRUCTURE_KEYS + CARD_STYLE_KEYS
 
 PAGE_RESETS = {
     "general_page": ("general", [
-        "open-new-windows", "save-session", "save-video-position",
+        "open-new-windows", "save-video-position",
         "left-click", "right-click",
         "show-movies-button", "show-series-button", "show-anime-button",
     ]),

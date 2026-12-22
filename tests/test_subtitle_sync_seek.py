@@ -264,8 +264,7 @@ class TestCloseAndFastStartSync(unittest.TestCase):
         win._current_playing_item = None
         win.nav_stack = []
 
-        with patch("src.window_player_close.is_same_playlist", return_value=False), \
-             patch("src.window_player_close.settings.get_boolean", return_value=True), \
+        with patch("src.window_player_close.settings.get_boolean", return_value=True), \
              patch("src.window_player_close.threading.Thread"):
             PlayerCloseMixin._close_player(win)
 

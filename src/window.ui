@@ -2007,20 +2007,6 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
                                                 <attribute name="action">app.about</attribute>
                                               </item>
                                             </section>
-                                            <section>
-                                              <item>
-                                                <attribute name="label" translatable="yes">Save Session</attribute>
-                                                <attribute name="action">win.save-session</attribute>
-                                              </item>
-                                              <item>
-                                                <attribute name="label" translatable="yes">Save Session and Close</attribute>
-                                                <attribute name="action">win.save-session-close</attribute>
-                                              </item>
-                                              <item>
-                                                <attribute name="label" translatable="yes">Clear Session</attribute>
-                                                <attribute name="action">win.clear-session</attribute>
-                                              </item>
-                                            </section>
                                           </menu>
                                         </property>
                                       </object>

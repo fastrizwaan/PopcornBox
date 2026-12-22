@@ -18,7 +18,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
-import shutil
 import time
 import threading
 from datetime import datetime
@@ -32,7 +31,7 @@ gi.require_version("Gio", "2.0")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gdk, Gio, Gtk, GLib
 from .loading_spinner import LoadingSpinner
-from .utils import logger, CONFIG_DIR, display, has_host_permission, is_flatpak, LAST_PLAYLIST_FILE
+from .utils import logger, CONFIG_DIR, display, has_host_permission, is_flatpak
 from . import database
 from .preferences_defaults import PreferencesDefaultsMixin
 from .preferences_appearance import PreferencesAppearanceMixin
@@ -224,8 +223,6 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
     thumb_preview_row: Adw.SwitchRow = Gtk.Template.Child()
     hwdec_row: Adw.SwitchRow = Gtk.Template.Child()
     normalize_volume_row: Adw.ComboRow = Gtk.Template.Child()
-    save_session_switch: Gtk.Switch = Gtk.Template.Child()
-    clear_session_btn: Gtk.Button = Gtk.Template.Child()
     save_position_switch: Gtk.Switch = Gtk.Template.Child()
     sub_color_row: Adw.ActionRow = Gtk.Template.Child()
     reset_sub_color: Gtk.Button = Gtk.Template.Child()
@@ -302,7 +299,6 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
         # Changes apply through settings_sync, which outlives this dialog.
         self._bind_ui()
         
-        self.clear_session_btn.connect("clicked", self._on_clear_session_clicked)
 
         font = settings.get_string("subtitle-font")
         self.font_label.set_label(font)
@@ -414,7 +410,6 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
             ("show-skip-segments", self.skip_segments_row, "active"),
             ("thumbnail-preview", self.thumb_preview_row, "active"),
             ("hwdec", self.hwdec_row, "active"),
-            ("save-session", self.save_session_switch, "active"),
             ("save-video-position", self.save_position_switch, "active"),
             ("subtitle-scale", self.subtitle_scale_row, "value"),
             ("subtitle-bg", self.subtitle_bg_switch, "active"),
@@ -435,22 +430,6 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
 
         from . import volume_normalization
         volume_normalization.bind_combo_row(self.normalize_volume_row)
-
-    def _on_clear_session_clicked(self, btn):
-        from .utils import LAST_PLAYLIST_FILE, CONFIG_DIR
-        import os
-        import shutil
-        try:
-            if os.path.exists(LAST_PLAYLIST_FILE):
-                os.remove(LAST_PLAYLIST_FILE)
-            
-            watch_later_dir = os.path.join(CONFIG_DIR, "watch_later")
-            if os.path.exists(watch_later_dir):
-                shutil.rmtree(watch_later_dir)
-                
-            self.win._show_toast(_("Saved session cleared"))
-        except Exception as e:
-            logger.error(f"Error clearing session: {e}")
 
     def _on_sub_color_selected(self, color_btn, *arg):
         rgba = color_btn.get_rgba()
@@ -645,7 +624,6 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
             l2 = "• " + _("Auto load subtitle file") + "\n"
             l3 = "• " + _("Auto add files from the same folder to playlist") + "\n"
             l4 = "• " + _("Save Playlist").capitalize() + "\n"
-            l5 = "• " + _("Restore Saved Session").capitalize() + "\n"
             l6 = "• " + _("Save Video Position on Close").capitalize() + "\n"
             l7 = "• " + _("Watch History").capitalize() + "\n\n"
 
@@ -664,7 +642,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
                 self.copy_cmd_button.set_visible(False)
 
             self.about_permissions_label.set_markup(
-                l1 + l2 + l3 + l4 + l5 + l6 + l7 + l8
+                l1 + l2 + l3 + l4 + l6 + l7 + l8
             )
 
         button.set_visible(is_flatpak)
