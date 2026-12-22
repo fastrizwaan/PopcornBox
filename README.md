@@ -65,7 +65,7 @@ flatpak install --user io.github.fastrizwaan.PopcornBox.flatpak
 - The CloudStream bridge includes code adapted from [Devuz](https://github.com/devadobe11-pixel/Devuz) and [Stream Goat](https://github.com/sherazi5110/stream-goat); see its [NOTICE](cloudstream-bridge/NOTICE.md).
 - Movie and series data and images come from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
 - Streaming availability data is provided by [JustWatch](https://www.justwatch.com/) through TMDB.
-- Intro and credits times come from [AniSkip](https://aniskip.com/), [IntroDB](https://introdb.app/) and [TheIntroDB](https://theintrodb.org/), with anime details from [Kitsu](https://kitsu.app/).
+- Intro and credits times come from [AniSkip](https://github.com/aniskip/aniskip-extension), [IntroDB](https://introdb.app/) and [TheIntroDB](https://theintrodb.org/), with anime details from [Kitsu](https://kitsu.app/).
 - Subtitles come from [OpenSubtitles](https://www.opensubtitles.org/) through its Stremio addon.
 - Developed with the help of AI coding assistants: Claude, Gemini, DeepSeek and Qwen.
 - Player screenshot: *Sintel*, © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
