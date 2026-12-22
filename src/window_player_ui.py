@@ -17,6 +17,7 @@
 
 """Player chrome: fullscreen/OSD visibility, track labels and menus, switching streams and neighbours, progress bar, content advisory and chapters."""
 
+import re
 import gi
 import mpv
 from typing import cast
@@ -45,6 +46,15 @@ from .window_common import (
     gtk_setts,
     is_torrent_stream,
 )
+
+
+def _track_title(track):
+    """The track's title, or "" when it is only a piece of its link: mpv names
+    an external track after its file ("webm&rqh=1&gir=yes&clen=9664...")."""
+    title = str(track.get("title") or "").strip()
+    if title.startswith(("http://", "https://")) or re.search(r"[?&][\w.-]+=[^&\s]*&[\w.-]+=", title):
+        return ""
+    return title
 
 
 class PlayerUiMixin:
@@ -146,7 +156,7 @@ class PlayerUiMixin:
         from . import api
         track_id = int(track.get("id", 0))
         lang = str(track.get("lang") or "").strip()
-        title = str(track.get("title") or "").strip()
+        title = _track_title(track)
         lang_name = i18n.known_name(api.get_language_name(lang)) if lang else ""
         is_forced = bool(track.get("forced"))
         is_sdh = api.is_sdh_track(track)
@@ -203,7 +213,7 @@ class PlayerUiMixin:
         # missing or untrustworthy tag.
         from .media_languages import ORIGINAL_AUDIO
         lang = guessed_lang or str(track.get("lang") or "").strip()
-        title = str(track.get("title") or "").strip()
+        title = _track_title(track)
         if lang == ORIGINAL_AUDIO:
             lang_name = _("Original")
         else:
@@ -255,7 +265,7 @@ class PlayerUiMixin:
 
     def _format_video_label(self, track):
         track_id = int(track.get("id", 0))
-        title = str(track.get("title") or "").strip()
+        title = _track_title(track)
         w = track.get("demux-w")
         h = track.get("demux-h")
         fps = track.get("demux-fps")
