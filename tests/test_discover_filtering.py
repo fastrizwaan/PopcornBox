@@ -108,7 +108,7 @@ class TestDiscoverFiltering(unittest.TestCase):
             from src import home_hero
             for cat in hindi:
                 self.assertEqual(cat["manifest_url"], tmdb_helper.TMDB_HINDI_MANIFEST_URL)
-                self.assertEqual(cat["addon_name"], "PopcornBox Secondary")
+                self.assertEqual(cat["addon_name"], "PopcornBox Hindi")
                 # Must not pass for a Home banner source and replace the main row.
                 self.assertIsNone(home_hero.hero_source_key(media_type, cat["catalog_id"], cat["catalog_name"]))
 
@@ -161,7 +161,10 @@ class TestDiscoverFiltering(unittest.TestCase):
             PopcornBoxWindow._populate_discover_catalog_dropdown(self.win, "all")
             hindi_item = next(it for it in self.win._discover_catalog_items
                               if it.get("manifest_url") == tmdb_helper.TMDB_HINDI_MANIFEST_URL)
-            self.assertEqual(hindi_item["display_name"], "PopcornBox Secondary")
+            self.assertEqual(hindi_item["display_name"], "PopcornBox Hindi")
+            with patch("src.tmdb_languages.secondary_language", return_value=""):
+                PopcornBoxWindow._populate_discover_catalog_dropdown(self.win, "all")
+            self.assertIn("PopcornBox All Languages", [it["display_name"] for it in self.win._discover_catalog_items])
             PopcornBoxWindow._populate_discover_section_dropdown(
                 self.win, addon=None, chosen_type="all", catalog_item=hindi_item)
             sections = [it["catalog_id"] for it in self.win._discover_section_items]

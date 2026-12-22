@@ -279,6 +279,22 @@ class TestPages(unittest.TestCase):
         self.win.addon_view_toggle.set_active_name("installed")
         self.assertEqual(rows(self.win.addons_listbox)[0].get_title(), "PopcornBox Catalog")
 
+    def test_secondary_catalog_is_named_after_its_language(self):
+        from src import database, tmdb_languages
+        before = database.get_setting(tmdb_languages.SETTING_SECONDARY)
+        self.addCleanup(database.set_setting, tmdb_languages.SETTING_SECONDARY, before)
+        database.set_setting(tmdb_languages.SETTING_SECONDARY, "hi")
+        self.win._on_addons_changed = MagicMock()
+        self.win._populate_installed_addons()
+        row = rows(self.win.addons_listbox)[1]
+        self.assertEqual(row.get_title(), "PopcornBox Hindi")
+
+        dropdown = find(row, Gtk.DropDown)
+        names = [dropdown.get_model().get_string(i) for i in range(dropdown.get_model().get_n_items())]
+        dropdown.set_selected(names.index("Tamil"))
+        self.assertEqual(row.get_title(), "PopcornBox Tamil")
+        self.win._on_addons_changed.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

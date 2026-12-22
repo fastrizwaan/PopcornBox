@@ -244,7 +244,7 @@ class DiscoverCatalogListMixin:
                 seen_row_keys.add(row_key)
                 rows.append(cat)
 
-        # PopcornBox Secondary: its own built-in addon with its own toggle. Its
+        # The secondary language's catalog: its own built-in addon with its own toggle. Its
         # rows have one language by definition, so a language, country or network
         # filter hides them unless the addon itself is the selection.
         is_hindi_selection = filter_addon_url == tmdb_helper.TMDB_HINDI_MANIFEST_URL

@@ -404,7 +404,7 @@ class PreferencesDefaultsMixin:
     # --- addon priority subpage ---------------------------------------------
 
     def _open_addon_priority_page(self):
-        from . import database
+        from . import database, tmdb_languages
         addons = [a for a in database.get_addons() if a.get("manifest_url")]
         ranks = app_prefs.addon_rank_map()
         # Ranked addons first (best rank first), then the rest in install order.
@@ -421,7 +421,10 @@ class PreferencesDefaultsMixin:
                 parts.append(_("Streams"))
             if not addon.get("enabled", True):
                 parts.append(_("Disabled"))
-            row = Adw.ActionRow(title=GLib.markup_escape_text(addon.get("name") or addon["manifest_url"]),
+            name = addon.get("name") or addon["manifest_url"]
+            if addon.get("id") == tmdb_languages.SECONDARY_ADDON_ID:
+                name = tmdb_languages.secondary_addon_name()
+            row = Adw.ActionRow(title=GLib.markup_escape_text(name),
                                 subtitle=" · ".join(parts))
             items.append((addon["manifest_url"], row))
         reorder.set_items(items)

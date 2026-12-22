@@ -35,7 +35,7 @@ class TestCatalogLanguages(unittest.TestCase):
         self.assertIn("with_original_language=sw", self.url("top-rated", "series", home_language="sw"))
         self.assertIn("with_original_language=ta", self.url("hindi-new-on-streaming", language="Hindi"))
         row = tmdb_helper.get_hindi_tmdb_catalogs("movie")[0]
-        self.assertEqual(row["addon_name"], "PopcornBox Secondary")
+        self.assertEqual(row["addon_name"], "PopcornBox Tamil")
         self.assertEqual(row["catalog_name"], "Tamil Popular")
         self.assertFalse(tmdb_helper.cinemeta_can_stand_in("popular", "sw"))
 

@@ -247,6 +247,12 @@ def secondary_language_name():
     return TMDB_LANGUAGES.get(secondary_language(), ALL_LANGUAGES_NAME)
 
 
+def secondary_addon_name():
+    """The secondary catalog's name to show: "PopcornBox Hindi", after the
+    language the user picked. The saved addon keeps a name without one."""
+    return f"PopcornBox {i18n.language_name(secondary_language_name())}"
+
+
 def enable_secondary_for_primary():
     """Turn the secondary catalog on, in all languages, the first time the
     primary language is not English: Home then keeps a row of everything else.

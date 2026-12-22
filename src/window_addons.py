@@ -686,6 +686,9 @@ class AddonsMixin:
         manifest_url = addon.get("manifest_url", "")
         builtin = str(manifest_url or "").startswith("builtin:")
         name = addon.get("name") or "Unknown"
+        secondary = addon.get("id") == tmdb_languages.SECONDARY_ADDON_ID
+        if secondary:
+            name = tmdb_languages.secondary_addon_name()
 
         def subtitle():
             tags = []
@@ -713,8 +716,13 @@ class AddonsMixin:
         language_setting = _LANGUAGE_SETTINGS.get(addon.get("id"))
         language = None
         if language_setting:
+            def language_changed():
+                if secondary:
+                    row.set_title(GLib.markup_escape_text(tmdb_languages.secondary_addon_name()))
+                self._on_addons_changed()
+
             language = _builtin_language_dropdown(
-                language_setting, self._on_addons_changed,
+                language_setting, language_changed,
                 # The list shows the secondary catalog as off until rebuilt.
                 on_secondary_enabled=lambda: GLib.idle_add(self._populate_installed_addons))
 

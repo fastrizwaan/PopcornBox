@@ -162,7 +162,7 @@ class CategoryMenusMixin:
                 continue
             seen_urls.add(m_url)
             result_addons.append((addon_name, m_url))
-        from . import tmdb_helper
+        from . import tmdb_helper, tmdb_languages
         popcorn_addon = next((a for a in addons if a.get("id") == tmdb_helper.TMDB_BUILTIN_ADDON_ID or a.get("manifest_url") == tmdb_helper.TMDB_BUILTIN_MANIFEST_URL), None)
         popcorn_enabled = bool(
             popcorn_addon
@@ -170,7 +170,7 @@ class CategoryMenusMixin:
             and popcorn_addon.get("catalogs_enabled", True)
         )
         if tmdb_helper.builtin_catalogs_enabled(addons, tmdb_helper.TMDB_HINDI_ADDON_ID, tmdb_helper.TMDB_HINDI_MANIFEST_URL):
-            result_addons.insert(0, (tmdb_helper.TMDB_SECONDARY_ADDON_NAME, tmdb_helper.TMDB_HINDI_MANIFEST_URL))
+            result_addons.insert(0, (tmdb_languages.secondary_addon_name(), tmdb_helper.TMDB_HINDI_MANIFEST_URL))
         if popcorn_enabled:
             result_addons.insert(0, ("PopcornBox Catalog", tmdb_helper.TMDB_BUILTIN_MANIFEST_URL))
         return result_addons

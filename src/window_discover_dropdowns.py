@@ -217,7 +217,7 @@ class DiscoverDropdownsMixin:
         """Discover's catalog sources for chosen_type, in menu order: the
         built-in catalogs, "All Catalogs" / "All Providers", then each addon,
         Nuvio plugin and custom plugin that has browsable catalogs."""
-        from . import api, tmdb_helper
+        from . import api, tmdb_helper, tmdb_languages
         all_addons = api.database.get_addons()
         items = []
         # PopcornBox Catalog (TMDb) leads the list and is the default selection,
@@ -248,10 +248,10 @@ class DiscoverDropdownsMixin:
             if tmdb_helper.builtin_catalogs_enabled(
                     all_addons, tmdb_helper.TMDB_HINDI_ADDON_ID, tmdb_helper.TMDB_HINDI_MANIFEST_URL):
                 hindi_item = {
-                    "display_name": tmdb_helper.TMDB_SECONDARY_ADDON_NAME,
+                    "display_name": tmdb_languages.secondary_addon_name(),
                     "addon": None,
                     "manifest_url": tmdb_helper.TMDB_HINDI_MANIFEST_URL,
-                    "addon_name": tmdb_helper.TMDB_SECONDARY_ADDON_NAME,
+                    "addon_name": tmdb_languages.secondary_addon_name(),
                     "_source": "tmdb_catalog"
                 }
                 # Next to Catalog normally; behind the addons when Catalog is

@@ -112,7 +112,6 @@ from .tmdb_catalogs import (  # noqa: F401
     TMDB_BUILTIN_MANIFEST_URL,
     TMDB_HINDI_ADDON_ID,
     TMDB_HINDI_MANIFEST_URL,
-    TMDB_SECONDARY_ADDON_NAME,
     catalog_language_code,
     cinemeta_can_stand_in,
     TMDB_SECONDARY_PREFIX,

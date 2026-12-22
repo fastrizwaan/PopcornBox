@@ -40,10 +40,6 @@ TMDB_HINDI_MANIFEST_URL = "builtin://popcornbox-hindi"
 TMDB_SECONDARY_PREFIX = "hindi-"
 
 
-# Not named after a language: the user picks it.
-TMDB_SECONDARY_ADDON_NAME = "PopcornBox Secondary"
-
-
 # Trending in one language: /trending takes no language, so /discover ranks by
 # popularity what came out (movies) or aired (series) within these days.
 TRENDING_WINDOW_DAYS = {"movie": 180, "tv": 30}
@@ -155,7 +151,7 @@ def get_hindi_tmdb_catalogs(media_type="all"):
     language = tmdb_languages.secondary_language_name()
     return [
         _tmdb_catalog_entry(
-            TMDB_HINDI_ADDON_ID, TMDB_SECONDARY_ADDON_NAME, TMDB_HINDI_MANIFEST_URL,
+            TMDB_HINDI_ADDON_ID, tmdb_languages.secondary_addon_name(), TMDB_HINDI_MANIFEST_URL,
             # Own ids and names: Home's banner picks its source rows by them
             # and would take these rows for the main ones.
             kind, TMDB_SECONDARY_PREFIX + catalog_id, f"{language} {catalog_name}",
