@@ -27,7 +27,7 @@ import re
 from .content_filters import ADULT_KEYWORD_REGEX
 from .stream_matching import TITLE_VERDICT_KEY, _STREAM_ADULT_MARKERS_RE, _extract_quality, movie_stream_verdict, stream_full_title_match, stream_has_adult_markers, stream_trust_key
 from .stream_release_names import MATCH_MISMATCH, MATCH_UNKNOWN, drop_same_file_siblings, match_stream_to_episode, match_stream_to_movie
-from .stream_types import is_direct_stream, is_torrent_stream, is_web_page_url, is_youtube_full_video, is_youtube_stream, mark_addon_as_torrent
+from .stream_types import is_direct_stream, is_player_page_url, is_torrent_stream, is_web_page_url, is_youtube_full_video, is_youtube_stream, mark_addon_as_torrent
 
 
 DEFAULT_TRACKERS = [
@@ -44,7 +44,6 @@ DEFAULT_TRACKERS = [
     "udp://tracker.moeking.me:6969/announce",
     "udp://uploads.gamebase.info:6969/announce",
     "udp://tracker.cyberia.is:6969/announce",
-    "udp://tracker.sitebq.org:80/announce",
     "udp://tracker.pomf.se:80/announce",
     "udp://tracker.leechers-paradise.org:6969/announce",
     "udp://p4p.arenabg.com:1337/announce",
@@ -390,7 +389,7 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
         # Filter out non-media external HTML pages, embeds, and preview/teaser sample clips
         stream_url_lower = stream_url.lower()
         is_embed_or_html = (
-            any(d in stream_url_lower for d in ["sitebc.pro", "sitebc.vc", "siteaw.", "/embed/"])
+            is_player_page_url(stream_url_lower, "/embed/")
             or is_web_page_url(stream_url)
         )
         is_preview_clip = (
@@ -945,6 +944,25 @@ def unwrap_stremio_proxy_url(url):
     return dest.rstrip("/") + (m.group("rest") or ""), headers
 
 
+# CDNs that refuse the app's browser User-Agent even on streams that bring no
+# headers of their own (403 on MP4 links). Observed, not a list of sources.
+_HEADERS_AS_GIVEN_HOSTS = ("hakunaymatata.com",)
+
+
+def plays_with_headers_as_given(url, headers=None):
+    """True when a stream is requested with its own headers only, without the
+    app's default browser User-Agent: it brings its own Referer (its provider
+    set the request up), or its CDN refuses that User-Agent."""
+    if any(str(k).strip().lower() == "referer" for k in (headers or {})):
+        return True
+    try:
+        import urllib.parse
+        host = (urllib.parse.urlsplit(str(url or "")).hostname or "").lower()
+    except ValueError:
+        return False
+    return any(host == h or host.endswith("." + h) for h in _HEADERS_AS_GIVEN_HOSTS)
+
+
 def extract_stream_headers(stream_entry, url=None):
     """
     Extract HTTP headers required for streaming from behaviorHints (proxyHeaders, headers, requestHeaders)
@@ -995,11 +1013,9 @@ def extract_stream_headers(stream_entry, url=None):
         except Exception:
             pass
 
-    if target_url and isinstance(target_url, str) and "hakunaymatata.com" in target_url.lower():
-        # hakunaymatata.com needs the headers its streams carry: 429 without
-        # their Referer, 403 on DASH links without X-MB-Token and on MP4 links
-        # with FFmpeg's own User-Agent. Pass them as given; only no default
-        # User-Agent is added when a stream supplies none.
+    if plays_with_headers_as_given(target_url, headers):
+        # Requested as its provider set it up: CDNs that check the Referer
+        # also refuse a User-Agent they did not expect (429/403).
         pass
     elif not any(k.lower() == "user-agent" for k in headers):
         # Default to standard browser User-Agent for all direct HTTP streams (prevents Cloudflare/CDN bot blocks and stalls)

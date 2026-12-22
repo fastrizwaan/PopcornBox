@@ -47,7 +47,7 @@ MAX_PARALLEL_PROVIDERS = 24
 # What a provider of a group that was never started answers.
 NOT_ASKED = object()
 
-# "torrent": torrent addons (SiteBg...). They look titles up by IMDb ID
+# "torrent": torrent addons. They look titles up by IMDb ID
 # too, but the ID sets are for direct streams: torrents are asked after
 # every direct provider and never end the search (is_satisfying).
 _KIND_ORDER = {"id": 0, "catalog": 1, "title": 2, "torrent": 3}
@@ -348,7 +348,7 @@ def preferred_streams(streams, title_language=""):
 
 def _provider_key(stream):
     """The provider a stream came from: several of one provider's streams
-    count once (SiteBf's five 1080p links are one provider)."""
+    count once (one provider's five 1080p links are one provider)."""
     names = stream.get("addon_names") or []
     if isinstance(names, str):
         names = [names]

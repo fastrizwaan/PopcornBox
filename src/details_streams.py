@@ -34,7 +34,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Adw, Gdk, GLib, Gtk
-from .stream_types import is_youtube_full_video
+from .stream_types import is_player_page_url, is_youtube_full_video
 from .window_common import (
     _streams_match,
     _stream_identity,
@@ -404,7 +404,7 @@ class DetailsStreamsMixin:
             except (ValueError, TypeError):
                 media_title = f"{media_title} (S{self.selected_season}E{self.selected_episode})"
             
-        if self.selected_torrent.get("is_external") or (self.selected_torrent.get("url") and any(d in str(self.selected_torrent.get("url")).lower() for d in ["sitebc.pro", "sitebc.vc", "siteaw.", "embed"])):
+        if self.selected_torrent.get("is_external") or is_player_page_url(self.selected_torrent.get("url")):
             if self.window:
                 self.window._show_toast(_("Web page streams cannot be played."))
             return
@@ -541,7 +541,7 @@ class DetailsStreamsMixin:
         is_external = bool(
             torrent.get("is_external")
             or torrent.get("externalUrl")
-            or (isinstance(url, str) and any(d in url.lower() for d in ["sitebc.pro", "sitebc.vc", "siteaw.", "embed"]))
+            or is_player_page_url(url)
         )
 
         if is_direct_http and not is_external:
@@ -802,7 +802,7 @@ class DetailsStreamsMixin:
                 "title": media_title,
             }
 
-        if magnet and any(d in magnet.lower() for d in ["sitebc.pro", "sitebc.vc", "siteaw.", "embed"]):
+        if magnet and is_player_page_url(magnet):
             if self.window:
                 self.window._return_from_empty_player()
                 self.window._show_toast(_("Web page streams cannot be played."))

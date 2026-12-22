@@ -51,7 +51,7 @@ def is_type_match(type1, type2):
 def is_catalog_type_match(cat, media_type, addon_name=""):
     """
     Check if a catalog object matches the requested media_type ('movie', 'series', 'anime', 'tv', etc.).
-    Supports addons with custom catalog types (e.g. 'SiteAa', 'BollywoodX') where the catalog name or id
+    Supports addons with custom catalog types (e.g. 'SiteName', 'BollywoodX') where the catalog name or id
     identifies the media category.
     """
     if not cat or not media_type or media_type in ("all", "all_types"):

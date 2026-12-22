@@ -324,6 +324,11 @@ def _ping_stream_url(stream):
         url = url.replace(" ", "%20")
         stream["url"] = url
     headers = extract_stream_headers(stream, url)
+    # A stream that brings its own Referer is asked for as its provider set it
+    # up: such CDNs refuse requests without that Referer or with another
+    # User-Agent, so the generic header fallbacks below are not tried.
+    from .stream_processing import plays_with_headers_as_given
+    brings_referer = plays_with_headers_as_given(url, headers)
 
     for attempt in range(2):
         if _api._has_ffprobe:
@@ -364,15 +369,14 @@ def _ping_stream_url(stream):
                 stream["is_working"] = False
                 return stream
         except urllib.error.HTTPError as e:
-            is_hakuna = isinstance(url, str) and "hakunaymatata.com" in url.lower()
-            if is_hakuna and e.code == 429:
-                # That CDN wants SiteAl streams' own Referer, but answers
-                # 429 to one it does not accept (SiteBf's sitebd.xyz):
-                # asked again without the Referer only.
+            if brings_referer and e.code == 429:
+                # A 429 can also mean the CDN does not accept that Referer
+                # (one copied from another site): asked again without the
+                # Referer only.
                 headers = {k: v for k, v in headers.items() if k.lower() != 'referer'}
-            elif is_hakuna:
-                # It rejects requests without the stream's own User-Agent
-                # (403); retrying without it cannot help.
+            elif brings_referer:
+                # Refused with the provider's own headers; dropping its
+                # User-Agent cannot help.
                 pass
             elif e.code in (428, 429):
                 headers = {k: v for k, v in headers.items() if k.lower() not in ('user-agent', 'referer')}
@@ -396,9 +400,8 @@ def _ping_stream_url(stream):
                 stream["is_working"] = False
                 return stream
         except urllib.error.HTTPError as e:
-            is_hakuna = isinstance(url, str) and "hakunaymatata.com" in url.lower()
-            if is_hakuna:
-                # That CDN rejects requests without the stream's own Referer
+            if brings_referer:
+                # Such CDNs reject requests without the stream's own Referer
                 # and User-Agent (429/403); retrying without them cannot help.
                 pass
             elif e.code in (428, 429):
@@ -540,7 +543,7 @@ def filter_non_media_html_streams(streams: list, allow_network_probe: bool = Tru
     return kept
 
 
-# A film is never this small. SiteAl-style CDNs answer some lookups with a
+# A film is never this small. Some CDNs answer some lookups with a
 # ~1 MB "please upgrade the app" clip (macdn.aoneroom.com/other/...) under the
 # film's name, so only its size gives it away.
 MIN_MOVIE_FILE_BYTES = 20 * 1024 * 1024

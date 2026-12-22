@@ -37,7 +37,7 @@ _SHARED_ID_PREFIXES = ("tt", "imdb", "tmdb", "tvdb", "kitsu", "mal", "anilist", 
 
 def addon_owns_item_id(addon, item_id):
     """True when `item_id` uses an id prefix only this addon issues (e.g.
-    SiteAb's "chan:"). Its streams for that id are the opened card's own,
+    "abc:"). Its streams for that id are the opened card's own,
     whatever the host calls the files."""
     if not isinstance(addon, dict) or not isinstance(item_id, str):
         return False
@@ -54,7 +54,7 @@ def addon_owns_item_id(addon, item_id):
 def route_owner_own_id(route_id, season=None, episode=None):
     """The id to ask the addon that owns `route_id` with: the card id itself,
     or for an episode the matching id from the addon's own episode list
-    (SiteAb: "chan:<base64 of '...|1|1'>"). None when there is none."""
+    ("abc:<base64 of '...|1|1'>"). None when there is none."""
     if not isinstance(route_id, str) or not route_id:
         return None
     if season is None or episode is None:
@@ -114,12 +114,12 @@ def find_addon_title_ids(addon, title, media_type="movie", year=None, season=Non
                          limit=2, is_cancelled=None, alt_titles=None):
     """Ids `addon` lists `title` under, found by searching its own catalogs.
 
-    Addons such as SiteAb answer only for their own ids ("chan:..."): asked
-    for the TMDb id of "Roktofolok" they return nothing, though their
-    SiteAl catalog has "Roktofolok [Hindi]" with streams. Entries must
+    Some addons answer only for their own ids ("abc:..."): asked for the
+    TMDb id of "Roktofolok" they return nothing, though one of their
+    catalogs has "Roktofolok [Hindi]" with streams. Entries must
     match the cleaned title exactly; a year in the entry's meta must be within
     one of `year`. For an episode, the entry's own episode id is used; an
-    entry that lists no episodes serves its first one (SiteAb's SiteAl
+    entry that lists no episodes serves its first one (one addon's
     "Roktofolok" plays S1E1 and has nothing for a built S1E2 id), so it is
     used for S1E1 only.
 
@@ -212,7 +212,7 @@ def find_addon_title_ids(addon, title, media_type="movie", year=None, season=Non
 
 def _route_owner_addon_meta(route_id, media_type="movie"):
     """Metadata for `route_id` from the installed addon that declares its id
-    prefix (e.g. SiteAb's "chan:"), or None.
+    prefix (e.g. "abc:"), or None.
 
     Ids with a colon are handled as scraper-plugin routes, which only know the
     catalog card's name. A Stremio addon behind such an id has its own meta
@@ -270,7 +270,7 @@ def _route_owner_series_meta(route_id, media_type="series", catalog_id=None):
     in from the addon's other entries for the same title.
 
     Sites post a show in parts and the addon lists each post as an entry:
-    SiteAn has "Maxton Hall (Season 2 - 3)" and a separate "Season 1"
+    one site has "Maxton Hall (Season 2 - 3)" and a separate "Season 1"
     post, so the first entry's episode list starts at S2. Entries whose own
     meta has the same name are searched for in the addon's catalogs (the
     card's catalog only, when known) and their episodes added for the missing

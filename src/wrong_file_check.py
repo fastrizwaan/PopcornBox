@@ -4,7 +4,7 @@
 """Notice when a stream turns out to be a different movie.
 
 Some sites list the right title and IMDb ID but link another film's files
-(SiteAr's "Rizwan" served "Three Thousand Years of Longing"). The stream
+(one site's "Rizwan" served "Three Thousand Years of Longing"). The stream
 name then looks right, and only the file itself tells: once it is open, its
 own title tag and its running time.
 
@@ -48,7 +48,7 @@ def format_minutes(minutes):
 
 def _named_title(container_title):
     """The container title if it reads like a release name (a year in it);
-    tags like "sitears.com" or "Untitled" say nothing about the film."""
+    tags like "sitename.com" or "Untitled" say nothing about the film."""
     text = str(container_title or "").strip()
     if not text or not re.search(r"\b(?:19|20)\d{2}\b", text):
         return ""

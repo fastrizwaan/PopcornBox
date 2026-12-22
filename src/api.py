@@ -540,7 +540,7 @@ def set_foreground_priority(active, hold=_FOREGROUND_MAX_HOLD):
 
 # --- Streaming catalog pages --------------------------------------------------
 # Some addons ignore the page size and send their whole list on every request
-# (SiteAb's SiteBp: 1,700 channels, 1.3 MB, from any skip onwards). Waiting
+# (one channel list: 1,700 channels, 1.3 MB, from any skip onwards). Waiting
 # for all of it before showing anything took ~7 s on page 1, and every later
 # page downloaded the rest of the list again only to keep 50 of it.
 #

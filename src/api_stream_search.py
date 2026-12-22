@@ -57,7 +57,7 @@ def catalog_stream_plugin(media_type, route_id=None, catalog_plugin_id=None):
     """The enabled stream plugin of the catalog a card was opened from.
 
     Returns (scraper or None, provider name or None). A custom route such as
-    "siteac:https://..." names its plugin by prefix; a catalog card with a
+    "sitename:https://..." names its plugin by prefix; a catalog card with a
     plain IMDb ID carries catalog_plugin_id. Addon IDs ("chan:...") and
     catalog-only plugins give no scraper, but a route still gives its name.
     """
@@ -69,12 +69,13 @@ def catalog_stream_plugin(media_type, route_id=None, catalog_plugin_id=None):
         else []
     )
     if route_id:
-        if route_id.lstrip().startswith("{") and "movieid" in route_id.lower():
-            prefix = "siteae"
+        if route_id.lstrip().startswith("{"):
+            # A JSON item ID names no plugin: the one whose catalog listed it.
+            prefix = custom_plugins.route_owner_plugin(route_id)
         else:
             prefix = route_id.split(":", 1)[0].lower().replace("custom.", "")
-        # An exact id first: "cloudstream.siteaa" must not go to a Python
-        # plugin named "SiteAa" that the looser match below would accept.
+        # An exact id first: "cloudstream.sitename" must not go to a Python
+        # plugin named "SiteName" that the looser match below would accept.
         for scraper in scrapers:
             if (getattr(scraper, "id", None) or "").lower().replace("custom.", "") == prefix:
                 return scraper, getattr(scraper, "name", None) or prefix
@@ -106,7 +107,7 @@ CATALOG_FIRST_HEAD_START = 4.0
 
 
 # How long the opened catalog's plugin may take. Site scrapers that unlock
-# link lockers (SiteAc: ~12-21 s) were killed at 12 s and lost every stream.
+# link lockers (one site: ~12-21 s) were killed at 12 s and lost every stream.
 CATALOG_PLUGIN_TIMEOUT = 30.0
 
 
@@ -225,7 +226,7 @@ def _search_by_tiers(search, callback, tiering, abort_event):
 
 def _has_direct_link(cards):
     """Whether a catalog's own result is enough on its own: it has a direct
-    link. A torrent-only result (SiteCc, SiteBg cards) still gets the other
+    link. A torrent-only result (a torrent catalog's card) still gets the other
     providers' direct links, as "More" would, unless Preferences > Streams >
     "Find Direct Links for Torrent Catalogs" is off."""
     if not cards:
@@ -254,7 +255,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
 
     catalog_addon names the Stremio addon whose catalog card was opened when
     that addon also has the card's streams (it issued the card's ID, e.g.
-    SiteAb "chan:..."). With catalog_only, it alone is asked first, the same
+    "abc:..."). With catalog_only, it alone is asked first, the same
     way as a catalog plugin.
 
     live_channel (a live TV / IPTV channel) skips the Nuvio plugin scrapers:
@@ -360,7 +361,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             _api.addon_owns_item_id(a, search.target_custom_route) for a in database.get_addons() if a.get("enabled", True)
         )
         if not route_catalog_title and not route_owned_by_addon:
-            # Plugin routes carry a URL slug ("sitean:https://.../title-2022/");
+            # Plugin routes carry a URL slug ("sitename:https://.../title-2022/");
             # an addon's own id ("chan:<base64>") has no title in it.
             route_data = search.target_custom_route.split(":", 1)[1] if ":" in search.target_custom_route else ""
             route_path = urllib.parse.urlsplit(route_data).path
@@ -528,9 +529,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 )
                 search.imdb_id = resolved_route_imdb
                 if str(search.media_type or "").strip().lower() not in ("movie", "series", "tv", "show", "anime"):
-                    # Addon catalogs label films "other" (SiteAb); resolved to
-                    # an IMDb film, it is a movie, so movie-only addons such as
-                    # PenguPlay are asked too, as Stremio does.
+                    # Addon catalogs label films "other"; resolved to
+                    # an IMDb film, it is a movie, so movie-only addons are
+                    # asked too, as Stremio does.
                     search.media_type = "movie"
 
     search.initial_custom_streams = []
@@ -830,13 +831,13 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     )
 
     if search.source_scope == "torrent":
-        # Torrent-only search: custom torrent plugins (e.g. SiteBg, SiteCc)
+        # Torrent-only search: custom torrent plugins
         # may be the only torrent sources installed.
         enabled_custom_scrapers = [s for s in enabled_custom_scrapers if search._custom_is_torrent(s)]
     elif torrents_disabled():
         # Preferences > Disable Torrents: do not ask torrent plugins; magnets
         # from any other plugin are dropped in get_torrents_streamed. A
-        # Direct-only search still asks them all: some (CineStream) return
+        # Direct-only search still asks them all: some return
         # both kinds, and only their direct links are kept.
         enabled_custom_scrapers = [s for s in enabled_custom_scrapers if not search._custom_is_torrent(s)]
     if search.provider_scope:
@@ -866,7 +867,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
              else search._tier_kind(a.get("name"), search.app_prefs._addon_stream_kind(a)))
             for a in all_stream_addons
         ]
-        # So are torrent Nuvio plugins and custom plugins (SiteBg, SiteCc):
+        # So are torrent Nuvio plugins and custom torrent plugins:
         # they look titles up by ID too.
         tier_eligible += [
             (s.get("name"), search.stream_tiers.TORRENT_KIND if plugins.is_torrent_capable_scraper(s)
@@ -1171,7 +1172,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     print(f"[STREAM DEBUG] direct ID not supported direct addon={addon.get('name')!r} id={search.imdb_id!r}")
                 # A card resolved to IMDb is asked by its IMDb id; the addon
                 # that owns the card also has streams under its own id
-                # (SiteAb's SiteAl episodes are only there), so ask it
+                # (some addons' episodes are only there), so ask it
                 # with that id as well.
                 if search.target_custom_route and _api.addon_owns_item_id(addon, search.target_custom_route) \
                         and not _api.addon_owns_item_id(addon, str(search.imdb_id)):
@@ -1183,7 +1184,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                         search.futures.add(o_fut)
 
             # 2b. Optional: find the title by name in each addon's own catalogs
-            # and ask for those entries (SiteAb lists "Roktofolok [Hindi]"
+            # and ask for those entries (an addon lists "Roktofolok [Hindi]"
             # under its own id and has nothing for the TMDb id).
             for addon in title_search_addons:
                 if search.abort_event and search.abort_event.is_set():
@@ -1385,7 +1386,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                     )
                             requested_id = addon_orig_info[1] if addon_orig_info else None
                             if streams and _api.addon_owns_item_id(addon_obj, requested_id):
-                                # Asked for its own id (SiteAb "chan:..."): these
+                                # Asked for its own id ("abc:..."): these
                                 # are this card's streams. The title check would
                                 # drop them for a card named "Title [Hindi]" when
                                 # the files read "Title.1080p.Hindi".

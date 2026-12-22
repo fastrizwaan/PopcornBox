@@ -361,7 +361,7 @@ def get_stream_url_filename(url):
         return ""
     exts = (".mkv", ".mp4", ".avi", ".webm", ".m4v", ".ts", ".iso", ".mov", ".flv", ".wmv")
     try:
-        # Only the path: a host such as "pixel.sitebl.mov" is not a file
+        # Only the path: a host such as "pixel.filehost.mov" is not a file
         # name, though it ends in ".mov" (it used to be read as one, and
         # every link on that host counted as naming another film).
         path = urllib.parse.urlsplit(url).path
@@ -461,7 +461,7 @@ def is_opaque_identifier(s):
     ):
         return True
     # Random host file codes ("1nn94nq0ikqgp9l.mp4", "4ddvmdn4bmv4pw.mp4" on
-    # SiteBi): one run of letters and digits, digits scattered through it.
+    # file hosts): one run of letters and digits, digits scattered through it.
     # A real name keeps its digits together ("Sukumari2026", "M3GAN").
     if (
         re.fullmatch(r"[A-Za-z0-9]{8,64}", s_clean)
@@ -505,22 +505,20 @@ _RELEASE_DESCRIPTOR_WORDS = {
 }
 
 
+# Generic source words; the names of the user's own addons, plugins and
+# stream hosts are added at match time (provider_words).
 _PROVIDER_PREFIX_WORDS = {
-    'sitebz', 'siteay', 'siteaw', 'sitebc', 'siteax', 'sitebx', 'siteby', 'sitecb',
-    'dahmermovies', 'cinestream', 'sitebg', 'sitecc', 'yify', 'sitecd', 'nyaa', 'rarbg', 'sitebq',
-    'topcartoons', 'uhdmovies', 'siteaa', 'siteaa', 'siteaa', 'siteak', 'sitead',
-    'siteas', 'sitean', 'sitear', 'siteac', 'siteal', 'purstream', 'streamflix',
-    'fibwatch', 'sitebw', 'einthustan', 'hindmoviez', 'cinefreak', 'cinemacity',
-    'moonflix', 'allmovieland', 'reanime', 'sitebu', 'allanime', 'animekai', 'animepahe',
-    'fast', 'server', 'premium', 'shared', 'sitebl', 'hubdrive', 'hubcdn', 'cloud', 'google', 'cdn', 'driveseed',
-    'siteaj', 'gdtot', 'filepress', 'vcloud', 'fsl', 'gofile', 'frdl', 'lplaygo',
-    'streamtape', 'savefiles', 'megaup', 'vinovo', 'voe', 'linksddr', 'uptobhai',
-    'vikingfile', 'buzzheavier', 'sitebi', 'doodstream', 'dood', 'streamwish', 'vidhide',
-    'filemoon', 'fastream', 'multiup', 'sitebj', 'luluvdo', 'streamhls',
-    'dropgalaxy', 'pixeldrain', 'unknown', 'direct', 'stream', 'popcorn', 'nebula', 'nova',
-    'torbox', 'realdebrid', 'alldebrid', 'debrid', 'mediafusion', 'comet',
-    'knightcrawler', 'annatar', 'stremthru', 'jackettio', 'nuvio', 'showbox', 'addon',
+    'fast', 'server', 'premium', 'shared', 'cloud', 'google', 'cdn', 'mirror', 'unknown',
+    'direct', 'stream', 'popcorn', 'nebula', 'nova', 'debrid', 'nuvio', 'addon',
 }
+
+
+def _provider_prefix_words(stream=None):
+    """The generic source words plus installed provider names (and, given a
+    stream, its link hosts)."""
+    from .provider_words import installed_provider_words, stream_provider_words
+    learned = stream_provider_words(stream) if stream is not None else installed_provider_words()
+    return _PROVIDER_PREFIX_WORDS | learned
 
 
 _RE_NOISE_UNIT_TOKEN = re.compile(
@@ -565,13 +563,13 @@ def _strip_leading_provider_prefix(text: str, extra_ignored_words=None, protecte
     s = re.sub(r'\[[^\]]*\]', ' ', s)
     s = re.sub(r'www\.[^\s\.]+\.[a-z]{2,4}', ' ', s, flags=re.I)
     s = re.sub(r'^[^\w\(\[]+', '', s).strip()
-    ignored = _PROVIDER_PREFIX_WORDS | _RELEASE_DESCRIPTOR_WORDS | MOVIE_STOP_WORDS
+    ignored = _provider_prefix_words() | _RELEASE_DESCRIPTOR_WORDS | MOVIE_STOP_WORDS
     if extra_ignored_words:
         ignored = ignored | {str(w).lower() for w in extra_ignored_words if w}
     if protected_words:
         ignored = ignored - {str(w).lower() for w in protected_words if w}
     # Strip multi-part leading provider/badge/quality prefixes (e.g.
-    # "SiteBg | 👤 372 | 2160P - ..." or "SiteAa - SiteBl 10Gbps 2160p - ...")
+    # "<Addon> | 👤 372 | 2160P - ..." or "<Provider> - <Host> 10Gbps 2160p - ...")
     for _ in range(6):
         sep_match = re.match(r'^([^|\-\u2022]+?)\s*(?:\-|•|\|)\s*(.+)$', s)
         if not sep_match:
@@ -608,7 +606,7 @@ def check_movie_title_mismatch(target_title, filename, extra_ignored_words=None,
         return False
     title_word_set = set(title_words) | possessive_stems
 
-    ignored_words = _PROVIDER_PREFIX_WORDS | _RELEASE_DESCRIPTOR_WORDS | MOVIE_STOP_WORDS
+    ignored_words = _provider_prefix_words() | _RELEASE_DESCRIPTOR_WORDS | MOVIE_STOP_WORDS
     if extra_ignored_words:
         ignored_words = ignored_words | {str(w).lower() for w in extra_ignored_words if w}
 
@@ -798,6 +796,9 @@ def _movie_mismatch_source(stream, target_title, expected_year=None, extra_ignor
     for p_src in (stream.get("addon_name"), stream.get("name"), *(stream.get("addon_names") or [])):
         if p_src and isinstance(p_src, str):
             provider_words.update(_tokenize_clean_words(p_src))
+    from .provider_words import host_words
+    for link in (stream.get("url"), stream.get("externalUrl")):
+        provider_words |= host_words(link)
     if extra_ignored_words:
         provider_words.update(str(w).lower() for w in extra_ignored_words if w)
     # Never ignore words that are part of the target title itself

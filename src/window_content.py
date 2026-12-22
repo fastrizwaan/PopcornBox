@@ -28,6 +28,7 @@ from .utils import (
 )
 import threading
 from . import database
+from .stream_types import is_player_page_url
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gdk", "4.0")
@@ -975,7 +976,7 @@ class ContentGridMixin:
             )
         elif magnet or (stream_url and str(stream_url).startswith(("http://", "https://", "magnet:"))):
             target = stream_url or magnet
-            if target and any(d in str(target).lower() for d in ["sitebc.pro", "sitebc.vc", "siteaw.", "embed"]):
+            if target and is_player_page_url(str(target)):
                 self._return_from_empty_player()
                 self._show_toast(_("Web page streams cannot be played."))
                 return

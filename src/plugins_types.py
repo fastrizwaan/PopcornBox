@@ -113,7 +113,7 @@ def scraper_is_anime_only(scraper):
         for key in ("name", "raw_id", "id", "description")
     ).casefold()
     anime_identity_markers = (
-        "anime", "anilist", "myanimelist", "sitebu", "animepahe", "animekai",
+        "anime", "anilist", "myanimelist",
     )
     general_scope_markers = (
         "all media", "all genres", "general tv", "general series", "movies and tv",
@@ -153,7 +153,7 @@ def _pick_test_target(scraper):
 
     is_indian = bool(langs & {"hi", "ta", "te", "ml", "bn"}) and not ("en" in langs)
     if not is_indian:
-        is_indian = any(tok in ident for tok in ("hindi", "desi", "bollywood", "siteao", "gram"))
+        is_indian = any(tok in ident for tok in ("hindi", "desi", "bollywood", "gram"))
     if is_indian:
         if has_movie:
             return "20453", "movie", None, None  # 3 Idiots

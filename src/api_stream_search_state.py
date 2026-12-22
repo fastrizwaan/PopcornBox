@@ -163,7 +163,7 @@ class _StreamSearch:
         if self.catalog_by_own_route:
             # Found on the plugin's own page for this card, not by a title
             # search, so the title checks keep links that do not name the
-            # film (a host label such as "StreamTape 720p").
+            # film (a host label such as "<Host> 720p").
             c_streams = [
                 dict(stream, own_page=True) if isinstance(stream, dict) else stream
                 for stream in c_streams
@@ -383,8 +383,9 @@ class _StreamSearch:
             return scraper_name, list(self._collect_catalog_first(remaining))
         plugin_imdb_id = self.imdb_id
         if self.target_custom_route:
-            if self.target_custom_route.lstrip().startswith("{") and "movieid" in self.target_custom_route.lower():
-                prefix = "siteae"
+            if self.target_custom_route.lstrip().startswith("{"):
+                from . import custom_plugins
+                prefix = custom_plugins.route_owner_plugin(self.target_custom_route)
             else:
                 prefix = self.target_custom_route.split(":", 1)[0].lower().replace("custom.", "")
             s_name_clean = scraper_name.lower().replace(" ", "")
@@ -417,7 +418,7 @@ class _StreamSearch:
                     and not getattr(scraper_obj, "is_cloudstream", False)
                     and custom_plugins._scraper_serves(scraper_obj, custom_plugins.CAPABILITY_CATALOG)
                     and not (self.abort_event and self.abort_event.is_set())):
-                # Catalog plugins (SiteAq, SiteAd, SiteAc...) answer
+                # Catalog plugins (blog-style sites) answer
                 # only for their own catalog's entries, never an IMDb/TMDB id:
                 # look the title up in that catalog (exact title, and year
                 # when both are known) and ask for that entry's streams.
@@ -462,7 +463,7 @@ class _StreamSearch:
         if not found or is_cancelled():
             return name, []
         # The same addon already answered for the requested id: asking again
-        # spends its rate limit (SiteAb allows a stream request every ~2 s).
+        # spends its rate limit (one addon allows a stream request every ~2 s).
         if direct_future is not None:
             try:
                 _n, direct_streams = direct_future.result(timeout=self.provider_timeout + 10)
@@ -530,7 +531,7 @@ class _StreamSearch:
         self.future_to_addon[c_fut] = ({"name": c_name, "is_custom_plugin": True}, self.imdb_id)
         self.futures.add(c_fut)
         # Custom plugins often scrape several backends and answer
-        # well after the first stream (SiteAu takes ~15-20 s), so,
+        # well after the first stream (one takes ~15-20 s), so,
         # like Nuvio plugins, they keep the full collection budget
         # instead of the 15 s grace that follows the first stream.
         self.plugin_futures.add(c_fut)

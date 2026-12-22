@@ -492,44 +492,12 @@ def _read_db():
                     settings[cinemeta_default_marker] = True
                     migrated = True
 
-                # Migrate SiteAa catalogs if missing or empty
-                for a in data["addons"]:
-                    if (a.get("id") == "com.stremio.SiteAa" or "siteaa" in str(a.get("manifest_url", "")).lower()) and not a.get("catalogs"):
-                        a["catalogs"] = [
-                            {
-                                "type": "SiteAa",
-                                "id": "siteaa-featured-movies",
-                                "name": "Featured Movies",
-                                "extra": [{"name": "search", "isRequired": False}],
-                                "extraSupported": ["search"]
-                            },
-                            {
-                                "type": "SiteAa",
-                                "id": "siteaa-featured-series",
-                                "name": "Featured Series",
-                                "extra": [{"name": "search", "isRequired": False}],
-                                "extraSupported": ["search"]
-                            },
-                            {
-                                "type": "SiteAa",
-                                "id": "siteaa-popular-movies",
-                                "name": "Popular Movies",
-                                "extra": [{"name": "search", "isRequired": False}],
-                                "extraSupported": ["search"]
-                            },
-                            {
-                                "type": "SiteAa",
-                                "id": "siteaa-popular-series",
-                                "name": "Popular Series",
-                                "extra": [{"name": "search", "isRequired": False}],
-                                "extraSupported": ["search"]
-                            }
-                        ]
-                        migrated = True
-
                 # Ensure stream-only addons do not retain stale catalogs
                 for a in data["addons"]:
-                    if a.get("id") == "com.penguplay" and a.get("catalogs"):
+                    resources = a.get("resources")
+                    if a.get("catalogs") and isinstance(resources, list) and resources and not any(
+                        (r.get("name") if isinstance(r, dict) else r) == "catalog" for r in resources
+                    ):
                         a["catalogs"] = []
                         migrated = True
 
@@ -1110,7 +1078,7 @@ def _get_cache_db():
         cur = _cache_conn.cursor()
         cur.execute("SELECT val FROM cache_meta WHERE key = 'clean_scraper_posters_v2'")
         if not cur.fetchone():
-            cur.execute("SELECT id, data FROM metadata_cache WHERE (id LIKE 'tt%' OR id LIKE 'tmdb:%') AND (data LIKE '%siteas.%' OR data LIKE '%sitead.%' OR data LIKE '%bflixcdn.%' OR data LIKE '%1siteaf.%' OR data LIKE '%siteag.%' OR data LIKE '%siteaq.%' OR data LIKE '%siteav.%' OR data LIKE '%siteaa.%' OR data LIKE '%sitean.%' OR data LIKE '%siteak.%' OR data LIKE '%wp-content/uploads%')")
+            cur.execute("SELECT id, data FROM metadata_cache WHERE (id LIKE 'tt%' OR id LIKE 'tmdb:%') AND (data LIKE '%wp-content/uploads%' OR data LIKE '%cdn.jsdelivr.net/gh/%')")
             for r_id, d_str in cur.fetchall():
                 try:
                     d = json.loads(d_str)

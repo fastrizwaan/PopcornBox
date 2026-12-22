@@ -871,7 +871,7 @@ class UniqueBatchesMixin:
                             )
                             # Aggregated views give each catalog 2.5 s so one slow
                             # addon cannot hold the grid; a single picked section
-                            # is the only source, and channel lists (SiteBp:
+                            # is the only source, and channel lists (one has
                             # 1,700 channels) take ~6 s to start on a cold server.
                             if is_plugin_cat:
                                 cat_timeout = 8.0

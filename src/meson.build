@@ -63,6 +63,7 @@ popcornbox_sources = [
   'metadata_utils.py',
   'net_utils.py',
   'stream_matching.py',
+  'provider_words.py',
   'stream_release_names.py',
   'stream_processing.py',
   'stream_tiers.py',

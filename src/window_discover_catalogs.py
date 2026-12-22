@@ -298,7 +298,7 @@ class DiscoverCatalogListMixin:
                     continue
 
                 # Channel catalogs answer only the categories they declare
-                # (SiteBp's countries), never a TMDb genre.
+                # (a channel list's countries), never a TMDb genre.
                 if cur_genre and cat_media_kind in ("tv", "channel", "live", "music", "radio", "podcast") \
                         and cur_genre not in window_discover_filters.declared_genre_options([cat]):
                     continue

@@ -34,7 +34,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import GLib
-from .stream_types import is_youtube_full_video
+from .stream_types import is_player_page_url, is_youtube_full_video
 from .window_common import (
     resume_min_position_seconds,
     sanitize_stream_url,
@@ -161,7 +161,7 @@ class PlaybackMixin:
             self._hls_total_duration = None
         if url and isinstance(url, str) and url.startswith(("http://", "https://")):
             url = sanitize_stream_url(url)
-        if url and isinstance(url, str) and any(d in url.lower() for d in ["sitebc.pro", "sitebc.vc", "siteaw.", "/embed/"]):
+        if url and isinstance(url, str) and is_player_page_url(url, "/embed/"):
             self.hide_player_loading()
             if getattr(self, "stream_queue", None) and self.stream_queue_index < len(self.stream_queue) - 1:
                 self._try_next_stream_in_queue()
@@ -340,8 +340,9 @@ class PlaybackMixin:
         self.main_stack.set_visible_child_name("player")
 
         raw_stream_url = str(url or "")
-        if ("tv.imgcdn.kim" in raw_stream_url or "siteat" in raw_stream_url) and ("?in=" not in raw_stream_url or "stop abusing" in raw_stream_url.lower()):
-            logger.warning(f"[STREAM] Blocked FreeCDN honeypot stream without valid ?in= token: {raw_stream_url}")
+        if "stop abusing" in raw_stream_url.lower() or "stop%20abusing" in raw_stream_url.lower():
+            # A decoy link a site hands to clients it takes for bots.
+            logger.warning(f"[STREAM] Skipped a decoy stream link: {raw_stream_url}")
             GLib.idle_add(self._try_next_stream_in_queue)
             return
         
@@ -383,7 +384,10 @@ class PlaybackMixin:
         custom_header_fields = []
         proxy_headers = {}
 
-        is_hakuna = isinstance(url, str) and "hakunaymatata.com" in url.lower()
+        # Headers set up by the stream's provider (a Referer) are sent as
+        # given, without a browser User-Agent of the app's own.
+        from .stream_processing import plays_with_headers_as_given
+        brings_referer = plays_with_headers_as_given(url, all_headers)
 
         for k, v in all_headers.items():
             k_clean = str(k).strip()
@@ -462,7 +466,7 @@ class PlaybackMixin:
             except Exception:
                 pass
 
-            if not user_agent and not is_hakuna and not is_web_media_url:
+            if not user_agent and not brings_referer and not is_web_media_url:
                 user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
             self.mpv["user-agent"] = user_agent or ""

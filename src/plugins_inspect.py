@@ -232,7 +232,7 @@ def is_torrent_capable_scraper(scraper):
         str(scraper.get("name") or ""),
         str(scraper.get("description") or ""),
     ]).lower()
-    if any(tok in ident for tok in ("torrent", "magnet", "p2p", "nyaa", "sitebq", "sitecc", "sitecd", "jackett", "prowlarr")):
+    if any(tok in ident for tok in ("torrent", "magnet", "p2p", "jackett", "prowlarr")):
         return True
     code = str(scraper.get("code") or "")
     if code and re.search(r'\binfoHash\s*:|[\'"]magnet:\?', code):

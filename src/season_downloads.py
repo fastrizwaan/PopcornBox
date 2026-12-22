@@ -31,6 +31,7 @@ import time
 import uuid
 
 from . import api, app_prefs, database, http_downloader, player
+from .stream_types import is_player_page_url
 
 logger = logging.getLogger(__name__)
 
@@ -252,7 +253,7 @@ def is_downloadable(stream):
         return not api.torrents_disabled()
     if not url.startswith(("http://", "https://")) or url.split("?", 1)[0].endswith(".torrent"):
         return False
-    if any(d in url for d in ("sitebc.pro", "sitebc.vc", "siteaw.", "embed")):
+    if is_player_page_url(url):
         return False
     return not api.is_stream_url_expired(stream_link(stream), buffer_seconds=LINK_MIN_LIFE)
 

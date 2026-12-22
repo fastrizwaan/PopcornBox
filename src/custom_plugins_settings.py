@@ -43,7 +43,7 @@ class BaseCustomScraper:
         """
         Fetch streams for the given item.
         Returns a list of dicts with keys:
-          - 'name': str (e.g. 'SiteCc 1080p')
+          - 'name': str (e.g. 'Example 1080p')
           - 'title': str (e.g. '1080p.BluRay | 👤 1420 | 1.85 GB')
           - 'infoHash': str (hex hash) OR 'magnet': str OR 'url': str
           - 'fileIdx': optional int

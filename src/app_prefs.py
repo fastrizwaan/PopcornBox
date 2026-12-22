@@ -570,7 +570,7 @@ PROVIDER_TITLE = "title"
 def _addon_stream_kind(addon) -> str:
     """PROVIDER_ID for a Stremio addon that answers IMDb/TMDB IDs (it declares
     no ID prefixes, or tt/tmdb ones); PROVIDER_CATALOG for one that only knows
-    the IDs of its own catalog (SiteAb "chan:"), so the title is found in that
+    the IDs of its own catalog ("abc:"), so the title is found in that
     catalog first."""
     prefixes = list(addon.get("idPrefixes") or [])
     for resource in addon.get("resources") or []:

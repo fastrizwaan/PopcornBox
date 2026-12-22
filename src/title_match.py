@@ -4,7 +4,7 @@
 """Does a release name name the requested film? One simple rule.
 
 A release name ("Blade.Runner.2049.2017.2160p.UHD.BluRay.x265-GROUP.mkv",
-"Начало / Inception (2010) BDRip", "Rizwan - SiteBl - Instant [1080p]")
+"Начало / Inception (2010) BDRip", "Rizwan - <Host> - Instant [1080p]")
 is cut into parts at " / " and "|" separators and after a leading provider
 label. In each part, the release title is the words before the first
 release tag: a year (not part of the film's title), a resolution, a source
@@ -60,15 +60,13 @@ _TAG_WORDS = {
     "gujarati", "urdu", "korean", "japanese", "chinese", "french", "spanish", "german", "italian", "ita",
     "russian", "rus", "portuguese", "arabic", "turkish", "latino", "castellano", "hin", "tam", "tel",
 }
-# Labels in front of a release title ("SiteBg | ...", "SiteAa - SiteBl
-# 10Gbps 2160p - The Matrix ..."). Only dropped from the start of a part.
+# Labels in front of a release title ("<Provider> | ...", "<Provider> - <Host>
+# 10Gbps 2160p - The Matrix ..."). Only dropped from the start of a part. The
+# names of providers and hosts come with each stream (judge_stream).
 _LEAD_WORDS = _TAG_WORDS | {
-    "sitebl", "hubdrive", "hubcdn", "siteaj", "gdtot", "filepress", "vcloud", "fsl", "server", "instant",
-    "fast", "premium", "shared", "direct", "stream", "download", "watch", "online", "free", "full", "movie",
-    "sitebg", "mediafusion", "comet", "knightcrawler", "sitecc", "yify", "rarbg", "sitebq", "sitecd", "nyaa",
-    "siteaa", "siteaa", "uhdmovies", "siteas", "sitean", "sitear", "sitead", "siteac",
-    "siteal", "cinestream", "movieblast", "pixeldrain", "gofile", "google", "cloud", "cdn", "mirror",
-    "gbps", "mbps", "youtube", "official", "trailer",
+    "server", "instant", "fast", "premium", "shared", "direct", "stream", "download", "watch",
+    "online", "free", "full", "movie", "google", "cloud", "cdn", "mirror", "gbps", "mbps",
+    "youtube", "official", "trailer",
 }
 _STOP = {"the", "a", "an", "and"}
 # Material about the film rather than the film: never a MATCH.
@@ -138,7 +136,7 @@ def release_title(part, title_words, is_file=False, labels=frozenset()):
     ws = ws[i:]
     for j, w in enumerate(ws):
         # A tag, or a provider label after the title
-        # ("Rizwan - SiteBl - Instant [1080p]"), ends it.
+        # ("Rizwan - <Host> - Instant [1080p]"), ends it.
         if _is_tag(w, title_words) or (w in lead and w not in title_words):
             return ws[:j]
     return ws if is_file else []

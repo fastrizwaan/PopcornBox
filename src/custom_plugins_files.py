@@ -29,11 +29,12 @@ Put standalone Python (.py) plugin files in this folder. PopcornBox discovers
 them automatically and uses them for streams and/or browsable catalogs.
 Files whose names start with "_" or "." are ignored.
 
-Name each file after its source, in lowercase: sitead.py, sitecc.py,
-internet_archive.py (not sitead_scraper.py). The plugin's `name` attribute
-is the [tag] after each of its streams in the stream list, e.g. "[SiteAd]",
-so give it the source's proper spelling; start each stream's own "name" with
-the same spelling ("SiteAd 1080p (SiteBl)").
+Name each file after its source, in lowercase: example_site.py,
+internet_archive.py (not example_site_scraper.py). The plugin's `name`
+attribute is the [tag] after each of its streams in the stream list, e.g.
+"[ExampleSite]", so give it the source's proper spelling; start each stream's
+own "name" with the same spelling and put the file host in brackets
+("ExampleSite 1080p (FileHost)").
 
 To install several plugins at once, use Preferences > Custom Plugins >
 Import Plugins and pick a .zip: every .py plugin inside it is copied here,
@@ -155,7 +156,7 @@ Catalog item (from get_catalog_items):
 
 Stream (from get_streams):
     {
-        "name": "Example 1080p SiteBl",       # provider + quality + server
+        "name": "Example 1080p (FileHost)",     # provider + quality + (server)
         "title": "Some Movie (2025) 1080p | 2.1 GB",
         "url": "https://cdn.example.com/file.mkv",   # direct HTTP/HLS link
         # or "infoHash": "<40 hex chars>"  /  "magnet": "magnet:?xt=..."
@@ -225,9 +226,9 @@ main branch's manifest.json is used):
   "description": "Indian and Pakistani sites",
   "plugins": [
     {
-      "id": "custom.sitead",        # the plugin's own Scraper.id
-      "name": "SiteAd",
-      "filename": "sitead.py",      # relative to manifest.json, or a full URL
+      "id": "custom.example_site",     # the plugin's own Scraper.id
+      "name": "ExampleSite",
+      "filename": "example_site.py",   # relative to manifest.json, or a full URL
       "version": "1.3.0",              # raise it with every change
       "sha256": "<sha256sum of the file>",   # optional, checked when given
       "capabilities": ["stream", "catalog"],

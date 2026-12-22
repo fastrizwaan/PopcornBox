@@ -34,11 +34,11 @@ _TMDB_META_ADDON = "https://94c8cb9f702d-tmdb-addon.baby-beamup.club"
 def _decode_provider_item_id(item_id):
     """Decode provider-specific IDs that embed metadata as base64 JSON.
 
-    SiteBw IDs look like ``dsx:c:<base64>`` (catalog) or ``dsx:e:<base64>:S:E``
+    Some providers' IDs look like ``dsx:c:<base64>`` (catalog) or ``dsx:e:<base64>:S:E``
     (episode). The payload holds the TMDB key (``#m<id>`` for movies, ``#t<id>``
     for series), a title and, for episodes, the season/episode pair. Without
     decoding, no IMDb/TMDB ID exists for the item, so addons that only accept
-    ``tt``/``tmdb:`` (SiteBg, TorrentsDB, Pipe, ...) are never queried.
+    ``tt``/``tmdb:`` (torrent addons and the like) are never queried.
     """
     if not item_id:
         return None
@@ -310,8 +310,8 @@ def resolve_to_imdb_id(imdb_id, media_type, title=None):
 
 def resolve_all_provider_ids(item_id, media_type="movie", title=None):
     """
-    Returns a list of all distinct provider IDs (IMDB tt..., TMDB, SiteBw dsx:...)
-    for the given media item so all stream addons (SiteBg, SiteCb, SiteBw, etc.) can be queried.
+    Returns a list of all distinct provider IDs (IMDB tt..., TMDB, provider-encoded dsx:...)
+    for the given media item so all stream addons (by IMDb, TMDB or their own IDs) can be queried.
     Optimized to only perform network lookups if at least one installed stream addon requires that ID prefix.
     """
     ids = set()
@@ -333,7 +333,7 @@ def resolve_all_provider_ids(item_id, media_type="movie", title=None):
                 elif ":m:" in str_s:
                     media_type = "movie"
 
-    # Decode provider-encoded IDs (e.g. SiteBw dsx:c:<base64 JSON>) so the
+    # Decode provider-encoded IDs (e.g. dsx:c:<base64 JSON>) so the
     # embedded TMDB id can be offered to addons that do not understand dsx:.
     for single_id in list(ids):
         info = _decode_provider_item_id(single_id)

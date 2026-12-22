@@ -9,7 +9,7 @@ A repository is a manifest.json next to its .py plugin files:
       "version": "1.2.0",
       "description": "Indian and Pakistani sites",
       "plugins": [
-        {"id": "custom.sitead", "name": "SiteAd", "filename": "sitead.py",
+        {"id": "custom.example_site", "name": "Example Site", "filename": "example_site.py",
          "version": "1.3.0", "sha256": "<hex of the file>",
          "capabilities": ["stream", "catalog"], "media_types": ["movie", "series"],
          "minAppVersion": "3.3", "description": "..."}

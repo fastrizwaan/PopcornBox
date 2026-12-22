@@ -52,7 +52,7 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
         return _api.fetch_movie_details(primary_id, media_type, title, use_cache, poster, prefer_tmdb, expected_year)
 
 
-    # Custom plugin route IDs (e.g. "sitean:https://...", "sitear:https://...", "custom.scraper:...")
+    # Custom plugin route IDs (e.g. "sitename:https://...", "custom.scraper:...")
     str_custom_id = str(imdb_id or "").strip()
     is_custom_plugin_item = is_custom_plugin_route_id(str_custom_id)
     if is_custom_plugin_item:
@@ -81,13 +81,13 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             media_type = "series"
 
         clean_name, extracted_year = clean_media_title(raw_catalog_title, media_type)
-        # The addon that issued this id (SiteAb "chan:") knows the title's
+        # The addon that issued this id (its own prefix, "abc:") knows the title's
         # year and episodes. Its year beats one in the release name, which is
         # often the dub's ("Lovely Runner (2025) ... Hindi" is the 2024 show):
         # with 2025 TMDb had no match and the series fell back to one episode.
         owner_meta = _api._route_owner_addon_meta(route_id, media_type)
         if media_type not in ("series", "anime", "tv") and _api._has_numbered_episodes(owner_meta):
-            # SiteAb types its series "other": its episode list says what
+            # Some addons type their series "other": the episode list says what
             # the title is. Typed as a film, the page showed no episodes.
             media_type = "series"
             clean_name, extracted_year = clean_media_title(raw_catalog_title, media_type)
@@ -659,14 +659,8 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
                 score += 30
             elif canonical_id and any(str(canonical_id).startswith(p) for p in prefixes):
                 score += 20
-            if "bpx-" in str(imdb_id) and "siteai" in m_url:
-                score += 50
-            elif "siteai" in m_url:
-                score += 25
-            elif "tmdb" in a_id or "tmdb" in m_url:
+            if "tmdb" in a_id or "tmdb" in m_url:
                 score += 15
-            if "javpie" in m_url or "mediafusion" in m_url:
-                score -= 30
             return -score
 
         other_addons.sort(key=_addon_meta_priority)

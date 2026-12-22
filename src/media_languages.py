@@ -397,7 +397,7 @@ _STREAM_LANG_FLAGS = {
     "🇵🇹": "portuguese", "🇧🇷": "portuguese", "🇹🇷": "turkish", "🇸🇦": "arabic",
     "🇵🇱": "polish", "🇳🇱": "dutch", "🇺🇦": "ukrainian", "🇹🇭": "thai",
 }
-# A language's name in its own script ("हिन्दी, తెలుగు" in SiteAu's audio
+# A language's name in its own script ("हिन्दी, తెలుగు" in one provider's audio
 # line). Non-Latin scripts have no case or word boundaries to speak of, so
 # these are found as plain substrings of the lower-cased text.
 _STREAM_LANG_ENDONYMS = {
@@ -638,7 +638,7 @@ def guess_single_audio_language(audio_tracks, stream, video_tracks=None):
     code 0 is English) on every track, the video too; such an "English"
     track on a direct stream counts as untagged. When the video reads
     otherwise ("und"), the muxer wrote the audio's "eng" on purpose and it
-    is kept (SiteAt's English dub of "Gajab Raat": video "und", audio
+    is kept (one provider's English dub of "Gajab Raat": video "und", audio
     "eng"). The title's language (TMDB) is not used: a dub is not the
     title's language."""
     if not audio_tracks or len(audio_tracks) != 1:

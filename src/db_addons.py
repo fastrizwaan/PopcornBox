@@ -195,7 +195,7 @@ def clear_cached_catalog_for_url(manifest_url):
 def clear_title_cached_streams(item_ids):
     """Drop the cached stream lists of a title, all its episodes
     ("<id>:movie...", "<id>:S1:E2..."). Reload uses it, so a stream a plugin
-    has since relabelled (SiteAt's English "Gajab Raat" file listed as
+    has since relabelled (one provider's English "Gajab Raat" file listed as
     Hindi) does not come back from the cache. The remembered working stream
     and Continue Watching's stream are kept: the last one that played."""
     ids = [str(x) for x in (item_ids if isinstance(item_ids, (list, tuple, set)) else [item_ids]) if x]

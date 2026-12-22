@@ -91,7 +91,7 @@ def _find_mpegts_sync_offset(data: bytes) -> int:
             elif has_fake_prefix or offset >= 8:
                 return offset
     if has_fake_prefix:
-        # Some hosts prepend a whole picture (SiteBe: a ~140 KB JPEG).
+        # Some hosts prepend a whole picture (one: a ~140 KB JPEG).
         # Past the short scan, five packets in a row rule out image bytes.
         span = 188 * (_FAR_SYNC_PACKETS - 1)
         offset = data.find(b"\x47", max_scan + 1)
@@ -125,7 +125,7 @@ def _disguised_offset_in_segments(seg_urls, headers, timeout: float = 5.0) -> in
     """The offset of MPEG-TS packets behind a picture in the first of these
     segments that has them, 0 when none does.
 
-    Hosts that disguise segments as pictures (SiteAy's Nova) answer for some
+    Hosts that disguise segments as pictures (one provider's server) answer for some
     segments, the first among them, with a stand-in (a 72-byte WebP). Judged
     by that one the stream looked plain, went to mpv unproxied, and mpv,
     unable to read any picture-wrapped segment, skipped to the end."""
@@ -166,7 +166,7 @@ def _remote_request(url: str, headers=None) -> urllib.request.Request:
 _H264_HIGH_PROFILES = {100, 110, 122, 244, 44, 83, 86, 118, 128, 138, 139, 134, 135}
 
 
-# The segment is gone from the CDN (SiteAu's "Hexon Nitro" 1080p: TikTok
+# The segment is gone from the CDN (one provider's 1080p server: TikTok
 # image CDN answers 404 for its first segment). Only counted for the first
 # segment of the variant MPV plays, asked again without a range.
 _MISSING_CODES = (404,)
@@ -448,7 +448,7 @@ def _trim_master_for_fast_open(master_text: str) -> str | None:
     switches quality) and, in its audio group, one rendition per language
     (the DEFAULT one, else the first listed: "Hindi (5.1)" and "Hindi" are
     the same language twice). Every language stays selectable. A master with
-    3 qualities and 10 audio renditions of ~650 KB each (proxy.sitebd.xyz)
+    3 qualities and 10 audio renditions of ~650 KB each (one proxy)
     took FFmpeg ~45 s to open; the playlists left are also served from the
     proxy, fetched in parallel (HlsSession.prefetch_routed_media).
     Masters of up to _FAST_OPEN_MAX_PLAYLISTS playlists are left alone.
@@ -500,7 +500,7 @@ def _trim_master_for_fast_open(master_text: str) -> str | None:
 def _raise_if_mostly_unplayable(seg_urls, headers, label, timeout: float = 5.0):
     """Raise PlaceholderSegmentsError when most sampled segments are stand-ins.
 
-    Some hosts that disguise segments as pictures (SiteAy's Nova, SiteAu's
+    Some hosts that disguise segments as pictures (two providers'
     Hexon Nitro) answer for most of a film with a tiny picture (a 1x1 PNG, a
     72-byte WebP) or nothing at all (404). mpv skips each, so playback raced
     ahead, reached the end and showed the timeline at 100% (a forward seek did

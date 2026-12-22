@@ -241,7 +241,7 @@ def catalog_is_dedicated_to_language(cat, language):
     lang_code = database.get_language_code(g_norm)
 
     def slug_matches(text):
-        # Ids and titles are slugs ("tamilmv-now", "bollywood-hits"); only words
+        # Ids and titles are slugs ("site-now", "bollywood-hits"); only words
         # long enough to be unambiguous may match by prefix, so a TV catalog
         # keyed by country code ("tvgarden:gu") is not read as Gujarati.
         for tok in re.split(r'[^a-z0-9]+', text):

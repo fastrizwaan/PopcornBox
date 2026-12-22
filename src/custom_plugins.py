@@ -899,7 +899,7 @@ def test_custom_scraper(scraper_id: str) -> tuple[bool, int, str]:
 def _remove_renamed_duplicates(target_dir: Path, new_files: dict):
     """Delete installed files whose plugin id now ships under a different file name.
 
-    Without this, importing sitead.py next to an old sitead_scraper.py would
+    Without this, importing example_site.py next to an old example_site_scraper.py would
     load the same plugin twice and whichever file sorts last would win.
     """
     by_id = {}
@@ -1239,7 +1239,7 @@ def route_page_imdb_id(route_id, timeout: float = 8.0):
 
     A plugin with a get_item_ids hook is asked first (it can reach sites
     blocked by the system DNS). Otherwise the page is read: sites such as
-    SiteAa link the film's IMDb page from each post
+    some sites link the film's IMDb page from each post
     ("imdb.com/title/tt42481138"). Only a page that links exactly one IMDb
     title counts; pages linking several (lists, "you may also like") say
     nothing. One fetch per route per run.
@@ -1318,6 +1318,18 @@ def find_route_by_title(plugin_id: str, title: str, media_type: str = "movie", y
             continue
         return item_id
     return None
+
+
+# Catalog items whose ID names no plugin (a JSON blob rather than
+# "<prefix>:<url>"), by the plugin that listed them, so their streams are asked
+# of that plugin.
+_ROUTE_OWNERS: dict = {}
+
+
+def route_owner_plugin(route_id) -> str:
+    """The ID (without "custom.") of the plugin whose catalog listed this
+    prefix-less item ID, or ""."""
+    return _ROUTE_OWNERS.get(str(route_id or "").strip(), "")
 
 
 def fetch_catalog_items(
@@ -1427,6 +1439,10 @@ def fetch_catalog_items(
         from .stream_matching import clean_media_title
         clean_title, title_year = clean_media_title(title, item_type)
 
+        if str(item_id).lstrip().startswith("{"):
+            if len(_ROUTE_OWNERS) > 5000:
+                _ROUTE_OWNERS.clear()
+            _ROUTE_OWNERS[str(item_id).strip()] = str(plugin_id).lower().replace("custom.", "")
         formatted_items.append({
             "id": str(item_id),
             "title": clean_title or str(title),

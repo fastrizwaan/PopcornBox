@@ -386,7 +386,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                             c_id = f"tmdb:{details['tmdb_id']}"
                             c_media = "series" if self._tmdb_kind(details) == "tv" else "movie"
                         elif not str(c_id).startswith("tt"):
-                            # Provider ids (sitead:...) resolve best through their IMDb alias.
+                            # Provider ids (sitename:...) resolve best through their IMDb alias.
                             c_id = next((str(i) for i in (details.get("imdb_id"), *(self.movie_stub.get("alias_ids") or []))
                                          if i and str(i).startswith("tt")), c_id)
                         c_title = details.get("title") or self.movie_stub.get("title")

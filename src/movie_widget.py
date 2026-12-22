@@ -592,27 +592,6 @@ def load_image_into_picture(url, picture_widget, width=None, height=None, on_err
                                                 data = doh_data
                                     except Exception:
                                         pass
-                                    if not data:
-                                        parsed_url = urllib.parse.urlsplit(url)
-                                        host = (parsed_url.hostname or "").lower()
-                                        sitecc_hosts = ("img.sitecc.gg", "sitecc.gg", "sitecc.mx", "sitecc.bz")
-                                        if host in sitecc_hosts or any(host.endswith("." + h) for h in sitecc_hosts):
-                                            for alternate_host in sitecc_hosts:
-                                                if alternate_host == host:
-                                                    continue
-                                                if not is_priority and not is_image_generation_active(task_gen):
-                                                    return
-                                                alternate_url = urllib.parse.urlunsplit(parsed_url._replace(netloc=alternate_host))
-                                                try:
-                                                    alternate_data = _polite_image_get(alternate_url)
-                                                except (urllib.error.URLError, TimeoutError, OSError):
-                                                    try:
-                                                        alternate_data = _doh_fetch(alternate_url, timeout=5.0)
-                                                    except Exception:
-                                                        alternate_data = None
-                                                if _cache_image_bytes(alternate_data):
-                                                    data = alternate_data
-                                                    break
                                     if data:
                                         break
                                     if not data:
@@ -777,8 +756,8 @@ def fetch_fallback_poster(
     found_rating = None
     is_adult = False
 
-    failed_host = (urllib.parse.urlsplit(str(failed_poster_url or "")).hostname or "").lower()
-    sitecc_image_domains = ("sitecc.gg", "sitecc.mx", "sitecc.bz")
+    from .provider_words import host_words
+    failed_site = host_words(failed_poster_url)
 
     def _is_usable_fallback_poster(candidate):
         if not isinstance(candidate, str) or not candidate.startswith(("http://", "https://")):
@@ -789,12 +768,9 @@ def fetch_fallback_poster(
             return True
         if candidate == failed_poster_url:
             return False
-        candidate_host = (urllib.parse.urlsplit(candidate).hostname or "").lower()
-        failed_is_sitecc = any(failed_host == domain or failed_host.endswith("." + domain) for domain in sitecc_image_domains)
-        candidate_is_sitecc = any(candidate_host == domain or candidate_host.endswith("." + domain) for domain in sitecc_image_domains)
-        # The SiteCc mirrors share the same failing image origin for this card, so
-        # resolve a TMDB/IMDb poster instead of retrying another SiteCc hostname.
-        return not (failed_is_sitecc and candidate_is_sitecc)
+        # Mirrors of the failed site ("site.gg", "img.site.mx") share its
+        # failing image origin: a TMDB/IMDb poster is resolved instead.
+        return not (failed_site and failed_site & host_words(candidate))
 
     # 0. Check local database cache first (instant SQLite read)
     try:
@@ -969,7 +945,7 @@ def fetch_fallback_poster(
         GLib.idle_add(load_image_into_picture, found_poster, poster_widget, width, height, None, is_priority)
     elif (
         failed_poster_url
-        and failed_host in sitecc_image_domains
+        and failed_site
         and poster_widget
         and not is_adult
     ):
@@ -1073,7 +1049,7 @@ class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
         item_id = movie_data.get("imdb_id") or movie_data.get("id")
         if not (isinstance(item_id, str) and re.fullmatch(r"tt\d{7,8}", item_id)):
             # Provider catalog cards keep their provider route as the click
-            # ID, but some (notably SiteCc) also provide an IMDb alias. Use that
+            # ID, but some also provide an IMDb alias. Use that
             # alias for poster recovery so Cinemeta/TMDB can replace an
             # unreachable provider image without changing the card's route.
             aliases = movie_data.get("alias_ids") or []
@@ -1085,9 +1061,6 @@ class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
                 item_id = imdb_alias
         item_type = movie_data.get("type", "movie")
         poster_url = extract_image_url(movie_data)
-        if poster_url and "://sitecc.gg/assets/images/" in poster_url:
-            poster_url = poster_url.replace("://sitecc.gg/assets/images/", "://img.sitecc.gg/assets/images/")
-            movie_data["medium_cover_image"] = poster_url
         provider_poster_url = poster_url
         has_valid_title = bool(
             (movie_data.get("title") and movie_data.get("title") != "Unknown")
@@ -1110,8 +1083,6 @@ class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
                 movie_data["title"] = c_title
                 has_valid_title = True
             c_poster = cached.get("medium_cover_image") or cached.get("poster")
-            if c_poster and "://sitecc.gg/assets/images/" in c_poster:
-                c_poster = c_poster.replace("://sitecc.gg/assets/images/", "://img.sitecc.gg/assets/images/")
             if c_poster and not poster_url:
                 poster_url = c_poster
                 movie_data["medium_cover_image"] = c_poster

@@ -263,7 +263,7 @@ class DetailsStreamFetchMixin:
 
     def _catalog_stream_addon(self):
         """Name of the Stremio addon that issued this card's ID and also has
-        its streams (SiteAb "chan:..."), or None for a TMDB/Cinemeta card."""
+        its streams ("abc:..."), or None for a TMDB/Cinemeta card."""
         from . import api, database
         ids = []
         for src in (getattr(self, "movie_stub", None), getattr(self, "movie_details", None)):

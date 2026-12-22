@@ -31,7 +31,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Adw
-from .stream_types import is_youtube_full_video
+from .stream_types import is_player_page_url, is_youtube_full_video
 from .window_common import (
     resume_min_position_seconds,
     sanitize_stream_url,
@@ -473,7 +473,7 @@ class PlayQueueMixin:
         is_external_or_embed = (
             torrent.get("is_external")
             or bool(isinstance(torrent, dict) and torrent.get("externalUrl") and not torrent.get("is_http") and not torrent.get("infoHash"))
-            or bool(magnet and isinstance(magnet, str) and any(d in magnet.lower() for d in ["sitebc.pro", "sitebc.vc", "siteaw.", "embed"]))
+            or is_player_page_url(magnet)
         )
         if is_external_or_embed:
             logger.info(f"[STREAM] Skipping non-media external stream in queue: {torrent.get('stream_title') or torrent.get('title') or magnet}")

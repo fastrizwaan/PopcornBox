@@ -35,7 +35,7 @@ from .window_common import _is_event_set
 
 
 def stream_history_label(entry, now=None):
-    """A Played Before entry: "English · SiteAt · 1080p · 1.76 GB — 3 days ago".
+    """A Played Before entry: "English · <Provider> · 1080p · 1.76 GB — 3 days ago".
     The language is the audio track that played, else the one the stream names."""
     from . import api
     from .media_languages import stream_audio_languages

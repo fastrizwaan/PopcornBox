@@ -34,6 +34,7 @@ from .stream_release_names import (  # noqa: F401
     MOVIE_STOP_WORDS,
     _RELEASE_DESCRIPTOR_WORDS,
     _PROVIDER_PREFIX_WORDS,
+    _provider_prefix_words,
     _is_title_noise_token,
     match_stream_to_episode,
     check_movie_title_mismatch,
@@ -169,7 +170,7 @@ def clean_media_title(raw_title, media_type=None):
     if untagged:
         text = untagged
     # And trailing ones: "Thiruchitrambalam [Hindi]" searched TMDb with the
-    # tag, found nothing, and IMDb-only addons (PenguPlay) were never asked.
+    # tag, found nothing, and IMDb-only addons were never asked.
     text = _strip_trailing_tags(text) or text
     year_match = re.search(r"[\s(\[-]*((?:19|20)\d{2})[\s)\]-]*$", text)
     if not year_match:
@@ -301,7 +302,7 @@ def strict_stream_title_matches(target_title, candidate_title, extra_ignored_wor
         return False
 
     protected_words = set(target_words)
-    ignored_words = _PROVIDER_PREFIX_WORDS | _RELEASE_DESCRIPTOR_WORDS | MOVIE_STOP_WORDS
+    ignored_words = _provider_prefix_words() | _RELEASE_DESCRIPTOR_WORDS | MOVIE_STOP_WORDS
     if extra_ignored_words:
         if isinstance(extra_ignored_words, str):
             extra_ignored_words = [extra_ignored_words]
@@ -435,8 +436,10 @@ def classify_movie_stream(stream, target_title, expected_year=None, strict=False
         addon_names = [addon_names]
     providers = [p for p in (stream.get("addon_name"), *addon_names) if isinstance(p, str)]
     if isinstance(stream.get("name"), str):
-        # Stremio streams use `name` for "Provider quality" ("SiteBg 1080p").
+        # Stremio streams use `name` for "Provider quality" ("<Addon> 1080p").
         providers.append(stream["name"])
+    from .provider_words import stream_provider_words
+    providers.extend(stream_provider_words(stream))
     verdict, from_file = title_match.judge_stream(files, labels, target_title, expected_year, providers)
     if verdict == title_match.OTHER:
         return MATCH_MISMATCH, from_file
@@ -528,6 +531,8 @@ def stream_full_title_match(stream, target_title):
     provider_words = [n for n in (stream.get("addon_names") or []) if isinstance(n, str)]
     if isinstance(stream.get("addon_name"), str):
         provider_words.append(stream["addon_name"])
+    from .provider_words import host_words
+    provider_words.extend(host_words(stream.get("url")))
     seen = set()
     for candidate in candidates:
         if not isinstance(candidate, str) or not candidate.strip() or candidate in seen:
@@ -579,7 +584,7 @@ def strict_stream_title_mismatch(stream, target_title):
         return MATCH_UNKNOWN
     if stream.get("id_lookup") or (stream.get("is_nuvio_plugin") and stream.get("plugin_scraper_tmdb_id")):
         # Found by IMDb/TMDB ID: the ID proves the film, so a label without the
-        # title (e.g. "Auto | SiteAh") is not evidence of a different one.
+        # title (e.g. "Auto | <Provider>") is not evidence of a different one.
         # match_stream_to_movie still rejects explicitly different titles/years.
         return MATCH_UNKNOWN
 
@@ -595,6 +600,8 @@ def strict_stream_title_mismatch(stream, target_title):
         # Prefer explicit provider fields when present, since custom scrapers
         # also use `name` for the actual movie or episode title.
         provider_words.update(_tokenize_strict_title_words(stream["name"]))
+    from .provider_words import name_label_words
+    provider_words |= name_label_words(stream.get("name"))
     target_words = set(_tokenize_strict_title_words(target_title))
     provider_words -= target_words
 
@@ -618,7 +625,7 @@ def strict_stream_title_mismatch(stream, target_title):
             candidates.append((value, False))
 
     ignored_words = (
-        _PROVIDER_PREFIX_WORDS
+        _provider_prefix_words(stream)
         | _RELEASE_DESCRIPTOR_WORDS
         | MOVIE_STOP_WORDS
         | provider_words

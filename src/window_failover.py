@@ -361,18 +361,17 @@ class StreamFailoverMixin:
 
         if (
             isinstance(failed_st, dict)
-            and st_host.endswith("hakunaymatata.com")
             and not failed_st.get("_no_referer_tried")
+            and any(k.lower() == "referer" for k in api.extract_stream_headers(failed_st))
         ):
-            # hakunaymatata.com takes SiteAl streams only with their own
-            # Referer (429 without it), but answers 429 to one it does not
-            # accept: SiteBf's links carry sitebd.xyz's, so every 1080p
-            # Hindi link failed and a 720p one played. Once without the
-            # Referer (User-Agent and the rest kept), whatever the error.
+            # A CDN that checks the Referer may not accept the one a stream
+            # carries (copied from another site): every link of that provider
+            # would fail. Once without the Referer (User-Agent and the rest
+            # kept), whatever the error.
             failed_st["_no_referer_tried"] = True
             st_headers = api.extract_stream_headers(failed_st)
             if any(k.lower() == "referer" for k in st_headers):
-                logger.info("[FAILOVER] Retrying hakunaymatata stream without its Referer")
+                logger.info("[FAILOVER] Retrying stream without its Referer")
                 self._start_stream_loading_watchdog(request_id)
                 no_referer = {k: v for k, v in st_headers.items() if k.lower() != "referer"}
                 self._play_stream(st_url, self.stream_queue_title or "Stream", headers=no_referer, preserve_queue=True)
@@ -396,18 +395,21 @@ class StreamFailoverMixin:
                     failed_st["url"] = magnet
                     if "magnet" in failed_st:
                         failed_st["magnet"] = magnet
-                is_hakuna = "hakunaymatata.com" in magnet.lower()
+                # Its provider's own Referer was already tried without:
+                # dropping the rest of its headers cannot help.
+                from .stream_processing import plays_with_headers_as_given
+                brings_referer = bool(failed_st.get("_no_referer_tried")) or plays_with_headers_as_given(magnet, st_headers)
                 if not any(k.lower() == 'user-agent' for k in st_headers):
-                    if not is_hakuna:
+                    if not brings_referer:
                         logger.info("[FAILOVER] Retrying stream with browser User-Agent fallback")
                         self._start_stream_loading_watchdog(request_id)
                         fallback_headers = dict(st_headers)
                         fallback_headers['User-Agent'] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
                         self._play_stream(magnet, self.stream_queue_title or "Stream", headers=fallback_headers, preserve_queue=True)
                         return
-                elif not is_hakuna and any(k.lower() in ('user-agent', 'referer') for k in st_headers):
-                    # Not for hakunaymatata.com: it rejects requests without the
-                    # stream's own Referer and User-Agent (429/403).
+                elif not brings_referer and any(k.lower() in ('user-agent', 'referer') for k in st_headers):
+                    # Not for a stream with its provider's Referer: such CDNs
+                    # reject requests without its Referer and User-Agent.
                     logger.info("[FAILOVER] Retrying stream without User-Agent/Referer (bypass 428/429 bot blocks)")
                     self._start_stream_loading_watchdog(request_id)
                     fallback_headers = {k: v for k, v in st_headers.items() if k.lower() not in ('user-agent', 'referer')}

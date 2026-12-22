@@ -25,8 +25,8 @@ _WEB_PAGE_SEGMENT = re.compile(r"\.(?:s?html?)$", re.IGNORECASE)
 
 def is_web_page_url(url):
     """True for an address of a web page, not of media: a path segment ends
-    in .html/.htm/.shtml. siteax.pro hands some clients a decoy such as
-    "https://www.fzmovies.cms/movie-<title>_1080P-.html/season-0/episode-0-":
+    in .html/.htm/.shtml. One provider hands some clients a decoy such as
+    "https://www.example.cms/movie-<title>_1080P-.html/season-0/episode-0-":
     listed as a 1080p stream it ended the search for a preferred stream at
     once and could never play."""
     if not isinstance(url, str) or not url.startswith(("http://", "https://")):
@@ -34,6 +34,24 @@ def is_web_page_url(url):
     path = url.split("?", 1)[0].split("#", 1)[0]
     path = path.split("://", 1)[1].partition("/")[2]
     return any(_WEB_PAGE_SEGMENT.search(seg) for seg in path.split("/") if seg)
+
+
+_PLAYER_PAGE_PATH = re.compile(r"^/(?:movie|tv)/(?:tt\d{7,9}|\d+)(?:/\d+){0,2}/?$", re.IGNORECASE)
+
+
+def is_player_page_url(url, embed_marker="embed"):
+    """True for a site's player page rather than media: an embed address
+    (``embed_marker`` in it), or a "/movie/<id>" / "/tv/<id>/<season>/<episode>"
+    page by IMDb or TMDB ID, which plays in a browser only."""
+    if not isinstance(url, str):
+        return False
+    low = url.lower()
+    if embed_marker and embed_marker in low:
+        return True
+    if not low.startswith(("http://", "https://")):
+        return False
+    path = low.split("?", 1)[0].split("#", 1)[0].split("://", 1)[1].partition("/")[2]
+    return bool(_PLAYER_PAGE_PATH.match("/" + path))
 
 
 def is_torrent_stream(stream):
@@ -133,12 +151,11 @@ def is_torrent_addon(addon):
     if any(k in _known_torrent_addons for k in (name, addon_id, manifest_url) if k):
         return True
 
+    # Generic words only: an addon is also known as a torrent provider once
+    # it answers with infoHash/magnet streams (mark_addon_as_torrent).
     torrent_keywords = (
-        "torrent", "sitebg", "knightcrawler", "torrentclaw", "sitecc",
-        "sitebr", "sitebq", "sitecd", "p2p", "jackett", "prowlarr",
-        "annatar", "mediafusion", "debrid", "comet", "bitsearch",
-        "torlock", "kickass", "rarbg", "solidtorrents", "limetorrents",
-        "pipe", "boringways", "seeders", "peers", "magnet", "webtorrent",
+        "torrent", "p2p", "jackett", "prowlarr", "debrid",
+        "seeders", "peers", "magnet", "webtorrent",
     )
     for kw in torrent_keywords:
         if kw in name or kw in addon_id or kw in manifest_url:
@@ -149,7 +166,8 @@ def is_torrent_addon(addon):
     # Try inspecting any base64 encoded URL component in manifest_url
     if "/" in manifest_url:
         import base64
-        for part in manifest_url.split("/"):
+        # Base64 is case-sensitive: decode the URL as given, not lowercased.
+        for part in str(addon.get("manifest_url") or "").split("/"):
             part_clean = part.split(".")[0]
             if len(part_clean) >= 8 and len(part_clean) % 4 in (0, 2, 3):
                 try:

@@ -244,7 +244,7 @@ Search and plugin retrieval:
   mixed searches, preserve torrent results from torrent-capable anime scrapers
   but discard their direct results; remove matching cached direct cards too.
 - Keep custom-plugin route searches bound to the route's owning provider so an
-  unrelated provider cannot add streams to a siteac or similar route. Clean
+  unrelated provider cannot add streams to another plugin's route. Clean
   release slugs by extracting an embedded year before title matching. When a
   custom catalog route supplies its own title and year, use those values for
   stream matching instead of a potentially ambiguous metadata-provider title.
@@ -278,8 +278,8 @@ Custom Python plugins (`src/custom_plugins.py`):
 - Plugins live in `<data dir>/custom_plugins/*.py` (Flatpak:
   `~/.var/app/io.github.fastrizwaan.PopcornBox/data/popcorn-box/custom_plugins`).
   Files starting with `_` or `.` are ignored; sub-folders are not scanned.
-- Name files after the source in lowercase (`sitead.py`, not
-  `sitead_scraper.py`). The class `name` is the `[tag]` shown after each stream
+- Name files after the source in lowercase (`example_site.py`, not
+  `example_site_scraper.py`). The class `name` is the `[tag]` shown after each stream
   in the stream list; stream `name` values should start with the same spelling.
 - User state (enabled, Stream/Catalog roles) is keyed by the plugin `id`, never by
   file name, so files can be renamed freely. Never change an existing `id`.
@@ -348,7 +348,7 @@ repository parsing, `cloudstream_titles.py` turns provider data into items):
   resolves classes, methods and fields. Its result never refuses a plugin
   (as in CloudStream and Stream Goat): real plugins reference WebView,
   Handler etc. in fallbacks their main paths never reach, and a strict gate
-  refused every one of phisher98's 94. Gaps outside screen code and the
+  refused every one of the 94 in one large repository. Gaps outside screen code and the
   plugin's own catch-alls are stored as `missing` and shown on the provider
   row; screen-only ones are `warnings`. Only a plugin that fails to load is
   reported (load errors on the page).

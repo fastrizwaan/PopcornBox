@@ -23,15 +23,13 @@ import re
 
 
 def is_scraper_image_url(url):
-    """Returns True if the image URL is from a temporary pirate/scraper host."""
+    """True for a poster a website serves from its own uploads (a blog's
+    wp-content folder, a GitHub repository through a CDN): such links move
+    or vanish, so a metadata CDN's poster is preferred."""
     if not url or not isinstance(url, str):
         return False
     u = url.lower()
-    return any(d in u for d in (
-        "siteas.", "sitead.", "sitean.", "bflixcdn.", "siteag.",
-        "siteaq.", "siteav.", "siteaa.", "1siteaf.", "siteaf.",
-        "wp-content/uploads", "cdn.jsdelivr.net/gh/phisher", "siteak."
-    ))
+    return any(d in u for d in ("wp-content/uploads", "cdn.jsdelivr.net/gh/"))
 
 
 def is_canonical_image_url(url):

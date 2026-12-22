@@ -286,7 +286,7 @@ class DetailsLayoutMixin:
             self._hero_lookup_facts = {}
             self._hero_lookup_key = None
             # Reload drops this title's cached stream lists: a plugin may have
-            # relabelled its streams since (SiteAt listed its English
+            # relabelled its streams since (one provider listed its English
             # "Gajab Raat" file as Hindi). The last working stream is kept;
             # it only picks its fresh copy in the new list.
             title_ids = []

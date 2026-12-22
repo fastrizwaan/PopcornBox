@@ -100,7 +100,7 @@ _PROVIDER_COOLDOWNS = {}              # host -> float (cooldown expiry timestamp
 _PROVIDER_COOLDOWN_REASONS = {}       # host -> str
 
 
-# A 429 asking for a short pause is pacing, not an outage: SiteAb answers
+# A 429 asking for a short pause is pacing, not an outage: an addon may answer
 # "Retry-After: 5" to a second stream request within ~2 s. The host's requests
 # then wait out the pause (_PROVIDER_NOT_BEFORE) and the request is retried; a
 # cooldown would turn every lookup in the next 30 s into "no streams".

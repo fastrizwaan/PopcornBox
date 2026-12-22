@@ -33,7 +33,7 @@ from . import window_addons
 def declared_genre_options(catalogs):
     """The genre options live TV and radio catalogs declare themselves, in order.
 
-    Channel addons put their own categories in the genre extra (SiteBp lists
+    Channel addons put their own categories in the genre extra (one channel list has
     countries, sports addons list sports); those are the only filters such a
     catalog understands, so they are offered as they are. Adult options stay out
     while adult content is hidden or Kids Safe Mode is on.
