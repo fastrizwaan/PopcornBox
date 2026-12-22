@@ -169,7 +169,7 @@ def drop_torrent_streams(streams):
     return [s for s in streams if not (isinstance(s, dict) and is_torrent_stream(s))]
 
 
-def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False, catalog_addon=None, tiering=None):
+def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False, catalog_addon=None, tiering=None, other_posts=None):
     """Collect streams for one title (see _get_torrents_streamed_all).
 
     With Preferences > Disable Torrents on, the search runs in its direct-only
@@ -195,7 +195,8 @@ def get_torrents_streamed(imdb_id, media_type="movie", season=None, episode=None
             known_tmdb_id=known_tmdb_id, expected_year=expected_year,
             catalog_title=catalog_title, custom_plugin_route_id=custom_plugin_route_id,
             catalog_plugin_id=catalog_plugin_id, catalog_only=catalog_only,
-            live_channel=live_channel, catalog_addon=catalog_addon, tiering=tiering)
+            live_channel=live_channel, catalog_addon=catalog_addon, tiering=tiering,
+            other_posts=other_posts)
 
     if tiering is None:
         return drop_torrent_streams(_search(callback))
@@ -240,7 +241,7 @@ def _has_direct_link(cards):
     return any(isinstance(c, dict) and is_direct_stream(c) and not is_torrent_stream(c) for c in cards)
 
 
-def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False, catalog_addon=None, tiering=None):
+def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False, catalog_addon=None, tiering=None, other_posts=None):
     """Collect streams for one title from every enabled source.
 
     catalog_plugin_id names the custom plugin whose catalog card was opened
@@ -257,6 +258,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     that addon also has the card's streams (it issued the card's ID, e.g.
     "abc:..."). With catalog_only, it alone is asked first, the same
     way as a catalog plugin.
+
+    other_posts are the plugin's other posts of the opened film (see
+    same_film_posts): it is asked for their streams too.
 
     live_channel (a live TV / IPTV channel) skips the Nuvio plugin scrapers:
     they look up films and episodes by TMDB ID and never have a channel's
@@ -433,6 +437,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         search.catalog_title_for_lookup = search.title
         search.catalog_year_for_lookup = search.expected_year
         search.catalog_tmdb_for_lookup = search.known_tmdb_id
+        search.catalog_other_posts = list(other_posts or []) if search.catalog_by_own_route else []
 
         search.catalog_future = _CATALOG_FIRST_EXECUTOR.submit(search._run_catalog_plugin)
 

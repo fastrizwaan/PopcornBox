@@ -1078,6 +1078,7 @@ class ContentGridMixin:
         flowbox._next_load_index = 0
         if seen_ids is not None:
             seen_ids.clear()
+        flowbox._film_cards = {}
         self._append_flowbox(flowbox, items, seen_ids, on_remove_clicked=on_remove_clicked)
 
     def _append_flowbox(self, flowbox, items, seen_ids=None, on_remove_clicked=None, hide_watched=None):
@@ -1109,6 +1110,13 @@ class ContentGridMixin:
                     continue
                 seen_ids.add(item_id)
             valid_items.append(item)
+
+        if on_remove_clicked is None:
+            # A later page can hold another post of a film already shown.
+            from .same_film_posts import merge_posts
+            if not hasattr(flowbox, "_film_cards"):
+                flowbox._film_cards = {}
+            valid_items = merge_posts(valid_items, flowbox._film_cards)
 
         if not valid_items:
             return

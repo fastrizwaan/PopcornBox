@@ -1054,6 +1054,7 @@ class DetailsStreamFetchMixin:
                     expected_year=expected_year,
                     catalog_title=catalog_title,
                     custom_plugin_route_id=custom_plugin_route_id,
+                    other_posts=self.movie_stub.get("other_posts"),
                     catalog_plugin_id=catalog_plugin_id,
                     catalog_only=catalog_only,
                     live_channel=live_channel,

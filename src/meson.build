@@ -124,6 +124,7 @@ popcornbox_sources = [
   'plugins_types.py',
   'custom_plugins.py',
   'custom_plugins_files.py',
+  'same_film_posts.py',
   'custom_plugins_settings.py',
   'custom_plugins_runner.py',
   'custom_plugin_repos.py',

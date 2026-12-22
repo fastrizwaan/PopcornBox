@@ -36,6 +36,7 @@ from .stream_matching import (
 )
 from .stream_release_names import MATCH_MISMATCH, match_stream_to_episode
 from .stream_processing import process_raw_streams
+from . import same_film_posts
 
 
 class _StreamSearch:
@@ -117,8 +118,46 @@ class _StreamSearch:
         if self.catalog_cache_key:
             database.save_cached_streams(self.catalog_cache_key, self._parse_catalog_streams(raw_streams))
 
+    def _ask_other_posts(self):
+        """Ask the plugin for the film's other posts, side by side with its
+        own one. Returns a function that waits for their labelled streams."""
+        posts = (getattr(self, "catalog_other_posts", None) or [])[:same_film_posts.MAX_OTHER_POSTS]
+        if not posts:
+            return lambda: []
+
+        def ask(post_id):
+            streams = self.custom_plugins.execute_custom_scraper(
+                self.catalog_scraper, imdb_id=post_id, media_type=self.media_type, season=self.season,
+                episode=self.episode, title=self.catalog_title_for_lookup, year=self.catalog_year_for_lookup,
+                tmdb_id=self.catalog_tmdb_for_lookup, timeout=_ss.CATALOG_PLUGIN_TIMEOUT, fresh=self.force_refresh,
+            ) or []
+            return [s for s in streams
+                    if strict_stream_title_mismatch(s, self.catalog_title_for_lookup) != MATCH_MISMATCH]
+
+        deadline = time.monotonic() + _ss.CATALOG_PLUGIN_TIMEOUT
+        pool = concurrent.futures.ThreadPoolExecutor(max_workers=len(posts), thread_name_prefix="other-posts")
+        asked = [(post_id, pool.submit(ask, post_id)) for post_id in posts]
+        pool.shutdown(wait=False)
+
+        def collect():
+            found = []
+            for post_id, future in asked:
+                try:
+                    streams = future.result(timeout=max(0.0, deadline - time.monotonic()))
+                except Exception as e:
+                    print(f"[STREAM DEBUG] other post failed {str(post_id)[:100]!r}: {type(e).__name__}: {e}")
+                    continue
+                found.extend(self._labelled(streams, post_id))
+            return found
+        return collect
+
+    def _labelled(self, streams, post_id):
+        return same_film_posts.label_streams(streams, same_film_posts.post_label(
+            post_id, self.catalog_title_for_lookup, self.catalog_year_for_lookup))
+
     def _run_catalog_plugin(self):
         print(f"[STREAM DEBUG] catalog plugin first lookup starting plugin={getattr(self.catalog_scraper, 'name', '')!r} id={str(self.catalog_lookup_id)[:120]!r} s={self.season} e={self.episode}")
+        other_streams = self._ask_other_posts()
         c_streams = self.custom_plugins.execute_custom_scraper(
             self.catalog_scraper,
             imdb_id=self.catalog_lookup_id,
@@ -160,6 +199,17 @@ class _StreamSearch:
                     ) or [])
                     if strict_stream_title_mismatch(stream, self.catalog_title_for_lookup) != MATCH_MISMATCH
                 ]
+        others = other_streams()
+        if others:
+            # The same file can be on two posts; the opened card's comes first.
+            urls = {s.get("url") for s in c_streams if isinstance(s, dict) and s.get("url")}
+            c_streams = self._labelled(c_streams, self.catalog_lookup_id)
+            for stream in others:
+                url = stream.get("url") if isinstance(stream, dict) else None
+                if url and url in urls:
+                    continue
+                urls.add(url)
+                c_streams.append(stream)
         if self.catalog_by_own_route:
             # Found on the plugin's own page for this card, not by a title
             # search, so the title checks keep links that do not name the

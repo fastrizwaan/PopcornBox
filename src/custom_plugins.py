@@ -1552,4 +1552,5 @@ def fetch_catalog_items(
             **({"is_adult": True} if it.get("is_adult") else {}),
         })
 
-    return formatted_items
+    from .same_film_posts import merge_posts
+    return merge_posts(formatted_items)
