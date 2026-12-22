@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 05:06+0530\n"
+"POT-Creation-Date: 2026-12-22 07:01+0530\n"
 "PO-Revision-Date: 2026-02-28 11:40-0300\n"
 "Last-Translator: Sabri Ünal <yakushabb@gmail.com>\n"
 "Language-Team: Turkish <takim@gnome.org.tr>\n"
@@ -185,12 +185,12 @@ msgstr "Eklenti Kataloglarında Başlığa Göre Ara"
 #: src/app_prefs.py:70
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
-"those entries' streams. Finds titles an addon lists under its own IDs "
-"(SiteAb), at the cost of more requests to each addon"
+"those entries' streams. Finds titles an addon lists under its own IDs, at "
+"the cost of more requests to each addon"
 msgstr ""
 "Başlığı her yayın eklentisinin kendi kataloglarında da adıyla bul ve bu "
 "kayıtların yayınlarını iste. Eklentinin kendi kimlikleriyle listelediği "
-"başlıkları bulur (SiteAb), ancak her eklentiye daha çok istek gider"
+"başlıkları bulur, ancak her eklentiye daha çok istek gider"
 
 #: src/app_prefs.py:74
 msgid "Find Direct Links for Torrent Catalogs"
@@ -198,12 +198,11 @@ msgstr "Torrent katalogları için doğrudan bağlantı bul"
 
 #: src/app_prefs.py:75
 msgid ""
-"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
-"only torrents, also search every other source for direct links"
+"When a title opened from a torrent provider's catalog has only torrents, "
+"also search every other source for direct links"
 msgstr ""
-"Bir torrent sağlayıcısının kataloğundan (SiteCc, SiteBg) açılan başlıkta "
-"yalnızca torrentler varsa, doğrudan bağlantılar için diğer tüm kaynaklarda "
-"da ara"
+"Bir torrent sağlayıcısının kataloğundan açılan başlıkta yalnızca torrentler "
+"varsa, doğrudan bağlantılar için diğer tüm kaynaklarda da ara"
 
 #: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
@@ -764,7 +763,9 @@ msgstr "Diğer kaynaklarda “İzlemeye devam et”"
 msgid ""
 "Also show Continue Watching when Home shows a single addon or plugin, not "
 "just PopcornBox"
-msgstr "Ana sayfa yalnızca PopcornBox'ı değil tek bir eklentiyi veya uzantıyı gösterdiğinde de “İzlemeye devam et”i göster"
+msgstr ""
+"Ana sayfa yalnızca PopcornBox'ı değil tek bir eklentiyi veya uzantıyı "
+"gösterdiğinde de “İzlemeye devam et”i göster"
 
 #: src/app_prefs.py:297
 msgid "Continue Watching Rows"
@@ -1526,11 +1527,11 @@ msgstr "{title} (Fragman)"
 #. title results are in so far: hold them a moment for an
 #. ID-based provider (the opened card's own provider counts
 #. as one), then play the best found.
-#: src/details_actions.py:616 src/details_streams.py:151
-#: src/details_streams.py:241 src/details_streams.py:271
-#: src/details_streams.py:287 src/details_streams.py:313
-#: src/details_streams.py:399 src/details_streams.py:660
-#: src/details_streams.py:715
+#: src/details_actions.py:616 src/details_streams.py:150
+#: src/details_streams.py:240 src/details_streams.py:270
+#: src/details_streams.py:286 src/details_streams.py:312
+#: src/details_streams.py:398 src/details_streams.py:659
+#: src/details_streams.py:714
 msgid "Unknown Title"
 msgstr "Bilinmeyen Başlık"
 
@@ -1867,65 +1868,65 @@ msgstr "{n}. Bölüm: {title}"
 msgid "Loading episodes..."
 msgstr "Bölümler yükleniyor…"
 
-#: src/details_stream_fetch.py:100
+#: src/details_stream_fetch.py:102
 #, python-format
 msgid "+%d more"
 msgstr "+%d tane daha"
 
-#: src/details_stream_fetch.py:101
+#: src/details_stream_fetch.py:103
 #, python-format
 msgid "Asking %s…"
 msgstr "%s sorgulanıyor…"
 
-#: src/details_stream_fetch.py:361
+#: src/details_stream_fetch.py:392
 msgid "More streams from all providers"
 msgstr "Tüm sağlayıcılardan daha çok yayın"
 
-#: src/details_stream_fetch.py:366
+#: src/details_stream_fetch.py:397
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr "Yalnızca bu kataloğun sağlayıcısında arandı. Tüm sağlayıcılarda ara."
 
-#: src/details_stream_fetch.py:430
+#: src/details_stream_fetch.py:461
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
 msgstr[0] "%(n)d sağlayıcıya daha soruldu: %(k)d yeni yayın"
 
-#: src/details_stream_fetch.py:433
+#: src/details_stream_fetch.py:464
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
 msgstr[0] "%(n)d sağlayıcıya daha soruldu: yeni yayın yok"
 
-#: src/details_stream_fetch.py:460
+#: src/details_stream_fetch.py:491
 msgid "Search More Providers"
 msgstr "Daha Çok Sağlayıcıda Ara"
 
-#: src/details_stream_fetch.py:463
+#: src/details_stream_fetch.py:494
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
 msgstr[0] "%d sağlayıcıya henüz sorulmadı. Sonraki birkaçına sor."
 
-#: src/details_stream_fetch.py:467
+#: src/details_stream_fetch.py:498
 msgid "Search All Streams"
 msgstr "Tüm Yayınları Ara"
 
-#: src/details_stream_fetch.py:469
+#: src/details_stream_fetch.py:500
 msgid "Ask every provider not asked yet"
 msgstr "Henüz sorulmayan tüm sağlayıcılara sor"
 
-#: src/details_stream_fetch.py:698
+#: src/details_stream_fetch.py:729
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "{what} yayınları aranıyor…"
 
-#: src/details_stream_fetch.py:699
+#: src/details_stream_fetch.py:730
 msgid "Searching streams..."
 msgstr "Yayınlar aranıyor…"
 
-#: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
-#: src/details_streams.py:175
+#: src/details_stream_fetch.py:969 src/details_stream_fetch.py:978
+#: src/details_streams.py:174
 msgid "No streams available."
 msgstr "Kullanılabilir yayın yok."
 
@@ -2007,63 +2008,63 @@ msgstr "Çalışan yayın yok"
 msgid "Unknown Size"
 msgstr "Bilinmeyen Boyut"
 
-#: src/details_streams.py:66
+#: src/details_streams.py:65
 msgid "Loading episodes…"
 msgstr "Bölümler yükleniyor…"
 
-#: src/details_streams.py:77
+#: src/details_streams.py:76
 msgid "Episodes could not be loaded."
 msgstr "Bölümler yüklenemedi."
 
-#: src/details_streams.py:154 src/details_streams.py:156
-#: src/details_streams.py:244 src/details_streams.py:246
-#: src/details_streams.py:274 src/details_streams.py:276
-#: src/details_streams.py:290 src/details_streams.py:292
-#: src/details_streams.py:316 src/details_streams.py:318
+#: src/details_streams.py:153 src/details_streams.py:155
+#: src/details_streams.py:243 src/details_streams.py:245
+#: src/details_streams.py:273 src/details_streams.py:275
+#: src/details_streams.py:289 src/details_streams.py:291
+#: src/details_streams.py:315 src/details_streams.py:317
 msgid "Loading streams to play..."
 msgstr "Oynatılacak yayınlar yükleniyor…"
 
-#: src/details_streams.py:306
+#: src/details_streams.py:305
 msgid "No streams match active filter."
 msgstr "Etkin süzgeçle eşleşen yayın yok."
 
-#: src/details_streams.py:323
+#: src/details_streams.py:322
 msgid "No playable stream available."
 msgstr "Oynatılabilir yayın yok."
 
-#: src/details_streams.py:410 src/details_streams.py:809
+#: src/details_streams.py:409 src/details_streams.py:808
 #: src/window_content.py:980 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "Web sayfası yayınları oynatılamaz."
 
-#: src/details_streams.py:568
+#: src/details_streams.py:567
 msgid "Web page streams cannot be downloaded."
 msgstr "Web sayfası yayınları indirilemez."
 
-#: src/details_streams.py:585 src/details_streams.py:587
+#: src/details_streams.py:584 src/details_streams.py:586
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "{name} arka planda indiriliyor…"
 
-#: src/details_streams.py:596
+#: src/details_streams.py:595
 msgid "Opening stream URL..."
 msgstr "Yayın adresi açılıyor…"
 
-#: src/details_streams.py:635 src/history.py:229
+#: src/details_streams.py:634 src/history.py:229
 msgid "Stream URL copied to clipboard"
 msgstr "Yayın adresi panoya kopyalandı"
 
-#: src/details_streams.py:698
+#: src/details_streams.py:697
 msgid "Please select a stream first."
 msgstr "Lütfen önce bir yayın seçin."
 
-#: src/details_streams.py:827
+#: src/details_streams.py:826
 msgid "Opening direct stream..."
 msgstr "Doğrudan yayın açılıyor…"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:884 src/i18n.py:104 src/window_player_loading.py:48
+#: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:48
 #: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "Üst veriler getiriliyor…"
@@ -2074,7 +2075,7 @@ msgstr "Üst veriler getiriliyor…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:908 src/i18n.py:109 src/window_observers.py:104
+#: src/details_streams.py:907 src/i18n.py:109 src/window_observers.py:104
 #: src/window_observers.py:389 src/window_tracks.py:933
 msgid "Buffering..."
 msgstr "Arabelleğe alınıyor…"

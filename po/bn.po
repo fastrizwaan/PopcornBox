@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 05:06+0530\n"
+"POT-Creation-Date: 2026-12-22 07:01+0530\n"
 "PO-Revision-Date: 2026-12-21 18:34+0530\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -177,12 +177,12 @@ msgstr "অ্যাডঅনের ক্যাটালগে শিরোন�
 #: src/app_prefs.py:70
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
-"those entries' streams. Finds titles an addon lists under its own IDs "
-"(SiteAb), at the cost of more requests to each addon"
+"those entries' streams. Finds titles an addon lists under its own IDs, at "
+"the cost of more requests to each addon"
 msgstr ""
 "প্রতিটি স্ট্রিম অ্যাডঅনের নিজস্ব ক্যাটালগেও নাম দিয়ে শিরোনাম খুঁজে সেগুলোর স্ট্রিম "
-"চাওয়া হবে। অ্যাডঅন নিজস্ব ID-তে রাখা শিরোনামও পাওয়া যায় (SiteAb), তবে প্রতিটি "
-"অ্যাডঅনে বেশি অনুরোধ যায়"
+"চাওয়া হবে। অ্যাডঅন নিজস্ব ID-তে রাখা শিরোনামও পাওয়া যায়, তবে প্রতিটি অ্যাডঅনে "
+"বেশি অনুরোধ যায়"
 
 #: src/app_prefs.py:74
 msgid "Find Direct Links for Torrent Catalogs"
@@ -190,11 +190,11 @@ msgstr "টরেন্ট ক্যাটালগের জন্য সরা
 
 #: src/app_prefs.py:75
 msgid ""
-"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
-"only torrents, also search every other source for direct links"
+"When a title opened from a torrent provider's catalog has only torrents, "
+"also search every other source for direct links"
 msgstr ""
-"টরেন্ট প্রোভাইডারের ক্যাটালগ (SiteCc, SiteBg) থেকে খোলা শিরোনামে শুধু টরেন্ট "
-"থাকলে, সরাসরি লিংকের জন্য অন্য সব উৎসেও খোঁজা হয়"
+"টরেন্ট প্রোভাইডারের ক্যাটালগ থেকে খোলা শিরোনামে শুধু টরেন্ট থাকলে, সরাসরি লিংকের "
+"জন্য অন্য সব উৎসেও খোঁজা হয়"
 
 #: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
@@ -736,7 +736,9 @@ msgstr "অন্য উৎসে «দেখা চালিয়ে যান
 msgid ""
 "Also show Continue Watching when Home shows a single addon or plugin, not "
 "just PopcornBox"
-msgstr "হোম যখন শুধু একটি অ্যাডঅন বা প্লাগইন দেখায় তখনও «দেখা চালিয়ে যান» দেখান, শুধু PopcornBox-এ নয়"
+msgstr ""
+"হোম যখন শুধু একটি অ্যাডঅন বা প্লাগইন দেখায় তখনও «দেখা চালিয়ে যান» দেখান, শুধু "
+"PopcornBox-এ নয়"
 
 #: src/app_prefs.py:297
 msgid "Continue Watching Rows"
@@ -1500,11 +1502,11 @@ msgstr "{title} (ট্রেলার)"
 #. title results are in so far: hold them a moment for an
 #. ID-based provider (the opened card's own provider counts
 #. as one), then play the best found.
-#: src/details_actions.py:616 src/details_streams.py:151
-#: src/details_streams.py:241 src/details_streams.py:271
-#: src/details_streams.py:287 src/details_streams.py:313
-#: src/details_streams.py:399 src/details_streams.py:660
-#: src/details_streams.py:715
+#: src/details_actions.py:616 src/details_streams.py:150
+#: src/details_streams.py:240 src/details_streams.py:270
+#: src/details_streams.py:286 src/details_streams.py:312
+#: src/details_streams.py:398 src/details_streams.py:659
+#: src/details_streams.py:714
 msgid "Unknown Title"
 msgstr "অজানা শিরোনাম"
 
@@ -1840,68 +1842,68 @@ msgstr "পর্ব {n}: {title}"
 msgid "Loading episodes..."
 msgstr "পর্ব লোড হচ্ছে…"
 
-#: src/details_stream_fetch.py:100
+#: src/details_stream_fetch.py:102
 #, python-format
 msgid "+%d more"
 msgstr "আরও %dটি"
 
-#: src/details_stream_fetch.py:101
+#: src/details_stream_fetch.py:103
 #, python-format
 msgid "Asking %s…"
 msgstr "%s-কে জিজ্ঞেস করা হচ্ছে…"
 
-#: src/details_stream_fetch.py:361
+#: src/details_stream_fetch.py:392
 msgid "More streams from all providers"
 msgstr "সব প্রোভাইডার থেকে আরও স্ট্রিম"
 
-#: src/details_stream_fetch.py:366
+#: src/details_stream_fetch.py:397
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr "শুধু এই ক্যাটালগের প্রোভাইডারে খোঁজা হয়েছে। সব প্রোভাইডারে খুঁজুন।"
 
-#: src/details_stream_fetch.py:430
+#: src/details_stream_fetch.py:461
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
 msgstr[0] "আরও %(n)dটি প্রোভাইডারে খোঁজা হয়েছে: %(k)dটি নতুন স্ট্রিম"
 msgstr[1] "আরও %(n)dটি প্রোভাইডারে খোঁজা হয়েছে: %(k)dটি নতুন স্ট্রিম"
 
-#: src/details_stream_fetch.py:433
+#: src/details_stream_fetch.py:464
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
 msgstr[0] "আরও %(n)dটি প্রোভাইডারে খোঁজা হয়েছে: নতুন স্ট্রিম নেই"
 msgstr[1] "আরও %(n)dটি প্রোভাইডারে খোঁজা হয়েছে: নতুন স্ট্রিম নেই"
 
-#: src/details_stream_fetch.py:460
+#: src/details_stream_fetch.py:491
 msgid "Search More Providers"
 msgstr "আরও প্রোভাইডারে খুঁজুন"
 
-#: src/details_stream_fetch.py:463
+#: src/details_stream_fetch.py:494
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
 msgstr[0] "%dটি প্রোভাইডারে এখনো খোঁজা হয়নি। পরের কয়েকটিতে খুঁজুন।"
 msgstr[1] "%dটি প্রোভাইডারে এখনো খোঁজা হয়নি। পরের কয়েকটিতে খুঁজুন।"
 
-#: src/details_stream_fetch.py:467
+#: src/details_stream_fetch.py:498
 msgid "Search All Streams"
 msgstr "সব স্ট্রিম খুঁজুন"
 
-#: src/details_stream_fetch.py:469
+#: src/details_stream_fetch.py:500
 msgid "Ask every provider not asked yet"
 msgstr "বাকি সব প্রোভাইডারে খুঁজুন"
 
-#: src/details_stream_fetch.py:698
+#: src/details_stream_fetch.py:729
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "{what} স্ট্রিম খোঁজা হচ্ছে…"
 
-#: src/details_stream_fetch.py:699
+#: src/details_stream_fetch.py:730
 msgid "Searching streams..."
 msgstr "স্ট্রিম খোঁজা হচ্ছে…"
 
-#: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
-#: src/details_streams.py:175
+#: src/details_stream_fetch.py:969 src/details_stream_fetch.py:978
+#: src/details_streams.py:174
 msgid "No streams available."
 msgstr "কোনো স্ট্রিম নেই।"
 
@@ -1982,63 +1984,63 @@ msgstr "কোনো সচল স্ট্রিম নেই"
 msgid "Unknown Size"
 msgstr "অজানা আকার"
 
-#: src/details_streams.py:66
+#: src/details_streams.py:65
 msgid "Loading episodes…"
 msgstr "পর্ব লোড হচ্ছে…"
 
-#: src/details_streams.py:77
+#: src/details_streams.py:76
 msgid "Episodes could not be loaded."
 msgstr "পর্ব লোড করা যায়নি।"
 
-#: src/details_streams.py:154 src/details_streams.py:156
-#: src/details_streams.py:244 src/details_streams.py:246
-#: src/details_streams.py:274 src/details_streams.py:276
-#: src/details_streams.py:290 src/details_streams.py:292
-#: src/details_streams.py:316 src/details_streams.py:318
+#: src/details_streams.py:153 src/details_streams.py:155
+#: src/details_streams.py:243 src/details_streams.py:245
+#: src/details_streams.py:273 src/details_streams.py:275
+#: src/details_streams.py:289 src/details_streams.py:291
+#: src/details_streams.py:315 src/details_streams.py:317
 msgid "Loading streams to play..."
 msgstr "চালানোর জন্য স্ট্রিম লোড হচ্ছে…"
 
-#: src/details_streams.py:306
+#: src/details_streams.py:305
 msgid "No streams match active filter."
 msgstr "সক্রিয় ফিল্টারের সঙ্গে কোনো স্ট্রিম মেলে না।"
 
-#: src/details_streams.py:323
+#: src/details_streams.py:322
 msgid "No playable stream available."
 msgstr "চালানোর মতো কোনো স্ট্রিম নেই।"
 
-#: src/details_streams.py:410 src/details_streams.py:809
+#: src/details_streams.py:409 src/details_streams.py:808
 #: src/window_content.py:980 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "ওয়েব পেজের স্ট্রিম চালানো যায় না।"
 
-#: src/details_streams.py:568
+#: src/details_streams.py:567
 msgid "Web page streams cannot be downloaded."
 msgstr "ওয়েব পেজের স্ট্রিম ডাউনলোড করা যায় না।"
 
-#: src/details_streams.py:585 src/details_streams.py:587
+#: src/details_streams.py:584 src/details_streams.py:586
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "ব্যাকগ্রাউন্ডে {name} ডাউনলোড হচ্ছে…"
 
-#: src/details_streams.py:596
+#: src/details_streams.py:595
 msgid "Opening stream URL..."
 msgstr "স্ট্রিমের URL খোলা হচ্ছে…"
 
-#: src/details_streams.py:635 src/history.py:229
+#: src/details_streams.py:634 src/history.py:229
 msgid "Stream URL copied to clipboard"
 msgstr "স্ট্রিমের URL ক্লিপবোর্ডে কপি হয়েছে"
 
-#: src/details_streams.py:698
+#: src/details_streams.py:697
 msgid "Please select a stream first."
 msgstr "আগে একটি স্ট্রিম বাছুন।"
 
-#: src/details_streams.py:827
+#: src/details_streams.py:826
 msgid "Opening direct stream..."
 msgstr "ডাইরেক্ট স্ট্রিম খোলা হচ্ছে…"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:884 src/i18n.py:104 src/window_player_loading.py:48
+#: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:48
 #: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "মেটাডেটা আনা হচ্ছে…"
@@ -2049,7 +2051,7 @@ msgstr "মেটাডেটা আনা হচ্ছে…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:908 src/i18n.py:109 src/window_observers.py:104
+#: src/details_streams.py:907 src/i18n.py:109 src/window_observers.py:104
 #: src/window_observers.py:389 src/window_tracks.py:933
 msgid "Buffering..."
 msgstr "বাফার হচ্ছে…"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 05:06+0530\n"
+"POT-Creation-Date: 2026-12-22 07:01+0530\n"
 "PO-Revision-Date: 2026-05-27 12:05+0000\n"
 "Last-Translator: Tech Lasiya <lasindurodrogo@gmail.com>\n"
 "Language-Team: Sinhala <https://hosted.weblate.org/projects/cine/app/si/>\n"
@@ -176,12 +176,11 @@ msgstr "ඇඩෝන නාමාවලි මාතෘකාවෙන් සො
 #: src/app_prefs.py:70
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
-"those entries' streams. Finds titles an addon lists under its own IDs "
-"(SiteAb), at the cost of more requests to each addon"
+"those entries' streams. Finds titles an addon lists under its own IDs, at "
+"the cost of more requests to each addon"
 msgstr ""
 "එක් එක් ඇඩෝනයේම නාමාවලිවලත් නමෙන් මාතෘකාව සොයා, ඒ අයිතමවල ප්‍රවාහ ඉල්ලන්න. ඇඩෝනයක් "
-"තමන්ගේම ID යටතේ ලැයිස්තුගත කරන මාතෘකා (SiteAb) සොයාගනී, නමුත් සෑම ඇඩෝනයකටම වැඩි "
-"ඉල්ලීම් යවයි"
+"තමන්ගේම ID යටතේ ලැයිස්තුගත කරන මාතෘකා සොයාගනී, නමුත් සෑම ඇඩෝනයකටම වැඩි ඉල්ලීම් යවයි"
 
 #: src/app_prefs.py:74
 msgid "Find Direct Links for Torrent Catalogs"
@@ -189,11 +188,11 @@ msgstr "ටොරන්ට් නාමාවලි සඳහා සෘජු �
 
 #: src/app_prefs.py:75
 msgid ""
-"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
-"only torrents, also search every other source for direct links"
+"When a title opened from a torrent provider's catalog has only torrents, "
+"also search every other source for direct links"
 msgstr ""
-"ටොරන්ට් සපයන්නෙකුගේ නාමාවලියෙන් (SiteCc, SiteBg) විවෘත කළ මාතෘකාවකට ටොරන්ට් පමණක් "
-"ඇත්නම්, සෘජු සබැඳි සඳහා අනෙක් සියලු මූලාශ්‍රවලද සොයන්න"
+"ටොරන්ට් සපයන්නෙකුගේ නාමාවලියෙන් විවෘත කළ මාතෘකාවකට ටොරන්ට් පමණක් ඇත්නම්, සෘජු සබැඳි සඳහා "
+"අනෙක් සියලු මූලාශ්‍රවලද සොයන්න"
 
 #: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
@@ -733,7 +732,8 @@ msgstr "වෙනත් මූලාශ්‍රවලදී «නැරඹී�
 msgid ""
 "Also show Continue Watching when Home shows a single addon or plugin, not "
 "just PopcornBox"
-msgstr "මුල් පිටුව PopcornBox පමණක් නොව තනි ඇඩෝනයක් හෝ ප්ලගිනයක් පෙන්වන විටද «නැරඹීම දිගටම» පෙන්වන්න"
+msgstr ""
+"මුල් පිටුව PopcornBox පමණක් නොව තනි ඇඩෝනයක් හෝ ප්ලගිනයක් පෙන්වන විටද «නැරඹීම දිගටම» පෙන්වන්න"
 
 #: src/app_prefs.py:297
 msgid "Continue Watching Rows"
@@ -1497,11 +1497,11 @@ msgstr "{title} (ප්‍රචාරක පටය)"
 #. title results are in so far: hold them a moment for an
 #. ID-based provider (the opened card's own provider counts
 #. as one), then play the best found.
-#: src/details_actions.py:616 src/details_streams.py:151
-#: src/details_streams.py:241 src/details_streams.py:271
-#: src/details_streams.py:287 src/details_streams.py:313
-#: src/details_streams.py:399 src/details_streams.py:660
-#: src/details_streams.py:715
+#: src/details_actions.py:616 src/details_streams.py:150
+#: src/details_streams.py:240 src/details_streams.py:270
+#: src/details_streams.py:286 src/details_streams.py:312
+#: src/details_streams.py:398 src/details_streams.py:659
+#: src/details_streams.py:714
 msgid "Unknown Title"
 msgstr "නොදන්නා මාතෘකාව"
 
@@ -1834,68 +1834,68 @@ msgstr "කථාංගය {n}: {title}"
 msgid "Loading episodes..."
 msgstr "කථාංග පූරණය වෙමින්…"
 
-#: src/details_stream_fetch.py:100
+#: src/details_stream_fetch.py:102
 #, python-format
 msgid "+%d more"
 msgstr "තව +%d"
 
-#: src/details_stream_fetch.py:101
+#: src/details_stream_fetch.py:103
 #, python-format
 msgid "Asking %s…"
 msgstr "%s වෙතින් අසමින්…"
 
-#: src/details_stream_fetch.py:361
+#: src/details_stream_fetch.py:392
 msgid "More streams from all providers"
 msgstr "සියලු සපයන්නන්ගෙන් තවත් ප්‍රවාහ"
 
-#: src/details_stream_fetch.py:366
+#: src/details_stream_fetch.py:397
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr "මෙම නාමාවලියේ සපයන්නාගෙන් පමණක් ඇසුවා. සියලු සපයන්නන් අතර සොයන්න."
 
-#: src/details_stream_fetch.py:430
+#: src/details_stream_fetch.py:461
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
 msgstr[0] "තවත් සපයන්නන් %(n)dකගෙන් ඇසුවා: අලුත් ප්‍රවාහ %(k)dක්"
 msgstr[1] "තවත් සපයන්නන් %(n)dකගෙන් ඇසුවා: අලුත් ප්‍රවාහ %(k)dක්"
 
-#: src/details_stream_fetch.py:433
+#: src/details_stream_fetch.py:464
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
 msgstr[0] "තවත් සපයන්නන් %(n)dකගෙන් ඇසුවා: අලුත් ප්‍රවාහ නැත"
 msgstr[1] "තවත් සපයන්නන් %(n)dකගෙන් ඇසුවා: අලුත් ප්‍රවාහ නැත"
 
-#: src/details_stream_fetch.py:460
+#: src/details_stream_fetch.py:491
 msgid "Search More Providers"
 msgstr "තවත් සපයන්නන් අතර සොයන්න"
 
-#: src/details_stream_fetch.py:463
+#: src/details_stream_fetch.py:494
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
 msgstr[0] "සපයන්නන් %dකගෙන් තවම අසා නැත. ඊළඟ අයගෙන් අසන්න."
 msgstr[1] "සපයන්නන් %dකගෙන් තවම අසා නැත. ඊළඟ අයගෙන් අසන්න."
 
-#: src/details_stream_fetch.py:467
+#: src/details_stream_fetch.py:498
 msgid "Search All Streams"
 msgstr "සියලු ප්‍රවාහ සොයන්න"
 
-#: src/details_stream_fetch.py:469
+#: src/details_stream_fetch.py:500
 msgid "Ask every provider not asked yet"
 msgstr "ඉතිරි සියලු සපයන්නන්ගෙන් අසන්න"
 
-#: src/details_stream_fetch.py:698
+#: src/details_stream_fetch.py:729
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "ප්‍රවාහ සොයමින්: {what}…"
 
-#: src/details_stream_fetch.py:699
+#: src/details_stream_fetch.py:730
 msgid "Searching streams..."
 msgstr "ප්‍රවාහ සොයමින්…"
 
-#: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
-#: src/details_streams.py:175
+#: src/details_stream_fetch.py:969 src/details_stream_fetch.py:978
+#: src/details_streams.py:174
 msgid "No streams available."
 msgstr "ප්‍රවාහ කිසිවක් නැත."
 
@@ -1975,63 +1975,63 @@ msgstr "ක්‍රියා කරන ප්‍රවාහ නැත"
 msgid "Unknown Size"
 msgstr "නොදන්නා ප්‍රමාණය"
 
-#: src/details_streams.py:66
+#: src/details_streams.py:65
 msgid "Loading episodes…"
 msgstr "කථාංග පූරණය වෙමින්…"
 
-#: src/details_streams.py:77
+#: src/details_streams.py:76
 msgid "Episodes could not be loaded."
 msgstr "කථාංග පූරණය කළ නොහැකි විය."
 
-#: src/details_streams.py:154 src/details_streams.py:156
-#: src/details_streams.py:244 src/details_streams.py:246
-#: src/details_streams.py:274 src/details_streams.py:276
-#: src/details_streams.py:290 src/details_streams.py:292
-#: src/details_streams.py:316 src/details_streams.py:318
+#: src/details_streams.py:153 src/details_streams.py:155
+#: src/details_streams.py:243 src/details_streams.py:245
+#: src/details_streams.py:273 src/details_streams.py:275
+#: src/details_streams.py:289 src/details_streams.py:291
+#: src/details_streams.py:315 src/details_streams.py:317
 msgid "Loading streams to play..."
 msgstr "වාදනය කළ හැකි ප්‍රවාහ පූරණය වෙමින්…"
 
-#: src/details_streams.py:306
+#: src/details_streams.py:305
 msgid "No streams match active filter."
 msgstr "සක්‍රිය පෙරහනට ගැළපෙන ප්‍රවාහ නැත."
 
-#: src/details_streams.py:323
+#: src/details_streams.py:322
 msgid "No playable stream available."
 msgstr "වාදනය කළ හැකි ප්‍රවාහ නැත."
 
-#: src/details_streams.py:410 src/details_streams.py:809
+#: src/details_streams.py:409 src/details_streams.py:808
 #: src/window_content.py:980 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "වෙබ් පිටු ප්‍රවාහ වාදනය කළ නොහැක."
 
-#: src/details_streams.py:568
+#: src/details_streams.py:567
 msgid "Web page streams cannot be downloaded."
 msgstr "වෙබ් පිටු ප්‍රවාහ බාගත නොහැක."
 
-#: src/details_streams.py:585 src/details_streams.py:587
+#: src/details_streams.py:584 src/details_streams.py:586
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "{name} පසුබිමින් බාගනිමින්…"
 
-#: src/details_streams.py:596
+#: src/details_streams.py:595
 msgid "Opening stream URL..."
 msgstr "ප්‍රවාහයේ URL විවෘත කරමින්…"
 
-#: src/details_streams.py:635 src/history.py:229
+#: src/details_streams.py:634 src/history.py:229
 msgid "Stream URL copied to clipboard"
 msgstr "ප්‍රවාහයේ URL පසුරු පුවරුවට පිටපත් කළා"
 
-#: src/details_streams.py:698
+#: src/details_streams.py:697
 msgid "Please select a stream first."
 msgstr "කරුණාකර පළමුව ප්‍රවාහයක් තෝරන්න."
 
-#: src/details_streams.py:827
+#: src/details_streams.py:826
 msgid "Opening direct stream..."
 msgstr "සෘජු ප්‍රවාහය විවෘත කරමින්…"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:884 src/i18n.py:104 src/window_player_loading.py:48
+#: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:48
 #: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "පාරදත්ත ලබාගනිමින්…"
@@ -2042,7 +2042,7 @@ msgstr "පාරදත්ත ලබාගනිමින්…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:908 src/i18n.py:109 src/window_observers.py:104
+#: src/details_streams.py:907 src/i18n.py:109 src/window_observers.py:104
 #: src/window_observers.py:389 src/window_tracks.py:933
 msgid "Buffering..."
 msgstr "බෆර වෙමින්…"

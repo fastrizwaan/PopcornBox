@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 05:06+0530\n"
+"POT-Creation-Date: 2026-12-22 07:01+0530\n"
 "PO-Revision-Date: 2026-12-21 18:34+0530\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -180,12 +180,12 @@ msgstr "アドオンのカタログをタイトルで検索"
 #: src/app_prefs.py:70
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
-"those entries' streams. Finds titles an addon lists under its own IDs "
-"(SiteAb), at the cost of more requests to each addon"
+"those entries' streams. Finds titles an addon lists under its own IDs, at "
+"the cost of more requests to each addon"
 msgstr ""
 "各アドオン独自のカタログからも名前でタイトルを探し、その項目のストリームを要"
-"求します。アドオンが独自のIDで掲載しているタイトル(SiteAb)が見つかります"
-"が、アドオンへのリクエストが増えます"
+"求します。アドオンが独自のIDで掲載しているタイトルが見つかりますが、アドオン"
+"へのリクエストが増えます"
 
 #: src/app_prefs.py:74
 msgid "Find Direct Links for Torrent Catalogs"
@@ -193,11 +193,11 @@ msgstr "トレントカタログでも直接リンクを探す"
 
 #: src/app_prefs.py:75
 msgid ""
-"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
-"only torrents, also search every other source for direct links"
+"When a title opened from a torrent provider's catalog has only torrents, "
+"also search every other source for direct links"
 msgstr ""
-"トレントプロバイダーのカタログ(SiteCc、SiteBg)から開いたタイトルにトレントし"
-"かない場合、ほかのすべてのソースでも直接リンクを探します"
+"トレントプロバイダーのカタログから開いたタイトルにトレントしかない場合、ほか"
+"のすべてのソースでも直接リンクを探します"
 
 #: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
@@ -744,7 +744,9 @@ msgstr "ほかのソースでも「続きを見る」"
 msgid ""
 "Also show Continue Watching when Home shows a single addon or plugin, not "
 "just PopcornBox"
-msgstr "ホームが 1 つのアドオンやプラグインだけを表示しているときも「続きを見る」を表示します(PopcornBox 以外でも)"
+msgstr ""
+"ホームが 1 つのアドオンやプラグインだけを表示しているときも「続きを見る」を表"
+"示します(PopcornBox 以外でも)"
 
 #: src/app_prefs.py:297
 msgid "Continue Watching Rows"
@@ -1501,11 +1503,11 @@ msgstr "{title}(予告編)"
 #. title results are in so far: hold them a moment for an
 #. ID-based provider (the opened card's own provider counts
 #. as one), then play the best found.
-#: src/details_actions.py:616 src/details_streams.py:151
-#: src/details_streams.py:241 src/details_streams.py:271
-#: src/details_streams.py:287 src/details_streams.py:313
-#: src/details_streams.py:399 src/details_streams.py:660
-#: src/details_streams.py:715
+#: src/details_actions.py:616 src/details_streams.py:150
+#: src/details_streams.py:240 src/details_streams.py:270
+#: src/details_streams.py:286 src/details_streams.py:312
+#: src/details_streams.py:398 src/details_streams.py:659
+#: src/details_streams.py:714
 msgid "Unknown Title"
 msgstr "不明なタイトル"
 
@@ -1843,45 +1845,45 @@ msgstr "第{n}話: {title}"
 msgid "Loading episodes..."
 msgstr "エピソードを読み込み中…"
 
-#: src/details_stream_fetch.py:100
+#: src/details_stream_fetch.py:102
 #, python-format
 msgid "+%d more"
 msgstr "ほか%d件"
 
-#: src/details_stream_fetch.py:101
+#: src/details_stream_fetch.py:103
 #, python-format
 msgid "Asking %s…"
 msgstr "%sに問い合わせ中…"
 
-#: src/details_stream_fetch.py:361
+#: src/details_stream_fetch.py:392
 msgid "More streams from all providers"
 msgstr "全プロバイダーからさらにストリームを探す"
 
-#: src/details_stream_fetch.py:366
+#: src/details_stream_fetch.py:397
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr ""
 "このカタログのプロバイダーにだけ問い合わせました。すべてのプロバイダーを検索"
 "します。"
 
-#: src/details_stream_fetch.py:430
+#: src/details_stream_fetch.py:461
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
 msgstr[0] ""
 "さらに%(n)d件のプロバイダーに問い合わせました: 新しいストリーム%(k)d件"
 
-#: src/details_stream_fetch.py:433
+#: src/details_stream_fetch.py:464
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
 msgstr[0] ""
 "さらに%(n)d件のプロバイダーに問い合わせました: 新しいストリームはありません"
 
-#: src/details_stream_fetch.py:460
+#: src/details_stream_fetch.py:491
 msgid "Search More Providers"
 msgstr "ほかのプロバイダーも検索"
 
-#: src/details_stream_fetch.py:463
+#: src/details_stream_fetch.py:494
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
@@ -1889,25 +1891,25 @@ msgstr[0] ""
 "まだ問い合わせていないプロバイダーが%d件あります。次のプロバイダーに問い合わ"
 "せます。"
 
-#: src/details_stream_fetch.py:467
+#: src/details_stream_fetch.py:498
 msgid "Search All Streams"
 msgstr "すべてのストリームを検索"
 
-#: src/details_stream_fetch.py:469
+#: src/details_stream_fetch.py:500
 msgid "Ask every provider not asked yet"
 msgstr "残りのすべてのプロバイダーに問い合わせる"
 
-#: src/details_stream_fetch.py:698
+#: src/details_stream_fetch.py:729
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "ストリームを検索中: {what}…"
 
-#: src/details_stream_fetch.py:699
+#: src/details_stream_fetch.py:730
 msgid "Searching streams..."
 msgstr "ストリームを検索中…"
 
-#: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
-#: src/details_streams.py:175
+#: src/details_stream_fetch.py:969 src/details_stream_fetch.py:978
+#: src/details_streams.py:174
 msgid "No streams available."
 msgstr "利用できるストリームがありません。"
 
@@ -1990,63 +1992,63 @@ msgstr "動作するストリームがありません"
 msgid "Unknown Size"
 msgstr "サイズ不明"
 
-#: src/details_streams.py:66
+#: src/details_streams.py:65
 msgid "Loading episodes…"
 msgstr "エピソードを読み込み中…"
 
-#: src/details_streams.py:77
+#: src/details_streams.py:76
 msgid "Episodes could not be loaded."
 msgstr "エピソードを読み込めませんでした。"
 
-#: src/details_streams.py:154 src/details_streams.py:156
-#: src/details_streams.py:244 src/details_streams.py:246
-#: src/details_streams.py:274 src/details_streams.py:276
-#: src/details_streams.py:290 src/details_streams.py:292
-#: src/details_streams.py:316 src/details_streams.py:318
+#: src/details_streams.py:153 src/details_streams.py:155
+#: src/details_streams.py:243 src/details_streams.py:245
+#: src/details_streams.py:273 src/details_streams.py:275
+#: src/details_streams.py:289 src/details_streams.py:291
+#: src/details_streams.py:315 src/details_streams.py:317
 msgid "Loading streams to play..."
 msgstr "再生できるストリームを読み込み中…"
 
-#: src/details_streams.py:306
+#: src/details_streams.py:305
 msgid "No streams match active filter."
 msgstr "有効なフィルターに一致するストリームがありません。"
 
-#: src/details_streams.py:323
+#: src/details_streams.py:322
 msgid "No playable stream available."
 msgstr "再生できるストリームがありません。"
 
-#: src/details_streams.py:410 src/details_streams.py:809
+#: src/details_streams.py:409 src/details_streams.py:808
 #: src/window_content.py:980 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "Webページのストリームは再生できません。"
 
-#: src/details_streams.py:568
+#: src/details_streams.py:567
 msgid "Web page streams cannot be downloaded."
 msgstr "Webページのストリームはダウンロードできません。"
 
-#: src/details_streams.py:585 src/details_streams.py:587
+#: src/details_streams.py:584 src/details_streams.py:586
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "{name}をバックグラウンドでダウンロード中…"
 
-#: src/details_streams.py:596
+#: src/details_streams.py:595
 msgid "Opening stream URL..."
 msgstr "ストリームのURLを開いています…"
 
-#: src/details_streams.py:635 src/history.py:229
+#: src/details_streams.py:634 src/history.py:229
 msgid "Stream URL copied to clipboard"
 msgstr "ストリームのURLをクリップボードにコピーしました"
 
-#: src/details_streams.py:698
+#: src/details_streams.py:697
 msgid "Please select a stream first."
 msgstr "先にストリームを選択してください。"
 
-#: src/details_streams.py:827
+#: src/details_streams.py:826
 msgid "Opening direct stream..."
 msgstr "直接ストリームを開いています…"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:884 src/i18n.py:104 src/window_player_loading.py:48
+#: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:48
 #: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "メタデータを取得中…"
@@ -2057,7 +2059,7 @@ msgstr "メタデータを取得中…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:908 src/i18n.py:109 src/window_observers.py:104
+#: src/details_streams.py:907 src/i18n.py:109 src/window_observers.py:104
 #: src/window_observers.py:389 src/window_tracks.py:933
 msgid "Buffering..."
 msgstr "バッファリング中…"

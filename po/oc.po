@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 05:06+0530\n"
+"POT-Creation-Date: 2026-12-22 07:01+0530\n"
 "PO-Revision-Date: 2026-06-28 00:44+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/cine/app/oc/>\n"
@@ -187,13 +187,12 @@ msgstr "Cercar per títol dins los catalògs de las extensions"
 #: src/app_prefs.py:70
 msgid ""
 "Also find the title by name in each stream addon's own catalogs and ask for "
-"those entries' streams. Finds titles an addon lists under its own IDs "
-"(SiteAb), at the cost of more requests to each addon"
+"those entries' streams. Finds titles an addon lists under its own IDs, at "
+"the cost of more requests to each addon"
 msgstr ""
 "Trobar tanben un títol per nom dins los catalògs pròpris de cada extension e "
 "demandar los fluxes d’aquelas entradas. Tròba de títols qu’una extension "
-"lista jos sos ID pròpris (SiteAb), al còst de mai de requèstas a cada "
-"extension"
+"lista jos sos ID pròpris, al còst de mai de requèstas a cada extension"
 
 #: src/app_prefs.py:74
 msgid "Find Direct Links for Torrent Catalogs"
@@ -201,12 +200,11 @@ msgstr "Cercar de ligams dirèctes pels catalògs torrent"
 
 #: src/app_prefs.py:75
 msgid ""
-"When a title opened from a torrent provider's catalog (SiteCc, SiteBg) has "
-"only torrents, also search every other source for direct links"
+"When a title opened from a torrent provider's catalog has only torrents, "
+"also search every other source for direct links"
 msgstr ""
-"Quand un títol dobèrt dempuèi lo catalòg d’un provesidor de torrents (SiteCc, "
-"SiteBg) a pas que de torrents, cercar tanben de ligams dirèctes dins "
-"totas las autras fonts"
+"Quand un títol dobèrt dempuèi lo catalòg d’un provesidor de torrents a pas "
+"que de torrents, cercar tanben de ligams dirèctes dins totas las autras fonts"
 
 #: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
@@ -781,7 +779,9 @@ msgstr "« Contunhar de gaitar » amb d’autras fonts"
 msgid ""
 "Also show Continue Watching when Home shows a single addon or plugin, not "
 "just PopcornBox"
-msgstr "Mostrar tanben « Contunhar de gaitar » quand l’acuèlh mòstra un sol modul o plugin, pas sonque PopcornBox"
+msgstr ""
+"Mostrar tanben « Contunhar de gaitar » quand l’acuèlh mòstra un sol modul o "
+"plugin, pas sonque PopcornBox"
 
 #: src/app_prefs.py:297
 msgid "Continue Watching Rows"
@@ -1558,11 +1558,11 @@ msgstr "{title} (bandanóncia)"
 #. title results are in so far: hold them a moment for an
 #. ID-based provider (the opened card's own provider counts
 #. as one), then play the best found.
-#: src/details_actions.py:616 src/details_streams.py:151
-#: src/details_streams.py:241 src/details_streams.py:271
-#: src/details_streams.py:287 src/details_streams.py:313
-#: src/details_streams.py:399 src/details_streams.py:660
-#: src/details_streams.py:715
+#: src/details_actions.py:616 src/details_streams.py:150
+#: src/details_streams.py:240 src/details_streams.py:270
+#: src/details_streams.py:286 src/details_streams.py:312
+#: src/details_streams.py:398 src/details_streams.py:659
+#: src/details_streams.py:714
 msgid "Unknown Title"
 msgstr "Títol desconegut"
 
@@ -1903,45 +1903,45 @@ msgstr "Ep. {n} : {title}"
 msgid "Loading episodes..."
 msgstr "Cargament dels episòdis…"
 
-#: src/details_stream_fetch.py:100
+#: src/details_stream_fetch.py:102
 #, python-format
 msgid "+%d more"
 msgstr "+%d mai"
 
-#: src/details_stream_fetch.py:101
+#: src/details_stream_fetch.py:103
 #, python-format
 msgid "Asking %s…"
 msgstr "Interrogacion de %s…"
 
-#: src/details_stream_fetch.py:361
+#: src/details_stream_fetch.py:392
 msgid "More streams from all providers"
 msgstr "Mai de fluxes de totes los provesidors"
 
-#: src/details_stream_fetch.py:366
+#: src/details_stream_fetch.py:397
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr ""
 "Sonque lo provesidor d’aqueste catalòg es estat interrogat. Cercar dins "
 "totes los provesidors."
 
-#: src/details_stream_fetch.py:430
+#: src/details_stream_fetch.py:461
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
 msgstr[0] "%(n)d provesidor mai interrogat : %(k)d fluxes novèls"
 msgstr[1] "%(n)d provesidors mai interrogats : %(k)d fluxes novèls"
 
-#: src/details_stream_fetch.py:433
+#: src/details_stream_fetch.py:464
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
 msgstr[0] "%(n)d provesidor mai interrogat : cap de flux novèl"
 msgstr[1] "%(n)d provesidors mai interrogats : cap de flux novèl"
 
-#: src/details_stream_fetch.py:460
+#: src/details_stream_fetch.py:491
 msgid "Search More Providers"
 msgstr "Cercar dins mai de provesidors"
 
-#: src/details_stream_fetch.py:463
+#: src/details_stream_fetch.py:494
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
@@ -1950,25 +1950,25 @@ msgstr[0] ""
 msgstr[1] ""
 "%d provesidors son pas encara estats interrogats. Interrogar los seguents."
 
-#: src/details_stream_fetch.py:467
+#: src/details_stream_fetch.py:498
 msgid "Search All Streams"
 msgstr "Cercar totes los fluxes"
 
-#: src/details_stream_fetch.py:469
+#: src/details_stream_fetch.py:500
 msgid "Ask every provider not asked yet"
 msgstr "Interrogar totes los provesidors restants"
 
-#: src/details_stream_fetch.py:698
+#: src/details_stream_fetch.py:729
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "Recèrca de fluxes : {what}…"
 
-#: src/details_stream_fetch.py:699
+#: src/details_stream_fetch.py:730
 msgid "Searching streams..."
 msgstr "Recèrca de fluxes…"
 
-#: src/details_stream_fetch.py:938 src/details_stream_fetch.py:947
-#: src/details_streams.py:175
+#: src/details_stream_fetch.py:969 src/details_stream_fetch.py:978
+#: src/details_streams.py:174
 msgid "No streams available."
 msgstr "Cap de flux disponible."
 
@@ -2050,63 +2050,63 @@ msgstr "Cap de flux que fonciona"
 msgid "Unknown Size"
 msgstr "Talha desconeguda"
 
-#: src/details_streams.py:66
+#: src/details_streams.py:65
 msgid "Loading episodes…"
 msgstr "Cargament dels episòdis…"
 
-#: src/details_streams.py:77
+#: src/details_streams.py:76
 msgid "Episodes could not be loaded."
 msgstr "Impossible de cargar los episòdis."
 
-#: src/details_streams.py:154 src/details_streams.py:156
-#: src/details_streams.py:244 src/details_streams.py:246
-#: src/details_streams.py:274 src/details_streams.py:276
-#: src/details_streams.py:290 src/details_streams.py:292
-#: src/details_streams.py:316 src/details_streams.py:318
+#: src/details_streams.py:153 src/details_streams.py:155
+#: src/details_streams.py:243 src/details_streams.py:245
+#: src/details_streams.py:273 src/details_streams.py:275
+#: src/details_streams.py:289 src/details_streams.py:291
+#: src/details_streams.py:315 src/details_streams.py:317
 msgid "Loading streams to play..."
 msgstr "Cargament dels fluxes de legir…"
 
-#: src/details_streams.py:306
+#: src/details_streams.py:305
 msgid "No streams match active filter."
 msgstr "Cap de flux correspond pas al filtre actiu."
 
-#: src/details_streams.py:323
+#: src/details_streams.py:322
 msgid "No playable stream available."
 msgstr "Cap de flux legible disponible."
 
-#: src/details_streams.py:410 src/details_streams.py:809
+#: src/details_streams.py:409 src/details_streams.py:808
 #: src/window_content.py:980 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "Los fluxes de paginas web se pòdon pas legir."
 
-#: src/details_streams.py:568
+#: src/details_streams.py:567
 msgid "Web page streams cannot be downloaded."
 msgstr "Los fluxes de paginas web se pòdon pas telecargar."
 
-#: src/details_streams.py:585 src/details_streams.py:587
+#: src/details_streams.py:584 src/details_streams.py:586
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "Telecargament de {name} en rèireplan…"
 
-#: src/details_streams.py:596
+#: src/details_streams.py:595
 msgid "Opening stream URL..."
 msgstr "Dobertura de l’URL del flux…"
 
-#: src/details_streams.py:635 src/history.py:229
+#: src/details_streams.py:634 src/history.py:229
 msgid "Stream URL copied to clipboard"
 msgstr "URL del flux copiada dins lo quichapapièrs"
 
-#: src/details_streams.py:698
+#: src/details_streams.py:697
 msgid "Please select a stream first."
 msgstr "Causissètz primièr un flux."
 
-#: src/details_streams.py:827
+#: src/details_streams.py:826
 msgid "Opening direct stream..."
 msgstr "Dobertura del flux dirècte…"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:884 src/i18n.py:104 src/window_player_loading.py:48
+#: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:48
 #: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "Recuperacion de las metadonadas…"
@@ -2117,7 +2117,7 @@ msgstr "Recuperacion de las metadonadas…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:908 src/i18n.py:109 src/window_observers.py:104
+#: src/details_streams.py:907 src/i18n.py:109 src/window_observers.py:104
 #: src/window_observers.py:389 src/window_tracks.py:933
 msgid "Buffering..."
 msgstr "Mesa en memòria tampon…"
