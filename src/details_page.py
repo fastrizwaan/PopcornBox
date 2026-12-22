@@ -274,6 +274,8 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
 
     def handle_addons_changed(self):
         """Drop provider-dependent state after the addon list/caches change."""
+        play_waits = (getattr(self, "_auto_play_on_streams_loaded", False)
+                      and getattr(self, "_fetching_streams", False))
         self._rearm_background_fetching(force=True)
         self.torrents = []
         self._last_torrents_hash = None
@@ -285,6 +287,10 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         self.update_provider_dropdown_model()
         self.update_quality_dropdown()
         self.update_sidebar_visibility()
+        if play_waits:
+            # The loading screen shows until this search ends, and it was just
+            # cancelled: search the new sources.
+            self.fetch_torrents_async(force=False)
 
     def load_details_async(self, force_refresh=False):
         candidate_ids = []

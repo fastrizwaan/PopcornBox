@@ -767,7 +767,12 @@ def add_providers_listener(callback):
 def _store_providers(providers, errors):
     global _PROVIDERS, _LOAD_ERRORS
     clean = [p for p in providers if isinstance(p, dict) and p.get("name")]
+    list_providers()  # reads the saved set, to compare with
     with _PROVIDERS_LOCK:
+        # The bridge loads its plugins at every start, mostly the same ones.
+        # That is no news: listeners drop every stream list and cancel the
+        # search running for the page just opened.
+        same = _provider_set(_PROVIDERS, _LOAD_ERRORS) == _provider_set(clean, errors)
         _PROVIDERS = clean
         _LOAD_ERRORS = list(errors)
         _HANDLES.clear()
@@ -778,7 +783,13 @@ def _store_providers(providers, errors):
         os.replace(tmp, path)
     except OSError as e:
         logger.debug(f"Could not save the CloudStream provider list: {e}")
-    _notify()
+    if not same:
+        _notify()
+
+
+def _provider_set(providers, errors):
+    """Providers and load errors in a form that ignores their order."""
+    return tuple(sorted(json.dumps(x, sort_keys=True) for x in items or []) for items in (providers, errors))
 
 
 def _notify():

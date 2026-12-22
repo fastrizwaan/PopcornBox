@@ -158,6 +158,58 @@ class TestStreamReloadLifecycle(unittest.TestCase):
         self.assertEqual(page.current_t_list, [])
         self.assertFalse(page.page_abort_event.is_set())
 
+    def test_a_search_play_waits_for_starts_again_when_the_sources_change(self):
+        from src.details_page import MovieDetailsPage
+        for waiting, fetching, again in ((True, True, 1), (False, True, 0), (True, False, 0)):
+            with self.subTest(waiting=waiting, fetching=fetching):
+                page = self._make_page()
+                page._auto_play_on_streams_loaded = waiting
+                page._fetching_streams = fetching
+                with patch.object(MovieDetailsPage, "fetch_torrents_async") as fetch:
+                    page.handle_addons_changed()
+                self.assertEqual(fetch.call_count, again)
+                self.assertEqual(page._auto_play_on_streams_loaded, waiting)
+
+    def test_play_starts_although_the_sources_change_during_its_search(self):
+        """Play pressed right after the app started: the first search is
+        cancelled half way, and never answers."""
+        import threading
+        import time
+        from gi.repository import GLib
+        from src import api
+        from src.details_page import MovieDetailsPage
+
+        page = self._make_page(stub={"id": "tt0111161", "title": "Some Film", "type": "movie"})
+        page.media_type = "movie"
+        page._stream_gate_open = True
+        page._auto_play_on_streams_loaded = True
+        asked = threading.Event()
+        calls = []
+
+        def search(*_args, callback=None, abort_event=None, **_kwargs):
+            calls.append(abort_event)
+            if len(calls) == 1:
+                asked.set()
+                abort_event.wait(5)
+                return []
+            callback([{"title": "Some Film 1080p", "stream_title": "Some Film 1080p", "quality": "1080p",
+                       "is_http": True, "addon_names": ["SiteOne"], "url": "https://one.example/film.mkv"}],
+                     is_complete=True)
+            return []
+
+        with patch.object(api, "get_torrents_streamed", side_effect=search), \
+                patch.object(MovieDetailsPage, "_is_current_details_page", return_value=True), \
+                patch.object(MovieDetailsPage, "on_watch_clicked") as play:
+            page.fetch_torrents_async(force=False)
+            self.assertTrue(asked.wait(5))
+            page.handle_addons_changed()
+            until = time.monotonic() + 4
+            while not play.called and time.monotonic() < until:
+                GLib.MainContext.default().iteration(False)
+                time.sleep(0.005)
+        self.assertTrue(play.called)
+        self.assertEqual(len(calls), 2)
+
     def test_provider_filter_without_streams_resets_to_all(self):
         from gi.repository import Gtk
 
