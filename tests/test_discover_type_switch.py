@@ -228,5 +228,60 @@ class ChannelGenreRowTests(unittest.TestCase):
             fetch.assert_not_called()
 
 
+
+class GenreRowCacheTests(unittest.TestCase):
+    """A genre row asks the catalog; the cached unfiltered row is no answer."""
+
+    ROW = {"title": "Films", "media_type": "movie", "catalog_id": "c", "manifest_url": "https://a.example/manifest.json",
+           "extra": [{"name": "genre", "options": ["Animation"]}]}
+    # Most catalogs name no genres.
+    UNFILTERED = [{"id": "x:1", "title": "Unknown", "type": "movie", "genres": []},
+                  {"id": "x:2", "title": "Cartoon", "type": "movie", "genres": ["Animation"]},
+                  {"id": "x:3", "title": "War Film", "type": "movie", "genres": ["War"]}]
+
+    def _shown(self, fetched):
+        import threading
+        import time
+        from gi.repository import GLib, Gtk
+        from src.window_discover_batches import DiscoverBatchesMixin
+
+        class Loader(DiscoverBatchesMixin):
+            def __getattr__(self, name):
+                if name.startswith(("_discover", "current_", "main_", "library_", "category_")):
+                    raise AttributeError(name)
+                return lambda *a, **k: None
+
+        win = Loader()
+        win.discover_request_id, win._discover_next_row_index = 1, 0
+        win._discover_abort_event, win._discover_views = threading.Event(), {}
+        win._discover_catalog_list = [dict(self.ROW)]
+        win.current_genre, win.discover_box = "Animation", Gtk.Box()
+        shown = []
+        win._populate_discover_row_slot = lambda _s, _r, items, _b, partial=False: shown.extend(i["title"] for i in items)
+        with patch("src.api.fetch_items", return_value=fetched) as fetch, \
+             patch("src.api.hydrate_missing_catalog_items"), \
+             patch("src.database.hydrate_items_from_metadata"), \
+             patch("src.database.get_cached_metadata", return_value=None), \
+             patch("src.database.get_cached_catalog", side_effect=lambda key, **_k: (
+                 None if ":Animation" in key else [dict(i) for i in self.UNFILTERED])), \
+             patch("src.database.save_cached_catalog"), \
+             patch("src.database.is_adult_content_hidden", return_value=False), \
+             patch("src.database.is_kids_safe_mode", return_value=False):
+            win._load_next_discover_batch(1)
+            deadline = time.monotonic() + 5
+            while win._discover_is_loading_rows and time.monotonic() < deadline:
+                GLib.MainContext.default().iteration(False)
+                time.sleep(0.005)
+        self.assertEqual(fetch.call_args.kwargs["genre"], "Animation")
+        return shown
+
+    def test_the_catalog_answers_the_genre(self):
+        self.assertEqual(self._shown([{"id": "x:9", "title": "Toon", "type": "movie", "genres": []}]), ["Toon"])
+        self.assertEqual(self._shown([]), [])
+
+    def test_unreachable_catalog_shows_known_matches_only(self):
+        self.assertEqual(self._shown(None), ["Cartoon"])
+
+
 if __name__ == "__main__":
     unittest.main()

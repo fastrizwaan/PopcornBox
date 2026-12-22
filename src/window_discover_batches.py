@@ -474,12 +474,9 @@ class DiscoverBatchesMixin:
                         cached = database.get_cached_catalog(cache_key, max_age_hours=database.CATALOG_CACHE_HOURS)
                         if not cached:
                             cached = database.get_cached_catalog(cache_key.replace(f":row{DISCOVER_ROW_CARD_LIMIT}", ":row36"), max_age_hours=database.CATALOG_CACHE_HOURS)
-                        if not cached and fetch_genre and not channel_genre:
-                            base_cached = database.get_cached_catalog(f"discover:{m_url}:{c_id}:{m_type}{year_suffix}{lang_suffix}{country_suffix}:row{DISCOVER_ROW_CARD_LIMIT}", max_age_hours=database.CATALOG_CACHE_HOURS)
-                            if not base_cached:
-                                base_cached = database.get_cached_catalog(f"discover:{m_url}:{c_id}:{m_type}{year_suffix}{lang_suffix}{country_suffix}:row36", max_age_hours=database.CATALOG_CACHE_HOURS)
-                            if base_cached:
-                                cached = api.filter_items_by_genre(base_cached, fetch_genre, media_type=m_type)
+                        # The unfiltered row in the cache does not stand in for the
+                        # genre's: most catalogs name no genres, so nearly every
+                        # title in it would stay.
                         if _is_event_set(abort_ev):
                             return None
                         if cached:
@@ -556,6 +553,16 @@ class DiscoverBatchesMixin:
                         )
                         if _is_event_set(abort_ev):
                             return None
+                        if items is None and current_g and not channel_genre:
+                            # Not reachable: the unfiltered row's titles known to
+                            # be of this genre, shown but not cached as its answer.
+                            known = database.get_cached_catalog(
+                                f"discover:{m_url}:{c_id}:{m_type}{year_suffix}{lang_suffix}{country_suffix}"
+                                f"{network_suffix}:row{DISCOVER_ROW_CARD_LIMIT}",
+                                max_age_hours=database.CATALOG_CACHE_HOURS) or []
+                            database.hydrate_items_from_metadata(known, media_type=m_type)
+                            known = [it for it in known if it.get("genres") and not api.is_hidden_unreleased(it)]
+                            return (row_info, api.filter_items_by_genre(known, current_g, media_type=m_type))
                         if items:
                             database.hydrate_items_from_metadata(items, media_type=m_type)
                             api.hydrate_missing_catalog_items(items, media_type=m_type)

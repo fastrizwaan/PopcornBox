@@ -334,10 +334,6 @@ class ContentGridMixin:
 
                 # Cache-first: show instantly if we have a recent result
                 cached = database.get_cached_catalog(cache_key, max_age_hours=database.CATALOG_CACHE_HOURS)
-                if not cached and page_to_fetch == 1 and genre:
-                    base_cached = database.get_cached_catalog(f"discover:{cat_url}:{cat_id}:{active_discover_type}{year_suffix}{lang_suffix}", max_age_hours=database.CATALOG_CACHE_HOURS)
-                    if base_cached:
-                        cached = base_cached
                 if _is_event_set(abort_ev):
                     self.is_fetching_content = False
                     self._set_discover_spinner_active(False)
