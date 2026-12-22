@@ -225,20 +225,36 @@ def _search_by_tiers(search, callback, tiering, abort_event):
     return result
 
 
-def _has_direct_link(cards):
+def _catalog_is_enough(cards, title_language="", post_title="", live_channel=False):
     """Whether a catalog's own result is enough on its own: it has a direct
-    link. A torrent-only result (a torrent catalog's card) still gets the other
-    providers' direct links, as "More" would, unless Preferences > Streams >
-    "Find Direct Links for Torrent Catalogs" is off."""
+    link in the user's first-choice resolution and one of their audio
+    languages, the same rule that ends any other search. Otherwise the other
+    providers are asked too, as "More" would. A live channel has just the
+    streams its own source lists, whatever their resolution.
+
+    A link naming no language carries the title's own audio; when that is not
+    known, one of those the post's name lists ("Film (2011) Hindi-English").
+
+    A torrent-only result (a torrent catalog's card) also gets the other
+    providers' direct links, unless Preferences > Streams > "Find Direct Links
+    for Torrent Catalogs" is off."""
     if not cards:
         return False
-    try:
-        from . import app_prefs
-        if not app_prefs.get("streams_direct_for_torrent_catalogs"):
-            return True
-    except Exception:
-        pass
-    return any(isinstance(c, dict) and is_direct_stream(c) and not is_torrent_stream(c) for c in cards)
+    direct = [c for c in cards if isinstance(c, dict) and is_direct_stream(c) and not is_torrent_stream(c)]
+    if not direct:
+        try:
+            from . import app_prefs
+            return not app_prefs.get("streams_direct_for_torrent_catalogs")
+        except Exception:
+            return False
+    if live_channel:
+        return True
+    from . import media_languages, stream_tiers
+    if not title_language:
+        named = media_languages.stream_audio_languages({"title": str(post_title or "")})
+        title_language = next(
+            (n for rset in media_languages.preferred_audio_rank_sets() for n in named if n in rset), "")
+    return stream_tiers.is_satisfying(direct, title_language)
 
 
 def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False, catalog_addon=None, tiering=None, other_posts=None):
@@ -249,9 +265,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     plugin, or the plugin owning a custom route ID, is asked first and its
     streams are shown and ranked before every other source.
 
-    catalog_only asks that plugin alone: when it has streams they are the
-    whole result, each marked "catalog_scoped" (the page offers "More" to
-    search every source). When it has none, every source is searched as usual.
+    catalog_only asks that plugin alone: when its streams are enough (see
+    _catalog_is_enough) they are the whole result, each marked "catalog_scoped" (the page offers "More" to
+    search every source). When not, every source is searched as usual.
     Its own result is cached, so that later search does not ask it again.
 
     catalog_addon names the Stremio addon whose catalog card was opened when
@@ -454,16 +470,17 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         c_cards = search._parse_catalog_streams(search._filter_mismatched_movie_streams(list(c_raw or [])))
         if search.is_movie_request:
             c_cards = _api.drop_tiny_movie_files(c_cards, allow_network_probe=False)
-        if _has_direct_link(c_cards):
+        if _catalog_is_enough(c_cards, (tiering or {}).get("title_language") or "", catalog_title or title, search.live_channel):
             c_cards = [dict(c, catalog_scoped=True) for c in c_cards]
             print(f"[STREAM DEBUG] catalog-only result cards={len(c_cards)}; other sources not asked")
             if callback:
                 callback(c_cards, is_cached=catalog_cached is not None, is_complete=True)
             return c_cards
         if c_cards:
-            # A torrent provider's card: its torrents stay (the search below
-            # reuses this lookup), and every source is asked for direct links.
-            print(f"[STREAM DEBUG] catalog-only lookup found torrents only ({len(c_cards)}); searching every source")
+            # Its streams stay (the search below reuses this lookup), and
+            # every source is asked for better ones.
+            print(f"[STREAM DEBUG] catalog-only lookup found no preferred stream ({len(c_cards)}); searching every source")
+            search._slog(f"opened catalog: {len(c_cards)} stream(s), none preferred; asking every provider")
         else:
             print("[STREAM DEBUG] catalog-only lookup found nothing; searching every source")
 
@@ -485,7 +502,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             a_cards = []
         if search.abort_event and search.abort_event.is_set():
             return []
-        if _has_direct_link(a_cards):
+        if _catalog_is_enough(a_cards, (tiering or {}).get("title_language") or "", catalog_title or title, search.live_channel):
             a_cards = [dict(c, catalog_scoped=True, from_opened_catalog=True)
                        for c in a_cards if isinstance(c, dict)]
             print(f"[STREAM DEBUG] catalog addon-only result addon={catalog_addon!r} "
@@ -494,7 +511,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 callback(a_cards, is_cached=False, is_complete=True)
             return a_cards
         print(f"[STREAM DEBUG] catalog addon {catalog_addon!r} found "
-              f"{'torrents only' if a_cards else 'nothing'}; searching every source")
+              f"{'no preferred stream' if a_cards else 'nothing'}; searching every source")
 
     # Past this point the opened catalog's own result was not enough, so
     # every source is searched; in provider sets like any other search

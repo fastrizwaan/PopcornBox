@@ -314,11 +314,23 @@ class DetailsStreamFetchMixin:
         # Another plugin's link: search them all so Continue finds it.
         return bool(rem_ids & {_norm(getattr(catalog_scraper, "id", "")), _norm(getattr(catalog_scraper, "name", ""))})
 
+    def _opened_catalog_falls_short(self, streams):
+        """True when the opened catalog has streams, and no stream found so
+        far is a preferred one (stream_tiers.is_satisfying)."""
+        from . import stream_tiers
+        if getattr(self, "is_channel", False):
+            return False
+        return (any(isinstance(s, dict) and s.get("from_opened_catalog") for s in streams or [])
+                and not stream_tiers.is_satisfying(streams, self._title_language_for_search()))
+
     def _play_waits_for_id_stream(self, streams):
         """True while Play should keep holding catalog-found and title-searched
         streams for an ID-based one: at most ID_STREAM_GRACE_SECONDS from the
-        first hold of this search. A timer plays the best found when it runs out."""
-        if not play_should_wait_for_id_stream(streams):
+        first hold of this search. A timer plays the best found when it runs out.
+        The opened catalog's own streams count as ID-based, but when none is in
+        the preferred resolution and audio the other providers are being asked
+        for one: Play gives them the same time."""
+        if not play_should_wait_for_id_stream(streams) and not self._opened_catalog_falls_short(streams):
             return False
         gen = getattr(self, '_fetch_gen', 0)
         type_wait = getattr(self, '_type_wait', None)

@@ -229,6 +229,42 @@ class TestStreamReloadLifecycle(unittest.TestCase):
         self.assertEqual({s["url"][-5:] for s in play.call_args.args[0]}, {"0.mkv", "1.mkv"})
         self.assertEqual(play.call_args.kwargs["title"], "Some Film")
 
+    def test_play_gives_other_providers_time_when_the_catalog_has_no_1080p(self):
+        from src import app_prefs, media_languages
+        for target, name, value in (
+                (media_languages, "preferred_audio_rank_sets", media_languages._build_language_rank_sets(["en", "hi"])),
+                (app_prefs, "quality_order", ["1080p", "720p", "More", "4K"])):
+            patcher = patch.object(target, name, return_value=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        page = self._make_page(stub={"id": "tt0111161", "title": "Some Film", "type": "movie", "language": "en"})
+        page.media_type = "movie"
+        page.window = MagicMock()
+        page.source_idx = 0
+        page._fetching_streams = True
+
+        def link(site, quality, **more):
+            return {"title": f"Some Film English {quality}", "stream_title": f"Some Film English {quality}",
+                    "quality": quality, "is_http": True, "addon_names": [site],
+                    "url": f"https://{site}.example/{quality}.mkv", **more}
+        page.torrents = [link("opened", "720p", from_opened_catalog=True)]
+        play = page.window.play_stream_with_failover
+        page.on_watch_clicked()
+        play.assert_not_called()
+        self.assertTrue(page._auto_play_on_streams_loaded)
+        page.torrents.append(link("other", "1080p", id_lookup=True))
+        page.on_watch_clicked()
+        play.assert_called_once()
+        self.assertEqual([s["quality"] for s in play.call_args.args[0]], ["1080p", "720p"])
+
+        # The search ended without one: the best there is plays.
+        play.reset_mock()
+        page.torrents = [link("opened", "720p", from_opened_catalog=True)]
+        page.selected_torrent = page.remembered_working_stream = None
+        page._fetching_streams = False
+        page.on_watch_clicked()
+        play.assert_called_once()
+
     def test_provider_filter_without_streams_resets_to_all(self):
         from gi.repository import Gtk
 

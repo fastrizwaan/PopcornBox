@@ -35,7 +35,7 @@ ADDON = {
 
 
 class TestCatalogPluginFirst(unittest.TestCase):
-    def _run(self, plugin_streams=True, cached_catalog=None, plugin_torrents=False, **kwargs):
+    def _run(self, plugin_streams=True, cached_catalog=None, plugin_torrents=False, quality="720p", label="", **kwargs):
         events = []
         plugin = _CatalogPlugin()
         saved = {}
@@ -48,7 +48,7 @@ class TestCatalogPluginFirst(unittest.TestCase):
                 return [{"name": "Filmjoy 1080p", "title": "Heart.2026.1080p.WEB", "infoHash": "a" * 40,
                          "seeders": 50, "quality": "1080p", "is_custom_plugin": True,
                          "addon_name": "Filmjoy", "addon_names": ["Filmjoy"]}]
-            return [{"name": "Filmjoy 720p", "title": "Heart 720p", "url": "https://cj.example/v/0a1b2c3d4e5f.m3u8",
+            return [{"name": f"Filmjoy {quality}", "title": f"Heart {quality}{label}", "url": "https://cj.example/v/0a1b2c3d4e5f.m3u8",
                      "is_http": True, "is_custom_plugin": True, "addon_name": "Filmjoy", "addon_names": ["Filmjoy"]}]
 
         def fake_req(addon, url, **kw):
@@ -96,7 +96,8 @@ class TestCatalogPluginFirst(unittest.TestCase):
         self.assertEqual(len(results), 2)
 
     def test_catalog_only_asks_just_the_catalog_plugin(self):
-        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True)
+        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, quality="1080p",
+                                    label=" English")
         kinds = [e[0] for e in events]
         self.assertEqual(kinds.count("plugin"), 1)
         self.assertNotIn("addon", kinds)
@@ -140,9 +141,47 @@ class TestCatalogPluginFirst(unittest.TestCase):
     def test_catalog_result_alone_leaves_the_sets_unplanned(self):
         tiering = {"plan": None, "search": (0, None), "auto": False, "size": 4, "pinned": [],
                    "title_language": "en", "title_key": "tt7654321"}
-        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, tiering=tiering)
+        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, tiering=tiering,
+                                    quality="1080p")
         self.assertNotIn("addon", [e[0] for e in events])
         self.assertFalse(tiering.get("plan"))
+
+    def test_a_catalog_without_a_preferred_stream_searches_everything(self):
+        """Its 720p links are listed, and other providers are asked for 1080p."""
+        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, label=" English")
+        kinds = [e[0] for e in events]
+        self.assertIn("addon", kinds)
+        self.assertEqual(kinds.count("plugin"), 1)
+        self.assertEqual({s["addon_names"][0] for s in results}, {"Filmjoy", "BigAddon"})
+        self.assertFalse(any(s.get("catalog_scoped") for s in results))
+
+    def test_a_live_channel_keeps_to_its_own_source(self):
+        events, _results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, live_channel=True)
+        self.assertNotIn("addon", [e[0] for e in events])
+
+    def test_when_a_catalog_is_enough(self):
+        from src import app_prefs, media_languages
+        from src.api_stream_search import _catalog_is_enough
+
+        def link(title, quality="1080p"):
+            return {"title": title, "quality": quality, "is_http": True, "url": "https://cj.example/a.mkv",
+                    "addon_names": ["Filmjoy"]}
+        sets = media_languages._build_language_rank_sets(["en", "hi"])
+        with patch.object(media_languages, "preferred_audio_rank_sets", return_value=sets), \
+                patch.object(app_prefs, "quality_order", return_value=["1080p", "720p", "More", "4K"]):
+            for cards, language, post, enough in (
+                ([link("Heart Hindi")], "", "", True),
+                ([link("Heart Hindi", "720p")], "", "", False),
+                ([link("Heart Tamil")], "", "", False),
+                ([link("Direct link")], "en", "", True),
+                ([link("Direct link")], "ta", "", False),
+                ([link("Direct link")], "", "", False),
+                ([link("Direct link")], "", "Heart (2026) Dual Audio {Hindi-English} 720p | 1080p", True),
+                ([link("Direct link", "720p")], "", "Heart (2026) Hindi 720p | 1080p", False),
+                ([], "en", "", False),
+            ):
+                with self.subTest(cards=cards, language=language, post=post):
+                    self.assertIs(_catalog_is_enough(cards, language, post), enough)
 
     def test_torrent_catalog_stays_alone_when_the_setting_is_off(self):
         from src import app_prefs
