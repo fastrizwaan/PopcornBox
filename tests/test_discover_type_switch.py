@@ -148,6 +148,40 @@ class TypeSwitchTests(unittest.TestCase):
         self.assertEqual(_section_type("Live Action", {"Movie", "TvSeries"}), "movie_series")
 
 
+class MixedGenreListTests(unittest.TestCase):
+    """The Genre list while no type is picked: film genres, not channel categories."""
+
+    ADDON = {"name": "Mixed", "manifest_url": "https://a.example/manifest.json", "catalogs": [
+        {"id": "l", "type": "tv", "name": "Live", "extra": [{"name": "genre", "options": ["India", "Cricket"]}]},
+        {"id": "f", "type": "other", "name": "Films", "extra": [{"name": "genre", "options": ["Top 10", "Drama"]}]}]}
+
+    def _genres(self, catalog, builtin_on=True, kind="all"):
+        with patch("src.database.get_addons", return_value=[self.ADDON]), \
+             patch("src.api.get_addon_catalogs", side_effect=lambda a, **_k: a["catalogs"]), \
+             patch("src.tmdb_helper.builtin_catalog_turned_off", return_value=not builtin_on), \
+             patch("src.tmdb_helper.builtin_catalogs_enabled", return_value=builtin_on), \
+             patch.object(plugins, "get_all_scrapers", return_value=[]), \
+             patch.object(custom_plugins, "_registry_scrapers", return_value=[]):
+            win = Window()
+            win.genre_dropdown = Dropdown()
+            win.switch(kind)
+            win.pick(catalog)
+            addon = win._discover_catalog_items[win.catalog_dropdown.selected]["addon"]
+            DiscoverDropdownsMixin._populate_discover_genre_dropdown(win, addon, kind)
+        return win._discover_genre_items
+
+    def test_all_catalogs_offers_film_genres(self):
+        from src import database
+        self.assertEqual(self._genres("All Catalogs"), ["Genre"] + database.get_available_genres("all"))
+
+    def test_channel_categories_stay_out_beside_films(self):
+        self.assertEqual(self._genres("All Catalogs", builtin_on=False), ["Genre", "Top 10", "Drama"])
+        self.assertEqual(self._genres("Mixed"), ["Genre", "Top 10", "Drama"])
+
+    def test_tv_channels_keeps_its_categories(self):
+        self.assertEqual(self._genres("All Catalogs", kind="tv")[1:], ["India", "Cricket"])
+
+
 class ChannelGenreRowTests(unittest.TestCase):
     def test_a_declared_category_loads_and_others_are_skipped(self):
         import threading

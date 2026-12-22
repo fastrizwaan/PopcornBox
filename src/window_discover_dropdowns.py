@@ -77,6 +77,13 @@ ALL_STREAM_PROVIDERS = "all_stream_providers"
 _ALL_SOURCES = (ALL_ADDON_CATALOGS, ALL_STREAM_PROVIDERS)
 
 
+_LIVE_AUDIO_TYPES = ("tv", "channel", "channels", "tvchannel", "live", "music", "radio", "podcast")
+
+
+# Longest name an open filter list shows in full.
+_LIST_MAX_CHARS = 36
+
+
 def rebuild_catalog_dropdown(win, chosen_type, fallback_source=None):
     """Rebuild Discover's catalog list, keeping the selected catalog while it is
     still listed (the rebuild alone selects the first one). One no longer listed
@@ -167,13 +174,17 @@ class DiscoverDropdownsMixin:
         factory = Gtk.SignalListItemFactory()
         def _on_setup(_f, list_item):
             label = Gtk.Label(xalign=0.0)
-            label.set_ellipsize(Pango.EllipsizeMode.END)
-            label.set_max_width_chars(36)
+            label.set_max_width_chars(_LIST_MAX_CHARS)
             list_item.set_child(label)
         def _on_bind(_f, list_item):
             label = list_item.get_child()
             item = list_item.get_item()
             txt = i18n.display(item.get_string() if item and hasattr(item, "get_string") else str(item or ""))
+            # The list is only as wide as its rows insist on: a label that may
+            # shrink was cut ("United Stat…") under a short button.
+            is_long = len(txt) > _LIST_MAX_CHARS
+            label.set_ellipsize(Pango.EllipsizeMode.END if is_long else Pango.EllipsizeMode.NONE)
+            label.set_width_chars(_LIST_MAX_CHARS if is_long else -1)
             label.set_text(txt)
         factory.connect("setup", _on_setup)
         factory.connect("bind", _on_bind)
@@ -609,6 +620,12 @@ class DiscoverDropdownsMixin:
     def _populate_discover_genre_dropdown(self, addon, chosen_type, active_cat=None):
         from . import database
         is_tmdb, capability_catalogs = DiscoverDropdownsMixin._get_discover_capability_catalogs(self, addon, active_cat)
+        if not is_tmdb and addon is None and active_cat is None:
+            # All Catalogs includes the built-in catalog, which filters by every
+            # film genre; the addons' own sections ("Top 10 Movies") are not genres.
+            selected = DiscoverDropdownsMixin._get_selected_discover_catalog_item(self) or {}
+            is_tmdb = selected.get("_source") == ALL_ADDON_CATALOGS and any(
+                item.get("_source") == "tmdb_catalog" for item in self._discover_catalog_items)
         if is_tmdb:
             genres = database.get_available_genres(chosen_type)
             self._discover_genre_items = ["Genre"] + genres
@@ -631,7 +648,9 @@ class DiscoverDropdownsMixin:
                 self.genre_dropdown.set_visible(bool(options))
             return
 
-        cats = capability_catalogs
+        # Beside films, a channel catalog's countries and sports are not genres.
+        cats = [c for c in capability_catalogs
+                if not (isinstance(c, dict) and str(c.get("type") or "").strip().lower() in _LIVE_AUDIO_TYPES)]
         supports_genre = False
         declared_genres = []
 
