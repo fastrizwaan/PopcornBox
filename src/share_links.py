@@ -130,13 +130,12 @@ def share_title(details):
 
 
 def _message_lines(details, media_type):
-    """(label, link) pairs for the shared message, in order, skipping blanks."""
+    """(label, link) pairs for the shared message, in order, skipping blanks.
+    Web pages only: an app link does nothing for someone without that app."""
     pairs = (
         ("IMDb", imdb_link(details, media_type)),
         ("TMDB", tmdb_link(details, media_type)),
         ("Stremio Web", stremio_link(details, media_type)),
-        ("Stremio", stremio_app_link(details, media_type)),
-        ("Nuvio", nuvio_link(details, media_type)),
     )
     return [(label, link) for label, link in pairs if link]
 

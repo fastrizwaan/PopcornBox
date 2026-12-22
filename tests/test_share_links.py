@@ -18,8 +18,6 @@ class ShareTextTest(unittest.TestCase):
             "IMDb: https://www.imdb.com/title/tt0111161/",
             "TMDB: https://www.themoviedb.org/movie/278",
             "Stremio Web: https://www.strem.io/s/movie/the-shawshank-redemption-0111161",
-            "Stremio: stremio:///detail/movie/tt0111161",
-            "Nuvio: nuvio://meta?type=movie&id=tt0111161",
         ]))
 
     def test_stremio_share_page(self):
@@ -60,7 +58,7 @@ class ShareTextTest(unittest.TestCase):
         tg = _q(sl.share_url("telegram", MOVIE))
         self.assertEqual(tg["url"], "https://www.imdb.com/title/tt0111161/")
         self.assertNotIn("imdb.com", tg["text"])
-        self.assertIn("nuvio://meta", tg["text"])
+        self.assertIn("strem.io/s/movie", tg["text"])
 
     def test_email_and_unknown(self):
         self.assertTrue(sl.share_url("email", MOVIE).startswith("mailto:?subject="))
