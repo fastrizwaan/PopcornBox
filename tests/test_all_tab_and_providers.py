@@ -87,7 +87,7 @@ class TestAllTabAndProviders(unittest.TestCase):
             {"addon_name": "Torrentflow", "quality": "4K", "is_http": False, "is_torrent": True, "seeders": 100, "url": "magnet:?xt=urn:btih:1111"},
             {"addon_name": "FilmStream", "quality": "1080p", "is_http": True, "is_torrent": False, "url": "https://example.com/1080.mp4"},
             {"addon_name": "QTX", "quality": "720p", "is_http": False, "is_torrent": True, "seeders": 50, "url": "magnet:?xt=urn:btih:2222"},
-            {"addon_name": "SiteAb", "quality": "480p", "is_http": True, "is_torrent": False, "url": "https://example.com/480.m3u8"},
+            {"addon_name": "Stream Two", "quality": "480p", "is_http": True, "is_torrent": False, "url": "https://example.com/480.m3u8"},
         ]
 
         quality_groups = {"All": list(torrents), "4K": [], "1080p": [], "720p": [], "More": []}
@@ -109,7 +109,7 @@ class TestAllTabAndProviders(unittest.TestCase):
             {"addon_name": "Torrentflow", "quality": "4K", "is_torrent": True, "is_http": False, "url": "magnet:?xt=urn:btih:1"},
             {"addon_name": "Torrentflow", "quality": "1080p", "is_torrent": True, "is_http": False, "url": "magnet:?xt=urn:btih:2"},
             {"addon_name": "QTX", "quality": "720p", "is_torrent": True, "is_http": False, "url": "magnet:?xt=urn:btih:3"},
-            {"addon_name": "SiteAb", "quality": "4K", "is_torrent": False, "is_http": True, "url": "https://example.com/4k.m3u8"},
+            {"addon_name": "Stream Two", "quality": "4K", "is_torrent": False, "is_http": True, "url": "https://example.com/4k.m3u8"},
             {"addon_name": "FilmStream", "quality": "1080p", "is_torrent": False, "is_http": True, "url": "https://example.com/1080.m3u8"},
             {"addon_name": "DudeReels", "quality": "720p", "is_torrent": False, "is_http": True, "url": "https://example.com/720.m3u8"},
         ]
@@ -150,11 +150,11 @@ class TestAllTabAndProviders(unittest.TestCase):
 
     def test_provider_matches_helper(self):
         s1 = {"addon_name": "Torrentflow", "addon_names": ["Torrentflow"]}
-        s2 = {"addon_name": "SiteAb"}
+        s2 = {"addon_name": "Stream Two"}
         s3 = {"addon_names": ["FilmStream"]}
 
         self.assertTrue(window._stream_matches_provider(s1, "Torrentflow"))
-        self.assertTrue(window._stream_matches_provider(s2, "SiteAb"))
+        self.assertTrue(window._stream_matches_provider(s2, "Stream Two"))
         self.assertTrue(window._stream_matches_provider(s3, "FilmStream"))
         self.assertFalse(window._stream_matches_provider(s1, "UnknownProvider"))
 

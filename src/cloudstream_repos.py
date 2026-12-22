@@ -229,7 +229,7 @@ def repository_candidates(raw: str) -> list:
 
 
 def quote_url(url) -> str:
-    """Escape spaces and other characters urllib refuses in a URL ("SiteAb.cs3").
+    """Escape spaces and other characters urllib refuses in a URL ("My Plugin.cs3").
     Escapes already in it are kept."""
     parts = urllib.parse.urlsplit(str(url or ""))
     safe = "%/:=&?~+!$,;'@()*[]"

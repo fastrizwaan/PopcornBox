@@ -957,7 +957,7 @@ class CloudStreamScraper:
     def _card(self, it):
         url = str(it.get("url") or "").strip()
         title = str(it.get("name") or "").strip()
-        # Some sites (SiteAb's Hotstar, Netflix...) list posters without names. Such a
+        # Some sites list posters without names. Such a
         # card keeps an empty title, which the card fills in from the title's own page.
         if not url or not (title or it.get("poster")):
             return None
@@ -1370,7 +1370,7 @@ def _cached_load(handle, url, timeout):
     episodes = (loaded or {}).get("episodes") or []
     if (loaded and loaded.get("kind") == "series" and loaded.get("type") in ("Movie", "AnimeMovie")
             and len(episodes) == 1 and episodes[0].get("season") is None and episodes[0].get("episode") is None):
-        # SiteAb answers a film as a series of one unnumbered episode.
+        # Some providers answer a film as a series of one unnumbered episode.
         loaded = {**loaded, "kind": "movie", "data": episodes[0].get("data"), "episodes": []}
     with _LOAD_LOCK:
         if len(_LOAD_CACHE) > 500:

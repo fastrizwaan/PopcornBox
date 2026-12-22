@@ -186,9 +186,9 @@ class RepositoryTests(CloudStreamTestBase):
         self.assertEqual(repo["plugins"][0]["url"], "https://example.com/builds/A.cs3")
 
     def test_package_urls_with_spaces_are_escaped(self):
-        url = "https://raw.githubusercontent.com/u/r/builds/SiteAb.cs3"
-        escaped = "https://raw.githubusercontent.com/u/r/builds/SiteAb.cs3"
-        payload = json.dumps([{"internalName": "SiteAb", "url": url, "version": 1}])
+        url = "https://raw.githubusercontent.com/u/r/builds/My Plugin.cs3"
+        escaped = "https://raw.githubusercontent.com/u/r/builds/My%20Plugin.cs3"
+        payload = json.dumps([{"internalName": "My Plugin", "url": url, "version": 1}])
         plugins = cloudstream.parse_plugin_list("https://example.com/plugins.json", payload, "r")
         self.assertEqual(plugins[0]["url"], escaped)
         # A list saved before this was fixed still holds the raw URL.
@@ -421,7 +421,7 @@ class ScraperTests(CloudStreamTestBase):
         self.assertNotIn("0", cloudstream._row_names("Hub Movies"))
 
     def _untitled_home(self, lists):
-        """A provider like SiteAb's Hotstar: one unnamed section of several lists of nameless cards."""
+        """A provider with one unnamed section of several lists of nameless cards."""
         scraper = self.load_provider(dict(PROVIDER, name="Posters", file="P.jar", sections=[{"name": "", "data": ""}]))
         answers = {"lists": lists}
 
@@ -632,7 +632,7 @@ class ScraperTests(CloudStreamTestBase):
         self.assertEqual(cloudstream._playable_data({"kind": "movie", "data": "m"}, None, None), "m")
 
     def test_unlabelled_hls_link_shows_its_playlists_resolutions(self):
-        """Hotstar's links say "unknown" (400): the master playlist, asked with the link's Referer, knows."""
+        """A provider's links say "unknown" (400): the master playlist, asked with the link's Referer, knows."""
         master = ("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=600000,RESOLUTION=1280x720\n720.m3u8\n"
                   "#EXT-X-STREAM-INF:BANDWIDTH=1000000,RESOLUTION=1920x800\n1080.m3u8\n")
         asked = []
