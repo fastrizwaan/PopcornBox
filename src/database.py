@@ -1109,6 +1109,13 @@ def _get_cache_db():
         if not cur.fetchone():
             _cache_conn.execute("DELETE FROM catalog_cache WHERE data = '[]' OR data = '' OR data IS NULL")
             _cache_conn.execute("INSERT OR REPLACE INTO cache_meta (key, val) VALUES ('clean_empty_catalog_cache_v1', '1')")
+        cur.execute("SELECT val FROM cache_meta WHERE key = 'merge_same_film_posts_v1'")
+        if not cur.fetchone():
+            # Plugin lists saved with a card for each post of one film (see
+            # same_film_posts); they do not expire, so they are fetched anew.
+            _cache_conn.execute("DELETE FROM catalog_cache WHERE cache_key LIKE '%custom://catalog/%'")
+            _cache_conn.execute("INSERT OR REPLACE INTO cache_meta (key, val) VALUES ('merge_same_film_posts_v1', '1')")
+            _cache_conn.commit()
         cur.execute("SELECT val FROM cache_meta WHERE key = 'clean_item_years_v2'")
         if not cur.fetchone():
             cur.execute("SELECT item_id, genre, year FROM item_genres WHERE year IS NOT NULL AND (length(year) != 4 OR year NOT GLOB '[1-2][0-9][0-9][0-9]')")
