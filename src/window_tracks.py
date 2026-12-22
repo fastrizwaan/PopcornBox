@@ -1087,6 +1087,10 @@ class TracksMixin:
         else:
             sub_choice = "user"
         playback_trace("tracks chosen before decoding", f"aid={audio_choice} sid={sub_choice}")
+        # For the loading screen, which must not ask a busy mpv.
+        audio = [t for t in tracks if t.get("type") == "audio"]
+        chosen = next((t for t in audio if t.get("id") == audio_choice), None) or (audio[0] if len(audio) == 1 else {})
+        self._chosen_audio_language = str(chosen.get("lang") or "")
         sync_debug.log(f"before decoding: chose aid={audio_choice} sid={sub_choice} "
                        f"(inbuilt subs={sum(1 for t in tracks if t.get('type') == 'sub' and not t.get('external'))}, "
                        f"saved user external={plan.get('has_saved_external')})")

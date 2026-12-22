@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:35+0530\n"
+"POT-Creation-Date: 2026-12-22 23:42+0530\n"
 "PO-Revision-Date: 2026-06-29 16:01+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/cine/app/ta/>\n"
@@ -2134,7 +2134,7 @@ msgstr "இடைநிறுத்தப்பட்டது"
 msgid "Checking"
 msgstr "சரிபார்க்கிறது"
 
-#: src/download_row.py:26 src/window_failover.py:367 src/loading_info.py:118
+#: src/download_row.py:26 src/window_failover.py:367 src/loading_info.py:168
 msgid "Connecting"
 msgstr "இணைக்கிறது"
 
@@ -2248,11 +2248,11 @@ msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
 msgstr " - ப: {down:.1f} KiB/s | ஏ: {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
-#: src/download_row.py:413 src/window_player_loading.py:374
+#: src/download_row.py:413 src/window_player_loading.py:386
 msgid " - Checking downloaded data..."
 msgstr " - பதிவிறக்கிய தரவு சரிபார்க்கப்படுகிறது..."
 
-#: src/download_row.py:416 src/window_player_loading.py:376
+#: src/download_row.py:416 src/window_player_loading.py:388
 msgid " - Connecting..."
 msgstr " - இணைக்கிறது..."
 
@@ -2266,7 +2266,7 @@ msgstr "விதைக்கிறது - {status}"
 msgid " | Ratio: {ratio:.2f}"
 msgstr " | விகிதம்: {ratio:.2f}"
 
-#: src/download_row.py:434 src/window_player_loading.py:386
+#: src/download_row.py:434 src/window_player_loading.py:398
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
 msgstr " | இணையர்கள்: {peers} / விதைப்போர்: {seeds}"
@@ -2681,7 +2681,7 @@ msgstr "இயங்குகிறது!"
 msgid "Verifying / Buffering..."
 msgstr "சரிபார்க்கிறது / இடையகப்படுத்துகிறது..."
 
-#: src/i18n.py:109 src/window_player_loading.py:344
+#: src/i18n.py:109 src/window_player_loading.py:356
 msgid "Connecting..."
 msgstr "இணைக்கிறது…"
 
@@ -3694,7 +3694,7 @@ msgid "Previous Secondary Subtitle Track"
 msgstr "முந்தைய இரண்டாம் வசன வரித் தடம்"
 
 #: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:201
-#: src/window_tracks.py:1186 src/window.blp:1306
+#: src/window_tracks.py:1190 src/window.blp:1306
 msgid "Audio"
 msgstr "ஆடியோ"
 
@@ -5036,17 +5036,17 @@ msgstr "இயங்கும் ஊடகம்"
 msgid "Buffering"
 msgstr "இடையகப்படுத்துகிறது"
 
-#: src/window_player_loading.py:302
+#: src/window_player_loading.py:314
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
 msgstr "இந்த இணைப்பில் வேறு திரைப்படம் உள்ளது (“{name}”). வேறு ஸ்ட்ரீமை முயல்கிறது…"
 
-#: src/window_player_loading.py:305
+#: src/window_player_loading.py:317
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
 msgstr "இந்த இணைப்பில் வேறு திரைப்படம் உள்ளது (“{name}”)."
 
-#: src/window_player_loading.py:308
+#: src/window_player_loading.py:320
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
@@ -5055,129 +5055,134 @@ msgstr ""
 "இந்தக் கோப்பின் நீளம் {actual}, ஆனால் {title} இன் நீளம் {expected}. இது வேறு "
 "திரைப்படமாக இருக்கலாம்."
 
-#: src/window_player_loading.py:316
+#: src/window_player_loading.py:328
 msgid "Try Another Stream"
 msgstr "வேறு ஸ்ட்ரீமை முயல்"
 
-#: src/window_player_loading.py:384
+#: src/window_player_loading.py:396
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
 msgstr " ({size:.1f} MB பதிவிறக்கப்பட்டது)"
 
-#: src/window_player_loading.py:467
+#: src/window_player_loading.py:479
 #, python-brace-format
 msgid "Stream timed out after {n}s"
 msgstr "{n} வினாடிகளுக்குப் பிறகு ஸ்ட்ரீமின் நேரம் முடிந்தது"
 
-#: src/window_player_loading.py:514
+#: src/window_player_loading.py:526
 msgid "YouTube did not send the trailer in time"
 msgstr "YouTube உரிய நேரத்தில் முன்னோட்டத்தை அனுப்பவில்லை"
 
-#: src/loading_info.py:45
+#: src/loading_info.py:68
+#, python-brace-format
+msgid "Playing {what}"
+msgstr "{what} இயங்குகிறது"
+
+#: src/loading_info.py:81
+#, python-brace-format
+msgid "Links found: {n}"
+msgstr "கிடைத்த இணைப்புகள்: {n}"
+
+#: src/loading_info.py:100
 msgid "Downloaded file"
 msgstr "பதிவிறக்கிய கோப்பு"
 
-#: src/loading_info.py:66
+#: src/loading_info.py:116
 msgid "it took too long to answer"
 msgstr "பதிலளிக்க அதிக நேரம் எடுத்தது"
 
-#: src/loading_info.py:68
+#: src/loading_info.py:118
 msgid "it stopped right away"
 msgstr "உடனே நின்றுவிட்டது"
 
-#: src/loading_info.py:70
+#: src/loading_info.py:120
 msgid "it was too slow"
 msgstr "மிக மெதுவாக இருந்தது"
 
-#: src/loading_info.py:72
+#: src/loading_info.py:122
 msgid "the server is too busy"
 msgstr "சேவையகம் மிகவும் பரபரப்பாக உள்ளது"
 
-#: src/loading_info.py:74
+#: src/loading_info.py:124
 msgid "the server refused it"
 msgstr "சேவையகம் மறுத்தது"
 
-#: src/loading_info.py:76
+#: src/loading_info.py:126
 msgid "the file is gone"
 msgstr "கோப்பு இப்போது இல்லை"
 
-#: src/loading_info.py:78
+#: src/loading_info.py:128
 msgid "the server has a problem"
 msgstr "சேவையகத்தில் சிக்கல் உள்ளது"
 
-#: src/loading_info.py:80
+#: src/loading_info.py:130
 msgid "it is not a playable video"
 msgstr "இது இயக்கக்கூடிய வீடியோ அல்ல"
 
-#: src/loading_info.py:81
+#: src/loading_info.py:131
 msgid "it did not open"
 msgstr "திறக்கவில்லை"
 
-#: src/loading_info.py:86
+#: src/loading_info.py:136
 #, python-brace-format
 msgid "{name} skipped: {reason}"
 msgstr "{name} தவிர்க்கப்பட்டது: {reason}"
 
-#: src/loading_info.py:87
+#: src/loading_info.py:137
 msgid "Last stream"
 msgstr "முந்தைய ஸ்ட்ரீம்"
 
-#: src/loading_info.py:98
+#: src/loading_info.py:148
 #, python-brace-format
 msgid "{n} MB/s"
 msgstr "{n} MB/வி"
 
-#: src/loading_info.py:99
+#: src/loading_info.py:149
 #, python-brace-format
 msgid "{n} KB/s"
 msgstr "{n} KB/வி"
 
-#: src/loading_info.py:103
+#: src/loading_info.py:153
 #, python-brace-format
 msgid "{n} s"
 msgstr "{n} வி"
 
-#: src/loading_info.py:111
+#: src/loading_info.py:161
 msgid "Starting"
 msgstr "தொடங்குகிறது"
 
-#: src/loading_info.py:114
+#: src/loading_info.py:164
 msgid "Loading video"
 msgstr "வீடியோ ஏற்றப்படுகிறது"
 
-#: src/loading_info.py:116
+#: src/loading_info.py:166
 #, python-brace-format
 msgid "Waiting for {name}"
 msgstr "{name}-க்காகக் காத்திருக்கிறது"
 
-#: src/loading_info.py:116
+#: src/loading_info.py:166
 msgid "Waiting for the server"
 msgstr "சேவையகத்திற்காகக் காத்திருக்கிறது"
 
-#: src/loading_info.py:118
+#: src/loading_info.py:168
 #, python-brace-format
 msgid "Connecting to {name}"
 msgstr "{name} உடன் இணைகிறது"
 
-#: src/loading_info.py:120
+#: src/loading_info.py:170
 #, python-brace-format
 msgid "{n} of {total}"
 msgstr "{total} இல் {n}"
 
-#: src/loading_info.py:130
+#: src/loading_info.py:180
 #, python-brace-format
 msgid "Next stream in {n} s"
 msgstr "{n} விநாடிகளில் அடுத்த ஸ்ட்ரீம்"
 
-#: src/loading_info.py:130
+#: src/loading_info.py:180
 #, python-brace-format
 msgid "Looking for another stream in {n} s"
 msgstr "{n} விநாடிகளில் வேறு ஸ்ட்ரீம் தேடப்படும்"
-
-#: src/loading_info.py:138
-#, python-brace-format
-msgid "Links found: {n}"
-msgstr "கிடைத்த இணைப்புகள்: {n}"
 
 #: src/window_player_ui.py:170 src/window_player_ui.py:179
 #: src/window_player_ui.py:248 src/window_player_ui.py:253
@@ -5680,7 +5685,7 @@ msgstr "இந்த இடம் வரை பதிவிறக்குகி
 msgid "This link can't skip ahead, so it downloads up to here first"
 msgstr "இந்த இணைப்பில் முன்னே தாவ முடியாது, எனவே முதலில் இந்த இடம் வரை பதிவிறக்குகிறது"
 
-#: src/window_tracks.py:1208
+#: src/window_tracks.py:1212
 msgid "Audio: Off"
 msgstr "ஆடியோ: முடக்கம்"
 

@@ -166,17 +166,22 @@ class PlayerLoadingMixin:
                                                 getattr(self, "_cache_speed", None))
             if note:
                 return text, note
-            return text, loading_info.search_line(waited, found if not started else None)
+            return text, loading_info.search_line(waited, "" if started else found)
+        language = getattr(self, "stream_queue_title_lang", "") or ""
+        about = loading_info.describe_stream(stream, language)
         if _is_torrent_stream(stream) and not opened:
-            return text, loading_info.detail_line(stream, waited, note)
+            return text, loading_info.detail_line(about, waited, note)
         deadline = getattr(self, "_stream_loading_deadline", None)
         number, total = self.stream_queue_index + 1, len(self.stream_queue or [])
-        return (
-            loading_info.status_line(
-                loading_info.provider_name(stream), waited, started, opened,
-                getattr(self, "_playback_ready", False), getattr(self, "_cache_speed", None), (number, total)),
-            loading_info.detail_line(stream, waited, note, deadline - now if deadline else None, number < total),
-        )
+        status = loading_info.status_line(
+            loading_info.provider_name(stream), waited, started, opened,
+            getattr(self, "_playback_ready", False), getattr(self, "_cache_speed", None), (number, total))
+        if opened:
+            # What is about to play, and below it how far it is.
+            status, about = loading_info.playing_line(
+                stream, language, getattr(self, "_chosen_audio_language", "")), status
+        return status, loading_info.detail_line(
+            about, waited, note, deadline - now if deadline else None, number < total)
 
     # -- sound and picture start together ---------------------------------
 
@@ -185,6 +190,7 @@ class PlayerLoadingMixin:
         mpv's own gain, so the volume and mute the user sees stay theirs."""
         self._playback_ready = False
         self._picture_drawn = False
+        self._chosen_audio_language = ""
         try:
             if getattr(self, "_held_gain", None) is None:
                 self._held_gain = float(self.mpv["volume-gain"])
@@ -237,13 +243,19 @@ class PlayerLoadingMixin:
             GLib.idle_add(self._hide_player_loading_ui, priority=GLib.PRIORITY_HIGH_IDLE)
 
     def _links_found_so_far(self):
-        """How many links the open details page's search has, or None when it
-        is not searching."""
+        """What the open details page's search has found, or "" when it is
+        not searching."""
         box = getattr(self, "details_box", None)
         page = box.get_first_child() if box is not None else None
         if page is None or not getattr(page, "_fetching_streams", False):
-            return None
-        return len(getattr(page, "torrents", None) or [])
+            return ""
+        links = getattr(page, "torrents", None) or []
+        # Reading the languages takes a while with hundreds of links.
+        known = getattr(self, "_links_summary", None)
+        if known is None or known[0] != (id(links), len(links)):
+            language = page._title_audio_language() if hasattr(page, "_title_audio_language") else ""
+            known = self._links_summary = ((id(links), len(links)), loading_info.links_summary(links, language))
+        return known[1]
 
     def _check_wrong_file(self):
         """Compare the opened file with the movie it should be: its title

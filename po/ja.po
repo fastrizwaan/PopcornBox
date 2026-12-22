@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:35+0530\n"
+"POT-Creation-Date: 2026-12-22 23:42+0530\n"
 "PO-Revision-Date: 2026-12-21 18:34+0530\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2118,7 +2118,7 @@ msgstr "一時停止中"
 msgid "Checking"
 msgstr "確認中"
 
-#: src/download_row.py:26 src/window_failover.py:367 src/loading_info.py:118
+#: src/download_row.py:26 src/window_failover.py:367 src/loading_info.py:168
 msgid "Connecting"
 msgstr "接続中"
 
@@ -2232,11 +2232,11 @@ msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
 msgstr " - ↓ {down:.1f} KiB/s | ↑ {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
-#: src/download_row.py:413 src/window_player_loading.py:374
+#: src/download_row.py:413 src/window_player_loading.py:386
 msgid " - Checking downloaded data..."
 msgstr " - ダウンロード済みデータを確認中…"
 
-#: src/download_row.py:416 src/window_player_loading.py:376
+#: src/download_row.py:416 src/window_player_loading.py:388
 msgid " - Connecting..."
 msgstr " - 接続中…"
 
@@ -2250,7 +2250,7 @@ msgstr "シード中 - {status}"
 msgid " | Ratio: {ratio:.2f}"
 msgstr " | 共有比: {ratio:.2f}"
 
-#: src/download_row.py:434 src/window_player_loading.py:386
+#: src/download_row.py:434 src/window_player_loading.py:398
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
 msgstr " | ピア: {peers} / シード: {seeds}"
@@ -2665,7 +2665,7 @@ msgstr "再生中!"
 msgid "Verifying / Buffering..."
 msgstr "確認中/バッファリング中…"
 
-#: src/i18n.py:109 src/window_player_loading.py:344
+#: src/i18n.py:109 src/window_player_loading.py:356
 msgid "Connecting..."
 msgstr "接続中…"
 
@@ -3667,7 +3667,7 @@ msgid "Previous Secondary Subtitle Track"
 msgstr "前の第2字幕トラック"
 
 #: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:201
-#: src/window_tracks.py:1186 src/window.blp:1306
+#: src/window_tracks.py:1190 src/window.blp:1306
 msgid "Audio"
 msgstr "音声"
 
@@ -5005,17 +5005,17 @@ msgstr "メディアを再生中"
 msgid "Buffering"
 msgstr "バッファリング中"
 
-#: src/window_player_loading.py:302
+#: src/window_player_loading.py:314
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
 msgstr "このリンクは別の映画です(「{name}」)。ほかのストリームを試しています…"
 
-#: src/window_player_loading.py:305
+#: src/window_player_loading.py:317
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
 msgstr "このリンクは別の映画です(「{name}」)。"
 
-#: src/window_player_loading.py:308
+#: src/window_player_loading.py:320
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
@@ -5024,129 +5024,134 @@ msgstr ""
 "このファイルの長さは{actual}ですが、{title}は{expected}です。別の映画の可能性"
 "があります。"
 
-#: src/window_player_loading.py:316
+#: src/window_player_loading.py:328
 msgid "Try Another Stream"
 msgstr "別のストリームを試す"
 
-#: src/window_player_loading.py:384
+#: src/window_player_loading.py:396
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
 msgstr " ({size:.1f} MBダウンロード済み)"
 
-#: src/window_player_loading.py:467
+#: src/window_player_loading.py:479
 #, python-brace-format
 msgid "Stream timed out after {n}s"
 msgstr "ストリームが{n}秒以内に応答しませんでした"
 
-#: src/window_player_loading.py:514
+#: src/window_player_loading.py:526
 msgid "YouTube did not send the trailer in time"
 msgstr "YouTubeから予告編が時間内に届きませんでした"
 
-#: src/loading_info.py:45
+#: src/loading_info.py:68
+#, python-brace-format
+msgid "Playing {what}"
+msgstr "{what} を再生"
+
+#: src/loading_info.py:81
+#, python-brace-format
+msgid "Links found: {n}"
+msgstr "見つかったリンク: {n}"
+
+#: src/loading_info.py:100
 msgid "Downloaded file"
 msgstr "ダウンロード済みファイル"
 
-#: src/loading_info.py:66
+#: src/loading_info.py:116
 msgid "it took too long to answer"
 msgstr "応答に時間がかかりすぎました"
 
-#: src/loading_info.py:68
+#: src/loading_info.py:118
 msgid "it stopped right away"
 msgstr "すぐに停止しました"
 
-#: src/loading_info.py:70
+#: src/loading_info.py:120
 msgid "it was too slow"
 msgstr "遅すぎました"
 
-#: src/loading_info.py:72
+#: src/loading_info.py:122
 msgid "the server is too busy"
 msgstr "サーバーが混雑しています"
 
-#: src/loading_info.py:74
+#: src/loading_info.py:124
 msgid "the server refused it"
 msgstr "サーバーに拒否されました"
 
-#: src/loading_info.py:76
+#: src/loading_info.py:126
 msgid "the file is gone"
 msgstr "ファイルがなくなっています"
 
-#: src/loading_info.py:78
+#: src/loading_info.py:128
 msgid "the server has a problem"
 msgstr "サーバーに問題があります"
 
-#: src/loading_info.py:80
+#: src/loading_info.py:130
 msgid "it is not a playable video"
 msgstr "再生できる動画ではありません"
 
-#: src/loading_info.py:81
+#: src/loading_info.py:131
 msgid "it did not open"
 msgstr "開けませんでした"
 
-#: src/loading_info.py:86
+#: src/loading_info.py:136
 #, python-brace-format
 msgid "{name} skipped: {reason}"
 msgstr "{name}をスキップ: {reason}"
 
-#: src/loading_info.py:87
+#: src/loading_info.py:137
 msgid "Last stream"
 msgstr "前のストリーム"
 
-#: src/loading_info.py:98
+#: src/loading_info.py:148
 #, python-brace-format
 msgid "{n} MB/s"
 msgstr "{n} MB/秒"
 
-#: src/loading_info.py:99
+#: src/loading_info.py:149
 #, python-brace-format
 msgid "{n} KB/s"
 msgstr "{n} KB/秒"
 
-#: src/loading_info.py:103
+#: src/loading_info.py:153
 #, python-brace-format
 msgid "{n} s"
 msgstr "{n}秒"
 
-#: src/loading_info.py:111
+#: src/loading_info.py:161
 msgid "Starting"
 msgstr "開始中"
 
-#: src/loading_info.py:114
+#: src/loading_info.py:164
 msgid "Loading video"
 msgstr "動画を読み込み中"
 
-#: src/loading_info.py:116
+#: src/loading_info.py:166
 #, python-brace-format
 msgid "Waiting for {name}"
 msgstr "{name}を待っています"
 
-#: src/loading_info.py:116
+#: src/loading_info.py:166
 msgid "Waiting for the server"
 msgstr "サーバーを待っています"
 
-#: src/loading_info.py:118
+#: src/loading_info.py:168
 #, python-brace-format
 msgid "Connecting to {name}"
 msgstr "{name}に接続中"
 
-#: src/loading_info.py:120
+#: src/loading_info.py:170
 #, python-brace-format
 msgid "{n} of {total}"
 msgstr "{n}/{total}"
 
-#: src/loading_info.py:130
+#: src/loading_info.py:180
 #, python-brace-format
 msgid "Next stream in {n} s"
 msgstr "{n}秒後に次のストリーム"
 
-#: src/loading_info.py:130
+#: src/loading_info.py:180
 #, python-brace-format
 msgid "Looking for another stream in {n} s"
 msgstr "{n}秒後に別のストリームを検索"
-
-#: src/loading_info.py:138
-#, python-brace-format
-msgid "Links found: {n}"
-msgstr "見つかったリンク: {n}"
 
 #: src/window_player_ui.py:170 src/window_player_ui.py:179
 #: src/window_player_ui.py:248 src/window_player_ui.py:253
@@ -5646,7 +5651,7 @@ msgstr "この位置までダウンロード中 · {pct}%"
 msgid "This link can't skip ahead, so it downloads up to here first"
 msgstr "このリンクは先に飛べないため、まずここまでダウンロードします"
 
-#: src/window_tracks.py:1208
+#: src/window_tracks.py:1212
 msgid "Audio: Off"
 msgstr "音声: オフ"
 

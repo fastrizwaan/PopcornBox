@@ -28,6 +28,8 @@ COUNT_AFTER_SECONDS = 4
 ANNOUNCE_NEXT_SECONDS = 10
 # How long the last link's failure is told.
 NOTE_SECONDS = 5
+# At most this many of the user's audio languages are counted.
+MAX_LANGUAGES = 3
 
 
 def provider_name(stream):
@@ -37,23 +39,71 @@ def provider_name(stream):
     return str((names[0] if isinstance(names, list) and names else stream.get("addon_name")) or "").strip()
 
 
-def describe_stream(stream):
-    """"1080p · 1.4 GB"."""
+def audio_name(stream, title_language="", track_language=""):
+    """The audio to expect: the chosen track's language once the file is
+    open, else the first of the user's languages the link names, else the
+    first it names; "Original (Tamil)" for a link naming none."""
+    from . import media_languages as ml
+    from .i18n import known_name
+    name = ml.get_language_name(track_language) if track_language else ""
+    if name and name.lower() not in ("und", "unknown", "mul", "zxx", "mis"):
+        return known_name(name)
+    named = ml.stream_audio_languages(stream)
+    if not named:
+        return ml.audio_filter_label(ml.ORIGINAL_AUDIO, title_language)
+    mine = [n for rset in ml.preferred_audio_rank_sets() for n in named if n in rset]
+    return ml.audio_filter_label((mine or named)[0])
+
+
+def _quality(stream):
+    quality = str(stream.get("quality") or "").strip()
+    if quality.isdigit():
+        quality += "p"
+    return "" if quality.lower() in ("unknown", "none", "auto", "other") else quality
+
+
+def playing_line(stream, title_language="", track_language=""):
+    """"Playing Hindi · 1080p"."""
+    what = " · ".join(p for p in (audio_name(stream, title_language, track_language), _quality(stream)) if p)
+    return _("Playing {what}").format(what=what)
+
+
+def links_summary(streams, title_language=""):
+    """"Links found: 32 · English 12 · Hindi 9 · 1080p 14": all of them, those
+    in each of the user's audio languages and those in the resolution they
+    prefer. A link can count in several."""
+    from . import app_prefs
+    from . import media_languages as ml
+    from .window_common import is_first_choice_quality
+    streams = [s for s in streams or [] if isinstance(s, dict)]
+    if not streams:
+        return ""
+    parts = [_("Links found: {n}").format(n=len(streams))]
+    keys = [ml.stream_audio_filter_keys(s, title_language) for s in streams]
+    for rset in ml.preferred_audio_rank_sets()[:MAX_LANGUAGES]:
+        hits = [next((k for k in ks if k in rset), None) for ks in keys]
+        hits = [k for k in hits if k]
+        if hits:
+            parts.append(f"{ml.audio_filter_label(hits[0])} {len(hits)}")
+    first = app_prefs.quality_order()[0]
+    wanted = sum(map(is_first_choice_quality, streams))
+    if wanted and first != "More":
+        parts.append(f"{first} {wanted}")
+    return " · ".join(parts)
+
+
+def describe_stream(stream, title_language=""):
+    """"Hindi · 1080p · 1.4 GB"."""
     if not isinstance(stream, dict):
         return ""
     if stream.get("is_local"):
         return _("Downloaded file")
-    quality = str(stream.get("quality") or "").strip()
-    if quality.isdigit():
-        quality += "p"
-    if quality.lower() in ("unknown", "none", "auto", "other"):
-        quality = ""
     size = stream.get("size")
     size = size.strip() if isinstance(size, str) and any(c.isdigit() for c in size) else ""
     if size.isdigit():
         size = ""
     name = provider_name(stream) if is_torrent_stream(stream) else ""
-    return " · ".join(part for part in (name, quality, size) if part)
+    return " · ".join(part for part in (name, audio_name(stream, title_language), _quality(stream), size) if part)
 
 
 def failure_reason(error):
@@ -121,19 +171,19 @@ def status_line(name, waited, started=False, opened=False, playing=False, speed=
     return text
 
 
-def detail_line(stream, waited, note=None, remaining=None, has_next=False):
-    """The line below: why the last link failed, then the link itself, then
-    when the player moves on."""
+def detail_line(about, waited, note=None, remaining=None, has_next=False):
+    """The line below: why the last link failed, then ``about`` the link
+    itself, then when the player moves on."""
     if note and waited < NOTE_SECONDS:
         return note
     if remaining is not None and 0 < remaining <= ANNOUNCE_NEXT_SECONDS and waited >= COUNT_AFTER_SECONDS:
         text = _("Next stream in {n} s") if has_next else _("Looking for another stream in {n} s")
         return text.format(n=int(remaining + 0.999))
-    return describe_stream(stream) or note or ""
+    return about or note or ""
 
 
-def search_line(waited, found):
+def search_line(waited, summary):
     """While the providers are still being asked for links."""
-    if found:
-        return _("Links found: {n}").format(n=found)
+    if summary:
+        return summary
     return seconds_text(waited) if waited >= COUNT_AFTER_SECONDS else ""

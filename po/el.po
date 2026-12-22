@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:35+0530\n"
+"POT-Creation-Date: 2026-12-22 23:42+0530\n"
 "PO-Revision-Date: 2026-06-30 00:38+0000\n"
 "Last-Translator: Hazel L <hazeltwink@gmail.com>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/cine/app/el/>\n"
@@ -2177,7 +2177,7 @@ msgstr "Σε παύση"
 msgid "Checking"
 msgstr "Έλεγχος"
 
-#: src/download_row.py:26 src/window_failover.py:367 src/loading_info.py:118
+#: src/download_row.py:26 src/window_failover.py:367 src/loading_info.py:168
 msgid "Connecting"
 msgstr "Σύνδεση"
 
@@ -2291,11 +2291,11 @@ msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
 msgstr " - ↓ {down:.1f} KiB/s | ↑ {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
-#: src/download_row.py:413 src/window_player_loading.py:374
+#: src/download_row.py:413 src/window_player_loading.py:386
 msgid " - Checking downloaded data..."
 msgstr " - Έλεγχος ληφθέντων δεδομένων…"
 
-#: src/download_row.py:416 src/window_player_loading.py:376
+#: src/download_row.py:416 src/window_player_loading.py:388
 msgid " - Connecting..."
 msgstr " - Σύνδεση…"
 
@@ -2309,7 +2309,7 @@ msgstr "Διαμοιρασμός - {status}"
 msgid " | Ratio: {ratio:.2f}"
 msgstr " | Αναλογία: {ratio:.2f}"
 
-#: src/download_row.py:434 src/window_player_loading.py:386
+#: src/download_row.py:434 src/window_player_loading.py:398
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
 msgstr " | Ομότιμοι: {peers} / Seeds: {seeds}"
@@ -2724,7 +2724,7 @@ msgstr "Αναπαράγεται!"
 msgid "Verifying / Buffering..."
 msgstr "Επαλήθευση / αποθήκευση στην ενδιάμεση μνήμη…"
 
-#: src/i18n.py:109 src/window_player_loading.py:344
+#: src/i18n.py:109 src/window_player_loading.py:356
 msgid "Connecting..."
 msgstr "Σύνδεση…"
 
@@ -3741,7 +3741,7 @@ msgid "Previous Secondary Subtitle Track"
 msgstr "Προηγούμενο κομμάτι δευτερευόντων υποτίτλων"
 
 #: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:201
-#: src/window_tracks.py:1186 src/window.blp:1306
+#: src/window_tracks.py:1190 src/window.blp:1306
 msgid "Audio"
 msgstr "Ήχος"
 
@@ -5090,17 +5090,17 @@ msgstr "Αναπαραγωγή πολυμέσων"
 msgid "Buffering"
 msgstr "Φόρτωση στην ενδιάμεση μνήμη"
 
-#: src/window_player_loading.py:302
+#: src/window_player_loading.py:314
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
 msgstr "Αυτός ο σύνδεσμος περιέχει άλλη ταινία («{name}»). Δοκιμή άλλης ροής…"
 
-#: src/window_player_loading.py:305
+#: src/window_player_loading.py:317
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
 msgstr "Αυτός ο σύνδεσμος περιέχει άλλη ταινία («{name}»)."
 
-#: src/window_player_loading.py:308
+#: src/window_player_loading.py:320
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
@@ -5109,129 +5109,134 @@ msgstr ""
 "Αυτό το αρχείο διαρκεί {actual}, αλλά το «{title}» διαρκεί {expected}. Ίσως "
 "είναι άλλη ταινία."
 
-#: src/window_player_loading.py:316
+#: src/window_player_loading.py:328
 msgid "Try Another Stream"
 msgstr "Δοκιμή άλλης ροής"
 
-#: src/window_player_loading.py:384
+#: src/window_player_loading.py:396
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
 msgstr " (λήφθηκαν {size:.1f} MB)"
 
-#: src/window_player_loading.py:467
+#: src/window_player_loading.py:479
 #, python-brace-format
 msgid "Stream timed out after {n}s"
 msgstr "Η ροή δεν αποκρίθηκε σε {n} δ."
 
-#: src/window_player_loading.py:514
+#: src/window_player_loading.py:526
 msgid "YouTube did not send the trailer in time"
 msgstr "Το YouTube δεν έστειλε έγκαιρα το τρέιλερ"
 
-#: src/loading_info.py:45
+#: src/loading_info.py:68
+#, python-brace-format
+msgid "Playing {what}"
+msgstr "Αναπαραγωγή: {what}"
+
+#: src/loading_info.py:81
+#, python-brace-format
+msgid "Links found: {n}"
+msgstr "Σύνδεσμοι που βρέθηκαν: {n}"
+
+#: src/loading_info.py:100
 msgid "Downloaded file"
 msgstr "Ληφθέν αρχείο"
 
-#: src/loading_info.py:66
+#: src/loading_info.py:116
 msgid "it took too long to answer"
 msgstr "άργησε πολύ να απαντήσει"
 
-#: src/loading_info.py:68
+#: src/loading_info.py:118
 msgid "it stopped right away"
 msgstr "σταμάτησε αμέσως"
 
-#: src/loading_info.py:70
+#: src/loading_info.py:120
 msgid "it was too slow"
 msgstr "ήταν πολύ αργό"
 
-#: src/loading_info.py:72
+#: src/loading_info.py:122
 msgid "the server is too busy"
 msgstr "ο διακομιστής είναι υπερφορτωμένος"
 
-#: src/loading_info.py:74
+#: src/loading_info.py:124
 msgid "the server refused it"
 msgstr "ο διακομιστής το απέρριψε"
 
-#: src/loading_info.py:76
+#: src/loading_info.py:126
 msgid "the file is gone"
 msgstr "το αρχείο δεν υπάρχει πια"
 
-#: src/loading_info.py:78
+#: src/loading_info.py:128
 msgid "the server has a problem"
 msgstr "ο διακομιστής έχει πρόβλημα"
 
-#: src/loading_info.py:80
+#: src/loading_info.py:130
 msgid "it is not a playable video"
 msgstr "δεν είναι βίντεο που αναπαράγεται"
 
-#: src/loading_info.py:81
+#: src/loading_info.py:131
 msgid "it did not open"
 msgstr "δεν άνοιξε"
 
-#: src/loading_info.py:86
+#: src/loading_info.py:136
 #, python-brace-format
 msgid "{name} skipped: {reason}"
 msgstr "Παράλειψη {name}: {reason}"
 
-#: src/loading_info.py:87
+#: src/loading_info.py:137
 msgid "Last stream"
 msgstr "Τελευταία ροή"
 
-#: src/loading_info.py:98
+#: src/loading_info.py:148
 #, python-brace-format
 msgid "{n} MB/s"
 msgstr "{n} MB/δ"
 
-#: src/loading_info.py:99
+#: src/loading_info.py:149
 #, python-brace-format
 msgid "{n} KB/s"
 msgstr "{n} KB/δ"
 
-#: src/loading_info.py:103
+#: src/loading_info.py:153
 #, python-brace-format
 msgid "{n} s"
 msgstr "{n} δ"
 
-#: src/loading_info.py:111
+#: src/loading_info.py:161
 msgid "Starting"
 msgstr "Έναρξη"
 
-#: src/loading_info.py:114
+#: src/loading_info.py:164
 msgid "Loading video"
 msgstr "Φόρτωση βίντεο"
 
-#: src/loading_info.py:116
+#: src/loading_info.py:166
 #, python-brace-format
 msgid "Waiting for {name}"
 msgstr "Αναμονή για {name}"
 
-#: src/loading_info.py:116
+#: src/loading_info.py:166
 msgid "Waiting for the server"
 msgstr "Αναμονή για τον διακομιστή"
 
-#: src/loading_info.py:118
+#: src/loading_info.py:168
 #, python-brace-format
 msgid "Connecting to {name}"
 msgstr "Σύνδεση με {name}"
 
-#: src/loading_info.py:120
+#: src/loading_info.py:170
 #, python-brace-format
 msgid "{n} of {total}"
 msgstr "{n} από {total}"
 
-#: src/loading_info.py:130
+#: src/loading_info.py:180
 #, python-brace-format
 msgid "Next stream in {n} s"
 msgstr "Επόμενη ροή σε {n} δ"
 
-#: src/loading_info.py:130
+#: src/loading_info.py:180
 #, python-brace-format
 msgid "Looking for another stream in {n} s"
 msgstr "Αναζήτηση άλλης ροής σε {n} δ"
-
-#: src/loading_info.py:138
-#, python-brace-format
-msgid "Links found: {n}"
-msgstr "Σύνδεσμοι που βρέθηκαν: {n}"
 
 #: src/window_player_ui.py:170 src/window_player_ui.py:179
 #: src/window_player_ui.py:248 src/window_player_ui.py:253
@@ -5741,7 +5746,7 @@ msgstr ""
 "Αυτός ο σύνδεσμος δεν μπορεί να προχωρήσει μπροστά, γι’ αυτό γίνεται πρώτα "
 "λήψη έως εδώ"
 
-#: src/window_tracks.py:1208
+#: src/window_tracks.py:1212
 msgid "Audio: Off"
 msgstr "Ήχος: ανενεργός"
 
