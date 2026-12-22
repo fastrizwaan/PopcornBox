@@ -84,6 +84,25 @@ class _LoadingLine(Gtk.ProgressBar):
         return True
 
 
+def _ellipsize_dropdown_label(dropdown):
+    """Let the dropdown's button be narrower than its text, which is then cut
+    with "…". GTK's own label never shrinks, so "All Languages", "All
+    Resolutions" and "All Providers" side by side pushed the panel's right edge
+    out of the window. The open list keeps GTK's rows (with the check mark)."""
+    dropdown.set_list_factory(dropdown.get_factory())
+    factory = Gtk.SignalListItemFactory()
+
+    def _setup(_f, list_item):
+        list_item.set_child(Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END))
+
+    def _bind(_f, list_item):
+        list_item.get_child().set_label(i18n.display(list_item.get_item().get_string()))
+
+    factory.connect("setup", _setup)
+    factory.connect("bind", _bind)
+    dropdown.set_factory(factory)
+
+
 class DetailsLayoutMixin:
     """Building the details page's widgets: page state, backdrop and header, hero, credit rows, sidebar with its episode and stream pages, and the first details load."""
 
@@ -875,6 +894,7 @@ class DetailsLayoutMixin:
         self.season_dropdown.set_valign(Gtk.Align.CENTER)
         self.season_dropdown.set_hexpand(True)
         self.season_dropdown.add_css_class("panel-dropdown")
+        _ellipsize_dropdown_label(self.season_dropdown)
         self.season_nav_box.append(self.season_dropdown)
 
         self.next_season_btn = Gtk.Button(icon_name="go-next-symbolic")
@@ -954,7 +974,7 @@ class DetailsLayoutMixin:
             btn = Gtk.Button()
             inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
             inner.set_halign(Gtk.Align.CENTER)
-            inner.append(Gtk.Label(label=title))
+            inner.append(Gtk.Label(label=title, ellipsize=Pango.EllipsizeMode.END))
             count = Gtk.Label(label="…")
             count.add_css_class("stream-chip-count")
             inner.append(count)
@@ -1011,6 +1031,7 @@ class DetailsLayoutMixin:
         # Filters: [Stream Type] [Resolution] [Providers] dropdowns
         self.stream_header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.stream_header_box.set_valign(Gtk.Align.CENTER)
+        self.stream_header_box.add_css_class("stream-filters")
         self.stream_full_box.append(self.stream_header_box)
 
         # Source Filter Toggle Box (All / Direct / Torrents)
@@ -1113,6 +1134,7 @@ class DetailsLayoutMixin:
         self.audio_dropdown = Gtk.DropDown.new_from_strings([_("All Languages")])
         self.audio_dropdown.set_tooltip_text(_("Audio language"))
         self.audio_dropdown.add_css_class("panel-dropdown")
+        _ellipsize_dropdown_label(self.audio_dropdown)
         self.audio_dropdown.set_hexpand(True)
         self.audio_dropdown.connect("notify::selected", self._on_audio_dropdown_changed)
         self.stream_header_box.append(self.audio_dropdown)
@@ -1120,6 +1142,7 @@ class DetailsLayoutMixin:
         self.quality_dropdown = Gtk.DropDown.new_from_strings([_("All Resolutions")])
         self.quality_dropdown.set_tooltip_text(_("Resolution"))
         self.quality_dropdown.add_css_class("panel-dropdown")
+        _ellipsize_dropdown_label(self.quality_dropdown)
         self.quality_dropdown.set_hexpand(True)
         self.quality_dropdown.connect("notify::selected", self._on_quality_dropdown_changed)
         self.stream_header_box.append(self.quality_dropdown)
@@ -1131,6 +1154,7 @@ class DetailsLayoutMixin:
         self.provider_dropdown.set_valign(Gtk.Align.CENTER)
         self.provider_dropdown.set_tooltip_text(_("Stream providers"))
         self.provider_dropdown.add_css_class("panel-dropdown")
+        _ellipsize_dropdown_label(self.provider_dropdown)
         self.provider_dropdown.set_hexpand(True)
 
         def on_provider_changed(dd, pspec):

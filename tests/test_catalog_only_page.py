@@ -134,10 +134,26 @@ class TestCatalogOnlyPage(unittest.TestCase):
         page.update_quality_dropdown()
         page.progress_label.set_text("Downloading " + "a long file name " * 10)
         self.assertIsNotNone(page.streams_list_box.get_last_child())
+        # Realized: until then a dropdown has no label and a hidden panel no width.
+        window = Gtk.Window(child=page)
+        self.addCleanup(window.destroy)
+        page.sidebar_box.set_visible(True)
+        window.realize()
+
+        def needed():
+            return page.sidebar_box.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+
         for name in ("episodes", "streams"):
             page.sidebar_stack.set_visible_child_name(name)
-            needed = page.sidebar_box.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
-            self.assertLessEqual(needed, page.SIDEBAR_WIDTH, name)
+            self.assertGreater(needed(), 100, name)
+            self.assertLessEqual(needed(), page.SIDEBAR_WIDTH, name)
+        # While a search runs the filters show their longest labels.
+        page.stream_asking_label.set_text("Asking " + "Some Provider, " * 8)
+        page.stream_asking_label.set_visible(True)
+        long_names = Gtk.StringList.new(["A very long provider name"])
+        for dropdown in (page.audio_dropdown, page.quality_dropdown, page.provider_dropdown):
+            dropdown.set_model(long_names)
+        self.assertLessEqual(needed(), page.SIDEBAR_WIDTH)
 
     def test_first_fetch_is_catalog_only_and_more_searches_all(self):
         page = self._make_page()

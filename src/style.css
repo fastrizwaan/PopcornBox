@@ -1010,6 +1010,16 @@ dropdown.panel-dropdown > button:checked {
   background: rgba(255, 255, 255, 0.12);
 }
 
+/* Three side by side: narrower, so "All Languages", "All Resolutions" and
+   "All Providers" fit the panel uncut. */
+.stream-filters dropdown.panel-dropdown > button {
+  padding-left: 10px;
+  padding-right: 8px;
+}
+.stream-filters dropdown.panel-dropdown > button > box {
+  border-spacing: 2px;
+}
+
 .ep-search-entry {
   background: rgba(255, 255, 255, 0.06);
   border: none;
