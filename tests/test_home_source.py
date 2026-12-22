@@ -81,6 +81,18 @@ class TestHomeSource(unittest.TestCase):
         self.assertIsNone(home_source.saved_source())
         self.assertEqual(len(win.refreshed), 2)
 
+    def test_changing_the_source_scrolls_home_to_the_top(self):
+        win = _Win()
+        adj = Gtk.Adjustment(value=800, lower=0, upper=3000, page_size=600)
+        win.discover_scrolled = MagicMock()
+        win.discover_scrolled.get_vadjustment.return_value = adj
+        win._choose_home_source(CINEMETA)
+        self.assertEqual(adj.get_value(), 0)
+        adj.set_value(900)
+        win._home_source_reset = None
+        win._choose_home_source(None)  # "Back to PopcornBox"
+        self.assertEqual(adj.get_value(), 0)
+
     def test_a_removed_source_falls_back_to_the_usual_home(self):
         self.db.values[home_source.SETTING_KEY] = {"url": "https://gone/manifest.json", "name": "Gone"}
         self.assertIsNone(_Win()._home_source_url())

@@ -263,6 +263,24 @@ class HomeSourceMixin:
         if self._is_home_category():
             self._cancel_all_background_fetching()
             self._refresh_discover_page(filter_media_type="all")
+            self._scroll_home_to_top()
+
+    def _scroll_home_to_top(self):
+        """Another source fills Home: start at its top (the hero banner and,
+        on PopcornBox, Continue Watching), not where the last one was left.
+        Again once the new rows are laid out, which can move the position."""
+        scrolled = getattr(self, "discover_scrolled", None)
+        if scrolled is None or not hasattr(scrolled, "get_vadjustment"):
+            return
+
+        def to_top():
+            adj = scrolled.get_vadjustment()
+            if adj is not None and adj.get_value() != adj.get_lower():
+                adj.set_value(adj.get_lower())
+            return GLib.SOURCE_REMOVE
+
+        to_top()
+        GLib.idle_add(to_top)
 
 
 def _separator_row():
