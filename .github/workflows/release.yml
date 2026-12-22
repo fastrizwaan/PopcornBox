@@ -1,0 +1,116 @@
+# Builds the release downloads for x86_64 and aarch64 and attaches them to the
+# GitHub release: the Flatpak bundle and a tarball of the app's /app tree.
+#
+# Runs when a release is published. Run it by hand (Actions > Release builds >
+# Run workflow) to build an existing tag; set "upload" to attach the files to
+# that tag's release, otherwise they are only kept as workflow artifacts.
+name: Release builds
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to build
+        required: true
+      upload:
+        description: Attach the files to the tag's release
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  APP_ID: io.github.fastrizwaan.PopcornBox
+  MANIFEST: build-aux/flatpak/io.github.fastrizwaan.PopcornBox.json
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  flatpak:
+    name: Flatpak (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      # flatpak-builder needs to create namespaces; the host's root is mounted
+      # only to free disk space on the runner before the build.
+      options: --privileged -v /:/host
+    steps:
+      - name: Free disk space on the runner
+        run: |
+          df -h /
+          rm -rf /host/usr/share/dotnet /host/usr/local/lib/android /host/opt/ghc \
+                 /host/opt/hostedtoolcache /host/usr/local/share/boost /host/usr/share/swift \
+                 /host/usr/local/.ghcup /host/usr/lib/jvm || true
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Install the runtime, SDK and JDK extension
+        run: |
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          GNOME=$(sed -n 's/.*"runtime-version": *"\([^"]*\)".*/\1/p' "$MANIFEST" | head -n1)
+          flatpak install -y --noninteractive --or-update flathub "org.gnome.Platform//$GNOME" "org.gnome.Sdk//$GNOME"
+          # The JDK extension's branch is the freedesktop version the GNOME SDK
+          # is based on (26.08 for GNOME 51), as in build_bundle.sh.
+          JDK_BRANCH=$(flatpak info -m "org.gnome.Sdk//$GNOME" |
+              awk '/^\[/ { in_ext = ($0 == "[Extension org.freedesktop.Sdk.Extension]") }
+                   in_ext && /^version *=/ { sub(/^version *= */, ""); v = $0 }
+                   END { print v }')
+          flatpak install -y --noninteractive --or-update flathub "org.freedesktop.Sdk.Extension.openjdk21//$JDK_BRANCH"
+
+      - name: Pack the CloudStream bridge source
+        run: ./cloudstream-bridge/tools/pack-source.sh
+
+      - name: Build
+        run: |
+          flatpak-builder --disable-rofiles-fuse --force-clean --default-branch=master \
+              --repo=repo build-dir "$MANIFEST"
+
+      - name: Bundle and tarball
+        run: |
+          VER=${TAG#v}
+          mkdir -p out
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+              repo "out/PopcornBox-$VER-${{ matrix.arch }}.flatpak" "$APP_ID" master
+          # The /app tree, as FlatPark and other repackagers use it.
+          tar -C build-dir --transform 's,^files,popcornbox,S' \
+              --exclude=files/manifest.json --exclude=files/.ref \
+              --sort=name --owner=0 --group=0 --numeric-owner \
+              -czf "out/popcornbox-$VER-${{ matrix.arch }}.tar.gz" files
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: popcornbox-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 7
+
+  upload:
+    name: Attach to the release
+    needs: flatpak
+    if: github.event_name == 'release' || inputs.upload
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l out
+          gh release upload "$TAG" out/* --clobber --repo "$GITHUB_REPOSITORY"
