@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:01+0530\n"
+"POT-Creation-Date: 2026-12-22 23:35+0530\n"
 "PO-Revision-Date: 2026-05-27 12:05+0000\n"
 "Last-Translator: Tech Lasiya <lasindurodrogo@gmail.com>\n"
 "Language-Team: Sinhala <https://hosted.weblate.org/projects/cine/app/si/>\n"
@@ -1186,8 +1186,8 @@ msgstr "තව කියවන්න"
 msgid "Catalog"
 msgstr "නාමාවලිය"
 
-#: src/company_dialog.py:165 src/details_layout.py:989
-#: src/details_layout.py:1043 src/i18n.py:78 src/person_page.py:218
+#: src/company_dialog.py:165 src/details_layout.py:1009
+#: src/details_layout.py:1063 src/i18n.py:78 src/person_page.py:218
 #: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:437
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
@@ -1354,6 +1354,8 @@ msgstr[1] "“{name}” වෙතින් ප්ලගින {n}ක් ආය�
 
 #: src/details_actions.py:64 src/details_stream_list.py:280
 #: src/streams_dialog.py:39 src/window_content.py:789
+#: src/window_failover.py:366 src/window_failover.py:430
+#: src/window_failover.py:461 src/window_failover.py:469
 #: src/window_failover.py:504 src/window_failover.py:681
 #: src/window_failover.py:693 src/window_failover.py:711
 #: src/window_play_queue.py:457 src/window_playback.py:274
@@ -1429,7 +1431,7 @@ msgstr "Stremio සබැඳිය පිටපත් කරන්න"
 msgid "Copy Nuvio Link"
 msgstr "Nuvio සබැඳිය පිටපත් කරන්න"
 
-#: src/details_actions.py:225 src/details_layout.py:427 src/details_page.py:724
+#: src/details_actions.py:225 src/details_layout.py:447 src/details_page.py:724
 #: src/movie_widget_card.py:404
 msgid "Add to Favorites"
 msgstr "ප්‍රියතමයන්ට එක් කරන්න"
@@ -1439,7 +1441,7 @@ msgstr "ප්‍රියතමයන්ට එක් කරන්න"
 msgid "Remove from Favorites"
 msgstr "ප්‍රියතමයන්ගෙන් ඉවත් කරන්න"
 
-#: src/details_actions.py:245 src/details_layout.py:433 src/details_page.py:732
+#: src/details_actions.py:245 src/details_layout.py:453 src/details_page.py:732
 msgid "Mark as Seen"
 msgstr "නැරඹූ ලෙස සලකුණු කරන්න"
 
@@ -1460,7 +1462,7 @@ msgid "Played Before"
 msgstr "කලින් වාදනය කළ"
 
 #: src/details_actions.py:512 src/details_actions.py:543
-#: src/details_actions.py:567 src/details_layout.py:457
+#: src/details_actions.py:567 src/details_layout.py:477
 msgid "Continue"
 msgstr "ඉදිරියට"
 
@@ -1471,7 +1473,7 @@ msgid "({n}m left)"
 msgstr "(මිනි. {n}ක් ඉතිරියි)"
 
 #: src/details_actions.py:518 src/details_actions.py:551
-#: src/details_actions.py:573 src/details_layout.py:462
+#: src/details_actions.py:573 src/details_layout.py:482
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:277
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
@@ -1531,7 +1533,7 @@ msgstr "නොදන්නා මාතෘකාව"
 msgid "Loading trailer..."
 msgstr "ප්‍රචාරක පටය පූරණය වෙමින්…"
 
-#: src/details_credits.py:57 src/details_layout.py:776
+#: src/details_credits.py:57 src/details_layout.py:796
 msgid "More Like This"
 msgstr "මෙවැනි තවත් දේ"
 
@@ -1539,7 +1541,7 @@ msgstr "මෙවැනි තවත් දේ"
 msgid "Series Cast"
 msgstr "කතාමාලාවේ රංගනය"
 
-#: src/details_credits.py:154 src/details_layout.py:703
+#: src/details_credits.py:154 src/details_layout.py:723
 msgid "Cast"
 msgstr "රංගනය"
 
@@ -1551,7 +1553,7 @@ msgstr "නිර්මාපකයන් සහ කාර්ය මණ්ඩල
 msgid "Director & Crew"
 msgstr "අධ්‍යක්ෂ සහ කාර්ය මණ්ඩලය"
 
-#: src/details_credits.py:176 src/details_layout.py:727
+#: src/details_credits.py:176 src/details_layout.py:747
 msgid "Crew"
 msgstr "කාර්ය මණ්ඩලය"
 
@@ -1559,7 +1561,7 @@ msgstr "කාර්ය මණ්ඩලය"
 msgid "Networks"
 msgstr "නාලිකා ජාල"
 
-#: src/details_credits.py:189 src/details_layout.py:752
+#: src/details_credits.py:189 src/details_layout.py:772
 msgid "Production"
 msgstr "නිෂ්පාදනය"
 
@@ -1620,93 +1622,93 @@ msgstr "වීඩියෝව පූරණය වෙමින්…"
 msgid "{n} min"
 msgstr "මිනි. {n}"
 
-#: src/details_layout.py:261 src/person_page.py:69 src/preferences_page.py:53
+#: src/details_layout.py:281 src/person_page.py:69 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "ආපසු"
 
-#: src/details_layout.py:271
+#: src/details_layout.py:291
 msgid "Reload Details & Streams"
 msgstr "විස්තර සහ ප්‍රවාහ නැවුම් කරන්න"
 
-#: src/details_layout.py:328 src/person_page.py:84
+#: src/details_layout.py:348 src/person_page.py:84
 msgid "Menu"
 msgstr "මෙනුව"
 
-#: src/details_layout.py:402 src/details_page.py:700 src/download_row.py:628
+#: src/details_layout.py:422 src/details_page.py:700 src/download_row.py:628
 #: src/main.py:217 src/window.blp:328
 msgid "Loading..."
 msgstr "පූරණය වෙමින්…"
 
-#: src/details_layout.py:421
+#: src/details_layout.py:441
 msgid "Copy Title"
 msgstr "මාතෘකාව පිටපත් කරන්න"
 
-#: src/details_layout.py:442 src/person_page.py:166
+#: src/details_layout.py:462 src/person_page.py:166
 msgid "Search Online"
 msgstr "අන්තර්ජාලයේ සොයන්න"
 
-#: src/details_layout.py:448
+#: src/details_layout.py:468
 msgid "Share"
 msgstr "බෙදාගන්න"
 
-#: src/details_layout.py:475
+#: src/details_layout.py:495
 msgid "More playback options"
 msgstr "තවත් වාදන විකල්ප"
 
-#: src/details_layout.py:502
+#: src/details_layout.py:522
 msgid "Trailer"
 msgstr "ප්‍රචාරක පටය"
 
-#: src/details_layout.py:509
+#: src/details_layout.py:529
 msgid "Watch Trailer"
 msgstr "ප්‍රචාරක පටය නරඹන්න"
 
-#: src/details_layout.py:673 src/details_page.py:756
+#: src/details_layout.py:693 src/details_page.py:756
 msgid "Play Next Ep"
 msgstr "ඊළඟ කථාංගය"
 
-#: src/details_layout.py:887
+#: src/details_layout.py:907
 msgid "Previous Season"
 msgstr "පෙර වාරය"
 
-#: src/details_layout.py:901
+#: src/details_layout.py:921
 msgid "Next Season"
 msgstr "ඊළඟ වාරය"
 
-#: src/details_layout.py:916 src/details_page.py:784
+#: src/details_layout.py:936 src/details_page.py:784
 msgid "search videos"
 msgstr "වීඩියෝ සොයන්න"
 
-#: src/details_layout.py:923
+#: src/details_layout.py:943
 msgid "Download Season"
 msgstr "වාරය බාගන්න"
 
-#: src/details_layout.py:949 src/details_page.py:771
+#: src/details_layout.py:969 src/details_page.py:771
 msgid "Back to episodes"
 msgstr "ආපසු කථාංග වෙත"
 
-#: src/details_layout.py:990 src/details_layout.py:1044 src/download_row.py:80
+#: src/details_layout.py:1010 src/details_layout.py:1064 src/download_row.py:80
 #: src/streams_dialog.py:52 src/streams_dialog.py:86
 msgid "Direct"
 msgstr "සෘජු"
 
-#: src/details_layout.py:991 src/details_layout.py:1045
+#: src/details_layout.py:1011 src/details_layout.py:1065
 #: src/streams_dialog.py:86 src/window_navigation.py:767
 msgid "Torrents"
 msgstr "ටොරන්ට්"
 
 #. Stands in for the three chips once a search found nothing; a click
 #. searches again.
-#: src/details_layout.py:997
+#: src/details_layout.py:1017
 msgid "No Streams"
 msgstr "ප්‍රවාහ නැත"
 
-#: src/details_layout.py:1001
+#: src/details_layout.py:1021
 msgid "Search for streams again"
 msgstr "ප්‍රවාහ නැවත සොයන්න"
 
-#: src/details_layout.py:1134 src/details_streams_panel.py:205 src/i18n.py:79
+#: src/details_layout.py:1154 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:259
@@ -1718,20 +1720,20 @@ msgstr "ප්‍රවාහ නැවත සොයන්න"
 msgid "All Languages"
 msgstr "සියලු භාෂා"
 
-#: src/details_layout.py:1135 src/streams_dialog.py:172
+#: src/details_layout.py:1155 src/streams_dialog.py:172
 msgid "Audio language"
 msgstr "ශ්‍රව්‍ය භාෂාව"
 
-#: src/details_layout.py:1142 src/details_streams_panel.py:236
+#: src/details_layout.py:1162 src/details_streams_panel.py:236
 #: src/streams_dialog.py:173
 msgid "All Resolutions"
 msgstr "සියලු විභේදන"
 
-#: src/details_layout.py:1143 src/streams_dialog.py:174
+#: src/details_layout.py:1163 src/streams_dialog.py:174
 msgid "Resolution"
 msgstr "විභේදනය"
 
-#: src/details_layout.py:1155
+#: src/details_layout.py:1175
 msgid "Stream providers"
 msgstr "ප්‍රවාහ සපයන්නන්"
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:01+0530\n"
+"POT-Creation-Date: 2026-12-22 23:35+0530\n"
 "PO-Revision-Date: 2026-07-09 03:01+0000\n"
 "Last-Translator: JAEHUN JEONG <nisnas@gmail.com>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/cine/app/ko/>\n"
@@ -1191,8 +1191,8 @@ msgstr "더 보기"
 msgid "Catalog"
 msgstr "카탈로그"
 
-#: src/company_dialog.py:165 src/details_layout.py:989
-#: src/details_layout.py:1043 src/i18n.py:78 src/person_page.py:218
+#: src/company_dialog.py:165 src/details_layout.py:1009
+#: src/details_layout.py:1063 src/i18n.py:78 src/person_page.py:218
 #: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:437
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
@@ -1356,6 +1356,8 @@ msgstr[0] "'{name}'에서 플러그인 {n}개를 가져왔습니다"
 
 #: src/details_actions.py:64 src/details_stream_list.py:280
 #: src/streams_dialog.py:39 src/window_content.py:789
+#: src/window_failover.py:366 src/window_failover.py:430
+#: src/window_failover.py:461 src/window_failover.py:469
 #: src/window_failover.py:504 src/window_failover.py:681
 #: src/window_failover.py:693 src/window_failover.py:711
 #: src/window_play_queue.py:457 src/window_playback.py:274
@@ -1431,7 +1433,7 @@ msgstr "Stremio 링크 복사"
 msgid "Copy Nuvio Link"
 msgstr "Nuvio 링크 복사"
 
-#: src/details_actions.py:225 src/details_layout.py:427 src/details_page.py:724
+#: src/details_actions.py:225 src/details_layout.py:447 src/details_page.py:724
 #: src/movie_widget_card.py:404
 msgid "Add to Favorites"
 msgstr "즐겨찾기에 추가"
@@ -1441,7 +1443,7 @@ msgstr "즐겨찾기에 추가"
 msgid "Remove from Favorites"
 msgstr "즐겨찾기에서 제거"
 
-#: src/details_actions.py:245 src/details_layout.py:433 src/details_page.py:732
+#: src/details_actions.py:245 src/details_layout.py:453 src/details_page.py:732
 msgid "Mark as Seen"
 msgstr "시청함으로 표시"
 
@@ -1462,7 +1464,7 @@ msgid "Played Before"
 msgstr "이전에 재생함"
 
 #: src/details_actions.py:512 src/details_actions.py:543
-#: src/details_actions.py:567 src/details_layout.py:457
+#: src/details_actions.py:567 src/details_layout.py:477
 msgid "Continue"
 msgstr "계속"
 
@@ -1473,7 +1475,7 @@ msgid "({n}m left)"
 msgstr "({n}분 남음)"
 
 #: src/details_actions.py:518 src/details_actions.py:551
-#: src/details_actions.py:573 src/details_layout.py:462
+#: src/details_actions.py:573 src/details_layout.py:482
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:277
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
@@ -1533,7 +1535,7 @@ msgstr "알 수 없는 제목"
 msgid "Loading trailer..."
 msgstr "예고편 불러오는 중…"
 
-#: src/details_credits.py:57 src/details_layout.py:776
+#: src/details_credits.py:57 src/details_layout.py:796
 msgid "More Like This"
 msgstr "비슷한 작품"
 
@@ -1541,7 +1543,7 @@ msgstr "비슷한 작품"
 msgid "Series Cast"
 msgstr "시리즈 출연진"
 
-#: src/details_credits.py:154 src/details_layout.py:703
+#: src/details_credits.py:154 src/details_layout.py:723
 msgid "Cast"
 msgstr "출연진"
 
@@ -1553,7 +1555,7 @@ msgstr "제작자 및 제작진"
 msgid "Director & Crew"
 msgstr "감독 및 제작진"
 
-#: src/details_credits.py:176 src/details_layout.py:727
+#: src/details_credits.py:176 src/details_layout.py:747
 msgid "Crew"
 msgstr "제작진"
 
@@ -1561,7 +1563,7 @@ msgstr "제작진"
 msgid "Networks"
 msgstr "방송사"
 
-#: src/details_credits.py:189 src/details_layout.py:752
+#: src/details_credits.py:189 src/details_layout.py:772
 msgid "Production"
 msgstr "제작"
 
@@ -1623,93 +1625,93 @@ msgstr "동영상 불러오는 중…"
 msgid "{n} min"
 msgstr "{n}분"
 
-#: src/details_layout.py:261 src/person_page.py:69 src/preferences_page.py:53
+#: src/details_layout.py:281 src/person_page.py:69 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "뒤로"
 
-#: src/details_layout.py:271
+#: src/details_layout.py:291
 msgid "Reload Details & Streams"
 msgstr "상세 정보와 스트림 새로 고침"
 
-#: src/details_layout.py:328 src/person_page.py:84
+#: src/details_layout.py:348 src/person_page.py:84
 msgid "Menu"
 msgstr "메뉴"
 
-#: src/details_layout.py:402 src/details_page.py:700 src/download_row.py:628
+#: src/details_layout.py:422 src/details_page.py:700 src/download_row.py:628
 #: src/main.py:217 src/window.blp:328
 msgid "Loading..."
 msgstr "불러오는 중…"
 
-#: src/details_layout.py:421
+#: src/details_layout.py:441
 msgid "Copy Title"
 msgstr "제목 복사"
 
-#: src/details_layout.py:442 src/person_page.py:166
+#: src/details_layout.py:462 src/person_page.py:166
 msgid "Search Online"
 msgstr "온라인 검색"
 
-#: src/details_layout.py:448
+#: src/details_layout.py:468
 msgid "Share"
 msgstr "공유"
 
-#: src/details_layout.py:475
+#: src/details_layout.py:495
 msgid "More playback options"
 msgstr "기타 재생 옵션"
 
-#: src/details_layout.py:502
+#: src/details_layout.py:522
 msgid "Trailer"
 msgstr "예고편"
 
-#: src/details_layout.py:509
+#: src/details_layout.py:529
 msgid "Watch Trailer"
 msgstr "예고편 보기"
 
-#: src/details_layout.py:673 src/details_page.py:756
+#: src/details_layout.py:693 src/details_page.py:756
 msgid "Play Next Ep"
 msgstr "다음 화 재생"
 
-#: src/details_layout.py:887
+#: src/details_layout.py:907
 msgid "Previous Season"
 msgstr "이전 시즌"
 
-#: src/details_layout.py:901
+#: src/details_layout.py:921
 msgid "Next Season"
 msgstr "다음 시즌"
 
-#: src/details_layout.py:916 src/details_page.py:784
+#: src/details_layout.py:936 src/details_page.py:784
 msgid "search videos"
 msgstr "동영상 검색"
 
-#: src/details_layout.py:923
+#: src/details_layout.py:943
 msgid "Download Season"
 msgstr "시즌 다운로드"
 
-#: src/details_layout.py:949 src/details_page.py:771
+#: src/details_layout.py:969 src/details_page.py:771
 msgid "Back to episodes"
 msgstr "에피소드로 돌아가기"
 
-#: src/details_layout.py:990 src/details_layout.py:1044 src/download_row.py:80
+#: src/details_layout.py:1010 src/details_layout.py:1064 src/download_row.py:80
 #: src/streams_dialog.py:52 src/streams_dialog.py:86
 msgid "Direct"
 msgstr "직접"
 
-#: src/details_layout.py:991 src/details_layout.py:1045
+#: src/details_layout.py:1011 src/details_layout.py:1065
 #: src/streams_dialog.py:86 src/window_navigation.py:767
 msgid "Torrents"
 msgstr "토렌트"
 
 #. Stands in for the three chips once a search found nothing; a click
 #. searches again.
-#: src/details_layout.py:997
+#: src/details_layout.py:1017
 msgid "No Streams"
 msgstr "스트림 없음"
 
-#: src/details_layout.py:1001
+#: src/details_layout.py:1021
 msgid "Search for streams again"
 msgstr "스트림 다시 검색"
 
-#: src/details_layout.py:1134 src/details_streams_panel.py:205 src/i18n.py:79
+#: src/details_layout.py:1154 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:259
@@ -1721,20 +1723,20 @@ msgstr "스트림 다시 검색"
 msgid "All Languages"
 msgstr "모든 언어"
 
-#: src/details_layout.py:1135 src/streams_dialog.py:172
+#: src/details_layout.py:1155 src/streams_dialog.py:172
 msgid "Audio language"
 msgstr "오디오 언어"
 
-#: src/details_layout.py:1142 src/details_streams_panel.py:236
+#: src/details_layout.py:1162 src/details_streams_panel.py:236
 #: src/streams_dialog.py:173
 msgid "All Resolutions"
 msgstr "모든 해상도"
 
-#: src/details_layout.py:1143 src/streams_dialog.py:174
+#: src/details_layout.py:1163 src/streams_dialog.py:174
 msgid "Resolution"
 msgstr "해상도"
 
-#: src/details_layout.py:1155
+#: src/details_layout.py:1175
 msgid "Stream providers"
 msgstr "스트림 제공자"
 

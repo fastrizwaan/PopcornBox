@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:01+0530\n"
+"POT-Creation-Date: 2026-12-22 23:35+0530\n"
 "PO-Revision-Date: 2026-05-28 16:50+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/cine/app/ru/>\n"
@@ -1229,8 +1229,8 @@ msgstr "Читать далее"
 msgid "Catalog"
 msgstr "Каталог"
 
-#: src/company_dialog.py:165 src/details_layout.py:989
-#: src/details_layout.py:1043 src/i18n.py:78 src/person_page.py:218
+#: src/company_dialog.py:165 src/details_layout.py:1009
+#: src/details_layout.py:1063 src/i18n.py:78 src/person_page.py:218
 #: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:437
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
@@ -1400,6 +1400,8 @@ msgstr[2] "Импортировано {n} плагинов из «{name}»"
 
 #: src/details_actions.py:64 src/details_stream_list.py:280
 #: src/streams_dialog.py:39 src/window_content.py:789
+#: src/window_failover.py:366 src/window_failover.py:430
+#: src/window_failover.py:461 src/window_failover.py:469
 #: src/window_failover.py:504 src/window_failover.py:681
 #: src/window_failover.py:693 src/window_failover.py:711
 #: src/window_play_queue.py:457 src/window_playback.py:274
@@ -1475,7 +1477,7 @@ msgstr "Копировать ссылку Stremio"
 msgid "Copy Nuvio Link"
 msgstr "Копировать ссылку Nuvio"
 
-#: src/details_actions.py:225 src/details_layout.py:427 src/details_page.py:724
+#: src/details_actions.py:225 src/details_layout.py:447 src/details_page.py:724
 #: src/movie_widget_card.py:404
 msgid "Add to Favorites"
 msgstr "Добавить в избранное"
@@ -1485,7 +1487,7 @@ msgstr "Добавить в избранное"
 msgid "Remove from Favorites"
 msgstr "Убрать из избранного"
 
-#: src/details_actions.py:245 src/details_layout.py:433 src/details_page.py:732
+#: src/details_actions.py:245 src/details_layout.py:453 src/details_page.py:732
 msgid "Mark as Seen"
 msgstr "Отметить как просмотренное"
 
@@ -1506,7 +1508,7 @@ msgid "Played Before"
 msgstr "Уже запускались"
 
 #: src/details_actions.py:512 src/details_actions.py:543
-#: src/details_actions.py:567 src/details_layout.py:457
+#: src/details_actions.py:567 src/details_layout.py:477
 msgid "Continue"
 msgstr "Продолжить"
 
@@ -1517,7 +1519,7 @@ msgid "({n}m left)"
 msgstr "(осталось {n} мин)"
 
 #: src/details_actions.py:518 src/details_actions.py:551
-#: src/details_actions.py:573 src/details_layout.py:462
+#: src/details_actions.py:573 src/details_layout.py:482
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:277
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
@@ -1577,7 +1579,7 @@ msgstr "Неизвестное название"
 msgid "Loading trailer..."
 msgstr "Загрузка трейлера…"
 
-#: src/details_credits.py:57 src/details_layout.py:776
+#: src/details_credits.py:57 src/details_layout.py:796
 msgid "More Like This"
 msgstr "Похожее"
 
@@ -1585,7 +1587,7 @@ msgstr "Похожее"
 msgid "Series Cast"
 msgstr "Актёры сериала"
 
-#: src/details_credits.py:154 src/details_layout.py:703
+#: src/details_credits.py:154 src/details_layout.py:723
 msgid "Cast"
 msgstr "В ролях"
 
@@ -1597,7 +1599,7 @@ msgstr "Создатели и съёмочная группа"
 msgid "Director & Crew"
 msgstr "Режиссёр и съёмочная группа"
 
-#: src/details_credits.py:176 src/details_layout.py:727
+#: src/details_credits.py:176 src/details_layout.py:747
 msgid "Crew"
 msgstr "Съёмочная группа"
 
@@ -1605,7 +1607,7 @@ msgstr "Съёмочная группа"
 msgid "Networks"
 msgstr "Телесети"
 
-#: src/details_credits.py:189 src/details_layout.py:752
+#: src/details_credits.py:189 src/details_layout.py:772
 msgid "Production"
 msgstr "Производство"
 
@@ -1666,93 +1668,93 @@ msgstr "Загрузка видео…"
 msgid "{n} min"
 msgstr "{n} мин"
 
-#: src/details_layout.py:261 src/person_page.py:69 src/preferences_page.py:53
+#: src/details_layout.py:281 src/person_page.py:69 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "Назад"
 
-#: src/details_layout.py:271
+#: src/details_layout.py:291
 msgid "Reload Details & Streams"
 msgstr "Обновить сведения и потоки"
 
-#: src/details_layout.py:328 src/person_page.py:84
+#: src/details_layout.py:348 src/person_page.py:84
 msgid "Menu"
 msgstr "Меню"
 
-#: src/details_layout.py:402 src/details_page.py:700 src/download_row.py:628
+#: src/details_layout.py:422 src/details_page.py:700 src/download_row.py:628
 #: src/main.py:217 src/window.blp:328
 msgid "Loading..."
 msgstr "Загрузка…"
 
-#: src/details_layout.py:421
+#: src/details_layout.py:441
 msgid "Copy Title"
 msgstr "Копировать название"
 
-#: src/details_layout.py:442 src/person_page.py:166
+#: src/details_layout.py:462 src/person_page.py:166
 msgid "Search Online"
 msgstr "Искать в интернете"
 
-#: src/details_layout.py:448
+#: src/details_layout.py:468
 msgid "Share"
 msgstr "Поделиться"
 
-#: src/details_layout.py:475
+#: src/details_layout.py:495
 msgid "More playback options"
 msgstr "Другие варианты воспроизведения"
 
-#: src/details_layout.py:502
+#: src/details_layout.py:522
 msgid "Trailer"
 msgstr "Трейлер"
 
-#: src/details_layout.py:509
+#: src/details_layout.py:529
 msgid "Watch Trailer"
 msgstr "Смотреть трейлер"
 
-#: src/details_layout.py:673 src/details_page.py:756
+#: src/details_layout.py:693 src/details_page.py:756
 msgid "Play Next Ep"
 msgstr "След. серия"
 
-#: src/details_layout.py:887
+#: src/details_layout.py:907
 msgid "Previous Season"
 msgstr "Предыдущий сезон"
 
-#: src/details_layout.py:901
+#: src/details_layout.py:921
 msgid "Next Season"
 msgstr "Следующий сезон"
 
-#: src/details_layout.py:916 src/details_page.py:784
+#: src/details_layout.py:936 src/details_page.py:784
 msgid "search videos"
 msgstr "поиск видео"
 
-#: src/details_layout.py:923
+#: src/details_layout.py:943
 msgid "Download Season"
 msgstr "Скачать сезон"
 
-#: src/details_layout.py:949 src/details_page.py:771
+#: src/details_layout.py:969 src/details_page.py:771
 msgid "Back to episodes"
 msgstr "Назад к сериям"
 
-#: src/details_layout.py:990 src/details_layout.py:1044 src/download_row.py:80
+#: src/details_layout.py:1010 src/details_layout.py:1064 src/download_row.py:80
 #: src/streams_dialog.py:52 src/streams_dialog.py:86
 msgid "Direct"
 msgstr "Прямые"
 
-#: src/details_layout.py:991 src/details_layout.py:1045
+#: src/details_layout.py:1011 src/details_layout.py:1065
 #: src/streams_dialog.py:86 src/window_navigation.py:767
 msgid "Torrents"
 msgstr "Торренты"
 
 #. Stands in for the three chips once a search found nothing; a click
 #. searches again.
-#: src/details_layout.py:997
+#: src/details_layout.py:1017
 msgid "No Streams"
 msgstr "Нет потоков"
 
-#: src/details_layout.py:1001
+#: src/details_layout.py:1021
 msgid "Search for streams again"
 msgstr "Искать потоки снова"
 
-#: src/details_layout.py:1134 src/details_streams_panel.py:205 src/i18n.py:79
+#: src/details_layout.py:1154 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:259
@@ -1764,20 +1766,20 @@ msgstr "Искать потоки снова"
 msgid "All Languages"
 msgstr "Все языки"
 
-#: src/details_layout.py:1135 src/streams_dialog.py:172
+#: src/details_layout.py:1155 src/streams_dialog.py:172
 msgid "Audio language"
 msgstr "Язык аудио"
 
-#: src/details_layout.py:1142 src/details_streams_panel.py:236
+#: src/details_layout.py:1162 src/details_streams_panel.py:236
 #: src/streams_dialog.py:173
 msgid "All Resolutions"
 msgstr "Все разрешения"
 
-#: src/details_layout.py:1143 src/streams_dialog.py:174
+#: src/details_layout.py:1163 src/streams_dialog.py:174
 msgid "Resolution"
 msgstr "Разрешение"
 
-#: src/details_layout.py:1155
+#: src/details_layout.py:1175
 msgid "Stream providers"
 msgstr "Источники потоков"
 

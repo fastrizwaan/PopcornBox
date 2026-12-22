@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:01+0530\n"
+"POT-Creation-Date: 2026-12-22 23:35+0530\n"
 "PO-Revision-Date: 2026-06-29 16:01+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/cine/app/ta/>\n"
@@ -29,7 +29,7 @@ msgstr "சினி"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
 msgid "Discover and play movies, series, and more"
-msgstr ""
+msgstr "திரைப்படங்கள், தொடர்கள் மற்றும் பலவற்றைக் கண்டறிந்து பாருங்கள்"
 
 #. TRANSLATORS: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:10
@@ -43,53 +43,66 @@ msgstr "புதிய சாளரம்"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover movies, series and anime"
-msgstr ""
+msgstr "திரைப்படங்கள், தொடர்கள், அனிமேவைக் கண்டறியுங்கள்"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
 "PopcornBox brings movie and series catalogs from TMDB, your library and an "
 "mpv-powered player together in one app, with support for addons."
 msgstr ""
+"PopcornBox, TMDB-இன் திரைப்பட, தொடர் பட்டியல்களையும் உங்கள் நூலகத்தையும் mpv "
+"அடிப்படையிலான இயக்கியையும் ஒரே செயலியில் ஒன்றிணைக்கிறது; துணைநிரல்களையும் ஆதரிக்கிறது."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
 "Browse built-in movie and series catalogs from TMDB, filtered by genre, "
 "year, language, country and network"
 msgstr ""
+"TMDB-இன் உள்ளமைந்த திரைப்பட, தொடர் பட்டியல்களை வகைமை, ஆண்டு, மொழி, நாடு, அலைவரிசை "
+"வாரியாக உலாவு"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
 msgid "Search titles by name or by IMDb/TMDB ID or link, and find people"
 msgstr ""
+"தலைப்புகளைப் பெயர், IMDb/TMDB ID அல்லது இணைப்பால் தேடுங்கள்; நபர்களையும் கண்டறியுங்கள்"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
 "Keep favorites, history, watched titles and Continue Watching, with optional "
 "Stremio account sync"
 msgstr ""
+"பிடித்தவை, வரலாறு, பார்த்த தலைப்புகள், “தொடர்ந்து பார்” ஆகியவற்றை வைத்திரு; விரும்பினால் "
+"Stremio கணக்குடன் ஒத்திசைக்கலாம்"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
 msgid ""
 "Play with hardware decoding, seek previews, chapters, subtitle search, "
 "volume normalization, intro and credits skipping, and next-episode autoplay"
 msgstr ""
+"வன்பொருள் குறிவிலக்கம், நகர்த்தும்போது மாதிரிக்காட்சி, அத்தியாயங்கள், வசன வரித் தேடல், ஒலி "
+"சீராக்கம், அறிமுகம் மற்றும் இறுதிப் பெயர்ப் பட்டியல் தவிர்ப்பு, அடுத்த எபிசோடின் தானியங்கு "
+"இயக்கம் ஆகியவற்றுடன் பாருங்கள்"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
 msgid "Open your own files, folders, URLs and playlists"
-msgstr ""
+msgstr "உங்கள் சொந்தக் கோப்புகள், கோப்புறைகள், URL-கள், பிளேலிஸ்ட்களைத் திற"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:29
 msgid "Hide adult titles, or turn on Kids Safe Mode"
-msgstr ""
+msgstr "வயதுவந்தோர் தலைப்புகளை மறை, அல்லது குழந்தைகள் பாதுகாப்பு முறையை இயக்கு"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid "Back up and restore your addons, plugins, library and settings"
-msgstr ""
+msgstr "துணைநிரல்கள், செருகுநிரல்கள், நூலகம், அமைப்புகளைக் காப்புப் பிரதி எடுத்து மீட்டமை"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:425
 msgid ""
 "PopcornBox is a media player and catalog browser. It does not host, provide, "
 "index or link to any video content, and it comes with no stream sources."
 msgstr ""
+"PopcornBox ஒரு ஊடக இயக்கி மற்றும் பட்டியல் உலாவி. அது எந்த வீடியோ உள்ளடக்கத்தையும் "
+"வைத்திருப்பதோ வழங்குவதோ அட்டவணைப்படுத்துவதோ இணைப்பதோ இல்லை; ஸ்ட்ரீம் மூலங்கள் எதுவும் "
+"அதனுடன் வருவதில்லை."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:33 src/main.py:427
 msgid ""
@@ -98,12 +111,18 @@ msgid ""
 "for what you install and watch: only use sources you have the right to "
 "access, and follow the copyright laws of your country."
 msgstr ""
+"துணைநிரல்களும் செருகுநிரல்களும் மூன்றாம் தரப்பினரால் உருவாக்கப்பட்டவை; PopcornBox "
+"பெயரைப் பயன்படுத்துபவை உட்பட எதுவும் PopcornBox உடன் தொடர்புடையவை அல்ல, அதன் ஒப்புதல் "
+"பெற்றவையும் அல்ல. நீங்கள் நிறுவுவதற்கும் பார்ப்பதற்கும் நீங்களே பொறுப்பு: அணுக உரிமை உள்ள "
+"மூலங்களை மட்டுமே பயன்படுத்தி, உங்கள் நாட்டின் பதிப்புரிமைச் சட்டங்களைப் பின்பற்றுங்கள்."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:34 src/main.py:423
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
 msgstr ""
+"இந்தத் தயாரிப்பு TMDB API-ஐப் பயன்படுத்துகிறது; ஆனால் TMDB-இன் ஒப்புதலோ சான்றிதழோ "
+"பெற்றதல்ல. ஸ்ட்ரீமிங் கிடைக்கும் தரவு TMDB வழியாக JustWatch வழங்குகிறது."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
 #: src/window_header.py:125 src/window.blp:61 src/window.blp:63
@@ -129,30 +148,28 @@ msgstr "தேடல்"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
 msgid "Movie details"
-msgstr ""
+msgstr "திரைப்பட விவரங்கள்"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
 msgid "Series and episodes"
-msgstr ""
+msgstr "தொடர்களும் எபிசோட்களும்"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:65
-#, fuzzy
-#| msgid "Video Playing"
 msgid "Video player"
-msgstr "வீடியோ விளையாடுகிறது"
+msgstr "வீடியோ இயக்கி"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
-msgstr ""
+msgstr "தர முன்னுரிமை"
 
 #: src/app_prefs.py:59
 msgid "Order used to rank streams; the first entry is preferred"
-msgstr ""
+msgstr "ஸ்ட்ரீம்களைத் தரவரிசைப்படுத்தும் வரிசை; முதல் பதிவுக்கே முன்னுரிமை"
 
 #: src/app_prefs.py:61 src/preferences_defaults.py:479
 #: src/preferences_defaults.py:565
 msgid "Provider Priority"
-msgstr ""
+msgstr "வழங்குநர் முன்னுரிமை"
 
 #: src/app_prefs.py:62
 msgid ""
@@ -160,20 +177,25 @@ msgid ""
 "within your audio languages also the resolution. By default ID-based "
 "providers come first, then catalog-provided titles, then title search"
 msgstr ""
+"ஸ்ட்ரீம் வழங்குநர்கள், சிறந்தது முதலில்; ஆடியோ மொழி மட்டுமே அவற்றுக்கு மேல் வரும், உங்கள் "
+"ஆடியோ மொழிகளுக்குள் தெளிவுத்திறனும். இயல்பாக ID அடிப்படையிலான வழங்குநர்கள் முதலில், "
+"பின்னர் பட்டியல் வழங்கிய தலைப்புகள், பின்னர் தலைப்புத் தேடல்"
 
 #: src/app_prefs.py:66
 msgid "Disable Torrents"
-msgstr ""
+msgstr "டோரண்ட்களை முடக்கு"
 
 #: src/app_prefs.py:67
 msgid ""
 "Never search for, list or play torrent and magnet streams; only direct links "
 "are used"
 msgstr ""
+"டோரண்ட், மேக்னட் ஸ்ட்ரீம்களை ஒருபோதும் தேடவோ பட்டியலிடவோ இயக்கவோ வேண்டாம்; நேரடி இணைப்புகள் "
+"மட்டுமே பயன்படும்"
 
 #: src/app_prefs.py:69
 msgid "Search Addon Catalogs by Title"
-msgstr ""
+msgstr "துணைநிரல் பட்டியல்களில் தலைப்பால் தேடு"
 
 #: src/app_prefs.py:70
 msgid ""
@@ -181,63 +203,74 @@ msgid ""
 "those entries' streams. Finds titles an addon lists under its own IDs, at "
 "the cost of more requests to each addon"
 msgstr ""
+"ஒவ்வொரு ஸ்ட்ரீம் துணைநிரலின் சொந்தப் பட்டியல்களிலும் தலைப்பைப் பெயரால் தேடி, அந்தப் "
+"பதிவுகளின் ஸ்ட்ரீம்களைக் கேள். துணைநிரல் தன் சொந்த ID-களில் பட்டியலிடும் தலைப்புகளைக் "
+"கண்டறியும்; ஆனால் ஒவ்வொரு துணைநிரலுக்கும் கூடுதல் கோரிக்கைகள் செல்லும்"
 
 #: src/app_prefs.py:74
 msgid "Find Direct Links for Torrent Catalogs"
-msgstr ""
+msgstr "டோரண்ட் பட்டியல்களுக்கு நேரடி இணைப்புகளைத் தேடு"
 
 #: src/app_prefs.py:75
 msgid ""
 "When a title opened from a torrent provider's catalog has only torrents, "
 "also search every other source for direct links"
 msgstr ""
+"டோரண்ட் வழங்குநரின் பட்டியலிலிருந்து திறந்த தலைப்பில் டோரண்ட்கள் மட்டுமே இருந்தால், மற்ற "
+"எல்லா மூலங்களிலும் நேரடி இணைப்புகளைத் தேடு"
 
 #: src/app_prefs.py:78
 msgid "Prefer Direct Links over Torrents"
-msgstr ""
+msgstr "டோரண்ட்களைவிட நேரடி இணைப்புகளுக்கு முன்னுரிமை"
 
 #: src/app_prefs.py:79
 msgid "Rank direct HTTP streams above torrents of the same quality"
-msgstr ""
+msgstr "அதே தரமுள்ள டோரண்ட்களுக்கு மேலே நேரடி HTTP ஸ்ட்ரீம்களை வரிசைப்படுத்து"
 
 #: src/app_prefs.py:81
 msgid "Healthy Torrent Seeders"
-msgstr ""
+msgstr "ஆரோக்கியமான டோரண்ட் விதைப்போர்"
 
 #: src/app_prefs.py:82
 msgid "Torrents with more seeders than this rank with direct links"
 msgstr ""
+"இதைவிட அதிக விதைப்போர் உள்ள டோரண்ட்கள் நேரடி இணைப்புகளுக்கு இணையாக வரிசைப்படுத்தப்படும்"
 
 #: src/app_prefs.py:85
 msgid "Preferred Maximum Size (GB)"
-msgstr ""
+msgstr "விரும்பும் அதிகபட்ச அளவு (GB)"
 
 #: src/app_prefs.py:86
 msgid "Smaller files win ties between equal streams; 0 disables the preference"
 msgstr ""
+"சமமான ஸ்ட்ரீம்களில் சிறிய கோப்புகளுக்கு முன்னுரிமை; 0 எனில் இந்த விருப்பம் முடக்கப்படும்"
 
 #: src/app_prefs.py:89
 msgid "Rank Streams by Addon Priority"
-msgstr ""
+msgstr "ஸ்ட்ரீம்களைத் துணைநிரல் முன்னுரிமைப்படி வரிசைப்படுத்து"
 
 #: src/app_prefs.py:90
 msgid ""
 "Within the same title match, list streams from higher priority addons first"
 msgstr ""
+"ஒரே தலைப்புப் பொருத்தத்திற்குள், அதிக முன்னுரிமை உள்ள துணைநிரல்களின் ஸ்ட்ரீம்களை முதலில் "
+"பட்டியலிடு"
 
 #: src/app_prefs.py:92
 msgid "Stream Search Delay"
-msgstr ""
+msgstr "ஸ்ட்ரீம் தேடல் தாமதம்"
 
 #: src/app_prefs.py:93
 msgid ""
 "Seconds a details page waits, once its details, artwork and cast are in, "
 "before searching for streams. Playing or picking an episode searches at once"
 msgstr ""
+"விவரங்கள், கலைப்படம், நடிகர்கள் வந்த பிறகு, ஸ்ட்ரீம்களைத் தேடுவதற்கு முன் விவரப் பக்கம் "
+"காத்திருக்கும் வினாடிகள். இயக்கினாலோ எபிசோடைத் தேர்ந்தெடுத்தாலோ உடனே தேடும்"
 
 #: src/app_prefs.py:97
 msgid "Providers per Set"
-msgstr ""
+msgstr "ஒரு தொகுப்பில் வழங்குநர்கள்"
 
 #: src/app_prefs.py:98
 msgid ""
@@ -246,10 +279,15 @@ msgid ""
 "set at a time and the next only when no stream is in your first-choice "
 "quality and audio; 0 asks every provider at once"
 msgstr ""
+"வழங்குநர்கள் இந்த எண்ணிக்கையிலான தொகுப்புகளாகப் பிரிக்கப்படுவர்: முதலில் ID "
+"அடிப்படையிலானவை (IMDb/TMDB), பின்னர் பட்டியல் வழங்குநர்கள், பின்னர் மற்றவை, கடைசியாக "
+"டோரண்ட் துணைநிரல்கள். விவரப் பக்கம் ஒரு நேரத்தில் ஒரு தொகுப்பைக் கேட்கும்; உங்கள் முதல் "
+"விருப்பத் தரத்திலும் ஆடியோவிலும் ஸ்ட்ரீம் இல்லாதபோதே அடுத்ததைக் கேட்கும்; 0 எனில் எல்லா "
+"வழங்குநர்களிடமும் ஒரே நேரத்தில் கேட்கும்"
 
 #: src/app_prefs.py:104
 msgid "Preferred Providers to Find"
-msgstr ""
+msgstr "கண்டறிய வேண்டிய விருப்ப வழங்குநர்கள்"
 
 #: src/app_prefs.py:105
 msgid ""
@@ -258,95 +296,104 @@ msgid ""
 "streams of one provider count once). With fewer providers it ends after the "
 "last set"
 msgstr ""
+"உங்கள் முதல் விருப்பத் தெளிவுத்திறனிலும் ஏதேனும் ஓர் ஆடியோ மொழியிலும் இத்தனை வழங்குநர்கள் "
+"நேரடி ஸ்ட்ரீம் தரும் வரை தேடல் வழங்குநர் தொகுப்புகளைக் கேட்கும் (ஒரே வழங்குநரின் பல ஸ்ட்ரீம்கள் "
+"ஒன்றாகவே எண்ணப்படும்). அதற்குக் குறைவான வழங்குநர்கள் எனில் கடைசித் தொகுப்புக்குப் பிறகு "
+"முடியும்"
 
 #: src/app_prefs.py:111
 msgid "ID Sets in First Round"
-msgstr ""
+msgstr "முதல் சுற்றில் ID தொகுப்புகள்"
 
 #: src/app_prefs.py:112
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
 msgstr ""
+"முதல் தேடல் சுற்று ID அடிப்படையிலான வழங்குநர்களின் எத்தனை தொகுப்புகளைக் கேட்கும்; ஒவ்வொரு "
+"தலைப்பும் வெவ்வேறு தொகுப்பில் தொடங்கும்"
 
 #: src/app_prefs.py:116
 msgid "Catalog Sets in First Round"
-msgstr ""
+msgstr "முதல் சுற்றில் பட்டியல் தொகுப்புகள்"
 
 #: src/app_prefs.py:117
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
 msgstr ""
+"0 எனில் எல்லா ID தொகுப்புகளுக்கும் பிறகே பட்டியல் வழங்குநர்களிடம் கேட்கும்; 1 எனில் முதல் "
+"ID தொகுப்புடன் ஒரு பட்டியல் வழங்குநர் தொகுப்பையும் கேட்கும் (ஒரே நேரத்தில் இரண்டு "
+"தொகுப்புகள்)"
 
 #: src/app_prefs.py:121
 msgid "Mix Catalog Providers into ID Sets"
-msgstr ""
+msgstr "பட்டியல் வழங்குநர்களை ID தொகுப்புகளில் கல"
 
 #: src/app_prefs.py:122
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
 msgstr ""
+"பட்டியல் வழங்குநர்களுக்குத் தனித் தொகுப்புகள் தருவதற்குப் பதிலாக ஒவ்வொரு ID தொகுப்பிலும் "
+"ஒரு பட்டியல் வழங்குநரை வை (அப்போது “முதல் சுற்றில் பட்டியல் தொகுப்புகள்” பயன்படாது)"
 
 #: src/app_prefs.py:125
 msgid "Direct Stream Start Timeout"
-msgstr ""
+msgstr "நேரடி ஸ்ட்ரீம் தொடங்கும் நேர வரம்பு"
 
 #: src/app_prefs.py:126
 msgid "Seconds to wait for a direct stream to start before trying the next one"
-msgstr ""
+msgstr "அடுத்ததை முயலும் முன், நேரடி ஸ்ட்ரீம் தொடங்கக் காத்திருக்கும் வினாடிகள்"
 
 #: src/app_prefs.py:129
 msgid "Torrent Start Timeout"
-msgstr ""
+msgstr "டோரண்ட் தொடங்கும் நேர வரம்பு"
 
 #: src/app_prefs.py:130
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
-msgstr ""
+msgstr "அடுத்த ஸ்ட்ரீமை முயலும் முன், டோரண்ட் இயங்கத் தொடங்கக் காத்திருக்கும் வினாடிகள்"
 
 #: src/app_prefs.py:133
 msgid "Torrent Metadata Timeout"
-msgstr ""
+msgstr "டோரண்ட் மீத்தரவு நேர வரம்பு"
 
 #: src/app_prefs.py:134
 msgid "Seconds to wait for peers to send torrent metadata"
-msgstr ""
+msgstr "இணையர்கள் டோரண்ட் மீத்தரவை அனுப்பக் காத்திருக்கும் வினாடிகள்"
 
 #: src/app_prefs.py:137
 msgid "Torrent Stall Timeout"
-msgstr ""
+msgstr "டோரண்ட் தேக்க நேர வரம்பு"
 
 #: src/app_prefs.py:138
 msgid "Seconds without download progress before a torrent is given up"
-msgstr ""
+msgstr "பதிவிறக்க முன்னேற்றம் இல்லாமல் இத்தனை வினாடிகள் கடந்தால் டோரண்ட் கைவிடப்படும்"
 
 #: src/app_prefs.py:143
 msgid "Resume Threshold"
-msgstr ""
+msgstr "தொடர்வதற்கான வரம்பு"
 
 #: src/app_prefs.py:144
 msgid "Only offer to resume when more than this many seconds were watched"
-msgstr ""
+msgstr "இத்தனை வினாடிகளுக்கு மேல் பார்த்திருந்தால் மட்டுமே தொடர வாய்ப்பளி"
 
 #: src/app_prefs.py:147
-#, fuzzy
-#| msgid "Contrast"
 msgid "Content Advisory"
-msgstr "மாறுபாடு"
+msgstr "உள்ளடக்க அறிவுரை"
 
 #: src/app_prefs.py:148
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
 msgstr ""
+"தலைப்பு தொடங்கும்போது, IMDb பெற்றோர் வழிகாட்டியின் நிர்வாணம், வன்முறை, தகாத சொற்கள், "
+"போதைப்பொருள், பயமுறுத்தும் காட்சிகள் ஆகியவற்றின் அளவைச் சிறிது நேரம் காட்டு"
 
 #: src/app_prefs.py:152
-#, fuzzy
-#| msgid "Show/Hide Subtitles"
 msgid "Show Subtitles"
-msgstr "வசனங்களைக் காட்டு/மறை"
+msgstr "வசன வரிகளைக் காட்டு"
 
 #: src/app_prefs.py:153
 msgid ""
@@ -354,105 +401,113 @@ msgid ""
 "downloaded one. When off, videos start without subtitles; you can still pick "
 "one from the player menu"
 msgstr ""
+"வீடியோ தொடங்கும்போது வசன வரிகளை இயக்கு: வீடியோவின் சொந்த வசன வரி (SDH உட்பட) அல்லது "
+"பதிவிறக்கியது. முடக்கினால் வீடியோக்கள் வசன வரிகள் இல்லாமல் தொடங்கும்; இயக்கியின் பட்டியில் "
+"ஒன்றைத் தேர்ந்தெடுக்கலாம்"
 
 #: src/app_prefs.py:156
 msgid "Download Subtitles Automatically"
-msgstr ""
+msgstr "வசன வரிகளைத் தானாகப் பதிவிறக்கு"
 
 #: src/app_prefs.py:157
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
 msgstr ""
+"இயக்கம் தொடங்கும்போது உங்கள் விருப்ப மொழிகளில் வசன வரிகளைத் துணைநிரல்களிலிருந்து பெறு"
 
 #: src/app_prefs.py:159
-#, fuzzy
-#| msgid "Preferred Subtitle Languages"
 msgid "Prefer Embedded Subtitles"
-msgstr "விருப்பமான வசன மொழிகள்"
+msgstr "உட்பொதிந்த வசன வரிகளுக்கு முன்னுரிமை"
 
 #: src/app_prefs.py:160
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
-msgstr ""
+msgstr "பதிவிறக்குவதற்குப் பதிலாக வீடியோவில் உள்ள பொருந்தும் வசன வரியைப் பயன்படுத்து"
 
 #: src/app_prefs.py:162
 msgid "Subtitles Downloaded per Video"
-msgstr ""
+msgstr "ஒரு வீடியோவுக்குப் பதிவிறக்கப்படும் வசன வரிகள்"
 
 #: src/app_prefs.py:163
 msgid "How many of the best matching subtitle files to fetch"
-msgstr ""
+msgstr "மிகவும் பொருந்தும் வசனக் கோப்புகளில் எத்தனையைப் பெறுவது"
 
 #: src/app_prefs.py:168
 msgid "On Exit"
-msgstr ""
+msgstr "வெளியேறும்போது"
 
 #: src/app_prefs.py:169
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
 msgstr ""
+"PopcornBox மூடப்படும்போது டோரண்ட் தரவை என்ன செய்வது. வைத்திருக்கும் டோரண்ட்கள் அடுத்த "
+"முறை திறக்கும்போது பின்னணியில் தொடரும் அல்லது விதைக்கும் (கீழே “தொடக்கம்” ஐப் பார்க்கவும்)"
 
 #: src/app_prefs.py:172
 msgid "Delete All Torrent Data"
-msgstr ""
+msgstr "எல்லா டோரண்ட் தரவையும் அழி"
 
 #: src/app_prefs.py:173
 msgid "Keep Completed Downloads"
-msgstr ""
+msgstr "முடிந்த பதிவிறக்கங்களை வைத்திரு"
 
 #: src/app_prefs.py:174
 msgid "Keep Everything"
-msgstr ""
+msgstr "எல்லாவற்றையும் வைத்திரு"
 
 #: src/app_prefs.py:177
 msgid "Delete Downloads After (Days)"
-msgstr ""
+msgstr "பதிவிறக்கங்களை அழிக்கும் காலம் (நாட்கள்)"
 
 #: src/app_prefs.py:178
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
 msgstr ""
+"இதைவிடப் பழைய டோரண்ட்களும் முடிந்த பதிவிறக்கங்களும் தொடக்கத்திலும் வெளியேறும்போதும் "
+"அழிக்கப்படும்; 0 எனில் நீங்கள் அழிக்கும் வரை இருக்கும்"
 
 #: src/app_prefs.py:182
 msgid "Storage Limit"
-msgstr ""
+msgstr "சேமிப்பு வரம்பு"
 
 #: src/app_prefs.py:183
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
 msgstr ""
+"வைத்திருக்கும் டோரண்ட்களும் முடிந்த பதிவிறக்கங்களும் இதைவிட அதிக இடம் எடுத்தால் மிகப் "
+"பழையவை அழிக்கப்படும். மிகப் புதியது பெரியதாக இருந்தாலும் எப்போதும் வைத்திருக்கப்படும்"
 
 #: src/app_prefs.py:186
 msgid "Fixed Size"
-msgstr ""
+msgstr "நிலையான அளவு"
 
 #: src/app_prefs.py:187
 msgid "Percent of Disk"
-msgstr ""
+msgstr "வட்டின் சதவீதம்"
 
 #: src/app_prefs.py:188
 msgid "No Limit"
-msgstr ""
+msgstr "வரம்பு இல்லை"
 
 #: src/app_prefs.py:191
 msgid "Maximum Storage (% of Disk)"
-msgstr ""
+msgstr "அதிகபட்சச் சேமிப்பு (வட்டின் %)"
 
 #: src/app_prefs.py:192
 msgid "Share of the drive that holds the downloads"
-msgstr ""
+msgstr "பதிவிறக்கங்கள் உள்ள இயக்ககத்தின் பங்கு"
 
 #: src/app_prefs.py:195
 msgid "Maximum Storage (GB)"
-msgstr ""
+msgstr "அதிகபட்சச் சேமிப்பு (GB)"
 
 #: src/app_prefs.py:198
 msgid "Keep Free Disk Space (GB)"
-msgstr ""
+msgstr "காலியாக வைக்க வேண்டிய வட்டு இடம் (GB)"
 
 #: src/app_prefs.py:199
 msgid ""
@@ -460,114 +515,117 @@ msgid ""
 "finished downloads are deleted, even under the storage limit; 0 turns this "
 "off"
 msgstr ""
+"இயக்ககத்தில் இதைவிடக் குறைவான இடம் இருந்தால், சேமிப்பு வரம்புக்குள் இருந்தாலும் மிகப் பழைய "
+"டோரண்ட்களும் முடிந்த பதிவிறக்கங்களும் அழிக்கப்படும்; 0 எனில் இது முடக்கப்படும்"
 
 #: src/app_prefs.py:203
 msgid "Episodes Downloaded at Once"
-msgstr ""
+msgstr "ஒரே நேரத்தில் பதிவிறக்கப்படும் எபிசோட்கள்"
 
 #: src/app_prefs.py:204
 msgid "When downloading a whole season; the other episodes wait their turn"
-msgstr ""
+msgstr "முழு சீசனைப் பதிவிறக்கும்போது; மற்ற எபிசோட்கள் தங்கள் முறைக்குக் காத்திருக்கும்"
 
 #: src/app_prefs.py:207
 msgid "Background Download Limit (KiB/s)"
-msgstr ""
+msgstr "பின்னணிப் பதிவிறக்க வரம்பு (KiB/s)"
 
 #: src/app_prefs.py:208
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
 msgstr ""
+"பின்னணியில் அல்லது நீங்கள் பார்ப்பதை நிறுத்திய பின் பதிவிறக்கப்படும் டோரண்ட்களுக்கான வேக "
+"வரம்பு; 0 எனில் வரம்பில்லை"
 
 #: src/app_prefs.py:211
 msgid "Download Limit (KiB/s)"
-msgstr ""
+msgstr "பதிவிறக்க வரம்பு (KiB/s)"
 
 #: src/app_prefs.py:211 src/app_prefs.py:214
 msgid "Per torrent; 0 is unlimited"
-msgstr ""
+msgstr "ஒவ்வொரு டோரண்ட்டுக்கும்; 0 எனில் வரம்பில்லை"
 
 #: src/app_prefs.py:214
 msgid "Upload Limit (KiB/s)"
-msgstr ""
+msgstr "பதிவேற்ற வரம்பு (KiB/s)"
 
 #: src/app_prefs.py:217
 msgid "Maximum Peer Connections"
-msgstr ""
+msgstr "அதிகபட்ச இணையர் இணைப்புகள்"
 
 #: src/app_prefs.py:217
 msgid "Per torrent"
-msgstr ""
+msgstr "ஒவ்வொரு டோரண்ட்டுக்கும்"
 
 #: src/app_prefs.py:220
 msgid "Downloads Resumed at Startup"
-msgstr ""
+msgstr "தொடக்கத்தில் தொடரப்படும் பதிவிறக்கங்கள்"
 
 #: src/app_prefs.py:221
 msgid "Unfinished downloads restarted automatically when the app opens"
-msgstr ""
+msgstr "செயலி திறக்கும்போது தானாக மீண்டும் தொடங்கும் முடியாத பதிவிறக்கங்கள்"
 
 #: src/app_prefs.py:224
 msgid "Completed Torrents Seeded at Startup"
-msgstr ""
+msgstr "தொடக்கத்தில் விதைக்கப்படும் முடிந்த டோரண்ட்கள்"
 
 #: src/app_prefs.py:227
 msgid "DHT Peer Discovery"
-msgstr ""
+msgstr "DHT இணையர் கண்டறிதல்"
 
 #: src/app_prefs.py:227
 msgid "Find peers without trackers"
-msgstr ""
+msgstr "டிராக்கர்கள் இல்லாமல் இணையர்களைத் தேடு"
 
 #: src/app_prefs.py:229
 msgid "Local Peer Discovery"
-msgstr ""
+msgstr "உள்ளூர் இணையர் கண்டறிதல்"
 
 #: src/app_prefs.py:229
 msgid "Find peers on your local network"
-msgstr ""
+msgstr "உள்ளூர் பிணையத்தில் இணையர்களைத் தேடு"
 
 #: src/app_prefs.py:231
 msgid "Router Port Mapping"
-msgstr ""
+msgstr "திசைவி போர்ட் பொருத்தம்"
 
 #: src/app_prefs.py:231
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
-msgstr ""
+msgstr "உள்வரும் இணையர்களுக்காக UPnP, NAT-PMP மூலம் ஒரு போர்ட்டைத் திற"
 
 #: src/app_prefs.py:235
 msgid "Streaming Service Region"
-msgstr ""
+msgstr "ஸ்ட்ரீமிங் சேவைப் பகுதி"
 
 #: src/app_prefs.py:236
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr ""
+"ஸ்ட்ரீமிங் சேவைப் பட்டியல்களுக்கான இரண்டெழுத்து நாட்டுக் குறியீடு (எ.கா. US, GB, IN)"
 
 #: src/app_prefs.py:238
-#, fuzzy
-#| msgid "Watch History"
 msgid "History Size"
-msgstr "பார்த்த வரலாறு"
+msgstr "வரலாற்றின் அளவு"
 
 #: src/app_prefs.py:238
 msgid "Number of items kept in History"
-msgstr ""
+msgstr "வரலாற்றில் வைத்திருக்கும் உருப்படிகளின் எண்ணிக்கை"
 
 #: src/app_prefs.py:241
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search People"
-msgstr "இரண்டாம் நிலை வசனங்கள்"
+msgstr "நபர்களைத் தேடு"
 
 #: src/app_prefs.py:241
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
 msgstr ""
+"தேடலுடன் பெயர் பொருந்தும் நடிகர்களையும் படக்குழுவினரையும் தலைப்புகளுக்கு முன் அட்டைகளாகக் "
+"காட்டு"
 
 #: src/app_prefs.py:243
 msgid "Custom Plugins in All Catalogs"
-msgstr ""
+msgstr "எல்லா பட்டியல்களிலும் தனிப்பயன் செருகுநிரல்கள்"
 
 #: src/app_prefs.py:244
 msgid ""
@@ -575,70 +633,73 @@ msgid ""
 "without a catalog picked also search them. Plugins can be slow, so their "
 "rows come after the addons'"
 msgstr ""
+"கண்டறி பக்கத்தின் “எல்லா பட்டியல்களும்” இல் தனிப்பயன் செருகுநிரல் பட்டியல்களும் இடம்பெறும்; "
+"பட்டியல் எதுவும் தேர்ந்தெடுக்காத தேடல்களும் அவற்றில் தேடும். செருகுநிரல்கள் மெதுவாக "
+"இருக்கலாம் என்பதால் அவற்றின் வரிசைகள் துணைநிரல்களுக்குப் பின் வரும்"
 
 #: src/app_prefs.py:254
 msgid "Theme Color"
-msgstr ""
+msgstr "தோற்ற நிறம்"
 
 #: src/app_prefs.py:254
 msgid "Accent used for selection, progress bars and switches"
-msgstr ""
+msgstr "தேர்வு, முன்னேற்றப் பட்டைகள், நிலைமாற்றிகளுக்கான அழுத்த நிறம்"
 
 #: src/app_prefs.py:256 src/appearance.py:22
 msgid "Default"
-msgstr ""
+msgstr "இயல்புநிலை"
 
 #: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:566
 msgid "Custom"
-msgstr ""
+msgstr "தனிப்பயன்"
 
 #: src/app_prefs.py:258 src/appearance.py:24
 msgid "White"
-msgstr ""
+msgstr "வெள்ளை"
 
 #: src/app_prefs.py:259 src/appearance.py:25
 msgid "Crimson"
-msgstr ""
+msgstr "கருஞ்சிவப்பு"
 
 #: src/app_prefs.py:260 src/appearance.py:26
 msgid "Ocean"
-msgstr ""
+msgstr "கடல்"
 
 #: src/app_prefs.py:261 src/appearance.py:27
 msgid "Violet"
-msgstr ""
+msgstr "ஊதா"
 
 #: src/app_prefs.py:262 src/appearance.py:28
 msgid "Emerald"
-msgstr ""
+msgstr "மரகதம்"
 
 #: src/app_prefs.py:263 src/appearance.py:29
 msgid "Amber"
-msgstr ""
+msgstr "அம்பர்"
 
 #: src/app_prefs.py:264 src/appearance.py:30
 msgid "Rose"
-msgstr ""
+msgstr "ரோஜா"
 
 #: src/app_prefs.py:267 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
-msgstr ""
+msgstr "தனிப்பயன் தோற்ற நிறம்"
 
 #: src/app_prefs.py:267
 msgid "Accent used when the Custom theme is selected"
-msgstr ""
+msgstr "தனிப்பயன் தோற்றம் தேர்ந்தெடுக்கப்பட்டால் பயன்படும் அழுத்த நிறம்"
 
 #: src/app_prefs.py:269
 msgid "AMOLED Black"
-msgstr ""
+msgstr "AMOLED கருப்பு"
 
 #: src/app_prefs.py:269
 msgid "Use pure black backgrounds for OLED screens"
-msgstr ""
+msgstr "OLED திரைகளுக்குத் தூய கருப்புப் பின்னணியைப் பயன்படுத்து"
 
 #: src/app_prefs.py:271
 msgid "Blur Effects"
-msgstr ""
+msgstr "மங்கல் விளைவுகள்"
 
 #: src/app_prefs.py:272
 msgid ""
@@ -646,10 +707,13 @@ msgid ""
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
 "and other plain pages. Off uses the standard GNOME colours"
 msgstr ""
+"பட்டிகள், உரையாடல்கள், உதவிக்குறிப்புகள், அறிவிப்புகள், மிதக்கும் கூறுகளுக்குப் பின்னால் "
+"உள்ளதை மங்கலாக்கு; பதிவிறக்கங்கள், துணைநிரல்கள், விருப்பத்தேர்வுகள் போன்ற பக்கங்களுக்குப் "
+"பின்னால் மங்கலான டெஸ்க்டாப்பைக் காட்டு. முடக்கினால் வழக்கமான GNOME நிறங்கள் பயன்படும்"
 
 #: src/app_prefs.py:276
 msgid "Blur Amount"
-msgstr ""
+msgstr "மங்கல் அளவு"
 
 #: src/app_prefs.py:277
 msgid ""
@@ -661,294 +725,307 @@ msgstr ""
 
 #: src/app_prefs.py:281
 msgid "Hero Banner"
-msgstr ""
+msgstr "முதன்மைப் பதாகை"
 
 #: src/app_prefs.py:281
 msgid "Show a rotating featured title with its backdrop at the top of Home"
-msgstr ""
+msgstr "முகப்பின் மேலே, மாறிவரும் சிறப்புத் தலைப்பை அதன் பின்னணிப் படத்துடன் காட்டு"
 
 #: src/app_prefs.py:283
 msgid "Show Catalog Type"
-msgstr ""
+msgstr "பட்டியல் வகையைக் காட்டு"
 
 #: src/app_prefs.py:283
 msgid "Show the type suffix next to catalog names (Movie/Series)"
-msgstr ""
+msgstr "பட்டியல் பெயர்களுக்கு அருகில் வகைப் பின்னொட்டைக் காட்டு (திரைப்படம்/தொடர்)"
 
 #: src/app_prefs.py:285
-#, fuzzy
-#| msgid "Decrease Contrast"
 msgid "Hide Unreleased Content"
-msgstr "மாறுபாட்டைக் குறைக்கவும்"
+msgstr "வெளியாகாத உள்ளடக்கத்தை மறை"
 
 #: src/app_prefs.py:285
 msgid "Hide movies and shows that haven't been released yet"
-msgstr ""
+msgstr "இன்னும் வெளியாகாத திரைப்படங்களையும் தொடர்களையும் மறை"
 
 #: src/app_prefs.py:287
 msgid "1 Row"
-msgstr ""
+msgstr "1 வரிசை"
 
 #: src/app_prefs.py:288
 msgid "2 Rows"
-msgstr ""
+msgstr "2 வரிசைகள்"
 
 #: src/app_prefs.py:289
 msgid "3 Rows"
-msgstr ""
+msgstr "3 வரிசைகள்"
 
 #: src/app_prefs.py:290
 msgid "4 Rows"
-msgstr ""
+msgstr "4 வரிசைகள்"
 
 #: src/app_prefs.py:293
-#, fuzzy
-#| msgid "Continue Watching"
 msgid "Continue Watching on Other Sources"
-msgstr "தொடர்ந்து பார்"
+msgstr "பிற மூலங்களில் “தொடர்ந்து பார்”"
 
 #: src/app_prefs.py:294
 msgid ""
 "Also show Continue Watching when Home shows a single addon or plugin, not "
 "just PopcornBox"
 msgstr ""
+"முகப்பு PopcornBox மட்டுமல்லாமல் ஒரே ஒரு துணைநிரலையோ செருகுநிரலையோ காட்டும்போதும் "
+"“தொடர்ந்து பார்” ஐக் காட்டு"
 
 #: src/app_prefs.py:297
 msgid "Continue Watching Rows"
-msgstr ""
+msgstr "“தொடர்ந்து பார்” வரிசைகள்"
 
 #: src/app_prefs.py:298
 msgid "Stack Continue Watching into more rows that scroll together"
-msgstr ""
+msgstr "“தொடர்ந்து பார்” ஐ ஒன்றாக உருளும் கூடுதல் வரிசைகளாக அடுக்கு"
 
 #: src/app_prefs.py:301
 msgid "Catalog Rows"
-msgstr ""
+msgstr "பட்டியல் வரிசைகள்"
 
 #: src/app_prefs.py:302
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
 msgstr ""
+"முகப்பிலும் கண்டறி பக்கத்திலும் (தனித்துவக் காட்சி முடக்கத்தில்) ஒவ்வொரு பட்டியலையும் ஒன்றாக "
+"உருளும் கூடுதல் வரிசைகளாக அடுக்கு"
 
 #: src/app_prefs.py:305
 msgid "Hide Watched Titles"
-msgstr ""
+msgstr "பார்த்த தலைப்புகளை மறை"
 
 #: src/app_prefs.py:306
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
 msgstr ""
+"பார்த்ததாகக் குறித்த தலைப்புகளை முகப்பு, கண்டறி, பட்டியல்களில் மறை; தேடலிலும் "
+"நூலகத்திலும் அவை தொடர்ந்து தோன்றும்"
 
 #: src/app_prefs.py:308
 msgid "Auto Card Size"
-msgstr ""
+msgstr "தானியங்கு அட்டை அளவு"
 
 #: src/app_prefs.py:309
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr ""
+"ஒவ்வொரு வரிசையிலும் முழு அட்டைகள் பொருந்தும்படி சாளர அளவுக்கேற்ப அட்டை அகலத்தைச் சரிசெய்"
 
 #: src/app_prefs.py:311
 msgid "Card Width"
-msgstr ""
+msgstr "அட்டை அகலம்"
 
 #: src/app_prefs.py:313 src/preferences_appearance.py:323
 msgid "Corner Radius"
-msgstr ""
+msgstr "மூலை வளைவு"
 
 #: src/app_prefs.py:315
 msgid "Landscape Posters"
-msgstr ""
+msgstr "கிடைமட்டச் சுவரொட்டிகள்"
 
 #: src/app_prefs.py:315
 msgid "Show catalog cards as wide backdrops instead of posters"
-msgstr ""
+msgstr "பட்டியல் அட்டைகளைச் சுவரொட்டிகளுக்குப் பதிலாக அகலமான பின்னணிப் படங்களாகக் காட்டு"
 
 #: src/app_prefs.py:317
 msgid "Landscape Continue Watching"
-msgstr ""
+msgstr "கிடைமட்ட “தொடர்ந்து பார்”"
 
 #: src/app_prefs.py:318
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
+"பட்டியல் வரிசைகளிலிருந்து தனியாக, “தொடர்ந்து பார்” அட்டைகளை அகலமான பின்னணிப் படங்களாகக் "
+"காட்டு"
 
 #: src/app_prefs.py:320
 msgid "Landscape Live TV & Radio"
-msgstr ""
+msgstr "கிடைமட்ட நேரலை TV & வானொலி"
 
 #: src/app_prefs.py:321
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr ""
+"சுவரொட்டிப் பட்டியல்களிலிருந்து தனியாக, நேரலை TV, வானொலி அட்டைகளை அகலமான கிடைமட்ட "
+"அமைப்பில் காட்டு"
 
 #: src/app_prefs.py:323
 msgid "Hide Labels"
-msgstr ""
+msgstr "பெயர்களை மறை"
 
 #: src/app_prefs.py:323
 msgid "Show only the artwork, without title, year and rating"
-msgstr ""
+msgstr "தலைப்பு, ஆண்டு, மதிப்பீடு இல்லாமல் கலைப்படத்தை மட்டும் காட்டு"
 
 #: src/app_prefs.py:327
 msgid "Title on Card"
-msgstr ""
+msgstr "அட்டையின் மேல் தலைப்பு"
 
 #: src/app_prefs.py:328
 msgid "Artwork Only"
-msgstr ""
+msgstr "கலைப்படம் மட்டும்"
 
 #: src/app_prefs.py:329
 msgid "Title Under Card"
-msgstr ""
+msgstr "அட்டையின் கீழ் தலைப்பு"
 
 #: src/app_prefs.py:330
 msgid "Title, Year and Rating Under Card"
-msgstr ""
+msgstr "அட்டையின் கீழ் தலைப்பு, ஆண்டு, மதிப்பீடு"
 
 #: src/app_prefs.py:339
 msgid "Movie Cards"
-msgstr ""
+msgstr "திரைப்பட அட்டைகள்"
 
 #: src/app_prefs.py:339
 msgid "Where movie cards show their title"
-msgstr ""
+msgstr "திரைப்பட அட்டைகள் தலைப்பை எங்கே காட்டும்"
 
 #: src/app_prefs.py:341
 msgid "Series Cards"
-msgstr ""
+msgstr "தொடர் அட்டைகள்"
 
 #: src/app_prefs.py:341
 msgid "Where series cards show their title"
-msgstr ""
+msgstr "தொடர் அட்டைகள் தலைப்பை எங்கே காட்டும்"
 
 #: src/app_prefs.py:344
 msgid "Anime Cards"
-msgstr ""
+msgstr "அனிமே அட்டைகள்"
 
 #: src/app_prefs.py:344
 msgid "Where anime cards show their title"
-msgstr ""
+msgstr "அனிமே அட்டைகள் தலைப்பை எங்கே காட்டும்"
 
 #: src/app_prefs.py:346
 msgid "TV and Music Cards"
-msgstr ""
+msgstr "TV மற்றும் இசை அட்டைகள்"
 
 #: src/app_prefs.py:346
 msgid "Where live TV, radio and music cards show their title"
-msgstr ""
+msgstr "நேரலை TV, வானொலி, இசை அட்டைகள் தலைப்பை எங்கே காட்டும்"
 
 #: src/app_prefs.py:349
 msgid "Title Only Labels"
-msgstr ""
+msgstr "தலைப்பு மட்டும் உள்ள பெயர்கள்"
 
 #: src/app_prefs.py:350
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
 msgstr ""
+"அட்டைகளின் கீழ் தலைப்பை மட்டும், அதிகபட்சம் இரண்டு வரிகளில் காட்டு; ஆண்டும் மதிப்பீடும் சுட்டி "
+"மேல் வரும்போது தோன்றும்"
 
 #: src/app_prefs.py:352
 msgid "Use Image Title"
-msgstr ""
+msgstr "படத் தலைப்பைப் பயன்படுத்து"
 
 #: src/app_prefs.py:353
 msgid "Show the title artwork on wide cards and the Home banner"
-msgstr ""
+msgstr "அகலமான அட்டைகளிலும் முகப்புப் பதாகையிலும் தலைப்பின் கலைப்படத்தைக் காட்டு"
 
 #: src/app_prefs.py:355
 msgid "Show Text Title"
-msgstr ""
+msgstr "உரைத் தலைப்பைக் காட்டு"
 
 #: src/app_prefs.py:356
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
 msgstr ""
+"கலைப்படம் இல்லாதபோதோ படத் தலைப்புகள் முடக்கப்பட்டிருக்கும்போதோ, பெயர் மறைக்கப்பட்ட அகலமான "
+"அட்டைகளில் தலைப்பை உரையாகக் காட்டு"
 
 #: src/app_prefs.py:358
 msgid "Play Button on Hover"
-msgstr ""
+msgstr "சுட்டி மேல் வரும்போது இயக்கு பொத்தான்"
 
 #: src/app_prefs.py:358
 msgid "Show a play button when hovering a card with hidden labels"
-msgstr ""
+msgstr "பெயர் மறைக்கப்பட்ட அட்டையின் மேல் சுட்டி வரும்போது இயக்கு பொத்தானைக் காட்டு"
 
 #: src/app_prefs.py:360
 msgid "Play Button on TV and Music"
-msgstr ""
+msgstr "TV மற்றும் இசையில் இயக்கு பொத்தான்"
 
 #: src/app_prefs.py:361
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
 msgstr ""
+"நேரலை TV அல்லது இசை அட்டையின் மேல் சுட்டி வரும்போது இயக்கு பொத்தானைக் காட்டு; அது உடனே "
+"இயங்கத் தொடங்கும்"
 
 #: src/app_prefs.py:363
 msgid "Card Tooltips"
-msgstr ""
+msgstr "அட்டை உதவிக்குறிப்புகள்"
 
 #: src/app_prefs.py:363
 msgid "Show title details in a tooltip when hovering a card"
-msgstr ""
+msgstr "அட்டையின் மேல் சுட்டி வரும்போது தலைப்பின் விவரங்களை உதவிக்குறிப்பில் காட்டு"
 
 #: src/app_prefs.py:365
 msgid "Depth Style"
-msgstr ""
+msgstr "ஆழப் பாணி"
 
 #: src/app_prefs.py:366
 msgid "How card artwork stands off the page"
-msgstr ""
+msgstr "அட்டைக் கலைப்படம் பக்கத்திலிருந்து எப்படி உயர்ந்து தெரிகிறது"
 
 #: src/app_prefs.py:368
 msgid "Flat"
-msgstr ""
+msgstr "தட்டையானது"
 
 #: src/app_prefs.py:369
 msgid "Lifted"
-msgstr ""
+msgstr "உயர்த்தியது"
 
 #: src/app_prefs.py:370
 msgid "Floating"
-msgstr ""
+msgstr "மிதக்கும்"
 
 #: src/app_prefs.py:371
 msgid "Glass"
-msgstr ""
+msgstr "கண்ணாடி"
 
 #: src/app_prefs.py:372
 msgid "Bevel"
-msgstr ""
+msgstr "சாய்முனை"
 
 #: src/app_prefs.py:373
 msgid "Framed"
-msgstr ""
+msgstr "சட்டமிட்டது"
 
 #: src/app_prefs.py:374
 msgid "Cinematic Vignette"
-msgstr ""
+msgstr "திரையரங்க விளிம்பு நிழல்"
 
 #: src/app_prefs.py:375
 msgid "Spotlight"
-msgstr ""
+msgstr "குவிவிளக்கு"
 
 #: src/app_prefs.py:376 src/app_prefs.py:394
 msgid "Accent Glow"
-msgstr ""
+msgstr "அழுத்த நிற ஒளிர்வு"
 
 #: src/app_prefs.py:377
 msgid "Neon Edge"
-msgstr ""
+msgstr "நியான் விளிம்பு"
 
 #: src/app_prefs.py:382
 msgid "Hover Effect"
-msgstr ""
+msgstr "சுட்டி மேல் விளைவு"
 
 #: src/app_prefs.py:383
 msgid "What a card does under the pointer"
-msgstr ""
+msgstr "சுட்டி மேல் வரும்போது அட்டை என்ன செய்யும்"
 
 #: src/app_prefs.py:385 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
@@ -961,180 +1038,168 @@ msgstr "பெரிதாக்கு"
 
 #: src/app_prefs.py:387
 msgid "Rise"
-msgstr ""
+msgstr "எழுச்சி"
 
 #: src/app_prefs.py:388
-#, fuzzy
-#| msgid "Zoom Out"
 msgid "Pop Out"
-msgstr "சிறிதாக்கு"
+msgstr "வெளியே எழும்பு"
 
 #: src/app_prefs.py:389
 msgid "3D Tilt"
-msgstr ""
+msgstr "3D சாய்வு"
 
 #: src/app_prefs.py:390
 msgid "Swing"
-msgstr ""
+msgstr "ஊசலாட்டம்"
 
 #: src/app_prefs.py:391
-#, fuzzy
-#| msgid "Brightness"
 msgid "Brighten"
-msgstr "ஒளி"
+msgstr "பிரகாசமாக்கு"
 
 #: src/app_prefs.py:392
 msgid "Dim"
-msgstr ""
+msgstr "மங்கலாக்கு"
 
 #: src/app_prefs.py:393
 msgid "Outline & Shadow"
-msgstr ""
+msgstr "வெளிக்கோடு & நிழல்"
 
 #: src/app_prefs.py:395
 msgid "Spotlight Dim"
-msgstr ""
+msgstr "குவிவிளக்கு மங்கல்"
 
 #: src/app_prefs.py:400
 msgid "Network Cache Size Limit (MiB)"
-msgstr ""
+msgstr "பிணையத் தற்காலிகச் சேமிப்பு வரம்பு (MiB)"
 
 #: src/app_prefs.py:401
 msgid "Oldest cached responses are removed once the cache grows past this size"
-msgstr ""
+msgstr "தற்காலிகச் சேமிப்பு இந்த அளவைத் தாண்டினால் மிகப் பழைய பதில்கள் அகற்றப்படும்"
 
 #: src/appearance.py:39
 msgid "Compact"
-msgstr ""
+msgstr "கச்சிதமானது"
 
 #: src/appearance.py:40
 msgid "Dense"
-msgstr ""
+msgstr "அடர்த்தியானது"
 
 #: src/appearance.py:41
 msgid "Standard"
-msgstr ""
+msgstr "வழக்கமானது"
 
 #: src/appearance.py:42
 msgid "Balanced"
-msgstr ""
+msgstr "சமநிலை"
 
 #: src/appearance.py:43
 msgid "Comfort"
-msgstr ""
+msgstr "வசதியானது"
 
 #: src/appearance.py:44
 msgid "Large"
-msgstr ""
+msgstr "பெரியது"
 
 #: src/appearance.py:45
 msgid "Extra Large"
-msgstr ""
+msgstr "மிகப் பெரியது"
 
 #: src/appearance.py:46
 msgid "Huge"
-msgstr ""
+msgstr "மாபெரும்"
 
 #: src/appearance.py:49
 msgid "Sharp"
-msgstr ""
+msgstr "கூர்மையானது"
 
 #: src/appearance.py:50
-#, fuzzy
-#| msgid "Subtitle"
 msgid "Subtle"
-msgstr "உரையாடல்"
+msgstr "மென்மையானது"
 
 #: src/appearance.py:51
 msgid "Classic"
-msgstr ""
+msgstr "பாரம்பரியம்"
 
 #: src/appearance.py:52
 msgid "Rounded"
-msgstr ""
+msgstr "வட்டமானது"
 
 #: src/appearance.py:53
 msgid "Pill"
-msgstr ""
+msgstr "மாத்திரை வடிவம்"
 
 #: src/backup.py:207 src/backup.py:454
 #, python-brace-format
 msgid "{n} addon"
 msgid_plural "{n} addons"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} துணைநிரல்"
+msgstr[1] "{n} துணைநிரல்கள்"
 
 #: src/backup.py:209 src/backup.py:456
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} favorite"
 msgid_plural "{n} favorites"
-msgstr[0] "{n} உருப்படி"
-msgstr[1] "{n} உருப்படிகள்"
+msgstr[0] "{n} பிடித்தது"
+msgstr[1] "{n} பிடித்தவை"
 
 #: src/backup.py:211 src/backup.py:458
 #, python-brace-format
 msgid "{n} continue watching"
-msgstr ""
+msgstr "“தொடர்ந்து பார்” இல் {n}"
 
 #: src/backup.py:213 src/backup.py:460
-#, fuzzy, python-brace-format
-#| msgid "Watch History"
+#, python-brace-format
 msgid "{n} history"
-msgstr "பார்த்த வரலாறு"
+msgstr "வரலாற்றில் {n}"
 
 #: src/backup.py:215 src/backup.py:462
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} watched"
-msgstr "{n} உருப்படி"
+msgstr "{n} பார்த்தவை"
 
 #: src/backup.py:217 src/backup.py:464
 #, python-brace-format
 msgid "{n} Nuvio repo"
 msgid_plural "{n} Nuvio repos"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} Nuvio களஞ்சியம்"
+msgstr[1] "{n} Nuvio களஞ்சியங்கள்"
 
 #: src/backup.py:219 src/backup.py:466
 #, python-brace-format
 msgid "{n} Nuvio scraper"
 msgid_plural "{n} Nuvio scrapers"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} Nuvio சேகரிப்பான்"
+msgstr[1] "{n} Nuvio சேகரிப்பான்கள்"
 
 #: src/backup.py:221 src/backup.py:468
 #, python-brace-format
 msgid "{n} custom plugin"
 msgid_plural "{n} custom plugins"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} தனிப்பயன் செருகுநிரல்"
+msgstr[1] "{n} தனிப்பயன் செருகுநிரல்கள்"
 
 #: src/backup.py:222
 #, python-brace-format
 msgid "Backup created: {contents}"
-msgstr ""
+msgstr "காப்புப் பிரதி உருவாக்கப்பட்டது: {contents}"
 
 #: src/backup.py:469
-#, fuzzy, python-brace-format
-#| msgid "Reset Saturation"
+#, python-brace-format
 msgid "Restored {contents}"
-msgstr "செறிவூட்டலை மீட்டமைக்கவும்"
+msgstr "{contents} மீட்டமைக்கப்பட்டது"
 
 #: src/company_dialog.py:31
 msgid "Network Details"
-msgstr ""
+msgstr "அலைவரிசை விவரங்கள்"
 
 #: src/company_dialog.py:31
 msgid "Company Details"
-msgstr ""
+msgstr "நிறுவன விவரங்கள்"
 
 #: src/company_dialog.py:81
 #, python-brace-format
 msgid "Loading catalog for {name}..."
-msgstr ""
+msgstr "{name} பட்டியல் ஏற்றப்படுகிறது..."
 
 #: src/company_dialog.py:134 src/company_dialog.py:212 src/person_dialog.py:129
 #: src/person_dialog.py:183 src/person_page.py:191 src/person_page.py:284
@@ -1146,8 +1211,8 @@ msgstr "மேலும் படிக்க"
 msgid "Catalog"
 msgstr "பட்டியல்"
 
-#: src/company_dialog.py:165 src/details_layout.py:989
-#: src/details_layout.py:1043 src/i18n.py:78 src/person_page.py:218
+#: src/company_dialog.py:165 src/details_layout.py:1009
+#: src/details_layout.py:1063 src/i18n.py:78 src/person_page.py:218
 #: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:437
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
@@ -1182,62 +1247,62 @@ msgstr "குறைவாகக் காட்டு"
 #: src/company_dialog.py:230
 #, python-brace-format
 msgid "Could not load catalog for {name}."
-msgstr ""
+msgstr "{name} பட்டியலை ஏற்ற முடியவில்லை."
 
 #: src/company_dialog.py:256
 msgid "TV Network"
-msgstr ""
+msgstr "TV அலைவரிசை"
 
 #: src/company_dialog.py:256
 msgid "Production Company"
-msgstr ""
+msgstr "தயாரிப்பு நிறுவனம்"
 
 #: src/company_dialog.py:286
 #, python-brace-format
 msgid "All ({n})"
-msgstr ""
+msgstr "அனைத்தும் ({n})"
 
 #: src/company_dialog.py:287
 #, python-brace-format
 msgid "Movies ({n})"
-msgstr ""
+msgstr "திரைப்படங்கள் ({n})"
 
 #: src/company_dialog.py:288
 #, python-brace-format
 msgid "Series ({n})"
-msgstr ""
+msgstr "தொடர்கள் ({n})"
 
 #: src/content_advisory.py:42
 msgid "Nudity"
-msgstr ""
+msgstr "நிர்வாணம்"
 
 #: src/content_advisory.py:43
 msgid "Violence"
-msgstr ""
+msgstr "வன்முறை"
 
 #: src/content_advisory.py:44
 msgid "Profanity"
-msgstr ""
+msgstr "தகாத சொற்கள்"
 
 #: src/content_advisory.py:45
 msgid "Alcohol & Drugs"
-msgstr ""
+msgstr "மது & போதைப்பொருள்"
 
 #: src/content_advisory.py:46
 msgid "Frightening Scenes"
-msgstr ""
+msgstr "பயமுறுத்தும் காட்சிகள்"
 
 #: src/content_advisory.py:49
 msgid "Severe"
-msgstr ""
+msgstr "கடுமையான"
 
 #: src/content_advisory.py:50
 msgid "Moderate"
-msgstr ""
+msgstr "நடுத்தரம்"
 
 #: src/content_advisory.py:51
 msgid "Mild"
-msgstr ""
+msgstr "மிதமான"
 
 #: src/continue_watching_card.py:152 src/details_actions.py:521
 #: src/details_actions.py:557 src/details_actions.py:576
@@ -1255,145 +1320,143 @@ msgstr "அகற்று"
 #: src/custom_plugin_repos.py:208
 #, python-brace-format
 msgid "{name} (needs PopcornBox {version})"
-msgstr ""
+msgstr "{name} (PopcornBox {version} தேவை)"
 
 #: src/custom_plugin_repos.py:320
 msgid "This repository is already installed."
-msgstr ""
+msgstr "இந்தக் களஞ்சியம் ஏற்கனவே நிறுவப்பட்டுள்ளது."
 
 #: src/custom_plugin_repos.py:331
 #, python-brace-format
 msgid "Could not install the repository: {error}"
-msgstr ""
+msgstr "களஞ்சியத்தை நிறுவ முடியவில்லை: {error}"
 
 #: src/custom_plugin_repos.py:333
 #, python-brace-format
 msgid "Installed {name} ({n} plugin)"
 msgid_plural "Installed {name} ({n} plugins)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{name} நிறுவப்பட்டது ({n} செருகுநிரல்)"
+msgstr[1] "{name} நிறுவப்பட்டது ({n} செருகுநிரல்கள்)"
 
 #: src/custom_plugin_repos.py:336
 #, python-brace-format
 msgid "; skipped {n}"
-msgstr ""
+msgstr "; {n} தவிர்க்கப்பட்டது"
 
 #: src/custom_plugin_repos.py:367 src/custom_plugin_repos.py:395
 #: src/custom_plugin_repos.py:420
 msgid "Repository not installed."
-msgstr ""
+msgstr "களஞ்சியம் நிறுவப்படவில்லை."
 
 #: src/custom_plugin_repos.py:408
 #, python-brace-format
 msgid "Could not update the repository: {error}"
-msgstr ""
+msgstr "களஞ்சியத்தைப் புதுப்பிக்க முடியவில்லை: {error}"
 
 #: src/custom_plugin_repos.py:410
 #, python-brace-format
 msgid "{name} is up to date"
-msgstr ""
+msgstr "{name} புதுப்பித்த நிலையில் உள்ளது"
 
 #: src/custom_plugin_repos.py:412
 #, python-brace-format
 msgid "Updated {name} ({n} change)"
 msgid_plural "Updated {name} ({n} changes)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{name} புதுப்பிக்கப்பட்டது ({n} மாற்றம்)"
+msgstr[1] "{name} புதுப்பிக்கப்பட்டது ({n} மாற்றங்கள்)"
 
 #: src/custom_plugin_repos.py:425
 #, python-brace-format
 msgid "Removed {name}"
-msgstr ""
+msgstr "{name} அகற்றப்பட்டது"
 
 #: src/custom_plugins.py:1045
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "'{name}' இலிருந்து {n} செருகுநிரல் இறக்குமதி செய்யப்பட்டது"
+msgstr[1] "'{name}' இலிருந்து {n} செருகுநிரல்கள் இறக்குமதி செய்யப்பட்டன"
 
 #: src/details_actions.py:64 src/details_stream_list.py:280
 #: src/streams_dialog.py:39 src/window_content.py:789
+#: src/window_failover.py:366 src/window_failover.py:430
+#: src/window_failover.py:461 src/window_failover.py:469
 #: src/window_failover.py:504 src/window_failover.py:681
 #: src/window_failover.py:693 src/window_failover.py:711
 #: src/window_play_queue.py:457 src/window_playback.py:274
 msgid "Stream"
-msgstr ""
+msgstr "ஸ்ட்ரீம்"
 
 #: src/details_actions.py:76
 msgid "today"
-msgstr ""
+msgstr "இன்று"
 
 #: src/details_actions.py:78
 msgid "yesterday"
-msgstr ""
+msgstr "நேற்று"
 
 #: src/details_actions.py:80
 #, python-format
 msgid "%d days ago"
-msgstr ""
+msgstr "%d நாட்களுக்கு முன்"
 
 #: src/details_actions.py:176
 msgid "Message copied"
-msgstr ""
+msgstr "செய்தி நகலெடுக்கப்பட்டது"
 
 #: src/details_actions.py:177
 msgid "IMDb link copied"
-msgstr ""
+msgstr "IMDb இணைப்பு நகலெடுக்கப்பட்டது"
 
 #: src/details_actions.py:178
 msgid "TMDB link copied"
-msgstr ""
+msgstr "TMDB இணைப்பு நகலெடுக்கப்பட்டது"
 
 #: src/details_actions.py:179
 msgid "Stremio link copied"
-msgstr ""
+msgstr "Stremio இணைப்பு நகலெடுக்கப்பட்டது"
 
 #: src/details_actions.py:180
 msgid "Stremio app link copied"
-msgstr ""
+msgstr "Stremio செயலி இணைப்பு நகலெடுக்கப்பட்டது"
 
 #: src/details_actions.py:181
 msgid "Nuvio link copied"
-msgstr ""
+msgstr "Nuvio இணைப்பு நகலெடுக்கப்பட்டது"
 
 #: src/details_actions.py:199
 msgid "Share via"
-msgstr ""
+msgstr "இதன் வழியாகப் பகிர்"
 
 #: src/details_actions.py:200
 msgid "Copy Message"
-msgstr ""
+msgstr "செய்தியை நகலெடு"
 
 #: src/details_actions.py:204
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy IMDb"
-msgstr "நகலெடு"
+msgstr "IMDb-ஐ நகலெடு"
 
 #: src/details_actions.py:206
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy TMDB"
-msgstr "நகலெடு"
+msgstr "TMDB-ஐ நகலெடு"
 
 #: src/details_actions.py:209
 msgid "Web Link"
-msgstr ""
+msgstr "இணைய இணைப்பு"
 
 #: src/details_actions.py:210
 msgid "App Link (stremio://)"
-msgstr ""
+msgstr "செயலி இணைப்பு (stremio://)"
 
 #: src/details_actions.py:211
 msgid "Copy Stremio Link"
-msgstr ""
+msgstr "Stremio இணைப்பை நகலெடு"
 
 #: src/details_actions.py:213
 msgid "Copy Nuvio Link"
-msgstr ""
+msgstr "Nuvio இணைப்பை நகலெடு"
 
-#: src/details_actions.py:225 src/details_layout.py:427 src/details_page.py:724
+#: src/details_actions.py:225 src/details_layout.py:447 src/details_page.py:724
 #: src/movie_widget_card.py:404
 msgid "Add to Favorites"
 msgstr "பிடித்தவையில் சேர்"
@@ -1403,7 +1466,7 @@ msgstr "பிடித்தவையில் சேர்"
 msgid "Remove from Favorites"
 msgstr "பிடித்தவையிலிருந்து அகற்று"
 
-#: src/details_actions.py:245 src/details_layout.py:433 src/details_page.py:732
+#: src/details_actions.py:245 src/details_layout.py:453 src/details_page.py:732
 msgid "Mark as Seen"
 msgstr "பார்த்ததாகக் குறி"
 
@@ -1413,20 +1476,18 @@ msgstr "பார்த்ததாகக் குறிக்கப்பட�
 
 #: src/details_actions.py:279
 msgid "Play from Beginning"
-msgstr ""
+msgstr "தொடக்கத்திலிருந்து இயக்கு"
 
 #: src/details_actions.py:281
 msgid "Play Best Stream"
-msgstr ""
+msgstr "சிறந்த ஸ்ட்ரீமை இயக்கு"
 
 #: src/details_actions.py:300
-#, fuzzy
-#| msgid "Play"
 msgid "Played Before"
-msgstr "விளையாடு"
+msgstr "முன்பு இயக்கியவை"
 
 #: src/details_actions.py:512 src/details_actions.py:543
-#: src/details_actions.py:567 src/details_layout.py:457
+#: src/details_actions.py:567 src/details_layout.py:477
 msgid "Continue"
 msgstr "தொடர்"
 
@@ -1437,7 +1498,7 @@ msgid "({n}m left)"
 msgstr "({n} நிமி. மீதம்)"
 
 #: src/details_actions.py:518 src/details_actions.py:551
-#: src/details_actions.py:573 src/details_layout.py:462
+#: src/details_actions.py:573 src/details_layout.py:482
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:277
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
@@ -1448,32 +1509,29 @@ msgstr "தொடர்ந்து பார்"
 #: src/details_actions.py:523
 #, python-brace-format
 msgid "Play Season {season} Episode {episode}"
-msgstr ""
+msgstr "சீசன் {season} எபிசோட் {episode} ஐ இயக்கு"
 
 #: src/details_actions.py:554
 msgid "Watch"
-msgstr ""
+msgstr "பார்"
 
 #: src/details_actions.py:555
 msgid "Watch Live TV"
-msgstr ""
+msgstr "நேரலை TV பார்"
 
 #: src/details_actions.py:557
-#, fuzzy, python-brace-format
-#| msgid "Playlist"
+#, python-brace-format
 msgid "Play {title}"
-msgstr "பிளேலிச்ட்"
+msgstr "{title} ஐ இயக்கு"
 
 #: src/details_actions.py:577
-#, fuzzy
-#| msgid "Play your videos"
 msgid "Play Movie"
-msgstr "உங்கள் வீடியோக்களை இயக்கவும்"
+msgstr "திரைப்படத்தை இயக்கு"
 
 #: src/details_actions.py:616
 #, python-brace-format
 msgid "{title} (Trailer)"
-msgstr ""
+msgstr "{title} (முன்னோட்டம்)"
 
 #. Continue after a restart: the saved link has expired and its
 #. fresh copy has not arrived yet. Wait for it instead of playing
@@ -1493,60 +1551,59 @@ msgstr ""
 #: src/details_streams.py:398 src/details_streams.py:659
 #: src/details_streams.py:714
 msgid "Unknown Title"
-msgstr ""
+msgstr "தலைப்பு தெரியவில்லை"
 
 #: src/details_actions.py:627 src/window_playback.py:243
 #: src/window_playback.py:434
 msgid "Loading trailer..."
-msgstr ""
+msgstr "முன்னோட்டம் ஏற்றப்படுகிறது..."
 
-#: src/details_credits.py:57 src/details_layout.py:776
+#: src/details_credits.py:57 src/details_layout.py:796
 msgid "More Like This"
-msgstr ""
+msgstr "இதுபோன்றவை"
 
 #: src/details_credits.py:154
 msgid "Series Cast"
-msgstr ""
+msgstr "தொடரின் நடிகர்கள்"
 
-#: src/details_credits.py:154 src/details_layout.py:703
+#: src/details_credits.py:154 src/details_layout.py:723
 msgid "Cast"
 msgstr "நடிகர்கள்"
 
 #: src/details_credits.py:172
 msgid "Creators & Crew"
-msgstr ""
+msgstr "படைப்பாளிகள் & படக்குழு"
 
 #: src/details_credits.py:174
 msgid "Director & Crew"
-msgstr ""
+msgstr "இயக்குநர் & படக்குழு"
 
-#: src/details_credits.py:176 src/details_layout.py:727
+#: src/details_credits.py:176 src/details_layout.py:747
 msgid "Crew"
 msgstr "படக்குழு"
 
 #: src/details_credits.py:189
 msgid "Networks"
-msgstr ""
+msgstr "அலைவரிசைகள்"
 
-#: src/details_credits.py:189 src/details_layout.py:752
+#: src/details_credits.py:189 src/details_layout.py:772
 msgid "Production"
-msgstr ""
+msgstr "தயாரிப்பு"
 
 #: src/details_episodes.py:72
 msgid "Downloading the season. See the Downloads page for progress."
-msgstr ""
+msgstr "சீசன் பதிவிறக்கப்படுகிறது. முன்னேற்றத்தைப் பதிவிறக்கங்கள் பக்கத்தில் பார்க்கவும்."
 
 #: src/details_episodes.py:102
 msgid "No items available"
-msgstr ""
+msgstr "உருப்படிகள் இல்லை"
 
 #: src/details_episodes.py:118 src/details_episodes.py:139
 #: src/details_episodes.py:258 src/details_page.py:885 src/details_page.py:939
 #: src/i18n.py:207 src/window_next_episode.py:453
-#, fuzzy, python-brace-format
-#| msgid "Video"
+#, python-brace-format
 msgid "Video {n}"
-msgstr "ஒளிதோற்றம்"
+msgstr "வீடியோ {n}"
 
 #: src/details_episodes.py:118 src/details_episodes.py:139
 #: src/details_episodes.py:258 src/details_episodes.py:320
@@ -1559,27 +1616,23 @@ msgstr "எபிசோட் {n}"
 #: src/details_page.py:85
 #, python-brace-format
 msgid "Movie {n}"
-msgstr ""
+msgstr "திரைப்படம் {n}"
 
 #: src/details_episodes.py:126
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No matching videos found"
-msgstr "முடிவுகள் எதுவும் கிடைக்கவில்லை"
+msgstr "பொருந்தும் வீடியோக்கள் கிடைக்கவில்லை"
 
 #: src/details_episodes.py:126
 msgid "No matching episodes found"
-msgstr ""
+msgstr "பொருந்தும் எபிசோட்கள் கிடைக்கவில்லை"
 
 #: src/details_episodes.py:126
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No matching movies found"
-msgstr "முடிவுகள் எதுவும் கிடைக்கவில்லை"
+msgstr "பொருந்தும் திரைப்படங்கள் கிடைக்கவில்லை"
 
 #: src/details_episodes.py:187 src/window.blp:1157
 msgid "Watched"
-msgstr ""
+msgstr "பார்த்தவை"
 
 #: src/details_episodes.py:276 src/window.blp:1320
 msgid "Video"
@@ -1587,114 +1640,100 @@ msgstr "ஒளிதோற்றம்"
 
 #: src/details_episodes.py:278 src/window_playback.py:436
 msgid "Loading video..."
-msgstr ""
+msgstr "வீடியோ ஏற்றப்படுகிறது..."
 
 #: src/details_episodes.py:332
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} min"
-msgstr "{n} உருப்படி"
+msgstr "{n} நிமி"
 
-#: src/details_layout.py:261 src/person_page.py:69 src/preferences_page.py:53
+#: src/details_layout.py:281 src/person_page.py:69 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "பின்"
 
-#: src/details_layout.py:271
+#: src/details_layout.py:291
 msgid "Reload Details & Streams"
-msgstr ""
+msgstr "விவரங்களையும் ஸ்ட்ரீம்களையும் மீண்டும் ஏற்று"
 
-#: src/details_layout.py:328 src/person_page.py:84
-#, fuzzy
-#| msgid "Main Menu"
+#: src/details_layout.py:348 src/person_page.py:84
 msgid "Menu"
-msgstr "ப்ளே பட்டியல்"
+msgstr "பட்டி"
 
-#: src/details_layout.py:402 src/details_page.py:700 src/download_row.py:628
+#: src/details_layout.py:422 src/details_page.py:700 src/download_row.py:628
 #: src/main.py:217 src/window.blp:328
 msgid "Loading..."
 msgstr "ஏற்றுகிறது…"
 
-#: src/details_layout.py:421
-#, fuzzy
-#| msgid "Loop File"
+#: src/details_layout.py:441
 msgid "Copy Title"
-msgstr "லூப் கோப்பு"
+msgstr "தலைப்பை நகலெடு"
 
-#: src/details_layout.py:442 src/person_page.py:166
-#, fuzzy
-#| msgid "Secondary Subtitles"
+#: src/details_layout.py:462 src/person_page.py:166
 msgid "Search Online"
-msgstr "இரண்டாம் நிலை வசனங்கள்"
+msgstr "இணையத்தில் தேடு"
 
-#: src/details_layout.py:448
+#: src/details_layout.py:468
 msgid "Share"
 msgstr "பகிர்"
 
-#: src/details_layout.py:475
+#: src/details_layout.py:495
 msgid "More playback options"
-msgstr ""
+msgstr "மேலும் இயக்க விருப்பங்கள்"
 
-#: src/details_layout.py:502
+#: src/details_layout.py:522
 msgid "Trailer"
 msgstr "முன்னோட்டம்"
 
-#: src/details_layout.py:509
-#, fuzzy
-#| msgid "Watch History"
+#: src/details_layout.py:529
 msgid "Watch Trailer"
-msgstr "பார்த்த வரலாறு"
+msgstr "முன்னோட்டத்தைப் பார்"
 
-#: src/details_layout.py:673 src/details_page.py:756
-#, fuzzy
-#| msgid "Play"
+#: src/details_layout.py:693 src/details_page.py:756
 msgid "Play Next Ep"
-msgstr "விளையாடு"
+msgstr "அடுத்த எபிசோடை இயக்கு"
 
-#: src/details_layout.py:887
+#: src/details_layout.py:907
 msgid "Previous Season"
 msgstr "முந்தைய சீசன்"
 
-#: src/details_layout.py:901
+#: src/details_layout.py:921
 msgid "Next Season"
 msgstr "அடுத்த சீசன்"
 
-#: src/details_layout.py:916 src/details_page.py:784
-#, fuzzy
-#| msgid "Play your videos"
+#: src/details_layout.py:936 src/details_page.py:784
 msgid "search videos"
-msgstr "உங்கள் வீடியோக்களை இயக்கவும்"
+msgstr "வீடியோக்களைத் தேடு"
 
-#: src/details_layout.py:923
+#: src/details_layout.py:943
 msgid "Download Season"
-msgstr ""
+msgstr "சீசனைப் பதிவிறக்கு"
 
-#: src/details_layout.py:949 src/details_page.py:771
+#: src/details_layout.py:969 src/details_page.py:771
 msgid "Back to episodes"
-msgstr ""
+msgstr "எபிசோட்களுக்குத் திரும்பு"
 
-#: src/details_layout.py:990 src/details_layout.py:1044 src/download_row.py:80
+#: src/details_layout.py:1010 src/details_layout.py:1064 src/download_row.py:80
 #: src/streams_dialog.py:52 src/streams_dialog.py:86
 msgid "Direct"
-msgstr ""
+msgstr "நேரடி"
 
-#: src/details_layout.py:991 src/details_layout.py:1045
+#: src/details_layout.py:1011 src/details_layout.py:1065
 #: src/streams_dialog.py:86 src/window_navigation.py:767
 msgid "Torrents"
-msgstr ""
+msgstr "டோரண்ட்கள்"
 
 #. Stands in for the three chips once a search found nothing; a click
 #. searches again.
-#: src/details_layout.py:997
+#: src/details_layout.py:1017
 msgid "No Streams"
-msgstr ""
+msgstr "ஸ்ட்ரீம்கள் இல்லை"
 
-#: src/details_layout.py:1001
+#: src/details_layout.py:1021
 msgid "Search for streams again"
-msgstr ""
+msgstr "ஸ்ட்ரீம்களை மீண்டும் தேடு"
 
-#: src/details_layout.py:1134 src/details_streams_panel.py:205 src/i18n.py:79
+#: src/details_layout.py:1154 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:259
@@ -1706,35 +1745,31 @@ msgstr ""
 msgid "All Languages"
 msgstr "அனைத்து மொழிகள்"
 
-#: src/details_layout.py:1135 src/streams_dialog.py:172
-#, fuzzy
-#| msgid "Preferred Audio Languages"
+#: src/details_layout.py:1155 src/streams_dialog.py:172
 msgid "Audio language"
-msgstr "விருப்பமான ஆடியோ மொழிகள்"
+msgstr "ஆடியோ மொழி"
 
-#: src/details_layout.py:1142 src/details_streams_panel.py:236
+#: src/details_layout.py:1162 src/details_streams_panel.py:236
 #: src/streams_dialog.py:173
 msgid "All Resolutions"
-msgstr ""
+msgstr "எல்லா தெளிவுத்திறன்களும்"
 
-#: src/details_layout.py:1143 src/streams_dialog.py:174
-#, fuzzy
-#| msgid "Reset Rotation"
+#: src/details_layout.py:1163 src/streams_dialog.py:174
 msgid "Resolution"
-msgstr "சுழற்சியை மீட்டமைக்கவும்"
+msgstr "தெளிவுத்திறன்"
 
-#: src/details_layout.py:1155
+#: src/details_layout.py:1175
 msgid "Stream providers"
-msgstr ""
+msgstr "ஸ்ட்ரீம் வழங்குநர்கள்"
 
 #: src/details_page.py:486
 msgid "Content Filtered"
-msgstr ""
+msgstr "உள்ளடக்கம் வடிகட்டப்பட்டது"
 
 #: src/details_page.py:497
 #, python-brace-format
 msgid " (Rated {rating})"
-msgstr ""
+msgstr " (மதிப்பீடு {rating})"
 
 #: src/details_page.py:499
 #, python-brace-format
@@ -1742,53 +1777,59 @@ msgid ""
 "This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is "
 "enabled in Preferences."
 msgstr ""
+"விருப்பத்தேர்வுகளில் 'குழந்தைகள் பாதுகாப்பு முறை (16 வயதுக்குக் கீழ்)' இயக்கப்பட்டுள்ளதால் "
+"இந்த உள்ளடக்கம்{rating} வடிகட்டப்பட்டது."
 
 #: src/details_page.py:500
 msgid "Mature Content Filtered (Kids Safe Mode)"
-msgstr ""
+msgstr "முதிர்ச்சியான உள்ளடக்கம் வடிகட்டப்பட்டது (குழந்தைகள் பாதுகாப்பு முறை)"
 
 #: src/details_page.py:503
 msgid "This content is filtered because '18+ Only' is enabled in Preferences."
-msgstr ""
+msgstr "விருப்பத்தேர்வுகளில் '18+ மட்டும்' இயக்கப்பட்டுள்ளதால் இந்த உள்ளடக்கம் வடிகட்டப்பட்டது."
 
 #: src/details_page.py:504
 msgid "Rated Below 18 (18+ Only)"
-msgstr ""
+msgstr "18-க்குக் கீழ் மதிப்பிடப்பட்டது (18+ மட்டும்)"
 
 #: src/details_page.py:507
 msgid ""
 "This content is filtered because 'R-Rated & 18+ Only' is enabled in "
 "Preferences."
 msgstr ""
+"விருப்பத்தேர்வுகளில் 'R மதிப்பீடு & 18+ மட்டும்' இயக்கப்பட்டுள்ளதால் இந்த உள்ளடக்கம் "
+"வடிகட்டப்பட்டது."
 
 #: src/details_page.py:508
 msgid "Rated Below R (R-Rated & 18+ Only)"
-msgstr ""
+msgstr "R-க்குக் கீழ் மதிப்பிடப்பட்டது (R மதிப்பீடு & 18+ மட்டும்)"
 
 #: src/details_page.py:511
 msgid ""
 "This content is filtered because 'Hide 18+ / Explicit Content' is enabled in "
 "Preferences."
 msgstr ""
+"விருப்பத்தேர்வுகளில் '18+ / வெளிப்படையான உள்ளடக்கத்தை மறை' இயக்கப்பட்டுள்ளதால் இந்த "
+"உள்ளடக்கம் வடிகட்டப்பட்டது."
 
 #: src/details_page.py:512
 msgid "18+ / Explicit Content Blocked"
-msgstr ""
+msgstr "18+ / வெளிப்படையான உள்ளடக்கம் தடுக்கப்பட்டது"
 
 #: src/details_page.py:682
 #, python-brace-format
 msgid "📦 Catalog: {addon} · {catalog}"
-msgstr ""
+msgstr "📦 பட்டியல்: {addon} · {catalog}"
 
 #: src/details_page.py:685
 #, python-brace-format
 msgid "📦 Addon: {addon}"
-msgstr ""
+msgstr "📦 துணைநிரல்: {addon}"
 
 #: src/details_page.py:688
 #, python-brace-format
 msgid "📦 Catalog: {catalog}"
-msgstr ""
+msgstr "📦 பட்டியல்: {catalog}"
 
 #. Stand-ins in place of missing details
 #: src/details_page.py:700 src/i18n.py:98
@@ -1797,44 +1838,36 @@ msgstr "கதைச்சுருக்கம் இல்லை."
 
 #: src/details_page.py:700 src/i18n.py:98
 msgid "Synopsis temporarily unavailable."
-msgstr ""
+msgstr "கதைச்சுருக்கம் தற்காலிகமாகக் கிடைக்கவில்லை."
 
 #: src/details_page.py:707
 #, python-brace-format
 msgid "Cast: {cast}"
-msgstr ""
+msgstr "நடிகர்கள்: {cast}"
 
 #: src/details_page.py:752
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Video"
-msgstr "விளையாடு"
+msgstr "அடுத்த வீடியோவை இயக்கு"
 
 #: src/details_page.py:754
-#, fuzzy
-#| msgid "Play"
 msgid "Play Next Movie"
-msgstr "விளையாடு"
+msgstr "அடுத்த திரைப்படத்தை இயக்கு"
 
 #: src/details_page.py:769
-#, fuzzy
-#| msgid "Play your videos"
 msgid "Back to videos"
-msgstr "உங்கள் வீடியோக்களை இயக்கவும்"
+msgstr "வீடியோக்களுக்குத் திரும்பு"
 
 #: src/details_page.py:773
 msgid "Back to movies"
-msgstr ""
+msgstr "திரைப்படங்களுக்குத் திரும்பு"
 
 #: src/details_page.py:782
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search videos..."
-msgstr "பார்த்த வரலாறு"
+msgstr "வீடியோக்களைத் தேடு..."
 
 #: src/details_page.py:786
 msgid "Search movies in collection..."
-msgstr ""
+msgstr "தொகுப்பில் திரைப்படங்களைத் தேடு..."
 
 #: src/details_page.py:809 src/details_page.py:811 src/season_queue_row.py:33
 msgid "Specials"
@@ -1848,170 +1881,168 @@ msgstr "சீசன் {n}"
 #: src/details_page.py:941
 #, python-brace-format
 msgid "Ep {n}: {title}"
-msgstr ""
+msgstr "எபி {n}: {title}"
 
 #: src/details_page.py:1028
 msgid "Loading episodes..."
-msgstr ""
+msgstr "எபிசோட்கள் ஏற்றப்படுகின்றன..."
 
 #: src/details_stream_fetch.py:102
 #, python-format
 msgid "+%d more"
-msgstr ""
+msgstr "மேலும் %d"
 
 #: src/details_stream_fetch.py:103
 #, python-format
 msgid "Asking %s…"
-msgstr ""
+msgstr "%s இடம் கேட்கிறது…"
 
 #: src/details_stream_fetch.py:392
 msgid "More streams from all providers"
-msgstr ""
+msgstr "எல்லா வழங்குநர்களிடமிருந்தும் மேலும் ஸ்ட்ரீம்கள்"
 
 #: src/details_stream_fetch.py:399
 msgid "Only this catalog's provider was searched. Search every provider."
-msgstr ""
+msgstr "இந்தப் பட்டியலின் வழங்குநரில் மட்டுமே தேடப்பட்டது. எல்லா வழங்குநர்களிலும் தேடவும்."
 
 #: src/details_stream_fetch.py:463
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "மேலும் %(n)d வழங்குநரிடம் கேட்கப்பட்டது: %(k)d புதிய ஸ்ட்ரீம்"
+msgstr[1] "மேலும் %(n)d வழங்குநர்களிடம் கேட்கப்பட்டது: %(k)d புதிய ஸ்ட்ரீம்கள்"
 
 #: src/details_stream_fetch.py:466
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "மேலும் %(n)d வழங்குநரிடம் கேட்கப்பட்டது: புதிய ஸ்ட்ரீம்கள் இல்லை"
+msgstr[1] "மேலும் %(n)d வழங்குநர்களிடம் கேட்கப்பட்டது: புதிய ஸ்ட்ரீம்கள் இல்லை"
 
 #: src/details_stream_fetch.py:494
 msgid "Search More Providers"
-msgstr ""
+msgstr "மேலும் வழங்குநர்களில் தேடு"
 
 #: src/details_stream_fetch.py:497
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d வழங்குநரிடம் இன்னும் கேட்கப்படவில்லை. அடுத்த சிலரிடம் கேளுங்கள்."
+msgstr[1] "%d வழங்குநர்களிடம் இன்னும் கேட்கப்படவில்லை. அடுத்த சிலரிடம் கேளுங்கள்."
 
 #: src/details_stream_fetch.py:503
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search All Streams"
-msgstr "இரண்டாம் நிலை வசனங்கள்"
+msgstr "எல்லா ஸ்ட்ரீம்களையும் தேடு"
 
 #: src/details_stream_fetch.py:505
 msgid "Ask every provider not asked yet"
-msgstr ""
+msgstr "இன்னும் கேட்கப்படாத எல்லா வழங்குநர்களிடமும் கேள்"
 
 #: src/details_stream_fetch.py:736
 #, python-brace-format
 msgid "Searching {what} streams..."
-msgstr ""
+msgstr "{what} ஸ்ட்ரீம்கள் தேடப்படுகின்றன..."
 
 #: src/details_stream_fetch.py:737
 msgid "Searching streams..."
-msgstr ""
+msgstr "ஸ்ட்ரீம்கள் தேடப்படுகின்றன..."
 
 #: src/details_stream_fetch.py:976 src/details_stream_fetch.py:985
 #: src/details_streams.py:174
 msgid "No streams available."
-msgstr ""
+msgstr "ஸ்ட்ரீம்கள் இல்லை."
 
 #: src/details_stream_list.py:87
 msgid "Show all stream types"
-msgstr ""
+msgstr "எல்லா ஸ்ட்ரீம் வகைகளையும் காட்டு"
 
 #: src/details_stream_list.py:87
 msgid "Show direct streams"
-msgstr ""
+msgstr "நேரடி ஸ்ட்ரீம்களைக் காட்டு"
 
 #: src/details_stream_list.py:87
 msgid "Show torrent streams"
-msgstr ""
+msgstr "டோரண்ட் ஸ்ட்ரீம்களைக் காட்டு"
 
 #: src/details_stream_list.py:127
 msgid "Streams Blocked"
-msgstr ""
+msgstr "ஸ்ட்ரீம்கள் தடுக்கப்பட்டன"
 
 #: src/details_stream_list.py:131
 msgid ""
 "Playback and streams are unavailable because this title is filtered by your "
 "content preferences."
 msgstr ""
+"இந்தத் தலைப்பு உங்கள் உள்ளடக்க விருப்பத்தேர்வுகளால் வடிகட்டப்பட்டதால் இயக்கமும் ஸ்ட்ரீம்களும் "
+"கிடைக்காது."
 
 #: src/details_stream_list.py:184
 #, python-brace-format
 msgid "No streams from {provider}"
-msgstr ""
+msgstr "{provider} இலிருந்து ஸ்ட்ரீம்கள் இல்லை"
 
 #: src/details_stream_list.py:195
 msgid "No streams match active provider/source filters"
-msgstr ""
+msgstr "செயலில் உள்ள வழங்குநர்/மூல வடிகட்டிகளுடன் எந்த ஸ்ட்ரீமும் பொருந்தவில்லை"
 
 #: src/details_stream_list.py:289
 msgid "🌐 Web Stream"
-msgstr ""
+msgstr "🌐 இணைய ஸ்ட்ரீம்"
 
 #: src/details_stream_list.py:291
 msgid "⚡ Direct Stream"
-msgstr ""
+msgstr "⚡ நேரடி ஸ்ட்ரீம்"
 
 #: src/details_stream_list.py:293
 msgid "🧲 Torrent"
-msgstr ""
+msgstr "🧲 டோரண்ட்"
 
 #: src/details_stream_list.py:314
-#, fuzzy
-#| msgid "Play"
 msgid "Play Stream"
-msgstr "விளையாடு"
+msgstr "ஸ்ட்ரீமை இயக்கு"
 
 #: src/details_stream_list.py:331
 msgid "Download Direct Stream"
-msgstr ""
+msgstr "நேரடி ஸ்ட்ரீமைப் பதிவிறக்கு"
 
 #: src/details_stream_list.py:331
 msgid "Download Torrent"
-msgstr ""
+msgstr "டோரண்ட்டைப் பதிவிறக்கு"
 
 #: src/details_stream_list.py:621
 #, python-brace-format
 msgid "Searching streams for S{season}E{episode}..."
-msgstr ""
+msgstr "சீ{season}எ{episode} ஸ்ட்ரீம்கள் தேடப்படுகின்றன..."
 
 #: src/details_stream_list.py:623
 msgid "No streams available for selected episode"
-msgstr ""
+msgstr "தேர்ந்தெடுத்த எபிசோடுக்கு ஸ்ட்ரீம்கள் இல்லை"
 
 #: src/details_stream_list.py:625
 msgid "No streams available for selected source filter"
-msgstr ""
+msgstr "தேர்ந்தெடுத்த மூல வடிகட்டிக்கு ஸ்ட்ரீம்கள் இல்லை"
 
 #: src/details_stream_list.py:686
 msgid "No working streams"
-msgstr ""
+msgstr "இயங்கும் ஸ்ட்ரீம்கள் இல்லை"
 
 #: src/details_stream_list.py:695
 msgid "Unknown Size"
-msgstr ""
+msgstr "அளவு தெரியவில்லை"
 
 #: src/details_streams.py:65
 msgid "Loading episodes…"
-msgstr ""
+msgstr "எபிசோட்கள் ஏற்றப்படுகின்றன…"
 
 #: src/details_streams.py:76
 msgid "Episodes could not be loaded."
-msgstr ""
+msgstr "எபிசோட்களை ஏற்ற முடியவில்லை."
 
 #: src/details_streams.py:153 src/details_streams.py:243
 #: src/details_streams.py:273 src/details_streams.py:289
 #: src/details_streams.py:315
 msgid "Loading streams to play..."
-msgstr ""
+msgstr "இயக்குவதற்கான ஸ்ட்ரீம்கள் ஏற்றப்படுகின்றன..."
 
 #: src/details_streams.py:155 src/details_streams.py:245
 #: src/details_streams.py:275 src/details_streams.py:291
@@ -2021,38 +2052,38 @@ msgstr "ஸ்ட்ரீம்கள் தேடப்படுகின்�
 
 #: src/details_streams.py:305
 msgid "No streams match active filter."
-msgstr ""
+msgstr "செயலில் உள்ள வடிகட்டியுடன் எந்த ஸ்ட்ரீமும் பொருந்தவில்லை."
 
 #: src/details_streams.py:322
 msgid "No playable stream available."
-msgstr ""
+msgstr "இயக்கக்கூடிய ஸ்ட்ரீம் இல்லை."
 
 #: src/details_streams.py:409 src/details_streams.py:808
 #: src/window_content.py:977 src/window_playback.py:169
 msgid "Web page streams cannot be played."
-msgstr ""
+msgstr "இணையப் பக்க ஸ்ட்ரீம்களை இயக்க முடியாது."
 
 #: src/details_streams.py:567
 msgid "Web page streams cannot be downloaded."
-msgstr ""
+msgstr "இணையப் பக்க ஸ்ட்ரீம்களைப் பதிவிறக்க முடியாது."
 
 #: src/details_streams.py:584 src/details_streams.py:586
 #: src/http_downloader.py:293
 #, python-brace-format
 msgid "Downloading {name} in background..."
-msgstr ""
+msgstr "{name} பின்னணியில் பதிவிறக்கப்படுகிறது..."
 
 #: src/details_streams.py:595
 msgid "Opening stream URL..."
-msgstr ""
+msgstr "ஸ்ட்ரீம் URL திறக்கப்படுகிறது..."
 
 #: src/details_streams.py:634 src/history.py:229
 msgid "Stream URL copied to clipboard"
-msgstr ""
+msgstr "ஸ்ட்ரீம் URL நகலெடுக்கப்பட்டது"
 
 #: src/details_streams.py:697
 msgid "Please select a stream first."
-msgstr ""
+msgstr "முதலில் ஒரு ஸ்ட்ரீமைத் தேர்ந்தெடுக்கவும்."
 
 #: src/details_streams.py:826
 msgid "Opening the stream"
@@ -2062,7 +2093,7 @@ msgstr "ஸ்ட்ரீம் திறக்கப்படுகிறத�
 #: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:57
 #: src/window.blp:1087
 msgid "Fetching metadata..."
-msgstr ""
+msgstr "மீத்தரவைப் பெறுகிறது..."
 
 #. The file opened, but a slow host can take a minute
 #. to deliver the first frame (more at a resume
@@ -2077,46 +2108,44 @@ msgstr "இடையகப்படுத்துகிறது…"
 
 #: src/details_streams_panel.py:156
 msgid "Hide stream list"
-msgstr ""
+msgstr "ஸ்ட்ரீம் பட்டியலை மறை"
 
 #: src/details_streams_panel.py:156
 msgid "Show all streams and filters"
-msgstr ""
+msgstr "எல்லா ஸ்ட்ரீம்களையும் வடிகட்டிகளையும் காட்டு"
 
 #: src/download_row.py:21 src/i18n.py:104
 msgid "Downloading"
-msgstr ""
+msgstr "பதிவிறக்குகிறது"
 
 #: src/download_row.py:22 src/i18n.py:106
 msgid "Seeding"
-msgstr ""
+msgstr "விதைக்கிறது"
 
 #: src/download_row.py:23
 msgid "Completed"
-msgstr ""
+msgstr "முடிந்தது"
 
 #: src/download_row.py:24 src/download_row.py:447
-#, fuzzy
-#| msgid "Pause"
 msgid "Paused"
-msgstr "இடைநிறுத்தம்"
+msgstr "இடைநிறுத்தப்பட்டது"
 
 #: src/download_row.py:25
 msgid "Checking"
-msgstr ""
+msgstr "சரிபார்க்கிறது"
 
 #: src/download_row.py:26 src/window_failover.py:367 src/loading_info.py:118
 msgid "Connecting"
-msgstr ""
+msgstr "இணைக்கிறது"
 
 #: src/download_row.py:27 src/subtitle_search_dialog.py:405
 msgid "Failed"
-msgstr ""
+msgstr "தோல்வி"
 
 #: src/download_row.py:28 src/download_row.py:317 src/download_row.py:379
 #: src/download_row.py:450
 msgid "Not Downloaded"
-msgstr ""
+msgstr "பதிவிறக்கப்படவில்லை"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
@@ -2126,29 +2155,27 @@ msgstr ""
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
 #: src/window_player_ui.py:414 src/window_player_ui.py:425
 msgid "Unknown"
-msgstr ""
+msgstr "தெரியாதது"
 
 #: src/download_row.py:80 src/streams_dialog.py:54
 msgid "Torrent"
-msgstr ""
+msgstr "டோரண்ட்"
 
 #: src/download_row.py:105
 msgid "Checking..."
-msgstr ""
+msgstr "சரிபார்க்கிறது..."
 
 #: src/download_row.py:123 src/download_row.py:124 src/download_row.py:195
 msgid "Resume Download"
-msgstr ""
+msgstr "பதிவிறக்கத்தைத் தொடர்"
 
 #: src/download_row.py:130 src/download_row.py:131 src/download_row.py:196
 msgid "Pause Download"
-msgstr ""
+msgstr "பதிவிறக்கத்தை இடைநிறுத்து"
 
 #: src/download_row.py:137 src/download_row.py:138
-#, fuzzy
-#| msgid "Display & Video"
 msgid "Play Video File"
-msgstr "காட்சி & வீடியோ"
+msgstr "வீடியோ கோப்பை இயக்கு"
 
 #: src/download_row.py:144 src/download_row.py:145
 #: src/window_player_dialogs.py:55 src/shortcuts-dialog.blp:21
@@ -2158,19 +2185,19 @@ msgstr "கோப்புறையைத் திறக்கவும்"
 
 #: src/download_row.py:151 src/history.py:236
 msgid "Copy Stream URL"
-msgstr ""
+msgstr "ஸ்ட்ரீம் URL-ஐ நகலெடு"
 
 #: src/download_row.py:151
 msgid "Copy Magnet Link"
-msgstr ""
+msgstr "மேக்னட் இணைப்பை நகலெடு"
 
 #: src/download_row.py:159 src/download_row.py:160
 msgid "Go to Source"
-msgstr ""
+msgstr "மூலத்திற்குச் செல்"
 
 #: src/download_row.py:167
 msgid "Source information missing for this download."
-msgstr ""
+msgstr "இந்தப் பதிவிறக்கத்தின் மூலத் தகவல் இல்லை."
 
 #: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:762
 msgid "Delete"
@@ -2184,80 +2211,77 @@ msgstr "விருப்பங்கள்"
 #: src/download_row.py:302
 #, python-brace-format
 msgid "{n} episodes downloaded"
-msgstr ""
+msgstr "{n} எபிசோட்கள் பதிவிறக்கப்பட்டன"
 
 #: src/download_row.py:337
 #, python-brace-format
 msgid "Completed ({done:.1f} MB)"
-msgstr ""
+msgstr "முடிந்தது ({done:.1f} MB)"
 
 #: src/download_row.py:355
 #, python-brace-format
 msgid "Downloading... - D: {speed} ({done:.1f} MB)"
-msgstr ""
+msgstr "பதிவிறக்குகிறது... - ப: {speed} ({done:.1f} MB)"
 
 #: src/download_row.py:364
 #, python-brace-format
 msgid "Paused ({done:.1f} MB / {total:.1f} MB)"
-msgstr ""
+msgstr "இடைநிறுத்தப்பட்டது ({done:.1f} MB / {total:.1f} MB)"
 
 #: src/download_row.py:366
 #, python-brace-format
 msgid "Paused ({done:.1f} MB)"
-msgstr ""
+msgstr "இடைநிறுத்தப்பட்டது ({done:.1f} MB)"
 
 #: src/download_row.py:372
 msgid "Download failed"
-msgstr ""
+msgstr "பதிவிறக்கம் தோல்வியடைந்தது"
 
 #: src/download_row.py:373
-#, fuzzy, python-brace-format
-#| msgid "File Error"
+#, python-brace-format
 msgid "Failed: {error}"
-msgstr "கோப்பு பிழை"
+msgstr "தோல்வி: {error}"
 
 #: src/download_row.py:411
 #, python-brace-format
 msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
-msgstr ""
+msgstr " - ப: {down:.1f} KiB/s | ஏ: {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
 #: src/download_row.py:413 src/window_player_loading.py:374
 msgid " - Checking downloaded data..."
-msgstr ""
+msgstr " - பதிவிறக்கிய தரவு சரிபார்க்கப்படுகிறது..."
 
 #: src/download_row.py:416 src/window_player_loading.py:376
 msgid " - Connecting..."
-msgstr ""
+msgstr " - இணைக்கிறது..."
 
 #: src/download_row.py:425
 #, python-brace-format
 msgid "Seeding - {status}"
-msgstr ""
+msgstr "விதைக்கிறது - {status}"
 
 #: src/download_row.py:432
 #, python-brace-format
 msgid " | Ratio: {ratio:.2f}"
-msgstr ""
+msgstr " | விகிதம்: {ratio:.2f}"
 
 #: src/download_row.py:434 src/window_player_loading.py:386
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
-msgstr ""
+msgstr " | இணையர்கள்: {peers} / விதைப்போர்: {seeds}"
 
 #: src/download_row.py:494
 msgid "Downloaded Media"
-msgstr ""
+msgstr "பதிவிறக்கிய ஊடகம்"
 
 #: src/download_row.py:496
 msgid "Starting stream..."
-msgstr ""
+msgstr "ஸ்ட்ரீம் தொடங்குகிறது..."
 
 #: src/filter_overflow.py:76
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "More Filters"
-msgstr "ஃபிளிப்பை மீட்டமைக்கவும்"
+msgstr "மேலும் வடிகட்டிகள்"
 
 #: src/history.py:55 src/history.py:59 src/history.py:201
 msgid "Load All"
@@ -2269,13 +2293,11 @@ msgstr "வரலாற்றிலிருந்து நீக்கு"
 
 #: src/history.py:229
 msgid "File path copied to clipboard"
-msgstr ""
+msgstr "கோப்புப் பாதை நகலெடுக்கப்பட்டது"
 
 #: src/history.py:236
-#, fuzzy
-#| msgid "Loop File"
 msgid "Copy File Path"
-msgstr "லூப் கோப்பு"
+msgstr "கோப்புப் பாதையை நகலெடு"
 
 #: src/history.py:240 src/playlist.py:440
 msgid "Open Item Location"
@@ -2283,7 +2305,7 @@ msgstr "உருப்படி இருப்பிடத்தைத் த�
 
 #: src/history.py:242
 msgid "Open Stream in Browser"
-msgstr ""
+msgstr "ஸ்ட்ரீமை உலாவியில் திற"
 
 #: src/history.py:374
 msgid "Clear Watch History?"
@@ -2308,7 +2330,7 @@ msgstr "அனைத்தையும் அழி"
 #: src/window.blp:612 src/window.blp:669 src/window.blp:739 src/window.blp:809
 #: src/window.blp:879
 msgid "Anime"
-msgstr ""
+msgstr "அனிமே"
 
 #. Kinds
 #. Media type toggle
@@ -2331,17 +2353,15 @@ msgstr "அடுத்தது"
 
 #: src/home_source.py:110
 msgid "Choose What Home Shows"
-msgstr ""
+msgstr "முகப்பில் எதைக் காட்டுவது என்று தேர்வுசெய்"
 
 #: src/home_source.py:119 src/home_source.py:123
-#, fuzzy
-#| msgid "PopcornBox"
 msgid "Back to PopcornBox"
-msgstr "சினி"
+msgstr "PopcornBox-க்குத் திரும்பு"
 
 #: src/home_source.py:187
 msgid "Every catalog together"
-msgstr ""
+msgstr "எல்லா பட்டியல்களும் ஒன்றாக"
 
 #: src/home_source.py:202 src/plugin_page_parts.py:292 src/playlist.blp:94
 msgid "No Results Found"
@@ -2354,12 +2374,12 @@ msgstr "பதிவிறக்கு"
 #: src/http_downloader.py:558
 #, python-brace-format
 msgid "Download complete: {name}"
-msgstr ""
+msgstr "பதிவிறக்கம் முடிந்தது: {name}"
 
 #: src/http_downloader.py:1031
 #, python-brace-format
 msgid "Download failed: {error}"
-msgstr ""
+msgstr "பதிவிறக்கம் தோல்வியடைந்தது: {error}"
 
 #. Filters
 #: src/i18n.py:77 src/window.blp:271
@@ -2473,14 +2493,12 @@ msgid "All Providers"
 msgstr "அனைத்து வழங்குநர்கள்"
 
 #: src/i18n.py:80
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No Catalogs Found"
-msgstr "முடிவுகள் எதுவும் கிடைக்கவில்லை"
+msgstr "பட்டியல்கள் எதுவும் கிடைக்கவில்லை"
 
 #: src/i18n.py:82
 msgid "Movies+Series"
-msgstr ""
+msgstr "திரைப்படங்கள்+தொடர்கள்"
 
 #: src/i18n.py:83 src/window_navigation.py:694 src/window.blp:630
 msgid "TV Channels"
@@ -2488,11 +2506,11 @@ msgstr "தொலைக்காட்சி சேனல்கள்"
 
 #: src/i18n.py:83
 msgid "Radio / Music"
-msgstr ""
+msgstr "வானொலி / இசை"
 
 #: src/i18n.py:83
 msgid "Live Streams"
-msgstr ""
+msgstr "நேரலை ஸ்ட்ரீம்கள்"
 
 #. Sections
 #: src/i18n.py:85
@@ -2525,11 +2543,11 @@ msgstr "புதியவை"
 
 #: src/i18n.py:86 src/window_unique.py:538
 msgid "Cached"
-msgstr ""
+msgstr "சேமிக்கப்பட்டது"
 
 #: src/i18n.py:86
 msgid "Cached Results"
-msgstr ""
+msgstr "சேமித்த முடிவுகள்"
 
 #: src/i18n.py:87
 msgid "Popular Movies"
@@ -2541,75 +2559,73 @@ msgstr "பிரபலமான தொடர்கள்"
 
 #: src/i18n.py:87
 msgid "Popular Anime"
-msgstr ""
+msgstr "பிரபல அனிமே"
 
 #: src/i18n.py:87
-#, fuzzy
-#| msgid "Contrast"
 msgid "Popular Content"
-msgstr "மாறுபாடு"
+msgstr "பிரபல உள்ளடக்கம்"
 
 #: src/i18n.py:88
 msgid "Featured Movies"
-msgstr ""
+msgstr "சிறப்புத் திரைப்படங்கள்"
 
 #: src/i18n.py:88
 msgid "Featured Series"
-msgstr ""
+msgstr "சிறப்புத் தொடர்கள்"
 
 #: src/i18n.py:88
 msgid "Featured Anime"
-msgstr ""
+msgstr "சிறப்பு அனிமே"
 
 #: src/i18n.py:89
 msgid "Recent Movies"
-msgstr ""
+msgstr "சமீபத்திய திரைப்படங்கள்"
 
 #: src/i18n.py:89
 msgid "Recent Series"
-msgstr ""
+msgstr "சமீபத்திய தொடர்கள்"
 
 #: src/i18n.py:89
 msgid "New Anime"
-msgstr ""
+msgstr "புதிய அனிமே"
 
 #: src/i18n.py:90
 msgid "Trending Movies"
-msgstr ""
+msgstr "டிரெண்டிங் திரைப்படங்கள்"
 
 #: src/i18n.py:90
 msgid "Trending Series"
-msgstr ""
+msgstr "டிரெண்டிங் தொடர்கள்"
 
 #: src/i18n.py:90
 msgid "Trending Anime"
-msgstr ""
+msgstr "டிரெண்டிங் அனிமே"
 
 #. Built-in addons
 #: src/i18n.py:92
 msgid "Movie and series catalogs powered by TMDB."
-msgstr ""
+msgstr "TMDB வழங்கும் திரைப்பட, தொடர் பட்டியல்கள்."
 
 #: src/i18n.py:93
 msgid "Movie and series catalogs in your second language, powered by TMDB."
-msgstr ""
+msgstr "உங்கள் இரண்டாம் மொழியில் TMDB வழங்கும் திரைப்பட, தொடர் பட்டியல்கள்."
 
 #: src/i18n.py:94
 msgid "Subtitles for movies and series from OpenSubtitles."
-msgstr ""
+msgstr "OpenSubtitles-இலிருந்து திரைப்படங்கள், தொடர்களுக்கான வசன வரிகள்."
 
 #: src/i18n.py:95
 msgid "Provides movies and series catalogs from IMDb."
-msgstr ""
+msgstr "IMDb-இன் திரைப்பட, தொடர் பட்டியல்களை வழங்குகிறது."
 
 #: src/i18n.py:96
 msgid "Official Addons"
-msgstr ""
+msgstr "அதிகாரப்பூர்வ துணைநிரல்கள்"
 
 #: src/i18n.py:96 src/window_addons.py:446 src/window_addons.py:835
 #: src/window_plugins.py:553
 msgid "Installed"
-msgstr ""
+msgstr "நிறுவப்பட்டது"
 
 #. iso-codes only has "Modern Greek"
 #: src/i18n.py:100
@@ -2619,55 +2635,51 @@ msgstr "கிரேக்கம்"
 #. Resolutions
 #: src/i18n.py:102 src/plugin_page_parts.py:83
 msgid "More"
-msgstr ""
+msgstr "மேலும்"
 
 #: src/i18n.py:104
 msgid "Preparing selected file..."
-msgstr ""
+msgstr "தேர்ந்தெடுத்த கோப்பைத் தயார்செய்கிறது..."
 
 #: src/i18n.py:105
 msgid "Downloading Metadata"
-msgstr ""
+msgstr "மீத்தரவைப் பதிவிறக்குகிறது"
 
 #: src/i18n.py:105
-#, fuzzy
-#| msgid "Open Files"
 msgid "Checking Files"
-msgstr "கோப்புகளைத் திறக்கவும்"
+msgstr "கோப்புகளைச் சரிபார்க்கிறது"
 
 #: src/i18n.py:105
 msgid "Checking Resume Data"
-msgstr ""
+msgstr "தொடர்வதற்கான தரவைச் சரிபார்க்கிறது"
 
 #: src/i18n.py:106
 msgid "Finished"
-msgstr ""
+msgstr "முடிந்தது"
 
 #: src/i18n.py:106
 msgid "Torrent stopped"
-msgstr ""
+msgstr "டோரண்ட் நிறுத்தப்பட்டது"
 
 #: src/i18n.py:107
 msgid "Initializing torrent engine..."
-msgstr ""
+msgstr "டோரண்ட் இயந்திரத்தைத் தொடங்குகிறது..."
 
 #: src/i18n.py:107
 msgid "Launching media player..."
-msgstr ""
+msgstr "ஊடக இயக்கியைத் தொடங்குகிறது..."
 
 #: src/i18n.py:108
 msgid "Engine died. Retrying..."
-msgstr ""
+msgstr "இயந்திரம் நின்றுவிட்டது. மீண்டும் முயல்கிறது..."
 
 #: src/i18n.py:108
-#, fuzzy
-#| msgid "Video Playing"
 msgid "Playing!"
-msgstr "வீடியோ விளையாடுகிறது"
+msgstr "இயங்குகிறது!"
 
 #: src/i18n.py:108
 msgid "Verifying / Buffering..."
-msgstr ""
+msgstr "சரிபார்க்கிறது / இடையகப்படுத்துகிறது..."
 
 #: src/i18n.py:109 src/window_player_loading.py:344
 msgid "Connecting..."
@@ -2675,15 +2687,15 @@ msgstr "இணைக்கிறது…"
 
 #: src/i18n.py:110
 msgid "Resuming stream..."
-msgstr ""
+msgstr "ஸ்ட்ரீம் தொடர்கிறது..."
 
 #: src/i18n.py:110
 msgid "Loading trailer in player..."
-msgstr ""
+msgstr "முன்னோட்டம் இயக்கியில் ஏற்றப்படுகிறது..."
 
 #: src/i18n.py:110
 msgid "Trailer unavailable"
-msgstr ""
+msgstr "முன்னோட்டம் கிடைக்கவில்லை"
 
 #. Genres
 #: src/i18n.py:112
@@ -2708,7 +2720,7 @@ msgstr "வாழ்க்கை வரலாறு"
 
 #: src/i18n.py:113
 msgid "Cars"
-msgstr ""
+msgstr "கார்கள்"
 
 #: src/i18n.py:113
 msgid "Comedy"
@@ -2720,11 +2732,11 @@ msgstr "குற்றம்"
 
 #: src/i18n.py:113
 msgid "Dementia"
-msgstr ""
+msgstr "மனநோய்"
 
 #: src/i18n.py:113
 msgid "Demons"
-msgstr ""
+msgstr "பேய்கள்"
 
 #: src/i18n.py:114 src/plugin_page_parts.py:34
 msgid "Documentary"
@@ -2744,21 +2756,19 @@ msgstr "கற்பனை"
 
 #: src/i18n.py:114
 msgid "Game"
-msgstr ""
+msgstr "விளையாட்டு"
 
 #: src/i18n.py:115
 msgid "Game-Show"
-msgstr ""
+msgstr "விளையாட்டு நிகழ்ச்சி"
 
 #: src/i18n.py:115
 msgid "Harem"
-msgstr ""
+msgstr "ஹரேம்"
 
 #: src/i18n.py:115
-#, fuzzy
-#| msgid "Watch History"
 msgid "Historical"
-msgstr "பார்த்த வரலாறு"
+msgstr "வரலாற்றுப் படைப்பு"
 
 #: src/i18n.py:115 src/window.blp:356 src/window.blp:697 src/window.blp:767
 #: src/window.blp:837 src/window.blp:907 src/window.blp:960 src/window.blp:1008
@@ -2776,19 +2786,19 @@ msgstr "குழந்தைகள்"
 
 #: src/i18n.py:116
 msgid "Magic"
-msgstr ""
+msgstr "மாயாஜாலம்"
 
 #: src/i18n.py:116
 msgid "Martial Arts"
-msgstr ""
+msgstr "தற்காப்புக் கலை"
 
 #: src/i18n.py:116
 msgid "Mecha"
-msgstr ""
+msgstr "மெக்கா"
 
 #: src/i18n.py:116
 msgid "Military"
-msgstr ""
+msgstr "இராணுவம்"
 
 #: src/i18n.py:116 src/plugin_page_parts.py:34
 msgid "Music"
@@ -2804,15 +2814,15 @@ msgstr "செய்திகள்"
 
 #: src/i18n.py:117
 msgid "Parody"
-msgstr ""
+msgstr "நையாண்டி"
 
 #: src/i18n.py:117
 msgid "Police"
-msgstr ""
+msgstr "காவல்துறை"
 
 #: src/i18n.py:117
 msgid "Psychological"
-msgstr ""
+msgstr "உளவியல்"
 
 #: src/i18n.py:118
 msgid "Reality"
@@ -2820,7 +2830,7 @@ msgstr "ரியாலிட்டி"
 
 #: src/i18n.py:118
 msgid "Reality-TV"
-msgstr ""
+msgstr "ரியாலிட்டி TV"
 
 #: src/i18n.py:118
 msgid "Romance"
@@ -2828,11 +2838,11 @@ msgstr "காதல்"
 
 #: src/i18n.py:118
 msgid "Samurai"
-msgstr ""
+msgstr "சாமுராய்"
 
 #: src/i18n.py:118
 msgid "School"
-msgstr ""
+msgstr "பள்ளி"
 
 #: src/i18n.py:118
 msgid "Sci-Fi"
@@ -2848,7 +2858,7 @@ msgstr "அறிவியல் புனைவு"
 
 #: src/i18n.py:119
 msgid "Slice of Life"
-msgstr ""
+msgstr "அன்றாட வாழ்க்கை"
 
 #: src/i18n.py:119
 msgid "Soap"
@@ -2856,7 +2866,7 @@ msgstr "நெடுந்தொடர்"
 
 #: src/i18n.py:120
 msgid "Space"
-msgstr ""
+msgstr "விண்வெளி"
 
 #: src/i18n.py:120
 msgid "Sport"
@@ -2864,11 +2874,11 @@ msgstr "விளையாட்டு"
 
 #: src/i18n.py:120
 msgid "Sports"
-msgstr ""
+msgstr "விளையாட்டு"
 
 #: src/i18n.py:120
 msgid "Super Power"
-msgstr ""
+msgstr "அதீத சக்தி"
 
 #: src/i18n.py:120
 msgid "Supernatural"
@@ -2880,7 +2890,7 @@ msgstr "உரையாடல்"
 
 #: src/i18n.py:121
 msgid "Talk-Show"
-msgstr ""
+msgstr "உரையாடல் நிகழ்ச்சி"
 
 #: src/i18n.py:121
 msgid "Thriller"
@@ -2892,7 +2902,7 @@ msgstr "தொலைக்காட்சி திரைப்படம்"
 
 #: src/i18n.py:121
 msgid "Vampire"
-msgstr ""
+msgstr "வாம்பயர்"
 
 #: src/i18n.py:121
 msgid "War"
@@ -2909,22 +2919,22 @@ msgstr "வெஸ்டர்ன்"
 #: src/i18n.py:225
 #, python-brace-format
 msgid "Error: Buffering timeout ({seconds}s)"
-msgstr ""
+msgstr "பிழை: இடையகப்படுத்தும் நேரம் முடிந்தது ({seconds} வி)"
 
 #: src/i18n.py:227
 #, python-brace-format
 msgid "Error: Metadata timeout ({seconds}s)"
-msgstr ""
+msgstr "பிழை: மீத்தரவு நேரம் முடிந்தது ({seconds} வி)"
 
 #: src/i18n.py:228
 #, python-brace-format
 msgid "Error: {error}"
-msgstr ""
+msgstr "பிழை: {error}"
 
 #: src/i18n.py:231
 #, python-brace-format
 msgid "Initializing stream engine (Attempt {n})..."
-msgstr ""
+msgstr "ஸ்ட்ரீம் இயந்திரத்தைத் தொடங்குகிறது (முயற்சி {n})..."
 
 #. Translators: a catalog title, e.g. "Popular in Japan" or "Recent in Korean"
 #: src/i18n.py:261
@@ -2950,7 +2960,7 @@ msgstr "பதிவிறக்கங்கள்"
 
 #: src/main.py:130
 msgid "Open a new window"
-msgstr ""
+msgstr "புதிய சாளரத்தைத் திற"
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
 #: src/media_languages.py:626
@@ -2960,7 +2970,7 @@ msgstr ", "
 #: src/media_languages.py:629
 #, python-brace-format
 msgid "Original ({language})"
-msgstr ""
+msgstr "அசல் ({language})"
 
 #: src/media_languages.py:629 src/window_player_ui.py:208 src/options.blp:76
 #: src/options.blp:135
@@ -2971,115 +2981,115 @@ msgstr "அசல்"
 #: src/movie_widget_card.py:547 src/movie_widget_card.py:551
 #, python-brace-format
 msgid "Catalog: {catalog}"
-msgstr ""
+msgstr "பட்டியல்: {catalog}"
 
 #: src/movie_widget.py:1291 src/movie_widget_card.py:549
 #, python-brace-format
 msgid "Addon: {addon}"
-msgstr ""
+msgstr "துணைநிரல்: {addon}"
 
 #: src/movie_widget.py:1425
 #, python-brace-format
 msgid "{n}m left"
-msgstr ""
+msgstr "{n} நிமி மீதம்"
 
 #: src/movie_widget_card.py:422
 msgid "Mark as Unwatched"
-msgstr ""
+msgstr "பார்க்காததாகக் குறி"
 
 #: src/movie_widget_card.py:422
 msgid "Mark as Watched"
-msgstr ""
+msgstr "பார்த்ததாகக் குறி"
 
 #: src/movie_widget_card.py:529
 #, python-brace-format
 msgid "Release: {name}"
-msgstr ""
+msgstr "வெளியீடு: {name}"
 
 #: src/person_dialog.py:36 src/person_page.py:64
 msgid "Person Details"
-msgstr ""
+msgstr "நபர் விவரங்கள்"
 
 #: src/person_dialog.py:77
 #, python-brace-format
 msgid "Loading filmography for {name}..."
-msgstr ""
+msgstr "{name} திரைப்படப் பட்டியல் ஏற்றப்படுகிறது..."
 
 #. Filmography Section Header
 #: src/person_dialog.py:145 src/person_page.py:208 src/person_page.py:373
 msgid "Filmography"
-msgstr ""
+msgstr "திரைப்படப் பட்டியல்"
 
 #: src/person_dialog.py:201 src/person_page.py:311
 #, python-brace-format
 msgid "Could not load details for {name}."
-msgstr ""
+msgstr "{name} விவரங்களை ஏற்ற முடியவில்லை."
 
 #: src/person_dialog.py:225
 #, python-brace-format
 msgid "Born {date} in {place}"
-msgstr ""
+msgstr "பிறப்பு: {date}, {place}"
 
 #: src/person_dialog.py:227
 #, python-brace-format
 msgid "Born {date}"
-msgstr ""
+msgstr "பிறப்பு: {date}"
 
 #: src/person_dialog.py:229
 #, python-brace-format
 msgid "Born in {place}"
-msgstr ""
+msgstr "பிறந்த இடம்: {place}"
 
 #: src/person_dialog.py:232
 #, python-brace-format
 msgid "Died {date}"
-msgstr ""
+msgstr "இறப்பு: {date}"
 
 #: src/person_dialog.py:244 src/person_page.py:361
 msgid "No biography available."
-msgstr ""
+msgstr "வாழ்க்கை வரலாறு கிடைக்கவில்லை."
 
 #: src/person_dialog.py:253
 #, python-brace-format
 msgid "Filmography ({n})"
-msgstr ""
+msgstr "திரைப்படப் பட்டியல் ({n})"
 
 #: src/person_page.py:76
 msgid "Reload Details"
-msgstr ""
+msgstr "விவரங்களை மீண்டும் ஏற்று"
 
 #: src/person_page.py:123
 #, python-brace-format
 msgid "Loading filmography for {}..."
-msgstr ""
+msgstr "{} திரைப்படப் பட்டியல் ஏற்றப்படுகிறது..."
 
 #: src/person_page.py:123
 msgid "Loading details..."
-msgstr ""
+msgstr "விவரங்கள் ஏற்றப்படுகின்றன..."
 
 #: src/person_page.py:312
 msgid "Could not load details."
-msgstr ""
+msgstr "விவரங்களை ஏற்ற முடியவில்லை."
 
 #: src/person_page.py:340
 #, python-brace-format
 msgid "Born {} in {}"
-msgstr ""
+msgstr "பிறப்பு: {}, {}"
 
 #: src/person_page.py:342
 #, python-brace-format
 msgid "Born {}"
-msgstr ""
+msgstr "பிறப்பு: {}"
 
 #: src/person_page.py:344
 #, python-brace-format
 msgid "Born in {}"
-msgstr ""
+msgstr "பிறந்த இடம்: {}"
 
 #: src/person_page.py:347
 #, python-brace-format
 msgid "Died {}"
-msgstr ""
+msgstr "இறப்பு: {}"
 
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
 #: src/preferences.py:626 src/playlist.blp:52
@@ -3114,7 +3124,7 @@ msgstr[1] "{n} உருப்படிகள்"
 
 #: src/plugin_page_parts.py:33 src/window_addons.py:442
 msgid "Other"
-msgstr ""
+msgstr "மற்றவை"
 
 #: src/plugin_page_parts.py:34 src/shortcuts.py:39 src/shortcuts.py:40
 #: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:441
@@ -3130,57 +3140,59 @@ msgstr "கூட்டு"
 
 #: src/plugin_page_parts.py:268
 msgid "Security Notice"
-msgstr ""
+msgstr "பாதுகாப்பு அறிவிப்பு"
 
 #: src/plugin_page_parts.py:307
 msgid "Filter providers..."
-msgstr ""
+msgstr "வழங்குநர்களை வடிகட்டு..."
 
 #: src/preferences.py:83
 msgid "Log In to Stremio"
-msgstr ""
+msgstr "Stremio-இல் உள்நுழை"
 
 #: src/preferences.py:95 src/preferences.blp:673
 msgid "Log In"
-msgstr ""
+msgstr "உள்நுழை"
 
 #: src/preferences.py:106 src/preferences.blp:664
 msgid "Stremio Account"
-msgstr ""
+msgstr "Stremio கணக்கு"
 
 #: src/preferences.py:108
 msgid ""
 "Log in to sync your library, watchlist, and continue watching with Stremio "
 "and Nuvio."
 msgstr ""
+"உங்கள் நூலகம், பார்வைப் பட்டியல், “தொடர்ந்து பார்” ஆகியவற்றை Stremio, Nuvio உடன் "
+"ஒத்திசைக்க உள்நுழையவும்."
 
 #: src/preferences.py:112
 msgid "Email"
-msgstr ""
+msgstr "மின்னஞ்சல்"
 
 #: src/preferences.py:117
 msgid "Password"
-msgstr ""
+msgstr "கடவுச்சொல்"
 
 #: src/preferences.py:124
 msgid "Or Log In with AuthKey"
-msgstr ""
+msgstr "அல்லது AuthKey கொண்டு உள்நுழை"
 
 #: src/preferences.py:125
 msgid "Useful for Google, Facebook or web logins"
-msgstr ""
+msgstr "Google, Facebook அல்லது இணைய உள்நுழைவுகளுக்குப் பயன்படும்"
 
 #: src/preferences.py:128
 msgid "Stremio AuthKey"
-msgstr ""
+msgstr "Stremio AuthKey"
 
 #: src/preferences.py:171
 msgid "Please enter your email and password, or provide an AuthKey."
-msgstr ""
+msgstr "உங்கள் மின்னஞ்சலையும் கடவுச்சொல்லையும் உள்ளிடவும், அல்லது AuthKey வழங்கவும்."
 
 #: src/preferences.py:203
 msgid "Login failed"
-msgstr ""
+msgstr "உள்நுழைவு தோல்வியடைந்தது"
 
 #: src/preferences.py:314 src/preferences.blp:305
 msgid "Subtitle Color"
@@ -3193,30 +3205,26 @@ msgstr "வசன பின்னணி"
 #: src/preferences.py:512 src/window_navigation.py:465 src/preferences.blp:623
 #: src/window.blp:1164
 msgid "Backup Configuration"
-msgstr ""
+msgstr "உள்ளமைவைக் காப்புப் பிரதி எடு"
 
 #: src/preferences.py:526 src/preferences.py:536 src/window_navigation.py:476
 #: src/window_navigation.py:482
 msgid "Backup failed"
-msgstr ""
+msgstr "காப்புப் பிரதி தோல்வியடைந்தது"
 
 #: src/preferences.py:543 src/window_navigation.py:487 src/preferences.blp:636
 #: src/window.blp:1165
-#, fuzzy
-#| msgid "Reset Saturation"
 msgid "Restore Configuration"
-msgstr "செறிவூட்டலை மீட்டமைக்கவும்"
+msgstr "உள்ளமைவை மீட்டமை"
 
 #: src/preferences.py:546 src/window_navigation.py:490
 msgid "PopcornBox Backups (*.zip, *.json)"
-msgstr ""
+msgstr "PopcornBox காப்புப் பிரதிகள் (*.zip, *.json)"
 
 #: src/preferences.py:563 src/preferences.py:601 src/window_navigation.py:506
 #: src/window_navigation.py:537
-#, fuzzy
-#| msgid "Restore Saved Session"
 msgid "Restore failed"
-msgstr "சேமித்த அமர்வை மீட்டமை"
+msgstr "மீட்டமைப்பு தோல்வியடைந்தது"
 
 #: src/preferences.py:623
 msgid "Some features require extra permission to work properly:"
@@ -3262,73 +3270,71 @@ msgstr "நகலெடு"
 
 #: src/preferences.py:670
 msgid "Connected"
-msgstr ""
+msgstr "இணைக்கப்பட்டது"
 
 #: src/preferences.py:671
 #, python-brace-format
 msgid "Logged in as {email}"
-msgstr ""
+msgstr "{email} ஆக உள்நுழைந்துள்ளீர்கள்"
 
 #: src/preferences.py:687
 msgid "Just now"
-msgstr ""
+msgstr "இப்போதுதான்"
 
 #: src/preferences.py:690
 #, python-brace-format
 msgid "{mins}m ago"
-msgstr ""
+msgstr "{mins} நிமிடத்திற்கு முன்"
 
 #: src/preferences.py:693
 #, python-brace-format
 msgid "{hours}h ago"
-msgstr ""
+msgstr "{hours} மணிநேரத்திற்கு முன்"
 
 #: src/preferences.py:696
 msgid "Last synced"
-msgstr ""
+msgstr "கடைசியாக ஒத்திசைத்தது"
 
 #: src/preferences.py:698 src/preferences.py:712 src/preferences.blp:707
 msgid "Last synced: Never"
-msgstr ""
+msgstr "கடைசி ஒத்திசைவு: ஒருபோதும் இல்லை"
 
 #: src/preferences.py:700 src/preferences.blp:669
 msgid "Not connected"
-msgstr ""
+msgstr "இணைக்கப்படவில்லை"
 
 #: src/preferences.py:721 src/preferences.py:739 src/preferences.py:752
 #: src/preferences.py:759
 msgid "Syncing with Stremio..."
-msgstr ""
+msgstr "Stremio உடன் ஒத்திசைக்கிறது..."
 
 #: src/preferences_appearance.py:171
 msgid "Theme"
-msgstr ""
+msgstr "தோற்றம்"
 
 #: src/preferences_appearance.py:259
-#, fuzzy
-#| msgid "Display & Video"
 msgid "Display"
-msgstr "காட்சி & வீடியோ"
+msgstr "காட்சி"
 
 #: src/preferences_appearance.py:273
 msgid "Home Layout"
-msgstr ""
+msgstr "முகப்புத் தளவமைப்பு"
 
 #: src/preferences_appearance.py:274 src/preferences.blp:484
 msgid "Changes apply to Home and Discover when this dialog closes"
-msgstr ""
+msgstr "இந்த உரையாடல் மூடப்படும்போது மாற்றங்கள் முகப்பிலும் கண்டறி பக்கத்திலும் செயல்படும்"
 
 #: src/preferences_appearance.py:286 src/preferences.blp:500
 msgid "Reorder catalog rows and choose which ones are shown"
-msgstr ""
+msgstr "பட்டியல் வரிசைகளை மறுவரிசைப்படுத்தி, எவற்றைக் காட்டுவது என்று தேர்வுசெய்"
 
 #: src/preferences_appearance.py:298
 msgid "Poster Card Style"
-msgstr ""
+msgstr "சுவரொட்டி அட்டைப் பாணி"
 
 #: src/preferences_appearance.py:299
 msgid "Tune card width and corner radius"
-msgstr ""
+msgstr "அட்டை அகலத்தையும் மூலை வளைவையும் சரிசெய்"
 
 #: src/preferences_appearance.py:301 src/preferences_defaults.py:438
 #: src/preferences_defaults.py:487 src/preferences_defaults.py:635
@@ -3339,96 +3345,90 @@ msgstr "மீட்டமை"
 
 #: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Target Width"
-msgstr ""
+msgstr "இலக்கு அகலம்"
 
 #: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Width"
-msgstr ""
+msgstr "அகலம்"
 
 #: src/preferences_appearance.py:371
 msgid "Live Preview"
-msgstr ""
+msgstr "நேரடி மாதிரிக்காட்சி"
 
 #: src/preferences_appearance.py:399
 #, python-brace-format
 msgid "Width: {px}px (Auto)"
-msgstr ""
+msgstr "அகலம்: {px}px (தானியங்கு)"
 
 #: src/preferences_appearance.py:399
 #, python-brace-format
 msgid "Width: {px}px"
-msgstr ""
+msgstr "அகலம்: {px}px"
 
 #: src/preferences_appearance.py:401
 #, python-brace-format
 msgid "Corner radius: {px}px"
-msgstr ""
+msgstr "மூலை வளைவு: {px}px"
 
 #: src/preferences_appearance.py:403
 #, python-brace-format
 msgid "Height: {px}px (landscape)"
-msgstr ""
+msgstr "உயரம்: {px}px (கிடைமட்டம்)"
 
 #: src/preferences_appearance.py:403
 #, python-brace-format
 msgid "Height: {px}px"
-msgstr ""
+msgstr "உயரம்: {px}px"
 
 #: src/preferences_appearance.py:425
 msgid "Card Effects"
-msgstr ""
+msgstr "அட்டை விளைவுகள்"
 
 #: src/preferences_appearance.py:426
 msgid "The live preview above shows the depth style"
-msgstr ""
+msgstr "மேலே உள்ள நேரடி மாதிரிக்காட்சி ஆழப் பாணியைக் காட்டுகிறது"
 
 #: src/preferences_defaults.py:123
 msgid "1080p (Full HD)"
-msgstr ""
+msgstr "1080p (முழு HD)"
 
 #: src/preferences_defaults.py:124
 msgid "720p (HD)"
-msgstr ""
+msgstr "720p (HD)"
 
 #: src/preferences_defaults.py:125
 msgid "4K (2160p)"
-msgstr ""
+msgstr "4K (2160p)"
 
 #: src/preferences_defaults.py:126
 msgid "Other (480p, SD, CAM…)"
-msgstr ""
+msgstr "மற்றவை (480p, SD, CAM…)"
 
 #: src/preferences_defaults.py:159
 msgid "Move Up"
-msgstr ""
+msgstr "மேலே நகர்த்து"
 
 #: src/preferences_defaults.py:160
-#, fuzzy
-#| msgid "Move Subtitles Down"
 msgid "Move Down"
-msgstr "வசனங்களை கீழே நகர்த்தவும்"
+msgstr "கீழே நகர்த்து"
 
 #: src/preferences_defaults.py:259
-#, fuzzy
-#| msgid "Reset Audio Delay"
 msgid "Reset to Defaults"
-msgstr "ஆடியோ தாமதத்தை மீட்டமைக்கவும்"
+msgstr "இயல்புநிலைக்கு மீட்டமை"
 
 #: src/preferences_defaults.py:421 src/window_player_input.py:310
 #: src/preferences.blp:220
 msgid "Streams"
-msgstr ""
+msgstr "ஸ்ட்ரீம்கள்"
 
 #: src/preferences_defaults.py:423
-#, fuzzy
-#| msgid "Disabled"
 msgid "Disabled"
 msgstr "முடக்கப்பட்டது"
 
 #: src/preferences_defaults.py:433 src/preferences_defaults.py:452
 #: src/preferences.blp:487
 msgid "Addon Priority"
-msgstr ""
+msgstr "துணைநிரல் முன்னுரிமை"
 
 #: src/preferences_defaults.py:434
 msgid ""
@@ -3436,14 +3436,18 @@ msgid ""
 "by Addon Priority” on the Streams page to apply this order to stream lists "
 "too."
 msgstr ""
+"மேலே உள்ள துணைநிரல்களின் முகப்பு, கண்டறி வரிசைகள் முதலில் காட்டப்படும். இதே வரிசையை "
+"ஸ்ட்ரீம் பட்டியல்களுக்கும் பயன்படுத்த, ஸ்ட்ரீம்கள் பக்கத்தில் “ஸ்ட்ரீம்களைத் துணைநிரல் முன்னுரிமைப்படி "
+"வரிசைப்படுத்து” என்பதை இயக்கவும்."
 
 #: src/preferences_defaults.py:451
 msgid "No addons installed"
-msgstr ""
+msgstr "துணைநிரல்கள் நிறுவப்படவில்லை"
 
 #: src/preferences_defaults.py:473
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr ""
+"இயல்புநிலை: ID அடிப்படையிலான தேடல், பட்டியல் வழங்கிய தலைப்புகள், பின்னர் தலைப்புத் தேடல்"
 
 #: src/preferences_defaults.py:480
 msgid ""
@@ -3453,77 +3457,81 @@ msgid ""
 "first, then providers that find the title in their own catalog, then ones "
 "that search by title. Providers not listed follow in that default order."
 msgstr ""
+"இந்தப் பட்டியலில் மேலே உள்ள வழங்குநர்களின் ஸ்ட்ரீம்கள் முதலில் முயலப்படும்; ஆடியோ மொழி "
+"மட்டுமே அதற்கு மேல் வரும், உங்கள் ஆடியோ மொழிகளுக்குள் தெளிவுத்திறனும். இயல்பாக, IMDb/"
+"TMDB ID கொண்டு தேடும் வழங்குநர்கள் முதலில், பின்னர் தங்கள் சொந்தப் பட்டியலில் தலைப்பைக் "
+"கண்டறிபவர்கள், பின்னர் தலைப்பால் தேடுபவர்கள். பட்டியலில் இல்லாத வழங்குநர்கள் அந்த இயல்பு "
+"வரிசையில் தொடர்வர்."
 
 #: src/preferences_defaults.py:490
-#, fuzzy
-#| msgid "Add Folder"
 msgid "Add Providers"
-msgstr "கோப்புறையைச் சேர்"
+msgstr "வழங்குநர்களைச் சேர்"
 
 #: src/preferences_defaults.py:496
 msgid "ID-based search"
-msgstr ""
+msgstr "ID அடிப்படையிலான தேடல்"
 
 #: src/preferences_defaults.py:497
 msgid "Catalog-provided title"
-msgstr ""
+msgstr "பட்டியல் வழங்கிய தலைப்பு"
 
 #: src/preferences_defaults.py:498
 msgid "Title search"
-msgstr ""
+msgstr "தலைப்புத் தேடல்"
 
 #: src/preferences_defaults.py:536
 msgid "No stream providers"
-msgstr ""
+msgstr "ஸ்ட்ரீம் வழங்குநர்கள் இல்லை"
 
 #: src/preferences_defaults.py:537
 msgid "Install a stream addon or plugin first"
-msgstr ""
+msgstr "முதலில் ஒரு ஸ்ட்ரீம் துணைநிரலையோ செருகுநிரலையோ நிறுவவும்"
 
 #: src/preferences_defaults.py:547
 msgid "Add to Provider Priority"
-msgstr ""
+msgstr "வழங்குநர் முன்னுரிமையில் சேர்"
 
 #: src/preferences_defaults.py:624
 msgid "Show on Home and Discover"
-msgstr ""
+msgstr "முகப்பிலும் கண்டறி பக்கத்திலும் காட்டு"
 
 #: src/preferences_defaults.py:631 src/preferences.blp:499
 msgid "Home &amp; Discover Catalogs"
-msgstr ""
+msgstr "முகப்பு &amp; கண்டறி பட்டியல்கள்"
 
 #: src/preferences_defaults.py:632
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
 msgstr ""
+"வரிசைகள் இந்த ஒழுங்கில் மேலிருந்து கீழாகக் காட்டப்படும். மறைத்த பட்டியல்களை, கண்டறி "
+"பக்கத்தில் அவற்றின் துணைநிரலைத் தேர்ந்தெடுக்கும்போது பார்க்கலாம்."
 
 #: src/preferences_defaults.py:648
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No catalogs found"
-msgstr "முடிவுகள் எதுவும் கிடைக்கவில்லை"
+msgstr "பட்டியல்கள் கிடைக்கவில்லை"
 
 #: src/preferences_defaults.py:649
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
+"பட்டியல்கள் உள்ள துணைநிரலை நிறுவவும், அல்லது அவற்றை ஏற்ற முகப்பை ஒருமுறை திறக்கவும்"
 
 #: src/preferences_defaults.py:716
 msgid "Cache cleared"
-msgstr ""
+msgstr "தற்காலிகச் சேமிப்பு அழிக்கப்பட்டது"
 
 #: src/preferences_defaults.py:727
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
-msgstr ""
+msgstr "“{page}” ஐ இயல்புநிலைக்கு மீட்டமைக்கவா?"
 
 #: src/preferences_defaults.py:728
 msgid "Every setting on this page returns to its default value."
-msgstr ""
+msgstr "இந்தப் பக்கத்தின் எல்லா அமைப்புகளும் இயல்புநிலைக்குத் திரும்பும்."
 
 #: src/preferences_defaults.py:765
 msgid "Defaults restored"
-msgstr ""
+msgstr "இயல்புநிலைகள் மீட்டமைக்கப்பட்டன"
 
 #: src/preferences_page.py:58 src/preferences_page.py:81 src/preferences.blp:7
 #: src/window.blp:1171 src/window.blp:1716
@@ -3533,36 +3541,36 @@ msgstr "விருப்பத்தேர்வுகள்"
 #: src/season_downloads.py:541
 #, python-brace-format
 msgid "{title}: season {n} downloaded"
-msgstr ""
+msgstr "{title}: சீசன் {n} பதிவிறக்கப்பட்டது"
 
 #: src/season_queue_row.py:40
 msgid "There is nothing to download."
-msgstr ""
+msgstr "பதிவிறக்க எதுவும் இல்லை."
 
 #: src/season_queue_row.py:42
 #, python-brace-format
 msgid "{n} episode will be downloaded."
 msgid_plural "{n} episodes will be downloaded."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} எபிசோட் பதிவிறக்கப்படும்."
+msgstr[1] "{n} எபிசோட்கள் பதிவிறக்கப்படும்."
 
 #: src/season_queue_row.py:45
 #, python-brace-format
 msgid "{n} is already downloaded or in the queue."
 msgid_plural "{n} are already downloaded or in the queue."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} ஏற்கனவே பதிவிறக்கப்பட்டது அல்லது வரிசையில் உள்ளது."
+msgstr[1] "{n} ஏற்கனவே பதிவிறக்கப்பட்டன அல்லது வரிசையில் உள்ளன."
 
 #: src/season_queue_row.py:48
 #, python-brace-format
 msgid "{n} has not aired yet."
 msgid_plural "{n} have not aired yet."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} இன்னும் ஒளிபரப்பாகவில்லை."
+msgstr[1] "{n} இன்னும் ஒளிபரப்பாகவில்லை."
 
 #: src/season_queue_row.py:51
 msgid "Streams are picked in the order of your Preferences."
-msgstr ""
+msgstr "உங்கள் விருப்பத்தேர்வுகளின் வரிசையில் ஸ்ட்ரீம்கள் தேர்ந்தெடுக்கப்படும்."
 
 #: src/season_queue_row.py:56
 #, python-brace-format
@@ -3573,25 +3581,33 @@ msgid_plural ""
 "Downloads are deleted after {n} days, or sooner when they pass the storage "
 "limit (Preferences › Downloads)."
 msgstr[0] ""
+"பதிவிறக்கங்கள் {n} நாளுக்குப் பிறகோ, சேமிப்பு வரம்பைத் தாண்டினால் அதற்கு முன்போ "
+"அழிக்கப்படும் (விருப்பத்தேர்வுகள் › பதிவிறக்கங்கள்)."
 msgstr[1] ""
+"பதிவிறக்கங்கள் {n} நாட்களுக்குப் பிறகோ, சேமிப்பு வரம்பைத் தாண்டினால் அதற்கு முன்போ "
+"அழிக்கப்படும் (விருப்பத்தேர்வுகள் › பதிவிறக்கங்கள்)."
 
 #: src/season_queue_row.py:61
 #, python-brace-format
 msgid "Downloads are deleted after {n} day (Preferences › Downloads)."
 msgid_plural "Downloads are deleted after {n} days (Preferences › Downloads)."
 msgstr[0] ""
+"பதிவிறக்கங்கள் {n} நாளுக்குப் பிறகு அழிக்கப்படும் (விருப்பத்தேர்வுகள் › பதிவிறக்கங்கள்)."
 msgstr[1] ""
+"பதிவிறக்கங்கள் {n} நாட்களுக்குப் பிறகு அழிக்கப்படும் (விருப்பத்தேர்வுகள் › பதிவிறக்கங்கள்)."
 
 #: src/season_queue_row.py:64
 msgid ""
 "The oldest downloads are deleted when they pass the storage limit "
 "(Preferences › Downloads)."
 msgstr ""
+"சேமிப்பு வரம்பைத் தாண்டும்போது மிகப் பழைய பதிவிறக்கங்கள் அழிக்கப்படும் (விருப்பத்தேர்வுகள் › "
+"பதிவிறக்கங்கள்)."
 
 #: src/season_queue_row.py:71
 #, python-brace-format
 msgid "Download {season}?"
-msgstr ""
+msgstr "{season} ஐப் பதிவிறக்கவா?"
 
 #: src/season_queue_row.py:82
 msgid "Close"
@@ -3600,41 +3616,39 @@ msgstr "மூடு"
 #: src/season_queue_row.py:91
 #, python-brace-format
 msgid "{done} of {total} downloaded"
-msgstr ""
+msgstr "{total} இல் {done} பதிவிறக்கப்பட்டன"
 
 #: src/season_queue_row.py:93
 #, python-brace-format
 msgid "{n} in progress"
-msgstr ""
+msgstr "{n} நடைபெறுகிறது"
 
 #: src/season_queue_row.py:96
 #, python-brace-format
 msgid "finding a stream for episode {n}"
-msgstr ""
+msgstr "எபிசோட் {n} க்கு ஸ்ட்ரீம் தேடப்படுகிறது"
 
 #: src/season_queue_row.py:98
 msgid "waiting for free disk space"
-msgstr ""
+msgstr "வட்டில் காலி இடத்திற்காகக் காத்திருக்கிறது"
 
 #: src/season_queue_row.py:99
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} waiting"
-msgstr "{n} உருப்படி"
+msgstr "{n} காத்திருக்கின்றன"
 
 #: src/season_queue_row.py:102
 #, python-brace-format
 msgid "no working stream for episode {list}"
-msgstr ""
+msgstr "எபிசோட் {list} க்கு இயங்கும் ஸ்ட்ரீம் இல்லை"
 
 #: src/season_queue_row.py:129
 msgid "Try the missing episodes again"
-msgstr ""
+msgstr "விடுபட்ட எபிசோட்களை மீண்டும் முயல்"
 
 #: src/season_queue_row.py:132
 msgid "Stop: episodes already started keep downloading"
-msgstr ""
+msgstr "நிறுத்து: ஏற்கனவே தொடங்கிய எபிசோட்கள் தொடர்ந்து பதிவிறக்கப்படும்"
 
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
 #: src/shortcuts.py:34 src/window_observers.py:456 src/window.blp:1248
@@ -3734,16 +3748,12 @@ msgid "Increase Subtitle Delay"
 msgstr "வசன தாமதத்தை அதிகரிக்கவும்"
 
 #: src/shortcuts.py:68
-#, fuzzy
-#| msgid "Previous Subtitle Track"
 msgid "Display Previous Subtitle"
-msgstr "முந்தைய வசன வரி"
+msgstr "முந்தைய வசன வரியைக் காட்டு"
 
 #: src/shortcuts.py:69
-#, fuzzy
-#| msgid "Next Subtitle Track"
 msgid "Display Next Subtitle"
-msgstr "அடுத்த சப்டைட்டில் டிராக்"
+msgstr "அடுத்த வசன வரியைக் காட்டு"
 
 #: src/shortcuts.py:70 src/shortcuts.py:71
 msgid "Subtitle Position"
@@ -3914,95 +3924,82 @@ msgstr "மற்றவை"
 
 #: src/streams_dialog.py:50
 msgid "Web Stream"
-msgstr ""
+msgstr "இணைய ஸ்ட்ரீம்"
 
 #: src/streams_dialog.py:56
 #, python-brace-format
 msgid "{} seeders"
-msgstr ""
+msgstr "{} விதைப்போர்"
 
 #: src/streams_dialog.py:176 src/window_plugins.py:139
 msgid "Provider"
-msgstr ""
+msgstr "வழங்குநர்"
 
 #: src/streams_dialog.py:191
 msgid "No streams match"
-msgstr ""
+msgstr "எந்த ஸ்ட்ரீமும் பொருந்தவில்லை"
 
 #: src/streams_dialog.py:301
-#, fuzzy
-#| msgid "Play"
 msgid "Playing"
-msgstr "விளையாடு"
+msgstr "இயங்குகிறது"
 
 #: src/subtitle_search_dialog.py:81 src/subtitle_search_dialog.py:92
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Subtitles"
-msgstr "இரண்டாம் நிலை வசனங்கள்"
+msgstr "வசன வரிகளைத் தேடு"
 
 #: src/subtitle_search_dialog.py:93
-#, fuzzy
-#| msgid "Subtitle Font"
 msgid "Subtitle addons"
-msgstr "வசன எழுத்துரு"
+msgstr "வசன வரி துணைநிரல்கள்"
 
 #: src/subtitle_search_dialog.py:108
 msgid "Search movie or series title..."
-msgstr ""
+msgstr "திரைப்படம் அல்லது தொடரின் தலைப்பைத் தேடு..."
 
 #: src/subtitle_search_dialog.py:132
 msgid "S:"
-msgstr ""
+msgstr "சீ:"
 
 #: src/subtitle_search_dialog.py:136
 msgid "E:"
-msgstr ""
+msgstr "எ:"
 
 #. Language dropdown
 #: src/subtitle_search_dialog.py:153
 msgid "Language:"
-msgstr ""
+msgstr "மொழி:"
 
 #: src/subtitle_search_dialog.py:179
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Searching for subtitles..."
-msgstr "இரண்டாம் நிலை வசனங்கள்"
+msgstr "வசன வரிகள் தேடப்படுகின்றன..."
 
 #: src/subtitle_search_dialog.py:187 src/subtitle_search_dialog.py:270
-#, fuzzy
-#| msgid "Subtitle Font"
 msgid "No Subtitles Found"
-msgstr "வசன எழுத்துரு"
+msgstr "வசன வரிகள் கிடைக்கவில்லை"
 
 #: src/subtitle_search_dialog.py:188 src/subtitle_search_dialog.py:271
 msgid "Try a different search title, season, episode, or language filter."
-msgstr ""
+msgstr "வேறு தேடல் தலைப்பு, சீசன், எபிசோட் அல்லது மொழி வடிகட்டியை முயலவும்."
 
 #: src/subtitle_search_dialog.py:273
-#, fuzzy
-#| msgid "Subtitle Scale"
 msgid "No Subtitle Addons Enabled"
-msgstr "வசன அளவுகோல்"
+msgstr "வசன வரி துணைநிரல்கள் எதுவும் இயக்கப்படவில்லை"
 
 #: src/subtitle_search_dialog.py:274
 msgid ""
 "Turn on OpenSubtitles v3 or another subtitles addon in Addons to search "
 "online."
 msgstr ""
+"இணையத்தில் தேட, துணைநிரல்களில் OpenSubtitles v3 அல்லது வேறு வசன வரி துணைநிரலை "
+"இயக்கவும்."
 
 #: src/subtitle_search_dialog.py:306
-#, fuzzy
-#| msgid "No Results Found"
 msgid "0 subtitles found"
-msgstr "முடிவுகள் எதுவும் கிடைக்கவில்லை"
+msgstr "வசன வரிகள் எதுவும் கிடைக்கவில்லை"
 
 #: src/subtitle_search_dialog.py:310
-#, fuzzy, python-brace-format
-#| msgid "Show/Hide Subtitles"
+#, python-brace-format
 msgid "Showing {} subtitle(s)"
-msgstr "வசனங்களைக் காட்டு/மறை"
+msgstr "{} வசன வரி(கள்) காட்டப்படுகின்றன"
 
 #: src/subtitle_search_dialog.py:343
 msgid "Subtitle"
@@ -4011,91 +4008,90 @@ msgstr "உரையாடல்"
 #. Right: Apply button
 #: src/subtitle_search_dialog.py:364 src/subtitle_search_dialog.py:378
 msgid "Apply"
-msgstr ""
+msgstr "செயல்படுத்து"
 
 #: src/subtitle_search_dialog.py:373
 msgid "Applying..."
-msgstr ""
+msgstr "செயல்படுத்துகிறது..."
 
 #: src/subtitle_search_dialog.py:399
 #, python-brace-format
 msgid "Loaded subtitle: {} ({})"
-msgstr ""
+msgstr "வசன வரி ஏற்றப்பட்டது: {} ({})"
 
 #: src/subtitle_search_dialog.py:409
 msgid "Failed - Retry"
-msgstr ""
+msgstr "தோல்வி - மீண்டும் முயல்"
 
 #: src/subtitle_search_dialog.py:410
-#, fuzzy
-#| msgid "Auto load subtitle file"
 msgid "Failed to download subtitle file"
-msgstr "வசனக் கோப்பை தானாக ஏற்றவும்"
+msgstr "வசனக் கோப்பைப் பதிவிறக்க முடியவில்லை"
 
 #: src/volume_normalization.py:28
 msgid "Off"
-msgstr ""
+msgstr "முடக்கம்"
 
 #: src/volume_normalization.py:29
 msgid "Light"
-msgstr ""
+msgstr "லேசானது"
 
 #: src/volume_normalization.py:30
-#, fuzzy
-#| msgid "Clear All"
 msgid "Clear Dialogue"
-msgstr "அனைத்தையும் அழி"
+msgstr "தெளிவான உரையாடல்"
 
 #: src/volume_normalization.py:31
 msgid "Night Mode"
-msgstr ""
+msgstr "இரவு முறை"
 
 #: src/volume_normalization.py:32
 msgid "Even Loudness"
-msgstr ""
+msgstr "சீரான ஒலி அளவு"
 
 #: src/window.py:790
 msgid "18+ only"
-msgstr ""
+msgstr "18+ மட்டும்"
 
 #: src/window.py:794
 msgid "All content shown, including 18+"
-msgstr ""
+msgstr "18+ உட்பட எல்லா உள்ளடக்கமும் காட்டப்படுகிறது"
 
 #: src/window.py:798
 msgid "Kids mode on"
-msgstr ""
+msgstr "குழந்தைகள் முறை இயக்கத்தில்"
 
 #: src/window_addons.py:58
 msgid ""
 "Primary language: the language of these rows on Home. Discover shows all "
 "languages."
 msgstr ""
+"முதன்மை மொழி: முகப்பில் இந்த வரிசைகளின் மொழி. கண்டறி பக்கம் எல்லா மொழிகளையும் காட்டும்."
 
 #: src/window_addons.py:61
 msgid "Secondary language: the language of these movies and series"
-msgstr ""
+msgstr "இரண்டாம் மொழி: இந்தத் திரைப்படங்கள் மற்றும் தொடர்களின் மொழி"
 
 #: src/window_addons.py:426 src/window_navigation.py:396
 msgid "Import Addons"
-msgstr ""
+msgstr "துணைநிரல்களை இறக்குமதி செய்"
 
 #: src/window_addons.py:427 src/window_navigation.py:435
 msgid "Export Addons"
-msgstr ""
+msgstr "துணைநிரல்களை ஏற்றுமதி செய்"
 
 #: src/window_addons.py:428 src/window_addons.py:478 src/preferences.blp:515
 msgid "Stremio Addons"
-msgstr ""
+msgstr "Stremio துணைநிரல்கள்"
 
 #: src/window_addons.py:429 src/preferences.blp:516
 msgid ""
 "Addons bring catalogs, streams and subtitles from the web into PopcornBox."
 msgstr ""
+"துணைநிரல்கள் இணையத்திலிருந்து பட்டியல்கள், ஸ்ட்ரீம்கள், வசன வரிகளை PopcornBox-க்குக் "
+"கொண்டுவருகின்றன."
 
 #: src/window_addons.py:431
 msgid "Paste Stremio addon manifest URL to install..."
-msgstr ""
+msgstr "நிறுவ Stremio துணைநிரல் manifest URL-ஐ ஒட்டவும்..."
 
 #: src/window_addons.py:432 src/window_addons.py:837
 #: src/window_cloudstream.py:464 src/window_plugins.py:55
@@ -4106,86 +4102,82 @@ msgstr "நிறுவு"
 
 #: src/window_addons.py:452
 msgid "Search addons..."
-msgstr ""
+msgstr "துணைநிரல்களைத் தேடு..."
 
 #: src/window_addons.py:466 src/window_addons.py:791
 msgid "No addons found."
-msgstr ""
+msgstr "துணைநிரல்கள் கிடைக்கவில்லை."
 
 #: src/window_addons.py:539
 msgid "Built in"
-msgstr ""
+msgstr "உள்ளமைந்தது"
 
 #: src/window_addons.py:548 src/window_addons.py:585 src/window_addons.py:595
 #: src/window_addons.py:613 src/window_addons.py:634 src/window_addons.py:713
 msgid "Offline"
-msgstr ""
+msgstr "இணைப்பில் இல்லை"
 
 #: src/window_addons.py:568 src/window_addons.py:634
 msgid "Online"
-msgstr ""
+msgstr "இணைப்பில் உள்ளது"
 
 #: src/window_addons.py:568
 msgid "Offline — manifest unreachable"
-msgstr ""
+msgstr "இணைப்பில் இல்லை — manifest-ஐ அணுக முடியவில்லை"
 
 #: src/window_addons.py:575
 #, python-format
 msgid "Online — cooling down (%ds remaining%s)"
-msgstr ""
+msgstr "இணைப்பில் உள்ளது — ஓய்வில் (%d வி மீதம்%s)"
 
 #: src/window_addons.py:580
 #, python-format
 msgid "Temporarily unavailable (%ds cooldown%s)"
-msgstr ""
+msgstr "தற்காலிகமாகக் கிடைக்கவில்லை (%d வி ஓய்வு%s)"
 
 #: src/window_addons.py:595
 msgid "Online (cached)"
-msgstr ""
+msgstr "இணைப்பில் உள்ளது (சேமிக்கப்பட்டது)"
 
 #: src/window_addons.py:696 src/window_plugins.py:844
 msgid "Catalogs disabled"
-msgstr ""
+msgstr "பட்டியல்கள் முடக்கப்பட்டன"
 
 #: src/window_addons.py:698 src/window_plugins.py:846
-#, fuzzy
-#| msgid "Disabled"
 msgid "Media disabled"
-msgstr "முடக்கப்பட்டது"
+msgstr "ஊடகம் முடக்கப்பட்டது"
 
 #: src/window_addons.py:747 src/window_plugins.py:854
 msgid "Enable Catalogs"
-msgstr ""
+msgstr "பட்டியல்களை இயக்கு"
 
 #: src/window_addons.py:751 src/window_plugins.py:854
 msgid "Enable Media / Streams"
-msgstr ""
+msgstr "ஊடகம் / ஸ்ட்ரீம்களை இயக்கு"
 
 #: src/window_addons.py:756 src/window_addons.py:845
 msgid "Configure"
-msgstr ""
+msgstr "உள்ளமை"
 
 #: src/window_addons.py:758
 msgid "Check Status"
-msgstr ""
+msgstr "நிலையைச் சரிபார்"
 
 #: src/window_addons.py:760 src/window_cloudstream.py:273
-#, fuzzy
-#| msgid "Copy"
 msgid "Copy URL"
-msgstr "நகலெடு"
+msgstr "URL-ஐ நகலெடு"
 
 #: src/window_addons.py:760 src/window_cloudstream.py:273
 msgid "Copied URL to clipboard"
-msgstr ""
+msgstr "URL நகலெடுக்கப்பட்டது"
 
 #: src/window_addons.py:846
 msgid "Share addon"
-msgstr ""
+msgstr "துணைநிரலைப் பகிர்"
 
 #: src/window_addons.py:846
 msgid "Copied addon URL to clipboard"
-msgstr ""
+msgstr "துணைநிரல் URL நகலெடுக்கப்பட்டது"
 
 #: src/window_addons.py:848 src/window_cloudstream.py:292
 #: src/window_cloudstream.py:504
@@ -4195,64 +4187,65 @@ msgstr "நிறுவல் நீக்கு"
 #: src/window_addons.py:869 src/window_addons.py:929
 #, python-brace-format
 msgid "Installed addon: {name}"
-msgstr ""
+msgstr "துணைநிரல் நிறுவப்பட்டது: {name}"
 
 #: src/window_addons.py:887
 #, python-brace-format
 msgid "Uninstalled addon: {name}"
-msgstr ""
+msgstr "துணைநிரல் நிறுவல் நீக்கப்பட்டது: {name}"
 
 #: src/window_addons.py:936
 msgid "Addon is Offline"
-msgstr ""
+msgstr "துணைநிரல் இணைப்பில் இல்லை"
 
 #: src/window_addons.py:937
 msgid ""
 "Failed to connect to the addon or invalid manifest. Do you want to force add "
 "it anyway?"
 msgstr ""
+"துணைநிரலுடன் இணைய முடியவில்லை அல்லது manifest தவறானது. எப்படியும் கட்டாயமாகச் சேர்க்க "
+"வேண்டுமா?"
 
 #: src/window_addons.py:941
 msgid "Force Add"
-msgstr ""
+msgstr "கட்டாயமாகச் சேர்"
 
 #: src/window_addons.py:951
 msgid "Offline addon (Forced addition)"
-msgstr ""
+msgstr "இணைப்பில் இல்லாத துணைநிரல் (கட்டாயமாகச் சேர்த்தது)"
 
 #: src/window_addons.py:960
 #, python-brace-format
 msgid "Added addon: {name}"
-msgstr ""
+msgstr "துணைநிரல் சேர்க்கப்பட்டது: {name}"
 
 #: src/window_addons.py:982
 #, python-brace-format
 msgid "Removed addon: {name}"
-msgstr ""
+msgstr "துணைநிரல் அகற்றப்பட்டது: {name}"
 
 #: src/window_catalogs.py:876
 #, python-brace-format
 msgid "Custom plugins reloaded ({count})"
-msgstr ""
+msgstr "தனிப்பயன் செருகுநிரல்கள் மீண்டும் ஏற்றப்பட்டன ({count})"
 
 #: src/window_cloudstream.py:62
 msgid "Enable CloudStream plugins"
-msgstr ""
+msgstr "CloudStream செருகுநிரல்களை இயக்கு"
 
 #: src/window_cloudstream.py:63 src/window_cloudstream.py:111
 #: src/preferences.blp:539
 msgid "CloudStream"
-msgstr ""
+msgstr "CloudStream"
 
 #: src/window_cloudstream.py:64 src/preferences.blp:540
 msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
 msgstr ""
+"பட்டியல்கள், தேடல், ஸ்ட்ரீம்களுக்கு CloudStream (.cs3) செருகுநிரல்களைப் பயன்படுத்து."
 
 #: src/window_cloudstream.py:70 src/window_plugins.py:54
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Paste a repository link"
-msgstr "வரலாற்றிலிருந்து நீக்கு"
+msgstr "களஞ்சிய இணைப்பை ஒட்டவும்"
 
 #: src/window_cloudstream.py:73
 msgid ""
@@ -4260,64 +4253,69 @@ msgid ""
 "repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
 "code. Then pick its plugins."
 msgstr ""
+"CloudStream களஞ்சியத்தை ஒட்டவும்: GitHub முகவரி (https://github.com/user/repo), "
+"repo.json அல்லது plugins.json URL, cloudstreamrepo:// இணைப்பு அல்லது "
+"குறுங்குறியீடு. பின்னர் அதன் செருகுநிரல்களைத் தேர்வுசெய்யவும்."
 
 #: src/window_cloudstream.py:75 src/window_plugins.py:57
 #: src/window_plugins.py:545
 msgid "Plugins are made by third parties. Only add sources you trust."
 msgstr ""
+"செருகுநிரல்கள் மூன்றாம் தரப்பினரால் உருவாக்கப்பட்டவை. நீங்கள் நம்பும் மூலங்களை மட்டுமே "
+"சேருங்கள்."
 
 #: src/window_cloudstream.py:78
 msgid "No CloudStream plugins installed"
-msgstr ""
+msgstr "CloudStream செருகுநிரல்கள் எதுவும் நிறுவப்படவில்லை"
 
 #: src/window_cloudstream.py:79
 msgid "Add a repository above, then press Plugins… to choose what to install."
 msgstr ""
+"மேலே ஒரு களஞ்சியத்தைச் சேர்த்து, பின்னர் எதை நிறுவுவது என்று தேர்வுசெய்ய "
+"“செருகுநிரல்கள்…” ஐ அழுத்தவும்."
 
 #: src/window_cloudstream.py:82
 msgid "Reload plugins"
-msgstr ""
+msgstr "செருகுநிரல்களை மீண்டும் ஏற்று"
 
 #: src/window_cloudstream.py:84 src/window_plugins.py:64
-#, fuzzy
-#| msgid "All Providers"
 msgid "Providers"
-msgstr "அனைத்து வழங்குநர்கள்"
+msgstr "வழங்குநர்கள்"
 
 #: src/window_cloudstream.py:87 src/window_cloudstream.py:383
 msgid "No CloudStream repositories added"
-msgstr ""
+msgstr "CloudStream களஞ்சியங்கள் எதுவும் சேர்க்கப்படவில்லை"
 
 #: src/window_cloudstream.py:87 src/window_plugins.py:60
 #: src/window_plugins.py:67
 msgid "Paste a repository link above to get started."
-msgstr ""
+msgstr "தொடங்க, மேலே ஒரு களஞ்சிய இணைப்பை ஒட்டவும்."
 
 #: src/window_cloudstream.py:89 src/window_plugins.py:536
 #: src/window_plugins.py:557
 msgid "Check repositories for updates"
-msgstr ""
+msgstr "களஞ்சியங்களில் புதுப்பிப்புகளைச் சரிபார்"
 
 #: src/window_cloudstream.py:91 src/window_plugins.py:71
 #: src/window_plugins.py:558
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Repositories"
-msgstr "வரலாற்றிலிருந்து நீக்கு"
+msgstr "களஞ்சியங்கள்"
 
 #: src/window_cloudstream.py:95
 msgid "Update plugins automatically"
-msgstr ""
+msgstr "செருகுநிரல்களைத் தானாகப் புதுப்பி"
 
 #: src/window_cloudstream.py:96
 msgid ""
 "Repositories are checked every 6 hours; newer versions of installed plugins "
 "are installed."
 msgstr ""
+"களஞ்சியங்கள் 6 மணிநேரத்திற்கு ஒருமுறை சரிபார்க்கப்படும்; நிறுவிய செருகுநிரல்களின் புதிய "
+"பதிப்புகள் நிறுவப்படும்."
 
 #: src/window_cloudstream.py:98
 msgid "Match titles without an IMDb ID"
-msgstr ""
+msgstr "IMDb ID இல்லாத தலைப்புகளைப் பொருத்து"
 
 #: src/window_cloudstream.py:99
 msgid ""
@@ -4325,6 +4323,9 @@ msgid ""
 "year match exactly when the page names no IMDb/TMDB ID. Finds more streams, "
 "but can pick the wrong title."
 msgstr ""
+"பிற பட்டியல்களின் தலைப்புகளுக்கு, வழங்குநரின் பக்கம் IMDb/TMDB ID எதையும் "
+"குறிப்பிடாதபோது, தலைப்பும் ஆண்டும் சரியாகப் பொருந்தினால் அதையும் பயன்படுத்து. அதிக "
+"ஸ்ட்ரீம்கள் கிடைக்கும்; ஆனால் தவறான தலைப்பைத் தேர்வுசெய்யக்கூடும்."
 
 #: src/window_cloudstream.py:106
 msgid ""
@@ -4334,238 +4335,237 @@ msgid ""
 "content: what a plugin opens is up to its author and you. Only add "
 "repositories you trust."
 msgstr ""
+"CloudStream செருகுநிரல்கள் மூன்றாம் தரப்பினர் எழுதிய நிரல்கள். PopcornBox அவற்றைத் தனி "
+"Java செயல்முறையில் இயக்குகிறது; Flatpak-இல் அது தன் CloudStream கோப்புறையை மட்டுமே "
+"பார்க்கும், உங்கள் கோப்புகளை அல்ல. PopcornBox எந்தச் செருகுநிரலையும் உள்ளடக்கத்தையும் "
+"வழங்குவதில்லை: ஒரு செருகுநிரல் எதைத் திறக்கிறது என்பது அதன் ஆசிரியரையும் உங்களையும் "
+"பொறுத்தது. நீங்கள் நம்பும் களஞ்சியங்களை மட்டுமே சேருங்கள்."
 
 #: src/window_cloudstream.py:183
 msgid ""
 "CloudStream plugins are off: this system doesn't allow the sandbox they run "
 "in (bubblewrap). The Flatpak runs them."
 msgstr ""
+"CloudStream செருகுநிரல்கள் முடக்கப்பட்டுள்ளன: அவை இயங்கும் தனிமைச் சூழலை (bubblewrap) "
+"இந்த அமைப்பு அனுமதிப்பதில்லை. Flatpak அவற்றை இயக்கும்."
 
 #: src/window_cloudstream.py:186
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
 msgstr ""
+"{problem}. cloudstream-bridge ஐ உருவாக்கவும் (readme.txt ஐப் பார்க்கவும்) அல்லது "
+"Flatpak-ஐப் பயன்படுத்தவும்."
 
 #: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} plugins"
-msgstr ""
+msgstr "{count} செருகுநிரல்கள்"
 
 #: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} installed"
-msgstr ""
+msgstr "{count} நிறுவப்பட்டன"
 
 #: src/window_cloudstream.py:208
 #, python-brace-format
 msgid "{count} update(s)"
-msgstr ""
+msgstr "{count} புதுப்பிப்பு(கள்)"
 
 #: src/window_cloudstream.py:210
 #, python-brace-format
 msgid "error: {error}"
-msgstr ""
+msgstr "பிழை: {error}"
 
 #: src/window_cloudstream.py:213
 #, python-brace-format
 msgid "checked {when}"
-msgstr ""
+msgstr "சரிபார்த்தது: {when}"
 
 #: src/window_cloudstream.py:214
 msgid "Plugins…"
-msgstr ""
+msgstr "செருகுநிரல்கள்…"
 
 #: src/window_cloudstream.py:220 src/window_plugins.py:613
 msgid "Check for updates"
-msgstr ""
+msgstr "புதுப்பிப்புகளைச் சரிபார்"
 
 #: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:149 src/window_plugins.py:614
 #: src/window_plugins.py:819
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Copy repository URL"
-msgstr "வரலாற்றிலிருந்து நீக்கு"
+msgstr "களஞ்சிய URL-ஐ நகலெடு"
 
 #: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:150 src/window_plugins.py:614
 #: src/window_plugins.py:820
 msgid "Copied repository URL to clipboard"
-msgstr ""
+msgstr "களஞ்சிய URL நகலெடுக்கப்பட்டது"
 
 #: src/window_cloudstream.py:223 src/window_plugins.py:616
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove repository and its plugins"
-msgstr "வரலாற்றிலிருந்து நீக்கு"
+msgstr "களஞ்சியத்தையும் அதன் செருகுநிரல்களையும் அகற்று"
 
 #: src/window_cloudstream.py:242
 #, python-brace-format
 msgid "Could not load {file}"
-msgstr ""
+msgstr "{file} ஐ ஏற்ற முடியவில்லை"
 
 #: src/window_cloudstream.py:264
 msgid "Limited"
-msgstr ""
+msgstr "வரம்புக்குட்பட்டது"
 
 #: src/window_cloudstream.py:267
-#, fuzzy, python-brace-format
-#| msgid "Some fonts may not work"
+#, python-brace-format
 msgid "Some features may not work here: {names}"
-msgstr "சில எழுத்துருக்கள் வேலை செய்யாமல் போகலாம்"
+msgstr "சில வசதிகள் இங்கே இயங்காமல் போகலாம்: {names}"
 
 #: src/window_cloudstream.py:271 src/window_plugins.py:145
 #: src/window_plugins.py:818
 msgid "Test"
-msgstr ""
+msgstr "சோதி"
 
 #: src/window_cloudstream.py:275
 msgid "Uninstall plugin"
-msgstr ""
+msgstr "செருகுநிரலை நிறுவல் நீக்கு"
 
 #: src/window_cloudstream.py:289
 #, python-brace-format
 msgid "Uninstall {name}?"
-msgstr ""
+msgstr "{name} ஐ நிறுவல் நீக்கவா?"
 
 #: src/window_cloudstream.py:290
 msgid "Every provider of this plugin is removed."
-msgstr ""
+msgstr "இந்தச் செருகுநிரலின் எல்லா வழங்குநர்களும் அகற்றப்படுவர்."
 
 #: src/window_cloudstream.py:301
 #, python-brace-format
 msgid "{name} uninstalled"
-msgstr ""
+msgstr "{name} நிறுவல் நீக்கப்பட்டது"
 
 #: src/window_cloudstream.py:350
 msgid "Paste a CloudStream repository URL"
-msgstr ""
+msgstr "CloudStream களஞ்சிய URL-ஐ ஒட்டவும்"
 
 #: src/window_cloudstream.py:358
 #, python-brace-format
 msgid "Could not add the repository: {error}"
-msgstr ""
+msgstr "களஞ்சியத்தைச் சேர்க்க முடியவில்லை: {error}"
 
 #: src/window_cloudstream.py:362
 #, python-brace-format
 msgid "{name}: {count} plugins"
-msgstr ""
+msgstr "{name}: {count} செருகுநிரல்கள்"
 
 #: src/window_cloudstream.py:395
 #, python-brace-format
 msgid "{count} plugin update(s) available"
-msgstr ""
+msgstr "{count} செருகுநிரல் புதுப்பிப்பு(கள்) உள்ளன"
 
 #: src/window_cloudstream.py:396
 msgid "All CloudStream plugins are up to date"
-msgstr ""
+msgstr "எல்லா CloudStream செருகுநிரல்களும் புதுப்பித்த நிலையில் உள்ளன"
 
 #: src/window_cloudstream.py:404 src/window_plugins.py:761
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove Repository?"
-msgstr "வரலாற்றிலிருந்து நீக்கு"
+msgstr "களஞ்சியத்தை அகற்றவா?"
 
 #: src/window_cloudstream.py:405
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
-msgstr ""
+msgstr "{name} உம் அதன் நிறுவிய {count} செருகுநிரல்(கள்) உம் அகற்றப்படும்."
 
 #: src/window_cloudstream.py:417
 msgid "Repository removed"
-msgstr ""
+msgstr "களஞ்சியம் அகற்றப்பட்டது"
 
 #: src/window_cloudstream.py:424
 msgid "Reloading CloudStream plugins…"
-msgstr ""
+msgstr "CloudStream செருகுநிரல்கள் மீண்டும் ஏற்றப்படுகின்றன…"
 
 #: src/window_cloudstream.py:428
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
-msgstr ""
+msgstr "{count} CloudStream வழங்குநர்கள் ஏற்றப்பட்டனர்"
 
 #: src/window_cloudstream.py:435 src/window_plugins.py:287
 #: src/window_plugins.py:1051
-#, fuzzy, python-brace-format
-#| msgid "Disabled"
+#, python-brace-format
 msgid "Testing {name}…"
-msgstr "முடக்கப்பட்டது"
+msgstr "{name} சோதிக்கப்படுகிறது…"
 
 #: src/window_cloudstream.py:461
 msgid "CloudStream Plugins"
-msgstr ""
+msgstr "CloudStream செருகுநிரல்கள்"
 
 #: src/window_cloudstream.py:472
 msgid "Filter plugins..."
-msgstr ""
+msgstr "செருகுநிரல்களை வடிகட்டு..."
 
 #: src/window_cloudstream.py:474
 msgid "Select all"
-msgstr ""
+msgstr "எல்லாவற்றையும் தேர்ந்தெடு"
 
 #: src/window_cloudstream.py:492
 #, python-brace-format
 msgid "update {old} → {new}"
-msgstr ""
+msgstr "புதுப்பிப்பு {old} → {new}"
 
 #: src/window_cloudstream.py:494
 msgid "installed"
-msgstr ""
+msgstr "நிறுவப்பட்டது"
 
 #: src/window_cloudstream.py:501
 msgid "marked as down by its author"
-msgstr ""
+msgstr "செயலிழந்ததாக அதன் ஆசிரியர் குறித்துள்ளார்"
 
 #: src/window_cloudstream.py:519
 msgid "This repository offers no plugins"
-msgstr ""
+msgstr "இந்தக் களஞ்சியத்தில் செருகுநிரல்கள் இல்லை"
 
 #: src/window_cloudstream.py:546
 msgid "Select the plugins to install"
-msgstr ""
+msgstr "நிறுவ வேண்டிய செருகுநிரல்களைத் தேர்ந்தெடுக்கவும்"
 
 #: src/window_cloudstream.py:553
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
-msgstr ""
+msgstr "{name} நிறுவப்படுகிறது ({total} இல் {n})…"
 
 #: src/window_cloudstream.py:564
 #, python-brace-format
 msgid "Installed: {names}"
-msgstr ""
+msgstr "நிறுவப்பட்டவை: {names}"
 
 #: src/window_cloudstream.py:572
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
-msgstr ""
+msgstr "{count} CloudStream செருகுநிரல்(கள்) நிறுவப்பட்டன"
 
 #: src/window_cloudstream.py:590
 msgid "uninstalled"
-msgstr ""
+msgstr "நிறுவல் நீக்கப்பட்டது"
 
 #: src/window_cloudstream.py:591
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugin uninstalled"
-msgstr "முடக்கப்பட்டது"
+msgstr "செருகுநிரல் நிறுவல் நீக்கப்பட்டது"
 
 #: src/window_common.py:152
 msgid "Scroll Left"
-msgstr ""
+msgstr "இடப்புறம் உருட்டு"
 
 #: src/window_common.py:163
 msgid "Scroll Right"
-msgstr ""
+msgstr "வலப்புறம் உருட்டு"
 
 #: src/window_content.py:327 src/window_discover.py:491
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
-msgstr ""
+msgstr "இந்த வகைமையில் எதுவும் கிடைக்கவில்லை."
 
 #: src/window_content.py:815
 msgid "Connecting to stream..."
-msgstr ""
+msgstr "ஸ்ட்ரீமுடன் இணைக்கிறது..."
 
 #: src/window_continue_watching.py:281 src/window_discover_rows.py:333
 msgid "See All"
@@ -4573,26 +4573,26 @@ msgstr "அனைத்தையும் பார்"
 
 #: src/window_discover.py:470
 msgid "Loading catalogs…"
-msgstr ""
+msgstr "பட்டியல்கள் ஏற்றப்படுகின்றன…"
 
 #: src/window_discover.py:487 src/window_discover_loading.py:325
 #: src/window_discover_search.py:208
 msgid "No items found for this language."
-msgstr ""
+msgstr "இந்த மொழியில் எதுவும் கிடைக்கவில்லை."
 
 #: src/window_discover.py:489 src/window_discover_loading.py:327
 #: src/window_discover_search.py:210
 msgid "No items found for this country."
-msgstr ""
+msgstr "இந்த நாட்டிற்கு எதுவும் கிடைக்கவில்லை."
 
 #: src/window_discover.py:493 src/window_discover_loading.py:329
 #: src/window_discover_search.py:214
 msgid "No items found for this year."
-msgstr ""
+msgstr "இந்த ஆண்டில் எதுவும் கிடைக்கவில்லை."
 
 #: src/window_discover.py:495
 msgid "No catalogs available for this addon."
-msgstr ""
+msgstr "இந்தத் துணைநிரலில் பட்டியல்கள் இல்லை."
 
 #: src/window_discover.py:497 src/window_discover_search.py:216
 msgid "No items found for this filter."
@@ -4604,85 +4604,84 @@ msgstr "அனைத்து பட்டியல்களையும் க�
 
 #: src/window_discover_filters.py:59
 msgid "Unique View: On (Showing deduplicated media)"
-msgstr ""
+msgstr "தனித்துவக் காட்சி: இயக்கம் (மீண்டும் வருபவை நீக்கப்பட்டுக் காட்டப்படுகின்றன)"
 
 #: src/window_discover_filters.py:61
 msgid ""
 "Unique View: Off (Deduplicate media across multiple provider streams/"
 "catalogs)"
 msgstr ""
+"தனித்துவக் காட்சி: முடக்கம் (பல வழங்குநர் ஸ்ட்ரீம்கள்/பட்டியல்களில் மீண்டும் வருபவற்றை நீக்கு)"
 
 #: src/window_discover_filters.py:450
 msgid "All Sections"
-msgstr ""
+msgstr "எல்லா பிரிவுகளும்"
 
 #: src/window_discover_filters.py:450
 msgid "Sort By"
-msgstr ""
+msgstr "வரிசைப்படுத்து"
 
 #: src/window_discover_loading.py:90
-#, fuzzy
-#| msgid "About PopcornBox"
 msgid "Setting up PopcornBox"
-msgstr "சினி பற்றி"
+msgstr "PopcornBox அமைக்கப்படுகிறது"
 
 #: src/window_discover_loading.py:91
 msgid ""
 "This takes a few seconds the first time. After that, PopcornBox opens right "
 "away."
-msgstr ""
+msgstr "முதல் முறை இதற்குச் சில வினாடிகள் ஆகும். அதன் பிறகு PopcornBox உடனே திறக்கும்."
 
 #: src/window_discover_loading.py:93
 msgid "Loading Home"
-msgstr ""
+msgstr "முகப்பு ஏற்றப்படுகிறது"
 
 #: src/window_discover_loading.py:96
 msgid "Loading catalogs"
-msgstr ""
+msgstr "பட்டியல்கள் ஏற்றப்படுகின்றன"
 
 #: src/window_discover_loading.py:103
 msgid "Getting ready…"
-msgstr ""
+msgstr "தயாராகிறது…"
 
 #: src/window_discover_loading.py:282
 msgid "Finding the most popular movies right now…"
-msgstr ""
+msgstr "இப்போது மிகவும் பிரபலமான திரைப்படங்களைத் தேடுகிறது…"
 
 #: src/window_discover_loading.py:283
 msgid "Rounding up the shows everyone talks about…"
-msgstr ""
+msgstr "எல்லோரும் பேசும் தொடர்களைத் திரட்டுகிறது…"
 
 #: src/window_discover_loading.py:284
 msgid "Checking what just landed on streaming…"
-msgstr ""
+msgstr "ஸ்ட்ரீமிங்கில் புதிதாக வந்தவற்றைப் பார்க்கிறது…"
 
 #: src/window_discover_loading.py:285
 msgid "Looking for new episodes and fresh series…"
-msgstr ""
+msgstr "புதிய எபிசோட்களையும் தொடர்களையும் தேடுகிறது…"
 
 #: src/window_discover_loading.py:286
 msgid "Seeing what's trending this week…"
-msgstr ""
+msgstr "இந்த வாரம் எது டிரெண்டிங் என்று பார்க்கிறது…"
 
 #: src/window_discover_loading.py:287
 msgid "Catching up on this week's trending shows…"
-msgstr ""
+msgstr "இந்த வாரம் பிரபலமான தொடர்களைப் பார்க்கிறது…"
 
 #: src/window_discover_loading.py:288
 msgid "Digging up the all-time great films…"
-msgstr ""
+msgstr "எக்காலத்துக்கும் சிறந்த திரைப்படங்களைத் தேடுகிறது…"
 
 #: src/window_discover_loading.py:289
 msgid "Picking the highest-rated series…"
-msgstr ""
+msgstr "அதிக மதிப்பீடு பெற்ற தொடர்களைத் தேர்ந்தெடுக்கிறது…"
 
 #: src/window_discover_loading.py:294
 msgid "Setting the spotlight…"
-msgstr ""
+msgstr "முதன்மைப் படைப்பைத் தேர்ந்தெடுக்கிறது…"
 
 #: src/window_discover_loading.py:296
 msgid "Putting it all together…"
-msgstr ""
+msgstr "எல்லாவற்றையும் ஒன்றுசேர்க்கிறது…"
 
 #: src/window_discover_loading.py:304
 #, python-brace-format
@@ -4690,60 +4689,52 @@ msgid "Loading {row}…"
 msgstr "{row} ஏற்றுகிறது…"
 
 #: src/window_discover_loading.py:333
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No items found."
-msgstr "முடிவுகள் எதுவும் கிடைக்கவில்லை"
+msgstr "எதுவும் கிடைக்கவில்லை."
 
 #: src/window_discover_search.py:69
 msgid "People in results: on"
-msgstr ""
+msgstr "முடிவுகளில் நபர்கள்: இயக்கம்"
 
 #: src/window_discover_search.py:70
 msgid "People in results: off"
-msgstr ""
+msgstr "முடிவுகளில் நபர்கள்: முடக்கம்"
 
 #: src/window_discover_search.py:141
-#, fuzzy
-#| msgid "Clear Watch History?"
 msgid "Clear Filter"
-msgstr "பார்த்த வரலாற்றை அழிக்கவா?"
+msgstr "வடிகட்டியை அழி"
 
 #: src/window_discover_search.py:148
-#, fuzzy
-#| msgid "Clear Watch History?"
 msgid "Clear Search Filter"
-msgstr "பார்த்த வரலாற்றை அழிக்கவா?"
+msgstr "தேடல் வடிகட்டியை அழி"
 
 #: src/window_discover_search.py:160
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Reset Filters"
-msgstr "ஃபிளிப்பை மீட்டமைக்கவும்"
+msgstr "வடிகட்டிகளை மீட்டமை"
 
 #: src/window_discover_search.py:202
 #, python-brace-format
 msgid "No results matching filter '{query}'."
-msgstr ""
+msgstr "'{query}' வடிகட்டியுடன் எதுவும் பொருந்தவில்லை."
 
 #: src/window_discover_search.py:204
 #, python-brace-format
 msgid "No {genre} items matching '{query}'."
-msgstr ""
+msgstr "'{query}' உடன் பொருந்தும் {genre} எதுவும் இல்லை."
 
 #: src/window_discover_search.py:206 src/window_discover_search.py:328
 #, python-brace-format
 msgid "No items matching '{query}'."
-msgstr ""
+msgstr "'{query}' உடன் எதுவும் பொருந்தவில்லை."
 
 #: src/window_failover.py:316
 #, python-brace-format
 msgid "Stream too slow ({reason})"
-msgstr ""
+msgstr "ஸ்ட்ரீம் மிக மெதுவாக உள்ளது ({reason})"
 
 #: src/window_failover.py:318
 msgid "Stream is buffering too much, switching to another one…"
-msgstr ""
+msgstr "ஸ்ட்ரீம் அதிகமாக இடையகப்படுத்துகிறது, வேறொன்றுக்கு மாறுகிறது…"
 
 #: src/window_failover.py:368
 msgid "The connection dropped, trying again"
@@ -4751,173 +4742,171 @@ msgstr "இணைப்பு துண்டிக்கப்பட்டத�
 
 #: src/window_failover.py:504
 msgid "Refreshing stream link..."
-msgstr ""
+msgstr "ஸ்ட்ரீம் இணைப்பு புதுப்பிக்கப்படுகிறது..."
 
 #: src/window_failover.py:664
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
-msgstr ""
+msgstr "ஸ்ட்ரீம் தோல்வியடைந்தது. அடுத்த ஸ்ட்ரீமை முயல்கிறது ({n}/{total})..."
 
 #: src/window_failover.py:681 src/window_failover.py:693
 msgid "Finding more streams..."
-msgstr ""
+msgstr "மேலும் ஸ்ட்ரீம்கள் தேடப்படுகின்றன..."
 
 #: src/window_failover.py:714
 msgid "Finding working streams..."
-msgstr ""
+msgstr "இயங்கும் ஸ்ட்ரீம்கள் தேடப்படுகின்றன..."
 
 #: src/window_failover.py:859
 msgid "All available streams failed to play."
-msgstr ""
+msgstr "கிடைத்த எந்த ஸ்ட்ரீமும் இயங்கவில்லை."
 
 #: src/window_menus.py:120
 #, python-brace-format
 msgid "★ All {addon} {kind}"
-msgstr ""
+msgstr "★ எல்லா {addon} {kind}"
 
 #: src/window_menus.py:199
 msgid "★ All Catalogs"
-msgstr ""
+msgstr "★ எல்லா பட்டியல்களும்"
 
 #: src/window_menus.py:222
 msgid "★ Home"
-msgstr ""
+msgstr "★ முகப்பு"
 
 #: src/window_menus.py:225
 msgid "Unique View"
-msgstr ""
+msgstr "தனித்துவக் காட்சி"
 
 #: src/window_menus.py:238 src/window_menus.py:251
 #, python-brace-format
 msgid "★ All {kind} (All Catalogs)"
-msgstr ""
+msgstr "★ எல்லா {kind} (எல்லா பட்டியல்களும்)"
 
 #: src/window_navigation.py:417 src/window_navigation.py:431
 msgid "Failed to import addons"
-msgstr ""
+msgstr "துணைநிரல்களை இறக்குமதி செய்ய முடியவில்லை"
 
 #: src/window_navigation.py:423
 #, python-brace-format
 msgid "Imported {n} addon"
 msgid_plural "Imported {n} addons"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} துணைநிரல் இறக்குமதி செய்யப்பட்டது"
+msgstr[1] "{n} துணைநிரல்கள் இறக்குமதி செய்யப்பட்டன"
 
 #: src/window_navigation.py:451
 msgid "Exported addons successfully"
-msgstr ""
+msgstr "துணைநிரல்கள் ஏற்றுமதி செய்யப்பட்டன"
 
 #: src/window_navigation.py:454 src/window_navigation.py:459
 msgid "Failed to export addons"
-msgstr ""
+msgstr "துணைநிரல்களை ஏற்றுமதி செய்ய முடியவில்லை"
 
 #: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No in-progress items to continue watching."
-msgstr ""
+msgstr "தொடர்ந்து பார்க்கப் பாதியில் விட்டவை எதுவும் இல்லை."
 
 #: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No watched items yet."
-msgstr ""
+msgstr "பார்த்தவை இன்னும் எதுவும் இல்லை."
 
 #: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No favorites yet."
-msgstr ""
+msgstr "பிடித்தவை இன்னும் இல்லை."
 
 #: src/window_navigation.py:648 src/window_navigation.py:698
 msgid "No history yet."
-msgstr ""
+msgstr "வரலாறு இன்னும் இல்லை."
 
 #: src/window_navigation.py:719
 msgid "No Downloads"
-msgstr ""
+msgstr "பதிவிறக்கங்கள் இல்லை"
 
 #: src/window_navigation.py:720
 msgid ""
 "Downloaded movies and episodes, and torrents kept after watching, show up "
 "here"
 msgstr ""
+"பதிவிறக்கிய திரைப்படங்களும் எபிசோட்களும், பார்த்த பின் வைத்திருக்கும் டோரண்ட்களும் இங்கே "
+"தோன்றும்"
 
 #: src/window_navigation.py:755
 msgid "Seasons"
-msgstr ""
+msgstr "சீசன்கள்"
 
 #: src/window_navigation.py:762
 msgid "Direct Downloads"
-msgstr ""
+msgstr "நேரடிப் பதிவிறக்கங்கள்"
 
 #: src/window_next_episode.py:308 src/window.blp:1595
 msgid "Cancel autoplay"
-msgstr ""
+msgstr "தானியங்கு இயக்கத்தை ரத்துசெய்"
 
 #: src/window_next_episode.py:308
 msgid "Dismiss"
-msgstr ""
+msgstr "நிராகரி"
 
 #: src/window_next_episode.py:345 src/window.blp:1637
 msgid "Skip Intro"
-msgstr ""
+msgstr "அறிமுகத்தைத் தவிர்"
 
 #: src/window_next_episode.py:347
 msgid "Skip Recap"
-msgstr ""
+msgstr "முன்கதைச் சுருக்கத்தைத் தவிர்"
 
 #: src/window_next_episode.py:355
 msgid "Skip Credits"
-msgstr ""
+msgstr "இறுதிப் பெயர்ப் பட்டியலைத் தவிர்"
 
 #: src/window_next_episode.py:443 src/window_player_ui.py:642
-#, fuzzy
-#| msgid "Play"
 msgid "Playing next"
-msgstr "விளையாடு"
+msgstr "அடுத்ததை இயக்குகிறது"
 
 #: src/window_next_episode.py:443 src/window_player_ui.py:642
-#, fuzzy
-#| msgid "Previous"
 msgid "Playing previous"
-msgstr "முந்தைய"
+msgstr "முந்தையதை இயக்குகிறது"
 
 #: src/window_next_episode.py:455 src/window_next_episode.py:482
 #, python-brace-format
 msgid "Loading {title}..."
-msgstr ""
+msgstr "{title} ஏற்றப்படுகிறது..."
 
 #: src/window_next_episode.py:477
 #, python-brace-format
 msgid "{action}: Season {season} Episode {episode}"
-msgstr ""
+msgstr "{action}: சீசன் {season} எபிசோட் {episode}"
 
 #: src/window_next_episode.py:478
 #, python-brace-format
 msgid "Loading Season {season} Episode {episode}..."
-msgstr ""
+msgstr "சீசன் {season} எபிசோட் {episode} ஏற்றப்படுகிறது..."
 
 #: src/window_next_episode.py:480 src/window_next_episode.py:739
 #: src/window_next_episode.py:753
 #, python-brace-format
 msgid "Part {n}"
-msgstr ""
+msgstr "பகுதி {n}"
 
 #: src/window_next_episode.py:739 src/window_next_episode.py:753
 #, python-brace-format
 msgid "Season {season} Episode {episode}"
-msgstr ""
+msgstr "சீசன் {season} எபிசோட் {episode}"
 
 #: src/window_next_episode.py:787
 msgid "No streams found for next episode."
-msgstr ""
+msgstr "அடுத்த எபிசோடுக்கு ஸ்ட்ரீம்கள் கிடைக்கவில்லை."
 
 #: src/window_next_episode.py:831
 msgid "Stream interrupted. Trying next stream..."
-msgstr ""
+msgstr "ஸ்ட்ரீம் தடைபட்டது. அடுத்த ஸ்ட்ரீமை முயல்கிறது..."
 
 #: src/window_play_queue.py:59
 msgid "Torrents are disabled in Preferences."
-msgstr ""
+msgstr "விருப்பத்தேர்வுகளில் டோரண்ட்கள் முடக்கப்பட்டுள்ளன."
 
 #: src/window_play_queue.py:385
 msgid "BitTorrent P2P Streaming Notice"
-msgstr ""
+msgstr "BitTorrent P2P ஸ்ட்ரீமிங் அறிவிப்பு"
 
 #: src/window_play_queue.py:387
 msgid ""
@@ -4926,22 +4915,26 @@ msgid ""
 "\n"
 "If you require privacy, consider using a VPN before streaming torrents."
 msgstr ""
+"BitTorrent வழியாக ஊடகத்தைப் பார்ப்பது இணையர் வலையமைப்புகளுடன் நேரடியாக இணைகிறது; "
+"உங்கள் பொது IP முகவரி பிணையத்தின் பிற இணையர்களுக்குத் தெரியும்.\n"
+"\n"
+"தனியுரிமை தேவைப்பட்டால், டோரண்ட்களைப் பார்ப்பதற்கு முன் VPN பயன்படுத்துவதைக் கருதவும்."
 
 #: src/window_play_queue.py:394
 msgid "Proceed"
-msgstr ""
+msgstr "தொடர்க"
 
 #: src/window_play_queue.py:545
 msgid "Stream engine failed. Trying next stream..."
-msgstr ""
+msgstr "ஸ்ட்ரீம் இயந்திரம் தோல்வியடைந்தது. அடுத்த ஸ்ட்ரீமை முயல்கிறது..."
 
 #: src/window_playback.py:719
 msgid "Stream failed to load"
-msgstr ""
+msgstr "ஸ்ட்ரீமை ஏற்ற முடியவில்லை"
 
 #: src/window_playback.py:853
 msgid "Trying another way to load the trailer"
-msgstr "டிரெய்லரை வேறு வழியில் ஏற்ற முயல்கிறது"
+msgstr "முன்னோட்டத்தை வேறு வழியில் ஏற்ற முயல்கிறது"
 
 #: src/window_playback.py:853
 msgid "Trying another way to load the video"
@@ -4957,11 +4950,11 @@ msgstr "YouTube முதல் முயற்சியை மறுத்த�
 
 #: src/window_playback.py:895
 msgid "Failed to play trailer"
-msgstr ""
+msgstr "முன்னோட்டத்தை இயக்க முடியவில்லை"
 
 #: src/window_playback.py:895
 msgid "Failed to play video"
-msgstr ""
+msgstr "வீடியோவை இயக்க முடியவில்லை"
 
 #: src/window_player_dialogs.py:55 src/playlist.blp:31 src/window.blp:1147
 msgid "Add Folder"
@@ -4989,16 +4982,12 @@ msgid "Media"
 msgstr "ஊடகம்"
 
 #: src/window_player_dialogs.py:219
-#, fuzzy
-#| msgid "Search"
 msgid "Search Addons"
-msgstr "தேடல்"
+msgstr "துணைநிரல்களைத் தேடு"
 
 #: src/window_player_dialogs.py:223
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search movies/tv..."
-msgstr "பார்த்த வரலாறு"
+msgstr "திரைப்படங்கள்/TV தேடு..."
 
 #: src/window_player_dialogs.py:379 src/playlist.blp:36 src/window.blp:1148
 msgid "Add URL"
@@ -5028,19 +5017,19 @@ msgstr "சப்டைட்டில் டிராக்கைச் சே�
 
 #: src/window_player_input.py:761
 msgid "Can't Show Video"
-msgstr ""
+msgstr "வீடியோவைக் காட்ட முடியவில்லை"
 
 #: src/window_player_input.py:763
 msgid ""
 "Your graphics driver couldn't be loaded. Update your system (for the "
 "Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
 msgstr ""
+"உங்கள் வரைகலை இயக்கி மென்பொருளை ஏற்ற முடியவில்லை. உங்கள் அமைப்பைப் புதுப்பித்து (Flatpak-"
+"க்கு <b>flatpak update</b> ஐ இயக்கவும்), பின்னர் PopcornBox-ஐ மீண்டும் தொடங்கவும்."
 
 #: src/window_player_input.py:1031
-#, fuzzy
-#| msgid "Media"
 msgid "Playing Media"
-msgstr "ஊடகம்"
+msgstr "இயங்கும் ஊடகம்"
 
 #. Playback ran out of data.
 #: src/window_player_loading.py:155
@@ -5050,12 +5039,12 @@ msgstr "இடையகப்படுத்துகிறது"
 #: src/window_player_loading.py:302
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
-msgstr ""
+msgstr "இந்த இணைப்பில் வேறு திரைப்படம் உள்ளது (“{name}”). வேறு ஸ்ட்ரீமை முயல்கிறது…"
 
 #: src/window_player_loading.py:305
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
-msgstr ""
+msgstr "இந்த இணைப்பில் வேறு திரைப்படம் உள்ளது (“{name}”)."
 
 #: src/window_player_loading.py:308
 #, python-brace-format
@@ -5063,24 +5052,26 @@ msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
 "movie."
 msgstr ""
+"இந்தக் கோப்பின் நீளம் {actual}, ஆனால் {title} இன் நீளம் {expected}. இது வேறு "
+"திரைப்படமாக இருக்கலாம்."
 
 #: src/window_player_loading.py:316
 msgid "Try Another Stream"
-msgstr ""
+msgstr "வேறு ஸ்ட்ரீமை முயல்"
 
 #: src/window_player_loading.py:384
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
-msgstr ""
+msgstr " ({size:.1f} MB பதிவிறக்கப்பட்டது)"
 
 #: src/window_player_loading.py:467
 #, python-brace-format
 msgid "Stream timed out after {n}s"
-msgstr ""
+msgstr "{n} வினாடிகளுக்குப் பிறகு ஸ்ட்ரீமின் நேரம் முடிந்தது"
 
 #: src/window_player_loading.py:514
 msgid "YouTube did not send the trailer in time"
-msgstr "YouTube உரிய நேரத்தில் டிரெய்லரை அனுப்பவில்லை"
+msgstr "YouTube உரிய நேரத்தில் முன்னோட்டத்தை அனுப்பவில்லை"
 
 #: src/loading_info.py:45
 msgid "Downloaded file"
@@ -5196,23 +5187,19 @@ msgstr "மின்தடம்"
 
 #: src/window_player_ui.py:227
 msgid "Stereo"
-msgstr ""
+msgstr "ஸ்டீரியோ"
 
 #: src/window_player_ui.py:229
 msgid "Mono"
-msgstr ""
+msgstr "மோனோ"
 
 #: src/window_player_ui.py:277
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Search Subtitle"
-msgstr "இரண்டாம் நிலை வசனங்கள்"
+msgstr "வசன வரியைத் தேடு"
 
 #: src/window_player_ui.py:343 src/window_player_ui.py:430
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Other Languages"
-msgstr "விருப்பமான ஆடியோ மொழிகள்"
+msgstr "பிற மொழிகள்"
 
 #: src/window_player_ui.py:354 src/window.blp:1150
 msgid "Add Audio Track"
@@ -5223,19 +5210,17 @@ msgid "Normalize Volume"
 msgstr "அளவை இயல்பாக்குங்கள்"
 
 #: src/window_player_ui.py:544
-#, fuzzy
-#| msgid "No Results Found"
 msgid "No other streams found."
-msgstr "முடிவுகள் எதுவும் கிடைக்கவில்லை"
+msgstr "வேறு ஸ்ட்ரீம்கள் கிடைக்கவில்லை."
 
 #: src/window_player_ui.py:590
 msgid "Switching stream..."
-msgstr ""
+msgstr "ஸ்ட்ரீம் மாற்றப்படுகிறது..."
 
 #: src/window_player_ui.py:645
 #, python-brace-format
 msgid "Loading {}..."
-msgstr ""
+msgstr "{} ஏற்றப்படுகிறது..."
 
 #: src/window_player_ui.py:953 src/window_seek_preview.py:180
 msgid "Chapter"
@@ -5243,109 +5228,104 @@ msgstr "பாடங்கள்"
 
 #: src/window_plugins.py:50
 msgid "Enable plugin providers globally"
-msgstr ""
+msgstr "செருகுநிரல் வழங்குநர்களை எங்கும் இயக்கு"
 
 #: src/window_plugins.py:51 src/window_plugins.py:85 src/preferences.blp:527
 msgid "Nuvio Plugins"
-msgstr ""
+msgstr "Nuvio செருகுநிரல்கள்"
 
 #: src/window_plugins.py:52 src/preferences.blp:528
 msgid "Providers from Nuvio repositories that find more streams."
-msgstr ""
+msgstr "மேலும் ஸ்ட்ரீம்களைக் கண்டறியும் Nuvio களஞ்சிய வழங்குநர்கள்."
 
 #: src/window_plugins.py:60
 msgid "No providers available"
-msgstr ""
+msgstr "வழங்குநர்கள் இல்லை"
 
 #: src/window_plugins.py:67
 msgid "No repositories installed"
-msgstr ""
+msgstr "களஞ்சியங்கள் நிறுவப்படவில்லை"
 
 #: src/window_plugins.py:70
 msgid "Refresh all repositories"
-msgstr ""
+msgstr "எல்லா களஞ்சியங்களையும் புதுப்பி"
 
 #: src/window_plugins.py:76
 msgid "Group plugin providers by repository"
-msgstr ""
+msgstr "செருகுநிரல் வழங்குநர்களைக் களஞ்சிய வாரியாகத் தொகு"
 
 #: src/window_plugins.py:77
 msgid "In Streams, show one provider per repository instead of one per source."
 msgstr ""
+"ஸ்ட்ரீம்களில், ஒவ்வொரு மூலத்திற்கும் பதிலாக ஒவ்வொரு களஞ்சியத்திற்கும் ஒரு வழங்குநரைக் காட்டு."
 
 #: src/window_plugins.py:110 src/window_plugins.py:135
 #: src/window_plugins.py:141
-#, fuzzy
-#| msgid "Disabled"
 msgid "Plugin Repo"
-msgstr "முடக்கப்பட்டது"
+msgstr "செருகுநிரல் களஞ்சியம்"
 
 #: src/window_plugins.py:115
 msgid "Refresh repository"
-msgstr ""
+msgstr "களஞ்சியத்தைப் புதுப்பி"
 
 #: src/window_plugins.py:118
-#, fuzzy
-#| msgid "Remove from History"
 msgid "Remove repository"
-msgstr "வரலாற்றிலிருந்து நீக்கு"
+msgstr "களஞ்சியத்தை அகற்று"
 
 #: src/window_plugins.py:121
-#, fuzzy, python-brace-format
-#| msgid "{n} item"
-#| msgid_plural "{n} items"
+#, python-brace-format
 msgid "{n} provider"
 msgid_plural "{n} providers"
-msgstr[0] "{n} உருப்படி"
-msgstr[1] "{n} உருப்படிகள்"
+msgstr[0] "{n} வழங்குநர்"
+msgstr[1] "{n} வழங்குநர்கள்"
 
 #: src/window_plugins.py:147
 msgid "Provider Settings"
-msgstr ""
+msgstr "வழங்குநர் அமைப்புகள்"
 
 #: src/window_plugins.py:189
 msgid "Please enter a repository URL"
-msgstr ""
+msgstr "களஞ்சிய URL-ஐ உள்ளிடவும்"
 
 #: src/window_plugins.py:211
 msgid "Refreshing repository..."
-msgstr ""
+msgstr "களஞ்சியம் புதுப்பிக்கப்படுகிறது..."
 
 #: src/window_plugins.py:228
 msgid "Refreshing all plugin repositories..."
-msgstr ""
+msgstr "எல்லா செருகுநிரல் களஞ்சியங்களும் புதுப்பிக்கப்படுகின்றன..."
 
 #: src/window_plugins.py:244
 #, python-format
 msgid "Refreshed %s repository(s)"
-msgstr ""
+msgstr "%s களஞ்சியம்(கள்) புதுப்பிக்கப்பட்டன"
 
 #: src/window_plugins.py:256
 #, python-format
 msgid "Removed '%s'"
-msgstr ""
+msgstr "'%s' அகற்றப்பட்டது"
 
 #: src/window_plugins.py:300
 #, python-brace-format
 msgid "✗ {name} test failed: {error}"
-msgstr ""
+msgstr "✗ {name} சோதனை தோல்வியடைந்தது: {error}"
 
 #: src/window_plugins.py:302
 #, python-brace-format
 msgid "✓ {name}: {n} stream found ({ms} ms)"
 msgid_plural "✓ {name}: {n} streams found ({ms} ms)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "✓ {name}: {n} ஸ்ட்ரீம் கிடைத்தது ({ms} ms)"
+msgstr[1] "✓ {name}: {n} ஸ்ட்ரீம்கள் கிடைத்தன ({ms} ms)"
 
 #: src/window_plugins.py:305
 #, python-brace-format
 msgid "⚠ {name}: no streams found ({ms} ms)"
-msgstr ""
+msgstr "⚠ {name}: ஸ்ட்ரீம்கள் கிடைக்கவில்லை ({ms} ms)"
 
 #: src/window_plugins.py:311
 #, python-format
 msgid "%s Settings"
-msgstr ""
+msgstr "%s அமைப்புகள்"
 
 #: src/window_plugins.py:319
 msgid "Save"
@@ -5353,78 +5333,76 @@ msgstr "சேமி"
 
 #: src/window_plugins.py:335
 msgid "Loading provider settings..."
-msgstr ""
+msgstr "வழங்குநர் அமைப்புகள் ஏற்றப்படுகின்றன..."
 
 #: src/window_plugins.py:352
 #, python-format
 msgid "Saved settings for %s"
-msgstr ""
+msgstr "%s அமைப்புகள் சேமிக்கப்பட்டன"
 
 #: src/window_plugins.py:366
-#, fuzzy
-#| msgid "Reset Saturation"
 msgid "Provider Configuration"
-msgstr "செறிவூட்டலை மீட்டமைக்கவும்"
+msgstr "வழங்குநர் உள்ளமைவு"
 
 #: src/window_plugins.py:459
 msgid "No custom fields exposed"
-msgstr ""
+msgstr "தனிப்பயன் புலங்கள் எதுவும் இல்லை"
 
 #: src/window_plugins.py:460
 msgid "This provider does not define editable settings fields."
-msgstr ""
+msgstr "இந்த வழங்குநரில் திருத்தக்கூடிய அமைப்புப் புலங்கள் இல்லை."
 
 #: src/window_plugins.py:466
-#, fuzzy
-#| msgid "About Permissions"
 msgid "Network Permissions"
-msgstr "அனுமதிகள் பற்றி"
+msgstr "பிணைய அனுமதிகள்"
 
 #: src/window_plugins.py:467
 msgid "Optional comma-separated hostnames added to the Deno network allowlist."
 msgstr ""
+"Deno பிணைய அனுமதிப் பட்டியலில் சேர்க்கப்படும், காற்புள்ளியால் பிரிக்கப்பட்ட ஹோஸ்ட் பெயர்கள் "
+"(விருப்பத்திற்குரியது)."
 
 #: src/window_plugins.py:472
 msgid "Allowed Hosts"
-msgstr ""
+msgstr "அனுமதிக்கப்பட்ட ஹோஸ்ட்கள்"
 
 #: src/window_plugins.py:530
 msgid "Enable custom scrapers globally"
-msgstr ""
+msgstr "தனிப்பயன் சேகரிப்பான்களை எங்கும் இயக்கு"
 
 #: src/window_plugins.py:532 src/window_plugins.py:885
 msgid "Import Plugins"
-msgstr ""
+msgstr "செருகுநிரல்களை இறக்குமதி செய்"
 
 #: src/window_plugins.py:533
-#, fuzzy
-#| msgid "Open Folder"
 msgid "Open Plugins Folder"
-msgstr "கோப்புறையைத் திறக்கவும்"
+msgstr "செருகுநிரல்கள் கோப்புறையைத் திற"
 
 #: src/window_plugins.py:535
 msgid "Refresh Plugins"
-msgstr ""
+msgstr "செருகுநிரல்களைப் புதுப்பி"
 
 #: src/window_plugins.py:538 src/preferences.blp:551
 msgid "Custom Plugins"
-msgstr ""
+msgstr "தனிப்பயன் செருகுநிரல்கள்"
 
 #: src/window_plugins.py:539 src/preferences.blp:552
 msgid "Your own Python plugins, for streams and catalogs."
-msgstr ""
+msgstr "ஸ்ட்ரீம்கள், பட்டியல்களுக்கான உங்கள் சொந்த Python செருகுநிரல்கள்."
 
 #: src/window_plugins.py:541
 msgid "Paste a plugin or repository link"
-msgstr ""
+msgstr "செருகுநிரல் அல்லது களஞ்சிய இணைப்பை ஒட்டவும்"
 
 #: src/window_plugins.py:548
 msgid "No custom plugins installed"
-msgstr ""
+msgstr "தனிப்பயன் செருகுநிரல்கள் நிறுவப்படவில்லை"
 
 #: src/window_plugins.py:548
 msgid "Paste a link above, import a file or open the plugins folder."
 msgstr ""
+"மேலே ஒரு இணைப்பை ஒட்டவும், ஒரு கோப்பை இறக்குமதி செய்யவும் அல்லது செருகுநிரல்கள் "
+"கோப்புறையைத் திறக்கவும்."
 
 #: src/window_plugins.py:560
 msgid ""
@@ -5433,58 +5411,66 @@ msgid ""
 "they have your user account permissions. Only install plugins from authors "
 "and sources you trust."
 msgstr ""
+"தனிப்பயன் செருகுநிரல்கள் Python (.py) நிரல்கள். Flatpak-இல் அவை பிணைய அணுகலுடன், "
+"ஆனால் உங்கள் கோப்புகளை அணுகாமல் தனிமைச் சூழலில் இயங்கும்; மூல நிரலிலிருந்து இயக்கினால் "
+"உங்கள் பயனர் கணக்கின் அனுமதிகள் அவற்றுக்கு இருக்கும். நீங்கள் நம்பும் ஆசிரியர்கள், "
+"மூலங்களிலிருந்து மட்டுமே நிறுவுங்கள்."
 
 #: src/window_plugins.py:590
 msgid "new"
-msgstr ""
+msgstr "புதியது"
 
 #: src/window_plugins.py:590
 msgid "update"
-msgstr ""
+msgstr "புதுப்பிப்பு"
 
 #: src/window_plugins.py:590
 msgid "removed"
-msgstr ""
+msgstr "அகற்றப்பட்டது"
 
 #: src/window_plugins.py:590
 msgid "missing file"
-msgstr ""
+msgstr "கோப்பு இல்லை"
 
 #: src/window_plugins.py:596
 #, python-brace-format
 msgid "{n} plugin"
 msgid_plural "{n} plugins"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} செருகுநிரல்"
+msgstr[1] "{n} செருகுநிரல்கள்"
 
 #: src/window_plugins.py:600
 #, python-brace-format
 msgid "check failed: {error}"
-msgstr ""
+msgstr "சரிபார்ப்பு தோல்வி: {error}"
 
 #: src/window_plugins.py:604
 msgid "Update"
-msgstr ""
+msgstr "புதுப்பி"
 
 #: src/window_plugins.py:633
 msgid "Enter the URL of a repository's manifest.json"
-msgstr ""
+msgstr "களஞ்சியத்தின் manifest.json URL-ஐ உள்ளிடவும்"
 
 #: src/window_plugins.py:658
 msgid ""
 "Plugins are off: this system doesn't allow the sandbox they run in "
 "(bubblewrap). The Flatpak runs them."
 msgstr ""
+"செருகுநிரல்கள் முடக்கப்பட்டுள்ளன: அவை இயங்கும் தனிமைச் சூழலை (bubblewrap) இந்த அமைப்பு "
+"அனுமதிப்பதில்லை. Flatpak அவற்றை இயக்கும்."
 
 #: src/window_plugins.py:661
 msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
 msgstr ""
+"செருகுநிரல்கள் பிணைய அணுகலுடன், ஆனால் உங்கள் கோப்புகளை அணுகாமல் தனிமைச் சூழலில் "
+"இயங்குகின்றன."
 
 #: src/window_plugins.py:663
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
-msgstr ""
+msgstr "செருகுநிரல்கள் உங்கள் பயனர் கணக்கின் அனுமதிகளுடன் இயங்கும் Python நிரல்கள்."
 
 #: src/window_plugins.py:664
 #, python-brace-format
@@ -5498,81 +5484,89 @@ msgid ""
 "\n"
 "Only add repositories from authors you trust."
 msgstr ""
+"{name}{author}\n"
+"{url}\n"
+"\n"
+"{count} செருகுநிரல்(கள்): {names}\n"
+"\n"
+"{safety}\n"
+"\n"
+"நீங்கள் நம்பும் ஆசிரியர்களின் களஞ்சியங்களை மட்டுமே சேருங்கள்."
 
 #: src/window_plugins.py:667
 #, python-brace-format
 msgid " by {author}"
-msgstr ""
+msgstr " - {author}"
 
 #: src/window_plugins.py:671
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
-msgstr ""
+msgstr "பொருந்தாதவை, தவிர்க்கப்பட்டன: {list}"
 
 #: src/window_plugins.py:672
 msgid "Add Plugin Repository?"
-msgstr ""
+msgstr "செருகுநிரல் களஞ்சியத்தைச் சேர்க்கவா?"
 
 #: src/window_plugins.py:681
 #, python-brace-format
 msgid "Installing {name}…"
-msgstr ""
+msgstr "{name} நிறுவப்படுகிறது…"
 
 #: src/window_plugins.py:707 src/window_plugins.py:739
 #, python-brace-format
 msgid "{count} update(s) available"
-msgstr ""
+msgstr "{count} புதுப்பிப்பு(கள்) உள்ளன"
 
 #: src/window_plugins.py:708
 msgid "Repository is up to date"
-msgstr ""
+msgstr "களஞ்சியம் புதுப்பித்த நிலையில் உள்ளது"
 
 #: src/window_plugins.py:725
 msgid "No plugin repositories added"
-msgstr ""
+msgstr "செருகுநிரல் களஞ்சியங்கள் எதுவும் சேர்க்கப்படவில்லை"
 
 #: src/window_plugins.py:740
 msgid "All repositories are up to date"
-msgstr ""
+msgstr "எல்லா களஞ்சியங்களும் புதுப்பித்த நிலையில் உள்ளன"
 
 #: src/window_plugins.py:749
 msgid "Updating plugins…"
-msgstr ""
+msgstr "செருகுநிரல்கள் புதுப்பிக்கப்படுகின்றன…"
 
 #: src/window_plugins.py:762
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
-msgstr ""
+msgstr "{name} உம் அதன் {count} செருகுநிரல்(கள்) உம் அகற்றப்படும்."
 
 #. Repository plugins go away with their repository.
 #: src/window_plugins.py:822
 msgid "Delete plugin"
-msgstr ""
+msgstr "செருகுநிரலை அழி"
 
 #: src/window_plugins.py:826
 #, python-brace-format
 msgid "{file}, from {repo}"
-msgstr ""
+msgstr "{file}, {repo} இலிருந்து"
 
 #: src/window_plugins.py:881
 msgid "Reloading custom plugins…"
-msgstr ""
+msgstr "தனிப்பயன் செருகுநிரல்கள் மீண்டும் ஏற்றப்படுகின்றன…"
 
 #: src/window_plugins.py:887
 msgid "Plugins (*.py, *.zip)"
-msgstr ""
+msgstr "செருகுநிரல்கள் (*.py, *.zip)"
 
 #: src/window_plugins.py:891
 msgid "Python Files (*.py)"
-msgstr ""
+msgstr "Python கோப்புகள் (*.py)"
 
 #: src/window_plugins.py:894
 msgid "Zip Archives (*.zip)"
-msgstr ""
+msgstr "Zip காப்பகங்கள் (*.zip)"
 
 #: src/window_plugins.py:914
 msgid "Importing plugins…"
-msgstr ""
+msgstr "செருகுநிரல்களை இறக்குமதி செய்கிறது…"
 
 #: src/window_plugins.py:932
 #, python-brace-format
@@ -5582,6 +5576,10 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
+"'{name}' இல் Python நிரல்கள் உள்ளன. அவை Flatpak-இல் தனிமைப்படுத்தப்பட்டு இயங்கினாலும் "
+"பிணையத்தை அணுக முடியும்.\n"
+"\n"
+"நீங்கள் நம்பும் ஆசிரியர்கள், மூலங்களிலிருந்து மட்டுமே செருகுநிரல்களை இறக்குமதி செய்யுங்கள்."
 
 #: src/window_plugins.py:937
 #, python-brace-format
@@ -5591,26 +5589,30 @@ msgid ""
 "\n"
 "Only import plugins from authors and sources you trust."
 msgstr ""
+"'{name}' ஒரு Python நிரல். அது Flatpak-இல் தனிமைப்படுத்தப்பட்டு இயங்கினாலும் "
+"பிணையத்தை அணுக முடியும்.\n"
+"\n"
+"நீங்கள் நம்பும் ஆசிரியர்கள், மூலங்களிலிருந்து மட்டுமே செருகுநிரல்களை இறக்குமதி செய்யுங்கள்."
 
 #: src/window_plugins.py:941
 msgid "Import Custom Plugins?"
-msgstr ""
+msgstr "தனிப்பயன் செருகுநிரல்களை இறக்குமதி செய்யவா?"
 
 #: src/window_plugins.py:946
 msgid "Import"
-msgstr ""
+msgstr "இறக்குமதி"
 
 #: src/window_plugins.py:963
 msgid "Enter a link to a .zip or .py plugin"
-msgstr ""
+msgstr ".zip அல்லது .py செருகுநிரலின் இணைப்பை உள்ளிடவும்"
 
 #: src/window_plugins.py:968
 msgid "Downloading plugins…"
-msgstr ""
+msgstr "செருகுநிரல்களைப் பதிவிறக்குகிறது…"
 
 #: src/window_plugins.py:988
 msgid "Install Plugins from URL?"
-msgstr ""
+msgstr "URL-இலிருந்து செருகுநிரல்களை நிறுவவா?"
 
 #: src/window_plugins.py:990
 #, python-brace-format
@@ -5622,31 +5624,39 @@ msgid ""
 "\n"
 "{url}"
 msgstr ""
+"இந்த இணைப்பின் செருகுநிரல்கள் Python நிரல்கள். அவை Flatpak-இல் தனிமைப்படுத்தப்பட்டு "
+"இயங்கினாலும் பிணையத்தை அணுக முடியும்.\n"
+"\n"
+"நீங்கள் நம்பும் ஆசிரியர்கள், மூலங்களிலிருந்து மட்டுமே நிறுவுங்கள்.\n"
+"\n"
+"{url}"
 
 #: src/window_plugins.py:1038
 msgid "Stream and catalog are both off, so the plugin was disabled"
-msgstr ""
+msgstr "ஸ்ட்ரீமும் பட்டியலும் முடக்கப்பட்டுள்ளதால் செருகுநிரல் முடக்கப்பட்டது"
 
 #: src/window_subtitles.py:741
 #, python-brace-format
 msgid "External ({language}, fits video)"
-msgstr ""
+msgstr "வெளிப்புறம் ({language}, வீடியோவுக்குப் பொருந்தும்)"
 
 #: src/window_subtitles.py:742
 msgid "Switched to subtitles made for this version of the video"
-msgstr ""
+msgstr "இந்த வீடியோவின் பதிப்புக்காக உருவாக்கப்பட்ட வசன வரிகளுக்கு மாறியது"
 
 #: src/window_subtitles.py:757
 msgid ""
 "Subtitles may be out of sync: they were made for another version of this "
 "video"
 msgstr ""
+"வசன வரிகள் ஒத்திசைவில் இல்லாமல் போகலாம்: அவை இந்த வீடியோவின் வேறொரு பதிப்புக்காக "
+"உருவாக்கப்பட்டவை"
 
 #: src/window_subtitles.py:795 src/window_subtitles.py:799
 #: src/window_tracks.py:549
 #, python-brace-format
 msgid "External ({language})"
-msgstr ""
+msgstr "வெளிப்புறம் ({language})"
 
 #: src/window_tracks.py:655 src/window_tracks.py:683 src/options.blp:623
 #: src/options.blp:649
@@ -5654,31 +5664,25 @@ msgid "Subtitle Delay"
 msgstr "உரையாடல் நேரந்தவறுகை"
 
 #: src/window_tracks.py:760
-#, fuzzy
-#| msgid "Subtitles"
 msgid "Subtitles: Off"
-msgstr "வசன வரிகள்"
+msgstr "வசன வரிகள்: முடக்கம்"
 
 #: src/window_tracks.py:903
-#, fuzzy
-#| msgid "Pick up where you left off after saving from the menu"
 msgid "This link can't skip to where you left off; trying another stream"
-msgstr "மெனுவிலிருந்து சேமித்த பிறகு நீங்கள் விட்ட இடத்தைத் தேர்ந்தெடுக்கவும்"
+msgstr "இந்த இணைப்பில் நீங்கள் விட்ட இடத்திற்குத் தாவ முடியாது; வேறு ஸ்ட்ரீமை முயல்கிறது"
 
 #: src/window_tracks.py:920
 #, python-brace-format
 msgid "Downloading to this point · {pct}%"
-msgstr ""
+msgstr "இந்த இடம் வரை பதிவிறக்குகிறது · {pct}%"
 
 #: src/window_tracks.py:921
 msgid "This link can't skip ahead, so it downloads up to here first"
-msgstr ""
+msgstr "இந்த இணைப்பில் முன்னே தாவ முடியாது, எனவே முதலில் இந்த இடம் வரை பதிவிறக்குகிறது"
 
 #: src/window_tracks.py:1208
-#, fuzzy
-#| msgid "Audio"
 msgid "Audio: Off"
-msgstr "ஆடியோ"
+msgstr "ஆடியோ: முடக்கம்"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -5790,14 +5794,12 @@ msgid "Also save options like brightness, subtitle delay, etc."
 msgstr "ஒளி, வசன நேரந்தவறுகை போன்ற விருப்பங்களையும் சேமிக்கவும்."
 
 #: src/preferences.blp:59
-#, fuzzy
-#| msgid "About Permissions"
 msgid "Folder Permissions"
-msgstr "அனுமதிகள் பற்றி"
+msgstr "கோப்புறை அனுமதிகள்"
 
 #: src/preferences.blp:60
 msgid "Features that need access to the folder of a video"
-msgstr ""
+msgstr "வீடியோ உள்ள கோப்புறைக்கு அணுகல் தேவைப்படும் வசதிகள்"
 
 #: src/preferences.blp:65
 msgid "About Permissions"
@@ -5805,7 +5807,7 @@ msgstr "அனுமதிகள் பற்றி"
 
 #: src/preferences.blp:129
 msgid "Mouse"
-msgstr ""
+msgstr "சுட்டி"
 
 #: src/preferences.blp:132
 msgid "Primary Click"
@@ -5828,57 +5830,53 @@ msgid "Context Menu"
 msgstr "சூழல் மெனு"
 
 #: src/preferences.blp:157
-#, fuzzy
-#| msgid "Navigation"
 msgid "Navigation Buttons"
-msgstr "வானோடல்"
+msgstr "வழிசெலுத்தல் பொத்தான்கள்"
 
 #: src/preferences.blp:160
 msgid "Show Movies Button"
-msgstr ""
+msgstr "திரைப்படங்கள் பொத்தானைக் காட்டு"
 
 #: src/preferences.blp:164
 msgid "Show Series Button"
-msgstr ""
+msgstr "தொடர்கள் பொத்தானைக் காட்டு"
 
 #: src/preferences.blp:168
 msgid "Show Anime Button"
-msgstr ""
+msgstr "அனிமே பொத்தானைக் காட்டு"
 
 #: src/preferences.blp:176 src/preferences.blp:302
 msgid "Appearance"
-msgstr ""
+msgstr "தோற்றம்"
 
 #: src/preferences.blp:187
-#, fuzzy
-#| msgid "Play"
 msgid "Auto Play Next Episode"
-msgstr "விளையாடு"
+msgstr "அடுத்த எபிசோடைத் தானாக இயக்கு"
 
 #: src/preferences.blp:188
 msgid ""
 "Show prompt and automatically play the next episode when reaching the end"
-msgstr ""
+msgstr "முடிவை எட்டும்போது அறிவிப்பைக் காட்டி அடுத்த எபிசோடைத் தானாக இயக்கு"
 
 #: src/preferences.blp:192
 msgid "Skip Intro &amp; Credits Button"
-msgstr ""
+msgstr "அறிமுகம் &amp; இறுதிப் பெயர்ப் பட்டியல் தவிர்ப்புப் பொத்தான்"
 
 #: src/preferences.blp:193
 msgid ""
 "Offer to skip intros, recaps and end credits using IntroDB, TheIntroDB, "
 "AniSkip and file chapters"
 msgstr ""
+"IntroDB, TheIntroDB, AniSkip, கோப்பின் அத்தியாயங்களைக் கொண்டு அறிமுகம், முன்கதைச் "
+"சுருக்கம், இறுதிப் பெயர்ப் பட்டியலைத் தவிர்க்க வாய்ப்பளி"
 
 #: src/preferences.blp:197
 msgid "Progress Bar Thumbnail"
 msgstr "முன்னேற்றப் பட்டை சிறுபடம்"
 
 #: src/preferences.blp:204
-#, fuzzy
-#| msgid "Audio & Volume"
 msgid "Audio &amp; Video"
-msgstr "ஆடியோ & தொகுதி"
+msgstr "ஆடியோ &amp; வீடியோ"
 
 #: src/preferences.blp:208
 msgid ""
@@ -5886,6 +5884,9 @@ msgid ""
 "the last, and keep dialogue up. Even Loudness levels the average volume of "
 "quiet recordings"
 msgstr ""
+"லேசானது, தெளிவான உரையாடல், இரவு முறை ஆகியவை உரத்த காட்சிகளின் ஒலியைப் படிப்படியாக "
+"அதிகமாகக் குறைத்து உரையாடலைக் கேட்கும்படி வைக்கும். சீரான ஒலி அளவு, மெல்லிய பதிவுகளின் "
+"சராசரி ஒலியைச் சமப்படுத்தும்"
 
 #: src/preferences.blp:212
 msgid "Hardware Acceleration"
@@ -5896,16 +5897,16 @@ msgid "Use GPU for video decoding when available"
 msgstr "வீடியோ டிகோடிங்கிற்கு GPU கிடைக்கும்போது பயன்படுத்தவும்"
 
 #: src/preferences.blp:224
-#, fuzzy
-#| msgid "Preferred Audio Languages"
 msgid "Audio Languages"
-msgstr "விருப்பமான ஆடியோ மொழிகள்"
+msgstr "ஆடியோ மொழிகள்"
 
 #: src/preferences.blp:225
 msgid ""
 "Streams in these languages are listed first, and the player picks the "
 "matching audio track. Example: en, hi"
 msgstr ""
+"இந்த மொழிகளில் உள்ள ஸ்ட்ரீம்கள் முதலில் பட்டியலிடப்படும்; இயக்கி பொருந்தும் ஆடியோவைத் "
+"தேர்ந்தெடுக்கும். எடுத்துக்காட்டு: ta, en"
 
 #: src/preferences.blp:228
 msgid "Preferred Audio Languages"
@@ -5918,53 +5919,56 @@ msgstr "எடுத்துக்காட்டு: en,es,pt"
 #: src/preferences.blp:235
 msgid ""
 "Streams are ranked by this order; move your preferred quality to the top"
-msgstr ""
+msgstr "ஸ்ட்ரீம்கள் இந்த வரிசைப்படி தரவரிசைப்படுத்தப்படும்; விரும்பும் தரத்தை மேலே நகர்த்தவும்"
 
 #: src/preferences.blp:240
 msgid "Ranking"
-msgstr ""
+msgstr "தரவரிசை"
 
 #: src/preferences.blp:245
 msgid "Providers &amp; Timeouts"
-msgstr ""
+msgstr "வழங்குநர்கள் &amp; நேர வரம்புகள்"
 
 #: src/preferences.blp:246
 msgid ""
 "Control how long stream providers can take to respond and how often "
 "transient failures are retried"
 msgstr ""
+"ஸ்ட்ரீம் வழங்குநர்கள் பதிலளிக்க எவ்வளவு நேரம் எடுக்கலாம், தற்காலிகத் தோல்விகள் எத்தனை முறை "
+"மீண்டும் முயலப்படும் என்பதைக் கட்டுப்படுத்து"
 
 #: src/preferences.blp:249
 msgid "Provider Request Timeout"
-msgstr ""
+msgstr "வழங்குநர் கோரிக்கை நேர வரம்பு"
 
 #: src/preferences.blp:250
 msgid "Seconds to wait for each provider response"
-msgstr ""
+msgstr "ஒவ்வொரு வழங்குநரின் பதிலுக்கும் காத்திருக்கும் வினாடிகள்"
 
 #: src/preferences.blp:260
 msgid "Retry Transient Failures"
-msgstr ""
+msgstr "தற்காலிகத் தோல்விகளை மீண்டும் முயல்"
 
 #: src/preferences.blp:261
 msgid "Retries per provider for timeouts and temporary server errors"
 msgstr ""
+"நேரம் முடிதல் மற்றும் தற்காலிக சேவையகப் பிழைகளுக்கு ஒவ்வொரு வழங்குநரிடமும் மறுமுயற்சிகள்"
 
 #: src/preferences.blp:271
 msgid "Custom Plugin Timeout"
-msgstr ""
+msgstr "தனிப்பயன் செருகுநிரல் நேர வரம்பு"
 
 #: src/preferences.blp:272
 msgid ""
 "Seconds each custom plugin may take to find streams; slow embed sites need "
 "30 or more"
 msgstr ""
+"ஒவ்வொரு தனிப்பயன் செருகுநிரலும் ஸ்ட்ரீம்களைக் கண்டறிய எடுக்கக்கூடிய வினாடிகள்; மெதுவான "
+"தளங்களுக்கு 30 அல்லது அதற்கு மேல் தேவை"
 
 #: src/preferences.blp:291
-#, fuzzy
-#| msgid "Secondary Subtitles"
 msgid "Automatic Subtitles"
-msgstr "இரண்டாம் நிலை வசனங்கள்"
+msgstr "தானியங்கு வசன வரிகள்"
 
 #: src/preferences.blp:294
 msgid "Preferred Subtitle Languages"
@@ -5980,97 +5984,104 @@ msgstr "சில எழுத்துருக்கள் வேலை செ
 
 #: src/preferences.blp:409
 msgid "Torrent Data"
-msgstr ""
+msgstr "டோரண்ட் தரவு"
 
 #: src/preferences.blp:415 src/preferences.blp:421
 msgid "Applies to torrents started after the change"
-msgstr ""
+msgstr "மாற்றத்திற்குப் பிறகு தொடங்கும் டோரண்ட்களுக்குப் பொருந்தும்"
 
 #: src/preferences.blp:420
 msgid "Peers"
-msgstr ""
+msgstr "இணையர்கள்"
 
 #: src/preferences.blp:424
 msgid "BitTorrent P2P Privacy Notice"
-msgstr ""
+msgstr "BitTorrent P2P தனியுரிமை அறிவிப்பு"
 
 #: src/preferences.blp:425
 msgid ""
 "Streaming torrents connects directly to peer swarms, making your IP address "
 "visible to peers. Use a VPN if you require privacy."
 msgstr ""
+"டோரண்ட்களைப் பார்ப்பது இணையர் வலையமைப்புகளுடன் நேரடியாக இணைவதால் உங்கள் IP முகவரி "
+"இணையர்களுக்குத் தெரியும். தனியுரிமை தேவைப்பட்டால் VPN பயன்படுத்தவும்."
 
 #: src/preferences.blp:432
 msgid "Startup"
-msgstr ""
+msgstr "தொடக்கம்"
 
 #: src/preferences.blp:439 src/window.blp:498
-#, fuzzy
-#| msgid "Contrast"
 msgid "Content"
-msgstr "மாறுபாடு"
+msgstr "உள்ளடக்கம்"
 
 #: src/preferences.blp:443
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Content Filters"
-msgstr "ஃபிளிப்பை மீட்டமைக்கவும்"
+msgstr "உள்ளடக்க வடிகட்டிகள்"
 
 #: src/preferences.blp:446
 msgid "Hide 18+ / Explicit Content"
-msgstr ""
+msgstr "18+ / வெளிப்படையான உள்ளடக்கத்தை மறை"
 
 #: src/preferences.blp:447
 msgid ""
 "Filter out adult (18+, XXX, nude, softcore, ecchi) content from search and "
 "catalogs"
 msgstr ""
+"தேடலிலும் பட்டியல்களிலும் வயதுவந்தோர் (18+, XXX, நிர்வாண, softcore, ecchi) "
+"உள்ளடக்கத்தை வடிகட்டு"
 
 #: src/preferences.blp:451
-#, fuzzy
-#| msgid "Decrease Contrast"
 msgid "Hide R-Rated / 16+ Content"
-msgstr "மாறுபாட்டைக் குறைக்கவும்"
+msgstr "R மதிப்பீடு / 16+ உள்ளடக்கத்தை மறை"
 
 #: src/preferences.blp:452
 msgid ""
 "Also filter out R, TV-MA, 16+ and unrated (NR) titles; turning this on hides "
 "18+ too"
 msgstr ""
+"R, TV-MA, 16+, மதிப்பிடப்படாத (NR) தலைப்புகளையும் வடிகட்டு; இதை இயக்கினால் 18+ உம் "
+"மறைக்கப்படும்"
 
 #: src/preferences.blp:456
 msgid "Kids Safe Mode (Under 16)"
-msgstr ""
+msgstr "குழந்தைகள் பாதுகாப்பு முறை (16 வயதுக்குக் கீழ்)"
 
 #: src/preferences.blp:457
 msgid ""
 "Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) "
 "using TMDB &amp; IMDb ratings"
 msgstr ""
+"TMDB &amp; IMDb மதிப்பீடுகளைக் கொண்டு முதிர்ச்சியான, வயதுவந்தோர் உள்ளடக்கத்தை (R, TV-"
+"MA, NC-17, 16+, 18+) வடிகட்டு"
 
 #: src/preferences.blp:461
 msgid "R-Rated &amp; 18+ Only"
-msgstr ""
+msgstr "R மதிப்பீடு &amp; 18+ மட்டும்"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
 "R, unrated or not yet rated is hidden; turns the other filters off"
 msgstr ""
+"வயதுவந்தோர் தலைப்புகளை மட்டும் காட்டு: R, TV-MA, NC-17, 16+, 18+. R-க்குக் கீழ் "
+"மதிப்பிடப்பட்ட, மதிப்பிடப்படாத அல்லது இன்னும் மதிப்பிடப்படாத அனைத்தும் மறைக்கப்படும்; மற்ற "
+"வடிகட்டிகளை முடக்கும்"
 
 #: src/preferences.blp:466
 msgid "18+ Only"
-msgstr ""
+msgstr "18+ மட்டும்"
 
 #: src/preferences.blp:467
 msgid ""
 "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
 "everything below are hidden; turns the other filters off"
 msgstr ""
+"18+ தலைப்புகளை மட்டும் காட்டு: NC-17, TV-MA, 18, R18 போன்றவை. R மதிப்பீடு, 16+, "
+"அதற்குக் கீழ் உள்ள அனைத்தும் மறைக்கப்படும்; மற்ற வடிகட்டிகளை முடக்கும்"
 
 #: src/preferences.blp:472
 msgid "Catalogs &amp; Library"
-msgstr ""
+msgstr "பட்டியல்கள் &amp; நூலகம்"
 
 #: src/preferences.blp:479
 msgid "Addons"
@@ -6078,93 +6089,86 @@ msgstr "துணைநிரல்கள்"
 
 #: src/preferences.blp:483
 msgid "Priority"
-msgstr ""
+msgstr "முன்னுரிமை"
 
 #: src/preferences.blp:488
 msgid "Order addons for Home rows and, optionally, stream ranking"
 msgstr ""
+"முகப்பு வரிசைகளுக்கும், விரும்பினால் ஸ்ட்ரீம் தரவரிசைக்கும் துணைநிரல்களை வரிசைப்படுத்து"
 
 #: src/preferences.blp:512 src/window.blp:1160
-#, fuzzy
-#| msgid "Addons"
 msgid "Addons/Plugins"
-msgstr "துணைநிரல்கள்"
+msgstr "துணைநிரல்கள்/செருகுநிரல்கள்"
 
 #: src/preferences.blp:566
 msgid "Storage"
-msgstr ""
+msgstr "சேமிப்பு"
 
 #: src/preferences.blp:570
 msgid "Cache"
-msgstr ""
+msgstr "தற்காலிகச் சேமிப்பு"
 
 #: src/preferences.blp:573
 msgid "Poster &amp; Image Cache"
-msgstr ""
+msgstr "சுவரொட்டி &amp; படத் தற்காலிகச் சேமிப்பு"
 
 #: src/preferences.blp:578 src/preferences.blp:589 src/preferences.blp:600
-#, fuzzy
-#| msgid "Clear All"
 msgid "Clear"
-msgstr "அனைத்தையும் அழி"
+msgstr "அழி"
 
 #: src/preferences.blp:584
-#, fuzzy
-#| msgid "About Permissions"
 msgid "Network Response Cache"
-msgstr "அனுமதிகள் பற்றி"
+msgstr "பிணையப் பதில்களின் தற்காலிகச் சேமிப்பு"
 
 #: src/preferences.blp:595
-#, fuzzy
-#| msgid "Catalog"
 msgid "Catalog Cache"
-msgstr "பட்டியல்"
+msgstr "பட்டியல் தற்காலிகச் சேமிப்பு"
 
 #: src/preferences.blp:596
 msgid "Saved catalog rows and search results"
-msgstr ""
+msgstr "சேமித்த பட்டியல் வரிசைகளும் தேடல் முடிவுகளும்"
 
 #: src/preferences.blp:609
 msgid "Network &amp; DNS"
-msgstr ""
+msgstr "பிணையம் &amp; DNS"
 
 #: src/preferences.blp:612
 msgid "DNS-over-HTTPS (DoH)"
-msgstr ""
+msgstr "DNS-over-HTTPS (DoH)"
 
 #: src/preferences.blp:613
 msgid ""
 "Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
 "and DNS poisoning"
 msgstr ""
+"ISP தணிக்கையையும் DNS நஞ்சூட்டலையும் தவிர்க்க, Cloudflare மற்றும் Google வழியாக "
+"டொமைன்களைப் பாதுகாப்பாகத் தீர்"
 
 #: src/preferences.blp:619
 msgid "Backup &amp; Restore"
-msgstr ""
+msgstr "காப்புப் பிரதி &amp; மீட்டமைப்பு"
 
 #: src/preferences.blp:620
 msgid "Backup or restore addons, plugins, and library data"
-msgstr ""
+msgstr "துணைநிரல்கள், செருகுநிரல்கள், நூலகத் தரவைக் காப்புப் பிரதி எடு அல்லது மீட்டமை"
 
 #: src/preferences.blp:624
 msgid "Save addons, plugins, history, and favorites to a backup file"
 msgstr ""
+"துணைநிரல்கள், செருகுநிரல்கள், வரலாறு, பிடித்தவற்றைக் காப்புப் பிரதிக் கோப்பில் சேமி"
 
 #: src/preferences.blp:629
-#, fuzzy
-#| msgid "Back"
 msgid "Backup…"
-msgstr "பின்"
+msgstr "காப்புப் பிரதி…"
 
 #: src/preferences.blp:637
 msgid "Restore addons, plugins, history, and favorites from a backup file"
 msgstr ""
+"காப்புப் பிரதிக் கோப்பிலிருந்து துணைநிரல்கள், செருகுநிரல்கள், வரலாறு, பிடித்தவற்றை மீட்டமை"
 
 #: src/preferences.blp:642
-#, fuzzy
-#| msgid "Restoring Session…"
 msgid "Restore…"
-msgstr "அமர்வு மீட்டமைக்கப்படுகிறது…"
+msgstr "மீட்டமை…"
 
 #: src/preferences.blp:651
 msgid "Open Config Folder"
@@ -6172,39 +6176,35 @@ msgstr "உள்ளமைவு கோப்புறையைத் திற"
 
 #: src/preferences.blp:660 src/preferences.blp:668
 msgid "Account"
-msgstr ""
+msgstr "கணக்கு"
 
 #: src/preferences.blp:665
 msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
-msgstr ""
+msgstr "நூலகம், பார்வைப் பட்டியல், “தொடர்ந்து பார்” ஆகியவற்றை Stremio, Nuvio உடன் ஒத்திசை"
 
 #: src/preferences.blp:683
-#, fuzzy
-#| msgid "Zoom Out"
 msgid "Log Out"
-msgstr "சிறிதாக்கு"
+msgstr "வெளியேறு"
 
 #: src/preferences.blp:694
-#, fuzzy
-#| msgid "Continue Watching"
 msgid "Sync Library &amp; Continue Watching"
-msgstr "தொடர்ந்து பார்"
+msgstr "நூலகம் &amp; “தொடர்ந்து பார்” ஐ ஒத்திசை"
 
 #: src/preferences.blp:695
 msgid "Automatically keep playback progress and favorites in sync"
-msgstr ""
+msgstr "பார்த்த முன்னேற்றத்தையும் பிடித்தவற்றையும் தானாக ஒத்திசை"
 
 #: src/preferences.blp:700
 msgid "Sync Installed Addons"
-msgstr ""
+msgstr "நிறுவிய துணைநிரல்களை ஒத்திசை"
 
 #: src/preferences.blp:701
 msgid "Synchronize installed addons with Stremio and Nuvio"
-msgstr ""
+msgstr "நிறுவிய துணைநிரல்களை Stremio, Nuvio உடன் ஒத்திசை"
 
 #: src/preferences.blp:706 src/preferences.blp:715
 msgid "Sync Now"
-msgstr ""
+msgstr "இப்போது ஒத்திசை"
 
 #: src/shortcuts-dialog.blp:31
 msgid "Add Files to Playlist"
@@ -6232,7 +6232,7 @@ msgstr "அத்தியாயங்கள் மெனுவைத் தி�
 
 #: src/shortcuts-dialog.blp:71
 msgid "Switch Kids Mode / 18+ Only / Show All"
-msgstr ""
+msgstr "குழந்தைகள் முறை / 18+ மட்டும் / அனைத்தும் காட்டு என மாற்று"
 
 #: src/shortcuts-dialog.blp:76
 msgid "Show Shortcuts"
@@ -6247,31 +6247,25 @@ msgid "Quit"
 msgstr "வெளியேறு"
 
 #: src/window.blp:215
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Filter"
-msgstr "ஃபிளிப்பை மீட்டமைக்கவும்"
+msgstr "வடிகட்டி"
 
 #: src/window.blp:226 src/window.blp:319
 msgid ""
 "Unique View (Deduplicate media across multiple provider streams/catalogs)"
-msgstr ""
+msgstr "தனித்துவக் காட்சி (பல வழங்குநர் ஸ்ட்ரீம்கள்/பட்டியல்களில் மீண்டும் வருபவற்றை நீக்கு)"
 
 #: src/window.blp:244
 msgid "Filter Catalogs & Genres"
-msgstr ""
+msgstr "பட்டியல்களையும் வகைமைகளையும் வடிகட்டு"
 
 #: src/window.blp:247
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Catalogs & Filters"
-msgstr "ஃபிளிப்பை மீட்டமைக்கவும்"
+msgstr "பட்டியல்கள் & வடிகட்டிகள்"
 
 #: src/window.blp:264
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Reset all Discover filters"
-msgstr "ஃபிளிப்பை மீட்டமைக்கவும்"
+msgstr "கண்டறி பக்கத்தின் எல்லா வடிகட்டிகளையும் மீட்டமை"
 
 #: src/window.blp:338 src/window.blp:681 src/window.blp:751 src/window.blp:821
 #: src/window.blp:891 src/window.blp:952 src/window.blp:1000
@@ -6286,44 +6280,36 @@ msgid "Favorites"
 msgstr "பிடித்தவை"
 
 #: src/window.blp:375 src/window.blp:436
-#, fuzzy
-#| msgid "PopcornBox"
 msgid "Search PopcornBox..."
-msgstr "சினி"
+msgstr "PopcornBox-இல் தேடு..."
 
 #: src/window.blp:446
 msgid "Filter results"
-msgstr ""
+msgstr "முடிவுகளை வடிகட்டு"
 
 #: src/window.blp:460
-#, fuzzy
-#| msgid "Reset Flip"
 msgid "Close filter"
-msgstr "ஃபிளிப்பை மீட்டமைக்கவும்"
+msgstr "வடிகட்டியை மூடு"
 
 #: src/window.blp:461
 msgid "Filter results..."
-msgstr ""
+msgstr "முடிவுகளை வடிகட்டு..."
 
 #: src/window.blp:462
 msgid "Filter the shown results by title, description, date or genre"
-msgstr ""
+msgstr "காட்டப்பட்ட முடிவுகளைத் தலைப்பு, விளக்கம், தேதி அல்லது வகைமை வாரியாக வடிகட்டு"
 
 #: src/window.blp:471
-#, fuzzy
-#| msgid "Watch History"
 msgid "Searching..."
-msgstr "பார்த்த வரலாறு"
+msgstr "தேடுகிறது..."
 
 #: src/window.blp:511
-#, fuzzy
-#| msgid "Discover"
 msgid "Back to Discover"
-msgstr "கண்டறி"
+msgstr "கண்டறி பக்கத்திற்குத் திரும்பு"
 
 #: src/window.blp:542
 msgid "Unique"
-msgstr ""
+msgstr "தனித்துவம்"
 
 #: src/window.blp:660 src/window.blp:730 src/window.blp:800 src/window.blp:870
 #: src/window.blp:940 src/window.blp:987
@@ -6332,43 +6318,31 @@ msgstr "நூலகம்"
 
 #: src/window.blp:670 src/window.blp:740 src/window.blp:810 src/window.blp:880
 msgid "TV"
-msgstr ""
+msgstr "TV"
 
 #: src/window.blp:708
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search Favorites..."
-msgstr "பார்த்த வரலாறு"
+msgstr "பிடித்தவற்றில் தேடு..."
 
 #: src/window.blp:778
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search History..."
-msgstr "பார்த்த வரலாறு"
+msgstr "வரலாற்றில் தேடு..."
 
 #: src/window.blp:848
-#, fuzzy
-#| msgid "Watch History"
 msgid "Search Watched..."
-msgstr "பார்த்த வரலாறு"
+msgstr "பார்த்தவற்றில் தேடு..."
 
 #: src/window.blp:918
-#, fuzzy
-#| msgid "Continue Watching"
 msgid "Search Continue Watching..."
-msgstr "தொடர்ந்து பார்"
+msgstr "“தொடர்ந்து பார்” இல் தேடு..."
 
 #: src/window.blp:1142
-#, fuzzy
-#| msgid "Media"
 msgid "Open Media"
-msgstr "ஊடகம்"
+msgstr "ஊடகத்தைத் திற"
 
 #: src/window.blp:1159
-#, fuzzy
-#| msgid "Play"
 msgid "Player"
-msgstr "விளையாடு"
+msgstr "இயக்கி"
 
 #: src/window.blp:1172
 msgid "Keyboard Shortcuts"
@@ -6403,10 +6377,8 @@ msgid "Open…"
 msgstr "திற…"
 
 #: src/window.blp:1557
-#, fuzzy
-#| msgid "Play"
 msgid "Play the next episode now"
-msgstr "விளையாடு"
+msgstr "அடுத்த எபிசோடை இப்போதே இயக்கு"
 
 #: src/window.blp:1570
 msgid "Next Episode"
@@ -6414,7 +6386,7 @@ msgstr "அடுத்த எபிசோட்"
 
 #: src/window.blp:1650
 msgid "Hide"
-msgstr ""
+msgstr "மறை"
 
 #, fuzzy
 #~| msgid "Save Session"
