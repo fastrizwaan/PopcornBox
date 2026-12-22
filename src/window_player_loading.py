@@ -19,19 +19,20 @@
 
 import gi
 from gettext import gettext as _
-from . import i18n
+from . import i18n, loading_info
 from .utils import (
     logger,
     playback_trace,
 )
 import threading
+import time
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gdk", "4.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
-from gi.repository import Adw, GLib
+from gi.repository import Adw, GLib, Gtk, Pango
 from .stream_types import is_youtube_full_video
 from .window_common import (
     stream_loading_timeout_seconds,
@@ -43,9 +44,16 @@ from .window_common import (
 class PlayerLoadingMixin:
     """Player loading overlay, stream/trailer loading watchdogs and the wrong-file check."""
 
-    def show_player_loading(self, text=None, title=None):
+    def show_player_loading(self, text=None, title=None, stream=None, note=None):
+        """Show the loading screen. ``stream`` is the link being opened, which
+        the lines under ``text`` describe; ``note`` is one more line there."""
         if text is None:
             text = _("Fetching metadata...")
+        self._loading_info = {
+            "stream": stream, "note": note, "since": time.monotonic(),
+            "load_seq": int(getattr(self, "_file_load_seq", 0) or 0),
+        }
+        self._cache_speed = None
         playback_trace("show_player_loading", str(text or ""))
         # Set transition state synchronously. The idle-active observer can run
         # before the queued UI callback and otherwise briefly reveal the player
@@ -83,11 +91,74 @@ class PlayerLoadingMixin:
             self.spinner.set_visible(True)
         if hasattr(self, "player_buffering_label") and hasattr(self.player_buffering_label, "set_text"):
             self.player_buffering_label.set_text(text)
-            
+        self._start_loading_detail()
+
         if title and hasattr(self, "title_widget") and hasattr(self.title_widget, "set_title"):
             self.title_widget.set_title(title)
             self.title_widget.set_visible(True)
             self._show_ui()
+
+    def _start_loading_detail(self):
+        """Keep the lines under the loading text up to date, once a second."""
+        box = getattr(self, "player_loading_box", None)
+        if not isinstance(box, Gtk.Box):
+            return
+        if getattr(self, "_loading_detail_label", None) is None:
+            label = Gtk.Label(justify=Gtk.Justification.CENTER, halign=Gtk.Align.CENTER, wrap=True,
+                              max_width_chars=60, ellipsize=Pango.EllipsizeMode.NONE)
+            label.add_css_class("player-loading-detail")
+            box.append(label)
+            self._loading_detail_label = label
+        self._refresh_loading_detail()
+        if not getattr(self, "_loading_detail_id", None):
+            self._loading_detail_id = GLib.timeout_add_seconds(1, self._on_loading_detail_tick)
+
+    def _on_loading_detail_tick(self):
+        if not self.player_loading_box.get_visible():
+            self._loading_detail_id = None
+            return GLib.SOURCE_REMOVE
+        self._refresh_loading_detail()
+        return GLib.SOURCE_CONTINUE
+
+    def _refresh_loading_detail(self):
+        text = self._loading_detail_text()
+        self._loading_detail_label.set_text(text)
+        self._loading_detail_label.set_visible(bool(text))
+
+    def _loading_detail_text(self):
+        if not getattr(self, "is_loading_stream", False):
+            # Playback ran out of data: only the speed is news.
+            return loading_info.speed_text(getattr(self, "_cache_speed", None))
+        info = getattr(self, "_loading_info", None) or {}
+        now = time.monotonic()
+        waited = now - info.get("since", now)
+        stream = info.get("stream")
+        lines = [loading_info.describe_stream(stream)]
+        started = int(getattr(self, "_file_load_seq", 0) or 0) > info.get("load_seq", 0)
+        if not _is_torrent_stream(stream) if stream is not None else started:
+            deadline = getattr(self, "_stream_loading_deadline", None) if stream is not None else None
+            lines.append(loading_info.progress_line(
+                waited, started=started, opened=started and bool(getattr(self, "_mpv_file_loaded", False)),
+                speed=getattr(self, "_cache_speed", None),
+                remaining=deadline - now if deadline else None,
+                has_next=self.stream_queue_index + 1 < len(self.stream_queue or [])))
+        elif stream is None:
+            found = self._links_found_so_far()
+            if found is not None:
+                lines.append(loading_info.search_line(waited, found))
+            elif waited >= 3:
+                lines.append(_("Still working on it") + " · " + _("{n} s").format(n=int(waited)))
+        lines.append(info.get("note"))
+        return "\n".join(line for line in lines if line)
+
+    def _links_found_so_far(self):
+        """How many links the open details page's search has, or None when it
+        is not searching."""
+        box = getattr(self, "details_box", None)
+        page = box.get_first_child() if box is not None else None
+        if page is None or not getattr(page, "_fetching_streams", False):
+            return None
+        return len(getattr(page, "torrents", None) or [])
 
     def _check_wrong_file(self):
         """Compare the opened file with the movie it should be: its title
@@ -261,6 +332,7 @@ class PlayerLoadingMixin:
             # mpv's ytdl hook spends 5-12 s in yt-dlp before the video even
             # opens; the usual direct-stream limit skipped working videos.
             timeout = max(int(timeout or 0), 30)
+        self._stream_loading_deadline = time.monotonic() + timeout
         self._stream_loading_watchdog_id = GLib.timeout_add_seconds(
             timeout,
             self._on_stream_loading_timeout,
@@ -269,6 +341,7 @@ class PlayerLoadingMixin:
         )
 
     def _cancel_stream_loading_watchdog(self):
+        self._stream_loading_deadline = None
         wid = getattr(self, "_stream_loading_watchdog_id", None)
         if wid is not None:
             try:
@@ -292,7 +365,7 @@ class PlayerLoadingMixin:
         if (
             is_youtube_full_video(current)
             and not getattr(self, "_youtube_safe_mode_active", False)
-            and self._try_youtube_safe_mode()
+            and self._try_youtube_safe_mode(timed_out=True)
         ):
             # A stalled ytdl hook: resolve the video with yt-dlp directly
             # once before moving on to the next stream.
@@ -303,6 +376,7 @@ class PlayerLoadingMixin:
             f"[FAILOVER] Stream loading timed out after {timeout} seconds for stream {self.stream_queue_index + 1}/{len(self.stream_queue)}. Advancing to next stream..."
         )
         self._last_stream_error = _("Stream timed out after {n}s").format(n=timeout)
+        self._last_stream_cause = "timed out"
         self._try_next_stream_in_queue()
         return GLib.SOURCE_REMOVE
 
@@ -342,13 +416,13 @@ class PlayerLoadingMixin:
         if (
             not getattr(self, "_youtube_safe_mode_active", False)
             and is_youtube_watch_url
-            and self._try_youtube_safe_mode()
+            and self._try_youtube_safe_mode(timed_out=True)
         ):
             logger.warning("[Trailer] Playback did not start within 30 seconds; retrying in safe mode")
             self._start_trailer_loading_watchdog(request_id)
             return GLib.SOURCE_REMOVE
         logger.warning("[Trailer] Playback did not start within 30 seconds; giving up")
-        self._handle_youtube_failure(True, message=_("Trailer timed out after 30s"))
+        self._handle_youtube_failure(True, message=_("YouTube did not send the trailer in time"))
         return GLib.SOURCE_REMOVE
 
     def _start_stream_waiting_watchdog(self, request_id):

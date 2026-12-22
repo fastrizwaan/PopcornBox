@@ -313,6 +313,7 @@ class StreamFailoverMixin:
             from . import database
             database.clear_working_stream(p_id, item.get("season"), item.get("episode"), failed_stream=current)
         self._last_stream_error = _("Stream too slow ({reason})").format(reason=reason)
+        self._last_stream_cause = "too slow"
         self._show_toast(_("Stream is buffering too much, switching to another one…"))
         # Straight to the next stream: a refreshed link from the same slow
         # host would buffer just the same. Playback resumes at the position

@@ -376,6 +376,10 @@ class MpvObserversMixin:
         def on_duration_change(_name, value):
             idle_add_once(self._update_duration, float(value or 0))
 
+        @self.mpv.property_observer("cache-speed")
+        def on_cache_speed(_name, value):
+            self._cache_speed = value
+
         @self.mpv.property_observer("paused-for-cache")
         def on_paused_for_cache(_name, paused):
             idle_add_once(self._on_cache_stall_change, bool(paused))
@@ -387,6 +391,7 @@ class MpvObserversMixin:
                         self.spinner.set_visible(True)
                     if hasattr(self, "player_buffering_label"):
                         self.player_buffering_label.set_text(_("Buffering..."))
+                    self._start_loading_detail()
                 else:
                     if not getattr(self, "is_loading_stream", False):
                         self.hide_player_loading()

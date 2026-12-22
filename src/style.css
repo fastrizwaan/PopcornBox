@@ -228,6 +228,13 @@ popover>arrow {
   padding: 10px;
 }
 
+/* What the player is doing, under the loading text. */
+.player-loading-detail {
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  font-feature-settings: "tnum";
+}
+
 scale highlight,
 scale>trough>slider {
   background-color: white;

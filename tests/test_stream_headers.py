@@ -501,7 +501,7 @@ class TestStreamHeaders(unittest.TestCase):
         win._start_trailer_loading_watchdog.assert_not_called()
         win._handle_youtube_failure.assert_called_once()
         self.assertIs(win._handle_youtube_failure.call_args.args[0], True)
-        self.assertIn("timed out", win._handle_youtube_failure.call_args.kwargs["message"].lower())
+        self.assertIn("in time", win._handle_youtube_failure.call_args.kwargs["message"].lower())
 
     def test_trailer_loading_watchdog_ignores_started_playback(self):
         from src.window import PopcornBoxWindow

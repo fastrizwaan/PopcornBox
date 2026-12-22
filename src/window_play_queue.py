@@ -20,7 +20,7 @@
 import os
 import re
 from gettext import gettext as _
-from . import i18n
+from . import i18n, loading_info
 from .utils import logger, playback_trace, playback_trace_step
 import threading
 import gi
@@ -461,10 +461,25 @@ class PlayQueueMixin:
         else:
             display_title = title_text
 
-        self.show_player_loading(
-            _("Connecting to stream ({n}/{total})...").format(n=self.stream_queue_index + 1, total=len(self.stream_queue)),
-            self._player_display_title(title_text)
-        )
+        # The link this request tried before, if any, and why it failed.
+        before = getattr(self, "_loading_attempt", None)
+        self._loading_attempt = (request_id, torrent)
+        note = None
+        if before and before[0] == request_id and before[1] is not torrent:
+            note = loading_info.failure_note(
+                before[1], getattr(self, "_last_stream_cause", None) or getattr(self, "_last_stream_error", None))
+        self._last_stream_error = self._last_stream_cause = None
+        name, total = loading_info.provider_name(torrent), len(self.stream_queue)
+        if name and total > 1:
+            text = _("Connecting to {name} ({n} of {total})...").format(
+                name=name, n=self.stream_queue_index + 1, total=total)
+        elif name:
+            text = _("Connecting to {name}...").format(name=name)
+        elif total > 1:
+            text = _("Connecting to stream ({n}/{total})...").format(n=self.stream_queue_index + 1, total=total)
+        else:
+            text = _("Connecting to stream...")
+        self.show_player_loading(text, self._player_display_title(title_text), stream=torrent, note=note)
         self._start_stream_loading_watchdog(request_id)
 
         from . import api

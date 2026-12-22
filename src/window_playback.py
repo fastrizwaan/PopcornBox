@@ -824,7 +824,9 @@ class PlaybackMixin:
             # streams now so the end-of-episode transition is instant.
             self._prefetch_next_episode_streams()
 
-    def _try_youtube_safe_mode(self):
+    def _try_youtube_safe_mode(self, timed_out=False):
+        """Get the video's direct link ourselves after mpv's own way failed,
+        or ``timed_out``."""
         curr_item = getattr(self, "_current_playing_item", None) or {}
         st_url = curr_item.get("stream_url") or self.loaded_path or ""
 
@@ -846,8 +848,10 @@ class PlaybackMixin:
         title = curr_item.get("title") or curr_item.get("stream_title") or "YouTube"
         is_tr = self._is_playing_trailer() or bool(curr_item.get("is_trailer"))
 
-        msg = _("Retrying trailer in safe mode...") if is_tr else _("Retrying in safe mode...")
-        self.show_player_loading(msg, title=title)
+        msg = _("Trying another way to load the trailer...") if is_tr else _("Trying another way to load the video...")
+        note = (_("YouTube took too long to answer the first time.") if timed_out
+                else _("YouTube did not play it the first time."))
+        self.show_player_loading(msg, title=title, note=note)
 
         req_id = getattr(self, "stream_request_id", 0)
 
