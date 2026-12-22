@@ -84,7 +84,27 @@ class _LoadingLine(Gtk.ProgressBar):
         return True
 
 
-def _ellipsize_dropdown_label(dropdown):
+class _PillLabel(Gtk.Label):
+    """A dropdown button's text, centered in the whole pill rather than in the
+    space left of its arrow; a long text moves left instead of being cut."""
+
+    # The arrow with its gap, less the pill's wider left padding (style.css,
+    # .stream-filters).
+    ARROW_SPACE = 16
+
+    def __init__(self):
+        super().__init__(xalign=0.5, ellipsize=Pango.EllipsizeMode.END)
+
+    def do_size_allocate(self, width, height, baseline):
+        free = width - self.get_layout().get_pixel_size()[0]
+        # Never past the end of the label, where the arrow begins.
+        xalign = min(1.0, 0.5 + self.ARROW_SPACE / (2 * free)) if free > 0 else 0.0
+        if abs(self.get_xalign() - xalign) > 0.001:
+            self.set_xalign(xalign)
+        Gtk.Label.do_size_allocate(self, width, height, baseline)
+
+
+def _ellipsize_dropdown_label(dropdown, centered=False):
     """Let the dropdown's button be narrower than its text, which is then cut
     with "…". GTK's own label never shrinks, so "All Languages", "All
     Resolutions" and "All Providers" side by side pushed the panel's right edge
@@ -93,7 +113,7 @@ def _ellipsize_dropdown_label(dropdown):
     factory = Gtk.SignalListItemFactory()
 
     def _setup(_f, list_item):
-        list_item.set_child(Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END))
+        list_item.set_child(_PillLabel() if centered else Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END))
 
     def _bind(_f, list_item):
         list_item.get_child().set_label(i18n.display(list_item.get_item().get_string()))
@@ -1134,7 +1154,7 @@ class DetailsLayoutMixin:
         self.audio_dropdown = Gtk.DropDown.new_from_strings([_("All Languages")])
         self.audio_dropdown.set_tooltip_text(_("Audio language"))
         self.audio_dropdown.add_css_class("panel-dropdown")
-        _ellipsize_dropdown_label(self.audio_dropdown)
+        _ellipsize_dropdown_label(self.audio_dropdown, centered=True)
         self.audio_dropdown.set_hexpand(True)
         self.audio_dropdown.connect("notify::selected", self._on_audio_dropdown_changed)
         self.stream_header_box.append(self.audio_dropdown)
@@ -1142,7 +1162,7 @@ class DetailsLayoutMixin:
         self.quality_dropdown = Gtk.DropDown.new_from_strings([_("All Resolutions")])
         self.quality_dropdown.set_tooltip_text(_("Resolution"))
         self.quality_dropdown.add_css_class("panel-dropdown")
-        _ellipsize_dropdown_label(self.quality_dropdown)
+        _ellipsize_dropdown_label(self.quality_dropdown, centered=True)
         self.quality_dropdown.set_hexpand(True)
         self.quality_dropdown.connect("notify::selected", self._on_quality_dropdown_changed)
         self.stream_header_box.append(self.quality_dropdown)
@@ -1154,7 +1174,7 @@ class DetailsLayoutMixin:
         self.provider_dropdown.set_valign(Gtk.Align.CENTER)
         self.provider_dropdown.set_tooltip_text(_("Stream providers"))
         self.provider_dropdown.add_css_class("panel-dropdown")
-        _ellipsize_dropdown_label(self.provider_dropdown)
+        _ellipsize_dropdown_label(self.provider_dropdown, centered=True)
         self.provider_dropdown.set_hexpand(True)
 
         def on_provider_changed(dd, pspec):
