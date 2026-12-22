@@ -25,7 +25,7 @@ msgstr ""
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
 #: src/window.blp:1472
 msgid "PopcornBox"
-msgstr "சினி"
+msgstr "PopcornBox"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
 msgid "Discover and play movies, series, and more"
@@ -34,7 +34,7 @@ msgstr "திரைப்படங்கள், தொடர்கள் மற
 #. TRANSLATORS: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:10
 msgid "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;"
-msgstr "பாடல்;காணொளி;திரைப்படம்;தொக;படம்;வெட்டு;இயக்கி;சினி;mpv;"
+msgstr "ஆடியோ;வீடியோ;காணொளி;திரைப்படம்;தொலைக்காட்சி;படம்;இயக்கி;PopcornBox;mpv;"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:18
 #: src/shortcuts-dialog.blp:11 src/window.blp:1170
@@ -144,7 +144,7 @@ msgstr "கண்டறி"
 #: src/playlist.blp:45 src/shortcuts-dialog.blp:66 src/window.blp:346
 #: src/window.blp:688 src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
-msgstr "தேடல்"
+msgstr "தேடு"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
 msgid "Movie details"
@@ -1309,7 +1309,7 @@ msgstr "மிதமான"
 #: src/download_row.py:193 src/home_hero.py:539 src/movie_widget_card.py:241
 #: src/window_player_input.py:90 src/window_player_input.py:337
 msgid "Play"
-msgstr "விளையாடு"
+msgstr "இயக்கு"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
 #: src/preferences_defaults.py:526 src/window_cloudstream.py:409
@@ -1459,12 +1459,12 @@ msgstr "Nuvio இணைப்பை நகலெடு"
 #: src/details_actions.py:225 src/details_layout.py:447 src/details_page.py:724
 #: src/movie_widget_card.py:404
 msgid "Add to Favorites"
-msgstr "பிடித்தவையில் சேர்"
+msgstr "பிடித்தவற்றில் சேர்"
 
 #: src/details_actions.py:238 src/details_page.py:721
 #: src/movie_widget_card.py:404
 msgid "Remove from Favorites"
-msgstr "பிடித்தவையிலிருந்து அகற்று"
+msgstr "பிடித்தவற்றிலிருந்து அகற்று"
 
 #: src/details_actions.py:245 src/details_layout.py:453 src/details_page.py:732
 msgid "Mark as Seen"
@@ -1636,7 +1636,7 @@ msgstr "பார்த்தவை"
 
 #: src/details_episodes.py:276 src/window.blp:1320
 msgid "Video"
-msgstr "ஒளிதோற்றம்"
+msgstr "வீடியோ"
 
 #: src/details_episodes.py:278 src/window_playback.py:436
 msgid "Loading video..."
@@ -1650,7 +1650,7 @@ msgstr "{n} நிமி"
 #: src/details_layout.py:281 src/person_page.py:69 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
-msgstr "பின்"
+msgstr "பின்செல்"
 
 #: src/details_layout.py:291
 msgid "Reload Details & Streams"
@@ -1743,7 +1743,7 @@ msgstr "ஸ்ட்ரீம்களை மீண்டும் தேடு"
 #: src/window_unique.py:254 src/window_unique.py:398
 #: src/window_unique_batches.py:267
 msgid "All Languages"
-msgstr "அனைத்து மொழிகள்"
+msgstr "எல்லா மொழிகளும்"
 
 #: src/details_layout.py:1155 src/streams_dialog.py:172
 msgid "Audio language"
@@ -2181,7 +2181,7 @@ msgstr "வீடியோ கோப்பை இயக்கு"
 #: src/window_player_dialogs.py:55 src/shortcuts-dialog.blp:21
 #: src/window.blp:1144 src/window.blp:1518 src/window.blp:1711
 msgid "Open Folder"
-msgstr "கோப்புறையைத் திறக்கவும்"
+msgstr "கோப்புறையைத் திற"
 
 #: src/download_row.py:151 src/history.py:236
 msgid "Copy Stream URL"
@@ -2285,11 +2285,11 @@ msgstr "மேலும் வடிகட்டிகள்"
 
 #: src/history.py:55 src/history.py:59 src/history.py:201
 msgid "Load All"
-msgstr "அனைத்தையும் ஏற்றவும்"
+msgstr "அனைத்தையும் ஏற்று"
 
 #: src/history.py:150
 msgid "Remove from History"
-msgstr "வரலாற்றிலிருந்து நீக்கு"
+msgstr "வரலாற்றிலிருந்து அகற்று"
 
 #: src/history.py:229
 msgid "File path copied to clipboard"
@@ -2301,7 +2301,7 @@ msgstr "கோப்புப் பாதையை நகலெடு"
 
 #: src/history.py:240 src/playlist.py:440
 msgid "Open Item Location"
-msgstr "உருப்படி இருப்பிடத்தைத் திறக்கவும்"
+msgstr "உருப்படியின் இருப்பிடத்தைத் திற"
 
 #: src/history.py:242
 msgid "Open Stream in Browser"
@@ -2349,7 +2349,7 @@ msgstr "முந்தைய"
 
 #: src/home_hero.py:567 src/window.blp:1239 src/window.blp:1706
 msgid "Next"
-msgstr "அடுத்தது"
+msgstr "அடுத்து"
 
 #: src/home_source.py:110
 msgid "Choose What Home Shows"
@@ -2445,7 +2445,7 @@ msgstr "அலைவரிசை"
 #. 1. All Types (default)
 #: src/i18n.py:78 src/window_menus.py:186
 msgid "All Types"
-msgstr "அனைத்து வகைகள்"
+msgstr "எல்லா வகைகளும்"
 
 #: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:341
 #: src/window_discover_batches.py:406 src/window_discover_catalogs.py:106
@@ -2457,7 +2457,7 @@ msgstr "அனைத்து வகைகள்"
 #: src/window_library_filters.py:491 src/window_unique.py:394
 #: src/window_unique_batches.py:261
 msgid "All Genres"
-msgstr "அனைத்து வகைமைகள்"
+msgstr "எல்லா வகைமைகளும்"
 
 #: src/i18n.py:79 src/window_content.py:146 src/window_content.py:254
 #: src/window_content.py:403 src/window_discover.py:261
@@ -2466,7 +2466,7 @@ msgstr "அனைத்து வகைமைகள்"
 #: src/window_library_filters.py:71 src/window_library_filters.py:72
 #: src/window_library_filters.py:473 src/window_unique_batches.py:264
 msgid "All Years"
-msgstr "அனைத்து ஆண்டுகள்"
+msgstr "எல்லா ஆண்டுகளும்"
 
 #: src/i18n.py:79 src/window_content.py:120 src/window_discover.py:252
 #: src/window_discover.py:335 src/window_discover_batches.py:262
@@ -2475,22 +2475,22 @@ msgstr "அனைத்து ஆண்டுகள்"
 #: src/window_discover_filters.py:467 src/window_unique.py:260
 #: src/window_unique.py:402 src/window_unique_batches.py:270
 msgid "All Countries"
-msgstr "அனைத்து நாடுகள்"
+msgstr "எல்லா நாடுகளும்"
 
 #: src/i18n.py:80 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:93
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:471
 #: src/window_unique_batches.py:273
 msgid "All Networks"
-msgstr "அனைத்து அலைவரிசைகள்"
+msgstr "எல்லா அலைவரிசைகளும்"
 
 #: src/i18n.py:80
 msgid "All Catalogs"
-msgstr "அனைத்து பட்டியல்கள்"
+msgstr "எல்லா பட்டியல்களும்"
 
 #: src/i18n.py:80 src/streams_dialog.py:175
 msgid "All Providers"
-msgstr "அனைத்து வழங்குநர்கள்"
+msgstr "எல்லா வழங்குநர்களும்"
 
 #: src/i18n.py:80
 msgid "No Catalogs Found"
@@ -2886,7 +2886,7 @@ msgstr "அமானுஷ்யம்"
 
 #: src/i18n.py:120
 msgid "Talk"
-msgstr "உரையாடல்"
+msgstr "பேச்சு நிகழ்ச்சி"
 
 #: src/i18n.py:121
 msgid "Talk-Show"
@@ -3094,26 +3094,26 @@ msgstr "இறப்பு: {}"
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
 #: src/preferences.py:626 src/playlist.blp:52
 msgid "Save Playlist"
-msgstr "பிளேலிச்ட்டை சேமிக்கவும்"
+msgstr "பிளேலிஸ்ட்டைச் சேமி"
 
 #: src/playlist.py:185 src/preferences.blp:41
 msgid ""
 "Requires flatpak permission to read the folder where the video is stored"
-msgstr "வீடியோ சேமிக்கப்பட்டுள்ள கோப்புறையைப் படிக்க பிளாட்பாக் இசைவு தேவை"
+msgstr "வீடியோ உள்ள கோப்புறையைப் படிக்க Flatpak அனுமதி தேவை"
 
 #: src/playlist.py:325 src/window_observers.py:266 src/window_playback.py:720
 #: src/window_player_input.py:341
 msgid "File Error"
-msgstr "கோப்பு பிழை"
+msgstr "கோப்புப் பிழை"
 
 #: src/playlist.py:441
 msgid "Remove from Playlist"
-msgstr "பிளேலிச்ட்டில் இருந்து அகற்று"
+msgstr "பிளேலிஸ்ட்டிலிருந்து அகற்று"
 
 #: src/playlist.py:481 src/window_player_input.py:310 src/playlist.blp:16
 #: src/window.blp:1377 src/window.blp:1718
 msgid "Playlist"
-msgstr "பிளேலிச்ட்"
+msgstr "பிளேலிஸ்ட்"
 
 #: src/playlist.py:501
 #, python-brace-format
@@ -3136,7 +3136,7 @@ msgstr "வசன வரிகள்"
 #: src/plugin_page_parts.py:195 src/window_player_dialogs.py:400
 #: src/playlist.blp:22
 msgid "Add"
-msgstr "கூட்டு"
+msgstr "சேர்"
 
 #: src/plugin_page_parts.py:268
 msgid "Security Notice"
@@ -3196,11 +3196,11 @@ msgstr "உள்நுழைவு தோல்வியடைந்தது"
 
 #: src/preferences.py:314 src/preferences.blp:305
 msgid "Subtitle Color"
-msgstr "வசனத்தின் நிறம்"
+msgstr "வசன வரி நிறம்"
 
 #: src/preferences.py:323 src/preferences.blp:385
 msgid "Subtitle Background"
-msgstr "வசன பின்னணி"
+msgstr "வசன வரிப் பின்னணி"
 
 #: src/preferences.py:512 src/window_navigation.py:465 src/preferences.blp:623
 #: src/window.blp:1164
@@ -3228,19 +3228,19 @@ msgstr "மீட்டமைப்பு தோல்வியடைந்த�
 
 #: src/preferences.py:623
 msgid "Some features require extra permission to work properly:"
-msgstr "சில அம்சங்கள் சரியாகச் செயல்பட கூடுதல் அனுமதி தேவை:"
+msgstr "சில வசதிகள் சரியாக இயங்கக் கூடுதல் அனுமதி தேவை:"
 
 #: src/preferences.py:624
 msgid "Auto load subtitle file"
-msgstr "வசனக் கோப்பை தானாக ஏற்றவும்"
+msgstr "வசனக் கோப்பைத் தானாக ஏற்று"
 
 #: src/preferences.py:625
 msgid "Auto add files from the same folder to playlist"
-msgstr "பிளேலிச்ட்டில் ஒரே கோப்புறையிலிருந்து கோப்புகளைத் தானாகச் சேர்க்கவும்"
+msgstr "அதே கோப்புறையில் உள்ள கோப்புகளைப் பிளேலிஸ்ட்டில் தானாகச் சேர்"
 
 #: src/preferences.py:627 src/preferences.blp:24
 msgid "Save Video Position on Close"
-msgstr "வீடியோ நிலையை மூடும்போது சேமிக்கவும்"
+msgstr "மூடும்போது வீடியோவின் நிலையைச் சேமி"
 
 #: src/preferences.py:628 src/history.blp:5 src/shortcuts-dialog.blp:61
 #: src/window.blp:1169 src/window.blp:1504 src/window.blp:1717
@@ -3252,13 +3252,13 @@ msgid ""
 "If you wish to use those features, install Flatseal for granular folder "
 "control, or run this command to grant access to all folders in the system:"
 msgstr ""
-"நீங்கள் அந்த அம்சங்களைப் பயன்படுத்த விரும்பினால், கிரானுலர் கோப்புறைக் கட்டுப்பாட்டிற்கு "
-"Flatseal ஐ நிறுவவும் அல்லது கணினியில் உள்ள அனைத்து கோப்புறைகளுக்கும் அணுகலை வழங்க இந்த "
+"அந்த வசதிகளைப் பயன்படுத்த விரும்பினால், கோப்புறை அனுமதிகளைத் தனித்தனியாகக் கட்டுப்படுத்த "
+"Flatseal-ஐ நிறுவவும், அல்லது கணினியின் எல்லா கோப்புறைகளுக்கும் அணுகல் வழங்க இந்தக் "
 "கட்டளையை இயக்கவும்:"
 
 #: src/preferences.py:638
 msgid "Extra permission enabled."
-msgstr "கூடுதல் இசைவு இயக்கப்பட்டது."
+msgstr "கூடுதல் அனுமதி இயக்கப்பட்டது."
 
 #: src/preferences.py:654
 msgid "Copied"
@@ -3653,45 +3653,45 @@ msgstr "நிறுத்து: ஏற்கனவே தொடங்கிய
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
 #: src/shortcuts.py:34 src/window_observers.py:456 src/window.blp:1248
 msgid "Volume"
-msgstr "தொகுதி"
+msgstr "ஒலி அளவு"
 
 #: src/shortcuts.py:31
 msgid "Volume Increase"
-msgstr "தொகுதி அதிகரிப்பு"
+msgstr "ஒலி அளவை அதிகரி"
 
 #: src/shortcuts.py:32
 msgid "Volume Decrease"
-msgstr "வால்யூம் குறைவு"
+msgstr "ஒலி அளவைக் குறை"
 
 #: src/shortcuts.py:35 src/shortcuts.py:36 src/shortcuts.py:37
 #: src/preferences.blp:136 src/preferences.blp:148 src/window.blp:1225
 #: src/window.blp:1704
 msgid "Play/Pause"
-msgstr "விளையாடு/இடைநிறுத்தம்"
+msgstr "இயக்கு/இடைநிறுத்து"
 
 #: src/shortcuts.py:38
 msgid "Show/Hide Subtitles"
-msgstr "வசனங்களைக் காட்டு/மறை"
+msgstr "வசன வரிகளைக் காட்டு/மறை"
 
 #: src/shortcuts.py:39
 msgid "Next Subtitle Track"
-msgstr "அடுத்த சப்டைட்டில் டிராக்"
+msgstr "அடுத்த வசன வரித் தடம்"
 
 #: src/shortcuts.py:40
 msgid "Previous Subtitle Track"
-msgstr "முந்தைய வசன வரி"
+msgstr "முந்தைய வசன வரித் தடம்"
 
 #: src/shortcuts.py:41 src/shortcuts.py:42
 msgid "Secondary Subtitles"
-msgstr "இரண்டாம் நிலை வசனங்கள்"
+msgstr "இரண்டாம் வசன வரிகள்"
 
 #: src/shortcuts.py:41
 msgid "Next Secondary Subtitle Track"
-msgstr "அடுத்த இரண்டாம் நிலை வசன வரி"
+msgstr "அடுத்த இரண்டாம் வசன வரித் தடம்"
 
 #: src/shortcuts.py:42
 msgid "Previous Secondary Subtitle Track"
-msgstr "முந்தைய இரண்டாம் நிலை வசன வரிகள்"
+msgstr "முந்தைய இரண்டாம் வசன வரித் தடம்"
 
 #: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:201
 #: src/window_tracks.py:1186 src/window.blp:1306
@@ -3700,32 +3700,32 @@ msgstr "ஆடியோ"
 
 #: src/shortcuts.py:43
 msgid "Next Audio Track"
-msgstr "அடுத்த ஆடியோ டிராக்"
+msgstr "அடுத்த ஆடியோ தடம்"
 
 #: src/shortcuts.py:44
 msgid "Previous Audio Track"
-msgstr "முந்தைய ஆடியோ டிராக்"
+msgstr "முந்தைய ஆடியோ தடம்"
 
 #: src/shortcuts.py:45
 msgid "Seek 10s Backward"
-msgstr "சீக் 10ச் பின்னோக்கி"
+msgstr "10 வி பின்னே செல்"
 
 #: src/shortcuts.py:46
 msgid "Seek 10s Forward"
-msgstr "சீக் 10s Forward"
+msgstr "10 வி முன்னே செல்"
 
 #: src/shortcuts.py:47
 msgid "Seek 5s Backward"
-msgstr "5வி பின்நோக்கி தேடு"
+msgstr "5 வி பின்னே செல்"
 
 #: src/shortcuts.py:48
 msgid "Seek 5s Forward"
-msgstr "சீக் 5 வி ஃபார்வர்டு"
+msgstr "5 வி முன்னே செல்"
 
 #: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:343
 #: src/window.blp:1393
 msgid "Fullscreen"
-msgstr "முழு திரை"
+msgstr "முழுத்திரை"
 
 #: src/shortcuts.py:51 src/window_observers.py:343
 msgid "Exit Fullscreen"
@@ -3741,11 +3741,11 @@ msgstr "சிறிதாக்கு"
 
 #: src/shortcuts.py:66
 msgid "Decrease Subtitle Delay"
-msgstr "வசனத் தாமதத்தைக் குறைக்கவும்"
+msgstr "வசன வரித் தாமதத்தைக் குறை"
 
 #: src/shortcuts.py:67
 msgid "Increase Subtitle Delay"
-msgstr "வசன தாமதத்தை அதிகரிக்கவும்"
+msgstr "வசன வரித் தாமதத்தை அதிகரி"
 
 #: src/shortcuts.py:68
 msgid "Display Previous Subtitle"
@@ -3757,68 +3757,68 @@ msgstr "அடுத்த வசன வரியைக் காட்டு"
 
 #: src/shortcuts.py:70 src/shortcuts.py:71
 msgid "Subtitle Position"
-msgstr "வசன நிலை"
+msgstr "வசன வரியின் இடம்"
 
 #: src/shortcuts.py:70
 msgid "Move Subtitles Up"
-msgstr "வசனங்களை மேலே நகர்த்தவும்"
+msgstr "வசன வரிகளை மேலே நகர்த்து"
 
 #: src/shortcuts.py:71
 msgid "Move Subtitles Down"
-msgstr "வசனங்களை கீழே நகர்த்தவும்"
+msgstr "வசன வரிகளைக் கீழே நகர்த்து"
 
 #: src/shortcuts.py:72 src/shortcuts.py:73 src/preferences.blp:374
 msgid "Subtitle Scale"
-msgstr "வசன அளவுகோல்"
+msgstr "வசன வரி அளவு"
 
 #: src/shortcuts.py:72
 msgid "Increase Subtitle Scale"
-msgstr "வசன அளவை அதிகரிக்கவும்"
+msgstr "வசன வரி அளவை அதிகரி"
 
 #: src/shortcuts.py:73
 msgid "Decrease Subtitle Scale"
-msgstr "வசன அளவைக் குறைக்கவும்"
+msgstr "வசன வரி அளவைக் குறை"
 
 #: src/shortcuts.py:74 src/window.blp:1259
 msgid "Mute/Unmute"
-msgstr "ஊமை/அதிருப்தி"
+msgstr "ஒலியை முடக்கு/இயக்கு"
 
 #: src/shortcuts.py:75 src/shortcuts.py:76 src/shortcuts.py:77
 #: src/options.blp:680 src/options.blp:706
 msgid "Audio Delay"
-msgstr "ஆடியோ நேரந்தவறுகை"
+msgstr "ஆடியோ தாமதம்"
 
 #: src/shortcuts.py:75
 msgid "Decrease Audio Delay"
-msgstr "ஆடியோ தாமதத்தைக் குறைக்கவும்"
+msgstr "ஆடியோ தாமதத்தைக் குறை"
 
 #: src/shortcuts.py:76 src/shortcuts.py:77
 msgid "Increase Audio Delay"
-msgstr "ஆடியோ தாமதத்தை அதிகரிக்கவும்"
+msgstr "ஆடியோ தாமதத்தை அதிகரி"
 
 #: src/shortcuts.py:78
 msgid "Go Back One Frame"
-msgstr "ஒரு சட்டத்திற்குத் திரும்பு"
+msgstr "ஒரு சட்டகம் பின்னே செல்"
 
 #: src/shortcuts.py:79
 msgid "Advance One Frame"
-msgstr "ஒரு சட்டத்தை முன்னெடுத்துச் செல்லுங்கள்"
+msgstr "ஒரு சட்டகம் முன்னே செல்"
 
 #: src/shortcuts.py:80
 msgid "Seek to the Previous Chapter"
-msgstr "முந்தைய அத்தியாயத்தைத் தேடுங்கள்"
+msgstr "முந்தைய அத்தியாயத்திற்குச் செல்"
 
 #: src/shortcuts.py:81
 msgid "Seek to the Next Chapter"
-msgstr "அடுத்த அத்தியாயத்தைத் தேடுங்கள்"
+msgstr "அடுத்த அத்தியாயத்திற்குச் செல்"
 
 #: src/shortcuts.py:82
 msgid "Take Screenshot With Subtitles"
-msgstr "வசனங்களுடன் ச்கிரீன்சாட்டை எடுக்கவும்"
+msgstr "வசன வரிகளுடன் திரைப்பிடிப்பு எடு"
 
 #: src/shortcuts.py:83
 msgid "Take Screenshot Without Subtitles"
-msgstr "வசனங்கள் இல்லாமல் ச்கிரீன்சாட்டை எடுக்கவும்"
+msgstr "வசன வரிகள் இல்லாமல் திரைப்பிடிப்பு எடு"
 
 #: src/shortcuts.py:84
 msgid "Statistics"
@@ -3830,7 +3830,7 @@ msgstr "புள்ளிவிவர மேலடுக்கு"
 
 #: src/shortcuts.py:86
 msgid "Set/Clear A-B Loop Points"
-msgstr "A-B லூப் புள்ளிகளை அமைக்கவும்/அழிக்கவும்"
+msgstr "A-B மறுசுழற்சிப் புள்ளிகளை அமை/அழி"
 
 #: src/shortcuts.py:87 src/shortcuts.py:88 src/options.blp:342
 #: src/options.blp:367
@@ -3839,24 +3839,24 @@ msgstr "மாறுபாடு"
 
 #: src/shortcuts.py:87
 msgid "Decrease Contrast"
-msgstr "மாறுபாட்டைக் குறைக்கவும்"
+msgstr "மாறுபாட்டைக் குறை"
 
 #: src/shortcuts.py:88
 msgid "Increase Contrast"
-msgstr "மாறுபாட்டை அதிகரிக்கவும்"
+msgstr "மாறுபாட்டை அதிகரி"
 
 #: src/shortcuts.py:89 src/shortcuts.py:90 src/options.blp:398
 #: src/options.blp:423
 msgid "Brightness"
-msgstr "ஒளி"
+msgstr "பிரகாசம்"
 
 #: src/shortcuts.py:89
 msgid "Decrease Brightness"
-msgstr "பிரகாசத்தை குறைக்கவும்"
+msgstr "பிரகாசத்தைக் குறை"
 
 #: src/shortcuts.py:90
 msgid "Increase Brightness"
-msgstr "பிரகாசத்தை அதிகரிக்கவும்"
+msgstr "பிரகாசத்தை அதிகரி"
 
 #: src/shortcuts.py:91 src/shortcuts.py:92 src/options.blp:454
 #: src/options.blp:479
@@ -3865,24 +3865,24 @@ msgstr "காமா"
 
 #: src/shortcuts.py:91
 msgid "Decrease Gamma"
-msgstr "காமாவைக் குறைக்கவும்"
+msgstr "காமாவைக் குறை"
 
 #: src/shortcuts.py:92
 msgid "Increase Gamma"
-msgstr "காமாவை அதிகரிக்கவும்"
+msgstr "காமாவை அதிகரி"
 
 #: src/shortcuts.py:93 src/shortcuts.py:94 src/options.blp:510
 #: src/options.blp:535
 msgid "Saturation"
-msgstr "தெவிட்டல்"
+msgstr "நிறச் செறிவு"
 
 #: src/shortcuts.py:93
 msgid "Decrease Saturation"
-msgstr "செறிவூட்டலைக் குறைக்கவும்"
+msgstr "நிறச் செறிவைக் குறை"
 
 #: src/shortcuts.py:94
 msgid "Increase Saturation"
-msgstr "செறிவூட்டலை அதிகரிக்கவும்"
+msgstr "நிறச் செறிவை அதிகரி"
 
 #: src/shortcuts.py:95 src/shortcuts.py:96 src/shortcuts.py:97
 #: src/preferences.blp:414
@@ -3891,15 +3891,15 @@ msgstr "வேகம்"
 
 #: src/shortcuts.py:95
 msgid "Decrease Playback Speed"
-msgstr "பின்னணி வேகத்தைக் குறைக்கவும்"
+msgstr "இயக்க வேகத்தைக் குறை"
 
 #: src/shortcuts.py:96
 msgid "Increase Playback Speed"
-msgstr "பின்னணி வேகத்தை அதிகரிக்கவும்"
+msgstr "இயக்க வேகத்தை அதிகரி"
 
 #: src/shortcuts.py:97 src/options.blp:727
 msgid "Reset Playback Speed"
-msgstr "பின்னணி வேகத்தை மீட்டமைக்கவும்"
+msgstr "இயக்க வேகத்தை மீட்டமை"
 
 #: src/shortcuts.py:154 src/shortcuts.py:237
 msgid "Display & Video"
@@ -3907,15 +3907,15 @@ msgstr "காட்சி & வீடியோ"
 
 #: src/shortcuts.py:171 src/shortcuts.py:235
 msgid "Audio & Volume"
-msgstr "ஆடியோ & தொகுதி"
+msgstr "ஆடியோ & ஒலி அளவு"
 
 #: src/shortcuts.py:172 src/shortcuts.py:236
 msgid "Navigation"
-msgstr "வானோடல்"
+msgstr "வழிசெலுத்தல்"
 
 #: src/shortcuts.py:173 src/shortcuts.py:238 src/preferences.blp:182
 msgid "Playback"
-msgstr "பின்னணி"
+msgstr "இயக்கம்"
 
 #: src/shortcuts.py:177 src/shortcuts.py:183 src/shortcuts.py:239
 #: src/shortcuts.py:243
@@ -4003,7 +4003,7 @@ msgstr "{} வசன வரி(கள்) காட்டப்படுகி�
 
 #: src/subtitle_search_dialog.py:343
 msgid "Subtitle"
-msgstr "உரையாடல்"
+msgstr "வசன வரி"
 
 #. Right: Apply button
 #: src/subtitle_search_dialog.py:364 src/subtitle_search_dialog.py:378
@@ -4600,7 +4600,7 @@ msgstr "இந்த வடிகட்டிக்கு எதுவும் 
 
 #: src/window_discover.py:502 src/window_discover_loading.py:338
 msgid "Show All Catalogs"
-msgstr "அனைத்து பட்டியல்களையும் காட்டு"
+msgstr "எல்லா பட்டியல்களையும் காட்டு"
 
 #: src/window_discover_filters.py:59
 msgid "Unique View: On (Showing deduplicated media)"
@@ -4686,7 +4686,7 @@ msgstr "எல்லாவற்றையும் ஒன்றுசேர்�
 #: src/window_discover_loading.py:304
 #, python-brace-format
 msgid "Loading {row}…"
-msgstr "{row} ஏற்றுகிறது…"
+msgstr "{row} ஏற்றப்படுகிறது…"
 
 #: src/window_discover_loading.py:333
 msgid "No items found."
@@ -4963,7 +4963,7 @@ msgstr "கோப்புறையைச் சேர்"
 #: src/window_player_dialogs.py:84 src/shortcuts-dialog.blp:16
 #: src/window.blp:1143 src/window.blp:1710
 msgid "Open Files"
-msgstr "கோப்புகளைத் திறக்கவும்"
+msgstr "கோப்புகளைத் திற"
 
 #: src/window_player_dialogs.py:87 src/playlist.blp:26 src/window.blp:1146
 msgid "Add Files"
@@ -4971,11 +4971,11 @@ msgstr "கோப்புகளைச் சேர்"
 
 #: src/window_player_dialogs.py:91
 msgid "Add Subtitle"
-msgstr "வசனத்தைச் சேர்க்கவும்"
+msgstr "வசன வரியைச் சேர்"
 
 #: src/window_player_dialogs.py:180
 msgid "Add Audio"
-msgstr "ஆடியோவைச் சேர்க்கவும்"
+msgstr "ஆடியோவைச் சேர்"
 
 #: src/window_player_dialogs.py:205
 msgid "Media"
@@ -4991,16 +4991,16 @@ msgstr "திரைப்படங்கள்/TV தேடு..."
 
 #: src/window_player_dialogs.py:379 src/playlist.blp:36 src/window.blp:1148
 msgid "Add URL"
-msgstr "கூட்டு முகவரி"
+msgstr "URL-ஐச் சேர்"
 
 #: src/window_player_dialogs.py:379 src/shortcuts-dialog.blp:26
 #: src/window.blp:1145 src/window.blp:1527 src/window.blp:1712
 msgid "Open URL"
-msgstr "URLஐத் திறக்கவும்"
+msgstr "URL-ஐத் திற"
 
 #: src/window_player_dialogs.py:392
 msgid "URL"
-msgstr "முகவரி"
+msgstr "URL"
 
 #: src/window_player_dialogs.py:400
 msgid "Open"
@@ -5008,12 +5008,12 @@ msgstr "திற"
 
 #: src/window_player_input.py:90
 msgid "Pause"
-msgstr "இடைநிறுத்தம்"
+msgstr "இடைநிறுத்து"
 
 #: src/window_player_input.py:333 src/window_player_ui.py:276
 #: src/window.blp:1149
 msgid "Add Subtitle Track"
-msgstr "சப்டைட்டில் டிராக்கைச் சேர்க்கவும்"
+msgstr "வசன வரித் தடத்தைச் சேர்"
 
 #: src/window_player_input.py:761
 msgid "Can't Show Video"
@@ -5183,7 +5183,7 @@ msgstr "கிடைத்த இணைப்புகள்: {n}"
 #: src/window_player_ui.py:248 src/window_player_ui.py:253
 #: src/window_player_ui.py:267
 msgid "Track"
-msgstr "மின்தடம்"
+msgstr "தடம்"
 
 #: src/window_player_ui.py:227
 msgid "Stereo"
@@ -5203,11 +5203,11 @@ msgstr "பிற மொழிகள்"
 
 #: src/window_player_ui.py:354 src/window.blp:1150
 msgid "Add Audio Track"
-msgstr "ஆடியோ டிராக்கைச் சேர்க்கவும்"
+msgstr "ஆடியோ தடத்தைச் சேர்"
 
 #: src/window_player_ui.py:360 src/preferences.blp:207
 msgid "Normalize Volume"
-msgstr "அளவை இயல்பாக்குங்கள்"
+msgstr "ஒலி அளவைச் சீராக்கு"
 
 #: src/window_player_ui.py:544
 msgid "No other streams found."
@@ -5224,7 +5224,7 @@ msgstr "{} ஏற்றப்படுகிறது..."
 
 #: src/window_player_ui.py:953 src/window_seek_preview.py:180
 msgid "Chapter"
-msgstr "பாடங்கள்"
+msgstr "அத்தியாயம்"
 
 #: src/window_plugins.py:50
 msgid "Enable plugin providers globally"
@@ -5661,7 +5661,7 @@ msgstr "வெளிப்புறம் ({language})"
 #: src/window_tracks.py:655 src/window_tracks.py:683 src/options.blp:623
 #: src/options.blp:649
 msgid "Subtitle Delay"
-msgstr "உரையாடல் நேரந்தவறுகை"
+msgstr "வசன வரித் தாமதம்"
 
 #: src/window_tracks.py:760
 msgid "Subtitles: Off"
@@ -5686,11 +5686,11 @@ msgstr "ஆடியோ: முடக்கம்"
 
 #: src/options.blp:28
 msgid "Reset All"
-msgstr "அனைத்தையும் மீட்டமைக்கவும்"
+msgstr "அனைத்தையும் மீட்டமை"
 
 #: src/options.blp:40
 msgid "Reset Aspect Ratio"
-msgstr "விகிதத்தை மீட்டமைக்கவும்"
+msgstr "தோற்ற விகிதத்தை மீட்டமை"
 
 #: src/options.blp:50
 msgid "Aspect Ratio"
@@ -5698,15 +5698,15 @@ msgstr "தோற்ற விகிதம்"
 
 #: src/options.blp:99
 msgid "Reset Crop"
-msgstr "செதுக்கு மீட்டமை"
+msgstr "செதுக்கலை மீட்டமை"
 
 #: src/options.blp:109
 msgid "Crop"
-msgstr "பயிர்"
+msgstr "செதுக்கு"
 
 #: src/options.blp:159
 msgid "Reset Rotation"
-msgstr "சுழற்சியை மீட்டமைக்கவும்"
+msgstr "சுழற்சியை மீட்டமை"
 
 #: src/options.blp:169
 msgid "Rotate"
@@ -5722,64 +5722,64 @@ msgstr "வலதுபுறம் சுழற்று"
 
 #: src/options.blp:217
 msgid "Reset Flip"
-msgstr "ஃபிளிப்பை மீட்டமைக்கவும்"
+msgstr "புரட்டலை மீட்டமை"
 
 #: src/options.blp:227
 msgid "Flip"
-msgstr "புரட்டவும்"
+msgstr "புரட்டு"
 
 #: src/options.blp:254
 msgid "Flip Horizontally"
-msgstr "கிடைமட்டமாக புரட்டவும்"
+msgstr "கிடைமட்டமாகப் புரட்டு"
 
 #: src/options.blp:262
 msgid "Flip Vertically"
-msgstr "செங்குத்தாக புரட்டவும்"
+msgstr "செங்குத்தாகப் புரட்டு"
 
 #: src/options.blp:275
 msgid "Reset Zoom"
-msgstr "பெரிதாக்கு மீட்டமைக்கவும்"
+msgstr "பெரிதாக்கலை மீட்டமை"
 
 #: src/options.blp:332
 msgid "Reset Contrast"
-msgstr "மாறுபாட்டை மீட்டமைக்கவும்"
+msgstr "மாறுபாட்டை மீட்டமை"
 
 #: src/options.blp:388
 msgid "Reset Brightness"
-msgstr "பிரகாசத்தை மீட்டமைக்கவும்"
+msgstr "பிரகாசத்தை மீட்டமை"
 
 #: src/options.blp:444
 msgid "Reset Gamma"
-msgstr "காமாவை மீட்டமைக்கவும்"
+msgstr "காமாவை மீட்டமை"
 
 #: src/options.blp:500
 msgid "Reset Saturation"
-msgstr "செறிவூட்டலை மீட்டமைக்கவும்"
+msgstr "நிறச் செறிவை மீட்டமை"
 
 #: src/options.blp:556
 msgid "Reset Hue"
-msgstr "சாயலை மீட்டமைக்கவும்"
+msgstr "நிறச்சாயலை மீட்டமை"
 
 #. TRANSLATORS: Do not use "Color" or "Temperature", those are different things
 #: src/options.blp:567 src/options.blp:592
 msgid "Hue"
-msgstr "வண்ணச்சாயல்"
+msgstr "நிறச்சாயல்"
 
 #: src/options.blp:613
 msgid "Reset Subtitle Delay"
-msgstr "வசன தாமதத்தை மீட்டமைக்கவும்"
+msgstr "வசன வரித் தாமதத்தை மீட்டமை"
 
 #: src/options.blp:670
 msgid "Reset Audio Delay"
-msgstr "ஆடியோ தாமதத்தை மீட்டமைக்கவும்"
+msgstr "ஆடியோ தாமதத்தை மீட்டமை"
 
 #: src/options.blp:737 src/options.blp:763
 msgid "Playback Speed"
-msgstr "பின்னணி விரைவு"
+msgstr "இயக்க வேகம்"
 
 #: src/playlist.blp:128
 msgid "Add to Playlist"
-msgstr "பிளேலிச்ட்டில் சேர்"
+msgstr "பிளேலிஸ்ட்டில் சேர்"
 
 #: src/preferences.blp:15 src/shortcuts-dialog.blp:8
 msgid "General"
@@ -5787,11 +5787,11 @@ msgstr "பொது"
 
 #: src/preferences.blp:20
 msgid "Open New Window for New Files"
-msgstr "புதிய கோப்புகளுக்கான புதிய சாளரத்தைத் திறக்கவும்"
+msgstr "புதிய கோப்புகளுக்குப் புதிய சாளரத்தைத் திற"
 
 #: src/preferences.blp:25
 msgid "Also save options like brightness, subtitle delay, etc."
-msgstr "ஒளி, வசன நேரந்தவறுகை போன்ற விருப்பங்களையும் சேமிக்கவும்."
+msgstr "பிரகாசம், வசன வரித் தாமதம் போன்ற விருப்பங்களையும் சேமி."
 
 #: src/preferences.blp:59
 msgid "Folder Permissions"
@@ -5811,23 +5811,23 @@ msgstr "சுட்டி"
 
 #: src/preferences.blp:132
 msgid "Primary Click"
-msgstr "முதன்மை சொடுக்கு"
+msgstr "முதன்மைச் சொடுக்கு"
 
 #: src/preferences.blp:137
 msgid "Focus/Play/Pause"
-msgstr "ஃபோகச்/ப்ளே/இடைநிறுத்தம்"
+msgstr "குவியம்/இயக்கு/இடைநிறுத்து"
 
 #: src/preferences.blp:138 src/preferences.blp:150
 msgid "Bypass"
-msgstr "தவிர்த்தல்"
+msgstr "தவிர்"
 
 #: src/preferences.blp:144
 msgid "Secondary Click"
-msgstr "துணைச் சொடுக்கு"
+msgstr "இரண்டாம் சொடுக்கு"
 
 #: src/preferences.blp:149
 msgid "Context Menu"
-msgstr "சூழல் மெனு"
+msgstr "சூழல் பட்டி"
 
 #: src/preferences.blp:157
 msgid "Navigation Buttons"
@@ -5872,7 +5872,7 @@ msgstr ""
 
 #: src/preferences.blp:197
 msgid "Progress Bar Thumbnail"
-msgstr "முன்னேற்றப் பட்டை சிறுபடம்"
+msgstr "முன்னேற்றப் பட்டைச் சிறுபடம்"
 
 #: src/preferences.blp:204
 msgid "Audio &amp; Video"
@@ -5894,7 +5894,7 @@ msgstr "வன்பொருள் முடுக்கம்"
 
 #: src/preferences.blp:213
 msgid "Use GPU for video decoding when available"
-msgstr "வீடியோ டிகோடிங்கிற்கு GPU கிடைக்கும்போது பயன்படுத்தவும்"
+msgstr "GPU இருக்கும்போது வீடியோ குறிவிலக்கத்திற்கு அதைப் பயன்படுத்து"
 
 #: src/preferences.blp:224
 msgid "Audio Languages"
@@ -5910,7 +5910,7 @@ msgstr ""
 
 #: src/preferences.blp:228
 msgid "Preferred Audio Languages"
-msgstr "விருப்பமான ஆடியோ மொழிகள்"
+msgstr "விருப்ப ஆடியோ மொழிகள்"
 
 #: src/preferences.blp:229 src/preferences.blp:295
 msgid "Example: en,es,pt"
@@ -5972,15 +5972,15 @@ msgstr "தானியங்கு வசன வரிகள்"
 
 #: src/preferences.blp:294
 msgid "Preferred Subtitle Languages"
-msgstr "விருப்பமான வசன மொழிகள்"
+msgstr "விருப்ப வசன வரி மொழிகள்"
 
 #: src/preferences.blp:328
 msgid "Subtitle Font"
-msgstr "வசன எழுத்துரு"
+msgstr "வசன வரி எழுத்துரு"
 
 #: src/preferences.blp:341
 msgid "Some fonts may not work"
-msgstr "சில எழுத்துருக்கள் வேலை செய்யாமல் போகலாம்"
+msgstr "சில எழுத்துருக்கள் இயங்காமல் போகலாம்"
 
 #: src/preferences.blp:409
 msgid "Torrent Data"
@@ -6172,7 +6172,7 @@ msgstr "மீட்டமை…"
 
 #: src/preferences.blp:651
 msgid "Open Config Folder"
-msgstr "உள்ளமைவு கோப்புறையைத் திற"
+msgstr "உள்ளமைவுக் கோப்புறையைத் திற"
 
 #: src/preferences.blp:660 src/preferences.blp:668
 msgid "Account"
@@ -6208,27 +6208,27 @@ msgstr "இப்போது ஒத்திசை"
 
 #: src/shortcuts-dialog.blp:31
 msgid "Add Files to Playlist"
-msgstr "பிளேலிச்ட்டில் கோப்புகளைச் சேர்க்கவும்"
+msgstr "பிளேலிஸ்ட்டில் கோப்புகளைச் சேர்"
 
 #: src/shortcuts-dialog.blp:36
 msgid "Add Folder to Playlist"
-msgstr "பிளேலிச்ட்டில் கோப்புறையைச் சேர்க்கவும்"
+msgstr "பிளேலிஸ்ட்டில் கோப்புறையைச் சேர்"
 
 #: src/shortcuts-dialog.blp:41
 msgid "Add URL to Playlist"
-msgstr "பிளேலிச்ட்டில் முகவரி ஐச் சேர்க்கவும்"
+msgstr "பிளேலிஸ்ட்டில் URL-ஐச் சேர்"
 
 #: src/shortcuts-dialog.blp:46
 msgid "Open Subtitles Menu"
-msgstr "வசனங்கள் மெனுவைத் திறக்கவும்"
+msgstr "வசன வரிகள் பட்டியைத் திற"
 
 #: src/shortcuts-dialog.blp:51
 msgid "Open Audio Menu"
-msgstr "ஆடியோ மெனுவைத் திறக்கவும்"
+msgstr "ஆடியோ பட்டியைத் திற"
 
 #: src/shortcuts-dialog.blp:56
 msgid "Open Chapters Menu"
-msgstr "அத்தியாயங்கள் மெனுவைத் திறக்கவும்"
+msgstr "அத்தியாயங்கள் பட்டியைத் திற"
 
 #: src/shortcuts-dialog.blp:71
 msgid "Switch Kids Mode / 18+ Only / Show All"
@@ -6271,7 +6271,7 @@ msgstr "கண்டறி பக்கத்தின் எல்லா வட
 #: src/window.blp:891 src/window.blp:952 src/window.blp:1000
 #: src/window.blp:1137
 msgid "Main Menu"
-msgstr "ப்ளே பட்டியல்"
+msgstr "முதன்மைப் பட்டி"
 
 #: src/window.blp:355 src/window.blp:696 src/window.blp:766 src/window.blp:836
 #: src/window.blp:906 src/window.blp:959 src/window.blp:1007
@@ -6346,27 +6346,27 @@ msgstr "இயக்கி"
 
 #: src/window.blp:1172
 msgid "Keyboard Shortcuts"
-msgstr "விசைப்பலகை குறுக்குவழிகள்"
+msgstr "விசைப்பலகைக் குறுக்குவழிகள்"
 
 #: src/window.blp:1173
 msgid "About PopcornBox"
-msgstr "சினி பற்றி"
+msgstr "PopcornBox பற்றி"
 
 #: src/window.blp:1335
 msgid "Chapters"
-msgstr "பாடங்கள்"
+msgstr "அத்தியாயங்கள்"
 
 #: src/window.blp:1352
 msgid "Shuffle Playlist"
-msgstr "பிளேலிச்ட்டை கலக்கவும்"
+msgstr "பிளேலிஸ்ட்டைக் கலை"
 
 #: src/window.blp:1365
 msgid "Loop Playlist"
-msgstr "லூப் பிளேலிச்ட்"
+msgstr "பிளேலிஸ்ட்டை மீண்டும் மீண்டும் இயக்கு"
 
 #: src/window.blp:1426
 msgid "Toggle Elapsed/Remaining"
-msgstr "கடந்தது/மீதம் உள்ளதை நிலைமாற்று"
+msgstr "கடந்த/மீதமுள்ள நேரத்தை மாற்று"
 
 #: src/window.blp:1473
 msgid "Drag and drop files here"
