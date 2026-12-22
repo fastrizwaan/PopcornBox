@@ -1,0 +1,104 @@
+#!/bin/sh
+# PopcornBox AppImage entry point.
+#
+# The AppImage carries the Flatpak's /app tree (app/) and the GNOME runtime it
+# runs on (runtime/, laid out like the Flatpak's /usr). Programs built against
+# the runtime start through its own glibc loader (see the wrappers next to
+# them), so the AppImage doesn't depend on the host's glibc. Host programs it
+# launches (browser, file manager) get the environment PopcornBox started with.
+
+HERE=$(dirname "$(readlink -f "$0")")
+RT=$HERE/runtime
+LIB=$RT/lib/@TRIPLET@
+GL=$LIB/GL/default
+
+# The variables changed below. host-exec restores them for host programs.
+POPCORNBOX_HOST_VARS="PATH PYTHONPATH PYTHONHOME PYTHONNOUSERSITE GI_TYPELIB_PATH XDG_DATA_DIRS
+GIO_MODULE_DIR GIO_LAUNCH_DESKTOP GTK_PATH GSK_RENDERER FONTCONFIG_FILE SSL_CERT_FILE SSL_CERT_DIR
+LOCPATH GCONV_PATH GLYCIN_DATA_DIR GLYCIN_DISABLE_SANDBOX LIBGL_DRIVERS_PATH GBM_BACKENDS_PATH
+LIBVA_DRIVERS_PATH VDPAU_DRIVER_PATH DRIRC_CONFIGDIR __EGL_VENDOR_LIBRARY_DIRS LC_NUMERIC"
+for v in $POPCORNBOX_HOST_VARS; do
+    eval "if [ \"\${$v+x}\" = x ]; then export POPCORNBOX_HOST_SET_$v=1 POPCORNBOX_HOST_$v=\"\$$v\"; fi"
+done
+export POPCORNBOX_HOST_VARS
+
+export POPCORNBOX_APPDIR="$HERE"
+export POPCORNBOX_PREFIX="$HERE/app"
+# The bundle's library folders (the wrappers compute the same list).
+POPCORNBOX_LIBPATH=
+for l in @LIBDIRS@; do POPCORNBOX_LIBPATH=${POPCORNBOX_LIBPATH:+$POPCORNBOX_LIBPATH:}$HERE/$l; done
+export POPCORNBOX_LIBPATH
+export POPCORNBOX_BWRAP="$RT/bin/bwrap"
+
+# The system's bwrap for the plugin sandbox, found before PATH changes.
+POPCORNBOX_SYSTEM_BWRAP=$(command -v bwrap || true)
+export POPCORNBOX_SYSTEM_BWRAP
+export PATH="$HERE/path:$PATH"
+# The bundled sitecustomize.py adds the app's site-packages.
+export PYTHONNOUSERSITE=1
+unset PYTHONPATH PYTHONHOME
+export GI_TYPELIB_PATH="$HERE/app/lib/girepository-1.0:$LIB/girepository-1.0"
+export XDG_DATA_DIRS="$HERE/app/share:$RT/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export GIO_MODULE_DIR="$LIB/gio/modules"
+export GIO_LAUNCH_DESKTOP="$HERE/host-exec"
+export GTK_PATH="$LIB/gtk-4.0"
+# Locale data: the bundle's copy of the user's locale when it has one, else
+# the host's (glibc ignores the host's locales once LOCPATH is set).
+want=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
+want=$(printf '%s' "$want" | sed 's/\.UTF-8/.utf8/; s/\.utf-8/.utf8/')
+if [ -n "$want" ] && [ -e "$RT/lib/locale/$want/LC_CTYPE" ]; then
+    export LOCPATH="$RT/lib/locale"
+fi
+export GCONV_PATH="$LIB/gconv"
+export SSL_CERT_FILE="$RT/etc/ssl/cert.pem"
+export SSL_CERT_DIR="$RT/etc/ssl/certs"
+export LC_NUMERIC=C
+
+# Graphics: the bundled Mesa, plus the host's own vendor drivers (NVIDIA)
+# through glvnd. The host's vendor files come first, as glvnd tries them in
+# this order: NVIDIA's on NVIDIA systems, and the host's Mesa entry loads the
+# bundled Mesa by name. GTK draws with OpenGL: its Vulkan renderer would load
+# the host's Vulkan drivers into a process running the bundled glibc.
+export __EGL_VENDOR_LIBRARY_DIRS="/etc/glvnd/egl_vendor.d:/usr/share/glvnd/egl_vendor.d:$GL/share/glvnd/egl_vendor.d"
+export LIBGL_DRIVERS_PATH="$GL/lib/dri"
+export GBM_BACKENDS_PATH="$GL/lib/gbm"
+export DRIRC_CONFIGDIR="$GL/share/drirc.d"
+export VDPAU_DRIVER_PATH="$GL/lib/vdpau"
+export LIBVA_DRIVERS_PATH="$GL/lib/dri:/usr/lib64/dri:/usr/lib/@TRIPLET@/dri:/usr/lib/dri"
+export GSK_RENDERER="${GSK_RENDERER:-gl}"
+
+# Files that name absolute paths are written for this mount point.
+CFG="${XDG_RUNTIME_DIR:-/tmp}/popcornbox-appimage-$(id -u)-${HERE##*/}"
+mkdir -p "$CFG/fontconfig" "$CFG/glycin-loaders"
+
+# Fonts: the host's configuration and fonts, plus the runtime's fonts.
+{
+    echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd"><fontconfig>'
+    if [ -f /etc/fonts/fonts.conf ]; then
+        echo '<include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
+    else
+        echo "<include ignore_missing=\"yes\">$RT/etc/fonts/conf.d</include>"
+        echo '<dir>/usr/share/fonts</dir><dir prefix="xdg">fonts</dir>'
+    fi
+    echo "<dir>$RT/share/fonts</dir>"
+    echo '<cachedir prefix="xdg">popcornbox-appimage/fontconfig</cachedir>'
+    echo '</fontconfig>'
+} > "$CFG/fontconfig/fonts.conf"
+export FONTCONFIG_FILE="$CFG/fontconfig/fonts.conf"
+
+# Image loaders (glycin): its bwrap sandbox mounts only the host's /usr, where
+# the bundled loaders aren't, so they run unsandboxed here: path/bwrap fails
+# glycin's availability test (outside Flatpak glycin ignores
+# GLYCIN_DISABLE_SANDBOX, which is set for versions that don't).
+for d in "$RT/share/glycin-loaders"/*/; do
+    [ -d "$d/conf.d" ] || continue
+    out="$CFG/glycin-loaders/$(basename "$d")/conf.d"
+    mkdir -p "$out"
+    for f in "$d"conf.d/*.conf; do
+        sed "s|=/usr/libexec/|=$RT/libexec/|" "$f" > "$out/$(basename "$f")"
+    done
+done
+export GLYCIN_DATA_DIR="$CFG"
+export GLYCIN_DISABLE_SANDBOX=1
+
+exec "$RT/bin/python3" "$HERE/app/bin/popcornbox" "$@"

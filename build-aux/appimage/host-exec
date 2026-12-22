@@ -1,0 +1,20 @@
+#!/bin/sh
+# Starts a host program (browser, file manager, xdg-open) with the environment
+# PopcornBox was started with, without the AppImage's library and data paths.
+# Also used as GIO_LAUNCH_DESKTOP, so it does what gio-launch-desktop does.
+
+for v in $POPCORNBOX_HOST_VARS; do
+    if eval "[ \"\${POPCORNBOX_HOST_SET_$v-}\" = 1 ]"; then
+        eval "export $v=\"\$POPCORNBOX_HOST_$v\""
+    else
+        unset "$v"
+    fi
+    unset "POPCORNBOX_HOST_$v" "POPCORNBOX_HOST_SET_$v"
+done
+unset POPCORNBOX_HOST_VARS POPCORNBOX_APPDIR POPCORNBOX_PREFIX POPCORNBOX_LIBPATH POPCORNBOX_BWRAP \
+      POPCORNBOX_SYSTEM_BWRAP
+
+if [ -n "${GIO_LAUNCHED_DESKTOP_FILE+x}" ]; then
+    export GIO_LAUNCHED_DESKTOP_FILE_PID=$$
+fi
+exec "$@"

@@ -118,9 +118,12 @@ _BWRAP = None
 
 
 def _bwrap_candidates() -> list:
+    # The AppImage's PATH starts with a bwrap that always fails (for glycin);
+    # it names the system's bwrap and its bundled one instead.
+    shim_dir = os.path.join(appimage_dir() or "", "path") + os.sep
     out = []
-    for c in (shutil.which("bwrap"), os.environ.get("POPCORNBOX_BWRAP")):
-        if c and os.access(c, os.X_OK) and c not in out:
+    for c in (os.environ.get("POPCORNBOX_SYSTEM_BWRAP"), shutil.which("bwrap"), os.environ.get("POPCORNBOX_BWRAP")):
+        if c and os.access(c, os.X_OK) and c not in out and not c.startswith(shim_dir):
             out.append(c)
     return out
 
@@ -141,7 +144,8 @@ def _bwrap_args(bwrap, expose=()) -> list:
         args += ["--ro-bind-try", p, p]
     for p in expose:
         args += ["--bind", str(p), str(p)]
-    return args + ["--setenv", "HOME", "/tmp", "--chdir", "/"]
+    # Only /usr and the AppImage exist in here, so PATH names just those.
+    return args + ["--setenv", "HOME", "/tmp", "--setenv", "PATH", f"{appdir}/path:/usr/bin:/bin", "--chdir", "/"]
 
 
 def sandbox_prefix(expose=()) -> list:

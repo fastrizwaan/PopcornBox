@@ -1,5 +1,6 @@
 # Builds the release downloads for x86_64 and aarch64 and attaches them to the
-# GitHub release: the Flatpak bundle and a tarball of the app's /app tree.
+# GitHub release: the Flatpak bundle, a tarball of the app's /app tree and an
+# AppImage (build-aux/appimage).
 #
 # Runs when a release is published. Run it by hand (Actions > Release builds >
 # Run workflow) to build an existing tag; set "upload" to attach the files to
@@ -89,6 +90,28 @@ jobs:
               --exclude=files/manifest.json --exclude=files/.ref \
               --sort=name --owner=0 --group=0 --numeric-owner \
               -czf "out/popcornbox-$VER-${{ matrix.arch }}.tar.gz" files
+          ls -l out
+
+      - name: Install the runtime parts the AppImage carries
+        run: |
+          GNOME=$(sed -n 's/.*"runtime-version": *"\([^"]*\)".*/\1/p' "$MANIFEST" | head -n1)
+          CODECS=$(flatpak info -m "org.gnome.Platform//$GNOME" |
+              awk '/^\[/ { on = ($0 == "[Extension org.freedesktop.Platform.codecs-extra]") }
+                   on && /^version *=/ { sub(/^version *= */, ""); print; exit }')
+          # The runtime's translations, for the languages PopcornBox has.
+          LANGS=$(ls po/*.po | xargs -n1 basename | sed 's/\.po$//; s/_.*//' | sort -u | tr '\n' ';')
+          flatpak config --set languages "${LANGS}en"
+          flatpak install -y --noninteractive --or-update flathub \
+              "org.freedesktop.Platform.GL.default//${CODECS%-extra}" \
+              "org.freedesktop.Platform.codecs-extra//$CODECS" \
+              "org.gnome.Platform.Locale//$GNOME"
+
+      - name: AppImage
+        run: |
+          VER=${TAG#v}
+          WORK=$PWD/appimage-work DL=$PWD/appimage-downloads \
+              bash build-aux/appimage/build-appimage.sh build-dir/files \
+              "out/PopcornBox-$VER-${{ matrix.arch }}.AppImage"
           ls -l out
 
       - uses: actions/upload-artifact@v4
