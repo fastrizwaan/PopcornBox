@@ -836,8 +836,10 @@ def get_player_cmd():
     import os
     
     # Priority 1: Bundled Flatpak MPV
-    if os.path.exists("/app/bin/mpv"):
-        return ["/app/bin/mpv", "--force-window=immediate"]
+    from .app_paths import prefix_path
+    bundled = prefix_path("bin", "mpv")
+    if os.path.exists(bundled):
+        return [bundled, "--force-window=immediate"]
         
     # Priority 2 & 3: Native System Players
     if shutil.which("mpv"):

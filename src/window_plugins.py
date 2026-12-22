@@ -654,7 +654,10 @@ class PluginsMixin:
         names = ", ".join(p["name"] for p in manifest["plugins"][:12])
         if len(manifest["plugins"]) > 12:
             names += ", …"
-        if custom_plugins.is_sandbox_available():
+        if custom_plugins.sandbox_blocked():
+            safety = _("Plugins are off: this system doesn't allow the sandbox they run in "
+                       "(bubblewrap). The Flatpak runs them.")
+        elif custom_plugins.is_sandbox_available():
             safety = _("Plugins run in a sandbox with network access but no access to your files.")
         else:
             safety = _("Plugins are Python scripts that run with your user account's permissions.")

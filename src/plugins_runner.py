@@ -23,6 +23,7 @@ import urllib.request
 import urllib.error
 import urllib.parse
 import logging
+from .app_paths import PKGDATADIR
 
 
 logger = logging.getLogger("PopcornBox.Plugins")
@@ -41,10 +42,10 @@ def get_runner_bundle_path():
 
     # Look in system data dir (for installed Flatpak / system installs)
     alt_paths = [
-        os.path.join("/app/share/popcorn-box/popcornbox", RUNNER_BUNDLE_FILENAME),
+        os.path.join(PKGDATADIR, "popcornbox", RUNNER_BUNDLE_FILENAME),
         os.path.join("/usr/share/popcorn-box/popcornbox", RUNNER_BUNDLE_FILENAME),
         os.path.join("/usr/local/share/popcorn-box/popcornbox", RUNNER_BUNDLE_FILENAME),
-        os.path.join("/app/share/popcorn-box/cine", RUNNER_BUNDLE_FILENAME),
+        os.path.join(PKGDATADIR, "cine", RUNNER_BUNDLE_FILENAME),
         os.path.join("/usr/share/popcorn-box/cine", RUNNER_BUNDLE_FILENAME),
         os.path.join("/usr/local/share/popcorn-box/cine", RUNNER_BUNDLE_FILENAME),
     ]

@@ -75,6 +75,7 @@ from .plugins_inspect import (  # noqa: F401
     scraper_has_settings,
     is_torrent_capable_scraper,
 )
+from .app_paths import prefix_path
 
 logger = logging.getLogger("PopcornBox.Plugins")
 
@@ -104,7 +105,7 @@ def find_js_runtime():
 
         # Candidates for Deno
         deno_candidates = [
-            "/app/bin/deno",
+            prefix_path("bin", "deno"),
             shutil.which("deno"),
             os.path.expanduser("~/.deno/bin/deno"),
             "/usr/bin/deno",

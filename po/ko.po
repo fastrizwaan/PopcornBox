@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:41+0530\n"
+"POT-Creation-Date: 2026-12-22 09:22+0530\n"
 "PO-Revision-Date: 2026-07-09 03:01+0000\n"
 "Last-Translator: JAEHUN JEONG <nisnas@gmail.com>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/cine/app/ko/>\n"
@@ -20,7 +20,7 @@ msgstr ""
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
 #: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
-#: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
+#: src/window_header.py:203 src/window_observers.py:546 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
 #: src/window.blp:1478
@@ -125,7 +125,7 @@ msgstr ""
 "리밍 제공 정보는 TMDB를 통해 JustWatch에서 제공합니다."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
-#: src/window_header.py:124 src/window.blp:61 src/window.blp:63
+#: src/window_header.py:125 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "홈"
@@ -1292,8 +1292,8 @@ msgid "Play"
 msgstr "재생"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:523 src/window_cloudstream.py:404
-#: src/window_plugins.py:764
+#: src/preferences_defaults.py:523 src/window_cloudstream.py:409
+#: src/window_plugins.py:767
 msgid "Remove"
 msgstr "제거"
 
@@ -1348,7 +1348,7 @@ msgstr[0] "{name} 업데이트됨(변경 {n}개)"
 msgid "Removed {name}"
 msgstr "{name} 제거됨"
 
-#: src/custom_plugins.py:962
+#: src/custom_plugins.py:1041
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
@@ -2279,10 +2279,10 @@ msgstr "시청 기록을 지우시겠습니까?"
 
 #: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
 #: src/season_queue_row.py:75 src/window_addons.py:924
-#: src/window_cloudstream.py:286 src/window_cloudstream.py:403
+#: src/window_cloudstream.py:291 src/window_cloudstream.py:408
 #: src/window_play_queue.py:393 src/window_plugins.py:317
-#: src/window_plugins.py:670 src/window_plugins.py:763
-#: src/window_plugins.py:942 src/window_plugins.py:992
+#: src/window_plugins.py:673 src/window_plugins.py:766
+#: src/window_plugins.py:945 src/window_plugins.py:995
 msgid "Cancel"
 msgstr "취소"
 
@@ -4056,9 +4056,9 @@ msgid "Paste Stremio addon manifest URL to install..."
 msgstr "설치할 Stremio 애드온 매니페스트 URL을 붙여넣으세요…"
 
 #: src/window_addons.py:424 src/window_addons.py:821
-#: src/window_cloudstream.py:459 src/window_plugins.py:55
-#: src/window_plugins.py:542 src/window_plugins.py:671
-#: src/window_plugins.py:993
+#: src/window_cloudstream.py:464 src/window_plugins.py:55
+#: src/window_plugins.py:542 src/window_plugins.py:674
+#: src/window_plugins.py:996
 msgid "Install"
 msgstr "설치"
 
@@ -4101,19 +4101,19 @@ msgstr "일시적으로 사용할 수 없음(%d초 대기%s)"
 msgid "Online (cached)"
 msgstr "온라인(캐시됨)"
 
-#: src/window_addons.py:685 src/window_plugins.py:841
+#: src/window_addons.py:685 src/window_plugins.py:844
 msgid "Catalogs disabled"
 msgstr "카탈로그 꺼짐"
 
-#: src/window_addons.py:687 src/window_plugins.py:843
+#: src/window_addons.py:687 src/window_plugins.py:846
 msgid "Media disabled"
 msgstr "미디어 꺼짐"
 
-#: src/window_addons.py:731 src/window_plugins.py:851
+#: src/window_addons.py:731 src/window_plugins.py:854
 msgid "Enable Catalogs"
 msgstr "카탈로그 사용"
 
-#: src/window_addons.py:735 src/window_plugins.py:851
+#: src/window_addons.py:735 src/window_plugins.py:854
 msgid "Enable Media / Streams"
 msgstr "미디어 / 스트림 사용"
 
@@ -4125,11 +4125,11 @@ msgstr "설정"
 msgid "Check Status"
 msgstr "상태 확인"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:268
+#: src/window_addons.py:744 src/window_cloudstream.py:273
 msgid "Copy URL"
 msgstr "URL 복사"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:268
+#: src/window_addons.py:744 src/window_cloudstream.py:273
 msgid "Copied URL to clipboard"
 msgstr "URL을 클립보드에 복사했습니다"
 
@@ -4141,8 +4141,8 @@ msgstr "애드온 공유"
 msgid "Copied addon URL to clipboard"
 msgstr "애드온 URL을 클립보드에 복사했습니다"
 
-#: src/window_addons.py:832 src/window_cloudstream.py:287
-#: src/window_cloudstream.py:499
+#: src/window_addons.py:832 src/window_cloudstream.py:292
+#: src/window_cloudstream.py:504
 msgid "Uninstall"
 msgstr "제거"
 
@@ -4239,7 +4239,7 @@ msgstr "플러그인 다시 불러오기"
 msgid "Providers"
 msgstr "제공자"
 
-#: src/window_cloudstream.py:87 src/window_cloudstream.py:378
+#: src/window_cloudstream.py:87 src/window_cloudstream.py:383
 msgid "No CloudStream repositories added"
 msgstr "추가된 CloudStream 저장소가 없습니다"
 
@@ -4296,7 +4296,15 @@ msgstr ""
 "하지 않습니다. 플러그인이 여는 내용은 제작자와 사용자의 책임입니다. 신뢰하는 "
 "저장소만 추가하세요."
 
-#: src/window_cloudstream.py:182
+#: src/window_cloudstream.py:183
+msgid ""
+"CloudStream plugins are off: this system doesn't allow the sandbox they run "
+"in (bubblewrap). The Flatpak runs them."
+msgstr ""
+"CloudStream 플러그인이 꺼져 있습니다: 이 시스템은 플러그인이 실행되는 샌드박"
+"스(bubblewrap)를 허용하지 않습니다. Flatpak 버전에서는 실행됩니다."
+
+#: src/window_cloudstream.py:186
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
@@ -4304,196 +4312,196 @@ msgstr ""
 "{problem}. cloudstream-bridge를 빌드하거나(readme.txt 참고) Flatpak을 사용하"
 "세요."
 
-#: src/window_cloudstream.py:201
+#: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} plugins"
 msgstr "플러그인 {count}개"
 
-#: src/window_cloudstream.py:201
+#: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} installed"
 msgstr "{count}개 설치됨"
 
-#: src/window_cloudstream.py:203
+#: src/window_cloudstream.py:208
 #, python-brace-format
 msgid "{count} update(s)"
 msgstr "업데이트 {count}개"
 
-#: src/window_cloudstream.py:205
+#: src/window_cloudstream.py:210
 #, python-brace-format
 msgid "error: {error}"
 msgstr "오류: {error}"
 
-#: src/window_cloudstream.py:208
+#: src/window_cloudstream.py:213
 #, python-brace-format
 msgid "checked {when}"
 msgstr "확인: {when}"
 
-#: src/window_cloudstream.py:209
+#: src/window_cloudstream.py:214
 msgid "Plugins…"
 msgstr "플러그인…"
 
-#: src/window_cloudstream.py:215 src/window_plugins.py:613
+#: src/window_cloudstream.py:220 src/window_plugins.py:613
 msgid "Check for updates"
 msgstr "업데이트 확인"
 
-#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:149 src/window_plugins.py:614
-#: src/window_plugins.py:816
+#: src/window_plugins.py:819
 msgid "Copy repository URL"
 msgstr "저장소 URL 복사"
 
-#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:150 src/window_plugins.py:614
-#: src/window_plugins.py:817
+#: src/window_plugins.py:820
 msgid "Copied repository URL to clipboard"
 msgstr "저장소 URL을 클립보드에 복사했습니다"
 
-#: src/window_cloudstream.py:218 src/window_plugins.py:616
+#: src/window_cloudstream.py:223 src/window_plugins.py:616
 msgid "Remove repository and its plugins"
 msgstr "저장소와 플러그인 제거"
 
-#: src/window_cloudstream.py:237
+#: src/window_cloudstream.py:242
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "{file}을(를) 불러오지 못했습니다"
 
-#: src/window_cloudstream.py:259
+#: src/window_cloudstream.py:264
 msgid "Limited"
 msgstr "제한됨"
 
-#: src/window_cloudstream.py:262
+#: src/window_cloudstream.py:267
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "일부 기능이 여기서 작동하지 않을 수 있습니다: {names}"
 
-#: src/window_cloudstream.py:266 src/window_plugins.py:145
-#: src/window_plugins.py:815
+#: src/window_cloudstream.py:271 src/window_plugins.py:145
+#: src/window_plugins.py:818
 msgid "Test"
 msgstr "테스트"
 
-#: src/window_cloudstream.py:270
+#: src/window_cloudstream.py:275
 msgid "Uninstall plugin"
 msgstr "플러그인 제거"
 
-#: src/window_cloudstream.py:284
+#: src/window_cloudstream.py:289
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "{name}을(를) 제거할까요?"
 
-#: src/window_cloudstream.py:285
+#: src/window_cloudstream.py:290
 msgid "Every provider of this plugin is removed."
 msgstr "이 플러그인의 모든 제공자가 제거됩니다."
 
-#: src/window_cloudstream.py:296
+#: src/window_cloudstream.py:301
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name} 제거됨"
 
-#: src/window_cloudstream.py:345
+#: src/window_cloudstream.py:350
 msgid "Paste a CloudStream repository URL"
 msgstr "CloudStream 저장소 URL을 붙여넣으세요"
 
-#: src/window_cloudstream.py:353
+#: src/window_cloudstream.py:358
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "저장소를 추가하지 못했습니다: {error}"
 
-#: src/window_cloudstream.py:357
+#: src/window_cloudstream.py:362
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: 플러그인 {count}개"
 
-#: src/window_cloudstream.py:390
+#: src/window_cloudstream.py:395
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "플러그인 업데이트 {count}개 있음"
 
-#: src/window_cloudstream.py:391
+#: src/window_cloudstream.py:396
 msgid "All CloudStream plugins are up to date"
 msgstr "모든 CloudStream 플러그인이 최신 상태입니다"
 
-#: src/window_cloudstream.py:399 src/window_plugins.py:758
+#: src/window_cloudstream.py:404 src/window_plugins.py:761
 msgid "Remove Repository?"
 msgstr "저장소를 제거할까요?"
 
-#: src/window_cloudstream.py:400
+#: src/window_cloudstream.py:405
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} 및 설치된 플러그인 {count}개가 제거됩니다."
 
-#: src/window_cloudstream.py:412
+#: src/window_cloudstream.py:417
 msgid "Repository removed"
 msgstr "저장소를 제거했습니다"
 
-#: src/window_cloudstream.py:419
+#: src/window_cloudstream.py:424
 msgid "Reloading CloudStream plugins…"
 msgstr "CloudStream 플러그인 다시 불러오는 중…"
 
-#: src/window_cloudstream.py:423
+#: src/window_cloudstream.py:428
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "CloudStream 제공자 {count}개를 불러왔습니다"
 
-#: src/window_cloudstream.py:430 src/window_plugins.py:287
-#: src/window_plugins.py:1048
+#: src/window_cloudstream.py:435 src/window_plugins.py:287
+#: src/window_plugins.py:1051
 #, python-brace-format
 msgid "Testing {name}…"
 msgstr "{name} 테스트 중…"
 
-#: src/window_cloudstream.py:456
+#: src/window_cloudstream.py:461
 msgid "CloudStream Plugins"
 msgstr "CloudStream 플러그인"
 
-#: src/window_cloudstream.py:467
+#: src/window_cloudstream.py:472
 msgid "Filter plugins..."
 msgstr "플러그인 필터링…"
 
-#: src/window_cloudstream.py:469
+#: src/window_cloudstream.py:474
 msgid "Select all"
 msgstr "모두 선택"
 
-#: src/window_cloudstream.py:487
+#: src/window_cloudstream.py:492
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "업데이트 {old} → {new}"
 
-#: src/window_cloudstream.py:489
+#: src/window_cloudstream.py:494
 msgid "installed"
 msgstr "설치됨"
 
-#: src/window_cloudstream.py:496
+#: src/window_cloudstream.py:501
 msgid "marked as down by its author"
 msgstr "제작자가 작동하지 않음으로 표시함"
 
-#: src/window_cloudstream.py:514
+#: src/window_cloudstream.py:519
 msgid "This repository offers no plugins"
 msgstr "이 저장소에는 플러그인이 없습니다"
 
-#: src/window_cloudstream.py:541
+#: src/window_cloudstream.py:546
 msgid "Select the plugins to install"
 msgstr "설치할 플러그인을 선택하세요"
 
-#: src/window_cloudstream.py:548
+#: src/window_cloudstream.py:553
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "{name} 설치 중({n}/{total})…"
 
-#: src/window_cloudstream.py:559
+#: src/window_cloudstream.py:564
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "설치됨: {names}"
 
-#: src/window_cloudstream.py:567
+#: src/window_cloudstream.py:572
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "CloudStream 플러그인 {count}개를 설치했습니다"
 
-#: src/window_cloudstream.py:585
+#: src/window_cloudstream.py:590
 msgid "uninstalled"
 msgstr "제거됨"
 
-#: src/window_cloudstream.py:586
+#: src/window_cloudstream.py:591
 msgid "Plugin uninstalled"
 msgstr "플러그인을 제거했습니다"
 
@@ -5196,7 +5204,7 @@ msgstr "허용된 호스트"
 msgid "Enable custom scrapers globally"
 msgstr "사용자 스크레이퍼 사용"
 
-#: src/window_plugins.py:532 src/window_plugins.py:882
+#: src/window_plugins.py:532 src/window_plugins.py:885
 msgid "Import Plugins"
 msgstr "플러그인 가져오기"
 
@@ -5277,17 +5285,25 @@ msgstr "저장소의 manifest.json URL을 입력하세요"
 
 #: src/window_plugins.py:658
 msgid ""
+"Plugins are off: this system doesn't allow the sandbox they run in "
+"(bubblewrap). The Flatpak runs them."
+msgstr ""
+"플러그인이 꺼져 있습니다: 이 시스템은 플러그인이 실행되는 샌드박스"
+"(bubblewrap)를 허용하지 않습니다. Flatpak 버전에서는 실행됩니다."
+
+#: src/window_plugins.py:661
+msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
 msgstr ""
 "플러그인은 네트워크에 접근할 수 있지만 사용자 파일에는 접근할 수 없는 샌드박"
 "스에서 실행됩니다."
 
-#: src/window_plugins.py:660
+#: src/window_plugins.py:663
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
 msgstr "플러그인은 사용자 계정의 권한으로 실행되는 Python 스크립트입니다."
 
-#: src/window_plugins.py:661
+#: src/window_plugins.py:664
 #, python-brace-format
 msgid ""
 "{name}{author}\n"
@@ -5308,82 +5324,82 @@ msgstr ""
 "\n"
 "신뢰하는 제작자의 저장소만 추가하세요."
 
-#: src/window_plugins.py:664
+#: src/window_plugins.py:667
 #, python-brace-format
 msgid " by {author}"
 msgstr " (제작: {author})"
 
-#: src/window_plugins.py:668
+#: src/window_plugins.py:671
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
 msgstr "호환되지 않아 건너뜀: {list}"
 
-#: src/window_plugins.py:669
+#: src/window_plugins.py:672
 msgid "Add Plugin Repository?"
 msgstr "플러그인 저장소를 추가할까요?"
 
-#: src/window_plugins.py:678
+#: src/window_plugins.py:681
 #, python-brace-format
 msgid "Installing {name}…"
 msgstr "{name} 설치 중…"
 
-#: src/window_plugins.py:704 src/window_plugins.py:736
+#: src/window_plugins.py:707 src/window_plugins.py:739
 #, python-brace-format
 msgid "{count} update(s) available"
 msgstr "업데이트 {count}개 있음"
 
-#: src/window_plugins.py:705
+#: src/window_plugins.py:708
 msgid "Repository is up to date"
 msgstr "저장소가 최신 상태입니다"
 
-#: src/window_plugins.py:722
+#: src/window_plugins.py:725
 msgid "No plugin repositories added"
 msgstr "추가된 플러그인 저장소가 없습니다"
 
-#: src/window_plugins.py:737
+#: src/window_plugins.py:740
 msgid "All repositories are up to date"
 msgstr "모든 저장소가 최신 상태입니다"
 
-#: src/window_plugins.py:746
+#: src/window_plugins.py:749
 msgid "Updating plugins…"
 msgstr "플러그인 업데이트 중…"
 
-#: src/window_plugins.py:759
+#: src/window_plugins.py:762
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
 msgstr "{name} 및 플러그인 {count}개가 제거됩니다."
 
 #. Repository plugins go away with their repository.
-#: src/window_plugins.py:819
+#: src/window_plugins.py:822
 msgid "Delete plugin"
 msgstr "플러그인 삭제"
 
-#: src/window_plugins.py:823
+#: src/window_plugins.py:826
 #, python-brace-format
 msgid "{file}, from {repo}"
 msgstr "{file}, 출처: {repo}"
 
-#: src/window_plugins.py:878
+#: src/window_plugins.py:881
 msgid "Reloading custom plugins…"
 msgstr "사용자 플러그인 다시 불러오는 중…"
 
-#: src/window_plugins.py:884
+#: src/window_plugins.py:887
 msgid "Plugins (*.py, *.zip)"
 msgstr "플러그인(*.py, *.zip)"
 
-#: src/window_plugins.py:888
+#: src/window_plugins.py:891
 msgid "Python Files (*.py)"
 msgstr "Python 파일(*.py)"
 
-#: src/window_plugins.py:891
+#: src/window_plugins.py:894
 msgid "Zip Archives (*.zip)"
 msgstr "Zip 압축 파일(*.zip)"
 
-#: src/window_plugins.py:911
+#: src/window_plugins.py:914
 msgid "Importing plugins…"
 msgstr "플러그인 가져오는 중…"
 
-#: src/window_plugins.py:929
+#: src/window_plugins.py:932
 #, python-brace-format
 msgid ""
 "'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can "
@@ -5396,7 +5412,7 @@ msgstr ""
 "\n"
 "신뢰하는 제작자와 출처의 플러그인만 가져오세요."
 
-#: src/window_plugins.py:934
+#: src/window_plugins.py:937
 #, python-brace-format
 msgid ""
 "'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still "
@@ -5409,27 +5425,27 @@ msgstr ""
 "\n"
 "신뢰하는 제작자와 출처의 플러그인만 가져오세요."
 
-#: src/window_plugins.py:938
+#: src/window_plugins.py:941
 msgid "Import Custom Plugins?"
 msgstr "사용자 플러그인을 가져올까요?"
 
-#: src/window_plugins.py:943
+#: src/window_plugins.py:946
 msgid "Import"
 msgstr "가져오기"
 
-#: src/window_plugins.py:960
+#: src/window_plugins.py:963
 msgid "Enter a link to a .zip or .py plugin"
 msgstr ".zip 또는 .py 플러그인 링크를 입력하세요"
 
-#: src/window_plugins.py:965
+#: src/window_plugins.py:968
 msgid "Downloading plugins…"
 msgstr "플러그인 다운로드 중…"
 
-#: src/window_plugins.py:985
+#: src/window_plugins.py:988
 msgid "Install Plugins from URL?"
 msgstr "URL에서 플러그인을 설치할까요?"
 
-#: src/window_plugins.py:987
+#: src/window_plugins.py:990
 #, python-brace-format
 msgid ""
 "Plugins from this link are Python scripts. They run sandboxed in the "
@@ -5446,7 +5462,7 @@ msgstr ""
 "\n"
 "{url}"
 
-#: src/window_plugins.py:1035
+#: src/window_plugins.py:1038
 msgid "Stream and catalog are both off, so the plugin was disabled"
 msgstr "스트림과 카탈로그가 모두 꺼져 있어 플러그인을 비활성화했습니다"
 

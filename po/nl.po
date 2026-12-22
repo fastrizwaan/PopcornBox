@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:41+0530\n"
+"POT-Creation-Date: 2026-12-22 09:22+0530\n"
 "PO-Revision-Date: 2026-02-28 11:40-0300\n"
 "Last-Translator: Heimen Stoffels <vistausss@fastmail.com>\n"
 "Language-Team: \n"
@@ -21,7 +21,7 @@ msgstr ""
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
 #: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
-#: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
+#: src/window_header.py:203 src/window_observers.py:546 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
 #: src/window.blp:1478
@@ -129,7 +129,7 @@ msgstr ""
 "JustWatch."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
-#: src/window_header.py:124 src/window.blp:61 src/window.blp:63
+#: src/window_header.py:125 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "Start"
@@ -1332,8 +1332,8 @@ msgid "Play"
 msgstr "Afspelen"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:523 src/window_cloudstream.py:404
-#: src/window_plugins.py:764
+#: src/preferences_defaults.py:523 src/window_cloudstream.py:409
+#: src/window_plugins.py:767
 msgid "Remove"
 msgstr "Verwijderen"
 
@@ -1390,7 +1390,7 @@ msgstr[1] "{name} bijgewerkt ({n} wijzigingen)"
 msgid "Removed {name}"
 msgstr "{name} verwijderd"
 
-#: src/custom_plugins.py:962
+#: src/custom_plugins.py:1041
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
@@ -2327,10 +2327,10 @@ msgstr "Kijkgeschiedenis wissen?"
 
 #: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
 #: src/season_queue_row.py:75 src/window_addons.py:924
-#: src/window_cloudstream.py:286 src/window_cloudstream.py:403
+#: src/window_cloudstream.py:291 src/window_cloudstream.py:408
 #: src/window_play_queue.py:393 src/window_plugins.py:317
-#: src/window_plugins.py:670 src/window_plugins.py:763
-#: src/window_plugins.py:942 src/window_plugins.py:992
+#: src/window_plugins.py:673 src/window_plugins.py:766
+#: src/window_plugins.py:945 src/window_plugins.py:995
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -4121,9 +4121,9 @@ msgid "Paste Stremio addon manifest URL to install..."
 msgstr "Plak de manifest-URL van een Stremio-add-on om te installeren…"
 
 #: src/window_addons.py:424 src/window_addons.py:821
-#: src/window_cloudstream.py:459 src/window_plugins.py:55
-#: src/window_plugins.py:542 src/window_plugins.py:671
-#: src/window_plugins.py:993
+#: src/window_cloudstream.py:464 src/window_plugins.py:55
+#: src/window_plugins.py:542 src/window_plugins.py:674
+#: src/window_plugins.py:996
 msgid "Install"
 msgstr "Installeren"
 
@@ -4166,19 +4166,19 @@ msgstr "Tijdelijk niet beschikbaar (%d s pauze%s)"
 msgid "Online (cached)"
 msgstr "Online (uit cache)"
 
-#: src/window_addons.py:685 src/window_plugins.py:841
+#: src/window_addons.py:685 src/window_plugins.py:844
 msgid "Catalogs disabled"
 msgstr "Catalogi uitgeschakeld"
 
-#: src/window_addons.py:687 src/window_plugins.py:843
+#: src/window_addons.py:687 src/window_plugins.py:846
 msgid "Media disabled"
 msgstr "Media uitgeschakeld"
 
-#: src/window_addons.py:731 src/window_plugins.py:851
+#: src/window_addons.py:731 src/window_plugins.py:854
 msgid "Enable Catalogs"
 msgstr "Catalogi inschakelen"
 
-#: src/window_addons.py:735 src/window_plugins.py:851
+#: src/window_addons.py:735 src/window_plugins.py:854
 msgid "Enable Media / Streams"
 msgstr "Media / streams inschakelen"
 
@@ -4190,11 +4190,11 @@ msgstr "Configureren"
 msgid "Check Status"
 msgstr "Status controleren"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:268
+#: src/window_addons.py:744 src/window_cloudstream.py:273
 msgid "Copy URL"
 msgstr "URL kopiëren"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:268
+#: src/window_addons.py:744 src/window_cloudstream.py:273
 msgid "Copied URL to clipboard"
 msgstr "URL naar klembord gekopieerd"
 
@@ -4206,8 +4206,8 @@ msgstr "Add-on delen"
 msgid "Copied addon URL to clipboard"
 msgstr "Add-on-URL naar klembord gekopieerd"
 
-#: src/window_addons.py:832 src/window_cloudstream.py:287
-#: src/window_cloudstream.py:499
+#: src/window_addons.py:832 src/window_cloudstream.py:292
+#: src/window_cloudstream.py:504
 msgid "Uninstall"
 msgstr "Verwijderen"
 
@@ -4307,7 +4307,7 @@ msgstr "Plug-ins opnieuw laden"
 msgid "Providers"
 msgstr "Aanbieders"
 
-#: src/window_cloudstream.py:87 src/window_cloudstream.py:378
+#: src/window_cloudstream.py:87 src/window_cloudstream.py:383
 msgid "No CloudStream repositories added"
 msgstr "Geen CloudStream-repositories toegevoegd"
 
@@ -4366,203 +4366,211 @@ msgstr ""
 "plug-in opent, hangt af van de maker en van jou. Voeg alleen repositories "
 "toe die je vertrouwt."
 
-#: src/window_cloudstream.py:182
+#: src/window_cloudstream.py:183
+msgid ""
+"CloudStream plugins are off: this system doesn't allow the sandbox they run "
+"in (bubblewrap). The Flatpak runs them."
+msgstr ""
+"CloudStream-plug-ins staan uit: dit systeem staat de sandbox waarin ze "
+"draaien (bubblewrap) niet toe. De Flatpak-versie voert ze uit."
+
+#: src/window_cloudstream.py:186
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
 msgstr ""
 "{problem}. Bouw de cloudstream-bridge (zie readme.txt) of gebruik de Flatpak."
 
-#: src/window_cloudstream.py:201
+#: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} plugins"
 msgstr "{count} plug-ins"
 
-#: src/window_cloudstream.py:201
+#: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} installed"
 msgstr "{count} geïnstalleerd"
 
-#: src/window_cloudstream.py:203
+#: src/window_cloudstream.py:208
 #, python-brace-format
 msgid "{count} update(s)"
 msgstr "{count} update(s)"
 
-#: src/window_cloudstream.py:205
+#: src/window_cloudstream.py:210
 #, python-brace-format
 msgid "error: {error}"
 msgstr "fout: {error}"
 
-#: src/window_cloudstream.py:208
+#: src/window_cloudstream.py:213
 #, python-brace-format
 msgid "checked {when}"
 msgstr "gecontroleerd {when}"
 
-#: src/window_cloudstream.py:209
+#: src/window_cloudstream.py:214
 msgid "Plugins…"
 msgstr "Plug-ins…"
 
-#: src/window_cloudstream.py:215 src/window_plugins.py:613
+#: src/window_cloudstream.py:220 src/window_plugins.py:613
 msgid "Check for updates"
 msgstr "Controleren op updates"
 
-#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:149 src/window_plugins.py:614
-#: src/window_plugins.py:816
+#: src/window_plugins.py:819
 msgid "Copy repository URL"
 msgstr "Repository-URL kopiëren"
 
-#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:150 src/window_plugins.py:614
-#: src/window_plugins.py:817
+#: src/window_plugins.py:820
 msgid "Copied repository URL to clipboard"
 msgstr "Repository-URL naar klembord gekopieerd"
 
-#: src/window_cloudstream.py:218 src/window_plugins.py:616
+#: src/window_cloudstream.py:223 src/window_plugins.py:616
 msgid "Remove repository and its plugins"
 msgstr "Repository en plug-ins verwijderen"
 
-#: src/window_cloudstream.py:237
+#: src/window_cloudstream.py:242
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "Kan {file} niet laden"
 
-#: src/window_cloudstream.py:259
+#: src/window_cloudstream.py:264
 msgid "Limited"
 msgstr "Beperkt"
 
-#: src/window_cloudstream.py:262
+#: src/window_cloudstream.py:267
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "Sommige functies werken hier mogelijk niet: {names}"
 
-#: src/window_cloudstream.py:266 src/window_plugins.py:145
-#: src/window_plugins.py:815
+#: src/window_cloudstream.py:271 src/window_plugins.py:145
+#: src/window_plugins.py:818
 msgid "Test"
 msgstr "Testen"
 
-#: src/window_cloudstream.py:270
+#: src/window_cloudstream.py:275
 msgid "Uninstall plugin"
 msgstr "Plug-in verwijderen"
 
-#: src/window_cloudstream.py:284
+#: src/window_cloudstream.py:289
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "{name} verwijderen?"
 
-#: src/window_cloudstream.py:285
+#: src/window_cloudstream.py:290
 msgid "Every provider of this plugin is removed."
 msgstr "Alle aanbieders van deze plug-in worden verwijderd."
 
-#: src/window_cloudstream.py:296
+#: src/window_cloudstream.py:301
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name} verwijderd"
 
-#: src/window_cloudstream.py:345
+#: src/window_cloudstream.py:350
 msgid "Paste a CloudStream repository URL"
 msgstr "Plak de URL van een CloudStream-repository"
 
-#: src/window_cloudstream.py:353
+#: src/window_cloudstream.py:358
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "Kan de repository niet toevoegen: {error}"
 
-#: src/window_cloudstream.py:357
+#: src/window_cloudstream.py:362
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: {count} plug-ins"
 
-#: src/window_cloudstream.py:390
+#: src/window_cloudstream.py:395
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "{count} plug-inupdate(s) beschikbaar"
 
-#: src/window_cloudstream.py:391
+#: src/window_cloudstream.py:396
 msgid "All CloudStream plugins are up to date"
 msgstr "Alle CloudStream-plug-ins zijn up-to-date"
 
-#: src/window_cloudstream.py:399 src/window_plugins.py:758
+#: src/window_cloudstream.py:404 src/window_plugins.py:761
 msgid "Remove Repository?"
 msgstr "Repository verwijderen?"
 
-#: src/window_cloudstream.py:400
+#: src/window_cloudstream.py:405
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} en de {count} geïnstalleerde plug-in(s) worden verwijderd."
 
-#: src/window_cloudstream.py:412
+#: src/window_cloudstream.py:417
 msgid "Repository removed"
 msgstr "Repository verwijderd"
 
-#: src/window_cloudstream.py:419
+#: src/window_cloudstream.py:424
 msgid "Reloading CloudStream plugins…"
 msgstr "CloudStream-plug-ins opnieuw laden…"
 
-#: src/window_cloudstream.py:423
+#: src/window_cloudstream.py:428
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "{count} CloudStream-aanbieders geladen"
 
-#: src/window_cloudstream.py:430 src/window_plugins.py:287
-#: src/window_plugins.py:1048
+#: src/window_cloudstream.py:435 src/window_plugins.py:287
+#: src/window_plugins.py:1051
 #, python-brace-format
 msgid "Testing {name}…"
 msgstr "{name} testen…"
 
-#: src/window_cloudstream.py:456
+#: src/window_cloudstream.py:461
 msgid "CloudStream Plugins"
 msgstr "CloudStream-plug-ins"
 
-#: src/window_cloudstream.py:467
+#: src/window_cloudstream.py:472
 msgid "Filter plugins..."
 msgstr "Plug-ins filteren…"
 
-#: src/window_cloudstream.py:469
+#: src/window_cloudstream.py:474
 msgid "Select all"
 msgstr "Alles selecteren"
 
-#: src/window_cloudstream.py:487
+#: src/window_cloudstream.py:492
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "update {old} → {new}"
 
-#: src/window_cloudstream.py:489
+#: src/window_cloudstream.py:494
 msgid "installed"
 msgstr "geïnstalleerd"
 
-#: src/window_cloudstream.py:496
+#: src/window_cloudstream.py:501
 msgid "marked as down by its author"
 msgstr "door de maker als defect gemarkeerd"
 
-#: src/window_cloudstream.py:514
+#: src/window_cloudstream.py:519
 msgid "This repository offers no plugins"
 msgstr "Deze repository biedt geen plug-ins"
 
-#: src/window_cloudstream.py:541
+#: src/window_cloudstream.py:546
 msgid "Select the plugins to install"
 msgstr "Kies de plug-ins om te installeren"
 
-#: src/window_cloudstream.py:548
+#: src/window_cloudstream.py:553
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "{name} installeren ({n} van {total})…"
 
-#: src/window_cloudstream.py:559
+#: src/window_cloudstream.py:564
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "Geïnstalleerd: {names}"
 
-#: src/window_cloudstream.py:567
+#: src/window_cloudstream.py:572
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "{count} CloudStream-plug-in(s) geïnstalleerd"
 
-#: src/window_cloudstream.py:585
+#: src/window_cloudstream.py:590
 msgid "uninstalled"
 msgstr "verwijderd"
 
-#: src/window_cloudstream.py:586
+#: src/window_cloudstream.py:591
 msgid "Plugin uninstalled"
 msgstr "Plug-in verwijderd"
 
@@ -5275,7 +5283,7 @@ msgstr "Toegestane hosts"
 msgid "Enable custom scrapers globally"
 msgstr "Aangepaste scrapers inschakelen"
 
-#: src/window_plugins.py:532 src/window_plugins.py:882
+#: src/window_plugins.py:532 src/window_plugins.py:885
 msgid "Import Plugins"
 msgstr "Plug-ins importeren"
 
@@ -5358,19 +5366,27 @@ msgstr "Voer de URL van de manifest.json van een repository in"
 
 #: src/window_plugins.py:658
 msgid ""
+"Plugins are off: this system doesn't allow the sandbox they run in "
+"(bubblewrap). The Flatpak runs them."
+msgstr ""
+"Plug-ins staan uit: dit systeem staat de sandbox waarin ze draaien "
+"(bubblewrap) niet toe. De Flatpak-versie voert ze uit."
+
+#: src/window_plugins.py:661
+msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
 msgstr ""
 "Plug-ins draaien in een sandbox met netwerktoegang, maar zonder toegang tot "
 "je bestanden."
 
-#: src/window_plugins.py:660
+#: src/window_plugins.py:663
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
 msgstr ""
 "Plug-ins zijn Python-scripts die met de rechten van je gebruikersaccount "
 "draaien."
 
-#: src/window_plugins.py:661
+#: src/window_plugins.py:664
 #, python-brace-format
 msgid ""
 "{name}{author}\n"
@@ -5391,82 +5407,82 @@ msgstr ""
 "\n"
 "Voeg alleen repositories toe van makers die je vertrouwt."
 
-#: src/window_plugins.py:664
+#: src/window_plugins.py:667
 #, python-brace-format
 msgid " by {author}"
 msgstr " door {author}"
 
-#: src/window_plugins.py:668
+#: src/window_plugins.py:671
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
 msgstr "Niet compatibel, overgeslagen: {list}"
 
-#: src/window_plugins.py:669
+#: src/window_plugins.py:672
 msgid "Add Plugin Repository?"
 msgstr "Plug-inrepository toevoegen?"
 
-#: src/window_plugins.py:678
+#: src/window_plugins.py:681
 #, python-brace-format
 msgid "Installing {name}…"
 msgstr "{name} installeren…"
 
-#: src/window_plugins.py:704 src/window_plugins.py:736
+#: src/window_plugins.py:707 src/window_plugins.py:739
 #, python-brace-format
 msgid "{count} update(s) available"
 msgstr "{count} update(s) beschikbaar"
 
-#: src/window_plugins.py:705
+#: src/window_plugins.py:708
 msgid "Repository is up to date"
 msgstr "Repository is up-to-date"
 
-#: src/window_plugins.py:722
+#: src/window_plugins.py:725
 msgid "No plugin repositories added"
 msgstr "Geen plug-inrepositories toegevoegd"
 
-#: src/window_plugins.py:737
+#: src/window_plugins.py:740
 msgid "All repositories are up to date"
 msgstr "Alle repositories zijn up-to-date"
 
-#: src/window_plugins.py:746
+#: src/window_plugins.py:749
 msgid "Updating plugins…"
 msgstr "Plug-ins bijwerken…"
 
-#: src/window_plugins.py:759
+#: src/window_plugins.py:762
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
 msgstr "{name} en de {count} plug-in(s) worden verwijderd."
 
 #. Repository plugins go away with their repository.
-#: src/window_plugins.py:819
+#: src/window_plugins.py:822
 msgid "Delete plugin"
 msgstr "Plug-in verwijderen"
 
-#: src/window_plugins.py:823
+#: src/window_plugins.py:826
 #, python-brace-format
 msgid "{file}, from {repo}"
 msgstr "{file}, van {repo}"
 
-#: src/window_plugins.py:878
+#: src/window_plugins.py:881
 msgid "Reloading custom plugins…"
 msgstr "Aangepaste plug-ins opnieuw laden…"
 
-#: src/window_plugins.py:884
+#: src/window_plugins.py:887
 msgid "Plugins (*.py, *.zip)"
 msgstr "Plug-ins (*.py, *.zip)"
 
-#: src/window_plugins.py:888
+#: src/window_plugins.py:891
 msgid "Python Files (*.py)"
 msgstr "Python-bestanden (*.py)"
 
-#: src/window_plugins.py:891
+#: src/window_plugins.py:894
 msgid "Zip Archives (*.zip)"
 msgstr "Zip-archieven (*.zip)"
 
-#: src/window_plugins.py:911
+#: src/window_plugins.py:914
 msgid "Importing plugins…"
 msgstr "Plug-ins importeren…"
 
-#: src/window_plugins.py:929
+#: src/window_plugins.py:932
 #, python-brace-format
 msgid ""
 "'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can "
@@ -5479,7 +5495,7 @@ msgstr ""
 "\n"
 "Importeer alleen plug-ins van makers en bronnen die je vertrouwt."
 
-#: src/window_plugins.py:934
+#: src/window_plugins.py:937
 #, python-brace-format
 msgid ""
 "'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still "
@@ -5492,27 +5508,27 @@ msgstr ""
 "\n"
 "Importeer alleen plug-ins van makers en bronnen die je vertrouwt."
 
-#: src/window_plugins.py:938
+#: src/window_plugins.py:941
 msgid "Import Custom Plugins?"
 msgstr "Aangepaste plug-ins importeren?"
 
-#: src/window_plugins.py:943
+#: src/window_plugins.py:946
 msgid "Import"
 msgstr "Importeren"
 
-#: src/window_plugins.py:960
+#: src/window_plugins.py:963
 msgid "Enter a link to a .zip or .py plugin"
 msgstr "Voer een link naar een .zip- of .py-plug-in in"
 
-#: src/window_plugins.py:965
+#: src/window_plugins.py:968
 msgid "Downloading plugins…"
 msgstr "Plug-ins downloaden…"
 
-#: src/window_plugins.py:985
+#: src/window_plugins.py:988
 msgid "Install Plugins from URL?"
 msgstr "Plug-ins vanaf URL installeren?"
 
-#: src/window_plugins.py:987
+#: src/window_plugins.py:990
 #, python-brace-format
 msgid ""
 "Plugins from this link are Python scripts. They run sandboxed in the "
@@ -5529,7 +5545,7 @@ msgstr ""
 "\n"
 "{url}"
 
-#: src/window_plugins.py:1035
+#: src/window_plugins.py:1038
 msgid "Stream and catalog are both off, so the plugin was disabled"
 msgstr "Streams en catalogus staan beide uit, dus de plug-in is uitgeschakeld"
 

@@ -45,6 +45,7 @@ from .custom_plugins_settings import (  # noqa: F401
     _set_disabled_capabilities,
     _scraper_serves,
 )
+from .app_paths import PKGDATADIR, appimage_dir
 
 logger = logging.getLogger("PopcornBox.CustomPlugins")
 
@@ -67,10 +68,10 @@ def get_runner_path() -> str:
         return candidate
 
     alt_paths = [
-        os.path.join("/app/share/popcorn-box/popcornbox", RUNNER_FILENAME),
+        os.path.join(PKGDATADIR, "popcornbox", RUNNER_FILENAME),
         os.path.join("/usr/share/popcorn-box/popcornbox", RUNNER_FILENAME),
         os.path.join("/usr/local/share/popcorn-box/popcornbox", RUNNER_FILENAME),
-        os.path.join("/app/share/popcorn-box/cine", RUNNER_FILENAME),
+        os.path.join(PKGDATADIR, "cine", RUNNER_FILENAME),
         os.path.join("/usr/share/popcorn-box/cine", RUNNER_FILENAME),
         os.path.join("/usr/local/share/popcorn-box/cine", RUNNER_FILENAME),
     ]
@@ -101,10 +102,70 @@ def _in_flatpak() -> bool:
     return os.path.exists("/.flatpak-info")
 
 
+def _sandbox_opted_out() -> bool:
+    return os.environ.get("POPCORNBOX_PLUGIN_SANDBOX", "").strip() == "0"
+
+
+# --- bwrap sandbox for the AppImage ----------------------------------------
+#
+# The AppImage has no Flatpak portal, so it builds the same kind of sandbox
+# with bubblewrap: network access, the system's /usr and the AppImage itself
+# read-only, and none of the user's files. The system's bwrap comes first:
+# Ubuntu lets only its own copy create the namespaces. Where no bwrap works,
+# custom and CloudStream plugins are off rather than run unsandboxed.
+
+_BWRAP = None
+
+
+def _bwrap_candidates() -> list:
+    out = []
+    for c in (shutil.which("bwrap"), os.environ.get("POPCORNBOX_BWRAP")):
+        if c and os.access(c, os.X_OK) and c not in out:
+            out.append(c)
+    return out
+
+
+def _bwrap_args(bwrap, expose=()) -> list:
+    appdir = appimage_dir()
+    args = [bwrap, "--unshare-all", "--share-net", "--die-with-parent", "--new-session",
+            "--ro-bind", "/usr", "/usr"]
+    for d in ("/bin", "/lib", "/lib64", "/sbin"):
+        if os.path.islink(d):
+            args += ["--symlink", os.readlink(d), d]
+        elif os.path.isdir(d):
+            args += ["--ro-bind", d, d]
+    # /tmp first: the AppImage is usually mounted below it.
+    args += ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--ro-bind", appdir, appdir]
+    for p in ("/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf", "/etc/host.conf",
+              "/etc/gai.conf", "/etc/localtime", "/run/systemd/resolve"):
+        args += ["--ro-bind-try", p, p]
+    for p in expose:
+        args += ["--bind", str(p), str(p)]
+    return args + ["--setenv", "HOME", "/tmp", "--chdir", "/"]
+
+
+def sandbox_prefix(expose=()) -> list:
+    """The command prefix that starts a program in the plugin sandbox, or []
+    when plugins don't run sandboxed. `expose` lists folders it may write."""
+    if not is_sandbox_available():
+        return []
+    if _in_flatpak():
+        spawn = shutil.which("flatpak-spawn") or "flatpak-spawn"
+        return [spawn, "--sandbox", "--watch-bus", "--directory=/",
+                *[f"--sandbox-expose-path={p}" for p in expose]]
+    return _bwrap_args(_BWRAP, expose)
+
+
+def sandbox_blocked() -> bool:
+    """True in the AppImage when no sandbox can be made: plugins are then off."""
+    return bool(appimage_dir()) and not _sandbox_opted_out() and not is_sandbox_available()
+
+
 def is_sandbox_available() -> bool:
-    """Whether plugin calls run in a flatpak-spawn --sandbox (probed once)."""
-    global _SANDBOX_AVAILABLE
-    if os.environ.get("POPCORNBOX_PLUGIN_SANDBOX", "").strip() == "0":
+    """Whether plugin calls run in a sandbox (probed once): flatpak-spawn in
+    the Flatpak, bwrap in the AppImage."""
+    global _SANDBOX_AVAILABLE, _BWRAP
+    if _sandbox_opted_out():
         return False
     with _SANDBOX_LOCK:
         if _SANDBOX_AVAILABLE is None:
@@ -123,9 +184,25 @@ def is_sandbox_available() -> bool:
                     logger.warning(f"Plugin sandbox unavailable: {e}")
             elif _in_flatpak():
                 logger.warning("Plugin sandbox unavailable: flatpak-spawn not found")
+            elif appimage_dir():
+                for bwrap in _bwrap_candidates():
+                    try:
+                        probe = subprocess.run(
+                            [*_bwrap_args(bwrap), sys.executable or "python3", "-c", "pass"],
+                            capture_output=True, timeout=15.0,
+                        )
+                    except Exception as e:
+                        logger.warning(f"Plugin sandbox: {bwrap} failed: {e}")
+                        continue
+                    if probe.returncode == 0:
+                        ok, _BWRAP = True, bwrap
+                        break
+                    logger.warning(f"Plugin sandbox: {bwrap} failed: {probe.stderr.decode(errors='replace')[:200]}")
+                if not ok:
+                    logger.warning("Plugin sandbox unavailable: no working bwrap; custom and CloudStream plugins are off")
             _SANDBOX_AVAILABLE = ok
             if ok:
-                logger.info("Custom plugins run in a flatpak-spawn sandbox (network only, no file access)")
+                logger.info("Custom plugins run in a sandbox (network only, no file access)")
         return _SANDBOX_AVAILABLE
 
 
@@ -133,12 +210,14 @@ def runner_command() -> list:
     """The command that starts one plugin runner."""
     python = sys.executable or "python3"
     runner = get_runner_path()
-    if is_sandbox_available():
-        return [
-            shutil.which("flatpak-spawn") or "flatpak-spawn", "--sandbox", "--directory=/",
-            "--env=PYTHONDONTWRITEBYTECODE=1",
-            python, "-s", runner,
-        ]
+    if sandbox_blocked():
+        raise PluginCallError("custom plugins are off: this system doesn't allow their sandbox (bubblewrap)")
+    prefix = sandbox_prefix()
+    if prefix and _in_flatpak():
+        return [prefix[0], *[a for a in prefix[1:] if a != "--watch-bus"],
+                "--env=PYTHONDONTWRITEBYTECODE=1", python, "-s", runner]
+    if prefix:
+        return [*prefix, "--setenv", "PYTHONDONTWRITEBYTECODE", "1", python, "-s", runner]
     return [python, "-s", runner]
 
 

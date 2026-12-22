@@ -178,8 +178,13 @@ class CloudStreamMixin:
             self._cs_syncing = False
         parts.set_used(self._cs_providers_block, enabled)
         ok, message = cloudstream.runtime_status()
-        self.cs_runtime_banner.set_title(GLib.markup_escape_text(
-            _("{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak.").format(problem=message)))
+        from . import custom_plugins
+        if custom_plugins.sandbox_blocked():
+            title = _("CloudStream plugins are off: this system doesn't allow the sandbox they run in "
+                      "(bubblewrap). The Flatpak runs them.")
+        else:
+            title = _("{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak.").format(problem=message)
+        self.cs_runtime_banner.set_title(GLib.markup_escape_text(title))
         self.cs_runtime_banner.set_visible(not ok)
         self.cs_runtime_banner.set_revealed(not ok)
         self._populate_cs_repos()

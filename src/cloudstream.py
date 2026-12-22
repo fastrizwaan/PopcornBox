@@ -521,12 +521,8 @@ class _Bridge:
             "-cp", os.path.join(lib, "*"), "popcornbox.bridge.MainKt",
         ]
         from . import custom_plugins
-        if custom_plugins.is_sandbox_available():
-            # Plugin code sees no user files: only the CloudStream folder and the app.
-            spawn = shutil.which("flatpak-spawn") or "flatpak-spawn"
-            return [spawn, "--sandbox", "--watch-bus", "--directory=/",
-                    f"--sandbox-expose-path={data_dir()}", *args]
-        return args
+        # Plugin code sees no user files: only the CloudStream folder and the app.
+        return [*custom_plugins.sandbox_prefix([data_dir()]), *args]
 
     def ensure_started(self):
         """Start the bridge (and load the installed plugins) unless it runs."""

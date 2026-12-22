@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:41+0530\n"
+"POT-Creation-Date: 2026-12-22 09:22+0530\n"
 "PO-Revision-Date: 2026-12-21 18:34+0530\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -19,7 +19,7 @@ msgstr ""
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
 #: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
-#: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
+#: src/window_header.py:203 src/window_observers.py:546 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
 #: src/window.blp:1478
@@ -121,7 +121,7 @@ msgstr ""
 "প্রাপ্যতার তথ্য TMDB-এর মাধ্যমে JustWatch সরবরাহ করে।"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
-#: src/window_header.py:124 src/window.blp:61 src/window.blp:63
+#: src/window_header.py:125 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "হোম"
@@ -1290,8 +1290,8 @@ msgid "Play"
 msgstr "চালান"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:523 src/window_cloudstream.py:404
-#: src/window_plugins.py:764
+#: src/preferences_defaults.py:523 src/window_cloudstream.py:409
+#: src/window_plugins.py:767
 msgid "Remove"
 msgstr "সরান"
 
@@ -1348,7 +1348,7 @@ msgstr[1] "{name} হালনাগাদ হয়েছে ({n}টি পর�
 msgid "Removed {name}"
 msgstr "{name} সরানো হয়েছে"
 
-#: src/custom_plugins.py:962
+#: src/custom_plugins.py:1041
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
@@ -2282,10 +2282,10 @@ msgstr "দেখার ইতিহাস মুছবেন?"
 
 #: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
 #: src/season_queue_row.py:75 src/window_addons.py:924
-#: src/window_cloudstream.py:286 src/window_cloudstream.py:403
+#: src/window_cloudstream.py:291 src/window_cloudstream.py:408
 #: src/window_play_queue.py:393 src/window_plugins.py:317
-#: src/window_plugins.py:670 src/window_plugins.py:763
-#: src/window_plugins.py:942 src/window_plugins.py:992
+#: src/window_plugins.py:673 src/window_plugins.py:766
+#: src/window_plugins.py:945 src/window_plugins.py:995
 msgid "Cancel"
 msgstr "বাতিল"
 
@@ -4061,9 +4061,9 @@ msgid "Paste Stremio addon manifest URL to install..."
 msgstr "ইনস্টল করতে Stremio অ্যাডঅনের ম্যানিফেস্ট URL পেস্ট করুন…"
 
 #: src/window_addons.py:424 src/window_addons.py:821
-#: src/window_cloudstream.py:459 src/window_plugins.py:55
-#: src/window_plugins.py:542 src/window_plugins.py:671
-#: src/window_plugins.py:993
+#: src/window_cloudstream.py:464 src/window_plugins.py:55
+#: src/window_plugins.py:542 src/window_plugins.py:674
+#: src/window_plugins.py:996
 msgid "Install"
 msgstr "ইনস্টল করুন"
 
@@ -4106,19 +4106,19 @@ msgstr "সাময়িকভাবে বন্ধ (%d সে. বিরত�
 msgid "Online (cached)"
 msgstr "অনলাইন (ক্যাশ করা)"
 
-#: src/window_addons.py:685 src/window_plugins.py:841
+#: src/window_addons.py:685 src/window_plugins.py:844
 msgid "Catalogs disabled"
 msgstr "ক্যাটালগ বন্ধ"
 
-#: src/window_addons.py:687 src/window_plugins.py:843
+#: src/window_addons.py:687 src/window_plugins.py:846
 msgid "Media disabled"
 msgstr "মিডিয়া বন্ধ"
 
-#: src/window_addons.py:731 src/window_plugins.py:851
+#: src/window_addons.py:731 src/window_plugins.py:854
 msgid "Enable Catalogs"
 msgstr "ক্যাটালগ চালু করুন"
 
-#: src/window_addons.py:735 src/window_plugins.py:851
+#: src/window_addons.py:735 src/window_plugins.py:854
 msgid "Enable Media / Streams"
 msgstr "মিডিয়া / স্ট্রিম চালু করুন"
 
@@ -4130,11 +4130,11 @@ msgstr "কনফিগার করুন"
 msgid "Check Status"
 msgstr "অবস্থা যাচাই করুন"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:268
+#: src/window_addons.py:744 src/window_cloudstream.py:273
 msgid "Copy URL"
 msgstr "URL কপি করুন"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:268
+#: src/window_addons.py:744 src/window_cloudstream.py:273
 msgid "Copied URL to clipboard"
 msgstr "URL ক্লিপবোর্ডে কপি হয়েছে"
 
@@ -4146,8 +4146,8 @@ msgstr "অ্যাডঅন শেয়ার করুন"
 msgid "Copied addon URL to clipboard"
 msgstr "অ্যাডঅনের URL ক্লিপবোর্ডে কপি হয়েছে"
 
-#: src/window_addons.py:832 src/window_cloudstream.py:287
-#: src/window_cloudstream.py:499
+#: src/window_addons.py:832 src/window_cloudstream.py:292
+#: src/window_cloudstream.py:504
 msgid "Uninstall"
 msgstr "আনইনস্টল করুন"
 
@@ -4243,7 +4243,7 @@ msgstr "প্লাগইন আবার লোড করুন"
 msgid "Providers"
 msgstr "প্রোভাইডার"
 
-#: src/window_cloudstream.py:87 src/window_cloudstream.py:378
+#: src/window_cloudstream.py:87 src/window_cloudstream.py:383
 msgid "No CloudStream repositories added"
 msgstr "কোনো CloudStream রিপোজিটরি যোগ করা হয়নি"
 
@@ -4300,7 +4300,15 @@ msgstr ""
 "PopcornBox কোনো প্লাগইন বা কনটেন্ট দেয় না: প্লাগইন কী খোলে তা এর লেখক ও আপনার "
 "ওপর নির্ভর করে। শুধু বিশ্বস্ত রিপোজিটরি যোগ করুন।"
 
-#: src/window_cloudstream.py:182
+#: src/window_cloudstream.py:183
+msgid ""
+"CloudStream plugins are off: this system doesn't allow the sandbox they run "
+"in (bubblewrap). The Flatpak runs them."
+msgstr ""
+"CloudStream প্লাগইন বন্ধ: এই সিস্টেম তাদের চালানোর স্যান্ডবক্স (bubblewrap) অনুমোদন "
+"করে না। Flatpak সংস্করণ এগুলো চালায়।"
+
+#: src/window_cloudstream.py:186
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
@@ -4308,196 +4316,196 @@ msgstr ""
 "{problem}। cloudstream-bridge বিল্ড করুন (readme.txt দেখুন) অথবা Flatpak ব্যবহার "
 "করুন।"
 
-#: src/window_cloudstream.py:201
+#: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} plugins"
 msgstr "{count}টি প্লাগইন"
 
-#: src/window_cloudstream.py:201
+#: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} installed"
 msgstr "{count}টি ইনস্টল করা"
 
-#: src/window_cloudstream.py:203
+#: src/window_cloudstream.py:208
 #, python-brace-format
 msgid "{count} update(s)"
 msgstr "{count}টি হালনাগাদ"
 
-#: src/window_cloudstream.py:205
+#: src/window_cloudstream.py:210
 #, python-brace-format
 msgid "error: {error}"
 msgstr "ত্রুটি: {error}"
 
-#: src/window_cloudstream.py:208
+#: src/window_cloudstream.py:213
 #, python-brace-format
 msgid "checked {when}"
 msgstr "যাচাই হয়েছে {when}"
 
-#: src/window_cloudstream.py:209
+#: src/window_cloudstream.py:214
 msgid "Plugins…"
 msgstr "প্লাগইন…"
 
-#: src/window_cloudstream.py:215 src/window_plugins.py:613
+#: src/window_cloudstream.py:220 src/window_plugins.py:613
 msgid "Check for updates"
 msgstr "হালনাগাদ যাচাই করুন"
 
-#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:149 src/window_plugins.py:614
-#: src/window_plugins.py:816
+#: src/window_plugins.py:819
 msgid "Copy repository URL"
 msgstr "রিপোজিটরির URL কপি করুন"
 
-#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:150 src/window_plugins.py:614
-#: src/window_plugins.py:817
+#: src/window_plugins.py:820
 msgid "Copied repository URL to clipboard"
 msgstr "রিপোজিটরির URL ক্লিপবোর্ডে কপি হয়েছে"
 
-#: src/window_cloudstream.py:218 src/window_plugins.py:616
+#: src/window_cloudstream.py:223 src/window_plugins.py:616
 msgid "Remove repository and its plugins"
 msgstr "রিপোজিটরি ও এর প্লাগইন সরান"
 
-#: src/window_cloudstream.py:237
+#: src/window_cloudstream.py:242
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "{file} লোড করা যায়নি"
 
-#: src/window_cloudstream.py:259
+#: src/window_cloudstream.py:264
 msgid "Limited"
 msgstr "সীমিত"
 
-#: src/window_cloudstream.py:262
+#: src/window_cloudstream.py:267
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "কিছু ফিচার এখানে কাজ নাও করতে পারে: {names}"
 
-#: src/window_cloudstream.py:266 src/window_plugins.py:145
-#: src/window_plugins.py:815
+#: src/window_cloudstream.py:271 src/window_plugins.py:145
+#: src/window_plugins.py:818
 msgid "Test"
 msgstr "পরীক্ষা"
 
-#: src/window_cloudstream.py:270
+#: src/window_cloudstream.py:275
 msgid "Uninstall plugin"
 msgstr "প্লাগইন আনইনস্টল করুন"
 
-#: src/window_cloudstream.py:284
+#: src/window_cloudstream.py:289
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "{name} আনইনস্টল করবেন?"
 
-#: src/window_cloudstream.py:285
+#: src/window_cloudstream.py:290
 msgid "Every provider of this plugin is removed."
 msgstr "এই প্লাগইনের সব প্রোভাইডার সরে যাবে।"
 
-#: src/window_cloudstream.py:296
+#: src/window_cloudstream.py:301
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name} আনইনস্টল হয়েছে"
 
-#: src/window_cloudstream.py:345
+#: src/window_cloudstream.py:350
 msgid "Paste a CloudStream repository URL"
 msgstr "একটি CloudStream রিপোজিটরির URL পেস্ট করুন"
 
-#: src/window_cloudstream.py:353
+#: src/window_cloudstream.py:358
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "রিপোজিটরি যোগ করা যায়নি: {error}"
 
-#: src/window_cloudstream.py:357
+#: src/window_cloudstream.py:362
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: {count}টি প্লাগইন"
 
-#: src/window_cloudstream.py:390
+#: src/window_cloudstream.py:395
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "{count}টি প্লাগইনের হালনাগাদ আছে"
 
-#: src/window_cloudstream.py:391
+#: src/window_cloudstream.py:396
 msgid "All CloudStream plugins are up to date"
 msgstr "সব CloudStream প্লাগইন হালনাগাদ আছে"
 
-#: src/window_cloudstream.py:399 src/window_plugins.py:758
+#: src/window_cloudstream.py:404 src/window_plugins.py:761
 msgid "Remove Repository?"
 msgstr "রিপোজিটরি সরাবেন?"
 
-#: src/window_cloudstream.py:400
+#: src/window_cloudstream.py:405
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} ও এর ইনস্টল করা {count}টি প্লাগইন সরে যাবে।"
 
-#: src/window_cloudstream.py:412
+#: src/window_cloudstream.py:417
 msgid "Repository removed"
 msgstr "রিপোজিটরি সরানো হয়েছে"
 
-#: src/window_cloudstream.py:419
+#: src/window_cloudstream.py:424
 msgid "Reloading CloudStream plugins…"
 msgstr "CloudStream প্লাগইন আবার লোড হচ্ছে…"
 
-#: src/window_cloudstream.py:423
+#: src/window_cloudstream.py:428
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "{count}টি CloudStream প্রোভাইডার লোড হয়েছে"
 
-#: src/window_cloudstream.py:430 src/window_plugins.py:287
-#: src/window_plugins.py:1048
+#: src/window_cloudstream.py:435 src/window_plugins.py:287
+#: src/window_plugins.py:1051
 #, python-brace-format
 msgid "Testing {name}…"
 msgstr "{name} পরীক্ষা করা হচ্ছে…"
 
-#: src/window_cloudstream.py:456
+#: src/window_cloudstream.py:461
 msgid "CloudStream Plugins"
 msgstr "CloudStream প্লাগইন"
 
-#: src/window_cloudstream.py:467
+#: src/window_cloudstream.py:472
 msgid "Filter plugins..."
 msgstr "প্লাগইন ফিল্টার করুন…"
 
-#: src/window_cloudstream.py:469
+#: src/window_cloudstream.py:474
 msgid "Select all"
 msgstr "সব বাছুন"
 
-#: src/window_cloudstream.py:487
+#: src/window_cloudstream.py:492
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "হালনাগাদ {old} → {new}"
 
-#: src/window_cloudstream.py:489
+#: src/window_cloudstream.py:494
 msgid "installed"
 msgstr "ইনস্টল করা"
 
-#: src/window_cloudstream.py:496
+#: src/window_cloudstream.py:501
 msgid "marked as down by its author"
 msgstr "লেখক এটিকে অচল বলে চিহ্নিত করেছেন"
 
-#: src/window_cloudstream.py:514
+#: src/window_cloudstream.py:519
 msgid "This repository offers no plugins"
 msgstr "এই রিপোজিটরিতে কোনো প্লাগইন নেই"
 
-#: src/window_cloudstream.py:541
+#: src/window_cloudstream.py:546
 msgid "Select the plugins to install"
 msgstr "যেসব প্লাগইন ইনস্টল হবে বাছুন"
 
-#: src/window_cloudstream.py:548
+#: src/window_cloudstream.py:553
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "{name} ইনস্টল হচ্ছে ({total}টির মধ্যে {n})…"
 
-#: src/window_cloudstream.py:559
+#: src/window_cloudstream.py:564
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "ইনস্টল হয়েছে: {names}"
 
-#: src/window_cloudstream.py:567
+#: src/window_cloudstream.py:572
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "{count}টি CloudStream প্লাগইন ইনস্টল হয়েছে"
 
-#: src/window_cloudstream.py:585
+#: src/window_cloudstream.py:590
 msgid "uninstalled"
 msgstr "আনইনস্টল হয়েছে"
 
-#: src/window_cloudstream.py:586
+#: src/window_cloudstream.py:591
 msgid "Plugin uninstalled"
 msgstr "প্লাগইন আনইনস্টল হয়েছে"
 
@@ -5202,7 +5210,7 @@ msgstr "অনুমোদিত হোস্ট"
 msgid "Enable custom scrapers globally"
 msgstr "কাস্টম স্ক্র্যাপার চালু করুন"
 
-#: src/window_plugins.py:532 src/window_plugins.py:882
+#: src/window_plugins.py:532 src/window_plugins.py:885
 msgid "Import Plugins"
 msgstr "প্লাগইন আমদানি করুন"
 
@@ -5283,17 +5291,25 @@ msgstr "রিপোজিটরির manifest.json-এর URL দিন"
 
 #: src/window_plugins.py:658
 msgid ""
+"Plugins are off: this system doesn't allow the sandbox they run in "
+"(bubblewrap). The Flatpak runs them."
+msgstr ""
+"প্লাগইন বন্ধ: এই সিস্টেম তাদের চালানোর স্যান্ডবক্স (bubblewrap) অনুমোদন করে না। "
+"Flatpak সংস্করণ এগুলো চালায়।"
+
+#: src/window_plugins.py:661
+msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
 msgstr ""
 "প্লাগইন স্যান্ডবক্সে চলে; নেটওয়ার্ক ব্যবহার করতে পারে, কিন্তু আপনার ফাইলে প্রবেশ করতে "
 "পারে না।"
 
-#: src/window_plugins.py:660
+#: src/window_plugins.py:663
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
 msgstr "প্লাগইন হলো Python স্ক্রিপ্ট, যা আপনার ব্যবহারকারী অ্যাকাউন্টের অনুমতিতে চলে।"
 
-#: src/window_plugins.py:661
+#: src/window_plugins.py:664
 #, python-brace-format
 msgid ""
 "{name}{author}\n"
@@ -5314,82 +5330,82 @@ msgstr ""
 "\n"
 "শুধু বিশ্বস্ত লেখকের রিপোজিটরি যোগ করুন।"
 
-#: src/window_plugins.py:664
+#: src/window_plugins.py:667
 #, python-brace-format
 msgid " by {author}"
 msgstr " লেখক: {author}"
 
-#: src/window_plugins.py:668
+#: src/window_plugins.py:671
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
 msgstr "সামঞ্জস্যপূর্ণ নয়, বাদ দেওয়া হয়েছে: {list}"
 
-#: src/window_plugins.py:669
+#: src/window_plugins.py:672
 msgid "Add Plugin Repository?"
 msgstr "প্লাগইন রিপোজিটরি যোগ করবেন?"
 
-#: src/window_plugins.py:678
+#: src/window_plugins.py:681
 #, python-brace-format
 msgid "Installing {name}…"
 msgstr "{name} ইনস্টল হচ্ছে…"
 
-#: src/window_plugins.py:704 src/window_plugins.py:736
+#: src/window_plugins.py:707 src/window_plugins.py:739
 #, python-brace-format
 msgid "{count} update(s) available"
 msgstr "{count}টি হালনাগাদ আছে"
 
-#: src/window_plugins.py:705
+#: src/window_plugins.py:708
 msgid "Repository is up to date"
 msgstr "রিপোজিটরি হালনাগাদ আছে"
 
-#: src/window_plugins.py:722
+#: src/window_plugins.py:725
 msgid "No plugin repositories added"
 msgstr "কোনো প্লাগইন রিপোজিটরি যোগ করা হয়নি"
 
-#: src/window_plugins.py:737
+#: src/window_plugins.py:740
 msgid "All repositories are up to date"
 msgstr "সব রিপোজিটরি হালনাগাদ আছে"
 
-#: src/window_plugins.py:746
+#: src/window_plugins.py:749
 msgid "Updating plugins…"
 msgstr "প্লাগইন হালনাগাদ হচ্ছে…"
 
-#: src/window_plugins.py:759
+#: src/window_plugins.py:762
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
 msgstr "{name} ও এর {count}টি প্লাগইন সরে যাবে।"
 
 #. Repository plugins go away with their repository.
-#: src/window_plugins.py:819
+#: src/window_plugins.py:822
 msgid "Delete plugin"
 msgstr "প্লাগইন মুছুন"
 
-#: src/window_plugins.py:823
+#: src/window_plugins.py:826
 #, python-brace-format
 msgid "{file}, from {repo}"
 msgstr "{file}, {repo} থেকে"
 
-#: src/window_plugins.py:878
+#: src/window_plugins.py:881
 msgid "Reloading custom plugins…"
 msgstr "কাস্টম প্লাগইন আবার লোড হচ্ছে…"
 
-#: src/window_plugins.py:884
+#: src/window_plugins.py:887
 msgid "Plugins (*.py, *.zip)"
 msgstr "প্লাগইন (*.py, *.zip)"
 
-#: src/window_plugins.py:888
+#: src/window_plugins.py:891
 msgid "Python Files (*.py)"
 msgstr "Python ফাইল (*.py)"
 
-#: src/window_plugins.py:891
+#: src/window_plugins.py:894
 msgid "Zip Archives (*.zip)"
 msgstr "Zip আর্কাইভ (*.zip)"
 
-#: src/window_plugins.py:911
+#: src/window_plugins.py:914
 msgid "Importing plugins…"
 msgstr "প্লাগইন আমদানি হচ্ছে…"
 
-#: src/window_plugins.py:929
+#: src/window_plugins.py:932
 #, python-brace-format
 msgid ""
 "'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can "
@@ -5402,7 +5418,7 @@ msgstr ""
 "\n"
 "শুধু বিশ্বস্ত লেখক ও উৎসের প্লাগইন আমদানি করুন।"
 
-#: src/window_plugins.py:934
+#: src/window_plugins.py:937
 #, python-brace-format
 msgid ""
 "'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still "
@@ -5415,27 +5431,27 @@ msgstr ""
 "\n"
 "শুধু বিশ্বস্ত লেখক ও উৎসের প্লাগইন আমদানি করুন।"
 
-#: src/window_plugins.py:938
+#: src/window_plugins.py:941
 msgid "Import Custom Plugins?"
 msgstr "কাস্টম প্লাগইন আমদানি করবেন?"
 
-#: src/window_plugins.py:943
+#: src/window_plugins.py:946
 msgid "Import"
 msgstr "আমদানি করুন"
 
-#: src/window_plugins.py:960
+#: src/window_plugins.py:963
 msgid "Enter a link to a .zip or .py plugin"
 msgstr "একটি .zip বা .py প্লাগইনের লিংক দিন"
 
-#: src/window_plugins.py:965
+#: src/window_plugins.py:968
 msgid "Downloading plugins…"
 msgstr "প্লাগইন ডাউনলোড হচ্ছে…"
 
-#: src/window_plugins.py:985
+#: src/window_plugins.py:988
 msgid "Install Plugins from URL?"
 msgstr "URL থেকে প্লাগইন ইনস্টল করবেন?"
 
-#: src/window_plugins.py:987
+#: src/window_plugins.py:990
 #, python-brace-format
 msgid ""
 "Plugins from this link are Python scripts. They run sandboxed in the "
@@ -5452,7 +5468,7 @@ msgstr ""
 "\n"
 "{url}"
 
-#: src/window_plugins.py:1035
+#: src/window_plugins.py:1038
 msgid "Stream and catalog are both off, so the plugin was disabled"
 msgstr "স্ট্রিম ও ক্যাটালগ দুটোই বন্ধ, তাই প্লাগইনটি নিষ্ক্রিয় করা হয়েছে"
 

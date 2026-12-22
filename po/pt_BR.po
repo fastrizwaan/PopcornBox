@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:41+0530\n"
+"POT-Creation-Date: 2026-12-22 09:22+0530\n"
 "PO-Revision-Date: 2026-07-13 16:59+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/cine/"
@@ -21,7 +21,7 @@ msgstr ""
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
 #: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
-#: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
+#: src/window_header.py:203 src/window_observers.py:546 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
 #: src/window.blp:1478
@@ -128,7 +128,7 @@ msgstr ""
 "por meio do TMDB."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
-#: src/window_header.py:124 src/window.blp:61 src/window.blp:63
+#: src/window_header.py:125 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "Início"
@@ -1342,8 +1342,8 @@ msgid "Play"
 msgstr "Reproduzir"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:523 src/window_cloudstream.py:404
-#: src/window_plugins.py:764
+#: src/preferences_defaults.py:523 src/window_cloudstream.py:409
+#: src/window_plugins.py:767
 msgid "Remove"
 msgstr "Remover"
 
@@ -1400,7 +1400,7 @@ msgstr[1] "{name} atualizado ({n} alterações)"
 msgid "Removed {name}"
 msgstr "{name} removido"
 
-#: src/custom_plugins.py:962
+#: src/custom_plugins.py:1041
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
@@ -2341,10 +2341,10 @@ msgstr "Limpar histórico de exibição?"
 
 #: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
 #: src/season_queue_row.py:75 src/window_addons.py:924
-#: src/window_cloudstream.py:286 src/window_cloudstream.py:403
+#: src/window_cloudstream.py:291 src/window_cloudstream.py:408
 #: src/window_play_queue.py:393 src/window_plugins.py:317
-#: src/window_plugins.py:670 src/window_plugins.py:763
-#: src/window_plugins.py:942 src/window_plugins.py:992
+#: src/window_plugins.py:673 src/window_plugins.py:766
+#: src/window_plugins.py:945 src/window_plugins.py:995
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -4139,9 +4139,9 @@ msgid "Paste Stremio addon manifest URL to install..."
 msgstr "Cole a URL do manifesto de um complemento do Stremio para instalar…"
 
 #: src/window_addons.py:424 src/window_addons.py:821
-#: src/window_cloudstream.py:459 src/window_plugins.py:55
-#: src/window_plugins.py:542 src/window_plugins.py:671
-#: src/window_plugins.py:993
+#: src/window_cloudstream.py:464 src/window_plugins.py:55
+#: src/window_plugins.py:542 src/window_plugins.py:674
+#: src/window_plugins.py:996
 msgid "Install"
 msgstr "Instalar"
 
@@ -4184,19 +4184,19 @@ msgstr "Temporariamente indisponível (espera de %d s%s)"
 msgid "Online (cached)"
 msgstr "Online (em cache)"
 
-#: src/window_addons.py:685 src/window_plugins.py:841
+#: src/window_addons.py:685 src/window_plugins.py:844
 msgid "Catalogs disabled"
 msgstr "Catálogos desativados"
 
-#: src/window_addons.py:687 src/window_plugins.py:843
+#: src/window_addons.py:687 src/window_plugins.py:846
 msgid "Media disabled"
 msgstr "Mídia desativada"
 
-#: src/window_addons.py:731 src/window_plugins.py:851
+#: src/window_addons.py:731 src/window_plugins.py:854
 msgid "Enable Catalogs"
 msgstr "Ativar catálogos"
 
-#: src/window_addons.py:735 src/window_plugins.py:851
+#: src/window_addons.py:735 src/window_plugins.py:854
 msgid "Enable Media / Streams"
 msgstr "Ativar mídia / transmissões"
 
@@ -4208,11 +4208,11 @@ msgstr "Configurar"
 msgid "Check Status"
 msgstr "Verificar status"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:268
+#: src/window_addons.py:744 src/window_cloudstream.py:273
 msgid "Copy URL"
 msgstr "Copiar URL"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:268
+#: src/window_addons.py:744 src/window_cloudstream.py:273
 msgid "Copied URL to clipboard"
 msgstr "URL copiada para a área de transferência"
 
@@ -4224,8 +4224,8 @@ msgstr "Compartilhar complemento"
 msgid "Copied addon URL to clipboard"
 msgstr "URL do complemento copiada para a área de transferência"
 
-#: src/window_addons.py:832 src/window_cloudstream.py:287
-#: src/window_cloudstream.py:499
+#: src/window_addons.py:832 src/window_cloudstream.py:292
+#: src/window_cloudstream.py:504
 msgid "Uninstall"
 msgstr "Desinstalar"
 
@@ -4327,7 +4327,7 @@ msgstr "Recarregar plugins"
 msgid "Providers"
 msgstr "Provedores"
 
-#: src/window_cloudstream.py:87 src/window_cloudstream.py:378
+#: src/window_cloudstream.py:87 src/window_cloudstream.py:383
 msgid "No CloudStream repositories added"
 msgstr "Nenhum repositório do CloudStream adicionado"
 
@@ -4386,203 +4386,211 @@ msgstr ""
 "plugins nem conteúdo: o que um plugin abre depende do autor dele e de você. "
 "Adicione apenas repositórios em que confia."
 
-#: src/window_cloudstream.py:182
+#: src/window_cloudstream.py:183
+msgid ""
+"CloudStream plugins are off: this system doesn't allow the sandbox they run "
+"in (bubblewrap). The Flatpak runs them."
+msgstr ""
+"Os plugins do CloudStream estão desativados: este sistema não permite a "
+"sandbox em que eles rodam (bubblewrap). A versão Flatpak os executa."
+
+#: src/window_cloudstream.py:186
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
 msgstr ""
 "{problem}. Compile o cloudstream-bridge (veja readme.txt) ou use o Flatpak."
 
-#: src/window_cloudstream.py:201
+#: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} plugins"
 msgstr "{count} plugins"
 
-#: src/window_cloudstream.py:201
+#: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} installed"
 msgstr "{count} instalados"
 
-#: src/window_cloudstream.py:203
+#: src/window_cloudstream.py:208
 #, python-brace-format
 msgid "{count} update(s)"
 msgstr "{count} atualização(ões)"
 
-#: src/window_cloudstream.py:205
+#: src/window_cloudstream.py:210
 #, python-brace-format
 msgid "error: {error}"
 msgstr "erro: {error}"
 
-#: src/window_cloudstream.py:208
+#: src/window_cloudstream.py:213
 #, python-brace-format
 msgid "checked {when}"
 msgstr "verificado {when}"
 
-#: src/window_cloudstream.py:209
+#: src/window_cloudstream.py:214
 msgid "Plugins…"
 msgstr "Plugins…"
 
-#: src/window_cloudstream.py:215 src/window_plugins.py:613
+#: src/window_cloudstream.py:220 src/window_plugins.py:613
 msgid "Check for updates"
 msgstr "Verificar atualizações"
 
-#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:149 src/window_plugins.py:614
-#: src/window_plugins.py:816
+#: src/window_plugins.py:819
 msgid "Copy repository URL"
 msgstr "Copiar URL do repositório"
 
-#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:150 src/window_plugins.py:614
-#: src/window_plugins.py:817
+#: src/window_plugins.py:820
 msgid "Copied repository URL to clipboard"
 msgstr "URL do repositório copiada para a área de transferência"
 
-#: src/window_cloudstream.py:218 src/window_plugins.py:616
+#: src/window_cloudstream.py:223 src/window_plugins.py:616
 msgid "Remove repository and its plugins"
 msgstr "Remover o repositório e seus plugins"
 
-#: src/window_cloudstream.py:237
+#: src/window_cloudstream.py:242
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "Não foi possível carregar {file}"
 
-#: src/window_cloudstream.py:259
+#: src/window_cloudstream.py:264
 msgid "Limited"
 msgstr "Limitado"
 
-#: src/window_cloudstream.py:262
+#: src/window_cloudstream.py:267
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "Alguns recursos podem não funcionar aqui: {names}"
 
-#: src/window_cloudstream.py:266 src/window_plugins.py:145
-#: src/window_plugins.py:815
+#: src/window_cloudstream.py:271 src/window_plugins.py:145
+#: src/window_plugins.py:818
 msgid "Test"
 msgstr "Testar"
 
-#: src/window_cloudstream.py:270
+#: src/window_cloudstream.py:275
 msgid "Uninstall plugin"
 msgstr "Desinstalar plugin"
 
-#: src/window_cloudstream.py:284
+#: src/window_cloudstream.py:289
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "Desinstalar {name}?"
 
-#: src/window_cloudstream.py:285
+#: src/window_cloudstream.py:290
 msgid "Every provider of this plugin is removed."
 msgstr "Todos os provedores deste plugin serão removidos."
 
-#: src/window_cloudstream.py:296
+#: src/window_cloudstream.py:301
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name} desinstalado"
 
-#: src/window_cloudstream.py:345
+#: src/window_cloudstream.py:350
 msgid "Paste a CloudStream repository URL"
 msgstr "Cole a URL de um repositório do CloudStream"
 
-#: src/window_cloudstream.py:353
+#: src/window_cloudstream.py:358
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "Não foi possível adicionar o repositório: {error}"
 
-#: src/window_cloudstream.py:357
+#: src/window_cloudstream.py:362
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: {count} plugins"
 
-#: src/window_cloudstream.py:390
+#: src/window_cloudstream.py:395
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "{count} atualização(ões) de plugins disponível(is)"
 
-#: src/window_cloudstream.py:391
+#: src/window_cloudstream.py:396
 msgid "All CloudStream plugins are up to date"
 msgstr "Todos os plugins do CloudStream estão atualizados"
 
-#: src/window_cloudstream.py:399 src/window_plugins.py:758
+#: src/window_cloudstream.py:404 src/window_plugins.py:761
 msgid "Remove Repository?"
 msgstr "Remover repositório?"
 
-#: src/window_cloudstream.py:400
+#: src/window_cloudstream.py:405
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} e seus {count} plugin(s) instalado(s) serão removidos."
 
-#: src/window_cloudstream.py:412
+#: src/window_cloudstream.py:417
 msgid "Repository removed"
 msgstr "Repositório removido"
 
-#: src/window_cloudstream.py:419
+#: src/window_cloudstream.py:424
 msgid "Reloading CloudStream plugins…"
 msgstr "Recarregando plugins do CloudStream…"
 
-#: src/window_cloudstream.py:423
+#: src/window_cloudstream.py:428
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "{count} provedores do CloudStream carregados"
 
-#: src/window_cloudstream.py:430 src/window_plugins.py:287
-#: src/window_plugins.py:1048
+#: src/window_cloudstream.py:435 src/window_plugins.py:287
+#: src/window_plugins.py:1051
 #, python-brace-format
 msgid "Testing {name}…"
 msgstr "Testando {name}…"
 
-#: src/window_cloudstream.py:456
+#: src/window_cloudstream.py:461
 msgid "CloudStream Plugins"
 msgstr "Plugins do CloudStream"
 
-#: src/window_cloudstream.py:467
+#: src/window_cloudstream.py:472
 msgid "Filter plugins..."
 msgstr "Filtrar plugins…"
 
-#: src/window_cloudstream.py:469
+#: src/window_cloudstream.py:474
 msgid "Select all"
 msgstr "Selecionar tudo"
 
-#: src/window_cloudstream.py:487
+#: src/window_cloudstream.py:492
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "atualização {old} → {new}"
 
-#: src/window_cloudstream.py:489
+#: src/window_cloudstream.py:494
 msgid "installed"
 msgstr "instalado"
 
-#: src/window_cloudstream.py:496
+#: src/window_cloudstream.py:501
 msgid "marked as down by its author"
 msgstr "marcado como fora do ar pelo autor"
 
-#: src/window_cloudstream.py:514
+#: src/window_cloudstream.py:519
 msgid "This repository offers no plugins"
 msgstr "Este repositório não oferece plugins"
 
-#: src/window_cloudstream.py:541
+#: src/window_cloudstream.py:546
 msgid "Select the plugins to install"
 msgstr "Selecione os plugins a instalar"
 
-#: src/window_cloudstream.py:548
+#: src/window_cloudstream.py:553
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "Instalando {name} ({n} de {total})…"
 
-#: src/window_cloudstream.py:559
+#: src/window_cloudstream.py:564
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "Instalados: {names}"
 
-#: src/window_cloudstream.py:567
+#: src/window_cloudstream.py:572
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "{count} plugin(s) do CloudStream instalado(s)"
 
-#: src/window_cloudstream.py:585
+#: src/window_cloudstream.py:590
 msgid "uninstalled"
 msgstr "desinstalado"
 
-#: src/window_cloudstream.py:586
+#: src/window_cloudstream.py:591
 msgid "Plugin uninstalled"
 msgstr "Plugin desinstalado"
 
@@ -5294,7 +5302,7 @@ msgstr "Hosts permitidos"
 msgid "Enable custom scrapers globally"
 msgstr "Ativar scrapers personalizados"
 
-#: src/window_plugins.py:532 src/window_plugins.py:882
+#: src/window_plugins.py:532 src/window_plugins.py:885
 msgid "Import Plugins"
 msgstr "Importar plugins"
 
@@ -5376,19 +5384,27 @@ msgstr "Digite a URL do manifest.json de um repositório"
 
 #: src/window_plugins.py:658
 msgid ""
+"Plugins are off: this system doesn't allow the sandbox they run in "
+"(bubblewrap). The Flatpak runs them."
+msgstr ""
+"Os plugins estão desativados: este sistema não permite a sandbox em que eles "
+"rodam (bubblewrap). A versão Flatpak os executa."
+
+#: src/window_plugins.py:661
+msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
 msgstr ""
 "Os plugins são executados em uma sandbox com acesso à rede, mas sem acesso "
 "aos seus arquivos."
 
-#: src/window_plugins.py:660
+#: src/window_plugins.py:663
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
 msgstr ""
 "Os plugins são scripts Python executados com as permissões da sua conta de "
 "usuário."
 
-#: src/window_plugins.py:661
+#: src/window_plugins.py:664
 #, python-brace-format
 msgid ""
 "{name}{author}\n"
@@ -5409,82 +5425,82 @@ msgstr ""
 "\n"
 "Adicione apenas repositórios de autores em que confia."
 
-#: src/window_plugins.py:664
+#: src/window_plugins.py:667
 #, python-brace-format
 msgid " by {author}"
 msgstr " por {author}"
 
-#: src/window_plugins.py:668
+#: src/window_plugins.py:671
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
 msgstr "Incompatíveis, ignorados: {list}"
 
-#: src/window_plugins.py:669
+#: src/window_plugins.py:672
 msgid "Add Plugin Repository?"
 msgstr "Adicionar repositório de plugins?"
 
-#: src/window_plugins.py:678
+#: src/window_plugins.py:681
 #, python-brace-format
 msgid "Installing {name}…"
 msgstr "Instalando {name}…"
 
-#: src/window_plugins.py:704 src/window_plugins.py:736
+#: src/window_plugins.py:707 src/window_plugins.py:739
 #, python-brace-format
 msgid "{count} update(s) available"
 msgstr "{count} atualização(ões) disponível(is)"
 
-#: src/window_plugins.py:705
+#: src/window_plugins.py:708
 msgid "Repository is up to date"
 msgstr "O repositório está atualizado"
 
-#: src/window_plugins.py:722
+#: src/window_plugins.py:725
 msgid "No plugin repositories added"
 msgstr "Nenhum repositório de plugins adicionado"
 
-#: src/window_plugins.py:737
+#: src/window_plugins.py:740
 msgid "All repositories are up to date"
 msgstr "Todos os repositórios estão atualizados"
 
-#: src/window_plugins.py:746
+#: src/window_plugins.py:749
 msgid "Updating plugins…"
 msgstr "Atualizando plugins…"
 
-#: src/window_plugins.py:759
+#: src/window_plugins.py:762
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
 msgstr "{name} e seus {count} plugin(s) serão removidos."
 
 #. Repository plugins go away with their repository.
-#: src/window_plugins.py:819
+#: src/window_plugins.py:822
 msgid "Delete plugin"
 msgstr "Excluir plugin"
 
-#: src/window_plugins.py:823
+#: src/window_plugins.py:826
 #, python-brace-format
 msgid "{file}, from {repo}"
 msgstr "{file}, de {repo}"
 
-#: src/window_plugins.py:878
+#: src/window_plugins.py:881
 msgid "Reloading custom plugins…"
 msgstr "Recarregando plugins personalizados…"
 
-#: src/window_plugins.py:884
+#: src/window_plugins.py:887
 msgid "Plugins (*.py, *.zip)"
 msgstr "Plugins (*.py, *.zip)"
 
-#: src/window_plugins.py:888
+#: src/window_plugins.py:891
 msgid "Python Files (*.py)"
 msgstr "Arquivos Python (*.py)"
 
-#: src/window_plugins.py:891
+#: src/window_plugins.py:894
 msgid "Zip Archives (*.zip)"
 msgstr "Arquivos Zip (*.zip)"
 
-#: src/window_plugins.py:911
+#: src/window_plugins.py:914
 msgid "Importing plugins…"
 msgstr "Importando plugins…"
 
-#: src/window_plugins.py:929
+#: src/window_plugins.py:932
 #, python-brace-format
 msgid ""
 "'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can "
@@ -5497,7 +5513,7 @@ msgstr ""
 "\n"
 "Importe apenas plugins de autores e fontes em que confia."
 
-#: src/window_plugins.py:934
+#: src/window_plugins.py:937
 #, python-brace-format
 msgid ""
 "'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still "
@@ -5510,27 +5526,27 @@ msgstr ""
 "\n"
 "Importe apenas plugins de autores e fontes em que confia."
 
-#: src/window_plugins.py:938
+#: src/window_plugins.py:941
 msgid "Import Custom Plugins?"
 msgstr "Importar plugins personalizados?"
 
-#: src/window_plugins.py:943
+#: src/window_plugins.py:946
 msgid "Import"
 msgstr "Importar"
 
-#: src/window_plugins.py:960
+#: src/window_plugins.py:963
 msgid "Enter a link to a .zip or .py plugin"
 msgstr "Digite um link para um plugin .zip ou .py"
 
-#: src/window_plugins.py:965
+#: src/window_plugins.py:968
 msgid "Downloading plugins…"
 msgstr "Baixando plugins…"
 
-#: src/window_plugins.py:985
+#: src/window_plugins.py:988
 msgid "Install Plugins from URL?"
 msgstr "Instalar plugins de uma URL?"
 
-#: src/window_plugins.py:987
+#: src/window_plugins.py:990
 #, python-brace-format
 msgid ""
 "Plugins from this link are Python scripts. They run sandboxed in the "
@@ -5547,7 +5563,7 @@ msgstr ""
 "\n"
 "{url}"
 
-#: src/window_plugins.py:1035
+#: src/window_plugins.py:1038
 msgid "Stream and catalog are both off, so the plugin was disabled"
 msgstr ""
 "As transmissões e o catálogo estão desativados, então o plugin foi desativado"

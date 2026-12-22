@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:41+0530\n"
+"POT-Creation-Date: 2026-12-22 09:22+0530\n"
 "PO-Revision-Date: 2026-04-21 12:10+0000\n"
 "Last-Translator: seja-arctic-fox <seja.czstudio@gmail.com>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/cine/app/cs/>\n"
@@ -20,7 +20,7 @@ msgstr ""
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
 #: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
-#: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
+#: src/window_header.py:203 src/window_observers.py:546 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
 #: src/window.blp:1478
@@ -128,7 +128,7 @@ msgstr ""
 "prostřednictvím TMDB."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
-#: src/window_header.py:124 src/window.blp:61 src/window.blp:63
+#: src/window_header.py:125 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "Domů"
@@ -1318,8 +1318,8 @@ msgid "Play"
 msgstr "Přehrát"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:523 src/window_cloudstream.py:404
-#: src/window_plugins.py:764
+#: src/preferences_defaults.py:523 src/window_cloudstream.py:409
+#: src/window_plugins.py:767
 msgid "Remove"
 msgstr "Odebrat"
 
@@ -1378,7 +1378,7 @@ msgstr[2] "Aktualizováno: {name} ({n} změn)"
 msgid "Removed {name}"
 msgstr "Odebráno: {name}"
 
-#: src/custom_plugins.py:962
+#: src/custom_plugins.py:1041
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
@@ -2319,10 +2319,10 @@ msgstr "Vymazat historii sledování?"
 
 #: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
 #: src/season_queue_row.py:75 src/window_addons.py:924
-#: src/window_cloudstream.py:286 src/window_cloudstream.py:403
+#: src/window_cloudstream.py:291 src/window_cloudstream.py:408
 #: src/window_play_queue.py:393 src/window_plugins.py:317
-#: src/window_plugins.py:670 src/window_plugins.py:763
-#: src/window_plugins.py:942 src/window_plugins.py:992
+#: src/window_plugins.py:673 src/window_plugins.py:766
+#: src/window_plugins.py:945 src/window_plugins.py:995
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -4118,9 +4118,9 @@ msgid "Paste Stremio addon manifest URL to install..."
 msgstr "Vložte adresu manifestu doplňku Stremio k instalaci…"
 
 #: src/window_addons.py:424 src/window_addons.py:821
-#: src/window_cloudstream.py:459 src/window_plugins.py:55
-#: src/window_plugins.py:542 src/window_plugins.py:671
-#: src/window_plugins.py:993
+#: src/window_cloudstream.py:464 src/window_plugins.py:55
+#: src/window_plugins.py:542 src/window_plugins.py:674
+#: src/window_plugins.py:996
 msgid "Install"
 msgstr "Instalovat"
 
@@ -4163,19 +4163,19 @@ msgstr "Dočasně nedostupné (pauza %d s%s)"
 msgid "Online (cached)"
 msgstr "Online (z mezipaměti)"
 
-#: src/window_addons.py:685 src/window_plugins.py:841
+#: src/window_addons.py:685 src/window_plugins.py:844
 msgid "Catalogs disabled"
 msgstr "Katalogy vypnuty"
 
-#: src/window_addons.py:687 src/window_plugins.py:843
+#: src/window_addons.py:687 src/window_plugins.py:846
 msgid "Media disabled"
 msgstr "Média vypnuta"
 
-#: src/window_addons.py:731 src/window_plugins.py:851
+#: src/window_addons.py:731 src/window_plugins.py:854
 msgid "Enable Catalogs"
 msgstr "Povolit katalogy"
 
-#: src/window_addons.py:735 src/window_plugins.py:851
+#: src/window_addons.py:735 src/window_plugins.py:854
 msgid "Enable Media / Streams"
 msgstr "Povolit média / streamy"
 
@@ -4187,11 +4187,11 @@ msgstr "Nastavit"
 msgid "Check Status"
 msgstr "Zkontrolovat stav"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:268
+#: src/window_addons.py:744 src/window_cloudstream.py:273
 msgid "Copy URL"
 msgstr "Kopírovat adresu"
 
-#: src/window_addons.py:744 src/window_cloudstream.py:268
+#: src/window_addons.py:744 src/window_cloudstream.py:273
 msgid "Copied URL to clipboard"
 msgstr "Adresa zkopírována do schránky"
 
@@ -4203,8 +4203,8 @@ msgstr "Sdílet doplněk"
 msgid "Copied addon URL to clipboard"
 msgstr "Adresa doplňku zkopírována do schránky"
 
-#: src/window_addons.py:832 src/window_cloudstream.py:287
-#: src/window_cloudstream.py:499
+#: src/window_addons.py:832 src/window_cloudstream.py:292
+#: src/window_cloudstream.py:504
 msgid "Uninstall"
 msgstr "Odinstalovat"
 
@@ -4303,7 +4303,7 @@ msgstr "Znovu načíst pluginy"
 msgid "Providers"
 msgstr "Poskytovatelé"
 
-#: src/window_cloudstream.py:87 src/window_cloudstream.py:378
+#: src/window_cloudstream.py:87 src/window_cloudstream.py:383
 msgid "No CloudStream repositories added"
 msgstr "Žádné přidané repozitáře CloudStream"
 
@@ -4362,7 +4362,15 @@ msgstr ""
 "co plugin otevře, závisí na jeho autorovi a na vás. Přidávejte jen "
 "repozitáře, kterým důvěřujete."
 
-#: src/window_cloudstream.py:182
+#: src/window_cloudstream.py:183
+msgid ""
+"CloudStream plugins are off: this system doesn't allow the sandbox they run "
+"in (bubblewrap). The Flatpak runs them."
+msgstr ""
+"Zásuvné moduly CloudStream jsou vypnuté: tento systém nepovoluje izolované "
+"prostředí, ve kterém běží (bubblewrap). Verze Flatpak je spouští."
+
+#: src/window_cloudstream.py:186
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
@@ -4370,196 +4378,196 @@ msgstr ""
 "{problem}. Sestavte cloudstream-bridge (viz readme.txt) nebo použijte "
 "Flatpak."
 
-#: src/window_cloudstream.py:201
+#: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} plugins"
 msgstr "pluginů: {count}"
 
-#: src/window_cloudstream.py:201
+#: src/window_cloudstream.py:206
 #, python-brace-format
 msgid "{count} installed"
 msgstr "nainstalováno: {count}"
 
-#: src/window_cloudstream.py:203
+#: src/window_cloudstream.py:208
 #, python-brace-format
 msgid "{count} update(s)"
 msgstr "aktualizací: {count}"
 
-#: src/window_cloudstream.py:205
+#: src/window_cloudstream.py:210
 #, python-brace-format
 msgid "error: {error}"
 msgstr "chyba: {error}"
 
-#: src/window_cloudstream.py:208
+#: src/window_cloudstream.py:213
 #, python-brace-format
 msgid "checked {when}"
 msgstr "zkontrolováno {when}"
 
-#: src/window_cloudstream.py:209
+#: src/window_cloudstream.py:214
 msgid "Plugins…"
 msgstr "Pluginy…"
 
-#: src/window_cloudstream.py:215 src/window_plugins.py:613
+#: src/window_cloudstream.py:220 src/window_plugins.py:613
 msgid "Check for updates"
 msgstr "Zkontrolovat aktualizace"
 
-#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:149 src/window_plugins.py:614
-#: src/window_plugins.py:816
+#: src/window_plugins.py:819
 msgid "Copy repository URL"
 msgstr "Kopírovat adresu repozitáře"
 
-#: src/window_cloudstream.py:216 src/window_plugins.py:116
+#: src/window_cloudstream.py:221 src/window_plugins.py:116
 #: src/window_plugins.py:150 src/window_plugins.py:614
-#: src/window_plugins.py:817
+#: src/window_plugins.py:820
 msgid "Copied repository URL to clipboard"
 msgstr "Adresa repozitáře zkopírována do schránky"
 
-#: src/window_cloudstream.py:218 src/window_plugins.py:616
+#: src/window_cloudstream.py:223 src/window_plugins.py:616
 msgid "Remove repository and its plugins"
 msgstr "Odebrat repozitář a jeho pluginy"
 
-#: src/window_cloudstream.py:237
+#: src/window_cloudstream.py:242
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "Nelze načíst {file}"
 
-#: src/window_cloudstream.py:259
+#: src/window_cloudstream.py:264
 msgid "Limited"
 msgstr "Omezený"
 
-#: src/window_cloudstream.py:262
+#: src/window_cloudstream.py:267
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "Některé funkce zde nemusí fungovat: {names}"
 
-#: src/window_cloudstream.py:266 src/window_plugins.py:145
-#: src/window_plugins.py:815
+#: src/window_cloudstream.py:271 src/window_plugins.py:145
+#: src/window_plugins.py:818
 msgid "Test"
 msgstr "Otestovat"
 
-#: src/window_cloudstream.py:270
+#: src/window_cloudstream.py:275
 msgid "Uninstall plugin"
 msgstr "Odinstalovat plugin"
 
-#: src/window_cloudstream.py:284
+#: src/window_cloudstream.py:289
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "Odinstalovat {name}?"
 
-#: src/window_cloudstream.py:285
+#: src/window_cloudstream.py:290
 msgid "Every provider of this plugin is removed."
 msgstr "Všichni poskytovatelé tohoto pluginu budou odebráni."
 
-#: src/window_cloudstream.py:296
+#: src/window_cloudstream.py:301
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "Odinstalováno: {name}"
 
-#: src/window_cloudstream.py:345
+#: src/window_cloudstream.py:350
 msgid "Paste a CloudStream repository URL"
 msgstr "Vložte adresu repozitáře CloudStream"
 
-#: src/window_cloudstream.py:353
+#: src/window_cloudstream.py:358
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "Repozitář nelze přidat: {error}"
 
-#: src/window_cloudstream.py:357
+#: src/window_cloudstream.py:362
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: pluginů {count}"
 
-#: src/window_cloudstream.py:390
+#: src/window_cloudstream.py:395
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "Dostupné aktualizace pluginů: {count}"
 
-#: src/window_cloudstream.py:391
+#: src/window_cloudstream.py:396
 msgid "All CloudStream plugins are up to date"
 msgstr "Všechny pluginy CloudStream jsou aktuální"
 
-#: src/window_cloudstream.py:399 src/window_plugins.py:758
+#: src/window_cloudstream.py:404 src/window_plugins.py:761
 msgid "Remove Repository?"
 msgstr "Odebrat repozitář?"
 
-#: src/window_cloudstream.py:400
+#: src/window_cloudstream.py:405
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} a jeho nainstalované pluginy ({count}) budou odebrány."
 
-#: src/window_cloudstream.py:412
+#: src/window_cloudstream.py:417
 msgid "Repository removed"
 msgstr "Repozitář odebrán"
 
-#: src/window_cloudstream.py:419
+#: src/window_cloudstream.py:424
 msgid "Reloading CloudStream plugins…"
 msgstr "Opětovné načítání pluginů CloudStream…"
 
-#: src/window_cloudstream.py:423
+#: src/window_cloudstream.py:428
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "Načteno poskytovatelů CloudStream: {count}"
 
-#: src/window_cloudstream.py:430 src/window_plugins.py:287
-#: src/window_plugins.py:1048
+#: src/window_cloudstream.py:435 src/window_plugins.py:287
+#: src/window_plugins.py:1051
 #, python-brace-format
 msgid "Testing {name}…"
 msgstr "Testuje se {name}…"
 
-#: src/window_cloudstream.py:456
+#: src/window_cloudstream.py:461
 msgid "CloudStream Plugins"
 msgstr "Pluginy CloudStream"
 
-#: src/window_cloudstream.py:467
+#: src/window_cloudstream.py:472
 msgid "Filter plugins..."
 msgstr "Filtrovat pluginy…"
 
-#: src/window_cloudstream.py:469
+#: src/window_cloudstream.py:474
 msgid "Select all"
 msgstr "Vybrat vše"
 
-#: src/window_cloudstream.py:487
+#: src/window_cloudstream.py:492
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "aktualizace {old} → {new}"
 
-#: src/window_cloudstream.py:489
+#: src/window_cloudstream.py:494
 msgid "installed"
 msgstr "nainstalováno"
 
-#: src/window_cloudstream.py:496
+#: src/window_cloudstream.py:501
 msgid "marked as down by its author"
 msgstr "autor ho označil za nefunkční"
 
-#: src/window_cloudstream.py:514
+#: src/window_cloudstream.py:519
 msgid "This repository offers no plugins"
 msgstr "Tento repozitář nenabízí žádné pluginy"
 
-#: src/window_cloudstream.py:541
+#: src/window_cloudstream.py:546
 msgid "Select the plugins to install"
 msgstr "Vyberte pluginy k instalaci"
 
-#: src/window_cloudstream.py:548
+#: src/window_cloudstream.py:553
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "Instalace {name} ({n} z {total})…"
 
-#: src/window_cloudstream.py:559
+#: src/window_cloudstream.py:564
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "Nainstalováno: {names}"
 
-#: src/window_cloudstream.py:567
+#: src/window_cloudstream.py:572
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "Nainstalováno pluginů CloudStream: {count}"
 
-#: src/window_cloudstream.py:585
+#: src/window_cloudstream.py:590
 msgid "uninstalled"
 msgstr "odinstalováno"
 
-#: src/window_cloudstream.py:586
+#: src/window_cloudstream.py:591
 msgid "Plugin uninstalled"
 msgstr "Plugin odinstalován"
 
@@ -5273,7 +5281,7 @@ msgstr "Povolení hostitelé"
 msgid "Enable custom scrapers globally"
 msgstr "Povolit vlastní scrapery"
 
-#: src/window_plugins.py:532 src/window_plugins.py:882
+#: src/window_plugins.py:532 src/window_plugins.py:885
 msgid "Import Plugins"
 msgstr "Importovat pluginy"
 
@@ -5356,19 +5364,27 @@ msgstr "Zadejte adresu manifest.json repozitáře"
 
 #: src/window_plugins.py:658
 msgid ""
+"Plugins are off: this system doesn't allow the sandbox they run in "
+"(bubblewrap). The Flatpak runs them."
+msgstr ""
+"Zásuvné moduly jsou vypnuté: tento systém nepovoluje izolované prostředí, ve "
+"kterém běží (bubblewrap). Verze Flatpak je spouští."
+
+#: src/window_plugins.py:661
+msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
 msgstr ""
 "Pluginy běží v izolovaném prostředí s přístupem k síti, ale bez přístupu k "
 "vašim souborům."
 
-#: src/window_plugins.py:660
+#: src/window_plugins.py:663
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
 msgstr ""
 "Pluginy jsou skripty v Pythonu, které běží s oprávněními vašeho "
 "uživatelského účtu."
 
-#: src/window_plugins.py:661
+#: src/window_plugins.py:664
 #, python-brace-format
 msgid ""
 "{name}{author}\n"
@@ -5389,82 +5405,82 @@ msgstr ""
 "\n"
 "Přidávejte jen repozitáře autorů, kterým důvěřujete."
 
-#: src/window_plugins.py:664
+#: src/window_plugins.py:667
 #, python-brace-format
 msgid " by {author}"
 msgstr " , autor: {author}"
 
-#: src/window_plugins.py:668
+#: src/window_plugins.py:671
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
 msgstr "Nekompatibilní, přeskočeno: {list}"
 
-#: src/window_plugins.py:669
+#: src/window_plugins.py:672
 msgid "Add Plugin Repository?"
 msgstr "Přidat repozitář pluginů?"
 
-#: src/window_plugins.py:678
+#: src/window_plugins.py:681
 #, python-brace-format
 msgid "Installing {name}…"
 msgstr "Instalace {name}…"
 
-#: src/window_plugins.py:704 src/window_plugins.py:736
+#: src/window_plugins.py:707 src/window_plugins.py:739
 #, python-brace-format
 msgid "{count} update(s) available"
 msgstr "dostupné aktualizace: {count}"
 
-#: src/window_plugins.py:705
+#: src/window_plugins.py:708
 msgid "Repository is up to date"
 msgstr "Repozitář je aktuální"
 
-#: src/window_plugins.py:722
+#: src/window_plugins.py:725
 msgid "No plugin repositories added"
 msgstr "Žádné přidané repozitáře pluginů"
 
-#: src/window_plugins.py:737
+#: src/window_plugins.py:740
 msgid "All repositories are up to date"
 msgstr "Všechny repozitáře jsou aktuální"
 
-#: src/window_plugins.py:746
+#: src/window_plugins.py:749
 msgid "Updating plugins…"
 msgstr "Aktualizace pluginů…"
 
-#: src/window_plugins.py:759
+#: src/window_plugins.py:762
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
 msgstr "{name} a jeho pluginy ({count}) budou odebrány."
 
 #. Repository plugins go away with their repository.
-#: src/window_plugins.py:819
+#: src/window_plugins.py:822
 msgid "Delete plugin"
 msgstr "Smazat plugin"
 
-#: src/window_plugins.py:823
+#: src/window_plugins.py:826
 #, python-brace-format
 msgid "{file}, from {repo}"
 msgstr "{file}, z {repo}"
 
-#: src/window_plugins.py:878
+#: src/window_plugins.py:881
 msgid "Reloading custom plugins…"
 msgstr "Opětovné načítání vlastních pluginů…"
 
-#: src/window_plugins.py:884
+#: src/window_plugins.py:887
 msgid "Plugins (*.py, *.zip)"
 msgstr "Pluginy (*.py, *.zip)"
 
-#: src/window_plugins.py:888
+#: src/window_plugins.py:891
 msgid "Python Files (*.py)"
 msgstr "Soubory Pythonu (*.py)"
 
-#: src/window_plugins.py:891
+#: src/window_plugins.py:894
 msgid "Zip Archives (*.zip)"
 msgstr "Archivy ZIP (*.zip)"
 
-#: src/window_plugins.py:911
+#: src/window_plugins.py:914
 msgid "Importing plugins…"
 msgstr "Import pluginů…"
 
-#: src/window_plugins.py:929
+#: src/window_plugins.py:932
 #, python-brace-format
 msgid ""
 "'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can "
@@ -5477,7 +5493,7 @@ msgstr ""
 "\n"
 "Importujte jen pluginy od autorů a ze zdrojů, kterým důvěřujete."
 
-#: src/window_plugins.py:934
+#: src/window_plugins.py:937
 #, python-brace-format
 msgid ""
 "'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still "
@@ -5490,27 +5506,27 @@ msgstr ""
 "\n"
 "Importujte jen pluginy od autorů a ze zdrojů, kterým důvěřujete."
 
-#: src/window_plugins.py:938
+#: src/window_plugins.py:941
 msgid "Import Custom Plugins?"
 msgstr "Importovat vlastní pluginy?"
 
-#: src/window_plugins.py:943
+#: src/window_plugins.py:946
 msgid "Import"
 msgstr "Importovat"
 
-#: src/window_plugins.py:960
+#: src/window_plugins.py:963
 msgid "Enter a link to a .zip or .py plugin"
 msgstr "Zadejte odkaz na plugin .zip nebo .py"
 
-#: src/window_plugins.py:965
+#: src/window_plugins.py:968
 msgid "Downloading plugins…"
 msgstr "Stahování pluginů…"
 
-#: src/window_plugins.py:985
+#: src/window_plugins.py:988
 msgid "Install Plugins from URL?"
 msgstr "Nainstalovat pluginy z adresy URL?"
 
-#: src/window_plugins.py:987
+#: src/window_plugins.py:990
 #, python-brace-format
 msgid ""
 "Plugins from this link are Python scripts. They run sandboxed in the "
@@ -5527,7 +5543,7 @@ msgstr ""
 "\n"
 "{url}"
 
-#: src/window_plugins.py:1035
+#: src/window_plugins.py:1038
 msgid "Stream and catalog are both off, so the plugin was disabled"
 msgstr "Streamy i katalog jsou vypnuté, takže plugin byl zakázán"
 

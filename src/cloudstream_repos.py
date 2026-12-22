@@ -29,6 +29,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 from . import database
+from .app_paths import PKGDATADIR, prefix_path
 
 
 SETTING_ENABLED = "cloudstream_enabled"
@@ -120,7 +121,7 @@ def safe_file_name(name: str) -> str:
 def _bridge_lib_dir():
     candidates = [
         os.environ.get("POPCORNBOX_CS_BRIDGE_LIB", ""),
-        "/app/share/popcorn-box/cloudstream-bridge/lib",
+        os.path.join(PKGDATADIR, "cloudstream-bridge", "lib"),
         str(Path(__file__).resolve().parent.parent / "cloudstream-bridge" / "build" / "install"
             / "popcornbox-cloudstream-bridge" / "lib"),
     ]
@@ -132,8 +133,8 @@ def _bridge_lib_dir():
 
 def _java_binary():
     # The Flatpak ships a trimmed Java 21 beside the bridge (cloudstream-bridge/install.sh).
-    candidates = [os.environ.get("POPCORNBOX_JAVA", ""), "/app/share/popcorn-box/cloudstream-bridge/jre/bin/java",
-                  "/app/jre/bin/java"]
+    candidates = [os.environ.get("POPCORNBOX_JAVA", ""), os.path.join(PKGDATADIR, "cloudstream-bridge", "jre", "bin", "java"),
+                  prefix_path("jre", "bin", "java")]
     java_home = os.environ.get("JAVA_HOME")
     if java_home:
         candidates.append(os.path.join(java_home, "bin", "java"))
@@ -146,6 +147,9 @@ def _java_binary():
 
 def runtime_status() -> tuple:
     """(available, message): whether the Java runtime and the bridge are installed."""
+    from . import custom_plugins
+    if custom_plugins.sandbox_blocked():
+        return False, "sandbox unavailable"
     if not _java_binary():
         return False, "Java runtime not found"
     if not _bridge_lib_dir():

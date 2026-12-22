@@ -45,6 +45,7 @@ popcornbox_sources = [
   'api.py',
   'api_addon_health.py',
   'api_addon_resources.py',
+  'app_paths.py',
   'api_catalog_pages.py',
   'api_details.py',
   'api_dns.py',

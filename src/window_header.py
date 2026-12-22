@@ -28,6 +28,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
+from .app_paths import prefix_path
 
 class HeaderMixin:
     """Header bar setup: the app icon before window titles, section buttons, Discover filters and spinners."""
@@ -39,7 +40,7 @@ class HeaderMixin:
         dirs.append(data_home)
         xdg_dirs = os.environ.get("XDG_DATA_DIRS", "")
         dirs.extend(d for d in xdg_dirs.split(":") if d)
-        for d in ("/app/share", "/usr/local/share", "/usr/share"):
+        for d in (prefix_path("share"), "/usr/local/share", "/usr/share"):
             if d not in dirs:
                 dirs.append(d)
         return dirs

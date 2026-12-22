@@ -28,6 +28,10 @@ import gettext
 VERSION = '@VERSION@'
 pkgdatadir = '@pkgdatadir@'
 localedir = '@localedir@'
+# The AppImage names where its copy of the install tree is mounted.
+if os.environ.get('POPCORNBOX_PREFIX'):
+  pkgdatadir = os.path.join(os.environ['POPCORNBOX_PREFIX'], 'share', 'popcorn-box')
+  localedir = os.path.join(os.environ['POPCORNBOX_PREFIX'], 'share', 'locale')
 
 sys.path.insert(1, pkgdatadir)
 signal.signal(signal.SIGINT, signal.SIG_DFL)

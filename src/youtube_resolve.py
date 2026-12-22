@@ -23,6 +23,7 @@ import re
 import shutil
 import json
 from . import database
+from .app_paths import prefix_path
 
 
 def extract_youtube_id(url_or_id):
@@ -89,7 +90,7 @@ def youtube_safe_mode_ytdl_raw_options():
 def _find_yt_dlp():
     yt_dlp_bin = shutil.which("yt-dlp")
     if not yt_dlp_bin:
-        for p in ["/app/bin/yt-dlp", "/usr/bin/yt-dlp", "/usr/local/bin/yt-dlp", os.path.expanduser("~/.local/bin/yt-dlp")]:
+        for p in [prefix_path("bin", "yt-dlp"), "/usr/bin/yt-dlp", "/usr/local/bin/yt-dlp", os.path.expanduser("~/.local/bin/yt-dlp")]:
             if os.path.exists(p):
                 return p
     return yt_dlp_bin or shutil.which("youtube-dl")
