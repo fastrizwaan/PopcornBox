@@ -1851,6 +1851,11 @@ box.linked.filter-group > dropdown > button {
   box-shadow: none;
   border-radius: 0;
   margin: 0;
+  /* The current section's pill (.category-switcher), mirrored: 13px of
+     visible room at the text, 10px at the icon. The arrow icon has about
+     3px of blank space of its own. */
+  padding-left: 12px;
+  padding-right: 7px;
 }
 box.linked.filter-group > dropdown:not(:first-child) > button {
   box-shadow: inset 1px 0 alpha(currentColor, 0.1);

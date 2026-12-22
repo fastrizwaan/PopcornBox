@@ -65,6 +65,29 @@ class TestFilterOverflowBox(unittest.TestCase):
         self.row.apply_cut(0)
         self.assertEqual(self.row.measure(Gtk.Orientation.HORIZONTAL, -1)[1], before)
 
+    def test_items_stay_compact_and_centred_when_some_overflow(self):
+        """Room too small for the next filter widened the others."""
+        window = Gtk.Window(child=self.row)
+        self.addCleanup(window.destroy)
+        window.realize()
+        natural = self.row.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+        for width in (natural - 5, natural + 60):
+            height = self.row.measure(Gtk.Orientation.VERTICAL, -1)[1]
+            self.row.apply_cut(self.row._wanted_cut(width))
+            self.row.measure(Gtk.Orientation.HORIZONTAL, -1)
+            self.row.allocate(width, height, -1, None)
+            shown = [w for w in self.items if w not in self.row.overflow_items]
+            self.assertEqual(len(shown) < 4, width < natural)
+            for item in shown:
+                bounds = item.compute_bounds(self.row)[1]
+                self.assertAlmostEqual(
+                    bounds.get_width(), item.measure(Gtk.Orientation.HORIZONTAL, -1)[1], delta=1)
+            left = shown[0].compute_bounds(self.row)[1].get_x()
+            end = self.trailing.compute_bounds(self.row)[1]
+            right = width - end.get_x() - end.get_width()
+            self.assertGreater(left, 0)
+            self.assertAlmostEqual(left, right, delta=2)
+
     def test_hidden_items_in_the_menu_do_not_show_the_button(self):
         self.row.apply_cut(3)
         self.items[3].set_visible(False)

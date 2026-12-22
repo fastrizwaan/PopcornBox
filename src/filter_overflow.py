@@ -108,8 +108,6 @@ class FilterOverflowBox(Gtk.Widget):
         self._watch(widget)
 
     def add_item(self, widget):
-        # Expands inside the group, so the group can share leftover room.
-        widget.set_hexpand(True)
         if self._cut == len(self._items):
             self._group.append(widget)
             self._cut += 1
@@ -196,22 +194,22 @@ class FilterOverflowBox(Gtk.Widget):
         if (cut != self._cut or wants_more != self._more_btn.get_child_visible()) and not self._relayout_source:
             # Reparenting during allocation is not allowed: do it next.
             self._relayout_source = GLib.idle_add(self._relayout)
-        # The overflow button and the trailing widgets keep to the right
-        # edge; until the idle move runs, extra items are clipped under them.
+        # The overflow button and the trailing widgets follow the group; until
+        # the idle move runs, extra items are clipped under them.
         more = [self._more_btn] if self._more_btn.get_child_visible() else []
         tail = [w for w in more + self._trailing if w.get_visible()]
         tail_width = sum(self._natural_width(w) + self._spacing for w in tail)
         lead = [w for w in self._leading if w.get_visible()]
-        x = 0
+        group_width = sum(self._natural_width(w) for w in self._items[:self._cut])
+        used = (sum(self._natural_width(w) + self._spacing for w in lead) + group_width
+                + (tail_width if group_width else tail_width - self._spacing))
+        # Room too small for the next item goes to both sides: the items keep
+        # their compact size, and the row stays centred like when all fit.
+        x = max(0, (width - used) // 2)
         for widget in lead:
             child_width = self._natural_width(widget)
             widget.allocate(child_width, height, -1, _at(x))
             x += child_width + self._spacing
-        group_width = sum(self._natural_width(w) for w in self._items[:self._cut])
-        if group_width and self._more_btn.get_child_visible():
-            # The next item did not fit: the group's items widen into the
-            # leftover room instead of leaving a gap before the menu button.
-            group_width = max(group_width, width - x - tail_width)
         group_width = max(0, min(group_width, width - x))
         self._group.allocate(group_width, height, -1, _at(x))
         if group_width:
