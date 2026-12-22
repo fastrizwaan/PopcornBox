@@ -45,9 +45,15 @@ class TestUniqueCombinedView(unittest.TestCase):
     def _load_batch(win):
         """Load one Unique batch and wait for its worker."""
         import threading
+        import time
         before = set(threading.enumerate())
         PopcornBoxWindow._load_next_unique_batch(win)
         for thread in set(threading.enumerate()) - before:
+            # A worker's own new thread can be listed before it runs, and
+            # joining it then raises.
+            deadline = time.monotonic() + 5
+            while thread.ident is None and time.monotonic() < deadline:
+                time.sleep(0.001)
             thread.join(20)
 
 
