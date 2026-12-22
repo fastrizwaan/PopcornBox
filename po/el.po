@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 04:49+0530\n"
+"POT-Creation-Date: 2026-12-22 05:06+0530\n"
 "PO-Revision-Date: 2026-06-30 00:38+0000\n"
 "Last-Translator: Hazel L <hazeltwink@gmail.com>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/cine/app/el/>\n"
@@ -18,8 +18,8 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.7.dev0\n"
 
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:142
-#: src/home_source.py:159 src/mpris.py:146 src/mpris.py:366 src/window.py:582
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
+#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
 #: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
@@ -127,10 +127,12 @@ msgstr "Αρχική"
 msgid "Discover"
 msgstr "Ανακάλυψη"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51 src/playlist.py:119
-#: src/subtitle_search_dialog.py:113 src/playlist.blp:45
-#: src/shortcuts-dialog.blp:66 src/window.blp:346 src/window.blp:688
-#: src/window.blp:758 src/window.blp:828 src/window.blp:898
+#. keeps its width while the list narrows
+#. Type to narrow the list, as in Discover's dropdowns.
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51
+#: src/home_source.py:166 src/playlist.py:119 src/subtitle_search_dialog.py:113
+#: src/playlist.blp:45 src/shortcuts-dialog.blp:66 src/window.blp:346
+#: src/window.blp:688 src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "Αναζήτηση"
 
@@ -154,8 +156,8 @@ msgstr "Προτεραιότητα ποιότητας"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "Σειρά κατάταξης των ροών· προτιμάται το πρώτο στοιχείο"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:475
-#: src/preferences_defaults.py:561
+#: src/app_prefs.py:61 src/preferences_defaults.py:476
+#: src/preferences_defaults.py:562
 msgid "Provider Priority"
 msgstr "Προτεραιότητα παρόχων"
 
@@ -769,19 +771,29 @@ msgid "4 Rows"
 msgstr "4 γραμμές"
 
 #: src/app_prefs.py:293
+msgid "Continue Watching on Other Sources"
+msgstr "«Συνέχεια παρακολούθησης» σε άλλες πηγές"
+
+#: src/app_prefs.py:294
+msgid ""
+"Also show Continue Watching when Home shows a single addon or plugin, not "
+"just PopcornBox"
+msgstr "Εμφάνιση της «Συνέχειας παρακολούθησης» και όταν η Αρχική δείχνει ένα μόνο πρόσθετο ή plugin, όχι μόνο το PopcornBox"
+
+#: src/app_prefs.py:297
 msgid "Continue Watching Rows"
 msgstr "Γραμμές στη Συνέχεια παρακολούθησης"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:298
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr ""
 "Διάταξη της Συνέχειας παρακολούθησης σε περισσότερες γραμμές που κυλούν μαζί"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:301
 msgid "Catalog Rows"
 msgstr "Γραμμές καταλόγων"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:302
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -789,11 +801,11 @@ msgstr ""
 "Διάταξη κάθε καταλόγου στην Αρχική και στην Ανακάλυψη (με ανενεργή τη "
 "μοναδική προβολή) σε περισσότερες γραμμές που κυλούν μαζί"
 
-#: src/app_prefs.py:301
+#: src/app_prefs.py:305
 msgid "Hide Watched Titles"
 msgstr "Απόκρυψη όσων έχετε δει"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:306
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -801,48 +813,48 @@ msgstr ""
 "Απόκρυψη τίτλων που έχετε δει από την Αρχική, την Ανακάλυψη και τους "
 "καταλόγους· η αναζήτηση και η βιβλιοθήκη τους εμφανίζουν ακόμη"
 
-#: src/app_prefs.py:304
+#: src/app_prefs.py:308
 msgid "Auto Card Size"
 msgstr "Αυτόματο μέγεθος καρτών"
 
-#: src/app_prefs.py:305
+#: src/app_prefs.py:309
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr ""
 "Προσαρμογή του πλάτους των καρτών στο παράθυρο ώστε κάθε γραμμή να χωρά "
 "ολόκληρες κάρτες"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Card Width"
 msgstr "Πλάτος κάρτας"
 
-#: src/app_prefs.py:309 src/preferences_appearance.py:322
+#: src/app_prefs.py:313 src/preferences_appearance.py:323
 msgid "Corner Radius"
 msgstr "Ακτίνα γωνιών"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:315
 msgid "Landscape Posters"
 msgstr "Οριζόντιες αφίσες"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:315
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "Εμφάνιση των καρτών καταλόγου με πλατιές εικόνες αντί για αφίσες"
 
-#: src/app_prefs.py:313
+#: src/app_prefs.py:317
 msgid "Landscape Continue Watching"
 msgstr "Οριζόντια Συνέχεια παρακολούθησης"
 
-#: src/app_prefs.py:314
+#: src/app_prefs.py:318
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
 "Εμφάνιση των καρτών Συνέχειας παρακολούθησης με πλατιές εικόνες, ανεξάρτητα "
 "από τις γραμμές καταλόγων"
 
-#: src/app_prefs.py:316
+#: src/app_prefs.py:320
 msgid "Landscape Live TV & Radio"
 msgstr "Οριζόντια ζωντανή τηλεόραση και ραδιόφωνο"
 
-#: src/app_prefs.py:317
+#: src/app_prefs.py:321
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
@@ -850,69 +862,69 @@ msgstr ""
 "Εμφάνιση των καρτών ζωντανής τηλεόρασης και ραδιοφώνου σε πλατιά μορφή, "
 "ανεξάρτητα από τους καταλόγους αφισών"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Hide Labels"
 msgstr "Απόκρυψη ετικετών"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Show only the artwork, without title, year and rating"
 msgstr "Εμφάνιση μόνο της εικόνας, χωρίς τίτλο, έτος και βαθμολογία"
 
-#: src/app_prefs.py:323
+#: src/app_prefs.py:327
 msgid "Title on Card"
 msgstr "Τίτλος πάνω στην κάρτα"
 
-#: src/app_prefs.py:324
+#: src/app_prefs.py:328
 msgid "Artwork Only"
 msgstr "Μόνο εικόνα"
 
-#: src/app_prefs.py:325
+#: src/app_prefs.py:329
 msgid "Title Under Card"
 msgstr "Τίτλος κάτω από την κάρτα"
 
-#: src/app_prefs.py:326
+#: src/app_prefs.py:330
 msgid "Title, Year and Rating Under Card"
 msgstr "Τίτλος, έτος και βαθμολογία κάτω από την κάρτα"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:339
 msgid "Movie Cards"
 msgstr "Κάρτες ταινιών"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:339
 msgid "Where movie cards show their title"
 msgstr "Πού εμφανίζουν τον τίτλο οι κάρτες ταινιών"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:341
 msgid "Series Cards"
 msgstr "Κάρτες σειρών"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:341
 msgid "Where series cards show their title"
 msgstr "Πού εμφανίζουν τον τίτλο οι κάρτες σειρών"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:344
 msgid "Anime Cards"
 msgstr "Κάρτες anime"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:344
 msgid "Where anime cards show their title"
 msgstr "Πού εμφανίζουν τον τίτλο οι κάρτες anime"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid "TV and Music Cards"
 msgstr "Κάρτες τηλεόρασης και μουσικής"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid "Where live TV, radio and music cards show their title"
 msgstr ""
 "Πού εμφανίζουν τον τίτλο οι κάρτες ζωντανής τηλεόρασης, ραδιοφώνου και "
 "μουσικής"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:349
 msgid "Title Only Labels"
 msgstr "Ετικέτες μόνο με τίτλο"
 
-#: src/app_prefs.py:346
+#: src/app_prefs.py:350
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -920,21 +932,21 @@ msgstr ""
 "Εμφάνιση μόνο του τίτλου κάτω από τις κάρτες, έως δύο γραμμές· έτος και "
 "βαθμολογία εμφανίζονται με τον δείκτη από πάνω"
 
-#: src/app_prefs.py:348
+#: src/app_prefs.py:352
 msgid "Use Image Title"
 msgstr "Χρήση λογοτύπου τίτλου"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:353
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr ""
 "Εμφάνιση του λογοτύπου του τίτλου στις πλατιές κάρτες και στο κεντρικό "
 "πλαίσιο της Αρχικής"
 
-#: src/app_prefs.py:351
+#: src/app_prefs.py:355
 msgid "Show Text Title"
 msgstr "Εμφάνιση τίτλου ως κειμένου"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:356
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -942,21 +954,21 @@ msgstr ""
 "Εμφάνιση του τίτλου ως κειμένου στις πλατιές κάρτες χωρίς ετικέτες όταν "
 "λείπει το λογότυπο ή τα λογότυπα είναι ανενεργά"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:358
 msgid "Play Button on Hover"
 msgstr "Κουμπί αναπαραγωγής στην κατάδειξη"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:358
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr ""
 "Εμφάνιση κουμπιού αναπαραγωγής όταν ο δείκτης είναι πάνω σε κάρτα χωρίς "
 "ετικέτα"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:360
 msgid "Play Button on TV and Music"
 msgstr "Κουμπί αναπαραγωγής για τηλεόραση και μουσική"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:361
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -964,118 +976,118 @@ msgstr ""
 "Εμφάνιση κουμπιού αναπαραγωγής όταν ο δείκτης είναι πάνω σε κάρτα ζωντανής "
 "τηλεόρασης ή μουσικής· η αναπαραγωγή ξεκινά αμέσως"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:363
 msgid "Card Tooltips"
 msgstr "Συμβουλές καρτών"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:363
 msgid "Show title details in a tooltip when hovering a card"
 msgstr ""
 "Εμφάνιση λεπτομερειών του τίτλου σε συμβουλή όταν ο δείκτης είναι πάνω στην "
 "κάρτα"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:365
 msgid "Depth Style"
 msgstr "Στυλ βάθους"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:366
 msgid "How card artwork stands off the page"
 msgstr "Πώς ξεχωρίζει η εικόνα της κάρτας από τη σελίδα"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:368
 msgid "Flat"
 msgstr "Επίπεδο"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:369
 msgid "Lifted"
 msgstr "Ανυψωμένο"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:370
 msgid "Floating"
 msgstr "Αιωρούμενο"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:371
 msgid "Glass"
 msgstr "Γυαλί"
 
-#: src/app_prefs.py:368
+#: src/app_prefs.py:372
 msgid "Bevel"
 msgstr "Λοξότμητο"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:373
 msgid "Framed"
 msgstr "Με κορνίζα"
 
-#: src/app_prefs.py:370
+#: src/app_prefs.py:374
 msgid "Cinematic Vignette"
 msgstr "Κινηματογραφικό βινιετάρισμα"
 
-#: src/app_prefs.py:371
+#: src/app_prefs.py:375
 msgid "Spotlight"
 msgstr "Προβολέας"
 
-#: src/app_prefs.py:372 src/app_prefs.py:390
+#: src/app_prefs.py:376 src/app_prefs.py:394
 msgid "Accent Glow"
 msgstr "Λάμψη έμφασης"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:377
 msgid "Neon Edge"
 msgstr "Περίγραμμα νέον"
 
-#: src/app_prefs.py:378
+#: src/app_prefs.py:382
 msgid "Hover Effect"
 msgstr "Εφέ κατάδειξης"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:383
 msgid "What a card does under the pointer"
 msgstr "Τι κάνει μια κάρτα κάτω από τον δείκτη"
 
-#: src/app_prefs.py:381 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:385 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "Κανένα"
 
-#: src/app_prefs.py:382 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:386 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "Μεγέθυνση"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:387
 msgid "Rise"
 msgstr "Ανύψωση"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:388
 msgid "Pop Out"
 msgstr "Προβολή προς τα έξω"
 
-#: src/app_prefs.py:385
+#: src/app_prefs.py:389
 msgid "3D Tilt"
 msgstr "Κλίση 3D"
 
-#: src/app_prefs.py:386
+#: src/app_prefs.py:390
 msgid "Swing"
 msgstr "Κούνημα"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:391
 msgid "Brighten"
 msgstr "Φώτισμα"
 
-#: src/app_prefs.py:388
+#: src/app_prefs.py:392
 msgid "Dim"
 msgstr "Σκοτείνιασμα"
 
-#: src/app_prefs.py:389
+#: src/app_prefs.py:393
 msgid "Outline & Shadow"
 msgstr "Περίγραμμα και σκιά"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:395
 msgid "Spotlight Dim"
 msgstr "Αχνός προβολέας"
 
-#: src/app_prefs.py:396
+#: src/app_prefs.py:400
 msgid "Network Cache Size Limit (MiB)"
 msgstr "Όριο προσωρινής μνήμης δικτύου (MiB)"
 
-#: src/app_prefs.py:397
+#: src/app_prefs.py:401
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr ""
 "Οι παλαιότερες αποκρίσεις αφαιρούνται όταν η προσωρινή μνήμη ξεπεράσει αυτό "
@@ -1212,7 +1224,7 @@ msgid "Read more"
 msgstr "Περισσότερα"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:603 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:604 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "Κατάλογος"
 
@@ -1317,7 +1329,7 @@ msgid "Play"
 msgstr "Αναπαραγωγή"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:522 src/window_cloudstream.py:404
+#: src/preferences_defaults.py:523 src/window_cloudstream.py:404
 #: src/window_plugins.py:764
 msgid "Remove"
 msgstr "Αφαίρεση"
@@ -1502,7 +1514,7 @@ msgstr "(απομένουν {n} λεπτά)"
 
 #: src/details_actions.py:518 src/details_actions.py:551
 #: src/details_actions.py:573 src/details_layout.py:443
-#: src/window_continue_watching.py:71 src/window_continue_watching.py:270
+#: src/window_continue_watching.py:71 src/window_continue_watching.py:277
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
 #: src/window.blp:1154
@@ -2315,7 +2327,7 @@ msgstr "Άνοιγμα ροής στον περιηγητή"
 msgid "Clear Watch History?"
 msgstr "Καθαρισμός ιστορικού παρακολούθησης;"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:726
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
 #: src/season_queue_row.py:75 src/window_addons.py:924
 #: src/window_cloudstream.py:286 src/window_cloudstream.py:403
 #: src/window_play_queue.py:393 src/window_plugins.py:317
@@ -2355,17 +2367,21 @@ msgstr "Προηγούμενο"
 msgid "Next"
 msgstr "Επόμενο"
 
-#: src/home_source.py:109
+#: src/home_source.py:110
 msgid "Choose What Home Shows"
 msgstr "Επιλέξτε τι δείχνει η Αρχική"
 
-#: src/home_source.py:148
-msgid "Fill Home From"
-msgstr "Γέμισμα Αρχικής από"
+#: src/home_source.py:119 src/home_source.py:123
+msgid "Back to PopcornBox"
+msgstr "Επιστροφή στο PopcornBox"
 
-#: src/home_source.py:170
+#: src/home_source.py:187
 msgid "Every catalog together"
 msgstr "Όλοι οι κατάλογοι μαζί"
+
+#: src/home_source.py:202 src/plugin_page_parts.py:292 src/playlist.blp:94
+msgid "No Results Found"
+msgstr "Δεν βρέθηκαν αποτελέσματα"
 
 #: src/http_downloader.py:147 src/season_queue_row.py:76
 msgid "Download"
@@ -2386,8 +2402,8 @@ msgstr "Η λήψη απέτυχε: {error}"
 msgid "Type"
 msgstr "Τύπος"
 
-#: src/i18n.py:77 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:417 src/preferences_defaults.py:646
+#: src/i18n.py:77 src/preferences_appearance.py:285
+#: src/preferences_defaults.py:418 src/preferences_defaults.py:647
 msgid "Catalogs"
 msgstr "Κατάλογοι"
 
@@ -3162,10 +3178,6 @@ msgstr "Προσθήκη"
 msgid "Security Notice"
 msgstr "Ειδοποίηση ασφαλείας"
 
-#: src/plugin_page_parts.py:292 src/playlist.blp:94
-msgid "No Results Found"
-msgstr "Δεν βρέθηκαν αποτελέσματα"
-
 #: src/plugin_page_parts.py:307
 msgid "Filter providers..."
 msgstr "Φιλτράρισμα παρόχων…"
@@ -3359,113 +3371,113 @@ msgstr ""
 "Οι αλλαγές εφαρμόζονται στην Αρχική και στην Ανακάλυψη όταν κλείσει αυτό το "
 "παράθυρο"
 
-#: src/preferences_appearance.py:285 src/preferences.blp:548
+#: src/preferences_appearance.py:286 src/preferences.blp:548
 msgid "Reorder catalog rows and choose which ones are shown"
 msgstr "Αλλάξτε τη σειρά των γραμμών καταλόγων και επιλέξτε ποιες εμφανίζονται"
 
-#: src/preferences_appearance.py:297
+#: src/preferences_appearance.py:298
 msgid "Poster Card Style"
 msgstr "Στυλ καρτών αφίσας"
 
-#: src/preferences_appearance.py:298
+#: src/preferences_appearance.py:299
 msgid "Tune card width and corner radius"
 msgstr "Ρύθμιση πλάτους καρτών και ακτίνας γωνιών"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:434
-#: src/preferences_defaults.py:483 src/preferences_defaults.py:631
-#: src/preferences_defaults.py:727 src/preferences.blp:366
+#: src/preferences_appearance.py:301 src/preferences_defaults.py:435
+#: src/preferences_defaults.py:484 src/preferences_defaults.py:632
+#: src/preferences_defaults.py:728 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "Επαναφορά"
 
-#: src/preferences_appearance.py:310 src/preferences_appearance.py:389
+#: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Target Width"
 msgstr "Επιθυμητό πλάτος"
 
-#: src/preferences_appearance.py:310 src/preferences_appearance.py:389
+#: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Width"
 msgstr "Πλάτος"
 
-#: src/preferences_appearance.py:370
+#: src/preferences_appearance.py:371
 msgid "Live Preview"
 msgstr "Ζωντανή προεπισκόπηση"
 
-#: src/preferences_appearance.py:398
+#: src/preferences_appearance.py:399
 #, python-brace-format
 msgid "Width: {px}px (Auto)"
 msgstr "Πλάτος: {px}px (αυτόματο)"
 
-#: src/preferences_appearance.py:398
+#: src/preferences_appearance.py:399
 #, python-brace-format
 msgid "Width: {px}px"
 msgstr "Πλάτος: {px}px"
 
-#: src/preferences_appearance.py:400
+#: src/preferences_appearance.py:401
 #, python-brace-format
 msgid "Corner radius: {px}px"
 msgstr "Ακτίνα γωνιών: {px}px"
 
-#: src/preferences_appearance.py:402
+#: src/preferences_appearance.py:403
 #, python-brace-format
 msgid "Height: {px}px (landscape)"
 msgstr "Ύψος: {px}px (οριζόντιο)"
 
-#: src/preferences_appearance.py:402
+#: src/preferences_appearance.py:403
 #, python-brace-format
 msgid "Height: {px}px"
 msgstr "Ύψος: {px}px"
 
-#: src/preferences_appearance.py:424
+#: src/preferences_appearance.py:425
 msgid "Card Effects"
 msgstr "Εφέ καρτών"
 
-#: src/preferences_appearance.py:425
+#: src/preferences_appearance.py:426
 msgid "The live preview above shows the depth style"
 msgstr "Η παραπάνω προεπισκόπηση δείχνει το στυλ βάθους"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:123
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:125
+#: src/preferences_defaults.py:126
 msgid "Other (480p, SD, CAM…)"
 msgstr "Άλλα (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:158
+#: src/preferences_defaults.py:159
 msgid "Move Up"
 msgstr "Μετακίνηση πάνω"
 
-#: src/preferences_defaults.py:159
+#: src/preferences_defaults.py:160
 msgid "Move Down"
 msgstr "Μετακίνηση κάτω"
 
-#: src/preferences_defaults.py:258
+#: src/preferences_defaults.py:259
 msgid "Reset to Defaults"
 msgstr "Επαναφορά προεπιλογών"
 
-#: src/preferences_defaults.py:420 src/window_player_input.py:313
+#: src/preferences_defaults.py:421 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "Ροές"
 
-#: src/preferences_defaults.py:422
+#: src/preferences_defaults.py:423
 msgid "Disabled"
 msgstr "Ανενεργό"
 
-#: src/preferences_defaults.py:429 src/preferences_defaults.py:448
+#: src/preferences_defaults.py:430 src/preferences_defaults.py:449
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "Προτεραιότητα προσθέτων"
 
-#: src/preferences_defaults.py:430
+#: src/preferences_defaults.py:431
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3475,15 +3487,15 @@ msgstr ""
 "Ανακάλυψη. Ενεργοποιήστε την «Κατάταξη ροών κατά προτεραιότητα προσθέτων» "
 "στη σελίδα Ροές για να ισχύει η σειρά και στις λίστες ροών."
 
-#: src/preferences_defaults.py:447
+#: src/preferences_defaults.py:448
 msgid "No addons installed"
 msgstr "Δεν υπάρχουν εγκατεστημένα πρόσθετα"
 
-#: src/preferences_defaults.py:469
+#: src/preferences_defaults.py:470
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "Προεπιλογή: αναζήτηση με ID, τίτλοι καταλόγων, μετά αναζήτηση τίτλου"
 
-#: src/preferences_defaults.py:476
+#: src/preferences_defaults.py:477
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
@@ -3497,43 +3509,43 @@ msgstr ""
 "τον τίτλο στον δικό τους κατάλογο, μετά όσοι αναζητούν με τίτλο. Οι πάροχοι "
 "εκτός λίστας ακολουθούν με αυτή τη σειρά."
 
-#: src/preferences_defaults.py:486
+#: src/preferences_defaults.py:487
 msgid "Add Providers"
 msgstr "Προσθήκη παρόχων"
 
-#: src/preferences_defaults.py:492
+#: src/preferences_defaults.py:493
 msgid "ID-based search"
 msgstr "Αναζήτηση με ID"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:494
 msgid "Catalog-provided title"
 msgstr "Τίτλος καταλόγου"
 
-#: src/preferences_defaults.py:494
+#: src/preferences_defaults.py:495
 msgid "Title search"
 msgstr "Αναζήτηση τίτλου"
 
-#: src/preferences_defaults.py:532
+#: src/preferences_defaults.py:533
 msgid "No stream providers"
 msgstr "Δεν υπάρχουν πάροχοι ροών"
 
-#: src/preferences_defaults.py:533
+#: src/preferences_defaults.py:534
 msgid "Install a stream addon or plugin first"
 msgstr "Εγκαταστήστε πρώτα ένα πρόσθετο ή μια επέκταση ροών"
 
-#: src/preferences_defaults.py:543
+#: src/preferences_defaults.py:544
 msgid "Add to Provider Priority"
 msgstr "Προσθήκη στην προτεραιότητα παρόχων"
 
-#: src/preferences_defaults.py:620
+#: src/preferences_defaults.py:621
 msgid "Show on Home and Discover"
 msgstr "Εμφάνιση στην Αρχική και στην Ανακάλυψη"
 
-#: src/preferences_defaults.py:627 src/preferences.blp:547
+#: src/preferences_defaults.py:628 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "Κατάλογοι Αρχικής και Ανακάλυψης"
 
-#: src/preferences_defaults.py:628
+#: src/preferences_defaults.py:629
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3542,30 +3554,30 @@ msgstr ""
 "κατάλογοι παραμένουν διαθέσιμοι όταν επιλέγετε το πρόσθετό τους στην "
 "Ανακάλυψη."
 
-#: src/preferences_defaults.py:644
+#: src/preferences_defaults.py:645
 msgid "No catalogs found"
 msgstr "Δεν βρέθηκαν κατάλογοι"
 
-#: src/preferences_defaults.py:645
+#: src/preferences_defaults.py:646
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
 "Εγκαταστήστε ένα πρόσθετο με καταλόγους ή ανοίξτε μία φορά την Αρχική για να "
 "φορτωθούν"
 
-#: src/preferences_defaults.py:712
+#: src/preferences_defaults.py:713
 msgid "Cache cleared"
 msgstr "Η προσωρινή μνήμη εκκαθαρίστηκε"
 
-#: src/preferences_defaults.py:723
+#: src/preferences_defaults.py:724
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "Επαναφορά προεπιλογών για «{page}»;"
 
-#: src/preferences_defaults.py:724
+#: src/preferences_defaults.py:725
 msgid "Every setting on this page returns to its default value."
 msgstr "Κάθε ρύθμιση αυτής της σελίδας επιστρέφει στην προεπιλεγμένη τιμή."
 
-#: src/preferences_defaults.py:761
+#: src/preferences_defaults.py:762
 msgid "Defaults restored"
 msgstr "Οι προεπιλογές επαναφέρθηκαν"
 
@@ -4599,7 +4611,7 @@ msgstr "Δεν βρέθηκε τίποτα για αυτό το είδος."
 msgid "Connecting to stream..."
 msgstr "Σύνδεση στη ροή…"
 
-#: src/window_continue_watching.py:274 src/window_discover_rows.py:333
+#: src/window_continue_watching.py:281 src/window_discover_rows.py:333
 msgid "See All"
 msgstr "Προβολή όλων"
 
@@ -6342,6 +6354,9 @@ msgstr "Επόμενο επεισόδιο"
 #: src/window.blp:1656
 msgid "Hide"
 msgstr "Απόκρυψη"
+
+#~ msgid "Fill Home From"
+#~ msgstr "Γέμισμα Αρχικής από"
 
 #~ msgid "Plugins"
 #~ msgstr "Επεκτάσεις"

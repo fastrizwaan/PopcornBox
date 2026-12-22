@@ -2050,3 +2050,38 @@ button.dl-action.dl-action-play:hover {
 #streams-popover list.streams-list > row.playing {
   background-color: rgb(from var(--popover-fg-color) r g b / 0.1);
 }
+
+/* Home's "Fill Home From" title menu (home_source.py). */
+/* Flat until hovered or open, then a pill like the stream filter
+   dropdowns (dropdown.panel-dropdown). */
+menubutton.home-source-button > button {
+  background: none;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  min-height: 24px;
+  padding: 6px 12px 6px 14px;
+  font-weight: 500;
+}
+menubutton.home-source-button > button:hover,
+menubutton.home-source-button > button:checked {
+  background: alpha(currentColor, 0.13);
+}
+popover.home-source-popover > contents {
+  border-radius: 14px;
+  padding: 6px;
+}
+list.home-source-list {
+  background: none;
+}
+entry.home-source-search {
+  border-radius: 999px;
+  margin: 2px 2px 4px;
+}
+list.home-source-list > row {
+  border-radius: 10px;
+  margin: 1px 0;
+}
+list.home-source-list > row:not(:hover):not(:focus-visible) {
+  background: none;
+}

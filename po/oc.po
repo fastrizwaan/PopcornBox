@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 04:49+0530\n"
+"POT-Creation-Date: 2026-12-22 05:06+0530\n"
 "PO-Revision-Date: 2026-06-28 00:44+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/cine/app/oc/>\n"
@@ -18,8 +18,8 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "X-Generator: Weblate 2026.7.dev0\n"
 
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:142
-#: src/home_source.py:159 src/mpris.py:146 src/mpris.py:366 src/window.py:582
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
+#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
 #: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
@@ -123,10 +123,12 @@ msgstr "Acuèlh"
 msgid "Discover"
 msgstr "Descobrir"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51 src/playlist.py:119
-#: src/subtitle_search_dialog.py:113 src/playlist.blp:45
-#: src/shortcuts-dialog.blp:66 src/window.blp:346 src/window.blp:688
-#: src/window.blp:758 src/window.blp:828 src/window.blp:898
+#. keeps its width while the list narrows
+#. Type to narrow the list, as in Discover's dropdowns.
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51
+#: src/home_source.py:166 src/playlist.py:119 src/subtitle_search_dialog.py:113
+#: src/playlist.blp:45 src/shortcuts-dialog.blp:66 src/window.blp:346
+#: src/window.blp:688 src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "Cercar"
 
@@ -150,8 +152,8 @@ msgstr "Prioritat de qualitat"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "Òrdre utilizat per classar los fluxes ; lo primièr element es preferit"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:475
-#: src/preferences_defaults.py:561
+#: src/app_prefs.py:61 src/preferences_defaults.py:476
+#: src/preferences_defaults.py:562
 msgid "Provider Priority"
 msgstr "Prioritat dels provesidors"
 
@@ -772,18 +774,28 @@ msgid "4 Rows"
 msgstr "4 linhas"
 
 #: src/app_prefs.py:293
+msgid "Continue Watching on Other Sources"
+msgstr "« Contunhar de gaitar » amb d’autras fonts"
+
+#: src/app_prefs.py:294
+msgid ""
+"Also show Continue Watching when Home shows a single addon or plugin, not "
+"just PopcornBox"
+msgstr "Mostrar tanben « Contunhar de gaitar » quand l’acuèlh mòstra un sol modul o plugin, pas sonque PopcornBox"
+
+#: src/app_prefs.py:297
 msgid "Continue Watching Rows"
 msgstr "Linhas de Contunhar de gaitar"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:298
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "Repartir Contunhar de gaitar sus mai de linhas que desfilan ensems"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:301
 msgid "Catalog Rows"
 msgstr "Linhas de catalòg"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:302
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -791,11 +803,11 @@ msgstr ""
 "Repartir cada catalòg de l’Acuèlh e de Descobrir (amb Unic desactivat) sus "
 "mai de linhas que desfilan ensems"
 
-#: src/app_prefs.py:301
+#: src/app_prefs.py:305
 msgid "Hide Watched Titles"
 msgstr "Amagar los títols vistes"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:306
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -803,48 +815,48 @@ msgstr ""
 "Amagar los títols marcats coma vistes de l’Acuèlh, de Descobrir e dels "
 "catalògs ; la recèrca e la bibliotèca los mòstran encara"
 
-#: src/app_prefs.py:304
+#: src/app_prefs.py:308
 msgid "Auto Card Size"
 msgstr "Talha automatica de las cartas"
 
-#: src/app_prefs.py:305
+#: src/app_prefs.py:309
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr ""
 "Adaptar la largor de las cartas a la fenèstra per que cada linha aja de "
 "cartas entièras"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Card Width"
 msgstr "Largor de la carta"
 
-#: src/app_prefs.py:309 src/preferences_appearance.py:322
+#: src/app_prefs.py:313 src/preferences_appearance.py:323
 msgid "Corner Radius"
 msgstr "Rai dels angles"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:315
 msgid "Landscape Posters"
 msgstr "Afichas orizontalas"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:315
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "Mostrar las cartas de catalòg amb d’imatges larges al luòc d’afichas"
 
-#: src/app_prefs.py:313
+#: src/app_prefs.py:317
 msgid "Landscape Continue Watching"
 msgstr "Contunhar de gaitar en orizontal"
 
-#: src/app_prefs.py:314
+#: src/app_prefs.py:318
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
 "Mostrar las cartas de Contunhar de gaitar amb d’imatges larges, "
 "independentament de las linhas de catalòg"
 
-#: src/app_prefs.py:316
+#: src/app_prefs.py:320
 msgid "Landscape Live TV & Radio"
 msgstr "Television en dirècte e ràdio en orizontal"
 
-#: src/app_prefs.py:317
+#: src/app_prefs.py:321
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
@@ -852,68 +864,68 @@ msgstr ""
 "Mostrar las cartas de television en dirècte e de ràdio en format large, "
 "independentament dels catalògs d’afichas"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Hide Labels"
 msgstr "Amagar las etiquetas"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Show only the artwork, without title, year and rating"
 msgstr "Mostrar sonque l’imatge, sens títol, annada ni nòta"
 
-#: src/app_prefs.py:323
+#: src/app_prefs.py:327
 msgid "Title on Card"
 msgstr "Títol sus la carta"
 
-#: src/app_prefs.py:324
+#: src/app_prefs.py:328
 msgid "Artwork Only"
 msgstr "Imatge sonque"
 
-#: src/app_prefs.py:325
+#: src/app_prefs.py:329
 msgid "Title Under Card"
 msgstr "Títol jos la carta"
 
-#: src/app_prefs.py:326
+#: src/app_prefs.py:330
 msgid "Title, Year and Rating Under Card"
 msgstr "Títol, annada e nòta jos la carta"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:339
 msgid "Movie Cards"
 msgstr "Cartas de filmes"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:339
 msgid "Where movie cards show their title"
 msgstr "Ont las cartas de filmes mòstran lo títol"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:341
 msgid "Series Cards"
 msgstr "Cartas de serias"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:341
 msgid "Where series cards show their title"
 msgstr "Ont las cartas de serias mòstran lo títol"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:344
 msgid "Anime Cards"
 msgstr "Cartas d’anime"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:344
 msgid "Where anime cards show their title"
 msgstr "Ont las cartas d’anime mòstran lo títol"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid "TV and Music Cards"
 msgstr "Cartas de television e musica"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid "Where live TV, radio and music cards show their title"
 msgstr ""
 "Ont las cartas de television en dirècte, ràdio e musica mòstran lo títol"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:349
 msgid "Title Only Labels"
 msgstr "Etiquetas amb lo títol sonque"
 
-#: src/app_prefs.py:346
+#: src/app_prefs.py:350
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -921,20 +933,20 @@ msgstr ""
 "Mostrar sonque lo títol jos las cartas, sus doas linhas al mai ; l’annada e "
 "la nòta apareisson al passatge de la mirga"
 
-#: src/app_prefs.py:348
+#: src/app_prefs.py:352
 msgid "Use Image Title"
 msgstr "Utilizar lo lògo del títol"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:353
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr ""
 "Mostrar lo lògo del títol sus las cartas largas e la bandièra de l’Acuèlh"
 
-#: src/app_prefs.py:351
+#: src/app_prefs.py:355
 msgid "Show Text Title"
 msgstr "Mostrar lo títol en tèxt"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:356
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -942,21 +954,21 @@ msgstr ""
 "Mostrar lo títol en tèxt sus las cartas largas sens etiqueta quand i a pas "
 "de lògo o que los lògos son desactivats"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:358
 msgid "Play Button on Hover"
 msgstr "Boton de lectura al passatge"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:358
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr ""
 "Mostrar un boton de lectura al passatge de la mirga sus una carta sens "
 "etiqueta"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:360
 msgid "Play Button on TV and Music"
 msgstr "Boton de lectura per television e musica"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:361
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -964,117 +976,117 @@ msgstr ""
 "Mostrar un boton de lectura al passatge de la mirga sus una carta de "
 "television en dirècte o de musica ; la lectura comença sul pic"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:363
 msgid "Card Tooltips"
 msgstr "Infobullas de las cartas"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:363
 msgid "Show title details in a tooltip when hovering a card"
 msgstr ""
 "Mostrar los detalhs del títol dins una infobulla al passatge de la mirga"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:365
 msgid "Depth Style"
 msgstr "Estil de prigondor"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:366
 msgid "How card artwork stands off the page"
 msgstr "Cossí l’imatge de la carta se destaca de la pagina"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:368
 msgid "Flat"
 msgstr "Plan"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:369
 msgid "Lifted"
 msgstr "En relèu"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:370
 msgid "Floating"
 msgstr "Flotant"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:371
 msgid "Glass"
 msgstr "Veire"
 
-#: src/app_prefs.py:368
+#: src/app_prefs.py:372
 msgid "Bevel"
 msgstr "Bisèl"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:373
 msgid "Framed"
 msgstr "Encadrat"
 
-#: src/app_prefs.py:370
+#: src/app_prefs.py:374
 msgid "Cinematic Vignette"
 msgstr "Vinheta de cinèma"
 
-#: src/app_prefs.py:371
+#: src/app_prefs.py:375
 msgid "Spotlight"
 msgstr "Projector"
 
-#: src/app_prefs.py:372 src/app_prefs.py:390
+#: src/app_prefs.py:376 src/app_prefs.py:394
 msgid "Accent Glow"
 msgstr "Lusor d’accent"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:377
 msgid "Neon Edge"
 msgstr "Bòrd neon"
 
-#: src/app_prefs.py:378
+#: src/app_prefs.py:382
 msgid "Hover Effect"
 msgstr "Efièch al passatge"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:383
 msgid "What a card does under the pointer"
 msgstr "Çò que fa una carta jos lo puntador"
 
-#: src/app_prefs.py:381 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:385 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "Cap"
 
-#: src/app_prefs.py:382 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:386 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:387
 msgid "Rise"
 msgstr "Levar"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:388
 msgid "Pop Out"
 msgstr "Sortir"
 
-#: src/app_prefs.py:385
+#: src/app_prefs.py:389
 msgid "3D Tilt"
 msgstr "Inclinason 3D"
 
-#: src/app_prefs.py:386
+#: src/app_prefs.py:390
 msgid "Swing"
 msgstr "Balançar"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:391
 msgid "Brighten"
 msgstr "Esclarir"
 
-#: src/app_prefs.py:388
+#: src/app_prefs.py:392
 msgid "Dim"
 msgstr "Escurar"
 
-#: src/app_prefs.py:389
+#: src/app_prefs.py:393
 msgid "Outline & Shadow"
 msgstr "Contorn e ombra"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:395
 msgid "Spotlight Dim"
 msgstr "Projector atenuat"
 
-#: src/app_prefs.py:396
+#: src/app_prefs.py:400
 msgid "Network Cache Size Limit (MiB)"
 msgstr "Limit del cache ret (Mio)"
 
-#: src/app_prefs.py:397
+#: src/app_prefs.py:401
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr ""
 "Las responsas mai ancianas son levadas quand lo cache passa aquesta talha"
@@ -1210,7 +1222,7 @@ msgid "Read more"
 msgstr "Ne legir mai"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:603 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:604 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "Catalòg"
 
@@ -1315,7 +1327,7 @@ msgid "Play"
 msgstr "Legir"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:522 src/window_cloudstream.py:404
+#: src/preferences_defaults.py:523 src/window_cloudstream.py:404
 #: src/window_plugins.py:764
 msgid "Remove"
 msgstr "Levar"
@@ -1500,7 +1512,7 @@ msgstr "(demòran {n} min)"
 
 #: src/details_actions.py:518 src/details_actions.py:551
 #: src/details_actions.py:573 src/details_layout.py:443
-#: src/window_continue_watching.py:71 src/window_continue_watching.py:270
+#: src/window_continue_watching.py:71 src/window_continue_watching.py:277
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
 #: src/window.blp:1154
@@ -2315,7 +2327,7 @@ msgstr "Dobrir lo flux dins lo navigador"
 msgid "Clear Watch History?"
 msgstr "Escafar l'istoric de lectura ?"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:726
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
 #: src/season_queue_row.py:75 src/window_addons.py:924
 #: src/window_cloudstream.py:286 src/window_cloudstream.py:403
 #: src/window_play_queue.py:393 src/window_plugins.py:317
@@ -2355,17 +2367,21 @@ msgstr "Precedent"
 msgid "Next"
 msgstr "Seguent"
 
-#: src/home_source.py:109
+#: src/home_source.py:110
 msgid "Choose What Home Shows"
 msgstr "Causir çò que mòstra l’acuèlh"
 
-#: src/home_source.py:148
-msgid "Fill Home From"
-msgstr "Emplenar l’acuèlh a partir de"
+#: src/home_source.py:119 src/home_source.py:123
+msgid "Back to PopcornBox"
+msgstr "Tornar a PopcornBox"
 
-#: src/home_source.py:170
+#: src/home_source.py:187
 msgid "Every catalog together"
 msgstr "Totes los catalògs amassa"
+
+#: src/home_source.py:202 src/plugin_page_parts.py:292 src/playlist.blp:94
+msgid "No Results Found"
+msgstr "Cap de resultat trobat"
 
 #: src/http_downloader.py:147 src/season_queue_row.py:76
 msgid "Download"
@@ -2386,8 +2402,8 @@ msgstr "Lo telecargament a fracassat : {error}"
 msgid "Type"
 msgstr "Tipe"
 
-#: src/i18n.py:77 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:417 src/preferences_defaults.py:646
+#: src/i18n.py:77 src/preferences_appearance.py:285
+#: src/preferences_defaults.py:418 src/preferences_defaults.py:647
 msgid "Catalogs"
 msgstr "Catalògs"
 
@@ -3162,10 +3178,6 @@ msgstr "Apondre"
 msgid "Security Notice"
 msgstr "Avís de seguretat"
 
-#: src/plugin_page_parts.py:292 src/playlist.blp:94
-msgid "No Results Found"
-msgstr "Cap de resultat trobat"
-
 #: src/plugin_page_parts.py:307
 msgid "Filter providers..."
 msgstr "Filtrar los provesidors…"
@@ -3361,113 +3373,113 @@ msgstr ""
 "Los cambiaments s’aplican a l’Acuèlh e a Descobrir quand aqueste dialòg es "
 "tampat"
 
-#: src/preferences_appearance.py:285 src/preferences.blp:548
+#: src/preferences_appearance.py:286 src/preferences.blp:548
 msgid "Reorder catalog rows and choose which ones are shown"
 msgstr "Reordenar las linhas de catalòg e causir las que son mostradas"
 
-#: src/preferences_appearance.py:297
+#: src/preferences_appearance.py:298
 msgid "Poster Card Style"
 msgstr "Estil de las cartas"
 
-#: src/preferences_appearance.py:298
+#: src/preferences_appearance.py:299
 msgid "Tune card width and corner radius"
 msgstr "Ajustar la largor de las cartas e lo rai dels angles"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:434
-#: src/preferences_defaults.py:483 src/preferences_defaults.py:631
-#: src/preferences_defaults.py:727 src/preferences.blp:366
+#: src/preferences_appearance.py:301 src/preferences_defaults.py:435
+#: src/preferences_defaults.py:484 src/preferences_defaults.py:632
+#: src/preferences_defaults.py:728 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "Reïnicializar"
 
-#: src/preferences_appearance.py:310 src/preferences_appearance.py:389
+#: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Target Width"
 msgstr "Largor volguda"
 
-#: src/preferences_appearance.py:310 src/preferences_appearance.py:389
+#: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Width"
 msgstr "Largor"
 
-#: src/preferences_appearance.py:370
+#: src/preferences_appearance.py:371
 msgid "Live Preview"
 msgstr "Apercebut dirècte"
 
-#: src/preferences_appearance.py:398
+#: src/preferences_appearance.py:399
 #, python-brace-format
 msgid "Width: {px}px (Auto)"
 msgstr "Largor : {px} px (auto)"
 
-#: src/preferences_appearance.py:398
+#: src/preferences_appearance.py:399
 #, python-brace-format
 msgid "Width: {px}px"
 msgstr "Largor : {px} px"
 
-#: src/preferences_appearance.py:400
+#: src/preferences_appearance.py:401
 #, python-brace-format
 msgid "Corner radius: {px}px"
 msgstr "Rai dels angles : {px} px"
 
-#: src/preferences_appearance.py:402
+#: src/preferences_appearance.py:403
 #, python-brace-format
 msgid "Height: {px}px (landscape)"
 msgstr "Nautor : {px} px (orizontal)"
 
-#: src/preferences_appearance.py:402
+#: src/preferences_appearance.py:403
 #, python-brace-format
 msgid "Height: {px}px"
 msgstr "Nautor : {px} px"
 
-#: src/preferences_appearance.py:424
+#: src/preferences_appearance.py:425
 msgid "Card Effects"
 msgstr "Efièches de las cartas"
 
-#: src/preferences_appearance.py:425
+#: src/preferences_appearance.py:426
 msgid "The live preview above shows the depth style"
 msgstr "L’apercebut çai sus mòstra l’estil de prigondor"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:123
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:125
+#: src/preferences_defaults.py:126
 msgid "Other (480p, SD, CAM…)"
 msgstr "Autres (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:158
+#: src/preferences_defaults.py:159
 msgid "Move Up"
 msgstr "Montar"
 
-#: src/preferences_defaults.py:159
+#: src/preferences_defaults.py:160
 msgid "Move Down"
 msgstr "Davalar"
 
-#: src/preferences_defaults.py:258
+#: src/preferences_defaults.py:259
 msgid "Reset to Defaults"
 msgstr "Restablir las valors per defaut"
 
-#: src/preferences_defaults.py:420 src/window_player_input.py:313
+#: src/preferences_defaults.py:421 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "Fluxes"
 
-#: src/preferences_defaults.py:422
+#: src/preferences_defaults.py:423
 msgid "Disabled"
 msgstr "Desactivat"
 
-#: src/preferences_defaults.py:429 src/preferences_defaults.py:448
+#: src/preferences_defaults.py:430 src/preferences_defaults.py:449
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "Prioritat de las extensions"
 
-#: src/preferences_defaults.py:430
+#: src/preferences_defaults.py:431
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3477,16 +3489,16 @@ msgstr ""
 "Descobrir. Activatz « Classar los fluxes per prioritat d’extension » dins la "
 "pagina Fluxes per aplicar tanben aqueste òrdre a las listas de fluxes."
 
-#: src/preferences_defaults.py:447
+#: src/preferences_defaults.py:448
 msgid "No addons installed"
 msgstr "Cap d’extension installada"
 
-#: src/preferences_defaults.py:469
+#: src/preferences_defaults.py:470
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr ""
 "Per defaut : recèrca per ID, títols dels catalògs, puèi recèrca per títol"
 
-#: src/preferences_defaults.py:476
+#: src/preferences_defaults.py:477
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
@@ -3500,43 +3512,43 @@ msgstr ""
 "puèi los qu’an trobat lo títol dins lor catalòg, puèi los que cercan per "
 "títol. Los provesidors absents de la lista seguisson dins aqueste òrdre."
 
-#: src/preferences_defaults.py:486
+#: src/preferences_defaults.py:487
 msgid "Add Providers"
 msgstr "Apondre de provesidors"
 
-#: src/preferences_defaults.py:492
+#: src/preferences_defaults.py:493
 msgid "ID-based search"
 msgstr "Recèrca per ID"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:494
 msgid "Catalog-provided title"
 msgstr "Títol de catalòg"
 
-#: src/preferences_defaults.py:494
+#: src/preferences_defaults.py:495
 msgid "Title search"
 msgstr "Recèrca per títol"
 
-#: src/preferences_defaults.py:532
+#: src/preferences_defaults.py:533
 msgid "No stream providers"
 msgstr "Cap de provesidor de fluxes"
 
-#: src/preferences_defaults.py:533
+#: src/preferences_defaults.py:534
 msgid "Install a stream addon or plugin first"
 msgstr "Installatz primièr una extension o un modul de fluxes"
 
-#: src/preferences_defaults.py:543
+#: src/preferences_defaults.py:544
 msgid "Add to Provider Priority"
 msgstr "Apondre a la prioritat dels provesidors"
 
-#: src/preferences_defaults.py:620
+#: src/preferences_defaults.py:621
 msgid "Show on Home and Discover"
 msgstr "Mostrar dins l’Acuèlh e Descobrir"
 
-#: src/preferences_defaults.py:627 src/preferences.blp:547
+#: src/preferences_defaults.py:628 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "Catalògs de l’Acuèlh e de Descobrir"
 
-#: src/preferences_defaults.py:628
+#: src/preferences_defaults.py:629
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3544,30 +3556,30 @@ msgstr ""
 "Las linhas son mostradas de naut en bas dins aqueste òrdre. Los catalògs "
 "amagats demòran disponibles quand causissètz lor extension dins Descobrir."
 
-#: src/preferences_defaults.py:644
+#: src/preferences_defaults.py:645
 msgid "No catalogs found"
 msgstr "Cap de catalòg trobat"
 
-#: src/preferences_defaults.py:645
+#: src/preferences_defaults.py:646
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
 "Installatz una extension amb de catalògs, o dobrissètz l’Acuèlh un còp per "
 "los cargar"
 
-#: src/preferences_defaults.py:712
+#: src/preferences_defaults.py:713
 msgid "Cache cleared"
 msgstr "Cache voidat"
 
-#: src/preferences_defaults.py:723
+#: src/preferences_defaults.py:724
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "Restablir « {page} » a las valors per defaut ?"
 
-#: src/preferences_defaults.py:724
+#: src/preferences_defaults.py:725
 msgid "Every setting on this page returns to its default value."
 msgstr "Cada paramètre d’aquesta pagina torna a sa valor per defaut."
 
-#: src/preferences_defaults.py:761
+#: src/preferences_defaults.py:762
 msgid "Defaults restored"
 msgstr "Valors per defaut restablidas"
 
@@ -4604,7 +4616,7 @@ msgstr "Cap d’element trobat per aqueste genre."
 msgid "Connecting to stream..."
 msgstr "Connexion al flux…"
 
-#: src/window_continue_watching.py:274 src/window_discover_rows.py:333
+#: src/window_continue_watching.py:281 src/window_discover_rows.py:333
 msgid "See All"
 msgstr "O veire tot"
 
@@ -6340,6 +6352,9 @@ msgstr "Episòdi seguent"
 #: src/window.blp:1656
 msgid "Hide"
 msgstr "Amagar"
+
+#~ msgid "Fill Home From"
+#~ msgstr "Emplenar l’acuèlh a partir de"
 
 #~ msgid "Plugins"
 #~ msgstr "Moduls"

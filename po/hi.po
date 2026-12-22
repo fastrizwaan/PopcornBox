@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 04:49+0530\n"
+"POT-Creation-Date: 2026-12-22 05:06+0530\n"
 "PO-Revision-Date: 2026-12-21 18:34+0530\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,8 +17,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:142
-#: src/home_source.py:159 src/mpris.py:146 src/mpris.py:366 src/window.py:582
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
+#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
 #: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
@@ -113,10 +113,12 @@ msgstr "होम"
 msgid "Discover"
 msgstr "डिस्कवर"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51 src/playlist.py:119
-#: src/subtitle_search_dialog.py:113 src/playlist.blp:45
-#: src/shortcuts-dialog.blp:66 src/window.blp:346 src/window.blp:688
-#: src/window.blp:758 src/window.blp:828 src/window.blp:898
+#. keeps its width while the list narrows
+#. Type to narrow the list, as in Discover's dropdowns.
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51
+#: src/home_source.py:166 src/playlist.py:119 src/subtitle_search_dialog.py:113
+#: src/playlist.blp:45 src/shortcuts-dialog.blp:66 src/window.blp:346
+#: src/window.blp:688 src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "खोजें"
 
@@ -140,8 +142,8 @@ msgstr "क्वालिटी प्राथमिकता"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "स्ट्रीम की रैंकिंग का क्रम; पहली प्रविष्टि को प्राथमिकता मिलती है"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:475
-#: src/preferences_defaults.py:561
+#: src/app_prefs.py:61 src/preferences_defaults.py:476
+#: src/preferences_defaults.py:562
 msgid "Provider Priority"
 msgstr "प्रदाता प्राथमिकता"
 
@@ -722,139 +724,149 @@ msgid "4 Rows"
 msgstr "4 पंक्तियाँ"
 
 #: src/app_prefs.py:293
+msgid "Continue Watching on Other Sources"
+msgstr "दूसरे स्रोतों पर «देखना जारी रखें»"
+
+#: src/app_prefs.py:294
+msgid ""
+"Also show Continue Watching when Home shows a single addon or plugin, not "
+"just PopcornBox"
+msgstr "जब होम केवल एक ऐडऑन या प्लगइन दिखाए तब भी «देखना जारी रखें» दिखाएँ, केवल PopcornBox पर नहीं"
+
+#: src/app_prefs.py:297
 msgid "Continue Watching Rows"
 msgstr "\"देखना जारी रखें\" की पंक्तियाँ"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:298
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "\"देखना जारी रखें\" को साथ स्क्रॉल होने वाली अधिक पंक्तियों में रखें"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:301
 msgid "Catalog Rows"
 msgstr "कैटलॉग की पंक्तियाँ"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:302
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
 msgstr ""
 "होम और डिस्कवर (यूनीक बंद) के हर कैटलॉग को साथ स्क्रॉल होने वाली अधिक पंक्तियों में रखें"
 
-#: src/app_prefs.py:301
+#: src/app_prefs.py:305
 msgid "Hide Watched Titles"
 msgstr "देखे गए शीर्षक छिपाएँ"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:306
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
 msgstr ""
 "देखे गए शीर्षक होम, डिस्कवर और कैटलॉग से छिपाएँ; खोज और आपकी लाइब्रेरी में वे दिखते रहेंगे"
 
-#: src/app_prefs.py:304
+#: src/app_prefs.py:308
 msgid "Auto Card Size"
 msgstr "कार्ड का स्वचालित आकार"
 
-#: src/app_prefs.py:305
+#: src/app_prefs.py:309
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "कार्ड की चौड़ाई विंडो के अनुसार रखें ताकि हर पंक्ति में पूरे कार्ड आएँ"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Card Width"
 msgstr "कार्ड की चौड़ाई"
 
-#: src/app_prefs.py:309 src/preferences_appearance.py:322
+#: src/app_prefs.py:313 src/preferences_appearance.py:323
 msgid "Corner Radius"
 msgstr "कोनों की गोलाई"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:315
 msgid "Landscape Posters"
 msgstr "लैंडस्केप पोस्टर"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:315
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "कैटलॉग कार्ड पोस्टर के बजाय चौड़े चित्रों में दिखाएँ"
 
-#: src/app_prefs.py:313
+#: src/app_prefs.py:317
 msgid "Landscape Continue Watching"
 msgstr "लैंडस्केप \"देखना जारी रखें\""
 
-#: src/app_prefs.py:314
+#: src/app_prefs.py:318
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr "\"देखना जारी रखें\" के कार्ड चौड़े चित्रों में दिखाएँ, कैटलॉग पंक्तियों से अलग"
 
-#: src/app_prefs.py:316
+#: src/app_prefs.py:320
 msgid "Landscape Live TV & Radio"
 msgstr "लैंडस्केप लाइव टीवी और रेडियो"
 
-#: src/app_prefs.py:317
+#: src/app_prefs.py:321
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr "लाइव टीवी और रेडियो कार्ड चौड़े लेआउट में दिखाएँ, पोस्टर कैटलॉग से अलग"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Hide Labels"
 msgstr "लेबल छिपाएँ"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Show only the artwork, without title, year and rating"
 msgstr "केवल चित्र दिखाएँ, शीर्षक, वर्ष और रेटिंग के बिना"
 
-#: src/app_prefs.py:323
+#: src/app_prefs.py:327
 msgid "Title on Card"
 msgstr "कार्ड पर शीर्षक"
 
-#: src/app_prefs.py:324
+#: src/app_prefs.py:328
 msgid "Artwork Only"
 msgstr "केवल चित्र"
 
-#: src/app_prefs.py:325
+#: src/app_prefs.py:329
 msgid "Title Under Card"
 msgstr "कार्ड के नीचे शीर्षक"
 
-#: src/app_prefs.py:326
+#: src/app_prefs.py:330
 msgid "Title, Year and Rating Under Card"
 msgstr "कार्ड के नीचे शीर्षक, वर्ष और रेटिंग"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:339
 msgid "Movie Cards"
 msgstr "फ़िल्म कार्ड"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:339
 msgid "Where movie cards show their title"
 msgstr "फ़िल्म कार्ड अपना शीर्षक कहाँ दिखाएँ"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:341
 msgid "Series Cards"
 msgstr "सीरीज़ कार्ड"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:341
 msgid "Where series cards show their title"
 msgstr "सीरीज़ कार्ड अपना शीर्षक कहाँ दिखाएँ"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:344
 msgid "Anime Cards"
 msgstr "ऐनिमे कार्ड"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:344
 msgid "Where anime cards show their title"
 msgstr "ऐनिमे कार्ड अपना शीर्षक कहाँ दिखाएँ"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid "TV and Music Cards"
 msgstr "टीवी और संगीत कार्ड"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid "Where live TV, radio and music cards show their title"
 msgstr "लाइव टीवी, रेडियो और संगीत कार्ड अपना शीर्षक कहाँ दिखाएँ"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:349
 msgid "Title Only Labels"
 msgstr "केवल शीर्षक वाले लेबल"
 
-#: src/app_prefs.py:346
+#: src/app_prefs.py:350
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -862,154 +874,154 @@ msgstr ""
 "कार्ड के नीचे केवल शीर्षक दिखाएँ, अधिकतम दो पंक्तियों में; वर्ष और रेटिंग माउस ले जाने पर "
 "दिखते हैं"
 
-#: src/app_prefs.py:348
+#: src/app_prefs.py:352
 msgid "Use Image Title"
 msgstr "शीर्षक का चित्र उपयोग करें"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:353
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "चौड़े कार्ड और होम बैनर पर शीर्षक का लोगो दिखाएँ"
 
-#: src/app_prefs.py:351
+#: src/app_prefs.py:355
 msgid "Show Text Title"
 msgstr "शीर्षक टेक्स्ट में दिखाएँ"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:356
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
 msgstr ""
 "लोगो न होने या शीर्षक चित्र बंद होने पर छिपे लेबल वाले चौड़े कार्ड पर शीर्षक टेक्स्ट में दिखाएँ"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:358
 msgid "Play Button on Hover"
 msgstr "माउस ले जाने पर प्ले बटन"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:358
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "छिपे लेबल वाले कार्ड पर माउस ले जाने पर प्ले बटन दिखाएँ"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:360
 msgid "Play Button on TV and Music"
 msgstr "टीवी और संगीत पर प्ले बटन"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:361
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
 msgstr ""
 "लाइव टीवी या संगीत कार्ड पर माउस ले जाने पर प्ले बटन दिखाएँ; यह तुरंत चलने लगता है"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:363
 msgid "Card Tooltips"
 msgstr "कार्ड टूलटिप"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:363
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "कार्ड पर माउस ले जाने पर टूलटिप में शीर्षक का विवरण दिखाएँ"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:365
 msgid "Depth Style"
 msgstr "गहराई शैली"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:366
 msgid "How card artwork stands off the page"
 msgstr "कार्ड का चित्र पेज से कैसे उभरे"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:368
 msgid "Flat"
 msgstr "सपाट"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:369
 msgid "Lifted"
 msgstr "उठा हुआ"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:370
 msgid "Floating"
 msgstr "तैरता हुआ"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:371
 msgid "Glass"
 msgstr "काँच"
 
-#: src/app_prefs.py:368
+#: src/app_prefs.py:372
 msgid "Bevel"
 msgstr "बेवल"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:373
 msgid "Framed"
 msgstr "फ़्रेम वाला"
 
-#: src/app_prefs.py:370
+#: src/app_prefs.py:374
 msgid "Cinematic Vignette"
 msgstr "सिनेमाई विनेट"
 
-#: src/app_prefs.py:371
+#: src/app_prefs.py:375
 msgid "Spotlight"
 msgstr "स्पॉटलाइट"
 
-#: src/app_prefs.py:372 src/app_prefs.py:390
+#: src/app_prefs.py:376 src/app_prefs.py:394
 msgid "Accent Glow"
 msgstr "ऐक्सेंट चमक"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:377
 msgid "Neon Edge"
 msgstr "नियॉन किनारा"
 
-#: src/app_prefs.py:378
+#: src/app_prefs.py:382
 msgid "Hover Effect"
 msgstr "होवर प्रभाव"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:383
 msgid "What a card does under the pointer"
 msgstr "पॉइंटर के नीचे कार्ड क्या करे"
 
-#: src/app_prefs.py:381 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:385 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "कोई नहीं"
 
-#: src/app_prefs.py:382 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:386 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "ज़ूम"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:387
 msgid "Rise"
 msgstr "ऊपर उठना"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:388
 msgid "Pop Out"
 msgstr "बाहर निकलना"
 
-#: src/app_prefs.py:385
+#: src/app_prefs.py:389
 msgid "3D Tilt"
 msgstr "3D झुकाव"
 
-#: src/app_prefs.py:386
+#: src/app_prefs.py:390
 msgid "Swing"
 msgstr "झूलना"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:391
 msgid "Brighten"
 msgstr "चमकाना"
 
-#: src/app_prefs.py:388
+#: src/app_prefs.py:392
 msgid "Dim"
 msgstr "मंद करना"
 
-#: src/app_prefs.py:389
+#: src/app_prefs.py:393
 msgid "Outline & Shadow"
 msgstr "रूपरेखा और छाया"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:395
 msgid "Spotlight Dim"
 msgstr "मंद स्पॉटलाइट"
 
-#: src/app_prefs.py:396
+#: src/app_prefs.py:400
 msgid "Network Cache Size Limit (MiB)"
 msgstr "नेटवर्क कैश सीमा (MiB)"
 
-#: src/app_prefs.py:397
+#: src/app_prefs.py:401
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "कैश इस आकार से बढ़ने पर सबसे पुराने उत्तर हटा दिए जाते हैं"
 
@@ -1144,7 +1156,7 @@ msgid "Read more"
 msgstr "और पढ़ें"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:603 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:604 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "कैटलॉग"
 
@@ -1249,7 +1261,7 @@ msgid "Play"
 msgstr "चलाएँ"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:522 src/window_cloudstream.py:404
+#: src/preferences_defaults.py:523 src/window_cloudstream.py:404
 #: src/window_plugins.py:764
 msgid "Remove"
 msgstr "हटाएँ"
@@ -1434,7 +1446,7 @@ msgstr "({n} मिनट बाकी)"
 
 #: src/details_actions.py:518 src/details_actions.py:551
 #: src/details_actions.py:573 src/details_layout.py:443
-#: src/window_continue_watching.py:71 src/window_continue_watching.py:270
+#: src/window_continue_watching.py:71 src/window_continue_watching.py:277
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
 #: src/window.blp:1154
@@ -2240,7 +2252,7 @@ msgstr "स्ट्रीम ब्राउज़र में खोलें
 msgid "Clear Watch History?"
 msgstr "देखने का इतिहास मिटाएँ?"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:726
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
 #: src/season_queue_row.py:75 src/window_addons.py:924
 #: src/window_cloudstream.py:286 src/window_cloudstream.py:403
 #: src/window_play_queue.py:393 src/window_plugins.py:317
@@ -2280,17 +2292,21 @@ msgstr "पिछला"
 msgid "Next"
 msgstr "अगला"
 
-#: src/home_source.py:109
+#: src/home_source.py:110
 msgid "Choose What Home Shows"
 msgstr "चुनें कि होम क्या दिखाए"
 
-#: src/home_source.py:148
-msgid "Fill Home From"
-msgstr "होम को यहाँ से भरें"
+#: src/home_source.py:119 src/home_source.py:123
+msgid "Back to PopcornBox"
+msgstr "PopcornBox पर वापस जाएँ"
 
-#: src/home_source.py:170
+#: src/home_source.py:187
 msgid "Every catalog together"
 msgstr "सभी कैटलॉग एक साथ"
+
+#: src/home_source.py:202 src/plugin_page_parts.py:292 src/playlist.blp:94
+msgid "No Results Found"
+msgstr "कोई परिणाम नहीं मिला"
 
 #: src/http_downloader.py:147 src/season_queue_row.py:76
 msgid "Download"
@@ -2311,8 +2327,8 @@ msgstr "डाउनलोड विफल: {error}"
 msgid "Type"
 msgstr "प्रकार"
 
-#: src/i18n.py:77 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:417 src/preferences_defaults.py:646
+#: src/i18n.py:77 src/preferences_appearance.py:285
+#: src/preferences_defaults.py:418 src/preferences_defaults.py:647
 msgid "Catalogs"
 msgstr "कैटलॉग"
 
@@ -3083,10 +3099,6 @@ msgstr "जोड़ें"
 msgid "Security Notice"
 msgstr "सुरक्षा सूचना"
 
-#: src/plugin_page_parts.py:292 src/playlist.blp:94
-msgid "No Results Found"
-msgstr "कोई परिणाम नहीं मिला"
-
 #: src/plugin_page_parts.py:307
 msgid "Filter providers..."
 msgstr "प्रदाता फ़िल्टर करें…"
@@ -3276,113 +3288,113 @@ msgstr "होम लेआउट"
 msgid "Changes apply to Home and Discover when this dialog closes"
 msgstr "यह डायलॉग बंद होने पर बदलाव होम और डिस्कवर पर लागू होते हैं"
 
-#: src/preferences_appearance.py:285 src/preferences.blp:548
+#: src/preferences_appearance.py:286 src/preferences.blp:548
 msgid "Reorder catalog rows and choose which ones are shown"
 msgstr "कैटलॉग पंक्तियों का क्रम बदलें और चुनें कि कौन-सी दिखें"
 
-#: src/preferences_appearance.py:297
+#: src/preferences_appearance.py:298
 msgid "Poster Card Style"
 msgstr "पोस्टर कार्ड शैली"
 
-#: src/preferences_appearance.py:298
+#: src/preferences_appearance.py:299
 msgid "Tune card width and corner radius"
 msgstr "कार्ड की चौड़ाई और कोनों की गोलाई सेट करें"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:434
-#: src/preferences_defaults.py:483 src/preferences_defaults.py:631
-#: src/preferences_defaults.py:727 src/preferences.blp:366
+#: src/preferences_appearance.py:301 src/preferences_defaults.py:435
+#: src/preferences_defaults.py:484 src/preferences_defaults.py:632
+#: src/preferences_defaults.py:728 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "रीसेट करें"
 
-#: src/preferences_appearance.py:310 src/preferences_appearance.py:389
+#: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Target Width"
 msgstr "लक्षित चौड़ाई"
 
-#: src/preferences_appearance.py:310 src/preferences_appearance.py:389
+#: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Width"
 msgstr "चौड़ाई"
 
-#: src/preferences_appearance.py:370
+#: src/preferences_appearance.py:371
 msgid "Live Preview"
 msgstr "लाइव पूर्वावलोकन"
 
-#: src/preferences_appearance.py:398
+#: src/preferences_appearance.py:399
 #, python-brace-format
 msgid "Width: {px}px (Auto)"
 msgstr "चौड़ाई: {px}px (स्वतः)"
 
-#: src/preferences_appearance.py:398
+#: src/preferences_appearance.py:399
 #, python-brace-format
 msgid "Width: {px}px"
 msgstr "चौड़ाई: {px}px"
 
-#: src/preferences_appearance.py:400
+#: src/preferences_appearance.py:401
 #, python-brace-format
 msgid "Corner radius: {px}px"
 msgstr "कोनों की गोलाई: {px}px"
 
-#: src/preferences_appearance.py:402
+#: src/preferences_appearance.py:403
 #, python-brace-format
 msgid "Height: {px}px (landscape)"
 msgstr "ऊँचाई: {px}px (लैंडस्केप)"
 
-#: src/preferences_appearance.py:402
+#: src/preferences_appearance.py:403
 #, python-brace-format
 msgid "Height: {px}px"
 msgstr "ऊँचाई: {px}px"
 
-#: src/preferences_appearance.py:424
+#: src/preferences_appearance.py:425
 msgid "Card Effects"
 msgstr "कार्ड प्रभाव"
 
-#: src/preferences_appearance.py:425
+#: src/preferences_appearance.py:426
 msgid "The live preview above shows the depth style"
 msgstr "ऊपर का लाइव पूर्वावलोकन गहराई शैली दिखाता है"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:123
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:125
+#: src/preferences_defaults.py:126
 msgid "Other (480p, SD, CAM…)"
 msgstr "अन्य (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:158
+#: src/preferences_defaults.py:159
 msgid "Move Up"
 msgstr "ऊपर ले जाएँ"
 
-#: src/preferences_defaults.py:159
+#: src/preferences_defaults.py:160
 msgid "Move Down"
 msgstr "नीचे ले जाएँ"
 
-#: src/preferences_defaults.py:258
+#: src/preferences_defaults.py:259
 msgid "Reset to Defaults"
 msgstr "डिफ़ॉल्ट पर रीसेट करें"
 
-#: src/preferences_defaults.py:420 src/window_player_input.py:313
+#: src/preferences_defaults.py:421 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "स्ट्रीम"
 
-#: src/preferences_defaults.py:422
+#: src/preferences_defaults.py:423
 msgid "Disabled"
 msgstr "बंद"
 
-#: src/preferences_defaults.py:429 src/preferences_defaults.py:448
+#: src/preferences_defaults.py:430 src/preferences_defaults.py:449
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "ऐडऑन प्राथमिकता"
 
-#: src/preferences_defaults.py:430
+#: src/preferences_defaults.py:431
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3391,15 +3403,15 @@ msgstr ""
 "ऊपर वाले ऐडऑन होम और डिस्कवर में अपनी पंक्तियाँ पहले दिखाते हैं। यही क्रम स्ट्रीम सूचियों पर "
 "भी लागू करने के लिए स्ट्रीम पेज पर \"स्ट्रीम को ऐडऑन प्राथमिकता से रैंक करें\" चालू करें।"
 
-#: src/preferences_defaults.py:447
+#: src/preferences_defaults.py:448
 msgid "No addons installed"
 msgstr "कोई ऐडऑन इंस्टॉल नहीं"
 
-#: src/preferences_defaults.py:469
+#: src/preferences_defaults.py:470
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "डिफ़ॉल्ट: ID-आधारित खोज, कैटलॉग के शीर्षक, फिर शीर्षक से खोज"
 
-#: src/preferences_defaults.py:476
+#: src/preferences_defaults.py:477
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
@@ -3412,43 +3424,43 @@ msgstr ""
 "वाले प्रदाता, फिर अपने कैटलॉग में शीर्षक पाने वाले, फिर शीर्षक से खोजने वाले आते हैं। सूची में "
 "न होने वाले प्रदाता इसी क्रम में आते हैं।"
 
-#: src/preferences_defaults.py:486
+#: src/preferences_defaults.py:487
 msgid "Add Providers"
 msgstr "प्रदाता जोड़ें"
 
-#: src/preferences_defaults.py:492
+#: src/preferences_defaults.py:493
 msgid "ID-based search"
 msgstr "ID-आधारित खोज"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:494
 msgid "Catalog-provided title"
 msgstr "कैटलॉग का शीर्षक"
 
-#: src/preferences_defaults.py:494
+#: src/preferences_defaults.py:495
 msgid "Title search"
 msgstr "शीर्षक से खोज"
 
-#: src/preferences_defaults.py:532
+#: src/preferences_defaults.py:533
 msgid "No stream providers"
 msgstr "कोई स्ट्रीम प्रदाता नहीं"
 
-#: src/preferences_defaults.py:533
+#: src/preferences_defaults.py:534
 msgid "Install a stream addon or plugin first"
 msgstr "पहले कोई स्ट्रीम ऐडऑन या प्लगइन इंस्टॉल करें"
 
-#: src/preferences_defaults.py:543
+#: src/preferences_defaults.py:544
 msgid "Add to Provider Priority"
 msgstr "प्रदाता प्राथमिकता में जोड़ें"
 
-#: src/preferences_defaults.py:620
+#: src/preferences_defaults.py:621
 msgid "Show on Home and Discover"
 msgstr "होम और डिस्कवर पर दिखाएँ"
 
-#: src/preferences_defaults.py:627 src/preferences.blp:547
+#: src/preferences_defaults.py:628 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "होम और डिस्कवर कैटलॉग"
 
-#: src/preferences_defaults.py:628
+#: src/preferences_defaults.py:629
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3456,28 +3468,28 @@ msgstr ""
 "पंक्तियाँ इसी क्रम में ऊपर से नीचे दिखती हैं। डिस्कवर में ऐडऑन चुनने पर छिपे कैटलॉग उपलब्ध रहते "
 "हैं।"
 
-#: src/preferences_defaults.py:644
+#: src/preferences_defaults.py:645
 msgid "No catalogs found"
 msgstr "कोई कैटलॉग नहीं मिला"
 
-#: src/preferences_defaults.py:645
+#: src/preferences_defaults.py:646
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr "कैटलॉग वाला ऐडऑन इंस्टॉल करें, या उन्हें लोड करने के लिए एक बार होम खोलें"
 
-#: src/preferences_defaults.py:712
+#: src/preferences_defaults.py:713
 msgid "Cache cleared"
 msgstr "कैश साफ़ हुआ"
 
-#: src/preferences_defaults.py:723
+#: src/preferences_defaults.py:724
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "\"{page}\" को डिफ़ॉल्ट पर रीसेट करें?"
 
-#: src/preferences_defaults.py:724
+#: src/preferences_defaults.py:725
 msgid "Every setting on this page returns to its default value."
 msgstr "इस पेज की हर सेटिंग अपने डिफ़ॉल्ट मान पर लौट जाएगी।"
 
-#: src/preferences_defaults.py:761
+#: src/preferences_defaults.py:762
 msgid "Defaults restored"
 msgstr "डिफ़ॉल्ट बहाल हुए"
 
@@ -4493,7 +4505,7 @@ msgstr "इस शैली का कुछ नहीं मिला।"
 msgid "Connecting to stream..."
 msgstr "स्ट्रीम से कनेक्ट हो रहा है…"
 
-#: src/window_continue_watching.py:274 src/window_discover_rows.py:333
+#: src/window_continue_watching.py:281 src/window_discover_rows.py:333
 msgid "See All"
 msgstr "सभी देखें"
 
@@ -6189,6 +6201,9 @@ msgstr "अगला एपिसोड"
 #: src/window.blp:1656
 msgid "Hide"
 msgstr "छिपाएँ"
+
+#~ msgid "Fill Home From"
+#~ msgstr "होम को यहाँ से भरें"
 
 #~ msgid "Plugins"
 #~ msgstr "प्लगइन"

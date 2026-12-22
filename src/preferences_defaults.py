@@ -91,7 +91,8 @@ CARD_STYLE_KEYS = (
     "poster_title_image", "poster_text_title", "poster_title_only",
     "poster_labels_movie", "poster_labels_series", "poster_labels_anime", "poster_labels_live",
 )
-HOME_STRUCTURE_KEYS = ("home_show_catalog_type", "home_show_hero", "home_cw_rows", "home_catalog_rows")
+HOME_STRUCTURE_KEYS = ("home_show_catalog_type", "home_show_hero", "home_cw_rows", "home_cw_other_sources",
+                       "home_catalog_rows")
 LIVE_HOME_KEYS = HOME_STRUCTURE_KEYS + CARD_STYLE_KEYS
 
 PAGE_RESETS = {

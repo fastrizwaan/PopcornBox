@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 04:49+0530\n"
+"POT-Creation-Date: 2026-12-22 05:06+0530\n"
 "PO-Revision-Date: 2026-07-09 03:01+0000\n"
 "Last-Translator: JAEHUN JEONG <nisnas@gmail.com>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/cine/app/ko/>\n"
@@ -18,8 +18,8 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 2026.7.1.dev0\n"
 
-#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:142
-#: src/home_source.py:159 src/mpris.py:146 src/mpris.py:366 src/window.py:582
+#: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
+#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:582
 #: src/window_header.py:202 src/window_observers.py:546 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
@@ -118,10 +118,12 @@ msgstr "홈"
 msgid "Discover"
 msgstr "탐색"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51 src/playlist.py:119
-#: src/subtitle_search_dialog.py:113 src/playlist.blp:45
-#: src/shortcuts-dialog.blp:66 src/window.blp:346 src/window.blp:688
-#: src/window.blp:758 src/window.blp:828 src/window.blp:898
+#. keeps its width while the list narrows
+#. Type to narrow the list, as in Discover's dropdowns.
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51
+#: src/home_source.py:166 src/playlist.py:119 src/subtitle_search_dialog.py:113
+#: src/playlist.blp:45 src/shortcuts-dialog.blp:66 src/window.blp:346
+#: src/window.blp:688 src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "검색"
 
@@ -145,8 +147,8 @@ msgstr "화질 우선순위"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "스트림 순위를 정하는 순서이며, 첫 번째 항목을 가장 선호합니다"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:475
-#: src/preferences_defaults.py:561
+#: src/app_prefs.py:61 src/preferences_defaults.py:476
+#: src/preferences_defaults.py:562
 msgid "Provider Priority"
 msgstr "제공자 우선순위"
 
@@ -733,18 +735,28 @@ msgid "4 Rows"
 msgstr "4줄"
 
 #: src/app_prefs.py:293
+msgid "Continue Watching on Other Sources"
+msgstr "다른 소스에서도 '이어보기'"
+
+#: src/app_prefs.py:294
+msgid ""
+"Also show Continue Watching when Home shows a single addon or plugin, not "
+"just PopcornBox"
+msgstr "홈이 PopcornBox가 아닌 하나의 애드온이나 플러그인을 보여줄 때도 '이어보기'를 표시합니다"
+
+#: src/app_prefs.py:297
 msgid "Continue Watching Rows"
 msgstr "이어보기 줄 수"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:298
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "이어보기를 함께 스크롤되는 여러 줄로 배치합니다"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:301
 msgid "Catalog Rows"
 msgstr "카탈로그 줄 수"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:302
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -752,11 +764,11 @@ msgstr ""
 "홈과 탐색(고유 보기가 꺼진 경우)의 각 카탈로그를 함께 스크롤되는 여러 줄로 배"
 "치합니다"
 
-#: src/app_prefs.py:301
+#: src/app_prefs.py:305
 msgid "Hide Watched Titles"
 msgstr "시청한 항목 숨기기"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:306
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -764,110 +776,110 @@ msgstr ""
 "시청함으로 표시한 항목을 홈, 탐색, 카탈로그에서 숨깁니다. 검색과 라이브러리에"
 "는 계속 표시됩니다"
 
-#: src/app_prefs.py:304
+#: src/app_prefs.py:308
 msgid "Auto Card Size"
 msgstr "카드 크기 자동 조절"
 
-#: src/app_prefs.py:305
+#: src/app_prefs.py:309
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "각 줄에 카드가 온전히 들어가도록 창에 맞춰 카드 너비를 조절합니다"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:311
 msgid "Card Width"
 msgstr "카드 너비"
 
-#: src/app_prefs.py:309 src/preferences_appearance.py:322
+#: src/app_prefs.py:313 src/preferences_appearance.py:323
 msgid "Corner Radius"
 msgstr "모서리 반경"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:315
 msgid "Landscape Posters"
 msgstr "가로형 포스터"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:315
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "카탈로그 카드를 포스터 대신 가로로 넓은 이미지로 표시합니다"
 
-#: src/app_prefs.py:313
+#: src/app_prefs.py:317
 msgid "Landscape Continue Watching"
 msgstr "가로형 이어보기"
 
-#: src/app_prefs.py:314
+#: src/app_prefs.py:318
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr "카탈로그와 별개로 이어보기 카드를 넓은 이미지로 표시합니다"
 
-#: src/app_prefs.py:316
+#: src/app_prefs.py:320
 msgid "Landscape Live TV & Radio"
 msgstr "가로형 라이브 TV 및 라디오"
 
-#: src/app_prefs.py:317
+#: src/app_prefs.py:321
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr "포스터 카탈로그와 별개로 라이브 TV와 라디오 카드를 넓게 표시합니다"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Hide Labels"
 msgstr "라벨 숨기기"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:323
 msgid "Show only the artwork, without title, year and rating"
 msgstr "제목, 연도, 평점 없이 이미지만 표시합니다"
 
-#: src/app_prefs.py:323
+#: src/app_prefs.py:327
 msgid "Title on Card"
 msgstr "카드 위에 제목"
 
-#: src/app_prefs.py:324
+#: src/app_prefs.py:328
 msgid "Artwork Only"
 msgstr "이미지만"
 
-#: src/app_prefs.py:325
+#: src/app_prefs.py:329
 msgid "Title Under Card"
 msgstr "카드 아래에 제목"
 
-#: src/app_prefs.py:326
+#: src/app_prefs.py:330
 msgid "Title, Year and Rating Under Card"
 msgstr "카드 아래에 제목, 연도, 평점"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:339
 msgid "Movie Cards"
 msgstr "영화 카드"
 
-#: src/app_prefs.py:335
+#: src/app_prefs.py:339
 msgid "Where movie cards show their title"
 msgstr "영화 카드에서 제목을 표시할 위치"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:341
 msgid "Series Cards"
 msgstr "시리즈 카드"
 
-#: src/app_prefs.py:337
+#: src/app_prefs.py:341
 msgid "Where series cards show their title"
 msgstr "시리즈 카드에서 제목을 표시할 위치"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:344
 msgid "Anime Cards"
 msgstr "애니 카드"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:344
 msgid "Where anime cards show their title"
 msgstr "애니 카드에서 제목을 표시할 위치"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid "TV and Music Cards"
 msgstr "TV 및 음악 카드"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:346
 msgid "Where live TV, radio and music cards show their title"
 msgstr "라이브 TV, 라디오, 음악 카드에서 제목을 표시할 위치"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:349
 msgid "Title Only Labels"
 msgstr "제목만 표시"
 
-#: src/app_prefs.py:346
+#: src/app_prefs.py:350
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -875,19 +887,19 @@ msgstr ""
 "카드 아래에 제목만 최대 두 줄로 표시합니다. 연도와 평점은 마우스를 올리면 나"
 "타납니다"
 
-#: src/app_prefs.py:348
+#: src/app_prefs.py:352
 msgid "Use Image Title"
 msgstr "로고 제목 사용"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:353
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "넓은 카드와 홈 배너에 작품의 로고를 표시합니다"
 
-#: src/app_prefs.py:351
+#: src/app_prefs.py:355
 msgid "Show Text Title"
 msgstr "글자 제목 표시"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:356
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -895,19 +907,19 @@ msgstr ""
 "로고가 없거나 로고 제목이 꺼져 있을 때, 라벨을 숨긴 넓은 카드에 제목을 글자"
 "로 표시합니다"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:358
 msgid "Play Button on Hover"
 msgstr "마우스를 올리면 재생 버튼 표시"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:358
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "라벨을 숨긴 카드에 마우스를 올리면 재생 버튼을 표시합니다"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:360
 msgid "Play Button on TV and Music"
 msgstr "TV 및 음악 재생 버튼"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:361
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -915,116 +927,116 @@ msgstr ""
 "라이브 TV나 음악 카드에 마우스를 올리면 재생 버튼을 표시하며, 누르면 바로 재"
 "생합니다"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:363
 msgid "Card Tooltips"
 msgstr "카드 도움말"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:363
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "카드에 마우스를 올리면 작품 정보를 도움말로 표시합니다"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:365
 msgid "Depth Style"
 msgstr "입체 스타일"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:366
 msgid "How card artwork stands off the page"
 msgstr "카드 이미지가 페이지에서 돋보이는 방식"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:368
 msgid "Flat"
 msgstr "평면"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:369
 msgid "Lifted"
 msgstr "돌출"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:370
 msgid "Floating"
 msgstr "떠 있음"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:371
 msgid "Glass"
 msgstr "유리"
 
-#: src/app_prefs.py:368
+#: src/app_prefs.py:372
 msgid "Bevel"
 msgstr "경사"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:373
 msgid "Framed"
 msgstr "액자"
 
-#: src/app_prefs.py:370
+#: src/app_prefs.py:374
 msgid "Cinematic Vignette"
 msgstr "시네마틱 비네트"
 
-#: src/app_prefs.py:371
+#: src/app_prefs.py:375
 msgid "Spotlight"
 msgstr "스포트라이트"
 
-#: src/app_prefs.py:372 src/app_prefs.py:390
+#: src/app_prefs.py:376 src/app_prefs.py:394
 msgid "Accent Glow"
 msgstr "강조색 빛"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:377
 msgid "Neon Edge"
 msgstr "네온 테두리"
 
-#: src/app_prefs.py:378
+#: src/app_prefs.py:382
 msgid "Hover Effect"
 msgstr "마우스오버 효과"
 
-#: src/app_prefs.py:379
+#: src/app_prefs.py:383
 msgid "What a card does under the pointer"
 msgstr "포인터를 올렸을 때 카드의 동작"
 
-#: src/app_prefs.py:381 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:385 src/window_player_ui.py:281 src/window_player_ui.py:364
 msgid "None"
 msgstr "없음"
 
-#: src/app_prefs.py:382 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:386 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "확대/축소"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:387
 msgid "Rise"
 msgstr "들어 올리기"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:388
 msgid "Pop Out"
 msgstr "튀어나오기"
 
-#: src/app_prefs.py:385
+#: src/app_prefs.py:389
 msgid "3D Tilt"
 msgstr "3D 기울이기"
 
-#: src/app_prefs.py:386
+#: src/app_prefs.py:390
 msgid "Swing"
 msgstr "흔들기"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:391
 msgid "Brighten"
 msgstr "밝게"
 
-#: src/app_prefs.py:388
+#: src/app_prefs.py:392
 msgid "Dim"
 msgstr "어둡게"
 
-#: src/app_prefs.py:389
+#: src/app_prefs.py:393
 msgid "Outline & Shadow"
 msgstr "테두리와 그림자"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:395
 msgid "Spotlight Dim"
 msgstr "어두운 스포트라이트"
 
-#: src/app_prefs.py:396
+#: src/app_prefs.py:400
 msgid "Network Cache Size Limit (MiB)"
 msgstr "네트워크 캐시 제한(MiB)"
 
-#: src/app_prefs.py:397
+#: src/app_prefs.py:401
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "캐시가 이 크기를 넘으면 가장 오래된 응답부터 삭제합니다"
 
@@ -1154,7 +1166,7 @@ msgid "Read more"
 msgstr "더 보기"
 
 #: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:603 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:604 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "카탈로그"
 
@@ -1259,7 +1271,7 @@ msgid "Play"
 msgstr "재생"
 
 #: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:522 src/window_cloudstream.py:404
+#: src/preferences_defaults.py:523 src/window_cloudstream.py:404
 #: src/window_plugins.py:764
 msgid "Remove"
 msgstr "제거"
@@ -1441,7 +1453,7 @@ msgstr "({n}분 남음)"
 
 #: src/details_actions.py:518 src/details_actions.py:551
 #: src/details_actions.py:573 src/details_layout.py:443
-#: src/window_continue_watching.py:71 src/window_continue_watching.py:270
+#: src/window_continue_watching.py:71 src/window_continue_watching.py:277
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
 #: src/window.blp:1154
@@ -2244,7 +2256,7 @@ msgstr "브라우저에서 스트림 열기"
 msgid "Clear Watch History?"
 msgstr "시청 기록을 지우시겠습니까?"
 
-#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:726
+#: src/history.py:375 src/preferences.py:92 src/preferences_defaults.py:727
 #: src/season_queue_row.py:75 src/window_addons.py:924
 #: src/window_cloudstream.py:286 src/window_cloudstream.py:403
 #: src/window_play_queue.py:393 src/window_plugins.py:317
@@ -2284,17 +2296,21 @@ msgstr "이전"
 msgid "Next"
 msgstr "다음"
 
-#: src/home_source.py:109
+#: src/home_source.py:110
 msgid "Choose What Home Shows"
 msgstr "홈에 표시할 내용 선택"
 
-#: src/home_source.py:148
-msgid "Fill Home From"
-msgstr "홈을 채울 소스"
+#: src/home_source.py:119 src/home_source.py:123
+msgid "Back to PopcornBox"
+msgstr "PopcornBox로 돌아가기"
 
-#: src/home_source.py:170
+#: src/home_source.py:187
 msgid "Every catalog together"
 msgstr "모든 카탈로그 함께"
+
+#: src/home_source.py:202 src/plugin_page_parts.py:292 src/playlist.blp:94
+msgid "No Results Found"
+msgstr "검색 결과 없음"
 
 #: src/http_downloader.py:147 src/season_queue_row.py:76
 msgid "Download"
@@ -2315,8 +2331,8 @@ msgstr "다운로드 실패: {error}"
 msgid "Type"
 msgstr "유형"
 
-#: src/i18n.py:77 src/preferences_appearance.py:284
-#: src/preferences_defaults.py:417 src/preferences_defaults.py:646
+#: src/i18n.py:77 src/preferences_appearance.py:285
+#: src/preferences_defaults.py:418 src/preferences_defaults.py:647
 msgid "Catalogs"
 msgstr "카탈로그"
 
@@ -3086,10 +3102,6 @@ msgstr "추가"
 msgid "Security Notice"
 msgstr "보안 안내"
 
-#: src/plugin_page_parts.py:292 src/playlist.blp:94
-msgid "No Results Found"
-msgstr "검색 결과 없음"
-
 #: src/plugin_page_parts.py:307
 msgid "Filter providers..."
 msgstr "제공자 필터링…"
@@ -3279,113 +3291,113 @@ msgstr "홈 레이아웃"
 msgid "Changes apply to Home and Discover when this dialog closes"
 msgstr "이 대화 상자를 닫으면 변경 사항이 홈과 탐색에 적용됩니다"
 
-#: src/preferences_appearance.py:285 src/preferences.blp:548
+#: src/preferences_appearance.py:286 src/preferences.blp:548
 msgid "Reorder catalog rows and choose which ones are shown"
 msgstr "카탈로그 줄의 순서를 바꾸고 표시할 항목을 선택합니다"
 
-#: src/preferences_appearance.py:297
+#: src/preferences_appearance.py:298
 msgid "Poster Card Style"
 msgstr "포스터 카드 스타일"
 
-#: src/preferences_appearance.py:298
+#: src/preferences_appearance.py:299
 msgid "Tune card width and corner radius"
 msgstr "카드 너비와 모서리 반경을 조절합니다"
 
-#: src/preferences_appearance.py:300 src/preferences_defaults.py:434
-#: src/preferences_defaults.py:483 src/preferences_defaults.py:631
-#: src/preferences_defaults.py:727 src/preferences.blp:366
+#: src/preferences_appearance.py:301 src/preferences_defaults.py:435
+#: src/preferences_defaults.py:484 src/preferences_defaults.py:632
+#: src/preferences_defaults.py:728 src/preferences.blp:366
 #: src/preferences.blp:412
 msgid "Reset"
 msgstr "초기화"
 
-#: src/preferences_appearance.py:310 src/preferences_appearance.py:389
+#: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Target Width"
 msgstr "목표 너비"
 
-#: src/preferences_appearance.py:310 src/preferences_appearance.py:389
+#: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Width"
 msgstr "너비"
 
-#: src/preferences_appearance.py:370
+#: src/preferences_appearance.py:371
 msgid "Live Preview"
 msgstr "실시간 미리 보기"
 
-#: src/preferences_appearance.py:398
+#: src/preferences_appearance.py:399
 #, python-brace-format
 msgid "Width: {px}px (Auto)"
 msgstr "너비: {px}px(자동)"
 
-#: src/preferences_appearance.py:398
+#: src/preferences_appearance.py:399
 #, python-brace-format
 msgid "Width: {px}px"
 msgstr "너비: {px}px"
 
-#: src/preferences_appearance.py:400
+#: src/preferences_appearance.py:401
 #, python-brace-format
 msgid "Corner radius: {px}px"
 msgstr "모서리 반경: {px}px"
 
-#: src/preferences_appearance.py:402
+#: src/preferences_appearance.py:403
 #, python-brace-format
 msgid "Height: {px}px (landscape)"
 msgstr "높이: {px}px(가로형)"
 
-#: src/preferences_appearance.py:402
+#: src/preferences_appearance.py:403
 #, python-brace-format
 msgid "Height: {px}px"
 msgstr "높이: {px}px"
 
-#: src/preferences_appearance.py:424
+#: src/preferences_appearance.py:425
 msgid "Card Effects"
 msgstr "카드 효과"
 
-#: src/preferences_appearance.py:425
+#: src/preferences_appearance.py:426
 msgid "The live preview above shows the depth style"
 msgstr "위의 실시간 미리 보기에 입체 스타일이 표시됩니다"
 
-#: src/preferences_defaults.py:122
+#: src/preferences_defaults.py:123
 msgid "1080p (Full HD)"
 msgstr "1080p(풀 HD)"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "720p (HD)"
 msgstr "720p(HD)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "4K (2160p)"
 msgstr "4K(2160p)"
 
-#: src/preferences_defaults.py:125
+#: src/preferences_defaults.py:126
 msgid "Other (480p, SD, CAM…)"
 msgstr "기타(480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:158
+#: src/preferences_defaults.py:159
 msgid "Move Up"
 msgstr "위로 이동"
 
-#: src/preferences_defaults.py:159
+#: src/preferences_defaults.py:160
 msgid "Move Down"
 msgstr "아래로 이동"
 
-#: src/preferences_defaults.py:258
+#: src/preferences_defaults.py:259
 msgid "Reset to Defaults"
 msgstr "기본값으로 재설정"
 
-#: src/preferences_defaults.py:420 src/window_player_input.py:313
+#: src/preferences_defaults.py:421 src/window_player_input.py:313
 #: src/preferences.blp:268
 msgid "Streams"
 msgstr "스트림"
 
-#: src/preferences_defaults.py:422
+#: src/preferences_defaults.py:423
 msgid "Disabled"
 msgstr "사용 안 함"
 
-#: src/preferences_defaults.py:429 src/preferences_defaults.py:448
+#: src/preferences_defaults.py:430 src/preferences_defaults.py:449
 #: src/preferences.blp:535
 msgid "Addon Priority"
 msgstr "애드온 우선순위"
 
-#: src/preferences_defaults.py:430
+#: src/preferences_defaults.py:431
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3394,15 +3406,15 @@ msgstr ""
 "위에 있는 애드온의 줄이 홈과 탐색에 먼저 표시됩니다. 스트림 목록에도 이 순서"
 "를 적용하려면 스트림 페이지에서 '애드온 우선순위로 스트림 정렬'을 켜세요."
 
-#: src/preferences_defaults.py:447
+#: src/preferences_defaults.py:448
 msgid "No addons installed"
 msgstr "설치된 애드온이 없습니다"
 
-#: src/preferences_defaults.py:469
+#: src/preferences_defaults.py:470
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "기본값: ID 기반 조회, 카탈로그 제목, 제목 검색 순"
 
-#: src/preferences_defaults.py:476
+#: src/preferences_defaults.py:477
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
@@ -3415,43 +3427,43 @@ msgstr ""
 "회하는 제공자, 자체 카탈로그에서 제목을 찾은 제공자, 제목으로 검색하는 제공"
 "자 순입니다. 목록에 없는 제공자는 이 순서로 뒤에 이어집니다."
 
-#: src/preferences_defaults.py:486
+#: src/preferences_defaults.py:487
 msgid "Add Providers"
 msgstr "제공자 추가"
 
-#: src/preferences_defaults.py:492
+#: src/preferences_defaults.py:493
 msgid "ID-based search"
 msgstr "ID 기반 조회"
 
-#: src/preferences_defaults.py:493
+#: src/preferences_defaults.py:494
 msgid "Catalog-provided title"
 msgstr "카탈로그 제목"
 
-#: src/preferences_defaults.py:494
+#: src/preferences_defaults.py:495
 msgid "Title search"
 msgstr "제목 검색"
 
-#: src/preferences_defaults.py:532
+#: src/preferences_defaults.py:533
 msgid "No stream providers"
 msgstr "스트림 제공자가 없습니다"
 
-#: src/preferences_defaults.py:533
+#: src/preferences_defaults.py:534
 msgid "Install a stream addon or plugin first"
 msgstr "먼저 스트림 애드온이나 플러그인을 설치하세요"
 
-#: src/preferences_defaults.py:543
+#: src/preferences_defaults.py:544
 msgid "Add to Provider Priority"
 msgstr "제공자 우선순위에 추가"
 
-#: src/preferences_defaults.py:620
+#: src/preferences_defaults.py:621
 msgid "Show on Home and Discover"
 msgstr "홈과 탐색에 표시"
 
-#: src/preferences_defaults.py:627 src/preferences.blp:547
+#: src/preferences_defaults.py:628 src/preferences.blp:547
 msgid "Home &amp; Discover Catalogs"
 msgstr "홈 및 탐색 카탈로그"
 
-#: src/preferences_defaults.py:628
+#: src/preferences_defaults.py:629
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3459,28 +3471,28 @@ msgstr ""
 "줄은 이 순서대로 위에서 아래로 표시됩니다. 숨긴 카탈로그도 탐색에서 해당 애드"
 "온을 선택하면 볼 수 있습니다."
 
-#: src/preferences_defaults.py:644
+#: src/preferences_defaults.py:645
 msgid "No catalogs found"
 msgstr "카탈로그를 찾을 수 없습니다"
 
-#: src/preferences_defaults.py:645
+#: src/preferences_defaults.py:646
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr "카탈로그가 있는 애드온을 설치하거나 홈을 한 번 열어 불러오세요"
 
-#: src/preferences_defaults.py:712
+#: src/preferences_defaults.py:713
 msgid "Cache cleared"
 msgstr "캐시를 지웠습니다"
 
-#: src/preferences_defaults.py:723
+#: src/preferences_defaults.py:724
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "'{page}'을(를) 기본값으로 재설정할까요?"
 
-#: src/preferences_defaults.py:724
+#: src/preferences_defaults.py:725
 msgid "Every setting on this page returns to its default value."
 msgstr "이 페이지의 모든 설정이 기본값으로 돌아갑니다."
 
-#: src/preferences_defaults.py:761
+#: src/preferences_defaults.py:762
 msgid "Defaults restored"
 msgstr "기본값을 복원했습니다"
 
@@ -4497,7 +4509,7 @@ msgstr "이 장르의 항목이 없습니다."
 msgid "Connecting to stream..."
 msgstr "스트림에 연결 중…"
 
-#: src/window_continue_watching.py:274 src/window_discover_rows.py:333
+#: src/window_continue_watching.py:281 src/window_discover_rows.py:333
 msgid "See All"
 msgstr "모두 보기"
 
@@ -6196,6 +6208,9 @@ msgstr "다음 에피소드"
 #: src/window.blp:1656
 msgid "Hide"
 msgstr "숨기기"
+
+#~ msgid "Fill Home From"
+#~ msgstr "홈을 채울 소스"
 
 #~ msgid "Plugins"
 #~ msgstr "플러그인"

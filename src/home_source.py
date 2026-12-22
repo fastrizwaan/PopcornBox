@@ -111,10 +111,22 @@ class HomeSourceMixin:
         button.add_css_class("flat")
         button.add_css_class("home-source-button")
         popover = Gtk.Popover()
-        popover.add_css_class("menu")
+        popover.add_css_class("home-source-popover")
         popover.connect("show", lambda _p: self._fill_home_source_popover(popover))
         button.set_popover(popover)
-        stack.add_named(button, "menu")
+        # Back to PopcornBox in one click while another source fills Home.
+        reset = Gtk.Button(icon_name="edit-undo-symbolic", valign=Gtk.Align.CENTER,
+                           tooltip_text=_("Back to PopcornBox"), visible=False)
+        reset.add_css_class("flat")
+        reset.add_css_class("circular")
+        reset.add_css_class("home-source-reset")
+        reset.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to PopcornBox")])
+        reset.connect("clicked", lambda _b: self._choose_home_source(None))
+        menu = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4, valign=Gtk.Align.CENTER)
+        menu.append(button)
+        menu.append(reset)
+        stack.add_named(menu, "menu")
+        self._home_source_reset = reset
 
         self._home_source_title = stack
         self._home_source_label = name
@@ -142,15 +154,18 @@ class HomeSourceMixin:
         chosen = saved_source()
         text = chosen["name"] if chosen and chosen["name"] else _("PopcornBox")
         label.set_markup(f"<b>{GLib.markup_escape_text(text)}</b>")
+        reset = getattr(self, "_home_source_reset", None)
+        if reset is not None:
+            reset.set_visible(chosen is not None)
 
     def _fill_home_source_popover(self, popover):
         current = self._home_source_url()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        heading = Gtk.Label(label=_("Fill Home From"), xalign=0)
-        heading.add_css_class("heading")
-        heading.set_margin_start(12)
-        heading.set_margin_top(6)
-        box.append(heading)
+        box.set_size_request(280, -1)  # keeps its width while the list narrows
+        # Type to narrow the list, as in Discover's dropdowns.
+        search = Gtk.SearchEntry(placeholder_text=_("Search"), hexpand=True)
+        search.add_css_class("home-source-search")
+        box.append(search)
 
         listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         listbox.add_css_class("home-source-list")
@@ -179,17 +194,51 @@ class HomeSourceMixin:
             inner.append(check)
             row.set_child(inner)
             row._home_source_item = item
+            row._home_source_text = title.casefold()
             listbox.append(row)
             if item is None and len(entries) > 1:
                 listbox.append(_separator_row())
 
-        def on_activated(_lb, row):
+        no_results = Gtk.Label(label=_("No Results Found"))
+        no_results.add_css_class("dim-label")
+        no_results.set_margin_top(12)
+        no_results.set_margin_bottom(12)
+        listbox.set_placeholder(no_results)
+
+        def query():
+            return search.get_text().strip().casefold()
+
+        def matches(row):
+            q = query()
             if not hasattr(row, "_home_source_item"):
-                return
+                return not q  # the separator, only with the whole list
+            return not q or q in row._home_source_text
+
+        listbox.set_filter_func(matches)
+
+        def choose(row):
             popover.popdown()
             self._choose_home_source(row._home_source_item)
 
+        def on_activated(_lb, row):
+            if hasattr(row, "_home_source_item"):
+                choose(row)
+
+        def on_enter(_entry):
+            row = listbox.get_first_child()
+            while row is not None:
+                if hasattr(row, "_home_source_item") and matches(row):
+                    choose(row)
+                    return
+                row = row.get_next_sibling()
+
         listbox.connect("row-activated", on_activated)
+        search.connect("search-changed", lambda _e: listbox.invalidate_filter())
+        search.connect("activate", on_enter)
+        search.connect("stop-search", lambda _e: popover.popdown())
+        popover._home_source_search = search
+        popover._home_source_list = listbox
+        GLib.idle_add(lambda: search.grab_focus() and False)
         scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER,
                                       propagate_natural_height=True, max_content_height=460)
         scroller.set_child(listbox)
@@ -206,7 +255,7 @@ class HomeSourceMixin:
 
     def _choose_home_source(self, item):
         url = item.get("manifest_url") if item else None
-        if url == self._home_source_url():
+        if url == self._home_source_url() and (url or saved_source() is None):
             return
         save_source(item)
         self._sync_home_source_label()

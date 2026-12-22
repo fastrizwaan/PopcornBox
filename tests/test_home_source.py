@@ -108,9 +108,21 @@ class TestHomeSource(unittest.TestCase):
         win.on_home = False
         win._sync_home_source_title()
         self.assertEqual(title.get_visible_child_name(), "plain")
+        self.assertFalse(win._home_source_reset.get_visible())
         self.db.values[home_source.SETTING_KEY] = {"url": "nuvio://kitsu", "name": "Kitsu (Nuvio)"}
         win._sync_home_source_label()
         self.assertIn("Kitsu (Nuvio)", win._home_source_label.get_label())
+        # The reset button shows beside it and brings the usual Home back.
+        self.assertTrue(win._home_source_reset.get_visible())
+        win._home_source_reset.emit("clicked")
+        self.assertIsNone(home_source.saved_source())
+        self.assertFalse(win._home_source_reset.get_visible())
+        self.assertIn("PopcornBox", win._home_source_label.get_label())
+
+    def test_reset_clears_a_source_that_is_gone(self):
+        self.db.values[home_source.SETTING_KEY] = {"url": "https://gone/manifest.json", "name": "Gone"}
+        _Win()._choose_home_source(None)
+        self.assertIsNone(home_source.saved_source())
 
     def test_popover_lists_popcornbox_then_the_sources(self):
         win = _Win()
@@ -125,6 +137,62 @@ class TestHomeSource(unittest.TestCase):
                 items.append(row._home_source_item)
             row = row.get_next_sibling()
         self.assertEqual(items, [None, CINEMETA, NUVIO])
+
+    def test_search_narrows_the_list_and_enter_picks_the_first(self):
+        win = _Win()
+        popover = Gtk.Popover()
+        win._fill_home_source_popover(popover)
+        search = popover._home_source_search
+        # Nothing matches: Enter picks nothing.
+        search.set_text("zzz")
+        search.emit("activate")
+        self.assertIsNone(home_source.saved_source())
+        # Any case, any part of the name.
+        search.set_text("KIT")
+        search.emit("activate")
+        self.assertEqual(home_source.saved_source()["url"], "nuvio://kitsu")
+
+
+class TestContinueWatchingOnOtherSources(unittest.TestCase):
+    def _home_box(self, source_active, other_sources_pref):
+        from src.window_continue_watching import ContinueWatchingMixin
+        box = Gtk.Box()
+        header = Gtk.Label(label="Continue Watching")
+        header._is_cw_header = True
+        box.append(header)
+        stack = MagicMock()
+        stack.get_visible_child_name.return_value = "home"
+        main = MagicMock()
+        main.get_visible_child_name.return_value = "library"
+        win = types.SimpleNamespace(main_stack=main, category_btn_stack=stack, discover_box=box,
+                                    _home_source_active=source_active)
+        from src import app_prefs
+        real_get = app_prefs.get
+        fake = lambda k: other_sources_pref if k == "home_cw_other_sources" else real_get(k)
+        with patch.object(app_prefs, "get", side_effect=fake):
+            try:
+                ContinueWatchingMixin._update_continue_watching_section(win)
+            except Exception:
+                pass  # the rest of the rebuild needs a real window
+        return box, header
+
+    def test_hidden_when_another_source_fills_home(self):
+        box, header = self._home_box(source_active=True, other_sources_pref=False)
+        self.assertIsNone(header.get_parent())
+
+    def test_kept_when_preferences_ask_for_it(self):
+        box, header = self._home_box(source_active=True, other_sources_pref=True)
+        self.assertIs(header.get_parent(), box)
+
+    def test_kept_on_popcornbox(self):
+        box, header = self._home_box(source_active=False, other_sources_pref=False)
+        self.assertIs(header.get_parent(), box)
+
+    def test_setting_is_off_by_default_and_rebuilds_home(self):
+        from src import app_prefs
+        from src.preferences_defaults import HOME_STRUCTURE_KEYS
+        self.assertIs(app_prefs.PREFS["home_cw_other_sources"].default, False)
+        self.assertIn("home_cw_other_sources", HOME_STRUCTURE_KEYS)
 
 
 class _HeroWin(HomeHeroMixin):

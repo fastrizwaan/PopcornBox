@@ -289,6 +289,10 @@ _HOME_ROW_CHOICES = (
     (3, _("3 Rows")),
     (4, _("4 Rows")),
 )
+_p("home_cw_other_sources", "bool", False, "appearance",
+   _("Continue Watching on Other Sources"),
+   _("Also show Continue Watching when Home shows a single addon or plugin, "
+     "not just PopcornBox"))
 _p("home_cw_rows", "choice", 1, "appearance",
    _("Continue Watching Rows"),
    _("Stack Continue Watching into more rows that scroll together"),

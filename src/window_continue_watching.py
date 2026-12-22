@@ -166,6 +166,13 @@ class ContinueWatchingMixin:
             and self.category_btn_stack.get_visible_child_name() == "home"
         )
 
+        # Home filled from one addon or plugin (home_source.py) leaves it out
+        # unless Preferences > Appearance asks for it there too.
+        if is_home and getattr(self, "_home_source_active", False) is True:
+            from . import app_prefs as prefs
+            if not prefs.get("home_cw_other_sources"):
+                is_home = False
+
         # Ensure no continue watching widgets exist in non-home discover boxes
         if not is_home:
             if is_library_visible and hasattr(self, "discover_box") and self.discover_box is not None and hasattr(self.discover_box, "get_first_child"):
