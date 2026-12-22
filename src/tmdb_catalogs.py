@@ -102,7 +102,8 @@ def _catalog_kinds(media_type):
     mt = str(media_type or "all").strip().lower()
     if mt in ("movie", "movies", "film", "films"):
         return (("movie", "Movies"),)
-    if mt in ("series", "show", "shows", "tv", "tvshow", "tvshows"):
+    # Not "tv": in catalogs that means live channels, which TMDb has none of.
+    if mt in ("series", "show", "shows", "tvshow", "tvshows"):
         return (("series", "Series"),)
     if mt in ("all", "movie_series", "movies_series", "movie+series", "movies+series", "discover", ""):
         return (("movie", "Movies"), ("series", "Series"))

@@ -82,6 +82,10 @@ def is_catalog_type_match(cat, media_type, addon_name=""):
             return False
         return "series" in c_type or "series" in c_name or "series" in c_id
     elif tgt in ("tv", "channel"):
+        # Declared movies or series are not channels, whatever the name
+        # ("Popular TV Shows").
+        if is_type_match(c_type, "movie") or is_type_match(c_type, "series") or c_type == "anime":
+            return False
         return is_type_match(c_type, "tv") or "tv" in c_name or "channel" in c_name or "iptv" in a_name
 
     return False

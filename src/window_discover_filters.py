@@ -31,6 +31,7 @@ from . import i18n
 from . import window_unique
 # Re-exported: other modules and tests use window_discover_filters.<name>.
 from .window_discover_search import restore_flowbox_grid_layout  # noqa: F401
+from . import window_discover_dropdowns
 from .window_discover_dropdowns import (  # noqa: F401
     declared_genre_options,
     stream_provider_urls,
@@ -237,6 +238,29 @@ class DiscoverFiltersMixin:
         self._clear_discover_quick_filter()
         self._on_discover_filter_changed()
 
+    def _selected_discover_section_key(self):
+        """(catalog URL, section id) of the picked section, or None."""
+        dropdown = getattr(self, "section_dropdown", None)
+        sections = getattr(self, "_discover_section_items", None)
+        catalog = window_discover_dropdowns.DiscoverDropdownsMixin._get_selected_discover_catalog_item(self)
+        index = dropdown.get_selected() if dropdown else 0
+        if not isinstance(sections, list) or not isinstance(catalog, dict) or not 0 < index < len(sections):
+            return None
+        return catalog.get("manifest_url"), sections[index].get("catalog_id")
+
+    def _restore_discover_section(self, key):
+        """Pick the section ``key`` again if the selected catalog still lists
+        it; return the active section's catalog declaration."""
+        sections = getattr(self, "_discover_section_items", None) or []
+        catalog = window_discover_dropdowns.DiscoverDropdownsMixin._get_selected_discover_catalog_item(self)
+        index = 0
+        # Two entries are "Sort by" and one section: that dropdown is hidden.
+        if key and len(sections) > 2 and isinstance(catalog, dict) and catalog.get("manifest_url") == key[0]:
+            index = next((i for i, s in enumerate(sections) if i and s.get("catalog_id") == key[1]), 0)
+        if index:
+            self.section_dropdown.set_selected(index)
+        return sections[index].get("cat") if sections else None
+
     def _on_discover_type_changed(self, dropdown, pspec):
         if getattr(self, "_syncing_discover_toolbar", False):
             return
@@ -251,14 +275,18 @@ class DiscoverFiltersMixin:
             dd = getattr(self, dd_name, None)
             selected = dd.get_selected_item() if dd else None
             prior[key] = selected.get_string() if selected else None
+        # Changing the type keeps the catalog; one without that type gives way
+        # to All Catalogs, not to whichever catalog is listed first.
+        prior_section = self._selected_discover_section_key()
         self._syncing_discover_toolbar = True
         try:
-            self._populate_discover_catalog_dropdown(chosen_type)
+            window_discover_dropdowns.rebuild_catalog_dropdown(
+                self, chosen_type, fallback_source=window_discover_dropdowns.ALL_ADDON_CATALOGS)
             c_sel = self.catalog_dropdown.get_selected() if hasattr(self, "catalog_dropdown") else 0
             cat_info = self._discover_catalog_items[c_sel] if hasattr(self, "_discover_catalog_items") and c_sel < len(self._discover_catalog_items) else None
             addon = cat_info.get("addon") if isinstance(cat_info, dict) else None
             self._populate_discover_section_dropdown(addon, chosen_type, cat_info)
-            active_cat = self._discover_section_items[0].get("cat") if getattr(self, "_discover_section_items", None) else None
+            active_cat = self._restore_discover_section(prior_section)
             self._populate_discover_genre_dropdown(addon, chosen_type, active_cat)
             self._populate_discover_year_dropdown(addon, chosen_type, active_cat)
             self._populate_discover_language_dropdown(addon, chosen_type, active_cat)

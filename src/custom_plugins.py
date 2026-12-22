@@ -1169,10 +1169,13 @@ def plugin_id_from_catalog_url(raw_url: str) -> str:
     return ""
 
 
+LIVE_TV_TYPES = ("tv", "channel", "channels", "tvchannel")
+
+
 def get_catalogs(media_type: str = "all", include_search_only: bool = False) -> list[dict]:
     """
     Return browsable catalog sections declared by active custom plugins.
-    Supports filtering by media_type ("all", "movie", "series").
+    Supports filtering by media_type ("all", "movie", "series", "tv" for live channels...).
     """
     norm_type = str(media_type or "all").lower()
     catalogs = []
@@ -1207,16 +1210,19 @@ def get_catalogs(media_type: str = "all", include_search_only: bool = False) -> 
             # Check media_type match
             # A mixed section ("movie_series", e.g. a CloudStream "Top Rated" row)
             # serves movie and series requests; its cards are filtered by type.
+            if norm_type == "movie_series" and sec_type in (*LIVE_TV_TYPES, "live", "music", "radio", "podcast"):
+                continue
             if norm_type not in ("all", "movie_series"):
                 if norm_type in ("movie", "movies") and sec_type not in ("movie", "movies", "movie_series"):
                     continue
-                if (norm_type in ("series", "show", "shows", "tv")
-                        and sec_type not in ("series", "show", "shows", "tv")
-                        and not (sec_type == "movie_series" and norm_type != "tv")):
+                if norm_type in ("series", "show", "shows") and sec_type not in ("series", "show", "shows", "movie_series"):
+                    continue
+                # "tv" is live channels, never TV series.
+                if norm_type in LIVE_TV_TYPES and sec_type not in LIVE_TV_TYPES:
                     continue
                 # Any other type (anime, channel, ...) takes only sections of
                 # that type: an "anime" request must not list movie sections.
-                if (norm_type not in ("movie", "movies", "series", "show", "shows", "tv")
+                if (norm_type not in ("movie", "movies", "series", "show", "shows", *LIVE_TV_TYPES)
                         and sec_type != norm_type):
                     continue
 

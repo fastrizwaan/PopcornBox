@@ -77,9 +77,11 @@ ALL_STREAM_PROVIDERS = "all_stream_providers"
 _ALL_SOURCES = (ALL_ADDON_CATALOGS, ALL_STREAM_PROVIDERS)
 
 
-def rebuild_catalog_dropdown(win, chosen_type):
+def rebuild_catalog_dropdown(win, chosen_type, fallback_source=None):
     """Rebuild Discover's catalog list, keeping the selected catalog while it is
-    still listed (the rebuild alone selects the first one). The page is not reloaded."""
+    still listed (the rebuild alone selects the first one). One no longer listed
+    falls back to the entry of ``fallback_source``, else to the first. The page
+    is not reloaded."""
     def key(item):
         # "All Catalogs" and "All Providers" have no URL, only a source.
         return (item.get("manifest_url"), item.get("_source"))
@@ -91,7 +93,10 @@ def rebuild_catalog_dropdown(win, chosen_type):
     win._populate_discover_catalog_dropdown(chosen_type)
     if previous is None:
         return
-    index = next((i for i, it in enumerate(win._discover_catalog_items) if key(it) == previous), 0)
+    index = next((i for i, it in enumerate(win._discover_catalog_items) if key(it) == previous), None)
+    if index is None:
+        index = next((i for i, it in enumerate(win._discover_catalog_items)
+                      if fallback_source and it.get("_source") == fallback_source), 0)
     if index:
         prior_sync = getattr(win, "_syncing_discover_toolbar", False)
         win._syncing_discover_toolbar = True
@@ -99,6 +104,23 @@ def rebuild_catalog_dropdown(win, chosen_type):
             dropdown.set_selected(index)
         finally:
             win._syncing_discover_toolbar = prior_sync
+
+
+def select_catalog_source(win, source):
+    """Select Discover's catalog entry with this ``_source``; the page is not reloaded."""
+    dropdown = getattr(win, "catalog_dropdown", None)
+    items = getattr(win, "_discover_catalog_items", None)
+    if dropdown is None or not isinstance(items, list):
+        return
+    index = next((i for i, it in enumerate(items) if it.get("_source") == source), None)
+    if index is None:
+        return
+    prior_sync = getattr(win, "_syncing_discover_toolbar", False)
+    win._syncing_discover_toolbar = True
+    try:
+        dropdown.set_selected(index)
+    finally:
+        win._syncing_discover_toolbar = prior_sync
 
 
 def stream_provider_urls():
@@ -248,12 +270,14 @@ class DiscoverDropdownsMixin:
                 if any(api.is_catalog_browsable(c) for c in (cats or [])):
                     matches = True
             else:
-                if api.has_catalog_resource(addon, media_type=chosen_type):
-                    matches = True
+                # The catalogs decide once known: an addon may declare a type
+                # (for its streams) that none of its catalogs has.
+                cats = api.get_addon_catalogs(addon, cache_only=True) or addon.get("catalogs", [])
+                if cats:
+                    matches = any(api.is_catalog_browsable(c)
+                                  and api.is_catalog_type_match(c, chosen_type, addon.get("name")) for c in cats)
                 else:
-                    cats = api.get_addon_catalogs(addon, cache_only=True)
-                    if any(api.is_catalog_type_match(c, chosen_type, addon.get("name")) for c in (cats or [])):
-                        matches = True
+                    matches = api.has_catalog_resource(addon, media_type=chosen_type)
 
             if matches:
                 seen_urls.add(m_url)

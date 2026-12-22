@@ -1251,6 +1251,9 @@ def get_catalogs(media_type: str = "all") -> list[dict]:
         return []
 
     norm_type = str(media_type or "all").strip().lower()
+    if norm_type in ("tv", "channel", "channels", "tvchannel"):
+        # Live channels to the caller; Nuvio's own "tv" means series.
+        return []
     catalogs = []
     seen = set()
 

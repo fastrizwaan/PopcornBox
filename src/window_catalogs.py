@@ -25,6 +25,7 @@ from .utils import (
     debug_log,
 )
 from .preferences import settings
+from .window_discover_dropdowns import ALL_ADDON_CATALOGS, select_catalog_source
 import threading
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
@@ -396,6 +397,8 @@ class CatalogLoadingMixin:
                     try:
                         dd.set_selected(self.media_type_keys.index(m_type))
                         self._populate_discover_catalog_dropdown(m_type)
+                        # The page below lists every catalog of this type.
+                        select_catalog_source(self, ALL_ADDON_CATALOGS)
                         self._populate_discover_section_dropdown(None, m_type)
                         self._populate_discover_genre_dropdown(None, m_type, None)
                         self._populate_discover_year_dropdown(None, m_type, None)

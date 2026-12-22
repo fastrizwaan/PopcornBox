@@ -51,14 +51,18 @@ def popcorn_type(cs_type, fallback="movie") -> str:
 
 def _section_type(section_name, types):
     name = str(section_name or "").lower()
+    # A live provider's rows are channel groups, also those named "Movies" or
+    # "Sports TV"; one that also has films names its channel rows.
+    if types and types <= _LIVE_TYPES:
+        return "tv"
+    if types and types & _LIVE_TYPES and re.search(r"\b(live|channels?|iptv)\b", name):
+        return "tv"
     if re.search(r"\b(movies?|films?)\b", name):
         return "movie"
     if re.search(r"\b(series|shows?|tv|seasons?|episodes?|dramas?|anime)\b", name):
         return "series"
     if types and types <= (_SERIES_TYPES | {"NSFW", "Others"}):
         return "series"
-    if types and types <= _LIVE_TYPES:
-        return "tv"
     if types and types <= {"Movie", "AnimeMovie", "Torrent", "NSFW", "Others"}:
         return "movie"
     # "Latest Updated", "Top Rated", "Ongoing"...: both kinds. Rows keep each card by its own type.

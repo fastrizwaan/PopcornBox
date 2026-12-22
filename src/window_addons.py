@@ -109,7 +109,7 @@ class AddonsMixin:
         return url
 
     def _update_supported_media_types(self):
-        from . import api, plugins
+        from . import api, custom_plugins, plugins
         all_addons = api.database.get_addons()
 
         def _get_supported_types(addons):
@@ -138,6 +138,14 @@ class AddonsMixin:
             )
         except Exception:
             pass
+        try:
+            supported_types.update(
+                str(c.get("type") or "").strip().lower()
+                for c in custom_plugins.get_catalogs("all")
+                if c.get("type")
+            )
+        except Exception as e:
+            logger.debug(f"Unable to list custom plugin media types: {e}")
         self.anime_supported = ("anime" in supported_types)
         self.tv_supported = any(t in supported_types for t in ["tv", "channel", "tvchannel"])
         if hasattr(self, "update_category_buttons_visibility"):
