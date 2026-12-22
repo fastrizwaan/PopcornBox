@@ -875,7 +875,7 @@ class TestCatalogOwnPageStreams(unittest.TestCase):
         "name": "StreamBand",
         "title": "StreamBand 720p",
         "url": "https://streamband.to/get_video?id=abc123&expires=1",
-        "addon_name": "SiteAc",
+        "addon_name": "SampleFilms",
         "is_custom_plugin": True,
     }
 

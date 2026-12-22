@@ -28,9 +28,9 @@ class TestItemIdentity(unittest.TestCase):
 
     def test_no_shared_tokens(self):
         ids = database._extract_all_item_ids
-        for bad in ("tmdb", "https", "siteac", "1", "2", "kitsu"):
+        for bad in ("tmdb", "https", "samplefilms", "1", "2", "kitsu"):
             self.assertNotIn(bad, ids({"id": "tmdb:288385", "alias_ids": ["tt40407840"]}) |
-                             ids("siteac:https://example.com/x") | ids("tt12345:1:2") | ids("kitsu:44"))
+                             ids("samplefilms:https://example.com/x") | ids("tt12345:1:2") | ids("kitsu:44"))
 
     def test_history_keeps_every_tmdb_title(self):
         # Real case: opening Cunk on Cinema evicted Paolo (both carried "tmdb").

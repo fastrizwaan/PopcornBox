@@ -16,18 +16,18 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk  # noqa: E402
 
-ROUTE = "siteac:https://siteac.example/vajood-2026-punjabi-movie/"
-STUB = {"id": ROUTE, "title": "Vajood", "type": "movie", "catalog_plugin_id": "custom.siteac"}
+ROUTE = "samplefilms:https://films.example/vajood-2026-punjabi-movie/"
+STUB = {"id": ROUTE, "title": "Vajood", "type": "movie", "catalog_plugin_id": "custom.samplefilms"}
 
 
-class SiteAc:
-    id = "custom.siteac"
-    name = "SiteAc"
+class _SampleFilms:
+    id = "custom.samplefilms"
+    name = "SampleFilms"
 
 
 def _stream(name, scoped=False, **extra):
     s = {"title": name, "stream_title": name, "url": f"https://cdn.example/{name}.mkv", "is_http": True,
-         "quality": "1080p", "addon_name": "SiteAc", "addon_names": ["SiteAc"]}
+         "quality": "1080p", "addon_name": "SampleFilms", "addon_names": ["SampleFilms"]}
     if scoped:
         s["catalog_scoped"] = True
     s.update(extra)
@@ -87,10 +87,10 @@ class TestCatalogOnlyPage(unittest.TestCase):
         page._is_current_details_page = lambda: True
         return page
 
-    def _fetch(self, page, plugin=SiteAc, **kwargs):
+    def _fetch(self, page, plugin=_SampleFilms, **kwargs):
         """Run one fetch with the API mocked; return the kwargs it was called with."""
         def fake_plugin(media_type, route_id=None, catalog_plugin_id=None):
-            if plugin and (catalog_plugin_id == plugin.id or str(route_id or "").startswith("siteac:")):
+            if plugin and (catalog_plugin_id == plugin.id or str(route_id or "").startswith("samplefilms:")):
                 return plugin(), plugin.name
             return None, None
 
@@ -156,7 +156,7 @@ class TestCatalogOnlyPage(unittest.TestCase):
         timer.assert_not_called()
 
         with patch("src.api.get_torrents_streamed") as api_call, \
-             patch("src.api.catalog_stream_plugin", return_value=(SiteAc(), "SiteAc")):
+             patch("src.api.catalog_stream_plugin", return_value=(_SampleFilms(), "SampleFilms")):
             page._search_all_stream_sources()
             deadline = time.monotonic() + 5
             while not api_call.called and time.monotonic() < deadline:
@@ -183,7 +183,7 @@ class TestCatalogOnlyPage(unittest.TestCase):
 
     def test_remembered_link_of_the_catalog_plugin_stays_scoped(self):
         page = self._make_page()
-        page.remembered_working_stream = _stream("x", is_custom_plugin=True, custom_plugin_id="custom.siteac")
+        page.remembered_working_stream = _stream("x", is_custom_plugin=True, custom_plugin_id="custom.samplefilms")
         self.assertTrue(self._fetch(page)["catalog_only"])
 
     def test_addon_or_catalog_only_plugin_card_is_not_scoped(self):

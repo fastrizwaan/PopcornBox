@@ -384,7 +384,7 @@ class TestDiscoverToolbar(unittest.TestCase):
             "name": "ChanVerse",
             "manifest_url": "https://cnc/manifest.json",
             "catalogs": [{
-                "type": "tv", "id": "chan_SiteBp_tv", "name": "Jester IPTV",
+                "type": "tv", "id": "chan_JesterIPTV_tv", "name": "Jester IPTV",
                 "extra": [
                     {"name": "genre", "options": ["India", "United States", "United Kingdom", "Canada", "PPV & Events"]},
                     {"name": "skip"},
@@ -1405,23 +1405,23 @@ class TestDiscoverToolbar(unittest.TestCase):
         self.win.current_language = None
         self.win.current_sort = "Popular"
         self.win._discover_catalog_list_cache = {}
-        cnc = {
+        live = {
             "name": "ChanVerse",
-            "manifest_url": "https://cnc/manifest.json",
+            "manifest_url": "https://live/manifest.json",
             "enabled": True,
             "catalogs": [
                 {"id": "jester", "name": "Jester IPTV", "type": "tv",
                  "extra": [{"name": "genre", "options": ["India", "Canada"]}]},
-                {"id": "sportz", "name": "SiteBo", "type": "tv",
+                {"id": "sports", "name": "SportsBox", "type": "tv",
                  "extra": [{"name": "genre", "options": ["Cricket"]}]},
             ],
         }
-        with patch("src.database.get_addons", return_value=[cnc]), \
+        with patch("src.database.get_addons", return_value=[live]), \
              patch("src.api.is_addon_online", return_value=True), \
              patch("src.api.is_catalog_provider", return_value=True), \
-             patch("src.api.get_addon_catalogs", return_value=cnc["catalogs"]), \
+             patch("src.api.get_addon_catalogs", return_value=live["catalogs"]), \
              patch("src.api.is_catalog_browsable", return_value=True):
-            rows = PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="tv", filter_addon_url=cnc["manifest_url"])
+            rows = PopcornBoxWindow._get_discover_catalog_list(self.win, filter_media_type="tv", filter_addon_url=live["manifest_url"])
 
         self.assertEqual([row["catalog_id"] for row in rows], ["jester"])
 

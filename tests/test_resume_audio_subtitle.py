@@ -549,7 +549,7 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         from src import api
         stream = {"name": "Filmdoze", "title": "Filmdoze 1080p", "url": "https://x/Love.2015.Ullu.Original.mp4", "addon_names": ["Filmdoze"]}
         self.assertEqual(len(api.process_raw_streams([stream], title="Love", expected_year="2015", preferred_provider="Filmdoze")), 1)
-        self.assertEqual(len(api.process_raw_streams([stream], title="Love", expected_year="2015", preferred_provider="SiteAc")), 0)
+        self.assertEqual(len(api.process_raw_streams([stream], title="Love", expected_year="2015", preferred_provider="SampleFilms")), 0)
 
     def test_numbered_titles_match_their_own_releases(self):
         """Numbers in the title ("Iron Man 2", "Blade Runner 2049", "M3GAN 2.0") are title words, not noise."""

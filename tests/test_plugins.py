@@ -444,8 +444,8 @@ class TestNuvioPlugins(unittest.TestCase):
 
     def test_static_inspect_avoids_false_positive_search_on_graphql_vars(self):
         scraper = {
-            "id": "repo:siteaz-anime",
-            "name": "SiteAzAnime",
+            "id": "repo:sample-anime",
+            "name": "SampleAnime",
             "code": (
                 "function mapAnime(title) {\n"
                 "  const q = `query ($search: String) { Media(search: $search) { id } }`;\n"

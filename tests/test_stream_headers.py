@@ -149,10 +149,10 @@ class TestStreamHeaders(unittest.TestCase):
         win.mpv.__getitem__.side_effect = lambda k: mpv_props.get(k)
         win._is_playing_trailer.return_value = False
 
-        # Simulate previous playing item with SiteBb proxyHeaders
+        # Simulate previous playing item with a provider's proxyHeaders
         win._current_playing_item = {
             "selected_torrent": {
-                "url": "https://sitebb.net/hls/test.m3u8",
+                "url": "https://embed.example/hls/test.m3u8",
                 "behaviorHints": {
                     "proxyHeaders": {
                         "request": {

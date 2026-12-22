@@ -39,8 +39,8 @@ def _streams():
         {"name": "IdPlay Luna 720p", "title": "Love\n720p | HLS", "url": "https://i.example/love.m3u8",
          "is_http": True, "is_custom_plugin": True, "id_lookup": True, "addon_names": ["IdPlay"]},
         # The catalog provider whose card was opened, only 480p.
-        {"name": "SiteAc 480p", "title": "SiteAc 480p", "url": "https://k.example/love-480.mp4",
-         "is_http": True, "is_custom_plugin": True, "addon_names": ["SiteAc"]},
+        {"name": "SampleFilms 480p", "title": "SampleFilms 480p", "url": "https://k.example/love-480.mp4",
+         "is_http": True, "is_custom_plugin": True, "addon_names": ["SampleFilms"]},
     ]
 
 
@@ -50,8 +50,8 @@ def _providers(streams):
 
 class TestStreamTrustOrder(unittest.TestCase):
     def test_pipeline_ranks_catalog_then_id_based_then_others(self):
-        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SiteAc")
-        self.assertEqual(_providers(ranked)[:2], ["SiteAc", "IdPlay"])
+        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SampleFilms")
+        self.assertEqual(_providers(ranked)[:2], ["SampleFilms", "IdPlay"])
         self.assertEqual(set(_providers(ranked)[2:]), {"SomeAddon", "NuvioThing"})
 
     def test_id_based_first_without_catalog_card(self):
@@ -60,9 +60,9 @@ class TestStreamTrustOrder(unittest.TestCase):
 
     def test_details_page_sort_keeps_trust_order(self):
         from src.window import stream_sort_key_all
-        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SiteAc")
+        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SampleFilms")
         resorted = sorted(reversed(ranked), key=stream_sort_key_all, reverse=True)
-        self.assertEqual(_providers(resorted)[:2], ["SiteAc", "IdPlay"])
+        self.assertEqual(_providers(resorted)[:2], ["SampleFilms", "IdPlay"])
 
     def test_id_based_stream_without_title_in_label_is_kept(self):
         """An ID-found stream labelled only "Auto | Filmjoy" must not be dropped by the title-text check."""
@@ -75,7 +75,7 @@ class TestStreamTrustOrder(unittest.TestCase):
         """A remembered stream in the first-choice resolution (1080p by
         default) beats the trust order."""
         from src.window import stream_sort_key_all
-        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SiteAc")
+        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SampleFilms")
         remembered = next(s for s in ranked if s["addon_names"][0] == "NuvioThing")
         resorted = sorted(ranked, key=lambda t: stream_sort_key_all(t, rem_st=remembered), reverse=True)
         self.assertEqual(_providers(resorted)[0], "NuvioThing")
@@ -84,7 +84,7 @@ class TestStreamTrustOrder(unittest.TestCase):
         """A remembered 4K torrent (last in the default quality order) keeps
         its normal place instead of jumping to the top."""
         from src.window import stream_sort_key_all
-        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SiteAc")
+        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SampleFilms")
         remembered = next(s for s in ranked if s["addon_names"][0] == "SomeAddon")
         resorted = sorted(ranked, key=lambda t: stream_sort_key_all(t, rem_st=remembered), reverse=True)
         self.assertNotEqual(_providers(resorted)[0], "SomeAddon")
@@ -93,14 +93,14 @@ class TestStreamTrustOrder(unittest.TestCase):
         """A stream auto-selected before the catalog's own streams arrived must not stay on top."""
         from types import SimpleNamespace
         from src.window import MovieDetailsPage, stream_sort_key_all
-        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SiteAc")
+        ranked = api.process_raw_streams(_streams(), title="Love", preferred_provider="SampleFilms")
         early_pick = next(s for s in ranked if s["addon_names"][0] == "NuvioThing")
         page = SimpleNamespace(remembered_working_stream=None, selected_torrent=early_pick,
                                _user_explicitly_selected_stream=False, window=None)
         rem_st = MovieDetailsPage._pinned_stream(page)
         self.assertIsNone(rem_st)
         resorted = sorted(ranked, key=lambda t: stream_sort_key_all(t, rem_st=rem_st), reverse=True)
-        self.assertEqual(_providers(resorted)[0], "SiteAc")
+        self.assertEqual(_providers(resorted)[0], "SampleFilms")
 
     def test_user_picked_and_remembered_streams_are_pinned(self):
         from types import SimpleNamespace

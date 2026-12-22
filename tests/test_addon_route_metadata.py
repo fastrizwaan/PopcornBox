@@ -155,14 +155,14 @@ class TestAddonOwnsItemId(unittest.TestCase):
     named "The Detective Is Already Dead [Hindi]" lost all 15 ChanVerse streams
     (files "The.Detective.Is.Already.Dead.1080p.Hindi...") to the title check."""
 
-    CNC = {"idPrefixes": ["chan:", "tt", "tmdb:", "tvdb:", "mal:", "kitsu:", "anilist:", "anidb:", "tvmaze:"]}
+    CHAN = {"idPrefixes": ["chan:", "tt", "tmdb:", "tvdb:", "mal:", "kitsu:", "anilist:", "anidb:", "tvmaze:"]}
 
     def test_own_prefix_only(self):
-        self.assertTrue(api.addon_owns_item_id(self.CNC, "chan:TW92aWVCb3hJTjo6"))
+        self.assertTrue(api.addon_owns_item_id(self.CHAN, "chan:TW92aWVCb3hJTjo6"))
         for shared in ("tt0903747", "tmdb:1622354", "tvdb:1", "mal:5", "kitsu:9", "anilist:2", "anidb:3", "tvmaze:4"):
-            self.assertFalse(api.addon_owns_item_id(self.CNC, shared), shared)
+            self.assertFalse(api.addon_owns_item_id(self.CHAN, shared), shared)
         self.assertFalse(api.addon_owns_item_id({}, "chan:x"))
-        self.assertFalse(api.addon_owns_item_id(self.CNC, None))
+        self.assertFalse(api.addon_owns_item_id(self.CHAN, None))
 
     def test_own_page_streams_pass_the_title_check(self):
         from src.stream_matching import filter_movie_streams

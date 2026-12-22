@@ -15,7 +15,7 @@ from src.window_plugins import PluginsMixin
 TMDB = {"manifest_url": "builtin:tmdb", "_source": "tmdb_catalog"}
 ALL = {"manifest_url": None, "_source": "all"}
 PROVIDERS = {"manifest_url": None, "_source": "providers"}
-HOTSTAR = {"manifest_url": "custom://catalog/cloudstream.hotstar", "_source": "custom_plugin"}
+SAMPLE = {"manifest_url": "custom://catalog/cloudstream.sample", "_source": "custom_plugin"}
 NEW = {"manifest_url": "custom://catalog/new", "_source": "custom_plugin"}
 
 
@@ -31,7 +31,7 @@ class Dropdown:
 
 
 def window(selected, after):
-    win = SimpleNamespace(catalog_dropdown=Dropdown(selected), _discover_catalog_items=[TMDB, ALL, PROVIDERS, HOTSTAR])
+    win = SimpleNamespace(catalog_dropdown=Dropdown(selected), _discover_catalog_items=[TMDB, ALL, PROVIDERS, SAMPLE])
 
     def populate(_type):
         win._discover_catalog_items = after
@@ -45,8 +45,8 @@ class CatalogSelectionTests(unittest.TestCase):
         return win._discover_catalog_items[win.catalog_dropdown.get_selected()]
 
     def test_selection_is_kept(self):
-        after = [TMDB, ALL, PROVIDERS, NEW, HOTSTAR]
-        for index, item in enumerate([TMDB, ALL, PROVIDERS, HOTSTAR]):
+        after = [TMDB, ALL, PROVIDERS, NEW, SAMPLE]
+        for index, item in enumerate([TMDB, ALL, PROVIDERS, SAMPLE]):
             win = window(index, after)
             rebuild_catalog_dropdown(win, "all")
             self.assertEqual(self.chosen(win), item)
@@ -57,13 +57,13 @@ class CatalogSelectionTests(unittest.TestCase):
         self.assertEqual(self.chosen(win), TMDB)
 
     def test_learned_rows_keep_the_selection(self):
-        win = window(3, [TMDB, ALL, PROVIDERS, NEW, HOTSTAR])
+        win = window(3, [TMDB, ALL, PROVIDERS, NEW, SAMPLE])
         PluginsMixin._refresh_nuvio_catalog_views(win)
-        self.assertEqual(self.chosen(win), HOTSTAR)
+        self.assertEqual(self.chosen(win), SAMPLE)
 
     def test_back_stays_on_a_plugin_catalog(self):
-        url = HOTSTAR["manifest_url"]
-        for items, expected in (([TMDB, HOTSTAR], url), ([TMDB], None)):
+        url = SAMPLE["manifest_url"]
+        for items, expected in (([TMDB, SAMPLE], url), ([TMDB], None)):
             win = MagicMock(_discover_catalog_items=items, _current_discover_type="all", _current_discover_addon=url,
                             media_type_keys=["all"])
             win.library_stack.get_visible_child_name.return_value = "discover"

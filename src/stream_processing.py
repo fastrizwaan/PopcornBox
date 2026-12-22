@@ -273,7 +273,7 @@ def _get_stream_provider_options():
 
 
 # How long a custom plugin may take for streams by default. Embed-site
-# scrapers that wait on their site's own upstream lookups (SiteBa: 20-25 s a
+# scrapers that wait on their site's own upstream lookups (one: 20-25 s a
 # server) were cut off at the 20 s provider timeout.
 DEFAULT_CUSTOM_PLUGIN_TIMEOUT = 45.0
 
