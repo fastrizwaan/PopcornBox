@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 07:01+0530\n"
+"POT-Creation-Date: 2026-12-22 08:09+0530\n"
 "PO-Revision-Date: 2026-06-30 00:38+0000\n"
 "Last-Translator: Hazel L <hazeltwink@gmail.com>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/cine/app/el/>\n"
@@ -105,7 +105,7 @@ msgstr ""
 "Αποκρύψτε τίτλους για ενηλίκους ή ενεργοποιήστε την ασφαλή λειτουργία για "
 "παιδιά"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:426
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -1397,9 +1397,9 @@ msgstr[0] "Εισήχθη {n} επέκταση από το «{name}»"
 msgstr[1] "Εισήχθησαν {n} επεκτάσεις από το «{name}»"
 
 #: src/details_actions.py:64 src/details_stream_list.py:276
-#: src/streams_dialog.py:39 src/window_content.py:792
-#: src/window_failover.py:449 src/window_failover.py:626
-#: src/window_failover.py:638 src/window_failover.py:656
+#: src/streams_dialog.py:39 src/window_content.py:793
+#: src/window_failover.py:451 src/window_failover.py:628
+#: src/window_failover.py:640 src/window_failover.py:658
 #: src/window_play_queue.py:457 src/window_playback.py:274
 msgid "Stream"
 msgstr "Ροή"
@@ -1571,7 +1571,7 @@ msgid "Unknown Title"
 msgstr "Άγνωστος τίτλος"
 
 #: src/details_actions.py:627 src/window_playback.py:243
-#: src/window_playback.py:430
+#: src/window_playback.py:434
 msgid "Loading trailer..."
 msgstr "Φόρτωση τρέιλερ…"
 
@@ -1655,7 +1655,7 @@ msgstr "Προβλήθηκε"
 msgid "Video"
 msgstr "Βίντεο"
 
-#: src/details_episodes.py:277 src/window_playback.py:432
+#: src/details_episodes.py:277 src/window_playback.py:436
 msgid "Loading video..."
 msgstr "Φόρτωση βίντεο…"
 
@@ -1752,7 +1752,7 @@ msgstr "Νέα αναζήτηση ροών"
 
 #: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
-#: src/window_addons.py:55 src/window_content.py:116 src/window_discover.py:249
+#: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2077,7 +2077,7 @@ msgid "No playable stream available."
 msgstr "Δεν υπάρχουν ροές που να αναπαράγονται."
 
 #: src/details_streams.py:409 src/details_streams.py:808
-#: src/window_content.py:980 src/window_playback.py:169
+#: src/window_content.py:981 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "Οι ροές ιστοσελίδων δεν μπορούν να αναπαραχθούν."
 
@@ -2167,7 +2167,7 @@ msgstr "Δεν έχει ληφθεί"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
-#: src/download_row.py:66 src/movie_widget.py:1431 src/movie_widget_card.py:484
+#: src/download_row.py:66 src/movie_widget.py:1402 src/movie_widget_card.py:484
 #: src/window_addons.py:797 src/window_player_dialogs.py:251
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
@@ -2425,8 +2425,8 @@ msgstr "Ταξινόμηση κατά"
 msgid "Genre"
 msgstr "Είδος"
 
-#: src/i18n.py:77 src/window_content.py:145 src/window_content.py:253
-#: src/window_content.py:406 src/window_discover.py:261
+#: src/i18n.py:77 src/window_content.py:146 src/window_content.py:254
+#: src/window_content.py:407 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
 #: src/window_library_filters.py:473 src/window_unique_batches.py:264
@@ -2434,7 +2434,7 @@ msgstr "Είδος"
 msgid "Year"
 msgstr "Έτος"
 
-#: src/i18n.py:78 src/window_content.py:116 src/window_discover.py:249
+#: src/i18n.py:78 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2444,7 +2444,7 @@ msgstr "Έτος"
 msgid "Language"
 msgstr "Γλώσσα"
 
-#: src/i18n.py:78 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:78 src/window_content.py:120 src/window_discover.py:252
 #: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2453,7 +2453,7 @@ msgstr "Γλώσσα"
 msgid "Country"
 msgstr "Χώρα"
 
-#: src/i18n.py:78 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:78 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273 src/window.blp:313
@@ -2477,8 +2477,8 @@ msgstr "Όλοι οι τύποι"
 msgid "All Genres"
 msgstr "Όλα τα είδη"
 
-#: src/i18n.py:79 src/window_content.py:145 src/window_content.py:253
-#: src/window_content.py:406 src/window_discover.py:261
+#: src/i18n.py:79 src/window_content.py:146 src/window_content.py:254
+#: src/window_content.py:407 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
 #: src/window_library_filters.py:71 src/window_library_filters.py:72
@@ -2486,7 +2486,7 @@ msgstr "Όλα τα είδη"
 msgid "All Years"
 msgstr "Όλα τα έτη"
 
-#: src/i18n.py:79 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:79 src/window_content.py:120 src/window_discover.py:252
 #: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2495,7 +2495,7 @@ msgstr "Όλα τα έτη"
 msgid "All Countries"
 msgstr "Όλες οι χώρες"
 
-#: src/i18n.py:80 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:80 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273
@@ -2980,23 +2980,27 @@ msgstr "Λήψεις"
 msgid "Open a new window"
 msgstr "Άνοιγμα νέου παραθύρου"
 
-#: src/main.py:424
+#: src/main.py:428
 msgid ""
-"This product uses the TMDB API but is not endorsed or certified by TMDB. "
-"Streaming availability data is provided by JustWatch through TMDB.\n"
-"\n"
-"PopcornBox is an open-source media aggregator and player client. It does not "
-"host, provide, or control any media streams. All content and streams are "
-"retrieved from third-party services, URLs, or addons configured by the user."
+"PopcornBox is a media player and catalog browser. It does not host, provide, "
+"index or link to any video content, and it comes with no stream sources."
 msgstr ""
-"Αυτό το προϊόν χρησιμοποιεί το API του TMDB αλλά δεν έχει εγκριθεί ή "
-"πιστοποιηθεί από το TMDB. Τα δεδομένα διαθεσιμότητας streaming παρέχονται "
-"από το JustWatch μέσω του TMDB.\n"
-"\n"
-"Το PopcornBox είναι πρόγραμμα ανοιχτού κώδικα για συγκέντρωση και "
-"αναπαραγωγή πολυμέσων. Δεν φιλοξενεί, δεν παρέχει και δεν ελέγχει καμία ροή. "
-"Όλο το περιεχόμενο και οι ροές προέρχονται από υπηρεσίες τρίτων, διευθύνσεις "
-"ή πρόσθετα που ρυθμίζει ο χρήστης."
+"Το PopcornBox είναι πρόγραμμα αναπαραγωγής πολυμέσων και περιήγησης "
+"καταλόγων. Δεν φιλοξενεί, δεν παρέχει, δεν ευρετηριάζει ούτε συνδέει σε "
+"περιεχόμενο βίντεο και δεν περιλαμβάνει πηγές ροής."
+
+#: src/main.py:430
+msgid ""
+"Addons and plugins are made by third parties and are not affiliated with or "
+"endorsed by PopcornBox, including any that use its name. You are responsible "
+"for what you install and watch: only use sources you have the right to "
+"access, and follow the copyright laws of your country."
+msgstr ""
+"Τα πρόσθετα και οι επεκτάσεις δημιουργούνται από τρίτους και δεν συνδέονται "
+"ούτε εγκρίνονται από το PopcornBox, ακόμη κι αν χρησιμοποιούν το όνομά του. "
+"Είστε υπεύθυνοι για ό,τι εγκαθιστάτε και παρακολουθείτε: χρησιμοποιείτε μόνο "
+"πηγές στις οποίες έχετε δικαίωμα πρόσβασης και τηρείτε τους νόμους "
+"πνευματικής ιδιοκτησίας της χώρας σας."
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
 #: src/media_languages.py:626
@@ -3013,18 +3017,18 @@ msgstr "Πρωτότυπο ({language})"
 msgid "Original"
 msgstr "Αρχικό"
 
-#: src/movie_widget.py:1318 src/movie_widget.py:1322
+#: src/movie_widget.py:1289 src/movie_widget.py:1293
 #: src/movie_widget_card.py:547 src/movie_widget_card.py:551
 #, python-brace-format
 msgid "Catalog: {catalog}"
 msgstr "Κατάλογος: {catalog}"
 
-#: src/movie_widget.py:1320 src/movie_widget_card.py:549
+#: src/movie_widget.py:1291 src/movie_widget_card.py:549
 #, python-brace-format
 msgid "Addon: {addon}"
 msgstr "Πρόσθετο: {addon}"
 
-#: src/movie_widget.py:1454
+#: src/movie_widget.py:1425
 #, python-brace-format
 msgid "{n}m left"
 msgstr "απομένουν {n} λεπτά"
@@ -3139,7 +3143,7 @@ msgstr ""
 "Απαιτείται άδεια flatpak για ανάγνωση του φακέλου όπου είναι αποθηκευμένο το "
 "βίντεο"
 
-#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:714
+#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:718
 #: src/window_player_input.py:344
 msgid "File Error"
 msgstr "Σφάλμα αρχείου"
@@ -3592,7 +3596,7 @@ msgstr "Προτιμήσεις"
 msgid "Restoring Session…"
 msgstr "Ανάκτηση συνεδρίας…"
 
-#: src/season_downloads.py:540
+#: src/season_downloads.py:541
 #, python-brace-format
 msgid "{title}: season {n} downloaded"
 msgstr "{title}: λήφθηκε η σεζόν {n}"
@@ -4604,12 +4608,12 @@ msgstr "Κύλιση αριστερά"
 msgid "Scroll Right"
 msgstr "Κύλιση δεξιά"
 
-#: src/window_content.py:326 src/window_discover.py:491
+#: src/window_content.py:327 src/window_discover.py:491
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
 msgstr "Δεν βρέθηκε τίποτα για αυτό το είδος."
 
-#: src/window_content.py:818
+#: src/window_content.py:819
 msgid "Connecting to stream..."
 msgstr "Σύνδεση στη ροή…"
 
@@ -4785,24 +4789,24 @@ msgstr "Πολύ αργή ροή ({reason})"
 msgid "Stream is buffering too much, switching to another one…"
 msgstr "Η ροή διακόπτεται πολύ συχνά, αλλαγή σε άλλη…"
 
-#: src/window_failover.py:449
+#: src/window_failover.py:451
 msgid "Refreshing stream link..."
 msgstr "Ανανέωση συνδέσμου ροής…"
 
-#: src/window_failover.py:609
+#: src/window_failover.py:611
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
 msgstr "Η ροή απέτυχε. Δοκιμή της επόμενης ({n}/{total})…"
 
-#: src/window_failover.py:626 src/window_failover.py:638
+#: src/window_failover.py:628 src/window_failover.py:640
 msgid "Finding more streams..."
 msgstr "Αναζήτηση περισσότερων ροών…"
 
-#: src/window_failover.py:659
+#: src/window_failover.py:661
 msgid "Finding working streams..."
 msgstr "Αναζήτηση ροών που λειτουργούν…"
 
-#: src/window_failover.py:804
+#: src/window_failover.py:806
 msgid "All available streams failed to play."
 msgstr "Καμία από τις διαθέσιμες ροές δεν αναπαράχθηκε."
 
@@ -4978,23 +4982,23 @@ msgstr "Σύνδεση στη ροή ({n}/{total})…"
 msgid "Stream engine failed. Trying next stream..."
 msgstr "Η μηχανή ροών απέτυχε. Δοκιμή της επόμενης ροής…"
 
-#: src/window_playback.py:713
+#: src/window_playback.py:717
 msgid "Stream failed to load"
 msgstr "Αποτυχία φόρτωσης ροής"
 
-#: src/window_playback.py:845
+#: src/window_playback.py:849
 msgid "Retrying trailer in safe mode..."
 msgstr "Νέα προσπάθεια του τρέιλερ σε ασφαλή λειτουργία…"
 
-#: src/window_playback.py:845
+#: src/window_playback.py:849
 msgid "Retrying in safe mode..."
 msgstr "Νέα προσπάθεια σε ασφαλή λειτουργία…"
 
-#: src/window_playback.py:886
+#: src/window_playback.py:890
 msgid "Failed to play trailer"
 msgstr "Αποτυχία αναπαραγωγής τρέιλερ"
 
-#: src/window_playback.py:886
+#: src/window_playback.py:890
 msgid "Failed to play video"
 msgstr "Αποτυχία αναπαραγωγής βίντεο"
 

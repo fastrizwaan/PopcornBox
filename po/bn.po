@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 07:01+0530\n"
+"POT-Creation-Date: 2026-12-22 08:09+0530\n"
 "PO-Revision-Date: 2026-12-21 18:34+0530\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -93,7 +93,7 @@ msgstr "সিনেমা, পর্ব বা পুরো সিজন ডা
 msgid "Hide adult titles, or turn on Kids Safe Mode"
 msgstr "প্রাপ্তবয়স্কদের কনটেন্ট লুকান বা শিশুদের নিরাপদ মোড চালু করুন"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:426
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -1337,9 +1337,9 @@ msgstr[0] "'{name}' থেকে {n}টি প্লাগইন আমদান
 msgstr[1] "'{name}' থেকে {n}টি প্লাগইন আমদানি হয়েছে"
 
 #: src/details_actions.py:64 src/details_stream_list.py:276
-#: src/streams_dialog.py:39 src/window_content.py:792
-#: src/window_failover.py:449 src/window_failover.py:626
-#: src/window_failover.py:638 src/window_failover.py:656
+#: src/streams_dialog.py:39 src/window_content.py:793
+#: src/window_failover.py:451 src/window_failover.py:628
+#: src/window_failover.py:640 src/window_failover.py:658
 #: src/window_play_queue.py:457 src/window_playback.py:274
 msgid "Stream"
 msgstr "স্ট্রিম"
@@ -1511,7 +1511,7 @@ msgid "Unknown Title"
 msgstr "অজানা শিরোনাম"
 
 #: src/details_actions.py:627 src/window_playback.py:243
-#: src/window_playback.py:430
+#: src/window_playback.py:434
 msgid "Loading trailer..."
 msgstr "ট্রেলার লোড হচ্ছে…"
 
@@ -1595,7 +1595,7 @@ msgstr "দেখা হয়েছে"
 msgid "Video"
 msgstr "ভিডিও"
 
-#: src/details_episodes.py:277 src/window_playback.py:432
+#: src/details_episodes.py:277 src/window_playback.py:436
 msgid "Loading video..."
 msgstr "ভিডিও লোড হচ্ছে…"
 
@@ -1692,7 +1692,7 @@ msgstr "আবার স্ট্রিম খুঁজুন"
 
 #: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
-#: src/window_addons.py:55 src/window_content.py:116 src/window_discover.py:249
+#: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2009,7 +2009,7 @@ msgid "No playable stream available."
 msgstr "চালানোর মতো কোনো স্ট্রিম নেই।"
 
 #: src/details_streams.py:409 src/details_streams.py:808
-#: src/window_content.py:980 src/window_playback.py:169
+#: src/window_content.py:981 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "ওয়েব পেজের স্ট্রিম চালানো যায় না।"
 
@@ -2099,7 +2099,7 @@ msgstr "ডাউনলোড হয়নি"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
-#: src/download_row.py:66 src/movie_widget.py:1431 src/movie_widget_card.py:484
+#: src/download_row.py:66 src/movie_widget.py:1402 src/movie_widget_card.py:484
 #: src/window_addons.py:797 src/window_player_dialogs.py:251
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
@@ -2357,8 +2357,8 @@ msgstr "সাজান"
 msgid "Genre"
 msgstr "জনরা"
 
-#: src/i18n.py:77 src/window_content.py:145 src/window_content.py:253
-#: src/window_content.py:406 src/window_discover.py:261
+#: src/i18n.py:77 src/window_content.py:146 src/window_content.py:254
+#: src/window_content.py:407 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
 #: src/window_library_filters.py:473 src/window_unique_batches.py:264
@@ -2366,7 +2366,7 @@ msgstr "জনরা"
 msgid "Year"
 msgstr "বছর"
 
-#: src/i18n.py:78 src/window_content.py:116 src/window_discover.py:249
+#: src/i18n.py:78 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2376,7 +2376,7 @@ msgstr "বছর"
 msgid "Language"
 msgstr "ভাষা"
 
-#: src/i18n.py:78 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:78 src/window_content.py:120 src/window_discover.py:252
 #: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2385,7 +2385,7 @@ msgstr "ভাষা"
 msgid "Country"
 msgstr "দেশ"
 
-#: src/i18n.py:78 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:78 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273 src/window.blp:313
@@ -2409,8 +2409,8 @@ msgstr "সব ধরন"
 msgid "All Genres"
 msgstr "সব জনরা"
 
-#: src/i18n.py:79 src/window_content.py:145 src/window_content.py:253
-#: src/window_content.py:406 src/window_discover.py:261
+#: src/i18n.py:79 src/window_content.py:146 src/window_content.py:254
+#: src/window_content.py:407 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
 #: src/window_library_filters.py:71 src/window_library_filters.py:72
@@ -2418,7 +2418,7 @@ msgstr "সব জনরা"
 msgid "All Years"
 msgstr "সব বছর"
 
-#: src/i18n.py:79 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:79 src/window_content.py:120 src/window_discover.py:252
 #: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2427,7 +2427,7 @@ msgstr "সব বছর"
 msgid "All Countries"
 msgstr "সব দেশ"
 
-#: src/i18n.py:80 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:80 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273
@@ -2912,21 +2912,25 @@ msgstr "ডাউনলোড"
 msgid "Open a new window"
 msgstr "নতুন উইন্ডো খুলুন"
 
-#: src/main.py:424
+#: src/main.py:428
 msgid ""
-"This product uses the TMDB API but is not endorsed or certified by TMDB. "
-"Streaming availability data is provided by JustWatch through TMDB.\n"
-"\n"
-"PopcornBox is an open-source media aggregator and player client. It does not "
-"host, provide, or control any media streams. All content and streams are "
-"retrieved from third-party services, URLs, or addons configured by the user."
+"PopcornBox is a media player and catalog browser. It does not host, provide, "
+"index or link to any video content, and it comes with no stream sources."
 msgstr ""
-"এই পণ্যটি TMDB API ব্যবহার করে, তবে TMDB কর্তৃক অনুমোদিত বা প্রত্যয়িত নয়। স্ট্রিমিং "
-"প্রাপ্যতার তথ্য TMDB-এর মাধ্যমে JustWatch সরবরাহ করে।\n"
-"\n"
-"PopcornBox একটি ওপেন সোর্স মিডিয়া অ্যাগ্রিগেটর ও প্লেয়ার। এটি কোনো মিডিয়া স্ট্রিম "
-"হোস্ট, সরবরাহ বা নিয়ন্ত্রণ করে না। সব কনটেন্ট ও স্ট্রিম তৃতীয় পক্ষের সেবা, URL বা "
-"ব্যবহারকারীর ঠিক করা অ্যাডঅন থেকে আসে।"
+"PopcornBox একটি মিডিয়া প্লেয়ার ও ক্যাটালগ ব্রাউজার। এটি কোনো ভিডিও কনটেন্ট হোস্ট, "
+"সরবরাহ, সূচিভুক্ত বা লিংক করে না, এবং এর সঙ্গে কোনো স্ট্রিম উৎস আসে না।"
+
+#: src/main.py:430
+msgid ""
+"Addons and plugins are made by third parties and are not affiliated with or "
+"endorsed by PopcornBox, including any that use its name. You are responsible "
+"for what you install and watch: only use sources you have the right to "
+"access, and follow the copyright laws of your country."
+msgstr ""
+"অ্যাডঅন ও প্লাগইন তৃতীয় পক্ষের তৈরি; এগুলো PopcornBox-এর সঙ্গে যুক্ত নয় বা এর দ্বারা "
+"অনুমোদিত নয়, এর নাম ব্যবহার করে এমনগুলোও নয়। আপনি যা ইনস্টল করেন ও দেখেন তার দায় "
+"আপনার: কেবল সেই উৎস ব্যবহার করুন যেগুলোতে প্রবেশের অধিকার আপনার আছে, এবং আপনার "
+"দেশের কপিরাইট আইন মেনে চলুন।"
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
 #: src/media_languages.py:626
@@ -2943,18 +2947,18 @@ msgstr "মূল ({language})"
 msgid "Original"
 msgstr "মূল"
 
-#: src/movie_widget.py:1318 src/movie_widget.py:1322
+#: src/movie_widget.py:1289 src/movie_widget.py:1293
 #: src/movie_widget_card.py:547 src/movie_widget_card.py:551
 #, python-brace-format
 msgid "Catalog: {catalog}"
 msgstr "ক্যাটালগ: {catalog}"
 
-#: src/movie_widget.py:1320 src/movie_widget_card.py:549
+#: src/movie_widget.py:1291 src/movie_widget_card.py:549
 #, python-brace-format
 msgid "Addon: {addon}"
 msgstr "অ্যাডঅন: {addon}"
 
-#: src/movie_widget.py:1454
+#: src/movie_widget.py:1425
 #, python-brace-format
 msgid "{n}m left"
 msgstr "{n} মিনিট বাকি"
@@ -3067,7 +3071,7 @@ msgid ""
 "Requires flatpak permission to read the folder where the video is stored"
 msgstr "ভিডিওর ফোল্ডার পড়তে flatpak অনুমতি প্রয়োজন"
 
-#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:714
+#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:718
 #: src/window_player_input.py:344
 msgid "File Error"
 msgstr "ফাইলের ত্রুটি"
@@ -3512,7 +3516,7 @@ msgstr "পছন্দসমূহ"
 msgid "Restoring Session…"
 msgstr "সেশন পুনরুদ্ধার হচ্ছে…"
 
-#: src/season_downloads.py:540
+#: src/season_downloads.py:541
 #, python-brace-format
 msgid "{title}: season {n} downloaded"
 msgstr "{title}: সিজন {n} ডাউনলোড হয়েছে"
@@ -4506,12 +4510,12 @@ msgstr "বামে স্ক্রল করুন"
 msgid "Scroll Right"
 msgstr "ডানে স্ক্রল করুন"
 
-#: src/window_content.py:326 src/window_discover.py:491
+#: src/window_content.py:327 src/window_discover.py:491
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
 msgstr "এই জনরায় কিছু পাওয়া যায়নি।"
 
-#: src/window_content.py:818
+#: src/window_content.py:819
 msgid "Connecting to stream..."
 msgstr "স্ট্রিমে সংযোগ হচ্ছে…"
 
@@ -4683,24 +4687,24 @@ msgstr "স্ট্রিম খুব ধীর ({reason})"
 msgid "Stream is buffering too much, switching to another one…"
 msgstr "স্ট্রিম খুব বেশি বাফার হচ্ছে, অন্যটিতে যাওয়া হচ্ছে…"
 
-#: src/window_failover.py:449
+#: src/window_failover.py:451
 msgid "Refreshing stream link..."
 msgstr "স্ট্রিমের লিংক নবায়ন হচ্ছে…"
 
-#: src/window_failover.py:609
+#: src/window_failover.py:611
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
 msgstr "স্ট্রিম ব্যর্থ। পরেরটি চেষ্টা হচ্ছে ({n}/{total})…"
 
-#: src/window_failover.py:626 src/window_failover.py:638
+#: src/window_failover.py:628 src/window_failover.py:640
 msgid "Finding more streams..."
 msgstr "আরও স্ট্রিম খোঁজা হচ্ছে…"
 
-#: src/window_failover.py:659
+#: src/window_failover.py:661
 msgid "Finding working streams..."
 msgstr "সচল স্ট্রিম খোঁজা হচ্ছে…"
 
-#: src/window_failover.py:804
+#: src/window_failover.py:806
 msgid "All available streams failed to play."
 msgstr "কোনো স্ট্রিমই চালানো যায়নি।"
 
@@ -4874,23 +4878,23 @@ msgstr "স্ট্রিমে সংযোগ হচ্ছে ({n}/{total})�
 msgid "Stream engine failed. Trying next stream..."
 msgstr "স্ট্রিম ইঞ্জিন ব্যর্থ। পরের স্ট্রিম চেষ্টা হচ্ছে…"
 
-#: src/window_playback.py:713
+#: src/window_playback.py:717
 msgid "Stream failed to load"
 msgstr "স্ট্রিম লোড করা যায়নি"
 
-#: src/window_playback.py:845
+#: src/window_playback.py:849
 msgid "Retrying trailer in safe mode..."
 msgstr "নিরাপদ মোডে ট্রেলার আবার চেষ্টা হচ্ছে…"
 
-#: src/window_playback.py:845
+#: src/window_playback.py:849
 msgid "Retrying in safe mode..."
 msgstr "নিরাপদ মোডে আবার চেষ্টা হচ্ছে…"
 
-#: src/window_playback.py:886
+#: src/window_playback.py:890
 msgid "Failed to play trailer"
 msgstr "ট্রেলার চালানো যায়নি"
 
-#: src/window_playback.py:886
+#: src/window_playback.py:890
 msgid "Failed to play video"
 msgstr "ভিডিও চালানো যায়নি"
 

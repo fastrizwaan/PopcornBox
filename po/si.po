@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 07:01+0530\n"
+"POT-Creation-Date: 2026-12-22 08:09+0530\n"
 "PO-Revision-Date: 2026-05-27 12:05+0000\n"
 "Last-Translator: Tech Lasiya <lasindurodrogo@gmail.com>\n"
 "Language-Team: Sinhala <https://hosted.weblate.org/projects/cine/app/si/>\n"
@@ -92,7 +92,7 @@ msgstr "චිත්‍රපට, කථාංග හෝ සම්පූර්�
 msgid "Hide adult titles, or turn on Kids Safe Mode"
 msgstr "වැඩිහිටි මාතෘකා සඟවන්න, නැතහොත් ළමා ආරක්ෂිත ප්‍රකාරය සක්‍රිය කරන්න"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:426
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -1332,9 +1332,9 @@ msgstr[0] "“{name}” වෙතින් ප්ලගින {n}ක් ආය�
 msgstr[1] "“{name}” වෙතින් ප්ලගින {n}ක් ආයාත කළා"
 
 #: src/details_actions.py:64 src/details_stream_list.py:276
-#: src/streams_dialog.py:39 src/window_content.py:792
-#: src/window_failover.py:449 src/window_failover.py:626
-#: src/window_failover.py:638 src/window_failover.py:656
+#: src/streams_dialog.py:39 src/window_content.py:793
+#: src/window_failover.py:451 src/window_failover.py:628
+#: src/window_failover.py:640 src/window_failover.py:658
 #: src/window_play_queue.py:457 src/window_playback.py:274
 msgid "Stream"
 msgstr "ප්‍රවාහය"
@@ -1506,7 +1506,7 @@ msgid "Unknown Title"
 msgstr "නොදන්නා මාතෘකාව"
 
 #: src/details_actions.py:627 src/window_playback.py:243
-#: src/window_playback.py:430
+#: src/window_playback.py:434
 msgid "Loading trailer..."
 msgstr "ප්‍රචාරක පටය පූරණය වෙමින්…"
 
@@ -1590,7 +1590,7 @@ msgstr "නැරඹුවා"
 msgid "Video"
 msgstr "වීඩියෝව"
 
-#: src/details_episodes.py:277 src/window_playback.py:432
+#: src/details_episodes.py:277 src/window_playback.py:436
 msgid "Loading video..."
 msgstr "වීඩියෝව පූරණය වෙමින්…"
 
@@ -1687,7 +1687,7 @@ msgstr "ප්‍රවාහ නැවත සොයන්න"
 
 #: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
-#: src/window_addons.py:55 src/window_content.py:116 src/window_discover.py:249
+#: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2000,7 +2000,7 @@ msgid "No playable stream available."
 msgstr "වාදනය කළ හැකි ප්‍රවාහ නැත."
 
 #: src/details_streams.py:409 src/details_streams.py:808
-#: src/window_content.py:980 src/window_playback.py:169
+#: src/window_content.py:981 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "වෙබ් පිටු ප්‍රවාහ වාදනය කළ නොහැක."
 
@@ -2090,7 +2090,7 @@ msgstr "බාගෙන නැත"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
-#: src/download_row.py:66 src/movie_widget.py:1431 src/movie_widget_card.py:484
+#: src/download_row.py:66 src/movie_widget.py:1402 src/movie_widget_card.py:484
 #: src/window_addons.py:797 src/window_player_dialogs.py:251
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
@@ -2348,8 +2348,8 @@ msgstr "අනුපිළිවෙල"
 msgid "Genre"
 msgstr "ප්‍රභේදය"
 
-#: src/i18n.py:77 src/window_content.py:145 src/window_content.py:253
-#: src/window_content.py:406 src/window_discover.py:261
+#: src/i18n.py:77 src/window_content.py:146 src/window_content.py:254
+#: src/window_content.py:407 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
 #: src/window_library_filters.py:473 src/window_unique_batches.py:264
@@ -2357,7 +2357,7 @@ msgstr "ප්‍රභේදය"
 msgid "Year"
 msgstr "වසර"
 
-#: src/i18n.py:78 src/window_content.py:116 src/window_discover.py:249
+#: src/i18n.py:78 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2367,7 +2367,7 @@ msgstr "වසර"
 msgid "Language"
 msgstr "භාෂාව"
 
-#: src/i18n.py:78 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:78 src/window_content.py:120 src/window_discover.py:252
 #: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2376,7 +2376,7 @@ msgstr "භාෂාව"
 msgid "Country"
 msgstr "රට"
 
-#: src/i18n.py:78 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:78 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273 src/window.blp:313
@@ -2400,8 +2400,8 @@ msgstr "සියලු වර්ග"
 msgid "All Genres"
 msgstr "සියලු ප්‍රභේද"
 
-#: src/i18n.py:79 src/window_content.py:145 src/window_content.py:253
-#: src/window_content.py:406 src/window_discover.py:261
+#: src/i18n.py:79 src/window_content.py:146 src/window_content.py:254
+#: src/window_content.py:407 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
 #: src/window_library_filters.py:71 src/window_library_filters.py:72
@@ -2409,7 +2409,7 @@ msgstr "සියලු ප්‍රභේද"
 msgid "All Years"
 msgstr "සියලු වසර"
 
-#: src/i18n.py:79 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:79 src/window_content.py:120 src/window_discover.py:252
 #: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2418,7 +2418,7 @@ msgstr "සියලු වසර"
 msgid "All Countries"
 msgstr "සියලු රටවල්"
 
-#: src/i18n.py:80 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:80 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273
@@ -2903,21 +2903,25 @@ msgstr "බාගැනීම්"
 msgid "Open a new window"
 msgstr "අලුත් කවුළුවක් විවෘත කරන්න"
 
-#: src/main.py:424
+#: src/main.py:428
 msgid ""
-"This product uses the TMDB API but is not endorsed or certified by TMDB. "
-"Streaming availability data is provided by JustWatch through TMDB.\n"
-"\n"
-"PopcornBox is an open-source media aggregator and player client. It does not "
-"host, provide, or control any media streams. All content and streams are "
-"retrieved from third-party services, URLs, or addons configured by the user."
+"PopcornBox is a media player and catalog browser. It does not host, provide, "
+"index or link to any video content, and it comes with no stream sources."
 msgstr ""
-"මෙම නිෂ්පාදනය TMDB API භාවිත කරයි, නමුත් TMDB විසින් අනුමත කර හෝ සහතික කර නැත. ප්‍රවාහ "
-"ලබාගත හැකි බව පිළිබඳ දත්ත TMDB හරහා JustWatch විසින් සපයයි.\n"
-"\n"
-"PopcornBox යනු විවෘත මූලාශ්‍ර මාධ්‍ය එකතුකරන්නෙක් සහ වාදකයකි. එය කිසිදු ප්‍රවාහයක් සත්කාරකත්වය "
-"දීම, සැපයීම හෝ පාලනය කිරීම නොකරයි. සියලු අන්තර්ගතය සහ ප්‍රවාහ එන්නේ තෙවන පාර්ශ්ව සේවා, URL "
-"හෝ පරිශීලකයා සැකසූ ඇඩෝනවලිනි."
+"PopcornBox යනු මාධ්‍ය වාදකයක් සහ නාමාවලි බ්‍රවුසරයකි. එය කිසිදු වීඩියෝ අන්තර්ගතයක් සත්කාරකත්වය, "
+"සැපයීම, සුචිගත කිරීම හෝ සබැඳීම නොකරන අතර, එය සමඟ කිසිදු ප්‍රවාහ මූලාශ්‍රයක් නොඑයි."
+
+#: src/main.py:430
+msgid ""
+"Addons and plugins are made by third parties and are not affiliated with or "
+"endorsed by PopcornBox, including any that use its name. You are responsible "
+"for what you install and watch: only use sources you have the right to "
+"access, and follow the copyright laws of your country."
+msgstr ""
+"ඇඩෝන සහ ප්ලගින තෙවන පාර්ශ්වයන් විසින් සාදන ලද ඒවා වන අතර, PopcornBox නාමය භාවිත කරන "
+"ඒවා ද ඇතුළුව, PopcornBox හා සම්බන්ධ හෝ එය අනුමත කළ ඒවා නොවේ. ඔබ ස්ථාපනය කරන සහ "
+"නරඹන දේ සඳහා ඔබ වගකිව යුතුය: ඔබට ප්‍රවේශ වීමට අයිතිය ඇති මූලාශ්‍ර පමණක් භාවිත කර, ඔබේ රටේ "
+"ප්‍රකාශන හිමිකම් නීති අනුගමනය කරන්න."
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
 #: src/media_languages.py:626
@@ -2934,18 +2938,18 @@ msgstr "මුල් භාෂාව ({language})"
 msgid "Original"
 msgstr "මුල්"
 
-#: src/movie_widget.py:1318 src/movie_widget.py:1322
+#: src/movie_widget.py:1289 src/movie_widget.py:1293
 #: src/movie_widget_card.py:547 src/movie_widget_card.py:551
 #, python-brace-format
 msgid "Catalog: {catalog}"
 msgstr "නාමාවලිය: {catalog}"
 
-#: src/movie_widget.py:1320 src/movie_widget_card.py:549
+#: src/movie_widget.py:1291 src/movie_widget_card.py:549
 #, python-brace-format
 msgid "Addon: {addon}"
 msgstr "ඇඩෝනය: {addon}"
 
-#: src/movie_widget.py:1454
+#: src/movie_widget.py:1425
 #, python-brace-format
 msgid "{n}m left"
 msgstr "මිනි. {n}ක් ඉතිරියි"
@@ -3058,7 +3062,7 @@ msgid ""
 "Requires flatpak permission to read the folder where the video is stored"
 msgstr "වීඩියෝව ගබඩා කර ඇති ෆෝල්ඩරය කියවීමට flatpak අවසරය අවශ්‍යයි"
 
-#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:714
+#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:718
 #: src/window_player_input.py:344
 msgid "File Error"
 msgstr "ගොනු දෝෂය"
@@ -3503,7 +3507,7 @@ msgstr "අභිරුචි"
 msgid "Restoring Session…"
 msgstr "සැසිය ප්‍රතිස්ථාපනය වෙමින්…"
 
-#: src/season_downloads.py:540
+#: src/season_downloads.py:541
 #, python-brace-format
 msgid "{title}: season {n} downloaded"
 msgstr "{title}: වාරය {n} බාගත්තා"
@@ -4495,12 +4499,12 @@ msgstr "වමට අනුචලනය කරන්න"
 msgid "Scroll Right"
 msgstr "දකුණට අනුචලනය කරන්න"
 
-#: src/window_content.py:326 src/window_discover.py:491
+#: src/window_content.py:327 src/window_discover.py:491
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
 msgstr "මෙම ප්‍රභේදයට අයිතම හමු නොවීය."
 
-#: src/window_content.py:818
+#: src/window_content.py:819
 msgid "Connecting to stream..."
 msgstr "ප්‍රවාහයට සම්බන්ධ වෙමින්…"
 
@@ -4672,24 +4676,24 @@ msgstr "ප්‍රවාහය ඉතා මන්දගාමීයි ({reas
 msgid "Stream is buffering too much, switching to another one…"
 msgstr "ප්‍රවාහය ඕනෑවට වඩා බෆර වේ, වෙනත් එකකට මාරු වෙමින්…"
 
-#: src/window_failover.py:449
+#: src/window_failover.py:451
 msgid "Refreshing stream link..."
 msgstr "ප්‍රවාහ සබැඳිය නැවුම් කරමින්…"
 
-#: src/window_failover.py:609
+#: src/window_failover.py:611
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
 msgstr "ප්‍රවාහය අසාර්ථකයි. ඊළඟ එක උත්සාහ කරමින් ({n}/{total})…"
 
-#: src/window_failover.py:626 src/window_failover.py:638
+#: src/window_failover.py:628 src/window_failover.py:640
 msgid "Finding more streams..."
 msgstr "තවත් ප්‍රවාහ සොයමින්…"
 
-#: src/window_failover.py:659
+#: src/window_failover.py:661
 msgid "Finding working streams..."
 msgstr "ක්‍රියා කරන ප්‍රවාහ සොයමින්…"
 
-#: src/window_failover.py:804
+#: src/window_failover.py:806
 msgid "All available streams failed to play."
 msgstr "තිබෙන ප්‍රවාහ කිසිවක් වාදනය කළ නොහැකි විය."
 
@@ -4863,23 +4867,23 @@ msgstr "ප්‍රවාහයට සම්බන්ධ වෙමින් ({n
 msgid "Stream engine failed. Trying next stream..."
 msgstr "ප්‍රවාහ එන්ජිම අසාර්ථකයි. ඊළඟ ප්‍රවාහය උත්සාහ කරමින්…"
 
-#: src/window_playback.py:713
+#: src/window_playback.py:717
 msgid "Stream failed to load"
 msgstr "ප්‍රවාහය පූරණය කිරීම අසාර්ථකයි"
 
-#: src/window_playback.py:845
+#: src/window_playback.py:849
 msgid "Retrying trailer in safe mode..."
 msgstr "ආරක්ෂිත ප්‍රකාරයෙන් ප්‍රචාරක පටය නැවත උත්සාහ කරමින්…"
 
-#: src/window_playback.py:845
+#: src/window_playback.py:849
 msgid "Retrying in safe mode..."
 msgstr "ආරක්ෂිත ප්‍රකාරයෙන් නැවත උත්සාහ කරමින්…"
 
-#: src/window_playback.py:886
+#: src/window_playback.py:890
 msgid "Failed to play trailer"
 msgstr "ප්‍රචාරක පටය වාදනය කිරීම අසාර්ථකයි"
 
-#: src/window_playback.py:886
+#: src/window_playback.py:890
 msgid "Failed to play video"
 msgstr "වීඩියෝව වාදනය කිරීම අසාර්ථකයි"
 

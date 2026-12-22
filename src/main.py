@@ -420,13 +420,18 @@ class PopcornBoxApplication(Adw.Application):
             version=APP_VERSION,
             issue_url="https://github.com/fastrizwaan/PopcornBox/issues",
             website="https://github.com/fastrizwaan/PopcornBox",
-            comments=_(
-                "This product uses the TMDB API but is not endorsed or certified by TMDB. "
-                "Streaming availability data is provided by JustWatch through TMDB.\n\n"
-                "PopcornBox is an open-source media aggregator and player client. It does not host, provide, "
-                "or control any media streams. All content and streams are retrieved from third-party services, "
-                "URLs, or addons configured by the user."
-            ),
+            # The TMDB notice its API terms ask for, then the disclaimer (as in
+            # the README); each paragraph is translated on its own.
+            comments="\n\n".join((
+                _("This product uses the TMDB API but is not endorsed or certified by TMDB. "
+                  "Streaming availability data is provided by JustWatch through TMDB."),
+                _("PopcornBox is a media player and catalog browser. It does not host, provide, "
+                  "index or link to any video content, and it comes with no stream sources."),
+                _("Addons and plugins are made by third parties and are not affiliated with or "
+                  "endorsed by PopcornBox, including any that use its name. You are responsible "
+                  "for what you install and watch: only use sources you have the right to access, "
+                  "and follow the copyright laws of your country."),
+            )),
             license_type=Gtk.License.GPL_3_0,
         )
         _add_tmdb_logo(about)

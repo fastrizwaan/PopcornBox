@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 07:01+0530\n"
+"POT-Creation-Date: 2026-12-22 08:09+0530\n"
 "PO-Revision-Date: 2026-12-21 18:34+0530\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -96,7 +96,7 @@ msgid "Hide adult titles, or turn on Kids Safe Mode"
 msgstr ""
 "成人向け作品を非表示にしたり、子ども向けセーフモードをオンにしたりできます"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:426
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -1338,9 +1338,9 @@ msgid_plural "Imported {n} plugins from '{name}'"
 msgstr[0] "「{name}」からプラグイン{n}件をインポートしました"
 
 #: src/details_actions.py:64 src/details_stream_list.py:276
-#: src/streams_dialog.py:39 src/window_content.py:792
-#: src/window_failover.py:449 src/window_failover.py:626
-#: src/window_failover.py:638 src/window_failover.py:656
+#: src/streams_dialog.py:39 src/window_content.py:793
+#: src/window_failover.py:451 src/window_failover.py:628
+#: src/window_failover.py:640 src/window_failover.py:658
 #: src/window_play_queue.py:457 src/window_playback.py:274
 msgid "Stream"
 msgstr "ストリーム"
@@ -1512,7 +1512,7 @@ msgid "Unknown Title"
 msgstr "不明なタイトル"
 
 #: src/details_actions.py:627 src/window_playback.py:243
-#: src/window_playback.py:430
+#: src/window_playback.py:434
 msgid "Loading trailer..."
 msgstr "予告編を読み込み中…"
 
@@ -1598,7 +1598,7 @@ msgstr "視聴済み"
 msgid "Video"
 msgstr "動画"
 
-#: src/details_episodes.py:277 src/window_playback.py:432
+#: src/details_episodes.py:277 src/window_playback.py:436
 msgid "Loading video..."
 msgstr "動画を読み込み中…"
 
@@ -1695,7 +1695,7 @@ msgstr "ストリームを再検索"
 
 #: src/details_layout.py:1113 src/details_streams_panel.py:205 src/i18n.py:79
 #: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
-#: src/window_addons.py:55 src/window_content.py:116 src/window_discover.py:249
+#: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2017,7 +2017,7 @@ msgid "No playable stream available."
 msgstr "再生できるストリームがありません。"
 
 #: src/details_streams.py:409 src/details_streams.py:808
-#: src/window_content.py:980 src/window_playback.py:169
+#: src/window_content.py:981 src/window_playback.py:169
 msgid "Web page streams cannot be played."
 msgstr "Webページのストリームは再生できません。"
 
@@ -2107,7 +2107,7 @@ msgstr "未ダウンロード"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
-#: src/download_row.py:66 src/movie_widget.py:1431 src/movie_widget_card.py:484
+#: src/download_row.py:66 src/movie_widget.py:1402 src/movie_widget_card.py:484
 #: src/window_addons.py:797 src/window_player_dialogs.py:251
 #: src/window_player_ui.py:291 src/window_player_ui.py:327
 #: src/window_player_ui.py:338 src/window_player_ui.py:374
@@ -2365,8 +2365,8 @@ msgstr "並べ替え"
 msgid "Genre"
 msgstr "ジャンル"
 
-#: src/i18n.py:77 src/window_content.py:145 src/window_content.py:253
-#: src/window_content.py:406 src/window_discover.py:261
+#: src/i18n.py:77 src/window_content.py:146 src/window_content.py:254
+#: src/window_content.py:407 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
 #: src/window_library_filters.py:473 src/window_unique_batches.py:264
@@ -2374,7 +2374,7 @@ msgstr "ジャンル"
 msgid "Year"
 msgstr "年"
 
-#: src/i18n.py:78 src/window_content.py:116 src/window_discover.py:249
+#: src/i18n.py:78 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:258
 #: src/window_discover_batches.py:411 src/window_discover_batches.py:742
 #: src/window_discover_batches.py:900 src/window_discover_catalogs.py:109
@@ -2384,7 +2384,7 @@ msgstr "年"
 msgid "Language"
 msgstr "言語"
 
-#: src/i18n.py:78 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:78 src/window_content.py:120 src/window_discover.py:252
 #: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2393,7 +2393,7 @@ msgstr "言語"
 msgid "Country"
 msgstr "国"
 
-#: src/i18n.py:78 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:78 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273 src/window.blp:313
@@ -2417,8 +2417,8 @@ msgstr "すべての種類"
 msgid "All Genres"
 msgstr "すべてのジャンル"
 
-#: src/i18n.py:79 src/window_content.py:145 src/window_content.py:253
-#: src/window_content.py:406 src/window_discover.py:261
+#: src/i18n.py:79 src/window_content.py:146 src/window_content.py:254
+#: src/window_content.py:407 src/window_discover.py:261
 #: src/window_discover_batches.py:408 src/window_discover_catalogs.py:103
 #: src/window_discover_catalogs.py:319 src/window_discover_filters.py:423
 #: src/window_library_filters.py:71 src/window_library_filters.py:72
@@ -2426,7 +2426,7 @@ msgstr "すべてのジャンル"
 msgid "All Years"
 msgstr "すべての年"
 
-#: src/i18n.py:79 src/window_content.py:119 src/window_discover.py:252
+#: src/i18n.py:79 src/window_content.py:120 src/window_discover.py:252
 #: src/window_discover.py:335 src/window_discover_batches.py:261
 #: src/window_discover_batches.py:414 src/window_discover_batches.py:745
 #: src/window_discover_batches.py:903 src/window_discover_catalogs.py:112
@@ -2435,7 +2435,7 @@ msgstr "すべての年"
 msgid "All Countries"
 msgstr "すべての国"
 
-#: src/i18n.py:80 src/window_content.py:122 src/window_discover.py:255
+#: src/i18n.py:80 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:92
 #: src/window_discover_catalogs.py:115 src/window_discover_filters.py:435
 #: src/window_unique_batches.py:273
@@ -2920,21 +2920,26 @@ msgstr "ダウンロード"
 msgid "Open a new window"
 msgstr "新しいウィンドウを開く"
 
-#: src/main.py:424
+#: src/main.py:428
 msgid ""
-"This product uses the TMDB API but is not endorsed or certified by TMDB. "
-"Streaming availability data is provided by JustWatch through TMDB.\n"
-"\n"
-"PopcornBox is an open-source media aggregator and player client. It does not "
-"host, provide, or control any media streams. All content and streams are "
-"retrieved from third-party services, URLs, or addons configured by the user."
+"PopcornBox is a media player and catalog browser. It does not host, provide, "
+"index or link to any video content, and it comes with no stream sources."
 msgstr ""
-"本製品はTMDB APIを使用していますが、TMDBによる承認または認定を受けたものでは"
-"ありません。配信状況のデータはTMDBを通じてJustWatchが提供しています。\n"
-"\n"
-"PopcornBoxはオープンソースのメディアアグリゲーター兼プレーヤーです。ストリー"
-"ムのホスト、提供、管理は一切行いません。すべてのコンテンツとストリームは、第"
-"三者のサービス、URL、またはユーザーが設定したアドオンから提供されます。"
+"PopcornBox はメディアプレーヤー兼カタログブラウザーです。動画コンテンツのホス"
+"ト、提供、インデックス化、リンクは一切行わず、ストリームのソースも付属してい"
+"ません。"
+
+#: src/main.py:430
+msgid ""
+"Addons and plugins are made by third parties and are not affiliated with or "
+"endorsed by PopcornBox, including any that use its name. You are responsible "
+"for what you install and watch: only use sources you have the right to "
+"access, and follow the copyright laws of your country."
+msgstr ""
+"アドオンやプラグインは第三者が作成したもので、PopcornBox の名前を使うものも含"
+"め、PopcornBox とは提携も承認もしていません。インストールして視聴するものにつ"
+"いては利用者が責任を負います。アクセスする権利のあるソースだけを使い、お住ま"
+"いの国の著作権法に従ってください。"
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
 #: src/media_languages.py:626
@@ -2951,18 +2956,18 @@ msgstr "オリジナル({language})"
 msgid "Original"
 msgstr "オリジナル"
 
-#: src/movie_widget.py:1318 src/movie_widget.py:1322
+#: src/movie_widget.py:1289 src/movie_widget.py:1293
 #: src/movie_widget_card.py:547 src/movie_widget_card.py:551
 #, python-brace-format
 msgid "Catalog: {catalog}"
 msgstr "カタログ: {catalog}"
 
-#: src/movie_widget.py:1320 src/movie_widget_card.py:549
+#: src/movie_widget.py:1291 src/movie_widget_card.py:549
 #, python-brace-format
 msgid "Addon: {addon}"
 msgstr "アドオン: {addon}"
 
-#: src/movie_widget.py:1454
+#: src/movie_widget.py:1425
 #, python-brace-format
 msgid "{n}m left"
 msgstr "残り{n}分"
@@ -3075,7 +3080,7 @@ msgid ""
 "Requires flatpak permission to read the folder where the video is stored"
 msgstr "動画があるフォルダーを読み取るには、Flatpakの権限が必要です"
 
-#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:714
+#: src/playlist.py:325 src/window_observers.py:259 src/window_playback.py:718
 #: src/window_player_input.py:344
 msgid "File Error"
 msgstr "ファイルエラー"
@@ -3522,7 +3527,7 @@ msgstr "設定"
 msgid "Restoring Session…"
 msgstr "セッションを復元中…"
 
-#: src/season_downloads.py:540
+#: src/season_downloads.py:541
 #, python-brace-format
 msgid "{title}: season {n} downloaded"
 msgstr "{title}: シーズン{n}をダウンロードしました"
@@ -4523,12 +4528,12 @@ msgstr "左へスクロール"
 msgid "Scroll Right"
 msgstr "右へスクロール"
 
-#: src/window_content.py:326 src/window_discover.py:491
+#: src/window_content.py:327 src/window_discover.py:491
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
 msgstr "このジャンルの項目が見つかりません。"
 
-#: src/window_content.py:818
+#: src/window_content.py:819
 msgid "Connecting to stream..."
 msgstr "ストリームに接続中…"
 
@@ -4700,24 +4705,24 @@ msgstr "ストリームが遅すぎます({reason})"
 msgid "Stream is buffering too much, switching to another one…"
 msgstr "バッファリングが多すぎるため、別のストリームに切り替えています…"
 
-#: src/window_failover.py:449
+#: src/window_failover.py:451
 msgid "Refreshing stream link..."
 msgstr "ストリームのリンクを更新中…"
 
-#: src/window_failover.py:609
+#: src/window_failover.py:611
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
 msgstr "ストリームに失敗しました。次を試しています({n}/{total})…"
 
-#: src/window_failover.py:626 src/window_failover.py:638
+#: src/window_failover.py:628 src/window_failover.py:640
 msgid "Finding more streams..."
 msgstr "さらにストリームを検索中…"
 
-#: src/window_failover.py:659
+#: src/window_failover.py:661
 msgid "Finding working streams..."
 msgstr "動作するストリームを検索中…"
 
-#: src/window_failover.py:804
+#: src/window_failover.py:806
 msgid "All available streams failed to play."
 msgstr "利用できるストリームをどれも再生できませんでした。"
 
@@ -4892,23 +4897,23 @@ msgstr "ストリームに接続中({n}/{total})…"
 msgid "Stream engine failed. Trying next stream..."
 msgstr "ストリームエンジンに失敗しました。次のストリームを試しています…"
 
-#: src/window_playback.py:713
+#: src/window_playback.py:717
 msgid "Stream failed to load"
 msgstr "ストリームを読み込めませんでした"
 
-#: src/window_playback.py:845
+#: src/window_playback.py:849
 msgid "Retrying trailer in safe mode..."
 msgstr "セーフモードで予告編を再試行中…"
 
-#: src/window_playback.py:845
+#: src/window_playback.py:849
 msgid "Retrying in safe mode..."
 msgstr "セーフモードで再試行中…"
 
-#: src/window_playback.py:886
+#: src/window_playback.py:890
 msgid "Failed to play trailer"
 msgstr "予告編を再生できませんでした"
 
-#: src/window_playback.py:886
+#: src/window_playback.py:890
 msgid "Failed to play video"
 msgstr "動画を再生できませんでした"
 
