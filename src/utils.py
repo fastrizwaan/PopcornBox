@@ -72,6 +72,51 @@ def _playback_trace_disabled():
 _main_loop_watch_last = 0.0
 _main_loop_watch_armed = False
 
+# While playback is traced, a main loop stuck this long has every thread's
+# stack written to CONFIG_DIR/stall-stacks.log. faulthandler's watchdog is a
+# C thread that needs neither the main loop nor the GIL, so the stacks show
+# where the freeze is while it lasts (the trace above only sees it end).
+STALL_STACKS_AFTER_SECONDS = 5
+_STALL_STACKS_MAX_BYTES = 1024 * 1024
+_stall_stacks_file = None
+
+def _stall_stacks_log():
+    global _stall_stacks_file
+    if _stall_stacks_file is not None:
+        return _stall_stacks_file
+    conf = globals().get("CONFIG_DIR")
+    if not conf:
+        return None
+    path = os.path.join(conf, "stall-stacks.log")
+    try:
+        if os.path.getsize(path) > _STALL_STACKS_MAX_BYTES:
+            os.truncate(path, 0)
+    except OSError:
+        pass
+    try:
+        _stall_stacks_file = open(path, "a", buffering=1)
+    except OSError:
+        return None
+    return _stall_stacks_file
+
+def _arm_stall_stacks():
+    import faulthandler
+    f = _stall_stacks_log()
+    if f is None:
+        return
+    try:
+        faulthandler.cancel_dump_traceback_later()
+        faulthandler.dump_traceback_later(STALL_STACKS_AFTER_SECONDS, repeat=False, file=f)
+    except Exception:
+        pass
+
+def _disarm_stall_stacks():
+    import faulthandler
+    try:
+        faulthandler.cancel_dump_traceback_later()
+    except Exception:
+        pass
+
 def _main_loop_stall_watch():
     global _main_loop_watch_last, _main_loop_watch_armed
     now = time.perf_counter()
@@ -79,9 +124,17 @@ def _main_loop_stall_watch():
     _main_loop_watch_last = now
     if lag >= 0.25:
         playback_trace("main loop stalled", f"{lag:.2f}s without processing events")
+        if lag >= STALL_STACKS_AFTER_SECONDS and _stall_stacks_file is not None:
+            try:
+                _stall_stacks_file.write(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')} main loop was stalled "
+                                         f"{lag:.2f}s (stacks above were taken during it)\n\n")
+            except Exception:
+                pass
     if not playback_trace_active():
         _main_loop_watch_armed = False
+        _disarm_stall_stacks()
         return False
+    _arm_stall_stacks()
     return True
 
 def _start_main_loop_watch():
@@ -91,6 +144,7 @@ def _start_main_loop_watch():
     _main_loop_watch_last = time.perf_counter()
     _main_loop_watch_armed = True
     try:
+        _arm_stall_stacks()
         GLib.timeout_add(100, _main_loop_stall_watch)
     except Exception:
         _main_loop_watch_armed = False
