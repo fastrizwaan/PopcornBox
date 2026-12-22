@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:09+0530\n"
+"POT-Creation-Date: 2026-12-22 08:41+0530\n"
 "PO-Revision-Date: 2026-07-06 10:01+0000\n"
 "Last-Translator: Muhammed Al-Basha "
 "<mu7basha@users.noreply.hosted.weblate.org>\n"
@@ -31,7 +31,6 @@ msgid "PopcornBox"
 msgstr "سيني"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
 msgstr "اكتشف الأفلام والمسلسلات وغيرها وشغّلها"
 
@@ -45,57 +44,79 @@ msgstr "صوت;فيديو;فيلم;تلفاز;فيلم;مقطع;مشغل;سين�
 msgid "New Window"
 msgstr "نافذة جديدة"
 
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
+msgid "Discover movies, series and anime"
+msgstr "اكتشف الأفلام والمسلسلات والأنمي"
+
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
-"PopcornBox combines movie and series catalogs from TMDB, your library, and a "
-"video player in one app. It does not host or provide streams; they come only "
-"from the addons and plugins you install."
+"PopcornBox brings movie and series catalogs from TMDB, your library and an "
+"mpv-powered player together in one app, with support for addons."
 msgstr ""
-"يجمع PopcornBox في تطبيق واحد فهارس الأفلام والمسلسلات من TMDB ومكتبتك ومشغل "
-"فيديو. لا يستضيف أي بث ولا يوفره؛ فالبث يأتي فقط من الإضافات والملحقات التي "
-"تثبّتها."
+"يجمع PopcornBox فهارس الأفلام والمسلسلات من TMDB ومكتبتك ومشغّلًا يعمل بـ mpv "
+"في تطبيق واحد، مع دعم الإضافات."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
-"Search catalog titles and filter by type, catalog, genre, year, language, "
-"and country"
-msgstr "ابحث عن العناوين ورشّح حسب النوع والفهرس والتصنيف والسنة واللغة والبلد"
+"Browse built-in movie and series catalogs from TMDB, filtered by genre, "
+"year, language, country and network"
+msgstr ""
+"تصفّح فهارس الأفلام والمسلسلات المدمجة من TMDB، مع التصفية حسب النوع والسنة "
+"واللغة والبلد والشبكة"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
-msgid ""
-"Keep favorites, watch history, watched items, and continue-watching progress "
-"in your library"
-msgstr "احتفظ في مكتبتك بالمفضلة وسجل المشاهدة وما شاهدته وتقدّم المشاهدة"
+msgid "Search titles by name or by IMDb/TMDB ID or link, and find people"
+msgstr "ابحث عن العناوين بالاسم أو بمعرّف IMDb/TMDB أو رابطه، وابحث عن الأشخاص"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
-"Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
-"repositories, or your own Python plugins"
+"Keep favorites, history, watched titles and Continue Watching, with optional "
+"Stremio account sync"
 msgstr ""
-"أضف الفهارس والبث عبر إضافات Stremio أو ملحقات Nuvio أو مستودعات CloudStream "
-"أو ملحقات Python الخاصة بك"
+"احتفظ بالمفضلة والسجل والعناوين المشاهدة ومتابعة المشاهدة، مع مزامنة "
+"اختيارية لحساب Stremio"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
-msgid "Skip intros and credits, and play the next episode automatically"
-msgstr "تخطَّ المقدمات وشارات النهاية، وشغّل الحلقة التالية تلقائيًا"
+msgid ""
+"Play with hardware decoding, seek previews, chapters, subtitle search, "
+"volume normalization, intro and credits skipping, and next-episode autoplay"
+msgstr ""
+"شغّل مع فك الترميز بالعتاد ومعاينات التقديم والفصول والبحث عن الترجمات وتسوية "
+"الصوت وتخطي المقدمة والشارة والتشغيل التلقائي للحلقة التالية"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
-msgid ""
-"Manage audio tracks, subtitles, chapters, playback speed, and video display "
-"options"
-msgstr "أدر المسارات الصوتية والترجمات والفصول وسرعة التشغيل وخيارات العرض"
+msgid "Open your own files, folders, URLs and playlists"
+msgstr "افتح ملفاتك ومجلداتك وروابطك وقوائم التشغيل الخاصة بك"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:29
-msgid ""
-"Download movies, episodes, or whole seasons, and play your own files, "
-"folders, and URLs"
-msgstr "نزّل الأفلام أو الحلقات أو مواسم كاملة، وشغّل ملفاتك ومجلداتك وروابطك"
-
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid "Hide adult titles, or turn on Kids Safe Mode"
 msgstr "أخفِ العناوين المخصصة للبالغين، أو فعّل وضع الأطفال الآمن"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:426
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
+msgid "Back up and restore your addons, plugins, library and settings"
+msgstr "انسخ احتياطيًا واستعد إضافاتك ومكوّناتك الإضافية ومكتبتك وإعداداتك"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:428
+msgid ""
+"PopcornBox is a media player and catalog browser. It does not host, provide, "
+"index or link to any video content, and it comes with no stream sources."
+msgstr ""
+"PopcornBox مشغّل وسائط ومتصفح فهارس. لا يستضيف أي محتوى مرئي ولا يوفّره ولا "
+"يفهرسه ولا يربط إليه، ولا يأتي بأي مصادر بث."
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:33 src/main.py:430
+msgid ""
+"Addons and plugins are made by third parties and are not affiliated with or "
+"endorsed by PopcornBox, including any that use its name. You are responsible "
+"for what you install and watch: only use sources you have the right to "
+"access, and follow the copyright laws of your country."
+msgstr ""
+"الإضافات والمكوّنات الإضافية من صنع جهات خارجية، وهي غير تابعة لـ PopcornBox "
+"ولا معتمدة منه، بما في ذلك أي منها يستخدم اسمه. أنت مسؤول عمّا تثبّته وتشاهده: "
+"استخدم فقط المصادر التي يحق لك الوصول إليها، والتزم بقوانين حقوق النشر في "
+"بلدك."
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:34 src/main.py:426
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -103,13 +124,13 @@ msgstr ""
 "يستخدم هذا المنتج واجهة TMDB البرمجية لكنه غير معتمد أو مصادق عليه من TMDB. "
 "بيانات التوفر على منصات البث مقدمة من JustWatch عبر TMDB."
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "الرئيسية"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49
 #: src/window_addons.py:438 src/window.blp:83 src/window.blp:117
 #: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
 #: src/window.blp:485
@@ -118,22 +139,22 @@ msgstr "اكتشف"
 
 #. keeps its width while the list narrows
 #. Type to narrow the list, as in Discover's dropdowns.
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
 #: src/home_source.py:166 src/playlist.py:119 src/subtitle_search_dialog.py:113
 #: src/playlist.blp:45 src/shortcuts-dialog.blp:66 src/window.blp:346
 #: src/window.blp:688 src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "بحث"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:55
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
 msgid "Movie details"
 msgstr "تفاصيل الفيلم"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:59
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
 msgid "Series and episodes"
 msgstr "المسلسلات والحلقات"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:63
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:65
 msgid "Video player"
 msgstr "مشغل الفيديو"
 
@@ -2951,26 +2972,6 @@ msgstr "التنزيلات"
 #: src/main.py:131
 msgid "Open a new window"
 msgstr "فتح نافذة جديدة"
-
-#: src/main.py:428
-msgid ""
-"PopcornBox is a media player and catalog browser. It does not host, provide, "
-"index or link to any video content, and it comes with no stream sources."
-msgstr ""
-"PopcornBox مشغّل وسائط ومتصفح فهارس. لا يستضيف أي محتوى مرئي ولا يوفّره ولا "
-"يفهرسه ولا يربط إليه، ولا يأتي بأي مصادر بث."
-
-#: src/main.py:430
-msgid ""
-"Addons and plugins are made by third parties and are not affiliated with or "
-"endorsed by PopcornBox, including any that use its name. You are responsible "
-"for what you install and watch: only use sources you have the right to "
-"access, and follow the copyright laws of your country."
-msgstr ""
-"الإضافات والمكوّنات الإضافية من صنع جهات خارجية، وهي غير تابعة لـ PopcornBox "
-"ولا معتمدة منه، بما في ذلك أي منها يستخدم اسمه. أنت مسؤول عمّا تثبّته وتشاهده: "
-"استخدم فقط المصادر التي يحق لك الوصول إليها، والتزم بقوانين حقوق النشر في "
-"بلدك."
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
 #: src/media_languages.py:626
@@ -6299,6 +6300,32 @@ msgstr "الحلقة التالية"
 #: src/window.blp:1656
 msgid "Hide"
 msgstr "إخفاء"
+
+#~ msgid ""
+#~ "Search catalog titles and filter by type, catalog, genre, year, language, "
+#~ "and country"
+#~ msgstr ""
+#~ "ابحث عن العناوين ورشّح حسب النوع والفهرس والتصنيف والسنة واللغة والبلد"
+
+#~ msgid ""
+#~ "Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
+#~ "repositories, or your own Python plugins"
+#~ msgstr ""
+#~ "أضف الفهارس والبث عبر إضافات Stremio أو ملحقات Nuvio أو مستودعات "
+#~ "CloudStream أو ملحقات Python الخاصة بك"
+
+#~ msgid "Skip intros and credits, and play the next episode automatically"
+#~ msgstr "تخطَّ المقدمات وشارات النهاية، وشغّل الحلقة التالية تلقائيًا"
+
+#~ msgid ""
+#~ "Manage audio tracks, subtitles, chapters, playback speed, and video "
+#~ "display options"
+#~ msgstr "أدر المسارات الصوتية والترجمات والفصول وسرعة التشغيل وخيارات العرض"
+
+#~ msgid ""
+#~ "Download movies, episodes, or whole seasons, and play your own files, "
+#~ "folders, and URLs"
+#~ msgstr "نزّل الأفلام أو الحلقات أو مواسم كاملة، وشغّل ملفاتك ومجلداتك وروابطك"
 
 #~ msgid "Fill Home From"
 #~ msgstr "املأ الرئيسية من"

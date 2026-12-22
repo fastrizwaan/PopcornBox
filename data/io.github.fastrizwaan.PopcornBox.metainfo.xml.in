@@ -17,18 +17,20 @@
   </developer>
 
   <name translate="no">PopcornBox</name>
-  <summary>Discover and play movies, series, and more</summary>
+  <summary>Discover movies, series and anime</summary>
   <description>
-    <p>PopcornBox combines movie and series catalogs from TMDB, your library, and a video player in one app. It does not host or provide streams; they come only from the addons and plugins you install.</p>
+    <p>PopcornBox brings movie and series catalogs from TMDB, your library and an mpv-powered player together in one app, with support for addons.</p>
     <ul>
-      <li>Search catalog titles and filter by type, catalog, genre, year, language, and country</li>
-      <li>Keep favorites, watch history, watched items, and continue-watching progress in your library</li>
-      <li>Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream repositories, or your own Python plugins</li>
-      <li>Skip intros and credits, and play the next episode automatically</li>
-      <li>Manage audio tracks, subtitles, chapters, playback speed, and video display options</li>
-      <li>Download movies, episodes, or whole seasons, and play your own files, folders, and URLs</li>
+      <li>Browse built-in movie and series catalogs from TMDB, filtered by genre, year, language, country and network</li>
+      <li>Search titles by name or by IMDb/TMDB ID or link, and find people</li>
+      <li>Keep favorites, history, watched titles and Continue Watching, with optional Stremio account sync</li>
+      <li>Play with hardware decoding, seek previews, chapters, subtitle search, volume normalization, intro and credits skipping, and next-episode autoplay</li>
+      <li>Open your own files, folders, URLs and playlists</li>
       <li>Hide adult titles, or turn on Kids Safe Mode</li>
+      <li>Back up and restore your addons, plugins, library and settings</li>
     </ul>
+    <p>PopcornBox is a media player and catalog browser. It does not host, provide, index or link to any video content, and it comes with no stream sources.</p>
+    <p>Addons and plugins are made by third parties and are not affiliated with or endorsed by PopcornBox, including any that use its name. You are responsible for what you install and watch: only use sources you have the right to access, and follow the copyright laws of your country.</p>
     <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data is provided by JustWatch through TMDB.</p>
   </description>
 

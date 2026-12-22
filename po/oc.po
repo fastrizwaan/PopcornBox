@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:09+0530\n"
+"POT-Creation-Date: 2026-12-22 08:41+0530\n"
 "PO-Revision-Date: 2026-06-28 00:44+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/cine/app/oc/>\n"
@@ -28,7 +28,6 @@ msgid "PopcornBox"
 msgstr "PopcornBox"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
 msgstr "Descobrissètz e legissètz de filmes, de serias e mai"
 
@@ -42,66 +41,87 @@ msgstr "àudio;vidèo;film;tv;clip;lector;legidor;cine;mpv;"
 msgid "New Window"
 msgstr "Fenèstra novèla"
 
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
+msgid "Discover movies, series and anime"
+msgstr "Descobrissètz de filmes, de series e d’animes"
+
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
-"PopcornBox combines movie and series catalogs from TMDB, your library, and a "
-"video player in one app. It does not host or provide streams; they come only "
-"from the addons and plugins you install."
+"PopcornBox brings movie and series catalogs from TMDB, your library and an "
+"mpv-powered player together in one app, with support for addons."
 msgstr ""
-"PopcornBox amassa dins una sola aplicacion de catalògs de filmes e de serias "
-"de TMDB, vòstra bibliotèca e un lector vidèo. Alberga pas ni provesís pas "
-"cap de flux ; venon sonque de las extensions e dels moduls qu’installatz."
+"PopcornBox amassa dins una sola aplicacion de catalògs de filmes e de series "
+"de TMDB, vòstra bibliotèca e un lector basat sus mpv, amb la presa en carga "
+"d’extensions."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
-"Search catalog titles and filter by type, catalog, genre, year, language, "
-"and country"
+"Browse built-in movie and series catalogs from TMDB, filtered by genre, "
+"year, language, country and network"
 msgstr ""
-"Cercatz de títols e filtratz per tipe, catalòg, genre, annada, lenga e país"
+"Percorrètz los catalògs de filmes e de series integrats de TMDB, filtrats "
+"per genre, annada, lenga, país e cadena"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
-msgid ""
-"Keep favorites, watch history, watched items, and continue-watching progress "
-"in your library"
+msgid "Search titles by name or by IMDb/TMDB ID or link, and find people"
 msgstr ""
-"Gardatz dins la bibliotèca los favorits, l’istoric, los elements vistes e "
-"l’avançament de çò que gaitatz"
+"Cercatz de títols per nom o per identificant o ligam IMDb/TMDB, e trobatz de "
+"personas"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
-"Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
-"repositories, or your own Python plugins"
+"Keep favorites, history, watched titles and Continue Watching, with optional "
+"Stremio account sync"
 msgstr ""
-"Apondètz de catalògs e de fluxes amb d’extensions Stremio, de moduls Nuvio, "
-"de depauses CloudStream o vòstres pròpris moduls Python"
+"Gardatz los favorits, l’istoric, los títols vistes e Contunhar l’agach, amb "
+"la sincronizacion facultativa d’un compte Stremio"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
-msgid "Skip intros and credits, and play the next episode automatically"
+msgid ""
+"Play with hardware decoding, seek previews, chapters, subtitle search, "
+"volume normalization, intro and credits skipping, and next-episode autoplay"
 msgstr ""
-"Sautatz las introduccions e los generics, e legissètz automaticament "
-"l’episòdi seguent"
+"Legissètz amb lo descodatge material, los apercebuts de navigacion, los "
+"capítols, la recèrca de sostítols, la normalizacion del volum, lo saut dels "
+"generics e la lectura automatica de l’episòdi seguent"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
-msgid ""
-"Manage audio tracks, subtitles, chapters, playback speed, and video display "
-"options"
-msgstr ""
-"Gerissètz las pistas àudio, los sostítols, los capítols, la velocitat de "
-"lectura e las opcions vidèo"
+msgid "Open your own files, folders, URLs and playlists"
+msgstr "Dobrissètz vòstres fichièrs, dorsièrs, URL e listas de lectura"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:29
-msgid ""
-"Download movies, episodes, or whole seasons, and play your own files, "
-"folders, and URLs"
-msgstr ""
-"Telecargatz de filmes, d’episòdis o de sasons entièras, e legissètz vòstres "
-"pròpris fichièrs, dossièrs e URL"
-
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid "Hide adult titles, or turn on Kids Safe Mode"
 msgstr "Amagatz los títols per adultes o activatz lo mòde segur pels enfants"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:426
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
+msgid "Back up and restore your addons, plugins, library and settings"
+msgstr ""
+"Salvagardatz e restablissètz vòstras extensions, empeutons, bibliotèca e "
+"paramètres"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:428
+msgid ""
+"PopcornBox is a media player and catalog browser. It does not host, provide, "
+"index or link to any video content, and it comes with no stream sources."
+msgstr ""
+"PopcornBox es un lector multimèdia e un navegador de catalògs. Alberga pas, "
+"provesís pas, indèxa pas e liga pas cap de contengut vidèo, e ven pas amb "
+"cap de font de difusion."
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:33 src/main.py:430
+msgid ""
+"Addons and plugins are made by third parties and are not affiliated with or "
+"endorsed by PopcornBox, including any that use its name. You are responsible "
+"for what you install and watch: only use sources you have the right to "
+"access, and follow the copyright laws of your country."
+msgstr ""
+"Las extensions e los empeutons son fargats per de tèrces e son pas afiliats "
+"a PopcornBox ni aprovats per el, compresas los que ne fan servir lo nom. "
+"Sètz responsable de çò que installatz e agachatz : utilizatz sonque de fonts "
+"que i avètz lo drech d’accedir e seguissètz las leis de drech d’autor de "
+"vòstre país."
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:34 src/main.py:426
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -110,13 +130,13 @@ msgstr ""
 "TMDB. Las donadas de disponibilitat en streaming son provesidas per "
 "JustWatch via TMDB."
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "Acuèlh"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49
 #: src/window_addons.py:438 src/window.blp:83 src/window.blp:117
 #: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
 #: src/window.blp:485
@@ -125,22 +145,22 @@ msgstr "Descobrir"
 
 #. keeps its width while the list narrows
 #. Type to narrow the list, as in Discover's dropdowns.
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
 #: src/home_source.py:166 src/playlist.py:119 src/subtitle_search_dialog.py:113
 #: src/playlist.blp:45 src/shortcuts-dialog.blp:66 src/window.blp:346
 #: src/window.blp:688 src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "Cercar"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:55
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
 msgid "Movie details"
 msgstr "Detalhs del filme"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:59
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
 msgid "Series and episodes"
 msgstr "Serias e episòdis"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:63
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:65
 msgid "Video player"
 msgstr "Lector vidèo"
 
@@ -2978,28 +2998,6 @@ msgstr "Telecargaments"
 #: src/main.py:131
 msgid "Open a new window"
 msgstr "Dobrir una fenèstra novèla"
-
-#: src/main.py:428
-msgid ""
-"PopcornBox is a media player and catalog browser. It does not host, provide, "
-"index or link to any video content, and it comes with no stream sources."
-msgstr ""
-"PopcornBox es un lector multimèdia e un navegador de catalògs. Alberga pas, "
-"provesís pas, indèxa pas e liga pas cap de contengut vidèo, e ven pas amb "
-"cap de font de difusion."
-
-#: src/main.py:430
-msgid ""
-"Addons and plugins are made by third parties and are not affiliated with or "
-"endorsed by PopcornBox, including any that use its name. You are responsible "
-"for what you install and watch: only use sources you have the right to "
-"access, and follow the copyright laws of your country."
-msgstr ""
-"Las extensions e los empeutons son fargats per de tèrces e son pas afiliats "
-"a PopcornBox ni aprovats per el, compresas los que ne fan servir lo nom. "
-"Sètz responsable de çò que installatz e agachatz : utilizatz sonque de fonts "
-"que i avètz lo drech d’accedir e seguissètz las leis de drech d’autor de "
-"vòstre país."
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
 #: src/media_languages.py:626
@@ -6357,6 +6355,39 @@ msgstr "Episòdi seguent"
 #: src/window.blp:1656
 msgid "Hide"
 msgstr "Amagar"
+
+#~ msgid ""
+#~ "Search catalog titles and filter by type, catalog, genre, year, language, "
+#~ "and country"
+#~ msgstr ""
+#~ "Cercatz de títols e filtratz per tipe, catalòg, genre, annada, lenga e "
+#~ "país"
+
+#~ msgid ""
+#~ "Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
+#~ "repositories, or your own Python plugins"
+#~ msgstr ""
+#~ "Apondètz de catalògs e de fluxes amb d’extensions Stremio, de moduls "
+#~ "Nuvio, de depauses CloudStream o vòstres pròpris moduls Python"
+
+#~ msgid "Skip intros and credits, and play the next episode automatically"
+#~ msgstr ""
+#~ "Sautatz las introduccions e los generics, e legissètz automaticament "
+#~ "l’episòdi seguent"
+
+#~ msgid ""
+#~ "Manage audio tracks, subtitles, chapters, playback speed, and video "
+#~ "display options"
+#~ msgstr ""
+#~ "Gerissètz las pistas àudio, los sostítols, los capítols, la velocitat de "
+#~ "lectura e las opcions vidèo"
+
+#~ msgid ""
+#~ "Download movies, episodes, or whole seasons, and play your own files, "
+#~ "folders, and URLs"
+#~ msgstr ""
+#~ "Telecargatz de filmes, d’episòdis o de sasons entièras, e legissètz "
+#~ "vòstres pròpris fichièrs, dossièrs e URL"
 
 #~ msgid "Fill Home From"
 #~ msgstr "Emplenar l’acuèlh a partir de"

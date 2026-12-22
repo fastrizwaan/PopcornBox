@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:09+0530\n"
+"POT-Creation-Date: 2026-12-22 08:41+0530\n"
 "PO-Revision-Date: 2026-05-03 13:21+0000\n"
 "Last-Translator: Ahmer Jamil Khan <ahmer@khan.am>\n"
 "Language-Team: Urdu <https://hosted.weblate.org/projects/cine/app/ur/>\n"
@@ -28,7 +28,6 @@ msgid "PopcornBox"
 msgstr "سنی"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
 msgstr "فلمیں، سیریز اور بہت کچھ دریافت کریں اور چلائیں"
 
@@ -42,64 +41,81 @@ msgstr "آڈیو;ویڈیو;مووی;ٹی وی;فلم;کلپ;پلیئر;سنی;m
 msgid "New Window"
 msgstr "نئی ونڈو"
 
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
+msgid "Discover movies, series and anime"
+msgstr "فلمیں، سیریز اور اینیمے دریافت کریں"
+
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
-"PopcornBox combines movie and series catalogs from TMDB, your library, and a "
-"video player in one app. It does not host or provide streams; they come only "
-"from the addons and plugins you install."
+"PopcornBox brings movie and series catalogs from TMDB, your library and an "
+"mpv-powered player together in one app, with support for addons."
 msgstr ""
-"PopcornBox TMDB کے فلموں اور سیریز کے کیٹلاگز، آپ کی لائبریری اور ایک ویڈیو "
-"پلیئر کو ایک ہی ایپ میں یکجا کرتا ہے۔ یہ کوئی سٹریم ہوسٹ یا فراہم نہیں کرتا؛ "
-"سٹریمز صرف آپ کے انسٹال کردہ ایڈ آنز اور پلگ انز سے آتی ہیں۔"
+"PopcornBox، TMDB کے فلم اور سیریز کیٹلاگ، آپ کی لائبریری اور mpv پر مبنی "
+"پلیئر کو ایک ایپ میں یکجا کرتا ہے، ایڈآنز کی سہولت کے ساتھ۔"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
-"Search catalog titles and filter by type, catalog, genre, year, language, "
-"and country"
+"Browse built-in movie and series catalogs from TMDB, filtered by genre, "
+"year, language, country and network"
 msgstr ""
-"عنوانات تلاش کریں اور قسم، کیٹلاگ، صنف، سال، زبان اور ملک کے لحاظ سے فلٹر "
-"کریں"
+"TMDB کے بلٹ اِن فلم اور سیریز کیٹلاگ براؤز کریں، صنف، سال، زبان، ملک اور نیٹ "
+"ورک کے لحاظ سے فلٹر کر کے"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
-msgid ""
-"Keep favorites, watch history, watched items, and continue-watching progress "
-"in your library"
+msgid "Search titles by name or by IMDb/TMDB ID or link, and find people"
 msgstr ""
-"اپنی لائبریری میں پسندیدہ، ہسٹری، دیکھے ہوئے آئٹمز اور جاری مواد کی پیش رفت "
-"محفوظ رکھیں"
+"نام سے یا IMDb/TMDB آئی ڈی یا لنک سے ٹائٹل تلاش کریں، اور لوگوں کو تلاش کریں"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
-"Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
-"repositories, or your own Python plugins"
+"Keep favorites, history, watched titles and Continue Watching, with optional "
+"Stremio account sync"
 msgstr ""
-"Stremio ایڈ آنز، Nuvio پلگ انز، CloudStream ریپوزٹریز یا اپنے Python پلگ انز "
-"کے ذریعے کیٹلاگز اور سٹریمز شامل کریں"
+"پسندیدہ، تاریخچہ، دیکھے گئے ٹائٹل اور دیکھنا جاری رکھیں محفوظ رکھیں، اختیاری "
+"Stremio اکاؤنٹ سنک کے ساتھ"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
-msgid "Skip intros and credits, and play the next episode automatically"
-msgstr "تعارف اور کریڈٹس چھوڑیں اور اگلی قسط خودکار طور پر چلائیں"
+msgid ""
+"Play with hardware decoding, seek previews, chapters, subtitle search, "
+"volume normalization, intro and credits skipping, and next-episode autoplay"
+msgstr ""
+"ہارڈویئر ڈی کوڈنگ، سیک پیش منظر، ابواب، سب ٹائٹل تلاش، والیوم نارملائزیشن، "
+"انٹرو اور کریڈٹس چھوڑنے اور اگلی قسط خودکار چلانے کے ساتھ چلائیں"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
-msgid ""
-"Manage audio tracks, subtitles, chapters, playback speed, and video display "
-"options"
-msgstr ""
-"آڈیو ٹریکس، سب ٹائٹلز، ابواب، چلنے کی رفتار اور ویڈیو کے اختیارات سنبھالیں"
+msgid "Open your own files, folders, URLs and playlists"
+msgstr "اپنی فائلیں، فولڈر، URLs اور پلے لسٹس کھولیں"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:29
-msgid ""
-"Download movies, episodes, or whole seasons, and play your own files, "
-"folders, and URLs"
-msgstr ""
-"فلمیں، اقساط یا پورے سیزن ڈاؤن لوڈ کریں اور اپنی فائلیں، فولڈرز اور URL "
-"چلائیں"
-
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid "Hide adult titles, or turn on Kids Safe Mode"
 msgstr "بالغوں کا مواد چھپائیں یا بچوں کا محفوظ موڈ آن کریں"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:426
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
+msgid "Back up and restore your addons, plugins, library and settings"
+msgstr "اپنے ایڈآنز، پلگ اِنز، لائبریری اور ترتیبات کا بیک اپ لیں اور بحال کریں"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:428
+msgid ""
+"PopcornBox is a media player and catalog browser. It does not host, provide, "
+"index or link to any video content, and it comes with no stream sources."
+msgstr ""
+"PopcornBox ایک میڈیا پلیئر اور کیٹلاگ براؤزر ہے۔ یہ کسی بھی ویڈیو مواد کو "
+"ہوسٹ، فراہم، انڈیکس یا لنک نہیں کرتا، اور اس کے ساتھ کوئی اسٹریم ذریعہ نہیں "
+"آتا۔"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:33 src/main.py:430
+msgid ""
+"Addons and plugins are made by third parties and are not affiliated with or "
+"endorsed by PopcornBox, including any that use its name. You are responsible "
+"for what you install and watch: only use sources you have the right to "
+"access, and follow the copyright laws of your country."
+msgstr ""
+"ایڈآنز اور پلگ اِنز فریقِ ثالث بناتے ہیں اور یہ PopcornBox سے وابستہ یا اس کے "
+"منظور شدہ نہیں ہیں، بشمول وہ جو اس کا نام استعمال کرتے ہیں۔ آپ جو انسٹال "
+"کرتے اور دیکھتے ہیں اس کی ذمہ داری آپ پر ہے: صرف وہی ذرائع استعمال کریں جن "
+"تک رسائی کا آپ کو حق ہے، اور اپنے ملک کے کاپی رائٹ قوانین کی پابندی کریں۔"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:34 src/main.py:426
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -107,13 +123,13 @@ msgstr ""
 "یہ پروڈکٹ TMDB API استعمال کرتی ہے مگر TMDB سے توثیق یا تصدیق شدہ نہیں۔ "
 "سٹریمنگ دستیابی کا ڈیٹا TMDB کے ذریعے JustWatch فراہم کرتا ہے۔"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "ہوم"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49
 #: src/window_addons.py:438 src/window.blp:83 src/window.blp:117
 #: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
 #: src/window.blp:485
@@ -122,22 +138,22 @@ msgstr "دریافت کریں"
 
 #. keeps its width while the list narrows
 #. Type to narrow the list, as in Discover's dropdowns.
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
 #: src/home_source.py:166 src/playlist.py:119 src/subtitle_search_dialog.py:113
 #: src/playlist.blp:45 src/shortcuts-dialog.blp:66 src/window.blp:346
 #: src/window.blp:688 src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "تلاش"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:55
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
 msgid "Movie details"
 msgstr "فلم کی تفصیلات"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:59
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
 msgid "Series and episodes"
 msgstr "سیریز اور اقساط"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:63
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:65
 msgid "Video player"
 msgstr "ویڈیو پلیئر"
 
@@ -2927,27 +2943,6 @@ msgstr "ڈاؤن لوڈز"
 #: src/main.py:131
 msgid "Open a new window"
 msgstr "نئی ونڈو کھولیں"
-
-#: src/main.py:428
-msgid ""
-"PopcornBox is a media player and catalog browser. It does not host, provide, "
-"index or link to any video content, and it comes with no stream sources."
-msgstr ""
-"PopcornBox ایک میڈیا پلیئر اور کیٹلاگ براؤزر ہے۔ یہ کسی بھی ویڈیو مواد کو "
-"ہوسٹ، فراہم، انڈیکس یا لنک نہیں کرتا، اور اس کے ساتھ کوئی اسٹریم ذریعہ نہیں "
-"آتا۔"
-
-#: src/main.py:430
-msgid ""
-"Addons and plugins are made by third parties and are not affiliated with or "
-"endorsed by PopcornBox, including any that use its name. You are responsible "
-"for what you install and watch: only use sources you have the right to "
-"access, and follow the copyright laws of your country."
-msgstr ""
-"ایڈآنز اور پلگ اِنز فریقِ ثالث بناتے ہیں اور یہ PopcornBox سے وابستہ یا اس کے "
-"منظور شدہ نہیں ہیں، بشمول وہ جو اس کا نام استعمال کرتے ہیں۔ آپ جو انسٹال "
-"کرتے اور دیکھتے ہیں اس کی ذمہ داری آپ پر ہے: صرف وہی ذرائع استعمال کریں جن "
-"تک رسائی کا آپ کو حق ہے، اور اپنے ملک کے کاپی رائٹ قوانین کی پابندی کریں۔"
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
 #: src/media_languages.py:626
@@ -6262,6 +6257,36 @@ msgstr "اگلی قسط"
 #: src/window.blp:1656
 msgid "Hide"
 msgstr "چھپائیں"
+
+#~ msgid ""
+#~ "Search catalog titles and filter by type, catalog, genre, year, language, "
+#~ "and country"
+#~ msgstr ""
+#~ "عنوانات تلاش کریں اور قسم، کیٹلاگ، صنف، سال، زبان اور ملک کے لحاظ سے فلٹر "
+#~ "کریں"
+
+#~ msgid ""
+#~ "Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
+#~ "repositories, or your own Python plugins"
+#~ msgstr ""
+#~ "Stremio ایڈ آنز، Nuvio پلگ انز، CloudStream ریپوزٹریز یا اپنے Python پلگ "
+#~ "انز کے ذریعے کیٹلاگز اور سٹریمز شامل کریں"
+
+#~ msgid "Skip intros and credits, and play the next episode automatically"
+#~ msgstr "تعارف اور کریڈٹس چھوڑیں اور اگلی قسط خودکار طور پر چلائیں"
+
+#~ msgid ""
+#~ "Manage audio tracks, subtitles, chapters, playback speed, and video "
+#~ "display options"
+#~ msgstr ""
+#~ "آڈیو ٹریکس، سب ٹائٹلز، ابواب، چلنے کی رفتار اور ویڈیو کے اختیارات سنبھالیں"
+
+#~ msgid ""
+#~ "Download movies, episodes, or whole seasons, and play your own files, "
+#~ "folders, and URLs"
+#~ msgstr ""
+#~ "فلمیں، اقساط یا پورے سیزن ڈاؤن لوڈ کریں اور اپنی فائلیں، فولڈرز اور URL "
+#~ "چلائیں"
 
 #~ msgid "Fill Home From"
 #~ msgstr "ہوم کو یہاں سے بھریں"

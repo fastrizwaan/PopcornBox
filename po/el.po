@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:09+0530\n"
+"POT-Creation-Date: 2026-12-22 08:41+0530\n"
 "PO-Revision-Date: 2026-06-30 00:38+0000\n"
 "Last-Translator: Hazel L <hazeltwink@gmail.com>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/cine/app/el/>\n"
@@ -28,7 +28,6 @@ msgid "PopcornBox"
 msgstr "PopcornBox"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
 msgstr "Ανακαλύψτε και αναπαράγετε ταινίες, σειρές και άλλα"
 
@@ -42,70 +41,89 @@ msgstr "Audio;Video;Movie;TV;Film;Clip;Player;PopcornBox;mpv;Ήχος;Βίντε
 msgid "New Window"
 msgstr "Νέο παράθυρο"
 
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
+msgid "Discover movies, series and anime"
+msgstr "Ανακαλύψτε ταινίες, σειρές και anime"
+
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
-"PopcornBox combines movie and series catalogs from TMDB, your library, and a "
-"video player in one app. It does not host or provide streams; they come only "
-"from the addons and plugins you install."
+"PopcornBox brings movie and series catalogs from TMDB, your library and an "
+"mpv-powered player together in one app, with support for addons."
 msgstr ""
-"Το PopcornBox συνδυάζει σε μία εφαρμογή καταλόγους ταινιών και σειρών από το "
-"TMDB, τη βιβλιοθήκη σας και ένα πρόγραμμα αναπαραγωγής βίντεο. Δεν φιλοξενεί "
-"ούτε παρέχει ροές· προέρχονται μόνο από τα πρόσθετα και τις επεκτάσεις που "
-"εγκαθιστάτε."
+"Το PopcornBox συγκεντρώνει καταλόγους ταινιών και σειρών από το TMDB, τη "
+"βιβλιοθήκη σας και ένα πρόγραμμα αναπαραγωγής με mpv σε μία εφαρμογή, με "
+"υποστήριξη προσθέτων."
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
-"Search catalog titles and filter by type, catalog, genre, year, language, "
-"and country"
+"Browse built-in movie and series catalogs from TMDB, filtered by genre, "
+"year, language, country and network"
 msgstr ""
-"Αναζητήστε τίτλους και φιλτράρετε κατά τύπο, κατάλογο, είδος, έτος, γλώσσα "
-"και χώρα"
+"Περιηγηθείτε στους ενσωματωμένους καταλόγους ταινιών και σειρών από το TMDB, "
+"με φίλτρα για είδος, έτος, γλώσσα, χώρα και δίκτυο"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
-msgid ""
-"Keep favorites, watch history, watched items, and continue-watching progress "
-"in your library"
+msgid "Search titles by name or by IMDb/TMDB ID or link, and find people"
 msgstr ""
-"Κρατήστε στη βιβλιοθήκη σας αγαπημένα, ιστορικό, όσα έχετε δει και την "
-"πρόοδο παρακολούθησης"
+"Αναζητήστε τίτλους με όνομα ή με αναγνωριστικό ή σύνδεσμο IMDb/TMDB και "
+"βρείτε πρόσωπα"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
-"Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
-"repositories, or your own Python plugins"
+"Keep favorites, history, watched titles and Continue Watching, with optional "
+"Stremio account sync"
 msgstr ""
-"Προσθέστε καταλόγους και ροές με πρόσθετα Stremio, επεκτάσεις Nuvio, "
-"αποθετήρια CloudStream ή δικές σας επεκτάσεις Python"
+"Κρατήστε αγαπημένα, ιστορικό, τίτλους που είδατε και τη Συνέχεια "
+"παρακολούθησης, με προαιρετικό συγχρονισμό λογαριασμού Stremio"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
-msgid "Skip intros and credits, and play the next episode automatically"
+msgid ""
+"Play with hardware decoding, seek previews, chapters, subtitle search, "
+"volume normalization, intro and credits skipping, and next-episode autoplay"
 msgstr ""
-"Παραλείψτε εισαγωγές και τίτλους τέλους και αναπαράγετε αυτόματα το επόμενο "
-"επεισόδιο"
+"Αναπαραγωγή με αποκωδικοποίηση υλικού, προεπισκοπήσεις αναζήτησης, κεφάλαια, "
+"αναζήτηση υποτίτλων, κανονικοποίηση έντασης, παράλειψη εισαγωγής και τίτλων "
+"τέλους και αυτόματη αναπαραγωγή του επόμενου επεισοδίου"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
-msgid ""
-"Manage audio tracks, subtitles, chapters, playback speed, and video display "
-"options"
-msgstr ""
-"Διαχειριστείτε κομμάτια ήχου, υπότιτλους, κεφάλαια, ταχύτητα αναπαραγωγής "
-"και επιλογές βίντεο"
+msgid "Open your own files, folders, URLs and playlists"
+msgstr "Ανοίξτε τα δικά σας αρχεία, φακέλους, URL και λίστες αναπαραγωγής"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:29
-msgid ""
-"Download movies, episodes, or whole seasons, and play your own files, "
-"folders, and URLs"
-msgstr ""
-"Κατεβάστε ταινίες, επεισόδια ή ολόκληρες σεζόν και αναπαράγετε δικά σας "
-"αρχεία, φακέλους και URL"
-
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid "Hide adult titles, or turn on Kids Safe Mode"
 msgstr ""
 "Αποκρύψτε τίτλους για ενηλίκους ή ενεργοποιήστε την ασφαλή λειτουργία για "
 "παιδιά"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:426
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
+msgid "Back up and restore your addons, plugins, library and settings"
+msgstr ""
+"Δημιουργήστε αντίγραφα ασφαλείας και επαναφέρετε πρόσθετα, επεκτάσεις, "
+"βιβλιοθήκη και ρυθμίσεις"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:428
+msgid ""
+"PopcornBox is a media player and catalog browser. It does not host, provide, "
+"index or link to any video content, and it comes with no stream sources."
+msgstr ""
+"Το PopcornBox είναι πρόγραμμα αναπαραγωγής πολυμέσων και περιήγησης "
+"καταλόγων. Δεν φιλοξενεί, δεν παρέχει, δεν ευρετηριάζει ούτε συνδέει σε "
+"περιεχόμενο βίντεο και δεν περιλαμβάνει πηγές ροής."
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:33 src/main.py:430
+msgid ""
+"Addons and plugins are made by third parties and are not affiliated with or "
+"endorsed by PopcornBox, including any that use its name. You are responsible "
+"for what you install and watch: only use sources you have the right to "
+"access, and follow the copyright laws of your country."
+msgstr ""
+"Τα πρόσθετα και οι επεκτάσεις δημιουργούνται από τρίτους και δεν συνδέονται "
+"ούτε εγκρίνονται από το PopcornBox, ακόμη κι αν χρησιμοποιούν το όνομά του. "
+"Είστε υπεύθυνοι για ό,τι εγκαθιστάτε και παρακολουθείτε: χρησιμοποιείτε μόνο "
+"πηγές στις οποίες έχετε δικαίωμα πρόσβασης και τηρείτε τους νόμους "
+"πνευματικής ιδιοκτησίας της χώρας σας."
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:34 src/main.py:426
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -114,13 +132,13 @@ msgstr ""
 "πιστοποιηθεί από το TMDB. Τα δεδομένα διαθεσιμότητας streaming παρέχονται "
 "από το JustWatch μέσω του TMDB."
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "Αρχική"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49
 #: src/window_addons.py:438 src/window.blp:83 src/window.blp:117
 #: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
 #: src/window.blp:485
@@ -129,22 +147,22 @@ msgstr "Ανακάλυψη"
 
 #. keeps its width while the list narrows
 #. Type to narrow the list, as in Discover's dropdowns.
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
 #: src/home_source.py:166 src/playlist.py:119 src/subtitle_search_dialog.py:113
 #: src/playlist.blp:45 src/shortcuts-dialog.blp:66 src/window.blp:346
 #: src/window.blp:688 src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "Αναζήτηση"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:55
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
 msgid "Movie details"
 msgstr "Λεπτομέρειες ταινίας"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:59
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
 msgid "Series and episodes"
 msgstr "Σειρές και επεισόδια"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:63
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:65
 msgid "Video player"
 msgstr "Αναπαραγωγή βίντεο"
 
@@ -2979,28 +2997,6 @@ msgstr "Λήψεις"
 #: src/main.py:131
 msgid "Open a new window"
 msgstr "Άνοιγμα νέου παραθύρου"
-
-#: src/main.py:428
-msgid ""
-"PopcornBox is a media player and catalog browser. It does not host, provide, "
-"index or link to any video content, and it comes with no stream sources."
-msgstr ""
-"Το PopcornBox είναι πρόγραμμα αναπαραγωγής πολυμέσων και περιήγησης "
-"καταλόγων. Δεν φιλοξενεί, δεν παρέχει, δεν ευρετηριάζει ούτε συνδέει σε "
-"περιεχόμενο βίντεο και δεν περιλαμβάνει πηγές ροής."
-
-#: src/main.py:430
-msgid ""
-"Addons and plugins are made by third parties and are not affiliated with or "
-"endorsed by PopcornBox, including any that use its name. You are responsible "
-"for what you install and watch: only use sources you have the right to "
-"access, and follow the copyright laws of your country."
-msgstr ""
-"Τα πρόσθετα και οι επεκτάσεις δημιουργούνται από τρίτους και δεν συνδέονται "
-"ούτε εγκρίνονται από το PopcornBox, ακόμη κι αν χρησιμοποιούν το όνομά του. "
-"Είστε υπεύθυνοι για ό,τι εγκαθιστάτε και παρακολουθείτε: χρησιμοποιείτε μόνο "
-"πηγές στις οποίες έχετε δικαίωμα πρόσβασης και τηρείτε τους νόμους "
-"πνευματικής ιδιοκτησίας της χώρας σας."
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
 #: src/media_languages.py:626
@@ -6360,6 +6356,39 @@ msgstr "Επόμενο επεισόδιο"
 #: src/window.blp:1656
 msgid "Hide"
 msgstr "Απόκρυψη"
+
+#~ msgid ""
+#~ "Search catalog titles and filter by type, catalog, genre, year, language, "
+#~ "and country"
+#~ msgstr ""
+#~ "Αναζητήστε τίτλους και φιλτράρετε κατά τύπο, κατάλογο, είδος, έτος, "
+#~ "γλώσσα και χώρα"
+
+#~ msgid ""
+#~ "Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
+#~ "repositories, or your own Python plugins"
+#~ msgstr ""
+#~ "Προσθέστε καταλόγους και ροές με πρόσθετα Stremio, επεκτάσεις Nuvio, "
+#~ "αποθετήρια CloudStream ή δικές σας επεκτάσεις Python"
+
+#~ msgid "Skip intros and credits, and play the next episode automatically"
+#~ msgstr ""
+#~ "Παραλείψτε εισαγωγές και τίτλους τέλους και αναπαράγετε αυτόματα το "
+#~ "επόμενο επεισόδιο"
+
+#~ msgid ""
+#~ "Manage audio tracks, subtitles, chapters, playback speed, and video "
+#~ "display options"
+#~ msgstr ""
+#~ "Διαχειριστείτε κομμάτια ήχου, υπότιτλους, κεφάλαια, ταχύτητα αναπαραγωγής "
+#~ "και επιλογές βίντεο"
+
+#~ msgid ""
+#~ "Download movies, episodes, or whole seasons, and play your own files, "
+#~ "folders, and URLs"
+#~ msgstr ""
+#~ "Κατεβάστε ταινίες, επεισόδια ή ολόκληρες σεζόν και αναπαράγετε δικά σας "
+#~ "αρχεία, φακέλους και URL"
 
 #~ msgid "Fill Home From"
 #~ msgstr "Γέμισμα Αρχικής από"

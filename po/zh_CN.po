@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:09+0530\n"
+"POT-Creation-Date: 2026-12-22 08:41+0530\n"
 "PO-Revision-Date: 2026-05-03 13:33+0000\n"
 "Last-Translator: Diego Povliuk <diego.pvlk@gmail.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -29,7 +29,6 @@ msgid "PopcornBox"
 msgstr "PopcornBox"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:3
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
 msgid "Discover and play movies, series, and more"
 msgstr "发现并播放电影、剧集等内容"
 
@@ -43,56 +42,74 @@ msgstr "音频;视频;电影;电视;影片;剪辑;播放器;Cine;mpv;"
 msgid "New Window"
 msgstr "新建窗口"
 
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:20
+msgid "Discover movies, series and anime"
+msgstr "发现电影、剧集和动漫"
+
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:22
 msgid ""
-"PopcornBox combines movie and series catalogs from TMDB, your library, and a "
-"video player in one app. It does not host or provide streams; they come only "
-"from the addons and plugins you install."
+"PopcornBox brings movie and series catalogs from TMDB, your library and an "
+"mpv-powered player together in one app, with support for addons."
 msgstr ""
-"PopcornBox 将 TMDB 的电影和剧集目录、您的媒体库和视频播放器整合在一个应用中。"
-"它不托管也不提供任何流;流仅来自您安装的附加组件和插件。"
+"PopcornBox 将来自 TMDB 的电影和剧集目录、你的媒体库以及基于 mpv 的播放器整合"
+"在一个应用中，并支持附加组件。"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:24
 msgid ""
-"Search catalog titles and filter by type, catalog, genre, year, language, "
-"and country"
-msgstr "搜索目录标题,并按类型、目录、题材、年份、语言和国家/地区筛选"
+"Browse built-in movie and series catalogs from TMDB, filtered by genre, "
+"year, language, country and network"
+msgstr "浏览内置的 TMDB 电影和剧集目录，可按类型、年份、语言、国家和电视网筛选"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:25
-msgid ""
-"Keep favorites, watch history, watched items, and continue-watching progress "
-"in your library"
-msgstr "在媒体库中保存收藏、观看历史、已看内容和继续观看的进度"
+msgid "Search titles by name or by IMDb/TMDB ID or link, and find people"
+msgstr "按名称或 IMDb/TMDB ID 或链接搜索作品，并查找人物"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:26
 msgid ""
-"Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
-"repositories, or your own Python plugins"
-msgstr ""
-"使用 Stremio 附加组件、Nuvio 插件、CloudStream 仓库或您自己的 Python 插件添加"
-"目录和流"
+"Keep favorites, history, watched titles and Continue Watching, with optional "
+"Stremio account sync"
+msgstr "保存收藏、历史记录、已看作品和继续观看，可选同步 Stremio 账户"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:27
-msgid "Skip intros and credits, and play the next episode automatically"
-msgstr "跳过片头和片尾,并自动播放下一集"
+msgid ""
+"Play with hardware decoding, seek previews, chapters, subtitle search, "
+"volume normalization, intro and credits skipping, and next-episode autoplay"
+msgstr ""
+"播放支持硬件解码、拖动预览、章节、字幕搜索、音量标准化、跳过片头片尾以及自动"
+"播放下一集"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:28
-msgid ""
-"Manage audio tracks, subtitles, chapters, playback speed, and video display "
-"options"
-msgstr "管理音轨、字幕、章节、播放速度和视频显示选项"
+msgid "Open your own files, folders, URLs and playlists"
+msgstr "打开你自己的文件、文件夹、URL 和播放列表"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:29
-msgid ""
-"Download movies, episodes, or whole seasons, and play your own files, "
-"folders, and URLs"
-msgstr "下载电影、单集或整季,并播放您自己的文件、文件夹和 URL"
-
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
 msgid "Hide adult titles, or turn on Kids Safe Mode"
 msgstr "隐藏成人内容,或开启儿童安全模式"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:426
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:30
+msgid "Back up and restore your addons, plugins, library and settings"
+msgstr "备份和恢复你的附加组件、插件、媒体库和设置"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:32 src/main.py:428
+msgid ""
+"PopcornBox is a media player and catalog browser. It does not host, provide, "
+"index or link to any video content, and it comes with no stream sources."
+msgstr ""
+"PopcornBox 是一款媒体播放器和目录浏览器。它不托管、不提供、不索引也不链接任何"
+"视频内容，并且不附带任何流媒体来源。"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:33 src/main.py:430
+msgid ""
+"Addons and plugins are made by third parties and are not affiliated with or "
+"endorsed by PopcornBox, including any that use its name. You are responsible "
+"for what you install and watch: only use sources you have the right to "
+"access, and follow the copyright laws of your country."
+msgstr ""
+"附加组件和插件由第三方制作，与 PopcornBox 无关联，也未获其认可，包括使用其名"
+"称的附加组件和插件。你需要对自己安装和观看的内容负责：只使用你有权访问的来"
+"源，并遵守你所在国家的版权法。"
+
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:34 src/main.py:426
 msgid ""
 "This product uses the TMDB API but is not endorsed or certified by TMDB. "
 "Streaming availability data is provided by JustWatch through TMDB."
@@ -100,13 +117,13 @@ msgstr ""
 "本产品使用 TMDB API,但未获得 TMDB 的认可或认证。流媒体可用性数据由 JustWatch "
 "通过 TMDB 提供。"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:43
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:45
 #: src/window_header.py:124 src/window.blp:61 src/window.blp:63
 #: src/window.blp:94 src/window.blp:128 src/window.blp:162 src/window.blp:198
 msgid "Home"
 msgstr "首页"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:47
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49
 #: src/window_addons.py:438 src/window.blp:83 src/window.blp:117
 #: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
 #: src/window.blp:485
@@ -115,22 +132,22 @@ msgstr "发现"
 
 #. keeps its width while the list narrows
 #. Type to narrow the list, as in Discover's dropdowns.
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:51
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:53
 #: src/home_source.py:166 src/playlist.py:119 src/subtitle_search_dialog.py:113
 #: src/playlist.blp:45 src/shortcuts-dialog.blp:66 src/window.blp:346
 #: src/window.blp:688 src/window.blp:758 src/window.blp:828 src/window.blp:898
 msgid "Search"
 msgstr "搜索"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:55
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:57
 msgid "Movie details"
 msgstr "电影详情"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:59
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:61
 msgid "Series and episodes"
 msgstr "剧集和分集"
 
-#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:63
+#: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:65
 msgid "Video player"
 msgstr "视频播放器"
 
@@ -2867,25 +2884,6 @@ msgstr "下载"
 #: src/main.py:131
 msgid "Open a new window"
 msgstr "打开新窗口"
-
-#: src/main.py:428
-msgid ""
-"PopcornBox is a media player and catalog browser. It does not host, provide, "
-"index or link to any video content, and it comes with no stream sources."
-msgstr ""
-"PopcornBox 是一款媒体播放器和目录浏览器。它不托管、不提供、不索引也不链接任何"
-"视频内容，并且不附带任何流媒体来源。"
-
-#: src/main.py:430
-msgid ""
-"Addons and plugins are made by third parties and are not affiliated with or "
-"endorsed by PopcornBox, including any that use its name. You are responsible "
-"for what you install and watch: only use sources you have the right to "
-"access, and follow the copyright laws of your country."
-msgstr ""
-"附加组件和插件由第三方制作，与 PopcornBox 无关联，也未获其认可，包括使用其名"
-"称的附加组件和插件。你需要对自己安装和观看的内容负责：只使用你有权访问的来"
-"源，并遵守你所在国家的版权法。"
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
 #: src/media_languages.py:626
@@ -6130,6 +6128,31 @@ msgstr "下一集"
 #: src/window.blp:1656
 msgid "Hide"
 msgstr "隐藏"
+
+#~ msgid ""
+#~ "Search catalog titles and filter by type, catalog, genre, year, language, "
+#~ "and country"
+#~ msgstr "搜索目录标题,并按类型、目录、题材、年份、语言和国家/地区筛选"
+
+#~ msgid ""
+#~ "Add catalogs and streams with Stremio addons, Nuvio plugins, CloudStream "
+#~ "repositories, or your own Python plugins"
+#~ msgstr ""
+#~ "使用 Stremio 附加组件、Nuvio 插件、CloudStream 仓库或您自己的 Python 插件"
+#~ "添加目录和流"
+
+#~ msgid "Skip intros and credits, and play the next episode automatically"
+#~ msgstr "跳过片头和片尾,并自动播放下一集"
+
+#~ msgid ""
+#~ "Manage audio tracks, subtitles, chapters, playback speed, and video "
+#~ "display options"
+#~ msgstr "管理音轨、字幕、章节、播放速度和视频显示选项"
+
+#~ msgid ""
+#~ "Download movies, episodes, or whole seasons, and play your own files, "
+#~ "folders, and URLs"
+#~ msgstr "下载电影、单集或整季,并播放您自己的文件、文件夹和 URL"
 
 #~ msgid "Fill Home From"
 #~ msgstr "首页内容来源"
