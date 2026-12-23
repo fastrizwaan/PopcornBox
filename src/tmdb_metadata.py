@@ -254,7 +254,7 @@ def _cinemeta_episodes_matching(future, tmdb_seasons, item_reference_id):
     return by_season
 
 
-def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, poster=None, year=None):
+def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, poster=None, year=None, anime=False):
     """
     Fetch comprehensive metadata directly from TMDB when Cinemeta or other addons fail or return incomplete metadata.
     Returns metadata dict compatible with PopcornBox UI (MovieDetailsPage, database cache).
@@ -284,7 +284,10 @@ def fetch_tmdb_standalone_metadata(item_id, media_type="movie", title=None, post
         except Exception:
             pass
 
-    tmdb_id = _th.resolve_to_tmdb_id(item_id, media_type, title, year=year)
+    if anime:
+        tmdb_id = _th.resolve_tmdb_ref(item_id, media_type, title, year=year, anime=True)[0]
+    else:
+        tmdb_id = _th.resolve_to_tmdb_id(item_id, media_type, title, year=year)
     expected_year_match = re.search(r"\b((?:18|19|20)\d{2})\b", str(year or ""))
     expected_year = expected_year_match.group(1) if expected_year_match else None
 

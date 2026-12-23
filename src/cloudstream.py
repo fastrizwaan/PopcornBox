@@ -84,6 +84,8 @@ from .cloudstream_repos import (  # noqa: F401
     _repo_name,
 )
 from .cloudstream_titles import (  # noqa: F401
+    ANIME_TYPES,
+    is_anime_page,
     popcorn_type,
     _master_qualities,
     _section_type,
@@ -1027,6 +1029,8 @@ class CloudStreamScraper:
             "trailer": next((t for t in loaded.get("trailers") or []
                              if isinstance(t, str) and re.search(r"youtu\.?be", t)), None),
         }
+        if is_anime_page(loaded):
+            meta["anime"] = True
         _add_anilist(meta, loaded)
         if loaded.get("kind") == "series":
             videos = []
@@ -1436,6 +1440,12 @@ def scraper_for_route(item_id):
         if handle.owns(text):
             return handle
     return None
+
+
+def is_anime_route(item_id) -> bool:
+    """Whether the card is of a provider that has nothing but anime."""
+    handle = scraper_for_route(item_id)
+    return bool(handle is not None and handle.cs_types and handle.cs_types <= ANIME_TYPES)
 
 
 def route_meta(item_id):

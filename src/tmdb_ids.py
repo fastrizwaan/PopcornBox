@@ -525,13 +525,15 @@ def _title_language_hints(title):
     return codes
 
 
-def _rank_exact_title_results(results, wanted_title, language_hints):
+def _rank_exact_title_results(results, wanted_title, language_hints, anime=False):
     """Order equal-looking TMDb matches for one title.
 
     `title_key` drops punctuation, so '#Cult' (Telugu) and 'Cult' (Kannada)
     both match 'Cult' and TMDb's order (popularity) picked the wrong film. A
     language the release name lists comes first (a Hindi dub of '#Cult' would
-    say Telugu), then the literal spelling, then TMDb's order.
+    say Telugu), then the literal spelling, then TMDb's order. An anime's
+    animated title comes before all: TMDb lists "One Piece" of 1999 and the
+    live-action one of 2023 now in one order, now in the other.
     """
     wanted = str(wanted_title or "").strip().casefold()
 
@@ -542,7 +544,8 @@ def _rank_exact_title_results(results, wanted_title, language_hints):
             str(result.get(k) or "").strip().casefold() == wanted
             for k in ("title", "name", "original_title", "original_name")
         )
-        return (not lang_ok, not literal, index)
+        animated = 16 in (result.get("genre_ids") or [])  # TMDb's Animation
+        return (anime and not animated, not lang_ok, not literal, index)
 
     return [r for _i, r in sorted(enumerate(results), key=key)]
 
@@ -588,7 +591,7 @@ def find_tmdb_by_imdb(imdb_id, media_type="movie", max_age_hours=168):
     return None, None
 
 
-def resolve_tmdb_ref(item_id, media_type="movie", title=None, year=None):
+def resolve_tmdb_ref(item_id, media_type="movie", title=None, year=None, anime=False):
     """(tmdb id, 'movie'|'tv') for an item id (IMDb tt..., raw digits,
     tmdb:..., ctmdb...., provider ids) or title; (None, kind) if unknown.
 
@@ -596,13 +599,17 @@ def resolve_tmdb_ref(item_id, media_type="movie", title=None, year=None):
     that finds nothing, a title search may stand in, but only a candidate
     whose own IMDb id matches is accepted: a same-name title of the other
     kind (say the Thai series "Oh My Ghost" for the 2022 Tamil film) must
-    never be taken for it.
+    never be taken for it. With ``anime`` (or an id of an anime-only
+    provider) a title search prefers the animated one of a name.
     """
     c_type = tmdb_kind(media_type)
     if not item_id and not title:
         return None, c_type
 
     str_id = str(item_id or "").strip()
+    if not anime and str_id.startswith("cloudstream."):
+        from . import cloudstream
+        anime = cloudstream.is_anime_route(str_id)
     if str_id.startswith("tmdb:"):
         num = str_id.split("tmdb:")[-1].split(":")[0]
         if num.isdigit():
@@ -661,7 +668,8 @@ def resolve_tmdb_ref(item_id, media_type="movie", title=None, year=None):
             if title_key(result.get("name") or result.get("title")) == title_key(v)
             and (not expected_year or not result_year(result) or result_year(result) == expected_year)
         ]
-        out = [r for r in _rank_exact_title_results(exact_results, v, _title_language_hints(v)) if r.get("id")]
+        out = [r for r in _rank_exact_title_results(
+            exact_results, v, _title_language_hints(v), anime) if r.get("id")]
         for res0 in results:
             if not res0.get("id") or res0 in out:
                 continue

@@ -125,6 +125,16 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
         ):
             # Saved before the seasons from the addon's other entries were added.
             cached_route_meta = None
+        anime = bool((owner_meta or {}).get("anime"))
+        if not anime and route_id.startswith("cloudstream."):
+            from . import cloudstream
+            anime = cloudstream.is_anime_route(route_id)
+        other_title = None
+        if (anime and cached_route_meta and cached_route_meta.get("metadata_source") == "tmdb"
+                and "Animation" not in (cached_route_meta.get("genres") or [])):
+            # An anime's card saved with a live-action title of its name:
+            # looked up again, and kept only if nothing better is found.
+            other_title, cached_route_meta = cached_route_meta, None
         page_imdb = None
         if not (cached_route_meta and str(cached_route_meta.get("imdb_id") or "").startswith("tt")):
             # The post page names the title's IMDb id: metadata by that id
@@ -180,6 +190,7 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
                     title=search_title,
                     poster=clean_poster,
                     year=year_text,
+                    **({"anime": True} if anime else {}),
                 )
             except Exception as e:
                 print(f"[TMDB] Custom plugin search resolution failed for {search_title!r}: {e}")
@@ -202,6 +213,8 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
                     expected_year=year_text,
                 )
 
+        if other_title and is_valid_meta(other_title):
+            return other_title
         # Standalone fallback metadata so movie details page always renders cleanly
         fallback_title = clean_name or raw_catalog_title or "Media Item"
         if owner_meta:

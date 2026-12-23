@@ -38,6 +38,15 @@ _SERIES_TYPES = {"TvSeries", "Anime", "OVA", "Cartoon", "AsianDrama", "Documenta
 _LIVE_TYPES = {"Live"}
 
 
+ANIME_TYPES = {"Anime", "AnimeMovie", "OVA"}
+
+
+def is_anime_page(loaded) -> bool:
+    """Whether a provider's page is of an anime: by its type, or an AniList / MyAnimeList id."""
+    return bool(str(loaded.get("type") or "") in ANIME_TYPES
+                or _sync_id(loaded, "anilist", "mal", "myanimelist"))
+
+
 def popcorn_type(cs_type, fallback="movie") -> str:
     t = str(cs_type or "")
     if t in ("Movie", "AnimeMovie", "Torrent"):

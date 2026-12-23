@@ -482,6 +482,35 @@ class ScraperTests(CloudStreamTestBase):
             # The page did not load: nothing is guessed from the id.
             self.assertIsNone(api.fetch_movie_details('cloudstream.hubmovies:{"id":"9"}', "series", title="", use_cache=False))
 
+    def test_anime_card_is_not_taken_for_the_live_action_show(self):
+        """TMDb listed the 2023 "ONE PIECE" before the 1999 anime: an Anilight card got its details."""
+        from src import api, tmdb_helper
+        self.load_provider(dict(PROVIDER, name="Anilight", types=["Anime", "AnimeMovie", "OVA"]))
+        route = "cloudstream.anilight:https://hub.example/one-piece"
+        found = {"results": [
+            {"id": 111110, "name": "ONE PIECE", "first_air_date": "2023-08-31", "genre_ids": [10759, 10765]},
+            {"id": 37854, "name": "One Piece", "first_air_date": "1999-10-20", "genre_ids": [10759, 35, 16]}]}
+        with patch.object(tmdb_helper, "get_tmdb_api_key", return_value="k"), \
+                patch.object(tmdb_helper, "_get_cached_request", return_value=found):
+            self.assertEqual(tmdb_helper.resolve_tmdb_ref(route, "series", "ONE PIECE")[0], "37854")
+            self.assertEqual(tmdb_helper.resolve_tmdb_ref(None, "series", "ONE PIECE", anime=True)[0], "37854")
+            # Any other card: TMDb's own order.
+            self.assertEqual(tmdb_helper.resolve_tmdb_ref(None, "series", "ONE PIECE")[0], "111110")
+
+        # The page did not load, and the wrong show was saved for the card.
+        saved = {"id": route, "title": "ONE PIECE", "year": "2023", "type": "series", "imdb_id": "tt11737520",
+                 "metadata_source": "tmdb", "genres": ["Action & Adventure"], "description": "Live action.",
+                 "medium_cover_image": "p.jpg", "videos": [{"season": 1, "episode": 1, "id": "x:1:1"}]}
+        anime = dict(saved, imdb_id="tt0388629", year="1999", genres=["Animation"], description="Anime.")
+        for answer, year in ((anime, "1999"), (None, "2023")):  # nothing better found: the saved one stays
+            with patch.object(database, "get_cached_metadata", side_effect=lambda *a, **k: dict(saved)), \
+                    patch.object(api, "_verified_route_imdb", return_value=None), \
+                    patch.object(api, "_save_and_return_meta", side_effect=lambda meta, *a, **k: meta), \
+                    patch.object(tmdb_helper, "fetch_tmdb_standalone_metadata", return_value=answer) as lookup:
+                details = api.fetch_movie_details(route, "series", title="ONE PIECE")
+            self.assertEqual(details["year"], year)
+            self.assertTrue(lookup.call_args.kwargs["anime"])
+
     def test_anime_page_gets_anilist_details(self):
         self.load_provider()
         self.bridge.loads["https://hub.example/show"] = dict(SERIES_LOAD, sync={"anilist": "101", "MAL": "5"},
