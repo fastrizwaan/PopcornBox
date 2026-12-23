@@ -172,7 +172,7 @@ class SubtitlesMixin:
             self._cancel_external_subtitle_fetch()
             for sub in subtitles:
                 try:
-                    self.mpv.command("sub-add", sub["url"], "auto", sub.get("title") or "Subtitles", sub.get("lang") or "und")
+                    self.mpv.command_async("sub-add", sub["url"], "auto", sub.get("title") or "Subtitles", sub.get("lang") or "und")
                 except Exception:
                     pass
             return
@@ -190,6 +190,7 @@ class SubtitlesMixin:
             best_track = subtitles[0]
 
         applied_any = False
+        results = []
         for sub in subtitles:
             s_url = sub.get("url")
             s_title = sub.get("title") or _("Subtitles")
@@ -198,19 +199,52 @@ class SubtitlesMixin:
             mode = "select" if is_best else "auto"
             try:
                 sync_debug.log(f"sub-add {mode} HLS stream subtitle {s_title!r} lang={s_lang}")
-                self.mpv.command("sub-add", s_url, mode, s_title, s_lang)
+                # Not command(): it waits for each download, and nine files
+                # from a slow host froze the window for 6 s. mpv drops the
+                # ones still loading when the stream ends.
+                results.append(self.mpv.command_async("sub-add", s_url, mode, s_title, s_lang))
                 applied_any = True
                 logger.info(f"[HLS] Injected extracted subtitle: {s_title} ({s_lang}) mode={mode} url={s_url}")
             except Exception as e:
                 logger.warning(f"[HLS] Failed to inject extracted subtitle {s_url}: {e}")
 
         if applied_any:
+            self._search_subtitles_if_none_loads(results)
             self._subtitles_configured_for_file = True
             self._cancel_external_subtitle_fetch()
             try:
                 self.mpv["sub-visibility"] = "yes"
             except Exception:
                 pass
+
+    def _search_subtitles_if_none_loads(self, results):
+        """Go on to the usual subtitle search when every one of the stream's
+        own subtitle files, being added in the background, fails to load."""
+        pending = getattr(self, "_pending_subtitle_request", None)
+        playing = (getattr(self, "stream_request_id", 0), getattr(self, "_file_load_seq", 0))
+        lock = threading.Lock()
+        left = [len(results)]
+
+        def search():
+            if playing != (getattr(self, "stream_request_id", 0), getattr(self, "_file_load_seq", 0)):
+                return False
+            logger.warning("[HLS] None of the stream's subtitles loaded; searching for others")
+            self._extracted_hls_subtitles = []
+            self._subtitles_configured_for_file = False
+            self._pending_subtitle_request = pending
+            self._check_and_configure_subtitles()
+            return False
+
+        def done(result):
+            # On mpv's event thread.
+            with lock:
+                left[0] = -1 if result.exception() is None else left[0] - 1
+                failed = left[0] == 0
+            if failed:
+                GLib.idle_add(search)
+
+        for result in results:
+            result.add_done_callback(done)
 
     def _apply_pending_local_subtitle(self):
         pending = getattr(self, "_pending_local_subtitle", None)

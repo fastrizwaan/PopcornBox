@@ -397,6 +397,50 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         self.assertEqual(win.mpv.command.call_args[0][0], "sub-add")
         self.assertEqual(win.mpv.command.call_args[0][2], "auto")
 
+    def test_stream_subtitles_are_added_without_waiting(self):
+        """mpv downloads each subtitle file: waiting for it froze the window."""
+        win = MagicMock()
+        win._user_selected_subtitle = False
+        win._mpv_file_loaded = True
+        win.mpv.idle_active = False
+        win._get_saved_subtitle_preference.return_value = None
+        subs = [{"url": f"http://h.example/{lang}.vtt", "lang": lang, "title": lang} for lang in ("es", "en")]
+        window.PopcornBoxWindow._apply_extracted_hls_subtitles(win, subs)
+        win.mpv.command.assert_not_called()
+        self.assertEqual([c.args[0] for c in win.mpv.command_async.call_args_list], ["sub-add"] * 2)
+
+    def test_subtitle_search_when_no_stream_subtitle_loads(self):
+        from concurrent.futures import Future
+        for outcomes, searched in (([False, False], True), ([False, True], False), ([True, False], False)):
+            win = MagicMock()
+            win._user_selected_subtitle = False
+            win._mpv_file_loaded = True
+            win.mpv.idle_active = False
+            win._get_saved_subtitle_preference.return_value = None
+            win._pending_subtitle_request = wanted = {"imdb_id": "tt1"}
+            win._cancel_external_subtitle_fetch.side_effect = lambda w=win: setattr(w, "_pending_subtitle_request", None)
+            win._search_subtitles_if_none_loads = (
+                window.PopcornBoxWindow._search_subtitles_if_none_loads.__get__(win))
+            futures = [Future() for _ in outcomes]
+            win.mpv.command_async.side_effect = futures
+            with patch("src.window_subtitles.GLib.idle_add", side_effect=lambda fn: fn()):
+                window.PopcornBoxWindow._apply_extracted_hls_subtitles(
+                    win, [{"url": f"http://h.example/{i}.vtt", "lang": "en"} for i in range(2)])
+                for future, ok in zip(futures, outcomes):
+                    future.set_result(None) if ok else future.set_exception(SystemError("loading failed"))
+            self.assertEqual(win._check_and_configure_subtitles.called, searched, outcomes)
+            if searched:
+                self.assertEqual(win._extracted_hls_subtitles, [])
+                self.assertIs(win._pending_subtitle_request, wanted)
+
+    def test_end_of_an_unfinished_download_is_not_the_end_of_the_film(self):
+        from types import SimpleNamespace
+        from src.utils import playing_duration
+        mpv_stub = SimpleNamespace(duration=900.0)
+        self.assertEqual(playing_duration(SimpleNamespace(mpv=mpv_stub, _unfinished_length=5400.0)), 5400.0)
+        self.assertEqual(playing_duration(SimpleNamespace(mpv=mpv_stub, _unfinished_length=0.0)), 900.0)
+        self.assertEqual(playing_duration(SimpleNamespace(mpv=mpv_stub)), 900.0)
+
     def test_clear_saved_external_subtitle_accepts_item_context(self):
         """_clear_saved_external_subtitle supports both item and item_context kwargs."""
         win = MagicMock()
