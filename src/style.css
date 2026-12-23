@@ -849,7 +849,7 @@ progressbar.loading-line > trough > progress {
     linear-gradient(to right, rgba(12, 13, 22, 0.94) 0%, rgba(12, 13, 22, 0.78) 38%, rgba(12, 13, 22, 0.35) 70%, rgba(12, 13, 22, 0.55) 100%),
     linear-gradient(to bottom, rgba(12, 13, 22, 0.15) 0%, rgba(12, 13, 22, 0.0) 35%, rgba(12, 13, 22, 0.85) 100%);
 }
-/* The title matches the Home banner (.home-hero.size-l): 40px. Its fact
+/* The title matches the Home banner (.home-hero-title): 40px. Its fact
    lines are sized under .details-hero-facts. */
 .details-title {
   font-size: 40px;
@@ -1587,11 +1587,13 @@ button.entry-filter-btn {
     linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.55) 40%, rgba(0, 0, 0, 0) 75%),
     linear-gradient(0deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 45%);
 }
+/* The title's place on the details page: 16px in, its slot 78px below the top
+   of the window (header bar and margins there). */
 .home-hero-info {
-  margin: 0 0 24px 40px;
+  margin: 78px 0 4px 16px;
 }
 .home-hero-title {
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 800;
   color: #ffffff;
 }
@@ -1604,11 +1606,7 @@ button.entry-filter-btn {
    the two fact lines (home_hero.HeroFacts). */
 .home-hero-facts { margin-top: 10px; }
 .home-hero-facts-second { margin-top: 20px; }
-.home-hero.size-l .home-hero-facts { margin-top: 12px; }
-.home-hero.size-l .home-hero-facts-second { margin-top: 22px; }
-.home-hero.size-xl .home-hero-facts { margin-top: 14px; }
-.home-hero.size-xl .home-hero-facts-second { margin-top: 24px; }
-/* The same lines on the details page, at the banner's size-l sizes. */
+/* Both the banner and the details page show them at these sizes. */
 .details-hero-facts { margin-top: 12px; }
 .details-hero-facts .home-hero-facts-second { margin-top: 22px; }
 .details-hero-facts .home-hero-meta,
@@ -1662,36 +1660,12 @@ button.home-hero-rating-link {
   color: rgba(255, 255, 255, 0.7);
   font-weight: 700;
 }
-/* A blank line's worth of air above the synopsis and the buttons, and an
-   open line height so the synopsis reads as a paragraph, not a block. */
+/* An open line height, so the synopsis reads as a paragraph, not a block. */
 .home-hero-overview {
   font-size: 17.5px;
   line-height: 1.4;
-  margin-top: 10px;
   color: rgba(255, 255, 255, 0.82);
 }
-.home-hero-buttons {
-  margin-top: 12px;
-}
-/* Larger banners (home_hero.HERO_SIZES) get a larger text block. */
-.home-hero.size-l .home-hero-info { margin: 0 0 30px 48px; }
-.home-hero.size-l .home-hero-title { font-size: 40px; }
-.home-hero.size-l .home-hero-meta,
-.home-hero.size-l .home-hero-rating-value { font-size: 16px; }
-.home-hero.size-l .home-hero-cert-text { font-size: 13px; }
-.home-hero.size-l .home-hero-rating-src { font-size: 12px; }
-.home-hero.size-l .home-hero-overview { margin-top: 12px; }
-.home-hero.size-l .home-hero-buttons { margin-top: 14px; }
-.home-hero.size-xl .home-hero-info { margin: 0 0 36px 56px; }
-.home-hero.size-xl .home-hero-title { font-size: 46px; }
-.home-hero.size-xl .home-hero-meta,
-.home-hero.size-xl .home-hero-rating-value { font-size: 18px; }
-.home-hero.size-xl .home-hero-cert-text { font-size: 14px; padding: 1px 8px; }
-.home-hero.size-xl .home-hero-rating-src { font-size: 13px; padding: 1px 5px; }
-.home-hero.size-xl .home-hero-overview { margin-top: 14px; }
-.home-hero.size-xl .home-hero-buttons { margin-top: 16px; }
-.home-hero.size-xl button.home-hero-play,
-.home-hero.size-xl button.home-hero-details { font-size: 16px; padding: 10px 24px; }
 
 button.home-hero-play {
   background-color: #ffffff;
@@ -1711,16 +1685,15 @@ button.home-hero-details {
 button.home-hero-details:hover {
   background-color: rgba(255, 255, 255, 0.28);
 }
+.home-hero-controls {
+  margin: 0 16px 8px 0;
+}
 button.home-hero-nav {
-  margin: 0 12px;
   opacity: 0;
   transition: opacity 200ms ease;
 }
 .home-hero:hover button.home-hero-nav {
   opacity: 1;
-}
-.home-hero-dots {
-  margin: 0 28px 16px 0;
 }
 button.home-hero-dot {
   min-width: 8px;

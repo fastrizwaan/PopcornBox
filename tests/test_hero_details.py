@@ -112,15 +112,12 @@ class TestHeroMeta(unittest.TestCase):
 
 
 class TestHeroSize(unittest.TestCase):
-    def test_text_block_grows_with_the_banner(self):
-        self.assertEqual(home_hero.hero_size_for(400)[1], "")
-        self.assertEqual(home_hero.hero_size_for(520)[1], "size-l")
-        self.assertEqual(home_hero.hero_size_for(700)[1], "size-xl")
-        small, large = home_hero.hero_size_for(400)[2], home_hero.hero_size_for(700)[2]
-        self.assertGreater(large[0], small[0])
-        self.assertGreater(large[1], small[1])
-        # A short banner shows less text, so its title clears the header bar.
-        lines = [home_hero.hero_size_for(h)[5] for h in (300, 380, 420, 470, 700)]
+    def test_title_has_the_details_page_size(self):
+        from src.details_hero import DetailsHeroMixin
+        self.assertEqual(home_hero.HERO_LOGO_MAX, DetailsHeroMixin.TITLE_LOGO_MAX)
+
+    def test_short_banner_shortens_the_description(self):
+        lines = [home_hero.hero_desc_lines(h) for h in (356, 393, 430, 470, 700)]
         self.assertEqual(lines, [0, 1, 2, 3, 3])
 
 

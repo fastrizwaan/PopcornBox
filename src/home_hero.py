@@ -31,29 +31,20 @@ HERO_MAX_ITEMS = 6
 HERO_ROTATE_SECONDS = 8
 HERO_HEIGHT = 360
 # Largest box the title artwork is fitted into (keeps its aspect ratio).
-HERO_LOGO_MAX = (380, 120)
+HERO_LOGO_MAX = (440, 130)  # as on the details page
 
-# The text block grows with the banner: (minimum banner height, CSS class,
-# title artwork box, line spacing, description width in characters,
-# description lines). A short banner gets less text, so its title stays
-# clear of the header bar over its top.
-HERO_SIZES = (
-    (0, "", (260, 70), 10, 62, 0),
-    (375, "", (300, 76), 10, 62, 1),
-    (405, "", (300, 76), 10, 62, 2),
-    (460, "", HERO_LOGO_MAX, 10, 62, 3),
-    (480, "size-l", (470, 150), 13, 66, 3),
-    (620, "size-xl", (560, 180), 16, 70, 3),
-)
+# The slides are laid out like the details page: the title in a slot of its own
+# at the top left (HERO_LOGO_MAX high), the fact lines under it, the description
+# and the buttons at the bottom. Between them is what the height leaves; a short
+# banner gets a shorter description: (minimum banner height, description lines).
+HERO_DESC_LINES = ((0, 0), (392, 1), (424, 2), (456, 3))
+HERO_DESC_WIDTH = 70  # characters
 
 
-def hero_size_for(height):
-    """The HERO_SIZES entry for a banner ``height`` pixels tall."""
-    chosen = HERO_SIZES[0]
-    for entry in HERO_SIZES:
-        if height >= entry[0]:
-            chosen = entry
-    return chosen
+def hero_desc_lines(height):
+    """Description lines that fit a banner ``height`` pixels tall."""
+    return max(lines for minimum, lines in HERO_DESC_LINES if height >= minimum)
+
 
 _TMDB_SIZE_RE = re.compile(r"(image\.tmdb\.org/t/p/)w\d+/")
 _METAHUB_SIZE_RE = re.compile(r"(images\.metahub\.space/background/)(?:small|medium)/")
@@ -377,11 +368,11 @@ class HomeHero(Gtk.Overlay):
         # Runtime, age rating, IMDb rating...: looked up per title after the
         # banner is built (hero_details), filled in as they arrive.
         self._facts_widgets = {}
-        # Per slide: (info box, title artwork, description) to resize.
-        self._scalables = []
+        # Description labels, shortened when the banner is short.
+        self._descriptions = []
         # Per slide: {item, title, logo, missing, requested} for live title/logo toggling.
         self._title_slots = []
-        self._size = hero_size_for(HERO_HEIGHT)
+        self._desc_lines = hero_desc_lines(HERO_HEIGHT)
         self._on_open = on_open
         self._index = 0
         self._timer_id = 0
@@ -426,9 +417,14 @@ class HomeHero(Gtk.Overlay):
         hero_details.fetch_all_async(self._items, self._on_facts)
 
         if len(self._items) > 1:
-            self.add_overlay(self._build_nav_button("go-previous-symbolic", Gtk.Align.START, -1))
-            self.add_overlay(self._build_nav_button("go-next-symbolic", Gtk.Align.END, 1))
-            self.add_overlay(self._build_dots())
+            # Together at the bottom right: at the sides the left arrow would
+            # sit on the title.
+            controls = Gtk.Box(spacing=8, halign=Gtk.Align.END, valign=Gtk.Align.END)
+            controls.add_css_class("home-hero-controls")
+            controls.append(self._build_nav_button("go-previous-symbolic", -1))
+            controls.append(self._build_dots())
+            controls.append(self._build_nav_button("go-next-symbolic", 1))
+            self.add_overlay(controls)
 
         motion = Gtk.EventControllerMotion()
         motion.connect("enter", lambda *_a: self._set_hovered(True))
@@ -465,29 +461,13 @@ class HomeHero(Gtk.Overlay):
             widget.update(facts)
 
     def set_hero_height(self, height):
-        """Resize the banner (Home fits it to the window). The title, facts
-        and description grow with it, so a tall banner is not left with a
-        small text block crammed into its corner."""
+        """Resize the banner (Home fits it to the window). The title and
+        facts stay as they are, as on the details page."""
         if self.get_size_request()[1] != height:
             self.set_size_request(-1, height)
-        self._apply_size(hero_size_for(height))
-
-    def _apply_size(self, size):
-        if size is self._size:
-            return
-        for entry in HERO_SIZES:
-            if entry[1]:
-                self.remove_css_class(entry[1])
-        if size[1]:
-            self.add_css_class(size[1])
-        self._size = size
-        for info, logo, desc in self._scalables:
-            info.set_spacing(size[3])
-            if logo is not None:
-                logo.set_max(*size[2])
-            if desc is not None:
-                desc.set_max_width_chars(size[4])
-                self._set_desc_lines(desc, size[5])
+        self._desc_lines = hero_desc_lines(height)
+        for desc in self._descriptions:
+            self._set_desc_lines(desc, self._desc_lines)
 
     @staticmethod
     def _set_desc_lines(desc, lines):
@@ -538,11 +518,10 @@ class HomeHero(Gtk.Overlay):
                 fade.follow_picture(backdrop)
                 slide.add_overlay(fade)
 
-        info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self._size[3])
-        logo = desc = None
+        info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         info.add_css_class("home-hero-info")
         info.set_halign(Gtk.Align.START)
-        info.set_valign(Gtk.Align.END)
+        info.set_valign(Gtk.Align.FILL)
 
         title_text = display_title(item)
         title = Gtk.Label(label=title_text, xalign=0)
@@ -552,11 +531,18 @@ class HomeHero(Gtk.Overlay):
         title.set_ellipsize(Pango.EllipsizeMode.END)
         title.set_max_width_chars(28)
 
-        logo = make_logo_picture(*self._size[2])
+        logo = make_logo_picture(*HERO_LOGO_MAX)
         logo.add_css_class("home-hero-logo")
         logo.set_alternative_text(title_text)
-        info.append(logo)
-        info.append(title)
+        # At the slot's bottom, so text or artwork of any height leaves the
+        # facts where they are.
+        title_area = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        title_area.set_size_request(-1, HERO_LOGO_MAX[1])
+        title_area.set_vexpand(False)
+        title_area.append(Gtk.Box(vexpand=True))
+        title_area.append(logo)
+        title_area.append(title)
+        info.append(title_area)
 
         slot = {
             "item": item,
@@ -570,19 +556,24 @@ class HomeHero(Gtk.Overlay):
 
         facts = HeroFacts(item)
         self._facts_widgets.setdefault(id(item), []).append(facts)
+        facts.add_css_class("details-hero-facts")
+        # Takes the free height, which keeps the rest at the bottom.
+        facts.set_vexpand(True)
+        facts.set_valign(Gtk.Align.START)
         info.append(facts)
 
         # One paragraph: the 3-line limit counts each paragraph on its own, so
         # a multi-paragraph overview grew the banner and pushed the title out.
+        desc = None
         overview = " ".join((item.get("description") or item.get("overview") or "").split())
         if overview:
             desc = Gtk.Label(label=overview, xalign=0)
             desc.add_css_class("home-hero-overview")
             desc.set_wrap(True)
-            self._set_desc_lines(desc, self._size[5])
+            self._set_desc_lines(desc, self._desc_lines)
             desc.set_ellipsize(Pango.EllipsizeMode.END)
-            desc.set_max_width_chars(self._size[4])
-            info.append(desc)
+            desc.set_max_width_chars(HERO_DESC_WIDTH)
+            self._descriptions.append(desc)
 
         buttons = Gtk.Box(spacing=10)
         buttons.add_css_class("home-hero-buttons")
@@ -602,18 +593,20 @@ class HomeHero(Gtk.Overlay):
             self._play_buttons.append(play)
             buttons.append(play)
         buttons.append(details)
-        info.append(buttons)
+        bottom = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        if desc is not None:
+            bottom.append(desc)
+        bottom.append(buttons)
+        info.append(bottom)
 
         slide.add_overlay(info)
-        self._scalables.append((info, logo, desc))
         return slide
 
-    def _build_nav_button(self, icon, halign, step):
+    def _build_nav_button(self, icon, step):
         btn = Gtk.Button(icon_name=icon)
         btn.add_css_class("circular")
         btn.add_css_class("osd")
         btn.add_css_class("home-hero-nav")
-        btn.set_halign(halign)
         btn.set_valign(Gtk.Align.CENTER)
         btn.set_tooltip_text(_("Previous") if step < 0 else _("Next"))
         btn.connect("clicked", lambda *_a: self._step(step))
@@ -622,8 +615,7 @@ class HomeHero(Gtk.Overlay):
     def _build_dots(self):
         box = Gtk.Box(spacing=6)
         box.add_css_class("home-hero-dots")
-        box.set_halign(Gtk.Align.END)
-        box.set_valign(Gtk.Align.END)
+        box.set_valign(Gtk.Align.CENTER)
         for i in range(len(self._items)):
             dot = Gtk.Button()
             dot.add_css_class("home-hero-dot")
@@ -694,7 +686,7 @@ class HomeHero(Gtk.Overlay):
                 s["logo"].set_visible(False)
                 s["title"].set_visible(True)
 
-            load_title_logo(slot["item"], logo, *HERO_SIZES[-1][2], on_missing=_on_missing)
+            load_title_logo(slot["item"], logo, *HERO_LOGO_MAX, on_missing=_on_missing)
 
     def sync_title_image(self):
         """Apply the ``poster_title_image`` setting to existing hero slides."""

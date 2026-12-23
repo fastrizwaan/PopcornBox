@@ -232,7 +232,7 @@ class HomeHeroMixin:
     # space would show its title). The visible gap under the row is the row's
     # own bottom padding (12px for Continue Watching, see style.css). Clamped
     # so a small window keeps a usable banner and a maximized one is not huge.
-    HOME_HERO_MIN = 300
+    HOME_HERO_MIN = 356  # title, facts and buttons (home_hero.HERO_DESC_LINES)
 
     HOME_HERO_MAX = 720
 
