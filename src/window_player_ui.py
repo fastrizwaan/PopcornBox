@@ -526,6 +526,19 @@ class PlayerUiMixin:
             and not (torrents_off and is_torrent_stream(s))
         ]
 
+    def _streams_menu_sources(self):
+        """What the Streams popover's list is made from, to tell cheaply
+        whether it changed: the playing item and each stream object."""
+        page = self.details_box.get_first_child() if hasattr(self, "details_box") else None
+        cur = getattr(self, "_current_playing_item", None) or {}
+        return [
+            getattr(self, "stream_queue_index", 0), cur.get("id"), cur.get("season"), cur.get("episode"),
+            getattr(page, "selected_season", None), getattr(page, "selected_episode", None),
+            len(getattr(self, "stream_queue", None) or []),
+            *map(id, getattr(self, "stream_queue", None) or []),
+            *map(id, getattr(page, "torrents", None) or []),
+        ]
+
     def _streams_menu_state(self):
         """(streams, index of the playing one, view) for the Streams popover,
         listed and filtered like the details page's stream list."""
@@ -576,11 +589,18 @@ class PlayerUiMixin:
         popover.set_parent(self.playlist_btn)
         self._streams_popover = popover
 
+        seen = self._streams_menu_sources()
+
         def refresh():
             # Providers keep answering while the list is open.
+            nonlocal seen
             if getattr(self, "_streams_popover", None) is not popover:
                 return GLib.SOURCE_REMOVE
             try:
+                sources = self._streams_menu_sources()
+                if sources == seen:
+                    return GLib.SOURCE_CONTINUE  # sorting 400 streams again drops video frames
+                seen = sources
                 new_streams, new_index, _view = self._streams_menu_state()
                 if new_streams:
                     popover.update_streams(new_streams, new_index)

@@ -65,11 +65,33 @@ def same_stream(a, b):
 
 
 def merge_streams(primary, extra):
-    """primary, then each stream of extra not already listed."""
+    """primary, then each stream of extra not already listed (same_stream).
+
+    Each stream's identity is worked out once: comparing every pair of a
+    400-stream list took seconds, and the open menu merges every second."""
     merged = [s for s in (primary or []) if isinstance(s, dict)]
+    known = set()
+    unnamed = []  # no link, hash or id: only _streams_match can tell
+
+    def note(stream, ident):
+        if ident[0] == "object":
+            unnamed.append(stream)
+        else:
+            known.add(ident)
+
+    for s in merged:
+        note(s, _stream_identity(s))
     for s in extra or []:
-        if isinstance(s, dict) and not any(same_stream(s, m) for m in merged):
+        if not isinstance(s, dict):
+            continue
+        ident = _stream_identity(s)
+        if ident[0] == "object":
+            listed = any(_streams_match(s, m) for m in merged)
+        else:
+            listed = ident in known or any(_streams_match(s, m) for m in unnamed)
+        if not listed:
             merged.append(s)
+            note(s, ident)
     return merged
 
 
