@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Builds the local PopcornBox 5.2 using its Flatpak manifest
+# Builds the local PopcornBox 5.3 using its Flatpak manifest
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -38,7 +38,7 @@ need "org.freedesktop.Sdk.Extension.openjdk21//$JDK_BRANCH"
 # the bridge is only rebuilt when something in cloudstream-bridge/ changed.
 ./cloudstream-bridge/tools/pack-source.sh
 
-echo "Building PopcornBox 5.2 flatpak..."
+echo "Building PopcornBox 5.3 flatpak..."
 flatpak-builder --user --install --force-clean --disable-rofiles-fuse build-dir "$MANIFEST"
 echo "Build complete! You can run it with: 
 flatpak run io.github.fastrizwaan.PopcornBox"

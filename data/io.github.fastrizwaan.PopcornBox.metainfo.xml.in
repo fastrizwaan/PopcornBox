@@ -83,6 +83,29 @@
   </requires>
 
   <releases>
+    <release version="5.3" date="2026-12-24">
+      <description translate="no">
+        <ul>
+          <li>Hide 18+ / Explicit Content is off by default on new installs; a saved choice is kept</li>
+          <li>The home banner is laid out like the details page, shows at once, and gets real artwork and details for titles of other catalogs</li>
+          <li>Continue Watching Rows can be set to Hide, and changes to it apply at once</li>
+          <li>Cards, details and the player show titles without release words</li>
+          <li>Pages opened from cards and the banner start with the artwork already known and load nothing twice</li>
+          <li>Fixed the window freezing when a video opens, while subtitles load, and during playback with long stream lists</li>
+          <li>Many-language streams open sooner and list every audio language</li>
+          <li>Playback goes on in a lower quality when the connection is too slow</li>
+          <li>Stream downloads start sooner and can be played before they finish</li>
+          <li>Choose which plugins of a repository to install; a plugin can list the episodes of a series post</li>
+          <li>Addons that ask for a short wait between requests are no longer left out of the stream search</li>
+          <li>Fixed missing streams for catalog titles whose id does not name their plugin</li>
+          <li>Filters: the network list holds every TMDb TV network with shows, those of your audio languages first; the "Only" modes go by US ratings, with a new R-Rated Only</li>
+          <li>Search titles on the cast and studio pages</li>
+          <li>Kids Safe Mode shows no card before its rating is known</li>
+          <li>YouTube videos start faster</li>
+          <li>Updated the application version to 5.3</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.2" date="2026-12-23">
       <description translate="no">
         <ul>
