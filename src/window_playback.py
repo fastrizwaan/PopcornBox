@@ -161,6 +161,8 @@ class PlaybackMixin:
             self._hls_total_duration = None
         if url and isinstance(url, str) and url.startswith(("http://", "https://")):
             url = sanitize_stream_url(url)
+        from . import http_downloader
+        self._unfinished_length = http_downloader.unfinished_length(url)
         if url and isinstance(url, str) and is_player_page_url(url, "/embed/"):
             self.hide_player_loading()
             if getattr(self, "stream_queue", None) and self.stream_queue_index < len(self.stream_queue) - 1:

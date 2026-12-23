@@ -627,3 +627,11 @@ SUB_EXTS: tuple = (
     ".txt",
     ".vtt",
 )
+
+
+def playing_duration(win):
+    """Length of what the player window plays, in seconds: the whole film's
+    for a download still being written, whose file is shorter than that."""
+    duration = float(getattr(win.mpv, "duration", 0) or 0)
+    full = getattr(win, "_unfinished_length", 0)
+    return max(duration, float(full)) if isinstance(full, (int, float)) else duration

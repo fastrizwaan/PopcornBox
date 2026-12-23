@@ -22,6 +22,7 @@ from gettext import gettext as _
 import time
 from .utils import (
     logger,
+    playing_duration,
 )
 from .preferences import settings
 import threading
@@ -800,7 +801,7 @@ class NextEpisodeMixin:
 
         # Check if EOF was premature (e.g. server closed connection or truncated stream)
         curr_pos = float(getattr(self.mpv, "time_pos", 0) or 0.0)
-        curr_dur = float(getattr(self.mpv, "duration", 0) or 0.0)
+        curr_dur = playing_duration(self)
         if getattr(self, "_is_hls_proxy_active", False):
             curr_pos += getattr(self, "_hls_time_offset", 0.0)
             if getattr(self, "_hls_total_duration", None):

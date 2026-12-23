@@ -28,6 +28,7 @@ from .utils import (
     logger,
     playback_trace_end,
     format_time,
+    playing_duration,
     timeout_add_seconds_once,
 )
 from . import volume_normalization
@@ -834,10 +835,10 @@ class PlayerUiMixin:
                 curr_time = round(float(curr_time or 0.0) + getattr(self, "_hls_time_offset", 0.0), 1)
                 duration = getattr(self, "_hls_total_duration", None)
                 if duration is None:
-                    duration = float(getattr(self.mpv, "duration", 0) or 0)
+                    duration = playing_duration(self)
             else:
                 curr_time = round(curr_time, 1)
-                duration = float(getattr(self.mpv, "duration", 0) or 0)
+                duration = playing_duration(self)
 
             if (
                 curr_time >= 0.1

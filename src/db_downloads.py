@@ -94,7 +94,8 @@ def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, me
         _db._write_db(db)
 
 
-def update_http_download_status(info_hash, status=None, file_path=None, downloaded_bytes=None, total_bytes=None):
+def update_http_download_status(info_hash, status=None, file_path=None, downloaded_bytes=None, total_bytes=None,
+                                total_seconds=None):
     with _db._db_lock:
         db = _db._read_db()
         for d in db.get("downloads", []):
@@ -109,6 +110,8 @@ def update_http_download_status(info_hash, status=None, file_path=None, download
                     d["downloaded_bytes"] = downloaded_bytes
                 if total_bytes is not None:
                     d["total_bytes"] = total_bytes
+                if total_seconds is not None:
+                    d["total_seconds"] = total_seconds
                 _db._write_db(db)
                 return
 

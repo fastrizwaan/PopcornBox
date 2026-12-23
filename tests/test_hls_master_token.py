@@ -122,7 +122,7 @@ class TestFastOpenTrim(unittest.TestCase):
         crowded = LADDER.replace("#EXT-X-STREAM-INF", more + "#EXT-X-STREAM-INF", 1)
         lean = hls_proxy._trim_master_for_fast_open(crowded, ["ta", "en"])
         self.assertEqual(self.uris(lean), ["/m/hi6", "/m/ta6", "/m/en2", "/m/v1080"])  # hi is the DEFAULT
-        # Downloads name no languages, and few enough tracks all stay.
+        # Without a list, and with few enough tracks all stay.
         self.assertIn("/m/it", self.uris(hls_proxy._trim_master_for_fast_open(crowded)))
         self.assertIn("/m/kn2", self.uris(hls_proxy._trim_master_for_fast_open(LADDER, ["ta"])))
         # None of the wanted languages and no DEFAULT: never without sound.

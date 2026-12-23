@@ -124,7 +124,7 @@ class HlsSession:
     def __init__(self, session_id: str, url: str, headers: dict = None, variant_pin: str = None, audio_languages=None):
         self.session_id = session_id
         # Languages worth keeping when a master has too many audio tracks to
-        # open quickly; None keeps every language (downloads).
+        # open quickly; None keeps every language.
         self.audio_languages = audio_languages
         url, url_pin = split_variant_pin(url)
         self.variant_pin = variant_pin or url_pin

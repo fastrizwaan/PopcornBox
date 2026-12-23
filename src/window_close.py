@@ -20,7 +20,7 @@
 import mpv
 
 from .preferences import settings
-from .utils import logger
+from .utils import logger, playing_duration
 from . import seek_proxy
 
 class CloseCleanupMixin:
@@ -86,7 +86,7 @@ class CloseCleanupMixin:
         try:
             if getattr(self, "_current_playing_item", None) and hasattr(self, "mpv"):
                 curr_pos = float(self.mpv.time_pos or 0.0)
-                curr_dur = float(self.mpv.duration or 0.0)
+                curr_dur = playing_duration(self)
                 if curr_pos <= 0:
                     curr_pos = float(self._current_playing_item.get("position") or 0.0)
                 if curr_dur <= 0:

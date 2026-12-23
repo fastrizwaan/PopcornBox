@@ -26,6 +26,7 @@ from gi.repository import GLib
 from . import database
 from . import api
 from . import hls_proxy
+from . import media_languages
 
 logger = logging.getLogger("PopcornBox.HttpDownloader")
 
@@ -109,6 +110,18 @@ def find_existing(file_path):
     final = next((p for p in path_variants(file_path) if os.path.isfile(p)), None)
     part = next((p + ".part" for p in path_variants(file_path) if os.path.isfile(p + ".part")), None)
     return final, part
+
+
+def unfinished_length(path):
+    """Seconds the whole video will last when ``path`` is a stream download
+    that is not complete; 0 for any other file. The file itself only tells
+    how much has been written, which would pass for the end of the film."""
+    path = str(path or "")
+    if not path.endswith(".part"):
+        return 0.0
+    twins = set(path_variants(path[:-len(".part")]))
+    record = next((d for d in database.get_downloads() if d.get("file_path") in twins), None)
+    return float((record or {}).get("total_seconds") or 0.0)
 
 
 def get_http_download_stats(info_hash):
@@ -329,6 +342,32 @@ def _lookup_total_bytes(info_hash, torrent=None, known_total=0):
     except Exception:
         pass
     return 0
+
+
+_FFMPEG_HAS_HYBRID_MP4 = {}
+
+
+def _growing_mp4_args(ffmpeg_bin, out_fmt):
+    """FFmpeg output options that make a half-written MP4 playable.
+
+    A plain MP4 gets its index last: until then no player opens it, and after
+    a crash the download starts over. In fragments it plays from the start;
+    "hybrid" ones (FFmpeg 7.1+) end up as an ordinary MP4. FFmpeg does not
+    convert AAC from MPEG-TS by itself in this mode, so that is asked for;
+    with other audio it refuses to start, and the caller writes a plain MP4."""
+    if out_fmt not in ("mp4", "mov"):
+        return []
+    key = str(ffmpeg_bin or "")
+    if key not in _FFMPEG_HAS_HYBRID_MP4:
+        try:
+            out = subprocess.check_output([key, "-h", "muxer=mp4"], stderr=subprocess.STDOUT, text=True, timeout=3)
+            _FFMPEG_HAS_HYBRID_MP4[key] = "hybrid_fragmented" in out
+        except Exception:
+            _FFMPEG_HAS_HYBRID_MP4[key] = False
+    flags = "+frag_keyframe+delay_moov+default_base_moof"
+    if _FFMPEG_HAS_HYBRID_MP4[key]:
+        flags += "+hybrid_fragmented"
+    return ["-bsf:a", "aac_adtstoasc", "-movflags", flags]
 
 
 def _probe_media_duration(path):
@@ -705,12 +744,15 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                             final_url,
                             headers=upstream_headers,
                             variant_pin=variant_pin,
+                            audio_languages=[*media_languages._parse_preferred_audio_languages(), "en"],
                         ).fetch_and_parse(timeout=10.0)
                     except Exception as hls_err:
                         logger.debug(f"HLS proxy prep fallback to direct URL: {hls_err}")
                         session = None
 
                 total_duration = _probe_hls_duration(session, upstream_headers)
+                if total_duration > 0:
+                    database.update_http_download_status(info_hash, total_seconds=total_duration)
                 part_duration = _probe_media_duration(part_path)
                 if total_duration > 0 and part_duration >= total_duration - 1.5 and part_duration > 1.0:
                     _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_name, window)
@@ -740,6 +782,7 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                 elif resuming_hls:
                     ss_before_input = part_duration
 
+                growing_args = [] if task.get("plain_mp4") else _growing_mp4_args(ffmpeg_bin, out_fmt)
                 cmd = [
                     "ffmpeg", "-y",
                     "-allowed_extensions", "ALL",
@@ -755,6 +798,7 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                     "-c", "copy",
                     "-progress", "pipe:1",
                     "-nostats",
+                    *growing_args,
                     "-f", out_fmt,
                     write_path,
                 ]
@@ -851,6 +895,12 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                             )
                     return
 
+                if proc.returncode != 0 and growing_args and out_time_us[0] <= 0:
+                    # Nothing written: this stream may not fit the options
+                    # that keep the file playable. Once more without them.
+                    logger.info(f"FFmpeg wrote nothing (status {proc.returncode}); writing a plain MP4")
+                    task["plain_mp4"] = True
+                    return _run_attempt()
                 if proc.returncode != 0:
                     raise RuntimeError(f"FFmpeg exited with status {proc.returncode}")
                 if resuming_hls and os.path.isfile(write_path):

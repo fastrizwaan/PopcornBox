@@ -17,7 +17,7 @@
 
 """Closing the player: stopping playback, saving progress and returning to the page the player was opened from."""
 
-from .utils import logger
+from .utils import logger, playing_duration
 from .preferences import settings
 import threading
 from . import seek_proxy
@@ -75,7 +75,7 @@ class PlayerCloseMixin:
                         curr_dur = 0.0
                     else:
                         curr_pos = float(self.mpv.time_pos or 0.0)
-                        curr_dur = float(self.mpv.duration or 0.0)
+                        curr_dur = playing_duration(self)
                         if getattr(self, "_is_hls_proxy_active", False):
                             curr_pos += getattr(self, "_hls_time_offset", 0.0)
                             if getattr(self, "_hls_total_duration", None):

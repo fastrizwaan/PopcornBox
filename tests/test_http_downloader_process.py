@@ -33,7 +33,8 @@ class TestHttpDownloaderProcess(unittest.TestCase):
         # Must pass explicit muxer format (-f mp4) so writing to .part doesn't exit 234.
         f_idx = cmd.index("-f")
         self.assertEqual(cmd[f_idx + 1], "mp4")
-        self.assertNotIn("-bsf:a", cmd)
+        # The unfinished file is written so that a player can open it.
+        self.assertIn("frag_keyframe", cmd[cmd.index("-movflags") + 1])
         self.assertIn("-allowed_extensions", cmd)
 
     def test_hls_variant_pin_stripped_and_real_ffmpeg_downloads_to_mp4(self):
@@ -448,6 +449,139 @@ class TestHttpDownloaderProcess(unittest.TestCase):
                     http_downloader._active_downloads.pop("http_extless", None)
                 database.BASE_DIR = orig_base
                 server.shutdown()
+
+    def test_growing_mp4_options(self):
+        with patch.dict(http_downloader._FFMPEG_HAS_HYBRID_MP4, {"new": True, "old": False}, clear=True):
+            args = http_downloader._growing_mp4_args("new", "mp4")
+            self.assertEqual(args[:2], ["-bsf:a", "aac_adtstoasc"])
+            self.assertIn("hybrid_fragmented", args[-1])
+            self.assertNotIn("hybrid_fragmented", http_downloader._growing_mp4_args("old", "mp4")[-1])
+            self.assertEqual(http_downloader._growing_mp4_args("new", "matroska"), [])
+
+    def _download_stream(self, audio_codec, name, crash=False):
+        """Download a four-part stream whose last part is held back. Returns
+        (length of the unfinished file, final stats, length, plain MP4 used).
+        ``crash``: FFmpeg is killed at that point and the download started again."""
+        import os
+        import shutil
+        import subprocess
+        import threading
+        import time
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from src import database
+
+        if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+            self.skipTest("ffmpeg/ffprobe not installed")
+        release = threading.Event()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            made = subprocess.run(
+                ["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=size=320x240:rate=24:duration=16",
+                 "-f", "lavfi", "-i", "sine=duration=16", "-c:v", "mpeg2video", "-g", "24", "-c:a", audio_codec,
+                 "-f", "segment", "-segment_time", "4", "-segment_format", "mpegts", os.path.join(temp_dir, "s%d.ts")],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if made.returncode != 0:
+                self.skipTest(f"ffmpeg cannot make {audio_codec} samples")
+            parts = {f"/s{i}.ts": Path(temp_dir, f"s{i}.ts").read_bytes() for i in range(4)}
+            playlist = ("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n"
+                        + "".join(f"#EXTINF:4.0,\ns{i}.ts\n" for i in range(4)) + "#EXT-X-ENDLIST\n").encode()
+
+            class Handler(BaseHTTPRequestHandler):
+                def log_message(self, *args):
+                    pass
+
+                def do_GET(self):
+                    if self.path == "/s3.ts":
+                        release.wait(15)
+                    body = parts.get(self.path, playlist)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "video/mp2t" if self.path in parts
+                                     else "application/vnd.apple.mpegurl")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    try:
+                        self.wfile.write(body)
+                    except OSError:
+                        pass
+
+            server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            orig_base = database.BASE_DIR
+            database.BASE_DIR = Path(temp_dir)
+            dest = os.path.join(temp_dir, name + ".mp4")
+            try:
+                url = f"http://127.0.0.1:{server.server_address[1]}/index.m3u8"
+                database.add_download(name, name, is_http=True, url=url, file_path=dest, status="downloading")
+                real_popen = subprocess.Popen
+
+                def popen(cmd, *args, **kwargs):
+                    proc = real_popen(cmd, *args, **kwargs)
+                    if "-progress" in cmd:
+                        procs.append(proc)
+                    return proc
+
+                procs = []
+                patcher = patch.object(http_downloader.subprocess, "Popen", popen)
+                patcher.start()
+                self.addCleanup(patcher.stop)
+                http_downloader._start_worker_thread(name, url, dest, clean_title=name)
+                task = http_downloader._active_downloads[name]
+                unfinished, deadline = 0.0, time.monotonic() + 8
+                while not unfinished and time.monotonic() < deadline:
+                    time.sleep(0.2)
+                    unfinished = http_downloader._probe_media_duration(dest + ".part")
+                full = http_downloader.unfinished_length(dest + ".part")
+                self.assertAlmostEqual(full, 16.0, delta=0.5)  # not what is written so far
+                self.assertEqual(http_downloader.unfinished_length(dest), 0.0)
+                if crash:
+                    task["exiting"] = True  # what closing the app sets
+                    task["abort_event"].set()
+                    for proc in procs:
+                        proc.kill()
+                    task["thread"].join(timeout=10)
+                    with http_downloader._downloads_lock:
+                        http_downloader._active_downloads.pop(name, None)
+                    self.assertGreater(http_downloader._probe_media_duration(dest + ".part"), 0.5)
+                    release.set()
+                    http_downloader._start_worker_thread(name, url, dest, clean_title=name)
+                    task = http_downloader._active_downloads[name]
+                release.set()
+                task["thread"].join(timeout=15)
+                if crash:
+                    check = subprocess.run(["ffmpeg", "-v", "error", "-i", dest, "-f", "null", "-"],
+                                           capture_output=True, text=True)
+                    # At most the frame that was being written is damaged.
+                    self.assertEqual(check.returncode, 0)
+                    self.assertLessEqual(len(check.stderr.splitlines()), 2, check.stderr)
+                return (unfinished, http_downloader.get_http_download_stats(name),
+                        http_downloader._probe_media_duration(dest), task.get("plain_mp4", False))
+            finally:
+                release.set()
+                with http_downloader._downloads_lock:
+                    http_downloader._active_downloads.pop(name, None)
+                database.BASE_DIR = orig_base
+                server.shutdown()
+                server.server_close()
+
+    def test_unfinished_stream_download_is_playable(self):
+        unfinished, stats, length, plain = self._download_stream("aac", "growing_aac")
+        self.assertGreater(unfinished, 0.5)
+        self.assertEqual(stats["status"], "finished", stats)
+        self.assertGreater(length, 15.0)
+        self.assertFalse(plain)
+
+    def test_killed_stream_download_continues_where_it_was(self):
+        unfinished, stats, length, _plain = self._download_stream("aac", "killed_aac", crash=True)
+        self.assertGreater(unfinished, 0.5)
+        self.assertEqual(stats["status"], "finished", stats)
+        # It goes on from the start of a segment: up to one is repeated.
+        self.assertGreater(length, 15.5)
+        self.assertLess(length, 20.5)
+
+    def test_stream_with_other_audio_still_downloads(self):
+        _unfinished, stats, length, plain = self._download_stream("mp2", "growing_mp2")
+        self.assertEqual(stats["status"], "finished", stats)
+        self.assertGreater(length, 15.0)
+        self.assertTrue(plain)
 
 
 if __name__ == "__main__":
