@@ -1745,8 +1745,8 @@ msgid "Stream providers"
 msgstr "ストリームのプロバイダー"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "コンテンツは制限されています"
+msgid "This title is not available"
+msgstr "このタイトルは利用できません"
 
 #: src/details_page.py:497
 #, python-brace-format

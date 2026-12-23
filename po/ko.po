@@ -1741,8 +1741,8 @@ msgid "Stream providers"
 msgstr "스트림 제공자"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "필터링된 콘텐츠"
+msgid "This title is not available"
+msgstr "이 작품은 이용할 수 없습니다"
 
 #: src/details_page.py:497
 #, python-brace-format

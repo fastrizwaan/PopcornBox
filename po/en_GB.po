@@ -1737,7 +1737,7 @@ msgid "Stream providers"
 msgstr ""
 
 #: src/details_page.py:486
-msgid "Content Filtered"
+msgid "This title is not available"
 msgstr ""
 
 #: src/details_page.py:497

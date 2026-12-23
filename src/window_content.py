@@ -185,6 +185,7 @@ class ContentGridMixin:
                     )
                     database.hydrate_items_from_metadata(search_items, media_type=media_type)
                     api.hydrate_missing_catalog_items(search_items, media_type=media_type)
+                    search_items = api.prefilter_kids_safe_items(search_items, media_type=media_type)
                     def apply_search_content(found_items=search_items):
                         if current_req_id != getattr(self, "content_request_id", 0) or _is_event_set(abort_ev):
                             return False
@@ -218,6 +219,7 @@ class ContentGridMixin:
                             if new_items:
                                 database.hydrate_items_from_metadata(new_items, media_type=media_type)
                                 api.hydrate_missing_catalog_items(new_items, media_type=media_type)
+                                new_items = api.prefilter_kids_safe_items(new_items, media_type=media_type)
                                 def append_content_ui(items_to_add=new_items):
                                     if current_req_id != getattr(self, "content_request_id", 0) or _is_event_set(abort_ev):
                                         return False
@@ -294,6 +296,10 @@ class ContentGridMixin:
                             offset=0,
                             language=cur_lang,
                         )
+                    if db_first_items:
+                        db_first_items = api.prefilter_kids_safe_items(
+                            db_first_items, media_type=media_type,
+                            is_cancelled=lambda: _is_event_set(abort_ev))
                     if db_first_items and not _is_event_set(abort_ev):
                         def apply_db_first(items_to_show=db_first_items):
                             if current_req_id != getattr(self, "content_request_id", 0) or _is_event_set(abort_ev):
@@ -1250,6 +1256,11 @@ class ContentGridMixin:
         movie_data = dict(old_page.movie_stub or {})
         if not movie_data:
             return
+        if old_page._is_title_filtered():
+            # Its rating is known: close it rather than load it again.
+            old_page._close_quietly = True  # the switch said what changed
+            old_page._lockdown_filtered_content()
+            return
 
         if hasattr(old_page, "destroy_page"):
             old_page.destroy_page()
@@ -1266,6 +1277,18 @@ class ContentGridMixin:
 
         page = MovieDetailsPage(movie_data, on_back, window=self)
         details_box.append(page)
+
+    def _close_filtered_details_page(self, page):
+        """Go back from ``page``, a title the filters hide, if it is showing.
+        Says nothing of the filter or where it is set: children read it too."""
+        if (getattr(page, "_destroyed", False) or self.details_box.get_first_child() is not page
+                or self.main_stack.get_visible_child_name() != "details"):
+            return False
+        page.close_streams_panel_if_open()  # else Back would only close that
+        self._go_back()
+        if not getattr(page, "_close_quietly", False):
+            self._show_toast(_("This title is not available"), timeout=3)
+        return False
 
     def open_person_details(self, person_id, person_name="", photo_url=None, push_history=True):
         if push_history:

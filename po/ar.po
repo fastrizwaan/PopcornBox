@@ -1775,8 +1775,8 @@ msgid "Stream providers"
 msgstr "مزودو البث"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "تم ترشيح المحتوى"
+msgid "This title is not available"
+msgstr "هذا العنوان غير متاح"
 
 #: src/details_page.py:497
 #, python-brace-format

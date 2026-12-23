@@ -1779,8 +1779,8 @@ msgid "Stream providers"
 msgstr "Suoratoistojen tarjoajat"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "Sisältö suodatettu"
+msgid "This title is not available"
+msgstr "Tämä nimike ei ole saatavilla"
 
 #: src/details_page.py:497
 #, python-brace-format

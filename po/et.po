@@ -1761,8 +1761,8 @@ msgid "Stream providers"
 msgstr "Voogude pakkujad"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "Sisu filtreeritud"
+msgid "This title is not available"
+msgstr "See teos pole saadaval"
 
 #: src/details_page.py:497
 #, python-brace-format

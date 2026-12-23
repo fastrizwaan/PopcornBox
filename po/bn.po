@@ -1741,8 +1741,8 @@ msgid "Stream providers"
 msgstr "স্ট্রিম প্রোভাইডার"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "কনটেন্ট ফিল্টার করা হয়েছে"
+msgid "This title is not available"
+msgstr "এই শিরোনামটি উপলব্ধ নয়"
 
 #: src/details_page.py:497
 #, python-brace-format

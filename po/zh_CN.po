@@ -1705,8 +1705,8 @@ msgid "Stream providers"
 msgstr "流提供者"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "内容已过滤"
+msgid "This title is not available"
+msgstr "此影片不可用"
 
 #: src/details_page.py:497
 #, python-brace-format

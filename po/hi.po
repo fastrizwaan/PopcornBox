@@ -1733,8 +1733,8 @@ msgid "Stream providers"
 msgstr "स्ट्रीम प्रदाता"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "सामग्री फ़िल्टर की गई"
+msgid "This title is not available"
+msgstr "यह शीर्षक उपलब्ध नहीं है"
 
 #: src/details_page.py:497
 #, python-brace-format

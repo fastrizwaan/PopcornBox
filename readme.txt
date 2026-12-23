@@ -34,6 +34,7 @@ Key Source Files (`src/`):
     `window_unique.py`        the deduplicated Unique view: toggling, scrolling, person cards
     `window_unique_batches.py` loading the Unique view's batches and delivering their cards
     `window_grid_resume.py` carrying on with a Unique / See All grid that was left while loading
+    `title_ratings.py`     age rating of a card known only by name and year (same-name films)
     `window_content.py`       See All grid, Continue Watching activation, flowbox, opening details
     `window_discover.py`      Home/Discover feed: refreshing, cached views, scrolling for more
     `window_discover_batches.py` loading the feed's rows in batches on a worker thread

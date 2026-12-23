@@ -202,11 +202,14 @@ class TestContentFilters(_Case):
 
     def test_change_refreshes_every_window_once(self):
         win = MagicMock(_destroyed=False, _content_filter_refresh_pending=False)
+        win.person_box.get_first_child.return_value = MagicMock(_destroyed=False)
         self.windows.append(win)
         settings.set_boolean("kids-safe-mode", True)  # also flips hide-adult
         _drain_idle()
         win._on_addons_changed.assert_called_once()
         win._reload_details_page_for_content_filter.assert_called_once()
+        # A cast page behind the open title is rebuilt too.
+        win.person_box.get_first_child().reload_details.assert_called_once()
 
     def test_filters_read_the_switch_itself(self):
         settings.set_boolean("hide-adult-content", False)

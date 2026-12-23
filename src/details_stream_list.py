@@ -111,30 +111,6 @@ class DetailsStreamListMixin:
             self._set_provider_spinner_active(False)
             while child := self.streams_list_box.get_first_child():
                 self.streams_list_box.remove(child)
-            blocked_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-            blocked_box.set_margin_top(48)
-            blocked_box.set_margin_bottom(48)
-            blocked_box.set_margin_start(24)
-            blocked_box.set_margin_end(24)
-            blocked_box.set_halign(Gtk.Align.CENTER)
-            blocked_box.set_valign(Gtk.Align.CENTER)
-
-            icon = Gtk.Image.new_from_icon_name("system-lock-screen-symbolic")
-            icon.set_pixel_size(48)
-            icon.add_css_class("dim-label")
-            blocked_box.append(icon)
-
-            b_title = Gtk.Label(label=_("Streams Blocked"))
-            b_title.add_css_class("title-3")
-            blocked_box.append(b_title)
-
-            b_desc = Gtk.Label(label=_("Playback and streams are unavailable because this title is filtered by your content preferences."))
-            b_desc.set_wrap(True)
-            b_desc.set_justify(Gtk.Justification.CENTER)
-            b_desc.add_css_class("dim-label")
-            blocked_box.append(b_desc)
-
-            self.streams_list_box.append(blocked_box)
             return
 
         self._streams_render_gen = getattr(self, "_streams_render_gen", 0) + 1

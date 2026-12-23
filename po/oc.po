@@ -1800,8 +1800,8 @@ msgid "Stream providers"
 msgstr "Provesidors de fluxes"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "Contengut filtrat"
+msgid "This title is not available"
+msgstr "Aqueste títol es pas disponible"
 
 #: src/details_page.py:497
 #, python-brace-format

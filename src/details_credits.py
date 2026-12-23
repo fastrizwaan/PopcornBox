@@ -18,6 +18,7 @@
 """The details page's cast, production companies and More Like This rows."""
 
 from gettext import gettext as _
+import threading
 from .movie_widget import load_image_into_picture
 import gi
 gi.require_version("Adw", "1")
@@ -26,7 +27,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
-from gi.repository import Adw, Gtk, Pango
+from gi.repository import Adw, GLib, Gtk, Pango
 
 
 class DetailsCreditsMixin:
@@ -36,6 +37,28 @@ class DetailsCreditsMixin:
         from . import api, database
         while child := self.more_hbox.get_first_child():
             self.more_hbox.remove(child)
+        self._more_items = items
+        if database.rating_mode() and any(
+                not api.item_age_certification(it) and not api.is_adult_item(it) for it in items):
+            # TMDb's recommendations carry no age rating: no card, and no
+            # poster, before each one's is known.
+            self.more_section_box.set_visible(False)
+
+            def _verify():
+                checked = api.prefilter_kids_safe_items([dict(it) for it in items], media_type=self.media_type)
+                GLib.idle_add(_show, checked)
+
+            def _show(checked):
+                if not self._destroyed and self._more_items is items:
+                    self._show_more_cards(checked)
+                return False
+
+            threading.Thread(target=_verify, daemon=True, name="MoreLikeThisRatings").start()
+            return
+        self._show_more_cards(items)
+
+    def _show_more_cards(self, items):
+        from . import api, database
         hide_adult = database.is_adult_content_hidden()
         shown = 0
         for item in items:

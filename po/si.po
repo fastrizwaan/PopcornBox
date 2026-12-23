@@ -1738,8 +1738,8 @@ msgid "Stream providers"
 msgstr "ප්‍රවාහ සපයන්නන්"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "අන්තර්ගතය පෙරා ඇත"
+msgid "This title is not available"
+msgstr "මෙම මාතෘකාව ලබා ගත නොහැක"
 
 #: src/details_page.py:497
 #, python-brace-format

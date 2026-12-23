@@ -208,6 +208,12 @@ def refresh_window_for_content_filter(win):
         page = main.get_visible_child_name() if main is not None else None
         if page in LIBRARY_PAGES and hasattr(win, "_populate_local_db_page"):
             win._populate_local_db_page(page)
+        # A cast page, open or behind a title: its cards were made with the old
+        # filters, and closing a title that is now hidden goes back to it.
+        person_box = getattr(win, "person_box", None)
+        person = person_box.get_first_child() if person_box is not None else None
+        if person is not None and not getattr(person, "_destroyed", False) and hasattr(person, "reload_details"):
+            person.reload_details()
         if hasattr(win, "_reload_details_page_for_content_filter"):
             win._reload_details_page_for_content_filter()
         if main is not None and page not in REFRESHED_PAGES:

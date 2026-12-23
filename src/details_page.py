@@ -71,6 +71,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         self._arm_stream_gate()
         self._held_page_updates = []
         self.connect("map", lambda *_a: self._held_page_updates and GLib.idle_add(self._apply_held_page_updates))
+        self.connect("map", lambda *_a: self._close_when_filtered())
         self._load_initial_details()
 
     def _collection_movie_data(self, episode_item, episode_num):
@@ -529,40 +530,33 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         if hasattr(self, "backdrop_pic") and self.backdrop_pic:
             self.backdrop_pic.set_visible(False)
         if hasattr(self, "title_label") and self.title_label:
-            self.title_label.set_text(_("Content Filtered"))
+            self.title_label.set_text(_("This title is not available"))
             self.title_label.set_tooltip_text(None)  # never the filtered title's name
         # The notice replaces the fact lines; they stay hidden (also when the
         # series view comes back) and are no longer refilled.
         if hasattr(self, "hero_facts") and self.hero_facts:
             self.hero_facts._series_had_content = False
             self.hero_facts.set_visible(False)
-        from . import database
-        if database.is_kids_safe_mode():
-            det = getattr(self, "movie_details", {}) or {}
-            sub_badge = badge or det.get("certification") or self.movie_stub.get("certification") or ""
-            cert_txt = _(" (Rated {rating})").format(rating=sub_badge) if sub_badge else ""
-            if hasattr(self, "desc_label") and self.desc_label:
-                self.desc_label.set_text(_("This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is enabled in Preferences.").format(rating=cert_txt))
-            notice = _("Mature Content Filtered (Kids Safe Mode)")
-        elif database.is_18_only_mode():
-            if hasattr(self, "desc_label") and self.desc_label:
-                self.desc_label.set_text(_("This content is filtered because '18+ Only' is enabled in Preferences."))
-            notice = _("Rated Below 18 (18+ Only)")
-        elif database.is_adults_only_mode():
-            if hasattr(self, "desc_label") and self.desc_label:
-                self.desc_label.set_text(_("This content is filtered because 'R-Rated & 18+ Only' is enabled in Preferences."))
-            notice = _("Rated Below R (R-Rated & 18+ Only)")
-        else:
-            if hasattr(self, "desc_label") and self.desc_label:
-                self.desc_label.set_text(_("This content is filtered because 'Hide 18+ / Explicit Content' is enabled in Preferences."))
-            notice = _("18+ / Explicit Content Blocked")
+        if hasattr(self, "desc_label") and self.desc_label:
+            self.desc_label.set_text("")
         if hasattr(self, "meta_label") and self.meta_label:
-            self.meta_label.set_text(notice)
-        if hasattr(self, "filtered_label") and self.filtered_label:
-            self.filtered_label.set_text(notice)
-            self.filtered_label.set_visible(True)
+            self.meta_label.set_text("")
         if hasattr(self, "streams_list_box") and self.streams_list_box:
             self.render_streams_list()
+        self._close_when_filtered()
+
+    def _is_title_filtered(self):
+        """Whether the filters in use now hide this page's title."""
+        from . import api, database
+        return database.is_adult_content_hidden() and any(
+            api.is_adult_item(it) or api.is_content_filtered(it)
+            for it in (self.movie_stub, getattr(self, "movie_details", None) or {}))
+
+    def _close_when_filtered(self):
+        """Leave a filtered title's page; one behind another page closes when
+        it would show again. On idle: the page may still be being built."""
+        if getattr(self, "_is_content_filtered", False) and self.window is not None:
+            GLib.idle_add(self.window._close_filtered_details_page, self)
 
     def build_ui(self, details, is_refresh=False):
         if not details: return

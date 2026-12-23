@@ -12,6 +12,7 @@ from gi.repository import Gtk, Adw, GLib, Pango, Gio
 import threading
 import urllib.parse
 from gettext import gettext as _
+from . import api, database
 from .loading_spinner import LoadingSpinner
 from .movie_widget import MovieWidget, load_image_into_picture, cancel_pending_image_downloads
 from .tmdb_helper import fetch_person_details
@@ -297,10 +298,19 @@ class PersonPage(Gtk.Overlay):
         except Exception as e:
             logger.error(f"Error fetching person details: {e}", exc_info=True)
             data = None
-        if not self._destroyed and gen == self._fetch_gen:
+        if self._destroyed or gen != self._fetch_gen:
+            return
+        films = (data or {}).get("filmography") or []
+        if not films or not database.rating_mode():
             GLib.idle_add(self._populate_ui, data, gen)
+            return
+        # TMDb lists a person's titles without age ratings: the profile shows
+        # now, the cards (and their posters) once each title's rating is known.
+        GLib.idle_add(self._populate_ui, {**data, "filmography": []}, gen, True)
+        films = api.prefilter_kids_safe_items([dict(it) for it in films])
+        GLib.idle_add(self._show_filmography, films, gen)
 
-    def _populate_ui(self, data, gen):
+    def _populate_ui(self, data, gen, films_follow=False):
         if self._destroyed or gen != self._fetch_gen:
             return False
 
@@ -364,8 +374,18 @@ class PersonPage(Gtk.Overlay):
 
         self.hero_box.set_visible(True)
 
-        # Filmography
-        self._all_filmography = data.get("filmography") or []
+        if films_follow:
+            self.loading_box.set_visible(True)
+            self.spinner.start()
+            return False
+        return self._show_filmography(data.get("filmography") or [], gen)
+
+    def _show_filmography(self, films, gen):
+        if self._destroyed or gen != self._fetch_gen:
+            return False
+        self.spinner.stop()
+        self.loading_box.set_visible(False)
+        self._all_filmography = films
         movie_count = sum(1 for m in self._all_filmography if m.get("type") == "movie")
         series_count = sum(1 for m in self._all_filmography if m.get("type") in ["series", "tv", "tv_series"])
         total_count = len(self._all_filmography)

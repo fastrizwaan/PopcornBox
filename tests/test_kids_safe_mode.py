@@ -1,3 +1,4 @@
+import threading
 import unittest
 import os
 import sys
@@ -431,6 +432,163 @@ class TestKidsSafeMode(unittest.TestCase):
         self.assertNotIn("Deadpool", titles)
         self.assertNotIn("MobLand", titles)
         self.assertNotIn("Unrated Horror", titles)
+
+    def _samsara(self, page_imdb, cached=None, **card):
+        """Kids mode on a plugin card named like a PG and an NC-17 film of its year."""
+        from src import api
+        search = {"results": [
+            {"id": 1, "title": "Samsara", "release_date": "2026-01-30"},
+            {"id": 2, "title": "Samsara", "release_date": "2024-12-05"},
+            {"id": 3, "title": "Samsara", "release_date": "2026-11-28"}]}
+        certs = {"1": "PG", "2": "R", "3": "NC-17", "tt3": "NC-17", "tt1": "PG"}
+
+        def rated(tid, media_type="movie", timeout=6.0):
+            cert = certs[str(tid)]
+            return {"certification": cert, "certification_country": "US", "us_certification": cert,
+                    "all_certifications": [cert], "adult": False, "genres": [], "adult_plot": False}
+
+        def verify():
+            out.extend(api.prefilter_kids_safe_items([
+                {"id": "bollyflix:https://x/samsara-2026/", "title": "Samsara", "year": "2026", "type": "movie", **card}]))
+
+        out, saved = [], []
+        with patch("src.database.is_kids_safe_mode", return_value=True), \
+             patch("src.database.get_cached_metadata", return_value=cached), \
+             patch("src.database.hydrate_items_from_metadata"), \
+             patch("src.database.get_cached_item_ratings", side_effect=lambda keys: saved.extend(keys) or {}), \
+             patch("src.database.save_item_ratings"), \
+             patch("src.tmdb_helper.get_tmdb_api_key", return_value="k"), \
+             patch("src.tmdb_helper._get_cached_request", return_value=search), \
+             patch("src.tmdb_helper.fetch_tmdb_certification", side_effect=rated), \
+             patch("src.api._verified_route_imdb", return_value=page_imdb) as page:
+            worker = threading.Thread(target=verify)  # lookups never run on the UI thread
+            worker.start()
+            worker.join(10)
+        return out, page, saved
+
+    def _window_on_details(self, page, shown="details"):
+        win = MagicMock()
+        win.details_box.get_first_child.return_value = page
+        win.main_stack.get_visible_child_name.return_value = shown
+        return win
+
+    def test_filtered_details_page_closes(self):
+        from src.window_content import ContentGridMixin as Win
+        page = MagicMock(_destroyed=False, _close_quietly=False)
+        win = self._window_on_details(page)
+        Win._close_filtered_details_page(win, page)
+        win._go_back.assert_called_once()
+        self.assertNotIn("Preferences", win._show_toast.call_args[0][0])
+        # Behind Preferences or the player: it closes when it would show again.
+        win = self._window_on_details(page, shown="preferences")
+        Win._close_filtered_details_page(win, page)
+        win._go_back.assert_not_called()
+        # The user already left it for another title.
+        win = self._window_on_details(MagicMock())
+        Win._close_filtered_details_page(win, page)
+        win._go_back.assert_not_called()
+
+    def test_switching_to_kids_mode_closes_an_open_mature_title(self):
+        from src.window import MovieDetailsPage
+        from src.window_content import ContentGridMixin as Win
+        with patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"):
+            database.set_kids_safe_mode(False)
+            page = MovieDetailsPage({"id": "x:1", "title": "Quiet Name", "type": "movie"}, on_back=lambda: None)
+            # Only the loaded details carry the rating, not the card.
+            page.movie_details = {"title": "Quiet Name", "certification": "R"}
+            win = self._window_on_details(page)
+            with patch("src.window_content.MovieDetailsPage", MovieDetailsPage):
+                database.set_kids_safe_mode(True)
+                Win._rebuild_details_page_for_content_filter(win)
+            self.assertTrue(page._is_content_filtered)
+            self.assertTrue(page._close_quietly)
+            win.details_box.remove.assert_not_called()
+
+    def test_hidden_title_goes_back_to_the_page_under_it(self):
+        from gi.repository import GLib, Gtk
+        from src.window import MovieDetailsPage
+        from src.window_content import ContentGridMixin
+        from src.window_navigation import NavigationMixin
+
+        class Win(ContentGridMixin, NavigationMixin):
+            def __init__(self):
+                self.main_stack, self.toasts = Gtk.Stack(), []
+                self.details_box, self.person_box = Gtk.Box(), Gtk.Box()
+                for name, child in (("library", Gtk.Box()), ("details", self.details_box), ("person", self.person_box)):
+                    self.main_stack.add_named(child, name)
+                cast = Gtk.Box()
+                cast.person_id = 5
+                self.person_box.append(cast)
+                self.nav_stack = [{"main_page": "person", "person_data": {"id": 5}}]
+
+            def _cancel_all_background_fetching(self):
+                pass
+
+            def _show_toast(self, label, **_k):
+                self.toasts.append(label)
+
+        with patch("src.window.MovieDetailsPage.load_details_async"), \
+             patch("src.window.MovieDetailsPage.fetch_torrents_async"), \
+             patch("src.movie_widget.hide_cards_for_item"):
+            database.set_kids_safe_mode(False)
+            win = Win()
+            page = MovieDetailsPage({"id": "x:1", "title": "Quiet Name", "type": "movie"}, on_back=lambda: None)
+            page.window = win
+            win.details_box.append(page)
+            win.main_stack.set_visible_child_name("details")
+            page.movie_details = {"title": "Quiet Name", "certification": "R"}
+            database.set_kids_safe_mode(True)
+            win._rebuild_details_page_for_content_filter()
+            ctx = GLib.MainContext.default()
+            for _i in range(200):
+                if win.main_stack.get_visible_child_name() != "details" or not ctx.iteration(False):
+                    break
+        self.assertEqual(win.main_stack.get_visible_child_name(), "person")
+        self.assertIsNone(win.details_box.get_first_child())
+        self.assertEqual(win.nav_stack, [])
+        self.assertEqual(win.toasts, [])  # Ctrl+L showed its own
+
+    def test_card_named_like_a_mature_film_is_hidden(self):
+        # Its page cannot say which film it is.
+        self.assertEqual(self._samsara(None)[0], [])
+        # Its page says it is the NC-17 one.
+        self.assertEqual(self._samsara("tt3")[0], [])
+
+    def test_card_whose_page_names_the_safe_film_is_shown(self):
+        out, page, _keys = self._samsara("tt1")
+        self.assertEqual([it["certification"] for it in out], ["PG"])
+        page.assert_called_once()
+
+    def test_rating_guessed_earlier_is_not_trusted(self):
+        out, _page, keys = self._samsara(None, cached={"title": "Samsara", "certification": "PG"},
+                                         certification="PG")
+        self.assertEqual(out, [])
+        self.assertFalse(any(k.startswith("movie:") for k in keys))  # nor the saved one
+        # Its details page was opened before: that rating counts, with no lookup.
+        out, page, _keys = self._samsara(None, cached={"imdb_id": "tt1", "certification": "PG"})
+        self.assertEqual(len(out), 1)
+        page.assert_not_called()
+
+    def test_plot_and_genres_from_the_lookup_count(self):
+        from src.content_filters import _apply_rating, is_mature_item
+        for extra in ({"adult_plot": True}, {"genres": ["Horror"]}):
+            item = {"id": "x:1", "title": "Quiet Name", "type": "movie"}
+            _apply_rating(item, {"certification": "PG", "certification_country": "US", **extra})
+            self.assertTrue(is_mature_item(item, check_cache=False), extra)
+
+    def test_person_page_makes_no_card_before_ratings_are_known(self):
+        from src.person_page import PersonPage
+        films = [{"id": "tmdb:1", "title": "Safe", "type": "movie"}, {"id": "tmdb:2", "title": "Mature", "type": "movie"}]
+        page = MagicMock(_destroyed=False, _fetch_gen=1, person_id=5)
+        queued = []
+        with patch("src.person_page.fetch_person_details", return_value={"name": "A", "filmography": films}), \
+             patch("src.database.rating_mode", return_value="kids"), \
+             patch("src.api.prefilter_kids_safe_items", side_effect=lambda items, **k: items[:1]), \
+             patch("src.person_page.GLib.idle_add", side_effect=lambda *a: queued.append(a)):
+            PersonPage._fetch_details_thread(page, 1)
+        self.assertEqual(queued[0][1]["filmography"], [])
+        self.assertEqual([f["title"] for f in queued[1][1]], ["Safe"])
 
     def test_kids_safe_certification_helper(self):
         self.assertTrue(api.is_kids_safe_certification("G"))

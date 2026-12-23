@@ -620,15 +620,6 @@ class DetailsLayoutMixin:
         self.hero_facts.set_halign(Gtk.Align.START)
         meta_detail_vbox.append(self.hero_facts)
 
-        # Shown instead of the fact lines when the title is filtered (Kids
-        # Safe Mode / Hide 18+).
-        self.filtered_label = Gtk.Label(label="")
-        self.filtered_label.set_halign(Gtk.Align.START)
-        self.filtered_label.set_wrap(True)
-        self.filtered_label.add_css_class("details-meta")
-        self.filtered_label.set_visible(False)
-        meta_detail_vbox.append(self.filtered_label)
-
         # Empty space between title + genres (top) and the rest (bottom), so
         # the hero fills the first screen and the cast starts below the fold.
         self.hero_spacer = Gtk.Box()

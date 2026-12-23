@@ -1763,8 +1763,8 @@ msgid "Stream providers"
 msgstr "ஸ்ட்ரீம் வழங்குநர்கள்"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "உள்ளடக்கம் வடிகட்டப்பட்டது"
+msgid "This title is not available"
+msgstr "இந்தத் தலைப்பு கிடைக்கவில்லை"
 
 #: src/details_page.py:497
 #, python-brace-format

@@ -19,6 +19,7 @@
 
 from . import database
 from .tmdb_helper import TMDB_GENRES
+from .stream_matching import is_custom_plugin_route_id
 import re
 
 
@@ -427,7 +428,12 @@ _UNRATED_KINDS = frozenset((
 ))
 
 # Item fields a rating lookup fills in (and the rating cache keeps).
-_RATING_FIELDS = ("certification", "certification_country", "us_certification", "all_certifications", "adult")
+_RATING_FIELDS = ("certification", "certification_country", "us_certification", "all_certifications", "adult",
+                  "genres", "adult_plot")
+
+# Item fields that hold an age rating or say where it is from.
+_CERTIFICATION_FIELDS = ("certification", "contentRating", "mpaa", "ageRating", "certification_badge",
+                         "certification_country", "us_certification", "all_certifications")
 
 
 def _is_unrated_kind(item):
@@ -440,7 +446,28 @@ def _rating_key(item, media_type):
         return ""
     kind = str(item.get("type") or media_type or "movie").strip().lower()
     kind = "tv" if kind in ("series", "tv", "tvshow", "tvshows", "tv_series", "anime", "show") else "movie"
+    if is_custom_plugin_route_id(iid):
+        # Kept apart from ratings saved when the first title of that name was taken.
+        kind += "-by-name"
     return f"{kind}:{iid}"
+
+
+def _without_guessed_rating(it):
+    """A copy of a plugin or addon card without the rating found for its name,
+    which can be another film's: only its details page (or a new lookup,
+    title_ratings) says which film it is. Other items are returned as they are."""
+    iid = str(it.get("id") or "")
+    if (not is_custom_plugin_route_id(iid) or _is_unrated_kind(it)
+            or str(it.get("imdb_id") or "").startswith("tt")):
+        return it
+    clean = {k: v for k, v in it.items() if k not in _CERTIFICATION_FIELDS}
+    cached = database.get_cached_metadata(iid)
+    if isinstance(cached, dict) and (cached.get("tmdb_id") or str(cached.get("imdb_id") or "").startswith("tt")):
+        # Opened before: its details are in.
+        clean.update({k: cached[k] for k in _CERTIFICATION_FIELDS if cached.get(k)})
+        if str(cached.get("imdb_id") or "").startswith("tt"):
+            clean["imdb_id"] = cached["imdb_id"]
+    return clean
 
 
 def _apply_rating(item, rating):
@@ -452,8 +479,9 @@ def _apply_rating(item, rating):
     for key in ("certification_country", "us_certification"):
         if rating.get(key):
             item[key] = rating[key]
-    if rating.get("adult"):
-        item["adult"] = True
+    for key in ("adult", "adult_plot"):
+        if rating.get(key):
+            item[key] = True
     if rating.get("genres") and not item.get("genres"):
         item["genres"] = list(rating["genres"])
 
@@ -514,6 +542,9 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=None, drop_
         database.hydrate_items_from_metadata(items, media_type=media_type)
     except Exception:
         pass
+
+    if kids:
+        items[:] = [_without_guessed_rating(it) if isinstance(it, dict) else it for it in items]
 
     def _trusted(it):
         return bool(mode) and it.get("rating_mode") == mode
@@ -629,8 +660,16 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=None, drop_
                         year = database.extract_clean_year(it) or None
                     except Exception:
                         pass
-                    res = tmdb_helper.fetch_title_language_and_genres(
-                        iid, media_type=mtype, title=it.get("title") or it.get("name"), year=year)
+                    name = it.get("title") or it.get("name")
+                    res = {}
+                    if not adults_only and is_custom_plugin_route_id(iid):
+                        from .title_ratings import fetch_named_title_rating
+                        res = fetch_named_title_rating(
+                            iid, name, year, mtype,
+                            lambda rating: is_adult_item({"type": mtype, **rating}, check_cache=False))
+                    if res == {}:
+                        res = tmdb_helper.fetch_title_language_and_genres(
+                            iid, media_type=mtype, title=name, year=year)
                 if not isinstance(res, dict):
                     return False
                 _apply_rating(it, res)
@@ -691,6 +730,8 @@ def prefilter_kids_safe_items(items, media_type="movie", max_resolve=None, drop_
             key = _rating_key(it, media_type)
             if key:
                 rating = {k: it.get(k) for k in _RATING_FIELDS if it.get(k)}
+                if not isinstance(rating.get("genres", []), list):
+                    del rating["genres"]
                 # "" means TMDb answered and lists no rating.
                 rating.setdefault("certification", it.get("certification") or "")
                 found[key] = rating
@@ -865,6 +906,9 @@ def is_adult_item(item, check_cache=True, check_kids_mode=True):
     for g in genre_list:
         if g in ADULT_GENRES_TAGS:
             return True
+
+    if item.get("adult_plot"):
+        return True
 
     title = str(item.get("name") or item.get("title") or "")
     desc = str(item.get("description") or item.get("overview") or "")

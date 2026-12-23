@@ -1801,8 +1801,8 @@ msgid "Stream providers"
 msgstr "Πάροχοι ροών"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "Το περιεχόμενο φιλτραρίστηκε"
+msgid "This title is not available"
+msgstr "Αυτός ο τίτλος δεν είναι διαθέσιμος"
 
 #: src/details_page.py:497
 #, python-brace-format

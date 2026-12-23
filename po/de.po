@@ -1794,8 +1794,8 @@ msgid "Stream providers"
 msgstr "Stream-Anbieter"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "Inhalt gefiltert"
+msgid "This title is not available"
+msgstr "Dieser Titel ist nicht verfügbar"
 
 #: src/details_page.py:497
 #, python-brace-format

@@ -421,7 +421,7 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
 
         movie_stub = {"id": "tt0111161", "title": "The Shawshank Redemption", "type": "movie"}
         recs = [
-            {"id": "tmdb:1", "title": "Family Film", "type": "movie", "poster": "", "certification": "PG"},
+            {"id": "tmdb:1", "title": "Family Film", "type": "movie", "poster": "", "certification": "PG", "certification": "G"},
             {"id": "tmdb:2", "title": "Grown-up Film", "type": "movie", "poster": "", "certification": "R"},
             {"id": "tmdb:3", "title": "Adult Film", "type": "movie", "poster": "", "adult": True},
         ]
@@ -444,6 +444,12 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             with patch("src.database.is_kids_safe_mode", return_value=True):
                 page.render_more_like_this(recs)
                 self.assertEqual(titles(), ["Family Film"])
+                # No card for a film whose rating is not known, until it was looked up.
+                unrated = {"id": "tmdb:4", "title": "Unrated Film", "type": "movie", "poster": ""}
+                with patch("src.details_credits.threading.Thread") as lookup:
+                    page.render_more_like_this(recs + [unrated])
+                lookup.assert_called_once()
+                self.assertEqual(titles(), [])
             with patch("src.database.is_kids_safe_mode", return_value=False), \
                  patch("src.database.get_setting", side_effect=lambda k, d=None: True if k == "hide_adult_content" else d):
                 page.render_more_like_this(recs)
@@ -558,12 +564,19 @@ class TestStreamProvidersWidgetVisibility(unittest.TestCase):
             import threading
             page.stream_abort_event = threading.Event()
             with patch("src.database.is_kids_safe_mode", return_value=True):
-                page._lockdown_filtered_content(badge="R")
+                page.window = MagicMock()
+                with patch("src.details_page.GLib.idle_add") as idle, \
+                     patch("src.movie_widget.hide_cards_for_item"):
+                    page._lockdown_filtered_content(badge="R")
+                    idle.assert_called_with(page.window._close_filtered_details_page, page)
+                page.window = None
             # A stream search already running for the title is stopped.
             self.assertTrue(page.stream_abort_event.is_set())
             self.assertFalse(page.hero_facts.get_visible())
-            self.assertTrue(page.filtered_label.get_visible())
-            self.assertEqual(page.filtered_label.get_text(), "Mature Content Filtered (Kids Safe Mode)")
+            # Nothing names the film, the filter or where it is switched off.
+            self.assertEqual(page.title_label.get_text(), "This title is not available")
+            self.assertEqual(page.desc_label.get_text(), "")
+            self.assertIsNone(page.streams_list_box.get_first_child())
 
     def test_horizontal_carousel_hides_scrollbar_and_toggles_nav_arrows(self):
         """Horizontal carousels hide scrollbars, show > when scrollable, and toggle < with scroll position."""

@@ -1772,8 +1772,8 @@ msgid "Stream providers"
 msgstr "Poskytovatelé streamů"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "Obsah filtrován"
+msgid "This title is not available"
+msgstr "Tento titul není dostupný"
 
 #: src/details_page.py:497
 #, python-brace-format

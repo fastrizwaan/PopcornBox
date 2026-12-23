@@ -1784,8 +1784,8 @@ msgid "Stream providers"
 msgstr "Источники потоков"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "Содержимое отфильтровано"
+msgid "This title is not available"
+msgstr "Это название недоступно"
 
 #: src/details_page.py:497
 #, python-brace-format

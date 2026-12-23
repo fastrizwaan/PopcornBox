@@ -215,6 +215,7 @@ def fetch_tmdb_certification(tmdb_id, media_type="movie", timeout=6.0):
         details = None
     if not isinstance(details, dict) or extra not in details:
         return None
+    from .content_filters import ADULT_KEYWORD_REGEX
     certification = extract_tmdb_certification(details, c_type)
     return {
         "certification": certification,
@@ -222,6 +223,9 @@ def fetch_tmdb_certification(tmdb_id, media_type="movie", timeout=6.0):
         "us_certification": details.get("us_certification") or "",
         "all_certifications": list(details.get("all_certifications") or []),
         "adult": bool(details.get("adult")),
+        # The details page judges a title by these as well.
+        "genres": [g["name"] for g in details.get("genres") or [] if isinstance(g, dict) and g.get("name")],
+        "adult_plot": bool(ADULT_KEYWORD_REGEX.search(str(details.get("overview") or ""))),
     }
 
 

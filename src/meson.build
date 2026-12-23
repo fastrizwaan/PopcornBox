@@ -224,6 +224,7 @@ popcornbox_sources = [
   'window_unique.py',
   'window_unique_batches.py',
   'window_grid_resume.py',
+  'title_ratings.py',
   'nuvio_runner.bundle.js',
 ]
 

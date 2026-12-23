@@ -1753,8 +1753,8 @@ msgid "Stream providers"
 msgstr "ارائه‌دهنده‌های استریم"
 
 #: src/details_page.py:486
-msgid "Content Filtered"
-msgstr "محتوا پالایش شد"
+msgid "This title is not available"
+msgstr "این عنوان در دسترس نیست"
 
 #: src/details_page.py:497
 #, python-brace-format
