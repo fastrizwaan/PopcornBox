@@ -82,6 +82,32 @@ def name_label_words(name):
     return out
 
 
+_EPISODE_TOKEN = re.compile(r"^(?:s\d{1,3})?(?:e\d{1,4})?$", re.IGNORECASE)
+
+
+def own_page_label_words(name, provider_names=()):
+    """Every word of a `name` that is only "provider + quality + server", for
+    streams found on a card's own page: "<Provider> 720p <Host>",
+    "<Provider> S1E2 (<Host> [Fast Server])". Empty when more than one other
+    word stands outside the brackets: that may be a film's title."""
+    if not isinstance(name, str) or not name.strip():
+        return set()
+    outside, before = name, None
+    while outside != before:  # brackets can be nested
+        before = outside
+        outside = re.sub(r"[(\[][^()\[\]]*[)\]]", " ", outside)
+    tokens = [t for t in re.split(r"[^0-9a-z]+", outside.lower()) if t]
+    for provider in provider_names:
+        compact = _compact(provider)
+        for end in range(len(tokens), 0, -1):
+            if compact and "".join(tokens[:end]) == compact:
+                tokens = tokens[end:]
+                break
+    if len([t for t in tokens if not _QUALITY_TOKEN.match(t) and not _EPISODE_TOKEN.match(t)]) > 1:
+        return set()
+    return {t for t in re.split(r"[^0-9a-z]+", name.lower()) if t}
+
+
 def _installed_names():
     names = []
     try:

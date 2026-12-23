@@ -132,7 +132,7 @@ class _StreamSearch:
                 tmdb_id=self.catalog_tmdb_for_lookup, timeout=_ss.CATALOG_PLUGIN_TIMEOUT, fresh=self.force_refresh,
             ) or []
             return [s for s in streams
-                    if strict_stream_title_mismatch(s, self.catalog_title_for_lookup) != MATCH_MISMATCH]
+                    if strict_stream_title_mismatch(s, self.catalog_title_for_lookup, own_page=self.catalog_by_own_route) != MATCH_MISMATCH]
 
         deadline = time.monotonic() + _ss.CATALOG_PLUGIN_TIMEOUT
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=len(posts), thread_name_prefix="other-posts")
@@ -175,7 +175,7 @@ class _StreamSearch:
         raw_count = len(c_streams)
         c_streams = [
             stream for stream in c_streams
-            if strict_stream_title_mismatch(stream, self.catalog_title_for_lookup) != MATCH_MISMATCH
+            if strict_stream_title_mismatch(stream, self.catalog_title_for_lookup, own_page=self.catalog_by_own_route) != MATCH_MISMATCH
         ]
         if self.catalog_by_own_route and raw_count and not c_streams and self.catalog_title_for_lookup:
             # Every file on the saved post is another title: the site
@@ -197,7 +197,7 @@ class _StreamSearch:
                         episode=self.episode, title=self.catalog_title_for_lookup, year=self.catalog_year_for_lookup,
                         tmdb_id=self.catalog_tmdb_for_lookup, timeout=_ss.CATALOG_PLUGIN_TIMEOUT, fresh=self.force_refresh,
                     ) or [])
-                    if strict_stream_title_mismatch(stream, self.catalog_title_for_lookup) != MATCH_MISMATCH
+                    if strict_stream_title_mismatch(stream, self.catalog_title_for_lookup, own_page=self.catalog_by_own_route) != MATCH_MISMATCH
                 ]
         others = other_streams()
         if others:

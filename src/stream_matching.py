@@ -636,12 +636,13 @@ def stream_trust_key(stream):
     )
 
 
-def strict_stream_title_mismatch(stream, target_title):
+def strict_stream_title_mismatch(stream, target_title, own_page=False):
     """Return MATCH_MISMATCH when a direct stream exposes a different title.
 
     Opaque URLs and provider/quality-only labels remain unknown. Torrent streams
     are deliberately excluded so their existing matching and retrieval path is
-    unchanged.
+    unchanged. ``own_page``: the stream comes from the opened card's own page,
+    where a label naming only the provider and file host is no other title.
     """
     if not isinstance(stream, dict) or not target_title or is_torrent_stream(stream):
         return MATCH_UNKNOWN
@@ -663,8 +664,11 @@ def strict_stream_title_mismatch(stream, target_title):
         # Prefer explicit provider fields when present, since custom scrapers
         # also use `name` for the actual movie or episode title.
         provider_words.update(_tokenize_strict_title_words(stream["name"]))
-    from .provider_words import name_label_words
+    from .provider_words import name_label_words, own_page_label_words
     provider_words |= name_label_words(stream.get("name"))
+    if own_page:
+        provider_words |= own_page_label_words(
+            stream.get("name"), [n for n in (stream.get("addon_name"), *addon_names) if isinstance(n, str)])
     target_words = set(_tokenize_strict_title_words(target_title))
     provider_words -= target_words
 
