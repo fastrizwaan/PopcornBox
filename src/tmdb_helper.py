@@ -136,7 +136,7 @@ from .tmdb_ratings import (  # noqa: F401
     KIDS_ALLOWED_CERTIFICATIONS,
     kids_allowed_certifications,
     kids_discover_params,
-    adults_only_discover_params,
+    ONLY_MODE_US_RATINGS, only_mode_discover_params, normalize_us_rating,
     rating_discover_params,
     fetch_tmdb_certification,
     fetch_tmdb_rating_by_imdb,

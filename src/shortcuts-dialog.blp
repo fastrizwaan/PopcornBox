@@ -68,8 +68,13 @@ Adw.ShortcutsDialog shortcuts_dialog {
     }
 
     Adw.ShortcutsItem {
-      title: _("Switch Kids Mode / 18+ Only / Show All");
-      action-name: "win.toggle-kids-adult";
+      title: _("Kids Mode On / Off");
+      action-name: "win.toggle-kids-mode";
+    }
+
+    Adw.ShortcutsItem {
+      title: _("Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All");
+      action-name: "win.next-rating-filter";
     }
 
     Adw.ShortcutsItem {

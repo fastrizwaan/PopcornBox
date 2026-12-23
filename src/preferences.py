@@ -216,6 +216,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
     hide_adult_content_row: Adw.SwitchRow = Gtk.Template.Child()
     hide_restricted_content_row: Adw.SwitchRow = Gtk.Template.Child()
     kids_mode_row: Adw.SwitchRow = Gtk.Template.Child()
+    adults_only_r_row: Adw.SwitchRow = Gtk.Template.Child()
     adults_only_row: Adw.SwitchRow = Gtk.Template.Child()
     adults_only_18_row: Adw.SwitchRow = Gtk.Template.Child()
     auto_play_next_row: Adw.SwitchRow = Gtk.Template.Child()
@@ -404,6 +405,7 @@ class Preferences(PreferencesAppearanceMixin, PreferencesDefaultsMixin, Adw.Pref
             ("hide-adult-content", self.hide_adult_content_row, "active"),
             ("hide-restricted-content", self.hide_restricted_content_row, "active"),
             ("kids-safe-mode", self.kids_mode_row, "active"),
+            ("adults-only-r", self.adults_only_r_row, "active"),
             ("adults-only-content", self.adults_only_row, "active"),
             ("adults-only-18", self.adults_only_18_row, "active"),
             ("auto-play-next", self.auto_play_next_row, "active"),

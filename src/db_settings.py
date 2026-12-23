@@ -83,30 +83,38 @@ def is_18_only_mode():
     return bool(_db.get_setting("adults_only_18", False)) and not _db.is_kids_safe_mode()
 
 
+def is_r_only_mode():
+    """"R-Rated Only": R in the US; 18+ titles are hidden as well."""
+    return bool(_db.get_setting("adults_only_r", False)) and not _db.is_kids_safe_mode()
+
+
 def is_adults_only_mode():
-    """"R-Rated & 18+ Only" or "18+ Only": hide every title rated below R
-    (or below 18). The content filters run for them as for Hide 18+, with
-    the test turned around."""
-    return ((bool(_db.get_setting("adults_only_content", False)) or _db.is_18_only_mode())
+    """"R-Rated Only", "R-Rated & 18+ Only" or "18+ Only": show only titles
+    with the US ratings the mode names. The content filters run for them as
+    for Hide 18+, with the test turned around."""
+    return ((bool(_db.get_setting("adults_only_content", False)) or _db.is_18_only_mode()
+             or _db.is_r_only_mode())
             and not _db.is_kids_safe_mode())
 
 
 def rating_mode():
-    """The age-rating mode in use: "kids", "18", "r", or "" when none is.
+    """The age-rating mode in use: "kids", "us-r", "us-r18", "us-18", or "".
     TMDb /discover results fetched under a mode were filtered by TMDb for it
     (tmdb_helper.rating_discover_params) and carry it as "rating_mode"."""
     if _db.is_kids_safe_mode():
         return "kids"
     if _db.is_18_only_mode():
-        return "18"
+        return "us-18"
+    if _db.is_r_only_mode():
+        return "us-r"
     if _db.is_adults_only_mode():
-        return "r"
+        return "us-r18"
     return ""
 
 
 def is_adult_content_hidden():
     """True when any content filter is on (Hide 18+, Hide R-rated, Kids
-    Safe Mode or R-Rated & 18+ Only); the filters themselves decide what
+    Safe Mode or an "Only" mode); the filters themselves decide what
     each one hides."""
     return (bool(_db.get_setting("hide_adult_content", True))
             or _db.is_restricted_content_hidden() or _db.is_kids_safe_mode()

@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -60,7 +61,7 @@ class _Case(unittest.TestCase):
         database._json_cache = None
         database._json_cache_valid = False
         database._ensure_db()
-        for key in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "adults-only-content", "adults-only-18", "subtitle-color"):
+        for key in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "adults-only-r", "adults-only-content", "adults-only-18", "subtitle-color"):
             settings.reset(key)
         settings_sync.ensure_app_sync()
         settings.reload()
@@ -72,7 +73,7 @@ class _Case(unittest.TestCase):
     def tearDown(self):
         _drain_idle()
         self.patch_windows.stop()
-        for key in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "adults-only-content", "adults-only-18", "subtitle-color"):
+        for key in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "adults-only-r", "adults-only-content", "adults-only-18", "subtitle-color"):
             settings.reset(key)
         _drain_idle()
         self.patch_db.stop()
@@ -139,22 +140,45 @@ class TestContentFilters(_Case):
             self.assertEqual([it["title"] for it in filter_hidden_library_items(list(items))],
                              ["Show", "Adult"])
 
-    def test_ctrl_l_steps_through_kids_18_only_and_all(self):
+    def _window(self, player=False):
         from src.window import PopcornBoxWindow
-        win = MagicMock(_on_player_page=MagicMock(return_value=False))
-        press = lambda: PopcornBoxWindow._on_toggle_kids_adult_shortcut(win)  # noqa: E731
-        on = lambda: {k for k in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode",  # noqa: E731
-                                  "adults-only-content", "adults-only-18") if settings.get_boolean(k)}
-        press()
-        self.assertEqual(on(), {"hide-adult-content", "hide-restricted-content", "kids-safe-mode"})
-        press()
-        self.assertEqual(on(), {"adults-only-18"})
-        self.assertTrue(database.is_18_only_mode())
-        press()
-        self.assertEqual(on(), set())
-        self.assertFalse(database.is_adult_content_hidden())
-        press()
-        self.assertIn("kids-safe-mode", on())
+        win = MagicMock(_on_player_page=MagicMock(return_value=player))
+        win._pass_key_to_player = lambda key: PopcornBoxWindow._pass_key_to_player(win, key)
+        return (win, lambda: PopcornBoxWindow._on_next_rating_filter_shortcut(win),
+                lambda: PopcornBoxWindow._on_toggle_kids_mode_shortcut(win))
+
+    def _on(self):
+        return {k for k in ("hide-adult-content", "hide-restricted-content", "kids-safe-mode", "adults-only-r",
+                            "adults-only-content", "adults-only-18") if settings.get_boolean(k)}
+
+    def test_ctrl_l_steps_through_each_only_mode_and_all(self):
+        _win, ctrl_l, _ctrl_k = self._window()
+        for key, mode in (("adults-only-r", "us-r"), ("adults-only-content", "us-r18"), ("adults-only-18", "us-18")):
+            ctrl_l()
+            self.assertEqual((self._on(), database.rating_mode()), ({key}, mode))
+        ctrl_l()
+        self.assertEqual((self._on(), database.is_adult_content_hidden()), (set(), False))
+        ctrl_l()
+        self.assertEqual(self._on(), {"adults-only-r"})
+
+    def test_ctrl_k_switches_kids_mode_and_ctrl_l_does_not_leave_it(self):
+        _win, ctrl_l, ctrl_k = self._window()
+        settings.set_boolean("adults-only-18", True)
+        ctrl_k()
+        self.assertEqual(self._on(), {"hide-adult-content", "kids-safe-mode"})
+        ctrl_l()
+        self.assertEqual(database.rating_mode(), "kids")
+        ctrl_k()
+        self.assertEqual(self._on(), {"hide-adult-content"})
+
+    def test_player_keeps_both_keys(self):
+        win, ctrl_l, ctrl_k = self._window(player=True)
+        before = self._on()
+        ctrl_l()
+        ctrl_k()
+        self.assertEqual([c.args for c in win.mpv.command_async.call_args_list],
+                         [("keypress", "Ctrl+l"), ("keypress", "Ctrl+k")])
+        self.assertEqual(self._on(), before)
 
     def test_one_cache_clear_per_change(self):
         win = MagicMock(_destroyed=False, _content_filter_refresh_pending=False)
@@ -168,7 +192,6 @@ class TestContentFilters(_Case):
         self.assertEqual(win._on_addons_changed.call_count, 2)
 
     def test_main_thread_cache_reads_do_not_wait_for_workers(self):
-        import threading
         import time
         database.save_cached_metadata("tt9001", "movie", {"title": "Held", "type": "movie"})
         held, release = threading.Event(), threading.Event()
@@ -199,6 +222,43 @@ class TestContentFilters(_Case):
             settings.set_boolean("adults-only-content", True)
             self.assertEqual([it["title"] for it in filter_hidden_library_items(list(items))],
                              ["Thriller", "Adult"])
+
+    def test_only_mode_library_needs_a_known_us_rating(self):
+        from src import window_common
+        item = lambda n, title, cert, **more: {"id": f"tt55500{n}", "type": "movie", "title": title,  # noqa: E731
+                                               "certification": cert, "certification_country": "IN", **more}
+        items = [item(1, "Mild", "U/A 13+"), item(2, "Saved R", "A"), item(3, "Not asked yet", "A"),
+                 {"id": "tt555004", "type": "movie", "title": "No rating"}]
+        database.save_item_ratings({"movie:tt555002": {"certification": "A", "certification_country": "IN",
+                                                        "us_certification": "R"}})
+        settings.set_boolean("adults-only-content", True)
+        answers = {"tt555001": "PG-13", "tt555003": "R", "tt555004": "NR"}
+        titles = lambda: [it["title"] for it in window_common.filter_hidden_library_items(list(items))]  # noqa: E731
+        with patch("src.tmdb_helper.fetch_tmdb_rating_by_imdb", side_effect=lambda i, **k: {
+                "certification": "A", "certification_country": "IN", "us_certification": answers[i]}) as asked, \
+                patch.object(settings_sync, "refresh_saved_lists", return_value=False) as refresh:
+            self.assertEqual(titles(), ["Saved R"])
+            for t in threading.enumerate():
+                if t.name == "saved-title-ratings":
+                    t.join(10)
+            _drain_idle()
+            refresh.assert_called_once()
+            self.assertEqual(asked.call_count, 3)
+            self.assertEqual(titles(), ["Saved R", "Not asked yet"])
+            self.assertEqual(asked.call_count, 3)  # every answer was kept
+        self.assertFalse(window_common._saved_ratings_asked)
+
+    def test_first_of_several_us_ratings_saved_earlier_is_forgotten(self):
+        conn = database._get_cache_db()
+        for iid, us in (("tt777001", "NR"), ("tt777002", "R")):
+            database.save_cached_metadata(iid, "movie", {
+                "title": "Film", "certification": us, "certification_country": "US", "us_certification": us})
+        conn.execute("DELETE FROM cache_meta WHERE key = 'us_rating_rule_v1'")
+        conn.commit()
+        with patch.object(database, "_cache_conn", None):
+            database._get_cache_db()
+        self.assertNotIn("certification", database.get_cached_metadata("tt777001"))
+        self.assertEqual(database.get_cached_metadata("tt777002")["us_certification"], "R")
 
     def test_change_refreshes_every_window_once(self):
         win = MagicMock(_destroyed=False, _content_filter_refresh_pending=False)

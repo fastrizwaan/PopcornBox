@@ -24,13 +24,14 @@ class _Filters:
     """Patch the content-filter settings and the local metadata cache."""
 
     def __init__(self, kids, hide_adult=True, hide_restricted=False, adults_only=False,
-                 eighteen_only=False):
-        adults_only = adults_only or eighteen_only
+                 eighteen_only=False, r_only=False):
+        adults_only = adults_only or eighteen_only or r_only
         self.patches = [
             patch.object(cf.database, "is_kids_safe_mode", return_value=kids),
             patch.object(cf.database, "is_restricted_content_hidden", return_value=hide_restricted),
             patch.object(cf.database, "is_adults_only_mode", return_value=adults_only),
             patch.object(cf.database, "is_18_only_mode", return_value=eighteen_only),
+            patch.object(cf.database, "is_r_only_mode", return_value=r_only),
             patch.object(cf.database, "is_adult_content_hidden",
                          return_value=hide_adult or hide_restricted or kids or adults_only),
             patch.object(cf.database, "hydrate_items_from_metadata", return_value=None),
@@ -378,70 +379,110 @@ class KidsRatingRuleTests(unittest.TestCase):
         self.assertIn("certification_country=IN", url)
 
 
-class AdultsOnlyTests(unittest.TestCase):
-    """R-Rated & 18+ Only: the filters turned around."""
+MODES = {"us-r": {"r_only": True}, "us-r18": {"adults_only": True}, "us-18": {"eighteen_only": True}}
 
-    def _hidden(self, **item):
-        item.setdefault("type", "movie")
-        item.setdefault("title", "Film")
-        with _Filters(kids=False, hide_adult=False, adults_only=True):
-            return cf.is_adult_item(item, check_cache=False), cf.is_content_filtered(item, check_cache=False)
 
-    def test_r_and_18_plus_ratings_are_shown(self):
-        for cert in ("R", "NC-17", "TV-MA", "16", "FSK 18", "18", "R18"):
-            self.assertEqual(self._hidden(certification=cert), (False, False), cert)
-        self.assertEqual(self._hidden(certification="A", certification_country="IN"), (False, False))
-        self.assertEqual(self._hidden(adult=True), (False, False))
-        self.assertEqual(self._hidden(certification="PG-13", all_certifications=["PG-13", "NC-17"]),
-                         (False, False))
+class OnlyModeTests(unittest.TestCase):
+    """R-Rated Only, R-Rated & 18+ Only and 18+ Only go by the US rating alone."""
 
-    def test_ratings_below_r_are_hidden(self):
-        for cert in ("G", "PG", "PG-13", "TV-14", "TV-PG", "12A", "U/A 13+"):
-            self.assertEqual(self._hidden(certification=cert), (True, True), cert)
-        # Spain's "A" is all ages.
-        self.assertEqual(self._hidden(certification="A", certification_country="ES"), (True, True))
+    def _shown_in(self, **item):
+        """The modes that show the item."""
+        item = {"type": "movie", "title": "Film", **item}
+        shown = set()
+        for mode, on in MODES.items():
+            with _Filters(kids=False, hide_adult=False, **on):
+                hidden = cf.is_content_filtered(item, check_cache=False)
+                self.assertEqual(cf.is_adult_item(item, check_cache=False), hidden)
+            if not hidden:
+                shown.add(mode)
+        return shown
 
-    def test_unrated_titles_need_adult_signals(self):
-        self.assertEqual(self._hidden(certification="NR", genres=["Documentary"]), (True, True))
-        self.assertEqual(self._hidden(certification="NR", title="Scandalous Sex"), (False, False))
-        self.assertEqual(self._hidden(certification="NR", genres=["Erotic"]), (False, False))
+    def test_each_mode_shows_its_us_ratings(self):
+        for cert, modes in (("R", {"us-r", "us-r18"}), ("NC-17", {"us-r18", "us-18"}), ("NC17", {"us-r18", "us-18"}),
+                            ("TV-MA", {"us-r18", "us-18"}), ("PG-13", set()), ("TV-14", set()), ("G", set())):
+            self.assertEqual(self._shown_in(certification=cert), modes, cert)
+            self.assertEqual(self._shown_in(certification="A", certification_country="IN", us_certification=cert),
+                             modes, cert)
 
-    def test_unknown_rating_is_kept_unless_family(self):
-        self.assertEqual(self._hidden(genres=["Thriller"]), (False, False))
-        self.assertEqual(self._hidden(genres=["Family", "Comedy"]), (True, True))
+    def test_unrated_titles_are_hidden_whatever_they_look_like(self):
+        for extra in ({}, {"adult": True}, {"title": "Scandalous Sex"}, {"genres": ["Erotic"]},
+                      {"overview": "Full of nudity."}, {"all_certifications": ["18", "X"]}):
+            self.assertEqual(self._shown_in(certification="NR", **extra), set(), extra)
+            self.assertEqual(self._shown_in(certification="18", certification_country="GB",
+                                            us_certification="NR", **extra), set(), extra)
 
-    def test_plot_words_do_not_lift_a_rated_title(self):
-        self.assertEqual(self._hidden(certification="PG-13", overview="A tale of pure evil."),
-                         (True, True))
+    def test_another_countrys_rating_is_not_the_us_one(self):
+        for cert, iso in (("A", "IN"), ("18", "GB"), ("R", "PH"), ("16", "DE")):
+            item = {"certification": cert, "certification_country": iso}
+            self.assertEqual(cf.us_rating(item), "", iso)
+            with _Filters(kids=False, adults_only=True):
+                self.assertTrue(cf.needs_rating_lookup(item))
+            with _Filters(kids=True):
+                self.assertFalse(cf.needs_rating_lookup(item))
 
-    def test_rows_look_up_ratings_and_keep_only_r_and_up(self):
-        answers = {1: {"certification": "R"}, 2: {"certification": "PG-13"},
-                   3: {"certification": "NR"}, 4: None, 5: {"certification": "TV-MA"}}
-        items = [_tmdb(1, "Deadpool"), _tmdb(2, "Avengers"), _tmdb(3, "K2", genres=["Documentary"]),
-                 _tmdb(4, "Unknown"), _tmdb(5, "Show", type="series")]
-        with _Filters(kids=False, hide_adult=False, adults_only=True), \
+    def _rows(self, items, answers, **on):
+        with _Filters(kids=False, hide_adult=False, **on), \
                 patch.object(tmdb_helper, "fetch_tmdb_certification",
-                             side_effect=lambda tid, **k: answers[int(tid)]):
-            out = cf.prefilter_kids_safe_items(list(items))
-        # A title whose rating stays unknown is dropped, in rows too.
-        self.assertEqual([it["title"] for it in out], ["Deadpool", "Show"])
+                             side_effect=lambda tid, **k: answers.get(int(tid))) as asked:
+            out = cf.prefilter_kids_safe_items([dict(it) for it in items])
+        return [it["title"] for it in out], asked.call_count
 
-    def test_discover_params(self):
-        with patch.object(tmdb_helper, "get_user_country_code", return_value="US"):
-            self.assertEqual(tmdb_helper.adults_only_discover_params("movie"),
-                             {"certification_country": "US", "certification": "R|NC-17"})
-            self.assertEqual(tmdb_helper.adults_only_discover_params("series"),
-                             {"certification_country": "US", "certification": "TV-MA"})
+    def test_rows_look_the_us_rating_up(self):
+        us = lambda c: {"certification": "A", "certification_country": "IN", "us_certification": c}  # noqa: E731
+        answers = {1: us("R"), 2: us("PG-13"), 3: us("NR"), 5: us("TV-MA"), 6: us("NC-17"), 7: us("")}
+        items = [_tmdb(1, "Deadpool", certification="A", certification_country="IN"), _tmdb(2, "Avengers"),
+                 _tmdb(3, "Unrated Sex", adult=True), _tmdb(4, "No answer"), _tmdb(5, "Show", type="series"),
+                 _tmdb(6, "Blonde"), _tmdb(7, "No US answer")]
+        self.assertEqual(self._rows(items, answers, r_only=True)[0], ["Deadpool"])
+        self.assertEqual(self._rows(items, answers, adults_only=True)[0], ["Deadpool", "Show", "Blonde"])
+        self.assertEqual(self._rows(items, answers, eighteen_only=True)[0], ["Show", "Blonde"])
+
+    def test_rows_saved_under_the_old_rules_are_checked_again(self):
+        items = [_tmdb(1, "Old list", rating_mode="r"), _tmdb(2, "This list", rating_mode="us-r18")]
+        self.assertEqual(self._rows(items, {1: {"certification": "NR"}}, adults_only=True), (["This list"], 1))
+        # So is a rating saved without the US one.
+        with patch.object(tmdb_helper, "fetch_tmdb_certification", return_value={"us_certification": "R"}) as asked, \
+                _Filters(kids=False, adults_only=True), \
+                patch.object(cf.database, "get_cached_item_ratings", side_effect=lambda keys: {
+                    key: {"certification": "A", "certification_country": "IN"} for key in keys}):
+            self.assertEqual(len(cf.prefilter_kids_safe_items([_tmdb(3, "Fight Club")])), 1)
+        asked.assert_called_once()
+
+    def test_strictest_of_several_us_ratings_counts(self):
+        def us(kind, *certs):
+            details = ({"content_ratings": {"results": [{"iso_3166_1": "US", "rating": c} for c in certs]}}
+                       if kind == "tv" else {"release_dates": {"results": [
+                           {"iso_3166_1": "US", "release_dates": [{"certification": c} for c in certs]}]}})
+            tmdb_helper.extract_tmdb_certification(details, kind)
+            return details["us_certification"]
+        self.assertEqual(us("tv", "TV-14", "TV-MA"), "TV-MA")
+        self.assertEqual(us("movie", "NR", "R"), "R")
+        self.assertEqual(us("movie", "", "NR"), "NR")
+        self.assertEqual(us("movie"), "NR")
+        nothing = {}
+        tmdb_helper.extract_tmdb_certification(nothing, "movie")
+        self.assertEqual(nothing["us_certification"], "")
+
+    def test_discover_params_are_us_ones_everywhere(self):
         with patch.object(tmdb_helper, "get_user_country_code", return_value="IN"):
-            self.assertEqual(tmdb_helper.adults_only_discover_params("movie"),
-                             {"certification_country": "IN", "certification": "U/A 16+|A"})
-        with patch.object(tmdb_helper, "get_user_country_code", return_value="BR"):
-            self.assertEqual(tmdb_helper.adults_only_discover_params("movie")["certification_country"], "US")
+            for mode, movie, tv in (("us-r", "R", "R"), ("us-r18", "R|NC-17", "TV-MA"), ("us-18", "NC-17", "TV-MA")):
+                for kind, certs in (("movie", movie), ("series", tv)):
+                    self.assertEqual(tmdb_helper.only_mode_discover_params(kind, mode),
+                                     {"certification_country": "US", "certification": certs})
+
+    def test_us_rating_travels_with_the_rating(self):
+        item = {}
+        self.assertTrue(cf.copy_rating(item, {"certification": "A", "certification_country": "IN",
+                                              "us_certification": "R"}))
+        self.assertEqual(cf.us_rating(item), "R")
+        self.assertFalse(cf.copy_rating(item, {"certification": "PG", "us_certification": "PG"}))
+        self.assertEqual(item["certification"], "A")
 
     def test_trending_asks_discover_with_the_rating_filter(self):
         with patch.object(tmdb_helper, "get_tmdb_api_key", return_value="k"), \
                 patch.object(tmdb_helper, "get_user_country_code", return_value="US"), \
                 patch.object(tmdb_helper.database, "is_kids_safe_mode", return_value=False), \
+                patch.object(tmdb_helper.database, "rating_mode", return_value="us-r18"), \
                 patch.object(tmdb_helper.database, "is_adults_only_mode", return_value=True), \
                 patch.object(tmdb_helper.database, "is_adult_content_hidden", return_value=False), \
                 patch.object(tmdb_helper, "_get_cached_request", return_value={"results": []}) as req:
@@ -449,65 +490,6 @@ class AdultsOnlyTests(unittest.TestCase):
         url = req.call_args.args[0]
         self.assertIn("/3/discover/movie?", url)
         self.assertIn("certification=R%7CNC-17", url)
-
-
-class EighteenOnlyTests(unittest.TestCase):
-    """18+ Only: R and 16+ are hidden as well."""
-
-    def _hidden(self, **item):
-        item.setdefault("type", "movie")
-        item.setdefault("title", "Film")
-        with _Filters(kids=False, hide_adult=False, eighteen_only=True):
-            return cf.is_adult_item(item, check_cache=False), cf.is_content_filtered(item, check_cache=False)
-
-    def test_18_plus_ratings_are_shown(self):
-        for cert in ("NC-17", "TV-MA", "18", "FSK 18", "R18", "R21"):
-            self.assertEqual(self._hidden(certification=cert), (False, False), cert)
-        self.assertEqual(self._hidden(certification="A", certification_country="IN"), (False, False))
-        self.assertEqual(self._hidden(adult=True), (False, False))
-        self.assertEqual(self._hidden(certification="R", all_certifications=["R", "NC-17"]),
-                         (False, False))
-
-    def test_r_and_16_plus_are_hidden(self):
-        for cert in ("R", "16", "FSK 16", "17+", "PG-13", "U/A 16+"):
-            self.assertEqual(self._hidden(certification=cert), (True, True), cert)
-
-    def test_mild_title_words_do_not_count(self):
-        # Hide R-rated's word list ("sex", "seduction") is not 18+ by itself.
-        self.assertEqual(self._hidden(certification="R", title="Sex and Lucia"), (True, True))
-        self.assertEqual(self._hidden(certification="NR", title="Hentai Film"), (False, False))
-
-    def test_rows_keep_only_18_plus(self):
-        answers = {1: {"certification": "R"}, 2: {"certification": "NC-17"},
-                   3: {"certification": "TV-MA"}}
-        items = [_tmdb(1, "Deadpool"), _tmdb(2, "Blonde"), _tmdb(3, "Show", type="series")]
-        with _Filters(kids=False, hide_adult=False, eighteen_only=True), \
-                patch.object(tmdb_helper, "fetch_tmdb_certification",
-                             side_effect=lambda tid, **k: answers[int(tid)]):
-            out = cf.prefilter_kids_safe_items(list(items))
-        self.assertEqual([it["title"] for it in out], ["Blonde", "Show"])
-
-    def test_discover_params(self):
-        with patch.object(tmdb_helper, "get_user_country_code", return_value="US"):
-            self.assertEqual(tmdb_helper.adults_only_discover_params("movie", eighteen_only=True),
-                             {"certification_country": "US", "certification": "NC-17"})
-            self.assertEqual(tmdb_helper.adults_only_discover_params("series", eighteen_only=True),
-                             {"certification_country": "US", "certification": "TV-MA"})
-        # India's "A" takes in R films, so 18+ Only always asks by US ratings.
-        with patch.object(tmdb_helper, "get_user_country_code", return_value="IN"):
-            self.assertEqual(tmdb_helper.adults_only_discover_params("movie", eighteen_only=True),
-                             {"certification_country": "US", "certification": "NC-17"})
-
-    def test_us_rating_settles_an_indian_a(self):
-        # Fight Club: "A" in India, R in the US.
-        fight_club = {"certification": "A", "certification_country": "IN", "us_certification": "R"}
-        self.assertEqual(self._hidden(**fight_club), (True, True))
-        self.assertEqual(self._hidden(**dict(fight_club, us_certification="NC-17")), (False, False))
-        # No US rating: India's "A" still counts.
-        self.assertEqual(self._hidden(certification="A", certification_country="IN"), (False, False))
-        # R-Rated & 18+ Only is unchanged.
-        with _Filters(kids=False, hide_adult=False, adults_only=True):
-            self.assertFalse(cf.is_content_filtered(dict(fight_club, type="movie"), check_cache=False))
 
     def test_lookup_records_the_us_rating(self):
         details = {"release_dates": {"results": [

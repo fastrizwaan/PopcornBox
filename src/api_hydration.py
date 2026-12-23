@@ -25,6 +25,7 @@ import time
 import logging
 from . import database
 from . import tmdb_helper
+from .content_filters import copy_rating
 from .tmdb_helper import fetch_tmdb_standalone_metadata
 import concurrent.futures
 import threading
@@ -140,8 +141,7 @@ def _run_metadata_hydration_worker():
                             item_dict[field] = list(cached[field])
                     if not item_dict.get("videos") and cached.get("videos"):
                         item_dict["videos"] = cached["videos"]
-                    if not item_dict.get("certification") and cached.get("certification"):
-                        item_dict["certification"] = cached["certification"]
+                    copy_rating(item_dict, cached)
                     if not item_dict.get("contentRating") and cached.get("contentRating"):
                         item_dict["contentRating"] = cached["contentRating"]
                     if cached.get("adult") or cached.get("isAdult"):
@@ -198,8 +198,7 @@ def _run_metadata_hydration_worker():
                             if not genres_list and tmdb_data.get("genres"):
                                 meta_dict["genres"] = tmdb_data["genres"]
                                 genres_list = tmdb_data["genres"]
-                            if tmdb_data.get("certification") and not meta_dict.get("certification"):
-                                meta_dict["certification"] = tmdb_data["certification"]
+                            copy_rating(meta_dict, tmdb_data)
                             if tmdb_data.get("adult"):
                                 meta_dict["adult"] = True
                             if tmdb_data.get("language_name"):
@@ -249,6 +248,9 @@ def _run_metadata_hydration_worker():
                         item_dict["country"] = meta_dict["country"]
                     if meta_dict.get("certification"):
                         item_dict["certification"] = meta_dict["certification"]
+                        item_dict["certification_country"] = meta_dict.get("certification_country") or ""
+                    if meta_dict.get("us_certification"):
+                        item_dict["us_certification"] = meta_dict["us_certification"]
                     if meta_dict.get("adult"):
                         item_dict["adult"] = True
                     clean_yr = clean_year_val or meta_dict.get("year")
@@ -357,8 +359,7 @@ def hydrate_missing_catalog_items(items, media_type="movie"):
             if not m.get("description") and (c_meta.get("description") or c_meta.get("overview")):
                 m["description"] = c_meta.get("description") or c_meta.get("overview")
                 updated = True
-            if not m.get("certification") and c_meta.get("certification"):
-                m["certification"] = c_meta["certification"]
+            if copy_rating(m, c_meta):
                 updated = True
             if not m.get("country") and c_meta.get("country"):
                 m["country"] = c_meta["country"]

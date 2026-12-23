@@ -40,6 +40,7 @@ from .content_filters import (
     is_content_filtered,  # noqa: F401
     prefilter_kids_safe_items,  # noqa: F401
     item_age_certification,  # noqa: F401
+    needs_rating_lookup,  # noqa: F401
     is_adult_item,  # noqa: F401
     does_genre_match_filter,  # noqa: F401
     filter_items_by_genre,  # noqa: F401

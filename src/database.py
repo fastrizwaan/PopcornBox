@@ -56,7 +56,7 @@ from .db_downloads import (  # noqa: F401
 from .db_settings import (  # noqa: F401
     get_setting, get_all_settings, set_setting, set_settings_batch,
     is_kids_safe_mode, set_kids_safe_mode, is_restricted_content_hidden,
-    is_18_only_mode, is_adults_only_mode, rating_mode,
+    is_18_only_mode, is_r_only_mode, is_adults_only_mode, rating_mode,
     is_adult_content_hidden, set_adult_content_hidden, get_addon_health,
     update_addon_health, set_all_addons_health,
 )
@@ -1069,6 +1069,33 @@ def _get_cache_db():
                     pass
             _cache_conn.execute("DELETE FROM catalog_cache WHERE data LIKE '%certification%'")
             _cache_conn.execute("INSERT OR REPLACE INTO cache_meta (key, val) VALUES ('kids_rating_rule_v1', '1')")
+            _cache_conn.commit()
+    except Exception:
+        pass
+
+    # Migration: of several US ratings the first was saved (a festival's "NR",
+    # TV-14 of a TV-14 / TV-MA show). Forget those; they are looked up again.
+    try:
+        cur = _cache_conn.cursor()
+        cur.execute("SELECT val FROM cache_meta WHERE key = 'us_rating_rule_v1'")
+        if not cur.fetchone():
+            _cache_conn.execute("""DELETE FROM item_ratings WHERE data LIKE '%"us_certification": "NR"%'
+                                   OR data LIKE '%"us_certification": "TV-14"%'""")
+            cur.execute("SELECT id, data FROM metadata_cache WHERE data LIKE '%certification%'")
+            for r_id, d_str in cur.fetchall():
+                try:
+                    d = json.loads(d_str)
+                    us = d.get("us_certification") or (
+                        d.get("certification") if d.get("certification_country") == "US" else "")
+                    if us not in ("NR", "TV-14"):
+                        continue
+                    for key in ("certification", "certification_country", "us_certification", "all_certifications"):
+                        d.pop(key, None)
+                    _cache_conn.execute("UPDATE metadata_cache SET data=? WHERE id=?", (json.dumps(d), r_id))
+                except Exception:
+                    pass
+            _cache_conn.execute("DELETE FROM catalog_cache WHERE data LIKE '%certification%'")
+            _cache_conn.execute("INSERT OR REPLACE INTO cache_meta (key, val) VALUES ('us_rating_rule_v1', '1')")
             _cache_conn.commit()
     except Exception:
         pass

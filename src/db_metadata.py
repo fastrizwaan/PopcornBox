@@ -294,6 +294,7 @@ def hydrate_items_from_metadata(items, media_type=None):
     if not items or not isinstance(items, list):
         return 0
 
+    mode = _db.rating_mode()
     to_hydrate = []
     id_to_items = {}
     for it in items:
@@ -315,7 +316,7 @@ def hydrate_items_from_metadata(items, media_type=None):
         has_lang = bool(it.get("language"))
         has_cert = bool(it.get("certification") or it.get("contentRating") or it.get("rating"))
 
-        if not (has_genres and has_year and has_desc and has_cover and has_title and has_lang and (not _db.is_kids_safe_mode() or has_cert)):
+        if not (has_genres and has_year and has_desc and has_cover and has_title and has_lang and (not mode or (has_cert if mode == "kids" else it.get("us_certification")))):
             candidates = [str(iid)]
             if it.get("imdb_id") and str(it["imdb_id"]) not in candidates:
                 candidates.append(str(it["imdb_id"]))
@@ -417,6 +418,11 @@ def hydrate_items_from_metadata(items, media_type=None):
                                 cert = ""
                         if cert and not it.get("certification"):
                             it["certification"] = cert
+                            if meta.get("certification_country"):
+                                it["certification_country"] = meta["certification_country"]
+                            it_updated = True
+                        if meta.get("us_certification") and not it.get("us_certification"):
+                            it["us_certification"] = meta["us_certification"]
                             it_updated = True
                         if meta.get("contentRating") and not it.get("contentRating"):
                             it["contentRating"] = meta["contentRating"]

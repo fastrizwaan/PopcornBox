@@ -20,6 +20,7 @@
 from gettext import gettext as _
 import gi
 import ctypes
+import threading
 from .utils import (
     logger,
 )
@@ -376,9 +377,41 @@ def filter_hidden_library_items(items):
     from . import database
     if not items or not database.is_adult_content_hidden():
         return items
+    if database.is_adults_only_mode():
+        return _saved_items_with_shown_rating(items)
     from .content_filters import is_adult_item, is_content_filtered
     return [it for it in items
             if not (isinstance(it, dict) and (is_adult_item(it) or is_content_filtered(it)))]
+
+
+# Saved titles whose US rating is being looked up.
+_saved_ratings_asked = set()
+
+
+def _saved_items_with_shown_rating(items):
+    """The saved items an "Only" mode shows, by the US ratings known so far.
+    The rest are looked up on a worker, and the lists filled again with what
+    it finds."""
+    from .content_filters import needs_rating_lookup, prefilter_kids_safe_items
+    copies = [dict(it) for it in items if isinstance(it, dict)]
+    shown = prefilter_kids_safe_items(list(copies))  # on the UI thread: no requests
+    unknown = [it for it in copies if needs_rating_lookup(it) and it.get("id") not in _saved_ratings_asked]
+    if unknown and threading.current_thread() is threading.main_thread():
+        _saved_ratings_asked.update(it.get("id") for it in unknown)
+
+        def look_up():
+            found = []
+            try:
+                found = prefilter_kids_safe_items(list(unknown))
+            finally:
+                _saved_ratings_asked.difference_update(it.get("id") for it in unknown)
+            if found:
+                from .settings_sync import refresh_saved_lists
+                GLib.idle_add(refresh_saved_lists)
+
+        threading.Thread(target=look_up, name="saved-title-ratings", daemon=True).start()
+    return shown
+
 
 def is_torrent_stream(stream):
     """Determine if a stream dictionary represents a torrent stream."""

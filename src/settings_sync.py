@@ -201,13 +201,9 @@ def refresh_window_for_content_filter(win):
         # and marks the rest dirty for the next visit.
         if hasattr(win, "_on_addons_changed"):
             win._on_addons_changed()
-        if hasattr(win, "_update_continue_watching_section"):
-            win._update_continue_watching_section()
-        # An open Favorites / History / Watched / Continue Watching page.
+        _refresh_saved_lists_of(win)
         main = getattr(win, "main_stack", None)
         page = main.get_visible_child_name() if main is not None else None
-        if page in LIBRARY_PAGES and hasattr(win, "_populate_local_db_page"):
-            win._populate_local_db_page(page)
         # A cast page, open or behind a title: its cards were made with the old
         # filters, and closing a title that is now hidden goes back to it.
         person_box = getattr(win, "person_box", None)
@@ -224,6 +220,27 @@ def refresh_window_for_content_filter(win):
         return False
 
     GLib.idle_add(run)
+
+
+def _refresh_saved_lists_of(win):
+    if hasattr(win, "_update_continue_watching_section"):
+        win._update_continue_watching_section()
+    # An open Favorites / History / Watched / Continue Watching page.
+    main = getattr(win, "main_stack", None)
+    page = main.get_visible_child_name() if main is not None else None
+    if page in LIBRARY_PAGES and hasattr(win, "_populate_local_db_page"):
+        win._populate_local_db_page(page)
+
+
+def refresh_saved_lists():
+    """Fill Continue Watching and an open library page again, in every window."""
+    for win in _app_windows():
+        try:
+            if not getattr(win, "_destroyed", False):
+                _refresh_saved_lists_of(win)
+        except Exception as e:
+            logger.warning(f"Refreshing the saved lists failed: {e}")
+    return False
 
 
 REFRESHED_PAGES = ("library",) + LIBRARY_PAGES
@@ -325,7 +342,7 @@ def _on_kids_mode_changed(_settings, key):
     _content_filter_changed(streams=True)
 
 
-ADULTS_ONLY_KEYS = ("adults-only-content", "adults-only-18")
+ADULTS_ONLY_KEYS = ("adults-only-r", "adults-only-content", "adults-only-18")
 
 
 def _turn_off_adults_only():
@@ -336,7 +353,7 @@ def _turn_off_adults_only():
 
 def _on_adults_only_changed(_settings, key):
     # Showing only R / 18+ titles: the filters that hide them are off, and
-    # so is the other "only" switch.
+    # so are the other "only" switches.
     if settings.get_boolean(key):
         others = [k for k in ADULTS_ONLY_KEYS if k != key]
         for other in ["kids-safe-mode", "hide-restricted-content", "hide-adult-content"] + others:
@@ -479,6 +496,7 @@ def ensure_content_filter_sync():
     for key, handler in (("hide-adult-content", _on_hide_adult_changed),
                          ("hide-restricted-content", _on_hide_restricted_changed),
                          ("kids-safe-mode", _on_kids_mode_changed),
+                         ("adults-only-r", _on_adults_only_changed),
                          ("adults-only-content", _on_adults_only_changed),
                          ("adults-only-18", _on_adults_only_changed)):
         if not _has_key(key):

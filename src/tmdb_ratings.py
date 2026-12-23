@@ -65,11 +65,11 @@ def extract_tmdb_certification(details_dict, c_type="movie", preferred_country=N
     # Save list of all worldwide certifications onto details_dict for downstream filtering
     if not details_dict.get("all_certifications"):
         details_dict["all_certifications"] = list(all_certs)
-    # The US rating on its own: "18+ Only" tells R from NC-17 by it, where
-    # India gives both an "A".
-    details_dict["us_certification"] = (certs_by_country.get("US") or [""])[0]
-
     kind = "tv" if c_type in ("tv", "series", "anime") else "movie"
+    # The US rating on its own: the "Only" modes go by it alone. "NR" when
+    # TMDb sent its ratings and the US gives none; "" when it sent none.
+    answered = isinstance(details_dict.get("content_ratings" if kind == "tv" else "release_dates"), dict)
+    details_dict["us_certification"] = strictest_us_rating(certs_by_country.get("US")) or ("NR" if answered else "")
 
     def _pick(iso):
         details_dict["certification_country"] = iso
@@ -115,6 +115,31 @@ def extract_tmdb_certification(details_dict, c_type="movie", preferred_country=N
     return ""
 
 
+# US ratings, mildest first.
+_US_RATING_ORDER = ("NR", "TV-Y", "TV-Y7", "TV-Y7-FV", "TV-G", "G", "TV-PG", "PG", "TV-14", "PG-13",
+                    "R", "TV-MA", "NC-17")
+
+
+def normalize_us_rating(cert):
+    """A US rating as TMDb writes it ("TVMA" -> "TV-MA", "Not Rated" -> "NR"),
+    or "" when ``cert`` is not one."""
+    c = re.sub(r"[\s\-_.:]", "", str(cert or "").upper())
+    if c in ("NR", "NOTRATED", "UNRATED"):
+        return "NR"
+    if c in ("RATEDR", "MPAAR", "USR", "RRATED"):
+        return "R"
+    if c.startswith("TVMA"):
+        return "TV-MA"
+    return next((r for r in _US_RATING_ORDER if r.replace("-", "") == c), "")
+
+
+def strictest_us_rating(certs):
+    """The rating that counts when the US lists several (a festival's "NR"
+    beside "R", TV-14 and TV-MA seasons), or ""."""
+    known = [r for r in map(normalize_us_rating, certs or []) if r]
+    return max(known, key=_US_RATING_ORDER.index, default="")
+
+
 # Ratings that mark a title as adult content wherever they are given. R18
 # is left out: New Zealand and the Philippines give it to ordinary R films.
 EXPLICIT_ADULT_CERTIFICATIONS = frozenset((
@@ -155,42 +180,31 @@ def kids_discover_params(kind="movie"):
     return {"certification_country": iso, "certification": "|".join(allowed)}
 
 
-# "R-Rated & 18+ Only": the ratings TMDb's /discover keeps, per rating
-# country (the one Kids Safe Mode uses, so both judge titles alike).
-ADULTS_ONLY_CERTIFICATIONS = {
-    ("US", "movie"): ("R", "NC-17"),
-    ("US", "tv"): ("TV-MA",),
-    ("IN", "movie"): ("U/A 16+", "A"),
-    ("GB", "movie"): ("18", "R18"),
+# The "Only" modes (database.rating_mode): the US ratings each one shows. No
+# other country's count: India's "A" and Britain's "18" are given to R films
+# too. TV-MA is 18+ here, so R-Rated Only has no series.
+ONLY_MODE_US_RATINGS = {
+    "us-r": ("R",),
+    "us-r18": ("R", "NC-17", "TV-MA"),
+    "us-18": ("NC-17", "TV-MA"),
 }
 
 
-# "18+ Only": US ratings only. Other countries' adults-only ratings take
-# in R films too (India rates Fight Club and Deadpool "A").
-EIGHTEEN_ONLY_CERTIFICATIONS = {
-    ("US", "movie"): ("NC-17",),
-    ("US", "tv"): ("TV-MA",),
-}
-
-
-def adults_only_discover_params(kind="movie", eighteen_only=False):
-    """TMDb /discover parameters that keep only R, TV-MA and 18+ ratings,
-    or with ``eighteen_only`` only 18+ ones."""
-    kind = "tv" if kind in ("tv", "series", "anime") else "movie"
-    table = EIGHTEEN_ONLY_CERTIFICATIONS if eighteen_only else ADULTS_ONLY_CERTIFICATIONS
-    iso = kids_rating_country(kind)
-    if (iso, kind) not in table:
-        iso = "US"
-    return {"certification_country": iso, "certification": "|".join(table[(iso, kind)])}
+def only_mode_discover_params(kind="movie", mode="us-r18"):
+    """TMDb /discover parameters that keep only the US ratings ``mode`` shows."""
+    tv = kind in ("tv", "series", "anime")
+    ratings = [r for r in ONLY_MODE_US_RATINGS[mode] if r.startswith("TV-") == tv]
+    # No series is rated R, so asking for it lists none; no filter lists all.
+    return {"certification_country": "US", "certification": "|".join(ratings or ["R"])}
 
 
 def rating_discover_params(kind="movie"):
     """The /discover rating filter for the content mode in use (Kids Safe
-    Mode, R-Rated & 18+ Only or 18+ Only), or {} when none is on."""
+    Mode or one of the "Only" modes), or {} when none is on."""
     if database.is_kids_safe_mode():
         return kids_discover_params(kind)
     if database.is_adults_only_mode():
-        return adults_only_discover_params(kind, eighteen_only=database.is_18_only_mode())
+        return only_mode_discover_params(kind, database.rating_mode())
     return {}
 
 

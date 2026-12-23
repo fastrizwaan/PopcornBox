@@ -39,7 +39,7 @@ class DetailsCreditsMixin:
             self.more_hbox.remove(child)
         self._more_items = items
         if database.rating_mode() and any(
-                not api.item_age_certification(it) and not api.is_adult_item(it) for it in items):
+                api.needs_rating_lookup(it) and not api.is_adult_item(it) for it in items):
             # TMDb's recommendations carry no age rating: no card, and no
             # poster, before each one's is known.
             self.more_section_box.set_visible(False)

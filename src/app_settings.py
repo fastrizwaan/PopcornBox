@@ -54,6 +54,7 @@ SCHEMA = {
     "hide-adult-content": ("b", True),
     "hide-restricted-content": ("b", False),
     "kids-safe-mode": ("b", False),
+    "adults-only-r": ("b", False),
     "adults-only-content": ("b", False),
     "adults-only-18": ("b", False),
     "show-movies-button": ("b", True),

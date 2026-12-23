@@ -457,14 +457,19 @@ template $Preferences: Adw.PreferencesDialog {
 				subtitle: _("Filter out mature, erotic, and adult content (R, TV-MA, NC-17, 16+, 18+) using TMDB &amp; IMDb ratings");
 			}
 
+			Adw.SwitchRow adults_only_r_row {
+				title: _("R-Rated Only");
+				subtitle: _("Show only films rated R in the US. 18+ and unrated titles are hidden, and so are series, which have no R rating; turns the other filters off");
+			}
+
 			Adw.SwitchRow adults_only_row {
 				title: _("R-Rated &amp; 18+ Only");
-				subtitle: _("Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below R, unrated or not yet rated is hidden; turns the other filters off");
+				subtitle: _("Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated titles included, is hidden; turns the other filters off");
 			}
 
 			Adw.SwitchRow adults_only_18_row {
 				title: _("18+ Only");
-				subtitle: _("Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and everything below are hidden; turns the other filters off");
+				subtitle: _("Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder titles are hidden; turns the other filters off");
 			}
 		}
 
