@@ -982,6 +982,8 @@ class CatalogLoadingMixin:
         Called on navigation, tab switches, dropdown changes, card clicks, and view changes
         to free the GTK main thread and database locks immediately.
         """
+        self._note_interrupted_grids()
+
         # 1. Image downloads
         try:
             from .movie_widget import cancel_pending_image_downloads
@@ -1052,6 +1054,8 @@ class CatalogLoadingMixin:
                     count += 1
                     seen_children.add(child)
                     if cancel_streams:
+                        if hasattr(child, "_note_stream_search_cut_off"):
+                            child._note_stream_search_cut_off()
                         if hasattr(child, "stream_abort_event") and child.stream_abort_event and hasattr(child.stream_abort_event, "set"):
                             child.stream_abort_event.set()
                         if hasattr(child, "_fetching_streams"):
@@ -1071,21 +1075,8 @@ class CatalogLoadingMixin:
             except Exception:
                 pass
 
-        # 7. Person page (cast filmography)
-        person_box = getattr(self, "person_box", None)
-        if person_box is not None and hasattr(person_box, "get_first_child"):
-            try:
-                seen_children = set()
-                child = person_box.get_first_child()
-                count = 0
-                while child and child not in seen_children and count < 50:
-                    count += 1
-                    seen_children.add(child)
-                    if hasattr(child, "_fetch_gen") and isinstance(child._fetch_gen, int):
-                        child._fetch_gen += 1
-                    child = child.get_next_sibling() if hasattr(child, "get_next_sibling") else None
-            except Exception:
-                pass
+        # A person page still loading goes on: it is one small request, and the
+        # page is shown again as it is on the way back.
 
         self._set_discover_spinner_active(False)
 

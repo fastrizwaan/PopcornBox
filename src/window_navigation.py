@@ -101,7 +101,7 @@ class NavigationMixin:
                     existing.update_continue_btn()
                 if hasattr(existing, "fetch_torrents_async") and not getattr(existing, "_fetching_streams", False):
                     stream_count = len(getattr(existing, "torrents", [])) if hasattr(existing, "torrents") else 0
-                    if stream_count == 0:
+                    if stream_count == 0 or getattr(existing, "_stream_search_cut_off", False) is True:
                         existing.fetch_torrents_async(force=False)
             elif movie_data:
                 self._on_movie_clicked(movie_data, push_history=False)
@@ -111,7 +111,7 @@ class NavigationMixin:
                     existing._rearm_background_fetching()
                 if hasattr(existing, "fetch_torrents_async") and not getattr(existing, "_fetching_streams", False):
                     stream_count = len(getattr(existing, "torrents", [])) if hasattr(existing, "torrents") else 0
-                    if stream_count == 0:
+                    if stream_count == 0 or getattr(existing, "_stream_search_cut_off", False) is True:
                         existing.fetch_torrents_async(force=False)
             else:
                 self.main_stack.set_visible_child_name("library")
@@ -146,6 +146,7 @@ class NavigationMixin:
                 entry["library_page"] = "discover"
 
             lib_page = entry.get("library_page")
+            same_view = False
             if hasattr(self, "library_stack") and lib_page:
                 # The toggle can be off on the Unique page: a search shows there.
                 unique_on = bool(entry.get("unique_active", lib_page == "unique"))
@@ -168,6 +169,8 @@ class NavigationMixin:
                 m_type = "movie" if cat_name == "movies" else ("series" if cat_name == "series" else ("anime" if cat_name == "anime" else "all"))
                 self._update_genre_dropdown(m_type)
                 self._update_sort_dropdown(m_type)
+            if same_view and lib_page in ("unique", "content") and not getattr(self, "_addons_dirty", False):
+                self._resume_interrupted_grid(lib_page)
             if getattr(self, "_addons_dirty", False):
                 self._refresh_active_library_view()
             elif cat_name == "home" and hasattr(self, "_update_continue_watching_section"):

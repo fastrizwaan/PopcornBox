@@ -206,6 +206,12 @@ class DetailsStreamFetchMixin:
         self.update_quality_dropdown()
         GLib.idle_add(self._refetch_after_provider_fallback)
 
+    def _note_stream_search_cut_off(self):
+        """Call before a running search is cancelled for playback or another
+        page: its list is incomplete, so coming back searches again."""
+        if getattr(self, "_fetching_streams", False) and not getattr(self, "_background_fetch", False):
+            self._stream_search_cut_off = True
+
     def _refetch_after_provider_fallback(self):
         if self._is_current_details_page() and not getattr(self, "_fetching_streams", False):
             self.fetch_torrents_async(force=True)
@@ -739,6 +745,7 @@ class DetailsStreamFetchMixin:
         self._stream_key_item_id = key_item_id
 
         self._fetching_streams = True
+        self._stream_search_cut_off = False
         self._active_stream_force = bool(force)
         self._background_fetch = bool(background)
         if not background:

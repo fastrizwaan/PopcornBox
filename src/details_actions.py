@@ -95,8 +95,20 @@ class DetailsActionsMixin:
         def _fast_fetch():
             from . import api
             yt_id = api.fetch_trailer_link_fast(item_id, self.media_type, abort_event=abort_event)
-            if yt_id and not _is_event_set(abort_event):
+            if _is_event_set(abort_event):
+                GLib.idle_add(self._update_page_when_shown, _look_up_again)
+            elif yt_id:
                 GLib.idle_add(self._apply_trailer_url, yt_id, fetch_id)
+
+        def _look_up_again():
+            """Play or another page stopped the lookup: the page shown again
+            has a new abort event, until then this waits."""
+            if self._details_load_stopped(fetch_id):
+                return
+            if _is_event_set(self._trailer_fast_abort):
+                self._held_page_updates.append(_look_up_again)
+            else:
+                self._start_fast_trailer_fetch(item_id, fetch_id, self._trailer_fast_abort)
 
         threading.Thread(target=_fast_fetch, daemon=True).start()
 

@@ -33,6 +33,7 @@ Key Source Files (`src/`):
     `window_discover_dropdowns.py` filling the Discover dropdowns from what the catalog supports
     `window_unique.py`        the deduplicated Unique view: toggling, scrolling, person cards
     `window_unique_batches.py` loading the Unique view's batches and delivering their cards
+    `window_grid_resume.py` carrying on with a Unique / See All grid that was left while loading
     `window_content.py`       See All grid, Continue Watching activation, flowbox, opening details
     `window_discover.py`      Home/Discover feed: refreshing, cached views, scrolling for more
     `window_discover_batches.py` loading the feed's rows in batches on a worker thread

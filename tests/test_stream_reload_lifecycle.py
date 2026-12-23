@@ -206,6 +206,40 @@ class TestStreamReloadLifecycle(unittest.TestCase):
         self.assertNotEqual(page.title_label.get_text(), "The Gallerist (full)")
         self.fetch_torrents_async.assert_not_called()
 
+    def test_stream_search_cut_off_by_playing_runs_again_on_return(self):
+        from src.window import MovieDetailsPage, PopcornBoxWindow
+        page = self._make_page({"id": "tt31227572", "title": "The Gallerist", "type": "movie"})
+        self.addCleanup(page.destroy_page)
+        page.torrents = [{"title": "The Gallerist 1080p", "url": "https://x/a.mp4", "is_http": True}]
+        win = MagicMock()
+        win.details_box.get_first_child.return_value = page
+        entry = {"main_page": "details"}
+        with patch.object(MovieDetailsPage, "fetch_torrents_async") as fetch:
+            page._note_stream_search_cut_off()  # nothing was running
+            PopcornBoxWindow._restore_nav_entry(win, entry)
+            fetch.assert_not_called()
+
+            page._fetching_streams = True
+            page._start_streaming("https://x/a.mp4", None)
+            self.assertFalse(page._fetching_streams)
+            PopcornBoxWindow._restore_nav_entry(win, entry)
+            fetch.assert_called_once_with(force=False)
+
+    def test_trailer_lookup_stopped_by_play_runs_again_on_return(self):
+        page = self._make_page({"id": "tt31227572", "title": "The Gallerist", "type": "movie"})
+        self.addCleanup(page.destroy_page)
+        page._trailer_fast_abort = stopped = threading.Event()
+        stopped.set()
+        with patch("src.api.fetch_trailer_link_fast", side_effect=lambda *a, abort_event=None, **k:
+                   None if abort_event.is_set() else "abcdefghijk") as lookup:
+            page._start_fast_trailer_fetch("tt31227572", page._details_fetch_id, stopped)
+            self._run_loop(lambda: page._held_page_updates)
+            self.assertEqual(lookup.call_count, 1)  # waits, no busy retry
+            page._apply_held_page_updates()
+            self._run_loop(lambda: getattr(page, "trailer_url", None))
+        self.assertEqual(page.trailer_url, "abcdefghijk")
+        self.assertTrue(page.trailer_btn.get_sensitive())
+
     def test_reload_drops_cached_streams_but_keeps_last_working(self):
         from src import database
         from src.window import MovieDetailsPage

@@ -66,9 +66,11 @@ class UniqueBatchesMixin:
     def _append_unique_slice_to_ui(self, items, req_id):
         """Append streamed unique cards to flowbox in idle slices without prematurely resetting is_fetching_unique."""
         abort_ev = getattr(self, "_unique_abort_event", None)
-        if req_id != getattr(self, "unique_request_id", 0) or _is_event_set(abort_ev):
-            return
         if not items:
+            return
+        if req_id != getattr(self, "unique_request_id", 0) or _is_event_set(abort_ev):
+            self._hold_grid_cards(
+                "unique", req_id, lambda: self._append_unique_slice_to_ui(items, self.unique_request_id))
             return
 
         self._unique_empty_batches = 0
@@ -83,6 +85,10 @@ class UniqueBatchesMixin:
 
         def _append_next(slice_idx):
             if req_id != getattr(self, "unique_request_id", 0) or _is_event_set(abort_ev):
+                left = items[slice_idx * SLICE_SIZE:]
+                if left:
+                    self._hold_grid_cards(
+                        "unique", req_id, lambda: self._append_unique_slice_to_ui(left, self.unique_request_id))
                 return False
             if slice_idx < len(slices):
                 chunk = slices[slice_idx]
@@ -1115,8 +1121,8 @@ class UniqueBatchesMixin:
                         # items are already marked as seen and would never return.
                         with unique_lock:
                             if pending_network:
-                                if req_id == getattr(self, "unique_request_id", 0) and not _is_event_set(abort_ev):
-                                    GLib.idle_add(self._append_unique_slice_to_ui, list(pending_network), req_id)
+                                # Held for the way back if the grid was left.
+                                GLib.idle_add(self._append_unique_slice_to_ui, list(pending_network), req_id)
                                 pending_network = []
 
                     if (pass_added and len(collected) >= target_batch_count
@@ -1146,7 +1152,8 @@ class UniqueBatchesMixin:
                         if searching:
                             api.set_foreground_priority(False)
                     if _is_event_set(abort_ev) or req_id != getattr(self, "unique_request_id", 0):
-                        self._set_discover_spinner_active(False)
+                        if not getattr(self, "is_fetching_unique", False):
+                            self._set_discover_spinner_active(False)
                         return False
                     
                     if collected:

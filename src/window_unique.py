@@ -324,6 +324,7 @@ class UniqueViewMixin:
         from .movie_widget import cancel_pending_image_downloads
         cancel_pending_image_downloads()
 
+        self._forget_interrupted_grid("unique")
         self.unique_request_id = getattr(self, "unique_request_id", 0) + 1
         self.is_fetching_unique = False
         if hasattr(self, "_unique_abort_event") and self._unique_abort_event:
@@ -710,7 +711,7 @@ class UniqueViewMixin:
 
     def _add_person_search_cards(self, cards, req_id, query):
         from .movie_widget import MovieWidget
-        if req_id != getattr(self, "unique_request_id", 0):
+        if req_id != getattr(self, "unique_request_id", 0) and not self._grid_was_left("unique", req_id):
             return False
         if _extract_active_discover_query(self) != query:
             return False

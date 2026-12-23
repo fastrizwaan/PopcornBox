@@ -256,6 +256,7 @@ class DetailsCreditsMixin:
     def _on_cast_member_clicked(self, member_id, member_name, photo_url=None):
         try:
             # Abort stream provider search and metadata in details page so cast page gets exclusive network
+            self._note_stream_search_cut_off()
             if hasattr(self, 'stream_abort_event') and self.stream_abort_event:
                 self.stream_abort_event.set()
             if hasattr(self, 'page_abort_event') and self.page_abort_event:

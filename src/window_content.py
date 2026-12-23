@@ -56,6 +56,7 @@ class ContentGridMixin:
     def _refresh_content(self):
         from .movie_widget import cancel_pending_image_downloads
         cancel_pending_image_downloads()
+        self._forget_interrupted_grid("content")
         self.content_request_id = getattr(self, "content_request_id", 0) + 1
         self.is_fetching_content = False
         self._set_discover_spinner_active(True)
@@ -98,9 +99,8 @@ class ContentGridMixin:
         year = getattr(self, "current_year", None)
 
         def fetch():
+            # Once cancelled, the flag and the spinner belong to a newer request.
             if current_req_id != getattr(self, "content_request_id", 0) or _is_event_set(abort_ev):
-                self.is_fetching_content = False
-                self._set_discover_spinner_active(False)
                 return
             from . import api, database
             import concurrent.futures
@@ -335,8 +335,6 @@ class ContentGridMixin:
                 # Cache-first: show instantly if we have a recent result
                 cached = database.get_cached_catalog(cache_key, max_age_hours=database.CATALOG_CACHE_HOURS)
                 if _is_event_set(abort_ev):
-                    self.is_fetching_content = False
-                    self._set_discover_spinner_active(False)
                     return
                 if cached:
                     database.hydrate_items_from_metadata(cached, media_type=media_type)
@@ -398,7 +396,6 @@ class ContentGridMixin:
 
                 # No cache — fetch from network and save
                 if _is_event_set(abort_ev):
-                    self.is_fetching_content = False
                     return
                 yr_str = str(year) if year and str(year) not in ("All Years", "All", _("All Years"), "Year", _("Year")) else ""
                 if catalog.get("_source") == "tmdb_catalog":
@@ -562,7 +559,6 @@ class ContentGridMixin:
                     )
 
                 if _is_event_set(abort_ev):
-                    self.is_fetching_content = False
                     return
                 raw_count = len(items) if items else 0
                 if items:
@@ -1138,8 +1134,16 @@ class ContentGridMixin:
         if content_type in ("all", "discover", "movie_series", None):
             content_type = None
 
+        def _carry_on(slice_idx):
+            nonlocal req_id, abort_ev
+            req_id = getattr(self, "content_request_id", 0)
+            abort_ev = getattr(self, "_content_abort_event", None)
+            _deliver_next_slice(slice_idx)
+
         def _deliver_next_slice(slice_idx):
             if req_id != getattr(self, "content_request_id", 0) or _is_event_set(abort_ev):
+                if flowbox is getattr(self, "content_flowbox", None) and slice_idx < len(slices):
+                    self._hold_grid_cards("content", req_id, lambda: _carry_on(slice_idx))
                 return False
             if slice_idx < len(slices):
                 chunk = slices[slice_idx]

@@ -497,6 +497,7 @@ class DetailsStreamsMixin:
 
     def _download_stream_item(self, torrent):
         if not torrent: return
+        self._note_stream_search_cut_off()
         if hasattr(self, 'stream_abort_event') and self.stream_abort_event:
             self.stream_abort_event.set()
         self._fetching_streams = False
@@ -708,6 +709,7 @@ class DetailsStreamsMixin:
     def _start_streaming(self, magnet, file_index):
         if not magnet: return
         playback_trace_step("streaming selected stream", begin_source="stream row click")
+        self._note_stream_search_cut_off()
         if hasattr(self, 'stream_abort_event') and self.stream_abort_event:
             self.stream_abort_event.set()
         self._fetching_streams = False
