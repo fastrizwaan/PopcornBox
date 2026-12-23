@@ -277,8 +277,15 @@ def load_title_logo(item, picture, max_w, max_h, on_missing=None):
     # Decode at 2x for HiDPI; the picture is sized from the artwork itself.
     w, h = int(max_w * 2), int(max_h * 2)
     key = item_key(item)
-    picture._title_logo_key = key
     known = cached_logo(key)
+    if not known:
+        # A provider's card: by its own id nothing is found, and a search for
+        # its post name may have been remembered as "none".
+        from .hero_details import identified
+        item = identified(item)
+        key = item_key(item)
+        known = cached_logo(key)
+    picture._title_logo_key = key
     if known == "":
         if on_missing:
             on_missing()

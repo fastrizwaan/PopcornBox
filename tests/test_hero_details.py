@@ -71,6 +71,36 @@ class TestDetails(unittest.TestCase):
             hero_details._memo.clear()
 
 
+class TestProviderCards(unittest.TestCase):
+    card = {"id": "abc:https://site/post", "type": "other", "title": "Some Film", "imdbRating": "6.1"}
+    saved = {"imdb_id": "tt0000123", "tmdb_id": "48340", "tmdb_type": "movie", "metadata_source": "tmdb"}
+
+    def test_saved_match_gives_the_ids(self):
+        with patch("src.database.get_cached_metadata", return_value=self.saved):
+            item = hero_details.identified(self.card)
+        self.assertEqual((item["id"], item["tmdb_id"], item["type"]), ("tt0000123", "48340", "movie"))
+        self.assertNotIn("imdbRating", item)  # it was TMDB's score
+        self.assertEqual(self.card["id"], "abc:https://site/post")
+
+    def test_unmatched_and_ordinary_items_stay(self):
+        with patch("src.database.get_cached_metadata", return_value={"title": "Some Film"}):
+            self.assertIs(hero_details.identified(self.card), self.card)
+        item = {"id": "tmdb:1", "type": "movie"}
+        with patch("src.database.get_cached_metadata", side_effect=AssertionError("looked up")):
+            self.assertIs(hero_details.identified(item), item)
+
+    def test_logo_is_looked_up_by_the_matched_id(self):
+        from src import title_logos
+        remembered = {"movie:abc:https://site/post": "", "movie:tt0000123": "https://x/logo.png"}
+        picture = type("P", (), {})()
+        with patch("src.database.get_cached_metadata", return_value=self.saved), \
+                patch.object(title_logos, "cached_logo", side_effect=remembered.get), \
+                patch.object(title_logos, "load_image_into_picture") as load:
+            title_logos.load_title_logo(self.card, picture, 440, 130, on_missing=lambda: self.fail("no logo"))
+        self.assertEqual(load.call_args.args[0], "https://x/logo.png")
+        self.assertEqual(picture._title_logo_key, "movie:tt0000123")
+
+
 class TestHeroMeta(unittest.TestCase):
     item = {"type": "movie", "genres": ["Horror", "Thriller"], "year": "2026", "rating": 7.66,
             "original_language": "en"}

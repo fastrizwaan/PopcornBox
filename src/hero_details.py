@@ -105,6 +105,30 @@ def _tmdb_ref(item):
     return None, c_type
 
 
+def identified(item):
+    """``item`` under its title's own ids, when it is a provider's card whose
+    IMDb / TMDB match is already saved (the details page's); else ``item``."""
+    from . import database
+    from .stream_matching import is_custom_plugin_route_id
+    route = item.get("id")
+    if str(item.get("imdb_id") or "").startswith("tt") or not is_custom_plugin_route_id(route):
+        return item
+    saved = database.get_cached_metadata(route) or {}
+    tt = str(saved.get("imdb_id") or "").split(":")[0]
+    tt = tt if tt.startswith("tt") else ""
+    tmdb_id = str(saved.get("tmdb_id") or "")
+    tmdb_id = tmdb_id if tmdb_id.isdigit() else ""
+    if not tt and not tmdb_id:
+        return item
+    out = {**item, "id": tt or f"tmdb:{tmdb_id}", "imdb_id": tt, "tmdb_id": tmdb_id}
+    if saved.get("tmdb_type") in ("movie", "tv"):
+        # The card's own type may be a guess ("other").
+        out["type"] = "series" if saved["tmdb_type"] == "tv" else "movie"
+    if saved.get("metadata_source") == "tmdb":
+        out.pop("imdbRating", None)  # TMDB's score, not IMDb's
+    return out
+
+
 def _memo_key(item):
     """Memo key: the same id can name a movie and a series (tmdb:1399), and a
     fuller item (one that gained TMDB / IMDb ids) deserves a new lookup."""
@@ -175,7 +199,7 @@ def fetch_all_async(items, on_ready):
 
     def worker():
         for item in items:
-            facts = fetch(item)
+            facts = fetch(identified(item))
             if facts:
                 GLib.idle_add(lambda it=item, f=facts: on_ready(it, f) and False)
 
