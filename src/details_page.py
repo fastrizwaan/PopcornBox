@@ -69,6 +69,8 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         self._build_episodes_page()
         self._build_streams_page()
         self._arm_stream_gate()
+        self._held_page_updates = []
+        self.connect("map", lambda *_a: self._held_page_updates and GLib.idle_add(self._apply_held_page_updates))
         self._load_initial_details()
 
     def _collection_movie_data(self, episode_item, episode_num):
@@ -292,6 +294,42 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
             # cancelled: search the new sources.
             self.fetch_torrents_async(force=False)
 
+    def _details_load_stopped(self, fetch_id):
+        """Whether the details load ``fetch_id`` is no longer wanted: the page is
+        gone, a newer load replaced it, or its title is filtered. Play and
+        opening another page set ``page_abort_event`` too, but the user comes
+        back to this page, so its details are still wanted then."""
+        if self._destroyed or fetch_id != self._details_fetch_id:
+            return True
+        return bool(getattr(self, "_is_content_filtered", False)
+                    and _is_event_set(getattr(self, "page_abort_event", None)))
+
+    def _is_behind_another_page(self):
+        stack = getattr(self.window, "main_stack", None) if self.window else None
+        name = stack.get_visible_child_name() if stack is not None else None
+        return isinstance(name, str) and name != "details"
+
+    def _update_page_when_shown(self, update):
+        """Run ``update`` now, or once the page is back on screen. Applied behind
+        the player, details would start a stream search and could change the
+        selected episode under the running playback."""
+        if self._is_behind_another_page():
+            self._held_page_updates.append(update)
+        else:
+            self._apply_held_page_updates()
+            update()
+        return False
+
+    def _apply_held_page_updates(self):
+        if self._destroyed or not self._held_page_updates or self._is_behind_another_page():
+            return False
+        # Leaving the page set its abort events.
+        self._rearm_background_fetching()
+        updates, self._held_page_updates = self._held_page_updates, []
+        for update in updates:
+            update()
+        return False
+
     def load_details_async(self, force_refresh=False):
         candidate_ids = []
         if self.movie_stub.get("imdb_id"):
@@ -317,7 +355,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
 
         # Step 1: Fetch Image & Metadata FIRST
         def fetch():
-            if self._destroyed or _is_event_set(getattr(self, 'page_abort_event', None)):
+            if self._details_load_stopped(fetch_id):
                 return
             from . import api
             details = api.fetch_movie_details(
@@ -329,7 +367,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                 prefer_tmdb=self.media_type in ("movie", "series", "anime"),
                 expected_year=self.movie_stub.get("year"),
             )
-            if self._destroyed or _is_event_set(getattr(self, 'page_abort_event', None)):
+            if self._details_load_stopped(fetch_id):
                 return
             if details:
                 if getattr(self, "catalog_title", None):
@@ -345,7 +383,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                 poster = details.get("medium_cover_image")
                 print(f"[CARD CLICK Step 7] api.fetch_movie_details completed. Poster URL: {poster}")
                 def apply_details():
-                    if fetch_id == self._details_fetch_id and self._is_current_details_page() and not _is_event_set(getattr(self, 'page_abort_event', None)):
+                    if self._is_current_details_page() and not self._details_load_stopped(fetch_id):
                         from . import database, api
                         if database.is_adult_content_hidden() and (api.is_adult_item(details) or api.is_adult_item(self.movie_stub) or api.is_content_filtered(details) or api.is_content_filtered(self.movie_stub)):
                             self._lockdown_filtered_content(badge=details.get("certification"))
@@ -362,7 +400,9 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                             trailer_lookup_id = item_id
                             if str(details.get("metadata_source", "")).lower() == "tmdb" and details.get("tmdb_id"):
                                 trailer_lookup_id = f"tmdb:{details['tmdb_id']}"
-                            self._start_fast_trailer_fetch(trailer_lookup_id, fetch_id, fast_abort)
+                            # Play sets this load's own abort event; a page
+                            # shown again has a new one.
+                            self._start_fast_trailer_fetch(trailer_lookup_id, fetch_id, self._trailer_fast_abort)
                         # Step 3: Automatically fetch/revalidate streams for active movie or series episode
                         # The streams panel is always the stack's page now, so
                         # only the user's episode pick decides for series.
@@ -378,11 +418,11 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                                 f"user_navigated={getattr(self, '_user_navigated_to_streams', False)}"
                             )
                     return False
-                GLib.idle_add(apply_details)
+                GLib.idle_add(self._update_page_when_shown, apply_details)
 
                 # Fetch TMDB credits (Cast & Crew) and Production / Networks
                 def fetch_credits():
-                    if self._destroyed or _is_event_set(getattr(self, 'page_abort_event', None)):
+                    if self._details_load_stopped(fetch_id):
                         return
                     try:
                         from .tmdb_helper import fetch_credits_and_companies
@@ -397,7 +437,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                                          if i and str(i).startswith("tt")), c_id)
                         c_title = details.get("title") or self.movie_stub.get("title")
                         cc = fetch_credits_and_companies(c_id, c_media, title=c_title)
-                        if self._destroyed or _is_event_set(getattr(self, 'page_abort_event', None)):
+                        if self._details_load_stopped(fetch_id):
                             return
                         cc = cc or {}
                         if str(details.get("rating_source") or ("TMDB" if str(details.get("metadata_source", "")).lower() == "tmdb" else "IMDb")) == "TMDB":
@@ -422,11 +462,11 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
                                    or cc.get("logo") or cc.get("recommendations") or cc.get("tmdb_rating") or cc.get("imdb_rating")):
                             details["credits_data"] = cc
                             def apply_credits():
-                                if fetch_id == self._details_fetch_id and self._is_current_details_page() and not _is_event_set(getattr(self, 'page_abort_event', None)):
+                                if self._is_current_details_page() and not self._details_load_stopped(fetch_id):
                                     self.render_cast_and_production(cc)
                                     self._apply_tmdb_extras(cc)
                                 return False
-                            GLib.idle_add(apply_credits)
+                            GLib.idle_add(self._update_page_when_shown, apply_credits)
                     except Exception as e:
                         print(f"[CREDITS] Failed to fetch credits: {e}")
                     finally:

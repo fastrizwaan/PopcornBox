@@ -116,6 +116,96 @@ class TestStreamReloadLifecycle(unittest.TestCase):
         self.assertFalse(page._fetching_streams)
         self.assertIsNone(page._last_fetch_key)
 
+    def _leave_page_while_details_load(self, shown):
+        """A film page left for the player while its details are fetched. Returns
+        the page, its stack and window, with the details in and held."""
+        from types import SimpleNamespace
+        from gi.repository import Gtk
+        from src.window import MovieDetailsPage
+
+        stub = {"id": "cinedoze:the-gallerist", "title": "The Gallerist", "type": "movie", "year": "2026"}
+        details = {"id": "tt31227572", "imdb_id": "tt31227572", "title": "The Gallerist (full)", "type": "movie",
+                   "year": "2026", "description": "A gallerist passes off a corpse as art at Art Basel Miami."}
+        credits_ = {"cast": [{"id": 1, "name": "Somebody"}], "tmdb_rating": "6.2"}
+        page = self._make_page(stub)
+        stack, box = Gtk.Stack(), Gtk.Box()
+        box.append(page)
+        stack.add_named(box, "details")
+        stack.add_named(Gtk.Box(), "player")
+        page.window = SimpleNamespace(main_stack=stack, details_box=box)
+        top = Gtk.Window(child=stack)
+        self.addCleanup(top.destroy)
+        self.addCleanup(page.destroy_page)
+        if shown:
+            top.present()
+            self._run_loop(page.get_mapped)
+            self.assertTrue(page.get_mapped())
+
+        release = threading.Event()
+
+        def slow_details(*_a, **_k):
+            release.wait(5)
+            return dict(details)
+
+        for patcher in (patch("src.api.fetch_movie_details", side_effect=slow_details),
+                        patch("src.tmdb_helper.fetch_credits_and_companies", return_value=credits_),
+                        patch("src.api._get_cached_request", return_value=None),
+                        patch("src.api.fetch_trailer_link_fast", return_value=None),
+                        patch("src.details_page.load_image_into_picture"),
+                        patch("src.movie_widget.load_image_into_picture"),
+                        patch("src.movie_widget.fetch_fallback_poster")):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        for name in ("fetch_torrents_async", "render_cast_and_production"):
+            patcher = patch.object(MovieDetailsPage, name)
+            setattr(self, name, patcher.start())
+            self.addCleanup(patcher.stop)
+
+        page.load_details_async()
+        # What Play does to the page.
+        page.page_abort_event.set()
+        page._trailer_fast_abort.set()
+        stack.set_visible_child_name("player")
+        release.set()
+        self._run_loop(lambda: len(page._held_page_updates) == 2)
+        return page, stack
+
+    def _run_loop(self, done, seconds=5):
+        import time
+        from gi.repository import GLib
+        ctx = GLib.MainContext.default()
+        end = time.monotonic() + seconds
+        while not done() and time.monotonic() < end:
+            ctx.iteration(False)
+            time.sleep(0.002)
+
+    def test_details_arriving_during_playback_show_on_return(self):
+        page, stack = self._leave_page_while_details_load(shown=True)
+        # Behind the player nothing changes, and no search starts.
+        self.assertEqual(len(page._held_page_updates), 2)
+        self.assertNotEqual(page.title_label.get_text(), "The Gallerist (full)")
+        self.fetch_torrents_async.assert_not_called()
+
+        self._run_loop(lambda: not page.get_mapped())
+        stack.set_visible_child_name("details")
+        self._run_loop(lambda: not page._held_page_updates)
+
+        self.assertEqual(page.title_label.get_text(), "The Gallerist (full)")
+        self.assertIn("Art Basel", page.desc_label.get_text())
+        self.render_cast_and_production.assert_called()
+        self.fetch_torrents_async.assert_called_once_with(force=False)
+        self.assertFalse(page._trailer_fast_abort.is_set())
+
+    def test_held_details_are_dropped_after_a_newer_load(self):
+        page, stack = self._leave_page_while_details_load(shown=False)
+        self.assertEqual(len(page._held_page_updates), 2)
+        page._details_fetch_id += 1
+        stack.set_visible_child_name("details")
+        page._apply_held_page_updates()
+        self.assertEqual(page._held_page_updates, [])
+        self.assertNotEqual(page.title_label.get_text(), "The Gallerist (full)")
+        self.fetch_torrents_async.assert_not_called()
+
     def test_reload_drops_cached_streams_but_keeps_last_working(self):
         from src import database
         from src.window import MovieDetailsPage
