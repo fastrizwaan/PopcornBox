@@ -27,7 +27,8 @@ import hashlib
 import logging
 import threading
 import re
-from .net_utils import _retry_after_seconds, _get_provider_host
+from .api_requests import _back_off_429
+from .net_utils import _get_provider_host
 
 
 _OVERSIZED_PAGE_MIN = 300          # a response this long, and 4x the page size,
@@ -183,9 +184,8 @@ def _stream_catalog_first_metas(url, need, timeout=15.0, is_cancelled=None):
             hand_over(metas[:need], len(metas) > need)
         except urllib.error.HTTPError as error:
             if error.code == 429:
-                cooldown_secs = _retry_after_seconds(getattr(error, "headers", None),
-                                                     default=_api._CATALOG_429_COOLDOWN, floor=30)
-                _api.set_provider_cooldown(url, duration_seconds=cooldown_secs, reason="HTTP 429 Too Many Requests")
+                # After a short pause the caller's ordinary request gets it.
+                _back_off_429(url, getattr(error, "headers", None))
             elif error.code in (500, 502, 503, 504):
                 _api._record_offline_host_failure(host)
             logging.debug(f"Streaming catalog fetch got HTTP {error.code} for {url}")

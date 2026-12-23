@@ -107,6 +107,11 @@ _PROVIDER_COOLDOWN_REASONS = {}       # host -> str
 _SHORT_429_PAUSE_MAX = 15
 
 
+# Details and catalog rows of the same addon can use up its next free moment,
+# so a stream request may be told to wait more than once.
+_SHORT_429_STREAM_RETRIES = 3
+
+
 _PROVIDER_NOT_BEFORE = {}             # host -> earliest start for the next request
 
 
@@ -212,6 +217,24 @@ def _pause_provider_host(host, seconds):
         return
     with _PROVIDER_PROTECTION_LOCK:
         _PROVIDER_NOT_BEFORE[host] = max(_PROVIDER_NOT_BEFORE.get(host, 0), time.time() + seconds)
+
+
+def _back_off_429(url, headers):
+    """React to a 429 on a catalog, details or text request. A short pause
+    only holds the host's next requests until then: a cooldown made the
+    stream search of the title just opened return nothing. True when the
+    request is worth repeating after that pause."""
+    host = _get_provider_host(url)
+    pause = _short_429_pause(headers)
+    if pause is not None:
+        _pause_provider_host(host, pause)
+        logging.info(f"[Provider Protection] {host} asked for a pause of {pause}s")
+        return True
+    # Capped, so one header cannot stall the host for longer than half an hour.
+    cooldown_secs = _retry_after_seconds(headers, default=_CATALOG_429_COOLDOWN, floor=30)
+    set_provider_cooldown(url, duration_seconds=cooldown_secs, reason="HTTP 429 Too Many Requests")
+    logging.warning(f"[Provider Protection] {host} returned HTTP 429. Backing off {cooldown_secs}s.")
+    return False
 
 
 def is_provider_in_cooldown(url_or_manifest):
@@ -616,7 +639,7 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
         except urllib.error.HTTPError as e:
             code = e.code
             pause = _short_429_pause(getattr(e, "headers", None)) if code == 429 else None
-            if pause is not None and _attempt < max(retries, 1) and not (abort_event and abort_event.is_set()):
+            if pause is not None and _attempt < _SHORT_429_STREAM_RETRIES and not (abort_event and abort_event.is_set()):
                 # Not counted as a failure: the addon answered, it only wants
                 # the requests spaced out.
                 _pause_provider_host(host, pause)
@@ -810,20 +833,7 @@ def _get_text_request(url, timeout=10.0, headers=None, is_cancelled=None):
                 return response.read().decode("utf-8", errors="replace")
         except urllib.error.HTTPError as e:
             if e.code == 429:
-                cooldown_secs = _retry_after_seconds(
-                    getattr(e, "headers", None),
-                    default=_CATALOG_429_COOLDOWN,
-                    floor=30,
-                )
-                set_provider_cooldown(
-                    host,
-                    duration_seconds=cooldown_secs,
-                    reason="HTTP 429 Too Many Requests",
-                )
-                logging.warning(
-                    f"[Provider Protection] {host} returned HTTP 429 for a text request. "
-                    f"Backing off {cooldown_secs}s."
-                )
+                _back_off_429(url, getattr(e, "headers", None))
             try:
                 e.close()
             except Exception:
@@ -831,7 +841,7 @@ def _get_text_request(url, timeout=10.0, headers=None, is_cancelled=None):
             raise
 
 
-def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_only=False, timeout=3.0, is_cancelled=None):
+def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_only=False, timeout=3.0, is_cancelled=None, _may_retry=True):
     if not url:
         return None
     now = time.time()
@@ -903,6 +913,7 @@ def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_on
     # answered from disk -- stale rows are a delay, another burst at a host that
     # already said "slow down" is how a client gets banned for all its users.
     on_main_thread = threading.current_thread() is threading.main_thread()
+    retry_after_pause = False
 
     def _window_closed():
         # A cancelled batch must not queue behind requests it no longer needs,
@@ -959,14 +970,9 @@ def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_on
             return data
         except urllib.error.HTTPError as e:
             if e.code == 429:
-                # The host set the back-off; honour it on this path too, not just
-                # for streams, and cap it so one header cannot stall the catalog
-                # for longer than half an hour.
-                cooldown_secs = _retry_after_seconds(getattr(e, "headers", None),
-                                                     default=_CATALOG_429_COOLDOWN, floor=30)
-                set_provider_cooldown(url, duration_seconds=cooldown_secs,
-                                      reason="HTTP 429 Too Many Requests")
-                logging.warning(f"[Provider Protection] {parsed_host} returned HTTP 429 for a catalog request. Backing off {cooldown_secs}s.")
+                # The host set the back-off; honour it on this path too, not
+                # just for streams.
+                retry_after_pause = _back_off_429(url, getattr(e, "headers", None))
             elif parsed_host and e.code in [500, 502, 503, 504]:
                 _record_offline_host_failure(parsed_host)
             logging.debug(f"HTTP Error {e.code} fetching from {url}")
@@ -1022,7 +1028,13 @@ def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_on
         except Exception as e:
             _record_offline_host_failure(parsed_host)
             logging.debug(f"Error fetching items from {url}: {e}")
-        
+
+    # Once more, outside the window so the slot is free; the window holds the
+    # request until the pause the host asked for is over.
+    if retry_after_pause and _may_retry and not on_main_thread and not (is_cancelled and is_cancelled()):
+        return _get_cached_request_uncollapsed(url, max_age_hours, headers, cache_only, timeout, is_cancelled,
+                                               _may_retry=False)
+
     # Return stale cache if network fails. Do not put it into _MEM_CACHE:
     # the data may be arbitrarily old, and stamping it with `now` would make
     # every later caller treat it as fresh for a full max_age_hours window.

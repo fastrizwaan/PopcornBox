@@ -707,6 +707,34 @@ class TestPoliteCatalogFetch(unittest.TestCase):
         self.assertTrue(api.is_provider_in_cooldown(host))
         self.assertGreaterEqual(api.get_provider_cooldown_remaining(host), 100)
 
+    def test_catalog_short_429_waits_and_leaves_streams_working(self):
+        """Opening a card asks for its details and its streams. The details
+        got 429 with Retry-After: 5, which blocked the addon for 30 s, and
+        the stream search found nothing."""
+        host = "paced-catalog.test"
+        url = f"https://{host}/meta/other/ab:1.json"
+        headers = MagicMock()
+        headers.get.side_effect = lambda k, default=None: "1" if k == "Retry-After" else default
+        err = urllib.error.HTTPError(url, 429, "Too Many Requests", headers, None)
+        ok = MagicMock()
+        ok.read.return_value = json.dumps({"meta": {"id": "ab:1", "name": "Film"}}).encode()
+        ok.__enter__.return_value = ok
+
+        started = time.time()
+        with patch("urllib.request.urlopen", side_effect=[err, ok]) as urlopen:
+            result = self._fetch_off_main_thread(url, max_age_hours=1, timeout=0.5)
+        self.assertEqual(result["data"], {"meta": {"id": "ab:1", "name": "Film"}})
+        self.assertEqual(self._requested_urls(urlopen), [url, url])
+        self.assertGreaterEqual(time.time() - started, 0.9)
+        self.assertFalse(api.is_provider_in_cooldown(host))
+
+        # Refused again: given up for now, still without blocking the addon.
+        other = f"https://{host}/meta/other/ab:2.json"
+        with patch("urllib.request.urlopen", side_effect=[err, err]) as urlopen:
+            self.assertIsNone(self._fetch_off_main_thread(other, max_age_hours=1, timeout=0.5)["data"])
+        self.assertEqual(urlopen.call_count, 2)
+        self.assertFalse(api.is_provider_in_cooldown(host))
+
     def test_denied_host_window_falls_back_to_the_disk_cache(self):
         """Queuing past the polite budget answers from cache instead of bursting."""
         host = "busy-catalog.test"
