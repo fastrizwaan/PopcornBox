@@ -31,6 +31,7 @@ from .utils import (
     debug_log,
     get_mouse_bindings,
     parse_nonrepeat_bindings,
+    audio_outputs_without_pipewire,
     idle_add_once,
     timeout_add_once,
     has_host_permission,
@@ -637,6 +638,8 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
             filter(lambda x: x != "no", cast(list, self.mpv["hwdec"]))
         )
         self.mpv["vo"] = "libmpv"
+        if not self.mpv["ao"] and (outputs := audio_outputs_without_pipewire()):
+            self.mpv["ao"] = outputs  # unless mpv.conf names one
         self.mpv["osc"] = "no"
         self.mpv["load-console"] = "no"
         self.mpv.command("change-list", "watch-later-options", "remove", "vid")

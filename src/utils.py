@@ -358,6 +358,19 @@ def open_uri(uri, parent=None):
         return False
 
 
+def audio_outputs_without_pipewire() -> str:
+    """mpv's "ao" where PipeWire cannot be reached (the Flatpak has only the
+    PulseAudio socket), else "" for mpv's own order.
+
+    mpv tries PipeWire first for every file. Without its socket that fails,
+    and stopping PipeWire's thread right after starting it can wait forever:
+    mpv, and with it the window, froze about once in 20 to 60 files."""
+    remote = os.environ.get("PIPEWIRE_REMOTE") or "pipewire-0"
+    folders = [os.environ.get(name) for name in ("PIPEWIRE_RUNTIME_DIR", "XDG_RUNTIME_DIR")]
+    sockets = [remote] if remote.startswith("/") else [os.path.join(f, remote) for f in folders if f]
+    return "" if any(os.path.exists(path) for path in sockets) else "pulse,alsa"
+
+
 def idle_add_once(function, *args, **kwargs) -> int:
     def wrapper():
         try:
