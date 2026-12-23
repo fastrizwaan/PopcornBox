@@ -43,6 +43,8 @@ class Host:
     STALL_WINDOW_SECONDS = W.STALL_WINDOW_SECONDS
     STALL_COUNT_LIMIT = W.STALL_COUNT_LIMIT
     STALL_TOTAL_SECONDS = W.STALL_TOTAL_SECONDS
+    STALL_COUNT_LIMIT_LOWER = W.STALL_COUNT_LIMIT_LOWER
+    STALL_SINGLE_SECONDS_LOWER = W.STALL_SINGLE_SECONDS_LOWER
     STALL_MIN_COUNTED_SECONDS = W.STALL_MIN_COUNTED_SECONDS
     STALL_AFTER_SEEK_SECONDS = W.STALL_AFTER_SEEK_SECONDS
     _reset_stall_monitor = W._reset_stall_monitor
@@ -51,6 +53,8 @@ class Host:
     _on_cache_stall_change = W._on_cache_stall_change
     _on_long_stall = W._on_long_stall
     _switch_from_slow_stream = W._switch_from_slow_stream
+    _lower_quality = W._lower_quality
+    _continue_in_lower_quality = W._continue_in_lower_quality
     _on_user_pause_change = W._on_user_pause_change
 
     def __init__(self, queue=None, duration=1465.0):
@@ -63,6 +67,9 @@ class Host:
         self._is_playing_trailer = MagicMock(return_value=False)
         self._show_toast = MagicMock()
         self._advance_to_next_stream_in_queue = MagicMock()
+        self._play_stream = MagicMock()
+        self.show_player_loading = MagicMock()
+        self._start_stream_loading_watchdog = MagicMock()
 
 
 class TestStallFailover(unittest.TestCase):
@@ -196,6 +203,66 @@ class TestStreamSaysHls(unittest.TestCase):
         stream = {"url": "https://pengu.uk/play/other", "stream_title": "\u2022 HLS \u2022"}
         self.assertFalse(window_playback._stream_says_hls(stream, self.URL))
         self.assertFalse(window_playback._stream_says_hls(None, self.URL))
+
+
+
+MASTER = ('#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",LANGUAGE="en",NAME="English",URI="en.m3u8"\n'
+          '#EXT-X-STREAM-INF:BANDWIDTH=900,RESOLUTION=854x480,AUDIO="a"\n480p/i.m3u8\n'
+          '#EXT-X-STREAM-INF:BANDWIDTH=8000,RESOLUTION=1920x1080,AUDIO="a"\n1080p/i.m3u8\n'
+          '#EXT-X-STREAM-INF:BANDWIDTH=3000,RESOLUTION=1280x720,AUDIO="a"\n720p/i.m3u8\n')
+
+
+class TestLowerQuality(unittest.TestCase):
+    """A stream with lower qualities goes on in one of them instead."""
+
+    setUp = TestStallFailover.setUp
+
+    def session(self, url):
+        from src import hls_proxy
+        session = hls_proxy.HlsSession("lower1", url)
+        with patch.object(session, "_correct_mislabeled_variants", side_effect=lambda text, *_a: text), \
+             patch.object(session, "_master_segments_disguised", return_value=False):
+            session.fetch_and_parse(text=MASTER)
+        hls_proxy._sessions["lower1"] = session
+        self.addCleanup(hls_proxy._sessions.pop, "lower1", None)
+
+    def stall(self, host, seconds):
+        host._on_cache_stall_change(True)
+        self.clock[0] += seconds
+        host._on_cache_stall_change(False)
+        self.clock[0] += 5
+
+    def test_steps_down_until_the_lowest(self):
+        url = "https://h.example/v/master.m3u8"
+        for height in (720, 480):
+            self.session(url)
+            host = Host()
+            host._hls_master_session = "lower1"
+            self.stall(host, 2)
+            host._play_stream.assert_not_called()
+            self.stall(host, 2)
+            url = host._play_stream.call_args[0][0]
+            self.assertIn(f"{height}p", url)
+            self.assertTrue(url.startswith("https://h.example/v/master.m3u8#"))
+            self.assertTrue(host._play_stream.call_args[1]["preserve_queue"])
+            host._advance_to_next_stream_in_queue.assert_not_called()
+        self.session(url)
+        host = Host()
+        host._hls_master_session = "lower1"
+        self.assertIsNone(host._lower_quality())
+        self.stall(host, 2)
+        self.stall(host, 2)
+        host._play_stream.assert_not_called()
+
+    def test_long_stall_and_no_other_stream(self):
+        self.session("https://h.example/v/master.m3u8")
+        host = Host(queue=[DIRECT])
+        host._hls_master_session = "lower1"
+        host._on_cache_stall_change(True)
+        seconds, callback, args = self.timers[-1]
+        self.assertEqual(seconds, W.STALL_SINGLE_SECONDS_LOWER)
+        callback(*args)
+        self.assertIn("720p", host._play_stream.call_args[0][0])
 
 
 if __name__ == "__main__":

@@ -88,7 +88,7 @@ class TestFastOpenTrim(unittest.TestCase):
         fetched = []
         gate = threading.Event()
 
-        def fake_fetch(self, timeout=10.0):
+        def fake_fetch(self, timeout=10.0, **_kwargs):
             fetched.append(self.url)
             gate.wait(2)
             self.segments = [(1.0, "#EXTINF:1.0,", "https://cdn.example/s0.ts")]

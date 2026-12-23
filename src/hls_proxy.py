@@ -41,6 +41,7 @@ from .hls_inspect import (  # noqa: F401
     _parse_master_variants,
     _rewrite_variant_attributes,
     split_variant_pin,
+    with_variant_pin,
     _keep_only_variant,
     _trim_master_renditions,
     _trim_master_for_fast_open,
@@ -116,6 +117,14 @@ _REFUSED_CODES = (401, 403, 410)
 _VARIANT_PROBE_MAX = 6
 
 
+# Masters prepared lately, by URL: going on in a lower quality then asks the
+# host, too slow already, for nothing but that video. Kept short: the links
+# inside playlists expire.
+_recent_masters = {}
+_RECENT_MASTER_SECONDS = 600
+_RECENT_MASTERS_MAX = 3
+
+
 class HlsSession:
     """Represents a parsed HLS VOD playlist session."""
 
@@ -150,13 +159,48 @@ class HlsSession:
         # Masters whose segments carry fake image headers get every variant and
         # rendition routed through child sessions: index -> upstream playlist URL.
         self.routed_media = {}
+        self.video_media = None  # index of the best quality among them
         self.prefetch_media = False
+        # What preparing has fetched already, by URL: a playlist, or the first
+        # bytes of a segment. Slow hosts take a second for each request.
+        self._playlists = {}
+        self._segment_heads = {}
+        self._known_subtitles = None
+        self.source_text = ""
         self._media_locks = {}
         self._media_locks_lock = threading.Lock()
         self.default_audio_language = ""
+        self.master_url = self.url
+        self.qualities = []  # (height, playlist) of the master, best first
+        self.playing_height = 0
         self.created_at = time.time()
 
-    def fetch_and_parse(self, timeout: float = 15.0):
+    def _playlist_at(self, url: str, req_headers: dict) -> str:
+        """A playlist of this master, fetched once."""
+        text = self._playlists.get(url)
+        if text is None:
+            req = _remote_request(url, headers=req_headers)
+            with urllib.request.urlopen(req, timeout=_VARIANT_PROBE_TIMEOUT) as resp:
+                text = self._playlists[url] = _read_playlist_text(resp)
+        return text
+
+    def fetch_and_parse(self, timeout: float = 15.0, text: str = None):
+        """``text``: the playlist, when it has been fetched already."""
+        try:
+            recent = _recent_masters.get(self.url) if self.variant_pin and text is None else None
+            if recent and time.monotonic() - recent["at"] < _RECENT_MASTER_SECONDS:
+                # Not what was read of its segments: they may be refused by now.
+                self._playlists = recent["playlists"]
+                self._known_subtitles = recent["subtitles"]
+                return self._parse(recent["text"], recent["base"], _build_request_headers(self.headers), timeout)
+            if text is None:
+                return self._fetch_and_parse(timeout)
+            return self._parse(text, self.url, _build_request_headers(self.headers), timeout)
+        finally:
+            if not self.routed_media:  # media_child uses them
+                self._segment_heads, self._playlists = {}, {}
+
+    def _fetch_and_parse(self, timeout: float):
         req_headers = _build_request_headers(self.headers)
 
         text = None
@@ -190,12 +234,46 @@ class HlsSession:
 
         if not text:
             raise RuntimeError(f"Empty playlist response for {self.url}")
+        self.source_text = text
+        return self._parse(text, current_url, req_headers, timeout)
 
+    def _parse(self, text: str, current_url: str, req_headers: dict, timeout: float):
         # Check if master playlist (#EXT-X-STREAM-INF)
         if "#EXT-X-STREAM-INF" in text:
             if "#EXT-X-MEDIA:" in text and re.search(r'#EXT-X-MEDIA:[^\n\r]*TYPE=SUBTITLES', text, re.IGNORECASE):
-                self.extracted_subtitles = self._extract_subtitles(text, current_url, req_headers)
+                # Their files are looked up while the rest is prepared.
+                if self._known_subtitles is not None:
+                    self.extracted_subtitles = self._known_subtitles
+                    return self._parse_master_or_media(text, current_url, req_headers, timeout)
+                self.extracted_subtitles = self._list_subtitles(text, current_url)
                 logger.info(f"[HLSProxy] Extracted {len(self.extracted_subtitles)} subtitles from master playlist")
+                resolving = threading.Thread(target=self._resolve_subtitles, args=(self.extracted_subtitles, req_headers),
+                                             daemon=True, name="HlsSubtitles")
+                resolving.start()
+                try:
+                    return self._parse_master_or_media(text, current_url, req_headers, timeout)
+                finally:
+                    # One not found by now is opened through its playlist.
+                    resolving.join(timeout=0.5)
+        return self._parse_master_or_media(text, current_url, req_headers, timeout)
+
+    def _parse_master_or_media(self, text: str, current_url: str, req_headers: dict, timeout: float):
+        if "#EXT-X-STREAM-INF" in text:
+            while len(_recent_masters) >= _RECENT_MASTERS_MAX and self.master_url not in _recent_masters:
+                _recent_masters.pop(next(iter(_recent_masters)))
+            _recent_masters[self.master_url] = {
+                "at": time.monotonic(), "text": text, "base": current_url, "playlists": self._playlists,
+                "subtitles": self.extracted_subtitles,
+            }
+            by_height = {}
+            for variant in _parse_master_variants(text):
+                by_height.setdefault(variant["height"], variant["uri"])
+            self.qualities = sorted(((h, uri) for h, uri in by_height.items() if h), reverse=True)
+            pinned = _keep_only_variant(text, self.variant_pin) if self.variant_pin else None
+            if pinned:
+                self.playing_height = _parse_master_variants(pinned)[0]["height"]
+            elif self.qualities:
+                self.playing_height = self.qualities[0][0]
 
             # If the master playlist defines separate audio tracks (#EXT-X-MEDIA:TYPE=AUDIO),
             # following only a video variant strips the audio entirely and results in silent video.
@@ -362,6 +440,8 @@ class HlsSession:
         first_url = self.segments[0][2]
         if not first_url or not first_url.startswith(("http://", "https://")):
             return
+        if self._segment_heads.get(first_url, b"")[:1] == b"\x47":
+            return  # read while preparing the master: plain MPEG-TS
         probe_headers = dict(req_headers)
         probe_headers["Range"] = "bytes=0-1023"
         try:
@@ -412,9 +492,7 @@ class HlsSession:
         probing_segment = False
         try:
             variant_url = _resolve_relative_url(base_url, played["uri"])
-            req = _remote_request(variant_url, headers=req_headers)
-            with urllib.request.urlopen(req, timeout=_VARIANT_PROBE_TIMEOUT) as resp:
-                playlist = _read_playlist_text(resp)
+            playlist = self._playlist_at(variant_url, req_headers)
             if "#EXT-X-MAP" in playlist:
                 return False
             seg_urls = [_resolve_relative_url(variant_url, l.strip())
@@ -426,9 +504,11 @@ class HlsSession:
             probe_headers = dict(req_headers)
             probe_headers["Range"] = "bytes=0-1023"
             try:
-                req = _remote_request(seg_url, headers=probe_headers)
-                with urllib.request.urlopen(req, timeout=_VARIANT_PROBE_TIMEOUT) as resp:
-                    sample = resp.read(1024)
+                sample = self._segment_heads.get(seg_url)
+                if not sample:
+                    req = _remote_request(seg_url, headers=probe_headers)
+                    with urllib.request.urlopen(req, timeout=_VARIANT_PROBE_TIMEOUT) as resp:
+                        sample = self._segment_heads[seg_url] = resp.read(1024)
             except urllib.error.HTTPError as e:
                 if e.code not in _REFUSED_CODES + _MISSING_CODES:
                     raise
@@ -514,6 +594,8 @@ class HlsSession:
             elif expect_variant_uri and stripped and not stripped.startswith("#"):
                 if stripped.startswith(("http://", "https://")):
                     line = route(stripped)
+                    if self.video_media is None:
+                        self.video_media = len(self.routed_media) - 1
                 expect_variant_uri = False
             out.append(line)
         return "\n".join(out)
@@ -530,7 +612,11 @@ class HlsSession:
         with lock:
             child = _sessions.get(child_id)
             if child is None:
-                child = HlsSession(child_id, self.routed_media[index], headers=self.headers).fetch_and_parse(timeout=20.0)
+                child = HlsSession(child_id, self.routed_media[index], headers=self.headers)
+                child._segment_heads = dict(self._segment_heads)
+                child.fetch_and_parse(timeout=20.0, text=self._playlists.get(self.routed_media[index]))
+                if child.source_text:
+                    self._playlists[self.routed_media[index]] = child.source_text
                 _sessions[child_id] = child
         return child
 
@@ -548,9 +634,7 @@ class HlsSession:
 
     def _probe_variant_height(self, variant_url: str, req_headers: dict) -> int:
         """Return the real video height of a variant's first MPEG-TS segment, or 0 if unknown."""
-        req = _remote_request(variant_url, headers=req_headers)
-        with urllib.request.urlopen(req, timeout=_VARIANT_PROBE_TIMEOUT) as resp:
-            playlist = _read_playlist_text(resp)
+        playlist = self._playlist_at(variant_url, req_headers)
         if "#EXT-X-MAP" in playlist or re.search(r"#EXT-X-KEY:(?![^\n]*METHOD=NONE)", playlist):
             return 0  # fMP4 or encrypted segments cannot be read as plain TS
         first_seg = next(
@@ -564,6 +648,7 @@ class HlsSession:
         req = _remote_request(seg_url, headers=seg_headers)
         with urllib.request.urlopen(req, timeout=_VARIANT_PROBE_TIMEOUT) as resp:
             data = resp.read(_VARIANT_PROBE_BYTES)
+        self._segment_heads[seg_url] = bytes(data[:1024])
         return _mpegts_video_height(data)
 
     def _correct_mislabeled_variants(self, master_text: str, base_url: str, req_headers: dict) -> str:
@@ -623,6 +708,11 @@ class HlsSession:
         return ""
 
     def _extract_subtitles(self, master_text: str, base_url: str, req_headers: dict) -> list[dict]:
+        subtitles = self._list_subtitles(master_text, base_url)
+        self._resolve_subtitles(subtitles, req_headers)
+        return subtitles
+
+    def _list_subtitles(self, master_text: str, base_url: str) -> list[dict]:
         lines = master_text.splitlines()
         subtitles = []
         track_id = 1
@@ -653,35 +743,14 @@ class HlsSession:
 
             clean_lang = re.sub(r'[\.\[].*', '', lang).strip() or lang
 
-            resolved_vtt = sub_uri
-            clean_path = sub_uri.split("?", 1)[0].lower()
-            if clean_path.endswith(".m3u8") or ".m3u8" in sub_uri.lower():
-                try:
-                    s_req = _remote_request(sub_uri, headers=req_headers)
-                    with urllib.request.urlopen(s_req, timeout=5.0) as resp:
-                        s_text = _read_playlist_text(resp)
-                    seg_lines = [
-                        s_line.strip()
-                        for s_line in s_text.splitlines()
-                        if s_line.strip() and not s_line.strip().startswith("#")
-                    ]
-                    if len(seg_lines) == 1:
-                        resolved_vtt = _resolve_relative_url(sub_uri, seg_lines[0])
-                    elif len(seg_lines) > 1:
-                        # Segmented WebVTT playlist: keep the playlist URL so all segments play.
-                        resolved_vtt = sub_uri
-                except Exception as e:
-                    logger.warning(f"[HLSProxy] Could not fetch inner subtitle playlist {sub_uri}: {e}")
-                    resolved_vtt = sub_uri
-
             # These URLs are handed to mpv's sub-add; keep local files out.
-            if not str(resolved_vtt).lower().startswith(("http://", "https://")):
+            if not str(sub_uri).lower().startswith(("http://", "https://")):
                 continue
 
             subtitles.append({
                 "type": "sub",
                 "id": track_id,
-                "url": resolved_vtt,
+                "url": sub_uri,
                 "title": name,
                 "lang": clean_lang,
                 "raw_lang": lang,
@@ -692,6 +761,42 @@ class HlsSession:
             })
             track_id += 1
         return subtitles
+
+    def _resolve_subtitles(self, subtitles: list, req_headers: dict):
+        """Point each at the file behind its playlist. A few at a time: one
+        after the other takes seconds, and some hosts stall on many at once."""
+        if not subtitles:
+            return
+        with ThreadPoolExecutor(max_workers=min(3, len(subtitles)), thread_name_prefix="HlsSubtitle") as pool:
+            for sub, url in zip(subtitles, pool.map(
+                    lambda sub: self._subtitle_file_url(sub["url"], req_headers), list(subtitles))):
+                if url.lower().startswith(("http://", "https://")):
+                    sub["url"] = url
+
+    def _subtitle_file_url(self, sub_uri: str, req_headers: dict) -> str:
+        """The file behind a subtitle rendition's playlist, or the playlist
+        itself when it has several parts or cannot be read."""
+        resolved_vtt = sub_uri
+        clean_path = sub_uri.split("?", 1)[0].lower()
+        if clean_path.endswith(".m3u8") or ".m3u8" in sub_uri.lower():
+            try:
+                s_req = _remote_request(sub_uri, headers=req_headers)
+                with urllib.request.urlopen(s_req, timeout=5.0) as resp:
+                    s_text = _read_playlist_text(resp)
+                seg_lines = [
+                    s_line.strip()
+                    for s_line in s_text.splitlines()
+                    if s_line.strip() and not s_line.strip().startswith("#")
+                ]
+                if len(seg_lines) == 1:
+                    resolved_vtt = _resolve_relative_url(sub_uri, seg_lines[0])
+                elif len(seg_lines) > 1:
+                    # Segmented WebVTT playlist: keep the playlist URL so all segments play.
+                    resolved_vtt = sub_uri
+            except Exception as e:
+                logger.warning(f"[HLSProxy] Could not fetch inner subtitle playlist {sub_uri}: {e}")
+                resolved_vtt = sub_uri
+        return resolved_vtt
 
     def _strip_subtitles_from_master(self, master_text: str, base_url: str) -> str:
         lines = master_text.splitlines()
@@ -1008,6 +1113,33 @@ def session_has_corrected_variants(session_id: str | None) -> bool:
         session.variants_corrected or session.variant_pinned or session.routed_media
         or session.renditions_trimmed
     ))
+
+
+def start_without_skipping(session_id: str | None, position: float) -> float:
+    """Where to start a stream with separate audio so that no picture is lost.
+
+    FFmpeg goes to the audio segment holding the position and drops the
+    picture until the next keyframe, up to a whole segment further on. From
+    the start of a video segment nothing is dropped."""
+    session = _sessions.get(session_id) if isinstance(session_id, str) else None
+    if session is None or session.video_media is None:
+        return position
+    start = 0.0
+    for duration in re.findall(r"#EXTINF:([\d.]+)", session._playlists.get(session.routed_media[session.video_media], "")):
+        if start + float(duration) > position:
+            return start + 0.01
+        start += float(duration)
+    return position
+
+
+def lower_quality(session_id: str | None) -> tuple | None:
+    """(height, URL) to play a session's stream one quality lower than now,
+    None when it has none."""
+    session = _sessions.get(session_id) if isinstance(session_id, str) else None
+    if session is None:
+        return None
+    lower = next(((h, uri) for h, uri in session.qualities if h < session.playing_height), None)
+    return (lower[0], with_variant_pin(session.master_url, lower[1])) if lower else None
 
 
 def session_default_audio_language(session_id: str | None) -> str:

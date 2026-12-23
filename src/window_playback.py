@@ -163,6 +163,7 @@ class PlaybackMixin:
             url = sanitize_stream_url(url)
         from . import http_downloader
         self._unfinished_length = http_downloader.unfinished_length(url)
+        self._hls_master_session = None
         if url and isinstance(url, str) and is_player_page_url(url, "/embed/"):
             self.hide_player_loading()
             if getattr(self, "stream_queue", None) and self.stream_queue_index < len(self.stream_queue) - 1:
@@ -724,6 +725,7 @@ class PlaybackMixin:
                     self._hls_session_id = None
                     self._hls_time_offset = 0.0
                     self._hls_total_duration = None
+                    self._hls_master_session = session_id  # for its lower qualities
                     target_url = playback_url or url
                     if fast_start and fast_start_errored and target_url == url:
                         if getattr(self, "stream_queue", None) and len(self.stream_queue) > 0:
@@ -763,6 +765,7 @@ class PlaybackMixin:
                         pos = max(target_offset, curr_pos)
                         self._arm_track_plan(target_url)
                         if pos > 5.0:
+                            pos = hls_proxy.start_without_skipping(session_id, pos)
                             try:
                                 self.mpv.loadfile(target_url, "replace", start=f"{pos:.2f}", **live_file_opts)
                             except Exception:

@@ -192,6 +192,9 @@ class StreamFailoverMixin:
     STALL_COUNT_LIMIT = 4
 
     STALL_TOTAL_SECONDS = 30
+    # Sooner when the stream itself has a lower quality to go on in.
+    STALL_COUNT_LIMIT_LOWER = 2
+    STALL_SINGLE_SECONDS_LOWER = 8
 
     STALL_MIN_COUNTED_SECONDS = 1.0
 
@@ -225,7 +228,7 @@ class StreamFailoverMixin:
         if current is None or not is_direct_stream(current) or is_torrent_stream(current):
             return False
         queue = getattr(self, "stream_queue", None) or []
-        if getattr(self, "stream_queue_index", 0) + 1 >= len(queue):
+        if getattr(self, "stream_queue_index", 0) + 1 >= len(queue) and not self._lower_quality():
             return False  # nothing else to try: keep buffering
         try:
             duration = float(getattr(self.mpv, "duration", 0) or 0)
@@ -269,7 +272,8 @@ class StreamFailoverMixin:
                 GLib.source_remove(self._stall_timer_id)
             request_id = getattr(self, "stream_request_id", 0)
             self._stall_timer_id = GLib.timeout_add_seconds(
-                self.STALL_SINGLE_SECONDS, self._on_long_stall, request_id
+                self.STALL_SINGLE_SECONDS_LOWER if self._lower_quality() else self.STALL_SINGLE_SECONDS,
+                self._on_long_stall, request_id
             )
             return
         timer = getattr(self, "_stall_timer_id", None)
@@ -292,7 +296,11 @@ class StreamFailoverMixin:
         history.append((now, length))
         self._stall_history = history
         total = sum(d for _t, d in history)
-        if len(history) >= self.STALL_COUNT_LIMIT or total >= self.STALL_TOTAL_SECONDS:
+        if self._lower_quality():
+            too_many = len(history) >= self.STALL_COUNT_LIMIT_LOWER or total >= self.STALL_SINGLE_SECONDS_LOWER
+        else:
+            too_many = len(history) >= self.STALL_COUNT_LIMIT or total >= self.STALL_TOTAL_SECONDS
+        if too_many:
             self._switch_from_slow_stream(
                 f"{len(history)} stalls, {total:.0f}s buffering in {self.STALL_WINDOW_SECONDS}s"
             )
@@ -300,13 +308,39 @@ class StreamFailoverMixin:
     def _on_long_stall(self, request_id):
         self._stall_timer_id = None
         if request_id == getattr(self, "stream_request_id", 0) and getattr(self, "_stall_started_at", None) is not None:
-            self._switch_from_slow_stream(f"buffering for {self.STALL_SINGLE_SECONDS}s")
+            self._switch_from_slow_stream("one long stall")
         return GLib.SOURCE_REMOVE
+
+    def _lower_quality(self):
+        """(height, URL) of the playing HLS stream one quality lower, or None."""
+        from . import hls_proxy
+        return hls_proxy.lower_quality(getattr(self, "_hls_master_session", None))
+
+    def _continue_in_lower_quality(self, reason, stream):
+        """Go on with the same stream in its next lower quality. Where the
+        connection is what is slow, another stream as large would stall too."""
+        lower = self._lower_quality()
+        if not lower or not stream:
+            return False
+        from . import api
+        height, url = lower
+        playback_trace("stream too slow", f"{reason}; going on in {height}p")
+        logger.warning(f"[FAILOVER] Stream too slow ({reason}); going on in {height}p")
+        self._reset_stall_monitor()
+        self._show_toast(_("Slow connection: continuing in {quality}").format(quality=f"{height}p"))
+        title = getattr(self, "stream_queue_title", None) or _("Stream")
+        self.show_player_loading(_("Connecting"), title, stream=stream)
+        self._start_stream_loading_watchdog(getattr(self, "stream_request_id", 0))
+        self._play_stream(url, title, headers=api.extract_stream_headers(stream), preserve_queue=True)
+        return True
 
     def _switch_from_slow_stream(self, reason):
         if not self._stall_failover_possible():
             return
         current = self._current_queue_stream()
+        if self._continue_in_lower_quality(reason, current):
+            return
+        playback_trace("stream too slow", f"{reason}; next stream")
         logger.warning(f"[FAILOVER] Stream too slow ({reason}); switching to the next stream")
         self._reset_stall_monitor()
         item = getattr(self, "_current_playing_item", None) or {}

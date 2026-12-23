@@ -354,6 +354,11 @@ def split_variant_pin(url):
     return base, pin
 
 
+def with_variant_pin(url, variant):
+    """The master's URL, pinned to one of its variants (see split_variant_pin)."""
+    return f"{split_variant_pin(url)[0]}#{_VARIANT_PIN_KEY}={urllib.parse.quote(variant, safe='')}"
+
+
 def _keep_only_variant(master_text: str, variant_pin: str) -> str | None:
     """Return the master with only the #EXT-X-STREAM-INF entry whose URI matches the pin."""
     variants = _parse_master_variants(master_text)

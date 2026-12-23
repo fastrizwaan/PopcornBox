@@ -160,6 +160,7 @@ class PlayerCloseMixin:
 
         self._hls_prep_url = None
         self._extracted_hls_subtitles = []
+        self._hls_master_session = None
         self._cancel_external_subtitle_fetch()
         self._current_playing_item = None
         from . import player
