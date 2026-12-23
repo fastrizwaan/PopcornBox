@@ -558,6 +558,33 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         if getattr(self, "_is_content_filtered", False) and self.window is not None:
             GLib.idle_add(self.window._close_filtered_details_page, self)
 
+    def _match_route(self, details):
+        """The plugin card id whose title the user may correct, or None."""
+        from . import api
+        ids = (details.get("custom_plugin_route_id"), self.movie_stub.get("id"), details.get("id"))
+        return next((str(i) for i in ids if api.is_custom_plugin_route_id(i)), None)
+
+    def _update_match_button(self, details):
+        """"Wrong title?" for a plugin's card. Not in Kids Safe Mode or with
+        R-rated titles hidden: another title's rating would show a hidden one."""
+        from . import database, title_identity
+        allowed = not (database.is_kids_safe_mode() or database.is_restricted_content_hidden())
+        self.match_btn.set_visible(bool(allowed and self.window is not None and not self.is_channel
+                                        and self._match_route(details)))
+        if details.get("match_source") == title_identity.UNCLEAR:
+            # Several titles fit: say so on the button.
+            self.match_btn.remove_css_class("circular")
+            self.match_btn.add_css_class("pill")
+            self.match_btn.set_label(_("Which title is this?"))
+
+    def _on_wrong_title_clicked(self, _btn):
+        from .title_identity_dialog import TitleMatchDialog
+        details = getattr(self, "movie_details", None) or {}
+        route = self._match_route(details)
+        if route:
+            name = details.get("title") or self.movie_stub.get("title") or self.movie_stub.get("name")
+            TitleMatchDialog(route, name, lambda: self.window._reopen_details_as(self, route)).present(self.window)
+
     def build_ui(self, details, is_refresh=False):
         if not details: return
         self.movie_details = details
@@ -658,6 +685,7 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
             open_uri(f"https://www.google.com/search?q={urllib.parse.quote(query)}", self.window)
         self._g_btn_hid = self.g_btn.connect("clicked", on_g_clicked)
         self._update_share_menu(details)
+        self._update_match_button(details)
         
         meta_parts = []
         if details.get("year"):

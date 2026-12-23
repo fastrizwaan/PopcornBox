@@ -108,7 +108,15 @@ _ANILIST_QUERY = """query ($id: Int, $mal: Int) {
 
 def _sync_id(loaded, *names):
     sync = loaded.get("sync") or {}
-    for key, value in (sync.items() if isinstance(sync, dict) else []):
+    pairs = list(sync.items()) if isinstance(sync, dict) else []
+    for _key, value in list(pairs):
+        # CloudStream keeps all of a page's ids as one JSON text: '{"AniList":"21","Mal":"21"}'.
+        if isinstance(value, str) and value.lstrip().startswith("{"):
+            try:
+                pairs.extend(json.loads(value).items())
+            except (ValueError, AttributeError):
+                pass
+    for key, value in pairs:
         if str(key).lower() in names and str(value).strip().isdigit():
             return int(str(value).strip())
     return None

@@ -464,6 +464,15 @@ class DetailsLayoutMixin:
         self.g_btn.add_css_class("circular")
         action_hbox.append(self.g_btn)
 
+        # A plugin's card whose title was found by name can be another one's.
+        self.match_btn = Gtk.Button(icon_name="edit-find-replace-symbolic")
+        self.match_btn.set_tooltip_text(_("Wrong title? Pick the right one"))
+        self.match_btn.add_css_class("details-osd-btn")
+        self.match_btn.add_css_class("circular")
+        self.match_btn.set_visible(False)
+        self.match_btn.connect("clicked", self._on_wrong_title_clicked)
+        action_hbox.append(self.match_btn)
+
         self.share_btn = Gtk.MenuButton(icon_name="folder-publicshare-symbolic")
         self.share_btn.set_tooltip_text(_("Share"))
         self.share_btn.add_css_class("details-osd-btn")

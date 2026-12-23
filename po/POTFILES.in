@@ -51,6 +51,7 @@ src/shortcuts-dialog.blp
 src/shortcuts.py
 src/streams_dialog.py
 src/subtitle_search_dialog.py
+src/title_identity_dialog.py
 src/utils.py
 src/volume_normalization.py
 src/window.blp

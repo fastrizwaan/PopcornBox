@@ -22,41 +22,12 @@ and year: of the 2026 films called "Samsara" one is PG and one NC-17. Taking
 TMDb's first match gave the NC-17 film's card the other one's PG."""
 
 import re
-import urllib.parse
 
 from .stream_matching import clean_media_title
+from .title_identity import same_name_titles
 
 # More films of one name and year than this are not told apart.
 _MAX_SAME_NAME = 6
-
-
-def _title_key(value):
-    return " ".join(re.findall(r"\w+", str(value or "").casefold()))
-
-
-def _same_name_ids(name, year, kind):
-    """TMDb ids of every title called exactly ``name`` from ``year`` (any year
-    when unknown), most popular first; None when TMDb could not be asked."""
-    from . import tmdb_helper
-    api_key = tmdb_helper.get_tmdb_api_key()
-    if not api_key:
-        return None
-    url = (f"https://api.themoviedb.org/3/search/{kind}?api_key={api_key}"
-           f"&query={urllib.parse.quote(name)}&include_adult=true")
-    if year:
-        # Without it a common name's film can be past the first page.
-        url += f"&{'first_air_date_year' if kind == 'tv' else 'year'}={year}"
-    data = tmdb_helper._get_cached_request(url, max_age_hours=168, timeout=5.0)
-    if not isinstance(data, dict):
-        return None
-    ids = []
-    for res in data.get("results") or []:
-        names = (res.get(k) for k in ("title", "name", "original_title", "original_name"))
-        date = str(res.get("release_date") or res.get("first_air_date") or "")
-        if (res.get("id") and _title_key(name) in {_title_key(n) for n in names if n}
-                and (not year or not date or date[:4] == year)):
-            ids.append(res["id"])
-    return ids[:_MAX_SAME_NAME]
 
 
 def fetch_named_title_rating(route_id, title, year, media_type, is_hidden):
@@ -75,9 +46,10 @@ def fetch_named_title_rating(route_id, title, year, media_type, is_hidden):
     found = re.search(r"\b(?:18|19|20)\d{2}\b", str(year or title_year or ""))
     if not name.strip():
         return {}
-    ids = _same_name_ids(name, found.group(0) if found else "", kind)
-    if not ids:
-        return ids if ids is None else {}
+    same_name = same_name_titles(name, media_type, found.group(0) if found else "")
+    if not same_name:
+        return same_name if same_name is None else {}
+    ids = [res["id"] for res in same_name[:_MAX_SAME_NAME]]
     ratings = []
     for tmdb_id in ids:
         rating = tmdb_helper.fetch_tmdb_certification(tmdb_id, media_type=kind)

@@ -566,9 +566,13 @@ class TestKidsSafeMode(unittest.TestCase):
         self.assertEqual(out, [])
         self.assertFalse(any(k.startswith("movie:") for k in keys))  # nor the saved one
         # Its details page was opened before: that rating counts, with no lookup.
-        out, page, _keys = self._samsara(None, cached={"imdb_id": "tt1", "certification": "PG"})
+        out, page, _keys = self._samsara(None, cached={"imdb_id": "tt1", "certification": "PG", "match_source": "page"})
         self.assertEqual(len(out), 1)
         page.assert_not_called()
+        # Details matched by name alone carry an IMDb id too: still a guess.
+        for source in ({}, {"match_source": "search"}):
+            guess = {"imdb_id": "tt1", "tmdb_id": "1", "certification": "PG", **source}
+            self.assertEqual(self._samsara(None, cached=guess, imdb_id="tt1")[0], [])
 
     def test_plot_and_genres_from_the_lookup_count(self):
         from src.content_filters import _apply_rating, is_mature_item

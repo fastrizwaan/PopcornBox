@@ -192,7 +192,8 @@ def _run_metadata_hydration_worker():
                 ):
                     try:
                         from . import tmdb_helper
-                        tmdb_data = tmdb_helper.fetch_title_language_and_genres(item_id, media_type=m_type, title=title_str, force_refresh=force_refresh)
+                        tmdb_data = tmdb_helper.fetch_title_language_and_genres(item_id, media_type=m_type, title=title_str, force_refresh=force_refresh,
+                                                                              year=meta_dict.get("year") or clean_year_val or None)
                         if tmdb_data:
                             if not genres_list and tmdb_data.get("genres"):
                                 meta_dict["genres"] = tmdb_data["genres"]

@@ -458,12 +458,15 @@ def _without_guessed_rating(it):
     title_ratings) says which film it is. Other items are returned as they are."""
     iid = str(it.get("id") or "")
     if (not is_custom_plugin_route_id(iid) or _is_unrated_kind(it)
-            or str(it.get("imdb_id") or "").startswith("tt")):
+            ):
         return it
+    from .title_identity import is_sure
     clean = {k: v for k, v in it.items() if k not in _CERTIFICATION_FIELDS}
     cached = database.get_cached_metadata(iid)
-    if isinstance(cached, dict) and (cached.get("tmdb_id") or str(cached.get("imdb_id") or "").startswith("tt")):
-        # Opened before: its details are in.
+    if not is_sure(cached):
+        clean.pop("imdb_id", None)  # may be from a match by name
+    else:
+        # Opened before, and matched by its own page or by the user.
         clean.update({k: cached[k] for k in _CERTIFICATION_FIELDS if cached.get(k)})
         if str(cached.get("imdb_id") or "").startswith("tt"):
             clean["imdb_id"] = cached["imdb_id"]

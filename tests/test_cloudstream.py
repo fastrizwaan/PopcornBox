@@ -511,6 +511,40 @@ class ScraperTests(CloudStreamTestBase):
             self.assertEqual(details["year"], year)
             self.assertTrue(lookup.call_args.kwargs["anime"])
 
+    def test_anime_ids_are_read_from_the_page(self):
+        """CloudStream hands a page's AniList id over inside one JSON text; it was never read."""
+        from src import title_identity
+        route = "cloudstream.hubmovies:https://hub.example/show"
+        self.load_provider()
+        sync = {"": '{"AniList":"21","Mal":"22"}'}
+        self.assertEqual(cloudstream_titles._sync_id({"sync": sync}, "anilist"), 21)
+        self.assertEqual(cloudstream_titles._sync_id({"sync": sync}, "mal"), 22)
+        self.bridge.loads["https://hub.example/show"] = dict(SERIES_LOAD, type="Anime", sync=sync)
+        handle = cloudstream.scraper_for_route(route)
+        ids = {"imdb_id": "tt0388629", "tmdb_id": "37854", "season": None}
+        with patch.object(title_identity, "anime_ids", return_value=ids) as ask:
+            self.assertEqual(handle.get_item_ids(route), {"imdb_id": "tt0388629", "tmdb_id": "37854", "type": "series"})
+            ask.assert_called_with(21, 22)
+            self.assertNotIn("own_episodes", handle.route_meta(route))
+        # The entry of a later season: the show's ids and episodes are not this page's.
+        with patch.object(title_identity, "anime_ids", return_value=dict(ids, season=2)):
+            self.assertEqual(handle.get_item_ids(route), {})
+            self.assertTrue(handle.route_meta(route)["own_episodes"])
+        with patch.object(title_identity, "anime_ids", return_value=None):  # not reached: not "none"
+            self.assertRaises(cloudstream.BridgeError, handle.get_item_ids, route)
+
+    def test_long_anime_list_is_counted_through_tmdb_seasons(self):
+        route = "cloudstream.hubmovies:https://hub.example/show"
+        self.load_provider()
+        self.bridge.loads["https://hub.example/show"] = dict(
+            SERIES_LOAD, episodes=[{"season": None, "episode": n, "data": f"e{n}"} for n in range(1, 6)])
+        videos = [{"season": s, "episode": e} for s, e in ((0, 1), (1, 1), (1, 2), (2, 1), (2, 2), (2, 3))]
+        handle = cloudstream.scraper_for_route(route)
+        with patch.object(database, "get_cached_metadata", return_value={"videos": videos}):
+            for wanted, data in (((1, 2), "e2"), ((2, 1), "e3"), ((2, 3), "e5")):
+                handle.get_streams(route, "series", *wanted)
+                self.assertEqual(self.bridge.calls[-1][1]["data"], data)
+
     def test_anime_page_gets_anilist_details(self):
         self.load_provider()
         self.bridge.loads["https://hub.example/show"] = dict(SERIES_LOAD, sync={"anilist": "101", "MAL": "5"},

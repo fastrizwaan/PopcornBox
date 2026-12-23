@@ -1261,7 +1261,21 @@ class ContentGridMixin:
             old_page._close_quietly = True  # the switch said what changed
             old_page._lockdown_filtered_content()
             return
+        self._replace_details_page(old_page, movie_data)
 
+    def _reopen_details_as(self, old_page, route_id):
+        """Load the plugin card ``route_id`` anew: the user picked its title.
+        Only what the site says of the card is kept."""
+        if self.details_box.get_first_child() is not old_page:
+            return
+        stub = old_page.movie_stub or {}
+        name = stub.get("catalog_title") or stub.get("title") or stub.get("name") or ""
+        card = {k: stub[k] for k in ("type", "catalog_plugin_id", "catalog_id", "addon_name", "other_posts",
+                                     "medium_cover_image", "poster") if stub.get(k)}
+        self._replace_details_page(old_page, dict(card, id=route_id, title=name, name=name, catalog_title=name))
+
+    def _replace_details_page(self, old_page, movie_data):
+        details_box = self.details_box
         if hasattr(old_page, "destroy_page"):
             old_page.destroy_page()
         elif hasattr(old_page, "_destroyed"):

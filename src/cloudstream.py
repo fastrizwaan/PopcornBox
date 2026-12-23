@@ -83,7 +83,9 @@ from .cloudstream_repos import (  # noqa: F401
     _is_dex,
     _repo_name,
 )
+from .title_identity import is_later_season
 from .cloudstream_titles import (  # noqa: F401
+    _sync_id,
     ANIME_TYPES,
     is_anime_page,
     popcorn_type,
@@ -1003,9 +1005,35 @@ class CloudStreamScraper:
         tmdb = str(loaded.get("tmdb_id") or "").strip()
         if tmdb.isdigit():
             ids["tmdb_id"] = tmdb
+        if not ids:
+            anime = self._anime_ids(loaded)
+            if anime is None:
+                raise BridgeError("anime ids could not be asked")  # not remembered as "names none"
+            if not is_later_season(loaded.get("name"), anime):
+                ids = {k: anime[k] for k in ("imdb_id", "tmdb_id") if anime.get(k)}
         if ids:
             ids["type"] = "series" if loaded.get("kind") == "series" else "movie"
         return ids
+
+    @staticmethod
+    def _anime_ids(loaded):
+        from .title_identity import anime_ids
+        return anime_ids(_sync_id(loaded, "anilist"), _sync_id(loaded, "mal", "myanimelist"))
+
+    def _own_number(self, item, loaded, season, episode):
+        """(season, episode) as the opened card's page numbers it. TMDb splits
+        "One Piece" into seasons; an anime site counts 1 to 1100 in one list."""
+        eps = _episodes(loaded)
+        if season is None or episode is None or len({e["season"] for e in eps}) != 1:
+            return season, episode
+        videos = (database.get_cached_metadata(self.route(self.url_of(item, season, episode))) or {}).get("videos") or []
+        numbers = sorted({(int(v["season"]), int(v.get("episode") or v.get("number") or 0)) for v in videos
+                          if isinstance(v, dict) and str(v.get("season") or "").isdigit() and int(v["season"]) > 0})
+        first = sum(1 for n in numbers if n[0] == 1)
+        wanted = (int(season), int(episode))
+        if len(eps) <= first or wanted[0] < 2 or wanted not in numbers:
+            return season, episode
+        return eps[0]["season"], numbers.index(wanted) + 1
 
     def route_meta(self, item_id):
         """Stremio-style meta for one of this provider's cards (details page
@@ -1031,6 +1059,8 @@ class CloudStreamScraper:
         }
         if is_anime_page(loaded):
             meta["anime"] = True
+            if loaded.get("kind") == "series" and is_later_season(loaded.get("name"), self._anime_ids(loaded)):
+                meta["own_episodes"] = True  # TMDb's list is of the whole show
         _add_anilist(meta, loaded)
         if loaded.get("kind") == "series":
             videos = []
@@ -1069,6 +1099,8 @@ class CloudStreamScraper:
         deadline = time.time() + max(10.0, budget)
         if own:
             loaded = self.load(self.url_of(item, season, episode), timeout=min(20.0, budget / 2))
+            if loaded:
+                season, episode = self._own_number(item, loaded, season, episode)
         else:
             if self.nsfw:
                 return []

@@ -497,6 +497,34 @@ def hydrate_items_from_metadata(items, media_type=None):
     return len(updated_items)
 
 
+def forget_title(route_id):
+    """Drop what is saved of a plugin card (details, rating, streams): it was
+    taken for another title. That title's own entry goes too when it holds
+    the card's details."""
+    rid = str(route_id or "")
+    if not rid:
+        return
+    try:
+        with _db._cache_db_lock:
+            conn = _db._get_cache_db()
+            cur = conn.cursor()
+            row = cur.execute("SELECT data FROM metadata_cache WHERE id = ?", (rid,)).fetchone()
+            imdb = str((_db.json.loads(row[0]) if row and row[0] else {}).get("imdb_id") or "")
+            if imdb:
+                other = cur.execute("SELECT data FROM metadata_cache WHERE id = ?", (imdb,)).fetchone()
+                if other and (_db.json.loads(other[0]) or {}).get("id") == rid:
+                    cur.execute("DELETE FROM metadata_cache WHERE id = ?", (imdb,))
+            cur.execute("DELETE FROM metadata_cache WHERE id = ?", (rid,))
+            cur.execute("DELETE FROM item_genres WHERE item_id = ?", (rid,))
+            for table, column, prefix in (("stream_cache", "cache_key", f"{rid}:"),
+                                          ("item_ratings", "rating_key", f"movie-by-name:{rid}"),
+                                          ("item_ratings", "rating_key", f"tv-by-name:{rid}")):
+                cur.execute(f"DELETE FROM {table} WHERE substr({column}, 1, ?) = ?", (len(prefix), prefix))
+            conn.commit()
+    except Exception as e:
+        print(f"[DB] forgetting {rid[:80]!r} failed: {e}")
+
+
 def save_cached_metadata(item_id, media_type, details=None):
     if not item_id:
         return

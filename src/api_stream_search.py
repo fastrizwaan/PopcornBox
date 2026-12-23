@@ -531,7 +531,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 print(f"[STREAM DEBUG] custom route page IMDb lookup failed: {e}")
             try:
                 if not resolved_route_imdb and not route_tmdb_id and search.title:
-                    route_tmdb_id = tmdb_helper.resolve_to_tmdb_id(None, search.media_type, search.title, year=search.expected_year)
+                    route_tmdb_id = tmdb_helper.resolve_to_tmdb_id(search.target_custom_route, search.media_type, search.title, year=search.expected_year)
                 if route_tmdb_id and not resolved_route_imdb:
                     is_tv_route = str(search.media_type or "").lower() in ("series", "tv", "show", "anime")
                     for _attempt in range(2):  # the TMDB lookup has a short timeout; retry once
@@ -564,7 +564,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         if not canonical_id and search.title:
             try:
                 resolved_tmdb_id = tmdb_helper.resolve_to_tmdb_id(
-                    None, search.media_type, search.title, year=search.expected_year
+                    str(search.imdb_id), search.media_type, search.title, year=search.expected_year
                 )
                 if resolved_tmdb_id:
                     canonical_id = f"tmdb:{resolved_tmdb_id}"

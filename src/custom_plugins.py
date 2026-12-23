@@ -1270,6 +1270,7 @@ def get_catalogs(media_type: str = "all", include_search_only: bool = False) -> 
 
 
 _ROUTE_PAGE_IMDB = {}
+_ROUTE_PAGE_TMDB = {}
 _ROUTE_PAGE_IMDB_LOCK = threading.Lock()
 
 
@@ -1320,7 +1321,23 @@ def _owner_route_imdb(scraper, route_id):
         tt = str(tmdb_helper._tmdb_id_to_imdb(tmdb_id, kind) or "")
         if re.fullmatch(r"tt\d{7,9}", tt):
             return tt
+        with _ROUTE_PAGE_IMDB_LOCK:
+            _ROUTE_PAGE_TMDB[str(route_id)] = (tmdb_id, kind)  # TMDb knows no IMDb id for it
     return ""
+
+
+def route_page_answered(route_id):
+    """Whether the card's page was read in this run (and named an id or not)."""
+    route = str(route_id or "").strip()
+    with _ROUTE_PAGE_IMDB_LOCK:
+        return (route.split(":", 1)[1].strip() if ":" in route else route) in _ROUTE_PAGE_IMDB
+
+
+def route_page_tmdb_id(route_id):
+    """(tmdb id, 'movie' | 'tv') a card's page names when it has no IMDb id
+    (known once route_page_imdb_id asked), or None."""
+    with _ROUTE_PAGE_IMDB_LOCK:
+        return _ROUTE_PAGE_TMDB.get(str(route_id or "").strip())
 
 
 def route_page_imdb_id(route_id, timeout: float = 8.0):
@@ -1335,10 +1352,8 @@ def route_page_imdb_id(route_id, timeout: float = 8.0):
     """
     route = str(route_id or "").strip()
     url = route.split(":", 1)[1].strip() if ":" in route and not route.startswith("http") else route
-    if not url.startswith(("http://", "https://")):
-        return None
     from . import database
-    if database._is_testing():
+    if not url or database._is_testing():
         return None  # no page fetches from unit tests
     with _ROUTE_PAGE_IMDB_LOCK:
         if url in _ROUTE_PAGE_IMDB:
@@ -1351,6 +1366,8 @@ def route_page_imdb_id(route_id, timeout: float = 8.0):
         with _ROUTE_PAGE_IMDB_LOCK:
             _ROUTE_PAGE_IMDB[url] = found or None
         return found or None
+    if not url.startswith(("http://", "https://")):
+        return None  # an id only its plugin understands
     found = None
     try:
         import urllib.request

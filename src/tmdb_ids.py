@@ -23,6 +23,7 @@ import json
 import base64
 import concurrent.futures
 from . import database
+from .stream_matching import is_custom_plugin_route_id
 
 
 _PROVIDER_B64_ID_RE = re.compile(r"^dsx:[a-z]+:([A-Za-z0-9+/_=-]+)")
@@ -525,6 +526,16 @@ def _title_language_hints(title):
     return codes
 
 
+class _Unclear(Exception):
+    """Several titles fit a card equally well."""
+
+
+def _is_literal_title(result, wanted_title):
+    wanted = str(wanted_title or "").strip().casefold()
+    return any(str(result.get(k) or "").strip().casefold() == wanted
+               for k in ("title", "name", "original_title", "original_name"))
+
+
 def _rank_exact_title_results(results, wanted_title, language_hints, anime=False):
     """Order equal-looking TMDb matches for one title.
 
@@ -535,15 +546,10 @@ def _rank_exact_title_results(results, wanted_title, language_hints, anime=False
     animated title comes before all: TMDb lists "One Piece" of 1999 and the
     live-action one of 2023 now in one order, now in the other.
     """
-    wanted = str(wanted_title or "").strip().casefold()
-
     def key(item):
         index, result = item
         lang_ok = bool(language_hints) and result.get("original_language") in language_hints
-        literal = any(
-            str(result.get(k) or "").strip().casefold() == wanted
-            for k in ("title", "name", "original_title", "original_name")
-        )
+        literal = _is_literal_title(result, wanted_title)
         animated = 16 in (result.get("genre_ids") or [])  # TMDb's Animation
         return (anime and not animated, not lang_ok, not literal, index)
 
@@ -607,6 +613,12 @@ def resolve_tmdb_ref(item_id, media_type="movie", title=None, year=None, anime=F
         return None, c_type
 
     str_id = str(item_id or "").strip()
+    is_card = is_custom_plugin_route_id(str_id)
+    if is_card:
+        from . import title_identity
+        found = title_identity.known(str_id)
+        if found:
+            return (None, c_type) if found == title_identity.OWN else found
     if not anime and str_id.startswith("cloudstream."):
         from . import cloudstream
         anime = cloudstream.is_anime_route(str_id)
@@ -668,6 +680,14 @@ def resolve_tmdb_ref(item_id, media_type="movie", title=None, year=None, anime=F
             if title_key(result.get("name") or result.get("title")) == title_key(v)
             and (not expected_year or not result_year(result) or result_year(result) == expected_year)
         ]
+        if is_card and len([r for r in exact_results if r.get("id")]) > 1:
+            # A plugin's card: none is better than a namesake's details.
+            hints = _title_language_hints(v)
+            won = title_identity.clear_winner([r for r in exact_results if r.get("id")],
+                                           lambda r: _is_literal_title(r, v), hints, anime)
+            if won is None:
+                raise _Unclear
+            return [won]
         out = [r for r in _rank_exact_title_results(
             exact_results, v, _title_language_hints(v), anime) if r.get("id")]
         for res0 in results:
@@ -706,6 +726,8 @@ def resolve_tmdb_ref(item_id, media_type="movie", title=None, year=None, anime=F
                 found = candidates(c_type, v)
                 if found:
                     return str(found[0]["id"]), c_type
+            except _Unclear:
+                break
             except Exception:
                 pass
 

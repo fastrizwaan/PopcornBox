@@ -23,7 +23,9 @@ import urllib.parse
 import urllib.error
 import base64
 from . import database
+from . import custom_plugins, title_identity
 from . import tmdb_helper
+from .tmdb_ids import _is_literal_title
 from .tmdb_helper import resolve_to_imdb_id, fetch_tmdb_standalone_metadata
 import concurrent.futures
 import re
@@ -35,6 +37,12 @@ from .metadata_utils import (
     merge_metadata,
     enrich_metadata_with_language_and_genres,
 )
+
+
+def _forget_other_title(route_id, old, new):
+    """Drop what was saved of a card now found to be another title."""
+    if old and str(old.get("tmdb_id") or old.get("imdb_id")) != str(new.get("tmdb_id") or new.get("imdb_id")):
+        database.forget_title(route_id)
 
 
 def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True, poster=None, prefer_tmdb=False, expected_year=None):
@@ -129,18 +137,32 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
         if not anime and route_id.startswith("cloudstream."):
             from . import cloudstream
             anime = cloudstream.is_anime_route(route_id)
+        picked = title_identity.chosen(route_id)
+        # Shown as the site has it: by the user's choice, or an anime page of one later season.
+        own_details = picked == title_identity.OWN or (not picked and bool((owner_meta or {}).get("own_episodes")))
         other_title = None
-        if (anime and cached_route_meta and cached_route_meta.get("metadata_source") == "tmdb"
-                and "Animation" not in (cached_route_meta.get("genres") or [])):
-            # An anime's card saved with a live-action title of its name:
-            # looked up again, and kept only if nothing better is found.
+        if (cached_route_meta and cached_route_meta.get("metadata_source") == "tmdb"
+                and (own_details or not cached_route_meta.get("match_source"))):
+            # Saved by a version that took the first title of that name: looked
+            # up again, and kept only if nothing better is found.
             other_title, cached_route_meta = cached_route_meta, None
         page_imdb = None
-        if not (cached_route_meta and str(cached_route_meta.get("imdb_id") or "").startswith("tt")):
+        by_id = f"tmdb:{picked[0]}" if picked and not own_details else None
+        if by_id:
+            if not (cached_route_meta and cached_route_meta.get("match_source") == title_identity.CHOSEN):
+                cached_route_meta = None
+        elif not own_details and not (
+                cached_route_meta and str(cached_route_meta.get("imdb_id") or "").startswith("tt")
+                and cached_route_meta.get("match_source")
+                and (cached_route_meta.get("match_source") != title_identity.SEARCH or cached_route_meta.get("page_read"))):
             # The post page names the title's IMDb id: metadata by that id
             # beats a title search (and fixes a cached title-only guess).
             page_imdb = _api._verified_route_imdb(route_id, clean_name or raw_catalog_title, media_type)
-            if page_imdb:
+            by_id = page_imdb
+            if not by_id:
+                page_tmdb = custom_plugins.route_page_tmdb_id(route_id)
+                by_id = f"tmdb:{page_tmdb[0]}" if page_tmdb else None
+            if by_id:
                 cached_route_meta = None
         if cached_route_meta and is_valid_meta(cached_route_meta):
             if poster and not database.is_scraper_image_url(poster):
@@ -160,32 +182,52 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
                 title_candidates.append(alias.strip())
 
         clean_poster = None if database.is_scraper_image_url(poster) else poster
-        if page_imdb:
+        if by_id:
+            id_type = media_type
+            if picked:
+                id_type = "series" if picked[1] == "tv" else "movie"
             try:
                 imdb_meta = tmdb_helper.fetch_tmdb_standalone_metadata(
-                    page_imdb, media_type=media_type, title=release_title, poster=clean_poster)
+                    by_id, media_type=id_type, title=release_title, poster=clean_poster)
             except Exception as e:
-                print(f"[TMDB] Custom plugin IMDb resolution failed for {page_imdb!r}: {e}")
+                print(f"[TMDB] Custom plugin IMDb resolution failed for {by_id!r}: {e}")
                 imdb_meta = None
             if imdb_meta and is_valid_meta(imdb_meta):
                 # TMDB's own movie / tv kind: the card's may be a guess.
                 imdb_meta["type"] = imdb_meta.get("type") or media_type
-                imdb_meta["imdb_id"] = page_imdb
+                imdb_meta["match_source"] = title_identity.CHOSEN if picked else title_identity.PAGE
+                if page_imdb:
+                    imdb_meta["imdb_id"] = page_imdb
+                elif not str(imdb_meta.get("imdb_id") or "").startswith("tt"):
+                    imdb_meta["imdb_id"] = ""
+                _forget_other_title(route_id, other_title, imdb_meta)
                 imdb_meta["id"] = route_id
                 imdb_meta["custom_plugin_route_id"] = route_id
                 imdb_meta["is_custom_plugin"] = True
-                imdb_meta["alias_ids"] = list(dict.fromkeys([*(imdb_meta.get("alias_ids") or []), page_imdb]))
+                imdb_meta["alias_ids"] = list(dict.fromkeys([i for i in (*(imdb_meta.get("alias_ids") or []), page_imdb) if i]))
                 if raw_catalog_title:
                     imdb_meta["catalog_title"] = raw_catalog_title
                     imdb_meta["original_title"] = raw_catalog_title
                 return _api._save_and_return_meta(imdb_meta, route_id, imdb_meta["type"], title=release_title,
                                              poster=poster, expected_year=imdb_meta.get("year") or year_text)
-        for search_title in title_candidates:
+        unclear = False
+        # An id is known but TMDb gave nothing for it: a namesake would be wrong.
+        for search_title in title_candidates if not (own_details or by_id) else ():
             if not search_title:
                 continue
+            same_name = title_identity.same_name_titles(search_title, media_type, year_text) or []
+            won = None
+            if len(same_name) > 1:
+                won = title_identity.clear_winner(
+                    same_name, lambda r: _is_literal_title(r, search_title),
+                    tmdb_helper._title_language_hints(raw_catalog_title), anime)
+                if won is None:
+                    print(f"[MATCH] {len(same_name)} titles fit {search_title!r} ({year_text}): none taken")
+                    unclear = True
+                    break
             try:
                 tmdb_meta = tmdb_helper.fetch_tmdb_standalone_metadata(
-                    None,
+                    f"tmdb:{won['id']}" if won else None,
                     media_type=media_type,
                     title=search_title,
                     poster=clean_poster,
@@ -199,6 +241,10 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             if tmdb_meta and is_valid_meta(tmdb_meta):
                 tmdb_meta["type"] = media_type
                 tmdb_meta["id"] = route_id
+                tmdb_meta["match_source"] = title_identity.SEARCH
+                # A page that could not be reached is asked again next time.
+                tmdb_meta["page_read"] = custom_plugins.route_page_answered(route_id)
+                _forget_other_title(route_id, other_title, tmdb_meta)
                 tmdb_meta["custom_plugin_route_id"] = route_id
                 tmdb_meta["is_custom_plugin"] = True
                 if raw_catalog_title:
@@ -213,8 +259,11 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
                     expected_year=year_text,
                 )
 
-        if other_title and is_valid_meta(other_title):
-            return other_title
+        if other_title and is_valid_meta(other_title) and not (own_details or unclear):
+            return other_title  # TMDb could not be asked
+        if other_title:
+            database.forget_title(route_id)
+        match_source = title_identity.UNCLEAR if unclear else ""
         # Standalone fallback metadata so movie details page always renders cleanly
         fallback_title = clean_name or raw_catalog_title or "Media Item"
         if owner_meta:
@@ -224,7 +273,10 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             owner_genres = [g for g in (owner_meta.get("genres") or owner_meta.get("genre") or []) if isinstance(g, str)]
             owner_res = {
                 "id": route_id,
-                "title": clean_media_title(owner_meta.get("name") or "", media_type)[0] or fallback_title,
+                "match_source": match_source,
+                **({"imdb_id": page_imdb} if page_imdb else {}),
+                "title": (owner_meta.get("name") if own_details else "")
+                         or clean_media_title(owner_meta.get("name") or "", media_type)[0] or fallback_title,
                 "year": str(year_text or ""),
                 "medium_cover_image": owner_poster,
                 "poster": owner_poster,
@@ -250,6 +302,8 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
                 )
         fallback_meta = {
             "id": route_id,
+            "match_source": match_source,
+            **({"imdb_id": page_imdb} if page_imdb else {}),
             "title": fallback_title,
             "name": fallback_title,
             "year": str(year_text or ""),

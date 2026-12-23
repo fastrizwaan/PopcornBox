@@ -74,7 +74,7 @@ from .db_metadata import (  # noqa: F401
     _notify_genre_listeners, extract_clean_year, record_tmdb_language_fix,
     get_tmdb_language_fixes, get_cached_metadata,
     get_metadata_needing_hydration, get_cached_item_ratings,
-    save_item_ratings, hydrate_items_from_metadata, save_cached_metadata,
+    save_item_ratings, hydrate_items_from_metadata, save_cached_metadata, forget_title,
 )
 from .db_genres_countries import (  # noqa: F401
     IMDB_MOVIE_GENRES, IMDB_SERIES_GENRES, DEFAULT_ANIME_GENRES,
