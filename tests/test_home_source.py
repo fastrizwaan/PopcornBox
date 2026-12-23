@@ -200,11 +200,11 @@ class TestContinueWatchingOnOtherSources(unittest.TestCase):
         box, header = self._home_box(source_active=False, other_sources_pref=False)
         self.assertIs(header.get_parent(), box)
 
-    def test_setting_is_off_by_default_and_rebuilds_home(self):
+    def test_setting_is_off_by_default_and_updates_the_section(self):
         from src import app_prefs
-        from src.preferences_defaults import HOME_STRUCTURE_KEYS
+        from src.preferences_defaults import CONTINUE_WATCHING_KEYS
         self.assertIs(app_prefs.PREFS["home_cw_other_sources"].default, False)
-        self.assertIn("home_cw_other_sources", HOME_STRUCTURE_KEYS)
+        self.assertIn("home_cw_other_sources", CONTINUE_WATCHING_KEYS)
 
 
 class _HeroWin(HomeHeroMixin):

@@ -91,9 +91,10 @@ CARD_STYLE_KEYS = (
     "poster_title_image", "poster_text_title", "poster_title_only",
     "poster_labels_movie", "poster_labels_series", "poster_labels_anime", "poster_labels_live",
 )
-HOME_STRUCTURE_KEYS = ("home_show_catalog_type", "home_show_hero", "home_cw_rows", "home_cw_other_sources",
-                       "home_catalog_rows")
-LIVE_HOME_KEYS = HOME_STRUCTURE_KEYS + CARD_STYLE_KEYS
+HOME_STRUCTURE_KEYS = ("home_show_catalog_type", "home_show_hero", "home_catalog_rows")
+# Only Continue Watching changes: it is updated in place, no rebuild.
+CONTINUE_WATCHING_KEYS = ("home_cw_rows", "home_cw_other_sources")
+LIVE_HOME_KEYS = HOME_STRUCTURE_KEYS + CONTINUE_WATCHING_KEYS + CARD_STYLE_KEYS
 
 PAGE_RESETS = {
     "general_page": ("general", [
@@ -358,6 +359,11 @@ class PreferencesDefaultsMixin:
         elif key in CARD_STYLE_KEYS:
             # Restyle all existing cards across Home/Discover/Library tabs in place.
             self._queue_live_card_restyle()
+        elif key in CONTINUE_WATCHING_KEYS:
+            self._continue_watching_dirty = True
+            win = getattr(self, "win", None)
+            if win is not None and self._is_win_discover_visible(win):
+                self._refresh_continue_watching_now()
         elif key in HOME_STRUCTURE_KEYS:
             win = getattr(self, "win", None)
             if win is not None and self._is_win_discover_visible(win):
@@ -850,10 +856,32 @@ class PreferencesDefaultsMixin:
             self._live_home_timer = 0
             self._discover_dirty = True
         if not (self._discover_dirty or self._catalog_cache_dirty):
+            self._refresh_continue_watching_now()
             return
+        self._continue_watching_dirty = False  # part of the rebuild
         self._refresh_home_now(clear_catalogs=self._catalog_cache_dirty)
         self._discover_dirty = False
         self._catalog_cache_dirty = False
+
+    def _refresh_continue_watching_now(self):
+        """Show, hide or restack Continue Watching on Home; the banner then
+        refits itself to the row now under it. Elsewhere than on Home nothing
+        happens: Home updates the section whenever it is opened."""
+        if not getattr(self, "_continue_watching_dirty", False):
+            return
+        self._continue_watching_dirty = False
+        win = getattr(self, "win", None)
+        if not hasattr(win, "_update_continue_watching_section"):
+            return
+
+        def refresh():
+            try:
+                win._update_continue_watching_section()
+            except Exception as e:
+                logger.warning(f"Continue Watching refresh after preferences failed: {e}")
+            return False
+
+        GLib.idle_add(refresh)
 
     def _refresh_home_now(self, clear_catalogs=False):
         win = getattr(self, "win", None)

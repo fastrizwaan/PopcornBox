@@ -38,6 +38,20 @@ from .window_common import (
 )
 
 
+# Settings that change the height of the row under the banner.
+HERO_FIT_PREFS = ("continue_watching_landscape", "poster_landscape", "live_tv_landscape",
+                  "poster_card_auto", "poster_card_width", "poster_labels_movie", "poster_labels_series",
+                  "poster_labels_anime", "poster_labels_live")
+
+
+def hero_fit_prefs(one_source=False):
+    """Those settings as text, starting with whether Continue Watching shows
+    (``one_source``: Home is filled from one addon or plugin). How many rows it
+    has does not count: they go on below the fold."""
+    cw = bool(app_prefs.get("home_cw_rows")) and (not one_source or bool(app_prefs.get("home_cw_other_sources")))
+    return "|".join([str(cw)] + [str(app_prefs.get(k)) for k in HERO_FIT_PREFS])
+
+
 class HomeHeroMixin:
     """The Home hero banner: collecting its slides from the first rows, attaching it and fitting its height."""
 
@@ -255,7 +269,10 @@ class HomeHeroMixin:
         page = int(scrolled.get_vadjustment().get_page_size())
         if page <= 0:
             return False
+        prefs = hero_fit_prefs(getattr(self, "_home_source_active", False) is True)
         last_below = int(database.get_setting("home_hero_below_height", 0) or 0)
+        if database.get_setting("home_hero_below_prefs", "") != prefs:
+            last_below = 0  # another row's height (Continue Watching since hidden, other cards)
         target = home_hero_target_height(
             box, hero, page, self.HOME_HERO_MIN, self.HOME_HERO_MAX, self.HOME_HERO_BOTTOM_PAD)
         if target:
@@ -265,18 +282,20 @@ class HomeHeroMixin:
                 hero.get_margin_top() + hero.get_margin_bottom() + box.get_margin_top())
             if self.HOME_HERO_MIN < target < self.HOME_HERO_MAX and below > 0 and below != last_below:
                 database.set_setting("home_hero_below_height", int(below))
+                database.set_setting("home_hero_below_prefs", prefs)
             if target != database.get_setting("home_hero_height", 0):
                 database.set_setting("home_hero_height", int(target))
-        if getattr(hero, "_fitted_page", None) == page:
+        if getattr(hero, "_fitted_page", None) == (page, prefs):
             # Fitted for this window size already: rows, Continue Watching or
             # their pictures arriving must not resize the banner under the
-            # user. Only a window resize (another page size) refits it.
+            # user. Only a window resize (another page size) or a setting
+            # that changes the row below refits it.
             return False
         if not target:
             target = home_hero_target_height(
                 box, hero, page, self.HOME_HERO_MIN, self.HOME_HERO_MAX, self.HOME_HERO_BOTTOM_PAD,
                 fallback_below=last_below)
         if target:
-            hero._fitted_page = page
+            hero._fitted_page = (page, prefs)
             hero.set_hero_height(target)
         return False

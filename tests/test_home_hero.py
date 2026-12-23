@@ -199,6 +199,43 @@ class TestHomeFeedPlacement(unittest.TestCase):
             window_home_hero.HomeHeroMixin._fit_home_hero(host)   # window resized: refit
         self.assertEqual(heights, [480, 500, 540])
 
+    def test_hiding_continue_watching_refits_the_banner(self):
+        """The row under it is another one then: no window resize is needed,
+        and the old row's saved height is not used while the new one loads."""
+        box, row = self._feed()
+        hero = Gtk.Box()
+        box.prepend(hero)
+        box._home_hero = hero
+        heights = []
+        hero.set_hero_height = heights.append
+        host = self._host()
+        scrolled = MagicMock()
+        scrolled.get_vadjustment.return_value.get_page_size.return_value = 900
+        host.discover_box, host.discover_scrolled, host.HOME_HERO_BOTTOM_PAD = box, scrolled, 0
+        saved, prefs, fallbacks = {}, {"home_cw_rows": 1}, []
+        targets = [500, None, None, 460, 460]
+
+        def target_height(*_a, fallback_below=0):
+            fallbacks.append(fallback_below)
+            return targets.pop(0)
+
+        real_get = app_prefs.get
+        with patch.object(window_home_hero, "home_hero_target_height", side_effect=target_height), \
+             patch("src.database.get_setting", side_effect=lambda k, d=None: saved.get(k, d)), \
+             patch("src.database.set_setting", side_effect=saved.__setitem__), \
+             patch.object(app_prefs, "get", side_effect=lambda k: prefs[k] if k in prefs else real_get(k)):
+            fit = window_home_hero.HomeHeroMixin._fit_home_hero
+            fit(host)
+            self.assertEqual(saved["home_hero_below_height"], 400)
+            prefs["home_cw_rows"] = 0
+            fit(host)  # the catalog row is not built yet
+            self.assertEqual(fallbacks[-1], 0)
+            fit(host)  # it landed
+            fit(host)
+        self.assertEqual(heights, [500, 460])
+        # Home filled from one source leaves the section out: another row too.
+        self.assertNotEqual(window_home_hero.hero_fit_prefs(one_source=True), window_home_hero.hero_fit_prefs())
+
     def test_hero_waits_off_page_for_its_first_image(self):
         box, row = self._feed()
         items = [{"id": "a", "title": "A", "background": "https://x/a.jpg"}]

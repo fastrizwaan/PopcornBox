@@ -182,6 +182,8 @@ class ContinueWatchingMixin:
                     if getattr(c, "_is_cw_header", False) or (hasattr(c, "has_css_class") and c.has_css_class("continue-watching-header")) or getattr(c, "_is_cw_scroll", False) or (hasattr(c, "has_css_class") and c.has_css_class("continue-watching-scroll")):
                         self.discover_box.remove(c)
                     c = nxt
+            if is_library_visible and hasattr(self, "_queue_home_hero_fit"):
+                self._queue_home_hero_fit()  # the section may just have gone from under the banner
             debug_log("_update_continue_watching_section SKIPPED (not home or library inactive)")
             return
 

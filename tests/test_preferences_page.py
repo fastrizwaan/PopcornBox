@@ -140,6 +140,16 @@ class TestPreferencesPage(unittest.TestCase):
                 self.assertTrue(card._landscape)
                 win._refresh_discover_page.assert_not_called()
 
+                # Continue Watching is updated in place on close, without a rebuild.
+                win._update_continue_watching_section = MagicMock()
+                self.view.prefs._on_pref_widget_changed("home_cw_rows", 0)
+                self.assertFalse(self.view.prefs._discover_dirty)
+                self.view.prefs._on_defaults_dialog_closed()
+                while GLib.MainContext.default().pending():
+                    GLib.MainContext.default().iteration(False)
+                win._update_continue_watching_section.assert_called_once()
+                win._refresh_discover_page.assert_not_called()
+
                 # Structure change while Preferences page is open defers until close.
                 self.view.prefs._on_pref_widget_changed("home_show_hero", False)
                 self.assertTrue(self.view.prefs._discover_dirty)
