@@ -21,6 +21,8 @@ from .window_discover import (
 """The Home hero banner: collecting its slides from the first rows, attaching it and fitting its height."""
 
 import gi
+import itertools
+import random
 import time
 from .utils import (
     debug_log,
@@ -111,11 +113,15 @@ class HomeHeroMixin:
             return
         if getattr(target_box, "_pending_hero", None) is not None:
             return
+        if getattr(target_box, "_hero_completing", False) is True:
+            return  # built once its titles' artwork is in
         from .home_hero import mix_hero_items
         pool = getattr(target_box, "_hero_pool", None) or {}
         items = mix_hero_items([pool[k] for k in sorted(pool)])
         if not items:
             items = list(getattr(target_box, "_hero_fallback", None) or [])
+        if self._complete_home_hero_items(target_box, pool, items):
+            return
         if not items:
             # Nothing usable yet: let the next row try again.
             target_box._hero_collect_pending = False
@@ -123,6 +129,46 @@ class HomeHeroMixin:
         self._maybe_add_home_hero(target_box, items)
         if getattr(target_box, "_home_hero", None) is not None:
             self._queue_home_hero_fit()
+
+    def _complete_home_hero_items(self, target_box, pool, items):
+        """Get the banner's titles their real artwork and synopsis when their
+        catalog has none (other sources often send only a small poster), then
+        build it. False when they need nothing, or it was tried already."""
+        from . import appearance, hero_details
+        from .home_hero import HERO_MAX_ITEMS
+        if getattr(target_box, "_hero_completed", False) is True or not app_prefs.get("home_show_hero"):
+            return False
+        if items and all(hero_details.has_backdrop(it) for it in items[:HERO_MAX_ITEMS] if isinstance(it, dict)) \
+                and len(items) >= HERO_MAX_ITEMS:
+            return False
+        groups = [list(pool[k]) for k in sorted(pool)] or [list(getattr(target_box, "_hero_fallback", None) or [])]
+        candidates, seen = [], set()
+        for group in groups:
+            random.shuffle(group)
+        for item in (it for turn in itertools.zip_longest(*groups) for it in turn):
+            item_id = str((item or {}).get("id") or (item or {}).get("imdb_id") or "")
+            if not item_id or item_id in seen or appearance.is_live_tv_or_radio_type(item.get("type")):
+                continue
+            seen.add(item_id)
+            candidates.append(item)
+        if all(hero_details.has_backdrop(it) for it in candidates):
+            return False
+        target_box._hero_completing = True
+
+        def ready(found):
+            target_box._hero_completing = False
+            target_box._hero_completed = True
+            if (getattr(target_box, "_home_hero", None) is not None
+                    or getattr(target_box, "_pending_hero", None) is not None):
+                return
+            if found:
+                self._maybe_add_home_hero(target_box, found)
+                self._queue_home_hero_fit()
+            else:
+                self._build_home_hero_from_pool(target_box)  # with what the catalog sent
+
+        hero_details.complete_items_async(candidates, HERO_MAX_ITEMS, ready)
+        return True
 
     def _seed_home_hero_from_cache(self, target_box):
         """Put Home's banner up first, from the rows the last launch cached.

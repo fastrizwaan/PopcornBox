@@ -199,6 +199,23 @@ class TestHomeFeedPlacement(unittest.TestCase):
             window_home_hero.HomeHeroMixin._fit_home_hero(host)   # window resized: refit
         self.assertEqual(heights, [480, 500, 540])
 
+    def test_banner_waits_for_real_artwork_of_poster_only_catalogs(self):
+        box, _row = self._feed()
+        thumb = "https://site/x-185x278.jpg"
+        cards = [{"id": f"abc:{n}", "type": "movie", "medium_cover_image": thumb, "background": thumb} for n in range(3)]
+        box._hero_pool = {("source", "movie", "all"): cards}
+        host = self._host()
+        mixin = window_home_hero.HomeHeroMixin
+        host._complete_home_hero_items = lambda *a: mixin._complete_home_hero_items(host, *a)
+        with patch("src.hero_details.complete_items_async") as complete:
+            mixin._build_home_hero_from_pool(host, box)
+            mixin._build_home_hero_from_pool(host, box)  # another row landed meanwhile
+        complete.assert_called_once()
+        host._maybe_add_home_hero.assert_not_called()
+        found = [{"id": "abc:1", "background": "https://x/art.jpg"}]
+        complete.call_args.args[2](found)
+        host._maybe_add_home_hero.assert_called_once_with(box, found)
+
     def test_hiding_continue_watching_refits_the_banner(self):
         """The row under it is another one then: no window resize is needed,
         and the old row's saved height is not used while the new one loads."""

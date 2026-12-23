@@ -101,6 +101,50 @@ class TestProviderCards(unittest.TestCase):
         self.assertEqual(picture._title_logo_key, "movie:tt0000123")
 
 
+class TestCompleteItems(unittest.TestCase):
+    thumb = "https://site/up/x-185x278.jpg"
+    art = "https://image.tmdb.org/t/p/w1280/b.jpg"
+
+    def card(self, n=1, **more):
+        return {"id": f"abc:https://site/{n}", "type": "movie", "title": f"Film {n}", "year": "2026",
+                "medium_cover_image": self.thumb, "background": self.thumb, **more}
+
+    def test_a_poster_is_no_backdrop(self):
+        self.assertFalse(hero_details.has_backdrop(self.card()))
+        self.assertFalse(hero_details.has_backdrop(self.card(medium_cover_image="https://other/p.jpg")))
+        self.assertFalse(hero_details.has_backdrop({"id": "x"}))
+        self.assertTrue(hero_details.has_backdrop(self.card(background=self.art)))
+        self.assertTrue(hero_details.has_backdrop(self.card(background="https://site/up/y-1280x720.jpg")))
+
+    def test_saved_details_need_no_lookup(self):
+        saved = {"id": "other", "background": self.art, "description": "Story", "poster": "https://p/p.jpg"}
+        with patch("src.database.get_cached_metadata", return_value=saved), \
+                patch.object(hero_details, "_allowed", return_value=True), \
+                patch("src.api.fetch_movie_details", side_effect=AssertionError("looked up")):
+            found = hero_details.complete_items([self.card()], 1)
+        self.assertEqual((found[0]["background"], found[0]["description"]), (self.art, "Story"))
+        self.assertEqual(found[0]["id"], self.card()["id"])  # opens as the catalog's card
+
+    def lookup(self, details, limit=6, allowed=True):
+        cards = [self.card(n) for n in range(20)]
+        with patch("src.database.get_cached_metadata", return_value=None), \
+                patch("src.database._is_testing", return_value=False), \
+                patch.object(hero_details, "_allowed", return_value=allowed), \
+                patch("src.api.fetch_movie_details", side_effect=details) as fetch:
+            return hero_details.complete_items(cards, limit), fetch
+
+    def test_looked_up_until_there_are_enough(self):
+        found, fetch = self.lookup(lambda *_a, **_k: {"background": self.art})
+        self.assertEqual(len(found), 6)
+        self.assertLessEqual(fetch.call_count, 6 + hero_details.LOOKUP_THREADS)
+
+    def test_attempts_are_limited_and_hidden_titles_left_out(self):
+        found, fetch = self.lookup(lambda *_a, **_k: None)
+        self.assertEqual((found, fetch.call_count), ([], hero_details.LOOKUP_ATTEMPTS))
+        found, _fetch = self.lookup(lambda *_a, **_k: {"background": self.art}, allowed=False)
+        self.assertEqual(found, [])
+
+
 class TestHeroMeta(unittest.TestCase):
     item = {"type": "movie", "genres": ["Horror", "Thriller"], "year": "2026", "rating": 7.66,
             "original_language": "en"}
