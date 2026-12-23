@@ -113,62 +113,79 @@ class HomeHeroMixin:
             return
         if getattr(target_box, "_pending_hero", None) is not None:
             return
-        if getattr(target_box, "_hero_completing", False) is True:
-            return  # built once its titles' artwork is in
-        from .home_hero import mix_hero_items
+        from . import hero_details
+        from .home_hero import HERO_MAX_ITEMS, mix_hero_items
+        from .movie_widget import image_is_cached
         pool = getattr(target_box, "_hero_pool", None) or {}
         items = mix_hero_items([pool[k] for k in sorted(pool)])
         if not items:
             items = list(getattr(target_box, "_hero_fallback", None) or [])
-        if self._complete_home_hero_items(target_box, pool, items):
-            return
+        candidates = self._home_hero_candidates(target_box, pool)
+        if not any(hero_details.hero_url(it) for it in items):
+            # No catalog sent any wide picture: start from the posters.
+            items = [{**it, "background": it.get("medium_cover_image") or it.get("poster")} for it in candidates]
         if not items:
             # Nothing usable yet: let the next row try again.
             target_box._hero_collect_pending = False
             return
-        self._maybe_add_home_hero(target_box, items)
+        # Artwork found on an earlier visit is used from the start.
+        picks = []
+        for item in items[:HERO_MAX_ITEMS]:
+            better = None if hero_details.has_backdrop(item) else hero_details.saved_version(item)
+            picks.append(better if better and image_is_cached(hero_details.hero_url(better)) else item)
+        self._maybe_add_home_hero(target_box, picks + items[HERO_MAX_ITEMS:])
         if getattr(target_box, "_home_hero", None) is not None:
             self._queue_home_hero_fit()
+        self._improve_home_hero(target_box, candidates)
 
-    def _complete_home_hero_items(self, target_box, pool, items):
-        """Get the banner's titles their real artwork and synopsis when their
-        catalog has none (other sources often send only a small poster), then
-        build it. False when they need nothing, or it was tried already."""
-        from . import appearance, hero_details
-        from .home_hero import HERO_MAX_ITEMS
-        if getattr(target_box, "_hero_completed", False) is True or not app_prefs.get("home_show_hero"):
-            return False
-        if items and all(hero_details.has_backdrop(it) for it in items[:HERO_MAX_ITEMS] if isinstance(it, dict)) \
-                and len(items) >= HERO_MAX_ITEMS:
-            return False
+    def _home_hero_candidates(self, target_box, pool):
+        """The movies and series the banner may show, taken in turn from each
+        source row, in random order."""
+        from . import appearance
         groups = [list(pool[k]) for k in sorted(pool)] or [list(getattr(target_box, "_hero_fallback", None) or [])]
-        candidates, seen = [], set()
         for group in groups:
             random.shuffle(group)
+        candidates, seen = [], set()
         for item in (it for turn in itertools.zip_longest(*groups) for it in turn):
             item_id = str((item or {}).get("id") or (item or {}).get("imdb_id") or "")
             if not item_id or item_id in seen or appearance.is_live_tv_or_radio_type(item.get("type")):
                 continue
             seen.add(item_id)
             candidates.append(item)
-        if all(hero_details.has_backdrop(it) for it in candidates):
-            return False
-        target_box._hero_completing = True
+        return candidates
 
-        def ready(found):
-            target_box._hero_completing = False
-            target_box._hero_completed = True
-            if (getattr(target_box, "_home_hero", None) is not None
-                    or getattr(target_box, "_pending_hero", None) is not None):
-                return
-            if found:
-                self._maybe_add_home_hero(target_box, found)
-                self._queue_home_hero_fit()
-            else:
-                self._build_home_hero_from_pool(target_box)  # with what the catalog sent
+    def _improve_home_hero(self, target_box, candidates):
+        """The banner is up with what its catalog sent; other sources often
+        send only a small poster. Get such titles their real artwork and
+        synopsis, and change each slide as soon as its picture is in."""
+        hero = getattr(target_box, "_home_hero", None) or getattr(target_box, "_pending_hero", None)
+        if hero is None:
+            return
+        from . import appearance, hero_details, window_backdrop
+        shown = [it for it in hero._items if not appearance.is_live_tv_or_radio_type(it.get("type"))]
+        ids = {str(it.get("id") or it.get("imdb_id") or "") for it in hero._items}
+        spares = [it for it in candidates if str(it.get("id") or it.get("imdb_id") or "") not in ids]
+        hero.on_item_replaced = lambda old, new: window_backdrop.replace_assigned(
+            self, hero_details.hero_url(old), hero_details.hero_url(new))
 
-        hero_details.complete_items_async(candidates, HERO_MAX_ITEMS, ready)
-        return True
+        def on_result(item, better):
+            if better is not None:
+                hero.replace_item(item, better)
+            elif not hero.remove_item(item):
+                self._drop_home_hero(target_box, hero)
+
+        hero_details.improve_async(shown, spares, on_result)
+
+    def _drop_home_hero(self, target_box, hero):
+        """Take down a banner that has no title left to show."""
+        if getattr(target_box, "_pending_hero", None) is hero:
+            target_box._pending_hero = None
+        if getattr(target_box, "_home_hero", None) is hero:
+            target_box._home_hero = None
+            target_box.remove(hero)
+            from . import hero_header, window_backdrop
+            hero_header.queue_update(self)
+            window_backdrop.queue_update(self)
 
     def _seed_home_hero_from_cache(self, target_box):
         """Put Home's banner up first, from the rows the last launch cached.

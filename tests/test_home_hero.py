@@ -21,7 +21,7 @@ if _schema_path.exists():
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk
+from gi.repository import Gdk, Gtk
 
 from src import app_prefs, database, home_hero, window_card_layout, window_discover, window_discover_rows, window_home_hero
 
@@ -199,22 +199,47 @@ class TestHomeFeedPlacement(unittest.TestCase):
             window_home_hero.HomeHeroMixin._fit_home_hero(host)   # window resized: refit
         self.assertEqual(heights, [480, 500, 540])
 
-    def test_banner_waits_for_real_artwork_of_poster_only_catalogs(self):
+    def _build(self, cards, **patches):
         box, _row = self._feed()
-        thumb = "https://site/x-185x278.jpg"
-        cards = [{"id": f"abc:{n}", "type": "movie", "medium_cover_image": thumb, "background": thumb} for n in range(3)]
         box._hero_pool = {("source", "movie", "all"): cards}
         host = self._host()
         mixin = window_home_hero.HomeHeroMixin
-        host._complete_home_hero_items = lambda *a: mixin._complete_home_hero_items(host, *a)
-        with patch("src.hero_details.complete_items_async") as complete:
+        host._home_hero_candidates = lambda *a: mixin._home_hero_candidates(host, *a)
+        host._improve_home_hero = lambda *a: mixin._improve_home_hero(host, *a)
+        host._drop_home_hero = lambda *a: mixin._drop_home_hero(host, *a)
+        hero = MagicMock()
+        added = []
+
+        def add(target_box, items):
+            added.extend(items)
+            hero._items = list(items)
+            target_box._pending_hero = hero
+
+        host._maybe_add_home_hero = add
+        with patch("src.hero_details.improve_async") as improve, \
+                patch("src.hero_details.saved_version", return_value=None):
             mixin._build_home_hero_from_pool(host, box)
-            mixin._build_home_hero_from_pool(host, box)  # another row landed meanwhile
-        complete.assert_called_once()
-        host._maybe_add_home_hero.assert_not_called()
-        found = [{"id": "abc:1", "background": "https://x/art.jpg"}]
-        complete.call_args.args[2](found)
-        host._maybe_add_home_hero.assert_called_once_with(box, found)
+        return box, hero, added, improve
+
+    def test_banner_goes_up_at_once_and_improves_later(self):
+        thumb = "https://site/x-185x278.jpg"
+        cards = [{"id": f"abc:{n}", "type": "movie", "medium_cover_image": thumb, "background": thumb} for n in range(9)]
+        box, hero, added, improve = self._build(cards)
+        self.assertEqual(len(added), 6)  # up before any lookup
+        shown, spares, on_result = improve.call_args.args
+        self.assertEqual((len(shown), len(spares)), (6, 3))
+        better = {**shown[0], "background": "https://x/art.jpg"}
+        on_result(shown[0], better)
+        hero.replace_item.assert_called_once_with(shown[0], better)
+        hero.remove_item.return_value = False  # the last title turned out filtered
+        on_result(shown[1], None)
+        self.assertIsNone(box._pending_hero)
+
+    def test_poster_only_catalog_starts_from_its_posters(self):
+        poster = "https://site/p.jpg"
+        _box, _hero, added, improve = self._build([{"id": "abc:1", "type": "movie", "poster": poster}])
+        self.assertEqual(added[0]["background"], poster)
+        improve.assert_called_once()
 
     def test_hiding_continue_watching_refits_the_banner(self):
         """The row under it is another one then: no window resize is needed,
@@ -296,6 +321,59 @@ class TestHomeFeedPlacement(unittest.TestCase):
             window_home_hero.HomeHeroMixin._maybe_add_home_hero(self._host(), box, items)
             self.assertIs(box.get_first_child(), row)
 
+
+
+class TestReplaceSlides(unittest.TestCase):
+    """Real artwork takes a slide's place once it has downloaded."""
+
+    def setUp(self):
+        self.items = [{"id": n, "title": n, "type": "movie", "background": f"https://x/{n}.jpg"} for n in "abc"]
+        for p in (patch.object(home_hero, "_has_stream_source", return_value=True),
+                  patch("src.hero_details.fetch_all_async"),
+                  patch.object(home_hero, "load_image_into_picture")):
+            p.start()
+            self.addCleanup(p.stop)
+        self.hero = home_hero.HomeHero(self.items, lambda *_a, **_k: None)
+
+    def replace(self, old, new):
+        self.hero.replace_item(old, new)
+        return self.hero._incoming[-1].hero_parts["backdrop"]
+
+    def arrive(self, picture):
+        picture.set_paintable(Gdk.Paintable.new_empty(16, 9))
+
+    def test_shown_slide_changes_when_its_picture_is_in(self):
+        hero, old = self.hero, self.items[0]
+        hero.on_slide_changed, hero.on_item_replaced = MagicMock(), MagicMock()
+        new = {**old, "background": "https://x/art.jpg", "description": "Story"}
+        picture = self.replace(old, new)
+        self.assertIs(hero.current_item(), old)  # not before it has downloaded
+        self.arrive(picture)
+        self.assertIs(hero.current_item(), new)
+        self.assertIs(hero._stack.get_visible_child(), hero._slides[0])
+        self.assertTrue(hero.first_image_ready())
+        hero.on_slide_changed.assert_called_once()
+        hero.on_item_replaced.assert_called_once_with(old, new)
+        self.assertEqual((len(hero._backdrops), len(hero._title_slots), len(hero._play_buttons)), (3, 3, 3))
+
+    def test_another_title_waits_until_the_slide_is_out_of_view(self):
+        hero, old = self.hero, self.items[0]
+        new = {"id": "z", "title": "z", "type": "movie", "background": "https://x/z.jpg"}
+        self.arrive(self.replace(old, new))
+        self.assertIs(hero.current_item(), old)
+        hero._show(1)
+        self.assertIs(hero._items[0], new)
+        self.assertEqual(hero._dots[0].get_tooltip_text(), "z")
+
+    def test_removing_titles(self):
+        hero = self.hero
+        hero._show(1)
+        self.assertTrue(hero.remove_item(self.items[0]))
+        self.assertIs(hero.current_item(), self.items[1])
+        self.assertTrue(hero.remove_item(self.items[1]))
+        self.assertIs(hero.current_item(), self.items[2])
+        self.assertFalse(hero._controls.get_visible())
+        self.assertFalse(hero.remove_item(self.items[2]))
 
 
 class TestHeroPlayButton(unittest.TestCase):

@@ -139,6 +139,17 @@ def pick_url(assigned, key, candidates, rng=random):
     return assigned[key]
 
 
+def replace_assigned(win, old, new):
+    """The hero's image ``old`` gave way to a better one: also on the pages
+    that had picked it as their backdrop."""
+    assigned = getattr(win, "_backdrop_assigned", None) or {}
+    changed = [key for key, url in assigned.items() if url == old]
+    for key in changed:
+        assigned[key] = new
+    if changed:
+        queue_update(win)
+
+
 def _hero_current_url(win):
     hero = getattr(getattr(win, "discover_box", None), "_home_hero", None)
     items = getattr(hero, "_items", None) or []

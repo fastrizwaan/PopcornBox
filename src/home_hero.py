@@ -5,8 +5,9 @@
 
 A wide backdrop of a featured title with its logo (or name), year, rating,
 genres and synopsis, plus Play and Details buttons. It rotates through a few
-titles taken from the first Home catalog row that has backdrops; nothing extra
-is fetched. Shown when the "home_show_hero" preference is on.
+titles taken from the first Home catalog row that has backdrops. Titles whose
+catalog sent only a poster are shown with it at once, and get their real
+artwork when it has downloaded (replace_item). Shown when the "home_show_hero" preference is on.
 """
 
 import math
@@ -384,6 +385,12 @@ class HomeHero(Gtk.Overlay):
         self.on_slide_changed = None
         self._dots = []
         self._backdrops = []
+        self._slides = []  # one per item
+        self._incoming = []  # slides still waiting for their picture
+        self._deferred = []  # other titles, waiting for their slide to be out of view
+        self._frame = None
+        # Called with (old item, new item) once a slide has been replaced.
+        self.on_item_replaced = None
         self._is_home_hero = True
 
         self.add_css_class("home-hero")
@@ -410,12 +417,15 @@ class HomeHero(Gtk.Overlay):
         # cached Home view keeps this banner after an addon is installed.
         self._can_play = _has_stream_source()
         self._play_buttons = []
-        for i, item in enumerate(self._items):
-            self._stack.add_named(self._build_slide(item), str(i))
+        for item in self._items:
+            slide = self._build_slide(item)
+            self._slides.append(slide)
+            self._stack.add_child(slide)
         self.set_child(self._stack)
         from . import hero_details
         hero_details.fetch_all_async(self._items, self._on_facts)
 
+        self._controls = None
         if len(self._items) > 1:
             # Together at the bottom right: at the sides the left arrow would
             # sit on the title.
@@ -425,6 +435,7 @@ class HomeHero(Gtk.Overlay):
             controls.append(self._build_dots())
             controls.append(self._build_nav_button("go-next-symbolic", 1))
             self.add_overlay(controls)
+            self._controls = controls
 
         motion = Gtk.EventControllerMotion()
         motion.connect("enter", lambda *_a: self._set_hovered(True))
@@ -443,18 +454,18 @@ class HomeHero(Gtk.Overlay):
         this thread, about 20 ms): the banner then has its picture from its
         first frame instead of after the background loader gets to it."""
         from .movie_widget import cached_texture
-        if not self._backdrops or self._backdrops[0].get_paintable() is not None:
+        if not self._slides or self.first_image_ready():
             return False
         texture = cached_texture(hero_backdrop_url(self._items[0]))
         if texture is None:
             return False
-        self._backdrops[0].set_paintable(texture)
+        self._slides[0].hero_parts["backdrop"].set_paintable(texture)
         return True
 
     def first_image_ready(self):
         """True once the first slide's backdrop is painted (Home's first
         launch waits for it, so the banner does not appear empty)."""
-        return bool(self._backdrops) and self._backdrops[0].get_paintable() is not None
+        return bool(self._slides) and self._slides[0].hero_parts["backdrop"].get_paintable() is not None
 
     def _on_facts(self, item, facts):
         for widget in self._facts_widgets.get(id(item), []):
@@ -477,6 +488,7 @@ class HomeHero(Gtk.Overlay):
 
     def set_backdrop_frame(self, frame):
         """Place the artwork as part of ``frame``'s (TopCoverPicture.frame)."""
+        self._frame = frame
         for picture in self._backdrops:
             picture.frame = frame
             picture.queue_draw()
@@ -490,6 +502,92 @@ class HomeHero(Gtk.Overlay):
             if isinstance(child, TopCoverPicture) or child.has_css_class("home-hero-fade"):
                 child.queue_draw()
             child = child.get_next_sibling()
+
+    # --- replacing slides -------------------------------------------------------
+
+    def _index_of(self, item):
+        return next((i for i, it in enumerate(self._items) if it is item), None)
+
+    def replace_item(self, old, new):
+        """Show ``new`` in ``old``'s place once its picture has downloaded;
+        until then (or if it never does) the slide stays as it is."""
+        if self._index_of(old) is None:
+            return
+        slide = self._build_slide(new)
+        self._incoming.append(slide)
+        from . import hero_details
+        hero_details.fetch_all_async([new], self._on_facts)
+        picture = slide.hero_parts["backdrop"]
+
+        def arrived(*_a):
+            if picture.get_paintable() is None or not any(s is slide for s in self._incoming):
+                return
+            self._incoming = [s for s in self._incoming if s is not slide]
+            self._place(old, new, slide)
+
+        picture.connect("notify::paintable", arrived)
+        arrived()
+
+    def _place(self, old, new, slide):
+        i = self._index_of(old)
+        if i is None:
+            self._forget_slide(slide)
+            return
+        if i == self._index and len(self._items) > 1 and new.get("id") != old.get("id"):
+            # Another title must not appear under the pointer.
+            self._deferred.append((old, new, slide))
+            return
+        previous = self._slides[i]
+        self._items[i], self._slides[i] = new, slide
+        if i < len(self._dots):
+            self._dots[i].set_tooltip_text(display_title(new))
+        self._stack.add_child(slide)
+        if i == self._index:
+            self._stack.set_visible_child(slide)
+        self._drop_slide(previous)
+        if callable(self.on_item_replaced):
+            self.on_item_replaced(old, new)
+        if i == self._index and callable(self.on_slide_changed):
+            self.on_slide_changed()
+
+    def remove_item(self, item):
+        """Take a title out. True while the banner has any left."""
+        i = self._index_of(item)
+        if i is None:
+            return bool(self._items)
+        current = self._index
+        del self._items[i]
+        slide = self._slides.pop(i)
+        if self._dots:
+            dot = self._dots.pop(i)
+            dot.get_parent().remove(dot)
+        if self._items:
+            self._show(current - 1 if i < current else current)
+            if len(self._items) < 2:
+                self._stop_timer()
+                if self._controls is not None:
+                    self._controls.set_visible(False)
+        self._drop_slide(slide)
+        return bool(self._items)
+
+    def _drop_slide(self, slide):
+        """Remove a slide after the crossfade that may still show it."""
+        self._forget_slide(slide)
+
+        def remove():
+            if slide.get_parent() is self._stack:
+                self._stack.remove(slide)
+            return False
+
+        GLib.timeout_add(self._stack.get_transition_duration() + 100, remove)
+
+    def _forget_slide(self, slide):
+        parts = slide.hero_parts
+        self._facts_widgets.pop(id(parts["item"]), None)
+        self._backdrops = [p for p in self._backdrops if p is not parts["backdrop"]]
+        self._title_slots = [s for s in self._title_slots if s is not parts["slot"]]
+        self._descriptions = [d for d in self._descriptions if d is not parts["desc"]]
+        self._play_buttons = [p for p in self._play_buttons if p is not parts["play"]]
 
     # --- building -------------------------------------------------------------
 
@@ -505,6 +603,7 @@ class HomeHero(Gtk.Overlay):
         # Decoded at full size, like the details page: a 16:9 crop here would
         # be cropped again by the much wider banner and scaled up (blurry).
         load_image_into_picture(hero_backdrop_url(item), backdrop, is_priority=True)
+        backdrop.frame = self._frame
         self._backdrops.append(backdrop)
         slide.set_child(backdrop)
 
@@ -592,6 +691,8 @@ class HomeHero(Gtk.Overlay):
             play.set_visible(self._can_play)
             self._play_buttons.append(play)
             buttons.append(play)
+        else:
+            play = None
         buttons.append(details)
         bottom = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         if desc is not None:
@@ -600,6 +701,7 @@ class HomeHero(Gtk.Overlay):
         info.append(bottom)
 
         slide.add_overlay(info)
+        slide.hero_parts = {"item": item, "backdrop": backdrop, "slot": slot, "desc": desc, "play": play}
         return slide
 
     def _build_nav_button(self, icon, step):
@@ -620,7 +722,7 @@ class HomeHero(Gtk.Overlay):
             dot = Gtk.Button()
             dot.add_css_class("home-hero-dot")
             dot.set_tooltip_text(display_title(self._items[i]))
-            dot.connect("clicked", lambda *_a, idx=i: (self._show(idx), self._restart_timer()))
+            dot.connect("clicked", lambda d: (self._show(self._dots.index(d)), self._restart_timer()))
             box.append(dot)
             self._dots.append(dot)
         return box
@@ -646,7 +748,7 @@ class HomeHero(Gtk.Overlay):
                 play.set_visible(can_play)
         if not animate:
             self._stack.set_transition_type(Gtk.StackTransitionType.NONE)
-        self._stack.set_visible_child_name(str(self._index))
+        self._stack.set_visible_child(self._slides[self._index])
         if not animate:
             self._stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         for i, dot in enumerate(self._dots):
@@ -656,6 +758,9 @@ class HomeHero(Gtk.Overlay):
                 dot.remove_css_class("active")
         if callable(self.on_slide_changed):
             self.on_slide_changed()
+        waiting, self._deferred = self._deferred, []
+        for old, new, slide in waiting:
+            self._place(old, new, slide)
 
     def current_item(self):
         return self._items[self._index] if self._items else None

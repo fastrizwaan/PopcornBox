@@ -2,7 +2,7 @@
 import random
 import sys
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 sys.modules.setdefault("mpv", MagicMock())
 
@@ -75,6 +75,14 @@ class TestPickUrl(unittest.TestCase):
         # Out of fresh images: reuse rather than show nothing.
         self.assertIn(wb.pick_url(assigned, "history", urls, rng), urls)
         self.assertIsNone(wb.pick_url({}, "movies", [], rng))
+
+    def test_better_hero_image_also_on_the_pages_that_use_it(self):
+        win = MagicMock(_backdrop_assigned={"movies": "poster", "series": "other"})
+        with patch.object(wb, "queue_update") as update:
+            wb.replace_assigned(win, "poster", "art")
+            wb.replace_assigned(win, "gone", "art")
+        self.assertEqual(win._backdrop_assigned, {"movies": "art", "series": "other"})
+        update.assert_called_once_with(win)
 
 
 class TestHeroFade(unittest.TestCase):

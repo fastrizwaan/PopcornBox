@@ -190,20 +190,23 @@ def fetch(item):
     return facts
 
 
-# Lookups for titles whose catalog sent no real backdrop (complete_items).
+# Lookups for titles whose catalog sent no real backdrop (improve).
 LOOKUP_THREADS = 3
 LOOKUP_ATTEMPTS = 10
-LOOKUP_SECONDS = 8
 
 _NO_SYNOPSIS = ("No synopsis available.", "Synopsis temporarily unavailable.", "HD")
 _THUMB_SIZE_RE = re.compile(r"-(\d{2,4})x(\d{2,4})\.\w+$")
 
 
+def hero_url(item):
+    from .home_hero import hero_backdrop_url
+    return hero_backdrop_url(item)
+
+
 def has_backdrop(item):
     """Whether ``item`` has a picture made for a banner. Some catalogs send
     their poster, or a thumbnail of it ("...-185x278.jpg"), as background."""
-    from .home_hero import hero_backdrop_url
-    url = hero_backdrop_url(item)
+    url = hero_url(item)
     if not url or url in (item.get("medium_cover_image"), item.get("poster")):
         return False
     size = _THUMB_SIZE_RE.search(url.split("?")[0])
@@ -233,80 +236,89 @@ def _allowed(item, details):
         api.is_adult_item(x) or api.is_content_filtered(x) for x in (item, details)))
 
 
-def complete_items(items, limit):
-    """Blocking (worker thread). Up to ``limit`` of ``items`` with a real
-    backdrop: their own, the one saved by their details page, or, while there
-    are too few, looked up as that page does (which saves it for next time)."""
-    from . import api, database
-    done, missing = [], []
-    for item in items:
-        if len(done) >= limit:
-            return done
-        if has_backdrop(item):
-            done.append(item)
-            continue
-        saved = database.get_cached_metadata(item.get("id") or item.get("imdb_id"))
-        full = with_details(item, saved)
-        if full is None:
-            missing.append(item)
-        elif _allowed(full, saved):
-            done.append(full)
-    if len(done) >= limit or not missing or database._is_testing():
-        return done
+def saved_version(item):
+    """``item`` with the artwork its details page saved, or None."""
+    from . import database
+    saved = database.get_cached_metadata(item.get("id") or item.get("imdb_id"))
+    full = with_details(item, saved)
+    return full if full is not None and _allowed(full, saved) else None
 
-    queue = iter(missing[:LOOKUP_ATTEMPTS])
-    lock, finished = threading.Lock(), threading.Event()
-    running = [LOOKUP_THREADS]
+
+def improve(shown, spares, on_result):
+    """Blocking (worker thread). Better versions of the banner's titles that
+    have no real backdrop: saved by their details page, or looked up as that
+    page does (which saves them for next time). ``on_result(item, better)``
+    is called as each one is found; ``better`` is one of ``spares`` when the
+    title has no artwork anywhere, and None when it must not be shown."""
+    from . import api, database
+    todo = [it for it in shown if not has_backdrop(it)]
+    if not todo:
+        return
+    lock = threading.Lock()
+    queue, attempts = iter(todo), iter(range(LOOKUP_ATTEMPTS))
+    others = []
+
+    def resolve(item):
+        """(better version or None, whether it must not be shown)"""
+        if has_backdrop(item):
+            return item, False
+        details = database.get_cached_metadata(item.get("id") or item.get("imdb_id"))
+        if with_details(item, details) is None:
+            with lock:
+                if next(attempts, None) is None:
+                    return None, False
+            details = api.fetch_movie_details(
+                item.get("id") or item.get("imdb_id"), str(item.get("type") or "movie"),
+                title=item.get("catalog_title") or item.get("title") or item.get("name"),
+                poster=item.get("medium_cover_image") or item.get("poster"),
+                prefer_tmdb=True, expected_year=item.get("year"))
+        full = with_details(item, details)
+        if isinstance(details, dict) and details and not _allowed(full or item, details):
+            return None, True
+        return full, False
+
+    def next_spare():
+        with lock:
+            return others.pop(0) if others else None
 
     def work():
-        try:
-            while not finished.is_set():
-                with lock:
-                    item = next(queue, None)
-                if item is None:
-                    return
-                try:
-                    details = api.fetch_movie_details(
-                        item.get("id") or item.get("imdb_id"), str(item.get("type") or "movie"),
-                        title=item.get("catalog_title") or item.get("title") or item.get("name"),
-                        poster=item.get("medium_cover_image") or item.get("poster"),
-                        prefer_tmdb=True, expected_year=item.get("year"))
-                    full = with_details(item, details)
-                    if full is None or not _allowed(full, details):
-                        continue
-                except Exception as e:
-                    print(f"[HERO] details lookup failed for {item.get('title')!r}: {e}")
-                    continue
-                with lock:
-                    if not finished.is_set():
-                        done.append(full)
-                        if len(done) >= limit:
-                            finished.set()
-        finally:
+        while True:
             with lock:
-                running[0] -= 1
-                if running[0] == 0:
-                    finished.set()
+                item = next(queue, None)
+            if item is None:
+                return
+            candidate = item
+            while candidate is not None:
+                try:
+                    better, hidden = resolve(candidate)
+                except Exception as e:
+                    print(f"[HERO] details lookup failed for {candidate.get('title')!r}: {e}")
+                    better, hidden = None, False
+                if better is not None or (hidden and candidate is item):
+                    on_result(item, better)
+                    break
+                candidate = next_spare()
 
-    for _i in range(LOOKUP_THREADS):
-        threading.Thread(target=work, daemon=True, name="HeroLookup").start()
-    finished.wait(LOOKUP_SECONDS)
-    with lock:
-        finished.set()  # what is still running only saves its details for next time
-        return list(done)
+    # Spares that need no lookup go first.
+    ready = [it for it in spares if has_backdrop(it) or saved_version(it) is not None]
+    others = ready + [it for it in spares if not any(it is r for r in ready)]
+    threads = [threading.Thread(target=work, daemon=True, name="HeroLookup")
+               for _i in range(min(LOOKUP_THREADS, len(todo)))]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
 
 
-def complete_items_async(items, limit, on_ready):
-    """complete_items() on a worker thread; on_ready(items) on the main loop."""
-    def worker():
-        try:
-            found = complete_items(items, limit)
-        except Exception as e:
-            print(f"[HERO] completing the banner's titles failed: {e}")
-            found = []
-        GLib.idle_add(lambda: on_ready(found) and False)
-
-    threading.Thread(target=worker, daemon=True, name="HeroComplete").start()
+def improve_async(shown, spares, on_result):
+    """improve() on worker threads; on_result runs on the main loop."""
+    from . import database
+    if database._is_testing():
+        return  # no network lookups from unit tests
+    threading.Thread(
+        target=improve, daemon=True, name="HeroImprove",
+        args=(shown, spares, lambda item, better: GLib.idle_add(
+            lambda: on_result(item, better) and False))).start()
 
 
 def fetch_all_async(items, on_ready):

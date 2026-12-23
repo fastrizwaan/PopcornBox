@@ -101,7 +101,7 @@ class TestProviderCards(unittest.TestCase):
         self.assertEqual(picture._title_logo_key, "movie:tt0000123")
 
 
-class TestCompleteItems(unittest.TestCase):
+class TestImprove(unittest.TestCase):
     thumb = "https://site/up/x-185x278.jpg"
     art = "https://image.tmdb.org/t/p/w1280/b.jpg"
 
@@ -121,28 +121,43 @@ class TestCompleteItems(unittest.TestCase):
         with patch("src.database.get_cached_metadata", return_value=saved), \
                 patch.object(hero_details, "_allowed", return_value=True), \
                 patch("src.api.fetch_movie_details", side_effect=AssertionError("looked up")):
-            found = hero_details.complete_items([self.card()], 1)
+            found = []
+            hero_details.improve([self.card()], [], lambda old, new: found.append(new))
         self.assertEqual((found[0]["background"], found[0]["description"]), (self.art, "Story"))
         self.assertEqual(found[0]["id"], self.card()["id"])  # opens as the catalog's card
 
-    def lookup(self, details, limit=6, allowed=True):
-        cards = [self.card(n) for n in range(20)]
+    def improve(self, details, shown=6, spares=14, allowed=True):
+        cards = [self.card(n) for n in range(shown + spares)]
+        found = []
         with patch("src.database.get_cached_metadata", return_value=None), \
-                patch("src.database._is_testing", return_value=False), \
                 patch.object(hero_details, "_allowed", return_value=allowed), \
                 patch("src.api.fetch_movie_details", side_effect=details) as fetch:
-            return hero_details.complete_items(cards, limit), fetch
+            hero_details.improve(cards[:shown], cards[shown:], lambda old, new: found.append((old, new)))
+        return found, fetch
 
-    def test_looked_up_until_there_are_enough(self):
-        found, fetch = self.lookup(lambda *_a, **_k: {"background": self.art})
+    def test_each_shown_title_is_looked_up_once(self):
+        found, fetch = self.improve(lambda *_a, **_k: {"background": self.art})
         self.assertEqual(len(found), 6)
-        self.assertLessEqual(fetch.call_count, 6 + hero_details.LOOKUP_THREADS)
+        self.assertTrue(all(old["id"] == new["id"] for old, new in found))
+        self.assertEqual(fetch.call_count, 6)
 
-    def test_attempts_are_limited_and_hidden_titles_left_out(self):
-        found, fetch = self.lookup(lambda *_a, **_k: None)
+    def test_a_title_without_artwork_gives_way_to_another(self):
+        def details(item_id, *_a, **_k):
+            return {"background": self.art} if item_id.endswith("/1") else None
+        found, _fetch = self.improve(details, shown=1, spares=1)
+        self.assertEqual([(o["title"], n["title"]) for o, n in found], [("Film 0", "Film 1")])
+
+    def test_lookups_are_limited(self):
+        found, fetch = self.improve(lambda *_a, **_k: None)
         self.assertEqual((found, fetch.call_count), ([], hero_details.LOOKUP_ATTEMPTS))
-        found, _fetch = self.lookup(lambda *_a, **_k: {"background": self.art}, allowed=False)
-        self.assertEqual(found, [])
+
+    def test_a_filtered_title_is_reported_for_removal(self):
+        found, _fetch = self.improve(lambda *_a, **_k: {"background": self.art}, shown=1, spares=0, allowed=False)
+        self.assertEqual([new for _old, new in found], [None])
+
+    def test_real_backdrops_are_left_alone(self):
+        with patch("src.api.fetch_movie_details", side_effect=AssertionError("looked up")):
+            hero_details.improve([self.card(background=self.art)], [], self.fail)
 
 
 class TestHeroMeta(unittest.TestCase):
