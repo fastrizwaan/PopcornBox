@@ -91,6 +91,12 @@ def _apply_languages(win, key, prop):
     _set_mpv(win, prop, api.expand_language_codes_for_mpv(settings.get_string(key)))
 
 
+def _apply_audio_languages(win):
+    _apply_languages(win, "audio-languages", "alang")
+    if hasattr(win, "_refresh_preferred_order"):
+        win._refresh_preferred_order()
+
+
 def _apply_thumb_preview(win):
     mpv = _mpv(win)
     if mpv is None:
@@ -117,7 +123,7 @@ def _window_handlers(win):
         "subtitle-bg": lambda: _apply_sub_bg(win),
         "subtitle-bg-color": lambda: settings.get_boolean("subtitle-bg") and _apply_sub_bg(win),
         "subtitle-languages": lambda: _apply_languages(win, "subtitle-languages", "slang"),
-        "audio-languages": lambda: _apply_languages(win, "audio-languages", "alang"),
+        "audio-languages": lambda: _apply_audio_languages(win),
         "save-video-position": lambda: _set_mpv(
             win, "save-position-on-quit", settings.get_boolean("save-video-position")),
         "hwdec": lambda: _apply_hwdec(win),

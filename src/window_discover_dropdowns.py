@@ -27,7 +27,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Gtk, Pango
-from . import tmdb_networks, window_addons
+from . import preferred_order, tmdb_networks, window_addons
 
 
 def declared_genre_options(catalogs):
@@ -792,7 +792,7 @@ class DiscoverDropdownsMixin:
                 self.language_dropdown.set_sensitive(False)
                 self.language_dropdown.set_visible(False)
             else:
-                langs = [str(x) for x in opts] if opts else database.get_available_languages()
+                langs = preferred_order.languages_first([str(x) for x in opts]) if opts else database.get_available_languages()
                 self._discover_language_items = ["Language"] + langs
                 self.language_dropdown.set_model(Gtk.StringList.new(self._discover_language_items))
                 self.language_dropdown.set_selected(0)
@@ -823,7 +823,7 @@ class DiscoverDropdownsMixin:
                 self.country_dropdown.set_sensitive(False)
                 self.country_dropdown.set_visible(False)
             else:
-                countries = [str(x) for x in opts] if opts else database.get_available_countries(chosen_type)
+                countries = preferred_order.countries_first([str(x) for x in opts]) if opts else database.get_available_countries(chosen_type)
                 self._discover_country_items = ["Country"] + countries
                 self.country_dropdown.set_model(Gtk.StringList.new(self._discover_country_items))
                 self.country_dropdown.set_selected(0)
@@ -865,6 +865,28 @@ class DiscoverDropdownsMixin:
                 self.network_dropdown.set_selected(0)
                 self.network_dropdown.set_sensitive(len(options) > 1)
                 self.network_dropdown.set_visible(True)
+
+    def _refresh_preferred_order(self):
+        """The preferred languages changed: put them first in the Language,
+        Country and Network lists, keeping what is selected."""
+        for name, first in (("language", preferred_order.languages_first), ("country", preferred_order.countries_first)):
+            items = getattr(self, f"_discover_{name}_items", None)
+            dropdown = getattr(self, f"{name}_dropdown", None)
+            if not dropdown or not items:
+                continue
+            ordered = items[:1] + first(items[1:])
+            if ordered == items:
+                continue
+            selected = dropdown.get_selected_item()
+            prior = getattr(self, "_syncing_discover_toolbar", False)
+            self._syncing_discover_toolbar = True
+            try:
+                setattr(self, f"_discover_{name}_items", ordered)
+                dropdown.set_model(Gtk.StringList.new(ordered))
+                self._restore_dropdown_selection(dropdown, ordered, selected.get_string() if selected else None)
+            finally:
+                self._syncing_discover_toolbar = prior
+        self._refresh_network_names()
 
     def _refresh_network_names(self):
         """Fill the Network list again after a content filter changed: it

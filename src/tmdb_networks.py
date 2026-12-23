@@ -17,17 +17,23 @@
 
 """The names in Discover's Network filter, and what each stands for on TMDb.
 
-tmdb_networks.tsv lists every TMDb TV network that has at least one show:
-name, country code and network ids ("1|2" where TMDb lists one twice). TMDb
-has no request for that list; it is made from its daily id export."""
+tmdb_networks.tsv lists every TMDb TV network with a show that makes a card
+(released, with a poster): name, country code, network ids ("1|2" where TMDb
+lists one twice) and how many such shows it has in all, under Hide 18+ (which
+hides unrated ones), in Kids mode and rated TV-MA. The POPULAR ones come first,
+without ids, and with their films as well: in all, under Hide 18+, in Kids mode
+by US, Indian and British ratings, then for R-Rated Only, R-Rated & 18+ Only and
+18+ Only. TMDb has no request for that list; it is made from its daily id
+export, a /discover request per network and mode, and the ratings of the shows
+on each one's first page. The last column has the languages of a quarter or
+more of the titles there."""
 
 import collections
 import functools
 import os
-import re
 
-# Shown first. Several are more than a network (tmdb_discover knows their
-# companies and Indian streaming catalogs).
+# Shown first when they have enough to show. Several are more than a network
+# (tmdb_discover knows their companies and Indian streaming catalogs).
 POPULAR = tuple(sorted((
     "Netflix", "Amazon Prime", "Amazon Prime Video", "Amazon MX Player", "MX Player",
     "HBO", "Apple TV+", "Disney+", "JioHotstar", "ZEE5", "SonyLIV",
@@ -60,33 +66,40 @@ _COUNTRIES = {
     "VN": "Vietnam", "XK": "Kosovo", "YE": "Yemen",
 }
 
-Network = collections.namedtuple("Network", "label name country ids")
+# A popular service with fewer titles than this is not put first.
+_ENOUGH = 10
+
+Network = collections.namedtuple("Network", "label name country ids shows films languages")
 
 
 @functools.lru_cache(maxsize=1)
 def _networks():
-    """{folded label: Network} of the listed networks POPULAR does not have."""
+    """{folded label: Network} of the popular ones and all others."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tmdb_networks.tsv")
     try:
         with open(path, encoding="utf-8") as f:
-            rows = [line.rstrip("\n").split("\t") for line in f if line.count("\t") == 2]
+            rows = [line.rstrip("\n").split("\t") for line in f if line.count("\t") == 5]
     except OSError as e:
         print(f"Error reading the TMDb network list: {e}")
         return {}
     popular = {name.casefold() for name in POPULAR}
-    shared = collections.Counter(name.casefold() for name, _iso, _ids in rows)
+    shared = collections.Counter(row[0].casefold() for row in rows if row[2])
     # Networks named like a popular one ("HBO" of Canada) are listed with their
     # country; the popular one itself, known by its id, is not listed again.
     taken = _popular_ids()
     found = {}
-    for name, iso, ids in rows:
+    for name, iso, ids, shows, films, languages in rows:
         folded = name.casefold()
+        shows, films = (tuple(map(int, column.split())) for column in (shows, films))
+        if not ids:
+            found[folded] = Network(name, name, iso, ids, shows, films, languages.split())
+            continue
         if folded in _SAME_AS_POPULAR or (folded in popular and (shared[folded] == 1 or taken & set(ids.split("|")))):
             continue
         label = name
         if shared[folded] > 1 or folded in popular or folded in _RESERVED:
             label = f"{name} ({_country(iso)})"
-        found.setdefault(label.casefold(), Network(label, name, iso, ids))
+        found.setdefault(label.casefold(), Network(label, name, iso, ids, shows, films, languages.split()))
     return found
 
 
@@ -101,35 +114,71 @@ def _popular_ids():
 
 
 def find(label):
-    """The listed Network called ``label``, or None (popular ones included)."""
-    return _networks().get(str(label or "").strip().casefold())
+    """The listed Network called ``label``, or None (for popular ones too:
+    tmdb_discover knows what they stand for)."""
+    network = _networks().get(str(label or "").strip().casefold())
+    return network if network and network.ids else None
 
 
-@functools.lru_cache(maxsize=4)
-def _options(everything, clean_only):
-    names = list(POPULAR)
-    if everything:
-        rest = (n.label for n in _networks().values())
-        if clean_only:
+class _Names(list):
+    """The entries made here, told from an addon's own list by their type."""
+
+
+# The columns of a network's shows and films (see above) for each filter in
+# use; no series is rated R. Kids mode's films go by the country's ratings.
+_SHOWS_COLUMN = {"": 0, "hide-18": 1, "kids": 2, "us-r18": 3, "us-18": 3}
+_FILMS_COLUMN = {"": 0, "hide-18": 1, "kids": 2, "kids-IN": 3, "kids-GB": 4, "us-r": 5, "us-r18": 6, "us-18": 7}
+
+
+def _cards(network, media_type, mode, kids_country=""):
+    """About how many cards the filter shows for ``network`` with the content
+    filter ``mode``. Films are counted for the popular ones only."""
+    count = 0
+    if media_type != "movie" and mode in _SHOWS_COLUMN:
+        count += network.shows[_SHOWS_COLUMN[mode]]
+    if media_type in ("all", "movie") and network.films:
+        count += network.films[_FILMS_COLUMN.get(f"{mode}-{kids_country}", _FILMS_COLUMN[mode])]
+    return count
+
+
+@functools.lru_cache(maxsize=16)
+def _options(media_type, mode, kids_country, languages):
+    clean_only = mode in ("hide-18", "kids")
+    popular, rest = [], []
+    for network in _networks().values():
+        cards = _cards(network, media_type, mode, kids_country)
+        if not cards:
+            continue
+        is_popular = network.name in POPULAR and not network.ids
+        if clean_only and not is_popular:
             from .content_filters import ADULT_KEYWORD_REGEX, RESTRICTED_TITLE_REGEX
-            rest = (n for n in rest if not (ADULT_KEYWORD_REGEX.search(n) or RESTRICTED_TITLE_REGEX.search(n)))
-        # Names that open with a letter or digit first.
-        names += sorted(rest, key=lambda n: (not re.match(r"\w", n), n.casefold()))
-    return ["Network"] + names
+            if ADULT_KEYWORD_REGEX.search(network.label) or RESTRICTED_TITLE_REGEX.search(network.label):
+                continue
+        entry = (not set(languages) & set(network.languages), -cards, network.label.casefold(), network.label)
+        # A popular one with next to nothing waits its turn like the others.
+        (popular if is_popular and cards >= _ENOUGH else rest).append(entry)
+    return _Names(["Network"] + [entry[-1] for entry in sorted(popular) + sorted(rest)])
 
 
 def dropdown_options(media_type="all"):
-    """The Network filter's entries: the popular services, then every other
-    network by name. The same list object each time, for the same answer.
+    """The Network filter's entries for the content filter in use: the popular
+    services, then the others, in each part those with titles in the user's
+    languages first and then by number of titles. Ones without a card
+    to show are left out. The same list object each time, for the same answer.
     Films have no network on TMDb, so the film filter has the popular ones."""
-    from . import database
-    clean_only = database.is_adult_content_hidden() and not database.is_adults_only_mode()
-    return _options(media_type != "movie", clean_only)
+    from . import database, preferred_order, tmdb_ratings
+    kind = str(media_type or "all").lower()
+    if kind != "movie":
+        kind = "all" if kind in ("all", "discover", "movie_series") else "series"
+    mode = database.rating_mode() or ("hide-18" if database.is_adult_content_hidden() else "")
+    return _options(kind, mode,
+                    tmdb_ratings.kids_rating_country("movie") if mode == "kids" else "",
+                    preferred_order.languages())
 
 
 def is_own_list(options):
     """Whether ``options`` came from dropdown_options, not from an addon."""
-    return bool(options) and tuple(options[1:len(POPULAR) + 1]) == POPULAR
+    return isinstance(options, _Names)
 
 
 def matches(network, entries):

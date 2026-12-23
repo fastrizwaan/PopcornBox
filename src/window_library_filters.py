@@ -72,8 +72,8 @@ class LibraryFiltersMixin:
             target_val = getattr(self, "current_year", None) or _("All Years")
         elif cur_sort == "Language":
             # Context: Languages
-            context_mode = "language"
             items = database.get_available_languages()
+            context_mode = "language:" + ",".join(items[:5])  # the user's own first
             target_val = getattr(self, "current_language", "English") or "English"
         elif cur_sort in getattr(self, "_dropdown_catalogs_map", {}):
             # Context: Addon catalog genres

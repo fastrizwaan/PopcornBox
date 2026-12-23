@@ -119,12 +119,18 @@ DEFAULT_CANONICAL_COUNTRIES = [
 ]
 
 
+def _preferred_first(kind, names):
+    """A copy of ``names`` with the user's own countries or languages first."""
+    from . import preferred_order
+    return preferred_order.countries_first(names) if kind == "countries" else preferred_order.languages_first(names)
+
+
 def get_available_countries(media_type=None):
     """Return distinct canonical countries present in item_countries or fallback list."""
     mt = (media_type or "all").lower()
     with _DROPDOWN_CACHE_LOCK:
         if mt in _COUNTRIES_CACHE:
-            return list(_COUNTRIES_CACHE[mt])
+            return _preferred_first("countries", _COUNTRIES_CACHE[mt])
 
     countries = set(DEFAULT_CANONICAL_COUNTRIES)
     try:
@@ -152,7 +158,7 @@ def get_available_countries(media_type=None):
     res = sorted(list(countries), key=lambda c: (priority.get(c, 99), c.lower()))
     with _DROPDOWN_CACHE_LOCK:
         _COUNTRIES_CACHE[mt] = list(res)
-    return res
+    return _preferred_first("countries", res)
 
 
 def get_available_years(media_type=None):
@@ -196,14 +202,14 @@ def get_available_languages():
     """
     with _DROPDOWN_CACHE_LOCK:
         if "all" in _LANGUAGES_CACHE:
-            return list(_LANGUAGES_CACHE["all"])
+            return _preferred_first("languages", _LANGUAGES_CACHE["all"])
 
     languages = set(_db.ALL_LANGUAGE_GENRES)
     languages.update(_background_dropdown_scan("languages", _db._scan_stored_languages) or ())
     result = sorted(languages, key=lambda language: (language.lower() != "english", language.lower()))
     with _DROPDOWN_CACHE_LOCK:
         _LANGUAGES_CACHE["all"] = list(result)
-    return result
+    return _preferred_first("languages", result)
 
 
 def _scan_stored_languages():

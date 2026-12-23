@@ -1,4 +1,5 @@
 """Discover's Network filter lists every TMDb network, each under a name of its own."""
+import contextlib
 import sys
 import unittest
 from unittest.mock import MagicMock, patch
@@ -13,20 +14,85 @@ from gi.repository import Gtk
 from src import api, database, tmdb_helper, tmdb_networks
 
 
+def _mode(mode, country="US", languages=()):
+    """The list as in a rating mode (database.rating_mode)."""
+    stack = contextlib.ExitStack()
+    stack.enter_context(patch.object(database, "rating_mode", return_value=mode))
+    stack.enter_context(patch("src.preferred_order.languages", return_value=languages))
+    stack.enter_context(patch("src.tmdb_ratings.kids_rating_country", return_value=country))
+    return stack
+
+
 class TestList(unittest.TestCase):
     def setUp(self):
-        p = patch.object(database, "is_adult_content_hidden", return_value=False)
-        p.start()
-        self.addCleanup(p.stop)
+        for p in (patch.object(database, "is_adult_content_hidden", return_value=False), _mode("")):
+            p.__enter__()
+            self.addCleanup(p.__exit__, None, None, None)
+
+    def _counts(self, names, media_type, mode, country="US"):
+        nets = tmdb_networks._networks()
+        return [tmdb_networks._cards(nets[n.casefold()], media_type, mode, country) for n in names[1:]]
+
+    def test_most_titles_first_and_none_without_a_card(self):
+        for mode in ("", "hide-18", "kids", "us-r", "us-r18", "us-18"):
+            for media_type in ("all", "series", "movie"):
+                with self.subTest(mode=mode, media_type=media_type), _mode("" if mode == "hide-18" else mode), \
+                            patch.object(database, "is_adult_content_hidden", return_value=bool(mode)):
+                    names = tmdb_networks.dropdown_options(media_type)
+                    counts = self._counts(names, media_type, mode)
+                    self.assertTrue(all(counts))
+                    pinned = 0
+                    while pinned < len(counts) and names[pinned + 1] in tmdb_networks.POPULAR and counts[pinned] >= tmdb_networks._ENOUGH:
+                        pinned += 1
+                    for part in (counts[:pinned], counts[pinned:]):
+                        self.assertEqual(part, sorted(part, reverse=True))
+
+    def test_the_users_languages_come_first(self):
+        nets = tmdb_networks._networks()
+        with _mode("", languages=("hi", "en")):
+            names = tmdb_networks.dropdown_options()[1:]
+        own = [bool({"hi", "en"} & set(nets[n.casefold()].languages)) for n in names]
+        pinned = sum(n in tmdb_networks.POPULAR and i < len(tmdb_networks.POPULAR) for i, n in enumerate(names))
+        for part in (own[:pinned], own[pinned:]):
+            self.assertEqual(part, sorted(part, reverse=True))
+            self.assertTrue(part[0])
+        self.assertLess(names.index("Netflix"), names.index("hoichoi"))
+        self.assertLess(names.index("Zee TV"), names.index("Tencent Video"))
+        with _mode("", languages=("bn",)):
+            self.assertLess(tmdb_networks.dropdown_options().index("hoichoi"), 4)
+
+    def test_movies_and_series_together_count_both(self):
+        for mode, country in (("", "US"), ("kids", "IN"), ("us-r", "US")):
+            with self.subTest(mode=mode), _mode(mode, country):
+                names = tmdb_networks.dropdown_options("movie_series")
+                self.assertIs(names, tmdb_networks.dropdown_options("all"))
+                self.assertIn("aha", names)
+
+    def test_kids_mode_has_its_own_list(self):
+        self.assertIn("Chaupal", tmdb_networks.dropdown_options())
+        with _mode("kids"):
+            kids = tmdb_networks.dropdown_options()
+        self.assertNotIn("Chaupal", kids)
+        self.assertLess(kids.index("Netflix"), 26)
+        self.assertGreater(kids.index("aha"), 100)  # four films by US ratings
+        with _mode("kids", "IN"):
+            self.assertLess(tmdb_networks.dropdown_options().index("aha"), 26)
+        with patch.object(database, "is_adult_content_hidden", return_value=True):
+            self.assertLess(len(tmdb_networks.dropdown_options()), len(tmdb_networks._networks()))
+        with _mode("us-r18"):
+            self.assertNotIn("Chaupal", tmdb_networks.dropdown_options())
+        with _mode("us-r"):  # no series is rated R
+            self.assertEqual(tmdb_networks.dropdown_options("series"), ["Network"])
 
     def test_names_are_unique_and_none_means_no_network(self):
         names = tmdb_networks.dropdown_options()
         folded = [n.casefold() for n in names]
-        self.assertGreater(len(names), 4900)
+        self.assertGreater(len(names), 4000)
         self.assertEqual(len(folded), len(set(folded)))
         self.assertFalse({"all", "all networks"} & set(folded))
         self.assertEqual(folded.count("network"), 1)
-        self.assertEqual(tuple(names[1:len(tmdb_networks.POPULAR) + 1]), tmdb_networks.POPULAR)
+        self.assertLessEqual(set(tmdb_networks.POPULAR), set(names))
+        self.assertIn(names[1], tmdb_networks.POPULAR)
         for name in ("Nickelodeon (United States)", "Hum TV", "BBC One", "Cartoon Network (United States)"):
             self.assertIn(name, names)
         for name in ("Prime Video", "Apple TV", "Netflix (International)"):
@@ -42,7 +108,8 @@ class TestList(unittest.TestCase):
         self.assertEqual((us.ids, tr.ids, tr.name), ("19", "303", "FOX"))
 
     def test_films_have_the_popular_ones(self):
-        self.assertEqual(tmdb_networks.dropdown_options("movie"), ["Network", *tmdb_networks.POPULAR])
+        self.assertLessEqual(set(tmdb_networks.dropdown_options("movie")), {"Network", *tmdb_networks.POPULAR})
+        self.assertIn("Netflix", tmdb_networks.dropdown_options("movie"))
 
     def test_adult_names_are_left_out_while_hidden(self):
         everything = tmdb_networks.dropdown_options()
@@ -101,10 +168,11 @@ class TestDropdown(unittest.TestCase):
             Page._populate_discover_network_dropdown(win, None, kind, None)
             return win.network_dropdown.get_model()
         model = fill("all")
-        self.assertIs(fill("series"), model)
+        self.assertIs(fill("all"), model)
+        self.assertIsNot(fill("series"), model)  # sorted without the films
         Page._restore_dropdown_selection(win, win.network_dropdown, win._discover_network_items, "Hum TV")
         self.assertEqual(win.network_dropdown.get_selected_item().get_string(), "Hum TV")
-        self.assertEqual(fill("movie").get_n_items(), len(tmdb_networks.POPULAR) + 1)
+        self.assertEqual(fill("movie").get_n_items(), len(tmdb_networks.dropdown_options("movie")))
         win._catalog_supports_extra.return_value = (True, ["Own A", "Own B"])  # an addon's own list
         self.assertEqual(fill("all").get_n_items(), 3)
 
