@@ -137,6 +137,39 @@ class TestTrailerResolution(unittest.TestCase):
         self.assertNotIn("--extractor-args", cmds[1])  # yt-dlp default clients
         self.assertIn("youtube:player_client=android", cmds[2])
 
+    def test_first_try_asks_the_best_client_alone(self):
+        value = "youtube:player_client=visionos"
+        self.assertEqual(player.youtube_first_ytdl_raw_options(), f"no-playlist=,extractor-args=%{len(value)}%{value}")
+
+    @patch("src.database.save_cached_trailer_stream")
+    @patch("src.database.get_cached_trailer_stream", return_value=("https://r1.googlevideo.com/saved", None, "UA"))
+    @patch("subprocess.run")
+    @patch("shutil.which", return_value="/usr/bin/yt-dlp")
+    def test_refused_links_are_replaced_and_not_saved(self, _which, mock_run, _cached, mock_save):
+        import json
+        import urllib.error
+        answers = [{"requested_formats": [{"url": f"https://r1.googlevideo.com/v{n}"},
+                                          {"url": f"https://r1.googlevideo.com/a{n}"}]} for n in (1, 2)]
+        mock_run.side_effect = [MagicMock(returncode=0, stdout=json.dumps(a)) for a in answers]
+        asked = []
+
+        def urlopen(req, timeout=None):
+            asked.append((req.full_url.rsplit("/", 1)[1], req.get_header("Range")))
+            if asked[-1][0] in ("saved", "v1"):
+                raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+            return MagicMock()
+        with patch("urllib.request.urlopen", side_effect=urlopen):
+            video, audio, _ua = player.resolve_youtube_url("dQw4w9WgXcQ")
+        self.assertEqual((video[-2:], audio[-2:]), ("v2", "a2"))
+        # The whole file is asked for: a bad link still gives a few bytes.
+        self.assertEqual(asked, [(n, "bytes=0-") for n in ("saved", "a1", "v1", "a2", "v2")])
+        mock_save.assert_called_once()
+
+    def test_unreachable_link_is_not_a_refused_one(self):
+        from src import youtube_resolve
+        with patch("urllib.request.urlopen", side_effect=OSError):
+            self.assertFalse(youtube_resolve._link_refused("https://r1.googlevideo.com/v", "UA"))
+
     def test_safe_mode_ytdl_raw_options_quotes_client_list(self):
         opts = player.youtube_safe_mode_ytdl_raw_options()
         value = "youtube:player_client=visionos,default,android"
@@ -159,6 +192,19 @@ class TestTrailerResolution(unittest.TestCase):
         self.assertTrue(stat.get("is_trailer"))
         self.assertFalse(stat.get("is_direct"))
         self.assertEqual(stat.get("youtube_id"), "dQw4w9WgXcQ")
+
+
+class YouTubeRetryTextTests(unittest.TestCase):
+    def test_second_way_looks_like_ordinary_loading(self):
+        from unittest.mock import MagicMock, patch
+        from src.window_playback import PlaybackMixin
+        for trailer, text in ((True, "Loading trailer..."), (False, "Loading video...")):
+            for timed_out in (False, True):
+                win = MagicMock(_current_playing_item={"stream_url": "https://youtu.be/dQw4w9WgXcQ", "title": "T"})
+                win._is_playing_trailer.return_value = trailer
+                with patch("src.window_playback.threading.Thread"):
+                    self.assertTrue(PlaybackMixin._try_youtube_safe_mode(win, timed_out=timed_out))
+                win.show_player_loading.assert_called_once_with(text, title="T")
 
 
 if __name__ == "__main__":

@@ -428,6 +428,7 @@ class PlaybackMixin:
         # Per-file options for this stream's loadfile; mpv drops them when the
         # file ends, so nothing leaks into the next file.
         live_file_opts = {}
+        ytdl_file_opts = {}
         if is_web_media_url:
             # Let MPV's ytdl_hook.lua handle raw web video URLs (YouTube, Dailymotion, Twitch)
             if is_trailer:
@@ -439,8 +440,17 @@ class PlaybackMixin:
                 if getattr(self, "_youtube_safe_mode_active", False):
                     from . import player
                     self.mpv["ytdl-raw-options"] = player.youtube_safe_mode_ytdl_raw_options()
+                elif is_youtube_raw_url:
+                    from . import player
+                    self.mpv["ytdl-raw-options"] = player.youtube_first_ytdl_raw_options()
                 else:
                     self.mpv["ytdl-raw-options"] = "no-playlist="
+                if is_youtube_raw_url:
+                    from . import player
+                    # Not over the user's own. The YouTube one reads back while
+                    # the last YouTube video is still loaded.
+                    if self.mpv["ytdl-format"] in (player.YTDL_FORMAT, player.YOUTUBE_SAFE_MODE_FORMAT):
+                        ytdl_file_opts["ytdl-format"] = player.YOUTUBE_SAFE_MODE_FORMAT
                 self.mpv["user-agent"] = ""
                 self.mpv["referrer"] = ""
                 self.mpv["http-header-fields"] = []
@@ -801,7 +811,8 @@ class PlaybackMixin:
         if seek_target and float(seek_target) > 5.0 and not is_trailer:
             self._seek_after_loaded = float(seek_target)
             try:
-                self.mpv.command("loadfile", url, "replace", -1, f"start={float(seek_target):.2f}")
+                file_opts = {"start": f"{float(seek_target):.2f}", **ytdl_file_opts}
+                self.mpv.command("loadfile", url, "replace", -1, ",".join(f"{k}={v}" for k, v in file_opts.items()))
             except Exception:
                 try:
                     self.mpv.loadfile(url, "replace", start=f"{float(seek_target):.2f}")
@@ -809,7 +820,7 @@ class PlaybackMixin:
                     self.mpv.loadfile(url, "replace")
         else:
             self._seek_after_loaded = None
-            self.mpv.loadfile(url, "replace")
+            self.mpv.loadfile(url, "replace", **ytdl_file_opts)
         playback_trace("loadfile returned")
 
         self.mpv.pause = False
@@ -850,9 +861,10 @@ class PlaybackMixin:
         title = curr_item.get("title") or curr_item.get("stream_title") or "YouTube"
         is_tr = self._is_playing_trailer() or bool(curr_item.get("is_trailer"))
 
-        msg = _("Trying another way to load the trailer") if is_tr else _("Trying another way to load the video")
-        note = _("YouTube took too long") if timed_out else _("YouTube refused the first try")
-        self.show_player_loading(msg, title=title, note=note)
+        # To the viewer it is still loading: the first way failing is only
+        # worth telling when this one fails too (_handle_youtube_failure).
+        logger.info(f"[YouTube SafeMode] First way {'timed out' if timed_out else 'failed'}, resolving {clean_id}")
+        self.show_player_loading(_("Loading trailer...") if is_tr else _("Loading video..."), title=title)
 
         req_id = getattr(self, "stream_request_id", 0)
 

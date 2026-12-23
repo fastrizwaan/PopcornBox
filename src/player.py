@@ -18,6 +18,9 @@ from . import api
 # Used here, or reached as player.<name> by other modules and tests.
 from .youtube_resolve import (  # noqa: F401
     extract_youtube_id,
+    YOUTUBE_SAFE_MODE_FORMAT,
+    YTDL_FORMAT,
+    youtube_first_ytdl_raw_options,
     youtube_safe_mode_ytdl_raw_options,
     resolve_youtube_url,
 )

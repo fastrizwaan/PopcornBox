@@ -142,6 +142,7 @@ from .window_search import SearchMixin
 from .window_header import HeaderMixin
 from .window_close import CloseCleanupMixin
 from .window_observers import MpvObserversMixin
+from .youtube_resolve import YTDL_FORMAT
 
 
 @Gtk.Template(resource_path='/io/github/fastrizwaan/PopcornBox/window.ui')
@@ -610,7 +611,7 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
             volume_max=150,
             keep_open=True,
             ytdl=True,
-            ytdl_format="bestvideo[height<=1080]+bestaudio/best[height<=1080]/best",
+            ytdl_format=YTDL_FORMAT,
             ytdl_raw_options="no-playlist=",
             cursor_autohide_fs_only=True,
             directory_filter_types="video,audio",

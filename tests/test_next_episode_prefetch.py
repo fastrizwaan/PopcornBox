@@ -370,6 +370,33 @@ class TestNextEpisodePrefetch(unittest.TestCase):
         PopcornBoxWindow._play_stream(win, url="https://cdn.example/e1.mp4", title="Test Show")
         win._prefetch_next_episode_streams.assert_called_once()
 
+    def test_youtube_format_is_asked_for_each_video_and_only_there(self):
+        from src import player
+
+        class Mpv(dict):
+            loadfile = MagicMock()
+            __getattr__ = MagicMock()
+        win = MagicMock()
+        win._is_playing_trailer.return_value = True
+        win._current_playing_item = {"is_trailer": True}
+        win._youtube_safe_mode_active = False
+        win.mpv = Mpv({"ytdl-format": player.YTDL_FORMAT})
+
+        def options(url):
+            win.mpv.loadfile.reset_mock()
+            PopcornBoxWindow._play_stream(win, url=url, title="X (Trailer)")
+            return win.mpv.loadfile.call_args.kwargs.get("ytdl-format")
+        first, second = (f"https://www.youtube.com/watch?v={i}" for i in ("jq5oCjhQtIc", "QwNWY6z93O4"))
+        self.assertEqual(options(first), player.YOUTUBE_SAFE_MODE_FORMAT)
+        # mpv reads a file's own options back until that file is unloaded.
+        win.mpv["ytdl-format"] = player.YOUTUBE_SAFE_MODE_FORMAT
+        self.assertEqual(options(second), player.YOUTUBE_SAFE_MODE_FORMAT)
+        self.assertEqual(win.mpv["ytdl-raw-options"], player.youtube_first_ytdl_raw_options())
+        win.mpv["ytdl-format"] = "worst"  # the user's own choice
+        self.assertIsNone(options(first))
+        self.assertIsNone(options("https://www.dailymotion.com/video/x1"))
+        self.assertEqual(win.mpv["ytdl-raw-options"], "no-playlist=")
+
     def test_rank_direct_streams_prioritizes_preferred_provider(self):
         self._start_playing(season=1, episode=1)
         self.win.preferred_direct_provider = "ProviderB"

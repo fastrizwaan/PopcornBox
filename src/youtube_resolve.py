@@ -77,6 +77,10 @@ YOUTUBE_SAFE_MODE_FORMAT = (
 )
 
 
+# What mpv's ytdl hook asks of every other site.
+YTDL_FORMAT = "bestvideo[height<=1080]+bestaudio/best[height<=1080]/best"
+
+
 def youtube_safe_mode_ytdl_raw_options():
     """ytdl-raw-options for MPV's ytdl_hook in safe mode.
 
@@ -85,6 +89,39 @@ def youtube_safe_mode_ytdl_raw_options():
     """
     value = "youtube:player_client=" + ",".join(YOUTUBE_SAFE_MODE_CLIENTS)
     return f"no-playlist=,extractor-args=%{len(value)}%{value}"
+
+
+def youtube_first_ytdl_raw_options():
+    """ytdl-raw-options for the first try: only the client whose links open
+    fastest and are refused least. All of yt-dlp's clients need YouTube's
+    JS challenge solved, which takes seconds and may leave slower formats."""
+    value = "youtube:player_client=" + YOUTUBE_SAFE_MODE_CLIENTS[0]
+    return f"no-playlist=,extractor-args=%{len(value)}%{value}"
+
+
+def _link_refused(url, user_agent):
+    """Whether YouTube refuses ``url`` (HTTP 403 or 410), as it does about one
+    link in five, for good, right after giving it out. Such a link still
+    answers for a few bytes, so ask for the whole file like mpv does, and
+    read none of it. Not reached is not refused."""
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": user_agent or "Mozilla/5.0", "Range": "bytes=0-"})
+    try:
+        with urllib.request.urlopen(req, timeout=5):
+            return False
+    except urllib.error.HTTPError as e:
+        return e.code in (403, 410)
+    except Exception:
+        return False
+
+
+def _links_open(video_url, audio_url, user_agent):
+    for url in (audio_url, video_url):
+        if url and "googlevideo.com" in url and _link_refused(url, user_agent):
+            print("[Trailer] YouTube refused a link, getting another")
+            return False
+    return True
 
 
 def _find_yt_dlp():
@@ -154,6 +191,7 @@ def resolve_youtube_url(clean_id_or_url, watch_url=None):
     Multi-tier resolution for YouTube streams:
     1. SQLite trailer_stream_cache (up to 4 hours TTL)
     2. Local yt-dlp binary, trying YOUTUBE_SAFE_MODE_CLIENTS in order
+    Links YouTube refuses are passed over.
     Returns (video_url, audio_url, user_agent) or (None, None, "").
     """
     clean_id = extract_youtube_id(clean_id_or_url)
@@ -175,18 +213,24 @@ def resolve_youtube_url(clean_id_or_url, watch_url=None):
         cached = database.get_cached_trailer_stream(clean_id, max_age_hours=4)
         if cached:
             cached_video, cached_audio, cached_ua = cached
-            if cached_video:
+            if cached_video and _links_open(cached_video, cached_audio, cached_ua):
                 return (cached_video, cached_audio, cached_ua or "")
 
     # 2. Try yt-dlp binary if available
     yt_dlp_bin = _find_yt_dlp()
+    failed = set()  # clients that gave no links at all
     if yt_dlp_bin:
-        for client in YOUTUBE_SAFE_MODE_CLIENTS:
+        # The best client up to three times: after a refused link the next is
+        # usually good.
+        for client in YOUTUBE_SAFE_MODE_CLIENTS[:1] * 2 + YOUTUBE_SAFE_MODE_CLIENTS:
+            if client in failed:
+                continue
             info = _run_yt_dlp_json(yt_dlp_bin, watch_url, client, timeout=12)
             if not info:
+                failed.add(client)
                 continue
             v_url, a_url, ua = _streams_from_info(info)
-            if v_url:
+            if v_url and _links_open(v_url, a_url, ua):
                 print(f"[Trailer] yt-dlp ({client}) resolved {info.get('format_id', '')} {info.get('resolution', '')}")
                 if cacheable:
                     database.save_cached_trailer_stream(clean_id, v_url, ua, audio_url=a_url)
