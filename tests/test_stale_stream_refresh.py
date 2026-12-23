@@ -303,6 +303,32 @@ class TestStaleStreamRefresh(unittest.TestCase):
         self.assertEqual(win._current_playing_item["quality"], "1080p")
         self.assertEqual(win._current_playing_item["provider"], "Torcrate")
 
+    def test_too_many_requests_goes_to_the_next_stream(self):
+        from src.window import PopcornBoxWindow
+        failed_st = {"url": "https://busy.example/a.mkv", "is_http": True, "addon_names": ["Torcrate"],
+                     "headers": {"Referer": "https://site.example/", "User-Agent": "UA"}}
+
+        def fail(status, loaded):
+            win = MagicMock()
+            win.stream_request_id = 1
+            win.stream_queue_index = 0
+            win.stream_queue = [dict(failed_st), {"url": "https://other.example/b.mkv", "is_http": True}]
+            win._current_playing_item = {"id": "tt1234567"}
+            win._last_stream_error = "loading failed"
+            win._stream_http_status = status
+            win._mpv_file_loaded = loaded
+            with patch("src.api.refresh_stream") as refresh, patch("threading.Thread"):
+                PopcornBoxWindow._try_next_stream_in_queue(win)
+            refresh.assert_not_called()
+            return win
+
+        win = fail(429, False)
+        win._play_stream.assert_not_called()
+        win._advance_to_next_stream_in_queue.assert_called_once()
+        # Another error, or one after it played, is still retried first.
+        fail(403, False)._play_stream.assert_called_once()
+        fail(429, True)._play_stream.assert_called_once()
+
     def test_auto_heal_apply_refreshed_sets_last_refreshed(self):
         win = MagicMock()
         win.stream_request_id = 1

@@ -21,6 +21,7 @@ import gi
 from gettext import gettext as _
 import time
 from .utils import (
+    playback_trace,
     idle_add_once,
     logger,
 )
@@ -412,8 +413,17 @@ class StreamFailoverMixin:
             import urllib.parse
             st_host = (urllib.parse.urlsplit(st_url).netloc or "").lower()
 
+        # "Too many requests" before anything played: asking the same host
+        # again (other headers, a fresh link) only prolongs it. Next stream.
+        rate_limited = (getattr(self, "_stream_http_status", None) == 429
+                        and getattr(self, "_mpv_file_loaded", False) is not True)
+        if rate_limited:
+            logger.info("[FAILOVER] HTTP 429 (too many requests); moving to the next stream")
+            playback_trace("rate limited (HTTP 429), next stream")
+
         if (
             isinstance(failed_st, dict)
+            and not rate_limited
             and not failed_st.get("_no_referer_tried")
             and any(k.lower() == "referer" for k in api.extract_stream_headers(failed_st))
         ):
@@ -432,6 +442,7 @@ class StreamFailoverMixin:
 
         if (
             not is_server_error
+            and not rate_limited
             and isinstance(failed_st, dict)
             and failed_st.get("is_http")
             and not failed_st.get("_ua_fallback_tried")
@@ -491,6 +502,7 @@ class StreamFailoverMixin:
             isinstance(failed_st, dict)
             and failed_st.get("is_http")
             and not failed_st.get("_refreshed")
+            and not rate_limited
             and not is_non_media_format_error
             and prov_key not in self._refreshed_providers_in_session
         ):

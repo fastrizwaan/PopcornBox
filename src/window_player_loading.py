@@ -479,6 +479,7 @@ class PlayerLoadingMixin:
         )
         self._last_stream_error = _("Stream timed out after {n}s").format(n=timeout)
         self._last_stream_cause = "timed out"
+        playback_trace("stream timed out", f"after {timeout}s")
         self._try_next_stream_in_queue()
         return GLib.SOURCE_REMOVE
 

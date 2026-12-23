@@ -50,6 +50,7 @@ class _Event:
 
 class Host:
     _setup_observers = W._setup_observers
+    _on_mpv_log = W._on_mpv_log
 
     def __init__(self, queue):
         self.callbacks = {}
@@ -95,6 +96,14 @@ class TestEndFileFailoverLoop(unittest.TestCase):
         # Rewinding (assigning 0) would reload the dead URL in a tight loop.
         self.assertNotIn(call(0), pos.call_args_list)
         self.assertIn(host._try_next_stream_in_queue, self.idle_calls)
+
+    def test_http_status_is_kept_for_the_load_that_failed(self):
+        host = self._host([{"url": "a"}, {"url": "b"}])
+        host.callbacks["start-file"](None)
+        host._on_mpv_log("error", "ffmpeg", "https: HTTP error 429 Too Many Requests\n")
+        self.assertEqual(host._stream_http_status, 429)
+        host.callbacks["start-file"](None)
+        self.assertIsNone(host._stream_http_status)
 
     def test_repeated_errors_for_same_load_fail_over_once(self):
         host = self._host([{"url": "a"}, {"url": "b"}, {"url": "c"}])

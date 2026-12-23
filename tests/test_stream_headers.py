@@ -312,7 +312,7 @@ class TestStreamHeaders(unittest.TestCase):
         win.stream_request_id = 1
         win._current_playing_item = None
 
-        def mock_prepare_async(url, headers=None, seek_target=0, callback=None):
+        def mock_prepare_async(url, headers=None, seek_target=0, callback=None, **_kwargs):
             callback(False, None, url, 0.0, 0.0)
 
         with patch.object(hls_proxy, "prepare_hls_stream_async", side_effect=mock_prepare_async):
@@ -554,7 +554,7 @@ class TestStreamHeaders(unittest.TestCase):
         hls_url = "https://ggplay-gf.vercel.app/hls/manifest.m3u8?url=https%3A%2F%2Fnebula.bright67.online%2Fplaylist.jpg"
         mock_prepared_url = "http://127.0.0.1:9999/hls/sess123/playlist.m3u8?offset=96.00"
 
-        def mock_prepare_async(url, headers, seek_target, callback):
+        def mock_prepare_async(url, headers, seek_target, callback, **_kwargs):
             # Directly execute callback
             callback(True, "sess123", mock_prepared_url, 7200.0, 96.0)
 

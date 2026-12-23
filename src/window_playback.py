@@ -609,6 +609,7 @@ class PlaybackMixin:
         self._hls_fallback_audio_lang = None
         self._hls_fast_start_error = False
         self._mpv_file_loaded = False
+        self._stream_http_status = None
         self._hold_sound_for_picture()
         self._load_start = float(seek_target or 0.0)
         self._tracks_restored_for_file = False
@@ -778,12 +779,14 @@ class PlaybackMixin:
                 self._arm_track_plan(url)
                 self.mpv.loadfile(url, "replace", **live_file_opts)
             playback_trace("hls prepare start", str(url)[:100])
+            audio_languages = self._audio_languages_to_keep()
             hls_proxy.prepare_hls_stream_async(
                 url,
                 headers=all_headers,
                 seek_target=target_offset,
                 callback=_on_hls_prepared,
                 **({"variant_pin": variant_pin} if variant_pin else {}),
+                **({"audio_languages": audio_languages} if audio_languages else {}),
             )
             self.mpv.pause = False
             self.is_inactive = False

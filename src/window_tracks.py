@@ -998,6 +998,21 @@ class TracksMixin:
             logger.warning(f"[TRACKS] could not prepare track preferences: {e}")
             self._track_plan = None
 
+    def _audio_languages_to_keep(self):
+        """Audio languages to keep of a stream with too many to open quickly:
+        the one saved for this title, the preferred ones, the title's original
+        language when known, and English. None: keep all."""
+        plan = getattr(self, "_track_plan", None)
+        if not isinstance(plan, dict):
+            return None
+        saved = plan.get("audio_pref") or {}
+        if saved.get("title") and not saved.get("lang"):
+            return None  # remembered by name only: cannot tell which to keep
+        item = getattr(self, "_current_playing_item", None)
+        original = item.get("original_language") if isinstance(item, dict) else None
+        languages = [saved.get("lang"), *(plan.get("audio_langs") or []), original, "en"]
+        return list(dict.fromkeys(str(lang).strip().lower() for lang in languages if lang and str(lang).strip()))
+
     def _arm_track_plan(self, url):
         """Mark a URL the app is about to load as one the plan applies to, so a
         playlist entry mpv opens on its own never inherits this stream's choice."""

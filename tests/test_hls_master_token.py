@@ -115,6 +115,20 @@ class TestFastOpenTrim(unittest.TestCase):
         self.assertEqual(self.uris(lean), ["/m/hi6", "/m/ta6", "/m/en2", "/m/te2", "/m/kn2", "/m/v1080"])
         self.assertIn('NAME="Hindi (5.1)",LANGUAGE="hi",DEFAULT=YES', lean)
 
+    def test_too_many_languages_keep_the_wanted_ones(self):
+        more = "".join(
+            f'#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="{n}",LANGUAGE="{n}",DEFAULT=NO,URI="/m/{n}"\n'
+            for n in ("cs", "de", "fr", "it"))
+        crowded = LADDER.replace("#EXT-X-STREAM-INF", more + "#EXT-X-STREAM-INF", 1)
+        lean = hls_proxy._trim_master_for_fast_open(crowded, ["ta", "en"])
+        self.assertEqual(self.uris(lean), ["/m/hi6", "/m/ta6", "/m/en2", "/m/v1080"])  # hi is the DEFAULT
+        # Downloads name no languages, and few enough tracks all stay.
+        self.assertIn("/m/it", self.uris(hls_proxy._trim_master_for_fast_open(crowded)))
+        self.assertIn("/m/kn2", self.uris(hls_proxy._trim_master_for_fast_open(LADDER, ["ta"])))
+        # None of the wanted languages and no DEFAULT: never without sound.
+        silent = crowded.replace("DEFAULT=YES", "DEFAULT=NO")
+        self.assertEqual(self.uris(hls_proxy._trim_master_for_fast_open(silent, ["ja"])), ["/m/hi6", "/m/v1080"])
+
     def test_small_masters_are_left_alone(self):
         small = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=1920x1080\n/m/v1080\n"
         self.assertIsNone(hls_proxy._trim_master_for_fast_open(small))

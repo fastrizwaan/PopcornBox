@@ -441,7 +441,7 @@ def _trim_master_renditions(master_text: str) -> str | None:
 _FAST_OPEN_MAX_PLAYLISTS = 6
 
 
-def _trim_master_for_fast_open(master_text: str) -> str | None:
+def _trim_master_for_fast_open(master_text: str, audio_languages=None) -> str | None:
     """
     Keep only what playback can use, when the master names more playlists
     than FFmpeg opens quickly: the top variant (FFmpeg plays one and never
@@ -452,6 +452,8 @@ def _trim_master_for_fast_open(master_text: str) -> str | None:
     took FFmpeg ~45 s to open; the playlists left are also served from the
     proxy, fetched in parallel (HlsSession.prefetch_routed_media).
     Masters of up to _FAST_OPEN_MAX_PLAYLISTS playlists are left alone.
+    ``audio_languages``: when one rendition per language is still too many (18
+    languages took 10-18 s), only these and the DEFAULT one are kept.
     Returns None when there is nothing to remove.
     """
     variants = _parse_master_variants(master_text)
@@ -491,6 +493,11 @@ def _trim_master_for_fast_open(master_text: str) -> str | None:
             if not any(languages_match(lang, attr(lines[k], "LANGUAGE") or attr(lines[k], "NAME"))
                        or lang == (attr(lines[k], "LANGUAGE") or attr(lines[k], "NAME")) for k in keep):
                 keep.append(i)
+        if audio_languages and 1 + sum('URI="' in lines[i] for i in keep) > _FAST_OPEN_MAX_PLAYLISTS:
+            wanted = [i for i in keep if is_default(i) or any(
+                languages_match(attr(lines[i], "LANGUAGE") or attr(lines[i], "NAME"), lang)
+                for lang in audio_languages)]
+            keep = wanted or keep[:1]
         drop.update(i for i in in_group if i not in keep and 'URI="' in lines[i])
     if not drop:
         return None

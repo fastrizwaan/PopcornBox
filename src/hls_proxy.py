@@ -121,8 +121,11 @@ class HlsSession:
 
     renditions_trimmed = False
 
-    def __init__(self, session_id: str, url: str, headers: dict = None, variant_pin: str = None):
+    def __init__(self, session_id: str, url: str, headers: dict = None, variant_pin: str = None, audio_languages=None):
         self.session_id = session_id
+        # Languages worth keeping when a master has too many audio tracks to
+        # open quickly; None keeps every language (downloads).
+        self.audio_languages = audio_languages
         url, url_pin = split_variant_pin(url)
         self.variant_pin = variant_pin or url_pin
         self.variant_pinned = False
@@ -214,7 +217,7 @@ class HlsSession:
                 if trimmed:
                     text = trimmed
                     self.renditions_trimmed = True
-                lean = _trim_master_for_fast_open(text)
+                lean = _trim_master_for_fast_open(text, self.audio_languages)
                 if lean:
                     text = lean
                     self.renditions_trimmed = True
@@ -1019,7 +1022,7 @@ def session_default_audio_language(session_id: str | None) -> str:
     return ""
 
 
-def prepare_hls_stream_async(url: str, headers: dict = None, seek_target: float = 0.0, callback = None, variant_pin: str = None):
+def prepare_hls_stream_async(url: str, headers: dict = None, seek_target: float = 0.0, callback = None, variant_pin: str = None, audio_languages=None):
     """
     Asynchronously prepare an HLS stream.
     If the stream is fragmented MP4 (fMP4 with #EXT-X-MAP), parses the manifest
@@ -1028,18 +1031,24 @@ def prepare_hls_stream_async(url: str, headers: dict = None, seek_target: float 
     
     callback(is_fmp4: bool, session_id: str | None, playback_url: str | None, total_duration: float | None, actual_offset: float, is_blocked: bool = False, extracted_subtitles: list | None = None)
     """
+    def _failed(reason):
+        from .utils import playback_trace
+        playback_trace("hls prepare failed", re.sub(r"https?://\S+", "<link>", str(reason))[:160])
+
     def _worker():
         try:
             from . import api
             if api.is_provider_in_cooldown(url):
                 rem = api.get_provider_cooldown_remaining(url)
                 logger.warning(f"[HLSProxy] Skipping HLS stream: host is in cooldown for {rem}s: {url}")
+                _failed(f"host is in cooldown for {rem}s")
                 if callback:
                     GLib.idle_add(callback, False, None, None, None, 0.0, True, None)
                 return
 
             session_id = new_session_id()
-            session = HlsSession(session_id, url, headers=headers, variant_pin=variant_pin).fetch_and_parse(timeout=10.0)
+            session = HlsSession(session_id, url, headers=headers, variant_pin=variant_pin,
+                                 audio_languages=audio_languages).fetch_and_parse(timeout=10.0)
             if session.is_master_proxy:
                 _sessions[session_id] = session
                 master_url = get_master_proxy_url(session_id)
@@ -1066,16 +1075,19 @@ def prepare_hls_stream_async(url: str, headers: dict = None, seek_target: float 
                 return
         except urllib.error.HTTPError as he:
             logger.warning(f"[HLSProxy] HLS stream HTTP error {he.code}: {he.reason} ({url})")
+            _failed(f"HTTP {he.code} {he.reason}")
             if callback:
                 # Any HTTP 4xx or 5xx error means the manifest cannot be fetched; do not pass dead URL to MPV
                 GLib.idle_add(callback, False, None, None, None, 0.0, True, None)
         except urllib.error.URLError as ue:
             logger.warning(f"[HLSProxy] Failed to connect to HLS stream ({ue.reason}) ({url})")
+            _failed(ue.reason)
             if callback:
                 # Host not found, connection refused, or network unreachable
                 GLib.idle_add(callback, False, None, None, None, 0.0, True, None)
         except Exception as e:
             logger.warning(f"[HLSProxy] Failed to prepare HLS stream ({e}), falling back to direct URL")
+            _failed(e)
             if callback:
                 GLib.idle_add(callback, False, None, url, None, 0.0, False, None)
 

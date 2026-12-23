@@ -574,8 +574,8 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         debug_log("libmpv core initialization START")
         self.mpv = mpv.MPV(
             # terminal=True,
-            # log_handler=print,
-            loglevel="info",
+            log_handler=self._on_mpv_log,
+            loglevel="warn",
             audio_client_name=_("PopcornBox"),
             screenshot_directory=SCREENSHOT_DIR,
             screenshot_template="popcornbox_%n",

@@ -17,6 +17,7 @@
 
 """mpv event callbacks, property observers and message handlers for the player window."""
 
+import re
 import os
 import time
 from typing import cast
@@ -44,8 +45,26 @@ from .utils import (
 )
 from . import sync_debug
 
+_HTTP_STATUS_RE = re.compile(r"HTTP error (\d{3})", re.IGNORECASE)
+_LOAD_ERROR_RE = re.compile(r"failed to (?:open|recognize|resolve)|connection|timed out|unrecognized|no such|tls", re.IGNORECASE)
+
+
 class MpvObserversMixin:
     """Hooks the window up to mpv's events and property changes."""
+
+    def _on_mpv_log(self, _level, component, message):
+        """mpv's warnings (its event thread). end-file only says "loading
+        failed"; the HTTP status and the reason are in these lines."""
+        text = str(message or "").strip()
+        status = _HTTP_STATUS_RE.search(text)
+        if status:
+            self._stream_http_status = int(status.group(1))
+        if not status and not _LOAD_ERROR_RE.search(text):
+            return
+        traced = getattr(self, "_mpv_errors_traced", 0)
+        if traced < 6:  # a bad stream repeats itself for every segment
+            self._mpv_errors_traced = traced + 1
+            playback_trace("mpv error", re.sub(r"https?://\S+", "<link>", f"{component}: {text}")[:180])
 
     def _setup_observers(self):
         @self.mpv.event_callback("start-file")
@@ -60,6 +79,8 @@ class MpvObserversMixin:
             self._file_loaded_at = None
             self._ended_early = False
             self._hls_clock_checked = False
+            self._stream_http_status = None
+            self._mpv_errors_traced = 0
             self._file_load_seq = int(getattr(self, "_file_load_seq", 0) or 0) + 1
             self._subtitles_configured_for_file = False
             self._stream_media_started = True
@@ -179,12 +200,13 @@ class MpvObserversMixin:
 
         @self.mpv.event_callback("end-file")
         def on_end_file(event):
-            playback_trace("mpv end-file")
             try:
                 info = event.as_dict()
                 reason = info.get("reason")
                 raw_error = info.get("file_error", b"")
                 error = raw_error.decode("utf-8", errors="ignore") if isinstance(raw_error, bytes) else str(raw_error or "")
+                reason_text = reason.decode("utf-8", errors="ignore") if isinstance(reason, bytes) else str(reason or "")
+                playback_trace("mpv end-file", f"{reason_text} {error}".strip())
 
                 # A previous stream can emit an end-file event as the next one
                 # starts loading. Ignore replacement events that occur before
