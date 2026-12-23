@@ -19,6 +19,13 @@
 
 from . import database, i18n
 
+# Where a language spoken in many countries has most of its films and series;
+# database.LANGUAGE_TO_COUNTRIES has the others.
+_COUNTRIES_OF = {
+    "en": ("US", "GB"), "zh": ("CN", "TW", "HK"), "cn": ("HK",), "es": ("ES", "MX"), "pt": ("BR", "PT"),
+    "fr": ("FR",), "de": ("DE",), "it": ("IT",), "nl": ("NL",), "ar": ("EG", "SA", "AE"), "ur": ("PK",),
+}
+
 # A network, country or language list says the same language in two codes.
 _ALSO = {"zh": ("cn",), "nb": ("no",), "no": ("nb",)}
 
@@ -49,13 +56,14 @@ def languages():
 
 
 def countries():
-    """ISO codes: the user's region, the system locale's country, then those
-    known for the preferred languages."""
+    """ISO codes: those of the preferred languages in the user's order, then
+    the user's region and the system locale's country."""
     from . import tmdb_helper
     from .db_genres_countries import LANGUAGE_TO_COUNTRIES
-    found = [tmdb_helper.get_user_country_code(), i18n.locale_region()]
+    found = []
     for code in languages():
-        found += [database.get_country_iso_code(name) for name in LANGUAGE_TO_COUNTRIES.get(code, ())]
+        found += _COUNTRIES_OF.get(code) or [database.get_country_iso_code(name) for name in LANGUAGE_TO_COUNTRIES.get(code, ())]
+    found += [tmdb_helper.get_user_country_code(), i18n.locale_region()]
     return tuple(dict.fromkeys(c.upper() for c in found if c))
 
 

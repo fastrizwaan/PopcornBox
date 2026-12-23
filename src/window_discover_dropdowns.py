@@ -869,12 +869,17 @@ class DiscoverDropdownsMixin:
     def _refresh_preferred_order(self):
         """The preferred languages changed: put them first in the Language,
         Country and Network lists, keeping what is selected."""
+        from . import database
+        own_lists = {"language": database.get_available_languages,
+                     "country": lambda: database.get_available_countries(self._get_current_discover_type())}
         for name, first in (("language", preferred_order.languages_first), ("country", preferred_order.countries_first)):
             items = getattr(self, f"_discover_{name}_items", None)
             dropdown = getattr(self, f"{name}_dropdown", None)
             if not dropdown or not items:
                 continue
-            ordered = items[:1] + first(items[1:])
+            # The app's own list anew: the former languages leave the top.
+            own = own_lists[name]()
+            ordered = items[:1] + (own if set(own) == set(items[1:]) else first(items[1:]))
             if ordered == items:
                 continue
             selected = dropdown.get_selected_item()

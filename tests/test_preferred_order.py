@@ -41,11 +41,18 @@ class TestPreferredOrder(unittest.TestCase):
         self._as("", default="ru, en")
         self.assertEqual(database.get_available_languages()[:2], ["Russian", "English"])
 
-    def test_countries_of_region_locale_and_languages(self):
-        self._as("ja, hi")
-        names = database.get_available_countries()
-        self.assertEqual(names[:3], ["India", "United States", "Japan"])
-        self.assertEqual(len(names), len(set(names)))
+    def test_countries_of_languages_then_region_and_locale(self):
+        for audio, top in (("ru, zh", ["Russia", "China", "Taiwan", "Hong Kong", "India", "United States"]),
+                           ("hi, en", ["India", "United States", "United Kingdom"]),
+                           ("en,hi", ["United States", "United Kingdom", "India"])):
+            with self.subTest(audio=audio):
+                stop = _user(audio)
+                try:
+                    names = database.get_available_countries()
+                finally:
+                    stop()
+                self.assertEqual(names[:len(top)], top)
+                self.assertEqual(len(names), len(set(names)))
 
     def test_all_stays_on_top_and_the_rest_keeps_its_order(self):
         self._as("hi")
@@ -64,6 +71,11 @@ class TestPreferredOrder(unittest.TestCase):
         self.assertEqual(win._discover_language_items, ["Language", "Hindi", "English", "Tamil"])
         self.assertEqual(win.language_dropdown.get_selected_item().get_string(), "Tamil")
         win._refresh_network_names.assert_called_once()
+        win._discover_language_items = ["Language", *database.get_available_languages()]
+        self.addCleanup(_user("ru, zh"))
+        Page._refresh_preferred_order(win)
+        # Hindi is back in its place among the others.
+        self.assertEqual(win._discover_language_items[1:5], ["Russian", "Chinese", "English", "Arabic"])
         self.assertFalse(win._syncing_discover_toolbar)
 
 

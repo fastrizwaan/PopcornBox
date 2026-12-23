@@ -144,7 +144,7 @@ def _cards(network, media_type, mode, kids_country=""):
 @functools.lru_cache(maxsize=16)
 def _options(media_type, mode, kids_country, languages):
     clean_only = mode in ("hide-18", "kids")
-    popular, rest = [], []
+    entries = []
     for network in _networks().values():
         cards = _cards(network, media_type, mode, kids_country)
         if not cards:
@@ -156,16 +156,17 @@ def _options(media_type, mode, kids_country, languages):
                 continue
         # By the first of the user's languages it has, in the user's order.
         rank = next((i for i, code in enumerate(languages) if code in network.languages), len(languages))
-        entry = (rank, -cards, network.label.casefold(), network.label)
         # A popular one with next to nothing waits its turn like the others.
-        (popular if is_popular and cards >= _ENOUGH else rest).append(entry)
-    return _Names(["Network"] + [entry[-1] for entry in sorted(popular) + sorted(rest)])
+        pinned = is_popular and cards >= _ENOUGH
+        entries.append((rank == len(languages), not pinned, rank, -cards, network.label.casefold(), network.label))
+    return _Names(["Network"] + [entry[-1] for entry in sorted(entries)])
 
 
 def dropdown_options(media_type="all"):
-    """The Network filter's entries for the content filter in use: the popular
-    services, then the others, in each part those with titles in the user's
-    first language, then in the second and so on, each by number of titles. Ones without a card
+    """The Network filter's entries for the content filter in use: those with
+    titles in the user's languages, then the rest. In each part the popular
+    services come first; the user's first language goes before the second and
+    so on, and then more titles before fewer. Ones without a card
     to show are left out. The same list object each time, for the same answer.
     Films have no network on TMDb, so the film filter has the popular ones."""
     from . import database, preferred_order, tmdb_ratings

@@ -63,6 +63,10 @@ class TestList(unittest.TestCase):
                 if "hi" in wanted:
                     self.assertEqual(names.index("StarPlus") < names.index("BBC One"), wanted[0] == "hi")
                     self.assertLess(names.index("StarPlus"), names.index("Tencent Video"))
+        with _mode("", languages=("ru", "zh")):  # no popular service has those
+            names = tmdb_networks.dropdown_options()[1:]
+            self.assertIn("ru", nets[names[0].casefold()].languages)
+            self.assertGreater(names.index("Netflix"), names.index("Tencent Video"))
         with _mode("", languages=("bn",)):
             self.assertLess(tmdb_networks.dropdown_options().index("hoichoi"), 4)
 
