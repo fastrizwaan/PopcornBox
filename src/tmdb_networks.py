@@ -48,24 +48,6 @@ _SAME_AS_POPULAR = frozenset(("prime video", "apple tv"))
 # Names Discover reads as "no network chosen".
 _RESERVED = frozenset(("network", "all", "all networks"))
 
-# Countries the app's own country list has no name for.
-_COUNTRIES = {
-    "AE": "UAE", "AF": "Afghanistan", "AL": "Albania", "AM": "Armenia", "AO": "Angola", "AT": "Austria",
-    "AZ": "Azerbaijan", "BA": "Bosnia", "BD": "Bangladesh", "BG": "Bulgaria", "BH": "Bahrain", "BO": "Bolivia",
-    "BY": "Belarus", "CR": "Costa Rica", "CU": "Cuba", "CY": "Cyprus", "CZ": "Czechia", "DO": "Dominican Republic",
-    "DZ": "Algeria", "EC": "Ecuador", "EE": "Estonia", "GE": "Georgia", "GH": "Ghana", "GR": "Greece",
-    "GT": "Guatemala", "HR": "Croatia", "HU": "Hungary", "IL": "Israel", "IQ": "Iraq", "IR": "Iran",
-    "IS": "Iceland", "JM": "Jamaica", "JO": "Jordan", "KE": "Kenya", "KH": "Cambodia", "KW": "Kuwait",
-    "KZ": "Kazakhstan", "LA": "Laos", "LB": "Lebanon", "LK": "Sri Lanka", "LT": "Lithuania", "LU": "Luxembourg",
-    "LV": "Latvia", "LY": "Libya", "MA": "Morocco", "MD": "Moldova", "ME": "Montenegro", "MK": "North Macedonia",
-    "MM": "Myanmar", "MN": "Mongolia", "MO": "Macau", "MT": "Malta", "MV": "Maldives", "MY": "Malaysia",
-    "NA": "Namibia", "NG": "Nigeria", "NP": "Nepal", "OM": "Oman", "PA": "Panama", "PE": "Peru", "PR": "Puerto Rico",
-    "PS": "Palestine", "PT": "Portugal", "PY": "Paraguay", "QA": "Qatar", "RO": "Romania", "RS": "Serbia",
-    "SA": "Saudi Arabia", "SI": "Slovenia", "SK": "Slovakia", "SU": "Soviet Union", "SV": "El Salvador",
-    "SY": "Syria", "TN": "Tunisia", "UA": "Ukraine", "UG": "Uganda", "UY": "Uruguay", "UZ": "Uzbekistan", "VE": "Venezuela",
-    "VN": "Vietnam", "XK": "Kosovo", "YE": "Yemen",
-}
-
 # A popular service with fewer titles than this is not put first.
 _ENOUGH = 10
 
@@ -105,7 +87,7 @@ def _networks():
 
 def _country(iso):
     from . import database
-    return _COUNTRIES.get(iso) or database.normalize_country_name(iso) or "International"
+    return database.normalize_country_name(iso) or "International"
 
 
 def _popular_ids():

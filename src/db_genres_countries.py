@@ -382,6 +382,31 @@ COUNTRY_ALIASES = {
     "ng": "Nigeria",
     "pakistan": "Pakistan",
     "pk": "Pakistan",
+    "uae": "United Arab Emirates",
+    "czechia": "Czech Republic",
+    "hong kong sar china": "Hong Kong",
+    "macao": "Macau",
+    "macau sar china": "Macau",
+    "macao sar china": "Macau",
+    "türkiye": "Turkey",
+    "turkiye": "Turkey",
+    "viet nam": "Vietnam",
+    "myanmar (burma)": "Myanmar",
+    "bosnia and herzegovina": "Bosnia & Herzegovina",
+    "macedonia": "North Macedonia",
+    "palestinian territories": "Palestine",
+    "palestinian territory": "Palestine",
+    "saint kitts and nevis": "St. Kitts & Nevis",
+    "trinidad and tobago": "Trinidad & Tobago",
+    "iran, islamic republic of": "Iran",
+    "syrian arab republic": "Syria",
+    "libyan arab jamahiriya": "Libya",
+    "lao people's democratic republic": "Laos",
+    "côte d’ivoire": "Ivory Coast",
+    "côte d'ivoire": "Ivory Coast",
+    "cote d'ivoire": "Ivory Coast",
+    "swaziland": "Eswatini",
+    "cabo verde": "Cape Verde",
 }
 
 
@@ -414,6 +439,38 @@ COUNTRY_ISO_CODES = {
     "bolivia": "BO", "paraguay": "PY", "costa rica": "CR", "guatemala": "GT",
     "dominican republic": "DO", "panama": "PA", "jamaica": "JM",
 }
+
+
+# The other codes TMDb gives, former countries included.
+_MORE_COUNTRIES = {
+    "AD": "Andorra", "AG": "Antigua & Barbuda", "AI": "Anguilla", "AL": "Albania", "AM": "Armenia",
+    "AN": "Netherlands Antilles", "AO": "Angola", "AQ": "Antarctica", "AS": "American Samoa", "AW": "Aruba",
+    "AX": "Åland Islands", "AZ": "Azerbaijan", "BA": "Bosnia & Herzegovina", "BB": "Barbados", "BF": "Burkina Faso",
+    "BH": "Bahrain", "BI": "Burundi", "BJ": "Benin", "BL": "St. Barthélemy", "BM": "Bermuda", "BN": "Brunei",
+    "BS": "Bahamas", "BT": "Bhutan", "BW": "Botswana", "BY": "Belarus", "BZ": "Belize", "CD": "DR Congo",
+    "CF": "Central African Republic", "CG": "Congo", "CI": "Ivory Coast", "CK": "Cook Islands", "CM": "Cameroon",
+    "CV": "Cape Verde", "CW": "Curaçao", "CY": "Cyprus", "DJ": "Djibouti", "DM": "Dominica", "EH": "Western Sahara",
+    "ER": "Eritrea", "FJ": "Fiji", "FK": "Falkland Islands", "FM": "Micronesia", "FO": "Faroe Islands", "GA": "Gabon",
+    "GD": "Grenada", "GE": "Georgia", "GF": "French Guiana", "GG": "Guernsey", "GI": "Gibraltar", "GL": "Greenland",
+    "GM": "Gambia", "GN": "Guinea", "GP": "Guadeloupe", "GQ": "Equatorial Guinea", "GU": "Guam", "GW": "Guinea-Bissau",
+    "GY": "Guyana", "HN": "Honduras", "HT": "Haiti", "IM": "Isle of Man", "JE": "Jersey", "KG": "Kyrgyzstan",
+    "KI": "Kiribati", "KM": "Comoros", "KN": "St. Kitts & Nevis", "KP": "North Korea", "KY": "Cayman Islands",
+    "LA": "Laos", "LC": "St. Lucia", "LI": "Liechtenstein", "LR": "Liberia", "LS": "Lesotho", "LY": "Libya",
+    "MC": "Monaco", "MD": "Moldova", "ME": "Montenegro", "MF": "St. Martin", "MG": "Madagascar",
+    "MH": "Marshall Islands", "MK": "North Macedonia", "ML": "Mali", "MO": "Macau", "MP": "Northern Mariana Islands",
+    "MQ": "Martinique", "MR": "Mauritania", "MS": "Montserrat", "MT": "Malta", "MU": "Mauritius", "MV": "Maldives",
+    "MW": "Malawi", "MZ": "Mozambique", "NA": "Namibia", "NC": "New Caledonia", "NE": "Niger", "NI": "Nicaragua",
+    "NR": "Nauru", "NU": "Niue", "OM": "Oman", "PF": "French Polynesia", "PG": "Papua New Guinea", "PS": "Palestine",
+    "PW": "Palau", "RE": "Réunion", "RW": "Rwanda", "SB": "Solomon Islands", "SC": "Seychelles", "SD": "Sudan",
+    "SM": "San Marino", "SL": "Sierra Leone", "SN": "Senegal", "SO": "Somalia", "SR": "Suriname", "SS": "South Sudan",
+    "ST": "São Tomé & Príncipe", "SU": "Soviet Union", "SV": "El Salvador", "SX": "Sint Maarten", "SY": "Syria",
+    "SZ": "Eswatini", "TC": "Turks & Caicos Islands", "TD": "Chad", "TG": "Togo", "TJ": "Tajikistan", "TL": "Timor-Leste",
+    "TM": "Turkmenistan", "TO": "Tonga", "TT": "Trinidad & Tobago", "TV": "Tuvalu", "TZ": "Tanzania", "UG": "Uganda",
+    "UZ": "Uzbekistan", "VA": "Vatican City", "VC": "St. Vincent & Grenadines", "VG": "British Virgin Islands",
+    "VI": "U.S. Virgin Islands", "VU": "Vanuatu", "WS": "Samoa", "XC": "Czechoslovakia", "XG": "East Germany",
+    "XK": "Kosovo", "YE": "Yemen", "YT": "Mayotte", "YU": "Yugoslavia", "ZM": "Zambia", "ZW": "Zimbabwe",
+}
+COUNTRY_ISO_CODES.update((name.lower(), code) for code, name in _MORE_COUNTRIES.items())
 
 
 _ISO_CODE_BY_NAME = {name.lower(): code for name, code in COUNTRY_ISO_CODES.items()}
@@ -547,7 +604,25 @@ def normalize_country_name(name):
     low = clean.lower()
     if low in COUNTRY_ALIASES:
         return COUNTRY_ALIASES[low]
+    code = low if low in _ISO_NAME_BY_CODE else _ISO_CODE_BY_NAME.get(low, "").lower()
+    if code:
+        return _MORE_COUNTRIES.get(code.upper()) or _ISO_NAME_BY_CODE[code].title()
     return clean.title() if len(clean) > 3 else clean.upper()
+
+
+def name_country_codes(conn):
+    """Give saved titles whose country was kept as a bare code ("AT") or under
+    another name the name the Country filter lists and asks for."""
+    try:
+        for (saved,) in conn.execute("SELECT DISTINCT country FROM item_countries").fetchall():
+            name = normalize_country_name(saved)
+            if name and name != saved:
+                conn.execute("UPDATE OR IGNORE item_countries SET country = ? WHERE country = ?", (name, saved))
+                # Titles that had both already keep the name.
+                conn.execute("DELETE FROM item_countries WHERE country = ?", (saved,))
+        conn.commit()
+    except Exception as e:
+        print(f"Error naming saved countries: {e}")
 
 
 def _extract_metadata_countries(details):

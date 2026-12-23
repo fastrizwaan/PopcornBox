@@ -82,7 +82,7 @@ from .db_genres_countries import (  # noqa: F401
     is_language_genre, get_language_code, normalize_imdb_genre,
     _extract_metadata_genres, get_country_iso_code, get_country_languages,
     get_fetch_languages, get_countries_for_language,
-    normalize_country_name, _extract_metadata_countries, is_clean_genre,
+    normalize_country_name, name_country_codes, _extract_metadata_countries, is_clean_genre,
     get_stored_genres,
 )
 from .db_cached_items import (  # noqa: F401
@@ -1315,6 +1315,8 @@ def _get_cache_db():
             _cache_conn.commit()
     except Exception as e:
         print(f"Error in backfill_languages migration: {e}")
+
+    name_country_codes(_cache_conn)
 
     # Migration: Backfill countries into item_countries from metadata_cache
     try:

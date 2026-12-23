@@ -146,7 +146,7 @@ def get_available_countries(media_type=None):
             for row in cursor.fetchall():
                 if row and row[0]:
                     norm = _db.normalize_country_name(row[0].strip())
-                    if norm:
+                    if len(norm) > 3:  # a code no name is known for is no use
                         countries.add(norm)
     except Exception as e:
         print(f"Error reading available countries: {e}")

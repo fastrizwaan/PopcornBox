@@ -93,6 +93,26 @@ class TestCountryFilter(unittest.TestCase):
         found_item = next(it for it in items if it["id"] == "tt1234567")
         self.assertEqual(found_item["country"], "India")
 
+    def test_country_codes_become_names(self):
+        import sqlite3
+        from src import db_genres_countries as names
+        for given, name in (("AT", "Austria"), ("bd", "Bangladesh"), ("KN", "St. Kitts & Nevis"), ("SU", "Soviet Union"),
+                            ("CZ", "Czech Republic"), ("Czechia", "Czech Republic"), ("Hong Kong Sar China", "Hong Kong"),
+                            ("AE", "United Arab Emirates"), ("IM", "Isle of Man"), ("USA", "United States")):
+            self.assertEqual(database.normalize_country_name(given), name)
+        for name, code in names.COUNTRY_ISO_CODES.items():
+            shown = database.normalize_country_name(code)
+            self.assertGreater(len(shown), 3, code)
+            self.assertEqual(database.get_country_iso_code(shown), code)
+            self.assertEqual(database.normalize_country_name(shown), shown)
+        conn = sqlite3.connect(":memory:")
+        conn.execute("CREATE TABLE item_countries (item_id TEXT, media_type TEXT, country TEXT, year TEXT, PRIMARY KEY (item_id, country))")
+        conn.executemany("INSERT INTO item_countries VALUES (?, 'movie', ?, '')",
+                         [("a", "AT"), ("b", "AT"), ("b", "Austria"), ("c", "Japan"), ("d", "QQ")])
+        database.name_country_codes(conn)
+        self.assertEqual(sorted(conn.execute("SELECT item_id, country FROM item_countries")),
+                         [("a", "Austria"), ("b", "Austria"), ("c", "Japan"), ("d", "QQ")])
+
     def test_api_filter_items_by_country(self):
         """filter_items_by_country filters matching items by country."""
         items = [
