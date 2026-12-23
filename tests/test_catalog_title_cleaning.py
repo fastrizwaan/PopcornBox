@@ -23,6 +23,9 @@ class TestCleanMediaTitle(unittest.TestCase):
             ("Mirzapur Seasons 1 to 3", "series", ("Mirzapur", None)),
             ("Kota Factory (Season 1 & 2)", "series", ("Kota Factory", None)),
             ("Panchayat S01-S03 Hindi WEB-DL 720p", "series", ("Panchayat", None)),
+            ("Some Show (Season 21) Hindi TV-Show 1080p | 720p WEB-DL [E19 Added]", "series", ("Some Show", None)),
+            ("Some Show (Season 21) Hindi TV-Show 1080p | 720p WEB-DL [E19 Added]", "movie", ("Some Show", None)),
+            ("The Truman Show (1998) Hindi 720p", "movie", ("The Truman Show", "1998")),
             ("Kalki 2898 AD (2024) Hindi HDTS 720p", "movie", ("Kalki 2898 AD", "2024")),
             ("Oh My Ghost (2022) Dual Audio [Hindi + Tamil]", "movie", ("Oh My Ghost", "2022")),
         ]

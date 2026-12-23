@@ -24,6 +24,7 @@ from . import i18n
 from . import app_prefs
 from .movie_widget import load_image_into_picture
 from .movie_card_parts import _landscape_image_url, format_card_rating
+from .stream_matching import split_post_title
 from .title_logos import load_title_logo, make_logo_picture
 
 HERO_MAX_ITEMS = 6
@@ -127,6 +128,12 @@ def mix_hero_items(groups, limit=HERO_MAX_ITEMS, rng=random):
                 break
     rng.shuffle(picked)
     return picked
+
+
+def hero_title(item):
+    """The title as shown: a provider's post name without its release words
+    ("Show (Season 2) Hindi 1080p | 720p WEB-DL" is "Show")."""
+    return split_post_title(item.get("title") or item.get("name") or "", item.get("type"))[0]
 
 
 def _meta_line(item):
@@ -493,7 +500,7 @@ class HomeHero(Gtk.Overlay):
         info.set_halign(Gtk.Align.START)
         info.set_valign(Gtk.Align.END)
 
-        title_text = item.get("title") or item.get("name") or ""
+        title_text = hero_title(item)
         title = Gtk.Label(label=title_text, xalign=0)
         title.add_css_class("home-hero-title")
         title.set_wrap(True)
@@ -576,7 +583,7 @@ class HomeHero(Gtk.Overlay):
         for i in range(len(self._items)):
             dot = Gtk.Button()
             dot.add_css_class("home-hero-dot")
-            dot.set_tooltip_text(self._items[i].get("title") or self._items[i].get("name") or "")
+            dot.set_tooltip_text(hero_title(self._items[i]))
             dot.connect("clicked", lambda *_a, idx=i: (self._show(idx), self._restart_timer()))
             box.append(dot)
             self._dots.append(dot)

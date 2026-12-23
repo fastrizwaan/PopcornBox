@@ -68,6 +68,13 @@ class TestPickHeroItems(unittest.TestCase):
         url = home_hero.hero_backdrop_url({"background": "https://images.metahub.space/background/medium/tt1/img"})
         self.assertEqual(url, "https://images.metahub.space/background/large/tt1/img")
 
+    def test_title_without_release_words(self):
+        post = "Some Show (Season 21) Hindi TV-Show 1080p | 720p WEB-DL [E19 Added]"
+        for kind in ("series", "movie", None):
+            self.assertEqual(home_hero.hero_title({"title": post, "type": kind}), "Some Show", kind)
+        for title in ("Blade Runner 2049", "The Truman Show", "The TV Show", ""):
+            self.assertEqual(home_hero.hero_title({"name": title, "type": "movie"}), title)
+
     def test_meta_line(self):
         line = home_hero._meta_line({"year": "2024", "rating": 7.46, "genres": ["Drama", "War", "History", "X"]})
         self.assertEqual(line, "2024  •  ★ 7.5  •  Drama, War, History")

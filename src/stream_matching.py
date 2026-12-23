@@ -135,6 +135,12 @@ def _release_tail_start(text, series=False):
             strong = True
         elif re.fullmatch(r"(?:19|20)\d{2}", word):
             pass
+        elif strong and re.fullmatch(r"(?:s\d{1,2})?e\d{1,3}", word):
+            pass  # "[E19 Added]", also on a show listed as a movie
+        elif strong and word in ("show", "shows") and tokens[i - 1].group(0).lower() == "tv":
+            pass  # "Hindi TV-Show 1080p"; a lone "Show" can be the title's
+        elif strong and word == "tv" and i + 1 < len(tokens) and tokens[i + 1].group(0).lower() in ("show", "shows"):
+            pass
         elif series and (word in _SEASON_TAIL_WORDS or re.fullmatch(r"s\d{1,2}(?:e\d{1,3})?|e\d{1,3}|\d{1,2}", word)):
             pass
         else:
