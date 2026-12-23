@@ -10,7 +10,8 @@ app's own data. The plugin's source therefore arrives on stdin with the
 request ("code" + "filename"); "file_path" is still read when no code is sent.
 
 Request (JSON on stdin):
-    {"action": "inspect" | "get_streams" | "get_catalog_items" | "get_item_ids",
+    {"action": "inspect" | "get_streams" | "get_catalog_items" | "get_item_ids"
+               | "get_item_meta",
      "code": "<plugin source>", "filename": "example.py",   # or "file_path"
      "class_name": "Scraper", "kwargs": {...}, "deadline": 25}
 Reply (JSON on stdout): the action's result, or {"error": ..., "success": false}.
@@ -52,7 +53,7 @@ if "popcornbox" not in sys.modules:
 CAPABILITIES = ("stream", "catalog")
 # Class attributes the app reads from a plugin besides the documented ones are
 # passed along too, as long as they are plain JSON data.
-_META_SKIP = {"get_streams", "get_catalog_items", "get_item_ids"}
+_META_SKIP = {"get_streams", "get_catalog_items", "get_item_ids", "get_item_meta"}
 
 
 def _start_watchdog(deadline):
@@ -180,7 +181,7 @@ def inspect_plugin(module, filename: str) -> list[dict]:
                 "media_types": list(getattr(instance, "media_types", None) or ["movie", "series"]),
                 "catalog_sections": list(getattr(instance, "catalog_sections", None) or []),
                 "capabilities": _capabilities(cls, instance),
-                "methods": [m for m in ("get_streams", "get_catalog_items", "get_item_ids")
+                "methods": [m for m in ("get_streams", "get_catalog_items", "get_item_ids", "get_item_meta")
                             if callable(getattr(instance, m, None))],
             })
         except Exception as e:
@@ -227,6 +228,13 @@ def run_get_item_ids(module, class_name: str, kwargs: dict):
     return instance.get_item_ids(kwargs.get("item_id"))
 
 
+def run_get_item_meta(module, class_name: str, kwargs: dict):
+    instance = _instance(module, class_name)
+    if not callable(getattr(instance, "get_item_meta", None)):
+        return None
+    return instance.get_item_meta(kwargs.get("item_id"))
+
+
 def _reply(data, code: int):
     try:
         text = json.dumps(data, default=str)
@@ -267,6 +275,8 @@ def main():
             data = run_get_catalog_items(module, class_name, kwargs)
         elif action == "get_item_ids":
             data = run_get_item_ids(module, class_name, kwargs)
+        elif action == "get_item_meta":
+            data = run_get_item_meta(module, class_name, kwargs)
         else:
             _reply({"error": f"Unknown action: {action}", "success": False}, 1)
 

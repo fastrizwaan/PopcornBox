@@ -226,6 +226,11 @@ def _route_owner_addon_meta(route_id, media_type="movie"):
         # plot and the episode list.
         from . import cloudstream
         return cloudstream.route_meta(rid)
+    if media_type in ("series", "anime", "tv"):
+        from . import custom_plugins
+        meta = custom_plugins.route_item_meta(rid)
+        if meta:
+            return meta
     for addon in database.get_addons():
         if not addon.get("enabled", True):
             continue

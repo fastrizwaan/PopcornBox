@@ -45,6 +45,16 @@ def _forget_other_title(route_id, old, new):
         database.forget_title(route_id)
 
 
+def _episode_numbers(meta):
+    numbers = set()
+    for video in (meta or {}).get("videos") or []:
+        try:
+            numbers.add((int(video.get("season")), int(video.get("episode") or video.get("number"))))
+        except (AttributeError, TypeError, ValueError):
+            continue
+    return numbers
+
+
 def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True, poster=None, prefer_tmdb=False, expected_year=None):
     if isinstance(imdb_id, list):
         if not imdb_id: return {}
@@ -132,6 +142,12 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             - {_api._video_season(v) for v in cached_route_meta.get("videos") or []}
         ):
             # Saved before the seasons from the addon's other entries were added.
+            cached_route_meta = None
+        if cached_route_meta and cached_route_meta.get("metadata_source") != "tmdb" and (
+            _episode_numbers(owner_meta) - _episode_numbers(cached_route_meta)
+        ):
+            # Its source has episodes the saved list lacks: new ones, or all but
+            # the single made-up one of a title saved without a list.
             cached_route_meta = None
         anime = bool((owner_meta or {}).get("anime"))
         if not anime and route_id.startswith("cloudstream."):

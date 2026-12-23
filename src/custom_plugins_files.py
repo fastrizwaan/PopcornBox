@@ -136,6 +136,16 @@ class Scraper:
         # it reads the page itself for a single imdb.com/title/tt... link.
         return {}
 
+    def get_item_meta(self, item_id):
+        # Optional, for sites that list a series as one post. item_id is one
+        # of this plugin's own catalog IDs. Return the episodes its page has,
+        #     {"type": "series", "year": "2026",
+        #      "videos": [{"season": 1, "episode": 1, "title": "Episode 1"}, ...]}
+        # or None for a film. get_streams is then asked with that ID, season
+        # and episode. Without this method, and with no match on TMDb, the
+        # page shows a single episode.
+        return None
+
 
 ## 3. Data formats
 

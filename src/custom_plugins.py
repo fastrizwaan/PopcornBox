@@ -311,6 +311,8 @@ class PluginHandle:
         self._repo_name = (repo or {}).get("name")
         if "get_item_ids" in self._methods:
             self.get_item_ids = self._get_item_ids
+        if "get_item_meta" in self._methods:
+            self.get_item_meta = self._get_item_meta
 
     def _run(self, action, kwargs, timeout):
         return run_plugin_action(self._file_path, action, self._class_name, kwargs,
@@ -326,6 +328,9 @@ class PluginHandle:
 
     def _get_item_ids(self, item_id, timeout=15.0):
         return self._run("get_item_ids", {"item_id": item_id}, timeout)
+
+    def _get_item_meta(self, item_id, timeout=15.0):
+        return self._run("get_item_meta", {"item_id": item_id}, timeout)
 
     def __repr__(self):
         return f"<PluginHandle {self.id} ({self._filename})>"
@@ -1302,6 +1307,53 @@ def _plugin_item_ids(scraper, route_id, timeout: float = 15.0):
         logger.debug(f"get_item_ids failed for {str(route_id)[:100]}: {e}")
         return None
     return data if isinstance(data, dict) else ({} if data is None else None)
+
+
+_ROUTE_ITEM_META = {}  # route id -> (time, meta or None)
+ROUTE_ITEM_META_SECONDS = 1800
+
+
+def route_item_meta(route_id):
+    """What a plugin knows of one of its own cards (optional hook
+    get_item_meta(item_id) -> {"type", "year", "videos": [{"season",
+    "episode", "title"}]}), in the form of an addon's meta, or None. For
+    posts of a series: their episodes are only on the post's page."""
+    import time
+    from . import database
+    route = str(route_id or "").strip()
+    owner = _route_owner(route)
+    if owner is None or not callable(getattr(owner, "get_item_meta", None)):
+        return None
+    with _ROUTE_PAGE_IMDB_LOCK:
+        kept = _ROUTE_ITEM_META.get(route)
+    if kept and time.time() - kept[0] < ROUTE_ITEM_META_SECONDS:
+        return kept[1]
+    try:
+        data = owner.get_item_meta(route)
+    except Exception as e:
+        logger.debug(f"get_item_meta failed for {route[:100]}: {e}")
+        return kept[1] if kept else None  # asked again next time
+    meta = None
+    if isinstance(data, dict):
+        saved = database.get_cached_metadata(route) or {}
+        videos = []
+        for video in data.get("videos") or []:
+            try:
+                season, episode = int(video["season"]), int(video["episode"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            name = str(video.get("title") or "").strip() or f"Episode {episode}"
+            videos.append({
+                "id": f"{route}:{season}:{episode}", "season": season, "episode": episode, "number": episode,
+                "title": name, "name": name, "overview": str(video.get("overview") or ""),
+                "thumbnail": video.get("thumbnail") or saved.get("medium_cover_image") or "",
+            })
+        meta = {**{k: v for k, v in data.items() if v}, "videos": videos}
+    with _ROUTE_PAGE_IMDB_LOCK:
+        if len(_ROUTE_ITEM_META) > 500:
+            _ROUTE_ITEM_META.clear()
+        _ROUTE_ITEM_META[route] = (time.time(), meta)
+    return meta
 
 
 def _owner_route_imdb(scraper, route_id):
