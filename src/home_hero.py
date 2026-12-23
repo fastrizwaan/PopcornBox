@@ -34,11 +34,16 @@ HERO_HEIGHT = 360
 HERO_LOGO_MAX = (380, 120)
 
 # The text block grows with the banner: (minimum banner height, CSS class,
-# title artwork box, line spacing, description width in characters).
+# title artwork box, line spacing, description width in characters,
+# description lines). A short banner gets less text, so its title stays
+# clear of the header bar over its top.
 HERO_SIZES = (
-    (0, "", HERO_LOGO_MAX, 10, 62),
-    (480, "size-l", (470, 150), 13, 66),
-    (620, "size-xl", (560, 180), 16, 70),
+    (0, "", (260, 70), 10, 62, 0),
+    (375, "", (300, 76), 10, 62, 1),
+    (405, "", (300, 76), 10, 62, 2),
+    (460, "", HERO_LOGO_MAX, 10, 62, 3),
+    (480, "size-l", (470, 150), 13, 66, 3),
+    (620, "size-xl", (560, 180), 16, 70, 3),
 )
 
 
@@ -308,6 +313,14 @@ class HeroFacts(Gtk.Box):
             self.append(row)
 
 
+def cover_rect(image_w, image_h, frame_w, frame_h, left=0, top=0):
+    """(x, y, width, height) of an image covering a frame, centred, seen from
+    a widget whose corner is at (``left``, ``top``) in that frame."""
+    scale = max(frame_w / image_w, frame_h / image_h)
+    w, h = image_w * scale, image_h * scale
+    return (frame_w - w) / 2 - left, (frame_h - h) / 2 - top, w, h
+
+
 class TopCoverPicture(Gtk.Picture):
     """A picture that covers its area like ContentFit.COVER, but keeps the
     image's top edge instead of its centre.
@@ -315,9 +328,16 @@ class TopCoverPicture(Gtk.Picture):
     The banner is much wider than a backdrop is tall, so a centred cover cut
     the top of the picture, where faces and titles usually are (the details
     page, nearly as tall as the image, hardly crops). Trimming from the bottom
-    only loses what the banner's fade and text cover anyway."""
+    only loses what the banner's fade and text cover anyway.
+
+    With ``frame`` (Home's window backdrop layer) the image is placed as if
+    it covered that whole layer, like the details page's artwork. The backdrop
+    below the banner shows the same image in the same place, so it runs on
+    without a break, also while the feed scrolls."""
 
     __gtype_name__ = "PopcornBoxTopCoverPicture"
+
+    frame = None
 
     def do_snapshot(self, snapshot):
         paintable = self.get_paintable()
@@ -330,9 +350,15 @@ class TopCoverPicture(Gtk.Picture):
             return
         scale = max(w / iw, h / ih)
         dw, dh = iw * scale, ih * scale
+        x, y = (w - dw) / 2, 0
+        frame = self.frame
+        if frame is not None and frame.get_visible() and frame.get_width() > 0 and frame.get_height() > 0:
+            ok, origin = self.compute_point(frame, Graphene.Point().init(0, 0))
+            if ok:
+                x, y, dw, dh = cover_rect(iw, ih, frame.get_width(), frame.get_height(), origin.x, origin.y)
         snapshot.push_clip(Graphene.Rect().init(0, 0, w, h))
         snapshot.save()
-        snapshot.translate(Graphene.Point().init((w - dw) / 2, 0))
+        snapshot.translate(Graphene.Point().init(x, y))
         paintable.snapshot(snapshot, dw, dh)
         snapshot.restore()
         snapshot.pop()
@@ -355,7 +381,7 @@ class HomeHero(Gtk.Overlay):
         self._scalables = []
         # Per slide: {item, title, logo, missing, requested} for live title/logo toggling.
         self._title_slots = []
-        self._size = HERO_SIZES[0]
+        self._size = hero_size_for(HERO_HEIGHT)
         self._on_open = on_open
         self._index = 0
         self._timer_id = 0
@@ -461,6 +487,29 @@ class HomeHero(Gtk.Overlay):
                 logo.set_max(*size[2])
             if desc is not None:
                 desc.set_max_width_chars(size[4])
+                self._set_desc_lines(desc, size[5])
+
+    @staticmethod
+    def _set_desc_lines(desc, lines):
+        desc.set_visible(lines > 0)
+        if lines > 0:
+            desc.set_lines(lines)
+
+    def set_backdrop_frame(self, frame):
+        """Place the artwork as part of ``frame``'s (TopCoverPicture.frame)."""
+        for picture in self._backdrops:
+            picture.frame = frame
+            picture.queue_draw()
+
+    def redraw_backdrop(self):
+        """Redraw the shown slide's artwork: it stays put in the window while
+        the banner scrolls (TopCoverPicture.frame)."""
+        slide = self._stack.get_visible_child()
+        child = slide.get_first_child() if slide is not None else None
+        while child is not None:
+            if isinstance(child, TopCoverPicture) or child.has_css_class("home-hero-fade"):
+                child.queue_draw()
+            child = child.get_next_sibling()
 
     # --- building -------------------------------------------------------------
 
@@ -486,6 +535,7 @@ class HomeHero(Gtk.Overlay):
         if callable(self._bottom_fade):
             fade = self._bottom_fade()
             if fade is not None:
+                fade.follow_picture(backdrop)
                 slide.add_overlay(fade)
 
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self._size[3])
@@ -529,7 +579,7 @@ class HomeHero(Gtk.Overlay):
             desc = Gtk.Label(label=overview, xalign=0)
             desc.add_css_class("home-hero-overview")
             desc.set_wrap(True)
-            desc.set_lines(3)
+            self._set_desc_lines(desc, self._size[5])
             desc.set_ellipsize(Pango.EllipsizeMode.END)
             desc.set_max_width_chars(self._size[4])
             info.append(desc)

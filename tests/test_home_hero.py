@@ -178,11 +178,14 @@ class TestHomeFeedPlacement(unittest.TestCase):
         hero = Gtk.Box()
         heights = []
         hero.set_hero_height = heights.append
+        frames = []
+        hero.set_backdrop_frame = frames.append
         host = self._host()
         with patch("src.database.get_setting", side_effect=lambda k, d=None: 480 if k == "home_hero_height" else d), \
              patch.object(window_home_hero, "_extract_active_discover_query", return_value=""):
             window_home_hero.HomeHeroMixin._attach_home_hero(host, box, hero)
         self.assertEqual(heights, [480])
+        self.assertEqual(len(frames), 1)  # its artwork lines up with the window backdrop
 
         scrolled = MagicMock()
         scrolled.get_vadjustment.return_value.get_page_size.return_value = 900

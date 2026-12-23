@@ -313,6 +313,8 @@ def update_solid(win):
     hero_mode = getattr(win, "_hero_mode", False)
     hero_visible = bool(hero_mode and hero is not None and hero.get_visible())
     covered = is_solid(value)
+    if hero_visible and hasattr(hero, "redraw_backdrop"):
+        hero.redraw_backdrop()
     if hero is not None and hasattr(hero, "set_paused"):
         hero.set_paused(hero_visible and hero_out_of_view(value, hero.get_height(), topbar.get_height()))
     if covered:

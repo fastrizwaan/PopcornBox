@@ -16,6 +16,9 @@ blurred, dark backdrop:
 Home has one too, behind its rows (the hero draws over it at the top).
 Details pages and the player keep their own look.
 
+Home's feed shows its hero's image sharp instead, placed like the details
+page's artwork; the hero draws the same image in the same place, undimmed.
+
 The ``LOCAL_PAGES`` never show artwork: with blur effects on (Appearance)
 the window turns see-through and GNOME 51 blurs the desktop behind it (the
 ``window.see-through`` rule in ``appearance.blur_css``); with them off they
@@ -39,7 +42,7 @@ gi.require_version("Gsk", "4.0")
 from gi.repository import Gdk, GLib, Graphene, Gsk, Gtk
 
 from . import app_prefs
-from .home_hero import hero_backdrop_url
+from .home_hero import cover_rect, hero_backdrop_url
 from .movie_widget import load_image_into_picture
 from .movie_card_parts import _landscape_image_url
 
@@ -73,6 +76,13 @@ def backdrop_key(win):
             return "hero"
         return "home"
     return category or "home"
+
+
+def shows_hero_sharp(win, key):
+    """Whether the backdrop is the hero's image unblurred: under Home's feed,
+    where the hero runs into it; not behind Home's search results."""
+    lib = getattr(win, "library_stack", None)
+    return key == "hero" and (lib is None or lib.get_visible_child_name() == "discover")
 
 
 def see_through(key):
@@ -170,11 +180,18 @@ class BackdropSlice(Gtk.Widget):
         # Share of the height (from the bottom) the fade covers; 0 = no fade.
         self._fade = fade
         self._watch = None
+        # Picture whose image is drawn instead of the window's (follow_picture).
+        self._source = None
         self.set_overflow(Gtk.Overflow.HIDDEN)
         self.set_can_target(False)
         # Repaint when the backdrop image changes, while on screen.
         self.connect("map", lambda *_a: self._follow(True))
         self.connect("unmap", lambda *_a: self._follow(False))
+
+    def follow_picture(self, picture):
+        """Draw ``picture``'s image, once it has one: a hero slide's fade then
+        never shows the next slide's image during the crossfade."""
+        self._source = picture
 
     def _follow(self, on):
         for obj, handler in self._watch or ():
@@ -188,6 +205,7 @@ class BackdropSlice(Gtk.Widget):
             for obj, signal in (
                 (getattr(self._win, "_backdrop_picture", None), "notify::paintable"),
                 (getattr(self._win, "_backdrop_layer", None), "notify::visible"),
+                (self._source, "notify::paintable"),
             )
             if obj is not None
         ]
@@ -198,6 +216,8 @@ class BackdropSlice(Gtk.Widget):
         layer = getattr(win, "_backdrop_layer", None)
         picture = getattr(win, "_backdrop_picture", None)
         paintable = picture.get_paintable() if picture is not None else None
+        if self._source is not None and self._source.get_paintable() is not None:
+            paintable = self._source.get_paintable()
         w, h = self.get_width(), self.get_height()
         if paintable is None or layer is None or not layer.get_visible() or w <= 0 or h <= 0:
             return
@@ -215,10 +235,9 @@ class BackdropSlice(Gtk.Widget):
             snapshot.pop()
         snapshot.push_clip(bounds)
         # Same placement as the backdrop picture (cover, centred on the layer).
-        scale = max(lw / iw, lh / ih)
-        dw, dh = iw * scale, ih * scale
+        x, y, dw, dh = cover_rect(iw, ih, lw, lh, origin.x, origin.y)
         snapshot.save()
-        snapshot.translate(Graphene.Point().init((lw - dw) / 2 - origin.x, (lh - dh) / 2 - origin.y))
+        snapshot.translate(Graphene.Point().init(x, y))
         paintable.snapshot(snapshot, dw, dh)
         snapshot.restore()
         snapshot.append_color(dim_color(self), bounds)
@@ -354,10 +373,11 @@ def update(win):
         # view change tries again.
         _show(win, False)
         return
-    if url != win._backdrop_shown_url:
-        win._backdrop_shown_url = url
-        load_image_into_picture(url, win._backdrop_picture, width=BLUR_SIZE[0],
-                                height=BLUR_SIZE[1], is_priority=True)
+    sharp = shows_hero_sharp(win, key)
+    if (url, sharp) != win._backdrop_shown_url:
+        win._backdrop_shown_url = (url, sharp)
+        width, height = (None, None) if sharp else BLUR_SIZE
+        load_image_into_picture(url, win._backdrop_picture, width=width, height=height, is_priority=True)
     _show(win, True)
 
 

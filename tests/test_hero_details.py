@@ -119,6 +119,9 @@ class TestHeroSize(unittest.TestCase):
         small, large = home_hero.hero_size_for(400)[2], home_hero.hero_size_for(700)[2]
         self.assertGreater(large[0], small[0])
         self.assertGreater(large[1], small[1])
+        # A short banner shows less text, so its title clears the header bar.
+        lines = [home_hero.hero_size_for(h)[5] for h in (300, 380, 420, 470, 700)]
+        self.assertEqual(lines, [0, 1, 2, 3, 3])
 
 
 if __name__ == "__main__":

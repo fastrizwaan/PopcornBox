@@ -47,6 +47,21 @@ class TestBackdropKey(unittest.TestCase):
         self.assertEqual(wb.backdrop_key(home_search), "hero")
 
 
+class TestHeroArtworkLinesUp(unittest.TestCase):
+    def test_sharp_only_under_the_home_feed(self):
+        self.assertTrue(wb.shows_hero_sharp(_Win(), "hero"))
+        self.assertFalse(wb.shows_hero_sharp(_Win(lib="unique"), "hero"))  # Home search results
+        self.assertFalse(wb.shows_hero_sharp(_Win(hero=False), "home"))
+
+    def test_same_place_from_any_corner(self):
+        from src.home_hero import cover_rect
+        x, y, w, h = cover_rect(1280, 720, 1136, 710)
+        self.assertEqual((round(w), h, y), (1262, 710, 0))
+        self.assertAlmostEqual(x, (1136 - w) / 2)
+        # A banner scrolled up by 100 draws the image 100 lower in itself.
+        self.assertEqual(cover_rect(1280, 720, 1136, 710, 0, -100), (x, y + 100, w, h))
+
+
 class TestPickUrl(unittest.TestCase):
     def test_unique_per_view_and_stable(self):
         rng = random.Random(1)

@@ -201,6 +201,8 @@ class HomeHeroMixin:
         last = int(database.get_setting("home_hero_height", 0) or 0)
         if self.HOME_HERO_MIN <= last <= self.HOME_HERO_MAX:
             hero.set_hero_height(last)
+        # The artwork lines up with the window backdrop below the banner.
+        hero.set_backdrop_frame(getattr(self, "_backdrop_layer", None))
         target_box.prepend(hero)
         target_box._home_hero = hero
         # The banner starts right under the header bar, without the feed's top gap.
