@@ -57,6 +57,66 @@ class TestPersonPage(unittest.TestCase):
         self.patcher2.stop()
         self.temp_dir.cleanup()
 
+    @staticmethod
+    def _settle(entry):
+        entry.emit("search-changed")  # sent after a short delay while typing
+
+    def test_search_finds_titles_on_the_cast_page(self):
+        from src.person_page import PersonPage
+        with patch("threading.Thread"):
+            page = PersonPage(window=MagicMock(), person_id="1", person_name="Someone")
+        films = [{"id": "tmdb:1", "title": "Spider-Man", "type": "movie", "year": "2002"},
+                 {"id": "tmdb:2", "title": "Amélie", "original_title": "Le Fabuleux Destin", "type": "movie"},
+                 {"id": "tmdb:3", "title": "Spider Files", "type": "series"}]
+        page._show_filmography(films, page._fetch_gen)
+        entry = page.search_entry
+
+        def shown(text):
+            entry.set_text(text)
+            self._settle(entry)
+            child, out = page.flowbox.get_first_child(), []
+            while child is not None:
+                if child.get_child_visible():
+                    out.append(child.get_child().movie_data["title"])
+                child = child.get_next_sibling()
+            self.assertEqual(entry.empty_label.get_visible(), not out)
+            return out
+        self.assertEqual(shown("SPIDER"), ["Spider-Man", "Spider Files"])
+        self.assertEqual(shown("spiderman"), ["Spider-Man"])
+        self.assertEqual(shown("spider 2002"), ["Spider-Man"])
+        self.assertEqual(shown("amelie"), ["Amélie"])
+        self.assertEqual(shown("fabuleux"), ["Amélie"])
+        self.assertEqual(shown("nothing like it"), [])
+        from src.title_search_entry import title_matches
+        self.assertFalse(title_matches({"title": "Heat", "name": "Heat"}, "the"))
+        self.assertTrue(title_matches({"title": "Scarface"}, "car"))
+        shown("spider")
+        page.filter_series_btn.set_active(True)  # the search stays
+        self.assertEqual(shown("spider"), ["Spider Files"])
+        entry.emit("stop-search")
+        self.assertEqual(entry.get_text(), "")
+
+    def test_search_on_the_studio_page(self):
+        from src.company_dialog import CompanyDetailDialog
+        with patch("threading.Thread"):
+            page = CompanyDetailDialog(MagicMock(), 1, "Studio")
+        page._render_items([{"id": "tmdb:1", "title": "One", "type": "movie"},
+                            {"id": "tmdb:2", "title": "Two", "type": "movie"}])
+        page.search_entry.set_text("two")
+        self._settle(page.search_entry)
+        first = page.flowbox.get_first_child()
+        self.assertEqual([first.get_child_visible(), first.get_next_sibling().get_child_visible()], [False, True])
+
+    def test_ctrl_f_goes_to_the_page_search(self):
+        from src.window import PopcornBoxWindow
+        page = MagicMock()
+        win = MagicMock(_on_player_page=MagicMock(return_value=False))
+        win.main_stack.get_visible_child_name.return_value = "person"
+        win.person_box.get_first_child.return_value = page
+        PopcornBoxWindow._on_find_shortcut(win)
+        page.search_entry.grab_focus.assert_called_once()
+        win._open_search.assert_not_called()
+
     def test_person_page_init(self):
         from src.person_page import PersonPage
         mock_window = MagicMock()

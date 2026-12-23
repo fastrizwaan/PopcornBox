@@ -228,6 +228,7 @@ popcornbox_sources = [
   'window_grid_resume.py',
   'title_ratings.py',
   'title_identity.py',
+  'title_search_entry.py',
   'title_identity_dialog.py',
   'nuvio_runner.bundle.js',
 ]

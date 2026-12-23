@@ -771,6 +771,11 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         """Ctrl+F: open search, or focus its entry when it is already open."""
         if self._on_player_page():
             return
+        if self.main_stack.get_visible_child_name() == "person":
+            page = self.person_box.get_first_child()
+            if page is not None and page.filmo_section.get_visible():
+                page.search_entry.grab_focus()
+                return
         button = getattr(self, "search_btn", None)
         entry = getattr(self, "discover_search_entry", None)
         if button is not None and button.get_active() and entry is not None:

@@ -13,6 +13,7 @@ from gi.repository import Gtk, Adw, GLib, Pango
 import threading
 from .loading_spinner import LoadingSpinner
 from .movie_widget import MovieWidget, load_image_into_picture
+from .title_search_entry import TitleSearchEntry
 from .tmdb_helper import fetch_company_details
 from .utils import logger
 
@@ -146,14 +147,14 @@ class CompanyDetailDialog(Adw.Dialog):
         self.content_vbox.append(self.sep)
 
         # Controls Header Box (Title & Filter Pills)
-        self.controls_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        # Wraps in a narrow window.
+        self.controls_box = Adw.WrapBox(child_spacing=12, line_spacing=10)
         self.controls_box.set_visible(False)
         self.content_vbox.append(self.controls_box)
 
         self.catalog_header = Gtk.Label(label=_("Catalog"))
         self.catalog_header.set_halign(Gtk.Align.START)
         self.catalog_header.add_css_class("title-3")
-        self.catalog_header.set_hexpand(True)
         self.controls_box.append(self.catalog_header)
 
         # Filter Segmented Bar
@@ -188,7 +189,10 @@ class CompanyDetailDialog(Adw.Dialog):
         self.flowbox.set_halign(Gtk.Align.FILL)
         self.flowbox.set_hexpand(True)
         self.flowbox.set_visible(False)
+        self.search_entry = TitleSearchEntry(self.flowbox)
+        self.controls_box.append(self.search_entry)
         self.content_vbox.append(self.flowbox)
+        self.content_vbox.append(self.search_entry.empty_label)
 
         # Initial preview of logo if provided
         if self.logo_url:
@@ -334,6 +338,7 @@ class CompanyDetailDialog(Adw.Dialog):
             self.flowbox.append(card)
 
         self.flowbox.set_visible(True)
+        self.search_entry.refresh()
 
     def _on_title_clicked(self, movie_data):
         self.close()

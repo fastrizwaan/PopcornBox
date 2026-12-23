@@ -15,6 +15,7 @@ from gettext import gettext as _
 from . import api, database
 from .loading_spinner import LoadingSpinner
 from .movie_widget import MovieWidget, load_image_into_picture, cancel_pending_image_downloads
+from .title_search_entry import TitleSearchEntry
 from .tmdb_helper import fetch_person_details
 from .utils import open_uri, logger
 
@@ -203,7 +204,8 @@ class PersonPage(Gtk.Overlay):
         self.content_vbox.append(self.filmo_section)
 
         # Filmography Header + Filter pills row
-        filmo_header_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
+        # Wraps in a narrow window.
+        filmo_header_hbox = Adw.WrapBox(child_spacing=18, line_spacing=10)
         filmo_header_hbox.set_valign(Gtk.Align.CENTER)
 
         self.filmo_header = Gtk.Label(label=_("Filmography"))
@@ -244,7 +246,10 @@ class PersonPage(Gtk.Overlay):
         self.flowbox.set_row_spacing(20)
         self.flowbox.set_halign(Gtk.Align.FILL)
         self.flowbox.set_hexpand(True)
+        self.search_entry = TitleSearchEntry(self.flowbox)
+        filmo_header_hbox.append(self.search_entry)
         self.filmo_section.append(self.flowbox)
+        self.filmo_section.append(self.search_entry.empty_label)
 
         # Initial photo preview if available
         if self.photo_url:
@@ -424,6 +429,7 @@ class PersonPage(Gtk.Overlay):
         for item in items_to_show:
             card = MovieWidget(item, self._on_film_clicked)
             self.flowbox.append(card)
+        self.search_entry.refresh()
 
     def _on_film_clicked(self, movie_data):
         if self.window and hasattr(self.window, "_on_movie_clicked"):
