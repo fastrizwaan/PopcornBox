@@ -684,6 +684,23 @@ class ScraperTests(CloudStreamTestBase):
             owner, _name = api.catalog_stream_plugin("movie", route_id="cloudstream.hubmovies:https://hub.example/x")
         self.assertIs(owner, scraper)
 
+    def test_catalog_stream_plugin_of_a_route_with_another_prefix(self):
+        """"ab:item" cards of "custom.archive_box": the prefix names no plugin, the card does."""
+        box = MagicMock()
+        box.id = "custom.archive_box"
+        box.name = "Archive Box"
+        other = MagicMock()
+        other.id = "custom.other"
+        other.name = "Other"
+        from src import api
+        with patch.object(custom_plugins, "scrapers_enabled", return_value=True), \
+             patch.object(custom_plugins, "get_enabled_scrapers_for_type", return_value=[other, box]):
+            self.assertEqual(api.catalog_stream_plugin("movie", "ab:some-item", "custom.archive_box"), (box, "Archive Box"))
+            # The route's own name wins; nothing known leaves only the prefix.
+            self.assertIs(api.catalog_stream_plugin("movie", "other:x", "custom.archive_box")[0], other)
+            self.assertEqual(api.catalog_stream_plugin("movie", "ab:some-item"), (None, "ab"))
+            self.assertEqual(api.catalog_stream_plugin("movie", "tt1", None), (None, None))
+
     def test_episode_numbering(self):
         loaded = {"kind": "series", "episodes": [
             {"data": "a", "season": None, "episode": None}, {"data": "b"},

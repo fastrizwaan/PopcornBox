@@ -88,14 +88,15 @@ def catalog_stream_plugin(media_type, route_id=None, catalog_plugin_id=None):
                 or scraper_id in prefix
             ):
                 return scraper, getattr(scraper, "name", None) or prefix
-        # Every source is asked anyway: the name still ranks its streams first.
-        return None, prefix
     if catalog_plugin_id:
+        # Also for a route whose prefix is not the plugin's name ("ab:item"
+        # from "custom.archive_box"): the card tells which plugin listed it.
         wanted = str(catalog_plugin_id).strip().casefold()
         for scraper in scrapers:
             if str(getattr(scraper, "id", "")).strip().casefold() == wanted:
                 return scraper, getattr(scraper, "name", None) or catalog_plugin_id
-    return None, None
+    # Every source is asked anyway: the name still ranks its streams first.
+    return None, prefix if route_id else None
 
 
 # Runs the opened catalog's own plugin ahead of the main provider pool.
