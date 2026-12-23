@@ -51,7 +51,7 @@ SCHEMA = {
     "stream-provider-timeout": ("d", 30.0),
     "stream-provider-retries": ("d", 1.0),
     "custom-plugin-timeout": ("d", 45.0),
-    "hide-adult-content": ("b", True),
+    "hide-adult-content": ("b", False),
     "hide-restricted-content": ("b", False),
     "kids-safe-mode": ("b", False),
     "adults-only-r": ("b", False),

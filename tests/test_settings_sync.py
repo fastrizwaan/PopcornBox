@@ -92,6 +92,13 @@ class TestContentFilters(_Case):
         self.assertFalse(database.is_kids_safe_mode())
         self.assertFalse(database.is_adult_content_hidden())
 
+    def test_a_new_profile_shows_everything(self):
+        self.assertFalse(settings.get_default("hide-adult-content"))
+        with patch.object(database, "get_setting", side_effect=lambda key, default=None: default):
+            self.assertFalse(database.is_adult_content_hidden())
+        settings.set_boolean("kids-safe-mode", True)  # the filters still work
+        self.assertTrue(database.is_adult_content_hidden())
+
     def test_hide_restricted_hides_18plus_and_showing_18plus_clears_it(self):
         settings.set_boolean("hide-adult-content", False)
         settings.set_boolean("hide-restricted-content", True)

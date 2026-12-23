@@ -116,7 +116,7 @@ def is_adult_content_hidden():
     """True when any content filter is on (Hide 18+, Hide R-rated, Kids
     Safe Mode or an "Only" mode); the filters themselves decide what
     each one hides."""
-    return (bool(_db.get_setting("hide_adult_content", True))
+    return (bool(_db.get_setting("hide_adult_content", False))
             or _db.is_restricted_content_hidden() or _db.is_kids_safe_mode()
             or _db.is_adults_only_mode())
 

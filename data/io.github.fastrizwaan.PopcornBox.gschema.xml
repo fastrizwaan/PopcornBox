@@ -68,7 +68,7 @@
 			<default>45.0</default>
 		</key>
 		<key name="hide-adult-content" type="b">
-			<default>true</default>
+			<default>false</default>
 		</key>
 		<key name="kids-safe-mode" type="b">
 			<default>false</default>

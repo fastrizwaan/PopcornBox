@@ -374,7 +374,7 @@ def _read_db():
             if "settings" not in data:
                 data["settings"] = {}
             if "hide_adult_content" not in data["settings"]:
-                data["settings"]["hide_adult_content"] = True
+                data["settings"]["hide_adult_content"] = False
             if "kids_safe_mode" not in data["settings"]:
                 data["settings"]["kids_safe_mode"] = False
             if "addons" not in data:
