@@ -29,6 +29,7 @@ from .utils import (
 )
 import threading
 from . import api
+from . import i18n
 from . import seek_proxy
 from . import sync_debug
 gi.require_version("Adw", "1")
@@ -1124,13 +1125,22 @@ class TracksMixin:
     def _collapse_hls_variant_audio(self, track_list):
         """Audio tracks for the menu, without HLS quality-variant duplicates
         (see track_selection.collapse_variant_audio). The playing copy is the
-        one shown, so the menu's radio state always matches a listed entry."""
-        from . import track_selection
-        return track_selection.collapse_variant_audio(
+        one shown, so the menu's radio state always matches a listed entry.
+        Nor the unlabelled copy inside the video of a stream whose listed
+        audio is all separate, unless it is what plays."""
+        from . import hls_proxy, track_selection
+        current = self._current_audio_track_id()
+        tracks = track_selection.collapse_variant_audio(
             track_list or [],
             track_selection.hls_playing_program(track_list or []),
-            self._current_audio_track_id(),
+            current,
         )
+        if hls_proxy.audio_all_separate(getattr(self, "_hls_master_session", None)):
+            listed = [t for t in tracks if t.get("lang") or t.get("title") or t.get("external")
+                      or int(t.get("id", 0)) == current]
+            if any(t.get("lang") or t.get("title") for t in listed):
+                return listed
+        return tracks
 
     def _current_audio_track_id(self):
         """Selected audio track id, 0 when audio is off."""
@@ -1228,6 +1238,31 @@ class TracksMixin:
             except Exception:
                 pass
         action.set_state(parameter)
+
+    def _left_out_audio(self):
+        """[(language, name)] of the playing stream that are not among its
+        tracks: it was opened without them to start sooner."""
+        from . import hls_proxy
+        return hls_proxy.left_out_audio(getattr(self, "_hls_master_session", None))
+
+    def _on_left_out_audio_selected(self, _action, parameter):
+        """Open the stream again with that language, from the same position."""
+        from . import hls_proxy
+        index = parameter.get_int32() - 1
+        languages = self._left_out_audio()
+        url = hls_proxy.same_quality(getattr(self, "_hls_master_session", None))
+        stream = self._current_queue_stream()
+        if not 0 <= index < len(languages) or not url or not stream:
+            return
+        lang, name = languages[index]
+        self._remember_audio_preference({
+            "track_id": None, "lang": lang or None, "title": None if lang else name, "disabled": False,
+        }, item_context=getattr(self, "_current_playing_item", None))
+        playback_trace("audio language chosen", f"{lang or name}: opening the stream with it")
+        self._show_toast(_("Switching to {language}…").format(
+            language=(i18n.known_name(api.get_language_name(lang)) if lang else "") or name or lang))
+        position = getattr(self.mpv, "time_pos", None)
+        self._reopen_stream(url, stream, start_time=float(position) if position else None)
 
     def _on_video_selected(self, action, parameter):
         track_id = parameter.get_int32()

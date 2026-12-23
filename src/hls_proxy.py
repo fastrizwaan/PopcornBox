@@ -45,6 +45,7 @@ from .hls_inspect import (  # noqa: F401
     _keep_only_variant,
     _trim_master_renditions,
     _trim_master_for_fast_open,
+    audio_languages_left_out,
     _raise_if_mostly_unplayable,
 )
 
@@ -166,6 +167,9 @@ class HlsSession:
         self._playlists = {}
         self._segment_heads = {}
         self._known_subtitles = None
+        self.left_out_audio = []  # [(language, name)] not opened, see below
+        self.playing_variant = ""
+        self.audio_all_separate = False
         self.source_text = ""
         self._media_locks = {}
         self._media_locks_lock = threading.Lock()
@@ -297,9 +301,13 @@ class HlsSession:
                     self.renditions_trimmed = True
                 lean = _trim_master_for_fast_open(text, self.audio_languages)
                 if lean:
+                    self.left_out_audio = audio_languages_left_out(text, lean)
+                    self.playing_variant = _parse_master_variants(lean)[0]["uri"]
                     text = lean
                     self.renditions_trimmed = True
                     self.prefetch_media = True
+                audio_lines = re.findall(r"#EXT-X-MEDIA:[^\n\r]*TYPE=AUDIO[^\n\r]*", text)
+                self.audio_all_separate = bool(audio_lines) and all('URI="' in line for line in audio_lines)
                 default_audio = re.search(
                     r'#EXT-X-MEDIA:(?=[^\n]*TYPE=AUDIO)(?=[^\n]*DEFAULT=YES)[^\n]*LANGUAGE="([^"]+)"', text
                 )
@@ -1120,14 +1128,15 @@ def start_without_skipping(session_id: str | None, position: float) -> float:
 
     FFmpeg goes to the audio segment holding the position and drops the
     picture until the next keyframe, up to a whole segment further on. From
-    the start of a video segment nothing is dropped."""
+    just before a video segment nothing is dropped; from just after its start
+    (its first keyframe) that whole segment was."""
     session = _sessions.get(session_id) if isinstance(session_id, str) else None
     if session is None or session.video_media is None:
         return position
     start = 0.0
     for duration in re.findall(r"#EXTINF:([\d.]+)", session._playlists.get(session.routed_media[session.video_media], "")):
         if start + float(duration) > position:
-            return start + 0.01
+            return max(0.0, start - 0.2)
         start += float(duration)
     return position
 
@@ -1140,6 +1149,30 @@ def lower_quality(session_id: str | None) -> tuple | None:
         return None
     lower = next(((h, uri) for h, uri in session.qualities if h < session.playing_height), None)
     return (lower[0], with_variant_pin(session.master_url, lower[1])) if lower else None
+
+
+def left_out_audio(session_id: str | None) -> list:
+    """[(language, name)] the stream has but was opened without: with that
+    many, opening them all takes too long (_trim_master_for_fast_open)."""
+    session = _sessions.get(session_id) if isinstance(session_id, str) else None
+    return list(session.left_out_audio) if session else []
+
+
+def audio_all_separate(session_id: str | None) -> bool:
+    """Whether every audio track the stream lists is a playlist of its own.
+    Audio also packed into the video is then a copy it does not mention (one
+    that is a choice of its own is listed without a URI)."""
+    session = _sessions.get(session_id) if isinstance(session_id, str) else None
+    return bool(session and session.audio_all_separate)
+
+
+def same_quality(session_id: str | None) -> str | None:
+    """URL that opens a session's stream again in the quality playing now,
+    from the playlists already fetched."""
+    session = _sessions.get(session_id) if isinstance(session_id, str) else None
+    if session is None or not session.playing_variant:
+        return None
+    return with_variant_pin(session.master_url, session.playing_variant)
 
 
 def session_default_audio_language(session_id: str | None) -> str:

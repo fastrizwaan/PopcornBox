@@ -409,7 +409,8 @@ class PlayerUiMixin:
                     return True
             return False
 
-        if len(audio_tracks) <= 6:
+        left_out = self._left_out_audio()
+        if len(audio_tracks) + len(left_out) <= 6:
             primary_audio_tracks = audio_tracks
             other_audio_tracks = []
         else:
@@ -428,7 +429,17 @@ class PlayerUiMixin:
             item.set_action_and_target_value("win.select-audio", GLib.Variant("i", track_id))
             audio_tracks_section.append_item(item)
 
-        if other_audio_tracks:
+        left_out_items = []
+        for number, (lang, name) in enumerate(left_out, 1):
+            item = Gio.MenuItem.new((i18n.known_name(api.get_language_name(lang)) if lang else "") or name or lang, None)
+            item.set_action_and_target_value("win.select-left-out-audio", GLib.Variant("i", number))
+            left_out_items.append(item)
+        if left_out_items and len(audio_tracks) + len(left_out) <= 6:
+            for item in left_out_items:
+                audio_tracks_section.append_item(item)
+            left_out_items = []
+
+        if other_audio_tracks or left_out_items:
             other_audio_section = Gio.Menu.new()
             for track in other_audio_tracks:
                 track_id = int(track.get("id", 0))
@@ -437,6 +448,8 @@ class PlayerUiMixin:
                 label = self._format_audio_label(track, audio_lang_counts[name], guessed_lang)
                 item = Gio.MenuItem.new(label, None)
                 item.set_action_and_target_value("win.select-audio", GLib.Variant("i", track_id))
+                other_audio_section.append_item(item)
+            for item in left_out_items:
                 other_audio_section.append_item(item)
             audio_tracks_section.append_submenu(_("Other Languages"), other_audio_section)
 

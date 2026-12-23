@@ -55,6 +55,7 @@ class Host:
     _switch_from_slow_stream = W._switch_from_slow_stream
     _lower_quality = W._lower_quality
     _continue_in_lower_quality = W._continue_in_lower_quality
+    _reopen_stream = W._reopen_stream
     _on_user_pause_change = W._on_user_pause_change
 
     def __init__(self, queue=None, duration=1465.0):

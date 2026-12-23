@@ -509,6 +509,29 @@ def _trim_master_for_fast_open(master_text: str, audio_languages=None) -> str | 
     return "\n".join(line for i, line in enumerate(lines) if i not in drop)
 
 
+def audio_languages_left_out(master_text: str, trimmed_text: str) -> list:
+    """[(LANGUAGE, NAME)], one per language, of the audio in a master that its
+    trimmed copy (_trim_master_for_fast_open) no longer has."""
+    from .media_languages import languages_match
+
+    def audio(text):
+        found = []
+        for line in text.splitlines():
+            if line.startswith("#EXT-X-MEDIA:") and re.search(r"TYPE=AUDIO", line, re.IGNORECASE):
+                lang, name = (re.search(key + r'="([^"]*)"', line) for key in ("LANGUAGE", "NAME"))
+                found.append((lang.group(1) if lang else "", name.group(1) if name else ""))
+        return [f for f in found if any(f)]
+
+    listed = audio(trimmed_text)
+    out = []
+    for lang, name in audio(master_text):
+        if not any((lang or name) == (k_lang or k_name) or languages_match(lang or name, k_lang or k_name)
+                   for k_lang, k_name in listed):
+            listed.append((lang, name))
+            out.append((lang, name))
+    return out
+
+
 def _raise_if_mostly_unplayable(seg_urls, headers, label, timeout: float = 5.0):
     """Raise PlaceholderSegmentsError when most sampled segments are stand-ins.
 

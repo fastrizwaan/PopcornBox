@@ -322,17 +322,21 @@ class StreamFailoverMixin:
         lower = self._lower_quality()
         if not lower or not stream:
             return False
-        from . import api
         height, url = lower
         playback_trace("stream too slow", f"{reason}; going on in {height}p")
         logger.warning(f"[FAILOVER] Stream too slow ({reason}); going on in {height}p")
         self._reset_stall_monitor()
         self._show_toast(_("Slow connection: continuing in {quality}").format(quality=f"{height}p"))
+        self._reopen_stream(url, stream)
+        return True
+
+    def _reopen_stream(self, url, stream, **options):
+        """Open the playing stream again, another way."""
+        from . import api
         title = getattr(self, "stream_queue_title", None) or _("Stream")
         self.show_player_loading(_("Connecting"), title, stream=stream)
         self._start_stream_loading_watchdog(getattr(self, "stream_request_id", 0))
-        self._play_stream(url, title, headers=api.extract_stream_headers(stream), preserve_queue=True)
-        return True
+        self._play_stream(url, title, headers=api.extract_stream_headers(stream), preserve_queue=True, **options)
 
     def _switch_from_slow_stream(self, reason):
         if not self._stall_failover_possible():

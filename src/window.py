@@ -676,6 +676,7 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         self._create_action("clear-and-add", self._on_clear_and_add)
         self._create_action_stateful("select-subtitle", self._on_subtitle_selected, "i")
         self._create_action_stateful("select-audio", self._on_audio_selected, "i")
+        self._create_action_stateful("select-left-out-audio", self._on_left_out_audio_selected, "i")
         self._create_action_stateful("select-video", self._on_video_selected, "i")
         self._create_action_stateful("select-chapter", self._on_chapter_selected, "i")
         self._create_action("add-sub-tracks", self._on_add_sub_dialog)
