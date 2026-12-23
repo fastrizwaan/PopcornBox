@@ -418,7 +418,8 @@ class DetailsLayoutMixin:
         title_hbox.set_valign(Gtk.Align.START)
         self.title_hbox = title_hbox
         
-        title_str = self.movie_stub.get("title", "")
+        from .stream_matching import display_title
+        title_str = display_title({**self.movie_stub, "type": self.media_type})
         self.title_label = Gtk.Label(label=title_str if title_str else _("Loading..."))
         self.title_label.add_css_class("title-1")
         self.title_label.add_css_class("details-title")

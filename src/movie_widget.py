@@ -48,6 +48,7 @@ _meta_fallback_pool = ThreadPoolExecutor(max_workers=8)
 
 import atexit
 # Used here, or reached as movie_widget.<name> by other modules and tests.
+from .stream_matching import display_title
 from .movie_card_parts import (  # noqa: F401
     _sync_name_placeholder,
     _style_poster_overlay,
@@ -1222,6 +1223,7 @@ class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
                 return
             if title and title != "Unknown" and (not self.movie_data.get("title") or self.movie_data.get("title") == "Unknown"):
                 self.movie_data["title"] = title
+                title = display_title(self.movie_data)
                 if hasattr(self, "title_label") and self.title_label:
                     self.title_label.set_label(title)
                 if getattr(self, "_overlay_title_label", None) is not None:
@@ -1399,7 +1401,7 @@ class ContinueWatchingWidget(ContinueWatchingCardMixin, Gtk.Box):
         self._load_artwork(card_w, poster_h)
             
         # Title
-        title_text = item_data.get("title") or item_data.get("name") or _("Unknown")
+        title_text = display_title(item_data) or _("Unknown")
         self.title_label = Gtk.Label(label=title_text)
         self.title_label.set_lines(1)
         self.title_label.set_ellipsize(Pango.EllipsizeMode.END)

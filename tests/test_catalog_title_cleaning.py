@@ -6,7 +6,7 @@ import unittest.mock
 from unittest.mock import patch
 
 from src import custom_plugins
-from src.stream_matching import clean_media_title
+from src.stream_matching import clean_media_title, display_title
 
 
 class TestCleanMediaTitle(unittest.TestCase):
@@ -25,6 +25,11 @@ class TestCleanMediaTitle(unittest.TestCase):
             ("Panchayat S01-S03 Hindi WEB-DL 720p", "series", ("Panchayat", None)),
             ("Some Show (Season 21) Hindi TV-Show 1080p | 720p WEB-DL [E19 Added]", "series", ("Some Show", None)),
             ("Some Show (Season 21) Hindi TV-Show 1080p | 720p WEB-DL [E19 Added]", "movie", ("Some Show", None)),
+            ("Johnny English (2003) Hindi 720p", "movie", ("Johnny English", "2003")),
+            ("Johnny English (2003)", "movie", ("Johnny English", "2003")),
+            ("Some Film Hindi Dubbed (2022) 720p", "movie", ("Some Film", "2022")),
+            ("Some Film Hindi English (2022) 720p", "movie", ("Some Film", "2022")),
+            ("Some Name: The Series (Season 1) Hindi 720p", "series", ("Some Name: The Series", None)),
             ("The Truman Show (1998) Hindi 720p", "movie", ("The Truman Show", "1998")),
             ("Kalki 2898 AD (2024) Hindi HDTS 720p", "movie", ("Kalki 2898 AD", "2024")),
             ("Oh My Ghost (2022) Dual Audio [Hindi + Tamil]", "movie", ("Oh My Ghost", "2022")),
@@ -45,6 +50,23 @@ class TestCleanMediaTitle(unittest.TestCase):
         ]
         for raw, kind, expected in cases:
             self.assertEqual(clean_media_title(raw, kind), expected, raw)
+
+
+class TestDisplayTitle(unittest.TestCase):
+    def test_release_names_are_shortened(self):
+        for raw, kind, expected in (
+                ("Some Show (Season 21) Hindi TV-Show 1080p | 720p WEB-DL [E19 Added]", "series", "Some Show"),
+                ("Some Show (Season 4) Hindi", "series", "Some Show"),
+                ("Some Film (2022) Dual Audio [Hindi + Tamil]", "movie", "Some Film"),
+                ("Some Film [Hindi]", "movie", "Some Film")):
+            self.assertEqual(display_title({"title": raw, "type": kind}), expected, raw)
+        self.assertEqual(display_title({"id": "tt1", "name": "Some Show S02 Hindi 720p", "type": "tv"}), "Some Show")
+
+    def test_real_names_stay(self):
+        for title, kind in (("Johnny English", "movie"), ("Johnny English (2003)", "movie"),
+                            ("2gether: The Series", "series"), ("Blade Runner 2049", "movie"), ("", "movie"),
+                            ("Sports 1 Hindi", "tv"), ("Sports 4K English", "tv"), ("Sports 1 [Hindi]", "channel")):
+            self.assertEqual(display_title({"id": "x:1", "title": title, "type": kind}), title)
 
 
 class TestFindRouteByTitle(unittest.TestCase):

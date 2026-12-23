@@ -640,7 +640,8 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
             fetch_fallback_poster(details.get("id") or self.movie_stub.get("id"), self.media_type, self.poster, details.get("title") or self.movie_stub.get("title"), width=360, height=540, is_priority=True)
             
         d_title = details.get("title", "")
-        self.title_label.set_text(d_title)
+        from .stream_matching import display_title
+        self.title_label.set_text(display_title({**details, "type": self.media_type}))
         # Held to two lines: the full title is in the tooltip.
         self.title_label.set_tooltip_text(d_title or None)
 

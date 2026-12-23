@@ -22,6 +22,8 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import Gtk, Pango
 
+from .stream_matching import display_title
+
 
 def _style_poster_overlay(overlay):
     """Clip a card's artwork to the themed corner radius and add the sheen layer.
@@ -58,7 +60,7 @@ def _sync_name_placeholder(card):
             "notify::paintable", lambda *_a: _sync_name_placeholder(card))
 
     item = getattr(card, "movie_data", None) or getattr(card, "item_data", None) or {}
-    name = str(item.get("title") or item.get("name") or "").strip()
+    name = display_title(item).strip()
     below = getattr(card, "title_label", None)
     over = getattr(card, "_overlay_title_label", None)
     logo = getattr(card, "_landscape_logo", None)
@@ -125,7 +127,7 @@ def _add_title_logo_overlay(card, overlay, item, card_w, poster_h, show_text=Tru
     overlay.add_overlay(scrim)
     card._logo_scrim = scrim
 
-    text = Gtk.Label(label=item.get("title") or item.get("name") or "", xalign=0)
+    text = Gtk.Label(label=display_title(item), xalign=0)
     text.add_css_class("pt-card-overlay-title")
     text.set_ellipsize(Pango.EllipsizeMode.END)
     text.set_lines(2)

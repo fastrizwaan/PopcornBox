@@ -96,9 +96,9 @@ class DetailsStreamsMixin:
 
     def _playing_title(self):
         """The title the player shows: a post's name without its release words."""
-        from .stream_matching import split_post_title
+        from .stream_matching import display_title
         name = self.movie_stub.get("name") or self.movie_stub.get("title") or _("Unknown Title")
-        return split_post_title(str(name), self.media_type)[0]
+        return display_title({**self.movie_stub, "title": name, "type": self.media_type})
 
     def on_watch_clicked(self, btn=None):
         if hasattr(self, "_open_stream_gate"):

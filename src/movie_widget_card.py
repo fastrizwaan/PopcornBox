@@ -24,6 +24,7 @@ from gi.repository import Gtk, Pango
 from gettext import gettext as _
 from . import i18n
 from . import database
+from .stream_matching import display_title
 from .movie_card_parts import (
     _sync_name_placeholder,
     _clear_title_logo_overlay,
@@ -479,7 +480,7 @@ class MovieWidgetCardMixin:
             self.click_callback(self.movie_data)
 
     def _add_title_and_meta_labels(self, movie_data):
-        title_text = movie_data.get("title") or movie_data.get("name") or (
+        title_text = display_title(movie_data) or (
             # Posters a CloudStream site lists without names: blank until the title's page answers.
             "" if str(movie_data.get("id") or "").startswith("cloudstream.") else _("Unknown"))
         self.title_label = Gtk.Label(label=title_text)
@@ -524,7 +525,8 @@ class MovieWidgetCardMixin:
         cat_name = movie_data.get("catalog_name")
         addon_name = movie_data.get("addon_name")
         tooltip_lines = [title_text]
-        raw_catalog_name = movie_data.get("catalog_title") or movie_data.get("raw_title")
+        raw_catalog_name = (movie_data.get("catalog_title") or movie_data.get("raw_title")
+                            or movie_data.get("title") or movie_data.get("name"))
         if raw_catalog_name and raw_catalog_name != title_text:
             tooltip_lines.append(_("Release: {name}").format(name=raw_catalog_name))
         sub_meta = []

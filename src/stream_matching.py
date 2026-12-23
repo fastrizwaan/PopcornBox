@@ -118,6 +118,11 @@ _RELEASE_TAIL_WORDS = {
     "2160p", "1080p", "720p", "480p", "360p", "x264", "x265", "h264", "h265", "hevc", "10bit",
     "aac", "ddp", "dd", "atmos", "download", "and", "with",
 }
+# Release words that can also end a real title.
+_TITLE_LIKE_TAIL_WORDS = {
+    "hindi", "tamil", "telugu", "malayalam", "kannada", "bengali", "marathi", "punjabi", "gujarati",
+    "urdu", "english", "korean", "japanese", "chinese", "original", "series", "complete", "cam", "sub", "proper",
+}
 _SEASON_TAIL_WORDS = {"season", "seasons", "s", "ep", "eps", "vol", "volume", "part", "chapter"}
 
 
@@ -127,10 +132,12 @@ def _release_tail_start(text, series=False):
     count for series: "Open Season 2" is a film's title. The run must hold
     at least one release word, so a bare number or year is never cut."""
     tokens = list(re.finditer(r"[^\W_]+", text))
-    start = None
+    start = first = None
     strong = False
     for i in range(len(tokens) - 1, 0, -1):
         word = tokens[i].group(0).lower()
+        if word == "series" and tokens[i - 1].group(0).lower() == "the":
+            break  # "Name: The Series (Season 1) Hindi 720p"
         if word in _RELEASE_TAIL_WORDS or re.fullmatch(r"\d{3,4}p|\d+(?:gb|mb)|ddp?\d*|h26[45]", word):
             strong = True
         elif re.fullmatch(r"(?:19|20)\d{2}", word):
@@ -145,9 +152,16 @@ def _release_tail_start(text, series=False):
             pass
         else:
             break
-        start = tokens[i].start()
+        start, first = tokens[i].start(), i
     if start is None or not strong:
         return None
+    # One such word right before the year is the title's: "Johnny English
+    # (2003) Hindi 720p". The release words are those after the year.
+    if (first + 1 < len(tokens) and tokens[first].group(0).lower() in _TITLE_LIKE_TAIL_WORDS
+            and re.fullmatch(r"(?:19|20)\d{2}", tokens[first + 1].group(0))):
+        if first + 2 >= len(tokens):
+            return None  # "Johnny English (2003)": no release words at all
+        start = tokens[first + 1].start()
     # Take an opening bracket or separator that led into the run with it.
     while start > 0 and text[start - 1] in " ([{-–—|:._,+":
         start -= 1
@@ -470,6 +484,31 @@ def split_post_title(title, media_type=None):
         return text, None
     clean, year = clean_media_title(text, media_type)
     return (clean, year) if clean else (text, None)
+
+
+# What only a release name has. A language or "Series" alone can end a real
+# title: "Johnny English", "2gether: The Series".
+_RELEASE_EVIDENCE_RE = re.compile(
+    r"\b(?:\d{3,4}p|4k|uhd|web-?dl|web-?rip|hd-?rip|blu-?ray|br-?rip|bd-?rip|dvd-?rip|hdtv|hdts|hdtc|hdcam|"
+    r"camrip|x26[45]|h\.?26[45]|hevc|10bit|esubs?|dubbed|(?:dual|multi)[ -]audio|web[ -]?series|"
+    r"s\d{1,2}(?:e\d{1,3})?|\d+(?:\.\d+)?\s?[gm]b)\b"
+    r"|[\[(]\s*seasons?\s*\d|[\[{(][^\])}]*\b(?:hindi|tamil|telugu|malayalam|kannada|bengali|marathi|punjabi|"
+    r"gujarati|urdu|english|korean|japanese|chinese)\b[^\])}]*[\])}]", re.IGNORECASE)
+
+
+def display_title(item):
+    """A catalog item's title as shown on cards and the Home banner: a post
+    name without its release words ("Show (Season 2) Hindi 1080p | 720p" is
+    "Show"). Live channels keep theirs: "Sports 1 Hindi" is the channel's name."""
+    title = str(item.get("title") or item.get("name") or "")
+    kind = str(item.get("type") or item.get("media_type") or "").lower()
+    if not _RELEASE_EVIDENCE_RE.search(title):
+        return title
+    if kind in ("tv", "channel", "channels", "live", "radio", "iptv"):
+        # Some catalogs type series "tv"; those carry a title's id.
+        if not str(item.get("id") or item.get("imdb_id") or "").startswith(("tt", "tmdb:", "imdb:", "tvdb:")):
+            return title
+    return split_post_title(title, kind)[0]
 
 
 def movie_stream_verdict(stream, target_title, expected_year=None, strict=False):

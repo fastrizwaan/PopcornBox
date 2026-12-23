@@ -43,6 +43,13 @@ class TestNamePlaceholder(unittest.TestCase):
         self.assertIsNone(self.shown(card))
         self.assertIsNone(label.get_parent())
 
+    def test_release_words_are_not_shown(self):
+        post = "Some Show (Season 2) Hindi 1080p WEB-DL"
+        card = self.movie_card(title=post, type="series")
+        self.assertEqual(self.shown(card), "Some Show")
+        self.assertEqual(card.title_label.get_label(), "Some Show")
+        self.assertEqual(card.movie_data["title"], post)  # lookups keep the full name
+
     def test_hover_layer_takes_over(self):
         card = self.movie_card()
         card._set_hover_layer(True)

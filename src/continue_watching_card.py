@@ -23,6 +23,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import Gtk
 from . import database
+from .stream_matching import display_title
 from .movie_card_parts import (
     _sync_name_placeholder,
     _clear_title_logo_overlay,
@@ -104,6 +105,7 @@ class ContinueWatchingCardMixin:
             updated = False
             if title and title != "Unknown" and (not self.item_data.get("title") or self.item_data.get("title") == "Unknown"):
                 self.item_data["title"] = title
+                title = display_title(self.item_data)
                 updated = True
                 if hasattr(self, "title_label") and self.title_label:
                     self.title_label.set_label(title)
