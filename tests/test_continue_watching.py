@@ -236,6 +236,23 @@ class TestContinueWatching(unittest.TestCase):
         # Must display all 30 cards (up to 36 cards) rather than capping at 15
         self.assertEqual(card_count, 30)
 
+        def section_shown():
+            c, found = target_box.get_first_child(), False
+            while c:
+                found = found or getattr(c, "_is_cw_scroll", False) or getattr(c, "_is_cw_header", False)
+                c = c.get_next_sibling()
+            return found
+
+        # "Hide" (0 rows) takes the header and cards off Home; the titles stay saved.
+        from src import app_prefs
+        app_prefs.set("home_cw_rows", 0)
+        PopcornBoxWindow._update_continue_watching_section(win)
+        self.assertFalse(section_shown())
+        self.assertEqual(len(database.get_continue_watching()), 30)
+        app_prefs.set("home_cw_rows", 1)
+        PopcornBoxWindow._update_continue_watching_section(win)
+        self.assertTrue(section_shown())
+
     def test_scraper_image_filtering_and_canonical_fallback(self):
         from src import database
         scraper_urls = [
