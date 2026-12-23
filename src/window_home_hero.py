@@ -226,7 +226,7 @@ class HomeHeroMixin:
             debug_log("Home banner from cache: nothing cached, it comes with the rows")
             return
         from . import window_backdrop
-        hero = HomeHero(picks, self._on_movie_clicked,
+        hero = HomeHero(picks, lambda item, **kw: self._open_from_hero(hero, item, **kw),
                         bottom_fade=lambda: window_backdrop.hero_fade(self))
         painted = hero.paint_first_slide_from_cache()
         self._attach_home_hero(target_box, hero)
@@ -248,7 +248,7 @@ class HomeHeroMixin:
         if not picks:
             return
         from . import window_backdrop
-        hero = HomeHero(picks, self._on_movie_clicked,
+        hero = HomeHero(picks, lambda item, **kw: self._open_from_hero(hero, item, **kw),
                         bottom_fade=lambda: window_backdrop.hero_fade(self))
         # Built off the page so its first image, logo and details download
         # first: put on the page empty, the banner showed a dark box for
@@ -270,6 +270,15 @@ class HomeHeroMixin:
             return True
         if _when_ready():
             GLib.timeout_add(100, _when_ready)
+
+    def _open_from_hero(self, hero, item, auto_play=False):
+        """Open a banner title's details page with the pictures and facts its
+        slide already shows, so they do not load (and change) once more."""
+        art = hero.slide_art(item)
+        self._on_movie_clicked(item, auto_play=auto_play)
+        page = self.details_box.get_first_child()
+        if art and hasattr(page, "adopt_hero_art"):
+            page.adopt_hero_art(art)
 
     def _attach_home_hero(self, target_box, hero):
         # Start at the height it was fitted to last time, so the first layout

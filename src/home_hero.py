@@ -701,7 +701,8 @@ class HomeHero(Gtk.Overlay):
         info.append(bottom)
 
         slide.add_overlay(info)
-        slide.hero_parts = {"item": item, "backdrop": backdrop, "slot": slot, "desc": desc, "play": play}
+        slide.hero_parts = {"item": item, "backdrop": backdrop, "slot": slot, "desc": desc, "play": play,
+                            "facts": facts}
         return slide
 
     def _build_nav_button(self, icon, step):
@@ -761,6 +762,21 @@ class HomeHero(Gtk.Overlay):
         waiting, self._deferred = self._deferred, []
         for old, new, slide in waiting:
             self._place(old, new, slide)
+
+    def slide_art(self, item):
+        """What ``item``'s slide already shows, for the details page it opens:
+        {"backdrop", "real_backdrop", "logo", "facts"} (pictures as loaded)."""
+        from . import hero_details
+        slide = next((s for s in self._slides if s.hero_parts["item"].get("id") == item.get("id")), None)
+        if slide is None:
+            return {}
+        parts = slide.hero_parts
+        return {
+            "backdrop": parts["backdrop"].get_paintable(),
+            "real_backdrop": hero_details.has_backdrop(parts["item"]),
+            "logo": parts["slot"]["logo"].get_paintable(),
+            "facts": dict(parts["facts"]._facts),
+        }
 
     def current_item(self):
         return self._items[self._index] if self._items else None

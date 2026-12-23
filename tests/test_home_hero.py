@@ -21,7 +21,7 @@ if _schema_path.exists():
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gdk, Gtk
+from gi.repository import Gdk, Gio, Gtk
 
 from src import app_prefs, database, home_hero, window_card_layout, window_discover, window_discover_rows, window_home_hero
 
@@ -374,6 +374,62 @@ class TestReplaceSlides(unittest.TestCase):
         self.assertIs(hero.current_item(), self.items[2])
         self.assertFalse(hero._controls.get_visible())
         self.assertFalse(hero.remove_item(self.items[2]))
+
+
+class TestOpenWithSlideArt(unittest.TestCase):
+    """The details page starts with what the slide already shows."""
+
+    ITEM = {"id": "tt1234567", "title": "Ted", "type": "movie", "background": "https://x/ted.jpg"}
+
+    def setUp(self):
+        resource = Path("build-dir/files/share/popcorn-box/popcornbox.gresource")
+        if not resource.exists():
+            self.skipTest("needs the built resources")
+        Gio.resources_register(Gio.Resource.load(str(resource)))
+        from src.details_page import MovieDetailsPage
+        self.loads = []
+        for p in (patch.object(home_hero, "_has_stream_source", return_value=True),
+                  patch("src.hero_details.fetch_all_async"),
+                  patch.object(home_hero, "load_image_into_picture"),
+                  patch.object(MovieDetailsPage, "load_details_async"),
+                  patch("src.details_hero.load_image_into_picture", side_effect=lambda url, *a, **k: self.loads.append(url)),
+                  patch("src.movie_widget.load_image_into_picture", side_effect=lambda url, *a, **k: self.loads.append(url))):
+            p.start()
+            self.addCleanup(p.stop)
+        self.hero = home_hero.HomeHero([self.ITEM], lambda *_a, **_k: None)
+        parts = self.hero._slides[0].hero_parts
+        self.backdrop, self.logo = (Gdk.Paintable.new_empty(16, 9), Gdk.Paintable.new_empty(4, 1))
+        parts["backdrop"].set_paintable(self.backdrop)
+        parts["slot"]["logo"].set_paintable(self.logo)
+        parts["facts"].update({"certification": "TV-MA", "imdb_id": "tt1234567"})
+        self.page = MovieDetailsPage(dict(self.ITEM), lambda: None, window=None)
+
+        def clicked(_item, auto_play=False):
+            box.append(self.page)
+
+        box = Gtk.Box()
+        host = MagicMock(details_box=box, _on_movie_clicked=clicked)
+        window_home_hero.HomeHeroMixin._open_from_hero(host, self.hero, dict(self.ITEM))
+
+    def test_page_starts_with_the_slides_pictures_and_facts(self):
+        page = self.page
+        self.assertIs(page.backdrop_pic.get_paintable(), self.backdrop)
+        self.assertIs(page.title_logo.get_paintable(), self.logo)
+        self.assertTrue(page.title_logo.get_visible())
+        self.assertFalse(page.title_hbox.get_visible())
+        self.assertEqual(page.hero_facts._facts.get("certification"), "TV-MA")
+
+    def test_pictures_are_not_loaded_again(self):
+        self.loads.clear()
+        self.page.build_ui({**self.ITEM, "imdb_id": "tt1234567", "background": "https://x/other.jpg", "logo": "https://x/l.png"})
+        self.assertNotIn("https://x/other.jpg", self.loads)
+        self.assertNotIn("https://x/l.png", self.loads)
+
+    def test_another_titles_details_bring_their_own(self):
+        self.loads.clear()
+        self.page.build_ui({**self.ITEM, "imdb_id": "tt7654321", "background": "https://x/other.jpg", "logo": "https://x/l.png"})
+        self.assertIn("https://x/other.jpg", self.loads)
+        self.assertIn("https://x/l.png", self.loads)
 
 
 class TestHeroPlayButton(unittest.TestCase):

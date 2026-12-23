@@ -611,7 +611,9 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
 
         if details.get("background"):
             self._wanted_backdrop_url = details.get("background")
-            load_image_into_picture(details.get("background"), self.backdrop_pic, is_priority=True)
+            self._check_hero_art(details)
+            if not self._keeps_hero("backdrop"):
+                load_image_into_picture(details.get("background"), self.backdrop_pic, is_priority=True)
             
         cover = self.movie_stub.get("medium_cover_image") or self.movie_stub.get("poster")
         if not cover:

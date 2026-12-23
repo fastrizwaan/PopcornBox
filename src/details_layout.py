@@ -324,6 +324,7 @@ class DetailsLayoutMixin:
             self._cc_rating_links = {}
             self._hero_lookup_facts = {}
             self._hero_lookup_key = None
+            self._hero_art = None
             # Reload drops this title's cached stream lists: a plugin may have
             # relabelled its streams since (one provider listed its English
             # "Gajab Raat" file as Hindi). The last working stream is kept;

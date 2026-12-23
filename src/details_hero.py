@@ -75,8 +75,44 @@ class DetailsHeroMixin:
             setattr(self, hid_attr, btn.connect("clicked", lambda b: open_uri(url, self.window)))
         btn.set_visible(True)
 
+    # What the Home banner's slide showed, while the page keeps it.
+    _hero_art = None
+
+    def adopt_hero_art(self, art):
+        """Show the banner slide's pictures and facts from the first frame
+        (HomeHero.slide_art) and keep the pictures when the page's own arrive."""
+        if getattr(self, "_is_content_filtered", False):
+            return
+        self._hero_art = art
+        details = getattr(self, "movie_details", None) or {}
+        self._check_hero_art(details)
+        if self._hero_art is None:
+            return
+        for name, picture in (("backdrop", self.backdrop_pic), ("logo", self.title_logo)):
+            if art.get(name) is None:
+                continue
+            if name == "logo" or art.get("real_backdrop"):
+                picture._popcornbox_image_url = ""  # a load still on its way is not wanted
+            picture.set_paintable(art[name])
+        if art.get("facts"):
+            self._hero_lookup_facts = dict(art["facts"])
+            self._refresh_hero_facts(details)
+
+    def _check_hero_art(self, details):
+        """Let go of the banner's pictures when the details turn out to be
+        another title's (a provider's card matched anew)."""
+        if not self._hero_art:
+            return
+        facts, ids = self._hero_art.get("facts") or {}, self._details_ids(details)
+        if any(facts.get(k) and ids.get(k) and str(facts[k]) != str(ids[k]) for k in ("imdb_id", "tmdb_id")):
+            self._hero_art = None
+
+    def _keeps_hero(self, name):
+        art = self._hero_art
+        return bool(art and art.get(name) is not None and (name == "logo" or art.get("real_backdrop")))
+
     def _set_title_logo(self, url):
-        if not url or url == self._title_logo_url:
+        if not url or url == self._title_logo_url or self._keeps_hero("logo"):
             return
         self._title_logo_url = url
         # Decoded at 2x the display box for HiDPI, from the largest artwork
