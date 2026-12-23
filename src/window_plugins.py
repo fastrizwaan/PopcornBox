@@ -610,7 +610,8 @@ class PluginsMixin:
                 update.connect("clicked", lambda b, u=url: self._on_custom_repo_update_clicked(u, b))
 
             def items(u=url, r=repo):
-                return [(_("Check for updates"), lambda w: self._on_custom_repo_check_clicked(u, w)),
+                return [(_("Choose plugins…"), lambda _w: self._on_custom_repo_choose_clicked(u)),
+                        (_("Check for updates"), lambda w: self._on_custom_repo_check_clicked(u, w)),
                         (_("Copy repository URL"), lambda _w: self._copy_to_clipboard(u, _("Copied repository URL to clipboard"))),
                         None,
                         (_("Remove repository and its plugins"), lambda _w: self._on_custom_repo_remove_clicked(r),
@@ -650,52 +651,162 @@ class PluginsMixin:
         if error:
             self._show_toast(error)
             return
-        from . import custom_plugins
-        names = ", ".join(p["name"] for p in manifest["plugins"][:12])
-        if len(manifest["plugins"]) > 12:
-            names += ", …"
-        if custom_plugins.sandbox_blocked():
-            safety = _("Plugins are off: this system doesn't allow the sandbox they run in "
-                       "(bubblewrap). The Flatpak runs them.")
-        elif custom_plugins.is_sandbox_available():
-            safety = _("Plugins run in a sandbox with network access but no access to your files.")
-        else:
-            safety = _("Plugins are Python scripts that run with your user account's permissions.")
-        body = _("{name}{author}\n{url}\n\n{count} plugin(s): {names}\n\n{safety}\n\n"
-                 "Only add repositories from authors you trust.").format(
-            name=manifest["name"],
-            author=_(" by {author}").format(author=manifest["author"]) if manifest.get("author") else "",
-            url=manifest["url"], count=len(manifest["plugins"]), names=names, safety=safety,
-        )
-        if manifest.get("skipped"):
-            body += "\n\n" + _("Not compatible, skipped: {list}").format(list=", ".join(manifest["skipped"]))
-        dlg = Adw.MessageDialog(heading=_("Add Plugin Repository?"), body=body, transient_for=self)
-        dlg.add_response("cancel", _("Cancel"))
-        dlg.add_response("install", _("Install"))
-        dlg.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
+        self._open_custom_repo_picker(manifest, entry=row)
 
-        def on_response(_d, response):
-            if response != "install":
-                return
-            row.set_sensitive(False)
-            self._show_toast(_("Installing {name}…").format(name=manifest["name"]))
+    def _open_custom_repo_picker(self, manifest, entry=None, record=None):
+        """Tick the plugins to install from a repository. ``entry`` is the add
+        field of a new repository, ``record`` an installed one: there the
+        ticks are its installed plugins, and unticking one removes it."""
+        from . import custom_plugins
+        from . import plugin_page_parts as parts
+        installed = (record or {}).get("installed") or {}
+
+        win = Adw.Window(transient_for=self, modal=True, default_width=640, default_height=720,
+                         title=_("Choose Plugins") if record else _("Add Plugin Repository?"))
+        header = Adw.HeaderBar(show_start_title_buttons=False, show_end_title_buttons=False)
+        cancel = Gtk.Button(label=_("Cancel"))
+        cancel.connect("clicked", lambda _b: win.close())
+        header.pack_start(cancel)
+        apply_btn = Gtk.Button(label=_("Apply") if record else _("Install"))
+        apply_btn.add_css_class("suggested-action")
+        header.pack_end(apply_btn)
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(header)
+        escape = Gtk.ShortcutController()
+        escape.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string("Escape"),
+                                         action=Gtk.CallbackAction.new(lambda *_a: (win.close(), True)[1])))
+        win.add_controller(escape)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
+                          margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
+        name = Gtk.Label(xalign=0, wrap=True, label=manifest["name"] + (
+            _(" by {author}").format(author=manifest["author"]) if manifest.get("author") else ""))
+        name.add_css_class("title-4")
+        content.append(name)
+        content.append(parts.caption(manifest["url"]))
+        if not record:
+            if custom_plugins.sandbox_blocked():
+                safety = _("Plugins are off: this system doesn't allow the sandbox they run in "
+                           "(bubblewrap). The Flatpak runs them.")
+            elif custom_plugins.is_sandbox_available():
+                safety = _("Plugins run in a sandbox with network access but no access to your files.")
+            else:
+                safety = _("Plugins are Python scripts that run with your user account's permissions.")
+            content.append(parts.caption(safety + " " + _("Only add repositories from authors you trust.")))
+        if manifest.get("skipped"):
+            content.append(parts.caption(
+                _("Not compatible, skipped: {list}").format(list=", ".join(manifest["skipped"]))))
+
+        controls = Gtk.Box(spacing=8)
+        search = Gtk.SearchEntry(placeholder_text=_("Filter plugins..."), hexpand=True)
+        controls.append(search)
+        toggle_all = Gtk.Button()
+        controls.append(toggle_all)
+        content.append(controls)
+
+        listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, valign=Gtk.Align.START)
+        listbox.add_css_class("boxed-list")
+        listbox.add_css_class("plugin-list")
+        checks = []  # (check, plugin, text the filter looks in)
+        for p in manifest["plugins"]:
+            check = Gtk.CheckButton(valign=Gtk.Align.CENTER, active=not record or p["id"] in installed)
+            row = parts.row(p["name"], parts.summary(p["description"], parts.media_types_text(p["media_types"]),
+                                                     f"v{p['version']}"),
+                            parts.chip(_("installed")) if p["id"] in installed else None)
+            row.add_prefix(check)
+            row.set_activatable_widget(check)
+            row._filter_text = " ".join((p["name"], p["description"], *p["media_types"])).lower()
+            listbox.append(row)
+            checks.append((check, p, row._filter_text))
+
+        def query():
+            return search.get_text().strip().lower()
+
+        def shown():
+            return [check for check, _p, text in checks if query() in text]
+
+        def chosen():
+            return [p["id"] for check, p, _text in checks if check.get_active()]
+
+        count = parts.caption("")
+
+        def refresh(*_args):
+            visible = shown()
+            toggle_all.set_label(_("Select none") if visible and all(c.get_active() for c in visible)
+                                 else _("Select all"))
+            toggle_all.set_sensitive(bool(visible))
+            ids = chosen()
+            count.set_label(_("{n} of {total} selected").format(n=len(ids), total=len(checks)))
+            apply_btn.set_sensitive(bool(ids) and (not record or set(ids) != set(installed)))
+
+        def on_toggle_all(_b):
+            # Only what the filter shows.
+            visible = shown()
+            on = not all(c.get_active() for c in visible)
+            for check in visible:
+                check.set_active(on)
+
+        for check, _p, _text in checks:
+            check.connect("toggled", refresh)
+        toggle_all.connect("clicked", on_toggle_all)
+        search.connect("search-changed", parts.filter_list(
+            listbox, lambda r: query() in r._filter_text, lambda: bool(query())))
+        search.connect("search-changed", refresh)
+        refresh()
+
+        scroller = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        scroller.set_child(listbox)
+        content.append(scroller)
+        content.append(count)
+        toolbar.set_content(content)
+        win.set_content(toolbar)
+
+        def on_apply(_b):
+            ids = chosen()
+            win.close()
+            if entry is not None:
+                entry.set_sensitive(False)
+            self._show_toast(_("Updating plugins…") if record
+                             else _("Installing {name}…").format(name=manifest["name"]))
 
             def worker():
                 from . import custom_plugin_repos
-                ok, msg = custom_plugin_repos.install_repository(manifest["url"])
+                change = custom_plugin_repos.update_repository if record else custom_plugin_repos.install_repository
+                ok, msg = change(manifest["url"], ids)
 
-                def apply():
-                    row.set_sensitive(True)
-                    if ok:
-                        row.set_text("")
+                def done():
+                    if entry is not None:
+                        entry.set_sensitive(True)
+                        if ok:
+                            entry.set_text("")
                     return self._after_custom_repo_change(ok, msg)
 
-                GLib.idle_add(apply)
+                GLib.idle_add(done)
 
             threading.Thread(target=worker, daemon=True, name="CustomRepoInstall").start()
 
-        dlg.connect("response", on_response)
-        dlg.present()
+        apply_btn.connect("clicked", on_apply)
+        win.present()
+
+    def _on_custom_repo_choose_clicked(self, url):
+        def worker():
+            from . import custom_plugin_repos
+            try:
+                manifest, error = custom_plugin_repos.fetch_manifest(url), None
+            except Exception as e:
+                manifest, error = None, str(e)
+
+            def show():
+                record = custom_plugin_repos.get_repository(url)
+                if error:
+                    self._show_toast(error)
+                elif record:
+                    self._open_custom_repo_picker(manifest, record=record)
+                return False
+
+            GLib.idle_add(show)
+
+        threading.Thread(target=worker, daemon=True, name="CustomRepoManifest").start()
 
     def _on_custom_repo_check_clicked(self, url, button):
         button.set_sensitive(False)

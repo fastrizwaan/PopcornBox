@@ -153,6 +153,31 @@ class TestRepositories(RepoTestCase):
         self.assertIn("custom.gamma", loaded)
         self.assertEqual(custom_plugin_repos.get_repository(self.url)["updates"], [])
 
+    def test_only_the_chosen_plugins_are_installed_and_updated(self):
+        repos = custom_plugin_repos
+
+        def publish(version, *more):
+            self.publish([(f"custom.{n}", n.title(), version, f"{n}.py", None) for n in ("alpha", "beta", *more)])
+
+        publish("1.0.0")
+        self.assertFalse(repos.install_repository(self.url, [])[0])
+        self.assertTrue(repos.install_repository(self.url, ["custom.alpha"])[0])
+        self.assertEqual(set(self.loaded()), {"custom.alpha"})
+        # The one left out is neither offered nor installed by an update...
+        self.assertEqual(repos.check_repository(self.url), (True, []))
+        publish("1.1.0", "gamma")
+        self.assertEqual({c["id"] for c in repos.check_repository(self.url)[1]}, {"custom.alpha", "custom.gamma"})
+        self.assertTrue(repos.update_repository(self.url)[0])
+        self.assertEqual(set(self.loaded()), {"custom.alpha", "custom.gamma"})
+        # ...until it is chosen; what is no longer chosen goes.
+        self.assertTrue(repos.update_repository(self.url, ["custom.beta", "custom.gamma"])[0])
+        self.assertEqual(set(self.loaded()), {"custom.beta", "custom.gamma"})
+        self.assertEqual(repos.get_repository(self.url)["excluded"], ["custom.alpha"])
+        # A record written before there was a choice has all plugins.
+        repos._save_record({k: v for k, v in repos.get_repository(self.url).items() if k != "excluded"})
+        self.assertTrue(repos.update_repository(self.url)[0])
+        self.assertEqual(set(self.loaded()), {"custom.alpha", "custom.beta", "custom.gamma"})
+
     def test_same_version_new_sha_is_an_update(self):
         self.publish([("custom.alpha", "Alpha", "1.0.0", "alpha.py", None)])
         custom_plugin_repos.install_repository(self.url)

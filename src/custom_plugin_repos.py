@@ -283,6 +283,21 @@ def _write_repo_dir(slug: str, files: dict):
         raise
 
 
+def _choose(manifest: dict, plugin_ids=None, excluded=()) -> dict:
+    """The manifest with only the plugins the user wants: those in
+    `plugin_ids`, or without a choice all but the ones left out before. The
+    left-out ids are kept in "excluded", so an update does not install them."""
+    listed = {p["id"] for p in manifest["plugins"]}
+    if plugin_ids is None:
+        left_out = set(excluded)
+    else:
+        left_out = (set(excluded) | listed) - set(plugin_ids)
+        if not listed - left_out:
+            raise RepositoryError(_("Select at least one plugin."))
+    return dict(manifest, excluded=sorted(left_out),
+                plugins=[p for p in manifest["plugins"] if p["id"] not in left_out])
+
+
 def _record_from(manifest: dict, slug: str) -> dict:
     return {
         "url": manifest["url"],
@@ -296,6 +311,7 @@ def _record_from(manifest: dict, slug: str) -> dict:
                       "sha256": p.get("installed_sha256", "")}
             for p in manifest["plugins"]
         },
+        "excluded": list(manifest.get("excluded") or []),
         "installed_at": time.time(),
         "last_checked": time.time(),
         "updates": [],
@@ -311,14 +327,15 @@ def _reload_plugins():
 
 # --- Public operations ----------------------------------------------------
 
-def install_repository(raw_url: str) -> tuple:
-    """Install every plugin of a repository. Returns (ok, message)."""
+def install_repository(raw_url: str, plugin_ids=None) -> tuple:
+    """Install a repository's plugins: those in `plugin_ids`, or all of them.
+    Returns (ok, message)."""
     try:
         url = normalize_url(raw_url)
         with _LOCK:
             if get_repository(url):
                 return False, _("This repository is already installed.")
-            manifest = _parse_manifest(_fetch(url, MAX_MANIFEST_BYTES), url)
+            manifest = _choose(_parse_manifest(_fetch(url, MAX_MANIFEST_BYTES), url), plugin_ids)
             files = _download_plugins(manifest)
             slug = _slug_for(url, manifest["name"])
             _write_repo_dir(slug, files)
@@ -371,6 +388,7 @@ def check_repository(url: str) -> tuple:
             record = dict(record, error=str(e), last_checked=time.time())
             _save_record(record)
             return False, str(e)
+        manifest = _choose(manifest, excluded=record.get("excluded") or ())
         changes = _changes(record, manifest)
         missing = [p for p, info in (record.get("installed") or {}).items()
                    if not (repository_dir(record) / info.get("filename", "")).is_file()]
@@ -385,15 +403,18 @@ def check_repository(url: str) -> tuple:
         return True, changes
 
 
-def update_repository(url: str) -> tuple:
+def update_repository(url: str, plugin_ids=None) -> tuple:
     """Install a repository's current manifest over the installed copy (the
-    user asked for it). Plugins dropped from the manifest are removed."""
+    user asked for it). Plugins dropped from the manifest are removed.
+    `plugin_ids` changes which plugins are installed; without it, plugins the
+    user left out before stay out."""
     try:
         with _LOCK:
             record = get_repository(url)
             if not record:
                 return False, _("Repository not installed.")
-            manifest = _parse_manifest(_fetch(url, MAX_MANIFEST_BYTES), url)
+            manifest = _choose(_parse_manifest(_fetch(url, MAX_MANIFEST_BYTES), url), plugin_ids,
+                               record.get("excluded") or ())
             changes = _changes(record, manifest)
             files = _download_plugins(manifest)
             _write_repo_dir(record["slug"], files)
