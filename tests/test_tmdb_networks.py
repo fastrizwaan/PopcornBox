@@ -49,15 +49,20 @@ class TestList(unittest.TestCase):
 
     def test_the_users_languages_come_first(self):
         nets = tmdb_networks._networks()
-        with _mode("", languages=("hi", "en")):
-            names = tmdb_networks.dropdown_options()[1:]
-        own = [bool({"hi", "en"} & set(nets[n.casefold()].languages)) for n in names]
-        pinned = sum(n in tmdb_networks.POPULAR and i < len(tmdb_networks.POPULAR) for i, n in enumerate(names))
-        for part in (own[:pinned], own[pinned:]):
-            self.assertEqual(part, sorted(part, reverse=True))
-            self.assertTrue(part[0])
-        self.assertLess(names.index("Netflix"), names.index("hoichoi"))
-        self.assertLess(names.index("Zee TV"), names.index("Tencent Video"))
+        for wanted in (("hi", "en"), ("en", "hi"), ("ja", "ko", "en")):
+            with self.subTest(wanted=wanted), _mode("", languages=wanted):
+                names = tmdb_networks.dropdown_options()[1:]
+                ranks = [min([wanted.index(c) for c in nets[n.casefold()].languages if c in wanted], default=len(wanted))
+                         for n in names]
+                pinned = 0
+                while names[pinned] in tmdb_networks.POPULAR:
+                    pinned += 1
+                for part in (ranks[:pinned], ranks[pinned:]):
+                    self.assertEqual(part, sorted(part))
+                self.assertEqual(ranks[pinned], 0)
+                if "hi" in wanted:
+                    self.assertEqual(names.index("StarPlus") < names.index("BBC One"), wanted[0] == "hi")
+                    self.assertLess(names.index("StarPlus"), names.index("Tencent Video"))
         with _mode("", languages=("bn",)):
             self.assertLess(tmdb_networks.dropdown_options().index("hoichoi"), 4)
 

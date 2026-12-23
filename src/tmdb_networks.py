@@ -154,7 +154,9 @@ def _options(media_type, mode, kids_country, languages):
             from .content_filters import ADULT_KEYWORD_REGEX, RESTRICTED_TITLE_REGEX
             if ADULT_KEYWORD_REGEX.search(network.label) or RESTRICTED_TITLE_REGEX.search(network.label):
                 continue
-        entry = (not set(languages) & set(network.languages), -cards, network.label.casefold(), network.label)
+        # By the first of the user's languages it has, in the user's order.
+        rank = next((i for i, code in enumerate(languages) if code in network.languages), len(languages))
+        entry = (rank, -cards, network.label.casefold(), network.label)
         # A popular one with next to nothing waits its turn like the others.
         (popular if is_popular and cards >= _ENOUGH else rest).append(entry)
     return _Names(["Network"] + [entry[-1] for entry in sorted(popular) + sorted(rest)])
@@ -163,7 +165,7 @@ def _options(media_type, mode, kids_country, languages):
 def dropdown_options(media_type="all"):
     """The Network filter's entries for the content filter in use: the popular
     services, then the others, in each part those with titles in the user's
-    languages first and then by number of titles. Ones without a card
+    first language, then in the second and so on, each by number of titles. Ones without a card
     to show are left out. The same list object each time, for the same answer.
     Films have no network on TMDb, so the film filter has the popular ones."""
     from . import database, preferred_order, tmdb_ratings
