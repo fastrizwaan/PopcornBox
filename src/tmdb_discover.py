@@ -19,7 +19,7 @@
 
 import urllib.parse
 import concurrent.futures
-from . import database
+from . import database, tmdb_networks
 
 
 _NETWORK_COMPANY_SEARCH_NAMES = {
@@ -130,6 +130,39 @@ def _search_tmdb_entity_id(kind, query):
     return int(results[0]["id"]) if results and results[0].get("id") else None
 
 
+def network_filter_ids(network_name, films=True):
+    """(TV network ids for with_networks, company id for with_companies) of a
+    Network filter entry; None for what it has not. ``films=False`` skips the
+    company search of networks that have ids for their series."""
+    folded = str(network_name or "").casefold().strip()
+    listed = tmdb_networks.find(folded)
+    if listed:
+        return listed.ids, _company_of_network(listed) if films else None
+    network_id = _NETWORK_TMDB_IDS.get(folded)
+    company_id = _NETWORK_COMPANY_IDS.get(folded)
+    if not company_id and (not is_india_watch_provider(folded) or folded in _NETWORK_COMPANY_SEARCH_NAMES):
+        for company_name in _NETWORK_COMPANY_SEARCH_NAMES.get(folded, (str(network_name).strip(),)):
+            company_id = _search_tmdb_entity_id("company", company_name)
+            if company_id:
+                break
+    return network_id, company_id
+
+
+def _company_of_network(network):
+    """The production company with exactly the network's name and country, or
+    None: a near match would list another company's films."""
+    api_key = _th.get_tmdb_api_key()
+    params = urllib.parse.urlencode({"api_key": api_key, "query": network.name})
+    payload = _th._get_cached_request(
+        f"https://api.themoviedb.org/3/search/company?{params}",
+        max_age_hours=_th.METADATA_CACHE_HOURS, timeout=5.0) or {}
+    for result in payload.get("results") or []:
+        if (str(result.get("name") or "").casefold().strip() == network.name.casefold()
+                and (result.get("origin_country") or "") == network.country and result.get("id")):
+            return int(result["id"])
+    return None
+
+
 def fetch_network_catalog_page(network_name, media_type="all", page=1, limit=36,
                               genre=None, year=None, language=None, country=None,
                               sort_mode=None):
@@ -150,16 +183,7 @@ def fetch_network_catalog_page(network_name, media_type="all", page=1, limit=36,
         return [], 0
 
     name = str(network_name).strip()
-    folded = name.casefold()
-    aliases = _NETWORK_COMPANY_SEARCH_NAMES.get(folded, (name,))
-    network_id = _NETWORK_TMDB_IDS.get(folded)
-    company_id = _NETWORK_COMPANY_IDS.get(folded)
     use_watch_provider = is_india_watch_provider(name)
-    if not company_id and (not use_watch_provider or folded in _NETWORK_COMPANY_SEARCH_NAMES):
-        for company_name in aliases:
-            company_id = _search_tmdb_entity_id("company", company_name)
-            if company_id:
-                break
 
     mt = str(media_type or "all").strip().lower()
     if mt in ("all", "movie_series", "movie+series", "movies_series"):
@@ -170,6 +194,7 @@ def fetch_network_catalog_page(network_name, media_type="all", page=1, limit=36,
         kinds = ("tv",)
     else:
         return [], 0
+    network_id, company_id = network_filter_ids(name, films="movie" in kinds)
 
     from datetime import date
     today = date.today().isoformat()

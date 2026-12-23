@@ -99,7 +99,7 @@ from .tmdb_discover import (  # noqa: F401
     _tmdb_india_watch_provider_id,
     is_india_watch_provider,
     _search_tmdb_entity_id,
-    fetch_network_catalog_page,
+    fetch_network_catalog_page, network_filter_ids,
     _TMDB_TV_KEYWORDS,
     _TMDB_EXTRA_KEYWORDS,
     _tmdb_genre_id,

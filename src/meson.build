@@ -162,6 +162,8 @@ popcornbox_sources = [
   'tmdb_catalogs.py',
   'tmdb_languages.py',
   'tmdb_discover.py',
+  'tmdb_networks.py',
+  'tmdb_networks.tsv',
   'tmdb_ids.py',
   'tmdb_metadata.py',
   'tmdb_people.py',

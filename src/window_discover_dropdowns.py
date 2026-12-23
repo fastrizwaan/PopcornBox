@@ -27,7 +27,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Gtk, Pango
-from . import window_addons
+from . import tmdb_networks, window_addons
 
 
 def declared_genre_options(catalogs):
@@ -856,19 +856,36 @@ class DiscoverDropdownsMixin:
                 if opts:
                     options = ["Network"] + [str(x) for x in opts]
                 else:
-                    common = [
-                        "Netflix", "Amazon Prime", "Amazon Prime Video", "Amazon MX Player", "MX Player",
-                        "HBO", "Apple TV+", "Disney+", "JioHotstar", "ZEE5", "SonyLIV",
-                        "Sun NXT", "aha", "hoichoi", "Lionsgate Play", "Eros Now",
-                        "ManoramaMAX", "Chaupal", "Hungama Play", "Hulu", "Paramount+",
-                        "Peacock", "BBC", "Showtime", "Starz",
-                    ]
-                    options = ["Network"] + sorted(common, key=str.casefold)
-                self._discover_network_items = options
-                self.network_dropdown.set_model(Gtk.StringList.new(options))
+                    options = tmdb_networks.dropdown_options(chosen_type)
+                # Every change of type or catalog comes here: the long list
+                # is put in the dropdown only when it is another one.
+                if getattr(self, "_discover_network_items", None) is not options:
+                    self._discover_network_items = options
+                    self.network_dropdown.set_model(Gtk.StringList.new(options))
                 self.network_dropdown.set_selected(0)
                 self.network_dropdown.set_sensitive(len(options) > 1)
                 self.network_dropdown.set_visible(True)
+
+    def _refresh_network_names(self):
+        """Fill the Network list again after a content filter changed: it
+        leaves adult names out while those are hidden. An addon's own list stays."""
+        items = getattr(self, "_discover_network_items", None)
+        if not getattr(self, "network_dropdown", None) or not tmdb_networks.is_own_list(items):
+            return
+        options = tmdb_networks.dropdown_options(self._get_current_discover_type())
+        if options is items:
+            return
+        selected = self.network_dropdown.get_selected_item()
+        prior = getattr(self, "_syncing_discover_toolbar", False)
+        self._syncing_discover_toolbar = True
+        try:
+            self._discover_network_items = options
+            self.network_dropdown.set_model(Gtk.StringList.new(options))
+            self._restore_dropdown_selection(self.network_dropdown, options, selected.get_string() if selected else None)
+            if not self.network_dropdown.get_selected():
+                self.current_network = None
+        finally:
+            self._syncing_discover_toolbar = prior
 
     def _restore_dropdown_selection(self, dropdown, items, target_str):
         if not dropdown or not target_str or not items:

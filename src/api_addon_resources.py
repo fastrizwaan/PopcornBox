@@ -470,9 +470,13 @@ def hydrate_network_metadata(items, media_type=None, timeout=20.0):
 
 def filter_items_by_network(items, network, media_type=None, metadata_timeout=20.0):
     """Filter catalog items by TMDB TV network; production studios are not networks."""
+    from . import tmdb_networks
     if not network or str(network).casefold() in ("all", "all networks"):
         return items
     hydrate_network_metadata(items, media_type=media_type, timeout=metadata_timeout)
+    listed = tmdb_networks.find(network)
+    if listed:
+        return [it for it in items or [] if isinstance(it, dict) and tmdb_networks.matches(listed, it.get("networks"))]
     target = str(network).strip().casefold()
     aliases = {
         "amazon prime": {"amazon prime", "amazon prime video"},

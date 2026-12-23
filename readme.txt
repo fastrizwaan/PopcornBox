@@ -439,8 +439,11 @@ Discover data sources and filters:
   Chaupal falls back to its production-company relation when TMDb has no
   matching India watch-provider entry. This avoids treating an OTT service as
   a production studio or claiming a movie is available from its production
-  company. The dropdown is curated to popular services and networks, rather than
-  exposing every production studio.
+  company. The dropdown lists the popular services first, then every TMDb TV
+  network with at least one show (`src/tmdb_networks.tsv`, made from TMDb's daily
+  network id export; names shared by several networks carry their country). The
+  Movies type has the popular ones only: other networks show films only when TMDb
+  has a production company of exactly that name and country.
 - Network, media type, genre, year, original language, and country can be
   combined. These filters are passed to TMDb Discover when a TMDb Network or
   country/language catalog is active. In global views, supported country or

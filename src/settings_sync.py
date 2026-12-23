@@ -196,6 +196,8 @@ def refresh_window_for_content_filter(win):
         cache = getattr(win, "_discover_catalog_list_cache", None)
         if isinstance(cache, dict):
             cache.clear()
+        if hasattr(win, "_refresh_network_names"):
+            win._refresh_network_names()
         # Drops every cached view and catalog list, refreshes the visible
         # library page (Home, Discover, Unique, a catalog or search results)
         # and marks the rest dirty for the next visit.

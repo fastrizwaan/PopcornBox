@@ -323,23 +323,15 @@ def fetch_default_tmdb_catalog_page(
                 params["with_origin_country"] = country_code
 
         if network:
-            folded = str(network).strip().lower()
-            net_id = _th._NETWORK_TMDB_IDS.get(folded)
             watch_provider_id = _th._tmdb_india_watch_provider_id(network, kind)
             if watch_provider_id:
                 params["with_watch_providers"] = watch_provider_id
                 params["watch_region"] = "IN"
-            elif kind == "tv" and net_id:
-                params["with_networks"] = net_id
             else:
-                company_id = _th._NETWORK_COMPANY_IDS.get(folded)
-                if not company_id:
-                    company_names = _th._NETWORK_COMPANY_SEARCH_NAMES.get(folded, (str(network).strip(),))
-                    for company_name in company_names:
-                        company_id = _th._search_tmdb_entity_id("company", company_name)
-                        if company_id:
-                            break
-                if company_id:
+                net_id, company_id = _th.network_filter_ids(network, films=kind == "movie")
+                if kind == "tv" and net_id:
+                    params["with_networks"] = net_id
+                elif company_id:
                     params["with_companies"] = company_id
                 else:
                     return [], 0

@@ -87,6 +87,10 @@ class DiscoverFiltersMixin:
                         dd.set_list_factory(lf)
                 self._watch_discover_filter_popover(dd)
 
+            if getattr(self, "network_dropdown", None) is not None:
+                # Thousands of names: "sport" finds Fox Sports too.
+                self.network_dropdown.set_search_match_mode(Gtk.StringFilterMatchMode.SUBSTRING)
+
             # Backward compatibility alias
             self.media_type_dropdown = getattr(self, "type_dropdown", None)
 
