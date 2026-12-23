@@ -257,14 +257,12 @@ class DetailsStreamsPanelMixin:
 
     def _maybe_open_stream_gate(self):
         """Open the Stream Search Delay after the full details are applied, the
-        backdrop and poster they asked for are showing and the cast is in."""
+        backdrop they asked for is showing and the cast is in."""
         if getattr(self, "_stream_gate_open", True) or not self._stream_gate_details_ready:
             return
         if not getattr(self, "_stream_gate_credits_ready", True):
             return
         if getattr(self, "_wanted_backdrop_url", None) and self.backdrop_pic.get_paintable() is None:
-            return
-        if self.poster.get_paintable() is None and getattr(self, "_loaded_poster_url", None):
             return
         if getattr(self, "_stream_gate_settle_timer", 0):
             return
@@ -292,7 +290,6 @@ class DetailsStreamsPanelMixin:
             ("cast", not getattr(self, "_stream_gate_credits_ready", True)),
             ("backdrop", bool(getattr(self, "_wanted_backdrop_url", None))
              and self.backdrop_pic.get_paintable() is None),
-            ("poster", self.poster.get_paintable() is None and bool(getattr(self, "_loaded_poster_url", None))),
         ) if pending]
         self._open_stream_gate("timeout, still loading: " + (", ".join(waiting) or "nothing"))
         return False

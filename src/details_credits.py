@@ -33,8 +33,14 @@ from gi.repository import Adw, GLib, Gtk, Pango
 class DetailsCreditsMixin:
     """The details page's cast, production companies and More Like This rows."""
 
+    # What the sections show, so the same data does not build them twice.
+    _shown_credits = None
+    _more_items = None
+
     def render_more_like_this(self, items):
         from . import api, database
+        if self._more_items is not None and items == self._more_items:
+            return  # saved details, then the same ones fetched
         while child := self.more_hbox.get_first_child():
             self.more_hbox.remove(child)
         self._more_items = items
@@ -165,6 +171,10 @@ class DetailsCreditsMixin:
         networks = credits_data.get("networks", [])
 
         is_tv = self.media_type in ["series", "anime", "tv"]
+        shown = (is_tv, cast, crew, prod_companies, networks)
+        if shown == self._shown_credits:
+            return
+        self._shown_credits = shown
 
         # 1. Render Cast
         while child := self.cast_hbox.get_first_child():

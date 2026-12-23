@@ -139,6 +139,12 @@ def _memo_key(item):
             str(tmdb_id or ""), str(item.get("imdb_id") or ""), str(item.get("imdbRating") or "").strip())
 
 
+def known(item):
+    """The facts already looked up for ``item`` this session, or {}."""
+    with _memo_lock:
+        return dict(_memo.get(_memo_key(item)) or {})
+
+
 def fetch(item):
     """Blocking (worker thread). The banner facts for ``item``; {} if none."""
     from . import api, tmdb_helper

@@ -75,8 +75,10 @@ class DetailsHeroMixin:
             setattr(self, hid_attr, btn.connect("clicked", lambda b: open_uri(url, self.window)))
         btn.set_visible(True)
 
-    # What the Home banner's slide showed, while the page keeps it.
+    # What the page started with (the Home banner's slide, or title artwork
+    # remembered for the title), while the page keeps it.
     _hero_art = None
+    _other_logo_url = None  # the loaded details' own, if that one fails
 
     def adopt_hero_art(self, art):
         """Show the banner slide's pictures and facts from the first frame
@@ -98,32 +100,125 @@ class DetailsHeroMixin:
             self._hero_lookup_facts = dict(art["facts"])
             self._refresh_hero_facts(details)
 
+    # How long the text title is held back for artwork that is on its way.
+    TITLE_LOGO_WAIT_MS = 700
+
+    def _start_with_known_art(self):
+        """Any card: the title artwork and facts remembered from before are
+        asked for at once, not after the cast lookup."""
+        if self.is_channel or self.is_collection or getattr(self, "_is_content_filtered", False):
+            return
+        from . import hero_details, title_logos
+        item = hero_details.identified({**(self.movie_stub or {}), "type": self.media_type})
+        facts = hero_details.known(item)
+        if facts:
+            self._hero_lookup_facts = dict(facts)
+            self._refresh_hero_facts(getattr(self, "movie_details", None) or {})
+        asked = self._title_logo_url  # the saved details name it
+        # By the card's own id, or its match's.
+        own = {**(self.movie_stub or {}), "type": self.media_type}
+        url = asked or title_logos.cached_logo(title_logos.item_key(own)) \
+            or title_logos.cached_logo(title_logos.item_key(item))
+        if not url:
+            return
+        tmdb_id, _kind = hero_details._tmdb_ref(item)
+        ids = {"imdb_id": title_logos._imdb_id(item), "tmdb_id": tmdb_id}
+        self._hero_art = {"logo": url, "facts": {k: v for k, v in ids.items() if v}}
+        if not asked:
+            self._load_title_logo(url, on_error=self._on_known_logo_failed)
+        if self.title_logo.get_paintable() is None:
+            self.title_hbox.set_opacity(0)
+            GLib.timeout_add(self.TITLE_LOGO_WAIT_MS, lambda: self.title_hbox.set_opacity(1) and False)
+
+    def _on_known_logo_failed(self):
+        self.title_hbox.set_opacity(1)
+        self._hero_art = None
+        self._title_logo_url = None
+        other, self._other_logo_url = self._other_logo_url, None
+        self._set_title_logo(other)
+        return False
+
+    def _load_backdrop(self, url):
+        """The backdrop for ``url``, once: at full size (catalogs name TMDB's
+        780px copy, the details the 1280px one), after what is on disk."""
+        from .hero_details import hero_url
+        from . import movie_widget
+        full = hero_url({"background": url})
+        if not full or full == self._backdrop_url:
+            return
+        self._backdrop_url = full
+        ready = movie_widget.texture_now(full)
+        if ready is None and self.backdrop_pic.get_paintable() is None and url != full:
+            small = movie_widget.texture_now(url)
+            if small is not None:
+                self.backdrop_pic.set_paintable(small)
+        if ready is not None:
+            self.backdrop_pic._popcornbox_image_url = full
+            self.backdrop_pic.set_paintable(ready)
+            return
+
+        def failed():
+            if self._backdrop_url == full:
+                self._backdrop_url = None  # asked for again with the next details
+            return False
+
+        movie_widget.load_image_into_picture(full, self.backdrop_pic, on_error=failed, is_priority=True)
+
     def _check_hero_art(self, details):
-        """Let go of the banner's pictures when the details turn out to be
-        another title's (a provider's card matched anew)."""
+        """Let go of the pictures the page started with when the details turn
+        out to be another title's (a provider's card matched anew)."""
         if not self._hero_art:
             return
         facts, ids = self._hero_art.get("facts") or {}, self._details_ids(details)
         if any(facts.get(k) and ids.get(k) and str(facts[k]) != str(ids[k]) for k in ("imdb_id", "tmdb_id")):
             self._hero_art = None
+            self._title_logo_url = None
+            self.title_logo._popcornbox_image_url = ""
+            self.title_logo.set_paintable(None)
+            self.title_hbox.set_opacity(1)
 
     def _keeps_hero(self, name):
         art = self._hero_art
         return bool(art and art.get(name) is not None and (name == "logo" or art.get("real_backdrop")))
 
     def _set_title_logo(self, url):
-        if not url or url == self._title_logo_url or self._keeps_hero("logo"):
+        if not url or url == self._title_logo_url:
             return
+        if self._keeps_hero("logo"):
+            self._other_logo_url = url
+            return
+        self._load_title_logo(url, on_error=self._on_known_logo_failed)
+
+    def _load_title_logo(self, url, on_error=None):
         self._title_logo_url = url
         # Decoded at 2x the display box for HiDPI, from the largest artwork
         # (TMDB's original rather than its 500px copy), and only ever shrunk,
         # so it is resized once and stays crisp. LogoPicture shows it at the
         # box size.
+        from .movie_widget import texture_now
         from .title_logos import sized_logo_url
         max_w, max_h = self.TITLE_LOGO_MAX
-        load_image_into_picture(sized_logo_url(url, max_w * 2), self.title_logo,
-                                width=max_w * 2, height=max_h * 2, crop=False,
-                                upscale=False, is_priority=True)
+        sized = sized_logo_url(url, max_w * 2)
+        fit = {"width": max_w * 2, "height": max_h * 2, "crop": False, "upscale": False}
+        ready = texture_now(sized, max_bytes=150_000, **fit)
+        if ready is not None:
+            self.title_logo._popcornbox_image_url = sized
+            self.title_logo.set_paintable(ready)
+            return
+        load_image_into_picture(sized, self.title_logo, on_error=on_error, is_priority=True, **fit)
+
+    def _remember_title_logo(self):
+        """For the title's next page and its cards."""
+        from . import database, hero_details, title_logos
+        if not self._title_logo_url or self.is_channel or self.is_collection or database._is_testing():
+            return
+        item = hero_details.identified({**(self.movie_stub or {}), "type": self.media_type})
+        keys = {title_logos.item_key(item)}
+        if str(self._start_id or "").startswith("tmdb:"):
+            # The card names it by TMDB id, the loaded details by IMDb id.
+            keys.add(title_logos.item_key({"id": self._start_id, "type": self.media_type}))
+        for key in keys:
+            title_logos.remember_logo(key, self._title_logo_url)
 
     # Gap between title + genres and the rest of the hero: it stretches so the
     # hero fills the first screen and the next section starts below the fold
@@ -176,6 +271,7 @@ class DetailsHeroMixin:
         if loaded:
             # LogoPicture measures itself from the new artwork.
             picture.queue_resize()
+            self._remember_title_logo()
         picture.set_visible(loaded)
         self.title_hbox.set_visible(not loaded)
         self._queue_hero_fit()

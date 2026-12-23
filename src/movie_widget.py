@@ -417,6 +417,23 @@ def cached_texture(url):
         return None
 
 
+def texture_now(url, width=None, height=None, crop=True, upscale=True, max_bytes=600_000):
+    """The texture load_image_into_picture would show, when it takes no
+    waiting: already decoded, or a small enough file in the disk cache (its
+    own size then). Else None."""
+    if not url or not isinstance(url, str):
+        return None
+    key = (url, width, height, crop) if upscale else (url, width, height, crop, "no-upscale")
+    pixbuf = _get_memory_cached_pixbuf(key)
+    if pixbuf:
+        return Gdk.Texture.new_for_pixbuf(pixbuf)
+    try:
+        size = os.path.getsize(os.path.join(IMAGE_CACHE_DIR, hashlib.md5(url.encode()).hexdigest()))
+    except OSError:
+        return None
+    return cached_texture(url) if 0 < size <= max_bytes else None
+
+
 def load_image_into_picture(url, picture_widget, width=None, height=None, on_error=None, is_priority=False, crop=True, upscale=True):
     """``upscale=False`` (with ``crop=False``) only ever shrinks the image to
     fit ``width`` x ``height``: art drawn at its own size stays crisp."""

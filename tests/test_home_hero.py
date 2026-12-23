@@ -432,6 +432,80 @@ class TestOpenWithSlideArt(unittest.TestCase):
         self.assertIn("https://x/l.png", self.loads)
 
 
+class TestOpenFromCard(unittest.TestCase):
+    """A poster card's page starts with what is remembered of the title."""
+
+    CARD = {"id": "tt7654399", "title": "Known", "type": "movie", "background": "https://image.tmdb.org/t/p/w780/b.jpg"}
+    LOGO = "https://image.tmdb.org/t/p/w500/l.png"
+
+    def setUp(self):
+        resource = Path("build-dir/files/share/popcorn-box/popcornbox.gresource")
+        if not resource.exists():
+            self.skipTest("needs the built resources")
+        Gio.resources_register(Gio.Resource.load(str(resource)))
+        from src.details_page import MovieDetailsPage
+        self.Page = MovieDetailsPage
+        self.loads, self.errors = [], {}
+
+        def load(url, *_a, on_error=None, **_k):
+            self.loads.append(url)
+            self.errors[url] = on_error
+
+        self.ready = {}
+        for p in (patch.object(MovieDetailsPage, "load_details_async"),
+                  patch("src.details_hero.load_image_into_picture", side_effect=load),
+                  patch("src.movie_widget.load_image_into_picture", side_effect=load),
+                  patch("src.movie_widget.texture_now", side_effect=lambda url, *a, **k: self.ready.get(url)),
+                  patch("src.title_logos.cached_logo", side_effect=lambda key: self.LOGO if key == "movie:tt7654399" else None)):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def page(self, **more):
+        return self.Page({**self.CARD, **more}, lambda: None, window=None)
+
+    def test_artwork_on_disk_is_there_from_the_first_frame(self):
+        big = "https://image.tmdb.org/t/p/original/l.png"
+        art = Gdk.Paintable.new_empty(4, 1)
+        self.ready = {big: art, "https://image.tmdb.org/t/p/w1280/b.jpg": Gdk.Paintable.new_empty(16, 9)}
+        page = self.page()
+        self.assertIs(page.title_logo.get_paintable(), art)
+        self.assertFalse(page.title_hbox.get_visible())
+        self.assertIsNotNone(page.backdrop_pic.get_paintable())
+        self.assertEqual([u for u in self.loads if u.startswith("https://image.tmdb.org")], [])
+
+    def test_backdrop_is_asked_for_once_at_full_size(self):
+        page = self.page()
+        page.build_ui({**self.CARD, "background": "https://image.tmdb.org/t/p/w1280/b.jpg"})
+        self.assertEqual([u for u in self.loads if u.endswith("b.jpg")], ["https://image.tmdb.org/t/p/w1280/b.jpg"])
+
+    def test_text_title_waits_for_known_artwork_and_returns_if_it_fails(self):
+        page = self.page()
+        self.assertEqual(page.title_hbox.get_opacity(), 0)
+        page._set_title_logo("https://x/other.png")
+        self.assertNotIn("https://x/other.png", self.loads)
+        self.errors["https://image.tmdb.org/t/p/original/l.png"]()
+        self.assertEqual(page.title_hbox.get_opacity(), 1)
+        self.assertIn("https://x/other.png", self.loads)
+
+    def test_filtered_title_shows_no_artwork(self):
+        def lock(page, *_a, **_k):
+            page._is_content_filtered = True
+        with patch.object(self.Page, "build_ui", lock):
+            page = self.page()
+        self.assertIsNone(page._hero_art)
+        self.assertEqual(self.loads, [])
+
+    def test_same_cast_and_recommendations_are_built_once(self):
+        page = self.page()
+        credits = {"cast": [{"id": 1, "name": "A"}], "crew": []}
+        with patch.object(page, "_build_person_card", side_effect=lambda *a, **k: Gtk.Box()) as person, \
+                patch.object(page, "_build_more_card", side_effect=lambda *a: Gtk.Box()) as more:
+            for _i in range(2):
+                page.render_cast_and_production({"cast": [dict(c) for c in credits["cast"]], "crew": []})
+                page.render_more_like_this([{"id": "tmdb:5", "title": "B", "type": "movie"}])
+        self.assertEqual((person.call_count, more.call_count), (1, 1))
+
+
 class TestHeroPlayButton(unittest.TestCase):
     """Play only appears when an addon or plugin can actually serve a stream."""
 

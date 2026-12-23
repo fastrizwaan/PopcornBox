@@ -325,6 +325,8 @@ class DetailsLayoutMixin:
             self._hero_lookup_facts = {}
             self._hero_lookup_key = None
             self._hero_art = None
+            self._backdrop_url = None
+            self._shown_credits = self._more_items = None
             # Reload drops this title's cached stream lists: a plugin may have
             # relabelled its streams since (one provider listed its English
             # "Gajab Raat" file as Hindi). The last working stream is kept;
@@ -386,8 +388,8 @@ class DetailsLayoutMixin:
         left_scroll.set_child(self.info_vbox)
 
         # Hero: title logo (or title text), genres, actions, ratings, synopsis.
-        # The poster is no longer shown (the backdrop carries the artwork);
-        # the widget is kept because image loading still targets it.
+        # The poster is not shown (the backdrop carries the artwork); this
+        # widget only takes one looked up for a title that has none.
         left_meta_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
         left_meta_hbox.add_css_class("details-hero")
 
@@ -413,6 +415,8 @@ class DetailsLayoutMixin:
         self.title_logo.set_visible(False)
         self.title_logo.add_css_class("details-title-logo")
         self._title_logo_url = None
+        self._backdrop_url = None
+        self._start_id = (self.movie_stub or {}).get("id")
         self.title_logo.connect("notify::paintable", self._on_title_logo_loaded)
 
         title_hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -1305,7 +1309,7 @@ class DetailsLayoutMixin:
         self.update_sidebar_visibility()
 
         # The first automatic stream search waits for the full details, the
-        # artwork and the cast, then the Stream Search Delay more (see
+        # backdrop and the cast, then the Stream Search Delay more (see
         # _open_stream_gate): started together, the search's many provider
         # requests held up the backdrop, poster and cast photos.
         self._stream_gate_open = False
@@ -1316,8 +1320,7 @@ class DetailsLayoutMixin:
         self._stream_gate_settle_timer = 0
         self._stream_gate_timer = GLib.timeout_add(
             STREAM_GATE_TIMEOUT_MS + _stream_gate_settle_ms(), self._on_stream_gate_timeout)
-        for picture in (self.backdrop_pic, self.poster):
-            picture.connect("notify::paintable", lambda *_a: self._maybe_open_stream_gate())
+        self.backdrop_pic.connect("notify::paintable", lambda *_a: self._maybe_open_stream_gate())
 
     def _load_initial_details(self):
         from . import database
@@ -1362,6 +1365,7 @@ class DetailsLayoutMixin:
             initial_meta["overview"] = desc
 
         self.build_ui(initial_meta)
+        self._start_with_known_art()  # after the content filter's check
         self.load_details_async(force_refresh=not is_complete)
         if not getattr(self, "_details_load_started", False):
             # No details load to wait for.

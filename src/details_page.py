@@ -331,6 +331,27 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
             update()
         return False
 
+    def _ask_for_cast_early(self):
+        """Nothing saved for this title: when its id already names it, its
+        cast is asked for next to the details. The answer goes to the request
+        cache, where the cast lookup after the details finds it."""
+        from . import database, hero_details, title_logos
+        if self.is_channel or self.is_collection or database._is_testing():
+            return
+        tmdb_id, _kind = hero_details._tmdb_ref(self.movie_stub)
+        c_id = f"tmdb:{tmdb_id}" if tmdb_id else title_logos._imdb_id(self.movie_stub)
+        if not c_id:
+            return
+        from .tmdb_helper import fetch_credits_and_companies
+
+        def work():
+            try:
+                fetch_credits_and_companies(c_id, self.media_type, title=self.movie_stub.get("title"))
+            except Exception:
+                pass  # asked again, and reported, with the details
+
+        threading.Thread(target=work, daemon=True, name="EarlyCast").start()
+
     def load_details_async(self, force_refresh=False):
         candidate_ids = []
         if self.movie_stub.get("imdb_id"):
@@ -359,6 +380,8 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
             if self._details_load_stopped(fetch_id):
                 return
             from . import api
+            if force_refresh:
+                self._ask_for_cast_early()
             details = api.fetch_movie_details(
                 item_id,
                 self.media_type,
@@ -607,13 +630,12 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         if details.get("videos"):
             self.videos = details.get("videos")
         from . import database
-        from .movie_widget import load_image_into_picture
 
+        self._check_hero_art(details)
         if details.get("background"):
             self._wanted_backdrop_url = details.get("background")
-            self._check_hero_art(details)
             if not self._keeps_hero("backdrop"):
-                load_image_into_picture(details.get("background"), self.backdrop_pic, is_priority=True)
+                self._load_backdrop(details.get("background"))
             
         cover = self.movie_stub.get("medium_cover_image") or self.movie_stub.get("poster")
         if not cover:
@@ -628,14 +650,6 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
             
         if cover:
             details["medium_cover_image"] = cover
-            if cover != getattr(self, "_loaded_poster_url", None):
-                self._loaded_poster_url = cover
-                print(f"[CARD CLICK Step 8b] Calling load_image_into_picture for poster: {cover}")
-                def on_poster_error():
-                    print(f"[CARD CLICK Step 8c ERROR] Poster load failed for '{cover}'. Triggering fetch_fallback_poster.")
-                    from .movie_widget import fetch_fallback_poster
-                    fetch_fallback_poster(details.get("id") or self.movie_stub.get("id"), self.media_type, self.poster, details.get("title") or self.movie_stub.get("title"), width=360, height=540, is_priority=True)
-                load_image_into_picture(cover, self.poster, width=360, height=540, on_error=on_poster_error, is_priority=True)
         else:
             print(f"[CARD CLICK Step 8c] Cover is empty. Triggering fetch_fallback_poster.")
             from .movie_widget import fetch_fallback_poster
