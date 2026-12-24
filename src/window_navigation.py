@@ -732,6 +732,7 @@ class NavigationMixin:
             self._populate_downloads_listbox(listbox, [])
 
     def _populate_downloads_listbox(self, listbox, items):
+        listbox.set_placeholder(None)
         while child := listbox.get_first_child():
             listbox.remove(child)
 
@@ -745,9 +746,9 @@ class NavigationMixin:
                               "watching, show up here"),
             )
             empty.add_css_class("compact")
-            empty.set_vexpand(True)
-            row = Gtk.ListBoxRow(child=empty, activatable=False, selectable=False)
-            listbox.append(row)
+            # Not a row: the placeholder gets the page's whole height, so the
+            # message is in the middle.
+            listbox.set_placeholder(empty)
             return
 
         saved_streams = [d for d in items if d.get("record_seconds")]

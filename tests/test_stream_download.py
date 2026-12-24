@@ -240,7 +240,10 @@ class TestStreamDownload(unittest.TestCase):
         delete("two")
         self.assertEqual(shown(), [("Direct Downloads", "1"), "film"])
         delete("film")
-        self.assertEqual(shown(), ["StatusPage"])
+        self.assertEqual(shown(), [])
+        self.assertIsInstance(listbox.get_first_child(), window.Adw.StatusPage)
+        win._populate_downloads_listbox(listbox, items[:1])
+        self.assertEqual(shown(), [("Direct Downloads", "1"), "film"])
 
     def test_picture_of_a_channel_played_as_an_episode(self):
         from src import download_row
