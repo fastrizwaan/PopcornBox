@@ -986,7 +986,7 @@ button.skip-segment-close:hover {
   opacity: 0.8;
 }
 .addon-posts-scrim {
-  background: rgba(12, 13, 22, 0.25);
+  background: rgba(12, 13, 22, 0.58);
 }
 .addon-posts headerbar,
 .addon-posts toolbarview,
