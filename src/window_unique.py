@@ -36,6 +36,7 @@ from .window_common import (
     _extract_active_discover_query,
     _filter_items_from_available_addons,
 )
+from . import grid_shapes
 from . import window_discover
 from . import window_discover_filters
 from . import window_discover_dropdowns
@@ -762,6 +763,7 @@ class UniqueViewMixin:
             # Stay ahead of streamed search results in both sort orders.
             card._load_index = -1
             card._discover_release_sort_key = "\uffff"
+            grid_shapes.adopt(self.unique_flowbox, card)
             self.unique_flowbox.append(card)
 
 

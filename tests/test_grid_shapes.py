@@ -11,9 +11,10 @@ import gi  # noqa: E402
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import GLib, Gtk  # noqa: E402
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
-from src import app_prefs, movie_widget  # noqa: E402
+from src import app_prefs, appearance, grid_shapes, movie_widget  # noqa: E402
+from src.window_card_layout import CardLayoutMixin  # noqa: E402
 
 _real_get = app_prefs.get
 
@@ -65,6 +66,30 @@ class TestGridShapes(unittest.TestCase):
         grid.append(_card("tt1", "movie"))
         _spin()
         self.assertEqual(_landscape(grid), [False, False])
+
+    def test_unique_gives_every_card_the_poster_shape_at_once(self):
+        grid = Gtk.FlowBox()
+        grid_shapes.use_poster_shape(grid)
+        cw = movie_widget.ContinueWatchingWidget({"id": "tt2", "title": "b", "type": "movie"}, lambda *a: None)
+        cw._is_cw_card = True
+        for card in (_card("chan:1", "tv"), _card("tt1", "movie"), cw):
+            grid_shapes.adopt(grid, card)
+            self.assertFalse(card._landscape)
+            self.assertEqual(card._card_size, appearance.card_metrics()[:2])
+            grid.append(card)
+        _spin()
+        self.assertEqual(_landscape(grid), [False] * 3)
+        CardLayoutMixin._sync_cards_in_container(MagicMock(), grid, restyle=True)
+        self.assertEqual(_landscape(grid), [False] * 3)
+
+    def test_a_picture_never_changes_its_cards_size(self):
+        for kind in ("tv", "movie"):
+            card = _card("chan:1", kind)
+            empty = card.measure(Gtk.Orientation.HORIZONTAL, -1), card.measure(Gtk.Orientation.VERTICAL, -1)
+            for size in ((40, 40), (900, 226), (302, 900)):
+                card.poster_image.set_paintable(Gdk.Paintable.new_empty(*size))
+                self.assertEqual((card.measure(Gtk.Orientation.HORIZONTAL, -1),
+                                  card.measure(Gtk.Orientation.VERTICAL, -1)), empty)
 
     def test_rows_are_not_grids(self):
         row = Gtk.Box()

@@ -42,7 +42,7 @@ from .utils import (
     WATCH_HISTORY_JSONL,
 )
 
-from . import drag_move
+from . import drag_move, grid_shapes
 from .history import HistoryDialog
 from .options import OptionsMenuButton
 from .playlist import Playlist, PlaylistItemObj
@@ -346,6 +346,7 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
             self.library_stack.set_hhomogeneous(False)
             self.library_stack.set_vhomogeneous(False)
 
+        grid_shapes.use_poster_shape(self.unique_flowbox)
         for name in ['content_flowbox', 'unique_flowbox', 'search_movies_flowbox', 'search_series_flowbox', 'search_anime_flowbox', 'search_tv_flowbox']:
             if hasattr(self, name):
                 fb = getattr(self, name)

@@ -1010,6 +1010,20 @@ def hide_cards_for_item(root, item):
     return hidden
 
 
+class CardPicture(Gtk.Picture):
+    """A card's artwork, exactly as large as its size request.
+
+    A plain Gtk.Picture also asks for the image's own pixel size, the request
+    being only a minimum: every channel logo that arrived could widen its
+    whole grid column, and the grid kept shifting while it loaded."""
+
+    def do_measure(self, orientation, for_size):
+        return 0, 0, -1, -1
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.CONSTANT_SIZE
+
+
 class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
     def __init__(self, movie_data, click_callback, on_remove_clicked=None):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -1054,7 +1068,7 @@ class MovieWidget(MovieWidgetCardMixin, Gtk.Box):
         icon_container.set_halign(Gtk.Align.CENTER)
         
         self.overlay = Gtk.Overlay()
-        self.poster_image = Gtk.Picture()
+        self.poster_image = CardPicture()
         self.poster_image.set_can_shrink(True)
         self.poster_image.set_size_request(card_w, poster_h)
         self.poster_image.set_content_fit(Gtk.ContentFit.COVER)
@@ -1352,7 +1366,7 @@ class ContinueWatchingWidget(ContinueWatchingCardMixin, Gtk.Box):
         icon_container.set_halign(Gtk.Align.CENTER)
         
         self.overlay = Gtk.Overlay()
-        self.poster_image = Gtk.Picture()
+        self.poster_image = CardPicture()
         self.poster_image.set_can_shrink(True)
         self.poster_image.set_size_request(card_w, poster_h)
         self.poster_image.set_content_fit(Gtk.ContentFit.COVER)

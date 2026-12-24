@@ -47,9 +47,27 @@ def is_mixed(cards):
     return False
 
 
+def use_poster_shape(flowbox):
+    """Every card of ``flowbox``, whatever its kind, gets the poster card's
+    shape: one that changed with what was loaded so far kept shifting."""
+    flowbox._poster_shape_only = True
+
+
+def is_poster_shape_only(flowbox):
+    return getattr(flowbox, "_poster_shape_only", False) is True
+
+
+def adopt(flowbox, card):
+    """Shape ``card`` for ``flowbox`` before it is put there."""
+    if not is_poster_shape_only(flowbox):
+        return
+    if getattr(card, "_is_cw_card", False) or is_live_card(card):
+        card.apply_card_appearance(appearance.card_metrics())
+
+
 def live_metrics_for(flowbox, card_metrics=None, live_metrics=None):
     """The metrics the live TV/radio cards of ``flowbox`` should use."""
-    if is_mixed(_cards(flowbox)):
+    if is_poster_shape_only(flowbox) or is_mixed(_cards(flowbox)):
         return card_metrics or appearance.card_metrics()
     return live_metrics or appearance.live_tv_card_metrics()
 
@@ -59,7 +77,7 @@ def unify(flowbox):
     cards = list(_cards(flowbox))
     if not any(is_live_card(card) for card in cards):
         return
-    target = (appearance.card_metrics() if is_mixed(cards)
+    target = (appearance.card_metrics() if is_poster_shape_only(flowbox) or is_mixed(cards)
               else appearance.live_tv_card_metrics())
     for card in cards:
         if is_live_card(card) and getattr(card, "_shape_metrics", None) != target:

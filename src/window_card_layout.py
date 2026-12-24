@@ -261,13 +261,15 @@ class CardLayoutMixin:
         except Exception:
             pass
         from . import grid_shapes
-        # Each entry carries the live TV/radio metrics of the grid it is in:
-        # a grid mixing them with other titles gives them the ordinary shape.
-        stack = [(root, live_metrics)]
+        # Each entry carries the live TV/radio and Continue Watching metrics of
+        # the grid it is in: a grid mixing live TV with other titles gives it
+        # the ordinary shape, and Unique gives every card that shape.
+        stack = [(root, live_metrics, cw_metrics)]
         while stack:
-            w, grid_live_metrics = stack.pop()
+            w, grid_live_metrics, grid_cw_metrics = stack.pop()
             if isinstance(w, Gtk.FlowBox):
                 grid_live_metrics = grid_shapes.live_metrics_for(w, card_metrics, live_metrics)
+                grid_cw_metrics = card_metrics if grid_shapes.is_poster_shape_only(w) else cw_metrics
             if getattr(w, "_is_home_hero", False):
                 if restyle and hasattr(w, "sync_title_image"):
                     w.sync_title_image()
@@ -280,7 +282,7 @@ class CardLayoutMixin:
                     or (hasattr(w, "has_css_class") and w.has_css_class("continue-card"))
                 )
                 if is_cw:
-                    metrics = cw_metrics
+                    metrics = grid_cw_metrics
                 elif appearance.is_live_tv_or_radio_type(
                     (getattr(w, "movie_data", None) or {}).get("type")
                 ):
@@ -295,7 +297,7 @@ class CardLayoutMixin:
             if isinstance(w, container_types):
                 child = w.get_first_child()
                 while child is not None:
-                    stack.append((child, grid_live_metrics))
+                    stack.append((child, grid_live_metrics, grid_cw_metrics))
                     child = child.get_next_sibling()
 
     def _sync_visible_cards_to_appearance(self, restyle=False):

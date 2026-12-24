@@ -38,6 +38,7 @@ from .window_common import (
     _is_plugin_catalog_url,
     _extract_active_discover_query,
 )
+from . import grid_shapes
 from . import window_discover_filters
 from . import window_discover_search
 
@@ -109,6 +110,7 @@ class UniqueBatchesMixin:
                             continue
                         card = MovieWidget(it, self._on_movie_clicked)
                         card._hide_when_watched = hide_watched
+                        grid_shapes.adopt(self.unique_flowbox, card)
                         if recent_first:
                             release_key = _discover_item_release_sort_key(it)
                             card._discover_release_sort_key = release_key
@@ -175,6 +177,7 @@ class UniqueBatchesMixin:
                             continue
                         card = MovieWidget(it, self._on_movie_clicked)
                         card._hide_when_watched = hide_watched
+                        grid_shapes.adopt(self.unique_flowbox, card)
                         self.unique_flowbox.append(card)
                     # Remove empty label if cards are added
                     c = self.unique_flowbox.get_first_child()
