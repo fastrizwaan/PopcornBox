@@ -202,6 +202,24 @@ class TestStreamDownload(unittest.TestCase):
         win._open_local_page.assert_not_called()
         win._reload_downloads_page.assert_called_once_with()
 
+    def test_recorded_streams_have_their_own_section(self):
+        items = [{"info_hash": h, "name": h, "is_http": True, "url": "https://site.example/" + h, "file_path": "/x/" + h,
+                  "status": "finished", "record_seconds": secs} for h, secs in (("film", None), ("chan", 3600))]
+        listbox = Gtk.ListBox()
+        window.PopcornBoxWindow._populate_downloads_listbox(MagicMock(), listbox, items)
+        rows = [listbox.get_row_at_index(i).get_child() for i in range(4)]
+        self.assertIsNone(listbox.get_row_at_index(4))
+        self.assertEqual([rows[i].get_first_child().get_text() for i in (0, 2)], ["Saved Streams", "Direct Downloads"])
+        self.assertEqual([rows[i].info_hash for i in (1, 3)], ["chan", "film"])
+
+    def test_picture_of_a_channel_played_as_an_episode(self):
+        from src import download_row
+        art = {"chan:x": {"poster": "https://site.example/logo.png"}, "chan:x:1:1": {"title": "X"}}
+        with patch.object(database, "get_cached_metadata", side_effect=lambda i, _t=None: art.get(i)):
+            for item_id in ("chan:x", "chan:x:1:1"):
+                self.assertEqual(download_row._artwork_url({"item_id": item_id, "media_type": "tv"}), art["chan:x"]["poster"])
+            self.assertEqual(download_row._artwork_url({"item_id": "chan:y:1:1", "media_type": "tv"}), "")
+
     def test_populate_downloads_listbox_sections(self):
         """Verify that _populate_downloads_listbox creates separate sections for HTTP Downloads and Torrents."""
         items = [

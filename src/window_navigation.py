@@ -729,7 +729,8 @@ class NavigationMixin:
             listbox.append(row)
             return
 
-        http_items = [d for d in items if d.get("is_http")]
+        saved_streams = [d for d in items if d.get("record_seconds")]
+        http_items = [d for d in items if d.get("is_http") and not d.get("record_seconds")]
         torrent_items = [d for d in items if not d.get("is_http")]
 
         from .download_row import DownloadItemRow
@@ -760,6 +761,11 @@ class NavigationMixin:
                 row = Gtk.ListBoxRow(activatable=False, selectable=False)
                 row.set_child(SeasonQueueRow(batch, self._reload_downloads_page))
                 listbox.append(row)
+
+        if saved_streams:
+            listbox.append(_create_section_header(_("Saved Streams"), len(saved_streams)))
+            for dl in saved_streams:
+                listbox.append(DownloadItemRow(dl))
 
         if http_items:
             listbox.append(_create_section_header(_("Direct Downloads"), len(http_items)))

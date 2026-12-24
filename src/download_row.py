@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -37,15 +38,18 @@ def _artwork_url(download):
     item_id = download.get("item_id")
     if not item_id:
         return ""
-    try:
-        meta = database.get_cached_metadata(item_id, download.get("media_type")) or {}
-    except Exception:
-        return ""
-    for key in ("background", "backdrop", "banner", "poster"):
-        url = meta.get(key)
-        if isinstance(url, str) and url.strip():
-            url = url.strip()
-            return "https:" + url if url.startswith("//") else url
+    # Played as an episode, a title's id ends in ":season:episode"; what is
+    # cached under that id has no picture.
+    for key_id in dict.fromkeys((item_id, re.sub(r":\d+:\d+$", "", item_id))):
+        try:
+            meta = database.get_cached_metadata(key_id, download.get("media_type")) or {}
+        except Exception:
+            return ""
+        for key in ("background", "backdrop", "banner", "poster"):
+            url = meta.get(key)
+            if isinstance(url, str) and url.strip():
+                url = url.strip()
+                return "https:" + url if url.startswith("//") else url
     return ""
 
 
@@ -80,7 +84,8 @@ class DownloadItemRow(Gtk.Box):
         self.state_badge = Gtk.Label()
         self.state_badge.add_css_class('dl-badge')
         badges.append(self.state_badge)
-        kind = Gtk.Label(label=_("Direct") if self.is_http else _("Torrent"))
+        kind = Gtk.Label(label=_("Live") if download.get("record_seconds")
+                         else _("Direct") if self.is_http else _("Torrent"))
         kind.add_css_class('dl-badge')
         kind.add_css_class('dl-kind')
         badges.append(kind)
