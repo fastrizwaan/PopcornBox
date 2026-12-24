@@ -664,6 +664,8 @@ class UniqueViewMixin:
                 # waiting on metadata hydration for each provider page.
                 catalogs = network_catalogs
 
+        if hasattr(self, "unique_flowbox"):
+            grid_shapes.set_shape(self.unique_flowbox, live=grid_shapes.is_live_selection(filter_type, catalogs))
         if home_search:
             self._add_continue_watching_search_cards()
 

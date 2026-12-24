@@ -69,7 +69,7 @@ class TestGridShapes(unittest.TestCase):
 
     def test_unique_gives_every_card_the_poster_shape_at_once(self):
         grid = Gtk.FlowBox()
-        grid_shapes.use_poster_shape(grid)
+        grid_shapes.set_shape(grid)
         cw = movie_widget.ContinueWatchingWidget({"id": "tt2", "title": "b", "type": "movie"}, lambda *a: None)
         cw._is_cw_card = True
         for card in (_card("chan:1", "tv"), _card("tt1", "movie"), cw):
@@ -81,6 +81,29 @@ class TestGridShapes(unittest.TestCase):
         self.assertEqual(_landscape(grid), [False] * 3)
         CardLayoutMixin._sync_cards_in_container(MagicMock(), grid, restyle=True)
         self.assertEqual(_landscape(grid), [False] * 3)
+
+    def test_unique_with_only_channels_follows_the_live_tv_shape(self):
+        grid = Gtk.FlowBox()
+        grid_shapes.set_shape(grid, live=True)
+        # Some addons type a channel "movie" in a TV catalog.
+        for card in (_card("chan:1", "tv"), _card("chan:2", "movie")):
+            grid_shapes.adopt(grid, card)
+            self.assertEqual(card._card_size, appearance.live_tv_card_metrics()[:2])
+            grid.append(card)
+        _spin()
+        self.assertEqual(_landscape(grid), [True, True])
+        CardLayoutMixin._sync_cards_in_container(MagicMock(), grid, restyle=True)
+        self.assertEqual(_landscape(grid), [True, True])
+
+    def test_what_counts_as_only_channels(self):
+        live, film = {"media_type": "tv"}, {"media_type": "movie"}
+        check = grid_shapes.is_live_selection
+        self.assertTrue(check("tv", [live]))
+        self.assertTrue(check("radio", []))
+        self.assertTrue(check("all", [live, live]))
+        self.assertFalse(check("all", [live, film]))
+        self.assertFalse(check("all", []))
+        self.assertFalse(check("movie", [film]))
 
     def test_a_picture_never_changes_its_cards_size(self):
         for kind in ("tv", "movie"):
