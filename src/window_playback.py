@@ -391,7 +391,7 @@ class PlaybackMixin:
         proxy_headers = {}
 
         # Headers set up by the stream's provider (a Referer) are sent as
-        # given, without a browser User-Agent of the app's own.
+        # given, with the player's User-Agent and not a browser's.
         from .stream_processing import plays_with_headers_as_given
         brings_referer = plays_with_headers_as_given(url, all_headers)
 
@@ -484,6 +484,10 @@ class PlaybackMixin:
 
             if not user_agent and not brings_referer and not is_web_media_url:
                 user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+
+            elif not user_agent:
+                # Not an empty one: that is sent too, and CDNs refuse it (403).
+                user_agent = "libmpv"
 
             self.mpv["user-agent"] = user_agent or ""
             self.mpv["referrer"] = referrer or ""

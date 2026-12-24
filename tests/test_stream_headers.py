@@ -106,7 +106,7 @@ class TestStreamHeaders(unittest.TestCase):
         self.assertFalse(any("User-Agent:" in f for f in http_fields))
         self.assertTrue(any("Origin: https://abyssplayer.com" in f for f in http_fields))
 
-    def test_play_stream_without_user_agent_leaves_mpv_user_agent_empty(self):
+    def test_play_stream_without_user_agent_sends_the_players_own(self):
         from src.window import PopcornBoxWindow
         win = MagicMock()
         win.main_stack = MagicMock()
@@ -115,14 +115,14 @@ class TestStreamHeaders(unittest.TestCase):
         win.mpv.__getitem__.side_effect = lambda k: mpv_props.get(k)
         win._is_playing_trailer.return_value = False
 
-        # When no User-Agent is explicitly requested, MPV should not be forced with Chrome UA
+        # Not a browser's, and not an empty one: mpv sends that as is, and CDNs answer 403.
         PopcornBoxWindow._play_stream(
             win,
             url="https://hcdn3.hakunaymatata.com/resource/test.mp4",
             title="Direct Stream",
             headers={}
         )
-        self.assertEqual(mpv_props.get("user-agent"), "")
+        self.assertEqual(mpv_props.get("user-agent"), "libmpv")
         self.assertEqual(mpv_props.get("referrer"), "")
         self.assertFalse(mpv_props.get("ytdl"))
 
@@ -171,7 +171,7 @@ class TestStreamHeaders(unittest.TestCase):
             title="Now Apocalypse",
             headers={}
         )
-        self.assertEqual(mpv_props.get("user-agent"), "")
+        self.assertEqual(mpv_props.get("user-agent"), "libmpv")
         self.assertEqual(mpv_props.get("referrer"), "")
 
     def test_hakunaymatata_passes_stream_user_agent(self):
