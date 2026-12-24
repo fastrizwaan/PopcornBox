@@ -41,7 +41,7 @@ DISCOVER_ROW_CARD_LIMIT = 30
 DISCOVER_ROW_FILL_PAGES = 3
 MAX_ADDON_SEARCH_PAGES = 500
 
-STREAM_LOADING_TIMEOUT_SECONDS = 20
+STREAM_LOADING_TIMEOUT_SECONDS = 30
 # Torrents must find peers before any bytes arrive, so metadata discovery
 # routinely outlasts the HTTP-oriented 20s window.
 TORRENT_LOADING_TIMEOUT_SECONDS = 180

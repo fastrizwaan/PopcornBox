@@ -121,7 +121,7 @@ _p("stream_tier_mix_catalog", "bool", False, "streams",
    _("Mix Catalog Providers into ID Sets"),
    _("Put one catalog provider in each ID set instead of giving catalog "
      "providers sets of their own (Catalog Sets in First Round is then unused)"))
-_p("stream_loading_timeout_seconds", "int", 20, "streams",
+_p("stream_loading_timeout_seconds", "int", 30, "streams",
    _("Direct Stream Start Timeout"),
    _("Seconds to wait for a direct stream to start before trying the next one"),
    minimum=5, maximum=180)

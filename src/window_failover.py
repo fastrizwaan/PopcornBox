@@ -583,6 +583,8 @@ class StreamFailoverMixin:
                         def _apply_refreshed():
                             if request_id != getattr(self, "stream_request_id", 0):
                                 return
+                            if self._keep_stream_that_started(failed_st) is True:
+                                return
                             queue = list(getattr(self, "stream_queue", []) or [])
                             current_index = int(getattr(self, "stream_queue_index", 0) or 0)
                             remaining = queue[current_index + 1:] if current_index < len(queue) else []
@@ -614,12 +616,34 @@ class StreamFailoverMixin:
                 except Exception as ex:
                     logger.error(f"[AUTO-HEAL] Failed to refresh stream link: {ex}")
 
-                GLib.idle_add(lambda: self._advance_to_next_stream_in_queue(request_id, failed_st))
+                def _no_fresh_link():
+                    if (request_id == getattr(self, "stream_request_id", 0)
+                            and self._keep_stream_that_started(failed_st) is True):
+                        return
+                    self._advance_to_next_stream_in_queue(request_id, failed_st)
+
+                GLib.idle_add(_no_fresh_link)
 
             threading.Thread(target=_heal_worker, daemon=True).start()
             return
 
         self._advance_to_next_stream_in_queue(request_id, failed_st)
+
+    def _keep_stream_that_started(self, stream):
+        """True when a stream given up on for loading too long began to play
+        while a fresh link was looked up: it stays, nothing replaces it."""
+        if (stream is None or getattr(self, "_timed_out_stream", None) is not stream
+                or getattr(self, "is_loading_stream", False)
+                or getattr(self, "_mpv_file_loaded", False) is not True):
+            return False
+        self._timed_out_stream = None
+        playback_trace("late stream kept", "it started while a fresh link was looked up")
+        import urllib.parse
+        failed = getattr(self, "_failed_stream_identities", None)
+        if isinstance(failed, set):
+            failed.discard(_stream_identity(stream))
+            failed.discard(("link", urllib.parse.unquote(str(stream.get("url") or "")).strip().rstrip("/")))
+        return True
 
     def _add_streams_to_details_page(self, streams):
         """Streams failover found itself (a provider's fresh links) join the

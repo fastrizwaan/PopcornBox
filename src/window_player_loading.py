@@ -418,8 +418,21 @@ class PlayerLoadingMixin:
             return False
         GLib.idle_add(_apply)
 
+    # A file that has opened and still receives data gets this much longer
+    # than the loading limit to show its first frame, a step at a time.
+    BUFFERING_EXTRA_SECONDS = 60
+    BUFFERING_STEP_SECONDS = 5
+    BUFFERING_MIN_BYTES_PER_SECOND = 50_000
+
+    def _still_filling_buffer(self):
+        speed = getattr(self, "_cache_speed", None)
+        return (getattr(self, "_mpv_file_loaded", False) is True
+                and isinstance(speed, (int, float)) and speed >= self.BUFFERING_MIN_BYTES_PER_SECOND)
+
     def _start_stream_loading_watchdog(self, request_id):
         self._cancel_stream_loading_watchdog()
+        self._buffering_extra_used = 0
+        self._timed_out_stream = None
         queue = getattr(self, "stream_queue", None)
         idx = getattr(self, "stream_queue_index", 0)
         current = None
@@ -474,12 +487,22 @@ class PlayerLoadingMixin:
             logger.warning(f"[FAILOVER] YouTube stream did not start within {timeout}s; retrying in safe mode")
             self._start_stream_loading_watchdog(request_id)
             return GLib.SOURCE_REMOVE
+        used = getattr(self, "_buffering_extra_used", 0)
+        if self._still_filling_buffer() is True and used < self.BUFFERING_EXTRA_SECONDS:
+            step = self.BUFFERING_STEP_SECONDS
+            self._buffering_extra_used = used + step
+            playback_trace("still buffering", f"{step}s more, {self._cache_speed / 1024:.0f} KB/s")
+            self._stream_loading_deadline = time.monotonic() + step
+            self._stream_loading_watchdog_id = GLib.timeout_add_seconds(
+                step, self._on_stream_loading_timeout, request_id, timeout + step)
+            return GLib.SOURCE_REMOVE
         logger.warning(
             f"[FAILOVER] Stream loading timed out after {timeout} seconds for stream {self.stream_queue_index + 1}/{len(self.stream_queue)}. Advancing to next stream..."
         )
         self._last_stream_error = _("Stream timed out after {n}s").format(n=timeout)
         self._last_stream_cause = "timed out"
         playback_trace("stream timed out", f"after {timeout}s")
+        self._timed_out_stream = current
         self._try_next_stream_in_queue()
         return GLib.SOURCE_REMOVE
 
