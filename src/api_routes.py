@@ -45,7 +45,7 @@ def addon_owns_item_id(addon, item_id):
     for prefix in declared_id_prefixes(addon):
         if _is_shared_id(prefix) or not item_id.startswith(prefix):
             continue
-        # "oa" is as clear as "oa:" when the id goes on with a separator.
+        # "xy" is as clear as "xy:" when the id goes on with a separator.
         if len(prefix) >= 3 or (len(prefix) == 2 and item_id[2:3] in tuple(":-_")):
             return True
     return False

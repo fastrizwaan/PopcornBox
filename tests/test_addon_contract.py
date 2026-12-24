@@ -11,6 +11,8 @@ import os
 import shutil
 import sys
 import tempfile
+import random
+import string
 import threading
 import unittest
 import urllib.error
@@ -24,6 +26,7 @@ os.environ["POPCORN_TEST"] = "1"
 sys.modules.setdefault("mpv", MagicMock())
 sys.modules.setdefault("libtorrent", MagicMock())
 
+from src import stream_release_names
 from src import api, api_requests, cloudstream, custom_plugins, database, plugins, tmdb_helper  # noqa: E402
 
 _urlopen = urllib.request.urlopen
@@ -222,10 +225,10 @@ class StremioAddonTest(ContractTestBase):
     def test_film_by_imdb_id_labelled_with_quality_only(self):
         # Without a file name the label must not be taken for one.
         self.install("movie", [{"id": "tt7000001", "name": "The Quiet Harbour", "releaseInfo": "2019"}],
-                     {"tt7000001": [{"name": None, "title": "720P \u2022 Original \u2022 1.40 GB", "url": "https://cdn.example/27e69aa6c2259334b54c4874459cdfb7.mp4"},
-                                    {"name": "Example One", "title": "O Porto (2019)", "url": "https://cdn.example/59f8c83d461b72b7d2744b8cf4eb5a91.mp4"}]},
+                     {"tt7000001": [{"name": None, "title": "720P \u2022 Original \u2022 1.40 GB", "url": "https://cdn.example/fa3545fdfcf6cb29f3af88bd37ab00ac.mp4"},
+                                    {"name": "Example One", "title": "O Porto (2019)", "url": "https://cdn.example/dff64dc779c25cc39251d135a5d6dd0a.mp4"}]},
                      idPrefixes=["tt"])
-        self.assertUrls(self.streams(self.card("movie")), "https://cdn.example/27e69aa6c2259334b54c4874459cdfb7.mp4", "https://cdn.example/59f8c83d461b72b7d2744b8cf4eb5a91.mp4")
+        self.assertUrls(self.streams(self.card("movie")), "https://cdn.example/fa3545fdfcf6cb29f3af88bd37ab00ac.mp4", "https://cdn.example/dff64dc779c25cc39251d135a5d6dd0a.mp4")
 
     def test_series_of_a_type_named_by_the_addon(self):
         self.install("Space Shows", [{"id": "tt7000002", "name": "Harbour Lights"}],
@@ -279,6 +282,24 @@ class StremioAddonTest(ContractTestBase):
                                      "subtitles": None, "infoHash": "ab" * 20},
                                     {"name": "Example One", "url": "https://cdn.example/f/27.m3u8"}]}, idPrefixes=["tt"])
         self.assertEqual(len(self.streams(self.card("movie"))), 2)
+
+    def test_link_to_the_settings_page_is_no_stream(self):
+        notice = [{"name": "Example One\nUPDATE!", "title": "Open Configure to update", "url": "https://addon.example/configure"}]
+        self.install("movie", [{"id": "tt7000001", "name": "The Quiet Harbour", "releaseInfo": "2019"}],
+                     {"tt7000001": notice}, idPrefixes=["tt"])
+        self.assertUrls(self.streams(self.card("movie")))
+        database.remove_addon(manifest_url=self.url)
+        self.install("series", [{"id": "tt7000002", "name": "Harbour Lights"}], {"tt7000002:1:2": notice}, idPrefixes=["tt"])
+        self.assertUrls(self.streams(self.card("series"), 1, 2))
+
+    def test_token_in_a_link_is_no_file_name(self):
+        rng = random.Random(7)
+        letters = string.ascii_letters + string.digits + "-_"
+        tokens = ["".join(rng.choices(letters, k=n)) + ".mp4" for n in (64, 128, 300) for _ in range(200)]
+        self.assertGreater(sum(map(stream_release_names.is_opaque_identifier, tokens)), 0.98 * len(tokens))
+        for name in ("The-Quiet-Harbour-Returns-Again-2019-1080p-WEB-DL-x264-AAC5-1-ESub.mkv",
+                     "TheQuietHarbourReturnsAgainToTheSea2019HindiDubbed.mp4"):
+            self.assertFalse(stream_release_names.is_opaque_identifier(name), name)
 
     def test_an_addon_that_mentions_anime_still_has_films(self):
         self.install("movie", [{"id": "exa:one", "name": "The Quiet Harbour"}],

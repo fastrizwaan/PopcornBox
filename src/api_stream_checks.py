@@ -475,6 +475,10 @@ def _probe_url_returns_html(url: str, headers: dict = None, timeout: float = 2.5
 
 def filter_non_media_html_streams(streams: list, allow_network_probe: bool = True) -> list:
     """Drop direct HTTP stream entries that point to HTML shorteners or challenge-gated webpages."""
+    # An addon's settings page ("Update! Open Configure") is a notice, whatever
+    # title or episode it was sent for.
+    streams = [s for s in streams or [] if not (
+        isinstance(s, dict) and re.search(r"^https?://[^?#]+/configure/?(?:[?#]|$)", str(s.get("url") or ""), re.IGNORECASE))]
     if not streams:
         return []
     candidates_to_probe = {}

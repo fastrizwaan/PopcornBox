@@ -481,11 +481,11 @@ def is_opaque_identifier(s):
         and re.search(r"[A-Za-z]\d+[A-Za-z]", s_clean)
     ):
         return True
-    # A token in the link's path ("PFfmyn1pHFqzO3tA-eqUhG3-CALP..."): a long run
-    # of letters in both cases with digits scattered through it.
-    if re.fullmatch(r"[A-Za-z0-9_-]{40,}", s_clean) and any(
-            len(re.findall(r"\d+", run)) >= 2 and re.search(r"[a-z]", run) and re.search(r"[A-Z]", run)
-            for run in re.findall(r"[A-Za-z0-9]{16,}", s_clean)):
+    # A token in the link's path ("Ab3dEf7gHi2jKl9mNo-pQ..."): letters change
+    # from small to capital every few places, with digits all through it.
+    if (re.fullmatch(r"[A-Za-z0-9_-]{40,}", s_clean)
+            and len(re.findall(r"[a-z][A-Z]", s_clean)) >= len(s_clean) / 14
+            and len(re.findall(r"\d+", s_clean)) >= max(3, len(s_clean) / 25)):
         return True
     # "Video.2026.1080p.mkv": a stand-in where the film's name would be.
     if re.match(r"video[._ -]+(?:19|20)\d{2}[._ -]", s_lower):

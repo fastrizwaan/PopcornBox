@@ -57,7 +57,7 @@ MAX_ITEMS = 3
 CHILD_TIMEOUT = 120
 BROKEN = ("lost", "headers", "checker error")  # what may be the app's fault
 PLAYABLE = ("url", "torrent", "youtube")
-NOTICE = re.compile(r"\b(?:invalid|expired|missing)\b.{0,40}\b(?:api ?key|token|account|config)|\b(?:RD|AD|PM|TB) error\b",
+NOTICE = re.compile(r"\b(?:invalid|expired|missing)\b.{0,40}\b(?:api ?key|token|account|config)|\bmust sign in\b|\b(?:RD|AD|PM|TB) error\b",
                     re.IGNORECASE | re.DOTALL)
 
 
@@ -123,7 +123,8 @@ def stream_kind(stream):
     if not isinstance(stream, dict):
         return "other"
     url = str(stream.get("url") or "")
-    if NOTICE.search(" ".join(str(stream.get(k) or "") for k in ("name", "title", "description"))):
+    if NOTICE.search(" ".join(str(stream.get(k) or "") for k in ("name", "title", "description"))) \
+            or re.search(r"/configure/?(?:[?#]|$)", url):
         return "notice"  # "set up your account", as a video
     if stream.get("infoHash") or url.startswith("magnet:"):
         return "torrent"
