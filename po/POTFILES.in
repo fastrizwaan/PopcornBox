@@ -2,6 +2,7 @@
 # Please keep this file sorted alphabetically.
 data/io.github.fastrizwaan.PopcornBox.desktop.in
 data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in
+src/addon_posts.py
 src/app_prefs.py
 src/appearance.py
 src/backup.py

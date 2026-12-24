@@ -108,7 +108,7 @@ _SHORT_429_PAUSE_MAX = 15
 
 
 # Details and catalog rows of the same addon can use up its next free moment,
-# so a stream request may be told to wait more than once.
+# so a stream or details request may be told to wait more than once.
 _SHORT_429_STREAM_RETRIES = 3
 
 
@@ -219,14 +219,16 @@ def _pause_provider_host(host, seconds):
         _PROVIDER_NOT_BEFORE[host] = max(_PROVIDER_NOT_BEFORE.get(host, 0), time.time() + seconds)
 
 
-def _back_off_429(url, headers):
+def _back_off_429(url, headers, refused=0):
     """React to a 429 on a catalog, details or text request. A short pause
     only holds the host's next requests until then: a cooldown made the
     stream search of the title just opened return nothing. True when the
-    request is worth repeating after that pause."""
+    request is worth repeating after that pause. A request already ``refused``
+    before waits longer each time: some hosts name less time than they need."""
     host = _get_provider_host(url)
     pause = _short_429_pause(headers)
     if pause is not None:
+        pause = min(15, pause * (1 + refused))
         _pause_provider_host(host, pause)
         logging.info(f"[Provider Protection] {host} asked for a pause of {pause}s")
         return True
@@ -841,7 +843,7 @@ def _get_text_request(url, timeout=10.0, headers=None, is_cancelled=None):
             raise
 
 
-def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_only=False, timeout=3.0, is_cancelled=None, _may_retry=True):
+def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_only=False, timeout=3.0, is_cancelled=None, _refused=0):
     if not url:
         return None
     now = time.time()
@@ -972,7 +974,7 @@ def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_on
             if e.code == 429:
                 # The host set the back-off; honour it on this path too, not
                 # just for streams.
-                retry_after_pause = _back_off_429(url, getattr(e, "headers", None))
+                retry_after_pause = _back_off_429(url, getattr(e, "headers", None), _refused)
             elif parsed_host and e.code in [500, 502, 503, 504]:
                 _record_offline_host_failure(parsed_host)
             logging.debug(f"HTTP Error {e.code} fetching from {url}")
@@ -1031,9 +1033,9 @@ def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_on
 
     # Once more, outside the window so the slot is free; the window holds the
     # request until the pause the host asked for is over.
-    if retry_after_pause and _may_retry and not on_main_thread and not (is_cancelled and is_cancelled()):
+    if retry_after_pause and _refused < _SHORT_429_STREAM_RETRIES and not on_main_thread and not (is_cancelled and is_cancelled()):
         return _get_cached_request_uncollapsed(url, max_age_hours, headers, cache_only, timeout, is_cancelled,
-                                               _may_retry=False)
+                                               _refused=_refused + 1)
 
     # Return stale cache if network fails. Do not put it into _MEM_CACHE:
     # the data may be arbitrarily old, and stamping it with `now` would make

@@ -594,6 +594,9 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         allowed = not (database.is_kids_safe_mode() or database.is_restricted_content_hidden())
         self.match_btn.set_visible(bool(allowed and self.window is not None and not self.is_channel
                                         and self._match_route(details)))
+        from .addon_posts import owner_addon
+        self.posts_btn.set_visible(bool(allowed and self.window is not None and not self.is_channel
+                                        and owner_addon(self._match_route(details) or "")))
         if details.get("match_source") == title_identity.UNCLEAR:
             # Several titles fit: say so on the button.
             self.match_btn.remove_css_class("circular")
@@ -607,6 +610,14 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         if route:
             name = details.get("title") or self.movie_stub.get("title") or self.movie_stub.get("name")
             TitleMatchDialog(route, name, lambda: self.window._reopen_details_as(self, route)).present(self.window)
+
+    def _on_posts_clicked(self, _btn):
+        from .addon_posts import AddonPostsDialog
+        details = getattr(self, "movie_details", None) or {}
+        route = self._match_route(details)
+        if route:
+            name = details.get("title") or self.movie_stub.get("title") or self.movie_stub.get("name")
+            AddonPostsDialog(route, name, self.window._on_movie_clicked).present(self.window)
 
     def build_ui(self, details, is_refresh=False):
         if not details: return

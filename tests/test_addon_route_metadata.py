@@ -239,6 +239,7 @@ class TestOwnerEpisodeStreams(unittest.TestCase):
         from src.stream_matching import clean_media_title
         self.assertEqual(clean_media_title("Hai Taubba [Hindi] S1")[0], "Hai Taubba")
         self.assertEqual(clean_media_title("Hai Taubba (Season 1)")[0], "Hai Taubba")
+        self.assertEqual(clean_media_title("Hai Taubba: The Return \u2022 S1", "series")[0], "Hai Taubba: The Return")
         self.assertEqual(clean_media_title("Open Season 2")[0], "Open Season 2")
 
     def test_own_episode_streams_survive_parsing(self):
@@ -285,6 +286,21 @@ class TestSiblingSeasons(unittest.TestCase):
             meta = api._route_owner_series_meta("chan:s23", "series", "chan_Vega_other")
             self.assertEqual([v["id"] for v in meta["videos"]], ["chan:e11", "chan:e12", "chan:e21", "chan:e31"])
             self.assertEqual(api.route_owner_own_id("chan:s23", 1, 2), "chan:e12")
+
+    def test_a_post_picked_from_the_list_stays_as_posted(self):
+        api.set_as_posted("chan:s23", True)
+        self.addCleanup(api.set_as_posted, "chan:s23", False)
+        with patch.object(api, "_route_owner_addon_meta", side_effect=self._meta), \
+             patch.object(api, "fetch_items", side_effect=AssertionError("asked for other posts")):
+            meta = api._route_owner_series_meta("chan:s23", "series")
+            self.assertEqual([v["id"] for v in meta["videos"]], ["chan:e21", "chan:e31"])
+            self.assertEqual(api.route_owner_own_id("chan:s23", 2, 1), "chan:e21")
+            self.assertIsNone(api.route_owner_own_id("chan:s23", 1, 1))
+
+    def test_own_episode_needs_no_other_posts(self):
+        with patch.object(api, "_route_owner_addon_meta", side_effect=self._meta), \
+             patch.object(api, "fetch_items", side_effect=AssertionError("asked for other posts")):
+            self.assertEqual(api.route_owner_own_id("chan:s23", 3, 1), "chan:e31")
 
     def test_complete_seasons_search_nothing(self):
         with patch.object(api, "_route_owner_addon_meta", side_effect=self._meta), \

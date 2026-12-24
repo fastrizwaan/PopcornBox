@@ -479,6 +479,15 @@ class DetailsLayoutMixin:
         self.match_btn.connect("clicked", self._on_wrong_title_clicked)
         action_hbox.append(self.match_btn)
 
+        # An addon's card is one of several posts of the title.
+        self.posts_btn = Gtk.Button(icon_name="view-list-symbolic")
+        self.posts_btn.set_tooltip_text(_("All posts of this title"))
+        self.posts_btn.add_css_class("details-osd-btn")
+        self.posts_btn.add_css_class("circular")
+        self.posts_btn.set_visible(False)
+        self.posts_btn.connect("clicked", self._on_posts_clicked)
+        action_hbox.append(self.posts_btn)
+
         self.share_btn = Gtk.MenuButton(icon_name="folder-publicshare-symbolic")
         self.share_btn.set_tooltip_text(_("Share"))
         self.share_btn.add_css_class("details-osd-btn")

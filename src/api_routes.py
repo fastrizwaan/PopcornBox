@@ -62,16 +62,21 @@ def route_owner_own_id(route_id, season=None, episode=None):
         return None
     if season is None or episode is None:
         return route_id
-    meta = _route_owner_series_meta(route_id, "series") or {}
+    meta = _api._route_owner_addon_meta(route_id, "series") or {}
     if meta and not _has_numbered_episodes(meta):
         return route_id
-    for video in meta.get("videos") or []:
-        try:
-            if int(video.get("season")) == int(season) and int(video.get("episode") or video.get("number")) == int(episode):
-                return video.get("id") or None
-        except (TypeError, ValueError):
-            continue
-    return None
+
+    def listed(entry):
+        for video in (entry or {}).get("videos") or []:
+            try:
+                if int(video.get("season")) == int(season) and int(video.get("episode") or video.get("number")) == int(episode):
+                    return video.get("id") or None
+            except (TypeError, ValueError):
+                continue
+        return None
+
+    # Its own list first: the search for other posts' seasons asks a lot.
+    return listed(meta) or (listed(_route_owner_series_meta(route_id, "series")) if meta else None)
 
 
 def _has_numbered_episodes(meta):
@@ -275,6 +280,15 @@ _SIBLING_SEASONS_CACHE = {}
 _SIBLING_SEASONS_LOCK = threading.Lock()
 
 
+# Cards picked from the list of an addon's posts: shown as posted, without
+# the seasons of its other posts.
+_AS_POSTED = set()
+
+
+def set_as_posted(route_id, as_posted):
+    (_AS_POSTED.add if as_posted else _AS_POSTED.discard)(str(route_id))
+
+
 def _route_owner_series_meta(route_id, media_type="series", catalog_id=None):
     """The owning addon's meta for `route_id`, with seasons it lacks filled
     in from the addon's other entries for the same title.
@@ -287,7 +301,7 @@ def _route_owner_series_meta(route_id, media_type="series", catalog_id=None):
     seasons; each keeps its own id, so its streams come from that entry.
     """
     meta = _api._route_owner_addon_meta(route_id, media_type)
-    if not _has_numbered_episodes(meta):
+    if not _has_numbered_episodes(meta) or str(route_id) in _AS_POSTED:
         return meta
     seasons = {s for s in (_video_season(v) for v in meta.get("videos") or []) if s is not None and s > 0}
     if not seasons or not set(range(1, max(seasons) + 1)) - seasons:
@@ -319,7 +333,9 @@ def _route_owner_series_meta(route_id, media_type="series", catalog_id=None):
                 if not catalog_id or cat_id == catalog_id:
                     catalogs.append((c_type, cat_id))
         if not catalog_id:
-            queries = queries[:1]  # every catalog: one search each is enough
+            # Every catalog: one search each is enough. The short name, as
+            # addon_posts asks, so either finds the other's answers cached.
+            queries = queries[-1:]
         searches = [(c_type, cat_id, q) for q in queries for c_type, cat_id in catalogs]
 
         def _search(entry):

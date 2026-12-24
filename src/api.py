@@ -326,6 +326,7 @@ from .api_routes import (  # noqa: F401
     _video_season,
     _SIBLING_SEASONS_CACHE,
     _route_owner_series_meta,
+    set_as_posted,
     _verified_route_imdb,
 )
 from .api_details import (  # noqa: F401

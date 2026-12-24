@@ -1182,6 +1182,8 @@ class ContentGridMixin:
             self._push_current_nav_state()
 
         item_id = movie_data.get("id") or movie_data.get("imdb_id")
+        from . import api
+        api.set_as_posted(item_id, bool(movie_data.get("as_posted")))
         title = movie_data.get("title") or movie_data.get("name")
         print(f"[CARD CLICK Step 1] Clicked movie card: '{title}' (id: {item_id})")
         from . import database

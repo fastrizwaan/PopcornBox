@@ -231,6 +231,7 @@ popcornbox_sources = [
   'title_identity.py',
   'title_search_entry.py',
   'title_identity_dialog.py',
+  'addon_posts.py',
   'nuvio_runner.bundle.js',
 ]
 

@@ -728,11 +728,13 @@ class TestPoliteCatalogFetch(unittest.TestCase):
         self.assertGreaterEqual(time.time() - started, 0.9)
         self.assertFalse(api.is_provider_in_cooldown(host))
 
-        # Refused again: given up for now, still without blocking the addon.
+        # Refused every time: given up for now, still without blocking the addon.
         other = f"https://{host}/meta/other/ab:2.json"
-        with patch("urllib.request.urlopen", side_effect=[err, err]) as urlopen:
+        with patch("urllib.request.urlopen", side_effect=[err] * 9) as urlopen, \
+             patch("src.api_requests._pause_provider_host") as pause:
             self.assertIsNone(self._fetch_off_main_thread(other, max_age_hours=1, timeout=0.5)["data"])
-        self.assertEqual(urlopen.call_count, 2)
+        self.assertEqual(urlopen.call_count, 4)
+        self.assertEqual([call.args[1] for call in pause.call_args_list], [1, 2, 3, 4])  # longer each time
         self.assertFalse(api.is_provider_in_cooldown(host))
 
     def test_denied_host_window_falls_back_to_the_disk_cache(self):

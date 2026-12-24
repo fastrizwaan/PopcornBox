@@ -28,6 +28,7 @@ from .preferences import settings
 import threading
 from . import database
 from . import api
+from .stream_matching import clean_media_title
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gdk", "4.0")
@@ -997,6 +998,8 @@ class NextEpisodeMixin:
             or cur_item.get("title")
             or cur_item.get("name")
         )
+        # A post's name ("Show • S1") has words no stream of the show has.
+        series_title = clean_media_title(series_title, "series")[0] or series_title
         try:
             cache_key = api.get_stream_cache_key(item_id, media_type, target_season, target_episode)
         except Exception:
