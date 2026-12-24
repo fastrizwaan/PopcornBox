@@ -488,9 +488,9 @@ def blur_css():
         "dialog-host > dialog:not(#playlist) sheet > * {"
         " --window-bg-color: transparent; --dialog-bg-color: transparent;"
         " --headerbar-bg-color: transparent; }",
-        # The posts dialog's picture, frosted like the sheet it lies on; a
+        # A title list dialog's picture (backdrop_dialog.py), frosted like the sheet it lies on; a
         # little larger, so its soft edges stay outside.
-        f".addon-posts-artwork {{ filter: blur({max(px, ARTWORK_BLUR_MIN_PX)}px); transform: scale(1.12); }}",
+        f".backdrop-dialog-artwork {{ filter: blur({max(px, ARTWORK_BLUR_MIN_PX)}px); transform: scale(1.12); }}",
         f".continue-play-circle, .card-remove-btn, .popcornbox-spinner, .cine-spinner {{ {blur} }}",
     ))
 

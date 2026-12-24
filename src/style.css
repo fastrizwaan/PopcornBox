@@ -980,35 +980,50 @@ button.skip-segment-close:hover {
   padding: 6px;
 }
 
-/* The list of an addon's posts: frosted like every dialog (appearance.py),
+/* Lists of titles (backdrop_dialog.py): frosted like every dialog (appearance.py),
    with the page's backdrop showing through, and panels like the sidebar's. */
-.addon-posts-artwork {
+.backdrop-dialog-artwork {
   opacity: 0.8;
 }
-.addon-posts-scrim {
+.backdrop-dialog-scrim {
   background: rgba(12, 13, 22, 0.58);
 }
-.addon-posts headerbar,
-.addon-posts toolbarview,
-.addon-posts list.addon-posts-list {
+.backdrop-dialog headerbar,
+.backdrop-dialog toolbarview,
+.backdrop-dialog list.backdrop-dialog-list {
   background: transparent;
   box-shadow: none;
 }
-.addon-posts list.addon-posts-list > row {
+.backdrop-dialog list.backdrop-dialog-list > row {
   background: rgba(8, 8, 12, 0.52);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 18px;
   margin-bottom: 8px;
   color: #ffffff;
 }
-.addon-posts list.addon-posts-list > row.activatable:hover {
+.backdrop-dialog list.backdrop-dialog-list > row.activatable:hover {
   background: rgba(45, 45, 52, 0.66);
 }
-.addon-posts list.addon-posts-list > row.open-now {
+.backdrop-dialog list.backdrop-dialog-list > row.open-now {
   border-color: rgba(255, 255, 255, 0.28);
 }
-.addon-posts-poster {
+.backdrop-dialog-poster {
   border-radius: 8px;
+}
+
+.backdrop-dialog entry {
+  background: rgba(8, 8, 12, 0.52);
+  border-radius: 999px;
+  min-height: 36px;
+}
+.backdrop-dialog-button {
+  background: rgba(8, 8, 12, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
+  min-height: 28px;
+}
+.backdrop-dialog-button:hover {
+  background: rgba(45, 45, 52, 0.66);
 }
 
 /* Single-season caption (replaces the season switcher) */

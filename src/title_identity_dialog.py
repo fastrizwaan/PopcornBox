@@ -27,6 +27,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
 from . import title_identity
+from .backdrop_dialog import BackdropDialog, row_poster
 
 
 def search_titles(query):
@@ -56,37 +57,24 @@ def search_titles(query):
     return found
 
 
-class TitleMatchDialog(Adw.Dialog):
+class TitleMatchDialog(BackdropDialog):
     """``on_done()`` runs after a choice is saved for the card ``route_id``."""
 
-    def __init__(self, route_id, title, on_done):
-        super().__init__()
+    def __init__(self, route_id, title, on_done, backdrop=None):
+        super().__init__(_("Pick the right title"), 640, 620, backdrop)
         self.route_id, self._on_done, self._search_id = route_id, on_done, 0
-        self.set_title(_("Pick the right title"))
-        self.set_content_width(560)
-        self.set_content_height(620)
-
-        view = Adw.ToolbarView()
-        view.add_top_bar(Adw.HeaderBar())
-        self.set_child(view)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        for side in ("start", "end", "top", "bottom"):
-            getattr(box, f"set_margin_{side}")(16)
         self.entry = Gtk.SearchEntry(text=title or "")
         self.entry.connect("activate", lambda *_a: self.search())
         self.entry.connect("search-changed", lambda *_a: self.search())
-        box.append(self.entry)
+        self.box.append(self.entry)
         self.status = Gtk.Label(wrap=True)
         self.status.add_css_class("dim-label")
-        box.append(self.status)
-        self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, valign=Gtk.Align.START)
-        self.list.add_css_class("boxed-list")
-        self.list.set_visible(False)
-        box.append(Gtk.ScrolledWindow(child=self.list, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
+        self.box.append(self.status)
+        self.list = self.add_list()
         own = Gtk.Button(label=_("None of these: use the site's own details"))
+        own.add_css_class("backdrop-dialog-button")
         own.connect("clicked", lambda *_a: self._pick(None))
-        box.append(own)
-        view.set_content(box)
+        self.box.append(own)
         self.search()
 
     def search(self):
@@ -117,17 +105,12 @@ class TitleMatchDialog(Adw.Dialog):
         return False
 
     def _row(self, item):
-        from .movie_widget import load_image_into_picture
         kind = _("Series") if item["kind"] == "tv" else _("Movie")
         about = [p for p in (item["year"], kind, item["original"] if item["original"] != item["title"] else "") if p]
         row = Adw.ActionRow(title=GLib.markup_escape_text(item["title"]),
                             subtitle=GLib.markup_escape_text("  •  ".join(about)), activatable=True)
         row.set_tooltip_text(item["overview"] or None)
-        poster = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, width_request=46, height_request=69,
-                             margin_top=6, margin_bottom=6)
-        if item["poster"]:
-            load_image_into_picture(item["poster"], poster, width=92, height=138)
-        row.add_prefix(poster)
+        row.add_prefix(row_poster(item["poster"]))
         row.connect("activated", lambda *_a: self._pick(item))
         return row
 

@@ -609,7 +609,8 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         route = self._match_route(details)
         if route:
             name = details.get("title") or self.movie_stub.get("title") or self.movie_stub.get("name")
-            TitleMatchDialog(route, name, lambda: self.window._reopen_details_as(self, route)).present(self.window)
+            TitleMatchDialog(route, name, lambda: self.window._reopen_details_as(self, route),
+                             backdrop=self.backdrop_pic).present(self.window)
 
     def _on_posts_clicked(self, _btn):
         from .addon_posts import AddonPostsDialog
