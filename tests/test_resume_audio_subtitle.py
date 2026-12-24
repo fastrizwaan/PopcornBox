@@ -551,7 +551,7 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         stream = {
             "title": "🎬FilmStream 🧊 1080p",
             "addon_name": "FilmStream",
-            "url": "https://bcdnxw.hakunaymatata.com/resource/47e474a252957c4090155ac7a2b53068.mp4?sign=abc",
+            "url": "https://cdn.signed.example/resource/47e474a252957c4090155ac7a2b53068.mp4?sign=abc",
             "behaviorHints": {
                 "filename": "Musk.2026.1080p-FilmTmdb.mp4"
             }

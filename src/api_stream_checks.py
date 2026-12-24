@@ -544,7 +544,7 @@ def filter_non_media_html_streams(streams: list, allow_network_probe: bool = Tru
 
 
 # A film is never this small. Some CDNs answer some lookups with a
-# ~1 MB "please upgrade the app" clip (macdn.aoneroom.com/other/...) under the
+# ~1 MB "please upgrade the app" clip under the
 # film's name, so only its size gives it away.
 MIN_MOVIE_FILE_BYTES = 20 * 1024 * 1024
 

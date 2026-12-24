@@ -118,18 +118,18 @@ class TestStreamHeaders(unittest.TestCase):
         # Not a browser's, and not an empty one: mpv sends that as is, and CDNs answer 403.
         PopcornBoxWindow._play_stream(
             win,
-            url="https://hcdn3.hakunaymatata.com/resource/test.mp4",
+            url="https://cdn.signed.example/resource/test.mp4",
             title="Direct Stream",
-            headers={}
+            headers={"Referer": "https://films.example/"}
         )
         self.assertEqual(mpv_props.get("user-agent"), "libmpv")
-        self.assertEqual(mpv_props.get("referrer"), "")
+        self.assertEqual(mpv_props.get("referrer"), "https://films.example/")
         self.assertFalse(mpv_props.get("ytdl"))
 
     def test_ping_stream_url_preserves_clean_headers(self):
         stream = {
-            "url": "https://hcdn3.hakunaymatata.com/resource/test.mp4",
-            "behaviorHints": {"notWebReady": False}
+            "url": "https://cdn.signed.example/resource/test.mp4",
+            "behaviorHints": {"proxyHeaders": {"request": {"Referer": "https://films.example/"}}}
         }
         with patch("subprocess.run") as mock_run:
             mock_run.return_value = MagicMock(returncode=0)
@@ -156,7 +156,7 @@ class TestStreamHeaders(unittest.TestCase):
                 "behaviorHints": {
                     "proxyHeaders": {
                         "request": {
-                            "Referer": "https://vidy.st/",
+                            "Referer": "https://embed.example/",
                             "User-Agent": "Mozilla/5.0 Chrome/137"
                         }
                     }
@@ -167,14 +167,14 @@ class TestStreamHeaders(unittest.TestCase):
         # Playing a new stream with empty headers
         PopcornBoxWindow._play_stream(
             win,
-            url="https://bcdn.hakunaymatata.com/resource/f4452e26cf89de5e091c20c4108d6cbb.mp4?sign=test",
+            url="https://cdn.signed.example/resource/f4452e26cf89de5e091c20c4108d6cbb.mp4?sign=test",
             title="Now Apocalypse",
             headers={}
         )
-        self.assertEqual(mpv_props.get("user-agent"), "libmpv")
+        self.assertIn("Chrome/126", mpv_props.get("user-agent"))  # the app's own
         self.assertEqual(mpv_props.get("referrer"), "")
 
-    def test_hakunaymatata_passes_stream_user_agent(self):
+    def test_signed_cdn_passes_stream_user_agent(self):
         # The CDN rejects FFmpeg's default User-Agent (403), so a User-Agent
         # the stream supplies is sent as given.
         from src.window import PopcornBoxWindow
@@ -187,38 +187,44 @@ class TestStreamHeaders(unittest.TestCase):
 
         PopcornBoxWindow._play_stream(
             win,
-            url="https://bcdn.hakunaymatata.com/resource/test.mp4",
-            title="Hakuna Stream",
+            url="https://cdn.signed.example/resource/test.mp4",
+            title="Signed Stream",
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0"}
         )
         self.assertEqual(mpv_props.get("user-agent"), "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0")
 
     # ChanVerse/FilmCrate streams: the CDN answers 429 without the stream's own
-    # Referer, 403 on DASH links without X-MB-Token and on MP4 links with
+    # Referer, 403 on DASH links without X-Token and on MP4 links with
     # FFmpeg's default User-Agent.
-    HAKUNA_DASH = {
-        "url": "https://sbcdnw.hakunaymatata.com/dash/322_0_0_1080_h265_334/index_web.mpd",
+    SIGNED_DASH = {
+        "url": "https://cdn.signed.example/dash/322_0_0_1080_h265_334/index_web.mpd",
         "is_http": True,
         "behaviorHints": {"proxyHeaders": {"request": {
-            "Origin": "https://movie-box.co",
-            "Referer": "https://movie-box.co/movies/dasher",
+            "Origin": "https://films.example",
+            "Referer": "https://films.example/movies/dasher",
             "User-Agent": "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/154.0 Mobile Safari/537.36",
-            "X-MB-Token": "Edge-Cache-Cookie=urlprefix=abc:sign=def:t=1",
+            "X-Token": "Edge-Cache-Cookie=urlprefix=abc:sign=def:t=1",
         }}},
     }
 
-    def test_hakunaymatata_keeps_stream_headers(self):
-        headers = api.extract_stream_headers(dict(self.HAKUNA_DASH))
-        self.assertEqual(headers.get("Referer"), "https://movie-box.co/movies/dasher")
-        self.assertEqual(headers.get("X-MB-Token"), "Edge-Cache-Cookie=urlprefix=abc:sign=def:t=1")
-        self.assertEqual(headers.get("Origin"), "https://movie-box.co")
+    def test_signed_cdn_keeps_stream_headers(self):
+        headers = api.extract_stream_headers(dict(self.SIGNED_DASH))
+        self.assertEqual(headers.get("Referer"), "https://films.example/movies/dasher")
+        self.assertEqual(headers.get("X-Token"), "Edge-Cache-Cookie=urlprefix=abc:sign=def:t=1")
+        self.assertEqual(headers.get("Origin"), "https://films.example")
         self.assertTrue(headers.get("User-Agent", "").startswith("Mozilla/5.0 (Linux; Android 15"))
 
-    def test_hakunaymatata_without_headers_gets_no_default_user_agent(self):
-        headers = api.extract_stream_headers({"url": "https://bcdnxw.hakunaymatata.com/cms/x.mp4", "is_http": True})
-        self.assertNotIn("User-Agent", headers)
+    def test_host_that_refused_the_browser_user_agent_is_remembered(self):
+        from src import stream_processing as sp
+        stream = {"url": "https://cdn.refusing.example/cms/x.mp4", "is_http": True}
+        with patch.object(sp, "_player_user_agent_hosts", set()):
+            self.assertIn("User-Agent", api.extract_stream_headers(stream))
+            sp.remember_player_user_agent_host("https://cdn.refusing.example/other.mp4?sign=1")
+            self.assertNotIn("User-Agent", api.extract_stream_headers(stream))
+            self.assertIn("User-Agent", api.extract_stream_headers(
+                {"url": "https://other.example/x.mp4", "is_http": True}))
 
-    def test_hakunaymatata_play_sends_stream_headers_to_mpv(self):
+    def test_signed_cdn_play_sends_stream_headers_to_mpv(self):
         from src.window import PopcornBoxWindow
         win = MagicMock()
         win.main_stack = MagicMock()
@@ -227,29 +233,29 @@ class TestStreamHeaders(unittest.TestCase):
         win.mpv.__getitem__.side_effect = lambda k: mpv_props.get(k)
         win._is_playing_trailer.return_value = False
 
-        stream = dict(self.HAKUNA_DASH)
+        stream = dict(self.SIGNED_DASH)
         PopcornBoxWindow._play_stream(
             win,
             url=stream["url"],
             title="Dasher",
             headers=api.extract_stream_headers(stream),
         )
-        self.assertEqual(mpv_props.get("referrer"), "https://movie-box.co/movies/dasher")
+        self.assertEqual(mpv_props.get("referrer"), "https://films.example/movies/dasher")
         self.assertTrue(mpv_props.get("user-agent", "").startswith("Mozilla/5.0 (Linux; Android 15"))
         fields = mpv_props.get("http-header-fields") or []
-        self.assertIn("X-MB-Token: Edge-Cache-Cookie=urlprefix=abc:sign=def:t=1", fields)
+        self.assertIn("X-Token: Edge-Cache-Cookie=urlprefix=abc:sign=def:t=1", fields)
 
     def test_streams_match_different_quality_does_not_match(self):
         s1 = {
             "hash": "325896c673cc290e7928ac3763ec5764",
-            "url": "https://bcdn.hakunaymatata.com/1080.mp4",
+            "url": "https://cdn.signed.example/1080.mp4",
             "quality": "1080p",
             "filename": "⚡ Fast Load",
             "addon_names": ["GGplay"]
         }
         s2 = {
             "hash": "178244607ae3342b7fbe2ddf2107ba5a",
-            "url": "https://bcdn.hakunaymatata.com/720.mp4",
+            "url": "https://cdn.signed.example/720.mp4",
             "quality": "720p",
             "filename": "⚡ Fast Load",
             "addon_names": ["GGplay"]
@@ -267,8 +273,8 @@ class TestStreamHeaders(unittest.TestCase):
 
         PopcornBoxWindow._play_stream(
             win,
-            url="https://bcdn.hakunaymatata.com/resource/test.mp4",
-            title="Hakuna Stream",
+            url="https://cdn.signed.example/resource/test.mp4",
+            title="Signed Stream",
             headers={}
         )
         self.assertEqual(mpv_props.get("network-timeout"), 10.0)
@@ -287,7 +293,7 @@ class TestStreamHeaders(unittest.TestCase):
 
         PopcornBoxWindow._play_stream(
             win,
-            url="https://bcdn.hakunaymatata.com/resource/test.mp4",
+            url="https://cdn.signed.example/resource/test.mp4",
             title="Slow Host",
             headers={}
         )
@@ -578,7 +584,7 @@ class TestStreamHeaders(unittest.TestCase):
         win.main_stack = MagicMock()
         win._is_playing_trailer.return_value = False
 
-        mp4_url = "https://bcdn.hakunaymatata.com/resource/video.mp4"
+        mp4_url = "https://cdn.signed.example/resource/video.mp4"
         PopcornBoxWindow._play_stream(
             win,
             url=mp4_url,

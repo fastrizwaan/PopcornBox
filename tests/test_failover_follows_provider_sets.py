@@ -1,7 +1,7 @@
-"""Failover stays within the provider sets and recovers hakunaymatata links.
+"""Failover stays within the provider sets and recovers signed CDN links.
 
-"Operation Kabul": every IdPlay 1080p Hindi link (hakunaymatata.com, sent
-with vidspark.xyz's Referer, which the CDN answers with 429) failed; the
+"Operation Kabul": every IdPlay 1080p Hindi link (cdn.signed.example, sent
+with player.example's Referer, which the CDN answers with 429) failed; the
 refresh of IdPlay then asked every provider at once, and a 720p link
 played.
 """
@@ -40,10 +40,10 @@ if res_file.exists():
 from src import api  # noqa: E402
 from src.window import PopcornBoxWindow as W  # noqa: E402
 
-VIDSPARK = {
+COPIED_REFERER = {
     "User-Agent": "Mozilla/5.0 Test",
-    "Referer": "https://vidspark.xyz/",
-    "Origin": "https://vidspark.xyz",
+    "Referer": "https://player.example/",
+    "Origin": "https://player.example",
 }
 
 
@@ -70,19 +70,19 @@ class Host:
         self.details_box.get_first_child.return_value = None
 
 
-def _hakuna_stream():
+def _signed_stream():
     return {
-        "url": "https://bcdnt.hakunaymatata.com/vegafilms/x.mp4?sign=s",
+        "url": "https://cdn.signed.example/films/x.mp4?sign=s",
         "is_http": True,
-        "headers": dict(VIDSPARK),
+        "headers": dict(COPIED_REFERER),
         "addon_names": ["IdPlay"],
         "_refreshed": True,
     }
 
 
-class TestHakunaRefererRetry(unittest.TestCase):
-    def test_failed_hakuna_link_is_retried_without_its_referer(self):
-        st = _hakuna_stream()
+class TestSignedCdnRetry(unittest.TestCase):
+    def test_failed_signed_link_is_retried_without_its_referer(self):
+        st = _signed_stream()
         host = Host([st])
         with patch("src.database.clear_working_stream"):
             host._try_next_stream_in_queue()
@@ -92,10 +92,25 @@ class TestHakunaRefererRetry(unittest.TestCase):
         self.assertEqual(url, st["url"])
         self.assertNotIn("Referer", headers)
         self.assertEqual(headers.get("User-Agent"), "Mozilla/5.0 Test")
-        self.assertEqual(headers.get("Origin"), "https://vidspark.xyz")
+        self.assertEqual(headers.get("Origin"), "https://player.example")
+
+    def test_refused_browser_user_agent_is_retried_with_the_players(self):
+        st = {"url": "https://cdn.refusing.example/x.mp4", "is_http": True, "addon_names": ["IdPlay"],
+              "_refreshed": True}
+        host = Host([st])
+        host._last_stream_error = "http error 428 precondition required"
+        with patch("src.database.clear_working_stream"):
+            host._try_next_stream_in_queue()
+        host._play_stream.assert_called_once()
+        self.assertEqual(host._play_stream.call_args.kwargs["headers"], {"User-Agent": "libmpv"})
+        self.assertEqual(host._player_user_agent_trial, st["url"])  # remembered once it opens
+        with patch("src.database.clear_working_stream"):
+            host._try_next_stream_in_queue()  # it did not
+        self.assertIsNone(host._player_user_agent_trial)
+        host._advance_to_next_stream_in_queue.assert_called_once()
 
     def test_retry_happens_once_per_link(self):
-        st = _hakuna_stream()
+        st = _signed_stream()
         host = Host([st])
         with patch("src.database.clear_working_stream"):
             host._try_next_stream_in_queue()
@@ -137,7 +152,7 @@ class TestRefreshAsksOnlyTheFailedProvider(unittest.TestCase):
         api._REFRESH_RESULT_CACHE.clear()
         with patch("src.plugins.is_plugins_enabled", return_value=False), \
              patch.object(api, "get_torrents", return_value=[]) as get_torrents:
-            api.refresh_stream("tt34375721", old_stream=_hakuna_stream(), provider="IdPlay")
+            api.refresh_stream("tt34375721", old_stream=_signed_stream(), provider="IdPlay")
         get_torrents.assert_called_once()
         self.assertEqual(get_torrents.call_args.kwargs.get("provider"), "IdPlay")
 

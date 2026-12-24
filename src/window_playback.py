@@ -392,7 +392,7 @@ class PlaybackMixin:
 
         # Headers set up by the stream's provider (a Referer) are sent as
         # given, with the player's User-Agent and not a browser's.
-        from .stream_processing import plays_with_headers_as_given
+        from .stream_processing import PLAYER_USER_AGENT, plays_with_headers_as_given
         brings_referer = plays_with_headers_as_given(url, all_headers)
 
         for k, v in all_headers.items():
@@ -487,7 +487,7 @@ class PlaybackMixin:
 
             elif not user_agent:
                 # Not an empty one: that is sent too, and CDNs refuse it (403).
-                user_agent = "libmpv"
+                user_agent = PLAYER_USER_AGENT
 
             self.mpv["user-agent"] = user_agent or ""
             self.mpv["referrer"] = referrer or ""
@@ -499,6 +499,8 @@ class PlaybackMixin:
                 h_name, _sep, h_value = field.partition(":")
                 proxy_headers[h_name.strip()] = h_value.strip()
             self._stream_http_headers = proxy_headers
+            if getattr(self, "_player_user_agent_trial", None) != url:
+                self._player_user_agent_trial = None  # another stream was started since
             self._stream_source_url = url  # what these headers are for
 
             try:

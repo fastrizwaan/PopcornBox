@@ -945,23 +945,35 @@ def unwrap_stremio_proxy_url(url):
     return dest.rstrip("/") + (m.group("rest") or ""), headers
 
 
-# CDNs that refuse the app's browser User-Agent even on streams that bring no
-# headers of their own (403 on MP4 links). Observed, not a list of sources.
-_HEADERS_AS_GIVEN_HOSTS = ("hakunaymatata.com",)
+# mpv's own. Some CDNs refuse a browser's (428, 403), and an empty one.
+PLAYER_USER_AGENT = "libmpv"
+
+# Hosts seen to refuse the app's browser User-Agent and to play with the
+# player's, since the app started (window_failover tries that).
+_player_user_agent_hosts = set()
+
+
+def _url_host(url):
+    import urllib.parse
+    try:
+        return (urllib.parse.urlsplit(str(url or "")).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def remember_player_user_agent_host(url):
+    host = _url_host(url)
+    if host:
+        _player_user_agent_hosts.add(host)
 
 
 def plays_with_headers_as_given(url, headers=None):
     """True when a stream is requested with its own headers only, without the
     app's default browser User-Agent: it brings its own Referer (its provider
-    set the request up), or its CDN refuses that User-Agent."""
+    set the request up), or its host was seen to refuse that User-Agent."""
     if any(str(k).strip().lower() == "referer" for k in (headers or {})):
         return True
-    try:
-        import urllib.parse
-        host = (urllib.parse.urlsplit(str(url or "")).hostname or "").lower()
-    except ValueError:
-        return False
-    return any(host == h or host.endswith("." + h) for h in _HEADERS_AS_GIVEN_HOSTS)
+    return _url_host(url) in _player_user_agent_hosts
 
 
 def extract_stream_headers(stream_entry, url=None):

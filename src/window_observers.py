@@ -119,6 +119,11 @@ class MpvObserversMixin:
                     if int(getattr(self, "_file_load_seq", 0) or 0) != load_seq:
                         return
                     self._mpv_file_loaded = True
+                    trial = getattr(self, "_player_user_agent_trial", None)
+                    if trial:
+                        self._player_user_agent_trial = None
+                        from .stream_processing import remember_player_user_agent_host
+                        remember_player_user_agent_host(trial)
                     self._hls_loading_target = None
                     self._next_episode_transition_in_progress = False
                     self._update_playlist_nav_sensitivity()

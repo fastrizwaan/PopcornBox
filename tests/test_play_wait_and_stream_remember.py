@@ -471,7 +471,7 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         self.assertEqual(page.selected_torrent, stream2_remembered)
 
     def test_extract_stream_headers_default_browser_user_agent(self):
-        """Verify extract_stream_headers sets DEFAULT_BROWSER_USER_AGENT for HTTP streams unless custom or hakunaymatata."""
+        """Verify extract_stream_headers sets DEFAULT_BROWSER_USER_AGENT for HTTP streams unless custom, or the host refuses it."""
         from src import api
 
         # 1. Direct HTTP stream with no headers -> sets default browser User-Agent
@@ -483,12 +483,14 @@ class TestPlayWaitAndStreamRemember(unittest.TestCase):
         self.assertIn("User-Agent", headers)
         self.assertEqual(headers["User-Agent"], api.DEFAULT_BROWSER_USER_AGENT)
 
-        # 2. hakunaymatata.com without stream headers -> no default User-Agent added
-        hakuna_stream = {
-            "url": "https://hakunaymatata.com/stream/file.mp4",
+        # 2. A host seen to refuse it -> no default User-Agent added
+        from src import stream_processing
+        refusing_stream = {
+            "url": "https://cdn.signed.example/stream/file.mp4",
             "is_http": True
         }
-        h_headers = api.extract_stream_headers(hakuna_stream)
+        with patch.object(stream_processing, "_player_user_agent_hosts", {"cdn.signed.example"}):
+            h_headers = api.extract_stream_headers(refusing_stream)
         self.assertNotIn("User-Agent", h_headers)
 
         # 3. Custom User-Agent in behaviorHints proxyHeaders -> preserves custom UA

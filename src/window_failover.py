@@ -426,6 +426,7 @@ class StreamFailoverMixin:
             return
 
         failed_st = self.stream_queue[self.stream_queue_index]
+        self._player_user_agent_trial = None
         from . import api, database
         p_id = (
             getattr(self, "_current_playing_item", {}).get("id")
@@ -505,7 +506,7 @@ class StreamFailoverMixin:
                         failed_st["magnet"] = magnet
                 # Its provider's own Referer was already tried without:
                 # dropping the rest of its headers cannot help.
-                from .stream_processing import plays_with_headers_as_given
+                from .stream_processing import PLAYER_USER_AGENT, plays_with_headers_as_given
                 brings_referer = bool(failed_st.get("_no_referer_tried")) or plays_with_headers_as_given(magnet, st_headers)
                 if not any(k.lower() == 'user-agent' for k in st_headers):
                     if not brings_referer:
@@ -518,9 +519,11 @@ class StreamFailoverMixin:
                 elif not brings_referer and any(k.lower() in ('user-agent', 'referer') for k in st_headers):
                     # Not for a stream with its provider's Referer: such CDNs
                     # reject requests without its Referer and User-Agent.
-                    logger.info("[FAILOVER] Retrying stream without User-Agent/Referer (bypass 428/429 bot blocks)")
+                    logger.info("[FAILOVER] Retrying stream with the player's User-Agent")
                     self._start_stream_loading_watchdog(request_id)
                     fallback_headers = {k: v for k, v in st_headers.items() if k.lower() not in ('user-agent', 'referer')}
+                    fallback_headers["User-Agent"] = PLAYER_USER_AGENT
+                    self._player_user_agent_trial = magnet  # remembered for the host once it opens
                     self._play_stream(magnet, self.stream_queue_title or _("Stream"), headers=fallback_headers, preserve_queue=True)
                     return
 

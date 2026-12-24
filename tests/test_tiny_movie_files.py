@@ -5,8 +5,8 @@ from unittest.mock import MagicMock, patch
 
 from src import api
 
-PROMO = "https://macdn.aoneroom.com/other/2026/10/10/80da52722ee7de7a4303290af6783424.mp4"
-FILM = "https://macdn.hakunaymatata.com/resource/67f7ec1b9341772e9ce88c038b2a5c14.mp4?Expires=1&Signature=x"
+PROMO = "https://promo.signed.example/other/2026/10/10/80da52722ee7de7a4303290af6783424.mp4"
+FILM = "https://cdn.signed.example/resource/67f7ec1b9341772e9ce88c038b2a5c14.mp4?Expires=1&Signature=x"
 
 
 def _response(total_bytes, status=206):
