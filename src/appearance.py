@@ -73,6 +73,8 @@ BLUR_POPOVER_ALPHA = 0.78
 BLUR_DIALOG_ALPHA = 0.8
 # Smallest CSS blur GTK 4.24 asks the compositor for (see blur_css).
 COMPOSITOR_BLUR_MIN_PX = 10
+# A picture inside a dialog: soft enough that text over it reads easily.
+ARTWORK_BLUR_MIN_PX = 24
 # Window on see-through pages (window_backdrop.py): opaque enough for text
 # over a bright wallpaper, clear enough to show the blurred desktop.
 SEE_THROUGH_ALPHA = 0.66
@@ -486,6 +488,9 @@ def blur_css():
         "dialog-host > dialog:not(#playlist) sheet > * {"
         " --window-bg-color: transparent; --dialog-bg-color: transparent;"
         " --headerbar-bg-color: transparent; }",
+        # The posts dialog's picture, frosted like the sheet it lies on; a
+        # little larger, so its soft edges stay outside.
+        f".addon-posts-artwork {{ filter: blur({max(px, ARTWORK_BLUR_MIN_PX)}px); transform: scale(1.12); }}",
         f".continue-play-circle, .card-remove-btn, .popcornbox-spinner, .cine-spinner {{ {blur} }}",
     ))
 

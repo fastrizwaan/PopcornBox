@@ -617,7 +617,8 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         route = self._match_route(details)
         if route:
             name = details.get("title") or self.movie_stub.get("title") or self.movie_stub.get("name")
-            AddonPostsDialog(route, name, self.window._on_movie_clicked).present(self.window)
+            AddonPostsDialog(route, name, self.window._on_movie_clicked,
+                             backdrop=self.backdrop_pic).present(self.window)
 
     def build_ui(self, details, is_refresh=False):
         if not details: return

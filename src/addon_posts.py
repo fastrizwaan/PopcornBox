@@ -31,7 +31,7 @@ from gettext import gettext as _
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, GLib, GObject, Gtk
 
 from . import api, database
 from .stream_matching import clean_media_title
@@ -129,8 +129,11 @@ def find_posts(route_id, title, on_found=None, is_cancelled=lambda: False):
 class AddonPostsDialog(Adw.Dialog):
     """``on_open(post)`` runs with the card of the post the user picks."""
 
-    def __init__(self, route_id, title, on_open):
+    def __init__(self, route_id, title, on_open, backdrop=None):
+        """``backdrop`` is the page's Gtk.Picture; the dialog shows it too, also
+        when it arrives later."""
         super().__init__()
+        self.add_css_class("addon-posts")
         self._route_id, self._on_open = str(route_id), on_open
         self._closed, self._seen = threading.Event(), set()
         self.connect("closed", lambda *_a: self._closed.set())
@@ -140,7 +143,22 @@ class AddonPostsDialog(Adw.Dialog):
 
         view = Adw.ToolbarView()
         view.add_top_bar(Adw.HeaderBar())
-        self.set_child(view)
+        overlay = Gtk.Overlay()
+        self.artwork = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=True, can_target=False,
+                                   hexpand=True, vexpand=True)
+        self.artwork.add_css_class("addon-posts-artwork")
+        if backdrop is not None:
+            backdrop.bind_property("paintable", self.artwork, "paintable", GObject.BindingFlags.SYNC_CREATE)
+        overlay.set_child(self.artwork)
+        scrim = Gtk.Box(can_target=False)
+        scrim.add_css_class("addon-posts-scrim")
+        # Without a picture the dialog is plain frosted glass, like the others.
+        self.artwork.bind_property("paintable", scrim, "visible", GObject.BindingFlags.SYNC_CREATE,
+                                   lambda _b, picture: picture is not None)
+        overlay.set_overflow(Gtk.Overflow.HIDDEN)
+        overlay.add_overlay(scrim)
+        overlay.add_overlay(view)
+        self.set_child(overlay)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         for side in ("start", "end", "top", "bottom"):
             getattr(box, f"set_margin_{side}")(16)
@@ -148,7 +166,7 @@ class AddonPostsDialog(Adw.Dialog):
         self.status.add_css_class("dim-label")
         box.append(self.status)
         self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, valign=Gtk.Align.START, visible=False)
-        self.list.add_css_class("boxed-list")
+        self.list.add_css_class("addon-posts-list")
         box.append(Gtk.ScrolledWindow(child=self.list, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
         view.set_content(box)
 
@@ -183,6 +201,8 @@ class AddonPostsDialog(Adw.Dialog):
                             subtitle=GLib.markup_escape_text(post["catalog_name"]), activatable=not here)
         poster = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, width_request=46, height_request=69,
                              margin_top=6, margin_bottom=6)
+        poster.set_overflow(Gtk.Overflow.HIDDEN)
+        poster.add_css_class("addon-posts-poster")
         url = post.get("medium_cover_image") or post.get("poster")
         if url:
             load_image_into_picture(url, poster, width=92, height=138)
@@ -190,6 +210,7 @@ class AddonPostsDialog(Adw.Dialog):
         if here:
             mark = Gtk.Image(icon_name="object-select-symbolic", tooltip_text=_("Open now"))
             row.add_suffix(mark)
+            row.add_css_class("open-now")
         else:
             row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
             row.connect("activated", lambda *_a: self._pick(post))
