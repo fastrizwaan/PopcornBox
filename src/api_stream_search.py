@@ -377,6 +377,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         if is_custom_plugin_route_id(cand):
             search.target_custom_route = cand
             break
+    # The card's own id at the addon that listed it, also when it has no colon.
+    search.owner_card_id = search.target_custom_route or _api.card_route_id(custom_plugin_route_id or original_id)
 
     # A custom catalog item already has a provider-authored title and route.
     # Prefer that title over a possibly ambiguous TMDB title for stream
@@ -525,7 +527,12 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     # (asking them all at once could stall Play behind the slowest).
     catalog_only = False
 
-    if search.target_custom_route:
+    # A channel or an event is no film, though one may have the same name:
+    # only its own addon has its streams.
+    from . import live_items
+    is_broadcast = search.live_channel or live_items.is_broadcast_type(search.media_type)
+
+    if search.target_custom_route and not is_broadcast:
         if not (isinstance(search.imdb_id, str) and search.imdb_id.startswith("tt")):
             route_tmdb_id = search.known_tmdb_id
             resolved_route_imdb = None
@@ -566,7 +573,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     search.initial_custom_streams = []
     search.catalog_first_done = False
 
-    if is_custom_plugin_route_id(str(search.imdb_id)):
+    if is_custom_plugin_route_id(str(search.imdb_id)) and not is_broadcast:
         canonical_id = f"tmdb:{search.known_tmdb_id}" if search.known_tmdb_id else None
         if not canonical_id and search.title:
             try:
@@ -1199,18 +1206,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     direct_futures_by_url[m_url] = d_fut
                 else:
                     print(f"[STREAM DEBUG] direct ID not supported direct addon={addon.get('name')!r} id={search.imdb_id!r}")
-                # A card resolved to IMDb is asked by its IMDb id; the addon
-                # that owns the card also has streams under its own id
-                # (some addons' episodes are only there), so ask it
-                # with that id as well.
-                if search.target_custom_route and _api.addon_owns_item_id(addon, search.target_custom_route) \
-                        and not _api.addon_owns_item_id(addon, str(search.imdb_id)):
-                    own_id = _api.route_owner_own_id(search.target_custom_route, search.season, search.episode)
-                    if own_id and own_id != search.imdb_id:
-                        print(f"[STREAM DEBUG] owner own ID accepted direct addon={addon.get('name')!r} id={own_id[:60]!r}")
-                        o_fut = search.executor.submit(search._job(addon.get("name"), search.fetch_from_addon), addon, own_id)
-                        search.future_to_addon[o_fut] = (addon, own_id)
-                        search.futures.add(o_fut)
+                search._ask_owner(addon)
 
             # 2b. Optional: find the title by name in each addon's own catalogs
             # and ask for those entries (an addon lists "Roktofolok [Hindi]"
@@ -1403,6 +1399,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                 continue  # its tier never started
                             if (
                                 isinstance(addon_obj, dict)
+                                and not addon_obj.get("manifest_url")  # a scraper, not a Stremio addon
                                 and is_non_anime_media_request
                                 and plugins.scraper_is_anime_only(addon_obj)
                             ):
@@ -1414,7 +1411,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                         f"provider={addon_name!r} count={before_type_filter - len(streams)}"
                                     )
                             requested_id = addon_orig_info[1] if addon_orig_info else None
-                            if streams and _api.addon_owns_item_id(addon_obj, requested_id):
+                            if streams and _api.answers_for_own_id(addon_obj, requested_id):
                                 # Asked for its own id ("abc:..."): these
                                 # are this card's streams. The title check would
                                 # drop them for a card named "Title [Hindi]" when
@@ -1424,7 +1421,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                     for s in streams
                                 ]
                             if streams and addon_obj and addon_obj.get("id"):
-                                streams = search._filter_mismatched_movie_streams(streams, allow_html_probe=True)
+                                streams = search._filter_mismatched_movie_streams(streams, allow_html_probe=True,
+                                                                                  addon_name=addon_name)
                             else:
                                 streams = search._filter_mismatched_movie_streams(streams, allow_html_probe=False)
                             search._note_answer(addon_obj, len(streams or []))

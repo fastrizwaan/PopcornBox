@@ -298,7 +298,19 @@ def match_stream_to_episode(stream, target_season, target_episode, ep_title=None
 
     if series_title:
         ep_words = _tokenize_clean_words(ep_title) if ep_title else None
-        if match_stream_to_movie(stream, target_title=series_title, extra_ignored_words=ep_words) == MATCH_MISMATCH:
+        named_other = _movie_mismatch_source(stream, series_title, extra_ignored_words=ep_words)
+        if named_other == "label" and (stream.get("id_source") or stream.get("id_lookup")):
+            from .stream_types import is_torrent_stream
+            # A link asked for by the show's ID: "Episode 1 · Server A" need
+            # not name the show. A file name still tells.
+            if not is_torrent_stream(stream):
+                named_other = None
+        if named_other == "file" and (stream.get("id_source") or stream.get("id_lookup")):
+            hints = stream.get("behaviorHints") if isinstance(stream.get("behaviorHints"), dict) else {}
+            file_name = str(hints.get("filename") or stream.get("filename") or "")
+            if re.match(r"\W*s\d{1,2}[\W_]?e\d{1,3}\b", file_name, re.IGNORECASE):
+                named_other = None  # "S01E01 - Pilot.mkv" says no show
+        if named_other:
             return MATCH_MISMATCH
 
     text = get_stream_search_text(stream)
@@ -468,6 +480,15 @@ def is_opaque_identifier(s):
         and len(re.findall(r"\d+", s_clean)) >= 2
         and re.search(r"[A-Za-z]\d+[A-Za-z]", s_clean)
     ):
+        return True
+    # A token in the link's path ("PFfmyn1pHFqzO3tA-eqUhG3-CALP..."): a long run
+    # of letters in both cases with digits scattered through it.
+    if re.fullmatch(r"[A-Za-z0-9_-]{40,}", s_clean) and any(
+            len(re.findall(r"\d+", run)) >= 2 and re.search(r"[a-z]", run) and re.search(r"[A-Z]", run)
+            for run in re.findall(r"[A-Za-z0-9]{16,}", s_clean)):
+        return True
+    # "Video.2026.1080p.mkv": a stand-in where the film's name would be.
+    if re.match(r"video[._ -]+(?:19|20)\d{2}[._ -]", s_lower):
         return True
     # Hex hashes (MD5, SHA1, SHA256)
     if re.fullmatch(r"[0-9a-fA-F]{16,64}", s_clean):
@@ -816,7 +837,7 @@ def _movie_mismatch_source(stream, target_title, expected_year=None, extra_ignor
     bh_fn = bh.get("filename") or bh.get("videoFilename") if isinstance(bh, dict) else ""
     if bh_fn and isinstance(bh_fn, str) and not is_opaque_identifier(bh_fn) and differs(bh_fn):
         return "file"
-    s_fn = stream.get("filename")
+    s_fn = None if stream.get("filename_from_label") else stream.get("filename")
     if s_fn and isinstance(s_fn, str) and s_fn != bh_fn and not is_opaque_identifier(s_fn) and differs(s_fn):
         return "file"
 

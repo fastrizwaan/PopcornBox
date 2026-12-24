@@ -915,7 +915,7 @@ def execute_custom_scraper(
             "quality": s.get("quality"),
             "size": s.get("size"),
             "seeders": s.get("seeders", s.get("seeds", 0)),
-            "behaviorHints": s.get("behaviorHints", {}),
+            "behaviorHints": s.get("behaviorHints") or {},
             "is_hls": bool(s.get("is_hls", False)),
             "is_dash": bool(s.get("is_dash", False)),
         }

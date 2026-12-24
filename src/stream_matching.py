@@ -421,7 +421,7 @@ def stream_names(stream):
     youtube = bool(stream.get("is_youtube") or stream.get("ytId")
                    or re.search(r"(?:youtube\.com|youtu\.be|googlevideo\.com)", str(url or ""), re.I))
     for value in (get_stream_url_filename(url), hints.get("filename"), hints.get("videoFilename"),
-                  None if youtube else stream.get("filename")):
+                  None if youtube or stream.get("filename_from_label") else stream.get("filename")):
         if isinstance(value, str) and value.strip() and not is_opaque_identifier(value) and value not in files:
             files.append(value)
     for key in ("stream_title", "title", "description", "name"):
@@ -463,13 +463,22 @@ def classify_movie_stream(stream, target_title, expected_year=None, strict=False
     from .provider_words import stream_provider_words
     providers.extend(stream_provider_words(stream))
     verdict, from_file = title_match.judge_stream(files, labels, target_title, expected_year, providers)
+    if verdict == title_match.OTHER and stream.get("filename_from_label") and title_match.judge_stream(
+            [*files, stream.get("filename") or ""], labels, target_title, expected_year, providers)[0] == title_match.MATCH:
+        # A label in the file name's place proves no other film, but it does
+        # confirm this one against a link that ends in "a.mp4".
+        return MATCH_UNKNOWN, False
     if verdict == title_match.OTHER:
+        if not from_file and (stream.get("id_source") or stream.get("id_lookup")) and _asked_by_id(stream) \
+                and not title_match.states_other_year(labels, target_title, expected_year):
+            # The ID says which film it is; the label's words are a server's
+            # name ("Server A"), its languages or the film's name elsewhere.
+            return MATCH_UNKNOWN, False
         return MATCH_MISMATCH, from_file
-    # Nuvio plugins are invoked by TMDB ID; when a stream label omits the film
-    # title (verdict == UNKNOWN) without naming another film, keep it.
-    is_id_queried_nuvio = bool(stream.get("is_nuvio_plugin") and stream.get("plugin_scraper_tmdb_id"))
+    # Asked for by ID: a label that omits the film's title (verdict ==
+    # UNKNOWN) without naming another film is kept.
     if (strict and verdict != title_match.MATCH and not is_torrent_stream(stream)
-            and not stream.get("id_lookup") and not is_id_queried_nuvio):
+            and not _asked_by_id(stream)):
         return MATCH_MISMATCH, False
     return MATCH_UNKNOWN, False
 
@@ -637,6 +646,21 @@ def stream_trust_key(stream):
     )
 
 
+_ACCOUNT_NOTICE_RE = re.compile(
+    r"\b(?:invalid|expired|missing)\b.{0,40}\b(?:api ?key|token|account|config)", re.IGNORECASE | re.DOTALL)
+
+
+def _asked_by_id(stream):
+    """Whether a stream answers a question by IMDb/TMDB ID, which proves the
+    title when its label does not name it ("1080p · MP4"): from a plugin
+    looking titles up by ID, or a Stremio addon asked with one (id_source).
+    Not an addon's "Invalid API key" clip, which it sends for any ID."""
+    if stream.get("id_lookup") or (stream.get("is_nuvio_plugin") and stream.get("plugin_scraper_tmdb_id")):
+        return True
+    return bool(stream.get("id_source")) and not _ACCOUNT_NOTICE_RE.search(
+        " ".join(str(stream.get(key) or "") for key in ("name", "title", "description")))
+
+
 def strict_stream_title_mismatch(stream, target_title, own_page=False):
     """Return MATCH_MISMATCH when a direct stream exposes a different title.
 
@@ -647,7 +671,7 @@ def strict_stream_title_mismatch(stream, target_title, own_page=False):
     """
     if not isinstance(stream, dict) or not target_title or is_torrent_stream(stream):
         return MATCH_UNKNOWN
-    if stream.get("id_lookup") or (stream.get("is_nuvio_plugin") and stream.get("plugin_scraper_tmdb_id")):
+    if _asked_by_id(stream):
         # Found by IMDb/TMDB ID: the ID proves the film, so a label without the
         # title (e.g. "Auto | <Provider>") is not evidence of a different one.
         # match_stream_to_movie still rejects explicitly different titles/years.
@@ -774,10 +798,11 @@ _INDIAN_LANGUAGES = {"hi", "ta", "te", "ml", "kn", "bn", "mr", "pa", "gu", "ur"}
 # Tags that are as often a dub as the original: never proof of another film.
 _DUB_PRONE_LANGUAGES = {"en", "hi"}
 _RE_DUB_OR_SUB_MARKER = re.compile(
-    r"\b(?:dub|dubs|dubbed|dual|multi|audios?|sub|subs|subbed|esubs?|subtitles?|vostfr)\b", re.IGNORECASE)
+    r"\b(?:dub|dubs|dubbed|dual|multi|audios?|sub|subs|subbed|esubs?|subtitles?|vostfr|"
+    r"latino|castellano|doblad[oa]|dublad[oa]|legendad[oa])\b", re.IGNORECASE)
 
 
-def stream_language_mismatch(stream, original_language):
+def stream_language_mismatch(stream, original_language, addon_name=""):
     """The language a movie stream's release name tags when it shows another
     film than the one asked for, else "".
 
@@ -791,7 +816,10 @@ def stream_language_mismatch(stream, original_language):
     if not isinstance(stream, dict) or not orig or stream.get("own_page"):
         return ""
     files, labels = stream_names(stream)
+    addon_name = str(addon_name or stream.get("addon_name") or "")
     for text in files + labels:
+        if addon_name:
+            text = str(text).replace(addon_name, " ")  # "Spanish Films" names the addon, not the release
         name = re.sub(r"[._]+", " ", html.unescape(str(text)))
         if _RE_DUB_OR_SUB_MARKER.search(name):
             continue

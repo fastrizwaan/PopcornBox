@@ -198,6 +198,17 @@ def judge_name(name, title, year=None, labels=frozenset()):
     return verdict
 
 
+def states_other_year(names, title, year):
+    """Whether one of these names states a year that cannot be the film's."""
+    title_words = set(words(title))
+    try:
+        year = int(str(year or "")[:4])
+    except ValueError:
+        return False
+    stated = [_stated_year(n, title_words) for n in names if n]
+    return any(y and abs(y - year) > 1 for y in stated)
+
+
 def judge_stream(file_names, labels, title, year=None, providers=()):
     """(verdict, from_file): file names decide when one is conclusive;
     otherwise the display labels. ``providers``: the stream's addon/provider

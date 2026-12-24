@@ -299,13 +299,13 @@ def fetch_items(media_type="movie", query="", genre="", catalog_id="top", catalo
                     break
                 if page > 1:
                     skip_val = (page - 1) * page_limit
-                    search_url = f"{base_url}catalog/{c_type}/{urllib.parse.quote(str(cat_id), safe=':')}/search={urllib.parse.quote(str(query), safe='')}/skip={skip_val}.json"
+                    search_url = f"{base_url}catalog/{urllib.parse.quote(str(c_type), safe='')}/{urllib.parse.quote(str(cat_id), safe=':')}/search={urllib.parse.quote(str(query), safe='')}/skip={skip_val}.json"
                 else:
-                    search_url = f"{base_url}catalog/{c_type}/{urllib.parse.quote(str(cat_id), safe=':')}/search={urllib.parse.quote(str(query), safe='')}.json"
+                    search_url = f"{base_url}catalog/{urllib.parse.quote(str(c_type), safe='')}/{urllib.parse.quote(str(cat_id), safe=':')}/search={urllib.parse.quote(str(query), safe='')}.json"
                 fetch_kw = {"is_cancelled": is_cancelled} if is_cancelled is not None else {}
                 data = _api._get_cached_request(search_url, max_age_hours=2, cache_only=cache_only, timeout=3.5, **fetch_kw)
                 if not data and page > 1:
-                    alt_url = f"{base_url}catalog/{c_type}/{urllib.parse.quote(str(cat_id), safe=':')}/search={urllib.parse.quote(str(query), safe='')}.json?skip={skip_val}"
+                    alt_url = f"{base_url}catalog/{urllib.parse.quote(str(c_type), safe='')}/{urllib.parse.quote(str(cat_id), safe=':')}/search={urllib.parse.quote(str(query), safe='')}.json?skip={skip_val}"
                     data = _api._get_cached_request(alt_url, max_age_hours=2, cache_only=cache_only, timeout=3.5, **fetch_kw)
                 if data and isinstance(data.get("metas"), list):
                     addon_items.extend(data["metas"])
@@ -644,7 +644,7 @@ def fetch_items(media_type="movie", query="", genre="", catalog_id="top", catalo
         if is_cancelled and is_cancelled():
             return []
 
-        url = f"{base_url}catalog/{actual_cat_type}/{catalog_id}"
+        url = f"{base_url}catalog/{urllib.parse.quote(str(actual_cat_type), safe='')}/{urllib.parse.quote(str(catalog_id), safe=':')}"
         
         extras = []
         if genre and genre != "All" and server_genre:

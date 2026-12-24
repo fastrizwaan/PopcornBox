@@ -491,12 +491,15 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
         if not quality:
             quality, q_val = _extract_quality(title_str)
         if not quality:
+            # A plugin may give it as a field of its own only.
+            quality, q_val = _extract_quality(str(s.get("quality") or ""))
+        if not quality:
             quality, q_val = "Unknown", 0
         
         combined_text = f"{title_str} {name_str}"
         size = ""
         size_gb = 0.0
-        size_matches = list(_RE_SIZE.finditer(combined_text))
+        size_matches = list(_RE_SIZE.finditer(combined_text)) or list(_RE_SIZE.finditer(str(s.get("size") or "")))
         if size_matches:
             explicit_match = next((m for m in size_matches if any(p in m.group(0) for p in ['💾', '📦', 'ize', 'ize:'])), None)
             chosen_match = explicit_match or size_matches[-1]
@@ -539,8 +542,11 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
                 except ValueError:
                     pass
 
-        behavior_hints = s.get("behaviorHints", {})
+        behavior_hints = s.get("behaviorHints") or {}
         filename = behavior_hints.get("filename") or behavior_hints.get("videoFilename")
+        # A direct link without a file name gets its label for one. That says no
+        # more than the label does, so title checks must not take it for a file's.
+        filename_from_label = not filename and not is_torrent
         if not filename:
             filename = title_str.split('\n')[0] if '\n' in title_str else ""
         if not filename:
@@ -589,6 +595,7 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
             "stream_title": full_title,
             "file_index": s.get("fileIdx"),
             "filename": filename,
+            "filename_from_label": filename_from_label,
             "behaviorHints": behavior_hints,
             "binge_group": binge_group,
             "saved_at": saved_at,

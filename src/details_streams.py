@@ -555,7 +555,7 @@ class DetailsStreamsMixin:
 
         from . import api
         headers = api.extract_stream_headers(torrent, url=url)
-        bh = torrent.get("behaviorHints", {}) if isinstance(torrent, dict) else {}
+        bh = (torrent.get("behaviorHints") or {}) if isinstance(torrent, dict) else {}
         is_direct_http = torrent.get("is_http") or (isinstance(url, str) and url.startswith(("http://", "https://")))
         is_external = bool(
             torrent.get("is_external")
@@ -766,7 +766,7 @@ class DetailsStreamsMixin:
         # Check if the stream is a trailer (from Streailer, YouTube, or labeled as trailer)
         is_trailer = False
         if st_obj:
-            if st_obj.get("ytId") or st_obj.get("behaviorHints", {}).get("bingeGroup") == "trailer":
+            if st_obj.get("ytId") or (st_obj.get("behaviorHints") or {}).get("bingeGroup") == "trailer":
                 is_trailer = True
             if any("trailer" in str(a).lower() or "streailer" in str(a).lower() for a in st_obj.get("addon_names", [])):
                 is_trailer = True

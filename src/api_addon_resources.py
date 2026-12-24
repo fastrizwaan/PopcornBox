@@ -189,7 +189,7 @@ def addon_has_resource(addon, resource_name, media_type=None, item_id=None):
         else:
             resources = ["stream", "meta", "catalog"]
 
-    has_res = False
+    has_res = own_types = own_prefixes = False
     for r in resources:
         if isinstance(r, str):
             if r.lower() == resource_name.lower():
@@ -211,7 +211,10 @@ def addon_has_resource(addon, resource_name, media_type=None, item_id=None):
                 if r_prefixes is not None and item_id:
                     if not any(str(item_id).startswith(p) for p in r_prefixes):
                         continue  # This resource entry does not match item_id prefix
-                        
+
+                # What a resource says about itself is more exact than the
+                # manifest's general lists, which may leave some of it out.
+                own_types, own_prefixes = r_types is not None, r_prefixes is not None
                 has_res = True
                 break
 
@@ -220,7 +223,7 @@ def addon_has_resource(addon, resource_name, media_type=None, item_id=None):
 
     # Check top-level addon types
     addon_types = addon.get("types")
-    if addon_types is not None and media_type:
+    if addon_types is not None and media_type and not own_types:
         type_match = any(is_type_match(t, media_type) for t in addon_types)
         if not type_match and media_type == "anime":
             type_match = any("anime" in str(t).lower() for t in addon_types) or any("anime" in str(c.get("type", "")).lower() for c in _api.get_addon_catalogs(addon, cache_only=True))
@@ -233,7 +236,7 @@ def addon_has_resource(addon, resource_name, media_type=None, item_id=None):
 
     # Check top-level addon idPrefixes
     addon_prefixes = addon.get("idPrefixes")
-    if addon_prefixes is not None and item_id:
+    if addon_prefixes is not None and item_id and not own_prefixes:
         if not any(str(item_id).startswith(p) for p in addon_prefixes):
             return False
 
@@ -249,7 +252,12 @@ def has_stream_resource(addon, media_type=None, item_id=None):
     """Return True if the addon supports stream ('stream') resource for this item."""
     if not addon.get("streams_enabled", True):
         return False
-    return addon_has_resource(addon, "stream", media_type=media_type, item_id=item_id)
+    if addon_has_resource(addon, "stream", media_type=media_type, item_id=item_id):
+        return True
+    # An anime opened by its IMDb or TMDB id is a series to most addons.
+    return (str(media_type or "").lower() == "anime"
+            and (item_id is None or str(item_id).startswith(("tt", "tmdb:")))
+            and addon_has_resource(addon, "stream", media_type="series", item_id=item_id))
 
 
 def is_stream_provider(addon, media_type=None, item_id=None):

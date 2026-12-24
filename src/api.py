@@ -318,6 +318,8 @@ from .api_hydration import (  # noqa: F401
 )
 from .api_routes import (  # noqa: F401
     addon_owns_item_id,
+    answers_for_own_id,
+    card_route_id,
     route_owner_own_id,
     _has_numbered_episodes,
     tmdb_alternative_titles,

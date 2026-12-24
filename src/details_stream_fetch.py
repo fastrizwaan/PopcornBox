@@ -582,7 +582,7 @@ class DetailsStreamFetchMixin:
         catalog_plugin_id = self.movie_stub.get("catalog_plugin_id") or movie_details.get("catalog_plugin_id")
         if not custom_plugin_route_id:
             stub_route_id = self.movie_stub.get("id")
-            if api.is_custom_plugin_route_id(stub_route_id):
+            if api.card_route_id(stub_route_id):
                 custom_plugin_route_id = stub_route_id
             elif selected_video and isinstance(selected_video, dict):
                 vid_cand = str(selected_video.get("id", ""))

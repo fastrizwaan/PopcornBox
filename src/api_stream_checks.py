@@ -260,7 +260,7 @@ def get_torrents(imdb_id, media_type="movie", season=None, episode=None, use_cac
             else:
                 url = f"{base_url}stream/series/{urllib.parse.quote(str(imdb_id), safe=':')}.json"
         else:
-            url = f"{base_url}stream/{actual_media}/{urllib.parse.quote(str(imdb_id), safe=':')}.json"
+            url = f"{base_url}stream/{urllib.parse.quote(str(actual_media), safe='')}/{urllib.parse.quote(str(imdb_id), safe=':')}.json"
             
         streams = _api._request_addon_streams(addon, url, timeout=12, bypass_url_cache=bypass_url_cache)
         return addon.get("name", "Unknown"), streams

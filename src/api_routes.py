@@ -33,6 +33,7 @@ from .stream_matching import clean_media_title
 # Id schemes many addons share: an addon listing one of these does not own
 # the title behind it.
 _SHARED_ID_PREFIXES = ("tt", "imdb", "tmdb", "tvdb", "kitsu", "mal", "anilist", "anidb", "tvmaze", "trakt")
+_SHARED_ID_RE = re.compile(r"(?:tt\d*|(?:" + "|".join(_SHARED_ID_PREFIXES[1:]) + r")(?::.*)?)$", re.IGNORECASE | re.DOTALL)
 
 
 def addon_owns_item_id(addon, item_id):
@@ -41,14 +42,50 @@ def addon_owns_item_id(addon, item_id):
     whatever the host calls the files."""
     if not isinstance(addon, dict) or not isinstance(item_id, str):
         return False
-    for prefix in addon.get("idPrefixes") or []:
-        if not isinstance(prefix, str) or len(prefix) < 3:
+    for prefix in declared_id_prefixes(addon):
+        if _is_shared_id(prefix) or not item_id.startswith(prefix):
             continue
-        if prefix.rstrip(":").casefold() in _SHARED_ID_PREFIXES:
-            continue
-        if item_id.startswith(prefix):
+        # "oa" is as clear as "oa:" when the id goes on with a separator.
+        if len(prefix) >= 3 or (len(prefix) == 2 and item_id[2:3] in tuple(":-_")):
             return True
     return False
+
+
+def declared_id_prefixes(addon):
+    """Every id prefix an addon's manifest names: for the whole addon, or
+    for its "meta" and "stream" resources only."""
+    entries = [addon, *(r for r in addon.get("resources") or []
+                        if isinstance(r, dict) and r.get("name") in ("meta", "stream"))]
+    return [p for entry in entries for p in entry.get("idPrefixes") or [] if isinstance(p, str)]
+
+
+def _is_shared_id(value):
+    """Whether an id, or an id prefix, is of a scheme many addons share:
+    "tt", "tt0187634", "tmdb:"."""
+    return bool(_SHARED_ID_RE.match(str(value).strip()))
+
+
+def answers_for_own_id(addon, item_id):
+    """True when a Stremio addon was asked with an id that only its own
+    catalog can have given: one with its prefix, or, for an addon that names
+    no prefixes, any id outside the shared schemes ("city-one")."""
+    if not isinstance(addon, dict) or not isinstance(item_id, str) or not item_id:
+        return False
+    if addon_owns_item_id(addon, item_id):
+        return True
+    if not addon.get("manifest_url") or addon.get("raw_id") or _is_shared_id(item_id):
+        return False
+    prefixes = declared_id_prefixes(addon)
+    return not prefixes or any(item_id.startswith(p) for p in prefixes if p)
+
+
+def card_route_id(item_id):
+    """`item_id` when it is a card's own route: a plugin's, or an id that an
+    installed addon issues ("abc-55"). None for an id of a shared scheme."""
+    if _api.is_custom_plugin_route_id(item_id):
+        return item_id
+    owned = any(addon_owns_item_id(a, item_id) for a in database.get_addons() if a.get("enabled", True))
+    return item_id if owned else None
 
 
 def route_owner_own_id(route_id, season=None, episode=None):
@@ -261,7 +298,7 @@ def _route_owner_addon_meta(route_id, media_type="movie"):
             base_url += "/"
         types = [media_type] + [t for t in (addon.get("types") or []) if t != media_type]
         for m_type in types[:4]:
-            meta_url = f"{base_url}meta/{m_type}/{urllib.parse.quote(rid, safe=':')}.json"
+            meta_url = f"{base_url}meta/{urllib.parse.quote(str(m_type), safe='')}/{urllib.parse.quote(rid, safe=':')}.json"
             try:
                 data = _api._get_cached_request(meta_url, max_age_hours=_api.METADATA_CACHE_HOURS, timeout=4.0)
             except Exception:

@@ -26,7 +26,7 @@ def _normalize_stream_for_storage(stream):
     allowed_fields = [
         "url", "magnet", "hash", "infoHash", "sources", "file_index", "fileIdx",
         "quality", "q_val", "size", "size_gb", "seeders", "stream_title", "title",
-        "filename", "is_http", "is_torrent", "stream_type", "is_external", "ytId",
+        "filename", "filename_from_label", "is_http", "is_torrent", "stream_type", "is_external", "ytId",
         "externalUrl", "addon_names", "addon_name", "behaviorHints", "subtitles",
         "saved_at", "binge_group", "expires_at", "has_expiring_credentials",
         "is_nuvio_plugin", "plugin_scraper_id", "plugin_scraper_tmdb_id",

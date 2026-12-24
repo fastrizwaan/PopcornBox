@@ -629,7 +629,10 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
                 else:
                     clean_streams.append(s)
 
-            if warning_msg:
+            # An addon that also sent streams is not refusing: the notice is a
+            # card of its own ("Hitting a limit? Open the settings").
+            if warning_msg and not any(
+                    isinstance(s, dict) and (s.get("url") or s.get("infoHash") or s.get("ytId")) for s in clean_streams):
                 set_provider_cooldown(host, duration_seconds=300, reason=warning_msg)
                 logging.warning(f"[Provider Protection] Provider '{addon.get('name')}' returned rate-limit notice: '{warning_msg}'. Cooldown set for 300s.")
 

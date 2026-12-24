@@ -26,6 +26,10 @@ LIVE_TYPES = frozenset({
     "iptv", "music", "radio", "radios",
 })
 
+# Matches and shows of the day. Their names ("One vs Two") can also be a
+# film's, but they are never one.
+EVENT_TYPES = frozenset({"sport", "sports", "live sports", "event", "events", "live events", "news"})
+
 # Series some catalogs type "tv", and video channels: not live.
 _TITLE_ID_PREFIXES = ("tt", "tmdb:", "imdb:", "tvdb:", "kitsu:", "mal:", "anilist:", "yt_id:")
 
@@ -45,6 +49,12 @@ def is_live(item):
         return False
     return not any(str(item.get(key) or "").startswith(_TITLE_ID_PREFIXES)
                    for key in ("id", "imdb_id"))
+
+
+def is_broadcast_type(media_type):
+    """Whether a media type can only be a channel or an event. "tv" is not
+    one: some catalogs give it to series."""
+    return str(media_type or "").strip().lower() in (LIVE_TYPES | EVENT_TYPES) - {"tv"}
 
 
 def is_live_entry(media_type, item_id, season=None, episode=None):

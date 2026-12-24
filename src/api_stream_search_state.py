@@ -46,12 +46,12 @@ class _StreamSearch:
         from .utils import stream_search_log
         stream_search_log(f"[{self.search_label}] +{time.monotonic() - self.search_t0:5.1f}s {message}")
 
-    def _drop_other_language_films(self, streams):
+    def _drop_other_language_films(self, streams, addon_name=""):
         """Drop movie releases tagged with a language the film was not made
         in (stream_matching.stream_language_mismatch): "Oh.My.Ghost.2022.KOREAN"
         for the Tamil "Oh My Ghost" (2022)."""
         from .stream_matching import stream_language_mismatch
-        if not any(isinstance(s, dict) and stream_language_mismatch(s, "xx") for s in streams):
+        if not any(isinstance(s, dict) and stream_language_mismatch(s, "xx", addon_name) for s in streams):
             return streams  # no release names a language: no TMDB lookup needed
         if "code" not in self.film_language:
             try:
@@ -63,7 +63,7 @@ class _StreamSearch:
             return streams
         kept = []
         for stream in streams:
-            lang = stream_language_mismatch(stream, code) if isinstance(stream, dict) else ""
+            lang = stream_language_mismatch(stream, code, addon_name) if isinstance(stream, dict) else ""
             if lang:
                 print(f"[STREAM DEBUG] discarded {lang!r} release of another film (film language {code!r}) "
                       f"title={self.title!r} url={(stream.get('url') or '')[:80]}")
@@ -71,7 +71,7 @@ class _StreamSearch:
             kept.append(stream)
         return kept
 
-    def _filter_mismatched_movie_streams(self, streams, allow_html_probe=False):
+    def _filter_mismatched_movie_streams(self, streams, allow_html_probe=False, addon_name=""):
         """Drop streams belonging to a different title, wrong format, or HTML redirect pages."""
         filtered_list = _api.filter_non_media_html_streams(streams, allow_network_probe=allow_html_probe)
         if not self.title:
@@ -82,7 +82,7 @@ class _StreamSearch:
             accepted, rejected = filter_movie_streams(filtered_list, self.title, self.expected_year, strict=True)
             for stream in rejected:
                 print(f"[STREAM DEBUG] discarded stream of another title title={self.title!r} url={(stream.get('url') or '')[:80]}")
-            return self._drop_other_language_films(accepted)
+            return self._drop_other_language_films(accepted, addon_name)
         # Episodes: the series title, then the season/episode.
         accepted = []
         for stream in filtered_list:
@@ -316,9 +316,18 @@ class _StreamSearch:
             except Exception:
                 pass
 
+        # What the "stream" resource says about itself beats the general lists.
+        own = [r for r in resources or [] if isinstance(r, dict) and str(r.get("name", "")).lower() == "stream"]
+        if own and all(r.get("types") is not None for r in own):
+            addon_types = [t for r in own for t in r["types"]]
+        if own and all(r.get("idPrefixes") is not None for r in own):
+            addon_prefixes = [p for r in own for p in r["idPrefixes"]]
+
         matched_media_type = self.actual_media
         if addon_types is not None:
             type_match = next((t for t in addon_types if is_type_match(t, self.actual_media)), None)
+            if not type_match and self.actual_media == "anime" and str(cur_id).startswith(("tt", "tmdb:")):
+                type_match = next((t for t in addon_types if is_type_match(t, "series")), None)
             if type_match:
                 matched_media_type = type_match
             else:
@@ -352,8 +361,14 @@ class _StreamSearch:
             elif len(parts) == 2 and parts[-1].isdigit() and parts[0].startswith("tt"):
                 clean_cur_id = parts[0]
 
-        resource_type = matched_media_type if matched_media_type in ["series", "tv", "anime", "tvshow"] else "series"
-        if (matched_media_type in ["series", "tv", "anime", "tvshow"] or self.actual_media in ["series", "anime", "tv"]) and self.season is not None and self.episode is not None:
+        series_types = ["series", "tv", "anime", "tvshow"]
+        if any(is_type_match(matched_media_type, known) for known in ("movie", "music", "events", "other")):
+            resource_type = "series"
+        else:
+            # "series", or a type of the addon's own naming ("Space Shows").
+            resource_type = urllib.parse.quote(str(matched_media_type), safe="")
+            series_types.append(matched_media_type)
+        if (matched_media_type in series_types or self.actual_media in ["series", "anime", "tv"]) and self.season is not None and self.episode is not None:
             if clean_cur_id.startswith(("tt", "tmdb:")):
                 url = f"{base_url}stream/{resource_type}/{urllib.parse.quote(clean_cur_id, safe=':')}:{self.season}:{self.episode}.json"
             elif clean_cur_id.startswith("kitsu:"):
@@ -364,7 +379,7 @@ class _StreamSearch:
                 # Custom episode ID (e.g. hse-..., hmm-..., htv-..., yt_id:..., etc.)
                 url = f"{base_url}stream/{resource_type}/{urllib.parse.quote(str(cur_id), safe=':')}.json"
         else:
-            url = f"{base_url}stream/{matched_media_type}/{urllib.parse.quote(str(cur_id), safe=':')}.json"
+            url = f"{base_url}stream/{urllib.parse.quote(str(matched_media_type), safe='')}/{urllib.parse.quote(str(cur_id), safe=':')}.json"
 
         print(f"[STREAM DEBUG] addon request start addon={addon.get('name')!r} id={cur_id!r} type={matched_media_type!r}")
         # Providers can take longer than a short UI interaction to return a
@@ -586,6 +601,20 @@ class _StreamSearch:
         # instead of the 15 s grace that follows the first stream.
         self.plugin_futures.add(c_fut)
 
+    def _ask_owner(self, addon):
+        """A card resolved to IMDb is asked by its IMDb id; the addon that
+        owns the card also has streams under its own id (some addons'
+        episodes are only there), so ask it with that id as well."""
+        card_id = self.owner_card_id
+        if not card_id or not _api.addon_owns_item_id(addon, card_id) or _api.addon_owns_item_id(addon, str(self.imdb_id)):
+            return
+        own_id = _api.route_owner_own_id(card_id, self.season, self.episode)
+        if own_id and own_id != self.imdb_id:
+            print(f"[STREAM DEBUG] owner own ID accepted addon={addon.get('name')!r} id={own_id[:60]!r}")
+            fut = self.executor.submit(self._job(addon.get("name"), self.fetch_from_addon), addon, own_id)
+            self.future_to_addon[fut] = (addon, own_id)
+            self.futures.add(fut)
+
     def _submit_torrent_addons(self):
         if self.torrent_addons_submitted or not self.torrent_stream_addons:
             return
@@ -597,6 +626,7 @@ class _StreamSearch:
             m_url = addon.get("manifest_url", "")
             if m_url in self.queried_addon_urls:
                 continue
+            self._ask_owner(addon)
             if _api.has_stream_resource(addon, media_type=self.actual_media, item_id=self.imdb_id):
                 print(f"[STREAM DEBUG] direct ID accepted torrent addon={addon.get('name')!r} id={self.imdb_id!r}")
                 fut = self.executor.submit(self._job(addon.get("name"), self.fetch_from_addon), addon, self.imdb_id)

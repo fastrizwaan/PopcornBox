@@ -269,7 +269,7 @@ class PlayQueueMixin:
         if is_channel_item:
             is_stream_trailer = bool(
                 current_stream.get("is_trailer")
-                or (isinstance(current_stream, dict) and current_stream.get("behaviorHints", {}).get("bingeGroup") == "trailer")
+                or (isinstance(current_stream, dict) and (current_stream.get("behaviorHints") or {}).get("bingeGroup") == "trailer")
                 or any("trailer" in str(a).lower() or "streailer" in str(a).lower() for a in current_stream.get("addon_names", []))
                 or "(trailer)" in str(title).lower()
             )
@@ -277,7 +277,7 @@ class PlayQueueMixin:
             is_stream_trailer = bool(
                 current_stream.get("is_trailer")
                 or current_stream.get("ytId")
-                or (isinstance(current_stream, dict) and current_stream.get("behaviorHints", {}).get("bingeGroup") == "trailer")
+                or (isinstance(current_stream, dict) and (current_stream.get("behaviorHints") or {}).get("bingeGroup") == "trailer")
                 or any("trailer" in str(a).lower() or "streailer" in str(a).lower() for a in current_stream.get("addon_names", []))
                 or "(trailer)" in str(title).lower()
                 or "trailer" in str(current_stream.get("title", "")).lower()

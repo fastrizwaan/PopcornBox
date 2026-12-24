@@ -491,7 +491,7 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
         base_url = m_url.rsplit("manifest.json", 1)[0] if "manifest.json" in m_url else m_url
         if not base_url.endswith("/"): base_url += "/"
         
-        meta_url = f"{base_url}meta/{matched_type}/{urllib.parse.quote(str(target_id), safe=':')}.json"
+        meta_url = f"{base_url}meta/{urllib.parse.quote(str(matched_type), safe='')}/{urllib.parse.quote(str(target_id), safe=':')}.json"
         meta_hours = _api.METADATA_CACHE_HOURS if use_cache else 0
         data = _api._get_cached_request(meta_url, max_age_hours=meta_hours)
         if not data and "v3-cinemeta.strem.io" in meta_url:
@@ -583,7 +583,23 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
     # Card detail pages can request TMDB as the primary metadata source. This
     # path deliberately bypasses IMDb/Cinemeta title resolution; a stable IMDb
     # ID is mapped to TMDB with /find, while title search is only a fallback.
+    def fetch_owner_meta():
+        """Details from the addon that issued this id ("one_show"), or None
+        for an id of a shared scheme."""
+        for addon in database.get_addons():
+            if _api.answers_for_own_id(addon, orig_item_id) and _api.has_meta_resource(addon, item_id=orig_item_id):
+                res = fetch_addon_meta(addon, media_type, use_cache=use_cache, query_id=orig_item_id)
+                if res and is_valid_meta(res):
+                    res["id"] = orig_item_id
+                    return res
+        return None
+
     if prefer_tmdb and media_type in ["movie", "series", "anime"]:
+        owner_res = fetch_owner_meta() if media_type != "movie" else None
+        if owner_res and owner_res.get("videos"):
+            # Its streams are known by its own episode ids only: TMDB's list
+            # of the same show would leave every episode without any.
+            return _api._save_and_return_meta(owner_res, orig_item_id, media_type, title, poster=poster)
         cached_tmdb = database.get_cached_metadata(orig_item_id, media_type) if orig_item_id else None
         expected_year_match = re.search(r"\b((?:18|19|20)\d{2})\b", str(expected_year or ""))
         expected_year_value = expected_year_match.group(1) if expected_year_match else None
@@ -642,6 +658,10 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
                         media_type = alt_type
                 if cinemeta_res and is_valid_meta(cinemeta_res):
                     return _api._save_and_return_meta(cinemeta_res, orig_item_id, media_type, title, poster=poster)
+
+        owner_res = owner_res or fetch_owner_meta()
+        if owner_res:
+            return _api._save_and_return_meta(owner_res, orig_item_id, media_type, title, poster=poster)
 
         # Keep the catalog card's own title/description visible when TMDB has no
         # safe match; do not fall through to an IMDb text search and replace it.
@@ -944,7 +964,7 @@ def fetch_trailer_link_fast(imdb_id, media_type="movie", abort_event=None):
                 base_url = m_url.rsplit("manifest.json", 1)[0]
                 if not base_url.endswith("/"):
                     base_url += "/"
-                stream_url = f"{base_url}stream/{c_type}/{urllib.parse.quote(str(primary_id), safe=':')}.json"
+                stream_url = f"{base_url}stream/{urllib.parse.quote(str(c_type), safe='')}/{urllib.parse.quote(str(primary_id), safe=':')}.json"
                 data = _api._get_cached_request(stream_url, max_age_hours=2, timeout=3.0)
                 if data and isinstance(data.get("streams"), list):
                     for s in data["streams"]:
@@ -952,7 +972,7 @@ def fetch_trailer_link_fast(imdb_id, media_type="movie", abort_event=None):
                             yt = s.get("ytId")
                             if yt:
                                 return yt
-                            bh = s.get("behaviorHints", {})
+                            bh = s.get("behaviorHints") or {}
                             if isinstance(bh, dict) and bh.get("bingeGroup") == "trailer":
                                 url = s.get("url", "")
                                 if "youtube.com" in url or "youtu.be" in url:
