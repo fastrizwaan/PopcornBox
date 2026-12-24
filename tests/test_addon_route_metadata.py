@@ -83,6 +83,28 @@ class TestRouteOwnerAddonMeta(unittest.TestCase):
             # Scraper-plugin routes ("vegafilms:https://...") are not addon ids.
             self.assertIsNone(api._route_owner_addon_meta("vegafilms:https://v.example/x", "movie"))
 
+    def test_stand_in_name_is_not_the_title(self):
+        """An addon that could not read a post answers "Unknown Title", with the
+        year, plot and artwork of a film really called that."""
+        wrong = {"id": "chan:LY", "type": "other", "name": "Unknown Title", "releaseInfo": "1988", "year": 1988,
+                 "description": "A short film.", "background": "https://img.example/1988.jpg", "cast": ["Someone"]}
+        saved = {"id": "chan:LY", "title": "Unknown Title", "year": "1988", "type": "series", "description": "A short film."}
+        asked = []
+
+        def no_match(item_id, media_type="movie", title=None, poster=None, year=None):
+            asked.append((title, year))
+
+        with patch.object(api, "_get_cached_request", return_value={"meta": wrong}), \
+             patch.object(api.database, "get_cached_metadata", return_value=saved), \
+             patch.object(api.tmdb_helper, "fetch_tmdb_standalone_metadata", side_effect=no_match), \
+             patch.object(api, "_save_and_return_meta", side_effect=lambda res, *a, **k: res):
+            meta = api.fetch_movie_details("chan:LY", media_type="other", title="Seven Paper Boats \u2022 S1",
+                                           poster="https://img.example/boats.jpg")
+        self.assertEqual((meta["title"], meta["year"], meta["cast"]), ("Seven Paper Boats", "", []))
+        self.assertEqual(meta["background"], "https://img.example/boats.jpg")
+        self.assertNotIn("short film", meta["description"])
+        self.assertIn(("Seven Paper Boats", None), asked)
+
     def test_series_keeps_addon_year_and_all_episodes(self):
         """'Lovely Runner (2025) Season 1 ... (Hindi + Korean)' is the 2024 show:
         the release year missed TMDb and the page fell back to one episode."""

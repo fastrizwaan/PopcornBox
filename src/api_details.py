@@ -130,6 +130,9 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             # A fallback entry (no TMDB match) saved under an older, badly
             # cleaned title; rebuild it so TMDB is retried with the clean one.
             cached_route_meta = None
+        if cached_route_meta and _api.is_stand_in_title(cached_route_meta.get("title")) and not _api.is_stand_in_title(clean_name):
+            # Saved when the addon's stand-in name was taken for the title.
+            cached_route_meta = None
         if (
             cached_route_meta
             and not _api._has_numbered_episodes(cached_route_meta)

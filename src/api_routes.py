@@ -220,6 +220,11 @@ def find_addon_title_ids(addon, title, media_type="movie", year=None, season=Non
     return found
 
 
+def is_stand_in_title(name):
+    """True for what an addon writes when it could not read a page's title."""
+    return str(name or "").strip().casefold() in ("unknown", "unknown title", "untitled", "no title")
+
+
 def _route_owner_addon_meta(route_id, media_type="movie"):
     """Metadata for `route_id` from the installed addon that declares its id
     prefix (e.g. "abc:"), or None.
@@ -262,6 +267,10 @@ def _route_owner_addon_meta(route_id, media_type="movie"):
             except Exception:
                 data = None
             meta = (data or {}).get("meta") if isinstance(data, dict) else None
+            if isinstance(meta, dict) and is_stand_in_title(meta.get("name")):
+                # The addon looked that name up too: year, plot, cast and artwork
+                # are those of a film really called "Unknown Title".
+                return {"id": rid, "type": meta.get("type") or m_type, "name": "", "videos": meta.get("videos") or []}
             if isinstance(meta, dict) and meta.get("name"):
                 return meta
     return None

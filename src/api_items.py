@@ -17,6 +17,7 @@
 
 """Search catalogs and fetching catalog items (fetch_items)."""
 
+import html
 import json
 import urllib.request
 import urllib.parse
@@ -757,7 +758,7 @@ def fetch_items(media_type="movie", query="", genre="", catalog_id="top", catalo
                 if not imdb_id or str(imdb_id).startswith("hub:upsell") or imdb_id == "upsell" or str(m.get("name", "")).lower() == "unlock every stream":
                     continue
                 poster = extract_image_url(m)
-                title = m.get("name") or m.get("title", "")
+                title = html.unescape(str(m.get("name") or m.get("title") or ""))
                 year = str(m.get("releaseInfo", "")).split("-")[0] if m.get("releaseInfo") else (str(m.get("year", "")).strip() if m.get("year") else "")
                 item_type = m.get("type") or media_type
                 if (not title or title == "Unknown" or not poster) and imdb_id:

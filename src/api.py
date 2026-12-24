@@ -323,6 +323,7 @@ from .api_routes import (  # noqa: F401
     tmdb_alternative_titles,
     find_addon_title_ids,
     _route_owner_addon_meta,
+    is_stand_in_title,
     _video_season,
     _SIBLING_SEASONS_CACHE,
     _route_owner_series_meta,
