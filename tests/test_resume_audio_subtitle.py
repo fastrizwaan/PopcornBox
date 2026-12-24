@@ -407,7 +407,9 @@ class TestResumeAudioSubtitle(unittest.TestCase):
         subs = [{"url": f"http://h.example/{lang}.vtt", "lang": lang, "title": lang} for lang in ("es", "en")]
         window.PopcornBoxWindow._apply_extracted_hls_subtitles(win, subs)
         win.mpv.command.assert_not_called()
-        self.assertEqual([c.args[0] for c in win.mpv.command_async.call_args_list], ["sub-add"] * 2)
+        calls = [c.args[:2] for c in win._add_remote_subtitle.call_args_list]
+        self.assertEqual(sorted(url for url, _mode in calls), sorted(s["url"] for s in subs))
+        self.assertEqual([mode for _url, mode in calls], ["select", "auto"])
 
     def test_subtitle_search_when_no_stream_subtitle_loads(self):
         from concurrent.futures import Future
@@ -422,7 +424,7 @@ class TestResumeAudioSubtitle(unittest.TestCase):
             win._search_subtitles_if_none_loads = (
                 window.PopcornBoxWindow._search_subtitles_if_none_loads.__get__(win))
             futures = [Future() for _ in outcomes]
-            win.mpv.command_async.side_effect = futures
+            win._add_remote_subtitle.side_effect = futures
             with patch("src.window_subtitles.GLib.idle_add", side_effect=lambda fn: fn()):
                 window.PopcornBoxWindow._apply_extracted_hls_subtitles(
                     win, [{"url": f"http://h.example/{i}.vtt", "lang": "en"} for i in range(2)])

@@ -32,6 +32,7 @@ from . import api
 from . import i18n
 from . import seek_proxy
 from . import sync_debug
+from .subtitle_files import is_from_stream, is_remote
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gdk", "4.0")
@@ -517,14 +518,26 @@ class TracksMixin:
                     or (t.get("title") == sub["title"] and (t.get("lang") or "und") == sub["lang"])
                 )
 
+            # The stream opened again brings its own subtitles again; those are
+            # being added by _apply_extracted_hls_subtitles.
+            own = set()
+            if getattr(self, "_own_subtitles_added_for", None) == getattr(self, "_file_load_seq", 0):
+                own = {(s.get("title") or _("Subtitles"), s.get("lang") or "und")
+                       for s in getattr(self, "_extracted_hls_subtitles", None) or []}
             restored = 0
             for sub in carry.get("tracks", []):
                 path = sub["path"]
+                if (sub["title"], sub["lang"]) in own:
+                    continue
                 if any(same_sub(t, sub) for t in sub_tracks()):
                     continue
                 if not str(path).startswith(("http://", "https://")) and not os.path.isfile(path):
                     continue
-                self.mpv.command("sub-add", path, "auto", sub["title"], sub["lang"])
+                if is_remote(path):
+                    self._add_remote_subtitle(
+                        path, "select" if sub.get("selected") and sub.get("user") else "auto", sub["title"], sub["lang"])
+                else:
+                    self.mpv.command("sub-add", path, "auto", sub["title"], sub["lang"])
                 restored += 1
             selected = next((sub for sub in carry.get("tracks", []) if sub.get("selected")), None)
             has_inbuilt = any(not t.get("external") for t in sub_tracks())
@@ -549,7 +562,10 @@ class TracksMixin:
         saved_path = self._copy_external_subtitle_to_managed_dir(path) if copy_to_managed else str(path)
         track_title = title or _("External ({language})").format(language=lang)
         sync_debug.log(f"sub-add SELECT external {track_title!r} lang={lang} remember={remember} file={saved_path}")
-        self.mpv.command("sub-add", saved_path, "select", track_title, lang)
+        if is_remote(saved_path):
+            self._add_remote_subtitle(saved_path, "select", track_title, lang)
+        else:
+            self.mpv.command("sub-add", saved_path, "select", track_title, lang)
         self.mpv["sub-visibility"] = "yes"
         if remember:
             # remember=True only comes from user actions (search dialog,
@@ -704,7 +720,7 @@ class TracksMixin:
             title = selected_track.get("title") if selected_track else None
             external_path = (selected_track.get("external-filename") or selected_track.get("external_filename")) if selected_track else None
             is_external = bool(selected_track and (selected_track.get("external") or external_path))
-            is_http_external = bool(external_path and external_path.startswith(("http://", "https://")))
+            is_http_external = is_from_stream(external_path)
             if is_external and external_path and not is_http_external:
                 self._remember_external_subtitle(
                     external_path,

@@ -491,6 +491,7 @@ class PlaybackMixin:
             for field in custom_header_fields:
                 h_name, _sep, h_value = field.partition(":")
                 proxy_headers[h_name.strip()] = h_value.strip()
+            self._stream_http_headers = proxy_headers
 
             try:
                 self.mpv["network-timeout"] = 10.0

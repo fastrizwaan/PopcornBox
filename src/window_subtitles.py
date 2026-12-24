@@ -25,6 +25,7 @@ from .utils import (
     playback_trace,
 )
 from . import sync_debug
+from concurrent.futures import Future
 import threading
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
@@ -170,9 +171,10 @@ class SubtitlesMixin:
                 pass
             self._subtitles_configured_for_file = True
             self._cancel_external_subtitle_fetch()
+            self._own_subtitles_added_for = getattr(self, "_file_load_seq", 0)
             for sub in subtitles:
                 try:
-                    self.mpv.command_async("sub-add", sub["url"], "auto", sub.get("title") or "Subtitles", sub.get("lang") or "und")
+                    self._add_remote_subtitle(sub["url"], "auto", sub.get("title") or "Subtitles", sub.get("lang") or "und")
                 except Exception:
                     pass
             return
@@ -191,7 +193,8 @@ class SubtitlesMixin:
 
         applied_any = False
         results = []
-        for sub in subtitles:
+        # The one to show is downloaded first.
+        for sub in sorted(subtitles, key=lambda s: s != best_track):
             s_url = sub.get("url")
             s_title = sub.get("title") or _("Subtitles")
             s_lang = sub.get("lang") or "und"
@@ -199,16 +202,14 @@ class SubtitlesMixin:
             mode = "select" if is_best else "auto"
             try:
                 sync_debug.log(f"sub-add {mode} HLS stream subtitle {s_title!r} lang={s_lang}")
-                # Not command(): it waits for each download, and nine files
-                # from a slow host froze the window for 6 s. mpv drops the
-                # ones still loading when the stream ends.
-                results.append(self.mpv.command_async("sub-add", s_url, mode, s_title, s_lang))
+                results.append(self._add_remote_subtitle(s_url, mode, s_title, s_lang))
                 applied_any = True
                 logger.info(f"[HLS] Injected extracted subtitle: {s_title} ({s_lang}) mode={mode} url={s_url}")
             except Exception as e:
                 logger.warning(f"[HLS] Failed to inject extracted subtitle {s_url}: {e}")
 
         if applied_any:
+            self._own_subtitles_added_for = getattr(self, "_file_load_seq", 0)
             self._search_subtitles_if_none_loads(results)
             self._subtitles_configured_for_file = True
             self._cancel_external_subtitle_fetch()
@@ -216,6 +217,40 @@ class SubtitlesMixin:
                 self.mpv["sub-visibility"] = "yes"
             except Exception:
                 pass
+
+    def _add_remote_subtitle(self, url, mode, title, lang):
+        """Add a subtitle from the web to what is playing now, once it is
+        downloaded (see subtitle_files). Returns a Future that fails when it
+        could not be loaded."""
+        from . import subtitle_files
+        outcome = Future()
+        playing = (getattr(self, "stream_request_id", 0), getattr(self, "_file_load_seq", 0))
+
+        def copy(result):
+            error = result.exception()
+            outcome.set_result(None) if error is None else outcome.set_exception(error)
+
+        def add(path):
+            if playing != (getattr(self, "stream_request_id", 0), getattr(self, "_file_load_seq", 0)):
+                outcome.set_exception(RuntimeError("another stream is playing"))
+                return False
+            chosen = "auto" if mode == "select" and getattr(self, "_user_selected_subtitle", False) is True else mode
+            try:
+                self.mpv.command_async("sub-add", path, chosen, title, lang).add_done_callback(copy)
+            except Exception as e:
+                outcome.set_exception(e)
+            return False
+
+        def fetched(result):
+            error = result.exception()
+            if error is not None:
+                logger.warning(f"[SUBS] Could not download the stream's subtitle {title} ({lang}): {error}")
+                outcome.set_exception(error)
+            else:
+                GLib.idle_add(add, result.result())
+
+        subtitle_files.fetch(url, getattr(self, "_stream_http_headers", None)).add_done_callback(fetched)
+        return outcome
 
     def _search_subtitles_if_none_loads(self, results):
         """Go on to the usual subtitle search when every one of the stream's

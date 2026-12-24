@@ -44,6 +44,7 @@ from .utils import (
     timeout_add_seconds_once,
 )
 from . import sync_debug
+from .subtitle_files import is_from_stream
 
 _HTTP_STATUS_RE = re.compile(r"HTTP error (\d{3})", re.IGNORECASE)
 _LOAD_ERROR_RE = re.compile(r"failed to (?:open|recognize|resolve)|connection|timed out|unrecognized|no such|tls", re.IGNORECASE)
@@ -522,7 +523,8 @@ class MpvObserversMixin:
                     selected = next((track for track in tracks if track.get("type") == "sub" and int(track.get("id", 0)) == val), None)
                     if selected:
                         external_path = selected.get("external-filename") or selected.get("external_filename")
-                        if (selected.get("external") or external_path) and getattr(self, "_user_selected_subtitle", False) is True:
+                        if ((selected.get("external") or external_path) and not is_from_stream(external_path)
+                                and getattr(self, "_user_selected_subtitle", False) is True):
                             self._remember_external_subtitle(
                                 external_path,
                                 lang=selected.get("lang"),

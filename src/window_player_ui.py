@@ -876,6 +876,8 @@ class PlayerUiMixin:
             if (
                 curr_time >= 0.1
                 and getattr(self, "_stream_media_started", False)
+                # Not the stream being replaced, still playing meanwhile.
+                and getattr(self, "_mpv_file_loaded", None) is not False
                 and not getattr(self, "_playback_trace_first_frame", False)
             ):
                 self._playback_trace_first_frame = True
