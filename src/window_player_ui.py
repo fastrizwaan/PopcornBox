@@ -31,7 +31,7 @@ from .utils import (
     playing_duration,
     timeout_add_seconds_once,
 )
-from . import volume_normalization
+from . import stereo_effects, volume_normalization
 from .live_menu import update_menu_button
 from .playlist import Playlist
 from .preferences import settings
@@ -369,6 +369,12 @@ class PlayerUiMixin:
             item.set_action_and_target_value("win.volume-normalization", GLib.Variant("s", level))
             normalize_menu.append_item(item)
         audio_actions_section.append_submenu(_("Normalize Volume"), normalize_menu)
+        effects_menu = Gio.Menu.new()
+        for effect, label in stereo_effects.EFFECTS:
+            item = Gio.MenuItem.new(label, None)
+            item.set_action_and_target_value("win.stereo-effect", GLib.Variant("s", effect))
+            effects_menu.append_item(item)
+        audio_actions_section.append_submenu(_("Stereo Effects"), effects_menu)
         new_audio_tracks_menu.append_section(None, audio_actions_section)
 
         audio_tracks_section = Gio.Menu.new()

@@ -31,6 +31,7 @@ SCHEMA = {
     "open-new-windows": ("b", True),
     "normalize-volume": ("b", False),  # up to 4.1; read by volume_normalization
     "volume-normalization": ("s", ""),
+    "stereo-effect": ("s", ""),
     "subtitle-font": ("s", "Adwaita Sans SemiBold"),
     "subtitle-scale": ("d", 1.0),
     "subtitle-languages": ("s", ""),

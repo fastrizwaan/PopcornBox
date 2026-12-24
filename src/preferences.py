@@ -42,7 +42,7 @@ from .app_settings import settings  # noqa: E402
 
 def sync_mpv_with_settings(window):
     """Apply settings values to the mpv instance"""
-    from . import api, volume_normalization
+    from . import api, stereo_effects, volume_normalization
     mpv = window.mpv
     mpv["sub-color"] = settings.get_string("subtitle-color")
     mpv["sub-scale"] = settings.get_double("subtitle-scale")
@@ -70,6 +70,8 @@ def sync_mpv_with_settings(window):
 
     if volume_normalization.get_level() != "off":
         volume_normalization.apply(mpv)
+    if stereo_effects.get_effect() != "off":
+        stereo_effects.apply(mpv)
 
 
 class StremioLoginDialog(Adw.Dialog):

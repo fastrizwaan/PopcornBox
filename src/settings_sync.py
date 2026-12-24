@@ -86,6 +86,16 @@ def _apply_normalize(win):
         volume_normalization.apply(mpv)
 
 
+def _apply_stereo_effect(win):
+    from . import stereo_effects
+    action = win.lookup_action("stereo-effect") if hasattr(win, "lookup_action") else None
+    if action is not None:
+        action.set_state(GLib.Variant("s", stereo_effects.get_effect()))
+    mpv = _mpv(win)
+    if mpv is not None:
+        stereo_effects.apply(mpv)
+
+
 def _apply_languages(win, key, prop):
     from . import api
     _set_mpv(win, prop, api.expand_language_codes_for_mpv(settings.get_string(key)))
@@ -128,6 +138,7 @@ def _window_handlers(win):
             win, "save-position-on-quit", settings.get_boolean("save-video-position")),
         "hwdec": lambda: _apply_hwdec(win),
         "volume-normalization": lambda: _apply_normalize(win),
+        "stereo-effect": lambda: _apply_stereo_effect(win),
         "thumbnail-preview": lambda: _apply_thumb_preview(win),
         "show-movies-button": lambda: win.update_category_buttons_visibility(),
         "show-series-button": lambda: win.update_category_buttons_visibility(),

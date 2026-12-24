@@ -104,7 +104,7 @@ PAGE_RESETS = {
     ]),
     "playback_page": ("playback", [
         "auto-play-next", "show-skip-segments", "thumbnail-preview",
-        "normalize-volume", "volume-normalization", "hwdec",
+        "normalize-volume", "volume-normalization", "stereo-effect", "hwdec",
     ]),
     "streams_page": ("streams", [
         "audio-languages", "stream-provider-timeout", "stream-provider-retries", "custom-plugin-timeout",

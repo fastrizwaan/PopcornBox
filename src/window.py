@@ -688,7 +688,7 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Reco
         self._create_action("add-sub-tracks", self._on_add_sub_dialog)
         self._create_action("search-subtitles", self._on_search_subtitles_dialog)
         self._create_action("add-audio-tracks", self._on_add_audio_dialog)
-        from . import volume_normalization
+        from . import stereo_effects, volume_normalization
         normalize = Gio.SimpleAction.new_stateful(
             "volume-normalization", GLib.VariantType.new("s"),
             GLib.Variant("s", volume_normalization.get_level()))
@@ -696,6 +696,11 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Reco
         normalize.connect("activate", lambda _a, level: volume_normalization.set_level(level.get_string()))
         self.add_action(normalize)
         self.actions["volume-normalization"] = normalize
+        effect = Gio.SimpleAction.new_stateful(
+            "stereo-effect", GLib.VariantType.new("s"), GLib.Variant("s", stereo_effects.get_effect()))
+        effect.connect("activate", lambda _a, name: stereo_effects.set_effect(name.get_string()))
+        self.add_action(effect)
+        self.actions["stereo-effect"] = effect
         self._create_action("add-playlist-files", self._on_add_playlist_dialog)
         self._create_action("open-folder", self._on_open_folder_dialog)
         self._create_action("open-url", self._on_open_url)

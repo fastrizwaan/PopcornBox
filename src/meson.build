@@ -107,6 +107,7 @@ popcornbox_sources = [
   'continue_watching_card.py',
   'live_menu.py',
   'volume_normalization.py',
+  'stereo_effects.py',
   'mpris.py',
   'options.py',
   'person_dialog.py',
