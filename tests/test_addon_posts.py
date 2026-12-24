@@ -47,6 +47,11 @@ class TestAddonPosts(unittest.TestCase):
             posts = addon_posts.find_posts("chan:a2", "Maple Hall")
         self.assertEqual([p["id"] for p in posts], ["chan:a2", "chan:a1", "chan:b1"])
 
+    def test_title_ending_in_a_language(self):
+        self.assertEqual(addon_posts.plain_title("Johnny English (2003) Hindi 720p"), "Johnny English")
+        self.assertEqual(addon_posts.plain_title("Johnny English"), "Johnny English")
+        self.assertEqual(addon_posts.plain_title("Maple Hall (Season 2 - 3) Site : Hindi 720p"), "Maple Hall")
+
     def test_what_names_a_title(self):
         raw = "Maple Hall (Season 2 \u2013 3) StreamCo : Dual-Audio (Hindi-German) 720p & 1080p WEB-DL x264"
         self.assertEqual(addon_posts.short_title(raw), "Maple Hall")  # before its details are in

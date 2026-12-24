@@ -54,6 +54,12 @@ def plain_title(title):
     "Show (Season 2 - 3) Site : Hindi 720p" is "Show"."""
     title = str(title or "")
     cut = re.split(r"(?<=\w)\s*[(\[{|]", title, maxsplit=1)[0].strip() or title
+    # The whole name tells a title's own last word from an audio language
+    # ("Johnny English (2003) Hindi"), which the cut one no longer does.
+    whole = clean_media_title(title, "series")[0] or ""
+    if whole and _words(cut)[:len(_words(whole))] == _words(whole):
+        # Nothing but "English" taken off: part of the name, not a dub.
+        return title if _words(title) == _words(whole) + ["english"] else whole
     return clean_media_title(cut, "series")[0] or cut
 
 

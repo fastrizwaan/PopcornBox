@@ -27,6 +27,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
 from . import title_identity
+from .addon_posts import plain_title
 from .backdrop_dialog import BackdropDialog, row_poster
 
 
@@ -63,7 +64,8 @@ class TitleMatchDialog(BackdropDialog):
     def __init__(self, route_id, title, on_done, backdrop=None):
         super().__init__(_("Pick the right title"), 640, 620, backdrop)
         self.route_id, self._on_done, self._search_id = route_id, on_done, 0
-        self.entry = Gtk.SearchEntry(text=title or "")
+        # Before the page's details are in, the title is the post's whole name.
+        self.entry = Gtk.SearchEntry(text=plain_title(title))
         self.entry.connect("activate", lambda *_a: self.search())
         self.entry.connect("search-changed", lambda *_a: self.search())
         self.box.append(self.entry)

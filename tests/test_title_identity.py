@@ -172,7 +172,10 @@ class TestWrongTitleButton(unittest.TestCase):
         self.assertEqual([(i["tmdb_id"], i["kind"]) for i in items], [("9", "tv")])
         done = MagicMock()
         with patch("threading.Thread"), patch.object(title_identity, "choose") as choose:
+            post = dialogs.TitleMatchDialog(ROUTE, "Noah's Boat (Season 2 \u2013 3) Site : Dual-Audio (Hindi) 720p x264", done)
+            self.assertEqual(post.entry.get_text(), "Noah's Boat")
             dialog = dialogs.TitleMatchDialog(ROUTE, "Noah", done)
+            self.assertEqual(dialog.entry.get_text(), "Noah")
             dialog._show(dialog._search_id, items)
             self.assertIsNotNone(dialog.list.get_first_child())
             dialog._pick(items[0])
