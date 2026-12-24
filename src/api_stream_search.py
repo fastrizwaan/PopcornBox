@@ -363,6 +363,11 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             clean_base = ":".join(parts[:-2])
             if clean_base.startswith(("tt", "tmdb:")):
                 search.imdb_id = clean_base
+            elif clean_base == custom_plugin_route_id and any(
+                    _api.addon_owns_item_id(a, clean_base) for a in database.get_addons() if a.get("enabled", True)):
+                # "<card id>:1:1" is the page's stand-in for a card without an
+                # episode list; its addon knows the card id only.
+                search.imdb_id = _api.route_owner_own_id(clean_base, search.season, search.episode) or search.imdb_id
         elif len(parts) == 2 and parts[-1].isdigit() and parts[0].startswith("tt"):
             search.imdb_id = parts[0]
 

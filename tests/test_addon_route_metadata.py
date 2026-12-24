@@ -209,6 +209,32 @@ class TestOwnerEpisodeStreams(unittest.TestCase):
             self.assertEqual(api.route_owner_own_id("chan:CARD", 1, 2), "chan:EP12")
             self.assertIsNone(api.route_owner_own_id("chan:CARD", 2, 1))
 
+    def test_post_without_episode_list_is_asked_by_its_card_id(self):
+        # "Seaside Story (Season 1 - 2) Complete": one file per season, no episodes.
+        with patch.object(api, "_route_owner_addon_meta", return_value={"name": "Seaside Story"}):
+            self.assertEqual(api.route_owner_own_id("chan:PACK", 1, 3), "chan:PACK")
+        with patch.object(api, "_route_owner_addon_meta", return_value=None):
+            self.assertIsNone(api.route_owner_own_id("chan:PACK", 1, 3))
+
+    def test_stand_in_episode_id_is_not_sent_to_the_addon(self):
+        addon = {"id": "chan", "name": "ChanVerse", "enabled": True, "manifest_url": "https://cnc.example/manifest.json",
+                 "resources": ["meta", "stream"], "types": ["series", "other"], "idPrefixes": ["chan:"], "catalogs": []}
+        asked = []
+
+        def fetch(search, _addon, item_id, *_args, **_kwargs):
+            asked.append(item_id)
+            return item_id, []
+
+        from src.api_stream_search_state import _StreamSearch
+        with patch.object(database, "get_addons", return_value=[addon]), \
+             patch.object(api, "_route_owner_addon_meta", return_value={"name": "Seaside Story"}), \
+             patch.object(api, "_verified_route_imdb", return_value=None), \
+             patch.object(api.tmdb_helper, "resolve_to_tmdb_id", return_value=None), \
+             patch.object(_StreamSearch, "fetch_from_addon", fetch):
+            api._get_torrents_streamed_all("chan:PACK:1:1", "series", 1, 1, title="Seaside Story",
+                                           custom_plugin_route_id="chan:PACK", force_refresh=True)
+        self.assertEqual(set(asked), {"chan:PACK"})
+
     def test_trailing_season_marker_dropped(self):
         from src.stream_matching import clean_media_title
         self.assertEqual(clean_media_title("Hai Taubba [Hindi] S1")[0], "Hai Taubba")

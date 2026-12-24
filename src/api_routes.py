@@ -54,12 +54,17 @@ def addon_owns_item_id(addon, item_id):
 def route_owner_own_id(route_id, season=None, episode=None):
     """The id to ask the addon that owns `route_id` with: the card id itself,
     or for an episode the matching id from the addon's own episode list
-    ("abc:<base64 of '...|1|1'>"). None when there is none."""
+    ("abc:<base64 of '...|1|1'>"). An entry without any episode list (a post
+    holding whole seasons as one file) is asked with the card id; the season
+    and episode are then checked on the streams' names. None when there is
+    a list without this episode, or the addon's details could not be read."""
     if not isinstance(route_id, str) or not route_id:
         return None
     if season is None or episode is None:
         return route_id
     meta = _route_owner_series_meta(route_id, "series") or {}
+    if meta and not _has_numbered_episodes(meta):
+        return route_id
     for video in meta.get("videos") or []:
         try:
             if int(video.get("season")) == int(season) and int(video.get("episode") or video.get("number")) == int(episode):
@@ -201,7 +206,7 @@ def find_addon_title_ids(addon, title, media_type="movie", year=None, season=Non
             found.append(item_id)
             continue
         own = _api.route_owner_own_id(item_id, season, episode)
-        if own:
+        if own and own != item_id:  # the entry's own id: it lists no episodes
             found.append(own)
         elif not meta.get("videos") and str(season) == "1" and str(episode) == "1":
             found.append(item_id)
