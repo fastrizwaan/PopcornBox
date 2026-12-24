@@ -697,7 +697,7 @@ if __name__ == "__main__":
     unittest.main()
 
 
-# Shaped like Plumify's "Hexon Nitro" master: the ladder ascends, so the
+# Shaped like SampleHub's "Hexon Nitro" master: the ladder ascends, so the
 # variant MPV plays (highest BANDWIDTH) is listed last, and its segments are
 # pictures on an image CDN, some gone (404) or 1x1 PNG stand-ins.
 LADDER_MASTER = """#EXTM3U

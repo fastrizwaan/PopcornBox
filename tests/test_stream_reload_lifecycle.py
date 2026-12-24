@@ -123,7 +123,7 @@ class TestStreamReloadLifecycle(unittest.TestCase):
         from gi.repository import Gtk
         from src.window import MovieDetailsPage
 
-        stub = {"id": "cinedoze:the-gallerist", "title": "The Gallerist", "type": "movie", "year": "2026"}
+        stub = {"id": "cinesite:the-gallerist", "title": "The Gallerist", "type": "movie", "year": "2026"}
         details = {"id": "tt31227572", "imdb_id": "tt31227572", "title": "The Gallerist (full)", "type": "movie",
                    "year": "2026", "description": "A gallerist passes off a corpse as art at Art Basel Miami."}
         credits_ = {"cast": [{"id": 1, "name": "Somebody"}], "tmdb_rating": "6.2"}

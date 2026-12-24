@@ -441,7 +441,7 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
         from src import api, custom_plugins
 
         torrentflow = SimpleNamespace(id="custom.torrentflow", name="Torrentflow", description="", formats=[])
-        direct = SimpleNamespace(id="custom.plumify", name="Plumify", description="", formats=[])
+        direct = SimpleNamespace(id="custom.samplehub", name="SampleHub", description="", formats=[])
         called = []
 
         def fake_exec(scraper, **kwargs):
@@ -464,7 +464,7 @@ class TestExitCleanupAndStreamPriority(unittest.TestCase):
             api.get_torrents_streamed("tt12345", media_type="movie", source_scope="torrent", force_refresh=True)
 
         self.assertIn("Torrentflow", called)
-        self.assertNotIn("Plumify", called)
+        self.assertNotIn("SampleHub", called)
 
     def test_is_torrent_addon_pipe_and_dynamic_registration(self):
         from src import api

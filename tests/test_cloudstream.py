@@ -413,8 +413,8 @@ class ScraperTests(CloudStreamTestBase):
         self.assertEqual(catalogs[0]["manifest_url"], "custom://catalog/cloudstream.hubmovies")
 
     def test_unnamed_sections_are_mixed_rows(self):
-        """AniKoto's "Latest Updated"/"Top Rated" hold movies and series: neither kind may be dropped."""
-        anime = dict(PROVIDER, name="AniKoto", file="AniKoto.jar", types=["Anime", "AnimeMovie", "OVA"],
+        """AnimeHub's "Latest Updated"/"Top Rated" hold movies and series: neither kind may be dropped."""
+        anime = dict(PROVIDER, name="AnimeHub", file="AnimeHub.jar", types=["Anime", "AnimeMovie", "OVA"],
                      sections=[{"name": "Latest Updated", "data": "/a"}, {"name": "Movies", "data": "/m"},
                                {"name": "Top Rated", "data": "/t"}])
         scraper = self.load_provider(anime)
@@ -515,10 +515,10 @@ class ScraperTests(CloudStreamTestBase):
             self.assertIsNone(api.fetch_movie_details('cloudstream.hubmovies:{"id":"9"}', "series", title="", use_cache=False))
 
     def test_anime_card_is_not_taken_for_the_live_action_show(self):
-        """TMDb listed the 2023 "ONE PIECE" before the 1999 anime: an Anilight card got its details."""
+        """TMDb listed the 2023 "ONE PIECE" before the 1999 anime: an AnimeLamp card got its details."""
         from src import api, tmdb_helper
-        self.load_provider(dict(PROVIDER, name="Anilight", types=["Anime", "AnimeMovie", "OVA"]))
-        route = "cloudstream.anilight:https://hub.example/one-piece"
+        self.load_provider(dict(PROVIDER, name="AnimeLamp", types=["Anime", "AnimeMovie", "OVA"]))
+        route = "cloudstream.animelamp:https://hub.example/one-piece"
         found = {"results": [
             {"id": 111110, "name": "ONE PIECE", "first_air_date": "2023-08-31", "genre_ids": [10759, 10765]},
             {"id": 37854, "name": "One Piece", "first_air_date": "1999-10-20", "genre_ids": [10759, 35, 16]}]}

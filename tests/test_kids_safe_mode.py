@@ -449,7 +449,7 @@ class TestKidsSafeMode(unittest.TestCase):
 
         def verify():
             out.extend(api.prefilter_kids_safe_items([
-                {"id": "bollyflix:https://x/samsara-2026/", "title": "Samsara", "year": "2026", "type": "movie", **card}]))
+                {"id": "sitefilms:https://x/samsara-2026/", "title": "Samsara", "year": "2026", "type": "movie", **card}]))
 
         out, saved = [], []
         with patch("src.database.is_kids_safe_mode", return_value=True), \

@@ -11,7 +11,7 @@ sys.modules.setdefault("mpv", MagicMock())
 
 from src import api, custom_plugins, database, title_identity, tmdb_helper
 
-ROUTE = "bollyflix:https://site.example/noah-2014/"
+ROUTE = "sitefilms:https://site.example/noah-2014/"
 
 
 def film(tmdb_id, title="Noah", year="2014", votes=0, **more):
@@ -147,8 +147,8 @@ class TestCardIdentity(Base):
         with patch.object(database, "_is_testing", return_value=False), \
                 patch.object(custom_plugins, "_route_owner", return_value=owner), \
                 patch.object(tmdb_helper, "_tmdb_id_to_imdb", return_value=None):
-            self.assertIsNone(custom_plugins.route_page_imdb_id("anichi:6a87bf"))
-        self.assertEqual(custom_plugins.route_page_tmdb_id("anichi:6a87bf"), ("55", "movie"))
+            self.assertIsNone(custom_plugins.route_page_imdb_id("anisite:6a87bf"))
+        self.assertEqual(custom_plugins.route_page_tmdb_id("anisite:6a87bf"), ("55", "movie"))
 
 
 class TestWrongTitleButton(unittest.TestCase):

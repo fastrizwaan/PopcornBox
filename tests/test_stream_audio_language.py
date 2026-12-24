@@ -13,7 +13,7 @@ class StreamAudioLanguageTests(unittest.TestCase):
             "Movie 1080p Multi Audio 🇬🇧 / 🇮🇳": ["english", "hindi"],
             "Movie 1080p HINDI": ["hindi"],
             "Movie.2020.MULTi.VOSTFR.1080p": ["french"],
-            # Plumify names the audio in each language's own script.
+            # SampleHub names the audio in each language's own script.
             "Show S01E01\n1080p? | HLS | 🔊 हिन्दी, తెలుగు": ["hindi", "telugu"],
             "Película 1080p Español Latino": ["spanish"],
             "Фильм 1080p Русский": ["russian"],
@@ -71,11 +71,11 @@ class StreamAudioLanguageTests(unittest.TestCase):
         streams = [
             {"title": "Up 480p Audio: Hindi, English", "quality": "480p", "is_http": True,
              "url": "http://a/bridge", "addon_name": "Bridge", "addon_names": ["Bridge"]},
-            {"title": "Plumify 1080p", "quality": "1080p", "is_http": True,
-             "url": "http://a/peach", "addon_name": "Plumify", "addon_names": ["Plumify"]},
+            {"title": "SampleHub 1080p", "quality": "1080p", "is_http": True,
+             "url": "http://a/peach", "addon_name": "SampleHub", "addon_names": ["SampleHub"]},
         ]
         with mock.patch.object(ml, "get_user_preferred_audio_languages", return_value="en, hi"), \
-                mock.patch.object(app_prefs, "provider_priority", return_value=["Plumify"]):
+                mock.patch.object(app_prefs, "provider_priority", return_value=["SampleHub"]):
             ml._pref_audio_cache[:] = [0.0, None]
             best = max(streams, key=lambda t: window_common.stream_sort_key_all(t, title_lang="en"))
         ml._pref_audio_cache[:] = [0.0, None]
@@ -213,7 +213,7 @@ class SubtitleListIsNotAudioTests(unittest.TestCase):
 
 
 class SingleAudioTrackGuessTests(unittest.TestCase):
-    HLS = {"title": "Plumify · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}
+    HLS = {"title": "SampleHub · Vidy Miami · 1080p", "is_http": True, "stream_type": "hls"}
     ENG_VIDEO = [{"type": "video", "lang": "eng"}]
 
     def _guess(self, tracks, stream, video=None):
