@@ -272,7 +272,9 @@ class TestRuntimeDefectFixes(unittest.TestCase):
             is_http=False,
             on_destroy=MagicMock(),
             get_parent=MagicMock(return_value=None),
+            _on_removed=None,
         )
+        row._remove_row = lambda: download_row.DownloadItemRow._remove_row(row)
 
         with patch.object(download_row.player, "stop_engine_explicit", return_value=FakeStopThread()), \
              patch.object(download_row.player, "wait_for_pending_launch", side_effect=fake_wait_launch), \

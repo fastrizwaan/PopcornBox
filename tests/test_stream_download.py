@@ -212,6 +212,36 @@ class TestStreamDownload(unittest.TestCase):
         self.assertEqual([rows[i].get_first_child().get_text() for i in (0, 2)], ["Saved Streams", "Direct Downloads"])
         self.assertEqual([rows[i].info_hash for i in (1, 3)], ["chan", "film"])
 
+    def test_sections_follow_deleted_downloads(self):
+        items = [{"info_hash": h, "name": h, "is_http": True, "url": "https://site.example/" + h, "file_path": "/x/" + h,
+                  "status": "finished", "record_seconds": secs}
+                 for h, secs in (("film", None), ("one", 3600), ("two", 3600))]
+        listbox, win = Gtk.ListBox(), MagicMock()
+        for name in ("_populate_downloads_listbox", "_update_download_sections"):
+            setattr(win, name, getattr(window.PopcornBoxWindow, name).__get__(win))
+        win._populate_downloads_listbox(listbox, items)
+
+        def shown():
+            found, i = [], 0
+            while (row := listbox.get_row_at_index(i)) is not None:
+                child, i = row.get_child(), i + 1
+                found.append((child.get_first_child().get_text(), row.count_label.get_text())
+                             if hasattr(row, "count_label") else getattr(child, "info_hash", type(child).__name__))
+            return found
+
+        def delete(name):
+            row = next(r for r in (listbox.get_row_at_index(i).get_child() for i in range(len(shown())))
+                       if getattr(r, "info_hash", None) == name)
+            with patch.object(http_downloader, "delete_http_download"):
+                row.on_delete_clicked(None)
+
+        delete("one")
+        self.assertEqual(shown(), [("Saved Streams", "1"), "two", ("Direct Downloads", "1"), "film"])
+        delete("two")
+        self.assertEqual(shown(), [("Direct Downloads", "1"), "film"])
+        delete("film")
+        self.assertEqual(shown(), ["StatusPage"])
+
     def test_picture_of_a_channel_played_as_an_episode(self):
         from src import download_row
         art = {"chan:x": {"poster": "https://site.example/logo.png"}, "chan:x:1:1": {"title": "X"}}

@@ -54,7 +54,8 @@ def _artwork_url(download):
 
 
 class DownloadItemRow(Gtk.Box):
-    def __init__(self, download):
+    def __init__(self, download, on_removed=None):
+        """``on_removed`` is called once a deleted download's row is gone."""
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
         self.set_margin_start(8)
         self.set_margin_end(8)
@@ -64,6 +65,7 @@ class DownloadItemRow(Gtk.Box):
         self.add_css_class('dl-card')
         
         self.download = download
+        self._on_removed = on_removed
         self.info_hash = download.get("info_hash") or ""
         self.magnet = download.get("magnet") or ""
         self.file_index = download.get("file_index")
@@ -630,15 +632,7 @@ class DownloadItemRow(Gtk.Box):
         if hasattr(self, 'popover'): self.popover.popdown()
         if self.is_http:
             http_downloader.delete_http_download(self.info_hash, self.download.get("file_path"))
-            self.on_destroy()
-            parent = self.get_parent()
-            if parent:
-                if isinstance(parent, Gtk.ListBoxRow):
-                    grandparent = parent.get_parent()
-                    if grandparent:
-                        grandparent.remove(parent)
-                else:
-                    parent.remove(self)
+            self._remove_row()
             return
 
         stop_thread = player.stop_engine_explicit(self.info_hash)
@@ -664,6 +658,9 @@ class DownloadItemRow(Gtk.Box):
                 print(f"Error deleting download {self.info_hash}: {e}")
         threading.Thread(target=_delete_files, daemon=True).start()
 
+        self._remove_row()
+
+    def _remove_row(self):
         # Stop polling before removal
         self.on_destroy()
 
@@ -677,6 +674,8 @@ class DownloadItemRow(Gtk.Box):
                     grandparent.remove(parent)
             else:
                 parent.remove(self)
+        if self._on_removed:
+            self._on_removed()
 
     def on_source_clicked(self, item_id, media_type):
         if hasattr(self, 'popover'): self.popover.popdown()

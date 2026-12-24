@@ -710,6 +710,27 @@ class NavigationMixin:
             self._populate_local_db_page("downloads")
         return False
 
+    def _update_download_sections(self, listbox):
+        """A download was deleted: count again, drop sections left empty."""
+        rows, index = [], 0
+        while (row := listbox.get_row_at_index(index)) is not None:
+            rows.append(row)
+            index += 1
+        counts = {}
+        for row in rows:
+            if hasattr(row, "count_label"):
+                header = row
+                counts[header] = 0
+            else:
+                counts[header] += 1
+        for header, count in counts.items():
+            if count:
+                header.count_label.set_text(str(count))
+            else:
+                listbox.remove(header)
+        if not any(counts.values()):
+            self._populate_downloads_listbox(listbox, [])
+
     def _populate_downloads_listbox(self, listbox, items):
         while child := listbox.get_first_child():
             listbox.remove(child)
@@ -735,6 +756,9 @@ class NavigationMixin:
 
         from .download_row import DownloadItemRow
 
+        def on_removed():
+            self._update_download_sections(listbox)
+
         def _create_section_header(title, count):
             box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             box.add_css_class("dl-section-header")
@@ -752,6 +776,7 @@ class NavigationMixin:
             row.set_child(box)
             row.set_activatable(False)
             row.set_selectable(False)
+            row.count_label = count_lbl
             return row
 
         if seasons:
@@ -765,14 +790,14 @@ class NavigationMixin:
         if saved_streams:
             listbox.append(_create_section_header(_("Saved Streams"), len(saved_streams)))
             for dl in saved_streams:
-                listbox.append(DownloadItemRow(dl))
+                listbox.append(DownloadItemRow(dl, on_removed))
 
         if http_items:
             listbox.append(_create_section_header(_("Direct Downloads"), len(http_items)))
             for dl in http_items:
-                listbox.append(DownloadItemRow(dl))
+                listbox.append(DownloadItemRow(dl, on_removed))
 
         if torrent_items:
             listbox.append(_create_section_header(_("Torrents"), len(torrent_items)))
             for dl in torrent_items:
-                listbox.append(DownloadItemRow(dl))
+                listbox.append(DownloadItemRow(dl, on_removed))
