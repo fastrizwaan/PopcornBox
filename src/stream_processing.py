@@ -604,6 +604,7 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
             "custom_plugin_id": s.get("custom_plugin_id"),
             "id_lookup": bool(s.get("id_lookup")),
             "own_page": bool(s.get("own_page")),
+            "site_audio_language": str(s.get("site_audio_language") or ""),
             "id_source": str(s.get("id_source") or ""),
             "catalog_backed": bool(s.get("catalog_backed")),
             "is_youtube": bool(s.get("is_youtube") or is_youtube_stream(s) or yt_id or ("youtube.com" in stream_url_lower or "youtu.be" in stream_url_lower or "googlevideo.com" in stream_url_lower)),

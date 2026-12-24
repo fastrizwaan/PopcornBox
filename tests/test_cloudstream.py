@@ -786,6 +786,20 @@ class ScraperTests(CloudStreamTestBase):
         self.assertEqual(again[0]["headers"], {"referer": "https://hub.example"})
         self.assertEqual(again[0]["subtitles"], subs)
 
+    def test_dubbing_site_names_the_audio_of_its_links(self):
+        from src.api_stream_search import _cached_stream_to_raw
+        from src.media_languages import stream_audio_languages
+        from src.stream_processing import process_raw_streams
+        scraper = self.load_provider()
+        item = "cloudstream.hubmovies:https://hub.example/sintel"
+        for code, expected in (("es", ["spanish"]), ("hi", [])):
+            scraper.language = code
+            found = custom_plugins.execute_custom_scraper(scraper, imdb_id=item, media_type="movie", timeout=10)
+            for _again in range(2):  # shown, then from the cache
+                found = process_raw_streams(found, title="Sintel")
+                self.assertEqual(stream_audio_languages(found[0]), expected)
+                found = [_cached_stream_to_raw(found[0])]
+
     def test_quality_labels(self):
         self.assertEqual(cloudstream._quality_label(2160), "2160p")
         self.assertEqual(cloudstream._quality_label(1080), "1080p")

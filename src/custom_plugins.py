@@ -921,7 +921,8 @@ def execute_custom_scraper(
         }
         if isinstance(s.get("headers"), dict) and s["headers"]:
             card["headers"] = dict(s["headers"])
-        for opt_key in ("subtitles", "has_expiring_credentials", "created_at", "expires_at", "binge_group", "stream_type"):
+        for opt_key in ("subtitles", "has_expiring_credentials", "created_at", "expires_at", "binge_group", "stream_type",
+                        "site_audio_language"):
             if s.get(opt_key) is not None:
                 card[opt_key] = s[opt_key]
         formatted_streams.append(card)

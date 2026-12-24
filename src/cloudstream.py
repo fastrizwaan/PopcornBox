@@ -1218,6 +1218,7 @@ class CloudStreamScraper:
             pool.shutdown(wait=False, cancel_futures=True)
 
     def _streams(self, loaded, result, season, episode, deadline=None):
+        from .media_languages import dubbing_site_language
         title = _clean_title(loaded.get("name")) or loaded.get("name") or ""
         tag = f" S{int(season):02d}E{int(episode):02d}" if season is not None and episode is not None else ""
         year = f" ({loaded['year']})" if loaded.get("year") and not tag else ""
@@ -1226,6 +1227,7 @@ class CloudStreamScraper:
             if sub.get("url"):
                 subtitles.append({"url": sub["url"], "lang": sub.get("lang_tag") or sub.get("lang") or "und",
                                   "label": sub.get("lang") or ""})
+        site_language = dubbing_site_language(self.language)
         streams = []
         left = 4.0 if deadline is None else min(4.0, deadline - time.time())
         qualities = self._unlabelled_qualities(result.get("links") or [], left)
@@ -1259,6 +1261,8 @@ class CloudStreamScraper:
                 stream["has_expiring_credentials"] = True
             if subtitles:
                 stream["subtitles"] = subtitles
+            if site_language:
+                stream["site_audio_language"] = site_language
             streams.append(stream)
         return streams
 

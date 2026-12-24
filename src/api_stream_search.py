@@ -146,6 +146,7 @@ def _cached_stream_to_raw(c):
         "id_source": c.get("id_source") or "",
         "catalog_backed": bool(c.get("catalog_backed")),
         "own_page": bool(c.get("own_page")),
+        "site_audio_language": c.get("site_audio_language") or "",
         "is_youtube": bool(c.get("is_youtube") or is_youtube_stream(c)),
         # Without its Referer a link from the cache answers 404 (some sites') when played or downloaded.
         "headers": c.get("headers"),

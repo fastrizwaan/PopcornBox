@@ -24,6 +24,21 @@ class StreamAudioLanguageTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(ml.stream_audio_languages({"title": title}), expected)
 
+    def test_unlabelled_link_of_a_dubbing_site(self):
+        site = ml.dubbing_site_language("es-MX")
+        self.assertEqual(site, "spanish")
+        self.assertEqual([ml.dubbing_site_language(c) for c in ("en", "hi", "id", "", None)], [""] * 5)
+        link = {"title": "Movie (2026) 1080p | Server", "site_audio_language": site}
+        self.assertEqual(ml.stream_audio_languages(link), ["spanish"])
+        self.assertEqual(ml.stream_audio_filter_keys(link, "en"), ["spanish"])
+        self.assertFalse(ml.stream_matches_audio_filter(link, "english", "en"))
+        sets = ml._build_language_rank_sets(["en"])
+        self.assertGreater(ml.stream_language_score({"title": "Movie 480p"}, sets, "en"),
+                           ml.stream_language_score(link, sets, "en"))
+        # What the link itself says comes first.
+        self.assertEqual(ml.stream_audio_languages(dict(link, name="English")), ["english"])
+        self.assertEqual(ml.stream_audio_languages(dict(link, name="Subtitulado")), [])
+
     def test_reads_description_and_filename_hint(self):
         stream = {"name": "Torrentflow\n1080p", "description": "Movie 💾 2 GB\nTelugu",
                   "behaviorHints": {"filename": "movie.mkv"}}

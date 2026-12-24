@@ -442,15 +442,38 @@ def _stream_text(stream):
     return _SUBTITLE_SEGMENT_RE.sub(" ", "\n".join(str(p) for p in parts if p))
 
 
+# Sites in these languages dub what they offer, and do not say so on each
+# link. Elsewhere (Hindi, Indonesian, Vietnamese sites...) an unlabelled link
+# is as often the original audio.
+_DUBBING_SITE_LANGUAGES = {
+    "es": "spanish", "es-es": "spanish", "es-mx": "spanish", "es-419": "spanish", "mx": "spanish",
+    "de": "german", "fr": "french", "it": "italian", "pt-br": "portuguese",
+}
+# Original audio with subtitles, as such sites mark it.
+_ORIGINAL_WITH_SUBS_RE = re.compile(
+    r"(?<![a-z])(?:vose|vost|vos|subtitulad[oa]s?|legendad[oa]s?|omu|omdu|sub[ .-]?ita)(?![a-z])", re.I)
+
+
+def dubbing_site_language(code):
+    """The audio language of a site's unlabelled links ("spanish"), or ""."""
+    return _DUBBING_SITE_LANGUAGES.get(str(code or "").strip().lower().replace("_", "-"), "")
+
+
 def stream_audio_languages(stream):
     """Languages a stream's text names (lower-case English names, in the
-    order they first appear); empty when it names none, as most English
-    releases don't."""
+    order they first appear), else that of its site when it dubs what it
+    offers; empty when neither tells, as for most English releases."""
     if not isinstance(stream, dict):
         return []
     text = _stream_text(stream)
-    if not text:
-        return []
+    found = _languages_named_in(text) if text else []
+    site = stream.get("site_audio_language")
+    if not found and site and not _ORIGINAL_WITH_SUBS_RE.search(text):
+        return [site]
+    return found
+
+
+def _languages_named_in(text):
     found = []
 
     def add(name):
