@@ -6117,11 +6117,11 @@ msgstr "DNS-over-HTTPS (DoH)"
 
 #: src/preferences.blp:613
 msgid ""
-"Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
-"and DNS poisoning"
+"Look up addresses securely via Cloudflare and Google, for more privacy and "
+"reliable connections"
 msgstr ""
-"ISP سنسرشپ اور DNS پوائزننگ سے بچنے کے لیے Cloudflare اور Google کے ذریعے "
-"ڈومینز محفوظ طور پر حل کریں"
+"زیادہ رازداری اور قابلِ اعتماد کنکشن کے لیے Cloudflare اور Google کے ذریعے "
+"پتے محفوظ طریقے سے تلاش کریں"
 
 #: src/preferences.blp:619
 msgid "Backup &amp; Restore"

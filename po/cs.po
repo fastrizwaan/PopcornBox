@@ -6160,11 +6160,11 @@ msgstr "DNS přes HTTPS (DoH)"
 
 #: src/preferences.blp:613
 msgid ""
-"Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
-"and DNS poisoning"
+"Look up addresses securely via Cloudflare and Google, for more privacy and "
+"reliable connections"
 msgstr ""
-"Bezpečně překládat domény přes Cloudflare a Google a obejít tak cenzuru "
-"poskytovatele připojení a podvržené DNS"
+"Bezpečně vyhledávat adresy přes Cloudflare a Google pro více soukromí a "
+"spolehlivá připojení"
 
 #: src/preferences.blp:619
 msgid "Backup &amp; Restore"

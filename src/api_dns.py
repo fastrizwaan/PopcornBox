@@ -52,11 +52,11 @@ def _is_dns_poisoned(hostname):
     the connection during the handshake (the ``UNEXPECTED_EOF`` error).
 
     If the system resolver fails with gaierror / NXDOMAIN, but DoH can
-    resolve the host, the domain is being censored/blocked by system DNS.
+    resolve the host, the system DNS does not know the domain.
 
     A passing TLS handshake proves DNS is fine (regardless of whether the IP
     matches DoH); a failing one combined with a *different* DoH answer is a
-    strong signal of poisoning.
+    strong signal of a wrong answer.
 
     Caches negative results so the DoH path is never attempted for hosts
     whose DNS is clean.
@@ -75,7 +75,7 @@ def _is_dns_poisoned(hostname):
 
     if system_ip is None:
         # System DNS failed to resolve at all (NXDOMAIN / ISP DNS block).
-        # If DoH resolves it, the domain is being censored/blocked by system DNS.
+        # If DoH resolves it, the system DNS does not know the domain.
         doh_ips = _api._doh_resolve(hostname)
         return bool(doh_ips)
 
@@ -140,7 +140,7 @@ def _doh_fetch(url, headers=None, timeout=5.0, max_redirects=5, method="GET", da
     Unlike the regular urllib path, this function never falls back to the
     system (potentially poisoned) DNS resolver when DoH returns no results —
     it simply fails so the caller can try another strategy rather than
-    silently connecting to a spoofed / censored IP.
+    silently connecting to a wrong IP.
     """
     current_url = ascii_url(url)
     for _ in range(max_redirects):

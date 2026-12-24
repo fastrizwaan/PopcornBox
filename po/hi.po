@@ -6068,11 +6068,11 @@ msgstr "DNS-over-HTTPS (DoH)"
 
 #: src/preferences.blp:613
 msgid ""
-"Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
-"and DNS poisoning"
+"Look up addresses securely via Cloudflare and Google, for more privacy and "
+"reliable connections"
 msgstr ""
-"ISP सेंसरशिप और DNS पॉइज़निंग से बचने के लिए Cloudflare और Google से डोमेन सुरक्षित रूप "
-"से हल करें"
+"ज़्यादा गोपनीयता और भरोसेमंद कनेक्शन के लिए Cloudflare और Google से पते सुरक्षित "
+"रूप से खोजें"
 
 #: src/preferences.blp:619
 msgid "Backup &amp; Restore"

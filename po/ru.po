@@ -6181,11 +6181,11 @@ msgstr "DNS через HTTPS (DoH)"
 
 #: src/preferences.blp:613
 msgid ""
-"Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
-"and DNS poisoning"
+"Look up addresses securely via Cloudflare and Google, for more privacy and "
+"reliable connections"
 msgstr ""
-"Безопасно определять адреса через Cloudflare и Google, чтобы обойти цензуру "
-"провайдера и подмену DNS"
+"Безопасно определять адреса через Cloudflare и Google для большей "
+"конфиденциальности и надёжных соединений"
 
 #: src/preferences.blp:619
 msgid "Backup &amp; Restore"

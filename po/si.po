@@ -6071,11 +6071,11 @@ msgstr "HTTPS හරහා DNS (DoH)"
 
 #: src/preferences.blp:613
 msgid ""
-"Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
-"and DNS poisoning"
+"Look up addresses securely via Cloudflare and Google, for more privacy and "
+"reliable connections"
 msgstr ""
-"අන්තර්ජාල සපයන්නාගේ වාරණය සහ DNS විෂ කිරීම මඟහැරීමට Cloudflare සහ Google හරහා වසම් "
-"ආරක්ෂිතව විසඳන්න"
+"වැඩි පෞද්ගලිකත්වයක් සහ විශ්වාසදායක සම්බන්ධතා සඳහා Cloudflare සහ Google හරහා ලිපින "
+"ආරක්ෂිතව සොයන්න"
 
 #: src/preferences.blp:619
 msgid "Backup &amp; Restore"

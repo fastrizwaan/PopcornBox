@@ -669,7 +669,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
             <child>
               <object class="AdwSwitchRow" id="doh_switch_row">
                 <property name="title" translatable="yes">DNS-over-HTTPS (DoH)</property>
-                <property name="subtitle" translatable="yes">Resolve domains securely via Cloudflare and Google to bypass ISP censorship and DNS poisoning</property>
+                <property name="subtitle" translatable="yes">Look up addresses securely via Cloudflare and Google, for more privacy and reliable connections</property>
                 <property name="active">true</property>
               </object>
             </child>

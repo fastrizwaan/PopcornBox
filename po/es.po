@@ -6211,11 +6211,11 @@ msgstr "DNS sobre HTTPS (DoH)"
 
 #: src/preferences.blp:613
 msgid ""
-"Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
-"and DNS poisoning"
+"Look up addresses securely via Cloudflare and Google, for more privacy and "
+"reliable connections"
 msgstr ""
-"Resolver dominios de forma segura con Cloudflare y Google para evitar la "
-"censura del proveedor de internet y el envenenamiento de DNS"
+"Buscar direcciones de forma segura con Cloudflare y Google, para mayor "
+"privacidad y conexiones fiables"
 
 #: src/preferences.blp:619
 msgid "Backup &amp; Restore"

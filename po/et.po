@@ -6129,11 +6129,11 @@ msgstr "DNS üle HTTPS-i (DoH)"
 
 #: src/preferences.blp:613
 msgid ""
-"Resolve domains securely via Cloudflare and Google to bypass ISP censorship "
-"and DNS poisoning"
+"Look up addresses securely via Cloudflare and Google, for more privacy and "
+"reliable connections"
 msgstr ""
-"Lahenda domeenid turvaliselt Cloudflare'i ja Google'i kaudu, et vältida "
-"teenusepakkuja tsensuuri ja DNS-i mürgitamist"
+"Otsi aadresse turvaliselt Cloudflare'i ja Google'i kaudu, et tagada parem "
+"privaatsus ja töökindlad ühendused"
 
 #: src/preferences.blp:619
 msgid "Backup &amp; Restore"

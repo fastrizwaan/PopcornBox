@@ -6,6 +6,7 @@ src/addon_posts.py
 src/app_prefs.py
 src/appearance.py
 src/backup.py
+src/clips.py
 src/company_dialog.py
 src/content_advisory.py
 src/continue_watching_card.py
@@ -28,6 +29,7 @@ src/home_hero.py
 src/home_source.py
 src/http_downloader.py
 src/i18n.py
+src/live_recorder.py
 src/local_downloads.py
 src/main.py
 src/media_languages.py
@@ -50,6 +52,7 @@ src/season_downloads.py
 src/season_queue_row.py
 src/shortcuts-dialog.blp
 src/shortcuts.py
+src/stereo_effects.py
 src/streams_dialog.py
 src/subtitle_search_dialog.py
 src/title_identity_dialog.py
@@ -60,6 +63,7 @@ src/window.blp
 src/window.py
 src/window_addons.py
 src/window_catalogs.py
+src/window_clip.py
 src/window_cloudstream.py
 src/window_common.py
 src/window_content.py
@@ -86,6 +90,7 @@ src/window_player_loading.py
 src/loading_info.py
 src/window_player_ui.py
 src/window_plugins.py
+src/window_record.py
 src/window_search.py
 src/window_seek_preview.py
 src/window_subtitles.py
