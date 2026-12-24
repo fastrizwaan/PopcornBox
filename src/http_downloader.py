@@ -1315,4 +1315,7 @@ def delete_http_download(info_hash, file_path=None):
         except Exception as e:
             logger.warning(f"Error removing HTTP download files for {info_hash}: {e}")
 
+    if str(info_hash).startswith("clip_"):
+        from . import clips
+        clips.forget_thumbnail(info_hash)
     database.remove_download(info_hash)

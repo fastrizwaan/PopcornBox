@@ -219,6 +219,13 @@ class TestCutting(_Store):
         self.assertEqual(record["status"], "finished")
         self.assertAlmostEqual(http_downloader._probe_media_duration(record["file_path"]), 10, delta=0.5)
         self.assertEqual(len(os.listdir(self.dir)), 2)
+        # Its picture goes when it is deleted.
+        with patch("src.movie_widget.IMAGE_CACHE_DIR", os.path.join(self.dir, "images")):
+            picture = clips.thumbnail(record["info_hash"], record["file_path"])
+            self.assertGreater(os.path.getsize(picture), 500)
+            self.assertIsNone(clips.thumbnail("clip_none", os.path.join(self.dir, "none.mp4")))
+            http_downloader.delete_http_download(record["info_hash"], record["file_path"])
+            self.assertFalse(os.path.exists(picture))
 
     def test_up_to_a_length_the_film_does_not_reach(self):
         clips.start(self.clip(start=57.0, end=66.0, to_end=True), "Film")

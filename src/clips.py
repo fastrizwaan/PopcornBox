@@ -164,6 +164,43 @@ def _remove_partial(path):
                 pass
 
 
+_thumbnail_lock = threading.Lock()
+
+
+def thumbnail_path(key):
+    from .movie_widget import IMAGE_CACHE_DIR
+    return os.path.join(IMAGE_CACHE_DIR, f"{key}.jpg")
+
+
+def thumbnail(key, path):
+    """A picture out of the clip at ``path`` (made once), or None. Takes a
+    moment: not for the main thread."""
+    target = thumbnail_path(key)
+    with _thumbnail_lock:  # one at a time, for a page full of clips
+        if os.path.isfile(target):
+            return target
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        begin = min(60.0, http_downloader._probe_media_duration(path) / 3)
+        try:
+            # The one most like its neighbours out of 50: no black, no fade.
+            subprocess.run(["ffmpeg", "-y", "-nostdin", "-v", "error", "-ss", f"{begin:.2f}", "-i", path,
+                            "-an", "-sn", "-vf", "thumbnail=50,scale=384:-2", "-frames:v", "1", "-f", "image2",
+                            "-c:v", "mjpeg", "-q:v", "4", "-pix_fmt", "yuvj420p", target + ".tmp"],
+                           timeout=30, stderr=subprocess.DEVNULL, check=True)
+            os.replace(target + ".tmp", target)
+        except (OSError, subprocess.SubprocessError) as e:
+            logger.debug("No picture of a clip: %s", type(e).__name__)
+            return None
+    return target
+
+
+def forget_thumbnail(key):
+    try:
+        os.remove(thumbnail_path(key))
+    except OSError:
+        pass
+
+
 def _is_link(url):
     return str(url).startswith(("http://", "https://"))
 

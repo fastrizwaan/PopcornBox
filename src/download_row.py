@@ -75,6 +75,7 @@ class DownloadItemRow(Gtk.Box):
         self.display_title = download.get("name") or _("Unknown")
         self.actual_filename = download.get("name") or ""
         self._state = None
+        self._clip_pictured = False
         self.record_time = None  # how long to record a live stream
 
         self.append(self._build_thumb(download))
@@ -277,7 +278,27 @@ class DownloadItemRow(Gtk.Box):
                 load_image_into_picture(url, picture, width=THUMB_SIZE[0], height=THUMB_SIZE[1])
             except Exception:
                 pass
+        self._thumb = frame
         return frame
+
+    def _show_clip_picture(self, path):
+        """In place of the film's picture: clips of one film look alike then."""
+        self._clip_pictured = True
+
+        def show(picture_path):
+            try:
+                texture = Gdk.Texture.new_from_filename(picture_path)
+            except GLib.Error:
+                return
+            self._thumb.add_overlay(Gtk.Picture(paintable=texture, content_fit=Gtk.ContentFit.COVER,
+                                                can_shrink=True))
+
+        def work():
+            from . import clips
+            made = clips.thumbnail(self.info_hash, path)
+            if made:
+                idle_add_once(show, made)
+        threading.Thread(target=work, daemon=True, name="ClipPicture").start()
 
     def _build_record_time(self, seconds):
         choices = sorted({*live_recorder.CHOICES, seconds})
@@ -409,6 +430,8 @@ class DownloadItemRow(Gtk.Box):
                 self._show_recording(stats)
             elif status_desc == "finished":
                 self._set_state("completed")
+                if self.download.get("clip") and not self._clip_pictured:
+                    self._show_clip_picture(stats.get("filePath"))
                 mb = dl / (1024 * 1024)
                 self.status_label.set_text(_("Completed ({done:.1f} MB)").format(done=mb))
                 self.play_btn.set_visible(False)
