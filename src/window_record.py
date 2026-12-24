@@ -37,6 +37,8 @@ MOVE_OVER_SECONDS = 10
 # Kept between the player and the end of the file: it grows a few seconds at a
 # time.
 MARGIN_SECONDS = 6
+# A file on this computer that has not started by then will not.
+START_SECONDS = 8
 
 
 class RecordMixin:
@@ -130,8 +132,15 @@ class RecordMixin:
         self._play_stream(link, self._playing_live_title(), preserve_queue=True,
                           start_time=max(0.0, min(start, recorded - MARGIN_SECONDS)))
         self._watching_recording = True
+        GLib.timeout_add_seconds(START_SECONDS, self._check_recording_started, link)
         if paused:
             self.mpv.pause = True
+
+    def _check_recording_started(self, link):
+        if self._watching_recording and self.is_loading_stream and self.mpv.path == link:
+            logger.warning("The recording does not play yet")
+            self._back_to_live()
+        return GLib.SOURCE_REMOVE
 
     def _playing_live_title(self):
         item = getattr(self, "_current_playing_item", None) or {}
@@ -146,6 +155,7 @@ class RecordMixin:
         self._watching_recording = False
         stream = self._recordable_stream()
         if stream and self.main_stack.get_visible_child_name() == "player":
-            logger.info("End of the recording: back to the live stream")
+            logger.info("Back from the recording to the live stream")
             self._play_stream(stream["url"], self._playing_live_title(),
                               headers=api.extract_stream_headers(stream, url=stream["url"]), preserve_queue=True)
+            self._unpause_when_loaded = True

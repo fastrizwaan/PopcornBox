@@ -111,7 +111,7 @@ class PlaybackMixin:
         from . import sync_debug
         sync_debug.mark_start(f"{str(title or '')[:60]} url={str(url or '')[:100]}")
         self._pending_local_subtitle = None
-        self._watching_recording = False  # window_record.py sets it
+        self._watching_recording = self._unpause_when_loaded = False  # window_record.py sets them
         # Same title/episode on another stream keeps the subtitles added to it.
         self._snapshot_external_subtitles()
         # A provider listing each HLS quality as its own stream marks the chosen

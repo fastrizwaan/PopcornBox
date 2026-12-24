@@ -163,7 +163,14 @@ def _keep_apart(part_path):
         os.replace(piece, f"{base} - {n}{ext}")
 
 
-def _command(kind, url, headers, out_path, hls_flags):
+def _commands(kind, url, headers, out_path, hls_flags, direct):
+    """The ffmpeg command lines of one recording, each piped into the next.
+
+    A broadcast carries what a player must know about AAC sound inside the
+    sound itself. Matroska wants it in the file's head, where ffmpeg puts it
+    only at the end of the recording: until then players guess, and HE-AAC
+    does not play. A pass through MP4 has it known before the file is begun.
+    ``direct`` leaves that out, for sound that is not AAC."""
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
     if kind == "hls":
         cmd += ["-allowed_extensions", "ALL", *hls_flags]
@@ -171,24 +178,45 @@ def _command(kind, url, headers, out_path, hls_flags):
     sent = "".join(f"{k}: {v}\r\n" for k, v in headers.items() if k.lower() != "range")
     if sent:
         cmd += ["-headers", sent]
-    return cmd + ["-i", url, "-sn", "-dn", "-c", "copy", "-progress", "pipe:1", "-nostats",
-                  "-flush_packets", "1", "-f", "matroska", out_path]
+    cmd += ["-i", url, "-sn", "-dn", "-c", "copy"]
+    to_file = ["-progress", "pipe:1", "-nostats", "-flush_packets", "1", "-f", "matroska", out_path]
+    if direct:
+        return [cmd + to_file]
+    return [
+        cmd + ["-bsf:a", "aac_adtstoasc", "-f", "mp4", "-frag_duration", "1000000",
+               "-movflags", "+frag_keyframe+delay_moov+default_base_moof", "pipe:1"],
+        ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "mp4", "-analyzeduration", "500000",
+         "-i", "pipe:0", "-c", "copy", *to_file],
+    ]
 
 
-def _stop(proc, wait):
+def _start(commands):
+    """Run ``commands``, each reading what the one before it writes."""
+    procs = []
+    for command in commands:
+        source = procs[-1].stdout if procs else subprocess.PIPE
+        procs.append(subprocess.Popen(_TIED_TO_APP + command, stdin=source,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE))
+        if len(procs) > 1:
+            source.close()  # the next one has it: its end is noticed
+    return procs
+
+
+def _stop(procs, wait):
     """Let ffmpeg finish the file; the pieces stay playable even if killed."""
     try:
-        proc.stdin.write(b"q")
-        proc.stdin.close()
+        procs[0].stdin.write(b"q")
+        procs[0].stdin.close()
     except (OSError, ValueError):
         pass
-    for end in (proc.terminate, proc.kill, None):
-        try:
-            proc.wait(timeout=wait)
-            return
-        except subprocess.TimeoutExpired:
-            if end:
-                end()
+    for proc in procs:
+        for end in (proc.terminate, proc.kill, None):
+            try:
+                proc.wait(timeout=wait)
+                break
+            except subprocess.TimeoutExpired:
+                if end:
+                    end()
 
 
 def _read_progress(stream, state):
@@ -200,18 +228,18 @@ def _read_progress(stream, state):
 
 def _read_errors(stream, state):
     for line in iter(stream.readline, b""):
-        state["error"] = line.decode("utf-8", "replace").strip()[:200]
+        state["error"] = state["error"] or line.decode("utf-8", "replace").strip()[:200]
 
 
-def _run_piece(kind, url, headers, part_path, task, hls_flags):
+def _run_piece(kind, url, headers, part_path, task, hls_flags, direct):
     """Record one connection. Returns the seconds it brought."""
     out_path = _next_piece(part_path)
     before, base = _size(pieces(part_path)), task["recorded_seconds"]
     state = {"seconds": 0.0, "error": ""}
-    proc = subprocess.Popen(_TIED_TO_APP + _command(kind, url, headers, out_path, hls_flags),
-                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    readers = [threading.Thread(target=_read_progress, args=(proc.stdout, state), daemon=True),
-               threading.Thread(target=_read_errors, args=(proc.stderr, state), daemon=True)]
+    procs = _start(_commands(kind, url, headers, out_path, hls_flags, direct))
+    proc = procs[-1]
+    readers = [threading.Thread(target=_read_progress, args=(proc.stdout, state), daemon=True)]
+    readers += [threading.Thread(target=_read_errors, args=(p.stderr, state), daemon=True) for p in procs]
     for reader in readers:
         reader.start()
     abort = task["abort_event"]
@@ -231,12 +259,13 @@ def _run_piece(kind, url, headers, part_path, task, hls_flags):
                 break
             abort.wait(0.5)
     finally:
-        if proc.poll() is None:
-            _stop(proc, 0.8 if task.get("exiting") else 5)
+        if any(p.poll() is None for p in procs):
+            _stop(procs, 0.8 if task.get("exiting") else 5)
         for reader in readers:
             reader.join(timeout=1.0)
         proc.stdout.close()
-        proc.stderr.close()
+        for p in procs:
+            p.stderr.close()
         task["speed"] = 0.0
     if not _size([out_path]) or state["seconds"] <= 0:
         if os.path.exists(out_path):
@@ -270,7 +299,7 @@ def record(task, url, headers, part_path, probe_duration, hls_flags=(), ssl_ctx=
     abort = task["abort_event"]
     task["recorded_seconds"] = float(sum(probe_duration(p) for p in pieces(part_path)))
     task["downloaded"] = _size(pieces(part_path))
-    idle, error = 0, None
+    idle, error, direct = 0, None, False
     while not (task.get("finish") or is_full(task) or abort.is_set()):
         if _disk_low(part_path):
             error = RuntimeError(_("Not enough free disk space"))
@@ -282,7 +311,10 @@ def record(task, url, headers, part_path, probe_duration, hls_flags=(), ssl_ctx=
                 if not pieces(part_path):
                     return "file"
                 break  # the broadcast ended and its playlist was closed
-            got = _run_piece(kind, url, headers, part_path, task, hls_flags)
+            got = _run_piece(kind, url, headers, part_path, task, hls_flags,
+                             direct or kind == "dash")
+            if not got:
+                direct = not direct
         except (OSError, http.client.HTTPException, ValueError) as e:
             error = e
         if got >= 5:

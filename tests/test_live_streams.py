@@ -159,6 +159,8 @@ class TestRecording(unittest.TestCase):
         cls.sources = [
             subprocess.Popen(src("mpeg2video", 25) + ["-f", "hls", "-hls_time", "1", "-hls_list_size", "4", cls.dir + "/live.m3u8"]),
             subprocess.Popen(src("mpeg4", 10) + ["-f", "dash", "-seg_duration", "1", "-window_size", "6", cls.dir + "/live.mpd"]),
+            subprocess.Popen(src("mpeg2video", 25) + ["-c:a", "mp2", "-f", "hls", "-hls_time", "1", "-hls_list_size", "4",
+                                                      cls.dir + "/mp2.m3u8"]),
         ]
         with open(cls.dir + "/master.m3u8", "w") as f:
             f.write("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nlive.m3u8\n")
@@ -223,6 +225,22 @@ class TestRecording(unittest.TestCase):
             self.assertRegex(os.path.basename(path), r"^Kids One \d{4}-\d\d-\d\d \d\d-\d\d( \(\d\))?\.mkv$")
             self.assertGreaterEqual(http_downloader._probe_media_duration(path), seconds - 1.5)
             self.assertLess(http_downloader._probe_media_duration(path), seconds + 8)
+
+    def test_the_unfinished_file_says_what_its_aac_sound_is(self):
+        key = self.start("live.m3u8", 3600)
+        self.wait(key, lambda s: s["recordedSeconds"] > 2)
+        record = next(d for d in database.get_downloads() if d["info_hash"] == key)
+        found = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name,extradata_size",
+             "-of", "csv=p=0", record["file_path"] + ".part"], capture_output=True, text=True).stdout.strip()
+        with open(record["file_path"] + ".part", "rb") as f:
+            head = f.read(20000)
+        self.assertTrue(found.startswith("aac"), found)
+        # CodecPrivate of a track in the head, right behind its codec: AAC-LC
+        self.assertRegex(head[head.index(b"A_AAC"):][:200], rb"(?s)\x63\xa2.{0,8}[\x11\x12]")
+
+    def test_sound_other_than_aac(self):
+        self.assertGreater(os.path.getsize(self.finished(self.start("mp2.m3u8", 2))), 1000)
 
     def test_time_changed_while_recording_and_stop_keeps_the_file(self):
         key = self.start("live.m3u8", 3600)

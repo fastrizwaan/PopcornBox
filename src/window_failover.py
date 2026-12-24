@@ -383,6 +383,7 @@ class StreamFailoverMixin:
         """mpv reached the end of the file (its event thread). True when the
         file ended early and another try is on its way."""
         if getattr(self, "_watching_recording", False) is True:
+            self._ended_early = True  # no rewind until the live stream opens
             idle_add_once(self._back_to_live)
             return True
         if getattr(self, "_ended_early", False):

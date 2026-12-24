@@ -122,6 +122,10 @@ class MpvObserversMixin:
                     self._hls_loading_target = None
                     self._next_episode_transition_in_progress = False
                     self._update_playlist_nav_sensitivity()
+                    if getattr(self, "_unpause_when_loaded", False):
+                        # mpv paused at the end of the recording before it.
+                        self._unpause_when_loaded = False
+                        self.mpv.pause = False
                     self._sync_record_btn()
                     if getattr(self, "is_loading_stream", False):
                         # The file opened, but a slow host can take a minute
