@@ -43,7 +43,7 @@ from .utils import (
     timeout_add_once,
     timeout_add_seconds_once,
 )
-from . import sync_debug
+from . import sync_debug, window_clip
 from .subtitle_files import is_from_stream
 
 _HTTP_STATUS_RE = re.compile(r"HTTP error (\d{3})", re.IGNORECASE)
@@ -416,7 +416,7 @@ class MpvObserversMixin:
 
         @self.mpv.property_observer("eof-reached")
         def on_eof_reached(_name, reached):
-            if reached:
+            if reached and not window_clip.choosing(self):
                 self._note_end_reached(getattr(self.mpv, "duration", None))
 
         @self.mpv.property_observer("cache-speed")
@@ -580,8 +580,11 @@ class MpvObserversMixin:
             # Parked at the end (keep-open): rewind, so that it can be replayed.
             # The rewind also takes back eof-reached, before its own observer
             # may have run.
-            if self.mpv.eof_reached and not self._note_end_reached(self.mpv.duration):
-                self.mpv.seek(0, reference="absolute")
+            if self.mpv.eof_reached:
+                if window_clip.choosing(self):
+                    idle_add_once(self._clip_at_end)
+                elif not self._note_end_reached(self.mpv.duration):
+                    self.mpv.seek(0, reference="absolute")
 
             idle_add_once(self._sync_inhibit)
             idle_add_once(self._update_play_pause_icon, paused)

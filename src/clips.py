@@ -92,7 +92,7 @@ def _free_path(name):
 def start(clip, title, window=None):
     """Cut ``clip`` in the background. Returns the download's key.
 
-    clip: start, end, url (or path), headers, hls, pin (the HLS variant),
+    clip: start, end, to_end (of the film), url (or path), headers, hls, pin (the HLS variant),
     video {index, width, height, codec}, audio {index, lang} or None, audio_url
     for sound that is a file of its own, item_id and media_type of the film."""
     path = _free_path(file_name(title, clip["start"], clip["end"]))
@@ -315,7 +315,8 @@ def _write(task, clip, sources, maps, length, path, done):
                 raise
             continue
         written = http_downloader._probe_media_duration(target)
-        if written < length * 0.9 - 2:
+        # The end of the film is often some seconds before the length it tells.
+        if written < (SHORTEST / 2 if clip.get("to_end") else length * 0.9 - 2):
             raise ClipError(_("the video stopped coming"))
         return target
 

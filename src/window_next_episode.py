@@ -26,7 +26,7 @@ from .utils import (
 )
 from .preferences import settings
 import threading
-from . import database
+from . import database, window_clip
 from . import api
 from .stream_matching import clean_media_title
 gi.require_version("Adw", "1")
@@ -287,6 +287,7 @@ class NextEpisodeMixin:
         left = None
         if (
             not suppressed
+            and not window_clip.choosing(self)
             and not getattr(self, "next_ep_dismissed", False)
             and not getattr(self, "_next_episode_transition_in_progress", False)
             and duration > 30

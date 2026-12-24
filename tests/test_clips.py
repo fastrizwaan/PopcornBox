@@ -90,14 +90,17 @@ class TestRecords(_Store):
 class TestChoosing(unittest.TestCase):
     def window(self):
         win = SimpleNamespace(
-            mpv=MagicMock(time_pos=5.0, pause=True), main_stack=MagicMock(), _hls_time_offset=0.0,
-            clip_label=MagicMock(), clip_set_btn=MagicMock(), clip_bar=MagicMock(), title_widget=MagicMock(),
+            mpv=MagicMock(time_pos=5.0, pause=True, duration=100.0, eof_reached=False), main_stack=MagicMock(), _hls_time_offset=0.0,
+            clip_label=MagicMock(), clip_entry=MagicMock(), clip_length=MagicMock(), _clip_shown="",
+            get_focus=lambda: None, set_focus=MagicMock(), clip_set_btn=MagicMock(), clip_bar=MagicMock(), title_widget=MagicMock(),
             _show_toast=MagicMock(), _hide_ui_timeout=MagicMock(), _clip_source=lambda: {"url": "/x", "of": "/x"}, _clip_timer=0,
             video_progress_adj=MagicMock(),
             _clip={"start": None, "wanted": None, "seeks": 0, "still": 0, "at": None, "resume": True})
         win.main_stack.get_visible_child_name.return_value = "player"
         win.title_widget.get_title.return_value = "Film"
-        for name in ("_set_clip_time", "_clip_position", "_show_clip", "_end_clip", "_on_clip_key"):
+        for name in ("_set_clip_time", "_clip_position", "_show_clip", "_end_clip", "_on_clip_key", "_clip_at_end",
+                     "_clip_film_length", "_clip_typing",
+                     "_take_typed_time"):
             setattr(win, name, getattr(window_clip.ClipMixin, name).__get__(win))
         return win
 
@@ -115,7 +118,17 @@ class TestChoosing(unittest.TestCase):
         source, title, _win = cut.call_args[0]
         self.assertEqual((source["start"], source["end"], title), (60.0, 75.5, "Film"))
         self.assertIsNone(win._clip)
-        self.assertFalse(win.mpv.pause)
+        self.assertTrue(win.mpv.pause)  # stays paused
+
+    def test_playing_to_the_end_sets_the_end(self):
+        win = self.window()
+        window_clip.wants(win, 90.0)
+        win._on_clip_key(Gdk.KEY_Return, "keypress")
+        win._clip_at_end()
+        with patch.object(clips, "start") as cut:
+            win._on_clip_key(Gdk.KEY_Return, "keypress")
+        source = cut.call_args[0][0]
+        self.assertEqual((source["start"], source["end"], source["to_end"]), (90.0, 100.0, True))
 
     def test_the_picture_is_brought_to_the_time_dragged_to(self):
         """A seek in HLS ends at the keyframe after it: the time stays."""
@@ -159,12 +172,30 @@ class TestChoosing(unittest.TestCase):
         cut.assert_not_called()
         self.assertFalse(window_clip.choosing(win))
 
+    def test_a_typed_time(self):
+        for text, seconds in (("1:02:33.5", 3753.5), ("2:33", 153), ("75", 75), ("0:33,4", 33.4),
+                              ("", None), ("a", None), ("1:2:3:4", None), ("-5", None), ("1:", None)):
+            self.assertEqual(window_clip.parse_time(text), seconds, text)
+        self.assertEqual(window_clip.exact_clock(3753.46), "1:02:33.5")
+        win = self.window()
+        win.get_focus = lambda: win.clip_entry
+        win.clip_entry.get_text.return_value = "0:42.5"
+        win._set_clip_time()  # the button, without Enter first
+        self.assertEqual(win._clip["start"], 42.5)
+        win.clip_entry.get_text.return_value = "9:00"  # longer than the video
+        with patch.object(clips, "start") as cut:
+            win._set_clip_time()
+        cut.assert_not_called()
+        win.clip_entry.add_css_class.assert_called_with("error")
+        self.assertTrue(window_clip.choosing(win))
+
     def test_escape_cancels(self):
         win = self.window()
         with patch.object(clips, "start") as cut:
             self.assertTrue(win._on_clip_key(Gdk.KEY_Escape, "keypress"))
         cut.assert_not_called()
         self.assertFalse(window_clip.choosing(win))
+        self.assertFalse(win.mpv.pause)  # plays on, as before
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "needs ffmpeg")
@@ -188,6 +219,10 @@ class TestCutting(_Store):
         self.assertEqual(record["status"], "finished")
         self.assertAlmostEqual(http_downloader._probe_media_duration(record["file_path"]), 10, delta=0.5)
         self.assertEqual(len(os.listdir(self.dir)), 2)
+
+    def test_up_to_a_length_the_film_does_not_reach(self):
+        clips.start(self.clip(start=57.0, end=66.0, to_end=True), "Film")
+        self.assertEqual(self.wait()["status"], "finished")
 
     def test_a_source_that_is_gone_fails_and_leaves_nothing(self):
         clips.start(self.clip(url=os.path.join(self.dir, "none.mkv")), "Film")

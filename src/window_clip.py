@@ -21,6 +21,7 @@ each set with Enter, and the part between is saved as a clip (clips.py)."""
 
 import logging
 import os
+import re
 
 from gettext import gettext as _
 
@@ -37,6 +38,25 @@ SETTLED_TICKS = 3
 STEPS = {"Left": -5, "Right": 5, "j": -10, "l": 10}
 # From there the picture is loaded up to a time that a seek skipped.
 BACK_SECONDS = 12.0
+
+
+def exact_clock(seconds):
+    """Hours, minutes, seconds and tenths."""
+    tenths = max(0, round(float(seconds) * 10))
+    return f"{live_recorder.clock(tenths // 10)}.{tenths % 10}"
+
+
+def parse_time(text):
+    """Seconds of a time typed as 1:02:33.5, 2:33 or 153; None for others."""
+    parts = text.strip().replace(",", ".").split(":")
+    if not 1 <= len(parts) <= 3 or not all(re.fullmatch(r"\d+", p) for p in parts[:-1]):
+        return None
+    if not re.fullmatch(r"\d+(\.\d*)?", parts[-1]):
+        return None
+    seconds = 0.0
+    for part in parts:
+        seconds = seconds * 60 + float(part)
+    return seconds
 
 
 class ClipMixin:
@@ -61,6 +81,17 @@ class ClipMixin:
         self.clip_label = Gtk.Label(use_markup=False)
         self.clip_label.add_css_class("heading")
         self.clip_label.add_css_class("numeric")
+        # The time of the picture; another one can be typed.
+        self.clip_entry = Gtk.Entry(width_chars=10, max_width_chars=10, xalign=0.5,
+                                    tooltip_text=_("Drag the time bar, or type a time such as 1:02:33.5"))
+        self.clip_entry.add_css_class("numeric")
+        self.clip_entry.connect("activate", self._on_clip_time_typed)
+        escape = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        escape.connect("key-pressed", self._on_clip_entry_key)
+        self.clip_entry.add_controller(escape)
+        self._clip_shown = ""  # what the entry was last given, not typed
+        self.clip_length = Gtk.Label()
+        self.clip_length.add_css_class("numeric")
         self.clip_set_btn = Gtk.Button(focus_on_click=False)
         self.clip_set_btn.add_css_class("pill")
         self.clip_set_btn.add_css_class("suggested-action")
@@ -68,7 +99,7 @@ class ClipMixin:
         cancel = Gtk.Button(label=_("Cancel"), tooltip_text=_("Cancel (Esc)"), focus_on_click=False)
         cancel.add_css_class("pill")
         cancel.connect("clicked", lambda *_a: self._end_clip())
-        for child in (self.clip_label, self.clip_set_btn, cancel):
+        for child in (self.clip_label, self.clip_entry, self.clip_length, self.clip_set_btn, cancel):
             self.clip_bar.append(child)
         self.controls_wrap_box.get_parent().insert_child_after(self.clip_bar, self.controls_wrap_box)
 
@@ -84,7 +115,7 @@ class ClipMixin:
         except Exception:
             return None
         path = growing_file.path_of(path) or path
-        if not path or float(self.video_progress_adj.props.upper or 0) <= 0 or not self._clip_length_known():
+        if not path or float(self.video_progress_adj.props.upper or 0) <= 0 or not self._clip_film_length():
             return None
         if live_items.is_live(getattr(self, "_current_playing_item", None) or {}) and not os.path.isfile(path):
             return None
@@ -122,11 +153,11 @@ class ClipMixin:
                 source["audio_url"] = audio.get("external-filename")
         return source
 
-    def _clip_length_known(self):
+    def _clip_film_length(self):
         try:
-            return bool(getattr(self, "_hls_total_duration", None) or (self.mpv.duration or 0) > 0)
+            return float(getattr(self, "_hls_total_duration", None) or self.mpv.duration or 0)
         except Exception:
-            return False
+            return 0.0
 
     def _sync_clip_btn(self):
         if getattr(self, "clip_btn", None) is not None:
@@ -156,6 +187,11 @@ class ClipMixin:
             return float(self.mpv.time_pos) + float(getattr(self, "_hls_time_offset", 0.0) or 0.0)
         except (TypeError, ValueError):
             return float(self.video_progress_adj.props.value)
+
+    def _clip_at_end(self):
+        """Played to the end of the video: that is the time meant."""
+        if self._clip is not None and self._clip_film_length():
+            self._clip.update(wanted=self._clip_film_length(), seeks=2, still=0, at=None)
 
     def _clip_tick(self):
         clip = self._clip
@@ -206,20 +242,60 @@ class ClipMixin:
 
     def _show_clip(self):
         clip, now = self._clip, self._clip_position()
-        clock = live_recorder.clock
+        if not self._clip_typing():
+            self._clip_shown = exact_clock(now)
+            if self.clip_entry.get_text() != self._clip_shown:
+                self.clip_entry.set_text(self._clip_shown)
+            self.clip_entry.remove_css_class("error")
+        self.clip_length.set_visible(clip["start"] is not None)
         if clip["start"] is None:
-            self.clip_label.set_text(_("Clip starts at {time}").format(time=clock(now)))
+            self.clip_label.set_text(_("Clip starts at"))
             self.clip_set_btn.set_label(_("Set Start"))
             self.clip_set_btn.set_tooltip_text(_("Set Start (Enter)"))
             return
-        length = now - clip["start"]
-        self.clip_label.set_text(_("Clip from {start} to {end} ({length})").format(
-            start=clock(clip["start"]), end=clock(now), length=clock(length)))
+        self.clip_label.set_text(_("Clip from {start} to").format(start=exact_clock(clip["start"])))
+        self.clip_length.set_text(f"({exact_clock(now - clip['start'])})")
         self.clip_set_btn.set_label(_("Save Clip"))
         self.clip_set_btn.set_tooltip_text(_("Set End and Save (Enter)"))
 
+    # Typing a time
+
+    def _clip_typing(self):
+        """The entry has the keyboard: what is in it is left alone."""
+        focus = self.get_focus()
+        return focus is not None and (focus is self.clip_entry or focus.is_ancestor(self.clip_entry))
+
+    def _take_typed_time(self):
+        """Go to the time in the entry. False when it is none of the video."""
+        text = self.clip_entry.get_text()
+        if text != self._clip_shown:
+            seconds = parse_time(text)
+            if seconds is None or seconds > self._clip_film_length() + 0.1:
+                self.clip_entry.add_css_class("error")
+                self._show_toast(_("Type a time within the video, such as 1:02:33.5"))
+                return False
+            seconds = min(seconds, self._clip_film_length())
+            wants(self, seconds)  # also when the bar is there already
+            self.video_progress_adj.set_value(seconds)
+        self.set_focus(None)
+        self._show_clip()
+        return True
+
+    def _on_clip_time_typed(self, _entry):
+        """Enter shows the picture of that time; Enter again sets it."""
+        if self._clip is not None:
+            self._take_typed_time()
+
+    def _on_clip_entry_key(self, _controller, keyval, _code, _state):
+        if keyval != Gdk.KEY_Escape:
+            return False
+        self.set_focus(None)  # back to the time of the picture
+        return True
+
     def _set_clip_time(self):
         from . import clips
+        if self._clip_typing() and not self._take_typed_time():
+            return
         clip, now = self._clip, self._clip_position()
         source = self._clip_source()
         if clip["start"] is None and source is not None:
@@ -236,8 +312,9 @@ class ClipMixin:
         item = getattr(self, "_current_playing_item", None) or {}
         title = self.title_widget.get_title() or item.get("title") or _("Clip")
         source.update(start=round(clip["start"], 3), end=round(now, 3),
+                      to_end=now >= self._clip_film_length() - 1,
                       item_id=item.get("id"), media_type=item.get("type"))
-        self._end_clip()
+        self._end_clip(saved=True)
         clips.start(source, title, self)
         if source["url"].startswith(("http://127.0.0.1", "http://localhost")):
             # A torrent, or a host read through the seek proxy: closed with the player.
@@ -245,18 +322,25 @@ class ClipMixin:
         else:
             self._show_toast(_("Saving the clip in Downloads..."))
 
-    def _end_clip(self):
+    def _end_clip(self, saved=False):
+        """Stop choosing. A saved clip leaves the video paused, giving up
+        goes on as before."""
         clip, self._clip = getattr(self, "_clip", None), None
         if getattr(self, "_clip_timer", 0):
             GLib.source_remove(self._clip_timer)
             self._clip_timer = 0
         if clip is None:
             return
+        if self._clip_typing():
+            self.set_focus(None)
         self.clip_bar.set_visible(False)
         self._hide_ui_timeout()
-        if clip["resume"] and self.main_stack.get_visible_child_name() == "player":
+        if self.main_stack.get_visible_child_name() == "player":
             try:
-                self.mpv.pause = False
+                if saved:
+                    self.mpv.pause = True
+                elif clip["resume"] and not self.mpv.eof_reached:
+                    self.mpv.pause = False
             except Exception:
                 pass
 
