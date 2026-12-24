@@ -160,25 +160,19 @@ msgstr "동영상 플레이어"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "이 작품의 모든 게시물"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "검색 중…"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "항목을 찾을 수 없습니다."
+msgstr "작품을 찾을 수 없음"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "열기"
+msgstr "지금 열기"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1361,10 +1355,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name}(PopcornBox {version} 필요)"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "플러그인 삭제"
+msgstr "플러그인을 하나 이상 선택하세요."
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1704,7 +1696,7 @@ msgstr "온라인 검색"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "작품이 잘못되었나요? 올바른 작품 선택"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1801,7 +1793,7 @@ msgstr "이 작품은 이용할 수 없습니다"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "어떤 작품인가요?"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4107,23 +4099,19 @@ msgstr "자막 파일을 다운로드하지 못했습니다"
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "올바른 작품 선택"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "해당 없음: 사이트의 정보 사용"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "자막 검색"
+msgstr "작품 검색"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "'{query}'와 일치하는 항목이 없습니다."
+msgstr "검색과 일치하는 작품이 없습니다"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4146,24 +4134,18 @@ msgid "Kids mode on"
 msgstr "어린이 모드 켜짐"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "어린이 모드 켜짐"
+msgstr "어린이 모드 꺼짐"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "어린이 모드 켜짐"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "R 등급만"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "R 및 18+만"
 
@@ -4895,7 +4877,7 @@ msgstr "'{query}'와 일치하는 항목이 없습니다."
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "연결이 느려 {quality}(으)로 계속합니다"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5611,20 +5593,16 @@ msgid "Update"
 msgstr "업데이트"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "플러그인 다운로드 중…"
+msgstr "플러그인 선택…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "저장소의 manifest.json URL을 입력하세요"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "사용자 플러그인"
+msgstr "플러그인 선택"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5656,26 +5634,8 @@ msgid ""
 msgstr "플러그인은 사용자 계정의 권한으로 실행되는 Python 스크립트입니다."
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"플러그인 {count}개: {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"신뢰하는 제작자의 저장소만 추가하세요."
+msgstr "신뢰하는 제작자의 저장소만 추가하세요."
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5683,16 +5643,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "호환되지 않아 건너뜀: {list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "모두 선택"
+msgstr "모두 선택 해제"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "{n}/{total}"
+msgstr "{total}개 중 {n}개 선택됨"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -5883,10 +5840,9 @@ msgid "Audio: Off"
 msgstr "오디오: 끔"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "{name} 테스트 중…"
+msgstr "{language}(으)로 전환 중…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6256,48 +6212,40 @@ msgstr ""
 "제외합니다"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "R 및 18+만"
+msgstr "R 등급만"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"미국 R 등급 영화만 표시합니다. 18+ 및 등급이 없는 작품은 숨겨지며, R 등급이 "
+"없는 시리즈도 숨겨집니다. 다른 필터는 꺼집니다"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "R 및 18+만"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"성인 등급 작품만 표시합니다: R, TV-MA, NC-17, 16+, 18+. R 미만이거나 등급이 "
-"없는 작품은 숨겨지며 다른 필터는 꺼집니다"
+"미국 R, NC-17, TV-MA 등급 작품만 표시합니다. 등급이 없는 작품을 포함한 나머지"
+"는 모두 숨겨집니다. 다른 필터는 꺼집니다"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "18+만"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"18+ 작품만 표시합니다: NC-17, TV-MA, 18, R18 등. R, 16+ 및 그 미만은 모두 숨"
-"겨지며 다른 필터는 꺼집니다"
+"미국 NC-17 또는 TV-MA 등급 작품만 표시합니다. R 등급, 등급이 없는 작품 및 수"
+"위가 낮은 작품은 숨겨집니다. 다른 필터는 꺼집니다"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6448,16 +6396,12 @@ msgid "Open Chapters Menu"
 msgstr "챕터 메뉴 열기"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "어린이 모드 켜짐"
+msgstr "어린이 모드 켜기 / 끄기"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "어린이 모드 / 18+만 / 모두 표시 전환"
+msgstr "전환: R 등급만 / R 및 18+만 / 18+만 / 모두 표시"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"

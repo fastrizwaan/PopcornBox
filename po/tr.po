@@ -169,25 +169,19 @@ msgstr "Video oynatıcı"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "Bu yapımın tüm gönderileri"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "Aranıyor…"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "Öğe bulunamadı."
+msgstr "Yapım bulunamadı"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "Aç"
+msgstr "Şimdi aç"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1394,10 +1388,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name} (PopcornBox {version} gerekir)"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "Eklentiyi sil"
+msgstr "En az bir eklenti seçin."
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1736,7 +1728,7 @@ msgstr "Çevrimiçi Ara"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "Yanlış yapım mı? Doğrusunu seçin"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1833,7 +1825,7 @@ msgstr "Bu yapım kullanılamıyor"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "Bu hangi yapım?"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4145,23 +4137,19 @@ msgstr "Altyazı dosyası indirilemedi"
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "Doğru yapımı seçin"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "Hiçbiri: sitenin kendi bilgilerini kullan"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "Altyazı Ara"
+msgstr "Yapım ara"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "\"{query}\" ile eşleşen öğe yok."
+msgstr "Aramanızla eşleşen yapım yok"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4184,24 +4172,18 @@ msgid "Kids mode on"
 msgstr "Çocuk kipi açık"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "Çocuk kipi açık"
+msgstr "Çocuk kipi kapalı"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "Çocuk kipi açık"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "Yalnızca R"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "Yalnızca R ve 18+"
 
@@ -4941,7 +4923,7 @@ msgstr "\"{query}\" ile eşleşen öğe yok."
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "Yavaş bağlantı: {quality} ile devam ediliyor"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5662,20 +5644,16 @@ msgid "Update"
 msgstr "Güncelle"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "Eklentiler indiriliyor…"
+msgstr "Eklentileri seç…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "Bir deponun manifest.json adresini girin"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "Özel Eklentiler"
+msgstr "Eklentileri seç"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5708,26 +5686,8 @@ msgstr ""
 "Eklentiler, kullanıcı hesabınızın izinleriyle çalışan Python betikleridir."
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"{count} eklenti: {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"Yalnızca güvendiğiniz yazarların depolarını ekleyin."
+msgstr "Yalnızca güvendiğiniz yazarların depolarını ekleyin."
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5735,16 +5695,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "Uyumsuz, atlandı: {list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "Tümünü seç"
+msgstr "Hiçbirini seçme"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "{n}/{total}"
+msgstr "{n}/{total} seçildi"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -5936,10 +5893,9 @@ msgid "Audio: Off"
 msgstr "Ses: Kapalı"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "{name} test ediliyor…"
+msgstr "Dil değiştiriliyor: {language}…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6313,48 +6269,43 @@ msgstr ""
 "TV-MA, NC-17, 16+, 18+) çıkar"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "Yalnızca R ve 18+"
+msgstr "Yalnızca R"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"Yalnızca ABD'de R olarak derecelendirilen filmleri göster. 18+ ve "
+"derecelendirilmemiş yapımlar ile R derecesi olmayan diziler gizlenir; diğer "
+"filtreleri kapatır"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "Yalnızca R ve 18+"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"Yalnızca yetişkin yapımlarını göster: R, TV-MA, NC-17, 16+ ve 18+. R "
-"altındaki veya derecelendirilmemiş her şey gizlenir; diğer süzgeçleri kapatır"
+"Yalnızca ABD'de R, NC-17 veya TV-MA olarak derecelendirilen yapımları "
+"göster. Derecelendirilmemiş yapımlar dahil geri kalan her şey gizlenir; "
+"diğer filtreleri kapatır"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "Yalnızca 18+"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"Yalnızca 18+ yapımları göster: NC-17, TV-MA, 18, R18 ve benzerleri. R, 16+ "
-"ve altındaki her şey gizlenir; diğer süzgeçleri kapatır"
+"Yalnızca ABD'de NC-17 veya TV-MA olarak derecelendirilen yapımları göster. R "
+"dereceli, derecelendirilmemiş ve daha hafif yapımlar gizlenir; diğer "
+"filtreleri kapatır"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6509,16 +6460,13 @@ msgid "Open Chapters Menu"
 msgstr "Bölüm Menüsünü Aç"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "Çocuk kipi açık"
+msgstr "Çocuk Kipini Aç / Kapat"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "Çocuk Kipi / Yalnızca 18+ / Tümünü Göster arasında geç"
+msgstr ""
+"Değiştir: Yalnızca R / Yalnızca R ve 18+ / Yalnızca 18+ / Tümünü Göster"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"

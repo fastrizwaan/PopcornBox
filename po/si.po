@@ -157,25 +157,19 @@ msgstr "වීඩියෝ වාදකය"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "මෙම මාතෘකාවේ සියලු පළකිරීම්"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "සොයමින්…"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "අයිතම හමු නොවීය."
+msgstr "මාතෘකා හමු නොවීය"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "විවෘත කරන්න"
+msgstr "දැන් විවෘත කරන්න"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1356,10 +1350,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name} (PopcornBox {version} අවශ්‍යයි)"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "ප්ලගිනය මකන්න"
+msgstr "අවම වශයෙන් එක් ප්ලගිනයක් තෝරන්න."
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1701,7 +1693,7 @@ msgstr "අන්තර්ජාලයේ සොයන්න"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "වැරදි මාතෘකාවක්ද? නිවැරදි එක තෝරන්න"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1798,7 +1790,7 @@ msgstr "මෙම මාතෘකාව ලබා ගත නොහැක"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "මේ කුමන මාතෘකාවද?"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4113,23 +4105,19 @@ msgstr "උපසිරැසි ගොනුව බාගත නොහැකි
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "නිවැරදි මාතෘකාව තෝරන්න"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "මේ කිසිවක් නොවේ: අඩවියේම විස්තර භාවිත කරන්න"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "උපසිරැසි සොයන්න"
+msgstr "මාතෘකා සොයන්න"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "“{query}” ට ගැළපෙන අයිතම හමු නොවීය."
+msgstr "ඔබේ සෙවුමට ගැළපෙන මාතෘකා නැත"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4152,24 +4140,18 @@ msgid "Kids mode on"
 msgstr "ළමා ප්‍රකාරය සක්‍රියයි"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "ළමා ප්‍රකාරය සක්‍රියයි"
+msgstr "ළමා ප්‍රකාරය අක්‍රියයි"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "ළමා ප්‍රකාරය සක්‍රියයි"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "R පමණයි"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "R සහ 18+ පමණයි"
 
@@ -4896,7 +4878,7 @@ msgstr "“{query}” ට ගැළපෙන අයිතම හමු නොව
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "මන්දගාමී සම්බන්ධතාවයකි: {quality} වලින් ඉදිරියට"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5613,20 +5595,16 @@ msgid "Update"
 msgstr "යාවත්කාල කරන්න"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "ප්ලගින බාගනිමින්…"
+msgstr "ප්ලගින තෝරන්න…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "කරුණාකර ගබඩාවේ manifest.json URL එක දෙන්න"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "අභිරුචි ප්ලගින"
+msgstr "ප්ලගින තෝරන්න"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5658,26 +5636,8 @@ msgid ""
 msgstr "ප්ලගින යනු ඔබේ පරිශීලක ගිණුමේ අවසර සමඟ ධාවනය වන Python ස්ක්‍රිප්ට් ය."
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"ප්ලගින {count}ක්: {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"ඔබ විශ්වාස කරන කතුවරුන්ගේ ගබඩා පමණක් එක් කරන්න."
+msgstr "ඔබ විශ්වාස කරන කතුවරුන්ගේ ගබඩා පමණක් එක් කරන්න."
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5685,16 +5645,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "නොගැළපේ, මඟහැරියා: {list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "සියල්ල තෝරන්න"
+msgstr "කිසිවක් තෝරන්න එපා"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "{total}න් {n}"
+msgstr "{total}න් {n}ක් තෝරා ඇත"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -5885,10 +5842,9 @@ msgid "Audio: Off"
 msgstr "ශ්‍රව්‍ය: අක්‍රියයි"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "{name} පරීක්ෂා කරමින්…"
+msgstr "{language} වෙත මාරු වෙමින්…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6258,48 +6214,40 @@ msgstr ""
 "18+) ඉවත් කරන්න"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "R සහ 18+ පමණයි"
+msgstr "R පමණයි"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"එක්සත් ජනපදයේ R ලෙස වර්ග කළ චිත්‍රපට පමණක් පෙන්වන්න. 18+ සහ වර්ග නොකළ මාතෘකා සැඟවේ, R "
+"වර්ගීකරණයක් නැති කතාමාලා ද සැඟවේ; අනෙක් පෙරහන් අක්‍රිය කරයි"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "R සහ 18+ පමණයි"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"වැඩිහිටි මාතෘකා පමණක් පෙන්වන්න: R, TV-MA, NC-17, 16+ සහ 18+. Rට අඩු හෝ ශ්‍රේණිගත නොකළ "
-"සියල්ල සැඟවේ; අනෙක් පෙරහන් අක්‍රිය කරයි"
+"එක්සත් ජනපදයේ R, NC-17 හෝ TV-MA ලෙස වර්ග කළ මාතෘකා පමණක් පෙන්වන්න. වර්ග නොකළ මාතෘකා "
+"ඇතුළු අනෙක් සියල්ල සැඟවේ; අනෙක් පෙරහන් අක්‍රිය කරයි"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "18+ පමණයි"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"18+ මාතෘකා පමණක් පෙන්වන්න: NC-17, TV-MA, 18, R18 සහ එවැනි ඒවා. R, 16+ සහ ඊට අඩු "
-"සියල්ල සැඟවේ; අනෙක් පෙරහන් අක්‍රිය කරයි"
+"එක්සත් ජනපදයේ NC-17 හෝ TV-MA ලෙස වර්ග කළ මාතෘකා පමණක් පෙන්වන්න. R, වර්ග නොකළ සහ මෘදු "
+"මාතෘකා සැඟවේ; අනෙක් පෙරහන් අක්‍රිය කරයි"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6450,16 +6398,12 @@ msgid "Open Chapters Menu"
 msgstr "පරිච්ඡේද මෙනුව විවෘත කරන්න"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "ළමා ප්‍රකාරය සක්‍රියයි"
+msgstr "ළමා ප්‍රකාරය සක්‍රිය / අක්‍රිය"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "ළමා ප්‍රකාරය / 18+ පමණයි / සියල්ල පෙන්වන්න අතර මාරු වන්න"
+msgstr "මාරු කරන්න: R පමණයි / R සහ 18+ පමණයි / 18+ පමණයි / සියල්ල පෙන්වන්න"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"

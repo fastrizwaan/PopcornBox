@@ -164,25 +164,19 @@ msgstr "Відеопрогравач"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "Усі дописи цієї назви"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "Пошук…"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "Нічого не знайдено."
+msgstr "Назв не знайдено"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "Відкрити"
+msgstr "Відкрити зараз"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1400,10 +1394,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name} (потрібен PopcornBox {version})"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "Видалити плагін"
+msgstr "Виберіть принаймні один плагін."
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1748,7 +1740,7 @@ msgstr "Шукати в інтернеті"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "Не та назва? Виберіть правильну"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1845,7 +1837,7 @@ msgstr "Ця назва недоступна"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "Що це за назва?"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4187,23 +4179,19 @@ msgstr "Не вдалося завантажити файл субтитрів"
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "Виберіть правильну назву"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "Нічого з цього: використати дані самого сайту"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "Пошук субтитрів"
+msgstr "Пошук назв"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "Немає елементів за запитом «{query}»."
+msgstr "Немає назв, що відповідають запиту"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4226,24 +4214,18 @@ msgid "Kids mode on"
 msgstr "Дитячий режим увімкнено"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "Дитячий режим увімкнено"
+msgstr "Дитячий режим вимкнено"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "Дитячий режим увімкнено"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "Лише R"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "Лише R і 18+"
 
@@ -4982,7 +4964,7 @@ msgstr "Немає елементів за запитом «{query}»."
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "Повільне з'єднання: продовжуємо в {quality}"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5710,20 +5692,16 @@ msgid "Update"
 msgstr "Оновити"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "Завантаження плагінів…"
+msgstr "Вибрати плагіни…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "Введіть адресу manifest.json сховища"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "Власні плагіни"
+msgstr "Вибрати плагіни"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5757,26 +5735,8 @@ msgstr ""
 "запису."
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"Плагінів ({count}): {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"Додавайте лише сховища авторів, яким довіряєте."
+msgstr "Додавайте лише сховища авторів, яким довіряєте."
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5784,16 +5744,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "Несумісні, пропущено: {list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "Вибрати все"
+msgstr "Зняти вибір"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "{n} з {total}"
+msgstr "Вибрано {n} з {total}"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -5987,10 +5944,9 @@ msgid "Audio: Off"
 msgstr "Звук: вимкнено"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "Перевірка {name}…"
+msgstr "Перемикання на мову: {language}…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6365,48 +6321,40 @@ msgstr ""
 "рейтингами TMDB та IMDb"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "Лише R і 18+"
+msgstr "Лише R"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"Показувати лише фільми з рейтингом R у США. Назви 18+ і без рейтингу "
+"приховано, як і серіали, що не мають рейтингу R; вимикає інші фільтри"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "Лише R і 18+"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"Показувати лише назви для дорослих: R, TV-MA, NC-17, 16+ і 18+. Усе нижче R "
-"або без рейтингу приховано; вимикає інші фільтри"
+"Показувати лише назви з рейтингом R, NC-17 або TV-MA у США. Усе інше, "
+"зокрема назви без рейтингу, приховано; вимикає інші фільтри"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "Лише 18+"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"Показувати лише 18+: NC-17, TV-MA, 18, R18 тощо. R, 16+ і все нижче "
-"приховано; вимикає інші фільтри"
+"Показувати лише назви з рейтингом NC-17 або TV-MA у США. Назви з рейтингом "
+"R, без рейтингу та м'якші приховано; вимикає інші фільтри"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6562,16 +6510,12 @@ msgid "Open Chapters Menu"
 msgstr "відкрити меню розділів"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "Дитячий режим увімкнено"
+msgstr "Увімкнути / вимкнути дитячий режим"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "Перемкнути дитячий режим / лише 18+ / показати все"
+msgstr "Перемкнути: Лише R / Лише R і 18+ / Лише 18+ / Показати все"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"

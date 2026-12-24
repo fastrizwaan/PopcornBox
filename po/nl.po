@@ -164,25 +164,19 @@ msgstr "Videospeler"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "Alle berichten over deze titel"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "Zoeken…"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "Geen items gevonden."
+msgstr "Geen titels gevonden"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "Openen"
+msgstr "Nu openen"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1402,10 +1396,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name} (vereist PopcornBox {version})"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "Plug-in verwijderen"
+msgstr "Selecteer minstens één plug-in."
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1747,7 +1739,7 @@ msgstr "Online zoeken"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "Verkeerde titel? Kies de juiste"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1844,7 +1836,7 @@ msgstr "Deze titel is niet beschikbaar"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "Welke titel is dit?"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4173,23 +4165,19 @@ msgstr "Kan ondertitelbestand niet downloaden"
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "Kies de juiste titel"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "Geen van deze: gebruik de gegevens van de site zelf"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "Ondertitels zoeken"
+msgstr "Titels zoeken"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "Geen items komen overeen met ‘{query}’."
+msgstr "Geen titels komen overeen met je zoekopdracht"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4212,24 +4200,18 @@ msgid "Kids mode on"
 msgstr "Kindermodus aan"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "Kindermodus aan"
+msgstr "Kindermodus uit"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "Kindermodus aan"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "Alleen R"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "Alleen R en 18+"
 
@@ -4969,7 +4951,7 @@ msgstr "Geen items komen overeen met ‘{query}’."
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "Trage verbinding: verder in {quality}"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5694,20 +5676,16 @@ msgid "Update"
 msgstr "Bijwerken"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "Plug-ins downloaden…"
+msgstr "Plug-ins kiezen…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "Voer de URL van de manifest.json van een repository in"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "Aangepaste plug-ins"
+msgstr "Plug-ins kiezen"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5741,26 +5719,8 @@ msgstr ""
 "draaien."
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"{count} plug-in(s): {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"Voeg alleen repositories toe van makers die je vertrouwt."
+msgstr "Voeg alleen repositories toe van makers die je vertrouwt."
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5768,16 +5728,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "Niet compatibel, overgeslagen: {list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "Alles selecteren"
+msgstr "Niets selecteren"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "{n} van {total}"
+msgstr "{n} van {total} geselecteerd"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -5972,10 +5929,9 @@ msgid "Audio: Off"
 msgstr "Audio: uit"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "{name} testen…"
+msgstr "Overschakelen naar {language}…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6353,49 +6309,43 @@ msgstr ""
 "TMDB- en IMDb-classificaties"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "Alleen R en 18+"
+msgstr "Alleen R"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"Toon alleen films met de Amerikaanse classificatie R. Titels van 18+ en "
+"zonder classificatie worden verborgen, net als series, die geen R-"
+"classificatie hebben; schakelt de andere filters uit"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "Alleen R en 18+"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"Toon alleen titels voor volwassenen: R, TV-MA, NC-17, 16+ en 18+. Alles "
-"onder R of zonder classificatie wordt verborgen; schakelt de andere filters "
-"uit"
+"Toon alleen titels met de Amerikaanse classificatie R, NC-17 of TV-MA. Al "
+"het andere, ook titels zonder classificatie, wordt verborgen; schakelt de "
+"andere filters uit"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "Alleen 18+"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"Toon alleen 18+-titels: NC-17, TV-MA, 18, R18 en vergelijkbaar. R, 16+ en "
-"alles daaronder wordt verborgen; schakelt de andere filters uit"
+"Toon alleen titels met de Amerikaanse classificatie NC-17 of TV-MA. Titels "
+"met R, zonder classificatie en mildere titels worden verborgen; schakelt de "
+"andere filters uit"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6552,16 +6502,12 @@ msgid "Open Chapters Menu"
 msgstr "Hoofdstukmenu openen"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "Kindermodus aan"
+msgstr "Kindermodus aan / uit"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "Wisselen tussen kindermodus / alleen 18+ / alles tonen"
+msgstr "Wisselen: Alleen R / Alleen R en 18+ / Alleen 18+ / Alles tonen"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"

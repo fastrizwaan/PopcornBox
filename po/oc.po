@@ -166,25 +166,19 @@ msgstr "Lector vidèo"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "Totas las publicacions d'aqueste títol"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "Recèrca…"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "Cap d’element trobat."
+msgstr "Cap de títol pas trobat"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "Dobrir"
+msgstr "Dobrir ara"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1417,10 +1411,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name} (requerís PopcornBox {version})"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "Suprimir lo modul"
+msgstr "Seleccionatz almens un modul."
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1763,7 +1755,7 @@ msgstr "Cercar en linha"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "Marrit títol ? Causissètz lo bon"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1860,7 +1852,7 @@ msgstr "Aqueste títol es pas disponible"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "Quin títol es aquò ?"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4201,23 +4193,19 @@ msgstr "Impossible de telecargar lo fichièr de sostítols"
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "Causissètz lo bon títol"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "Pas cap d'aquestes : utilizar las informacions del site"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "Cercar de sostítols"
+msgstr "Cercar de títols"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "Cap d’element correspond pas a « {query} »."
+msgstr "Cap de títol correspond pas a vòstra recèrca"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4240,24 +4228,18 @@ msgid "Kids mode on"
 msgstr "Mòde enfants activat"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "Mòde enfants activat"
+msgstr "Mòde enfants desactivat"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "Mòde enfants activat"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "R sonque"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "R e 18+ sonque"
 
@@ -5004,7 +4986,7 @@ msgstr "Cap d’element correspond pas a « {query} »."
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "Connexion lenta : contunha en {quality}"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5731,20 +5713,16 @@ msgid "Update"
 msgstr "Metre a jorn"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "Telecargament dels moduls…"
+msgstr "Causir los moduls…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "Picatz l’URL del manifest.json d’un depaus"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "Moduls personalizats"
+msgstr "Causir los moduls"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5778,26 +5756,8 @@ msgstr ""
 "compte."
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"{count} moduls : {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"Apondètz sonque de depauses d’autors que lor fasètz fisança."
+msgstr "Apondètz sonque de depauses d’autors que lor fasètz fisança."
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5805,16 +5765,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "Pas compatibles, ignorats : {list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "Tot seleccionar"
+msgstr "Seleccionar pas res"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "{n} sus {total}"
+msgstr "{n} sus {total} seleccionats"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -6009,10 +5966,9 @@ msgid "Audio: Off"
 msgstr "Àudio : desactivat"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "Tèst de {name}…"
+msgstr "Passatge a la lenga : {language}…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6390,48 +6346,43 @@ msgstr ""
 "classificacions de TMDB e IMDb"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "R e 18+ sonque"
+msgstr "R sonque"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"Afichar sonque los filmes classats R als Estats Units. Los títols 18+ e pas "
+"classats son amagats, e tanben las serias, qu'an pas de classament R ; "
+"desactiva los autres filtres"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "R e 18+ sonque"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"Mostrar sonque los títols per adultes : R, TV-MA, NC-17, 16+ e 18+. Tot çò "
-"que se tròba jos R o pas classat es amagat ; desactiva los autres filtres"
+"Afichar sonque los títols classats R, NC-17 o TV-MA als Estats Units. Tota "
+"la rèsta, amb los títols pas classats, es amagada ; desactiva los autres "
+"filtres"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "18+ sonque"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"Mostrar sonque los títols 18+ : NC-17, TV-MA, 18, R18 e semblables. R, 16+ e "
-"tot çò inferior es amagat ; desactiva los autres filtres"
+"Afichar sonque los títols classats NC-17 o TV-MA als Estats Units. Los "
+"títols R, pas classats e mai leugièrs son amagats ; desactiva los autres "
+"filtres"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6591,16 +6542,12 @@ msgid "Open Chapters Menu"
 msgstr "Dobrir lo menú dels capítols"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "Mòde enfants activat"
+msgstr "Activar / desactivar lo mòde enfants"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "Bascular mòde enfants / 18+ sonque / tot mostrar"
+msgstr "Cambiar: R sonque / R e 18+ sonque / 18+ sonque / Tot afichar"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"

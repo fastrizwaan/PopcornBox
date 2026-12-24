@@ -168,25 +168,19 @@ msgstr "Αναπαραγωγή βίντεο"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "Όλες οι αναρτήσεις αυτού του τίτλου"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "Αναζήτηση…"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "Δεν βρέθηκαν στοιχεία."
+msgstr "Δεν βρέθηκαν τίτλοι"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "Άνοιγμα"
+msgstr "Άνοιγμα τώρα"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1419,10 +1413,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name} (απαιτεί PopcornBox {version})"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "Διαγραφή επέκτασης"
+msgstr "Επιλέξτε τουλάχιστον μία επέκταση."
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1764,7 +1756,7 @@ msgstr "Αναζήτηση στο διαδίκτυο"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "Λάθος τίτλος; Επιλέξτε τον σωστό"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1861,7 +1853,7 @@ msgstr "Αυτός ο τίτλος δεν είναι διαθέσιμος"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "Ποιος τίτλος είναι αυτός;"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4193,23 +4185,19 @@ msgstr "Αποτυχία λήψης αρχείου υποτίτλων"
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "Επιλέξτε τον σωστό τίτλο"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "Κανένας από αυτούς: χρήση των στοιχείων του ιστότοπου"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "Αναζήτηση υποτίτλων"
+msgstr "Αναζήτηση τίτλων"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "Κανένα στοιχείο δεν ταιριάζει με «{query}»."
+msgstr "Κανένας τίτλος δεν ταιριάζει με την αναζήτησή σας"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4232,24 +4220,18 @@ msgid "Kids mode on"
 msgstr "Παιδική λειτουργία ενεργή"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "Παιδική λειτουργία ενεργή"
+msgstr "Παιδική λειτουργία ανενεργή"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "Παιδική λειτουργία ενεργή"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "Μόνο R"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "Μόνο R και 18+"
 
@@ -4998,7 +4980,7 @@ msgstr "Κανένα στοιχείο δεν ταιριάζει με «{query}»
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "Αργή σύνδεση: συνέχεια σε {quality}"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5724,20 +5706,16 @@ msgid "Update"
 msgstr "Ενημέρωση"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "Λήψη επεκτάσεων…"
+msgstr "Επιλογή επεκτάσεων…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "Εισαγάγετε τη διεύθυνση manifest.json ενός αποθετηρίου"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "Προσαρμοσμένες επεκτάσεις"
+msgstr "Επιλογή επεκτάσεων"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5771,26 +5749,8 @@ msgstr ""
 "λογαριασμού σας."
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"Επεκτάσεις ({count}): {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"Προσθέστε μόνο αποθετήρια δημιουργών που εμπιστεύεστε."
+msgstr "Προσθέστε μόνο αποθετήρια δημιουργών που εμπιστεύεστε."
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5798,16 +5758,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "Μη συμβατές, παραλείφθηκαν: {list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "Επιλογή όλων"
+msgstr "Αποεπιλογή όλων"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "{n} από {total}"
+msgstr "Επιλέχθηκαν {n} από {total}"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -6005,10 +5962,9 @@ msgid "Audio: Off"
 msgstr "Ήχος: ανενεργός"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "Δοκιμή του {name}…"
+msgstr "Αλλαγή σε {language}…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6387,48 +6343,41 @@ msgstr ""
 "NC-17, 16+, 18+) με βάση τις κατατάξεις TMDB και IMDb"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "Μόνο R και 18+"
+msgstr "Μόνο R"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"Εμφάνιση μόνο ταινιών με αξιολόγηση R στις ΗΠΑ. Οι τίτλοι 18+ και χωρίς "
+"αξιολόγηση αποκρύπτονται, όπως και οι σειρές, που δεν έχουν αξιολόγηση R· "
+"απενεργοποιεί τα άλλα φίλτρα"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "Μόνο R και 18+"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"Εμφάνιση μόνο τίτλων για ενηλίκους: R, TV-MA, NC-17, 16+ και 18+. Ό,τι είναι "
-"κάτω από R ή χωρίς κατάταξη κρύβεται· απενεργοποιεί τα άλλα φίλτρα"
+"Εμφάνιση μόνο τίτλων με αξιολόγηση R, NC-17 ή TV-MA στις ΗΠΑ. Όλα τα άλλα, "
+"και οι τίτλοι χωρίς αξιολόγηση, αποκρύπτονται· απενεργοποιεί τα άλλα φίλτρα"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "Μόνο 18+"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"Εμφάνιση μόνο τίτλων 18+: NC-17, TV-MA, 18, R18 και παρόμοια. Τα R, 16+ και "
-"όλα τα χαμηλότερα κρύβονται· απενεργοποιεί τα άλλα φίλτρα"
+"Εμφάνιση μόνο τίτλων με αξιολόγηση NC-17 ή TV-MA στις ΗΠΑ. Οι τίτλοι R, "
+"χωρίς αξιολόγηση και ηπιότεροι αποκρύπτονται· απενεργοποιεί τα άλλα φίλτρα"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6589,16 +6538,12 @@ msgid "Open Chapters Menu"
 msgstr "Άνοιγμα μενού κεφαλαίων"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "Παιδική λειτουργία ενεργή"
+msgstr "Ενεργοποίηση / απενεργοποίηση παιδικής λειτουργίας"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "Εναλλαγή παιδικής λειτουργίας / μόνο 18+ / εμφάνισης όλων"
+msgstr "Εναλλαγή: Μόνο R / Μόνο R και 18+ / Μόνο 18+ / Εμφάνιση όλων"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"

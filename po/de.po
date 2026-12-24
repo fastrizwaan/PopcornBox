@@ -162,25 +162,19 @@ msgstr "Videoplayer"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "Alle Beiträge zu diesem Titel"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "Suche läuft …"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "Keine Einträge gefunden."
+msgstr "Keine Titel gefunden"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "Öffnen"
+msgstr "Jetzt öffnen"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1410,10 +1404,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name} (benötigt PopcornBox {version})"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "Plugin löschen"
+msgstr "Wählen Sie mindestens ein Plugin aus."
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1757,7 +1749,7 @@ msgstr "Online suchen"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "Falscher Titel? Den richtigen auswählen"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1854,7 +1846,7 @@ msgstr "Dieser Titel ist nicht verfügbar"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "Welcher Titel ist das?"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4192,23 +4184,19 @@ msgstr "Untertiteldatei konnte nicht heruntergeladen werden"
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "Richtigen Titel auswählen"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "Keiner davon: Angaben der Website verwenden"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "Untertitel suchen"
+msgstr "Titel suchen"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "Keine Einträge für „{query}“."
+msgstr "Keine Titel passen zu Ihrer Suche"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4231,24 +4219,18 @@ msgid "Kids mode on"
 msgstr "Kindermodus aktiv"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "Kindermodus aktiv"
+msgstr "Kindermodus aus"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "Kindermodus aktiv"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "Nur R"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "Nur R und ab 18"
 
@@ -4992,7 +4974,7 @@ msgstr "Keine Einträge für „{query}“."
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "Langsame Verbindung: Weiter in {quality}"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5722,20 +5704,16 @@ msgid "Update"
 msgstr "Aktualisieren"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "Plugins werden heruntergeladen …"
+msgstr "Plugins auswählen…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "Geben Sie die URL der manifest.json eines Repositorys ein"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "Eigene Plugins"
+msgstr "Plugins auswählen"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5768,26 +5746,8 @@ msgstr ""
 "Plugins sind Python-Skripte, die mit den Rechten Ihres Benutzerkontos laufen."
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"{count} Plugin(s): {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"Fügen Sie nur Repositorys von Autoren hinzu, denen Sie vertrauen."
+msgstr "Fügen Sie nur Repositorys von Autoren hinzu, denen Sie vertrauen."
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5795,16 +5755,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "Nicht kompatibel, übersprungen: {list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "Alle auswählen"
+msgstr "Nichts auswählen"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "{n} von {total}"
+msgstr "{n} von {total} ausgewählt"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -6000,10 +5957,9 @@ msgid "Audio: Off"
 msgstr "Audio: Aus"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "{name} wird getestet …"
+msgstr "Wechsel zu {language}…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6382,48 +6338,41 @@ msgstr ""
 "anhand der Freigaben von TMDB und IMDb entfernen"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "Nur R und ab 18"
+msgstr "Nur R"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"Nur Filme mit US-Freigabe R anzeigen. Titel ab 18 und ohne Freigabe werden "
+"ausgeblendet, ebenso Serien, da sie keine R-Freigabe haben; schaltet die "
+"anderen Filter aus"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "Nur R und ab 18"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"Nur Titel für Erwachsene anzeigen: R, TV-MA, NC-17, 16+ und 18+. Alles unter "
-"R oder ohne Freigabe wird ausgeblendet; schaltet die anderen Filter aus"
+"Nur Titel mit US-Freigabe R, NC-17 oder TV-MA anzeigen. Alles andere, auch "
+"Titel ohne Freigabe, wird ausgeblendet; schaltet die anderen Filter aus"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "Nur ab 18"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"Nur Titel ab 18 anzeigen: NC-17, TV-MA, 18, R18 und Ähnliches. R, 16+ und "
-"alles darunter wird ausgeblendet; schaltet die anderen Filter aus"
+"Nur Titel mit US-Freigabe NC-17 oder TV-MA anzeigen. Titel mit R, ohne "
+"Freigabe und mildere werden ausgeblendet; schaltet die anderen Filter aus"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6581,16 +6530,12 @@ msgid "Open Chapters Menu"
 msgstr "Kapitelmenü öffnen"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "Kindermodus aktiv"
+msgstr "Kindermodus ein / aus"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "Kindermodus / nur ab 18 / alles anzeigen umschalten"
+msgstr "Umschalten: Nur R / Nur R und ab 18 / Nur ab 18 / Alles anzeigen"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"

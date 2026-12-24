@@ -160,25 +160,19 @@ msgstr "مشغل الفيديو"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "كل منشورات هذا العنوان"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "جارٍ البحث…"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "لم يُعثر على عناصر."
+msgstr "لم يتم العثور على عناوين"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "فتح"
+msgstr "افتح الآن"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1381,10 +1375,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name} (يتطلب PopcornBox {version})"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "حذف الملحق"
+msgstr "حدد ملحقًا واحدًا على الأقل."
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1738,7 +1730,7 @@ msgstr "البحث على الإنترنت"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "العنوان خاطئ؟ اختر الصحيح"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1835,7 +1827,7 @@ msgstr "هذا العنوان غير متاح"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "أي عنوان هذا؟"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4202,23 +4194,19 @@ msgstr "فشل تنزيل ملف الترجمة"
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "اختر العنوان الصحيح"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "لا شيء مما سبق: استخدم تفاصيل الموقع نفسه"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "البحث عن ترجمات"
+msgstr "البحث في العناوين"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "لا توجد عناصر تطابق «{query}»."
+msgstr "لا توجد عناوين تطابق بحثك"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4241,24 +4229,18 @@ msgid "Kids mode on"
 msgstr "وضع الأطفال مفعّل"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "وضع الأطفال مفعّل"
+msgstr "وضع الأطفال متوقف"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "وضع الأطفال مفعّل"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "R فقط"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "R و+18 فقط"
 
@@ -4983,7 +4965,7 @@ msgstr "لا توجد عناصر تطابق «{query}»."
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "الاتصال بطيء: المتابعة بجودة {quality}"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5717,20 +5699,16 @@ msgid "Update"
 msgstr "تحديث"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "جارٍ تنزيل الملحقات…"
+msgstr "اختيار الملحقات…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "أدخل رابط ملف manifest.json لمستودع"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "الملحقات المخصصة"
+msgstr "اختيار الملحقات"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5760,26 +5738,8 @@ msgid ""
 msgstr "الملحقات نصوص Python برمجية تعمل بصلاحيات حساب المستخدم لديك."
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"عدد الملحقات {count}: {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"أضف فقط مستودعات المؤلفين الذين تثق بهم."
+msgstr "أضف فقط مستودعات المؤلفين الذين تثق بهم."
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5787,16 +5747,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "غير متوافقة، تم تخطيها: {list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "تحديد الكل"
+msgstr "إلغاء تحديد الكل"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "{n} من {total}"
+msgstr "تم تحديد {n} من {total}"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -5987,10 +5944,9 @@ msgid "Audio: Off"
 msgstr "الصوت: متوقف"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "جارٍ اختبار {name}…"
+msgstr "جارٍ التبديل إلى {language}…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6357,48 +6313,40 @@ msgstr ""
 "تصنيفات TMDB وIMDb"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "R و+18 فقط"
+msgstr "R فقط"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"عرض الأفلام المصنفة R في الولايات المتحدة فقط. تُخفى عناوين +18 وغير المصنفة، "
+"وكذلك المسلسلات لأنها لا تحمل تصنيف R؛ يوقف المرشحات الأخرى"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "R و+18 فقط"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"عرض عناوين البالغين فقط: R وTV-MA وNC-17 و+16 و+18. يُخفى كل ما دون R أو غير "
-"المصنف؛ ويوقف المرشحات الأخرى"
+"عرض العناوين المصنفة R أو NC-17 أو TV-MA في الولايات المتحدة فقط. يُخفى كل ما "
+"عداها، بما في ذلك العناوين غير المصنفة؛ يوقف المرشحات الأخرى"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "+18 فقط"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"عرض عناوين +18 فقط: NC-17 وTV-MA و18 وR18 وما شابهها. يُخفى R و+16 وما "
-"دونهما؛ ويوقف المرشحات الأخرى"
+"عرض العناوين المصنفة NC-17 أو TV-MA في الولايات المتحدة فقط. تُخفى عناوين R "
+"وغير المصنفة والأخف؛ يوقف المرشحات الأخرى"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6549,16 +6497,12 @@ msgid "Open Chapters Menu"
 msgstr "افتح قائمة الفصول"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "وضع الأطفال مفعّل"
+msgstr "تشغيل / إيقاف وضع الأطفال"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "التبديل بين وضع الأطفال / +18 فقط / عرض الكل"
+msgstr "تبديل: R فقط / R و+18 فقط / +18 فقط / عرض الكل"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"

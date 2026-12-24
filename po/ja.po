@@ -160,25 +160,19 @@ msgstr "動画プレーヤー"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "この作品のすべての投稿"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "検索中…"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "項目が見つかりません。"
+msgstr "作品が見つかりません"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "開く"
+msgstr "今すぐ開く"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1364,10 +1358,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name}(PopcornBox {version}が必要)"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "プラグインを削除"
+msgstr "プラグインを1つ以上選択してください。"
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1708,7 +1700,7 @@ msgstr "ネットで検索"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "作品が違いますか?正しいものを選択"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1805,7 +1797,7 @@ msgstr "このタイトルは利用できません"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "これはどの作品ですか?"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4122,23 +4114,19 @@ msgstr "字幕ファイルをダウンロードできませんでした"
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "正しい作品を選択"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "該当なし: サイトの情報を使用"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "字幕を検索"
+msgstr "作品を検索"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "「{query}」に一致する項目が見つかりません。"
+msgstr "検索に一致する作品はありません"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4161,24 +4149,18 @@ msgid "Kids mode on"
 msgstr "キッズモードがオンです"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "キッズモードがオンです"
+msgstr "キッズモードがオフです"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "キッズモードがオンです"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "Rのみ"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "Rと18+のみ"
 
@@ -4918,7 +4900,7 @@ msgstr "「{query}」に一致する項目が見つかりません。"
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "接続が遅いため{quality}で続行します"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5638,20 +5620,16 @@ msgid "Update"
 msgstr "更新"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "プラグインをダウンロード中…"
+msgstr "プラグインを選択…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "リポジトリのmanifest.jsonのURLを入力してください"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "カスタムプラグイン"
+msgstr "プラグインを選択"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5685,26 +5663,8 @@ msgstr ""
 "す。"
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"プラグイン{count}件: {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"信頼できる作者のリポジトリだけを追加してください。"
+msgstr "信頼できる作者のリポジトリだけを追加してください。"
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5712,16 +5672,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "非対応のためスキップ: {list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "すべて選択"
+msgstr "すべて選択解除"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "{n}/{total}"
+msgstr "{total}件中{n}件を選択"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -5913,10 +5870,9 @@ msgid "Audio: Off"
 msgstr "音声: オフ"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "{name}をテスト中…"
+msgstr "{language}に切り替え中…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6287,48 +6243,40 @@ msgstr ""
 "NC-17、16+、18+)を除外します"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "Rと18+のみ"
+msgstr "Rのみ"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"米国でR指定の映画のみを表示します。18+と未指定の作品は非表示になり、R指定のな"
+"いシリーズも非表示になります。他のフィルターはオフになります"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "Rと18+のみ"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"成人向けのタイトルだけを表示します: R、TV-MA、NC-17、16+、18+。R未満とレー"
-"ティングなしはすべて隠し、ほかのフィルターをオフにします"
+"米国でR、NC-17、TV-MA指定の作品のみを表示します。未指定の作品を含め、それ以外"
+"は非表示になります。他のフィルターはオフになります"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "18+のみ"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"18+のタイトルだけを表示します: NC-17、TV-MA、18、R18など。R、16+とそれ未満は"
-"すべて隠し、ほかのフィルターをオフにします"
+"米国でNC-17またはTV-MA指定の作品のみを表示します。R指定、未指定、それより穏や"
+"かな作品は非表示になります。他のフィルターはオフになります"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6482,16 +6430,12 @@ msgid "Open Chapters Menu"
 msgstr "チャプターメニューを開く"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "キッズモードがオンです"
+msgstr "キッズモードのオン / オフ"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "キッズモード/18+のみ/すべて表示を切り替え"
+msgstr "切り替え: Rのみ / Rと18+のみ / 18+のみ / すべて表示"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"

@@ -153,25 +153,19 @@ msgstr "视频播放器"
 
 #: src/addon_posts.py:140 src/details_layout.py:350
 msgid "All posts of this title"
-msgstr ""
+msgstr "此影片的所有帖子"
 
 #: src/addon_posts.py:144 src/title_identity_dialog.py:85
-#, fuzzy
-#| msgid "Searching..."
 msgid "Searching…"
 msgstr "正在搜索…"
 
 #: src/addon_posts.py:170 src/title_identity_dialog.py:104
-#, fuzzy
-#| msgid "No items found."
 msgid "No titles found"
-msgstr "未找到内容。"
+msgstr "未找到影片"
 
 #: src/addon_posts.py:179
-#, fuzzy
-#| msgid "Open"
 msgid "Open now"
-msgstr "打开"
+msgstr "立即打开"
 
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
@@ -1326,10 +1320,8 @@ msgid "{name} (needs PopcornBox {version})"
 msgstr "{name}(需要 PopcornBox {version})"
 
 #: src/custom_plugin_repos.py:296
-#, fuzzy
-#| msgid "Delete plugin"
 msgid "Select at least one plugin."
-msgstr "删除插件"
+msgstr "请至少选择一个插件。"
 
 #: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
@@ -1668,7 +1660,7 @@ msgstr "在线搜索"
 
 #: src/details_layout.py:482
 msgid "Wrong title? Pick the right one"
-msgstr ""
+msgstr "影片不对?选择正确的影片"
 
 #: src/details_layout.py:490
 msgid "Share"
@@ -1765,7 +1757,7 @@ msgstr "此影片不可用"
 
 #: src/details_page.py:618
 msgid "Which title is this?"
-msgstr ""
+msgstr "这是哪部影片?"
 
 #: src/details_page.py:794
 #, python-brace-format
@@ -4061,23 +4053,19 @@ msgstr "下载字幕文件失败"
 
 #: src/title_identity_dialog.py:65
 msgid "Pick the right title"
-msgstr ""
+msgstr "选择正确的影片"
 
 #: src/title_identity_dialog.py:76
 msgid "None of these: use the site's own details"
-msgstr ""
+msgstr "以上都不是:使用网站自己的信息"
 
 #: src/title_search_entry.py:47
-#, fuzzy
-#| msgid "Search Subtitles"
 msgid "Search titles"
-msgstr "搜索字幕"
+msgstr "搜索影片"
 
 #: src/title_search_entry.py:50
-#, fuzzy
-#| msgid "No items matching '{query}'."
 msgid "No titles match your search"
-msgstr "没有符合“{query}”的内容。"
+msgstr "没有符合搜索的影片"
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4100,24 +4088,18 @@ msgid "Kids mode on"
 msgstr "儿童模式已开启"
 
 #: src/window.py:816
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode off"
-msgstr "儿童模式已开启"
+msgstr "儿童模式已关闭"
 
 #: src/window.py:825
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids mode is on"
 msgstr "儿童模式已开启"
 
 #: src/window.py:827
 msgid "R-rated only"
-msgstr ""
+msgstr "仅 R 级"
 
 #: src/window.py:827
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-rated and 18+ only"
 msgstr "仅 R 级和 18+"
 
@@ -4840,7 +4822,7 @@ msgstr "没有符合“{query}”的内容。"
 #: src/window_failover.py:331
 #, python-brace-format
 msgid "Slow connection: continuing in {quality}"
-msgstr ""
+msgstr "连接较慢:以 {quality} 继续播放"
 
 #: src/window_failover.py:357
 #, python-brace-format
@@ -5551,20 +5533,16 @@ msgid "Update"
 msgstr "更新"
 
 #: src/window_plugins.py:614
-#, fuzzy
-#| msgid "Downloading plugins…"
 msgid "Choose plugins…"
-msgstr "正在下载插件…"
+msgstr "选择插件…"
 
 #: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "输入仓库的 manifest.json 的 URL"
 
 #: src/window_plugins.py:666
-#, fuzzy
-#| msgid "Custom Plugins"
 msgid "Choose Plugins"
-msgstr "自定义插件"
+msgstr "选择插件"
 
 #: src/window_plugins.py:666
 msgid "Add Plugin Repository?"
@@ -5594,26 +5572,8 @@ msgid ""
 msgstr "插件是以您的用户帐户权限运行的 Python 脚本。"
 
 #: src/window_plugins.py:697
-#, fuzzy
-#| msgid ""
-#| "{name}{author}\n"
-#| "{url}\n"
-#| "\n"
-#| "{count} plugin(s): {names}\n"
-#| "\n"
-#| "{safety}\n"
-#| "\n"
-#| "Only add repositories from authors you trust."
 msgid "Only add repositories from authors you trust."
-msgstr ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"{count} 个插件:{names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"请仅添加您信任的作者的仓库。"
+msgstr "请仅添加您信任的作者的仓库。"
 
 #: src/window_plugins.py:700
 #, python-brace-format
@@ -5621,16 +5581,13 @@ msgid "Not compatible, skipped: {list}"
 msgstr "不兼容,已跳过:{list}"
 
 #: src/window_plugins.py:737
-#, fuzzy
-#| msgid "Select all"
 msgid "Select none"
-msgstr "全选"
+msgstr "全不选"
 
 #: src/window_plugins.py:741
-#, fuzzy, python-brace-format
-#| msgid "{n} of {total}"
+#, python-brace-format
 msgid "{n} of {total} selected"
-msgstr "第 {n} 个,共 {total} 个"
+msgstr "已选择 {n} / {total}"
 
 #: src/window_plugins.py:771 src/window_plugins.py:862
 msgid "Updating plugins…"
@@ -5818,10 +5775,9 @@ msgid "Audio: Off"
 msgstr "音频:关"
 
 #: src/window_tracks.py:1278
-#, fuzzy, python-brace-format
-#| msgid "Testing {name}…"
+#, python-brace-format
 msgid "Switching to {language}…"
-msgstr "正在测试 {name}…"
+msgstr "正在切换到 {language}…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6180,48 +6136,40 @@ msgid ""
 msgstr "根据 TMDB 和 IMDb 分级过滤成人和情色内容(R、TV-MA、NC-17、16+、18+)"
 
 #: src/preferences.blp:461
-#, fuzzy
-#| msgid "R-Rated &amp; 18+ Only"
 msgid "R-Rated Only"
-msgstr "仅 R 级和 18+"
+msgstr "仅 R 级"
 
 #: src/preferences.blp:462
 msgid ""
 "Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
 "are series, which have no R rating; turns the other filters off"
 msgstr ""
+"仅显示在美国评为 R 级的电影。18+ 和未分级的影片会隐藏,没有 R 级分级的剧集也会"
+"隐藏;会关闭其他筛选"
 
 #: src/preferences.blp:466
 msgid "R-Rated &amp; 18+ Only"
 msgstr "仅 R 级和 18+"
 
 #: src/preferences.blp:467
-#, fuzzy
-#| msgid ""
-#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
-#| "below R, unrated or not yet rated is hidden; turns the other filters off"
 msgid ""
 "Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
 "titles included, is hidden; turns the other filters off"
 msgstr ""
-"仅显示成人标题:R、TV-MA、NC-17、16+ 和 18+。低于 R 级、未分级或尚未分级的内容"
-"都会隐藏;会关闭其他过滤器"
+"仅显示在美国评为 R、NC-17 或 TV-MA 的影片。其他内容(包括未分级影片)都会隐藏;"
+"会关闭其他筛选"
 
 #: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "仅 18+"
 
 #: src/preferences.blp:472
-#, fuzzy
-#| msgid ""
-#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
-#| "and everything below are hidden; turns the other filters off"
 msgid ""
 "Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
 "titles are hidden; turns the other filters off"
 msgstr ""
-"仅显示 18+ 标题:NC-17、TV-MA、18、R18 等。R 级、16+ 及以下的内容都会隐藏;会关"
-"闭其他过滤器"
+"仅显示在美国评为 NC-17 或 TV-MA 的影片。R 级、未分级和更温和的影片会隐藏;会关"
+"闭其他筛选"
 
 #: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
@@ -6370,16 +6318,12 @@ msgid "Open Chapters Menu"
 msgstr "打开章节菜单"
 
 #: src/shortcuts-dialog.blp:71
-#, fuzzy
-#| msgid "Kids mode on"
 msgid "Kids Mode On / Off"
-msgstr "儿童模式已开启"
+msgstr "开启 / 关闭儿童模式"
 
 #: src/shortcuts-dialog.blp:76
-#, fuzzy
-#| msgid "Switch Kids Mode / 18+ Only / Show All"
 msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
-msgstr "切换儿童模式 / 仅 18+ / 显示全部"
+msgstr "切换: 仅 R 级 / 仅 R 级和 18+ / 仅 18+ / 显示全部"
 
 #: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"
