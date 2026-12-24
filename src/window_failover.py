@@ -224,6 +224,8 @@ class StreamFailoverMixin:
             return False  # startup is the loading watchdog's job
         if self._is_playing_trailer():
             return False
+        if getattr(self, "_watching_recording", False) is True:
+            return False  # waiting for more of the file, not for a slow host
         current = self._current_queue_stream()
         if current is None or not is_direct_stream(current) or is_torrent_stream(current):
             return False
@@ -380,6 +382,9 @@ class StreamFailoverMixin:
     def _note_end_reached(self, duration):
         """mpv reached the end of the file (its event thread). True when the
         file ended early and another try is on its way."""
+        if getattr(self, "_watching_recording", False) is True:
+            idle_add_once(self._back_to_live)
+            return True
         if getattr(self, "_ended_early", False):
             return True
         if not self._is_early_end(duration):

@@ -395,6 +395,23 @@ class DetailsActionsMixin:
             }
         self._on_continue_clicked(btn)
 
+    def _show_watch_live_btn(self, details=None):
+        """Live streams have no position to continue at and their links soon
+        expire: the button plays one from the list just searched."""
+        self._stream_history = []
+        self._refresh_continue_menu()
+        if getattr(self, "_continue_btn_hid", None):
+            self.continue_btn.disconnect(self._continue_btn_hid)
+            self._continue_btn_hid = None
+        primary_id = self.movie_stub.get("id") or self.movie_stub.get("imdb_id")
+        if not self._can_play_streams(primary_id, details, None, None):
+            self.continue_btn.set_visible(False)
+            return
+        self.continue_label.set_text(_("Watch"))
+        self.continue_btn.set_tooltip_text(_("Watch Live TV"))
+        self.continue_btn.set_visible(True)
+        self._continue_btn_hid = self.continue_btn.connect("clicked", self._on_play_best_clicked)
+
     def update_continue_btn(self, details=None):
         from . import database, api
         self._set_restart_visible(False)
@@ -403,6 +420,9 @@ class DetailsActionsMixin:
             if hasattr(self, "continue_btn") and self.continue_btn:
                 self.continue_btn.set_visible(False)
                 self.continue_btn.set_sensitive(False)
+            return
+        if getattr(self, "is_live", False) is True:
+            self._show_watch_live_btn(details)
             return
         ids_to_check = []
         if self.movie_stub.get("alias_ids"):

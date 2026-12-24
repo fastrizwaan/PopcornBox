@@ -20,6 +20,7 @@
 import gi
 from gettext import gettext as _
 import time
+from . import live_items
 from . import i18n
 from .utils import (
     playback_trace,
@@ -121,6 +122,11 @@ class DetailsStreamsMixin:
         ):
             self._wait_for_episode_then_play()
             return
+        if getattr(self, "is_live", False) is True and not getattr(self, "_user_explicitly_selected_stream", False):
+            # A channel's link from last time has expired by now.
+            self._play_mode = "rules"
+            self.selected_torrent = None
+            self.remembered_working_stream = None
         if self._play_download_instead() is True:
             return
         # Abort trailer and live check background work, but keep stream discovery running for failover
@@ -257,8 +263,11 @@ class DetailsStreamsMixin:
 
         title_lang = self._title_audio_language()
 
+        is_live = getattr(self, "is_live", False) is True
+
         def _play_key(t):
-            return play_rank_key(t, source_idx, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rank_rem, title_lang=title_lang)
+            key = play_rank_key(t, source_idx, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rank_rem, title_lang=title_lang)
+            return (*live_items.stream_rank(t), *key) if is_live else key
 
         if user_explicit and selected:
             self.remembered_working_stream = self.selected_torrent
@@ -533,6 +542,9 @@ class DetailsStreamsMixin:
         if episode is None:
             episode = self.movie_stub.get("episode")
 
+        if getattr(self, "is_live", False) is True:
+            season = episode = None  # a channel's only "episode" is a stand-in
+
         if season is not None and episode is not None:
             try:
                 clean_title = f"{media_title} S{int(season):02d}E{int(episode):02d}"
@@ -552,7 +564,7 @@ class DetailsStreamsMixin:
         )
 
         if is_direct_http and not is_external:
-            from . import http_downloader
+            from . import http_downloader, live_recorder
             item_id = self.movie_stub.get("id") or self.movie_stub.get("imdb_id") if hasattr(self, "movie_stub") and isinstance(self.movie_stub, dict) else None
             started = http_downloader.start_http_download(
                 url,
@@ -564,6 +576,7 @@ class DetailsStreamsMixin:
                 season=season,
                 episode=episode,
                 window=self.window if hasattr(self, "window") else self,
+                record_seconds=(live_recorder.DEFAULT_SECONDS if getattr(self, "is_live", False) is True else None),
             )
             if started:
                 self._show_downloads_page()
@@ -766,7 +779,8 @@ class DetailsStreamsMixin:
                 is_trailer = False
 
         if not is_trailer:
-            database.save_working_stream(primary_id, season, episode, st_obj)
+            if getattr(self, "is_live", False) is not True:
+                database.save_working_stream(primary_id, season, episode, st_obj)
             playback_trace("saved working stream (sync)")
             self.remembered_working_stream = st_obj
 

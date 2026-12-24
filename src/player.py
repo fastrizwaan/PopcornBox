@@ -762,9 +762,9 @@ def plan_startup_resume(downloads, max_downloads, max_seeding):
 def plan_http_resume(downloads, limit):
     """Stream (HTTP) downloads interrupted by closing the app: still marked
     "downloading" with no worker. Ones the user paused, finished or failed
-    are left alone."""
+    are left alone, and so are live recordings: another programme is on."""
     out = [d for d in downloads
-           if d.get("is_http") and d.get("status") == "downloading" and not d.get("paused", False)]
+           if d.get("is_http") and not d.get("record_seconds") and d.get("status") == "downloading" and not d.get("paused", False)]
     return out[:max(0, int(limit))]
 
 

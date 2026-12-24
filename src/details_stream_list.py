@@ -26,6 +26,7 @@ gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import GLib, Gtk, Pango
+from . import live_items
 from .window_common import (
     _streams_match,
     _stream_identity,
@@ -305,6 +306,8 @@ class DetailsStreamListMixin:
             dl_btn.add_css_class("flat")
             dl_btn.add_css_class("circular")
             dl_btn_tooltip = _("Download Direct Stream") if is_direct_stream(t) else _("Download Torrent")
+            if is_direct_stream(t) and getattr(self, "is_live", False) is True:
+                dl_btn_tooltip = _("Record for 1 hour (change the time in Downloads)")
             dl_btn.set_tooltip_text(dl_btn_tooltip)
 
             def make_dl_cb(st):
@@ -430,9 +433,12 @@ class DetailsStreamListMixin:
         rem_st = self._pinned_stream() if hasattr(self, "_pinned_stream") else None
         title_lang = self._title_audio_language()
 
+        is_live = getattr(self, "is_live", False) is True
+
         def sort_key(t):
-            return stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov,
-                                       rem_st=rem_st, title_lang=title_lang)
+            key = stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov,
+                                      rem_st=rem_st, title_lang=title_lang)
+            return (*live_items.stream_rank(t), *key) if is_live else key
 
         quality = next((b.get_label() for b in (getattr(self, "quality_buttons", None) or [])
                         if b.get_active()), None)
@@ -463,7 +469,9 @@ class DetailsStreamListMixin:
         if not getattr(self, "_audio_filter_user_set", False):
             # Opens on the user's languages the streams have ("Hindi,
             # English"), or the one they have; All Languages without one.
-            self.selected_audio_filter = default_audio_filter(keys)
+            # A live channel has few streams: all of them are listed.
+            self.selected_audio_filter = (
+                None if getattr(self, "is_live", False) is True else default_audio_filter(keys))
         sel = getattr(self, "selected_audio_filter", None)
         if sel is not None and sel not in keys:
             if getattr(self, "_fetching_streams", False):
@@ -627,13 +635,14 @@ class DetailsStreamListMixin:
         rem_st = self._pinned_stream()
 
         title_lang = self._title_audio_language()
+        is_live = getattr(self, "is_live", False) is True
 
         # Each batch of a search re-sorts every stream, and a stream sits in
         # two groups ("All" and its quality); a key costs ~0.1 ms (it checks
         # the stream against every provider in the priority list), so the
         # keys are kept per stream while what they depend on is unchanged.
         from . import app_prefs
-        sort_ctx = (sel_s, sel_e, ep_t, pref_prov, repr(rem_st), title_lang,
+        sort_ctx = (is_live, sel_s, sel_e, ep_t, pref_prov, repr(rem_st), title_lang,
                     repr(app_prefs.effective_provider_priority()), repr(app_prefs.quality_order()),
                     repr(app_prefs.addon_rank_map()),
                     repr([(k, app_prefs.get(k)) for k in (
@@ -649,6 +658,8 @@ class DetailsStreamListMixin:
             if hit is not None and hit[0] is t:
                 return hit[1]
             key = stream_sort_key_all(t, sel_s=sel_s, sel_e=sel_e, ep_t=ep_t, pref_prov=pref_prov, rem_st=rem_st, title_lang=title_lang)
+            if is_live:
+                key = (*live_items.stream_rank(t), *key)
             # The stream is kept with its key so its id cannot be reused.
             sort_keys[id(t)] = (t, key)
             return key
@@ -753,6 +764,7 @@ class DetailsStreamListMixin:
                                     # (preferred) choice is a view.
                                     self.user_selected_quality = label
                                     self._quality_user_picked = True
+                                    self._quality_picked_here = True
                                     if hasattr(self, 'window') and self.window:
                                         self.window.user_selected_quality = label
                                 if not is_prog:
@@ -761,7 +773,7 @@ class DetailsStreamListMixin:
                                     primary_id = item_id[0] if isinstance(item_id, list) else item_id
                                     # Only a resolution the user clicks is
                                     # remembered, and only for this title.
-                                    if primary_id:
+                                    if primary_id and not is_live:
                                         database.set_settings_batch({f"quality_filter_{primary_id}": label})
                                 on_quality_btn_clicked(b, tl)
                         return cb
@@ -778,6 +790,9 @@ class DetailsStreamListMixin:
 
             picked = getattr(self, '_quality_user_picked', False)
             preferred = next((q for q in base_order[1:] if q in btn_by_label), None)
+            if is_live:
+                # Every resolution of a channel, unless one is picked now.
+                picked, preferred = getattr(self, "_quality_picked_here", False), None
             if picked and user_choice and user_choice in btn_by_label:
                 target_btn, target_t_list = btn_by_label[user_choice]
             elif preferred:

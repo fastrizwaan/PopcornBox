@@ -21,6 +21,7 @@ import re
 import gi
 from gettext import gettext as _
 from . import i18n
+from . import live_items
 from .utils import open_uri
 import threading
 from .movie_widget import (
@@ -164,6 +165,19 @@ class MovieDetailsPage(DetailsEpisodesMixin, DetailsStreamsPanelMixin, DetailsAc
         stub = getattr(self, "movie_stub", {}) or {}
         owners = {stub.get("id"), stub.get("imdb_id"), (details or {}).get("id")}
         return str(video.get("id") or "") in {f"{o}:1:1" for o in owners if o}
+
+    @property
+    def is_live(self):
+        """A channel, radio station or live event: nothing to continue."""
+        if not self.is_channel:
+            return False
+        details = getattr(self, "movie_details", None) or {}
+        stub = getattr(self, "movie_stub", None) or {}
+        videos = details.get("videos") or stub.get("videos") or []
+        # The only "episode" of a channel is a stand-in for the channel.
+        return len(videos) <= 1 and live_items.is_live({
+            "type": self.media_type, "id": stub.get("id") or details.get("id"),
+            "imdb_id": stub.get("imdb_id") or details.get("imdb_id")})
 
     @property
     def is_channel(self):

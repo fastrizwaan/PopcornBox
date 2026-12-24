@@ -122,6 +122,7 @@ class MpvObserversMixin:
                     self._hls_loading_target = None
                     self._next_episode_transition_in_progress = False
                     self._update_playlist_nav_sensitivity()
+                    self._sync_record_btn()
                     if getattr(self, "is_loading_stream", False):
                         # The file opened, but a slow host can take a minute
                         # to deliver the first frame (more at a resume

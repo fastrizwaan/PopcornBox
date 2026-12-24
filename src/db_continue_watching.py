@@ -21,6 +21,8 @@ import time
 import logging
 import re
 
+from .live_items import is_live
+
 
 def is_scraper_image_url(url):
     """True for a poster a website serves from its own uploads (a blog's
@@ -101,7 +103,8 @@ def get_continue_watching():
     """Return list of in-progress and played items ordered by last_watched descending."""
     with _db._db_lock:
         db = _db._read_db()
-        cw_items = list(db.get("continue_watching", []))
+        # Older versions kept live channels here too.
+        cw_items = [i for i in db.get("continue_watching", []) if not is_live(i)]
         user_dismissed = _user_dismissed_continue_watching_ids(db)
         history_items = list(db.get("history", []))
         settings_snapshot = dict(db.get("settings", {}))
@@ -199,7 +202,7 @@ def get_continue_watching_item(item_id):
     if not item_id:
         return None
     db = _db._read_db()
-    cw_items = list(db.get("continue_watching", []))
+    cw_items = [i for i in db.get("continue_watching", []) if not is_live(i)]
     user_dismissed = _user_dismissed_continue_watching_ids(db)
     ids_to_match = [str(x) for x in item_id if x] if isinstance(item_id, (list, set, tuple)) else [str(item_id)]
     ids_set = set(ids_to_match)
@@ -258,7 +261,7 @@ def save_continue_watching(item, sync_to_remote=True):
     if not item or not isinstance(item, dict):
         return
     item_id = item.get("id") or item.get("imdb_id")
-    if not item_id:
+    if not item_id or is_live(item):
         return
     with _db._cw_write_gen_lock:
         _db._cw_write_gen += 1

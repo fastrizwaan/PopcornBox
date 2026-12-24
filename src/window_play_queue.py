@@ -315,6 +315,7 @@ class PlayQueueMixin:
             "position": saved_pos,
             "duration": saved_dur,
             "is_trailer": is_stream_trailer,
+            "is_live": getattr(page, "is_live", False) is True,
         }
 
         if ids_to_check:

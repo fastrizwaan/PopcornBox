@@ -47,7 +47,7 @@ from .db_continue_watching import (  # noqa: F401
     add_continue_watching_dismissals_batch,
 )
 from .db_downloads import (  # noqa: F401
-    get_downloads, add_download, update_http_download_status,
+    get_downloads, add_download, update_http_download_status, set_record_seconds,
     set_download_paused, set_download_finished, _download_stats_unsaved,
     update_download_stats, remove_download, clear_downloads,
     retain_downloads, add_downloads_batch, mark_download_episode_done,

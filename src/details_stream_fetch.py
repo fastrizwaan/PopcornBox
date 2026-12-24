@@ -944,7 +944,7 @@ class DetailsStreamFetchMixin:
 
             pref_prov = getattr(self, 'preferred_direct_provider', None)
             pref_q = getattr(self, 'user_selected_quality', None)
-            if _normalize_stream_quality(pref_q) == "All":
+            if _normalize_stream_quality(pref_q) == "All" or getattr(self, "is_live", False) is True:
                 # "All" is no quality filter. No stream normalizes to "All",
                 # so treating it as a preference held auto-play until the
                 # whole search had finished.

@@ -234,6 +234,10 @@ popcornbox_sources = [
   'addon_posts.py',
   'backdrop_dialog.py',
   'drag_move.py',
+  'live_items.py',
+  'live_recorder.py',
+  'growing_file.py',
+  'window_record.py',
   'subtitle_files.py',
   'nuvio_runner.bundle.js',
 ]

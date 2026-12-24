@@ -11,6 +11,7 @@ from gi.repository import Gtk, GLib, Pango, Gdk
 from . import player
 from . import database
 from . import http_downloader
+from . import live_recorder
 from .utils import idle_add_once
 
 # Artwork size on a download card (16:9).
@@ -19,6 +20,7 @@ THUMB_SIZE = (128, 72)
 # State badge: (css class, label) per state; style.css colours them.
 STATES = {
     "downloading": ("dl-state-active", _("Downloading")),
+    "recording": ("dl-state-active", _("Recording")),
     "seeding": ("dl-state-done", _("Seeding")),
     "completed": ("dl-state-done", _("Completed")),
     "paused": ("dl-state-paused", _("Paused")),
@@ -66,6 +68,7 @@ class DownloadItemRow(Gtk.Box):
         self.display_title = download.get("name") or _("Unknown")
         self.actual_filename = download.get("name") or ""
         self._state = None
+        self.record_time = None  # how long to record a live stream
 
         self.append(self._build_thumb(download))
 
@@ -196,6 +199,16 @@ class DownloadItemRow(Gtk.Box):
         self.inline_pause_btn = inline("media-playback-pause-symbolic", _("Pause Download"),
                                        self.on_stop_clicked)
 
+        if self.download.get("record_seconds"):
+            # The pause button keeps what is recorded as a finished file.
+            for btn in (self.stop_btn, self.inline_pause_btn):
+                btn.set_icon_name("media-playback-stop-symbolic")
+                btn.set_tooltip_text(_("Stop Recording"))
+            for btn in (self.play_btn, self.inline_resume_btn):
+                btn.set_tooltip_text(_("Go On Recording"))
+            self.record_time = self._build_record_time(int(self.download["record_seconds"]))
+            action_box.prepend(self.record_time)
+
         menu_btn = Gtk.MenuButton()
         menu_btn.set_icon_name("view-more-symbolic")
         menu_btn.set_popover(self.popover)
@@ -248,6 +261,38 @@ class DownloadItemRow(Gtk.Box):
             except Exception:
                 pass
         return frame
+
+    def _build_record_time(self, seconds):
+        choices = sorted({*live_recorder.CHOICES, seconds})
+        dropdown = Gtk.DropDown.new_from_strings([live_recorder.duration_label(c) for c in choices])
+        dropdown.set_selected(choices.index(seconds))
+        dropdown.set_valign(Gtk.Align.CENTER)
+        dropdown.set_tooltip_text(_("How long to record"))
+
+        def on_selected(dd, _pspec):
+            http_downloader.set_record_seconds(self.info_hash, choices[dd.get_selected()])
+            self.download["record_seconds"] = choices[dd.get_selected()]
+            self.update_status()
+
+        dropdown.connect("notify::selected", on_selected)
+        return dropdown
+
+    def _show_recording(self, stats):
+        """The status line and state of a recording that is not finished."""
+        status = stats.get("status")
+        size = _("{done:.1f} MB").format(done=(stats.get("downloaded") or 0) / (1024 * 1024))
+        recorded = stats.get("recordedSeconds") or 0
+        if status == "paused":
+            self._set_state("paused")
+            self.status_label.set_text(_("Recording interrupted ({done})").format(done=size))
+        else:
+            self._set_state("recording" if recorded else "connecting")
+            self.status_label.set_text(_("{time} of {total} recorded ({done})").format(
+                time=live_recorder.clock(recorded), total=live_recorder.clock(self.download["record_seconds"]),
+                done=size))
+        self.play_btn.set_visible(status == "paused")
+        self.stop_btn.set_visible(status == "downloading" and recorded > 0)
+        self.watch_btn.set_visible((stats.get("downloaded") or 0) > 0)
 
     def _set_state(self, state):
         if state == self._state:
@@ -331,7 +376,12 @@ class DownloadItemRow(Gtk.Box):
             else:
                 self.progress_bar.set_fraction(prog)
 
-            if status_desc == "finished":
+            recording = bool(self.record_time and self.download.get("record_seconds"))
+            if self.record_time:
+                self.record_time.set_visible(status_desc in ("downloading", "paused") and stats.get("recordSeconds") != 0)
+            if recording and status_desc in ("downloading", "paused") and stats.get("recordSeconds") != 0:
+                self._show_recording(stats)
+            elif status_desc == "finished":
                 self._set_state("completed")
                 mb = dl / (1024 * 1024)
                 self.status_label.set_text(_("Completed ({done:.1f} MB)").format(done=mb))
@@ -476,9 +526,11 @@ class DownloadItemRow(Gtk.Box):
 
         if self.is_http:
             file_path = self.download.get("file_path")
-            final, part = http_downloader.find_existing(file_path)
-            target_file = final or part
-            if target_file:
+            target_file = http_downloader.playable_url(self.info_hash, file_path)
+            if target_file and self.download.get("record_seconds"):
+                # A file of its own, not the channel it came from.
+                idle_add_once(window._play_stream, target_file, self.display_title, media_type="movie", is_download=True)
+            elif target_file:
                 idle_add_once(
                     window._play_stream,
                     target_file,
@@ -531,7 +583,8 @@ class DownloadItemRow(Gtk.Box):
     def on_stop_clicked(self, btn):
         if hasattr(self, 'popover'): self.popover.popdown()
         if self.is_http:
-            http_downloader.stop_http_download(self.info_hash)
+            if not http_downloader.finish_recording(self.info_hash):
+                http_downloader.stop_http_download(self.info_hash)
         else:
             player.stop_engine_explicit(self.info_hash)
         self.update_status()

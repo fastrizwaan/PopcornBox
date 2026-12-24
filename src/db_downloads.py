@@ -24,7 +24,7 @@ def get_downloads():
     return _db._read_db().get("downloads", [])
 
 
-def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, media_type=None, season=None, episode=None, is_http=False, url=None, file_path=None, status=None, total_bytes=None, downloaded_bytes=None, headers=None, is_download_only=None):
+def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, media_type=None, season=None, episode=None, is_http=False, url=None, file_path=None, status=None, total_bytes=None, downloaded_bytes=None, headers=None, is_download_only=None, record_seconds=None):
     with _db._db_lock:
         db = _db._read_db()
         downloads = db.setdefault("downloads", [])
@@ -59,6 +59,8 @@ def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, me
                     d["headers"] = dict(headers)
                 if is_download_only is not None:
                     d["is_download_only"] = bool(is_download_only)
+                if record_seconds is not None:
+                    d["record_seconds"] = int(record_seconds)
                 
                 # Move the updated download to the top of the list
                 downloads.remove(d)
@@ -90,8 +92,24 @@ def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, me
             entry["headers"] = dict(headers)
         if is_download_only is not None:
             entry["is_download_only"] = bool(is_download_only)
+        if record_seconds is not None:
+            entry["record_seconds"] = int(record_seconds)
         downloads.insert(0, entry)
         _db._write_db(db)
+
+
+def set_record_seconds(info_hash, seconds):
+    """How long to record a live stream; None: it is an ordinary download."""
+    with _db._db_lock:
+        db = _db._read_db()
+        for d in db.get("downloads", []):
+            if d.get("info_hash") == info_hash:
+                if seconds is None:
+                    d.pop("record_seconds", None)
+                else:
+                    d["record_seconds"] = int(seconds)
+                _db._write_db(db)
+                return
 
 
 def update_http_download_status(info_hash, status=None, file_path=None, downloaded_bytes=None, total_bytes=None,

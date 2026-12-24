@@ -25,7 +25,9 @@ from gi.repository import GLib
 
 from . import database
 from . import api
+from . import growing_file
 from . import hls_proxy
+from . import live_recorder
 from . import media_languages
 
 logger = logging.getLogger("PopcornBox.HttpDownloader")
@@ -138,6 +140,9 @@ def get_http_download_stats(info_hash):
             tot = task.get("total_length", 0) or 0
             dl = task.get("downloaded", 0) or 0
             explicit_prog = task.get("progress")
+            rec_len = task.get("record_seconds") or 0
+            if rec_len and task.get("status") != "finished":
+                explicit_prog = task.get("recorded_seconds", 0.0) / rec_len
             if explicit_prog is not None:
                 prog = max(0.0, min(1.0, float(explicit_prog)))
             else:
@@ -152,6 +157,8 @@ def get_http_download_stats(info_hash):
                 "uploadSpeed": 0.0,
                 "status": task.get("status", "downloading"),
                 "error": task.get("error"),
+                "recordSeconds": rec_len,
+                "recordedSeconds": task.get("recorded_seconds", 0.0),
             }
 
     # If not active in memory, check database and disk
@@ -244,8 +251,16 @@ def generate_clean_filename(torrent, clean_title, url):
     return filename
 
 
-def start_http_download(url, torrent=None, headers=None, clean_title=None, item_id=None, media_type=None, season=None, episode=None, window=None):
-    """Initiate an HTTP download and record it in database."""
+def recording_filename(clean_title):
+    """A channel is recorded more than once: the name says when."""
+    name = re.sub(r'[\\/*?:"<>|\x00-\x1f]', "", str(clean_title or "")).strip()[:80].strip()
+    return f"{name or 'recording'} {time.strftime('%Y-%m-%d %H-%M')}.mkv"
+
+
+def start_http_download(url, torrent=None, headers=None, clean_title=None, item_id=None, media_type=None, season=None, episode=None, window=None, record_seconds=None):
+    """Initiate an HTTP download and record it in database.
+
+    ``record_seconds``: a live stream, recorded for that long (live_recorder.py)."""
     url = sanitize_stream_url(url)
     if not url:
         return None
@@ -264,13 +279,22 @@ def start_http_download(url, torrent=None, headers=None, clean_title=None, item_
             except (ValueError, TypeError):
                 clean_title = f"{clean_title} S{season}E{episode}"
 
-    filename = generate_clean_filename(torrent or {}, clean_title, url)
+    taken = set()
+    if record_seconds:
+        already = active_recording(url)
+        if already:
+            return already
+        # Two streams of one channel started in the same minute.
+        taken = {d.get("file_path") for d in database.get_downloads()}
+        filename = recording_filename(clean_title)
+    else:
+        filename = generate_clean_filename(torrent or {}, clean_title, url)
     download_dir = get_downloads_dir()
 
     base_name, ext = os.path.splitext(filename)
     dest_path = os.path.join(download_dir, filename)
     counter = 1
-    while os.path.exists(dest_path):
+    while os.path.exists(dest_path) or dest_path in taken:
         dest_path = os.path.join(download_dir, f"{base_name} ({counter}){ext}")
         counter += 1
 
@@ -300,10 +324,15 @@ def start_http_download(url, torrent=None, headers=None, clean_title=None, item_
         status="downloading",
         total_bytes=known_total or None,
         headers=saved_headers or None,
+        record_seconds=record_seconds,
     )
 
     if window and hasattr(window, "_show_toast"):
-        window._show_toast(_("Downloading {name} in background...").format(name=disp_name), timeout=6)
+        if record_seconds:
+            window._show_toast(_("Recording {name} for {time}").format(
+                name=clean_title, time=live_recorder.duration_label(record_seconds)), timeout=6)
+        else:
+            window._show_toast(_("Downloading {name} in background...").format(name=disp_name), timeout=6)
 
     with _downloads_lock:
         existing = _active_downloads.get(info_hash)
@@ -314,6 +343,7 @@ def start_http_download(url, torrent=None, headers=None, clean_title=None, item_
         info_hash, url, dest_path,
         headers=saved_headers or None, torrent=torrent,
         clean_title=clean_title, window=window, known_total=known_total,
+        record_seconds=record_seconds,
     )
     return info_hash
 
@@ -597,7 +627,7 @@ def _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_n
         GLib.idle_add(lambda: window._show_toast(_("Download complete: {name}").format(name=disp_name), timeout=6))
 
 
-def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, clean_title=None, window=None, known_total=0):
+def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, clean_title=None, window=None, known_total=0, record_seconds=None):
     all_headers = {}
     if headers:
         all_headers.update(headers)
@@ -638,6 +668,8 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
         "status": "downloading",
         "error": None,
         "name": clean_title or os.path.basename(dest_path),
+        "record_seconds": record_seconds or 0,
+        "recorded_seconds": 0.0,
     }
     with _downloads_lock:
         prev_task = _active_downloads.get(info_hash)
@@ -1015,11 +1047,47 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
 
         _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_name, window)
 
+    def _record():
+        """Record a live stream. False: it has an end, download it instead."""
+        nonlocal dest_path
+        part_path = dest_path + ".part"
+        try:
+            outcome = live_recorder.record(
+                task, hls_proxy.split_variant_pin(url)[0], dict(all_headers), part_path, _probe_media_duration,
+                hls_flags=_ffmpeg_hls_demuxer_flags(shutil.which("ffmpeg")),
+                ssl_ctx=getattr(api, "_SSL_CONTEXT", None),
+            )
+            if outcome == "file":
+                task["record_seconds"] = 0
+                database.set_record_seconds(info_hash, None)
+                dest_path = os.path.join(os.path.dirname(dest_path),
+                                         generate_clean_filename(torrent or {}, os.path.basename(dest_path)[:-4], url))
+                return False
+            if outcome == "stopped":
+                if _is_current_task(info_hash, task):
+                    task["status"] = "paused"
+                    # Not taken up at the next start: another programme is on.
+                    database.update_http_download_status(
+                        info_hash, status="paused", downloaded_bytes=task["downloaded"])
+            else:
+                _finalize_http_download(info_hash, task, part_path, dest_path, os.path.basename(dest_path), window)
+        except Exception as e:
+            logger.error(f"Recording failed: {e}")
+            if _is_current_task(info_hash, task):
+                task["status"] = "failed"
+                task["error"] = str(e)
+                task["speed"] = 0.0
+                database.update_http_download_status(info_hash, status="failed")
+        return True
+
     def _worker():
         if prev_task:
             prev_thread = prev_task.get("thread")
             if prev_thread and prev_thread.is_alive() and prev_thread is not threading.current_thread():
                 prev_thread.join(timeout=3.0)
+
+        if record_seconds and _record():
+            return
 
         transient_failures = 0
         merge_retries = 0
@@ -1105,6 +1173,56 @@ def stop_http_download(info_hash):
     return stopped
 
 
+def active_recording(url):
+    """The recording running for this stream link: its key, or None."""
+    url = sanitize_stream_url(url)
+    with _downloads_lock:
+        for key, task in _active_downloads.items():
+            if (url and task.get("url") == url and task.get("record_seconds")
+                    and task.get("status") == "downloading" and not task.get("finish")):
+                return key
+    return None
+
+
+def playable_url(info_hash, file_path):
+    """What to play for a download: the file, or while it is still being
+    written a link that waits for the rest at its end. None without a file."""
+    final, part = find_existing(file_path)
+    if final or not part:
+        return final
+    with _downloads_lock:
+        task = _active_downloads.get(info_hash)
+    if not task or task.get("status") != "downloading":
+        return part
+
+    def still_growing():
+        # After an interruption the rest goes to another file until the end.
+        return (task.get("status") == "downloading" and os.path.exists(part)
+                and not os.path.exists(part + ".resume") and len(live_recorder.pieces(part)) < 2)
+
+    return growing_file.url_for(part, still_growing)
+
+
+def set_record_seconds(info_hash, seconds):
+    """Record a live stream for longer or shorter, also while it runs. A time
+    already reached ends the recording and keeps it."""
+    with _downloads_lock:
+        task = _active_downloads.get(info_hash)
+        if task and task.get("record_seconds"):
+            task["record_seconds"] = int(seconds)
+    database.set_record_seconds(info_hash, seconds)
+
+
+def finish_recording(info_hash):
+    """End a recording now and keep it as a finished file."""
+    with _downloads_lock:
+        task = _active_downloads.get(info_hash)
+        if task and task.get("record_seconds") and task.get("status") == "downloading":
+            task["finish"] = True
+            return True
+    return False
+
+
 def stop_all_http_downloads_on_exit(timeout=2.5):
     """Stop active HTTP/HTTPS downloads cleanly on exit so partial data is
     flushed and interrupted downloads remain marked 'downloading' to resume at
@@ -1156,6 +1274,7 @@ def resume_http_download(download_dict, window=None):
     _start_worker_thread(
         info_hash, url, dest_path,
         headers=headers, clean_title=title, window=window, known_total=known_total,
+        record_seconds=download_dict.get("record_seconds"),
     )
     return True
 
@@ -1181,6 +1300,7 @@ def delete_http_download(info_hash, file_path=None):
                     variant + ".part.resume",
                     variant + ".part.merged",
                     variant + ".part.concat.txt",
+                    *live_recorder.pieces(variant + ".part"),
                 ):
                     if os.path.exists(candidate):
                         os.remove(candidate)

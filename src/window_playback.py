@@ -111,6 +111,7 @@ class PlaybackMixin:
         from . import sync_debug
         sync_debug.mark_start(f"{str(title or '')[:60]} url={str(url or '')[:100]}")
         self._pending_local_subtitle = None
+        self._watching_recording = False  # window_record.py sets it
         # Same title/episode on another stream keeps the subtitles added to it.
         self._snapshot_external_subtitles()
         # A provider listing each HLS quality as its own stream marks the chosen
@@ -161,8 +162,8 @@ class PlaybackMixin:
             self._hls_total_duration = None
         if url and isinstance(url, str) and url.startswith(("http://", "https://")):
             url = sanitize_stream_url(url)
-        from . import http_downloader
-        self._unfinished_length = http_downloader.unfinished_length(url)
+        from . import growing_file, http_downloader
+        self._unfinished_length = http_downloader.unfinished_length(growing_file.path_of(url) or url)
         self._hls_master_session = None
         if url and isinstance(url, str) and is_player_page_url(url, "/embed/"):
             self.hide_player_loading()
@@ -420,7 +421,7 @@ class PlaybackMixin:
         # Route MPV through local DoH proxy if DoH is enabled to prevent DNS poisoning on stream CDNs
         try:
             from . import doh
-            if doh.is_global_doh_enabled() and not is_youtube_media:
+            if doh.is_global_doh_enabled() and not is_youtube_media and not growing_file.path_of(url):
                 doh_proxy = doh.get_doh_proxy_url()
                 self.mpv["http-proxy"] = doh_proxy or ""
             else:
@@ -494,7 +495,8 @@ class PlaybackMixin:
             self._stream_http_headers = proxy_headers
 
             try:
-                self.mpv["network-timeout"] = 10.0
+                self.mpv["network-timeout"] = (
+                    growing_file.NETWORK_TIMEOUT if growing_file.path_of(url) else 10.0)
                 self.mpv["demuxer-lavf-o"] = "allowed_segment_extensions=ALL,extension_picky=0"
                 self.mpv["sub-clear-on-seek"] = "no"
                 is_live_hls_channel = is_channel_context and str(url).split("?", 1)[0].lower().endswith(".m3u8")
@@ -806,7 +808,8 @@ class PlaybackMixin:
             self._pending_local_subtitle = (str(url), str(sub_file))
         self._subtitles_configured_for_file = False
         if (not is_trailer and not is_web_media_url and isinstance(url, str)
-                and url.startswith(("http://", "https://")) and not seek_proxy.is_proxy_url(url)):
+                and url.startswith(("http://", "https://")) and not seek_proxy.is_proxy_url(url)
+                and not growing_file.path_of(url)):
             # If mpv finds this stream unseekable, the on_preloaded hook
             # reloads it through the seek proxy.
             self._seek_proxy_candidate = {

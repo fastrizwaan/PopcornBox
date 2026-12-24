@@ -2046,6 +2046,11 @@ progressbar.dl-progress > trough > progress {
   background-color: #2ec27e;
 }
 
+button.recording,
+button.recording:hover {
+  color: #ff5050;
+}
+
 button.dl-action {
   min-width: 34px;
   min-height: 34px;

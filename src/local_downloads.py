@@ -26,6 +26,8 @@ def download_stream(ids, season=None, episode=None):
     for d in database.get_downloads():
         if str(d.get("item_id") or "") not in wanted:
             continue
+        if d.get("record_seconds"):
+            continue  # Play on a channel is for what is on now
         if not (_same(d.get("season"), season) and _same(d.get("episode"), episode)):
             continue
         name = d.get("name") or _("Downloads")
