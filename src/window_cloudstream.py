@@ -28,6 +28,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("GLib", "2.0")
 from gi.repository import Adw, GLib, Gtk
 
+from . import drag_move
 from .utils import logger
 
 
@@ -459,6 +460,7 @@ class CloudStreamMixin:
 
         win = Adw.Window(transient_for=self, modal=True, default_width=640, default_height=720,
                          title=repo.get("name") or _("CloudStream Plugins"))
+        drag_move.allow(win)
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
         install_btn = Gtk.Button(label=_("Install"))

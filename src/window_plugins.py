@@ -21,6 +21,7 @@ import os
 import gi
 from gettext import gettext as _, ngettext
 import time
+from . import drag_move
 from .loading_spinner import LoadingSpinner
 from .utils import (
     logger,
@@ -663,6 +664,7 @@ class PluginsMixin:
 
         win = Adw.Window(transient_for=self, modal=True, default_width=640, default_height=720,
                          title=_("Choose Plugins") if record else _("Add Plugin Repository?"))
+        drag_move.allow(win)
         header = Adw.HeaderBar(show_start_title_buttons=False, show_end_title_buttons=False)
         cancel = Gtk.Button(label=_("Cancel"))
         cancel.connect("clicked", lambda _b: win.close())

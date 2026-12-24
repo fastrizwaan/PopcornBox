@@ -42,6 +42,7 @@ from .utils import (
     WATCH_HISTORY_JSONL,
 )
 
+from . import drag_move
 from .history import HistoryDialog
 from .options import OptionsMenuButton
 from .playlist import Playlist, PlaylistItemObj
@@ -989,6 +990,7 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Trac
         def on_vis_dialog_change(*args):
             if dialog := self.get_visible_dialog():
                 self.visible_dialog = dialog
+                drag_move.allow(dialog)
                 self.set_cursor_from_name(None)
                 self._cancel_click_hold()
                 self.space_holding = False

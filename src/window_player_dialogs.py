@@ -28,6 +28,7 @@ from .utils import (
     display,
     SUB_EXTS,
 )
+from . import drag_move
 from .playlist import Playlist
 from .preferences import settings
 import threading
@@ -217,6 +218,7 @@ class PlayerDialogsMixin:
 
     def _on_search_addons(self, *args):
         dialog = Adw.Window(title=_("Search Addons"), default_width=600, default_height=500)
+        drag_move.allow(dialog)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         dialog.set_content(box)
 
