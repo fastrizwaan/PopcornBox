@@ -83,6 +83,28 @@
   </requires>
 
   <releases>
+    <release version="5.4" date="2026-12-25">
+      <description translate="no">
+        <ul>
+          <li>Record live TV and radio from the player or the stream list, for as long as you choose; recordings have a Saved Streams section in Downloads</li>
+          <li>Save a clip of what is playing: set or type its start and end; clips are in Downloads with a picture of their own</li>
+          <li>Downloads and recordings that are still running can be played</li>
+          <li>Stereo effects in the audio menu: Extra Stereo, Wide Stereo, Crystalizer and Headphone Crossfeed</li>
+          <li>See and open every post an addon has of a title, from the details page's header bar</li>
+          <li>The wrong title dialog has the new look and searches the cleaned title</li>
+          <li>Fixed the window freezing when the audio language is changed</li>
+          <li>A slow stream that has started is no longer swapped for another</li>
+          <li>Audio languages are recognized better, so dubbed streams are no longer taken for the original audio</li>
+          <li>Fixed streams that failed to play because of the request headers sent</li>
+          <li>Large CloudStream plugins install without running out of memory</li>
+          <li>Unique view: cards of one size, and TV channels in the live TV shape</li>
+          <li>Drag a dialog from anywhere to move the window</li>
+          <li>Fixed missing streams for series posts without an episode list, and pages opening as "Unknown Title"</li>
+          <li>The new messages are translated in every language</li>
+          <li>Updated the application version to 5.4</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.3" date="2026-12-24">
       <description translate="no">
         <ul>

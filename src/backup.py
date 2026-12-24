@@ -138,7 +138,7 @@ def create_backup_data():
         "format": BACKUP_FORMAT_NAME,
         "version": BACKUP_FORMAT_VERSION,
         "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "app_version": "5.3",
+        "app_version": "5.4",
         "addons": addons,
         "nuvio": {
             "enabled": bool(nuvio_enabled),
