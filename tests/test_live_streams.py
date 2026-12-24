@@ -42,6 +42,20 @@ class TestLiveItems(unittest.TestCase):
         self.assertIsNone(database.get_continue_watching_item("chan:77"))
 
 
+class TestSavedChannel(unittest.TestCase):
+    """Played from Continue Watching, without the channel's page."""
+
+    def test_is_live_entry(self):
+        known = {"chan:1": {"videos": [{"id": "chan:1:1:1"}]}, "show:1": {"videos": [{}, {}]}, "chan:1:1:1": {"title": "Kids"}}
+        with patch.object(database, "get_cached_metadata", side_effect=lambda i, _t=None: known.get(i)):
+            for args, live in ((("tv", "chan:1:1:1", 1, 1), True), (("tv", "chan:1", 1, 1), True),
+                               (("radio", "fm:1"), True), (("music", "m:1", None, None), True),
+                               (("tv", "show:1:1:1", 1, 1), False), (("tv", "chan:1", 2, 1), False),
+                               (("tv", "unknown:1", 1, 1), False), (("series", "chan:1", 1, 1), False),
+                               (("tv", "tt123:1:1", 1, 1), False)):
+                self.assertIs(live_items.is_live_entry(*args), live, args)
+
+
 class TestGrowingFile(unittest.TestCase):
     def setUp(self):
         self.path = os.path.join(tempfile.mkdtemp(), "film.mkv.part")

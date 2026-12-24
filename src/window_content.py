@@ -936,6 +936,14 @@ class ContentGridMixin:
                 magnet = working_stream["magnet"]
                 item_data["magnet"] = magnet
 
+        from .live_items import is_live_entry
+        if is_live_entry(item_data.get("type"), p_id, season, episode):
+            item_data["is_live"] = True
+            position = 0.0  # it plays what is on now
+            if not stream_queue and str(stream_url or "").startswith(("http://", "https://")) and not is_player_page_url(str(stream_url)):
+                # As a stream of a list, so that the player can record it.
+                stream_queue = [{"url": stream_url, "is_http": True, "title": title,
+                                 "stream_title": item_data.get("stream_title") or title}]
         self._current_playing_item = dict(item_data)
         if season is not None:
             self.selected_season = season

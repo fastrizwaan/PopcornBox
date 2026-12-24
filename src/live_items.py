@@ -47,6 +47,20 @@ def is_live(item):
                    for key in ("id", "imdb_id"))
 
 
+def is_live_entry(media_type, item_id, season=None, episode=None):
+    """Whether an entry played without its details page, from Continue
+    Watching say, is live. A channel is saved as its only episode, 1x1; what
+    is known of the channel itself tells it from a series of type "tv"."""
+    if is_live({"type": media_type, "id": item_id, "season": season, "episode": episode}):
+        return True
+    if str(season) != "1" or str(episode) != "1":
+        return False
+    from . import database
+    channel_id = re.sub(r":1:1$", "", str(item_id or ""))
+    known = database.get_cached_metadata(channel_id, media_type)
+    return bool(known) and is_live({"type": media_type, "id": channel_id, "videos": known.get("videos")})
+
+
 def stream_rank(stream):
     """Order for a live title's streams, higher first: the one its source
     recommends, then HLS, which adapts to the connection."""

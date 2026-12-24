@@ -168,6 +168,7 @@ class PlayQueueMixin:
         page = self.details_box.get_first_child() if hasattr(self, 'details_box') else None
         details = {}
         stub = {}
+        own_page = None  # the details page, when it is this title's
         if page:
             p_details = getattr(page, 'movie_details', {}) or {}
             p_stub = getattr(page, 'movie_stub', {}) or {}
@@ -175,6 +176,7 @@ class PlayQueueMixin:
             if not imdb_id or not p_id or str(p_id) == str(imdb_id):
                 details = p_details
                 stub = p_stub
+                own_page = page
 
         from . import database
         if not details and imdb_id:
@@ -219,6 +221,13 @@ class PlayQueueMixin:
             saved_prog = 0.01
             saved_dur = 0.0
 
+        from .live_items import is_live_entry
+        is_live = (getattr(own_page, "is_live", False) is True
+                   or is_live_entry(media_type, target_id, season, episode))
+        if is_live:
+            # Saved before live streams were left out: no position to go to.
+            saved_pos = saved_dur = 0.0
+            self._pending_seek_position = None
         if self._consume_start_from_beginning(ids_to_check, season, episode) is True:
             # "Play from the beginning": ignore the saved position. The row
             # keeps it until playback passes 5 s (save_continue_watching).
@@ -315,7 +324,7 @@ class PlayQueueMixin:
             "position": saved_pos,
             "duration": saved_dur,
             "is_trailer": is_stream_trailer,
-            "is_live": getattr(page, "is_live", False) is True,
+            "is_live": is_live,
         }
 
         if ids_to_check:
