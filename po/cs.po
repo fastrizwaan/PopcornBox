@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:42+0530\n"
+"POT-Creation-Date: 2026-12-25 01:41+0530\n"
 "PO-Revision-Date: 2026-04-21 12:10+0000\n"
 "Last-Translator: seja-arctic-fox <seja.czstudio@gmail.com>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/cine/app/cs/>\n"
@@ -19,8 +19,8 @@ msgstr ""
 "X-Generator: Weblate 2026.7.dev0\n"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
-#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:577
-#: src/window_header.py:203 src/window_observers.py:574 src/window.blp:6
+#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:584
+#: src/window_header.py:203 src/window_observers.py:612 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
 #: src/window.blp:1472
@@ -161,6 +161,28 @@ msgstr "Seriály a epizody"
 msgid "Video player"
 msgstr "Přehrávač videa"
 
+#: src/addon_posts.py:140 src/details_layout.py:350
+msgid "All posts of this title"
+msgstr ""
+
+#: src/addon_posts.py:144 src/title_identity_dialog.py:85
+#, fuzzy
+#| msgid "Searching..."
+msgid "Searching…"
+msgstr "Hledání…"
+
+#: src/addon_posts.py:170 src/title_identity_dialog.py:104
+#, fuzzy
+#| msgid "No items found."
+msgid "No titles found"
+msgstr "Nic nenalezeno."
+
+#: src/addon_posts.py:179
+#, fuzzy
+#| msgid "Open"
+msgid "Open now"
+msgstr "Otevřít"
+
 #: src/app_prefs.py:59 src/preferences.blp:234
 msgid "Quality Priority"
 msgstr "Priorita kvality"
@@ -169,8 +191,8 @@ msgstr "Priorita kvality"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "Pořadí pro řazení streamů; první položka má přednost"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:479
-#: src/preferences_defaults.py:565
+#: src/app_prefs.py:61 src/preferences_defaults.py:485
+#: src/preferences_defaults.py:571
 msgid "Provider Priority"
 msgstr "Priorita poskytovatelů"
 
@@ -649,7 +671,7 @@ msgstr "Barva zvýraznění pro výběr, ukazatele průběhu a přepínače"
 msgid "Default"
 msgstr "Výchozí"
 
-#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:566
+#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:567
 msgid "Custom"
 msgstr "Vlastní"
 
@@ -786,11 +808,16 @@ msgid "Stack Continue Watching into more rows that scroll together"
 msgstr ""
 "Rozložit Pokračovat ve sledování do více řádků, které se posouvají společně"
 
-#: src/app_prefs.py:301
+#. 0 leaves the section out of Home; its own page still lists everything.
+#: src/app_prefs.py:300 src/window.blp:1650
+msgid "Hide"
+msgstr "Skrýt"
+
+#: src/app_prefs.py:302
 msgid "Catalog Rows"
 msgstr "Řádky katalogů"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:303
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -798,11 +825,11 @@ msgstr ""
 "Rozložit každý katalog na stránkách Domů a Objevovat (s vypnutým jedinečným "
 "zobrazením) do více řádků, které se posouvají společně"
 
-#: src/app_prefs.py:305
+#: src/app_prefs.py:306
 msgid "Hide Watched Titles"
 msgstr "Skrýt zhlédnuté tituly"
 
-#: src/app_prefs.py:306
+#: src/app_prefs.py:307
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -810,113 +837,113 @@ msgstr ""
 "Skrýt tituly označené jako zhlédnuté na stránkách Domů, Objevovat a v "
 "katalozích; hledání a knihovna je stále zobrazují"
 
-#: src/app_prefs.py:308
+#: src/app_prefs.py:309
 msgid "Auto Card Size"
 msgstr "Automatická velikost karet"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:310
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr "Přizpůsobit šířku karet oknu, aby se do řádku vešly celé karty"
 
-#: src/app_prefs.py:311
+#: src/app_prefs.py:312
 msgid "Card Width"
 msgstr "Šířka karty"
 
-#: src/app_prefs.py:313 src/preferences_appearance.py:323
+#: src/app_prefs.py:314 src/preferences_appearance.py:323
 msgid "Corner Radius"
 msgstr "Poloměr rohů"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:316
 msgid "Landscape Posters"
 msgstr "Plakáty na šířku"
 
-#: src/app_prefs.py:315
+#: src/app_prefs.py:316
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "Zobrazit karty katalogů jako široké obrázky místo plakátů"
 
-#: src/app_prefs.py:317
+#: src/app_prefs.py:318
 msgid "Landscape Continue Watching"
 msgstr "Pokračovat ve sledování na šířku"
 
-#: src/app_prefs.py:318
+#: src/app_prefs.py:319
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
 "Zobrazit karty Pokračovat ve sledování jako široké obrázky nezávisle na "
 "řádcích katalogů"
 
-#: src/app_prefs.py:320
+#: src/app_prefs.py:321
 msgid "Landscape Live TV & Radio"
 msgstr "Živá TV a rádio na šířku"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:322
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr ""
 "Zobrazit karty živé TV a rádia široce nezávisle na katalozích s plakáty"
 
-#: src/app_prefs.py:323
+#: src/app_prefs.py:324
 msgid "Hide Labels"
 msgstr "Skrýt popisky"
 
-#: src/app_prefs.py:323
+#: src/app_prefs.py:324
 msgid "Show only the artwork, without title, year and rating"
 msgstr "Zobrazit jen obrázek bez názvu, roku a hodnocení"
 
-#: src/app_prefs.py:327
+#: src/app_prefs.py:328
 msgid "Title on Card"
 msgstr "Název na kartě"
 
-#: src/app_prefs.py:328
+#: src/app_prefs.py:329
 msgid "Artwork Only"
 msgstr "Jen obrázek"
 
-#: src/app_prefs.py:329
+#: src/app_prefs.py:330
 msgid "Title Under Card"
 msgstr "Název pod kartou"
 
-#: src/app_prefs.py:330
+#: src/app_prefs.py:331
 msgid "Title, Year and Rating Under Card"
 msgstr "Název, rok a hodnocení pod kartou"
 
-#: src/app_prefs.py:339
+#: src/app_prefs.py:340
 msgid "Movie Cards"
 msgstr "Karty filmů"
 
-#: src/app_prefs.py:339
+#: src/app_prefs.py:340
 msgid "Where movie cards show their title"
 msgstr "Kde karty filmů zobrazují název"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:342
 msgid "Series Cards"
 msgstr "Karty seriálů"
 
-#: src/app_prefs.py:341
+#: src/app_prefs.py:342
 msgid "Where series cards show their title"
 msgstr "Kde karty seriálů zobrazují název"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:345
 msgid "Anime Cards"
 msgstr "Karty anime"
 
-#: src/app_prefs.py:344
+#: src/app_prefs.py:345
 msgid "Where anime cards show their title"
 msgstr "Kde karty anime zobrazují název"
 
-#: src/app_prefs.py:346
+#: src/app_prefs.py:347
 msgid "TV and Music Cards"
 msgstr "Karty TV a hudby"
 
-#: src/app_prefs.py:346
+#: src/app_prefs.py:347
 msgid "Where live TV, radio and music cards show their title"
 msgstr "Kde karty živé TV, rádia a hudby zobrazují název"
 
-#: src/app_prefs.py:349
+#: src/app_prefs.py:350
 msgid "Title Only Labels"
 msgstr "Popisky jen s názvem"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:351
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -924,19 +951,19 @@ msgstr ""
 "Pod kartami zobrazit jen název, nejvýše na dvou řádcích; rok a hodnocení se "
 "zobrazí po najetí myší"
 
-#: src/app_prefs.py:352
+#: src/app_prefs.py:353
 msgid "Use Image Title"
 msgstr "Použít logo titulu"
 
-#: src/app_prefs.py:353
+#: src/app_prefs.py:354
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "Zobrazit logo titulu na širokých kartách a v banneru na stránce Domů"
 
-#: src/app_prefs.py:355
+#: src/app_prefs.py:356
 msgid "Show Text Title"
 msgstr "Zobrazit název jako text"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:357
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -944,19 +971,19 @@ msgstr ""
 "Zobrazit název jako text na širokých kartách bez popisků, když logo chybí "
 "nebo jsou loga vypnutá"
 
-#: src/app_prefs.py:358
+#: src/app_prefs.py:359
 msgid "Play Button on Hover"
 msgstr "Tlačítko přehrání po najetí"
 
-#: src/app_prefs.py:358
+#: src/app_prefs.py:359
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "Zobrazit tlačítko přehrání po najetí na kartu bez popisku"
 
-#: src/app_prefs.py:360
+#: src/app_prefs.py:361
 msgid "Play Button on TV and Music"
 msgstr "Tlačítko přehrání u TV a hudby"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:362
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -964,116 +991,116 @@ msgstr ""
 "Zobrazit tlačítko přehrání po najetí na kartu živé TV nebo hudby; přehrávání "
 "začne ihned"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:364
 msgid "Card Tooltips"
 msgstr "Bubliny u karet"
 
-#: src/app_prefs.py:363
+#: src/app_prefs.py:364
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "Zobrazit podrobnosti titulu v bublině po najetí na kartu"
 
-#: src/app_prefs.py:365
+#: src/app_prefs.py:366
 msgid "Depth Style"
 msgstr "Styl hloubky"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:367
 msgid "How card artwork stands off the page"
 msgstr "Jak obrázek karty vystupuje ze stránky"
 
-#: src/app_prefs.py:368
+#: src/app_prefs.py:369
 msgid "Flat"
 msgstr "Plochý"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:370
 msgid "Lifted"
 msgstr "Vyvýšený"
 
-#: src/app_prefs.py:370
+#: src/app_prefs.py:371
 msgid "Floating"
 msgstr "Plovoucí"
 
-#: src/app_prefs.py:371
+#: src/app_prefs.py:372
 msgid "Glass"
 msgstr "Sklo"
 
-#: src/app_prefs.py:372
+#: src/app_prefs.py:373
 msgid "Bevel"
 msgstr "Zkosený"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:374
 msgid "Framed"
 msgstr "V rámečku"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:375
 msgid "Cinematic Vignette"
 msgstr "Filmová vinětace"
 
-#: src/app_prefs.py:375
+#: src/app_prefs.py:376
 msgid "Spotlight"
 msgstr "Reflektor"
 
-#: src/app_prefs.py:376 src/app_prefs.py:394
+#: src/app_prefs.py:377 src/app_prefs.py:395
 msgid "Accent Glow"
 msgstr "Barevná záře"
 
-#: src/app_prefs.py:377
+#: src/app_prefs.py:378
 msgid "Neon Edge"
 msgstr "Neonový okraj"
 
-#: src/app_prefs.py:382
+#: src/app_prefs.py:383
 msgid "Hover Effect"
 msgstr "Efekt po najetí"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:384
 msgid "What a card does under the pointer"
 msgstr "Co karta dělá pod ukazatelem"
 
-#: src/app_prefs.py:385 src/window_player_ui.py:281 src/window_player_ui.py:364
+#: src/app_prefs.py:386 src/window_player_ui.py:293 src/window_player_ui.py:382
 msgid "None"
 msgstr "Žádný"
 
-#: src/app_prefs.py:386 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:387 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "Přiblížit"
 
-#: src/app_prefs.py:387
+#: src/app_prefs.py:388
 msgid "Rise"
 msgstr "Zvednout"
 
-#: src/app_prefs.py:388
+#: src/app_prefs.py:389
 msgid "Pop Out"
 msgstr "Vyskočit"
 
-#: src/app_prefs.py:389
+#: src/app_prefs.py:390
 msgid "3D Tilt"
 msgstr "3D náklon"
 
-#: src/app_prefs.py:390
+#: src/app_prefs.py:391
 msgid "Swing"
 msgstr "Zakývat"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:392
 msgid "Brighten"
 msgstr "Zesvětlit"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:393
 msgid "Dim"
 msgstr "Ztmavit"
 
-#: src/app_prefs.py:393
+#: src/app_prefs.py:394
 msgid "Outline & Shadow"
 msgstr "Obrys a stín"
 
-#: src/app_prefs.py:395
+#: src/app_prefs.py:396
 msgid "Spotlight Dim"
 msgstr "Tlumený reflektor"
 
-#: src/app_prefs.py:400
+#: src/app_prefs.py:401
 msgid "Network Cache Size Limit (MiB)"
 msgstr "Limit síťové mezipaměti (MiB)"
 
-#: src/app_prefs.py:401
+#: src/app_prefs.py:402
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "Když mezipaměť překročí tuto velikost, odstraní se nejstarší odpovědi"
 
@@ -1194,32 +1221,62 @@ msgstr "Záloha vytvořena: {contents}"
 msgid "Restored {contents}"
 msgstr "Obnoveno: {contents}"
 
-#: src/company_dialog.py:31
+#: src/clips.py:138
+#, python-brace-format
+msgid "Clip saved in Downloads: {name}"
+msgstr "Klip uložen do Stahování: {name}"
+
+#: src/clips.py:148
+#, python-brace-format
+msgid "The clip could not be saved: {error}"
+msgstr "Klip se nepodařilo uložit: {error}"
+
+#: src/clips.py:212
+msgid "the video file is gone"
+msgstr "soubor videa již neexistuje"
+
+#: src/clips.py:252
+msgid "no picture found"
+msgstr "nenalezen žádný obrázek"
+
+#: src/clips.py:283 src/clips.py:399
+msgid "the video could not be read"
+msgstr "video se nepodařilo přečíst"
+
+#: src/clips.py:357 src/clips.py:385
+msgid "the video stopped coming"
+msgstr "video přestalo přicházet"
+
+#: src/clips.py:398
+msgid "the format is not supported"
+msgstr "formát není podporován"
+
+#: src/company_dialog.py:32
 msgid "Network Details"
 msgstr "Podrobnosti o stanici"
 
-#: src/company_dialog.py:31
+#: src/company_dialog.py:32
 msgid "Company Details"
 msgstr "Podrobnosti o společnosti"
 
-#: src/company_dialog.py:81
+#: src/company_dialog.py:82
 #, python-brace-format
 msgid "Loading catalog for {name}..."
 msgstr "Načítání katalogu {name}…"
 
-#: src/company_dialog.py:134 src/company_dialog.py:212 src/person_dialog.py:129
-#: src/person_dialog.py:183 src/person_page.py:191 src/person_page.py:284
+#: src/company_dialog.py:135 src/company_dialog.py:216 src/person_dialog.py:129
+#: src/person_dialog.py:183 src/person_page.py:193 src/person_page.py:290
 msgid "Read more"
 msgstr "Číst dále"
 
-#: src/company_dialog.py:153 src/company_dialog.py:326 src/i18n.py:77
-#: src/preferences_defaults.py:607 src/window_menus.py:203 src/window.blp:277
+#: src/company_dialog.py:155 src/company_dialog.py:330 src/i18n.py:77
+#: src/preferences_defaults.py:613 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "Katalog"
 
-#: src/company_dialog.py:165 src/details_layout.py:1009
-#: src/details_layout.py:1063 src/i18n.py:78 src/person_page.py:218
-#: src/person_page.py:374 src/streams_dialog.py:86 src/window_addons.py:437
+#: src/company_dialog.py:166 src/details_layout.py:1022
+#: src/details_layout.py:1076 src/i18n.py:78 src/person_page.py:221
+#: src/person_page.py:399 src/streams_dialog.py:108 src/window_addons.py:437
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
 #: src/window_library_filters.py:491 src/window.blp:666 src/window.blp:736
@@ -1227,53 +1284,54 @@ msgstr "Katalog"
 msgid "All"
 msgstr "Vše"
 
-#: src/company_dialog.py:170 src/company_dialog.py:326 src/i18n.py:82
-#: src/person_page.py:223 src/person_page.py:375 src/plugin_page_parts.py:31
-#: src/window_addons.py:438 src/window_navigation.py:685 src/window.blp:68
+#: src/company_dialog.py:171 src/company_dialog.py:330 src/i18n.py:82
+#: src/person_page.py:226 src/person_page.py:400 src/plugin_page_parts.py:31
+#: src/window_addons.py:438 src/window_navigation.py:688 src/window.blp:68
 #: src/window.blp:100 src/window.blp:102 src/window.blp:133 src/window.blp:167
 #: src/window.blp:575 src/window.blp:667 src/window.blp:737 src/window.blp:807
 #: src/window.blp:877
 msgid "Movies"
 msgstr "Filmy"
 
-#: src/company_dialog.py:174 src/company_dialog.py:326
-#: src/details_episodes.py:59 src/home_hero.py:172 src/i18n.py:82
-#: src/person_page.py:228 src/person_page.py:376 src/plugin_page_parts.py:32
-#: src/subtitle_search_dialog.py:124 src/window_addons.py:439
-#: src/window_navigation.py:688 src/window.blp:73 src/window.blp:107
-#: src/window.blp:139 src/window.blp:141 src/window.blp:172 src/window.blp:594
-#: src/window.blp:668 src/window.blp:738 src/window.blp:808 src/window.blp:878
+#: src/company_dialog.py:175 src/company_dialog.py:330
+#: src/details_episodes.py:59 src/home_hero.py:170 src/i18n.py:82
+#: src/person_page.py:231 src/person_page.py:401 src/plugin_page_parts.py:32
+#: src/subtitle_search_dialog.py:124 src/title_identity_dialog.py:110
+#: src/window_addons.py:439 src/window_navigation.py:691 src/window.blp:73
+#: src/window.blp:107 src/window.blp:139 src/window.blp:141 src/window.blp:172
+#: src/window.blp:594 src/window.blp:668 src/window.blp:738 src/window.blp:808
+#: src/window.blp:878
 msgid "Series"
 msgstr "Seriály"
 
-#: src/company_dialog.py:208 src/person_dialog.py:179 src/person_page.py:280
+#: src/company_dialog.py:212 src/person_dialog.py:179 src/person_page.py:286
 msgid "Read less"
 msgstr "Zobrazit méně"
 
-#: src/company_dialog.py:230
+#: src/company_dialog.py:234
 #, python-brace-format
 msgid "Could not load catalog for {name}."
 msgstr "Katalog {name} nelze načíst."
 
-#: src/company_dialog.py:256
+#: src/company_dialog.py:260
 msgid "TV Network"
 msgstr "Televizní stanice"
 
-#: src/company_dialog.py:256
+#: src/company_dialog.py:260
 msgid "Production Company"
 msgstr "Produkční společnost"
 
-#: src/company_dialog.py:286
+#: src/company_dialog.py:290
 #, python-brace-format
 msgid "All ({n})"
 msgstr "Vše ({n})"
 
-#: src/company_dialog.py:287
+#: src/company_dialog.py:291
 #, python-brace-format
 msgid "Movies ({n})"
 msgstr "Filmy ({n})"
 
-#: src/company_dialog.py:288
+#: src/company_dialog.py:292
 #, python-brace-format
 msgid "Series ({n})"
 msgstr "Seriály ({n})"
@@ -1310,16 +1368,16 @@ msgstr "Střední"
 msgid "Mild"
 msgstr "Mírné"
 
-#: src/continue_watching_card.py:152 src/details_actions.py:521
-#: src/details_actions.py:557 src/details_actions.py:576
-#: src/download_row.py:193 src/home_hero.py:539 src/movie_widget_card.py:241
-#: src/window_player_input.py:90 src/window_player_input.py:337
+#: src/continue_watching_card.py:154 src/details_actions.py:553
+#: src/details_actions.py:589 src/details_actions.py:608
+#: src/download_row.py:207 src/home_hero.py:680 src/movie_widget_card.py:242
+#: src/window_player_input.py:91 src/window_player_input.py:344
 msgid "Play"
 msgstr "Přehrát"
 
-#: src/continue_watching_card.py:170 src/movie_widget_card.py:565
-#: src/preferences_defaults.py:526 src/window_cloudstream.py:409
-#: src/window_plugins.py:767
+#: src/continue_watching_card.py:172 src/movie_widget_card.py:567
+#: src/preferences_defaults.py:532 src/window_cloudstream.py:410
+#: src/window_plugins.py:880
 msgid "Remove"
 msgstr "Odebrat"
 
@@ -1328,16 +1386,22 @@ msgstr "Odebrat"
 msgid "{name} (needs PopcornBox {version})"
 msgstr "{name} (vyžaduje PopcornBox {version})"
 
-#: src/custom_plugin_repos.py:320
+#: src/custom_plugin_repos.py:296
+#, fuzzy
+#| msgid "Delete plugin"
+msgid "Select at least one plugin."
+msgstr "Smazat plugin"
+
+#: src/custom_plugin_repos.py:337
 msgid "This repository is already installed."
 msgstr "Tento repozitář je už nainstalován."
 
-#: src/custom_plugin_repos.py:331
+#: src/custom_plugin_repos.py:348
 #, python-brace-format
 msgid "Could not install the repository: {error}"
 msgstr "Repozitář nelze nainstalovat: {error}"
 
-#: src/custom_plugin_repos.py:333
+#: src/custom_plugin_repos.py:350
 #, python-brace-format
 msgid "Installed {name} ({n} plugin)"
 msgid_plural "Installed {name} ({n} plugins)"
@@ -1345,27 +1409,27 @@ msgstr[0] "Nainstalováno: {name} ({n} plugin)"
 msgstr[1] "Nainstalováno: {name} ({n} pluginy)"
 msgstr[2] "Nainstalováno: {name} ({n} pluginů)"
 
-#: src/custom_plugin_repos.py:336
+#: src/custom_plugin_repos.py:353
 #, python-brace-format
 msgid "; skipped {n}"
 msgstr "; přeskočeno: {n}"
 
-#: src/custom_plugin_repos.py:367 src/custom_plugin_repos.py:395
-#: src/custom_plugin_repos.py:420
+#: src/custom_plugin_repos.py:384 src/custom_plugin_repos.py:415
+#: src/custom_plugin_repos.py:441
 msgid "Repository not installed."
 msgstr "Repozitář není nainstalován."
 
-#: src/custom_plugin_repos.py:408
+#: src/custom_plugin_repos.py:429
 #, python-brace-format
 msgid "Could not update the repository: {error}"
 msgstr "Repozitář nelze aktualizovat: {error}"
 
-#: src/custom_plugin_repos.py:410
+#: src/custom_plugin_repos.py:431
 #, python-brace-format
 msgid "{name} is up to date"
 msgstr "{name} je aktuální"
 
-#: src/custom_plugin_repos.py:412
+#: src/custom_plugin_repos.py:433
 #, python-brace-format
 msgid "Updated {name} ({n} change)"
 msgid_plural "Updated {name} ({n} changes)"
@@ -1373,12 +1437,12 @@ msgstr[0] "Aktualizováno: {name} ({n} změna)"
 msgstr[1] "Aktualizováno: {name} ({n} změny)"
 msgstr[2] "Aktualizováno: {name} ({n} změn)"
 
-#: src/custom_plugin_repos.py:425
+#: src/custom_plugin_repos.py:446
 #, python-brace-format
 msgid "Removed {name}"
 msgstr "Odebráno: {name}"
 
-#: src/custom_plugins.py:1045
+#: src/custom_plugins.py:1051
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
@@ -1386,13 +1450,15 @@ msgstr[0] "Importován {n} plugin z „{name}“"
 msgstr[1] "Importovány {n} pluginy z „{name}“"
 msgstr[2] "Importováno {n} pluginů z „{name}“"
 
-#: src/details_actions.py:64 src/details_stream_list.py:280
-#: src/streams_dialog.py:39 src/window_content.py:789
-#: src/window_failover.py:366 src/window_failover.py:430
-#: src/window_failover.py:461 src/window_failover.py:469
-#: src/window_failover.py:504 src/window_failover.py:681
-#: src/window_failover.py:693 src/window_failover.py:711
-#: src/window_play_queue.py:457 src/window_playback.py:274
+#. remembered for the host once it opens
+#: src/details_actions.py:64 src/details_stream_list.py:257
+#: src/streams_dialog.py:39 src/window_content.py:791
+#: src/window_failover.py:338 src/window_failover.py:411
+#: src/window_failover.py:485 src/window_failover.py:517
+#: src/window_failover.py:527 src/window_failover.py:563
+#: src/window_failover.py:764 src/window_failover.py:776
+#: src/window_failover.py:794 src/window_play_queue.py:467
+#: src/window_playback.py:280
 msgid "Stream"
 msgstr "Stream"
 
@@ -1409,193 +1475,177 @@ msgstr "včera"
 msgid "%d days ago"
 msgstr "před %d dny"
 
-#: src/details_actions.py:176
+#: src/details_actions.py:188
 msgid "Message copied"
 msgstr "Zpráva zkopírována"
 
-#: src/details_actions.py:177
+#: src/details_actions.py:189
 msgid "IMDb link copied"
 msgstr "Odkaz IMDb zkopírován"
 
-#: src/details_actions.py:178
+#: src/details_actions.py:190
 msgid "TMDB link copied"
 msgstr "Odkaz TMDB zkopírován"
 
-#: src/details_actions.py:179
+#: src/details_actions.py:191
 msgid "Stremio link copied"
 msgstr "Odkaz Stremio zkopírován"
 
-#: src/details_actions.py:180
+#: src/details_actions.py:192
 msgid "Stremio app link copied"
 msgstr "Odkaz na aplikaci Stremio zkopírován"
 
-#: src/details_actions.py:181
+#: src/details_actions.py:193
 msgid "Nuvio link copied"
 msgstr "Odkaz Nuvio zkopírován"
 
-#: src/details_actions.py:199
+#: src/details_actions.py:211
 msgid "Share via"
 msgstr "Sdílet přes"
 
-#: src/details_actions.py:200
+#: src/details_actions.py:212
 msgid "Copy Message"
 msgstr "Kopírovat zprávu"
 
-#: src/details_actions.py:204
+#: src/details_actions.py:216
 msgid "Copy IMDb"
 msgstr "Kopírovat IMDb"
 
-#: src/details_actions.py:206
+#: src/details_actions.py:218
 msgid "Copy TMDB"
 msgstr "Kopírovat TMDB"
 
-#: src/details_actions.py:209
+#: src/details_actions.py:221
 msgid "Web Link"
 msgstr "Webový odkaz"
 
-#: src/details_actions.py:210
+#: src/details_actions.py:222
 msgid "App Link (stremio://)"
 msgstr "Odkaz na aplikaci (stremio://)"
 
-#: src/details_actions.py:211
+#: src/details_actions.py:223
 msgid "Copy Stremio Link"
 msgstr "Kopírovat odkaz Stremio"
 
-#: src/details_actions.py:213
+#: src/details_actions.py:225
 msgid "Copy Nuvio Link"
 msgstr "Kopírovat odkaz Nuvio"
 
-#: src/details_actions.py:225 src/details_layout.py:447 src/details_page.py:724
-#: src/movie_widget_card.py:404
+#: src/details_actions.py:237 src/details_layout.py:460 src/details_page.py:836
+#: src/movie_widget_card.py:405
 msgid "Add to Favorites"
 msgstr "Přidat do oblíbených"
 
-#: src/details_actions.py:238 src/details_page.py:721
-#: src/movie_widget_card.py:404
+#: src/details_actions.py:250 src/details_page.py:833
+#: src/movie_widget_card.py:405
 msgid "Remove from Favorites"
 msgstr "Odebrat z oblíbených"
 
-#: src/details_actions.py:245 src/details_layout.py:453 src/details_page.py:732
+#: src/details_actions.py:257 src/details_layout.py:466 src/details_page.py:844
 msgid "Mark as Seen"
 msgstr "Označit jako zhlédnuté"
 
-#: src/details_actions.py:258 src/details_page.py:729
+#: src/details_actions.py:270 src/details_page.py:841
 msgid "Marked as Seen"
 msgstr "Označeno jako zhlédnuté"
 
-#: src/details_actions.py:279
+#: src/details_actions.py:291
 msgid "Play from Beginning"
 msgstr "Přehrát od začátku"
 
-#: src/details_actions.py:281
+#: src/details_actions.py:293
 msgid "Play Best Stream"
 msgstr "Přehrát nejlepší stream"
 
-#: src/details_actions.py:300
+#: src/details_actions.py:312
 msgid "Played Before"
 msgstr "Dříve přehrané"
 
-#: src/details_actions.py:512 src/details_actions.py:543
-#: src/details_actions.py:567 src/details_layout.py:477
+#: src/details_actions.py:410 src/details_actions.py:586
+msgid "Watch"
+msgstr "Sledovat"
+
+#: src/details_actions.py:411 src/details_actions.py:587
+msgid "Watch Live TV"
+msgstr "Sledovat živou TV"
+
+#: src/details_actions.py:544 src/details_actions.py:575
+#: src/details_actions.py:599 src/details_layout.py:499
 msgid "Continue"
 msgstr "Pokračovat"
 
-#: src/details_actions.py:517 src/details_actions.py:549
-#: src/details_actions.py:571
+#: src/details_actions.py:549 src/details_actions.py:581
+#: src/details_actions.py:603
 #, python-brace-format
 msgid "({n}m left)"
 msgstr "(zbývá {n} min)"
 
-#: src/details_actions.py:518 src/details_actions.py:551
-#: src/details_actions.py:573 src/details_layout.py:482
-#: src/window_continue_watching.py:71 src/window_continue_watching.py:277
+#: src/details_actions.py:550 src/details_actions.py:583
+#: src/details_actions.py:605 src/details_layout.py:504
+#: src/window_continue_watching.py:71 src/window_continue_watching.py:279
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
 #: src/window.blp:1154
 msgid "Continue Watching"
 msgstr "Pokračovat ve sledování"
 
-#: src/details_actions.py:523
+#: src/details_actions.py:555
 #, python-brace-format
 msgid "Play Season {season} Episode {episode}"
 msgstr "Přehrát {season}. řadu, {episode}. epizodu"
 
-#: src/details_actions.py:554
-msgid "Watch"
-msgstr "Sledovat"
-
-#: src/details_actions.py:555
-msgid "Watch Live TV"
-msgstr "Sledovat živou TV"
-
-#: src/details_actions.py:557
+#: src/details_actions.py:589
 #, python-brace-format
 msgid "Play {title}"
 msgstr "Přehrát {title}"
 
-#: src/details_actions.py:577
+#: src/details_actions.py:609
 msgid "Play Movie"
 msgstr "Přehrát film"
 
-#: src/details_actions.py:616
+#: src/details_actions.py:648
 #, python-brace-format
 msgid "{title} (Trailer)"
 msgstr "{title} (trailer)"
 
-#. Continue after a restart: the saved link has expired and its
-#. fresh copy has not arrived yet. Wait for it instead of playing
-#. whatever ranks best among the streams in so far.
-#. Nothing of the type the chip prefers yet (e.g. only torrents
-#. under Direct, or under All with Prefer Direct Links). Keep
-#. waiting while the search runs; a torrent is only the
-#. fallback once it ends without a direct link.
-#. Search order: streams found by IMDb/TMDB ID first, then in
-#. a provider's own catalog, then by title. Only catalog or
-#. title results are in so far: hold them a moment for an
-#. ID-based provider (the opened card's own provider counts
-#. as one), then play the best found.
-#: src/details_actions.py:616 src/details_streams.py:150
-#: src/details_streams.py:240 src/details_streams.py:270
-#: src/details_streams.py:286 src/details_streams.py:312
-#: src/details_streams.py:398 src/details_streams.py:659
-#: src/details_streams.py:714
+#: src/details_actions.py:648 src/details_streams.py:101
 msgid "Unknown Title"
 msgstr "Neznámý titul"
 
-#: src/details_actions.py:627 src/window_playback.py:243
-#: src/window_playback.py:434
+#: src/details_actions.py:659 src/window_playback.py:249
+#: src/window_playback.py:441 src/window_playback.py:888
 msgid "Loading trailer..."
 msgstr "Načítání traileru…"
 
-#: src/details_credits.py:57 src/details_layout.py:796
+#: src/details_credits.py:86 src/details_layout.py:809
 msgid "More Like This"
 msgstr "Podobné tituly"
 
-#: src/details_credits.py:154
+#: src/details_credits.py:187
 msgid "Series Cast"
 msgstr "Obsazení seriálu"
 
-#: src/details_credits.py:154 src/details_layout.py:723
+#: src/details_credits.py:187 src/details_layout.py:736
 msgid "Cast"
 msgstr "Obsazení"
 
-#: src/details_credits.py:172
+#: src/details_credits.py:205
 msgid "Creators & Crew"
 msgstr "Tvůrci a štáb"
 
-#: src/details_credits.py:174
+#: src/details_credits.py:207
 msgid "Director & Crew"
 msgstr "Režie a štáb"
 
-#: src/details_credits.py:176 src/details_layout.py:747
+#: src/details_credits.py:209 src/details_layout.py:760
 msgid "Crew"
 msgstr "Štáb"
 
-#: src/details_credits.py:189
+#: src/details_credits.py:222
 msgid "Networks"
 msgstr "Stanice"
 
-#: src/details_credits.py:189 src/details_layout.py:772
+#: src/details_credits.py:222 src/details_layout.py:785
 msgid "Production"
 msgstr "Produkce"
 
@@ -1608,21 +1658,21 @@ msgid "No items available"
 msgstr "Žádné položky"
 
 #: src/details_episodes.py:118 src/details_episodes.py:139
-#: src/details_episodes.py:258 src/details_page.py:885 src/details_page.py:939
-#: src/i18n.py:207 src/window_next_episode.py:453
+#: src/details_episodes.py:258 src/details_page.py:997 src/details_page.py:1051
+#: src/i18n.py:207 src/window_next_episode.py:456
 #, python-brace-format
 msgid "Video {n}"
 msgstr "Video {n}"
 
 #: src/details_episodes.py:118 src/details_episodes.py:139
 #: src/details_episodes.py:258 src/details_episodes.py:320
-#: src/details_page.py:885 src/i18n.py:207
+#: src/details_page.py:997 src/i18n.py:207
 #, python-brace-format
 msgid "Episode {n}"
 msgstr "{n}. díl"
 
 #: src/details_episodes.py:118 src/details_episodes.py:139
-#: src/details_page.py:85
+#: src/details_page.py:89
 #, python-brace-format
 msgid "Movie {n}"
 msgstr "Film {n}"
@@ -1647,7 +1697,8 @@ msgstr "Zhlédnuto"
 msgid "Video"
 msgstr "Video"
 
-#: src/details_episodes.py:278 src/window_playback.py:436
+#: src/details_episodes.py:278 src/window_playback.py:443
+#: src/window_playback.py:888
 msgid "Loading video..."
 msgstr "Načítání videa…"
 
@@ -1656,7 +1707,7 @@ msgstr "Načítání videa…"
 msgid "{n} min"
 msgstr "{n} min"
 
-#: src/details_layout.py:281 src/person_page.py:69 src/preferences_page.py:53
+#: src/details_layout.py:281 src/person_page.py:71 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "Zpět"
@@ -1665,233 +1716,192 @@ msgstr "Zpět"
 msgid "Reload Details & Streams"
 msgstr "Obnovit podrobnosti a streamy"
 
-#: src/details_layout.py:348 src/person_page.py:84
+#: src/details_layout.py:358 src/person_page.py:86
 msgid "Menu"
 msgstr "Nabídka"
 
-#: src/details_layout.py:422 src/details_page.py:700 src/download_row.py:628
+#: src/details_layout.py:435 src/details_page.py:812 src/download_row.py:727
 #: src/main.py:217 src/window.blp:328
 msgid "Loading..."
 msgstr "Načítání…"
 
-#: src/details_layout.py:441
+#: src/details_layout.py:454
 msgid "Copy Title"
 msgstr "Kopírovat název"
 
-#: src/details_layout.py:462 src/person_page.py:166
+#: src/details_layout.py:475 src/person_page.py:168
 msgid "Search Online"
 msgstr "Hledat na internetu"
 
-#: src/details_layout.py:468
+#: src/details_layout.py:482
+msgid "Wrong title? Pick the right one"
+msgstr ""
+
+#: src/details_layout.py:490
 msgid "Share"
 msgstr "Sdílet"
 
-#: src/details_layout.py:495
+#: src/details_layout.py:517
 msgid "More playback options"
 msgstr "Další možnosti přehrávání"
 
-#: src/details_layout.py:522
+#: src/details_layout.py:544
 msgid "Trailer"
 msgstr "Trailer"
 
-#: src/details_layout.py:529
+#: src/details_layout.py:551
 msgid "Watch Trailer"
 msgstr "Přehrát trailer"
 
-#: src/details_layout.py:693 src/details_page.py:756
+#: src/details_layout.py:706 src/details_page.py:868
 msgid "Play Next Ep"
 msgstr "Další epizoda"
 
-#: src/details_layout.py:907
+#: src/details_layout.py:920
 msgid "Previous Season"
 msgstr "Předchozí řada"
 
-#: src/details_layout.py:921
+#: src/details_layout.py:934
 msgid "Next Season"
 msgstr "Další řada"
 
-#: src/details_layout.py:936 src/details_page.py:784
+#: src/details_layout.py:949 src/details_page.py:896
 msgid "search videos"
 msgstr "hledat videa"
 
-#: src/details_layout.py:943
+#: src/details_layout.py:956
 msgid "Download Season"
 msgstr "Stáhnout řadu"
 
-#: src/details_layout.py:969 src/details_page.py:771
+#: src/details_layout.py:982 src/details_page.py:883
 msgid "Back to episodes"
 msgstr "Zpět na epizody"
 
-#: src/details_layout.py:1010 src/details_layout.py:1064 src/download_row.py:80
-#: src/streams_dialog.py:52 src/streams_dialog.py:86
+#: src/details_layout.py:1023 src/details_layout.py:1077 src/download_row.py:93
+#: src/streams_dialog.py:52 src/streams_dialog.py:108
 msgid "Direct"
 msgstr "Přímé"
 
-#: src/details_layout.py:1011 src/details_layout.py:1065
-#: src/streams_dialog.py:86 src/window_navigation.py:767
+#: src/details_layout.py:1024 src/details_layout.py:1078
+#: src/streams_dialog.py:108 src/window_navigation.py:808
 msgid "Torrents"
 msgstr "Torrenty"
 
 #. Stands in for the three chips once a search found nothing; a click
 #. searches again.
-#: src/details_layout.py:1017
+#: src/details_layout.py:1030
 msgid "No Streams"
 msgstr "Žádné streamy"
 
-#: src/details_layout.py:1021
+#: src/details_layout.py:1034
 msgid "Search for streams again"
 msgstr "Znovu hledat streamy"
 
-#: src/details_layout.py:1154 src/details_streams_panel.py:205 src/i18n.py:79
-#: src/streams_dialog.py:171 src/subtitle_search_dialog.py:20
+#: src/details_layout.py:1167 src/details_streams_panel.py:205 src/i18n.py:79
+#: src/streams_dialog.py:193 src/subtitle_search_dialog.py:20
 #: src/window_addons.py:55 src/window_content.py:117 src/window_discover.py:249
 #: src/window_discover.py:332 src/window_discover_batches.py:259
 #: src/window_discover_batches.py:412 src/window_discover_batches.py:770
 #: src/window_discover_batches.py:928 src/window_discover_catalogs.py:109
-#: src/window_discover_filters.py:463 src/window_library_filters.py:479
-#: src/window_unique.py:254 src/window_unique.py:398
-#: src/window_unique_batches.py:267
+#: src/window_discover_filters.py:467 src/window_library_filters.py:479
+#: src/window_unique.py:255 src/window_unique.py:400
+#: src/window_unique_batches.py:276
 msgid "All Languages"
 msgstr "Všechny jazyky"
 
-#: src/details_layout.py:1155 src/streams_dialog.py:172
+#: src/details_layout.py:1168 src/streams_dialog.py:194
 msgid "Audio language"
 msgstr "Jazyk zvuku"
 
-#: src/details_layout.py:1162 src/details_streams_panel.py:236
-#: src/streams_dialog.py:173
+#: src/details_layout.py:1175 src/details_streams_panel.py:236
+#: src/streams_dialog.py:195
 msgid "All Resolutions"
 msgstr "Všechna rozlišení"
 
-#: src/details_layout.py:1163 src/streams_dialog.py:174
+#: src/details_layout.py:1176 src/streams_dialog.py:196
 msgid "Resolution"
 msgstr "Rozlišení"
 
-#: src/details_layout.py:1175
+#: src/details_layout.py:1188
 msgid "Stream providers"
 msgstr "Poskytovatelé streamů"
 
-#: src/details_page.py:486
+#: src/details_page.py:570 src/window_content.py:1314
 msgid "This title is not available"
 msgstr "Tento titul není dostupný"
 
-#: src/details_page.py:497
-#, python-brace-format
-msgid " (Rated {rating})"
-msgstr " (hodnocení {rating})"
-
-#: src/details_page.py:499
-#, python-brace-format
-msgid ""
-"This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is "
-"enabled in Preferences."
+#: src/details_page.py:618
+msgid "Which title is this?"
 msgstr ""
-"Tento obsah{rating} je filtrován, protože je v Předvolbách zapnut „Dětský "
-"bezpečný režim (do 16 let)“."
 
-#: src/details_page.py:500
-msgid "Mature Content Filtered (Kids Safe Mode)"
-msgstr "Obsah pro dospělé filtrován (dětský bezpečný režim)"
-
-#: src/details_page.py:503
-msgid "This content is filtered because '18+ Only' is enabled in Preferences."
-msgstr "Tento obsah je filtrován, protože je v Předvolbách zapnuto „Jen 18+“."
-
-#: src/details_page.py:504
-msgid "Rated Below 18 (18+ Only)"
-msgstr "Hodnocení pod 18 (jen 18+)"
-
-#: src/details_page.py:507
-msgid ""
-"This content is filtered because 'R-Rated & 18+ Only' is enabled in "
-"Preferences."
-msgstr ""
-"Tento obsah je filtrován, protože je v Předvolbách zapnuto „Jen R a 18+“."
-
-#: src/details_page.py:508
-msgid "Rated Below R (R-Rated & 18+ Only)"
-msgstr "Hodnocení pod R (jen R a 18+)"
-
-#: src/details_page.py:511
-msgid ""
-"This content is filtered because 'Hide 18+ / Explicit Content' is enabled in "
-"Preferences."
-msgstr ""
-"Tento obsah je filtrován, protože je v Předvolbách zapnuto „Skrýt obsah "
-"18+ / explicitní“."
-
-#: src/details_page.py:512
-msgid "18+ / Explicit Content Blocked"
-msgstr "Obsah 18+ / explicitní zablokován"
-
-#: src/details_page.py:682
+#: src/details_page.py:794
 #, python-brace-format
 msgid "📦 Catalog: {addon} · {catalog}"
 msgstr "📦 Katalog: {addon} · {catalog}"
 
-#: src/details_page.py:685
+#: src/details_page.py:797
 #, python-brace-format
 msgid "📦 Addon: {addon}"
 msgstr "📦 Doplněk: {addon}"
 
-#: src/details_page.py:688
+#: src/details_page.py:800
 #, python-brace-format
 msgid "📦 Catalog: {catalog}"
 msgstr "📦 Katalog: {catalog}"
 
 #. Stand-ins in place of missing details
-#: src/details_page.py:700 src/i18n.py:98
+#: src/details_page.py:812 src/i18n.py:98
 msgid "No synopsis available."
 msgstr "Popis není k dispozici."
 
-#: src/details_page.py:700 src/i18n.py:98
+#: src/details_page.py:812 src/i18n.py:98
 msgid "Synopsis temporarily unavailable."
 msgstr "Popis je dočasně nedostupný."
 
-#: src/details_page.py:707
+#: src/details_page.py:819
 #, python-brace-format
 msgid "Cast: {cast}"
 msgstr "Hrají: {cast}"
 
-#: src/details_page.py:752
+#: src/details_page.py:864
 msgid "Play Next Video"
 msgstr "Přehrát další video"
 
-#: src/details_page.py:754
+#: src/details_page.py:866
 msgid "Play Next Movie"
 msgstr "Přehrát další film"
 
-#: src/details_page.py:769
+#: src/details_page.py:881
 msgid "Back to videos"
 msgstr "Zpět na videa"
 
-#: src/details_page.py:773
+#: src/details_page.py:885
 msgid "Back to movies"
 msgstr "Zpět na filmy"
 
-#: src/details_page.py:782
+#: src/details_page.py:894
 msgid "Search videos..."
 msgstr "Hledat videa…"
 
-#: src/details_page.py:786
+#: src/details_page.py:898
 msgid "Search movies in collection..."
 msgstr "Hledat filmy v kolekci…"
 
-#: src/details_page.py:809 src/details_page.py:811 src/season_queue_row.py:33
+#: src/details_page.py:921 src/details_page.py:923 src/season_queue_row.py:33
 msgid "Specials"
 msgstr "Speciály"
 
-#: src/details_page.py:809 src/details_page.py:811 src/season_queue_row.py:33
+#: src/details_page.py:921 src/details_page.py:923 src/season_queue_row.py:33
 #, python-brace-format
 msgid "Season {n}"
 msgstr "{n}. řada"
 
-#: src/details_page.py:941
+#: src/details_page.py:1053
 #, python-brace-format
 msgid "Ep {n}: {title}"
 msgstr "Ep. {n}: {title}"
 
-#: src/details_page.py:1028
+#: src/details_page.py:1140
 msgid "Loading episodes..."
 msgstr "Načítání epizod…"
 
@@ -1905,16 +1915,16 @@ msgstr "+%d dalších"
 msgid "Asking %s…"
 msgstr "Dotazování: %s…"
 
-#: src/details_stream_fetch.py:392
+#: src/details_stream_fetch.py:410
 msgid "More streams from all providers"
 msgstr "Více streamů od všech poskytovatelů"
 
-#: src/details_stream_fetch.py:399
+#: src/details_stream_fetch.py:417
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr ""
 "Dotázán byl jen poskytovatel tohoto katalogu. Hledat u všech poskytovatelů."
 
-#: src/details_stream_fetch.py:463
+#: src/details_stream_fetch.py:481
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
@@ -1922,7 +1932,7 @@ msgstr[0] "Dotázán %(n)d další poskytovatel: nových streamů %(k)d"
 msgstr[1] "Dotázáni %(n)d další poskytovatelé: nových streamů %(k)d"
 msgstr[2] "Dotázáno %(n)d dalších poskytovatelů: nových streamů %(k)d"
 
-#: src/details_stream_fetch.py:466
+#: src/details_stream_fetch.py:484
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
@@ -1930,11 +1940,11 @@ msgstr[0] "Dotázán %(n)d další poskytovatel: žádné nové streamy"
 msgstr[1] "Dotázáni %(n)d další poskytovatelé: žádné nové streamy"
 msgstr[2] "Dotázáno %(n)d dalších poskytovatelů: žádné nové streamy"
 
-#: src/details_stream_fetch.py:494
+#: src/details_stream_fetch.py:512
 msgid "Search More Providers"
 msgstr "Hledat u dalších poskytovatelů"
 
-#: src/details_stream_fetch.py:497
+#: src/details_stream_fetch.py:515
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
@@ -1942,167 +1952,159 @@ msgstr[0] "%d poskytovatel ještě nebyl dotázán. Zeptat se dalších."
 msgstr[1] "%d poskytovatelé ještě nebyli dotázáni. Zeptat se dalších."
 msgstr[2] "%d poskytovatelů ještě nebylo dotázáno. Zeptat se dalších."
 
-#: src/details_stream_fetch.py:503
+#: src/details_stream_fetch.py:521
 msgid "Search All Streams"
 msgstr "Hledat všechny streamy"
 
-#: src/details_stream_fetch.py:505
+#: src/details_stream_fetch.py:523
 msgid "Ask every provider not asked yet"
 msgstr "Zeptat se všech zbývajících poskytovatelů"
 
-#: src/details_stream_fetch.py:736
+#: src/details_stream_fetch.py:755
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "Hledání streamů: {what}…"
 
-#: src/details_stream_fetch.py:737
+#: src/details_stream_fetch.py:756
 msgid "Searching streams..."
 msgstr "Hledání streamů…"
 
-#: src/details_stream_fetch.py:976 src/details_stream_fetch.py:985
-#: src/details_streams.py:174
+#: src/details_stream_fetch.py:995 src/details_stream_fetch.py:1004
+#: src/details_streams.py:186
 msgid "No streams available."
 msgstr "Žádné dostupné streamy."
 
-#: src/details_stream_list.py:87
+#: src/details_stream_list.py:88
 msgid "Show all stream types"
 msgstr "Zobrazit všechny typy streamů"
 
-#: src/details_stream_list.py:87
+#: src/details_stream_list.py:88
 msgid "Show direct streams"
 msgstr "Zobrazit přímé streamy"
 
-#: src/details_stream_list.py:87
+#: src/details_stream_list.py:88
 msgid "Show torrent streams"
 msgstr "Zobrazit torrentové streamy"
 
-#: src/details_stream_list.py:127
-msgid "Streams Blocked"
-msgstr "Streamy zablokovány"
-
-#: src/details_stream_list.py:131
-msgid ""
-"Playback and streams are unavailable because this title is filtered by your "
-"content preferences."
-msgstr ""
-"Přehrávání a streamy nejsou dostupné, protože tento titul filtrují vaše "
-"předvolby obsahu."
-
-#: src/details_stream_list.py:184
+#: src/details_stream_list.py:161
 #, python-brace-format
 msgid "No streams from {provider}"
 msgstr "Žádné streamy od {provider}"
 
-#: src/details_stream_list.py:195
+#: src/details_stream_list.py:172
 msgid "No streams match active provider/source filters"
 msgstr "Aktivním filtrům poskytovatele/zdroje neodpovídá žádný stream"
 
-#: src/details_stream_list.py:289
+#: src/details_stream_list.py:266
 msgid "🌐 Web Stream"
 msgstr "🌐 Webový stream"
 
-#: src/details_stream_list.py:291
+#: src/details_stream_list.py:268
 msgid "⚡ Direct Stream"
 msgstr "⚡ Přímý stream"
 
-#: src/details_stream_list.py:293
+#: src/details_stream_list.py:270
 msgid "🧲 Torrent"
 msgstr "🧲 Torrent"
 
-#: src/details_stream_list.py:314
+#: src/details_stream_list.py:291
 msgid "Play Stream"
 msgstr "Přehrát stream"
 
-#: src/details_stream_list.py:331
+#: src/details_stream_list.py:308
 msgid "Download Direct Stream"
 msgstr "Stáhnout přímý stream"
 
-#: src/details_stream_list.py:331
+#: src/details_stream_list.py:308
 msgid "Download Torrent"
 msgstr "Stáhnout torrent"
 
-#: src/details_stream_list.py:621
+#: src/details_stream_list.py:310
+msgid "Record for 1 hour (change the time in Downloads)"
+msgstr "Nahrávat 1 hodinu (dobu změníte ve Stahování)"
+
+#: src/details_stream_list.py:605
 #, python-brace-format
 msgid "Searching streams for S{season}E{episode}..."
 msgstr "Hledání streamů pro S{season}E{episode}…"
 
-#: src/details_stream_list.py:623
+#: src/details_stream_list.py:607
 msgid "No streams available for selected episode"
 msgstr "Pro vybranou epizodu nejsou streamy"
 
-#: src/details_stream_list.py:625
+#: src/details_stream_list.py:609
 msgid "No streams available for selected source filter"
 msgstr "Pro vybraný filtr zdroje nejsou streamy"
 
-#: src/details_stream_list.py:686
+#: src/details_stream_list.py:673
 msgid "No working streams"
 msgstr "Žádné funkční streamy"
 
-#: src/details_stream_list.py:695
+#: src/details_stream_list.py:682
 msgid "Unknown Size"
 msgstr "Neznámá velikost"
 
-#: src/details_streams.py:65
+#: src/details_streams.py:66
 msgid "Loading episodes…"
 msgstr "Načítání epizod…"
 
-#: src/details_streams.py:76
+#: src/details_streams.py:77
 msgid "Episodes could not be loaded."
 msgstr "Epizody nelze načíst."
 
-#: src/details_streams.py:153 src/details_streams.py:243
-#: src/details_streams.py:273 src/details_streams.py:289
-#: src/details_streams.py:315
+#: src/details_streams.py:165 src/details_streams.py:255
+#: src/details_streams.py:288 src/details_streams.py:304
+#: src/details_streams.py:330
 msgid "Loading streams to play..."
 msgstr "Načítání streamů k přehrání…"
 
-#: src/details_streams.py:155 src/details_streams.py:245
-#: src/details_streams.py:275 src/details_streams.py:291
-#: src/details_streams.py:317
+#: src/details_streams.py:167 src/details_streams.py:257
+#: src/details_streams.py:290 src/details_streams.py:306
+#: src/details_streams.py:332
 msgid "Finding streams"
 msgstr "Hledání streamů"
 
-#: src/details_streams.py:305
+#: src/details_streams.py:320
 msgid "No streams match active filter."
 msgstr "Aktivnímu filtru neodpovídá žádný stream."
 
-#: src/details_streams.py:322
+#: src/details_streams.py:337
 msgid "No playable stream available."
 msgstr "Žádné přehratelné streamy."
 
-#: src/details_streams.py:409 src/details_streams.py:808
-#: src/window_content.py:977 src/window_playback.py:169
+#: src/details_streams.py:424 src/details_streams.py:830
+#: src/window_content.py:987 src/window_playback.py:175
 msgid "Web page streams cannot be played."
 msgstr "Streamy webových stránek nelze přehrát."
 
-#: src/details_streams.py:567
+#: src/details_streams.py:587
 msgid "Web page streams cannot be downloaded."
 msgstr "Streamy webových stránek nelze stáhnout."
 
-#: src/details_streams.py:584 src/details_streams.py:586
-#: src/http_downloader.py:293
+#: src/details_streams.py:604 src/details_streams.py:606
+#: src/http_downloader.py:335
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "Na pozadí se stahuje {name}…"
 
-#: src/details_streams.py:595
+#: src/details_streams.py:615
 msgid "Opening stream URL..."
 msgstr "Otevírání adresy streamu…"
 
-#: src/details_streams.py:634 src/history.py:229
+#: src/details_streams.py:654 src/history.py:229
 msgid "Stream URL copied to clipboard"
 msgstr "Adresa streamu zkopírována do schránky"
 
-#: src/details_streams.py:697
+#: src/details_streams.py:717
 msgid "Please select a stream first."
 msgstr "Nejdřív vyberte stream."
 
-#: src/details_streams.py:826
+#: src/details_streams.py:848
 msgid "Opening the stream"
 msgstr "Otevírání streamu"
 
 #. Stream status (player.py, libtorrent_stream.py)
-#: src/details_streams.py:883 src/i18n.py:104 src/window_player_loading.py:57
+#: src/details_streams.py:905 src/i18n.py:104 src/window_player_loading.py:58
 #: src/window.blp:1087
 msgid "Fetching metadata..."
 msgstr "Načítání metadat…"
@@ -2113,8 +2115,8 @@ msgstr "Načítání metadat…"
 #. frame its own timeout, so a stream that cannot keep
 #. up fails over instead of sitting on a frozen frame.
 #. playback-restart hides it once a frame is shown.
-#: src/details_streams.py:907 src/i18n.py:109 src/window_observers.py:110
-#: src/window_observers.py:410 src/window_tracks.py:933
+#: src/details_streams.py:929 src/i18n.py:109 src/window_observers.py:143
+#: src/window_observers.py:444 src/window_tracks.py:950
 msgid "Buffering..."
 msgstr "Načítání do vyrovnávací paměti…"
 
@@ -2126,168 +2128,225 @@ msgstr "Skrýt seznam streamů"
 msgid "Show all streams and filters"
 msgstr "Zobrazit všechny streamy a filtry"
 
-#: src/download_row.py:21 src/i18n.py:104
+#: src/download_row.py:23 src/i18n.py:104
 msgid "Downloading"
 msgstr "Stahuje se"
 
-#: src/download_row.py:22 src/i18n.py:106
+#: src/download_row.py:24
+msgid "Recording"
+msgstr "Nahrávání"
+
+#: src/download_row.py:25 src/i18n.py:106
 msgid "Seeding"
 msgstr "Seeduje se"
 
-#: src/download_row.py:23
+#: src/download_row.py:26
 msgid "Completed"
 msgstr "Dokončeno"
 
-#: src/download_row.py:24 src/download_row.py:447
+#: src/download_row.py:27 src/download_row.py:546
 msgid "Paused"
 msgstr "Pozastaveno"
 
-#: src/download_row.py:25
+#: src/download_row.py:28
 msgid "Checking"
 msgstr "Kontrola"
 
-#: src/download_row.py:26 src/window_failover.py:367 src/loading_info.py:168
+#: src/download_row.py:29 src/window_failover.py:339 src/window_failover.py:412
+#: src/loading_info.py:168
 msgid "Connecting"
 msgstr "Připojování"
 
-#: src/download_row.py:27 src/subtitle_search_dialog.py:405
+#: src/download_row.py:30 src/subtitle_search_dialog.py:405
 msgid "Failed"
 msgstr "Selhalo"
 
-#: src/download_row.py:28 src/download_row.py:317 src/download_row.py:379
-#: src/download_row.py:450
+#: src/download_row.py:31 src/download_row.py:400 src/download_row.py:478
+#: src/download_row.py:549
 msgid "Not Downloaded"
 msgstr "Nestaženo"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
-#: src/download_row.py:66 src/movie_widget.py:1402 src/movie_widget_card.py:484
-#: src/window_addons.py:813 src/window_player_dialogs.py:247
-#: src/window_player_ui.py:291 src/window_player_ui.py:327
-#: src/window_player_ui.py:338 src/window_player_ui.py:374
-#: src/window_player_ui.py:414 src/window_player_ui.py:425
+#: src/download_row.py:75 src/movie_widget.py:1435 src/movie_widget_card.py:485
+#: src/window_addons.py:813 src/window_player_dialogs.py:249
+#: src/window_player_ui.py:303 src/window_player_ui.py:339
+#: src/window_player_ui.py:350 src/window_player_ui.py:392
+#: src/window_player_ui.py:433 src/window_player_ui.py:454
 msgid "Unknown"
 msgstr "Neznámé"
 
-#: src/download_row.py:80 src/streams_dialog.py:54
+#: src/download_row.py:91 src/window_clip.py:313
+msgid "Clip"
+msgstr "Klip"
+
+#: src/download_row.py:92
+msgid "Live"
+msgstr "Živě"
+
+#: src/download_row.py:93 src/streams_dialog.py:54
 msgid "Torrent"
 msgstr "Torrent"
 
-#: src/download_row.py:105
+#: src/download_row.py:118
 msgid "Checking..."
 msgstr "Kontrola…"
 
-#: src/download_row.py:123 src/download_row.py:124 src/download_row.py:195
+#: src/download_row.py:136 src/download_row.py:137 src/download_row.py:209
 msgid "Resume Download"
 msgstr "Pokračovat ve stahování"
 
-#: src/download_row.py:130 src/download_row.py:131 src/download_row.py:196
+#: src/download_row.py:143 src/download_row.py:144 src/download_row.py:210
 msgid "Pause Download"
 msgstr "Pozastavit stahování"
 
-#: src/download_row.py:137 src/download_row.py:138
+#: src/download_row.py:150 src/download_row.py:151
 msgid "Play Video File"
 msgstr "Přehrát soubor videa"
 
-#: src/download_row.py:144 src/download_row.py:145
-#: src/window_player_dialogs.py:55 src/shortcuts-dialog.blp:21
+#: src/download_row.py:157 src/download_row.py:158
+#: src/window_player_dialogs.py:56 src/shortcuts-dialog.blp:21
 #: src/window.blp:1144 src/window.blp:1518 src/window.blp:1711
 msgid "Open Folder"
 msgstr "Otevřít složku"
 
-#: src/download_row.py:151 src/history.py:236
+#: src/download_row.py:164 src/history.py:236
 msgid "Copy Stream URL"
 msgstr "Kopírovat adresu streamu"
 
-#: src/download_row.py:151
+#: src/download_row.py:164
 msgid "Copy Magnet Link"
 msgstr "Kopírovat odkaz magnet"
 
-#: src/download_row.py:159 src/download_row.py:160
+#: src/download_row.py:172 src/download_row.py:173
 msgid "Go to Source"
 msgstr "Přejít na zdroj"
 
-#: src/download_row.py:167
+#: src/download_row.py:181
 msgid "Source information missing for this download."
 msgstr "U tohoto stahování chybí údaje o zdroji."
 
-#: src/download_row.py:172 src/download_row.py:173 src/window_addons.py:762
+#: src/download_row.py:186 src/download_row.py:187 src/window_addons.py:762
 msgid "Delete"
 msgstr "Smazat"
 
-#: src/download_row.py:202 src/window_cloudstream.py:93
-#: src/window_plugins.py:74 src/options.blp:14
+#: src/download_row.py:216
+msgid "Stop"
+msgstr "Zastavit"
+
+#: src/download_row.py:219
+msgid "Cut Again"
+msgstr "Vystřihnout znovu"
+
+#: src/download_row.py:224
+msgid "Stop Recording"
+msgstr "Zastavit nahrávání"
+
+#: src/download_row.py:226
+msgid "Go On Recording"
+msgstr "Pokračovat v nahrávání"
+
+#: src/download_row.py:233 src/window_cloudstream.py:94
+#: src/window_plugins.py:75 src/options.blp:14
 msgid "Options"
 msgstr "Možnosti"
 
-#: src/download_row.py:302
+#: src/download_row.py:308
+msgid "How long to record"
+msgstr "Jak dlouho nahrávat"
+
+#: src/download_row.py:321
+#, python-brace-format
+msgid "{done:.1f} MB"
+msgstr "{done:.1f} MB"
+
+#: src/download_row.py:325
+#, python-brace-format
+msgid "Recording interrupted ({done})"
+msgstr "Nahrávání přerušeno ({done})"
+
+#: src/download_row.py:328
+#, python-brace-format
+msgid "{time} of {total} recorded ({done})"
+msgstr "Nahráno {time} z {total} ({done})"
+
+#: src/download_row.py:385
 #, python-brace-format
 msgid "{n} episodes downloaded"
 msgstr "Stažených epizod: {n}"
 
-#: src/download_row.py:337
+#: src/download_row.py:424
+#, python-brace-format
+msgid "Saving the clip: {percent}%"
+msgstr "Ukládání klipu: {percent}%"
+
+#: src/download_row.py:425
+msgid "Not saved"
+msgstr "Neuloženo"
+
+#: src/download_row.py:436
 #, python-brace-format
 msgid "Completed ({done:.1f} MB)"
 msgstr "Dokončeno ({done:.1f} MB)"
 
-#: src/download_row.py:355
+#: src/download_row.py:454
 #, python-brace-format
 msgid "Downloading... - D: {speed} ({done:.1f} MB)"
 msgstr "Stahování… - ↓ {speed} ({done:.1f} MB)"
 
-#: src/download_row.py:364
+#: src/download_row.py:463
 #, python-brace-format
 msgid "Paused ({done:.1f} MB / {total:.1f} MB)"
 msgstr "Pozastaveno ({done:.1f} MB / {total:.1f} MB)"
 
-#: src/download_row.py:366
+#: src/download_row.py:465
 #, python-brace-format
 msgid "Paused ({done:.1f} MB)"
 msgstr "Pozastaveno ({done:.1f} MB)"
 
-#: src/download_row.py:372
+#: src/download_row.py:471
 msgid "Download failed"
 msgstr "Stahování selhalo"
 
-#: src/download_row.py:373
+#: src/download_row.py:472
 #, python-brace-format
 msgid "Failed: {error}"
 msgstr "Selhalo: {error}"
 
-#: src/download_row.py:411
+#: src/download_row.py:510
 #, python-brace-format
 msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
 msgstr " - ↓ {down:.1f} KiB/s | ↑ {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
-#: src/download_row.py:413 src/window_player_loading.py:386
+#: src/download_row.py:512 src/window_player_loading.py:387
 msgid " - Checking downloaded data..."
 msgstr " - Kontrola stažených dat…"
 
-#: src/download_row.py:416 src/window_player_loading.py:388
+#: src/download_row.py:515 src/window_player_loading.py:389
 msgid " - Connecting..."
 msgstr " - Připojování…"
 
-#: src/download_row.py:425
+#: src/download_row.py:524
 #, python-brace-format
 msgid "Seeding - {status}"
 msgstr "Seeduje se - {status}"
 
-#: src/download_row.py:432
+#: src/download_row.py:531
 #, python-brace-format
 msgid " | Ratio: {ratio:.2f}"
 msgstr " | Poměr: {ratio:.2f}"
 
-#: src/download_row.py:434 src/window_player_loading.py:398
+#: src/download_row.py:533 src/window_player_loading.py:399
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
 msgstr " | Peery: {peers} / Seedy: {seeds}"
 
-#: src/download_row.py:494
+#: src/download_row.py:595
 msgid "Downloaded Media"
 msgstr "Stažená média"
 
-#: src/download_row.py:496
+#: src/download_row.py:597
 msgid "Starting stream..."
 msgstr "Spouštění streamu…"
 
@@ -2323,12 +2382,12 @@ msgstr "Otevřít stream v prohlížeči"
 msgid "Clear Watch History?"
 msgstr "Vymazat historii sledování?"
 
-#: src/history.py:375 src/preferences.py:91 src/preferences_defaults.py:730
-#: src/season_queue_row.py:75 src/window_addons.py:940
-#: src/window_cloudstream.py:291 src/window_cloudstream.py:408
-#: src/window_play_queue.py:393 src/window_plugins.py:317
-#: src/window_plugins.py:673 src/window_plugins.py:766
-#: src/window_plugins.py:945 src/window_plugins.py:995
+#: src/history.py:375 src/preferences.py:93 src/preferences_defaults.py:736
+#: src/season_queue_row.py:75 src/window_addons.py:940 src/window_clip.py:99
+#: src/window_cloudstream.py:292 src/window_cloudstream.py:409
+#: src/window_play_queue.py:403 src/window_plugins.py:318
+#: src/window_plugins.py:669 src/window_plugins.py:879
+#: src/window_plugins.py:1058 src/window_plugins.py:1108
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -2336,8 +2395,8 @@ msgstr "Zrušit"
 msgid "Clear All"
 msgstr "Vymazat vše"
 
-#: src/home_hero.py:174 src/i18n.py:82 src/plugin_page_parts.py:33
-#: src/window_addons.py:440 src/window_navigation.py:691 src/window.blp:78
+#: src/home_hero.py:172 src/i18n.py:82 src/plugin_page_parts.py:33
+#: src/window_addons.py:440 src/window_navigation.py:694 src/window.blp:78
 #: src/window.blp:112 src/window.blp:146 src/window.blp:178 src/window.blp:180
 #: src/window.blp:612 src/window.blp:669 src/window.blp:739 src/window.blp:809
 #: src/window.blp:879
@@ -2346,20 +2405,20 @@ msgstr "Anime"
 
 #. Kinds
 #. Media type toggle
-#: src/home_hero.py:176 src/i18n.py:82 src/subtitle_search_dialog.py:124
-#: src/window_player_ui.py:641
+#: src/home_hero.py:174 src/i18n.py:82 src/subtitle_search_dialog.py:124
+#: src/title_identity_dialog.py:110 src/window_player_ui.py:692
 msgid "Movie"
 msgstr "Film"
 
-#: src/home_hero.py:544
+#: src/home_hero.py:685
 msgid "Details"
 msgstr "Podrobnosti"
 
-#: src/home_hero.py:567 src/window.blp:1214 src/window.blp:1705
+#: src/home_hero.py:714 src/window.blp:1214 src/window.blp:1705
 msgid "Previous"
 msgstr "Předchozí"
 
-#: src/home_hero.py:567 src/window.blp:1239 src/window.blp:1706
+#: src/home_hero.py:714 src/window.blp:1239 src/window.blp:1706
 msgid "Next"
 msgstr "Další"
 
@@ -2379,16 +2438,21 @@ msgstr "Všechny katalogy dohromady"
 msgid "No Results Found"
 msgstr "Žádné výsledky"
 
-#: src/http_downloader.py:147 src/season_queue_row.py:76
+#: src/http_downloader.py:167 src/season_queue_row.py:76
 msgid "Download"
 msgstr "Stáhnout"
 
-#: src/http_downloader.py:558
+#: src/http_downloader.py:332
+#, python-brace-format
+msgid "Recording {name} for {time}"
+msgstr "Nahrávání {name} po dobu {time}"
+
+#: src/http_downloader.py:632
 #, python-brace-format
 msgid "Download complete: {name}"
 msgstr "Stahování dokončeno: {name}"
 
-#: src/http_downloader.py:1031
+#: src/http_downloader.py:1154
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Stahování selhalo: {error}"
@@ -2399,31 +2463,31 @@ msgid "Type"
 msgstr "Typ"
 
 #: src/i18n.py:77 src/preferences_appearance.py:285
-#: src/preferences_defaults.py:418 src/preferences_defaults.py:650
+#: src/preferences_defaults.py:424 src/preferences_defaults.py:656
 msgid "Catalogs"
 msgstr "Katalogy"
 
-#: src/i18n.py:77 src/window_discover_filters.py:450
+#: src/i18n.py:77 src/window_discover_filters.py:454
 msgid "Section"
 msgstr "Sekce"
 
-#: src/i18n.py:77 src/window_discover_filters.py:450 src/window.blp:283
+#: src/i18n.py:77 src/window_discover_filters.py:454 src/window.blp:283
 msgid "Sort by"
 msgstr "Řadit podle"
 
 #: src/i18n.py:77 src/window_discover.py:258 src/window_discover.py:341
 #: src/window_discover_batches.py:406 src/window_discover_catalogs.py:106
-#: src/window_discover_filters.py:455 src/window_discover_search.py:198
+#: src/window_discover_filters.py:459 src/window_discover_search.py:198
 #: src/window_library_filters.py:486 src/window_library_filters.py:491
-#: src/window_unique.py:394 src/window_unique_batches.py:261 src/window.blp:289
+#: src/window_unique.py:396 src/window_unique_batches.py:270 src/window.blp:289
 msgid "Genre"
 msgstr "Žánr"
 
-#: src/i18n.py:77 src/window_content.py:146 src/window_content.py:254
-#: src/window_content.py:403 src/window_discover.py:261
+#: src/i18n.py:77 src/window_content.py:146 src/window_content.py:256
+#: src/window_content.py:406 src/window_discover.py:261
 #: src/window_discover_batches.py:409 src/window_discover_catalogs.py:103
-#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:459
-#: src/window_library_filters.py:473 src/window_unique_batches.py:264
+#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:463
+#: src/window_library_filters.py:473 src/window_unique_batches.py:273
 #: src/window.blp:295
 msgid "Year"
 msgstr "Rok"
@@ -2432,9 +2496,9 @@ msgstr "Rok"
 #: src/window_discover.py:332 src/window_discover_batches.py:259
 #: src/window_discover_batches.py:412 src/window_discover_batches.py:770
 #: src/window_discover_batches.py:928 src/window_discover_catalogs.py:109
-#: src/window_discover_filters.py:463 src/window_library_filters.py:479
-#: src/window_unique.py:254 src/window_unique.py:398
-#: src/window_unique_batches.py:267 src/window.blp:301
+#: src/window_discover_filters.py:467 src/window_library_filters.py:479
+#: src/window_unique.py:255 src/window_unique.py:400
+#: src/window_unique_batches.py:276 src/window.blp:301
 msgid "Language"
 msgstr "Jazyk"
 
@@ -2442,15 +2506,15 @@ msgstr "Jazyk"
 #: src/window_discover.py:335 src/window_discover_batches.py:262
 #: src/window_discover_batches.py:415 src/window_discover_batches.py:773
 #: src/window_discover_batches.py:931 src/window_discover_catalogs.py:112
-#: src/window_discover_filters.py:467 src/window_unique.py:260
-#: src/window_unique.py:402 src/window_unique_batches.py:270 src/window.blp:307
+#: src/window_discover_filters.py:471 src/window_unique.py:261
+#: src/window_unique.py:404 src/window_unique_batches.py:279 src/window.blp:307
 msgid "Country"
 msgstr "Země"
 
 #: src/i18n.py:78 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:93
-#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:471
-#: src/window_unique_batches.py:273 src/window.blp:313
+#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:475
+#: src/window_unique_batches.py:282 src/window.blp:313
 msgid "Network"
 msgstr "Stanice"
 
@@ -2461,22 +2525,22 @@ msgstr "Všechny typy"
 
 #: src/i18n.py:79 src/window_discover.py:258 src/window_discover.py:341
 #: src/window_discover_batches.py:406 src/window_discover_catalogs.py:106
-#: src/window_discover_filters.py:455 src/window_discover_search.py:198
+#: src/window_discover_filters.py:459 src/window_discover_search.py:198
 #: src/window_library_filters.py:42 src/window_library_filters.py:46
 #: src/window_library_filters.py:84 src/window_library_filters.py:86
 #: src/window_library_filters.py:87 src/window_library_filters.py:92
 #: src/window_library_filters.py:93 src/window_library_filters.py:486
-#: src/window_library_filters.py:491 src/window_unique.py:394
-#: src/window_unique_batches.py:261
+#: src/window_library_filters.py:491 src/window_unique.py:396
+#: src/window_unique_batches.py:270
 msgid "All Genres"
 msgstr "Všechny žánry"
 
-#: src/i18n.py:79 src/window_content.py:146 src/window_content.py:254
-#: src/window_content.py:403 src/window_discover.py:261
+#: src/i18n.py:79 src/window_content.py:146 src/window_content.py:256
+#: src/window_content.py:406 src/window_discover.py:261
 #: src/window_discover_batches.py:409 src/window_discover_catalogs.py:103
-#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:459
+#: src/window_discover_catalogs.py:319 src/window_discover_filters.py:463
 #: src/window_library_filters.py:71 src/window_library_filters.py:72
-#: src/window_library_filters.py:473 src/window_unique_batches.py:264
+#: src/window_library_filters.py:473 src/window_unique_batches.py:273
 msgid "All Years"
 msgstr "Všechny roky"
 
@@ -2484,15 +2548,15 @@ msgstr "Všechny roky"
 #: src/window_discover.py:335 src/window_discover_batches.py:262
 #: src/window_discover_batches.py:415 src/window_discover_batches.py:773
 #: src/window_discover_batches.py:931 src/window_discover_catalogs.py:112
-#: src/window_discover_filters.py:467 src/window_unique.py:260
-#: src/window_unique.py:402 src/window_unique_batches.py:270
+#: src/window_discover_filters.py:471 src/window_unique.py:261
+#: src/window_unique.py:404 src/window_unique_batches.py:279
 msgid "All Countries"
 msgstr "Všechny země"
 
 #: src/i18n.py:80 src/window_content.py:123 src/window_discover.py:255
 #: src/window_discover.py:338 src/window_discover_batches.py:93
-#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:471
-#: src/window_unique_batches.py:273
+#: src/window_discover_catalogs.py:115 src/window_discover_filters.py:475
+#: src/window_unique_batches.py:282
 msgid "All Networks"
 msgstr "Všechny stanice"
 
@@ -2500,7 +2564,7 @@ msgstr "Všechny stanice"
 msgid "All Catalogs"
 msgstr "Všechny katalogy"
 
-#: src/i18n.py:80 src/streams_dialog.py:175
+#: src/i18n.py:80 src/streams_dialog.py:197
 msgid "All Providers"
 msgstr "Všichni poskytovatelé"
 
@@ -2512,7 +2576,7 @@ msgstr "Nenalezeny žádné katalogy"
 msgid "Movies+Series"
 msgstr "Filmy a seriály"
 
-#: src/i18n.py:83 src/window_navigation.py:694 src/window.blp:630
+#: src/i18n.py:83 src/window_navigation.py:697 src/window.blp:630
 msgid "TV Channels"
 msgstr "TV kanály"
 
@@ -2553,7 +2617,7 @@ msgstr "Nedávné"
 msgid "New"
 msgstr "Nové"
 
-#: src/i18n.py:86 src/window_unique.py:538
+#: src/i18n.py:86 src/window_unique.py:540
 msgid "Cached"
 msgstr "Z mezipaměti"
 
@@ -2635,7 +2699,7 @@ msgid "Official Addons"
 msgstr "Oficiální doplňky"
 
 #: src/i18n.py:96 src/window_addons.py:446 src/window_addons.py:835
-#: src/window_plugins.py:553
+#: src/window_plugins.py:554
 msgid "Installed"
 msgstr "Nainstalováno"
 
@@ -2693,7 +2757,7 @@ msgstr "Přehrává se!"
 msgid "Verifying / Buffering..."
 msgstr "Ověřování / ukládání do vyrovnávací paměti…"
 
-#: src/i18n.py:109 src/window_player_loading.py:356
+#: src/i18n.py:109 src/window_player_loading.py:357
 msgid "Connecting..."
 msgstr "Připojování…"
 
@@ -2966,7 +3030,36 @@ msgstr "{section} (Všechny jazyky)"
 msgid "{language} {section}"
 msgstr "{section} ({language})"
 
-#: src/local_downloads.py:31 src/preferences.blp:405 src/window.blp:1156
+#: src/live_recorder.py:65
+#, python-brace-format
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} min"
+msgstr[1] "{n} min"
+msgstr[2] "{n} min"
+
+#: src/live_recorder.py:67
+#, python-brace-format
+msgid "{n} hours"
+msgstr "{n} h"
+
+#: src/live_recorder.py:69
+#, python-brace-format
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} h"
+msgstr[1] "{n} h"
+msgstr[2] "{n} h"
+
+#: src/live_recorder.py:305
+msgid "Not enough free disk space"
+msgstr "Nedostatek volného místa na disku"
+
+#: src/live_recorder.py:331
+msgid "The live stream did not start"
+msgstr "Živé vysílání se nespustilo"
+
+#: src/local_downloads.py:35 src/preferences.blp:405 src/window.blp:1156
 msgid "Downloads"
 msgstr "Stahování"
 
@@ -2975,50 +3068,50 @@ msgid "Open a new window"
 msgstr "Otevřít nové okno"
 
 #. TRANSLATORS: joins language names in a list ("Hindi, English").
-#: src/media_languages.py:626
+#: src/media_languages.py:649
 msgid ", "
 msgstr ", "
 
-#: src/media_languages.py:629
+#: src/media_languages.py:652
 #, python-brace-format
 msgid "Original ({language})"
 msgstr "Původní ({language})"
 
-#: src/media_languages.py:629 src/window_player_ui.py:208 src/options.blp:76
+#: src/media_languages.py:652 src/window_player_ui.py:220 src/options.blp:76
 #: src/options.blp:135
 msgid "Original"
 msgstr "Původní"
 
-#: src/movie_widget.py:1289 src/movie_widget.py:1293
-#: src/movie_widget_card.py:547 src/movie_widget_card.py:551
+#: src/movie_widget.py:1322 src/movie_widget.py:1326
+#: src/movie_widget_card.py:549 src/movie_widget_card.py:553
 #, python-brace-format
 msgid "Catalog: {catalog}"
 msgstr "Katalog: {catalog}"
 
-#: src/movie_widget.py:1291 src/movie_widget_card.py:549
+#: src/movie_widget.py:1324 src/movie_widget_card.py:551
 #, python-brace-format
 msgid "Addon: {addon}"
 msgstr "Doplněk: {addon}"
 
-#: src/movie_widget.py:1425
+#: src/movie_widget.py:1458
 #, python-brace-format
 msgid "{n}m left"
 msgstr "zbývá {n} min"
 
-#: src/movie_widget_card.py:422
+#: src/movie_widget_card.py:423
 msgid "Mark as Unwatched"
 msgstr "Označit jako nezhlédnuté"
 
-#: src/movie_widget_card.py:422
+#: src/movie_widget_card.py:423
 msgid "Mark as Watched"
 msgstr "Označit jako zhlédnuté"
 
-#: src/movie_widget_card.py:529
+#: src/movie_widget_card.py:531
 #, python-brace-format
 msgid "Release: {name}"
 msgstr "Vydání: {name}"
 
-#: src/person_dialog.py:36 src/person_page.py:64
+#: src/person_dialog.py:36 src/person_page.py:66
 msgid "Person Details"
 msgstr "Podrobnosti o osobě"
 
@@ -3028,11 +3121,11 @@ msgid "Loading filmography for {name}..."
 msgstr "Načítání filmografie: {name}…"
 
 #. Filmography Section Header
-#: src/person_dialog.py:145 src/person_page.py:208 src/person_page.py:373
+#: src/person_dialog.py:145 src/person_page.py:211 src/person_page.py:398
 msgid "Filmography"
 msgstr "Filmografie"
 
-#: src/person_dialog.py:201 src/person_page.py:311
+#: src/person_dialog.py:201 src/person_page.py:326
 #, python-brace-format
 msgid "Could not load details for {name}."
 msgstr "Podrobnosti nelze načíst: {name}."
@@ -3057,7 +3150,7 @@ msgstr "Místo narození: {place}"
 msgid "Died {date}"
 msgstr "Úmrtí: {date}"
 
-#: src/person_dialog.py:244 src/person_page.py:361
+#: src/person_dialog.py:244 src/person_page.py:376
 msgid "No biography available."
 msgstr "Životopis není k dispozici."
 
@@ -3066,45 +3159,45 @@ msgstr "Životopis není k dispozici."
 msgid "Filmography ({n})"
 msgstr "Filmografie ({n})"
 
-#: src/person_page.py:76
+#: src/person_page.py:78
 msgid "Reload Details"
 msgstr "Obnovit podrobnosti"
 
-#: src/person_page.py:123
+#: src/person_page.py:125
 #, python-brace-format
 msgid "Loading filmography for {}..."
 msgstr "Načítání filmografie: {}…"
 
-#: src/person_page.py:123
+#: src/person_page.py:125
 msgid "Loading details..."
 msgstr "Načítání podrobností…"
 
-#: src/person_page.py:312
+#: src/person_page.py:327
 msgid "Could not load details."
 msgstr "Podrobnosti nelze načíst."
 
-#: src/person_page.py:340
+#: src/person_page.py:355
 #, python-brace-format
 msgid "Born {} in {}"
 msgstr "Narození: {}, {}"
 
-#: src/person_page.py:342
+#: src/person_page.py:357
 #, python-brace-format
 msgid "Born {}"
 msgstr "Narození: {}"
 
-#: src/person_page.py:344
+#: src/person_page.py:359
 #, python-brace-format
 msgid "Born in {}"
 msgstr "Místo narození: {}"
 
-#: src/person_page.py:347
+#: src/person_page.py:362
 #, python-brace-format
 msgid "Died {}"
 msgstr "Úmrtí: {}"
 
 #: src/playlist.py:182 src/playlist.py:190 src/playlist.py:480
-#: src/preferences.py:626 src/playlist.blp:52
+#: src/preferences.py:630 src/playlist.blp:52
 msgid "Save Playlist"
 msgstr "Uložit frontu"
 
@@ -3113,8 +3206,8 @@ msgid ""
 "Requires flatpak permission to read the folder where the video is stored"
 msgstr "Vyžaduje oprávnění flatpak ke čtení složky, ve které je video uloženo"
 
-#: src/playlist.py:325 src/window_observers.py:266 src/window_playback.py:720
-#: src/window_player_input.py:341
+#: src/playlist.py:325 src/window_observers.py:300 src/window_playback.py:747
+#: src/window_player_input.py:348
 msgid "File Error"
 msgstr "Chyba souboru"
 
@@ -3122,7 +3215,7 @@ msgstr "Chyba souboru"
 msgid "Remove from Playlist"
 msgstr "Odstranit z fronty"
 
-#: src/playlist.py:481 src/window_player_input.py:310 src/playlist.blp:16
+#: src/playlist.py:481 src/window_player_input.py:317 src/playlist.blp:16
 #: src/window.blp:1377 src/window.blp:1718
 msgid "Playlist"
 msgstr "Fronta"
@@ -3141,12 +3234,13 @@ msgstr "Ostatní"
 
 #: src/plugin_page_parts.py:34 src/shortcuts.py:39 src/shortcuts.py:40
 #: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:441
-#: src/window_player_dialogs.py:196 src/window_subtitles.py:195
-#: src/window_tracks.py:736 src/preferences.blp:287 src/window.blp:1291
+#: src/window_player_dialogs.py:197 src/window_subtitles.py:199
+#: src/window_tracks.py:525 src/window_tracks.py:753 src/preferences.blp:287
+#: src/window.blp:1291
 msgid "Subtitles"
 msgstr "Titulky"
 
-#: src/plugin_page_parts.py:195 src/window_player_dialogs.py:400
+#: src/plugin_page_parts.py:195 src/window_player_dialogs.py:402
 #: src/playlist.blp:22
 msgid "Add"
 msgstr "Přidat"
@@ -3159,19 +3253,19 @@ msgstr "Bezpečnostní upozornění"
 msgid "Filter providers..."
 msgstr "Filtrovat poskytovatele…"
 
-#: src/preferences.py:83
+#: src/preferences.py:85
 msgid "Log In to Stremio"
 msgstr "Přihlásit se ke Stremiu"
 
-#: src/preferences.py:95 src/preferences.blp:673
+#: src/preferences.py:97 src/preferences.blp:678
 msgid "Log In"
 msgstr "Přihlásit se"
 
-#: src/preferences.py:106 src/preferences.blp:664
+#: src/preferences.py:108 src/preferences.blp:669
 msgid "Stremio Account"
 msgstr "Účet Stremio"
 
-#: src/preferences.py:108
+#: src/preferences.py:110
 msgid ""
 "Log in to sync your library, watchlist, and continue watching with Stremio "
 "and Nuvio."
@@ -3179,88 +3273,88 @@ msgstr ""
 "Přihlaste se a synchronizujte knihovnu, seznam ke zhlédnutí a rozkoukané "
 "pořady se Stremiem a Nuviem."
 
-#: src/preferences.py:112
+#: src/preferences.py:114
 msgid "Email"
 msgstr "E-mail"
 
-#: src/preferences.py:117
+#: src/preferences.py:119
 msgid "Password"
 msgstr "Heslo"
 
-#: src/preferences.py:124
+#: src/preferences.py:126
 msgid "Or Log In with AuthKey"
 msgstr "Nebo se přihlaste pomocí AuthKey"
 
-#: src/preferences.py:125
+#: src/preferences.py:127
 msgid "Useful for Google, Facebook or web logins"
 msgstr "Hodí se pro přihlášení přes Google, Facebook nebo web"
 
-#: src/preferences.py:128
+#: src/preferences.py:130
 msgid "Stremio AuthKey"
 msgstr "AuthKey Stremio"
 
-#: src/preferences.py:171
+#: src/preferences.py:173
 msgid "Please enter your email and password, or provide an AuthKey."
 msgstr "Zadejte e-mail a heslo, nebo AuthKey."
 
-#: src/preferences.py:203
+#: src/preferences.py:205
 msgid "Login failed"
 msgstr "Přihlášení selhalo"
 
-#: src/preferences.py:314 src/preferences.blp:305
+#: src/preferences.py:317 src/preferences.blp:305
 msgid "Subtitle Color"
 msgstr "Barva titulků"
 
-#: src/preferences.py:323 src/preferences.blp:385
+#: src/preferences.py:326 src/preferences.blp:385
 msgid "Subtitle Background"
 msgstr "Pozadí titulků"
 
-#: src/preferences.py:512 src/window_navigation.py:465 src/preferences.blp:623
+#: src/preferences.py:516 src/window_navigation.py:468 src/preferences.blp:628
 #: src/window.blp:1164
 msgid "Backup Configuration"
 msgstr "Záloha konfigurace"
 
-#: src/preferences.py:526 src/preferences.py:536 src/window_navigation.py:476
-#: src/window_navigation.py:482
+#: src/preferences.py:530 src/preferences.py:540 src/window_navigation.py:479
+#: src/window_navigation.py:485
 msgid "Backup failed"
 msgstr "Záloha selhala"
 
-#: src/preferences.py:543 src/window_navigation.py:487 src/preferences.blp:636
+#: src/preferences.py:547 src/window_navigation.py:490 src/preferences.blp:641
 #: src/window.blp:1165
 msgid "Restore Configuration"
 msgstr "Obnovit konfiguraci"
 
-#: src/preferences.py:546 src/window_navigation.py:490
+#: src/preferences.py:550 src/window_navigation.py:493
 msgid "PopcornBox Backups (*.zip, *.json)"
 msgstr "Zálohy PopcornBoxu (*.zip, *.json)"
 
-#: src/preferences.py:563 src/preferences.py:601 src/window_navigation.py:506
-#: src/window_navigation.py:537
+#: src/preferences.py:567 src/preferences.py:605 src/window_navigation.py:509
+#: src/window_navigation.py:540
 msgid "Restore failed"
 msgstr "Obnovení selhalo"
 
-#: src/preferences.py:623
+#: src/preferences.py:627
 msgid "Some features require extra permission to work properly:"
 msgstr "Některé funkce vyžadují ke správnému fungování další oprávnění:"
 
-#: src/preferences.py:624
+#: src/preferences.py:628
 msgid "Auto load subtitle file"
 msgstr "Automatické načítání souborů s titulky"
 
-#: src/preferences.py:625
+#: src/preferences.py:629
 msgid "Auto add files from the same folder to playlist"
 msgstr "Automatické přidávání souborů ze stejné složky do fronty"
 
-#: src/preferences.py:627 src/preferences.blp:24
+#: src/preferences.py:631 src/preferences.blp:24
 msgid "Save Video Position on Close"
 msgstr "Uložení pozice videa při zavření"
 
-#: src/preferences.py:628 src/history.blp:5 src/shortcuts-dialog.blp:61
+#: src/preferences.py:632 src/history.blp:5 src/shortcuts-dialog.blp:61
 #: src/window.blp:1169 src/window.blp:1504 src/window.blp:1717
 msgid "Watch History"
 msgstr "Historie sledování"
 
-#: src/preferences.py:632
+#: src/preferences.py:636
 msgid ""
 "If you wish to use those features, install Flatseal for granular folder "
 "control, or run this command to grant access to all folders in the system:"
@@ -3269,55 +3363,55 @@ msgstr ""
 "jednotlivých složek, nebo spusťte tento příkaz pro povolení přístupu ke všem "
 "složkám systému:"
 
-#: src/preferences.py:638
+#: src/preferences.py:642
 msgid "Extra permission enabled."
 msgstr "Další oprávnění jsou povolena."
 
-#: src/preferences.py:654
+#: src/preferences.py:658
 msgid "Copied"
 msgstr "Zkopírováno"
 
-#: src/preferences.py:660 src/preferences.blp:109
+#: src/preferences.py:664 src/preferences.blp:109
 msgid "Copy"
 msgstr "Kopírovat"
 
-#: src/preferences.py:670
+#: src/preferences.py:674
 msgid "Connected"
 msgstr "Připojeno"
 
-#: src/preferences.py:671
+#: src/preferences.py:675
 #, python-brace-format
 msgid "Logged in as {email}"
 msgstr "Přihlášeno jako {email}"
 
-#: src/preferences.py:687
+#: src/preferences.py:691
 msgid "Just now"
 msgstr "Právě teď"
 
-#: src/preferences.py:690
+#: src/preferences.py:694
 #, python-brace-format
 msgid "{mins}m ago"
 msgstr "před {mins} min"
 
-#: src/preferences.py:693
+#: src/preferences.py:697
 #, python-brace-format
 msgid "{hours}h ago"
 msgstr "před {hours} h"
 
-#: src/preferences.py:696
+#: src/preferences.py:700
 msgid "Last synced"
 msgstr "Poslední synchronizace"
 
-#: src/preferences.py:698 src/preferences.py:712 src/preferences.blp:707
+#: src/preferences.py:702 src/preferences.py:716 src/preferences.blp:712
 msgid "Last synced: Never"
 msgstr "Poslední synchronizace: nikdy"
 
-#: src/preferences.py:700 src/preferences.blp:669
+#: src/preferences.py:704 src/preferences.blp:674
 msgid "Not connected"
 msgstr "Nepřipojeno"
 
-#: src/preferences.py:721 src/preferences.py:739 src/preferences.py:752
-#: src/preferences.py:759
+#: src/preferences.py:725 src/preferences.py:743 src/preferences.py:756
+#: src/preferences.py:763
 msgid "Syncing with Stremio..."
 msgstr "Synchronizace se Stremiem…"
 
@@ -3333,11 +3427,11 @@ msgstr "Zobrazení"
 msgid "Home Layout"
 msgstr "Rozvržení stránky Domů"
 
-#: src/preferences_appearance.py:274 src/preferences.blp:484
+#: src/preferences_appearance.py:274 src/preferences.blp:489
 msgid "Changes apply to Home and Discover when this dialog closes"
 msgstr "Změny se na stránkách Domů a Objevovat projeví po zavření tohoto okna"
 
-#: src/preferences_appearance.py:286 src/preferences.blp:500
+#: src/preferences_appearance.py:286 src/preferences.blp:505
 msgid "Reorder catalog rows and choose which ones are shown"
 msgstr "Změnit pořadí řádků katalogů a vybrat, které se zobrazí"
 
@@ -3349,9 +3443,9 @@ msgstr "Styl karet s plakáty"
 msgid "Tune card width and corner radius"
 msgstr "Upravit šířku karet a poloměr rohů"
 
-#: src/preferences_appearance.py:301 src/preferences_defaults.py:438
-#: src/preferences_defaults.py:487 src/preferences_defaults.py:635
-#: src/preferences_defaults.py:731 src/preferences.blp:318
+#: src/preferences_appearance.py:301 src/preferences_defaults.py:444
+#: src/preferences_defaults.py:493 src/preferences_defaults.py:641
+#: src/preferences_defaults.py:737 src/preferences.blp:318
 #: src/preferences.blp:364
 msgid "Reset"
 msgstr "Obnovit"
@@ -3401,49 +3495,49 @@ msgstr "Efekty karet"
 msgid "The live preview above shows the depth style"
 msgstr "Živý náhled výše ukazuje styl hloubky"
 
-#: src/preferences_defaults.py:123
+#: src/preferences_defaults.py:124
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:125
+#: src/preferences_defaults.py:126
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:126
+#: src/preferences_defaults.py:127
 msgid "Other (480p, SD, CAM…)"
 msgstr "Ostatní (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:159
+#: src/preferences_defaults.py:160
 msgid "Move Up"
 msgstr "Posunout nahoru"
 
-#: src/preferences_defaults.py:160
+#: src/preferences_defaults.py:161
 msgid "Move Down"
 msgstr "Posunout dolů"
 
-#: src/preferences_defaults.py:259
+#: src/preferences_defaults.py:260
 msgid "Reset to Defaults"
 msgstr "Obnovit výchozí"
 
-#: src/preferences_defaults.py:421 src/window_player_input.py:310
+#: src/preferences_defaults.py:427 src/window_player_input.py:317
 #: src/preferences.blp:220
 msgid "Streams"
 msgstr "Streamy"
 
-#: src/preferences_defaults.py:423
+#: src/preferences_defaults.py:429
 msgid "Disabled"
 msgstr "Zakázáno"
 
-#: src/preferences_defaults.py:433 src/preferences_defaults.py:452
-#: src/preferences.blp:487
+#: src/preferences_defaults.py:439 src/preferences_defaults.py:458
+#: src/preferences.blp:492
 msgid "Addon Priority"
 msgstr "Priorita doplňků"
 
-#: src/preferences_defaults.py:434
+#: src/preferences_defaults.py:440
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3453,16 +3547,16 @@ msgstr ""
 "první. Chcete-li toto pořadí použít i pro seznamy streamů, zapněte na "
 "stránce Streamy „Řadit streamy podle priority doplňků“."
 
-#: src/preferences_defaults.py:451
+#: src/preferences_defaults.py:457
 msgid "No addons installed"
 msgstr "Žádné nainstalované doplňky"
 
-#: src/preferences_defaults.py:473
+#: src/preferences_defaults.py:479
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr ""
 "Výchozí: vyhledání podle ID, tituly z katalogů, pak hledání podle názvu"
 
-#: src/preferences_defaults.py:480
+#: src/preferences_defaults.py:486
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
@@ -3476,43 +3570,43 @@ msgstr ""
 "vlastním katalogu, pak ti, kdo hledají podle názvu. Neuvedení poskytovatelé "
 "následují v tomto pořadí."
 
-#: src/preferences_defaults.py:490
+#: src/preferences_defaults.py:496
 msgid "Add Providers"
 msgstr "Přidat poskytovatele"
 
-#: src/preferences_defaults.py:496
+#: src/preferences_defaults.py:502
 msgid "ID-based search"
 msgstr "Vyhledání podle ID"
 
-#: src/preferences_defaults.py:497
+#: src/preferences_defaults.py:503
 msgid "Catalog-provided title"
 msgstr "Titul z katalogu"
 
-#: src/preferences_defaults.py:498
+#: src/preferences_defaults.py:504
 msgid "Title search"
 msgstr "Hledání podle názvu"
 
-#: src/preferences_defaults.py:536
+#: src/preferences_defaults.py:542
 msgid "No stream providers"
 msgstr "Žádní poskytovatelé streamů"
 
-#: src/preferences_defaults.py:537
+#: src/preferences_defaults.py:543
 msgid "Install a stream addon or plugin first"
 msgstr "Nejdřív nainstalujte doplněk nebo plugin se streamy"
 
-#: src/preferences_defaults.py:547
+#: src/preferences_defaults.py:553
 msgid "Add to Provider Priority"
 msgstr "Přidat do priority poskytovatelů"
 
-#: src/preferences_defaults.py:624
+#: src/preferences_defaults.py:630
 msgid "Show on Home and Discover"
 msgstr "Zobrazit na stránkách Domů a Objevovat"
 
-#: src/preferences_defaults.py:631 src/preferences.blp:499
+#: src/preferences_defaults.py:637 src/preferences.blp:504
 msgid "Home &amp; Discover Catalogs"
 msgstr "Katalogy stránek Domů a Objevovat"
 
-#: src/preferences_defaults.py:632
+#: src/preferences_defaults.py:638
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3520,30 +3614,30 @@ msgstr ""
 "Řádky se zobrazují shora dolů v tomto pořadí. Skryté katalogy zůstávají "
 "dostupné, když v Objevovat vyberete jejich doplněk."
 
-#: src/preferences_defaults.py:648
+#: src/preferences_defaults.py:654
 msgid "No catalogs found"
 msgstr "Nenalezeny žádné katalogy"
 
-#: src/preferences_defaults.py:649
+#: src/preferences_defaults.py:655
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
 "Nainstalujte doplněk s katalogy, nebo jednou otevřete stránku Domů, aby se "
 "načetly"
 
-#: src/preferences_defaults.py:716
+#: src/preferences_defaults.py:722
 msgid "Cache cleared"
 msgstr "Mezipaměť vymazána"
 
-#: src/preferences_defaults.py:727
+#: src/preferences_defaults.py:733
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "Obnovit výchozí nastavení stránky „{page}“?"
 
-#: src/preferences_defaults.py:728
+#: src/preferences_defaults.py:734
 msgid "Every setting on this page returns to its default value."
 msgstr "Všechna nastavení na této stránce se vrátí na výchozí hodnoty."
 
-#: src/preferences_defaults.py:765
+#: src/preferences_defaults.py:771
 msgid "Defaults restored"
 msgstr "Výchozí hodnoty obnoveny"
 
@@ -3670,7 +3764,7 @@ msgid "Stop: episodes already started keep downloading"
 msgstr "Zastavit: už zahájené epizody se budou dál stahovat"
 
 #: src/shortcuts.py:31 src/shortcuts.py:32 src/shortcuts.py:33
-#: src/shortcuts.py:34 src/window_observers.py:456 src/window.blp:1248
+#: src/shortcuts.py:34 src/window_observers.py:490 src/window.blp:1248
 msgid "Volume"
 msgstr "Hlasitost"
 
@@ -3712,8 +3806,8 @@ msgstr "Další stopa druhých titulků"
 msgid "Previous Secondary Subtitle Track"
 msgstr "Předchozí stopa druhých titulků"
 
-#: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:201
-#: src/window_tracks.py:1190 src/window.blp:1306
+#: src/shortcuts.py:43 src/shortcuts.py:44 src/window_player_dialogs.py:202
+#: src/window_tracks.py:1231 src/window.blp:1306
 msgid "Audio"
 msgstr "Zvuk"
 
@@ -3741,12 +3835,12 @@ msgstr "Posunout o 5 s zpět"
 msgid "Seek 5s Forward"
 msgstr "Posunout o 5 s vpřed"
 
-#: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:343
+#: src/shortcuts.py:49 src/shortcuts.py:50 src/window_observers.py:377
 #: src/window.blp:1393
 msgid "Fullscreen"
 msgstr "Zvětšit na celou obrazovku"
 
-#: src/shortcuts.py:51 src/window_observers.py:343
+#: src/shortcuts.py:51 src/window_observers.py:377
 msgid "Exit Fullscreen"
 msgstr "Ukončit režim celé obrazovky"
 
@@ -3941,6 +4035,34 @@ msgstr "Přehrávání"
 msgid "Miscellaneous"
 msgstr "Různé"
 
+#: src/stereo_effects.py:21 src/volume_normalization.py:28
+msgid "Off"
+msgstr "Vypnuto"
+
+#: src/stereo_effects.py:22
+msgid "Extra Stereo (Light)"
+msgstr "Extra stereo (lehké)"
+
+#: src/stereo_effects.py:23
+msgid "Extra Stereo"
+msgstr "Extra stereo"
+
+#: src/stereo_effects.py:24
+msgid "Extra Stereo (Strong)"
+msgstr "Extra stereo (silné)"
+
+#: src/stereo_effects.py:25
+msgid "Wide Stereo"
+msgstr "Široké stereo"
+
+#: src/stereo_effects.py:26
+msgid "Crystalizer"
+msgstr "Crystalizer"
+
+#: src/stereo_effects.py:27
+msgid "Headphone Crossfeed"
+msgstr "Crossfeed pro sluchátka"
+
 #: src/streams_dialog.py:50
 msgid "Web Stream"
 msgstr "Webový stream"
@@ -3950,15 +4072,15 @@ msgstr "Webový stream"
 msgid "{} seeders"
 msgstr "Seedeři: {}"
 
-#: src/streams_dialog.py:176 src/window_plugins.py:139
+#: src/streams_dialog.py:198 src/window_plugins.py:140
 msgid "Provider"
 msgstr "Poskytovatel"
 
-#: src/streams_dialog.py:191
+#: src/streams_dialog.py:213
 msgid "No streams match"
 msgstr "Žádné odpovídající streamy"
 
-#: src/streams_dialog.py:301
+#: src/streams_dialog.py:323
 msgid "Playing"
 msgstr "Přehrává se"
 
@@ -4026,6 +4148,7 @@ msgstr "Titulky"
 
 #. Right: Apply button
 #: src/subtitle_search_dialog.py:364 src/subtitle_search_dialog.py:378
+#: src/window_plugins.py:672
 msgid "Apply"
 msgstr "Použít"
 
@@ -4046,9 +4169,25 @@ msgstr "Selhalo – zkusit znovu"
 msgid "Failed to download subtitle file"
 msgstr "Soubor s titulky se nepodařilo stáhnout"
 
-#: src/volume_normalization.py:28
-msgid "Off"
-msgstr "Vypnuto"
+#: src/title_identity_dialog.py:65
+msgid "Pick the right title"
+msgstr ""
+
+#: src/title_identity_dialog.py:76
+msgid "None of these: use the site's own details"
+msgstr ""
+
+#: src/title_search_entry.py:47
+#, fuzzy
+#| msgid "Search Subtitles"
+msgid "Search titles"
+msgstr "Hledat titulky"
+
+#: src/title_search_entry.py:50
+#, fuzzy
+#| msgid "No items matching '{query}'."
+msgid "No titles match your search"
+msgstr "Dotazu „{query}“ neodpovídají žádné položky."
 
 #: src/volume_normalization.py:29
 msgid "Light"
@@ -4066,17 +4205,39 @@ msgstr "Noční režim"
 msgid "Even Loudness"
 msgstr "Vyrovnaná hlasitost"
 
-#: src/window.py:790
+#: src/window.py:816
+msgid "Kids mode on"
+msgstr "Dětský režim zapnut"
+
+#: src/window.py:816
+#, fuzzy
+#| msgid "Kids mode on"
+msgid "Kids mode off"
+msgstr "Dětský režim zapnut"
+
+#: src/window.py:825
+#, fuzzy
+#| msgid "Kids mode on"
+msgid "Kids mode is on"
+msgstr "Dětský režim zapnut"
+
+#: src/window.py:827
+msgid "R-rated only"
+msgstr ""
+
+#: src/window.py:827
+#, fuzzy
+#| msgid "R-Rated &amp; 18+ Only"
+msgid "R-rated and 18+ only"
+msgstr "Jen R a 18+"
+
+#: src/window.py:828
 msgid "18+ only"
 msgstr "Jen 18+"
 
-#: src/window.py:794
+#: src/window.py:836
 msgid "All content shown, including 18+"
 msgstr "Zobrazuje se veškerý obsah včetně 18+"
-
-#: src/window.py:798
-msgid "Kids mode on"
-msgstr "Dětský režim zapnut"
 
 #: src/window_addons.py:58
 msgid ""
@@ -4090,19 +4251,19 @@ msgstr ""
 msgid "Secondary language: the language of these movies and series"
 msgstr "Druhý jazyk: jazyk těchto filmů a seriálů"
 
-#: src/window_addons.py:426 src/window_navigation.py:396
+#: src/window_addons.py:426 src/window_navigation.py:399
 msgid "Import Addons"
 msgstr "Importovat doplňky"
 
-#: src/window_addons.py:427 src/window_navigation.py:435
+#: src/window_addons.py:427 src/window_navigation.py:438
 msgid "Export Addons"
 msgstr "Exportovat doplňky"
 
-#: src/window_addons.py:428 src/window_addons.py:478 src/preferences.blp:515
+#: src/window_addons.py:428 src/window_addons.py:478 src/preferences.blp:520
 msgid "Stremio Addons"
 msgstr "Doplňky Stremio"
 
-#: src/window_addons.py:429 src/preferences.blp:516
+#: src/window_addons.py:429 src/preferences.blp:521
 msgid ""
 "Addons bring catalogs, streams and subtitles from the web into PopcornBox."
 msgstr "Doplňky přinášejí do PopcornBoxu katalogy, streamy a titulky z webu."
@@ -4112,9 +4273,9 @@ msgid "Paste Stremio addon manifest URL to install..."
 msgstr "Vložte adresu manifestu doplňku Stremio k instalaci…"
 
 #: src/window_addons.py:432 src/window_addons.py:837
-#: src/window_cloudstream.py:464 src/window_plugins.py:55
-#: src/window_plugins.py:542 src/window_plugins.py:674
-#: src/window_plugins.py:996
+#: src/window_cloudstream.py:466 src/window_plugins.py:56
+#: src/window_plugins.py:543 src/window_plugins.py:672
+#: src/window_plugins.py:1109
 msgid "Install"
 msgstr "Instalovat"
 
@@ -4157,19 +4318,19 @@ msgstr "Dočasně nedostupné (pauza %d s%s)"
 msgid "Online (cached)"
 msgstr "Online (z mezipaměti)"
 
-#: src/window_addons.py:696 src/window_plugins.py:844
+#: src/window_addons.py:696 src/window_plugins.py:957
 msgid "Catalogs disabled"
 msgstr "Katalogy vypnuty"
 
-#: src/window_addons.py:698 src/window_plugins.py:846
+#: src/window_addons.py:698 src/window_plugins.py:959
 msgid "Media disabled"
 msgstr "Média vypnuta"
 
-#: src/window_addons.py:747 src/window_plugins.py:854
+#: src/window_addons.py:747 src/window_plugins.py:967
 msgid "Enable Catalogs"
 msgstr "Povolit katalogy"
 
-#: src/window_addons.py:751 src/window_plugins.py:854
+#: src/window_addons.py:751 src/window_plugins.py:967
 msgid "Enable Media / Streams"
 msgstr "Povolit média / streamy"
 
@@ -4181,11 +4342,11 @@ msgstr "Nastavit"
 msgid "Check Status"
 msgstr "Zkontrolovat stav"
 
-#: src/window_addons.py:760 src/window_cloudstream.py:273
+#: src/window_addons.py:760 src/window_cloudstream.py:274
 msgid "Copy URL"
 msgstr "Kopírovat adresu"
 
-#: src/window_addons.py:760 src/window_cloudstream.py:273
+#: src/window_addons.py:760 src/window_cloudstream.py:274
 msgid "Copied URL to clipboard"
 msgstr "Adresa zkopírována do schránky"
 
@@ -4197,8 +4358,8 @@ msgstr "Sdílet doplněk"
 msgid "Copied addon URL to clipboard"
 msgstr "Adresa doplňku zkopírována do schránky"
 
-#: src/window_addons.py:848 src/window_cloudstream.py:292
-#: src/window_cloudstream.py:504
+#: src/window_addons.py:848 src/window_cloudstream.py:293
+#: src/window_cloudstream.py:506
 msgid "Uninstall"
 msgstr "Odinstalovat"
 
@@ -4247,24 +4408,82 @@ msgstr "Doplněk odebrán: {name}"
 msgid "Custom plugins reloaded ({count})"
 msgstr "Vlastní pluginy znovu načteny ({count})"
 
-#: src/window_cloudstream.py:62
+#: src/window_clip.py:73
+msgid "Save a Clip"
+msgstr "Uložit klip"
+
+#: src/window_clip.py:86
+msgid "Drag the time bar, or type a time such as 1:02:33.5"
+msgstr "Táhněte časovou osu nebo zadejte čas, například 1:02:33.5"
+
+#: src/window_clip.py:99
+msgid "Cancel (Esc)"
+msgstr "Zrušit (Esc)"
+
+#: src/window_clip.py:252
+msgid "Clip starts at"
+msgstr "Klip začíná v"
+
+#: src/window_clip.py:253
+msgid "Set Start"
+msgstr "Nastavit začátek"
+
+#: src/window_clip.py:254
+msgid "Set Start (Enter)"
+msgstr "Nastavit začátek (Enter)"
+
+#: src/window_clip.py:256
+#, python-brace-format
+msgid "Clip from {start} to"
+msgstr "Klip od {start} do"
+
+#: src/window_clip.py:258
+msgid "Save Clip"
+msgstr "Uložit klip"
+
+#: src/window_clip.py:259
+msgid "Set End and Save (Enter)"
+msgstr "Nastavit konec a uložit (Enter)"
+
+#: src/window_clip.py:275
+msgid "Type a time within the video, such as 1:02:33.5"
+msgstr "Zadejte čas v rozsahu videa, například 1:02:33.5"
+
+#: src/window_clip.py:306
+msgid "This video cannot be cut"
+msgstr "Toto video nelze stříhat"
+
+#: src/window_clip.py:310
+msgid "The end has to be after the start"
+msgstr "Konec musí být až po začátku"
+
+#. A torrent, or a host read through the seek proxy: closed with the player.
+#: src/window_clip.py:321
+msgid "Saving the clip in Downloads. Keep the video open until it is done."
+msgstr "Ukládání klipu do Stahování. Nechte video otevřené, dokud se neuloží."
+
+#: src/window_clip.py:323
+msgid "Saving the clip in Downloads..."
+msgstr "Ukládání klipu do Stahování..."
+
+#: src/window_cloudstream.py:63
 msgid "Enable CloudStream plugins"
 msgstr "Povolit pluginy CloudStream"
 
-#: src/window_cloudstream.py:63 src/window_cloudstream.py:111
-#: src/preferences.blp:539
+#: src/window_cloudstream.py:64 src/window_cloudstream.py:112
+#: src/preferences.blp:544
 msgid "CloudStream"
 msgstr "CloudStream"
 
-#: src/window_cloudstream.py:64 src/preferences.blp:540
+#: src/window_cloudstream.py:65 src/preferences.blp:545
 msgid "Use CloudStream (.cs3) plugins for catalogs, search and streams."
 msgstr "Používat pluginy CloudStream (.cs3) pro katalogy, hledání a streamy."
 
-#: src/window_cloudstream.py:70 src/window_plugins.py:54
+#: src/window_cloudstream.py:71 src/window_plugins.py:55
 msgid "Paste a repository link"
 msgstr "Vložte odkaz na repozitář"
 
-#: src/window_cloudstream.py:73
+#: src/window_cloudstream.py:74
 msgid ""
 "Paste a CloudStream repository: a GitHub address (https://github.com/user/"
 "repo), a repo.json or plugins.json URL, a cloudstreamrepo:// link or a short "
@@ -4274,53 +4493,53 @@ msgstr ""
 "adresu repo.json nebo plugins.json, odkaz cloudstreamrepo:// nebo krátký "
 "kód. Potom vyberte jeho pluginy."
 
-#: src/window_cloudstream.py:75 src/window_plugins.py:57
-#: src/window_plugins.py:545
+#: src/window_cloudstream.py:76 src/window_plugins.py:58
+#: src/window_plugins.py:546
 msgid "Plugins are made by third parties. Only add sources you trust."
 msgstr ""
 "Pluginy vytvářejí třetí strany. Přidávejte jen zdroje, kterým důvěřujete."
 
-#: src/window_cloudstream.py:78
+#: src/window_cloudstream.py:79
 msgid "No CloudStream plugins installed"
 msgstr "Žádné nainstalované pluginy CloudStream"
 
-#: src/window_cloudstream.py:79
+#: src/window_cloudstream.py:80
 msgid "Add a repository above, then press Plugins… to choose what to install."
 msgstr ""
 "Výše přidejte repozitář a stisknutím „Pluginy…“ vyberte, co nainstalovat."
 
-#: src/window_cloudstream.py:82
+#: src/window_cloudstream.py:83
 msgid "Reload plugins"
 msgstr "Znovu načíst pluginy"
 
-#: src/window_cloudstream.py:84 src/window_plugins.py:64
+#: src/window_cloudstream.py:85 src/window_plugins.py:65
 msgid "Providers"
 msgstr "Poskytovatelé"
 
-#: src/window_cloudstream.py:87 src/window_cloudstream.py:383
+#: src/window_cloudstream.py:88 src/window_cloudstream.py:384
 msgid "No CloudStream repositories added"
 msgstr "Žádné přidané repozitáře CloudStream"
 
-#: src/window_cloudstream.py:87 src/window_plugins.py:60
-#: src/window_plugins.py:67
+#: src/window_cloudstream.py:88 src/window_plugins.py:61
+#: src/window_plugins.py:68
 msgid "Paste a repository link above to get started."
 msgstr "Začněte vložením odkazu na repozitář výše."
 
-#: src/window_cloudstream.py:89 src/window_plugins.py:536
-#: src/window_plugins.py:557
+#: src/window_cloudstream.py:90 src/window_plugins.py:537
+#: src/window_plugins.py:558
 msgid "Check repositories for updates"
 msgstr "Zkontrolovat aktualizace repozitářů"
 
-#: src/window_cloudstream.py:91 src/window_plugins.py:71
-#: src/window_plugins.py:558
+#: src/window_cloudstream.py:92 src/window_plugins.py:72
+#: src/window_plugins.py:559
 msgid "Repositories"
 msgstr "Repozitáře"
 
-#: src/window_cloudstream.py:95
+#: src/window_cloudstream.py:96
 msgid "Update plugins automatically"
 msgstr "Automaticky aktualizovat pluginy"
 
-#: src/window_cloudstream.py:96
+#: src/window_cloudstream.py:97
 msgid ""
 "Repositories are checked every 6 hours; newer versions of installed plugins "
 "are installed."
@@ -4328,11 +4547,11 @@ msgstr ""
 "Repozitáře se kontrolují každých 6 hodin; nové verze nainstalovaných pluginů "
 "se nainstalují."
 
-#: src/window_cloudstream.py:98
+#: src/window_cloudstream.py:99
 msgid "Match titles without an IMDb ID"
 msgstr "Přiřazovat tituly bez ID IMDb"
 
-#: src/window_cloudstream.py:99
+#: src/window_cloudstream.py:100
 msgid ""
 "For titles from other catalogs, also use a provider's page whose title and "
 "year match exactly when the page names no IMDb/TMDB ID. Finds more streams, "
@@ -4342,7 +4561,7 @@ msgstr ""
 "názvem a rokem, když neuvádí ID IMDb/TMDB. Najde více streamů, ale může "
 "vybrat nesprávný titul."
 
-#: src/window_cloudstream.py:106
+#: src/window_cloudstream.py:107
 msgid ""
 "CloudStream plugins are code written by third parties. PopcornBox runs them "
 "in a separate Java process; in the Flatpak that process sees only its own "
@@ -4356,7 +4575,7 @@ msgstr ""
 "co plugin otevře, závisí na jeho autorovi a na vás. Přidávejte jen "
 "repozitáře, kterým důvěřujete."
 
-#: src/window_cloudstream.py:183
+#: src/window_cloudstream.py:184
 msgid ""
 "CloudStream plugins are off: this system doesn't allow the sandbox they run "
 "in (bubblewrap). The Flatpak runs them."
@@ -4364,7 +4583,7 @@ msgstr ""
 "Zásuvné moduly CloudStream jsou vypnuté: tento systém nepovoluje izolované "
 "prostředí, ve kterém běží (bubblewrap). Verze Flatpak je spouští."
 
-#: src/window_cloudstream.py:186
+#: src/window_cloudstream.py:187
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
@@ -4372,217 +4591,217 @@ msgstr ""
 "{problem}. Sestavte cloudstream-bridge (viz readme.txt) nebo použijte "
 "Flatpak."
 
-#: src/window_cloudstream.py:206
+#: src/window_cloudstream.py:207
 #, python-brace-format
 msgid "{count} plugins"
 msgstr "pluginů: {count}"
 
-#: src/window_cloudstream.py:206
+#: src/window_cloudstream.py:207
 #, python-brace-format
 msgid "{count} installed"
 msgstr "nainstalováno: {count}"
 
-#: src/window_cloudstream.py:208
+#: src/window_cloudstream.py:209
 #, python-brace-format
 msgid "{count} update(s)"
 msgstr "aktualizací: {count}"
 
-#: src/window_cloudstream.py:210
+#: src/window_cloudstream.py:211
 #, python-brace-format
 msgid "error: {error}"
 msgstr "chyba: {error}"
 
-#: src/window_cloudstream.py:213
+#: src/window_cloudstream.py:214
 #, python-brace-format
 msgid "checked {when}"
 msgstr "zkontrolováno {when}"
 
-#: src/window_cloudstream.py:214
+#: src/window_cloudstream.py:215
 msgid "Plugins…"
 msgstr "Pluginy…"
 
-#: src/window_cloudstream.py:220 src/window_plugins.py:613
+#: src/window_cloudstream.py:221 src/window_plugins.py:615
 msgid "Check for updates"
 msgstr "Zkontrolovat aktualizace"
 
-#: src/window_cloudstream.py:221 src/window_plugins.py:116
-#: src/window_plugins.py:149 src/window_plugins.py:614
-#: src/window_plugins.py:819
+#: src/window_cloudstream.py:222 src/window_plugins.py:117
+#: src/window_plugins.py:150 src/window_plugins.py:616
+#: src/window_plugins.py:932
 msgid "Copy repository URL"
 msgstr "Kopírovat adresu repozitáře"
 
-#: src/window_cloudstream.py:221 src/window_plugins.py:116
-#: src/window_plugins.py:150 src/window_plugins.py:614
-#: src/window_plugins.py:820
+#: src/window_cloudstream.py:222 src/window_plugins.py:117
+#: src/window_plugins.py:151 src/window_plugins.py:616
+#: src/window_plugins.py:933
 msgid "Copied repository URL to clipboard"
 msgstr "Adresa repozitáře zkopírována do schránky"
 
-#: src/window_cloudstream.py:223 src/window_plugins.py:616
+#: src/window_cloudstream.py:224 src/window_plugins.py:618
 msgid "Remove repository and its plugins"
 msgstr "Odebrat repozitář a jeho pluginy"
 
-#: src/window_cloudstream.py:242
+#: src/window_cloudstream.py:243
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "Nelze načíst {file}"
 
-#: src/window_cloudstream.py:264
+#: src/window_cloudstream.py:265
 msgid "Limited"
 msgstr "Omezený"
 
-#: src/window_cloudstream.py:267
+#: src/window_cloudstream.py:268
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "Některé funkce zde nemusí fungovat: {names}"
 
-#: src/window_cloudstream.py:271 src/window_plugins.py:145
-#: src/window_plugins.py:818
+#: src/window_cloudstream.py:272 src/window_plugins.py:146
+#: src/window_plugins.py:931
 msgid "Test"
 msgstr "Otestovat"
 
-#: src/window_cloudstream.py:275
+#: src/window_cloudstream.py:276
 msgid "Uninstall plugin"
 msgstr "Odinstalovat plugin"
 
-#: src/window_cloudstream.py:289
+#: src/window_cloudstream.py:290
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "Odinstalovat {name}?"
 
-#: src/window_cloudstream.py:290
+#: src/window_cloudstream.py:291
 msgid "Every provider of this plugin is removed."
 msgstr "Všichni poskytovatelé tohoto pluginu budou odebráni."
 
-#: src/window_cloudstream.py:301
+#: src/window_cloudstream.py:302
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "Odinstalováno: {name}"
 
-#: src/window_cloudstream.py:350
+#: src/window_cloudstream.py:351
 msgid "Paste a CloudStream repository URL"
 msgstr "Vložte adresu repozitáře CloudStream"
 
-#: src/window_cloudstream.py:358
+#: src/window_cloudstream.py:359
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "Repozitář nelze přidat: {error}"
 
-#: src/window_cloudstream.py:362
+#: src/window_cloudstream.py:363
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: pluginů {count}"
 
-#: src/window_cloudstream.py:395
+#: src/window_cloudstream.py:396
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "Dostupné aktualizace pluginů: {count}"
 
-#: src/window_cloudstream.py:396
+#: src/window_cloudstream.py:397
 msgid "All CloudStream plugins are up to date"
 msgstr "Všechny pluginy CloudStream jsou aktuální"
 
-#: src/window_cloudstream.py:404 src/window_plugins.py:761
+#: src/window_cloudstream.py:405 src/window_plugins.py:874
 msgid "Remove Repository?"
 msgstr "Odebrat repozitář?"
 
-#: src/window_cloudstream.py:405
+#: src/window_cloudstream.py:406
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} a jeho nainstalované pluginy ({count}) budou odebrány."
 
-#: src/window_cloudstream.py:417
+#: src/window_cloudstream.py:418
 msgid "Repository removed"
 msgstr "Repozitář odebrán"
 
-#: src/window_cloudstream.py:424
+#: src/window_cloudstream.py:425
 msgid "Reloading CloudStream plugins…"
 msgstr "Opětovné načítání pluginů CloudStream…"
 
-#: src/window_cloudstream.py:428
+#: src/window_cloudstream.py:429
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "Načteno poskytovatelů CloudStream: {count}"
 
-#: src/window_cloudstream.py:435 src/window_plugins.py:287
-#: src/window_plugins.py:1051
+#: src/window_cloudstream.py:436 src/window_plugins.py:288
+#: src/window_plugins.py:1164
 #, python-brace-format
 msgid "Testing {name}…"
 msgstr "Testuje se {name}…"
 
-#: src/window_cloudstream.py:461
+#: src/window_cloudstream.py:462
 msgid "CloudStream Plugins"
 msgstr "Pluginy CloudStream"
 
-#: src/window_cloudstream.py:472
+#: src/window_cloudstream.py:474 src/window_plugins.py:703
 msgid "Filter plugins..."
 msgstr "Filtrovat pluginy…"
 
-#: src/window_cloudstream.py:474
+#: src/window_cloudstream.py:476 src/window_plugins.py:738
 msgid "Select all"
 msgstr "Vybrat vše"
 
-#: src/window_cloudstream.py:492
+#: src/window_cloudstream.py:494
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "aktualizace {old} → {new}"
 
-#: src/window_cloudstream.py:494
+#: src/window_cloudstream.py:496 src/window_plugins.py:717
 msgid "installed"
 msgstr "nainstalováno"
 
-#: src/window_cloudstream.py:501
+#: src/window_cloudstream.py:503
 msgid "marked as down by its author"
 msgstr "autor ho označil za nefunkční"
 
-#: src/window_cloudstream.py:519
+#: src/window_cloudstream.py:521
 msgid "This repository offers no plugins"
 msgstr "Tento repozitář nenabízí žádné pluginy"
 
-#: src/window_cloudstream.py:546
+#: src/window_cloudstream.py:548
 msgid "Select the plugins to install"
 msgstr "Vyberte pluginy k instalaci"
 
-#: src/window_cloudstream.py:553
+#: src/window_cloudstream.py:555
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "Instalace {name} ({n} z {total})…"
 
-#: src/window_cloudstream.py:564
+#: src/window_cloudstream.py:566
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "Nainstalováno: {names}"
 
-#: src/window_cloudstream.py:572
+#: src/window_cloudstream.py:574
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "Nainstalováno pluginů CloudStream: {count}"
 
-#: src/window_cloudstream.py:590
+#: src/window_cloudstream.py:592
 msgid "uninstalled"
 msgstr "odinstalováno"
 
-#: src/window_cloudstream.py:591
+#: src/window_cloudstream.py:593
 msgid "Plugin uninstalled"
 msgstr "Plugin odinstalován"
 
-#: src/window_common.py:152
+#: src/window_common.py:153
 msgid "Scroll Left"
 msgstr "Posunout doleva"
 
-#: src/window_common.py:163
+#: src/window_common.py:164
 msgid "Scroll Right"
 msgstr "Posunout doprava"
 
-#: src/window_content.py:327 src/window_discover.py:491
+#: src/window_content.py:333 src/window_discover.py:491
 #: src/window_discover_loading.py:331 src/window_discover_search.py:212
 msgid "No items found for this genre."
 msgstr "Pro tento žánr nic nenalezeno."
 
-#: src/window_content.py:815
+#: src/window_content.py:817
 msgid "Connecting to stream..."
 msgstr "Připojování ke streamu…"
 
-#: src/window_continue_watching.py:281 src/window_discover_rows.py:333
+#: src/window_continue_watching.py:283 src/window_discover_rows.py:333
 msgid "See All"
 msgstr "Zobrazit vše"
 
@@ -4629,11 +4848,11 @@ msgstr ""
 "Jedinečné zobrazení: vypnuto (odstraní duplicity z více poskytovatelů/"
 "katalogů)"
 
-#: src/window_discover_filters.py:450
+#: src/window_discover_filters.py:454
 msgid "All Sections"
 msgstr "Všechny sekce"
 
-#: src/window_discover_filters.py:450
+#: src/window_discover_filters.py:454
 msgid "Sort By"
 msgstr "Řadit podle"
 
@@ -4743,37 +4962,42 @@ msgstr "Dotazu „{query}“ neodpovídají žádné položky žánru {genre}."
 msgid "No items matching '{query}'."
 msgstr "Dotazu „{query}“ neodpovídají žádné položky."
 
-#: src/window_failover.py:316
+#: src/window_failover.py:331
+#, python-brace-format
+msgid "Slow connection: continuing in {quality}"
+msgstr ""
+
+#: src/window_failover.py:357
 #, python-brace-format
 msgid "Stream too slow ({reason})"
 msgstr "Stream je příliš pomalý ({reason})"
 
-#: src/window_failover.py:318
+#: src/window_failover.py:359
 msgid "Stream is buffering too much, switching to another one…"
 msgstr "Stream se příliš často načítá, přepíná se na jiný…"
 
-#: src/window_failover.py:368
+#: src/window_failover.py:413
 msgid "The connection dropped, trying again"
 msgstr "Spojení vypadlo, zkouší se znovu"
 
-#: src/window_failover.py:504
+#: src/window_failover.py:563
 msgid "Refreshing stream link..."
 msgstr "Obnovování odkazu na stream…"
 
-#: src/window_failover.py:664
+#: src/window_failover.py:747
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
 msgstr "Stream selhal. Zkouší se další ({n}/{total})…"
 
-#: src/window_failover.py:681 src/window_failover.py:693
+#: src/window_failover.py:764 src/window_failover.py:776
 msgid "Finding more streams..."
 msgstr "Hledání dalších streamů…"
 
-#: src/window_failover.py:714
+#: src/window_failover.py:797
 msgid "Finding working streams..."
 msgstr "Hledání funkčních streamů…"
 
-#: src/window_failover.py:859
+#: src/window_failover.py:942
 msgid "All available streams failed to play."
 msgstr "Žádný z dostupných streamů nešel přehrát."
 
@@ -4799,11 +5023,11 @@ msgstr "Jedinečné zobrazení"
 msgid "★ All {kind} (All Catalogs)"
 msgstr "★ Vše: {kind} (všechny katalogy)"
 
-#: src/window_navigation.py:417 src/window_navigation.py:431
+#: src/window_navigation.py:420 src/window_navigation.py:434
 msgid "Failed to import addons"
 msgstr "Import doplňků selhal"
 
-#: src/window_navigation.py:423
+#: src/window_navigation.py:426
 #, python-brace-format
 msgid "Imported {n} addon"
 msgid_plural "Imported {n} addons"
@@ -4811,108 +5035,116 @@ msgstr[0] "Importován {n} doplněk"
 msgstr[1] "Importovány {n} doplňky"
 msgstr[2] "Importováno {n} doplňků"
 
-#: src/window_navigation.py:451
+#: src/window_navigation.py:454
 msgid "Exported addons successfully"
 msgstr "Doplňky úspěšně exportovány"
 
-#: src/window_navigation.py:454 src/window_navigation.py:459
+#: src/window_navigation.py:457 src/window_navigation.py:462
 msgid "Failed to export addons"
 msgstr "Export doplňků selhal"
 
-#: src/window_navigation.py:648 src/window_navigation.py:698
+#: src/window_navigation.py:651 src/window_navigation.py:701
 msgid "No in-progress items to continue watching."
 msgstr "Nic rozkoukaného."
 
-#: src/window_navigation.py:648 src/window_navigation.py:698
+#: src/window_navigation.py:651 src/window_navigation.py:701
 msgid "No watched items yet."
 msgstr "Zatím nic zhlédnutého."
 
-#: src/window_navigation.py:648 src/window_navigation.py:698
+#: src/window_navigation.py:651 src/window_navigation.py:701
 msgid "No favorites yet."
 msgstr "Zatím nic oblíbeného."
 
-#: src/window_navigation.py:648 src/window_navigation.py:698
+#: src/window_navigation.py:651 src/window_navigation.py:701
 msgid "No history yet."
 msgstr "Zatím žádná historie."
 
-#: src/window_navigation.py:719
+#: src/window_navigation.py:744
 msgid "No Downloads"
 msgstr "Žádné stažené soubory"
 
-#: src/window_navigation.py:720
+#: src/window_navigation.py:745
 msgid ""
 "Downloaded movies and episodes, and torrents kept after watching, show up "
 "here"
 msgstr ""
 "Zde se zobrazují stažené filmy a epizody a torrenty ponechané po zhlédnutí"
 
-#: src/window_navigation.py:755
+#: src/window_navigation.py:786
 msgid "Seasons"
 msgstr "Řady"
 
-#: src/window_navigation.py:762
+#: src/window_navigation.py:793
+msgid "Saved Streams"
+msgstr "Uložená vysílání"
+
+#: src/window_navigation.py:798
+msgid "Clips"
+msgstr "Klipy"
+
+#: src/window_navigation.py:803
 msgid "Direct Downloads"
 msgstr "Přímá stahování"
 
-#: src/window_next_episode.py:308 src/window.blp:1595
+#: src/window_next_episode.py:311 src/window.blp:1595
 msgid "Cancel autoplay"
 msgstr "Zrušit automatické přehrávání"
 
-#: src/window_next_episode.py:308
+#: src/window_next_episode.py:311
 msgid "Dismiss"
 msgstr "Zavřít"
 
-#: src/window_next_episode.py:345 src/window.blp:1637
+#: src/window_next_episode.py:348 src/window.blp:1637
 msgid "Skip Intro"
 msgstr "Přeskočit úvod"
 
-#: src/window_next_episode.py:347
+#: src/window_next_episode.py:350
 msgid "Skip Recap"
 msgstr "Přeskočit rekapitulaci"
 
-#: src/window_next_episode.py:355
+#: src/window_next_episode.py:358
 msgid "Skip Credits"
 msgstr "Přeskočit závěrečné titulky"
 
-#: src/window_next_episode.py:443 src/window_player_ui.py:642
+#: src/window_next_episode.py:446 src/window_player_ui.py:693
 msgid "Playing next"
 msgstr "Přehrává se další"
 
-#: src/window_next_episode.py:443 src/window_player_ui.py:642
+#: src/window_next_episode.py:446 src/window_player_ui.py:693
 msgid "Playing previous"
 msgstr "Přehrává se předchozí"
 
-#: src/window_next_episode.py:455 src/window_next_episode.py:482
+#: src/window_next_episode.py:458 src/window_next_episode.py:485
 #, python-brace-format
 msgid "Loading {title}..."
 msgstr "Načítání {title}…"
 
-#: src/window_next_episode.py:477
+#: src/window_next_episode.py:480
 #, python-brace-format
 msgid "{action}: Season {season} Episode {episode}"
 msgstr "{action}: {season}. řada, {episode}. epizoda"
 
-#: src/window_next_episode.py:478
+#: src/window_next_episode.py:481
 #, python-brace-format
 msgid "Loading Season {season} Episode {episode}..."
 msgstr "Načítání: {season}. řada, {episode}. epizoda…"
 
-#: src/window_next_episode.py:480 src/window_next_episode.py:739
-#: src/window_next_episode.py:753
+#: src/window_next_episode.py:483 src/window_next_episode.py:742
+#: src/window_next_episode.py:756
 #, python-brace-format
 msgid "Part {n}"
 msgstr "{n}. část"
 
-#: src/window_next_episode.py:739 src/window_next_episode.py:753
+#: src/window_next_episode.py:742 src/window_next_episode.py:756
 #, python-brace-format
 msgid "Season {season} Episode {episode}"
 msgstr "{season}. řada, {episode}. epizoda"
 
-#: src/window_next_episode.py:787
+#: src/window_next_episode.py:790
 msgid "No streams found for next episode."
 msgstr "Pro další epizodu nebyly nalezeny streamy."
 
-#: src/window_next_episode.py:831
+#: src/window_next_episode.py:834
 msgid "Stream interrupted. Trying next stream..."
 msgstr "Stream vypadl. Zkouší se další…"
 
@@ -4920,11 +5152,11 @@ msgstr "Stream vypadl. Zkouší se další…"
 msgid "Torrents are disabled in Preferences."
 msgstr "Torrenty jsou v Předvolbách zakázány."
 
-#: src/window_play_queue.py:385
+#: src/window_play_queue.py:395
 msgid "BitTorrent P2P Streaming Notice"
 msgstr "Upozornění na P2P streamování přes BitTorrent"
 
-#: src/window_play_queue.py:387
+#: src/window_play_queue.py:397
 msgid ""
 "Streaming media via BitTorrent connects directly to peer-to-peer swarms, "
 "making your public IP address visible to other peers on the network.\n"
@@ -4936,106 +5168,90 @@ msgstr ""
 "\n"
 "Pokud potřebujete soukromí, zvažte před streamováním torrentů použití VPN."
 
-#: src/window_play_queue.py:394
+#: src/window_play_queue.py:404
 msgid "Proceed"
 msgstr "Pokračovat"
 
-#: src/window_play_queue.py:545
+#: src/window_play_queue.py:555
 msgid "Stream engine failed. Trying next stream..."
 msgstr "Streamovací jádro selhalo. Zkouší se další stream…"
 
-#: src/window_playback.py:719
+#: src/window_playback.py:746
 msgid "Stream failed to load"
 msgstr "Stream se nepodařilo načíst"
 
-#: src/window_playback.py:853
-msgid "Trying another way to load the trailer"
-msgstr "Zkouší se jiný způsob načtení traileru"
-
-#: src/window_playback.py:853
-msgid "Trying another way to load the video"
-msgstr "Zkouší se jiný způsob načtení videa"
-
-#: src/window_playback.py:854
-msgid "YouTube took too long"
-msgstr "YouTube odpovídal příliš dlouho"
-
-#: src/window_playback.py:854
-msgid "YouTube refused the first try"
-msgstr "YouTube odmítl první pokus"
-
-#: src/window_playback.py:895
+#: src/window_playback.py:928
 msgid "Failed to play trailer"
 msgstr "Trailer se nepodařilo přehrát"
 
-#: src/window_playback.py:895
+#: src/window_playback.py:928
 msgid "Failed to play video"
 msgstr "Video se nepodařilo přehrát"
 
-#: src/window_player_dialogs.py:55 src/playlist.blp:31 src/window.blp:1147
+#: src/window_player_dialogs.py:56 src/playlist.blp:31 src/window.blp:1147
 msgid "Add Folder"
 msgstr "Přidat složku"
 
-#: src/window_player_dialogs.py:84 src/shortcuts-dialog.blp:16
+#: src/window_player_dialogs.py:85 src/shortcuts-dialog.blp:16
 #: src/window.blp:1143 src/window.blp:1710
 msgid "Open Files"
 msgstr "Otevřít soubory"
 
-#: src/window_player_dialogs.py:87 src/playlist.blp:26 src/window.blp:1146
+#: src/window_player_dialogs.py:88 src/playlist.blp:26 src/window.blp:1146
 msgid "Add Files"
 msgstr "Přidat soubory"
 
-#: src/window_player_dialogs.py:91
+#: src/window_player_dialogs.py:92
 msgid "Add Subtitle"
 msgstr "Přidat titulky"
 
-#: src/window_player_dialogs.py:180
+#: src/window_player_dialogs.py:181
 msgid "Add Audio"
 msgstr "Přidat zvuk"
 
-#: src/window_player_dialogs.py:205
+#: src/window_player_dialogs.py:206
 msgid "Media"
 msgstr "Média"
 
-#: src/window_player_dialogs.py:219
+#: src/window_player_dialogs.py:220
 msgid "Search Addons"
 msgstr "Hledat doplňky"
 
-#: src/window_player_dialogs.py:223
+#: src/window_player_dialogs.py:225
 msgid "Search movies/tv..."
 msgstr "Hledat filmy/TV…"
 
-#: src/window_player_dialogs.py:379 src/playlist.blp:36 src/window.blp:1148
+#: src/window_player_dialogs.py:381 src/playlist.blp:36 src/window.blp:1148
 msgid "Add URL"
 msgstr "Přidat adresu URL"
 
-#: src/window_player_dialogs.py:379 src/shortcuts-dialog.blp:26
+#: src/window_player_dialogs.py:381 src/shortcuts-dialog.blp:26
 #: src/window.blp:1145 src/window.blp:1527 src/window.blp:1712
 msgid "Open URL"
 msgstr "Otevřít adresu URL"
 
-#: src/window_player_dialogs.py:392
+#: src/window_player_dialogs.py:394
 msgid "URL"
 msgstr "Adresa URL"
 
-#: src/window_player_dialogs.py:400
+#: src/window_player_dialogs.py:402
 msgid "Open"
 msgstr "Otevřít"
 
-#: src/window_player_input.py:90
+#: src/window_player_input.py:91
 msgid "Pause"
 msgstr "Pozastavit"
 
-#: src/window_player_input.py:333 src/window_player_ui.py:276
+#: src/window_player_input.py:340 src/window_player_ui.py:288
 #: src/window.blp:1149
 msgid "Add Subtitle Track"
 msgstr "Přidat stopu titulků"
 
-#: src/window_player_input.py:761
+#: src/window_player_input.py:772
 msgid "Can't Show Video"
 msgstr "Video nelze zobrazit"
 
-#: src/window_player_input.py:763
+#: src/window_player_input.py:774
 msgid ""
 "Your graphics driver couldn't be loaded. Update your system (for the "
 "Flatpak, run <b>flatpak update</b>), then restart PopcornBox."
@@ -5043,26 +5259,26 @@ msgstr ""
 "Ovladač grafiky se nepodařilo načíst. Aktualizujte systém (u Flatpaku "
 "spusťte <b>flatpak update</b>) a pak PopcornBox restartujte."
 
-#: src/window_player_input.py:1031
+#: src/window_player_input.py:1042
 msgid "Playing Media"
 msgstr "Přehrávání médií"
 
 #. Playback ran out of data.
-#: src/window_player_loading.py:155
+#: src/window_player_loading.py:156
 msgid "Buffering"
 msgstr "Načítání do vyrovnávací paměti"
 
-#: src/window_player_loading.py:314
+#: src/window_player_loading.py:315
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
 msgstr "Tento odkaz obsahuje jiný film („{name}“). Zkouší se jiný stream…"
 
-#: src/window_player_loading.py:317
+#: src/window_player_loading.py:318
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
 msgstr "Tento odkaz obsahuje jiný film („{name}“)."
 
-#: src/window_player_loading.py:320
+#: src/window_player_loading.py:321
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
@@ -5071,21 +5287,21 @@ msgstr ""
 "Tento soubor trvá {actual}, ale {title} trvá {expected}. Může jít o jiný "
 "film."
 
-#: src/window_player_loading.py:328
+#: src/window_player_loading.py:329
 msgid "Try Another Stream"
 msgstr "Zkusit jiný stream"
 
-#: src/window_player_loading.py:396
+#: src/window_player_loading.py:397
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
 msgstr " (staženo {size:.1f} MB)"
 
-#: src/window_player_loading.py:479
+#: src/window_player_loading.py:502
 #, python-brace-format
 msgid "Stream timed out after {n}s"
 msgstr "Stream neodpověděl do {n} s"
 
-#: src/window_player_loading.py:526
+#: src/window_player_loading.py:551
 msgid "YouTube did not send the trailer in time"
 msgstr "YouTube neposlal trailer včas"
 
@@ -5200,101 +5416,105 @@ msgstr "Další stream za {n} s"
 msgid "Looking for another stream in {n} s"
 msgstr "Hledání jiného streamu za {n} s"
 
-#: src/window_player_ui.py:170 src/window_player_ui.py:179
-#: src/window_player_ui.py:248 src/window_player_ui.py:253
-#: src/window_player_ui.py:267
+#: src/window_player_ui.py:182 src/window_player_ui.py:191
+#: src/window_player_ui.py:260 src/window_player_ui.py:265
+#: src/window_player_ui.py:279
 msgid "Track"
 msgstr "Stopa"
 
-#: src/window_player_ui.py:227
+#: src/window_player_ui.py:239
 msgid "Stereo"
 msgstr "Stereo"
 
-#: src/window_player_ui.py:229
+#: src/window_player_ui.py:241
 msgid "Mono"
 msgstr "Mono"
 
-#: src/window_player_ui.py:277
+#: src/window_player_ui.py:289
 msgid "Search Subtitle"
 msgstr "Hledat titulky"
 
-#: src/window_player_ui.py:343 src/window_player_ui.py:430
+#: src/window_player_ui.py:355 src/window_player_ui.py:461
 msgid "Other Languages"
 msgstr "Další jazyky"
 
-#: src/window_player_ui.py:354 src/window.blp:1150
+#: src/window_player_ui.py:366 src/window.blp:1150
 msgid "Add Audio Track"
 msgstr "Přidat zvukovou stopu"
 
-#: src/window_player_ui.py:360 src/preferences.blp:207
+#: src/window_player_ui.py:372 src/preferences.blp:207
 msgid "Normalize Volume"
 msgstr "Normalizovat hlasitost"
 
-#: src/window_player_ui.py:544
+#: src/window_player_ui.py:378
+msgid "Stereo Effects"
+msgstr "Stereo efekty"
+
+#: src/window_player_ui.py:588
 msgid "No other streams found."
 msgstr "Žádné další streamy nenalezeny."
 
-#: src/window_player_ui.py:590
+#: src/window_player_ui.py:641
 msgid "Switching stream..."
 msgstr "Přepínání streamu…"
 
-#: src/window_player_ui.py:645
+#: src/window_player_ui.py:696
 #, python-brace-format
 msgid "Loading {}..."
 msgstr "Načítání {}…"
 
-#: src/window_player_ui.py:953 src/window_seek_preview.py:180
+#: src/window_player_ui.py:1006 src/window_seek_preview.py:180
 msgid "Chapter"
 msgstr "Kapitola"
 
-#: src/window_plugins.py:50
+#: src/window_plugins.py:51
 msgid "Enable plugin providers globally"
 msgstr "Povolit poskytovatele z pluginů"
 
-#: src/window_plugins.py:51 src/window_plugins.py:85 src/preferences.blp:527
+#: src/window_plugins.py:52 src/window_plugins.py:86 src/preferences.blp:532
 msgid "Nuvio Plugins"
 msgstr "Pluginy Nuvio"
 
-#: src/window_plugins.py:52 src/preferences.blp:528
+#: src/window_plugins.py:53 src/preferences.blp:533
 msgid "Providers from Nuvio repositories that find more streams."
 msgstr "Poskytovatelé z repozitářů Nuvio, kteří najdou další streamy."
 
-#: src/window_plugins.py:60
+#: src/window_plugins.py:61
 msgid "No providers available"
 msgstr "Žádní poskytovatelé"
 
-#: src/window_plugins.py:67
+#: src/window_plugins.py:68
 msgid "No repositories installed"
 msgstr "Žádné nainstalované repozitáře"
 
-#: src/window_plugins.py:70
+#: src/window_plugins.py:71
 msgid "Refresh all repositories"
 msgstr "Obnovit všechny repozitáře"
 
-#: src/window_plugins.py:76
+#: src/window_plugins.py:77
 msgid "Group plugin providers by repository"
 msgstr "Seskupit poskytovatele z pluginů podle repozitáře"
 
-#: src/window_plugins.py:77
+#: src/window_plugins.py:78
 msgid "In Streams, show one provider per repository instead of one per source."
 msgstr ""
 "Ve Streamech zobrazit jednoho poskytovatele na repozitář místo jednoho na "
 "zdroj."
 
-#: src/window_plugins.py:110 src/window_plugins.py:135
-#: src/window_plugins.py:141
+#: src/window_plugins.py:111 src/window_plugins.py:136
+#: src/window_plugins.py:142
 msgid "Plugin Repo"
 msgstr "Repozitář pluginů"
 
-#: src/window_plugins.py:115
+#: src/window_plugins.py:116
 msgid "Refresh repository"
 msgstr "Obnovit repozitář"
 
-#: src/window_plugins.py:118
+#: src/window_plugins.py:119
 msgid "Remove repository"
 msgstr "Odebrat repozitář"
 
-#: src/window_plugins.py:121
+#: src/window_plugins.py:122
 #, python-brace-format
 msgid "{n} provider"
 msgid_plural "{n} providers"
@@ -5302,38 +5522,38 @@ msgstr[0] "{n} poskytovatel"
 msgstr[1] "{n} poskytovatelé"
 msgstr[2] "{n} poskytovatelů"
 
-#: src/window_plugins.py:147
+#: src/window_plugins.py:148
 msgid "Provider Settings"
 msgstr "Nastavení poskytovatele"
 
-#: src/window_plugins.py:189
+#: src/window_plugins.py:190
 msgid "Please enter a repository URL"
 msgstr "Zadejte adresu repozitáře"
 
-#: src/window_plugins.py:211
+#: src/window_plugins.py:212
 msgid "Refreshing repository..."
 msgstr "Obnovování repozitáře…"
 
-#: src/window_plugins.py:228
+#: src/window_plugins.py:229
 msgid "Refreshing all plugin repositories..."
 msgstr "Obnovování všech repozitářů pluginů…"
 
-#: src/window_plugins.py:244
+#: src/window_plugins.py:245
 #, python-format
 msgid "Refreshed %s repository(s)"
 msgstr "Obnoveno repozitářů: %s"
 
-#: src/window_plugins.py:256
+#: src/window_plugins.py:257
 #, python-format
 msgid "Removed '%s'"
 msgstr "Odebráno: „%s“"
 
-#: src/window_plugins.py:300
+#: src/window_plugins.py:301
 #, python-brace-format
 msgid "✗ {name} test failed: {error}"
 msgstr "✗ Test {name} selhal: {error}"
 
-#: src/window_plugins.py:302
+#: src/window_plugins.py:303
 #, python-brace-format
 msgid "✓ {name}: {n} stream found ({ms} ms)"
 msgid_plural "✓ {name}: {n} streams found ({ms} ms)"
@@ -5341,92 +5561,92 @@ msgstr[0] "✓ {name}: nalezen {n} stream ({ms} ms)"
 msgstr[1] "✓ {name}: nalezeny {n} streamy ({ms} ms)"
 msgstr[2] "✓ {name}: nalezeno {n} streamů ({ms} ms)"
 
-#: src/window_plugins.py:305
+#: src/window_plugins.py:306
 #, python-brace-format
 msgid "⚠ {name}: no streams found ({ms} ms)"
 msgstr "⚠ {name}: žádné streamy nenalezeny ({ms} ms)"
 
-#: src/window_plugins.py:311
+#: src/window_plugins.py:312
 #, python-format
 msgid "%s Settings"
 msgstr "Nastavení: %s"
 
-#: src/window_plugins.py:319
+#: src/window_plugins.py:320
 msgid "Save"
 msgstr "Uložit"
 
-#: src/window_plugins.py:335
+#: src/window_plugins.py:336
 msgid "Loading provider settings..."
 msgstr "Načítání nastavení poskytovatele…"
 
-#: src/window_plugins.py:352
+#: src/window_plugins.py:353
 #, python-format
 msgid "Saved settings for %s"
 msgstr "Nastavení uloženo: %s"
 
-#: src/window_plugins.py:366
+#: src/window_plugins.py:367
 msgid "Provider Configuration"
 msgstr "Konfigurace poskytovatele"
 
-#: src/window_plugins.py:459
+#: src/window_plugins.py:460
 msgid "No custom fields exposed"
 msgstr "Žádná vlastní pole"
 
-#: src/window_plugins.py:460
+#: src/window_plugins.py:461
 msgid "This provider does not define editable settings fields."
 msgstr "Tento poskytovatel nemá upravitelná nastavení."
 
-#: src/window_plugins.py:466
+#: src/window_plugins.py:467
 msgid "Network Permissions"
 msgstr "Síťová oprávnění"
 
-#: src/window_plugins.py:467
+#: src/window_plugins.py:468
 msgid "Optional comma-separated hostnames added to the Deno network allowlist."
 msgstr ""
 "Volitelné názvy hostitelů oddělené čárkami, přidané na seznam povolených "
 "síťových adres Deno."
 
-#: src/window_plugins.py:472
+#: src/window_plugins.py:473
 msgid "Allowed Hosts"
 msgstr "Povolení hostitelé"
 
-#: src/window_plugins.py:530
+#: src/window_plugins.py:531
 msgid "Enable custom scrapers globally"
 msgstr "Povolit vlastní scrapery"
 
-#: src/window_plugins.py:532 src/window_plugins.py:885
+#: src/window_plugins.py:533 src/window_plugins.py:998
 msgid "Import Plugins"
 msgstr "Importovat pluginy"
 
-#: src/window_plugins.py:533
+#: src/window_plugins.py:534
 msgid "Open Plugins Folder"
 msgstr "Otevřít složku pluginů"
 
-#: src/window_plugins.py:535
+#: src/window_plugins.py:536
 msgid "Refresh Plugins"
 msgstr "Obnovit pluginy"
 
-#: src/window_plugins.py:538 src/preferences.blp:551
+#: src/window_plugins.py:539 src/preferences.blp:556
 msgid "Custom Plugins"
 msgstr "Vlastní pluginy"
 
-#: src/window_plugins.py:539 src/preferences.blp:552
+#: src/window_plugins.py:540 src/preferences.blp:557
 msgid "Your own Python plugins, for streams and catalogs."
 msgstr "Vaše vlastní pluginy v Pythonu pro streamy a katalogy."
 
-#: src/window_plugins.py:541
+#: src/window_plugins.py:542
 msgid "Paste a plugin or repository link"
 msgstr "Vložte odkaz na plugin nebo repozitář"
 
-#: src/window_plugins.py:548
+#: src/window_plugins.py:549
 msgid "No custom plugins installed"
 msgstr "Žádné nainstalované vlastní pluginy"
 
-#: src/window_plugins.py:548
+#: src/window_plugins.py:549
 msgid "Paste a link above, import a file or open the plugins folder."
 msgstr "Vložte odkaz výše, importujte soubor nebo otevřete složku pluginů."
 
-#: src/window_plugins.py:560
+#: src/window_plugins.py:561
 msgid ""
 "Custom plugins are Python (.py) scripts. In the Flatpak they run in a "
 "sandbox with network access but no access to your files; run from source, "
@@ -5438,23 +5658,23 @@ msgstr ""
 "spuštění ze zdrojových kódů mají oprávnění vašeho účtu. Instalujte jen "
 "pluginy od autorů a ze zdrojů, kterým důvěřujete."
 
-#: src/window_plugins.py:590
+#: src/window_plugins.py:591
 msgid "new"
 msgstr "nový"
 
-#: src/window_plugins.py:590
+#: src/window_plugins.py:591
 msgid "update"
 msgstr "aktualizace"
 
-#: src/window_plugins.py:590
+#: src/window_plugins.py:591
 msgid "removed"
 msgstr "odebráno"
 
-#: src/window_plugins.py:590
+#: src/window_plugins.py:591
 msgid "missing file"
 msgstr "soubor chybí"
 
-#: src/window_plugins.py:596
+#: src/window_plugins.py:597
 #, python-brace-format
 msgid "{n} plugin"
 msgid_plural "{n} plugins"
@@ -5462,20 +5682,41 @@ msgstr[0] "{n} plugin"
 msgstr[1] "{n} pluginy"
 msgstr[2] "{n} pluginů"
 
-#: src/window_plugins.py:600
+#: src/window_plugins.py:601
 #, python-brace-format
 msgid "check failed: {error}"
 msgstr "kontrola selhala: {error}"
 
-#: src/window_plugins.py:604
+#: src/window_plugins.py:605
 msgid "Update"
 msgstr "Aktualizovat"
 
-#: src/window_plugins.py:633
+#: src/window_plugins.py:614
+#, fuzzy
+#| msgid "Downloading plugins…"
+msgid "Choose plugins…"
+msgstr "Stahování pluginů…"
+
+#: src/window_plugins.py:635
 msgid "Enter the URL of a repository's manifest.json"
 msgstr "Zadejte adresu manifest.json repozitáře"
 
-#: src/window_plugins.py:658
+#: src/window_plugins.py:666
+#, fuzzy
+#| msgid "Custom Plugins"
+msgid "Choose Plugins"
+msgstr "Vlastní pluginy"
+
+#: src/window_plugins.py:666
+msgid "Add Plugin Repository?"
+msgstr "Přidat repozitář pluginů?"
+
+#: src/window_plugins.py:685
+#, python-brace-format
+msgid " by {author}"
+msgstr " , autor: {author}"
+
+#: src/window_plugins.py:691
 msgid ""
 "Plugins are off: this system doesn't allow the sandbox they run in "
 "(bubblewrap). The Flatpak runs them."
@@ -5483,31 +5724,32 @@ msgstr ""
 "Zásuvné moduly jsou vypnuté: tento systém nepovoluje izolované prostředí, ve "
 "kterém běží (bubblewrap). Verze Flatpak je spouští."
 
-#: src/window_plugins.py:661
+#: src/window_plugins.py:694
 msgid ""
 "Plugins run in a sandbox with network access but no access to your files."
 msgstr ""
 "Pluginy běží v izolovaném prostředí s přístupem k síti, ale bez přístupu k "
 "vašim souborům."
 
-#: src/window_plugins.py:663
+#: src/window_plugins.py:696
 msgid ""
 "Plugins are Python scripts that run with your user account's permissions."
 msgstr ""
 "Pluginy jsou skripty v Pythonu, které běží s oprávněními vašeho "
 "uživatelského účtu."
 
-#: src/window_plugins.py:664
-#, python-brace-format
-msgid ""
-"{name}{author}\n"
-"{url}\n"
-"\n"
-"{count} plugin(s): {names}\n"
-"\n"
-"{safety}\n"
-"\n"
-"Only add repositories from authors you trust."
+#: src/window_plugins.py:697
+#, fuzzy
+#| msgid ""
+#| "{name}{author}\n"
+#| "{url}\n"
+#| "\n"
+#| "{count} plugin(s): {names}\n"
+#| "\n"
+#| "{safety}\n"
+#| "\n"
+#| "Only add repositories from authors you trust."
+msgid "Only add repositories from authors you trust."
 msgstr ""
 "{name}{author}\n"
 "{url}\n"
@@ -5518,82 +5760,85 @@ msgstr ""
 "\n"
 "Přidávejte jen repozitáře autorů, kterým důvěřujete."
 
-#: src/window_plugins.py:667
-#, python-brace-format
-msgid " by {author}"
-msgstr " , autor: {author}"
-
-#: src/window_plugins.py:671
+#: src/window_plugins.py:700
 #, python-brace-format
 msgid "Not compatible, skipped: {list}"
 msgstr "Nekompatibilní, přeskočeno: {list}"
 
-#: src/window_plugins.py:672
-msgid "Add Plugin Repository?"
-msgstr "Přidat repozitář pluginů?"
+#: src/window_plugins.py:737
+#, fuzzy
+#| msgid "Select all"
+msgid "Select none"
+msgstr "Vybrat vše"
 
-#: src/window_plugins.py:681
+#: src/window_plugins.py:741
+#, fuzzy, python-brace-format
+#| msgid "{n} of {total}"
+msgid "{n} of {total} selected"
+msgstr "{n} z {total}"
+
+#: src/window_plugins.py:771 src/window_plugins.py:862
+msgid "Updating plugins…"
+msgstr "Aktualizace pluginů…"
+
+#: src/window_plugins.py:772
 #, python-brace-format
 msgid "Installing {name}…"
 msgstr "Instalace {name}…"
 
-#: src/window_plugins.py:707 src/window_plugins.py:739
+#: src/window_plugins.py:820 src/window_plugins.py:852
 #, python-brace-format
 msgid "{count} update(s) available"
 msgstr "dostupné aktualizace: {count}"
 
-#: src/window_plugins.py:708
+#: src/window_plugins.py:821
 msgid "Repository is up to date"
 msgstr "Repozitář je aktuální"
 
-#: src/window_plugins.py:725
+#: src/window_plugins.py:838
 msgid "No plugin repositories added"
 msgstr "Žádné přidané repozitáře pluginů"
 
-#: src/window_plugins.py:740
+#: src/window_plugins.py:853
 msgid "All repositories are up to date"
 msgstr "Všechny repozitáře jsou aktuální"
 
-#: src/window_plugins.py:749
-msgid "Updating plugins…"
-msgstr "Aktualizace pluginů…"
-
-#: src/window_plugins.py:762
+#: src/window_plugins.py:875
 #, python-brace-format
 msgid "{name} and its {count} plugin(s) will be removed."
 msgstr "{name} a jeho pluginy ({count}) budou odebrány."
 
 #. Repository plugins go away with their repository.
-#: src/window_plugins.py:822
+#: src/window_plugins.py:935
 msgid "Delete plugin"
 msgstr "Smazat plugin"
 
-#: src/window_plugins.py:826
+#: src/window_plugins.py:939
 #, python-brace-format
 msgid "{file}, from {repo}"
 msgstr "{file}, z {repo}"
 
-#: src/window_plugins.py:881
+#: src/window_plugins.py:994
 msgid "Reloading custom plugins…"
 msgstr "Opětovné načítání vlastních pluginů…"
 
-#: src/window_plugins.py:887
+#: src/window_plugins.py:1000
 msgid "Plugins (*.py, *.zip)"
 msgstr "Pluginy (*.py, *.zip)"
 
-#: src/window_plugins.py:891
+#: src/window_plugins.py:1004
 msgid "Python Files (*.py)"
 msgstr "Soubory Pythonu (*.py)"
 
-#: src/window_plugins.py:894
+#: src/window_plugins.py:1007
 msgid "Zip Archives (*.zip)"
 msgstr "Archivy ZIP (*.zip)"
 
-#: src/window_plugins.py:914
+#: src/window_plugins.py:1027
 msgid "Importing plugins…"
 msgstr "Import pluginů…"
 
-#: src/window_plugins.py:932
+#: src/window_plugins.py:1045
 #, python-brace-format
 msgid ""
 "'{name}' contains Python scripts. They run sandboxed in the Flatpak, but can "
@@ -5606,7 +5851,7 @@ msgstr ""
 "\n"
 "Importujte jen pluginy od autorů a ze zdrojů, kterým důvěřujete."
 
-#: src/window_plugins.py:937
+#: src/window_plugins.py:1050
 #, python-brace-format
 msgid ""
 "'{name}' is a Python script. It runs sandboxed in the Flatpak, but can still "
@@ -5619,27 +5864,27 @@ msgstr ""
 "\n"
 "Importujte jen pluginy od autorů a ze zdrojů, kterým důvěřujete."
 
-#: src/window_plugins.py:941
+#: src/window_plugins.py:1054
 msgid "Import Custom Plugins?"
 msgstr "Importovat vlastní pluginy?"
 
-#: src/window_plugins.py:946
+#: src/window_plugins.py:1059
 msgid "Import"
 msgstr "Importovat"
 
-#: src/window_plugins.py:963
+#: src/window_plugins.py:1076
 msgid "Enter a link to a .zip or .py plugin"
 msgstr "Zadejte odkaz na plugin .zip nebo .py"
 
-#: src/window_plugins.py:968
+#: src/window_plugins.py:1081
 msgid "Downloading plugins…"
 msgstr "Stahování pluginů…"
 
-#: src/window_plugins.py:988
+#: src/window_plugins.py:1101
 msgid "Install Plugins from URL?"
 msgstr "Nainstalovat pluginy z adresy URL?"
 
-#: src/window_plugins.py:990
+#: src/window_plugins.py:1103
 #, python-brace-format
 msgid ""
 "Plugins from this link are Python scripts. They run sandboxed in the "
@@ -5656,58 +5901,77 @@ msgstr ""
 "\n"
 "{url}"
 
-#: src/window_plugins.py:1038
+#: src/window_plugins.py:1151
 msgid "Stream and catalog are both off, so the plugin was disabled"
 msgstr "Streamy i katalog jsou vypnuté, takže plugin byl zakázán"
 
-#: src/window_subtitles.py:741
+#: src/window_record.py:79
+#, python-brace-format
+msgid "Stop Recording ({time})"
+msgstr "Zastavit nahrávání ({time})"
+
+#: src/window_record.py:82
+msgid "Record"
+msgstr "Nahrávat"
+
+#: src/window_record.py:103
+msgid "Recording saved in Downloads"
+msgstr "Nahrávka uložena do Stahování"
+
+#: src/window_subtitles.py:810
 #, python-brace-format
 msgid "External ({language}, fits video)"
 msgstr "Externí ({language}, odpovídají videu)"
 
-#: src/window_subtitles.py:742
+#: src/window_subtitles.py:811
 msgid "Switched to subtitles made for this version of the video"
 msgstr "Přepnuto na titulky vytvořené pro tuto verzi videa"
 
-#: src/window_subtitles.py:757
+#: src/window_subtitles.py:826
 msgid ""
 "Subtitles may be out of sync: they were made for another version of this "
 "video"
 msgstr ""
 "Titulky nemusí být synchronní: byly vytvořeny pro jinou verzi tohoto videa"
 
-#: src/window_subtitles.py:795 src/window_subtitles.py:799
-#: src/window_tracks.py:549
+#: src/window_subtitles.py:864 src/window_subtitles.py:868
+#: src/window_tracks.py:563
 #, python-brace-format
 msgid "External ({language})"
 msgstr "Externí ({language})"
 
-#: src/window_tracks.py:655 src/window_tracks.py:683 src/options.blp:623
+#: src/window_tracks.py:672 src/window_tracks.py:700 src/options.blp:623
 #: src/options.blp:649
 msgid "Subtitle Delay"
 msgstr "Zpoždění titulků"
 
-#: src/window_tracks.py:760
+#: src/window_tracks.py:777
 msgid "Subtitles: Off"
 msgstr "Titulky: vypnuto"
 
-#: src/window_tracks.py:903
+#: src/window_tracks.py:920
 msgid "This link can't skip to where you left off; trying another stream"
 msgstr ""
 "Tento odkaz neumí přeskočit tam, kde jste skončili; zkouší se jiný stream"
 
-#: src/window_tracks.py:920
+#: src/window_tracks.py:937
 #, python-brace-format
 msgid "Downloading to this point · {pct}%"
 msgstr "Stahuje se až sem · {pct}%"
 
-#: src/window_tracks.py:921
+#: src/window_tracks.py:938
 msgid "This link can't skip ahead, so it downloads up to here first"
 msgstr "Tento odkaz neumí přeskočit dopředu, proto se nejdřív stáhne až sem"
 
-#: src/window_tracks.py:1212
+#: src/window_tracks.py:1253
 msgid "Audio: Off"
 msgstr "Zvuk: vypnuto"
+
+#: src/window_tracks.py:1278
+#, fuzzy, python-brace-format
+#| msgid "Testing {name}…"
+msgid "Switching to {language}…"
+msgstr "Testuje se {name}…"
 
 #: src/options.blp:28
 msgid "Reset All"
@@ -6079,86 +6343,106 @@ msgstr ""
 "podle hodnocení TMDB a IMDb"
 
 #: src/preferences.blp:461
-msgid "R-Rated &amp; 18+ Only"
+#, fuzzy
+#| msgid "R-Rated &amp; 18+ Only"
+msgid "R-Rated Only"
 msgstr "Jen R a 18+"
 
 #: src/preferences.blp:462
 msgid ""
-"Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated below "
-"R, unrated or not yet rated is hidden; turns the other filters off"
+"Show only films rated R in the US. 18+ and unrated titles are hidden, and so "
+"are series, which have no R rating; turns the other filters off"
+msgstr ""
+
+#: src/preferences.blp:466
+msgid "R-Rated &amp; 18+ Only"
+msgstr "Jen R a 18+"
+
+#: src/preferences.blp:467
+#, fuzzy
+#| msgid ""
+#| "Show only adult titles: R, TV-MA, NC-17, 16+ and 18+. Everything rated "
+#| "below R, unrated or not yet rated is hidden; turns the other filters off"
+msgid ""
+"Show only titles rated R, NC-17 or TV-MA in the US. Everything else, unrated "
+"titles included, is hidden; turns the other filters off"
 msgstr ""
 "Zobrazit jen tituly pro dospělé: R, TV-MA, NC-17, 16+ a 18+. Vše pod R nebo "
 "bez hodnocení je skryto; vypne ostatní filtry"
 
-#: src/preferences.blp:466
+#: src/preferences.blp:471
 msgid "18+ Only"
 msgstr "Jen 18+"
 
-#: src/preferences.blp:467
+#: src/preferences.blp:472
+#, fuzzy
+#| msgid ""
+#| "Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ "
+#| "and everything below are hidden; turns the other filters off"
 msgid ""
-"Show only 18+ titles: NC-17, TV-MA, 18, R18 and the like. R-rated, 16+ and "
-"everything below are hidden; turns the other filters off"
+"Show only titles rated NC-17 or TV-MA in the US. R-rated, unrated and milder "
+"titles are hidden; turns the other filters off"
 msgstr ""
 "Zobrazit jen tituly 18+: NC-17, TV-MA, 18, R18 a podobné. R, 16+ a vše nižší "
 "je skryto; vypne ostatní filtry"
 
-#: src/preferences.blp:472
+#: src/preferences.blp:477
 msgid "Catalogs &amp; Library"
 msgstr "Katalogy a knihovna"
 
-#: src/preferences.blp:479
+#: src/preferences.blp:484
 msgid "Addons"
 msgstr "Doplňky"
 
-#: src/preferences.blp:483
+#: src/preferences.blp:488
 msgid "Priority"
 msgstr "Priorita"
 
-#: src/preferences.blp:488
+#: src/preferences.blp:493
 msgid "Order addons for Home rows and, optionally, stream ranking"
 msgstr "Seřadit doplňky pro řádky stránky Domů a volitelně pro řazení streamů"
 
-#: src/preferences.blp:512 src/window.blp:1160
+#: src/preferences.blp:517 src/window.blp:1160
 msgid "Addons/Plugins"
 msgstr "Doplňky/pluginy"
 
-#: src/preferences.blp:566
+#: src/preferences.blp:571
 msgid "Storage"
 msgstr "Úložiště"
 
-#: src/preferences.blp:570
+#: src/preferences.blp:575
 msgid "Cache"
 msgstr "Mezipaměť"
 
-#: src/preferences.blp:573
+#: src/preferences.blp:578
 msgid "Poster &amp; Image Cache"
 msgstr "Mezipaměť plakátů a obrázků"
 
-#: src/preferences.blp:578 src/preferences.blp:589 src/preferences.blp:600
+#: src/preferences.blp:583 src/preferences.blp:594 src/preferences.blp:605
 msgid "Clear"
 msgstr "Vymazat"
 
-#: src/preferences.blp:584
+#: src/preferences.blp:589
 msgid "Network Response Cache"
 msgstr "Mezipaměť síťových odpovědí"
 
-#: src/preferences.blp:595
+#: src/preferences.blp:600
 msgid "Catalog Cache"
 msgstr "Mezipaměť katalogů"
 
-#: src/preferences.blp:596
+#: src/preferences.blp:601
 msgid "Saved catalog rows and search results"
 msgstr "Uložené řádky katalogů a výsledky hledání"
 
-#: src/preferences.blp:609
+#: src/preferences.blp:614
 msgid "Network &amp; DNS"
 msgstr "Síť a DNS"
 
-#: src/preferences.blp:612
+#: src/preferences.blp:617
 msgid "DNS-over-HTTPS (DoH)"
 msgstr "DNS přes HTTPS (DoH)"
 
-#: src/preferences.blp:613
+#: src/preferences.blp:618
 msgid ""
 "Look up addresses securely via Cloudflare and Google, for more privacy and "
 "reliable connections"
@@ -6166,65 +6450,65 @@ msgstr ""
 "Bezpečně vyhledávat adresy přes Cloudflare a Google pro více soukromí a "
 "spolehlivá připojení"
 
-#: src/preferences.blp:619
+#: src/preferences.blp:624
 msgid "Backup &amp; Restore"
 msgstr "Záloha a obnovení"
 
-#: src/preferences.blp:620
+#: src/preferences.blp:625
 msgid "Backup or restore addons, plugins, and library data"
 msgstr "Zálohovat nebo obnovit doplňky, pluginy a data knihovny"
 
-#: src/preferences.blp:624
+#: src/preferences.blp:629
 msgid "Save addons, plugins, history, and favorites to a backup file"
 msgstr "Uložit doplňky, pluginy, historii a oblíbené do souboru zálohy"
 
-#: src/preferences.blp:629
+#: src/preferences.blp:634
 msgid "Backup…"
 msgstr "Zálohovat…"
 
-#: src/preferences.blp:637
+#: src/preferences.blp:642
 msgid "Restore addons, plugins, history, and favorites from a backup file"
 msgstr "Obnovit doplňky, pluginy, historii a oblíbené ze souboru zálohy"
 
-#: src/preferences.blp:642
+#: src/preferences.blp:647
 msgid "Restore…"
 msgstr "Obnovit…"
 
-#: src/preferences.blp:651
+#: src/preferences.blp:656
 msgid "Open Config Folder"
 msgstr "Otevřít složku s nastavením"
 
-#: src/preferences.blp:660 src/preferences.blp:668
+#: src/preferences.blp:665 src/preferences.blp:673
 msgid "Account"
 msgstr "Účet"
 
-#: src/preferences.blp:665
+#: src/preferences.blp:670
 msgid "Sync library, watchlist, and continue watching with Stremio and Nuvio"
 msgstr ""
 "Synchronizovat knihovnu, seznam ke zhlédnutí a rozkoukané pořady se Stremiem "
 "a Nuviem"
 
-#: src/preferences.blp:683
+#: src/preferences.blp:688
 msgid "Log Out"
 msgstr "Odhlásit se"
 
-#: src/preferences.blp:694
+#: src/preferences.blp:699
 msgid "Sync Library &amp; Continue Watching"
 msgstr "Synchronizovat knihovnu a rozkoukané pořady"
 
-#: src/preferences.blp:695
+#: src/preferences.blp:700
 msgid "Automatically keep playback progress and favorites in sync"
 msgstr "Automaticky synchronizovat průběh přehrávání a oblíbené"
 
-#: src/preferences.blp:700
+#: src/preferences.blp:705
 msgid "Sync Installed Addons"
 msgstr "Synchronizovat nainstalované doplňky"
 
-#: src/preferences.blp:701
+#: src/preferences.blp:706
 msgid "Synchronize installed addons with Stremio and Nuvio"
 msgstr "Synchronizovat nainstalované doplňky se Stremiem a Nuviem"
 
-#: src/preferences.blp:706 src/preferences.blp:715
+#: src/preferences.blp:711 src/preferences.blp:720
 msgid "Sync Now"
 msgstr "Synchronizovat nyní"
 
@@ -6253,18 +6537,26 @@ msgid "Open Chapters Menu"
 msgstr "Otevřít nabídku kapitol"
 
 #: src/shortcuts-dialog.blp:71
-msgid "Switch Kids Mode / 18+ Only / Show All"
-msgstr "Přepnout dětský režim / jen 18+ / zobrazit vše"
+#, fuzzy
+#| msgid "Kids mode on"
+msgid "Kids Mode On / Off"
+msgstr "Dětský režim zapnut"
 
 #: src/shortcuts-dialog.blp:76
+#, fuzzy
+#| msgid "Switch Kids Mode / 18+ Only / Show All"
+msgid "Switch R-Rated Only / R-Rated and 18+ Only / 18+ Only / Show All"
+msgstr "Přepnout dětský režim / jen 18+ / zobrazit vše"
+
+#: src/shortcuts-dialog.blp:81
 msgid "Show Shortcuts"
 msgstr "Zobrazit zkratky"
 
-#: src/shortcuts-dialog.blp:81
+#: src/shortcuts-dialog.blp:86
 msgid "Close Window"
 msgstr "Zavřít okno"
 
-#: src/shortcuts-dialog.blp:86
+#: src/shortcuts-dialog.blp:91
 msgid "Quit"
 msgstr "Ukončit"
 
@@ -6406,9 +6698,69 @@ msgstr "Přehrát další epizodu nyní"
 msgid "Next Episode"
 msgstr "Další díl"
 
-#: src/window.blp:1650
-msgid "Hide"
-msgstr "Skrýt"
+#, python-brace-format
+#~ msgid " (Rated {rating})"
+#~ msgstr " (hodnocení {rating})"
+
+#, python-brace-format
+#~ msgid ""
+#~ "This content{rating} is filtered because 'Kids Safe Mode (Under 16)' is "
+#~ "enabled in Preferences."
+#~ msgstr ""
+#~ "Tento obsah{rating} je filtrován, protože je v Předvolbách zapnut „Dětský "
+#~ "bezpečný režim (do 16 let)“."
+
+#~ msgid "Mature Content Filtered (Kids Safe Mode)"
+#~ msgstr "Obsah pro dospělé filtrován (dětský bezpečný režim)"
+
+#~ msgid ""
+#~ "This content is filtered because '18+ Only' is enabled in Preferences."
+#~ msgstr ""
+#~ "Tento obsah je filtrován, protože je v Předvolbách zapnuto „Jen 18+“."
+
+#~ msgid "Rated Below 18 (18+ Only)"
+#~ msgstr "Hodnocení pod 18 (jen 18+)"
+
+#~ msgid ""
+#~ "This content is filtered because 'R-Rated & 18+ Only' is enabled in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "Tento obsah je filtrován, protože je v Předvolbách zapnuto „Jen R a 18+“."
+
+#~ msgid "Rated Below R (R-Rated & 18+ Only)"
+#~ msgstr "Hodnocení pod R (jen R a 18+)"
+
+#~ msgid ""
+#~ "This content is filtered because 'Hide 18+ / Explicit Content' is enabled "
+#~ "in Preferences."
+#~ msgstr ""
+#~ "Tento obsah je filtrován, protože je v Předvolbách zapnuto „Skrýt obsah "
+#~ "18+ / explicitní“."
+
+#~ msgid "18+ / Explicit Content Blocked"
+#~ msgstr "Obsah 18+ / explicitní zablokován"
+
+#~ msgid "Streams Blocked"
+#~ msgstr "Streamy zablokovány"
+
+#~ msgid ""
+#~ "Playback and streams are unavailable because this title is filtered by "
+#~ "your content preferences."
+#~ msgstr ""
+#~ "Přehrávání a streamy nejsou dostupné, protože tento titul filtrují vaše "
+#~ "předvolby obsahu."
+
+#~ msgid "Trying another way to load the trailer"
+#~ msgstr "Zkouší se jiný způsob načtení traileru"
+
+#~ msgid "Trying another way to load the video"
+#~ msgstr "Zkouší se jiný způsob načtení videa"
+
+#~ msgid "YouTube took too long"
+#~ msgstr "YouTube odpovídal příliš dlouho"
+
+#~ msgid "YouTube refused the first try"
+#~ msgstr "YouTube odmítl první pokus"
 
 #~ msgid "Saved session cleared"
 #~ msgstr "Uložená relace vymazána"
