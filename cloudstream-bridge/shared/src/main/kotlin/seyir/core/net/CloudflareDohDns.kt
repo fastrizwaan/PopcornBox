@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Resolves hostnames via direct-IP DNS-over-HTTPS (Cloudflare 1.1.1.1, fallback Google 8.8.8.8),
- * bypassing carrier DNS poisoning (e.g. sinkhole IPs) while falling back to system DNS offline.
+ * for networks whose own DNS gives wrong addresses, falling back to system DNS offline.
  */
 class JsonDohDns(
     private val enabled: () -> Boolean = { true },

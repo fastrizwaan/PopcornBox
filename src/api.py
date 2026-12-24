@@ -377,10 +377,10 @@ _MAX_DECODED_RESPONSE_BYTES = 64 * 1024 * 1024
 
 
 # ---------------------------------------------------------------------------
-# DNS-over-HTTPS (DoH) bypass for ISP-poisoned domains
+# DNS-over-HTTPS (DoH) lookups where the network's DNS gives wrong addresses
 # ---------------------------------------------------------------------------
-# Some ISPs (notably in India) poison DNS responses so that blocked domains
-# resolve to an interception IP.  That IP either returns an HTTP block page
+# Some networks' DNS servers answer with another address than the host's
+# own.  That IP either returns an HTTP block page
 # or, for HTTPS, immediately tears down the TLS handshake, producing an
 # ``SSL: UNEXPECTED_EOF_WHILE_READING`` error.  The actual server (often
 # behind Cloudflare) is perfectly reachable when we connect to the real IP

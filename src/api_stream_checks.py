@@ -444,7 +444,7 @@ def _is_known_non_media_html_url(url: str) -> bool:
 
 
 def _probe_url_returns_html(url: str, headers: dict = None, timeout: float = 2.5) -> bool:
-    """Return True if probing an ambiguous URL reveals text/html or an anti-bot challenge page."""
+    """Return True if probing an ambiguous URL reveals text/html or a challenge page."""
     req_headers = dict(headers or {})
     if not any(k.lower() == "user-agent" for k in req_headers):
         req_headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"

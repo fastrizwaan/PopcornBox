@@ -2,14 +2,14 @@
 DNS-over-HTTPS (DoH) engine for PopcornBox.
 
 Provides an application-wide secure DNS resolver hooking into Python's
-`socket.getaddrinfo` to prevent DNS poisoning, ISP censorship, and
-TLS handshake resets (e.g. UNEXPECTED_EOF_WHILE_READING).
+`socket.getaddrinfo` against wrong DNS answers and the TLS
+handshake resets they cause (e.g. UNEXPECTED_EOF_WHILE_READING).
 
 Features:
 - Dual DoH providers: Cloudflare (primary, fast) + Google (fallback)
 - High-speed in-memory TTL cache (subsequent lookups take < 0.001 ms)
 - Thread-safe recursion guards for DoH requests
-- Automatic bypass for localhost, LAN, IPv4/IPv6 literals, and bootstrap hosts
+- System DNS for localhost, LAN, IPv4/IPv6 literals, and bootstrap hosts
 - Graceful transparent fallback to system getaddrinfo on any network/offline failure
 """
 

@@ -1031,7 +1031,7 @@ def extract_stream_headers(stream_entry, url=None):
         # also refuse a User-Agent they did not expect (429/403).
         pass
     elif not any(k.lower() == "user-agent" for k in headers):
-        # Default to standard browser User-Agent for all direct HTTP streams (prevents Cloudflare/CDN bot blocks and stalls)
+        # Default to standard browser User-Agent for all direct HTTP streams (some CDNs refuse or stall requests without one)
         is_http_url = isinstance(target_url, str) and target_url.startswith(("http://", "https://"))
         if is_http_url or stream_dict.get("is_http"):
             headers["User-Agent"] = DEFAULT_BROWSER_USER_AGENT

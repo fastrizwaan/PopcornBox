@@ -30,7 +30,7 @@ from pathlib import Path
 _REPLY_STREAM = sys.stdout
 sys.stdout = sys.stderr
 
-# Add runner directory to sys.path and initialize DoH for censorship bypass
+# Add runner directory to sys.path and initialize DoH (secure DNS)
 runner_dir = str(Path(__file__).resolve().parent)
 if runner_dir not in sys.path:
     sys.path.insert(0, runner_dir)

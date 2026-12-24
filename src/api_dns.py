@@ -15,7 +15,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""DNS-poisoning checks and DNS-over-HTTPS fetching for hosts the local resolver blocks."""
+"""Checks for wrong DNS answers, and DNS-over-HTTPS fetching for hosts the local resolver cannot give."""
 
 import urllib.request
 import urllib.parse
@@ -41,7 +41,7 @@ _DOH_NOT_POISONED_LOCK = threading.Lock()
 
 
 def _is_dns_poisoned(hostname):
-    """Return True if the system resolver likely gives a poisoned IP or blocks the host.
+    """Return True if the system resolver likely gives a wrong IP, or none, for the host.
 
     CDNs like Cloudflare, BunnyCDN and Akamai serve different IPs based on
     location, so a simple "DoH IP ≠ system IP" check would false-positive on
@@ -157,8 +157,8 @@ def _doh_fetch(url, headers=None, timeout=5.0, max_redirects=5, method="GET", da
         if not doh_ips:
             # Do NOT fall back to system DNS here: if the caller is using
             # _doh_fetch it is because the system DNS is suspected to be
-            # poisoned.  Using the system resolver would return the blocked IP
-            # and produce the same SSL/connection error we are trying to bypass.
+            # poisoned.  Using the system resolver would return the same wrong
+            # IP and produce the same SSL/connection error again.
             return None
 
         redirect_url = None

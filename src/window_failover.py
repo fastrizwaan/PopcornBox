@@ -438,7 +438,7 @@ class StreamFailoverMixin:
         if p_id and failed_st:
             database.clear_working_stream(p_id, season, episode, failed_stream=failed_st)
 
-        # 1. If HTTP stream failed, check if retrying with alternate User-Agent recovers it (e.g. 403/428/429 bot blocks)
+        # 1. If HTTP stream failed, check if retrying with alternate User-Agent recovers it (e.g. after 403/428/429)
         last_err = str(getattr(self, "_last_stream_error", "") or "").lower()
         is_server_error = any(code in last_err for code in [
             "500", "502", "503", "504", "404", "410", "429", "too many requests",

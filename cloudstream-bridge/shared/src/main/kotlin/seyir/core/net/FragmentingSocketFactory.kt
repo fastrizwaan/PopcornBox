@@ -8,7 +8,7 @@ import java.net.SocketAddress
 import javax.net.SocketFactory
 
 /**
- * SNI DPI bypass socket factory: splits an outgoing TLS ClientHello across two TLS records
+ * Socket factory for networks that reset some TLS connections: splits an outgoing TLS ClientHello across two TLS records
  * around the middle of the SNI hostname unless the host is in [TlsSplitPolicy.unsplitHosts].
  */
 class FragmentingSocketFactory(

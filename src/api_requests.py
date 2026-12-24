@@ -694,8 +694,8 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
             except Exception:
                 pass
         except urllib.error.URLError as e:
-            # DoH bypass for ISP-poisoned DNS (SSL handshake torn down by
-            # the interception IP or DNS failure / NXDOMAIN).
+            # Retry over DoH after a wrong DNS answer (SSL handshake torn
+            # down by the other IP) or a DNS failure / NXDOMAIN.
             reason_str = str(getattr(e, "reason", "")).lower()
             is_ssl = "unexpected_eof" in reason_str or "ssl" in reason_str
             is_dns = isinstance(getattr(e, "reason", None), socket.gaierror) or any(k in reason_str for k in ("getaddrinfo", "name or service", "nodename"))
@@ -712,7 +712,7 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
                                 raw_streams = data.get("streams", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
                                 clean_streams = [s for s in raw_streams if isinstance(s, dict) and not check_stream_rate_limit_warning(s)]
                                 _api._save_cached_stream_url(url, clean_streams, 900 if clean_streams else 600)
-                                print(f"[STREAM DEBUG] DoH bypass success addon={addon_name!r} streams={len(clean_streams)}")
+                                print(f"[STREAM DEBUG] DoH retry success addon={addon_name!r} streams={len(clean_streams)}")
                                 return clean_streams
                 except Exception:
                     pass
@@ -987,7 +987,7 @@ def _get_cached_request_uncollapsed(url, max_age_hours=2, headers=None, cache_on
                 pass
         except urllib.error.URLError as e:
             # If the error is an SSL handshake failure or DNS resolution failure,
-            # check whether the ISP is poisoning/blocking DNS for this host and retry via DoH.
+            # check whether the system DNS is wrong for this host and retry via DoH.
             reason_str = str(getattr(e, "reason", "")).lower()
             is_ssl = "unexpected_eof" in reason_str or "ssl" in reason_str
             is_dns = isinstance(getattr(e, "reason", None), socket.gaierror) or any(k in reason_str for k in ("getaddrinfo", "name or service", "nodename"))

@@ -420,7 +420,7 @@ class PlaybackMixin:
         # worked.
         is_youtube_media = bool(is_youtube_raw_url or is_youtube_trailer)
 
-        # Route MPV through local DoH proxy if DoH is enabled to prevent DNS poisoning on stream CDNs
+        # Route MPV through local DoH proxy if DoH is enabled so streams get the right addresses too
         try:
             from . import doh
             if doh.is_global_doh_enabled() and not is_youtube_media and not growing_file.path_of(url):
@@ -476,7 +476,7 @@ class PlaybackMixin:
                 pass
         else:
             # Disable ytdl for direct video streams so yt-dlp does not intercept without Referer
-            # and trigger Cloudflare anti-bot challenge
+            # and get a challenge page instead of the video
             try:
                 self.mpv["ytdl"] = False
             except Exception:
