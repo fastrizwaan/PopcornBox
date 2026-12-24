@@ -36,6 +36,7 @@ import seyir.core.net.NetworkSettings
 import seyir.core.relay.StreamKind
 import seyir.core.relay.StreamRelay
 import java.io.File
+import java.lang.reflect.InvocationTargetException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.zip.ZipFile
@@ -160,12 +161,19 @@ class Bridge {
             dir.mkdirs()
             for (candidate in loader.discover(dir)) {
                 runCatching { plugins.load(candidate.file) }
-                    .onFailure { errors += mapOf("file" to candidate.file.name, "error" to "${it::class.simpleName}: ${it.message ?: ""}") }
+                    .onFailure { errors += mapOf("file" to candidate.file.name, "error" to describe(it)) }
             }
             runCatching { APIHolder.initAll() }
             plugins.plugins.flatMap { it.apis }.forEach { runCatching { domains.applySaved(it) } }
         }
         return mapOf("providers" to providers(), "errors" to errors)
+    }
+
+    /** A failure in the plugin's own code comes wrapped, without a message: what counts is the cause. */
+    private fun describe(error: Throwable): String {
+        var cause = error
+        while (cause is InvocationTargetException || cause is ExceptionInInitializerError) cause = cause.cause ?: break
+        return "${cause::class.simpleName}: ${cause.message ?: ""}"
     }
 
     private fun providers(): List<Map<String, Any?>> = synchronized(pluginLock) {

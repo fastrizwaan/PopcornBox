@@ -12,6 +12,9 @@ It builds on:
   `src/main/kotlin/popcornbox/bridge/PluginRuntime.kt` ports its plugin class
   loader (placeholder Android classes, the Compose `$stable` patch) and its
   linkage check from `PluginClassLoader.kt` and `CompatChecker.kt`.
+- **dex2jar** (Apache License 2.0), https://github.com/ThexXTURBOXx/dex2jar:
+  `core/src/main/java/popcornbox/dex/` holds changed versions of its conversion
+  steps that need far less memory for large methods (from 2.4.28).
 - **CloudStream** (GPL-3.0), https://github.com/recloudstream/cloudstream: the
   extension library plugins are compiled against.
 

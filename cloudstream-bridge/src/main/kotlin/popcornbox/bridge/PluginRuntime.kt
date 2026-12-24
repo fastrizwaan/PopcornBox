@@ -33,6 +33,7 @@ import java.lang.reflect.Modifier
 import java.net.URLClassLoader
 import java.security.CodeSigner
 import java.security.CodeSource
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 
 /** The host's classes: CloudStream's library, Devuz's Android and app shims, this bridge. */
@@ -215,19 +216,18 @@ object Linkage {
             screenWords.any { simple.contains(it) } || screenEndings.any { simple.endsWith(it) }
     }
 
-    fun check(jar: File): Report {
-        var requiresResources = false
-        val own = ZipFile(jar).use { zip ->
-            requiresResources = zip.entries().asSequence().any { !it.isDirectory && it.name.startsWith("res/") }
-            zip.entries().asSequence().filter { it.name.endsWith(".class") && !it.name.startsWith("META-INF/") }
-                .mapNotNull { entry ->
-                    runCatching {
-                        ClassNode().also { ClassReader(zip.getInputStream(entry).readBytes()).accept(it, ClassReader.SKIP_FRAMES) }
-                    }.getOrNull()
-                }.associateBy { it.name }
-        }
+    fun check(jar: File): Report = ZipFile(jar).use { zip ->
+        val requiresResources = zip.entries().asSequence().any { !it.isDirectory && it.name.startsWith("res/") }
+        val entries = zip.entries().asSequence()
+            .filter { it.name.endsWith(".class") && !it.name.startsWith("META-INF/") }.toList()
+        fun read(entry: ZipEntry, options: Int): ClassNode? = runCatching {
+            val bytes = zip.getInputStream(entry).use { it.readBytes() }
+            ClassNode().also { ClassReader(bytes).accept(it, options or ClassReader.SKIP_FRAMES or ClassReader.SKIP_DEBUG) }
+        }.getOrNull()
+        // Members of all classes, but the code of one at a time: a big plugin's code takes hundreds of MB.
+        val own = entries.mapNotNull { read(it, ClassReader.SKIP_CODE) }.associateBy { it.name }
         val issues = linkedSetOf<Issue>()
-        for (cls in own.values) {
+        for (cls in entries.asSequence().mapNotNull { read(it, 0) }) {
             (listOfNotNull(cls.superName) + cls.interfaces).forEach { checkClass(it, own, cls.name, issues) }
             for (method in cls.methods) {
                 val where = "${cls.name}.${method.name}"
@@ -254,7 +254,7 @@ object Linkage {
         }
         // Used outside a catch-all somewhere: not handled.
         issues.removeAll { it.handled && it.copy(handled = false) in issues }
-        return Report(issues.toList(), requiresResources)
+        Report(issues.toList(), requiresResources)
     }
 
     /** Instructions inside a handler that catches everything and does not rethrow (runCatching, catch Throwable). */

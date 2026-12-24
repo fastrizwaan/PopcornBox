@@ -1,12 +1,11 @@
 package seyir.core
 
-import com.googlecode.d2j.dex.Dex2jar
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.commons.ClassRemapper
 import org.objectweb.asm.commons.Remapper
+import popcornbox.dex.DexConverter
 import java.io.File
-import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -21,33 +20,20 @@ object Cs3Converter {
         ZipFile(cs3).use { zip ->
             val dex = zip.getEntry("classes.dex") ?: throw IllegalArgumentException("${cs3.name} içinde classes.dex yok")
             val manifest = zip.getEntry("manifest.json") ?: throw IllegalArgumentException("${cs3.name} içinde manifest.json yok")
-            val classes = Files.createTempFile("seyir-d2j-", ".jar")
-            try {
-                Files.delete(classes)
-                Dex2jar.from(zip.getInputStream(dex).readBytes())
-                    .skipDebug(false)
-                    .topoLogicalSort()
-                    .computeFrames(true)
-                    .dontSanitizeNames(true)
-                    .to(classes)
-                ZipOutputStream(target.outputStream()).use { out ->
-                    out.putNextEntry(ZipEntry("manifest.json"))
-                    zip.getInputStream(manifest).use { it.copyTo(out) }
-                    out.closeEntry()
-                    val written = hashSetOf("manifest.json")
-                    ZipFile(classes.toFile()).use { converted ->
-                        for (entry in converted.entries()) {
-                            if (entry.isDirectory || isReplacedAndroidBundle(entry.name) || !written.add(entry.name)) continue
-                            out.putNextEntry(ZipEntry(entry.name))
-                            val bytes = converted.getInputStream(entry).use { it.readBytes() }
-                            out.write(if (entry.name.endsWith(".class")) fixDex2jarLookalikes(bytes) else bytes)
-                            out.closeEntry()
-                        }
+            ZipOutputStream(target.outputStream()).use { out ->
+                out.putNextEntry(ZipEntry("manifest.json"))
+                zip.getInputStream(manifest).use { it.copyTo(out) }
+                out.closeEntry()
+                val written = hashSetOf("manifest.json")
+                DexConverter.convert(zip.getInputStream(dex).use { it.readBytes() }) { className, bytes ->
+                    val name = "$className.class"
+                    if (!isReplacedAndroidBundle(name) && written.add(name)) {
+                        out.putNextEntry(ZipEntry(name))
+                        out.write(fixDex2jarLookalikes(bytes))
+                        out.closeEntry()
                     }
-                    copyAssets(zip, out, written)
                 }
-            } finally {
-                Files.deleteIfExists(classes)
+                copyAssets(zip, out, written)
             }
         }
     }

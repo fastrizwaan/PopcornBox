@@ -259,6 +259,38 @@ class InstallTests(CloudStreamTestBase):
         self.assertEqual(len(set(files)), 7)
         self.assertEqual(cloudstream._CLAIMED, {})
 
+    def test_one_out_of_memory_beside_others_is_tried_again_alone(self):
+        data = _package()
+        names = ["Plugin0", "Big", "TooBig", "Plugin1"]
+        offered = [dict(self.offered(data), internal_name=n, name=n, url=f"https://example.com/{n}.cs3") for n in names]
+        running, tries, lock = [0], [], threading.Lock()
+
+        def convert(method, params=None, timeout=0):
+            name = Path(params["dst"]).stem
+            with lock:
+                running[0] += 1
+                tries.append(name)
+                again = tries.count(name) > 1
+            time.sleep(0.1)
+            with lock:
+                beside = running[0] - 1
+                running[0] -= 1
+            if name == "TooBig" or (name == "Big" and not again):
+                raise RuntimeError("OutOfMemoryError: Java heap space")
+            if again:
+                self.assertEqual(beside, 0)
+            Path(params["dst"]).write_bytes(b"jar")
+            return {"compatible": True, "missing": []}
+
+        steps = []
+        with patch.object(cloudstream, "_http_get", return_value=data), \
+                patch.object(cloudstream, "bridge_call", convert), patch.object(cloudstream, "reload_plugins"):
+            done, failed = cloudstream.install_plugins(offered, progress=lambda i, n, name: steps.append((i, n)))
+        self.assertEqual(done, ["Plugin0", "Big", "Plugin1"])
+        self.assertEqual(list(failed), ["TooBig"])
+        self.assertEqual(sorted(tries), sorted(names + ["Big", "TooBig"]))
+        self.assertTrue(all(i < n for i, n in steps))
+
     def test_repositories_and_plugins_survive_a_restart(self):
         data = _package()
         repo_url = "https://example.com/repo.json"

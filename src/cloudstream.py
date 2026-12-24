@@ -332,8 +332,8 @@ def repository_plugins(url=None) -> list:
 _INSTALL_LOCK = threading.RLock()
 
 
-# Plugins downloaded and converted at once. Converting a .cs3 holds the whole plugin in the
-# bridge's memory (-Xmx1536m), so a few at a time, not a whole repository.
+# Plugins downloaded and converted at once. They share the bridge's memory (-Xmx1536m), and a big
+# one takes up to 500 MB of it, so a few at a time, not a whole repository.
 INSTALL_WORKERS = 4
 _CLAIMED = {}  # file base name -> plugin key, while an install runs
 _CLAIM_LOCK = threading.Lock()
@@ -369,6 +369,11 @@ def install_plugins(plugins, progress=None):
                 with ThreadPoolExecutor(max_workers=min(INSTALL_WORKERS, total),
                                         thread_name_prefix="cs-install") as pool:
                     list(pool.map(lambda args: work(*args), enumerate(plugins)))
+                # One that ran out of memory beside others may fit alone.
+                for i, p in enumerate(plugins):
+                    if "OutOfMemoryError" in ((results[i] or ("", None, None))[2] or ""):
+                        started[0] = total - 1
+                        work(i, p)
             elif plugins:
                 work(0, plugins[0])
         finally:

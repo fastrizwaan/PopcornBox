@@ -9,6 +9,9 @@ object Build {
     @JvmField val MODEL: String = "Desktop"
     @JvmField val BRAND: String = "Seyir"
     @JvmField val DEVICE: String = "desktop"
+    @JvmField val PRODUCT: String = "desktop"
+    @JvmField val HARDWARE: String = "desktop"
+    @JvmField val FINGERPRINT: String = "Seyir/desktop/desktop:14/release-keys"
 
     object VERSION {
         @JvmField val SDK_INT: Int = VERSION_CODES.UPSIDE_DOWN_CAKE

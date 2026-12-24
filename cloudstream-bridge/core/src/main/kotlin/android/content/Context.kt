@@ -21,6 +21,8 @@ open class Context {
 
     open fun getPackageName(): String = "com.lagradost.cloudstream3"
 
+    open fun getPackageManager(): android.content.pm.PackageManager = android.content.pm.PackageManager()
+
     open fun getSharedPreferences(name: String, mode: Int): SharedPreferences =
         FileSharedPreferences.forName(name)
 
