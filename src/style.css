@@ -2051,6 +2051,12 @@ button.recording:hover {
   color: #ff5050;
 }
 
+box.clip-bar {
+  padding: 6px 8px 6px 18px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
 button.dl-action {
   min-width: 34px;
   min-height: 34px;

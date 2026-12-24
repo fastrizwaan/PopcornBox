@@ -35,6 +35,7 @@ STATES = {
 def _artwork_url(download):
     """Backdrop (or poster) of the title a download belongs to, from the
     metadata cache; ``""`` when it is not cached."""
+    download = download.get("clip") or download
     item_id = download.get("item_id")
     if not item_id:
         return ""
@@ -86,7 +87,8 @@ class DownloadItemRow(Gtk.Box):
         self.state_badge = Gtk.Label()
         self.state_badge.add_css_class('dl-badge')
         badges.append(self.state_badge)
-        kind = Gtk.Label(label=_("Live") if download.get("record_seconds")
+        kind = Gtk.Label(label=_("Clip") if download.get("clip")
+                         else _("Live") if download.get("record_seconds")
                          else _("Direct") if self.is_http else _("Torrent"))
         kind.add_css_class('dl-badge')
         kind.add_css_class('dl-kind')
@@ -170,8 +172,9 @@ class DownloadItemRow(Gtk.Box):
         source_btn.set_tooltip_text(_("Go to Source"))
         source_btn.set_has_frame(False)
         source_btn.set_halign(Gtk.Align.START)
-        item_id = download.get("item_id")
-        media_type = download.get("media_type")
+        origin = download.get("clip") or download
+        item_id = origin.get("item_id")
+        media_type = origin.get("media_type")
         if not item_id or not media_type:
             source_btn.set_sensitive(False)
             source_btn.set_tooltip_text(_("Source information missing for this download."))
@@ -206,6 +209,13 @@ class DownloadItemRow(Gtk.Box):
         self.inline_pause_btn = inline("media-playback-pause-symbolic", _("Pause Download"),
                                        self.on_stop_clicked)
 
+        if self.download.get("clip"):
+            for btn in (self.stop_btn, self.inline_pause_btn):
+                btn.set_icon_name("media-playback-stop-symbolic")
+                btn.set_tooltip_text(_("Stop"))
+            for btn in (self.play_btn, self.inline_resume_btn):
+                btn.set_icon_name("edit-cut-symbolic")
+                btn.set_tooltip_text(_("Cut Again"))
         if self.download.get("record_seconds"):
             # The pause button keeps what is recorded as a finished file.
             for btn in (self.stop_btn, self.inline_pause_btn):
@@ -386,7 +396,16 @@ class DownloadItemRow(Gtk.Box):
             recording = bool(self.record_time and self.download.get("record_seconds"))
             if self.record_time:
                 self.record_time.set_visible(status_desc in ("downloading", "paused") and stats.get("recordSeconds") != 0)
-            if recording and status_desc in ("downloading", "paused") and stats.get("recordSeconds") != 0:
+            if self.download.get("clip") and status_desc in ("downloading", "paused"):
+                # Nothing to watch before it is whole.
+                busy = status_desc == "downloading"
+                self._set_state("downloading" if busy else "paused")
+                self.status_label.set_text(_("Saving the clip: {percent}%").format(percent=int(prog * 100))
+                                           if busy else _("Not saved"))
+                self.play_btn.set_visible(not busy)
+                self.stop_btn.set_visible(busy)
+                self.watch_btn.set_visible(False)
+            elif recording and status_desc in ("downloading", "paused") and stats.get("recordSeconds") != 0:
                 self._show_recording(stats)
             elif status_desc == "finished":
                 self._set_state("completed")
@@ -534,8 +553,8 @@ class DownloadItemRow(Gtk.Box):
         if self.is_http:
             file_path = self.download.get("file_path")
             target_file = http_downloader.playable_url(self.info_hash, file_path)
-            if target_file and self.download.get("record_seconds"):
-                # A file of its own, not the channel it came from.
+            if target_file and (self.download.get("record_seconds") or self.download.get("clip")):
+                # A file of its own, not the channel or film it came from.
                 idle_add_once(window._play_stream, target_file, self.display_title, media_type="movie", is_download=True)
             elif target_file:
                 idle_add_once(

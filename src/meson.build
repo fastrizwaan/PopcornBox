@@ -239,6 +239,8 @@ popcornbox_sources = [
   'live_recorder.py',
   'growing_file.py',
   'window_record.py',
+  'window_clip.py',
+  'clips.py',
   'subtitle_files.py',
   'nuvio_runner.bundle.js',
 ]

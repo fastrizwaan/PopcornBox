@@ -643,6 +643,8 @@ def _finished_http_downloads(records, busy=()):
     for h, rec in records.items():
         if not rec.get("is_http") or h in busy or h in active:
             continue
+        if rec.get("clip"):
+            continue  # made on purpose, not a film that can be fetched again
         if rec.get("status") != "finished" and not rec.get("finished"):
             continue
         path = rec.get("file_path") or ""
@@ -762,9 +764,11 @@ def plan_startup_resume(downloads, max_downloads, max_seeding):
 def plan_http_resume(downloads, limit):
     """Stream (HTTP) downloads interrupted by closing the app: still marked
     "downloading" with no worker. Ones the user paused, finished or failed
-    are left alone, and so are live recordings: another programme is on."""
+    are left alone, and so are live recordings, another programme is on, and
+    clips, which are cut again from the Downloads page."""
     out = [d for d in downloads
-           if d.get("is_http") and not d.get("record_seconds") and d.get("status") == "downloading" and not d.get("paused", False)]
+           if d.get("is_http") and not d.get("record_seconds") and not d.get("clip")
+           and d.get("status") == "downloading" and not d.get("paused", False)]
     return out[:max(0, int(limit))]
 
 

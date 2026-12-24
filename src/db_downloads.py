@@ -24,7 +24,7 @@ def get_downloads():
     return _db._read_db().get("downloads", [])
 
 
-def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, media_type=None, season=None, episode=None, is_http=False, url=None, file_path=None, status=None, total_bytes=None, downloaded_bytes=None, headers=None, is_download_only=None, record_seconds=None):
+def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, media_type=None, season=None, episode=None, is_http=False, url=None, file_path=None, status=None, total_bytes=None, downloaded_bytes=None, headers=None, is_download_only=None, record_seconds=None, clip=None):
     with _db._db_lock:
         db = _db._read_db()
         downloads = db.setdefault("downloads", [])
@@ -94,6 +94,8 @@ def add_download(info_hash, name, magnet=None, file_index=None, item_id=None, me
             entry["is_download_only"] = bool(is_download_only)
         if record_seconds is not None:
             entry["record_seconds"] = int(record_seconds)
+        if clip is not None:
+            entry["clip"] = dict(clip)
         downloads.insert(0, entry)
         _db._write_db(db)
 

@@ -146,6 +146,8 @@ class PlaybackMixin:
         if hasattr(self, "_cancel_hls_seek_debounce"):
             self._cancel_hls_seek_debounce()
         self._hls_loading_target = None
+        if hasattr(self, "_end_clip"):
+            self._end_clip()
         self._seek_proxy_candidate = None
         seek_proxy.close_all()
         if getattr(self, "_is_hls_proxy_active", False):
@@ -493,6 +495,7 @@ class PlaybackMixin:
                 h_name, _sep, h_value = field.partition(":")
                 proxy_headers[h_name.strip()] = h_value.strip()
             self._stream_http_headers = proxy_headers
+            self._stream_source_url = url  # what these headers are for
 
             try:
                 self.mpv["network-timeout"] = (

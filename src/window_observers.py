@@ -127,6 +127,7 @@ class MpvObserversMixin:
                         self._unpause_when_loaded = False
                         self.mpv.pause = False
                     self._sync_record_btn()
+                    self._sync_clip_btn()
                     if getattr(self, "is_loading_stream", False):
                         # The file opened, but a slow host can take a minute
                         # to deliver the first frame (more at a resume

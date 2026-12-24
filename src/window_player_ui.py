@@ -31,7 +31,7 @@ from .utils import (
     playing_duration,
     timeout_add_seconds_once,
 )
-from . import stereo_effects, volume_normalization
+from . import stereo_effects, volume_normalization, window_clip
 from .live_menu import update_menu_button
 from .playlist import Playlist
 from .preferences import settings
@@ -123,6 +123,7 @@ class PlayerUiMixin:
                 or bool(getattr(getattr(self, "chapters_menu_btn", None), "props", None) and self.chapters_menu_btn.props.active)
                 or getattr(self, "_streams_popover", None) is not None
                 or getattr(self, "is_loading_stream", False)
+                or window_clip.choosing(self)
             )
             if not active_or_hover:
                 if hasattr(self, "revealer_ui"):

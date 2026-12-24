@@ -36,6 +36,7 @@ from .utils import (
     KEY_REMAP,
     SUB_EXTS,
 )
+from . import window_clip
 from .preferences import settings
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
@@ -118,6 +119,8 @@ class PlayerInputMixin:
             chars = 5
 
         self.time_elapsed_label.set_width_chars(chars)
+        if hasattr(self, "_sync_clip_btn"):
+            self._sync_clip_btn()
 
     _HLS_RELATIVE_SEEK_DELTAS = {
         "left": -5.0,
@@ -169,6 +172,8 @@ class PlayerInputMixin:
         pending = getattr(self, "_hls_pending_seek_target", None)
         if pending is not None:
             base = float(pending)
+        elif window_clip.choosing(self) and self._clip["wanted"] is not None:
+            base = self._clip["wanted"]
         elif getattr(self, "_mpv_file_loaded", True) is False and getattr(self, "_hls_loading_target", None) is not None:
             base = float(self._hls_loading_target)
         else:
@@ -185,6 +190,7 @@ class PlayerInputMixin:
         dur = getattr(self, "_hls_total_duration", None) or mpv_dur or 999999.0
         target_val = max(0.0, min(float(dur), base + float(delta)))
         self._hls_pending_seek_target = target_val
+        window_clip.wants(self, target_val)
 
         wid = getattr(self, "_hls_seek_debounce_id", None)
         if wid is not None:
@@ -227,7 +233,7 @@ class PlayerInputMixin:
             self._hls_pending_seek_target = None
             if seek_target is None:
                 return False
-            if net_forward and sid and seek_target > cur_offset:
+            if net_forward and sid and not window_clip.choosing(self) and seek_target > cur_offset:
                 snapped = hls_proxy.get_actual_offset(sid, seek_target)
                 if snapped <= cur_offset:
                     next_off = hls_proxy.get_next_segment_offset(sid, seek_target)
@@ -240,6 +246,7 @@ class PlayerInputMixin:
 
     def _on_progress_adjusted(self, adjustment):
         target_val = float(adjustment.props.value)
+        window_clip.wants(self, target_val)
         wid = getattr(self, "_seek_debounce_id", None)
         if wid is not None:
             try:
@@ -254,7 +261,7 @@ class PlayerInputMixin:
                 self._seek_hls_proxy(target_val)
             else:
                 try:
-                    self.mpv.command_async("seek", target_val, "absolute+keyframes")
+                    self.mpv.command_async("seek", target_val, "absolute+exact" if window_clip.choosing(self) else "absolute+keyframes")
                 except Exception as e:
                     logger.debug(f"Seek failed: {e}")
             return False
@@ -463,6 +470,10 @@ class PlayerInputMixin:
             return False
 
         key_name = Gdk.keyval_name(keyval)
+
+        if window_clip.choosing(self) and self._on_clip_key(
+                keyval, event_type, bool(state & Gdk.ModifierType.SHIFT_MASK)):
+            return True
 
         if self.space_holding and event_type == "keyup":
             self._set_space_holding(False)

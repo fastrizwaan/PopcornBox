@@ -348,6 +348,11 @@ def start_http_download(url, torrent=None, headers=None, clean_title=None, item_
     return info_hash
 
 
+def _is_active(info_hash):
+    with _downloads_lock:
+        return (_active_downloads.get(info_hash) or {}).get("status") == "downloading"
+
+
 def _is_current_task(info_hash, task):
     """True when ``task`` is still the active entry for ``info_hash``."""
     with _downloads_lock:
@@ -1255,6 +1260,9 @@ def stop_all_http_downloads_on_exit(timeout=2.5):
 
 def resume_http_download(download_dict, window=None):
     """Resume a paused or failed HTTP download."""
+    if download_dict.get("clip"):
+        from . import clips
+        return clips.cut_again(download_dict, window)
     info_hash = download_dict.get("info_hash")
     url = download_dict.get("url")
     dest_path = download_dict.get("file_path")
