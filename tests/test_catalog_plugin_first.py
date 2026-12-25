@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -35,13 +36,14 @@ ADDON = {
 
 
 class TestCatalogPluginFirst(unittest.TestCase):
-    def _run(self, plugin_streams=True, cached_catalog=None, plugin_torrents=False, quality="720p", label="", **kwargs):
+    def _run(self, plugin_streams=True, cached_catalog=None, plugin_torrents=False, quality="720p", label="", delay=0, **kwargs):
         events = []
         plugin = _CatalogPlugin()
         saved = {}
 
         def fake_custom(scraper, imdb_id=None, **kw):
             events.append(("plugin", imdb_id, kw.get("timeout")))
+            time.sleep(delay)
             if not plugin_streams:
                 return []
             if plugin_torrents:
@@ -116,6 +118,16 @@ class TestCatalogPluginFirst(unittest.TestCase):
         self.assertEqual(kinds.count("plugin"), 1)  # not asked again
         self.assertTrue(results)
         self.assertFalse(any(s.get("catalog_scoped") for s in results))
+
+    def test_slow_catalog_does_not_hold_up_the_others(self):
+        """Its answer still counts when it comes, and it is not asked again."""
+        with patch("src.api_stream_search.CATALOG_ALONE_SECONDS", 0.05):
+            events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, quality="1080p",
+                                        label=" English", delay=0.5)
+        kinds = [e[0] for e in events]
+        self.assertIn("addon", kinds)
+        self.assertEqual(kinds.count("plugin"), 1)
+        self.assertIn("Filmjoy", [s["addon_names"][0] for s in results])
 
     def test_catalog_only_with_torrents_only_also_gets_direct_links(self):
         """A torrent provider's card (QTX, Torrentflow): its torrents are not

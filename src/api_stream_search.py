@@ -110,6 +110,9 @@ CATALOG_FIRST_HEAD_START = 4.0
 # How long the opened catalog's plugin may take. Site scrapers that unlock
 # link lockers (one site: ~12-21 s) were killed at 12 s and lost every stream.
 CATALOG_PLUGIN_TIMEOUT = 30.0
+# How long the opened catalog's plugin is waited for alone; from then on the
+# other providers are asked too, while it goes on.
+CATALOG_ALONE_SECONDS = 8.0
 
 
 # How long a catalog plugin's own result (even an empty one) is reused.
@@ -471,7 +474,10 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         # Ask the opened catalog's plugin alone; everything else waits for the
         # page's "More" button, or for this plugin to come back empty.
         try:
-            c_raw = search.catalog_future.result(timeout=CATALOG_PLUGIN_TIMEOUT + 5.0)
+            c_raw = search.catalog_future.result(timeout=CATALOG_ALONE_SECONDS)
+        except concurrent.futures.TimeoutError:
+            search._slog(f"opened catalog: no answer in {CATALOG_ALONE_SECONDS:.0f}s; asking every provider meanwhile")
+            c_raw = []
         except Exception as e:
             print(f"[STREAM DEBUG] catalog-only lookup failed: {type(e).__name__}: {e}")
             c_raw = []
@@ -742,6 +748,9 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         cached = [s for s in cached if not search._has_wrong_tmdb(s)]
         cache_candidates = [s for s in cache_candidates if not search._has_wrong_tmdb(s)]
 
+    search.title_kind = search._title_kind()
+    # A film or series that is anime is what anime scrapers are for.
+    is_non_anime_media_request = is_non_anime_media_request and search.title_kind != "anime"
     if is_non_anime_media_request and search.source_scope != "torrent":
         cached_type_scrapers = [
             scraper for scraper in plugins.get_all_scrapers()
@@ -883,6 +892,16 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             if getattr(s, "name", "").strip().casefold() == search.provider_scope.casefold()
             or getattr(s, "id", "").strip().casefold() == search.provider_scope.casefold()
         ]
+    asked_last = set()
+    if not search.provider_scope and not search.live_channel:
+        from . import provider_focus
+        first, later, skipped = provider_focus.sort_out(
+            enabled_custom_scrapers, search.title_kind,
+            [getattr(search.catalog_scraper, "name", None), *((tiering or {}).get("pinned") or ())])
+        enabled_custom_scrapers = first + later
+        asked_last = {str(getattr(s, "name", "")).strip().casefold() for s in later}
+        if skipped:
+            search._slog(f"title is {search.title_kind or 'of unknown kind'}: {len(skipped)} provider(s) of other kinds not asked")
 
     # Tiered search (stream_tiers): only the providers of the tiers in
     # tiering["search"]; a TierGate starts those tiers one after another.
@@ -923,9 +942,11 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             for s in enabled_custom_scrapers
         ]
         if not tiering.get("plan"):
-            tiering["plan"] = search.stream_tiers.build_plan(
-                tier_eligible, tiering.get("size") or search.stream_tiers.tier_size(), tiering.get("pinned") or (),
-                title_key=tiering.get("title_key"))
+            in_turn = [[p for p in tier_eligible if (str(p[0]).strip().casefold() in asked_last) == last]
+                       for last in (False, True)]
+            tiering["plan"] = [tier for providers in in_turn if providers for tier in search.stream_tiers.build_plan(
+                providers, tiering.get("size") or search.stream_tiers.tier_size(), tiering.get("pinned") or (),
+                title_key=tiering.get("title_key"))]
         tier_plan = tiering["plan"]
         tier_start, tier_stop = tiering.get("search") or (0, None)
         tier_stop = len(tier_plan) if tier_stop is None else min(tier_stop, len(tier_plan))

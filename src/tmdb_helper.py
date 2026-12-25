@@ -217,9 +217,14 @@ def tmdb_original_language(data):
 def original_language_for(item_id, media_type="movie", tmdb_id=None):
     """The title's original language code ("ta") from TMDB, or "".
     Blocking; cached requests."""
+    return tmdb_original_language(tmdb_data_for(item_id, media_type, tmdb_id))
+
+
+def tmdb_data_for(item_id, media_type="movie", tmdb_id=None):
+    """TMDB's own record of a title, or {}. Blocking; cached requests."""
     api_key = get_tmdb_api_key()
     if not api_key:
-        return ""
+        return {}
     kind = tmdb_kind(media_type)
     tmdb_id = str(tmdb_id or "").strip()
     if tmdb_id.startswith("tmdb:"):
@@ -227,13 +232,13 @@ def original_language_for(item_id, media_type="movie", tmdb_id=None):
     if not tmdb_id.isdigit():
         tmdb_id, kind = resolve_tmdb_ref(item_id, media_type)
         if not tmdb_id:
-            return ""
+            return {}
     try:
         data = _get_cached_request(f"https://api.themoviedb.org/3/{kind}/{tmdb_id}?api_key={api_key}",
                                    max_age_hours=METADATA_CACHE_HOURS, timeout=5.0)
     except Exception:
-        return ""
-    return tmdb_original_language(data) if isinstance(data, dict) else ""
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def title_info_for(item_id, media_type="movie", tmdb_id=None, title=None, year=None):

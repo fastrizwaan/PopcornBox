@@ -383,6 +383,14 @@ repository parsing, `cloudstream_titles.py` turns provider data into items):
   `get_enabled_scrapers_for_type()`, never of `get_scrapers()`: saved cards
   must still find their provider. Verdicts are checked again after 6 h
   (offline) or 24 h, 4 at a time; any answer brings a provider back at once.
+- Which plugins a stream search asks (`provider_focus.py`): what a plugin is
+  about is read from all its types together ("Anime" + "Movie" = anime films).
+  A live-action title skips anime, cartoon and audio plugins; other animation
+  skips anime ones; an anime title asks plugins with anime first and the rest
+  after them; when TMDb does not know the title, anime plugins come last. The
+  opened card's and the remembered stream's plugin are always asked.
+- An opened card's own plugin is waited for alone for 8 s
+  (`CATALOG_ALONE_SECONDS`), then every provider is asked while it goes on.
 - Do not add `android.os.Handler`/`Looper` shims: without them a plugin's
   WebView fallback fails at once; with them it waits for a callback that
   never comes (tried: ~10 s more per call, and no provider gained).

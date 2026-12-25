@@ -46,6 +46,26 @@ class _StreamSearch:
         from .utils import stream_search_log
         stream_search_log(f"[{self.search_label}] +{time.monotonic() - self.search_t0:5.1f}s {message}")
 
+    def _title_kind(self):
+        """Anime, other animation or live action (provider_focus), "" when
+        not known. Looked up only when a provider's turn depends on it."""
+        from . import provider_focus
+        kind = provider_focus.title_kind(self.media_type)
+        if kind or self.live_channel:
+            return kind
+        custom = (self.custom_plugins.get_enabled_scrapers_for_type(self.media_type)
+                  if self.custom_plugins.scrapers_enabled() else [])
+        depends = any(provider_focus.provider_focus(s) in (provider_focus.ANIME, provider_focus.ANIMATION) for s in custom)
+        if depends and (self.known_tmdb_id or str(self.imdb_id).startswith(("tt", "tmdb:"))):
+            try:
+                kind = provider_focus.title_kind(
+                    self.media_type, tmdb_helper.tmdb_data_for(self.imdb_id, self.media_type, self.known_tmdb_id))
+            except Exception as e:
+                print(f"[STREAM DEBUG] title kind not known: {e}")
+        if not kind and self.catalog_scraper is not None and provider_focus.provider_focus(self.catalog_scraper) == provider_focus.ANIME:
+            kind = provider_focus.ANIME  # opened from an anime site
+        return kind
+
     def _drop_other_language_films(self, streams, addon_name=""):
         """Drop movie releases tagged with a language the film was not made
         in (stream_matching.stream_language_mismatch): "Oh.My.Ghost.2022.KOREAN"

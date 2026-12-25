@@ -218,6 +218,7 @@ popcornbox_sources = [
   'window_cloudstream.py',
   'cloudstream.py',
   'cloudstream_health.py',
+  'provider_focus.py',
   'cloudstream_repos.py',
   'cloudstream_titles.py',
   'window_search.py',
