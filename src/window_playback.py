@@ -22,12 +22,13 @@ import urllib.parse
 import gi
 from gettext import gettext as _
 from .utils import (
+    is_local_path,
     logger,
     playback_trace,
     playback_trace_step,
 )
 import threading
-from . import seek_proxy
+from . import download_hold, growing_file, seek_proxy
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gdk", "4.0")
@@ -70,9 +71,6 @@ def _stream_says_hls(stream, url):
 # A playlist of several qualities still not open after this many seconds is
 # opened in its best quality only.
 ONE_QUALITY_AFTER_SECONDS = 5
-# Seconds of video read ahead: below the first the background torrents are held
-# back, from the second on they go on.
-LINE_LOW_SECONDS, LINE_ENOUGH_SECONDS = 20.0, 60.0
 
 
 class PlaybackMixin:
@@ -80,38 +78,27 @@ class PlaybackMixin:
 
     # --- A stream that holds a different movie (wrong_file_check) -----------
 
-    def _start_line_watch(self):
-        """While a video plays, torrents in the background make way for it."""
-        from . import player
-        self._torrents_held = True
-        player.torrents_yield(True)
+    def _start_line_watch(self, url):
+        """Torrents and downloads are slow while a stream plays (download_hold)."""
+        # A local file needs no connection, and one still being downloaded
+        # needs that download.
+        self._line_wanted = not (is_local_path(url) or growing_file.path_of(url))
+        self._line_idle_rounds = 0
+        if self._line_wanted and download_hold.enabled():
+            download_hold.set_active(True)
         if not getattr(self, "_line_watch_id", None):
             self._line_watch_id = GLib.timeout_add_seconds(2, self._watch_line)
 
-    def _video_needs_line(self):
-        """Whether the video needs the whole line now; None when none plays."""
-        if getattr(self, "is_loading_stream", False) is True:
-            return True
-        try:
-            if self.mpv.idle_active:
-                return None
-            if getattr(self, "is_local_path", False) is True or self.mpv.demuxer_cache_idle:
-                return False  # nothing more to fetch for now
-            ahead = float(self.mpv.demuxer_cache_duration or 0.0)
-        except Exception:
-            return None
-        if ahead < LINE_LOW_SECONDS:
-            return True
-        return False if ahead >= LINE_ENOUGH_SECONDS else self._torrents_held
-
     def _watch_line(self):
-        from . import player
-        needs = self._video_needs_line()
-        if bool(needs) != self._torrents_held:
-            playback_trace("background torrents " + ("held back" if needs else "go on"))
-        self._torrents_held = bool(needs)
-        player.torrents_yield(self._torrents_held)
-        if needs is None:
+        try:
+            playing = getattr(self, "is_loading_stream", False) is True or not self.mpv.idle_active
+        except Exception:
+            playing = False
+        # The next episode or stream may open in a moment.
+        self._line_idle_rounds = 0 if playing else self._line_idle_rounds + 1
+        done = self._line_idle_rounds >= 3
+        download_hold.set_active(not done and self._line_wanted and download_hold.enabled())
+        if done:
             self._line_watch_id = None
             return GLib.SOURCE_REMOVE
         return GLib.SOURCE_CONTINUE
@@ -688,7 +675,7 @@ class PlaybackMixin:
 
         self._hls_prep_url = url if is_hls else None
         self._stream_answered = False  # its playlist came
-        self._start_line_watch()
+        self._start_line_watch(url)
         self._hls_fallback_audio_lang = None
         self._hls_fast_start_error = False
         self._mpv_file_loaded = False

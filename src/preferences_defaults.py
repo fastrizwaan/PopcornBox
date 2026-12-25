@@ -63,6 +63,7 @@ GROUP_KEYS = {
         "torrent_keep_free_gb",
     ],
     "downloads_speed_group": [
+        "streaming_download_limit_kbps",
         "season_parallel_downloads",
         "torrent_download_limit_kbps",
         "torrent_upload_limit_kbps",

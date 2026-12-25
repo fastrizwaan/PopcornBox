@@ -15,6 +15,7 @@ from gi.repository import GLib
 from .libtorrent_stream import TorrentStreamEngine, info_hash_from_magnet
 from . import database
 from . import api
+from . import download_hold
 # Used here, or reached as player.<name> by other modules and tests.
 from .youtube_resolve import (  # noqa: F401
     extract_youtube_id,
@@ -783,18 +784,34 @@ def _wait_until_started(info_hash, timeout=RESUME_START_TIMEOUT):
         time.sleep(0.5)
 
 
-def torrents_yield(on):
-    """Hold every torrent but the one being watched to a trickle (or let
-    them go on). Called again and again, so one started since follows."""
-    if not _engines_lock.acquire(timeout=0.02):
-        return  # busy: next time (this runs on the GTK thread)
-    try:
-        engines = [(e, bool(on) and h != _streaming_hash) for h, e in _engines.items()]
-    finally:
-        _engines_lock.release()
-    for engine, held in engines:
-        if hasattr(engine, "yield_line"):
-            engine.yield_line(held)
+def _torrents_not_watched():
+    with _engines_lock:
+        return [e for h, e in _engines.items() if h != _streaming_hash]
+
+
+def moving_torrents():
+    """How many torrents still download, apart from the one being watched."""
+    return sum(1 for e in _torrents_not_watched() if (e.stats() or {}).get("progress", 0) < 1.0)
+
+
+def slow_torrents(limit):
+    """Every torrent but the one being watched downloads at ``limit`` bytes
+    per second; 0 lifts it."""
+    with _engines_lock:
+        watched = _engines.get(_streaming_hash)
+    for engine in _torrents_not_watched():
+        if hasattr(engine, "slow_down"):
+            engine.slow_down(limit)
+    if hasattr(watched, "slow_down"):
+        watched.slow_down(0)
+
+
+def _something_streams():
+    """Whether resuming downloads has to wait."""
+    with _engines_lock:
+        if _streaming_hash is not None:
+            return True
+    return download_hold.active()
 
 
 def init_background_downloads():
@@ -806,17 +823,14 @@ def init_background_downloads():
     """
     def _init():
         from . import app_prefs, database
+        download_hold.restore_after_restart()
         # Expired or space-hungry kept downloads go before anything resumes.
         prune_kept_downloads()
         queue = plan_startup_resume(database.get_downloads(),
                                     app_prefs.get("torrent_max_resumed_downloads"),
                                     app_prefs.get("torrent_max_seeding"))
         for d in queue:
-            while True:
-                with _engines_lock:
-                    streaming = _streaming_hash is not None
-                if not streaming:
-                    break
+            while _something_streams():
                 time.sleep(5.0)
             current = {x.get("info_hash"): x for x in database.get_downloads()}.get(d.get("info_hash"))
             if current is None or current.get("paused", False):
@@ -832,11 +846,7 @@ def init_background_downloads():
         from . import http_downloader
         for d in plan_http_resume(database.get_downloads(),
                                   app_prefs.get("torrent_max_resumed_downloads")):
-            while True:
-                with _engines_lock:
-                    streaming = _streaming_hash is not None
-                if not streaming:
-                    break
+            while _something_streams():
                 time.sleep(5.0)
             try:
                 http_downloader.resume_http_download(d)

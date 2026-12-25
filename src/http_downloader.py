@@ -25,6 +25,7 @@ from gi.repository import GLib
 
 from . import database
 from . import api
+from . import download_hold
 from . import growing_file
 from . import hls_proxy
 from . import live_recorder
@@ -844,6 +845,7 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                 out_time_us = [0]
                 proc = None
                 try:
+                    task["by_ffmpeg"] = True
                     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                     reader = threading.Thread(
                         target=_parse_ffmpeg_progress,
@@ -1001,8 +1003,10 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
             try:
                 with resp, open(part_path, mode) as out_f:
                     while not abort_event.is_set():
+                        limit = download_hold.share()  # a stream plays
+                        size = min(chunk_size, 16 * 1024) if limit else chunk_size
                         try:
-                            chunk = resp.read1(chunk_size) if use_read1 else resp.read(chunk_size)
+                            chunk = resp.read1(size) if use_read1 else resp.read(size)
                         except OSError:
                             if abort_event.is_set():
                                 break
@@ -1020,6 +1024,8 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                             task["speed"] = bytes_since_window / elapsed
                             bytes_since_window = 0
                             speed_window_start = now
+                        if limit:
+                            abort_event.wait(len(chunk) / limit)
                     out_f.flush()
             finally:
                 task["abort_io"] = None
@@ -1176,6 +1182,24 @@ def stop_http_download(info_hash):
     if callable(abort_io):
         abort_io()
     return stopped
+
+
+def _running(by_ffmpeg):
+    # A clip has no "record_seconds", a recording more than 0.
+    with _downloads_lock:
+        return [h for h, t in _active_downloads.items()
+                if t.get("status") == "downloading" and t.get("abort_event") and t.get("record_seconds") == 0
+                and bool(t.get("by_ffmpeg")) is by_ffmpeg]
+
+
+def holdable_downloads():
+    """Running downloads that cannot be slowed down, but stop and go on later."""
+    return _running(True)
+
+
+def direct_downloads():
+    """How many downloads run that follow download_hold.share()."""
+    return len(_running(False))
 
 
 def active_recording(url):

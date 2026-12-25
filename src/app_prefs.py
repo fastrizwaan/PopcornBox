@@ -199,6 +199,11 @@ _p("torrent_keep_free_gb", "int", 5, "downloads",
    _("When the drive has less free space than this, the oldest kept torrents and finished downloads "
      "are deleted, even under the storage limit; 0 turns this off"),
    minimum=0, maximum=500)
+_p("streaming_download_limit_kbps", "int", 50, "downloads",
+   _("Download Limit While Streaming (KiB/s)"),
+   _("All torrents and downloads together while a stream plays, so that it gets the rest of the connection; "
+     "0 is unlimited"),
+   minimum=0, maximum=1048576, step=50)
 _p("season_parallel_downloads", "int", 2, "downloads",
    _("Episodes Downloaded at Once"),
    _("When downloading a whole season; the other episodes wait their turn"),
@@ -210,8 +215,9 @@ _p("torrent_background_limit_kbps", "int", 2048, "downloads",
 _p("torrent_download_limit_kbps", "int", 0, "downloads",
    _("Download Limit (KiB/s)"), _("Per torrent; 0 is unlimited"),
    minimum=0, maximum=1048576, step=256)
-_p("torrent_upload_limit_kbps", "int", 0, "downloads",
-   _("Upload Limit (KiB/s)"), _("Per torrent; 0 is unlimited"),
+_p("torrent_upload_limit_kbps", "int", 50, "downloads",
+   _("Upload Limit (KiB/s)"),
+   _("Per torrent; 0 is unlimited. Uploads that fill the connection slow everything else on it"),
    minimum=0, maximum=1048576, step=64)
 _p("torrent_connections_limit", "int", 500, "downloads",
    _("Maximum Peer Connections"), _("Per torrent"),

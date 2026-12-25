@@ -30,7 +30,7 @@ import threading
 import time
 import uuid
 
-from . import api, app_prefs, database, http_downloader, player
+from . import api, app_prefs, database, download_hold, http_downloader, player
 from .stream_types import is_player_page_url
 
 logger = logging.getLogger(__name__)
@@ -544,6 +544,10 @@ def _finish_batches():
 def tick():
     """One round: follow what runs, start what fits. True while work is left."""
     global _low_disk
+    if download_hold.active():
+        # A stream plays: nothing starts, and what is slow has not stalled.
+        _progress.clear()
+        return True
     active = 0
     for batch in snapshot():
         for ep in batch["episodes"]:

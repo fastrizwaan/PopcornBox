@@ -83,6 +83,7 @@ popcornbox_sources = [
   'db_library.py',
   'db_metadata.py',
   'db_title_reset.py',
+  'download_hold.py',
   'db_plugin_code.py',
   'db_progress.py',
   'db_settings.py',

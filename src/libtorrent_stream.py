@@ -99,9 +99,6 @@ def _take_parked_session():
     return session
 
 
-YIELD_BYTES = 16 * 1024  # per second, see TorrentStreamEngine.yield_line
-
-
 class TorrentStreamEngine:
     def __init__(self, magnet_link, download_base, file_index=None, item_id=None, media_type=None, season=None, episode=None):
         self.magnet_link = magnet_link
@@ -204,6 +201,7 @@ class TorrentStreamEngine:
                 pass
 
     def resume(self):
+        self.slow_down(0)
         if self.handle:
             try:
                 self.handle.resume()
@@ -316,7 +314,7 @@ class TorrentStreamEngine:
                 "connections_limit": _pref("torrent_connections_limit", 500),
                 # 0 = unlimited (libtorrent's own default).
                 "download_rate_limit": _pref("torrent_download_limit_kbps", 0) * 1024,
-                "upload_rate_limit": _pref("torrent_upload_limit_kbps", 0) * 1024,
+                "upload_rate_limit": _pref("torrent_upload_limit_kbps", 50) * 1024,
                 "active_downloads": 20,
                 "active_seeds": 50,
                 "active_limit": 100,
@@ -431,18 +429,16 @@ class TorrentStreamEngine:
 
         return handle
         
-    def yield_line(self, on):
-        """Leave the line to a video: a trickle both ways that keeps the
-        peers, until called with False. Apart from set_download_limit, which
-        is the torrent's own."""
-        if self.session is None or bool(on) == getattr(self, "_yielding", False):
+    def slow_down(self, limit):
+        """Download at ``limit`` bytes per second while a stream plays; 0: at
+        the user's own limit again. Apart from set_download_limit, which is
+        for this torrent in the background."""
+        if self.session is None or limit == getattr(self, "_slowed", 0):
             return
         try:
             self.session.apply_settings({
-                "download_rate_limit": YIELD_BYTES if on else _pref("torrent_download_limit_kbps", 0) * 1024,
-                "upload_rate_limit": YIELD_BYTES if on else _pref("torrent_upload_limit_kbps", 0) * 1024,
-            })
-            self._yielding = bool(on)
+                "download_rate_limit": int(limit) or _pref("torrent_download_limit_kbps", 0) * 1024})
+            self._slowed = limit
         except Exception:
             pass
 

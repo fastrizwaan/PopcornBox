@@ -11,6 +11,7 @@ from gettext import gettext as _
 from gi.repository import Gtk, GLib, Pango, Gdk
 from . import player
 from . import database
+from . import download_hold
 from . import http_downloader
 from . import live_recorder
 from .utils import idle_add_once
@@ -459,7 +460,9 @@ class DownloadItemRow(Gtk.Box):
             elif status_desc == "paused":
                 self._set_state("paused")
                 mb = dl / (1024 * 1024)
-                if tot > 0:
+                if download_hold.is_held(self.info_hash):
+                    self.status_label.set_text(f"{prog * 100:.1f}% - " + _("Waiting for the stream to end"))
+                elif tot > 0:
                     self.status_label.set_text(_("Paused ({done:.1f} MB / {total:.1f} MB)").format(done=mb, total=tot / (1024 * 1024)))
                 else:
                     self.status_label.set_text(_("Paused ({done:.1f} MB)").format(done=mb))
