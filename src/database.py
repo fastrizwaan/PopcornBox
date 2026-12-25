@@ -76,6 +76,7 @@ from .db_metadata import (  # noqa: F401
     get_metadata_needing_hydration, get_cached_item_ratings,
     save_item_ratings, hydrate_items_from_metadata, save_cached_metadata, forget_title,
 )
+from .db_title_reset import reset_title, title_setting_key  # noqa: F401
 from .db_genres_countries import (  # noqa: F401
     IMDB_MOVIE_GENRES, IMDB_SERIES_GENRES, DEFAULT_ANIME_GENRES,
     ALL_LANGUAGE_GENRES, LANGUAGE_CODE_MAP, LANGUAGE_NAME_TO_CODE,

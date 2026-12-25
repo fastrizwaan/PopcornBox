@@ -82,6 +82,7 @@ popcornbox_sources = [
   'db_genres_countries.py',
   'db_library.py',
   'db_metadata.py',
+  'db_title_reset.py',
   'db_plugin_code.py',
   'db_progress.py',
   'db_settings.py',

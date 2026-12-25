@@ -76,14 +76,21 @@ class TestContinueStream(unittest.TestCase):
 class TestContinueMenu(unittest.TestCase):
     def _labels(self, host):
         menu = host._continue_menu
-        return [menu.get_item_attribute_value(i, "label", None).get_string() for i in range(menu.get_n_items())]
+        return [menu.get_item_attribute_value(i, "label", None).get_string() for i in range(menu.get_n_items())
+                if menu.get_item_link(i, "section") is None]
 
     def test_entries_follow_what_applies(self):
         host = Host()
         host._set_restart_visible(False)
         host._set_best_stream_visible(False)
         self.assertEqual(self._labels(host), [])
+        host.continue_menu_btn.set_visible.assert_called_with(True)  # Reset is always there
+        reset = host._continue_menu.get_item_link(0, "section")
+        self.assertEqual(reset.get_item_attribute_value(0, "action", None).get_string(), "details.reset-title")
+        host.is_channel = True
+        host._set_restart_visible(False)
         host.continue_menu_btn.set_visible.assert_called_with(False)
+        host.is_channel = False
         host._set_best_stream_visible(True)
         self.assertEqual(self._labels(host), ["Play Best Stream"])
         host._set_restart_visible(True)

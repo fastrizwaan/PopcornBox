@@ -30,7 +30,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
-from gi.repository import Gio, Gdk, GLib
+from gi.repository import Adw, Gio, Gdk, GLib
 from .window_common import _is_event_set
 
 
@@ -310,12 +310,39 @@ class DetailsActionsMixin:
                 item.set_action_and_target_value("details.play-history", GLib.Variant("i", idx))
                 section.append_item(item)
             menu.append_section(_("Played Before"), section)
+        if not getattr(self, "is_channel", False):
+            last = Gio.Menu()
+            last.append(_("Reset This Title…"), "details.reset-title")
+            menu.append_section(None, last)
         visible = menu.get_n_items() > 0
         menu_btn.set_visible(visible)
         if visible:
             self.continue_split.add_css_class("has-menu")
         else:
             self.continue_split.remove_css_class("has-menu")
+
+    def _on_reset_title_clicked(self):
+        """Ask, then open the title as if for the first time."""
+        details = getattr(self, "movie_details", None) or {}
+        name = details.get("title") or self.movie_stub.get("title") or self.movie_stub.get("name") or ""
+        dialog = Adw.AlertDialog(
+            heading=_("Reset This Title?"),
+            body=_("“{title}” will open as if for the first time. Its saved position, the streams played before, "
+                   "the audio, subtitle, provider and quality choices, and the title picked for it are cleared, "
+                   "for a series in all episodes. With Stremio sync on, the position is cleared there too.\n\n"
+                   "Favorites, Seen and downloads are kept.").format(title=name))
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("reset", _("Reset"))
+        dialog.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+
+        def on_response(_dialog, response):
+            if response == "reset" and self.window is not None:
+                self.window._reset_title(self)
+
+        dialog.connect("response", on_response)
+        dialog.present(self.window)
 
     def _on_continue_clicked(self, btn):
         """Continue with the remembered link (the one that last played)."""

@@ -1284,6 +1284,69 @@ class ContentGridMixin:
                                      "medium_cover_image", "poster") if stub.get(k)}
         self._replace_details_page(old_page, dict(card, id=route_id, title=name, name=name, catalog_title=name))
 
+    @staticmethod
+    def _first_open_card(page):
+        """The card of ``page``'s title as a list shows it. The page's own can
+        come from Continue Watching, with a position, streams and track
+        choices, or hold ids found since."""
+        from . import api
+        stub, details = page.movie_stub or {}, getattr(page, "movie_details", None) or {}
+        keep = ("type", "year", "catalog_plugin_id", "catalog_id", "catalog_name", "addon_name", "manifest_url",
+                "other_posts", "as_posted", "medium_cover_image", "poster")
+        card = {k: stub[k] for k in keep if stub.get(k)}
+        card.setdefault("type", page.media_type)
+        name = stub.get("catalog_title") or stub.get("title") or stub.get("name") or details.get("title") or ""
+        route = page._match_route(details) or next(
+            (str(i) for i in stub.get("alias_ids") or [] if api.is_custom_plugin_route_id(i)), None)
+        if route:
+            # Which film a plugin's card is gets found out again.
+            return dict(card, id=route, title=name, name=name, catalog_title=name)
+        card.update({k: stub[k] for k in ("id", "imdb_id") if stub.get(k)})
+        card.setdefault("id", card.get("imdb_id") or details.get("id"))
+        return dict(card, title=name, name=name)
+
+    def _reset_title(self, page):
+        """Forget all that is saved of ``page``'s title, then open it anew."""
+        if self.details_box.get_first_child() is not page or getattr(page, "_resetting", False):
+            return
+        from . import api, cloudstream
+        page._resetting = True
+        page.set_sensitive(False)
+        details, stub = getattr(page, "movie_details", None) or {}, page.movie_stub or {}
+        card = self._first_open_card(page)
+        ids = [*page._playback_ids(), card["id"], details.get("custom_plugin_route_id")]
+        titles = [d.get(k) for d in (stub, details) for k in ("title", "name", "catalog_title") if d.get(k)]
+        year = str(details.get("year") or stub.get("year") or "")[:4]
+        # Its searches stop first: a late answer would be saved again.
+        page.destroy_page()
+        self._start_from_beginning = None
+        if not getattr(self, "_current_playing_item", None):
+            self.stream_queue, self.stream_queue_index, self.stream_queue_item_id = [], 0, None
+
+        def reopen(done):
+            if (self.details_box.get_first_child() is page
+                    and self.main_stack.get_visible_child_name() == "details"):
+                self._on_movie_clicked(card, push_history=False)
+                self._show_toast(_("Title reset") if done else _("Could not reset this title"), timeout=3)
+            return False
+
+        def work():
+            done = False
+            try:
+                database.reset_title(ids, titles, year)
+                api.reset_addon_session_status()
+                api.clear_provider_cooldown()
+                api.clear_stream_url_cache()
+                with api._REFRESH_RESULT_CACHE_LOCK:
+                    api._REFRESH_RESULT_CACHE.clear()
+                cloudstream.forget_answers()
+                done = True
+            except Exception as e:
+                print(f"[RESET] failed: {e!r}")
+            GLib.idle_add(reopen, done)
+
+        threading.Thread(target=work, daemon=True, name="ResetTitle").start()
+
     def _replace_details_page(self, old_page, movie_data):
         details_box = self.details_box
         if hasattr(old_page, "destroy_page"):

@@ -527,6 +527,9 @@ class DetailsLayoutMixin:
         history_action = Gio.SimpleAction.new("play-history", GLib.VariantType.new("i"))
         history_action.connect("activate", lambda _a, idx: self._on_play_history_clicked(idx.get_int32()))
         actions.add_action(history_action)
+        reset_action = Gio.SimpleAction.new("reset-title", None)
+        reset_action.connect("activate", lambda *_a: self._on_reset_title_clicked())
+        actions.add_action(reset_action)
         self._stream_history = []
         self.continue_split = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.continue_split.add_css_class("continue-split")

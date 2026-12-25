@@ -127,11 +127,11 @@ class TracksMixin:
 
         title = target_item.get("title") or target_item.get("name")
         if title:
-            import re
+            from . import database
             media_type = str(target_item.get("type") or "movie").lower()
             if media_type in ("tv", "anime"):
                 media_type = "series"
-            title_key = re.sub(r"[^\w]+", "_", str(title).strip().casefold()).strip("_")
+            title_key = database.title_setting_key(title)
             year = str(target_item.get("year") or "")
             if title_key:
                 key = f"{prefix}title_{media_type}_{year}_{title_key}{suffix}"

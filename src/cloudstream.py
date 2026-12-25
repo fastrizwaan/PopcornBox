@@ -1466,6 +1466,17 @@ def _cached_load(handle, url, timeout):
     return loaded
 
 
+def forget_answers():
+    """Ask the sites again: the searches, pages and lookups kept in memory go.
+    Searches still under way stay, others wait on them."""
+    with _SEARCH_LOCK:
+        for key in [k for k, v in _SEARCH_CACHE.items() if not isinstance(v[1], Future)]:
+            del _SEARCH_CACHE[key]
+    with _LOAD_LOCK:
+        _LOAD_CACHE.clear()
+    _LOOKUP_CACHE.clear()
+
+
 def _lookup_cache_get(key):
     hit = _LOOKUP_CACHE.get(key)
     if hit and time.time() - hit[0] < LOOKUP_CACHE_SECONDS:

@@ -396,6 +396,9 @@ repository parsing, `cloudstream_titles.py` turns provider data into items):
   on a slow line the searches kept the stream from opening in time. A stream
   whose playlist came gets 20 s more once, and one that timed out is not
   started again with other headers.
+- "Reset This Title" (the Continue/Play dropdown) forgets a title through
+  `database.reset_title`. A new setting or cache kept per title belongs in
+  its lists too, or the title does not really open as new.
 - Do not add `android.os.Handler`/`Looper` shims: without them a plugin's
   WebView fallback fails at once; with them it waits for a callback that
   never comes (tried: ~10 s more per call, and no provider gained).

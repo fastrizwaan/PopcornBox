@@ -155,7 +155,7 @@ class PlayedBeforeMenuTests(_DbTestCase, _UiTestCase):
         section = None
         for i in range(menu.get_n_items()):
             link = menu.get_item_link(i, "section")
-            if link is not None:
+            if link is not None and menu.get_item_attribute_value(i, "label", None) is not None:
                 section = link
         self.assertIsNotNone(section)
         self.assertEqual(section.get_n_items(), 2)
