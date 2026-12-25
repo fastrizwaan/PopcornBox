@@ -391,6 +391,11 @@ repository parsing, `cloudstream_titles.py` turns provider data into items):
   opened card's and the remembered stream's plugin are always asked.
 - An opened card's own plugin is waited for alone for 8 s
   (`CATALOG_ALONE_SECONDS`), then every provider is asked while it goes on.
+- While the player opens a stream and its queue has another, a running search
+  starts no further provider group (`TierGate._hold`, 45 s per search at most):
+  on a slow line the searches kept the stream from opening in time. A stream
+  whose playlist came gets 20 s more once, and one that timed out is not
+  started again with other headers.
 - Do not add `android.os.Handler`/`Looper` shims: without them a plugin's
   WebView fallback fails at once; with them it waits for a callback that
   never comes (tried: ~10 s more per call, and no provider gained).

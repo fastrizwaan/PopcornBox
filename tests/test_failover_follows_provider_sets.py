@@ -99,10 +99,18 @@ class TestSignedCdnRetry(unittest.TestCase):
         st = {"url": "https://cdn.example/play/x", "is_http": True, "headers": {"Referer": "https://site.example"},
               "addon_names": ["IdPlay"], "_refreshed": True}
         host = Host([st])
-        host._last_stream_error = "stream timed out after 30s"
+        host._last_stream_error = "http error 403 forbidden"
         with patch("src.database.clear_working_stream"):
             host._try_next_stream_in_queue()
         self.assertEqual(host._play_stream.call_args.kwargs["headers"], {"User-Agent": "libmpv"})
+
+    def test_a_slow_stream_is_not_started_again_with_other_headers(self):
+        host = Host([_signed_stream()])
+        host._last_stream_error, host._last_stream_cause = "stream timed out after 30s", "timed out"
+        with patch("src.database.clear_working_stream"):
+            host._try_next_stream_in_queue()
+        host._play_stream.assert_not_called()
+        host._advance_to_next_stream_in_queue.assert_called_once()
 
     def test_refused_browser_user_agent_is_retried_with_the_players(self):
         st = {"url": "https://cdn.refusing.example/x.mp4", "is_http": True, "addon_names": ["IdPlay"],

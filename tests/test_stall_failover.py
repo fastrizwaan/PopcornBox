@@ -209,6 +209,10 @@ class TestStreamSaysHls(unittest.TestCase):
         self.assertTrue(_cached_stream_to_raw(card)["is_hls"])
         self.assertFalse(window_playback._stream_says_hls(dict(card, is_hls=False), self.URL))
 
+    def test_its_address_says_so(self):
+        for url, says in (("https://site.example/getm3u8/ab12", True), ("https://site.example/video/ab12?from=m3u8", False)):
+            self.assertEqual(window_playback._stream_says_hls({"url": url, "is_hls": False}, url), says)
+
     def test_only_for_the_stream_being_played(self):
         stream = {"url": "https://pengu.uk/play/other", "stream_title": "\u2022 HLS \u2022"}
         self.assertFalse(window_playback._stream_says_hls(stream, self.URL))

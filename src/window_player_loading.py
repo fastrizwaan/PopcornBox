@@ -437,7 +437,14 @@ class PlayerLoadingMixin:
     # than the loading limit to show its first frame, a step at a time.
     BUFFERING_EXTRA_SECONDS = 60
     BUFFERING_STEP_SECONDS = 5
+    OPENING_EXTRA_SECONDS = 20
     BUFFERING_MIN_BYTES_PER_SECOND = 50_000
+
+    def _is_opening_with_others_left(self):
+        """A chosen stream is being opened and the queue has another one: a
+        search may leave it the line for now (stream_tiers.TierGate)."""
+        return (getattr(self, "is_loading_stream", False) is True
+                and len(getattr(self, "stream_queue", None) or []) > getattr(self, "stream_queue_index", 0) + 1)
 
     def _still_filling_buffer(self):
         speed = getattr(self, "_cache_speed", None)
@@ -510,6 +517,16 @@ class PlayerLoadingMixin:
             self._stream_loading_deadline = time.monotonic() + step
             self._stream_loading_watchdog_id = GLib.timeout_add_seconds(
                 step, self._on_stream_loading_timeout, request_id, timeout + step)
+            return GLib.SOURCE_REMOVE
+        if getattr(self, "_stream_answered", False) is True and not getattr(self, "_mpv_file_loaded", False):
+            # Its playlist came, so the server works and the line is slow:
+            # once more time, where a new start would lose what was read.
+            self._stream_answered = False
+            playback_trace("still opening", f"{self.OPENING_EXTRA_SECONDS}s more")
+            self._stream_loading_deadline = time.monotonic() + self.OPENING_EXTRA_SECONDS
+            self._stream_loading_watchdog_id = GLib.timeout_add_seconds(
+                self.OPENING_EXTRA_SECONDS, self._on_stream_loading_timeout, request_id,
+                timeout + self.OPENING_EXTRA_SECONDS)
             return GLib.SOURCE_REMOVE
         logger.warning(
             f"[FAILOVER] Stream loading timed out after {timeout} seconds for stream {self.stream_queue_index + 1}/{len(self.stream_queue)}. Advancing to next stream..."

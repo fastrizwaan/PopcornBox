@@ -67,6 +67,21 @@ class TestSlowStart(unittest.TestCase):
             self.time_out()
             self.assertEqual(self.player.advanced, 1, (loaded, speed))
 
+    def test_a_playlist_that_came_gets_more_time_once(self):
+        self.player._mpv_file_loaded, self.player._stream_answered = False, True
+        self.player._start_stream_loading_watchdog(7)
+        self.time_out()
+        self.assertEqual((self.player.advanced, self.steps[-1][0]), (0, self.player.OPENING_EXTRA_SECONDS))
+        self.time_out()
+        self.assertEqual(self.player.advanced, 1)
+
+    def test_opening_with_others_left(self):
+        self.assertFalse(self.player._is_opening_with_others_left())  # the only one: search on
+        self.player.stream_queue.append({"url": "https://cdn.example/b.mkv"})
+        self.assertTrue(self.player._is_opening_with_others_left())
+        self.player.is_loading_stream = False
+        self.assertFalse(self.player._is_opening_with_others_left())
+
     def test_a_stream_that_starts_after_all_is_kept(self):
         self.player._cache_speed = 0
         self.player._start_stream_loading_watchdog(7)

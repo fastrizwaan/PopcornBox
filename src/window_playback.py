@@ -18,6 +18,7 @@
 """Starting a stream in mpv: the player's title, request headers and options, YouTube safe mode and Play from Beginning."""
 
 import re
+import urllib.parse
 import gi
 from gettext import gettext as _
 from .utils import (
@@ -54,6 +55,9 @@ def _stream_says_hls(stream, url):
     if (stream.get("url") or "") != url:
         return False
     if stream.get("is_hls") is True:
+        return True
+    # "https://site.example/getm3u8/ab12", which a plugin may call a video file.
+    if "m3u8" in urllib.parse.urlsplit(url).path.lower():
         return True
     bh = stream.get("behaviorHints") if isinstance(stream.get("behaviorHints"), dict) else {}
     text = " ".join(str(v or "") for v in (
@@ -644,6 +648,7 @@ class PlaybackMixin:
             is_hls = True
 
         self._hls_prep_url = url if is_hls else None
+        self._stream_answered = False  # its playlist came
         self._hls_fallback_audio_lang = None
         self._hls_fast_start_error = False
         self._mpv_file_loaded = False
@@ -717,6 +722,7 @@ class PlaybackMixin:
                     self._hls_total_duration = None
                     self._try_next_stream_in_queue()
                     return
+                self._stream_answered = True
                 if is_fmp4 and session_id:
                     is_seg_proxy = bool(hls_proxy.is_segment_proxy_session(session_id))
                     if fast_start and is_channel_context and not is_seg_proxy:

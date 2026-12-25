@@ -195,6 +195,24 @@ class TestTierGate(unittest.TestCase):
         self.assertTrue(gate.step(False, True, now=gate.opened_at))  # all answered
         self.assertEqual(gate.opened, 2)
 
+    def test_no_new_group_while_the_player_opens_a_stream(self):
+        opening = [True]
+        stream_tiers.set_player_opening(lambda: opening[0])
+        self.addCleanup(stream_tiers.set_player_opening, None)
+        gate = stream_tiers.TierGate({}, 6, auto=True, round_seconds=3.0)
+        self.assertEqual(gate.opened, 0)  # the first is asked at once
+        t0 = gate.opened_at
+        self.assertFalse(gate.step(True, True, now=t0 + 4))
+        self.assertGreater(gate.next_open_at(), t0 + 4)  # the loop does not spin
+        self.assertFalse(gate.step(True, True, now=t0 + 14))
+        self.assertAlmostEqual(gate.held, 10, places=3)
+        opening[0] = False
+        self.assertTrue(gate.step(True, True, now=t0 + 15))
+        self.assertAlmostEqual(gate.held, 11, places=3)
+        opening[0] = True
+        self.assertFalse(gate.step(True, True, now=t0 + 20))
+        self.assertTrue(gate.step(True, True, now=t0 + 20 + stream_tiers.HOLD_SECONDS))  # not for ever
+
     def test_always_one_group_at_a_time(self):
         for have_streams in (False, True):
             gate = stream_tiers.TierGate({}, 6, auto=True)

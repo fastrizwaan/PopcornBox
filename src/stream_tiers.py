@@ -363,6 +363,24 @@ def is_satisfying(streams, title_language="", need=1):
     return len({_provider_key(s) for s in preferred_streams(streams, title_language)}) >= max(1, int(need))
 
 
+# How long one search waits, in all, for the player to open a stream.
+HOLD_SECONDS = 45.0
+
+_player_opening = [None]
+
+
+def set_player_opening(check):
+    """``check()``: whether the player is opening a stream (the window sets it)."""
+    _player_opening[0] = check
+
+
+def player_is_opening():
+    try:
+        return _player_opening[0] is not None and _player_opening[0]() is True
+    except Exception:
+        return False
+
+
 class TierGate:
     """Starts the provider groups of one search on a schedule.
 
@@ -370,7 +388,11 @@ class TierGate:
     waits, without a network request or a worker slot, until its group is
     opened, and answers ``(name, NOT_ASKED)`` when the search ends first.
     The collection loop calls ``step`` as answers come and when
-    ``next_open_at`` passes."""
+    ``next_open_at`` passes.
+
+    No group is opened while the player opens a stream the user chose
+    (``player_is_opening``): on a slow line dozens of searches kept it from
+    starting within its time limit. ``held`` is the time spent so."""
 
     def __init__(self, tier_of, tier_count, auto=True, abort_event=None,
                  slots=MAX_PARALLEL_PROVIDERS, round_seconds=ROUND_SECONDS):
@@ -383,6 +405,8 @@ class TierGate:
         self._slots = threading.BoundedSemaphore(max(1, slots))
         self.opened = -1
         self.opened_at = 0.0
+        self.held = 0.0
+        self._held_since = None
         self.satisfied = False
         self.preferred_seen = set()  # providers that had a preferred stream
         self.started = {}  # name -> monotonic time its request really started
@@ -412,7 +436,20 @@ class TierGate:
         return self.opened < self.count - 1 and not self._cancelled.is_set()
 
     def next_open_at(self):
-        return self.opened_at + self.round_seconds if self.more_to_open() else None
+        if not self.more_to_open():
+            return None
+        due = self.opened_at + self.round_seconds
+        return due if self._held_since is None else max(due, self._held_since + 0.5)
+
+    def _hold(self, now):
+        """Whether the next group waits for the player."""
+        if self._held_since is not None:
+            self.held += max(0.0, now - self._held_since)
+            self._held_since = None
+        if self.opened < 0 or self.held >= HOLD_SECONDS or not player_is_opening():
+            return False
+        self._held_since = now
+        return True
 
     def note_preferred(self, streams, title_language="", need=None):
         """Count the providers of these streams' preferred ones with those
@@ -434,6 +471,8 @@ class TierGate:
             return False
         now = time.monotonic() if now is None else now
         if not opened_all_answered and now < self.opened_at + self.round_seconds:
+            return False
+        if self._hold(now):
             return False
         # One group at a time, found streams or not, until a stream in the
         # preferred resolution and audio comes or every group was asked. (No

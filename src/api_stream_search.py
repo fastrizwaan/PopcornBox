@@ -1300,7 +1300,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 if all_raw_streams and first_stream_at is None:
                     first_stream_at = time.monotonic()
 
-                active_deadline = collection_deadline
+                active_deadline = collection_deadline + (search.tier_gate.held if search.tier_gate is not None else 0.0)
+                hard_deadline = active_deadline
                 resolve_pending = bool(search.resolve_future and search.resolve_future in search.futures)
                 plugin_pending = bool(search.plugin_futures & search.futures)
                 if (
@@ -1312,7 +1313,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     # After the first stream, the rest get the user's provider
                     # timeout (Preferences → Provider Request Timeout), not a
                     # fixed grace that could cut off slower providers.
-                    active_deadline = min(collection_deadline, first_stream_at + float(search.provider_timeout))
+                    active_deadline = min(hard_deadline, first_stream_at + float(search.provider_timeout))
 
                 if not search.torrent_addons_submitted and search.torrent_stream_addons:
                     wait_timeout = max(0.0, min(direct_priority_deadline - time.monotonic(), active_deadline - time.monotonic()))

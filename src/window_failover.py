@@ -469,13 +469,14 @@ class StreamFailoverMixin:
         if (
             isinstance(failed_st, dict)
             and not rate_limited
+            and getattr(self, "_last_stream_cause", None) != "timed out"  # slow, not refused
             and not failed_st.get("_no_referer_tried")
             and any(k.lower() == "referer" for k in api.extract_stream_headers(failed_st))
         ):
             # A CDN that checks the Referer may not accept the one a stream
             # carries (copied from another site): every link of that provider
             # would fail. Once without the Referer (User-Agent and the rest
-            # kept), whatever the error.
+            # kept), whatever the error it answered with.
             failed_st["_no_referer_tried"] = True
             st_headers = api.extract_stream_headers(failed_st)
             if any(k.lower() == "referer" for k in st_headers):

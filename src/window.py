@@ -552,6 +552,8 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Clip
         self.stream_request_id = 0
         self._failed_stream_identities = set()
         self._waiting_for_more_streams = False
+        from . import stream_tiers
+        stream_tiers.set_player_opening(self._is_opening_with_others_left)
         self._stream_loading_watchdog_id = None
         self._trailer_loading_watchdog_id = None
         self._stream_waiting_watchdog_id = None
