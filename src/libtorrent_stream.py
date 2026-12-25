@@ -99,6 +99,9 @@ def _take_parked_session():
     return session
 
 
+YIELD_BYTES = 16 * 1024  # per second, see TorrentStreamEngine.yield_line
+
+
 class TorrentStreamEngine:
     def __init__(self, magnet_link, download_base, file_index=None, item_id=None, media_type=None, season=None, episode=None):
         self.magnet_link = magnet_link
@@ -428,6 +431,21 @@ class TorrentStreamEngine:
 
         return handle
         
+    def yield_line(self, on):
+        """Leave the line to a video: a trickle both ways that keeps the
+        peers, until called with False. Apart from set_download_limit, which
+        is the torrent's own."""
+        if self.session is None or bool(on) == getattr(self, "_yielding", False):
+            return
+        try:
+            self.session.apply_settings({
+                "download_rate_limit": YIELD_BYTES if on else _pref("torrent_download_limit_kbps", 0) * 1024,
+                "upload_rate_limit": YIELD_BYTES if on else _pref("torrent_upload_limit_kbps", 0) * 1024,
+            })
+            self._yielding = bool(on)
+        except Exception:
+            pass
+
     def set_download_limit(self, limit_bytes):
         """Limit download speed (0 for unlimited)"""
         if hasattr(self, 'handle') and self.handle:

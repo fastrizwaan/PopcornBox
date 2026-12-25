@@ -396,6 +396,8 @@ repository parsing, `cloudstream_titles.py` turns provider data into items):
   on a slow line the searches kept the stream from opening in time. A stream
   whose playlist came gets 20 s more once, and one that timed out is not
   started again with other headers.
+- While a video opens or has little read ahead, every other torrent is held to
+  a trickle (`window_playback._watch_line`, `player.torrents_yield`).
 - "Reset This Title" (the Continue/Play dropdown) forgets a title through
   `database.reset_title`. A new setting or cache kept per title belongs in
   its lists too, or the title does not really open as new.

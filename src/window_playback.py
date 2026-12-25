@@ -70,12 +70,51 @@ def _stream_says_hls(stream, url):
 # A playlist of several qualities still not open after this many seconds is
 # opened in its best quality only.
 ONE_QUALITY_AFTER_SECONDS = 5
+# Seconds of video read ahead: below the first the background torrents are held
+# back, from the second on they go on.
+LINE_LOW_SECONDS, LINE_ENOUGH_SECONDS = 20.0, 60.0
 
 
 class PlaybackMixin:
     """Starting a stream in mpv: the player's title, request headers and options, YouTube safe mode and Play from Beginning."""
 
     # --- A stream that holds a different movie (wrong_file_check) -----------
+
+    def _start_line_watch(self):
+        """While a video plays, torrents in the background make way for it."""
+        from . import player
+        self._torrents_held = True
+        player.torrents_yield(True)
+        if not getattr(self, "_line_watch_id", None):
+            self._line_watch_id = GLib.timeout_add_seconds(2, self._watch_line)
+
+    def _video_needs_line(self):
+        """Whether the video needs the whole line now; None when none plays."""
+        if getattr(self, "is_loading_stream", False) is True:
+            return True
+        try:
+            if self.mpv.idle_active:
+                return None
+            if getattr(self, "is_local_path", False) is True or self.mpv.demuxer_cache_idle:
+                return False  # nothing more to fetch for now
+            ahead = float(self.mpv.demuxer_cache_duration or 0.0)
+        except Exception:
+            return None
+        if ahead < LINE_LOW_SECONDS:
+            return True
+        return False if ahead >= LINE_ENOUGH_SECONDS else self._torrents_held
+
+    def _watch_line(self):
+        from . import player
+        needs = self._video_needs_line()
+        if bool(needs) != self._torrents_held:
+            playback_trace("background torrents " + ("held back" if needs else "go on"))
+        self._torrents_held = bool(needs)
+        player.torrents_yield(self._torrents_held)
+        if needs is None:
+            self._line_watch_id = None
+            return GLib.SOURCE_REMOVE
+        return GLib.SOURCE_CONTINUE
 
     def _open_one_quality(self, request_id, url, variant_url, file_opts):
         """FFmpeg reads the start of every quality before it plays one; from
@@ -649,6 +688,7 @@ class PlaybackMixin:
 
         self._hls_prep_url = url if is_hls else None
         self._stream_answered = False  # its playlist came
+        self._start_line_watch()
         self._hls_fallback_audio_lang = None
         self._hls_fast_start_error = False
         self._mpv_file_loaded = False

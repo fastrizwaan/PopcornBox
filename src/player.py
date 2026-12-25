@@ -783,6 +783,20 @@ def _wait_until_started(info_hash, timeout=RESUME_START_TIMEOUT):
         time.sleep(0.5)
 
 
+def torrents_yield(on):
+    """Hold every torrent but the one being watched to a trickle (or let
+    them go on). Called again and again, so one started since follows."""
+    if not _engines_lock.acquire(timeout=0.02):
+        return  # busy: next time (this runs on the GTK thread)
+    try:
+        engines = [(e, bool(on) and h != _streaming_hash) for h, e in _engines.items()]
+    finally:
+        _engines_lock.release()
+    for engine, held in engines:
+        if hasattr(engine, "yield_line"):
+            engine.yield_line(held)
+
+
 def init_background_downloads():
     """Resume kept torrents in the background, one at a time.
 
