@@ -83,6 +83,26 @@
   </requires>
 
   <releases>
+    <release version="5.5" date="2026-12-26">
+      <description translate="no">
+        <ul>
+          <li>Reset This Title in the Continue/Play dropdown opens a title as if for the first time; favorites, Seen and downloads are kept</li>
+          <li>Streams of the provider whose catalog a title was opened from are listed first, and at once</li>
+          <li>The stream search ends when enough providers have a stream in your resolution and audio language; the opened provider counts as one of them</li>
+          <li>CloudStream plugins are asked by what they are for: anime, films, series, live TV or audio</li>
+          <li>Plugins that are offline or need setup are marked, and left out of rows and searches until they answer again</li>
+          <li>Torrents and downloads make way while a stream is searched or played: Download Limit While Streaming, 50 KiB/s by default</li>
+          <li>Streams start more reliably on slow connections</li>
+          <li>A file of another film is recognized and left for the next stream</li>
+          <li>A slow provider's empty answer is no longer remembered as no streams</li>
+          <li>The last played quality no longer hides the other streams of a title</li>
+          <li>An updated CloudStream plugin works without a restart</li>
+          <li>Fixed addons whose answers were lost, and notices listed as streams</li>
+          <li>The new messages are translated in every language</li>
+          <li>Updated the application version to 5.5</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.4" date="2026-12-25">
       <description translate="no">
         <ul>
