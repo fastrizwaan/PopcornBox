@@ -225,6 +225,22 @@ class TestCatalogPluginFirst(unittest.TestCase):
                     self.assertIs(gate.note_preferred([link("Other", other)], title_language, need=2), counts)
                     self.assertFalse(gate.note_preferred([link("Third", other, "720p")], title_language, need=3))
 
+    def test_the_search_finds_the_titles_language_itself(self):
+        """The page did not know it yet: "Original Audio" streams never counted."""
+        from src import app_prefs, media_languages
+        real_get = app_prefs.get
+        sets = media_languages._build_language_rank_sets(["en"])
+        for language, ends in (("en", True), ("ta", False)):
+            tiering = self._tiering(language="")
+            with patch.object(app_prefs, "get", side_effect=lambda k: 2 if k == "stream_preferred_target" else real_get(k)), \
+                    patch.object(app_prefs, "quality_order", return_value=["4K", "1080p", "720p", "More"]), \
+                    patch.object(media_languages, "preferred_audio_rank_sets", return_value=sets), \
+                    patch("src.tmdb_helper.original_language_for", return_value=language), \
+                    patch("src.stream_tiers.TierGate.mark_satisfied", autospec=True) as stopped:
+                self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, label=" English", tiering=tiering)
+            self.assertEqual(tiering["title_language"], language)
+            self.assertIs(stopped.called, ends, language)
+
     def test_running_providers_are_not_waited_for_once_enough_are_found(self):
         from src import app_prefs
         real_get = app_prefs.get

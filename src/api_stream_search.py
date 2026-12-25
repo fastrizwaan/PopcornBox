@@ -951,6 +951,14 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             ))
             for s in enabled_custom_scrapers
         ]
+        if not tiering.get("title_language") and str(search.imdb_id).startswith("tt"):
+            # The page's details were not loaded yet, or the card has the
+            # provider's own ID: streams naming no language did not count.
+            try:
+                tiering["title_language"] = tmdb_helper.original_language_for(
+                    search.imdb_id, search.media_type, search.known_tmdb_id) or ""
+            except Exception as e:
+                print(f"[STREAM DEBUG] title language not known: {e}")
         if not tiering.get("plan"):
             in_turn = [[p for p in tier_eligible if (str(p[0]).strip().casefold() in asked_last) == last]
                        for last in (False, True)]
