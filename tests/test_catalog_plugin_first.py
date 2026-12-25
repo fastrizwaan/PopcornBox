@@ -127,16 +127,6 @@ class TestCatalogPluginFirst(unittest.TestCase):
                                      force_refresh=False)
         self.assertIn("plugin", [e[0] for e in events])  # one saved before is not used
 
-    def test_slow_catalog_does_not_hold_up_the_others(self):
-        """Its answer still counts when it comes, and it is not asked again."""
-        with patch("src.api_stream_search.CATALOG_ALONE_SECONDS", 0.05):
-            events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, quality="1080p",
-                                        label=" English", delay=0.5)
-        kinds = [e[0] for e in events]
-        self.assertIn("addon", kinds)
-        self.assertEqual(kinds.count("plugin"), 1)
-        self.assertIn("Filmjoy", [s["addon_names"][0] for s in results])
-
     def test_catalog_only_with_torrents_only_also_gets_direct_links(self):
         """A torrent provider's card (QTX, Torrentflow): its torrents are not
         the whole result, every source is asked for direct links too."""
@@ -166,58 +156,49 @@ class TestCatalogPluginFirst(unittest.TestCase):
         self.assertNotIn("addon", [e[0] for e in events])
         self.assertFalse(tiering.get("plan"))
 
-    def test_a_catalog_without_a_preferred_stream_searches_everything(self):
-        """Its 720p links are listed, and other providers are asked for 1080p."""
-        events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, label=" English")
-        kinds = [e[0] for e in events]
-        self.assertIn("addon", kinds)
-        self.assertEqual(kinds.count("plugin"), 1)
-        self.assertEqual({s["addon_names"][0] for s in results}, {"Filmjoy", "BigAddon"})
-        self.assertFalse(any(s.get("catalog_scoped") for s in results))
+    def test_a_catalog_with_any_direct_stream_stays_alone(self):
+        for quality in ("720p", ""):
+            events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, quality=quality)
+            self.assertEqual([e[0] for e in events], ["plugin", "callback"])
+            self.assertTrue(all(s.get("catalog_scoped") for s in results))
 
     def test_a_live_channel_keeps_to_its_own_source(self):
         events, _results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, live_channel=True)
         self.assertNotIn("addon", [e[0] for e in events])
 
     def test_when_a_catalog_is_enough(self):
-        from src import app_prefs, media_languages
         from src.api_stream_search import _catalog_is_enough
 
-        def link(title, quality="1080p"):
-            return {"title": title, "quality": quality, "is_http": True, "url": "https://cj.example/a.mkv",
-                    "addon_names": ["Filmjoy"]}
-        sets = media_languages._build_language_rank_sets(["en", "hi"])
-        with patch.object(media_languages, "preferred_audio_rank_sets", return_value=sets), \
-                patch.object(app_prefs, "quality_order", return_value=["1080p", "720p", "More", "4K"]):
-            for cards, enough in (
-                ([link("Heart Hindi")], True),
-                ([link("Heart Hindi", "720p")], False),
-                ([link("Heart Hindi", "720p"), link("Heart Hindi")], True),
-                ([link("Heart Tamil")], True),  # not a chosen language: "More" finds others
-                ([link("Direct link")], True),
-                ([link("Direct link", "Unknown")], False),
-                ([], False),
-            ):
-                with self.subTest(cards=cards):
-                    self.assertIs(_catalog_is_enough(cards), enough)
+        def link(title, quality="1080p", url="https://cj.example/a.mkv"):
+            return {"title": title, "quality": quality, "is_http": True, "url": url, "addon_names": ["Filmjoy"]}
+        for cards, enough in (
+            ([link("Heart Hindi")], True),
+            ([link("Heart Tamil", "720p")], True),
+            ([link("Direct link", "Unknown")], True),
+            ([{"title": "Heart 1080p", "infoHash": "a" * 40, "hash": "a" * 40}], False),
+            ([], False),
+        ):
+            with self.subTest(cards=cards):
+                self.assertIs(_catalog_is_enough(cards), enough)
 
     def test_a_late_answer_of_the_opened_catalog_ends_the_search(self):
-        """No provider set after the running one is asked."""
-        from src import app_prefs
-        from src.stream_tiers import TierGate
         # Before the others are asked (head start), and while they are.
-        for head_start, quality, ends in ((4.0, "1080p", True), (4.0, "720p", False),
-                                          (0.0, "1080p", True), (0.0, "720p", False)):
+        for head_start in (4.0, 0.0):
             tiering = {"plan": None, "search": (0, None), "auto": True, "size": 1, "pinned": ["Filmjoy"],
                        "title_language": "ta", "title_key": "tt7654321"}
             with patch("src.api_stream_search.CATALOG_ALONE_SECONDS", 0.05), \
-                    patch("src.api_stream_search.CATALOG_FIRST_HEAD_START", head_start), \
-                    patch.object(app_prefs, "quality_order", return_value=["1080p", "720p", "More", "4K"]), \
-                    patch.object(TierGate, "mark_satisfied", autospec=True) as stopped:
-                _events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, quality=quality,
-                                            label=" Tamil", delay=0.5, tiering=tiering)
-            self.assertIn("Filmjoy", [s["addon_names"][0] for s in results])
-            self.assertIs(stopped.called, ends, (head_start, quality))
+                    patch("src.api_stream_search.CATALOG_FIRST_HEAD_START", head_start):
+                events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, delay=0.5,
+                                            tiering=tiering)
+            with self.subTest(head_start=head_start):
+                self.assertEqual("addon" in [e[0] for e in events], head_start == 0.0)
+                self.assertEqual([e[0] for e in events].count("plugin"), 1)  # not asked again
+                self.assertIn("Filmjoy", [s["addon_names"][0] for s in results])
+                # "More" is offered and asks every provider again.
+                self.assertTrue(all(s.get("catalog_scoped") for s in results))
+                self.assertIsNone(tiering["plan"])
+                self.assertFalse([k for k in self.saved if ":catalog:" not in k])
+                self.assertEqual([e[2] for e in events if e[0] == "callback"][-1], True)
 
     def test_torrent_catalog_stays_alone_when_the_setting_is_off(self):
         from src import app_prefs

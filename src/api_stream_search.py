@@ -233,10 +233,8 @@ def _search_by_tiers(search, callback, tiering, abort_event):
 
 def _catalog_is_enough(cards, live_channel=False):
     """Whether a catalog's own result is enough on its own: it has a direct
-    link in the user's first-choice resolution, whatever its audio (the user
-    opened this provider's card; "More" finds other languages). Otherwise the
-    other providers are asked too, as "More" would. A live channel has just
-    the streams its own source lists, whatever their resolution.
+    link, whatever its resolution and audio. The user opened this provider's
+    card; "More", or the player when these fail, asks the others.
 
     A torrent-only result (a torrent catalog's card) also gets the other
     providers' direct links, unless Preferences > Streams > "Find Direct Links
@@ -250,16 +248,13 @@ def _catalog_is_enough(cards, live_channel=False):
             return not app_prefs.get("streams_direct_for_torrent_catalogs")
         except Exception:
             return False
-    if live_channel:
-        return True
+    return live_channel or _has_direct_media(direct)
+
+
+def _has_direct_media(streams):
     from . import stream_tiers
-    return bool(stream_tiers.first_choice_streams(direct))
-
-
-def _opened_ends_search(streams):
-    """Whether the opened catalog's streams, come after the wait for them,
-    end the search that runs meanwhile (torrents alone do not)."""
-    return any(is_direct_stream(s) for s in streams or [] if isinstance(s, dict)) and _catalog_is_enough(streams)
+    return stream_tiers.has_media(
+        [s for s in streams or [] if isinstance(s, dict) and is_direct_stream(s) and not is_torrent_stream(s)])
 
 
 def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False, catalog_addon=None, tiering=None, other_posts=None):
@@ -494,8 +489,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         if c_cards:
             # Its streams stay (the search below reuses this lookup), and
             # every source is asked for better ones.
-            print(f"[STREAM DEBUG] catalog-only lookup found no preferred stream ({len(c_cards)}); searching every source")
-            search._slog(f"opened catalog: {len(c_cards)} stream(s), none preferred; asking every provider")
+            print(f"[STREAM DEBUG] catalog-only lookup found no direct stream ({len(c_cards)}); searching every source")
+            search._slog(f"opened catalog: {len(c_cards)} stream(s), none direct; asking every provider")
         else:
             print("[STREAM DEBUG] catalog-only lookup found nothing; searching every source")
 
@@ -526,12 +521,27 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                 callback(a_cards, is_cached=False, is_complete=True)
             return a_cards
         print(f"[STREAM DEBUG] catalog addon {catalog_addon!r} found "
-              f"{'no preferred stream' if a_cards else 'nothing'}; searching every source")
+              f"{'no direct stream' if a_cards else 'nothing'}; searching every source")
 
     # Past this point the opened catalog's own result was not enough, so
     # every source is searched; in provider sets like any other search
     # (asking them all at once could stall Play behind the slowest).
-    opened_first = catalog_only  # not "More", which looks for others
+    # Not "More" or "Search More Providers", which look for others.
+    opened_first = catalog_only and (tiering or {}).get("goal") != "new"
+    plan_before = (tiering or {}).get("plan")
+
+    def end_with_opened(raw_streams):
+        """The opened catalog's provider answered after the wait for it: the
+        search that runs meanwhile ends, as if it had never started."""
+        cards = [dict(c, catalog_scoped=True) for c in search._parse_catalog_streams(raw_streams)]
+        if tiering is not None:
+            tiering["plan"] = plan_before
+            tiering.pop("opened_to", None)
+        search._slog(f"opened catalog answered: {len(cards)} stream(s) listed, the search ends")
+        if callback:
+            callback(cards, is_cached=False, is_complete=True)
+        return cards
+
     catalog_only = False
 
     # A channel or an event is no film, though one may have the same name:
@@ -1046,6 +1056,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         first_streams = search._collect_catalog_first(head_start_left)
         if search.abort_event and search.abort_event.is_set():
             return []
+        if opened_first and _has_direct_media(first_streams):
+            return end_with_opened(first_streams)
         if first_streams and callback:
             parsed_first = process_raw_streams(list(first_streams), season=search.season, episode=search.episode, ep_title=search.ep_title, title=search.title, expected_year=search.expected_year, preferred_provider=search.route_provider_name, title_is_adult=search.route_title_is_adult)
             search.first_keys = {(s.get("hash"), s.get("file_index")) for s in parsed_first}
@@ -1133,10 +1145,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                           slots=max_workers_limit)
         tiering["gate"] = search.tier_gate  # the details page lists tier_gate.asking()
         if (tiering.get("goal") != "new"
-                and (search.tier_gate.note_preferred(usable_cached, tiering.get("title_language") or "")
-                     or (opened_first and _opened_ends_search(search.initial_custom_streams)))):
-            # The cache already has enough preferred streams, or the opened
-            # catalog's provider answered just now with one: refresh the
+                and search.tier_gate.note_preferred(usable_cached, tiering.get("title_language") or "")):
+            # The cache already has enough preferred streams: refresh the
             # first tier only. Fewer still count towards the search's goal.
             search.tier_gate.mark_satisfied()
         # Every request is submitted now; a later tier's waits for its turn
@@ -1451,14 +1461,14 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                             else:
                                 streams = search._filter_mismatched_movie_streams(streams, allow_html_probe=False)
                             search._note_answer(addon_obj, len(streams or []))
-                            opened_enough = (
-                                opened_first and tiering is not None and tiering.get("goal") != "new"
-                                and str(addon_name or "").casefold()
-                                == str(getattr(search.catalog_scraper, "name", "") or "").casefold()
-                                and _opened_ends_search(streams))
+                            if (opened_first and search.catalog_scraper is not None
+                                    and str(addon_name or "").casefold()
+                                    == str(getattr(search.catalog_scraper, "name", "") or "").casefold()
+                                    and _has_direct_media(streams)):
+                                return end_with_opened(all_raw_streams + list(streams))
                             if (streams and search.tier_gate is not None and not search.tier_gate.satisfied
                                     and (search.stream_tiers.has_media(streams) if tiering.get("goal") == "new"
-                                         else opened_enough or search.tier_gate.note_preferred(streams, tiering.get("title_language") or ""))):
+                                         else search.tier_gate.note_preferred(streams, tiering.get("title_language") or ""))):
                                 search.tier_gate.mark_satisfied()
                                 print(f"[STREAM DEBUG] tier search: enough preferred streams with {addon_name!r}; "
                                       f"tiers after {search.tier_gate.opened + 1} of {search.tier_gate.count} not asked")

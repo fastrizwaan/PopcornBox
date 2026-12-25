@@ -806,7 +806,11 @@ class ScraperTests(CloudStreamTestBase):
         link = {"name": "Hub", "type": "M3U8", "quality": 400, "headers": {"referer": "https://hub.example"},
                 "url": f"http://127.0.0.1:{server.server_port}/v.m3u8"}
         good, dead = scraper._streams(MOVIE_LOAD, {"links": [link, dict(link, url="http://127.0.0.1:9/x.m3u8")]}, None, None)
-        self.assertEqual(asked, ["https://hub.example"])
+        # Called a video file by its plugin.
+        named = dict(link, type="VIDEO", url=f"http://127.0.0.1:{server.server_port}/getm3u8/ab12")
+        (named,) = scraper._streams(MOVIE_LOAD, {"links": [named]}, None, None)
+        self.assertEqual((named["quality"], named["is_hls"]), ("1080p", True))
+        self.assertEqual(asked, ["https://hub.example"] * 2)
         self.assertEqual(good["quality"], "1080p")
         self.assertEqual(good["title"], "Sintel (2010) 1080p · 720p | Hub")
         self.assertIsNone(dead["quality"])

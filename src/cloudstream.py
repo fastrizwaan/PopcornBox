@@ -1237,11 +1237,17 @@ class CloudStreamScraper:
             headers["Referer"] = link["referer"]
         return headers
 
+    @staticmethod
+    def _is_playlist(link):
+        """An HLS playlist; some plugins call "https://site.example/getm3u8/ab12" a video file."""
+        return link.get("type") == "M3U8" or (
+            link.get("type") != "DASH" and "m3u8" in str(link.get("url") or "").split("?", 1)[0].lower())
+
     def _unlabelled_qualities(self, links, seconds):
         """{url: "1080p · 720p"} for HLS links whose site did not tell the quality."""
         urls = {}
         for link in links:
-            if link.get("type") == "M3U8" and not link.get("relayed") and not _quality_label(link.get("quality")):
+            if self._is_playlist(link) and not link.get("relayed") and not _quality_label(link.get("quality")):
                 urls.setdefault(str(link.get("url") or ""), self._link_headers(link))
         urls = dict(list(urls.items())[:8])
         if not urls or seconds <= 0:
@@ -1287,7 +1293,7 @@ class CloudStreamScraper:
                 continue  # .torrent file links: PopcornBox streams magnets and info hashes
             else:
                 stream["url"] = url
-                stream["is_hls"] = kind == "M3U8" or ".m3u8" in url.split("?", 1)[0].lower()
+                stream["is_hls"] = self._is_playlist(link)
                 stream["is_dash"] = kind == "DASH"
                 headers = self._link_headers(link)
                 if headers:
