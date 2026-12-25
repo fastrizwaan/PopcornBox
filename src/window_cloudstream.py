@@ -83,6 +83,11 @@ class CloudStreamMixin:
         reload_btn = parts.icon_button("view-refresh-symbolic", _("Reload plugins"), self._on_cs_reload_clicked)
         self._cs_providers_block, self.cs_providers_count = page.section(
             _("Providers"), self.cs_provider_listbox, self.cs_search_entry, reload_btn)
+        # Those that do not answer are kept apart, to be tested again or uninstalled.
+        self.cs_offline_listbox = parts.list_box()
+        self.cs_search_entry.connect("search-changed", parts.filter_list(
+            self.cs_offline_listbox, self._cs_filter_func, lambda: bool(self.cs_search_entry.get_text().strip())))
+        self._cs_offline_block, self.cs_offline_count = page.section(_("Offline"), self.cs_offline_listbox)
 
         self.cs_repo_listbox = parts.list_box(
             _("No CloudStream repositories added"), _("Paste a repository link above to get started."),
@@ -129,6 +134,8 @@ class CloudStreamMixin:
         self.cs_title_match_row.connect("notify::active", self._on_cs_title_match_toggled)
         cloudstream.add_providers_listener(lambda: GLib.idle_add(self._on_cs_providers_changed))
         cloudstream.add_rows_listener(lambda: GLib.idle_add(self._on_cs_rows_changed))
+        cloudstream.cloudstream_health.add_listener(
+            lambda hidden_changed: GLib.idle_add(self._on_cs_health_changed, hidden_changed))
         stack.connect("notify::visible-child-name", self._on_cs_stack_page_changed)
         self._cs_populated = False
 
@@ -158,10 +165,30 @@ class CloudStreamMixin:
         self._cs_rows_refresh_id = GLib.timeout_add_seconds(2, refresh)
         return False
 
+    def _on_cs_health_changed(self, hidden_changed):
+        """Providers were found to answer, or not to: list them so, and drop or add their catalogs."""
+        self._refresh_cloudstream_page_if_built()
+        if hidden_changed:
+            self._on_cs_rows_changed()
+        return False
+
+    @staticmethod
+    def _check_cloudstream_providers(force=False):
+        """See which providers answer: those not asked for some hours, or all of them."""
+        def worker():
+            from . import cloudstream_health
+            try:
+                cloudstream_health.check_due(force)
+            except Exception as e:
+                logger.debug(f"CloudStream provider check failed: {e}")
+
+        threading.Thread(target=worker, daemon=True, name="CloudStreamHealth").start()
+
     def _on_cs_providers_changed(self):
         """The bridge loaded a new plugin set: catalogs and streams changed."""
         self._refresh_cloudstream_page_if_built()
         self._on_stream_sources_changed()
+        self._check_cloudstream_providers()
         return False
 
 
@@ -235,18 +262,47 @@ class CloudStreamMixin:
         from . import plugin_page_parts as parts
         lb = self.cs_provider_listbox
         parts.clear(lb)
-        self.cs_providers_count.set_label(str(len(rows)) if rows else "")
+        offline_lb = self.cs_offline_listbox
+        parts.clear(offline_lb)
         self.cs_search_entry.set_visible(len(rows) > 5)
-        for err in cloudstream.load_errors():
-            row = parts.row(err.get("file", ""), parts.summary(str(err.get("error", ""))[:300]),
-                            icon_name="dialog-error-symbolic")
-            row.set_title(GLib.markup_escape_text(_("Could not load {file}").format(file=err.get("file", ""))))
-            row.add_css_class("plugin-row-error")
-            row._filter_text = str(err.get("file", "")).lower()
-            lb.append(row)
-        for info in rows:
+        errors = cloudstream.load_errors()
+        offline = [info for info in rows if (info.get("health") or {}).get("status") in ("offline", "setup")]
+        shown = [info for info in rows if info not in offline]
+        for info in shown:
             lb.append(self._cs_provider_row(info))
+        for info in offline:
+            offline_lb.append(self._cs_provider_row(info))
+        for err in errors:
+            offline_lb.append(self._cs_load_error_row(err))
+        self.cs_providers_count.set_label(str(len(shown)) if shown else "")
+        self.cs_offline_count.set_label(str(len(offline) + len(errors)))
+        self._cs_offline_block.set_visible(bool(offline or errors))
+        lb.set_visible(bool(shown or not (offline or errors)))
         parts.finish(lb)
+
+    def _cs_load_error_row(self, err):
+        from . import cloudstream
+        from . import plugin_page_parts as parts
+        file = str(err.get("file", ""))
+        key = cloudstream._key_of_file(file)
+        name = (cloudstream.get_installed().get(key) or {}).get("name") or file
+        menu = parts.MenuButton(lambda: [(_("Uninstall plugin"), lambda w: self._on_cs_uninstall_clicked(
+            key, name, w), "destructive")]) if key else None
+        row = parts.row(file, parts.summary(str(err.get("error", ""))[:300]), menu, icon_name="dialog-error-symbolic")
+        row.set_title(GLib.markup_escape_text(_("Could not load {file}").format(file=file)))
+        row.add_css_class("plugin-row-error")
+        row._filter_text = file.lower()
+        return row
+
+    @staticmethod
+    def _cs_health_chip(health):
+        from . import plugin_page_parts as parts
+        status = health.get("status")
+        if status == "online":
+            return parts.chip(_("Online"), "success")
+        if status == "setup":
+            return parts.chip(_("Needs setup"), "warning")
+        return parts.chip(_("Offline"), "error") if status == "offline" else None
 
     def _cs_provider_row(self, info):
         from . import plugin_page_parts as parts
@@ -254,16 +310,16 @@ class CloudStreamMixin:
         switch = Gtk.Switch(valign=Gtk.Align.CENTER, active=bool(info.get("enabled", True)))
         ctl = {"switch": switch, "pills": {}, "syncing": False, "caps": ["stream", "catalog"],
                "refresh_subtitle": lambda: GLib.idle_add(self._refresh_cloudstream_page_if_built)}
-        types = parts.media_types_text(info.get("media_types"))
-        if info.get("nsfw"):
-            types = " · ".join(t for t in (types, "18+") if t)
+        types = parts.media_types_text([*(info.get("content_types") or info.get("media_types") or []),
+                                        *(["NSFW"] if info.get("nsfw") else [])])
+        health = info.get("health") or {}
+        reason = _("marked as down by its author") if health.get("by_author") else str(health.get("error") or "")[:120]
         language = _cs_language(info.get("language"))
         plugin = info.get("plugin") if info.get("plugin") and info.get("plugin") != info["name"] else ""
         row = parts.row(info["name"], parts.summary(info.get("description"), types, language,
                                                     self._capability_note(pid, ctl["caps"]),
-                                                    plugin or info.get("repo_name")),
-                        parts.chip(_("Limited"), "warning") if info.get("missing") else None,
-                        switch)
+                                                    plugin or info.get("repo_name"), reason),
+                        self._cs_health_chip(health), switch)
         if info.get("missing"):
             row.set_tooltip_text(_("Some features may not work here: {names}").format(names=info["missing"]))
 
@@ -281,6 +337,7 @@ class CloudStreamMixin:
         ctl["row"] = row
         row._filter_text = " ".join(str(x) for x in (info["name"], info.get("description"), info.get("plugin"),
                                                       info.get("repo_name"), info.get("language"), language,
+                                                      types, *(info.get("content_types") or []),
                                                       *info.get("media_types", [])) if x).lower()
         switch.connect("notify::active", lambda s, _p, i=pid, x=ctl: self._on_custom_scraper_switch_toggled(s, i, x))
         return row
@@ -427,6 +484,8 @@ class CloudStreamMixin:
         def done(providers, error):
             self._populate_cloudstream_page()
             self._show_toast(error or _("{count} CloudStream providers loaded").format(count=len(providers or [])))
+            if not error:
+                self._check_cloudstream_providers(force=True)
 
         self._cs_run("Reload", cloudstream.reload_plugins, done)
 
@@ -496,9 +555,8 @@ class CloudStreamMixin:
                 state = parts.chip(_("installed"))
             else:
                 state = None
-            facts = [parts.media_types_text(t.replace("TvSeries", "tv").replace("AsianDrama", "Drama")
-                                            for t in p.get("tv_types") or []),
-                     _cs_language(p.get("language")), f"v{p['version']}"]
+            types = parts.media_types_text(p.get("tv_types"))
+            facts = [types, _cs_language(p.get("language")), f"v{p['version']}"]
             if p.get("status") == 0:
                 facts.append(_("marked as down by its author"))
             uninstall = None
@@ -514,13 +572,20 @@ class CloudStreamMixin:
             if uninstall is not None:
                 uninstall.connect("clicked", lambda b, key=p["key"], r=row: self._cs_uninstall_from_picker(key, r, b))
             row._filter_text = " ".join((p["name"], p.get("description") or "", p.get("language") or "",
-                                         *(p.get("tv_types") or []))).lower()
+                                         types, *(p.get("tv_types") or []))).lower()
+            # Down at its author's word: not offered, unless asked for or installed.
+            row._is_down = p.get("status") == 0 and not p["installed"]
             listbox.append(row)
             checks.append((check, p))
         if not plugins:
             listbox.append(Adw.ActionRow(title=_("This repository offers no plugins")))
-        listbox.set_filter_func(lambda r: not search.get_text().strip()
-                                or search.get_text().strip().lower() in getattr(r, "_filter_text", ""))
+        down = sum(1 for p in plugins if p.get("status") == 0 and not p["installed"])
+        show_down = Gtk.CheckButton(label=_("Show plugins marked as down ({count})").format(count=down),
+                                    visible=down > 0)
+        content.append(show_down)
+        listbox.set_filter_func(lambda r: (show_down.get_active() or not getattr(r, "_is_down", False))
+                                and search.get_text().strip().lower() in getattr(r, "_filter_text", ""))
+        show_down.connect("toggled", lambda *_a: listbox.invalidate_filter())
         search.connect("search-changed", lambda *a: listbox.invalidate_filter())
 
         def on_select_all(_b):

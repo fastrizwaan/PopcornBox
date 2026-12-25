@@ -49,7 +49,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 
-from . import database
+from . import cloudstream_health, database
 # Used here, or reached as cloudstream.<name> by other modules and tests.
 from .cloudstream_repos import (  # noqa: F401
     SETTING_ENABLED,
@@ -91,6 +91,7 @@ from .cloudstream_titles import (  # noqa: F401
     popcorn_type,
     _master_qualities,
     _section_type,
+    _is_anime_row,
     _add_anilist,
     _quality_label,
     _clean_title,
@@ -455,6 +456,11 @@ def _file_owner(base):
     return None
 
 
+def _key_of_file(file):
+    """The installed plugin whose jar this is, or None."""
+    return next((k for k, v in get_installed().items() if str(v.get("file")) == str(file)), None)
+
+
 def uninstall_plugins(keys):
     with _INSTALL_LOCK:
         installed = get_installed()
@@ -506,6 +512,17 @@ class BridgeError(Exception):
     pass
 
 
+class BridgeStopped(BridgeError):
+    """The bridge process is not there: no news about the site that was asked."""
+
+
+def _error_text(message) -> str:
+    """A plugin's error on one short line: some quote a site's whole (binary) answer."""
+    text = "".join(c if c.isprintable() and c != "\ufffd" else " " for c in str(message or ""))
+    text = " ".join(text.split())
+    return text if len(text) <= 300 else text[:300].rstrip() + "…"
+
+
 class _Bridge:
     def __init__(self):
         self._lock = threading.RLock()        # process handle, pending table, writes
@@ -550,7 +567,7 @@ class _Bridge:
             self._stop_locked()
             java, lib = _java_binary(), _bridge_lib_dir()
             if not java or not lib:
-                raise BridgeError(runtime_status()[1])
+                raise BridgeStopped(runtime_status()[1])
             (data_dir() / "runtime").mkdir(parents=True, exist_ok=True)
             self._generation += 1
             generation = self._generation
@@ -568,7 +585,7 @@ class _Bridge:
                 )
             except Exception as e:
                 self._proc = None
-                raise BridgeError(f"could not start Java: {e}")
+                raise BridgeStopped(f"could not start Java: {e}")
             finally:
                 if log is not subprocess.DEVNULL:
                     log.close()
@@ -576,7 +593,7 @@ class _Bridge:
                              daemon=True, name="CloudStreamBridgeReader").start()
         if not self._ready.wait(BRIDGE_START_TIMEOUT):
             self.stop()
-            raise BridgeError("the CloudStream bridge did not start (see cloudstream/bridge.log)")
+            raise BridgeStopped("the CloudStream bridge did not start (see cloudstream/bridge.log)")
         self._last_used = time.time()
         _ensure_idle_watch()
 
@@ -602,7 +619,7 @@ class _Bridge:
                     if msg.get("ok"):
                         fut.set_result(msg.get("result"))
                     else:
-                        fut.set_exception(BridgeError(str(msg.get("error") or "bridge error")))
+                        fut.set_exception(BridgeError(_error_text(msg.get("error")) or "bridge error"))
                 except Exception:
                     pass  # already cancelled
         except Exception:
@@ -615,7 +632,7 @@ class _Bridge:
             pending, self._pending = self._pending, {}
         for fut in pending.values():
             try:
-                fut.set_exception(BridgeError("the CloudStream bridge stopped"))
+                fut.set_exception(BridgeStopped("the CloudStream bridge stopped"))
             except Exception:
                 pass
 
@@ -630,7 +647,7 @@ class _Bridge:
         with self._lock:
             proc = self._proc
             if proc is None or proc.poll() is not None:
-                raise BridgeError("the CloudStream bridge is not running")
+                raise BridgeStopped("the CloudStream bridge is not running")
             self._next_id += 1
             req_id = self._next_id
             self._pending[req_id] = fut
@@ -639,7 +656,7 @@ class _Bridge:
                 proc.stdin.flush()
             except Exception as e:
                 self._pending.pop(req_id, None)
-                raise BridgeError(f"the CloudStream bridge stopped: {e}")
+                raise BridgeStopped(f"the CloudStream bridge stopped: {e}")
         self._last_used = time.time()
         try:
             return fut.result(timeout=timeout + 2.0)
@@ -666,7 +683,7 @@ class _Bridge:
         pending, self._pending = self._pending, {}
         for fut in pending.values():
             try:
-                fut.set_exception(BridgeError("the CloudStream bridge stopped"))
+                fut.set_exception(BridgeStopped("the CloudStream bridge stopped"))
             except Exception:
                 pass
         if proc is None:
@@ -872,6 +889,8 @@ class CloudStreamScraper:
         for t in self.cs_types:
             media.add(popcorn_type(t, ""))
         media.discard("")
+        # What the plugin says it has, for display; the repository's word when it says nothing.
+        self.content_types = [str(t) for t in provider.get("types") or info.get("tv_types") or []]
         self.media_types = sorted(media) or ["movie", "series"]
         self.capabilities = ["stream", "catalog"]
 
@@ -880,6 +899,11 @@ class CloudStreamScraper:
         # Streams for other sources' cards are matched by IMDb/TMDb id, and by
         # title and year unless the user turned that off.
         return "" if is_title_match_enabled() else "id"
+
+    @property
+    def is_offline(self) -> bool:
+        """Its site does not answer: left out of catalogs, search and stream lists."""
+        return cloudstream_health.is_hidden(self)
 
     @property
     def catalog_sections(self):
@@ -904,6 +928,7 @@ class CloudStreamScraper:
                     "id": row_id,
                     "name": row_name,
                     "type": _section_type(row_name, self.cs_types),
+                    "is_anime": _is_anime_row(row_name, self.cs_types),
                     "supports_pagination": True,
                     "supports_search": False,
                     "is_adult": adult,
@@ -917,6 +942,7 @@ class CloudStreamScraper:
                 "supports_pagination": True,
                 "supports_search": True,
                 "search_only": True,
+                "is_anime": _is_anime_row("", self.cs_types),
             })
         return sections
 
@@ -1316,6 +1342,8 @@ def _cached_search(handle, query, page):
                 del _SEARCH_CACHE[old]
         _SEARCH_CACHE[key] = (time.time(), items, bool(result.get("has_next", True)))
     fut.set_result(items)
+    if items:
+        cloudstream_health.note_answer(handle)
     return items
 
 
@@ -1323,12 +1351,13 @@ _MAIN_CACHE = {}
 _MAIN_LOCK = threading.Lock()
 
 
-def _main_page(handle, section, page):
-    """The lists one home section returns, shared: its rows ("0.0", "0.1"...) ask once."""
+def _main_page(handle, section, page, timeout=PROVIDER_TIMEOUT, fresh=False):
+    """The lists one home section returns, shared: its rows ("0.0", "0.1"...) ask once.
+    ``fresh`` asks the site again instead of reusing its last answer."""
     key = (handle.provider_name, section, page)
     with _MAIN_LOCK:
         hit = _MAIN_CACHE.get(key)
-        if hit and (isinstance(hit[1], Future) or time.time() - hit[0] < MAIN_PAGE_CACHE_SECONDS):
+        if hit and (isinstance(hit[1], Future) or not fresh and time.time() - hit[0] < MAIN_PAGE_CACHE_SECONDS):
             pending = hit[1]
         else:
             pending = None
@@ -1338,7 +1367,7 @@ def _main_page(handle, section, page):
         return pending.result(timeout=PROVIDER_TIMEOUT + 5.0) if isinstance(pending, Future) else pending
     try:
         result = bridge_call("main_page", {"provider": handle.provider_name, "section": section, "page": page},
-                             timeout=PROVIDER_TIMEOUT) or {}
+                             timeout=timeout) or {}
         lists = [lst for lst in result.get("lists") or [] if isinstance(lst, dict)]
     except Exception as e:
         with _MAIN_LOCK:
@@ -1350,6 +1379,8 @@ def _main_page(handle, section, page):
             _MAIN_CACHE.clear()
         _MAIN_CACHE[key] = (time.time(), lists)
     fut.set_result(lists)
+    if any(lst.get("items") for lst in lists):
+        cloudstream_health.note_answer(handle)
     return lists
 
 
@@ -1517,6 +1548,8 @@ def provider_rows() -> list:
             "language": h.language,
             "main_url": h.main_url,
             "media_types": h.media_types,
+            "content_types": h.content_types,
+            "health": cloudstream_health.state(h),
             "nsfw": h.nsfw,
             "sections": len(h._sections),
             "repo_name": h._repo_name,
@@ -1542,6 +1575,9 @@ def test_provider(scraper_id):
     if handle is None:
         return False, "Provider not loaded"
     try:
+        answer = cloudstream_health.check([handle], get_scrapers()).get(handle.id)
+        if answer and answer[0] != cloudstream_health.ONLINE:
+            return False, answer[1] or "The site returned no titles"
         sections = [s for s in handle.catalog_sections if not s.get("search_only")]
         items = handle.get_catalog_items(sections[0]["id"]) if sections else []
         if not items:

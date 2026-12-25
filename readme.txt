@@ -354,8 +354,8 @@ repository parsing, `cloudstream_titles.py` turns provider data into items):
   (as in CloudStream and Stream Goat): real plugins reference WebView,
   Handler etc. in fallbacks their main paths never reach, and a strict gate
   refused every one of the 94 in one large repository. Gaps outside screen code and the
-  plugin's own catch-alls are stored as `missing` and shown on the provider
-  row; screen-only ones are `warnings`. Only a plugin that fails to load is
+  plugin's own catch-alls are stored as `missing` and shown in the provider
+  row's tooltip; screen-only ones are `warnings`. Only a plugin that fails to load is
   reported (load errors on the page).
   `testpluginui` (with compile-only `teststubs`) is the regression plugin.
 - Each provider is a scraper in the custom-plugin registry
@@ -371,7 +371,21 @@ repository parsing, `cloudstream_titles.py` turns provider data into items):
   by its own type). Their fetch timeout is 45 s, and the window prewarms the
   bridge 3 s after launch when plugins are installed; search uses the search-only sections
   `__search__movie`/`__search__series`, which `get_catalogs()` returns only
-  with `include_search_only=True`.
+  with `include_search_only=True`. Rows of providers of anime (and films), and
+  rows named so of mixed ones, also carry `is_anime`: `get_catalogs("anime")`
+  lists them, search sections included, besides their own type.
+- Provider health (`cloudstream_health.py`, `<data>/cloudstream/health.json`):
+  a provider is offline when two home rows and a search all fail, twice, while
+  another provider answers (else the connection is at fault and nothing is
+  recorded); "setup" when its error asks for a login or settings. A plugin its
+  repository marks `status: 0` counts as offline until it answers. Offline and
+  setup providers are left out of `get_catalogs()` and
+  `get_enabled_scrapers_for_type()`, never of `get_scrapers()`: saved cards
+  must still find their provider. Verdicts are checked again after 6 h
+  (offline) or 24 h, 4 at a time; any answer brings a provider back at once.
+- Do not add `android.os.Handler`/`Looper` shims: without them a plugin's
+  WebView fallback fails at once; with them it waits for a callback that
+  never comes (tried: ~10 s more per call, and no provider gained).
 - Streams for other cards (IMDb/TMDb ids): search by title, load up to 3 exact
   title+type matches and accept only a page naming the same IMDb or TMDb id.
   Failing that, a page naming no id at all may match by exact title+year

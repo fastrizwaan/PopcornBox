@@ -58,6 +58,16 @@ def popcorn_type(cs_type, fallback="movie") -> str:
     return fallback
 
 
+def _is_anime_row(section_name, types) -> bool:
+    """Whether a row belongs on the Anime page too: all rows of a provider of anime (and
+    films), those named so of one that also has series, cartoons or channels."""
+    if not types & ANIME_TYPES:
+        return False
+    if types <= ANIME_TYPES | {"Movie", "NSFW", "Others"}:
+        return True
+    return bool(re.search(r"\b(animes?|donghua)\b", str(section_name or ""), re.I))
+
+
 def _section_type(section_name, types):
     name = str(section_name or "").lower()
     # A live provider's rows are channel groups, also those named "Movies" or

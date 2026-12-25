@@ -900,6 +900,7 @@ class CatalogLoadingMixin:
                     GLib.idle_add(lambda: (self._refresh_cloudstream_page_if_built(), False)[1])
             except Exception as e:
                 logger.debug(f"Background CloudStream repository refresh failed: {e}")
+            self._check_cloudstream_providers()
             try:
                 refreshed = plugins.refresh_due_repositories()
             except Exception as e:

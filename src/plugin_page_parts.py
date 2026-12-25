@@ -32,6 +32,9 @@ def media_types_text(types):
         "tv": _("Series"), "series": _("Series"), "show": _("Series"), "tvseries": _("Series"),
         "anime": _("Anime"), "other": _("Other"), "others": _("Other"),
         "documentary": _("Documentary"), "subtitles": _("Subtitles"), "music": _("Music"),
+        # CloudStream's own names
+        "animemovie": _("Anime Movies"), "ova": "OVA", "cartoon": _("Cartoons"),
+        "asiandrama": _("Asian Drama"), "live": _("Live"), "torrent": _("Torrents"), "nsfw": "18+",
     }
     out = []
     for kind in types or []:

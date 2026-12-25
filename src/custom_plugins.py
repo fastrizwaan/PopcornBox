@@ -761,13 +761,16 @@ def get_all_custom_scrapers() -> list[dict]:
     return results
 
 
-def get_enabled_scrapers_for_type(media_type: str = "movie") -> list:
-    """Return all active scraper instances supporting the specified media type."""
+def get_enabled_scrapers_for_type(media_type: str = "movie", include_offline: bool = False) -> list:
+    """Return all active scraper instances supporting the specified media type,
+    without those whose site is known not to answer (see cloudstream_health)."""
     norm_type = "series" if media_type in ["series", "tv", "anime"] else "movie"
     all_scrapers = _registry_scrapers()
     enabled = []
     for s in all_scrapers:
         if not _scraper_serves(s, CAPABILITY_STREAM):
+            continue
+        if not include_offline and getattr(s, "is_offline", False):
             continue
         m_types = [t.lower() for t in getattr(s, "media_types", ["movie", "series"])]
         if norm_type in m_types or "all" in m_types or media_type in m_types:
@@ -1188,7 +1191,7 @@ def get_catalogs(media_type: str = "all", include_search_only: bool = False) -> 
     seen = set()
 
     for scraper in _registry_scrapers():
-        if not _scraper_serves(scraper, CAPABILITY_CATALOG):
+        if not _scraper_serves(scraper, CAPABILITY_CATALOG) or getattr(scraper, "is_offline", False):
             continue
 
         sections = getattr(scraper, "catalog_sections", None)
@@ -1212,6 +1215,10 @@ def get_catalogs(media_type: str = "all", include_search_only: bool = False) -> 
 
             if not sec_id or not sec_name:
                 continue
+
+            # An anime row is listed under its own type and, asked for, as "anime".
+            if norm_type == "anime" and sec.get("is_anime"):
+                sec_type = "anime"
 
             # Check media_type match
             # A mixed section ("movie_series", e.g. a CloudStream "Top Rated" row)
@@ -1267,6 +1274,7 @@ def get_catalogs(media_type: str = "all", include_search_only: bool = False) -> 
                 "extra": extra,
                 "extraSupported": extra_supported,
                 "type": sec_type,
+                "is_anime": bool(sec.get("is_anime")) or sec_type == "anime",
                 "supports_pagination": bool(sec.get("supports_pagination", True)),
                 "_source": "custom_plugin",
                 "custom_plugin_id": s_id,

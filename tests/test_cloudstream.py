@@ -425,6 +425,10 @@ class ScraperTests(CloudStreamTestBase):
         self.assertEqual(movie_rows, ["Latest Updated", "Movies", "Top Rated"])
         self.assertEqual(series_rows, ["Latest Updated", "Top Rated"])
         self.assertEqual(custom_plugins.get_catalogs("tv"), [])
+        # They are on the Anime page too, search included.
+        anime_rows = custom_plugins.get_catalogs("anime", include_search_only=True)
+        self.assertEqual([c["catalog_name"] for c in anime_rows], ["Latest Updated", "Movies", "Top Rated", "Search", "Search"])
+        self.assertEqual({c["type"] for c in anime_rows}, {"anime"})
         from src.content_filters import is_item_type_compatible
         self.assertTrue(is_item_type_compatible({"type": "series"}, "movie_series"))
         self.assertTrue(is_item_type_compatible({"type": "movie"}, "movie_series"))
@@ -433,6 +437,14 @@ class ScraperTests(CloudStreamTestBase):
         self.assertEqual(self.load_provider(series_only).catalog_sections[0]["type"], "series")
         movies_only = dict(PROVIDER, name="Films", file="F.jar", types=["Movie"], sections=[{"name": "Latest", "data": "/"}])
         self.assertEqual(self.load_provider(movies_only).catalog_sections[0]["type"], "movie")
+
+    def test_anime_rows_of_a_provider_with_other_kinds(self):
+        mixed = dict(PROVIDER, name="Everything", file="E.jar", types=["Movie", "TvSeries", "Anime"],
+                     sections=[{"name": "Latest", "data": "/"}, {"name": "Popular Anime", "data": "/a"}])
+        self.load_provider(mixed)
+        self.assertEqual([c["catalog_name"] for c in custom_plugins.get_catalogs("anime")], ["Popular Anime"])
+        self.load_provider()  # films and series only
+        self.assertEqual(custom_plugins.get_catalogs("anime"), [])
 
     def test_section_with_several_lists_becomes_several_rows(self):
         three = dict(PROVIDER, sections=PROVIDER["sections"] + [{"name": "Home", "data": "/"}])
@@ -811,6 +823,119 @@ class ScraperTests(CloudStreamTestBase):
 
 BRIDGE_DIR = Path(__file__).resolve().parent.parent / "cloudstream-bridge"
 UI_JAR = BRIDGE_DIR / "testpluginui/build/libs/testplugin-ui.jar"
+
+
+class HealthTests(CloudStreamTestBase):
+    """Providers that do not answer are left out, and come back when they do."""
+
+    def setUp(self):
+        super().setUp()
+        self.health = cloudstream.cloudstream_health
+        self.health._DOWN_FILES = (0.0, frozenset())
+        self.addCleanup(setattr, self.health, "_DOWN_FILES", (0.0, frozenset()))
+        self.changes = []
+        listeners = patch.object(self.health, "_LISTENERS", [self.changes.append])
+        listeners.start()
+        self.addCleanup(listeners.stop)
+        self.down = {}
+        cloudstream._store_providers([dict(PROVIDER), dict(PROVIDER, name="Other Site", file="Other.jar")], [])
+        self.site, self.other = (next(s for s in cloudstream.get_scrapers() if s.name == n)
+                                 for n in ("Hub Movies", "Other Site"))
+        answer = self.bridge.__call__
+
+        def call(method, params=None, timeout=60.0):
+            error = self.down.get((params or {}).get("provider"))
+            if isinstance(error, Exception):
+                raise error
+            if error == "empty":
+                return {"lists": [], "items": []}
+            return answer(method, params, timeout)
+
+        bridge = patch.object(cloudstream, "bridge_call", call)
+        bridge.start()
+        self.addCleanup(bridge.stop)
+
+    def listed(self):
+        return {c["addon_name"] for c in custom_plugins.get_catalogs("all")}
+
+    def test_offline_provider_is_left_out_until_it_answers(self):
+        self.down["Hub Movies"] = cloudstream.BridgeError("HTTP 500")
+        self.health.check([self.site, self.other])
+        self.assertEqual(self.health.state(self.site), {"status": "offline", "error": "HTTP 500", "by_author": False})
+        self.assertEqual(self.health.state(self.other)["status"], "online")
+        self.assertEqual(self.listed(), {"Other Site"})
+        self.assertEqual([s.name for s in custom_plugins.get_enabled_scrapers_for_type("movie")], ["Other Site"])
+        self.assertEqual(self.changes, [True])
+        # A saved card of it still finds its provider.
+        self.assertIs(cloudstream.scraper_for_route(self.site.route("https://hub.example/sintel")), self.site)
+        from src.api_stream_search import catalog_stream_plugin
+        self.assertIs(catalog_stream_plugin("movie", self.site.route("https://hub.example/sintel"))[0], self.site)
+        # Kept across a restart.
+        self.health._VERDICTS = None
+        self.assertTrue(self.site.is_offline)
+
+        self.down.clear()
+        self.site.get_catalog_items("0")
+        self.assertFalse(self.site.is_offline)
+        self.assertEqual(self.listed(), {"Hub Movies", "Other Site"})
+
+    def test_empty_home_page_is_online_when_search_answers(self):
+        with patch.object(cloudstream, "_main_page", return_value=[]):
+            self.assertEqual(self.health.check([self.site])[self.site.id][0], "online")
+        self.down["Hub Movies"] = "empty"
+        cloudstream._SEARCH_CACHE.clear()
+        self.assertEqual(self.health.check([self.site, self.other])[self.site.id][0], "offline")
+
+    def test_lost_connection_or_bridge_says_nothing(self):
+        self.down = dict.fromkeys(("Hub Movies", "Other Site"), cloudstream.BridgeError("no route"))
+        self.assertEqual(self.health.check([self.site, self.other]), {})
+        self.down = dict.fromkeys(("Hub Movies", "Other Site"), cloudstream.BridgeStopped("stopped"))
+        self.assertEqual(self.health.check([self.site, self.other]), {})
+        self.assertEqual(self.listed(), {"Hub Movies", "Other Site"})
+        # One alone is judged against a provider known to answer.
+        self.down = {"Hub Movies": cloudstream.BridgeError("gone")}
+        self.health.check([self.other])
+        self.health.check([self.site], [self.site, self.other])
+        self.assertTrue(self.site.is_offline)
+
+    def test_provider_that_wants_an_account(self):
+        self.down["Hub Movies"] = cloudstream.BridgeError("Not logged in. Open the extension settings.")
+        self.health.check([self.site, self.other])
+        self.assertEqual(self.health.state(self.site)["status"], "setup")
+        self.assertEqual(self.listed(), {"Other Site"})
+
+    def test_verdicts_age_and_end_with_an_update(self):
+        self.down["Hub Movies"] = cloudstream.BridgeError("gone")
+        self.health.check([self.site, self.other])
+        self.assertFalse(self.health.is_due(self.site))
+        entry = self.health._verdicts()[self.site.id]
+        entry["checked_at"] -= self.health.RECHECK_SECONDS["offline"] + 60
+        self.assertTrue(self.health.is_due(self.site))
+        self.assertTrue(self.site.is_offline)
+        entry["checked_at"] -= self.health.STALE_SECONDS
+        self.assertFalse(self.site.is_offline)
+        entry["checked_at"] = time.time()
+        self.assertTrue(self.site.is_offline)
+        self.site.version = "4"
+        self.assertFalse(self.site.is_offline)
+
+    def test_plugin_marked_as_down_by_its_repository(self):
+        plugin = {"internal_name": "HubMovies", "name": "Hub", "url": "x", "version": 3, "status": 0,
+                  "repo_url": "https://r.example/repo.json"}
+        cloudstream._save_repositories([{"url": plugin["repo_url"], "name": "R", "plugins": [plugin]}])
+        cloudstream._save_installed({"k": cloudstream._installed_entry(plugin, "k", 3, "HubMovies.jar", ""),
+                                     "o": {"file": "Other.jar"}})
+        self.health._DOWN_FILES = (0.0, frozenset())
+        self.assertTrue(self.health.state(self.site)["by_author"])
+        self.assertTrue(self.site.is_offline)
+        self.health.check([self.site])  # it answers all the same
+        self.assertFalse(self.site.is_offline)
+
+    def test_error_text_is_one_readable_line(self):
+        text = cloudstream._error_text("Marker not found: \x89PNG\r\n\x1a\n\ufffd\x00\x00IHDR" + "x" * 900)
+        self.assertTrue(text.startswith("Marker not found: PNG IHDR"))
+        self.assertTrue(text.isprintable())
+        self.assertLessEqual(len(text), 301)
 
 
 def _bridge_ready():

@@ -40,6 +40,14 @@ def find(widget, kind):
     return None
 
 
+def walk(widget):
+    yield widget
+    child = widget.get_first_child()
+    while child is not None:
+        yield from walk(child)
+        child = child.get_next_sibling()
+
+
 def menu_labels(button):
     button._build()
     box = button.get_popover().get_child()
@@ -167,6 +175,7 @@ class TestPages(unittest.TestCase):
             patch.object(cloudstream, "get_installed", return_value={}),
             patch.object(cloudstream, "add_providers_listener"),
             patch.object(cloudstream, "add_rows_listener"),
+            patch.object(cloudstream.cloudstream_health, "add_listener"),
             patch.object(cloudstream, "get_repositories", return_value=[]),
             patch.object(cloudstream, "repository_plugins", return_value=[]),
             patch.object(cloudstream, "provider_rows", return_value=[]),
@@ -221,6 +230,68 @@ class TestPages(unittest.TestCase):
         self.assertTrue(rows(self.win.plugin_providers_listbox)[0].has_css_class("plugin-empty"))
         self.win._populate_cloudstream_page()
         self.assertTrue(rows(self.win.cs_provider_listbox)[0].has_css_class("plugin-empty"))
+
+    def _cloudstream_rows(self, *infos, errors=()):
+        with patch.object(cloudstream, "provider_rows", return_value=[{"enabled": True, **i} for i in infos]), \
+                patch.object(cloudstream, "load_errors", return_value=list(errors)):
+            self.win._populate_cloudstream_page()
+
+    def test_cloudstream_types_are_named(self):
+        self._cloudstream_rows(
+            {"id": "cloudstream.a", "name": "Site A", "media_types": ["movie", "series"],
+             "content_types": ["Anime", "AnimeMovie", "OVA"], "health": {"status": "online"}},
+            {"id": "cloudstream.b", "name": "Site B", "media_types": ["tv"], "content_types": ["Live"]})
+        first, second = rows(self.win.cs_provider_listbox)
+        self.assertIn("Anime · Anime Movies · OVA", first.get_subtitle())
+        self.assertIn("Live", second.get_subtitle())
+        self.assertNotIn("Series", second.get_subtitle())
+        self.assertFalse(self.win._cs_offline_block.get_visible())
+
+    def test_cloudstream_offline_providers_are_apart(self):
+        self._cloudstream_rows(
+            {"id": "cloudstream.a", "name": "Site A", "health": {"status": "online"}},
+            {"id": "cloudstream.b", "name": "Site B", "health": {"status": "offline", "error": "HTTP 500"}},
+            {"id": "cloudstream.c", "name": "Site C", "health": {"status": "setup", "error": "Not logged in"}},
+            {"id": "cloudstream.d", "name": "Site D", "health": {"status": ""}},
+            errors=[{"file": "Bad.jar", "error": "NoClassDefFoundError: x"}])
+        self.assertEqual([r.get_title() for r in rows(self.win.cs_provider_listbox)], ["Site A", "Site D"])
+        self.assertEqual(self.win.cs_providers_count.get_label(), "2")
+        offline = rows(self.win.cs_offline_listbox)
+        self.assertEqual([r.get_title() for r in offline], ["Site B", "Site C", "Could not load Bad.jar"])
+        self.assertIn("HTTP 500", offline[0].get_subtitle())
+        self.assertIn("Test", menu_labels(find(offline[0], Gtk.MenuButton)))
+        self.assertTrue(self.win._cs_offline_block.get_visible())
+
+    def test_cloudstream_picker_hides_plugins_marked_as_down(self):
+        plugin = {"description": "", "language": "en", "version": 1, "installed": False, "installed_version": None,
+                  "update_available": False, "nsfw": False, "icon_url": ""}
+        offered = [{**plugin, "key": "a", "name": "Up", "status": 1, "tv_types": ["AsianDrama", "TvSeries"]},
+                   {**plugin, "key": "b", "name": "Down", "status": 0, "tv_types": ["Movie"]},
+                   {**plugin, "key": "c", "name": "Mine", "status": 0, "tv_types": ["Movie"], "installed": True,
+                    "installed_version": 1}]
+        windows = []
+
+        def window_alone(transient_for=None, modal=None, **props):
+            windows.append(Adw.Window(**props))  # the test's main window is not a real one
+            return windows[0]
+
+        adw = MagicMock(wraps=Adw, Window=window_alone)
+        with patch.object(cloudstream, "repository_plugins", return_value=offered), \
+                patch("src.window_cloudstream.Adw", adw):
+            self.win._open_cs_plugin_picker("https://r.example/repo.json")
+        window = windows[0]
+        self.addCleanup(window.destroy)
+        listbox = find(window, Gtk.ListBox)
+
+        def shown():
+            return [r.get_title() for r in rows(listbox) if r.get_child_visible()]
+
+        self.assertEqual(shown(), ["Up", "Mine"])
+        self.assertIn("Asian Drama · Series", rows(listbox)[0].get_subtitle())
+        toggle = next(w for w in walk(window) if isinstance(w, Gtk.CheckButton) and w.get_label())
+        self.assertEqual(toggle.get_label(), "Show plugins marked as down (1)")
+        toggle.set_active(True)
+        self.assertEqual(shown(), ["Up", "Down", "Mine"])
 
     def test_provider_search(self):
         self.win._populate_plugins()

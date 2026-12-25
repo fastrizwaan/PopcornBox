@@ -139,11 +139,10 @@ class AddonsMixin:
         except Exception:
             pass
         try:
-            supported_types.update(
-                str(c.get("type") or "").strip().lower()
-                for c in custom_plugins.get_catalogs("all")
-                if c.get("type")
-            )
+            for c in custom_plugins.get_catalogs("all"):
+                supported_types.add(str(c.get("type") or "movie").strip().lower())
+                if c.get("is_anime"):
+                    supported_types.add("anime")
         except Exception as e:
             logger.debug(f"Unable to list custom plugin media types: {e}")
         self.anime_supported = ("anime" in supported_types)

@@ -7,18 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URI
 
-class CfSite @JvmOverloads constructor(
-    val name: String,
-    val extraHosts: List<String> = emptyList(),
-    val clearAllSiteCookies: Boolean = false,
-    val followRedirectHost: Boolean = true,
-    val isDestination: (String, String) -> Boolean = { _, _ -> false },
-    val silentEnabled: () -> Boolean = { true },
-    val onSolved: (String, String, String) -> Unit = { _, _, _ -> },
-) {
-    companion object { @JvmField val `$stable`: Int = 0 }
-}
-
 object CfSilentSolver {
     @JvmField val `$stable`: Int = 0
 
@@ -36,7 +24,7 @@ object CfSilentSolver {
         CloudflareKiller.global.savedCookies[host] = result.cookies
         val cookieHeader = result.cookies.entries.joinToString("; ") { "${it.key}=${it.value}" }
         CookieManager.getInstance().setCookie(url, cookieHeader)
-        site.onSolved(host, cookieHeader, ua)
+        site.onSolved?.invoke(host, cookieHeader, ua)
         true
     }
 }

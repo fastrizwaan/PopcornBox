@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 01:41+0530\n"
+"POT-Creation-Date: 2026-12-25 13:16+0530\n"
 "PO-Revision-Date: 2026-05-03 13:21+0000\n"
 "Last-Translator: Ahmer Jamil Khan <ahmer@khan.am>\n"
 "Language-Team: Urdu <https://hosted.weblate.org/projects/cine/app/ur/>\n"
@@ -130,7 +130,7 @@ msgid "Home"
 msgstr "ہوم"
 
 #: data/io.github.fastrizwaan.PopcornBox.metainfo.xml.in:49
-#: src/window_addons.py:446 src/window.blp:83 src/window.blp:117
+#: src/window_addons.py:445 src/window.blp:83 src/window.blp:117
 #: src/window.blp:151 src/window.blp:185 src/window.blp:204 src/window.blp:206
 #: src/window.blp:485
 msgid "Discover"
@@ -1254,7 +1254,7 @@ msgstr "کیٹلاگ"
 
 #: src/company_dialog.py:166 src/details_layout.py:1022
 #: src/details_layout.py:1076 src/i18n.py:78 src/person_page.py:221
-#: src/person_page.py:399 src/streams_dialog.py:108 src/window_addons.py:437
+#: src/person_page.py:399 src/streams_dialog.py:108 src/window_addons.py:436
 #: src/window_library_filters.py:46 src/window_library_filters.py:473
 #: src/window_library_filters.py:479 src/window_library_filters.py:486
 #: src/window_library_filters.py:491 src/window.blp:666 src/window.blp:736
@@ -1264,7 +1264,7 @@ msgstr "سب"
 
 #: src/company_dialog.py:171 src/company_dialog.py:330 src/i18n.py:82
 #: src/person_page.py:226 src/person_page.py:400 src/plugin_page_parts.py:31
-#: src/window_addons.py:438 src/window_navigation.py:688 src/window.blp:68
+#: src/window_addons.py:437 src/window_navigation.py:688 src/window.blp:68
 #: src/window.blp:100 src/window.blp:102 src/window.blp:133 src/window.blp:167
 #: src/window.blp:575 src/window.blp:667 src/window.blp:737 src/window.blp:807
 #: src/window.blp:877
@@ -1275,7 +1275,7 @@ msgstr "فلمیں"
 #: src/details_episodes.py:59 src/home_hero.py:170 src/i18n.py:82
 #: src/person_page.py:231 src/person_page.py:401 src/plugin_page_parts.py:32
 #: src/subtitle_search_dialog.py:124 src/title_identity_dialog.py:110
-#: src/window_addons.py:439 src/window_navigation.py:691 src/window.blp:73
+#: src/window_addons.py:438 src/window_navigation.py:691 src/window.blp:73
 #: src/window.blp:107 src/window.blp:139 src/window.blp:141 src/window.blp:172
 #: src/window.blp:594 src/window.blp:668 src/window.blp:738 src/window.blp:808
 #: src/window.blp:878
@@ -1354,7 +1354,7 @@ msgid "Play"
 msgstr "چلائیں"
 
 #: src/continue_watching_card.py:172 src/movie_widget_card.py:567
-#: src/preferences_defaults.py:532 src/window_cloudstream.py:410
+#: src/preferences_defaults.py:532 src/window_cloudstream.py:466
 #: src/window_plugins.py:880
 msgid "Remove"
 msgstr "ہٹائیں"
@@ -1416,7 +1416,7 @@ msgstr[1] "{name} اپ ڈیٹ ہو گیا ({n} تبدیلیاں)"
 msgid "Removed {name}"
 msgstr "{name} ہٹا دیا گیا"
 
-#: src/custom_plugins.py:1051
+#: src/custom_plugins.py:1054
 #, python-brace-format
 msgid "Imported {n} plugin from '{name}'"
 msgid_plural "Imported {n} plugins from '{name}'"
@@ -1756,7 +1756,8 @@ msgid "Direct"
 msgstr "براہ راست"
 
 #: src/details_layout.py:1024 src/details_layout.py:1078
-#: src/streams_dialog.py:108 src/window_navigation.py:808
+#: src/plugin_page_parts.py:37 src/streams_dialog.py:108
+#: src/window_navigation.py:808
 msgid "Torrents"
 msgstr "ٹورنٹس"
 
@@ -2139,7 +2140,7 @@ msgstr "ڈاؤن لوڈ نہیں ہوا"
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
 #: src/download_row.py:75 src/movie_widget.py:1435 src/movie_widget_card.py:485
-#: src/window_addons.py:813 src/window_player_dialogs.py:249
+#: src/window_addons.py:812 src/window_player_dialogs.py:249
 #: src/window_player_ui.py:303 src/window_player_ui.py:339
 #: src/window_player_ui.py:350 src/window_player_ui.py:392
 #: src/window_player_ui.py:433 src/window_player_ui.py:454
@@ -2150,7 +2151,7 @@ msgstr "نامعلوم"
 msgid "Clip"
 msgstr "کلپ"
 
-#: src/download_row.py:92
+#: src/download_row.py:92 src/plugin_page_parts.py:37
 msgid "Live"
 msgstr "لائیو"
 
@@ -2196,7 +2197,7 @@ msgstr "ماخذ پر جائیں"
 msgid "Source information missing for this download."
 msgstr "اس ڈاؤن لوڈ کے ماخذ کی معلومات موجود نہیں۔"
 
-#: src/download_row.py:186 src/download_row.py:187 src/window_addons.py:762
+#: src/download_row.py:186 src/download_row.py:187 src/window_addons.py:761
 msgid "Delete"
 msgstr "حذف کریں"
 
@@ -2216,7 +2217,7 @@ msgstr "ریکارڈنگ روکیں"
 msgid "Go On Recording"
 msgstr "ریکارڈنگ جاری رکھیں"
 
-#: src/download_row.py:233 src/window_cloudstream.py:94
+#: src/download_row.py:233 src/window_cloudstream.py:99
 #: src/window_plugins.py:75 src/options.blp:14
 msgid "Options"
 msgstr "اختیارات"
@@ -2353,8 +2354,8 @@ msgid "Clear Watch History?"
 msgstr "دیکھنے کی ہسٹری صاف کریں؟"
 
 #: src/history.py:375 src/preferences.py:93 src/preferences_defaults.py:736
-#: src/season_queue_row.py:75 src/window_addons.py:940 src/window_clip.py:99
-#: src/window_cloudstream.py:292 src/window_cloudstream.py:409
+#: src/season_queue_row.py:75 src/window_addons.py:939 src/window_clip.py:99
+#: src/window_cloudstream.py:348 src/window_cloudstream.py:465
 #: src/window_play_queue.py:403 src/window_plugins.py:318
 #: src/window_plugins.py:669 src/window_plugins.py:879
 #: src/window_plugins.py:1058 src/window_plugins.py:1108
@@ -2366,7 +2367,7 @@ msgid "Clear All"
 msgstr "سب صاف کریں"
 
 #: src/home_hero.py:172 src/i18n.py:82 src/plugin_page_parts.py:33
-#: src/window_addons.py:440 src/window_navigation.py:694 src/window.blp:78
+#: src/window_addons.py:439 src/window_navigation.py:694 src/window.blp:78
 #: src/window.blp:112 src/window.blp:146 src/window.blp:178 src/window.blp:180
 #: src/window.blp:612 src/window.blp:669 src/window.blp:739 src/window.blp:809
 #: src/window.blp:879
@@ -2404,7 +2405,7 @@ msgstr "PopcornBox پر واپس جائیں"
 msgid "Every catalog together"
 msgstr "تمام کیٹلاگ ایک ساتھ"
 
-#: src/home_source.py:202 src/plugin_page_parts.py:292 src/playlist.blp:94
+#: src/home_source.py:202 src/plugin_page_parts.py:295 src/playlist.blp:94
 msgid "No Results Found"
 msgstr "کوئی نتیجہ نہیں ملا"
 
@@ -2668,7 +2669,7 @@ msgstr "IMDb سے فلموں اور سیریز کے کیٹلاگز فراہم ک
 msgid "Official Addons"
 msgstr "سرکاری ایڈ آنز"
 
-#: src/i18n.py:96 src/window_addons.py:446 src/window_addons.py:835
+#: src/i18n.py:96 src/window_addons.py:445 src/window_addons.py:834
 #: src/window_plugins.py:554
 msgid "Installed"
 msgstr "انسٹال شدہ"
@@ -2679,7 +2680,7 @@ msgid "Greek"
 msgstr "یونانی"
 
 #. Resolutions
-#: src/i18n.py:102 src/plugin_page_parts.py:83
+#: src/i18n.py:102 src/plugin_page_parts.py:86
 msgid "More"
 msgstr "مزید"
 
@@ -3196,28 +3197,41 @@ msgid_plural "{n} items"
 msgstr[0] "{n} آئٹم"
 msgstr[1] "{n} آئٹمز"
 
-#: src/plugin_page_parts.py:33 src/window_addons.py:442
+#: src/plugin_page_parts.py:33 src/window_addons.py:441
 msgid "Other"
 msgstr "دیگر"
 
 #: src/plugin_page_parts.py:34 src/shortcuts.py:39 src/shortcuts.py:40
-#: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:441
+#: src/shortcuts.py:170 src/shortcuts.py:234 src/window_addons.py:440
 #: src/window_player_dialogs.py:197 src/window_subtitles.py:199
 #: src/window_tracks.py:525 src/window_tracks.py:753 src/preferences.blp:287
 #: src/window.blp:1291
 msgid "Subtitles"
 msgstr "سب ٹائٹلز"
 
-#: src/plugin_page_parts.py:195 src/window_player_dialogs.py:402
+#. CloudStream's own names
+#: src/plugin_page_parts.py:36
+msgid "Anime Movies"
+msgstr "اینیمے فلمیں"
+
+#: src/plugin_page_parts.py:36
+msgid "Cartoons"
+msgstr "کارٹون"
+
+#: src/plugin_page_parts.py:37
+msgid "Asian Drama"
+msgstr "ایشیائی ڈراما"
+
+#: src/plugin_page_parts.py:198 src/window_player_dialogs.py:402
 #: src/playlist.blp:22
 msgid "Add"
 msgstr "شامل کریں"
 
-#: src/plugin_page_parts.py:268
+#: src/plugin_page_parts.py:271
 msgid "Security Notice"
 msgstr "سیکیورٹی نوٹس"
 
-#: src/plugin_page_parts.py:307
+#: src/plugin_page_parts.py:310
 msgid "Filter providers..."
 msgstr "فراہم کنندگان فلٹر کریں…"
 
@@ -4199,133 +4213,135 @@ msgstr "بنیادی زبان: ہوم پر ان قطاروں کی زبان۔ د�
 msgid "Secondary language: the language of these movies and series"
 msgstr "ثانوی زبان: ان فلموں اور سیریز کی زبان"
 
-#: src/window_addons.py:426 src/window_navigation.py:399
+#: src/window_addons.py:425 src/window_navigation.py:399
 msgid "Import Addons"
 msgstr "ایڈ آنز درآمد کریں"
 
-#: src/window_addons.py:427 src/window_navigation.py:438
+#: src/window_addons.py:426 src/window_navigation.py:438
 msgid "Export Addons"
 msgstr "ایڈ آنز برآمد کریں"
 
-#: src/window_addons.py:428 src/window_addons.py:478 src/preferences.blp:520
+#: src/window_addons.py:427 src/window_addons.py:477 src/preferences.blp:520
 msgid "Stremio Addons"
 msgstr "Stremio ایڈ آنز"
 
-#: src/window_addons.py:429 src/preferences.blp:521
+#: src/window_addons.py:428 src/preferences.blp:521
 msgid ""
 "Addons bring catalogs, streams and subtitles from the web into PopcornBox."
 msgstr "ایڈ آنز ویب سے کیٹلاگز، اسٹریمز اور سب ٹائٹلز PopcornBox میں لاتے ہیں۔"
 
-#: src/window_addons.py:431
+#: src/window_addons.py:430
 msgid "Paste Stremio addon manifest URL to install..."
 msgstr "انسٹال کرنے کے لیے Stremio ایڈ آن مینی فیسٹ کا URL پیسٹ کریں…"
 
-#: src/window_addons.py:432 src/window_addons.py:837
-#: src/window_cloudstream.py:466 src/window_plugins.py:56
+#: src/window_addons.py:431 src/window_addons.py:836
+#: src/window_cloudstream.py:524 src/window_plugins.py:56
 #: src/window_plugins.py:543 src/window_plugins.py:672
 #: src/window_plugins.py:1109
 msgid "Install"
 msgstr "انسٹال کریں"
 
-#: src/window_addons.py:452
+#: src/window_addons.py:451
 msgid "Search addons..."
 msgstr "ایڈ آنز تلاش کریں…"
 
-#: src/window_addons.py:466 src/window_addons.py:791
+#: src/window_addons.py:465 src/window_addons.py:790
 msgid "No addons found."
 msgstr "کوئی ایڈ آن نہیں ملا۔"
 
-#: src/window_addons.py:539
+#: src/window_addons.py:538
 msgid "Built in"
 msgstr "اندرونی"
 
-#: src/window_addons.py:548 src/window_addons.py:585 src/window_addons.py:595
-#: src/window_addons.py:613 src/window_addons.py:634 src/window_addons.py:713
+#: src/window_addons.py:547 src/window_addons.py:584 src/window_addons.py:594
+#: src/window_addons.py:612 src/window_addons.py:633 src/window_addons.py:712
+#: src/window_cloudstream.py:90 src/window_cloudstream.py:304
 msgid "Offline"
 msgstr "آف لائن"
 
-#: src/window_addons.py:568 src/window_addons.py:634
+#: src/window_addons.py:567 src/window_addons.py:633
+#: src/window_cloudstream.py:301
 msgid "Online"
 msgstr "آن لائن"
 
-#: src/window_addons.py:568
+#: src/window_addons.py:567
 msgid "Offline — manifest unreachable"
 msgstr "آف لائن — مینی فیسٹ تک رسائی نہیں"
 
-#: src/window_addons.py:575
+#: src/window_addons.py:574
 #, python-format
 msgid "Online — cooling down (%ds remaining%s)"
 msgstr "آن لائن — وقفہ (%d سیکنڈ باقی%s)"
 
-#: src/window_addons.py:580
+#: src/window_addons.py:579
 #, python-format
 msgid "Temporarily unavailable (%ds cooldown%s)"
 msgstr "عارضی طور پر دستیاب نہیں (%d سیکنڈ وقفہ%s)"
 
-#: src/window_addons.py:595
+#: src/window_addons.py:594
 msgid "Online (cached)"
 msgstr "آن لائن (کیش شدہ)"
 
-#: src/window_addons.py:696 src/window_plugins.py:957
+#: src/window_addons.py:695 src/window_plugins.py:957
 msgid "Catalogs disabled"
 msgstr "کیٹلاگز بند ہیں"
 
-#: src/window_addons.py:698 src/window_plugins.py:959
+#: src/window_addons.py:697 src/window_plugins.py:959
 msgid "Media disabled"
 msgstr "میڈیا بند ہے"
 
-#: src/window_addons.py:747 src/window_plugins.py:967
+#: src/window_addons.py:746 src/window_plugins.py:967
 msgid "Enable Catalogs"
 msgstr "کیٹلاگز فعال کریں"
 
-#: src/window_addons.py:751 src/window_plugins.py:967
+#: src/window_addons.py:750 src/window_plugins.py:967
 msgid "Enable Media / Streams"
 msgstr "میڈیا / سٹریمز فعال کریں"
 
-#: src/window_addons.py:756 src/window_addons.py:845
+#: src/window_addons.py:755 src/window_addons.py:844
 msgid "Configure"
 msgstr "ترتیب دیں"
 
-#: src/window_addons.py:758
+#: src/window_addons.py:757
 msgid "Check Status"
 msgstr "حالت جانچیں"
 
-#: src/window_addons.py:760 src/window_cloudstream.py:274
+#: src/window_addons.py:759 src/window_cloudstream.py:329
 msgid "Copy URL"
 msgstr "URL کاپی کریں"
 
-#: src/window_addons.py:760 src/window_cloudstream.py:274
+#: src/window_addons.py:759 src/window_cloudstream.py:329
 msgid "Copied URL to clipboard"
 msgstr "URL کلپ بورڈ پر کاپی ہو گیا"
 
-#: src/window_addons.py:846
+#: src/window_addons.py:845
 msgid "Share addon"
 msgstr "ایڈ آن شیئر کریں"
 
-#: src/window_addons.py:846
+#: src/window_addons.py:845
 msgid "Copied addon URL to clipboard"
 msgstr "ایڈ آن کا URL کلپ بورڈ پر کاپی ہو گیا"
 
-#: src/window_addons.py:848 src/window_cloudstream.py:293
-#: src/window_cloudstream.py:506
+#: src/window_addons.py:847 src/window_cloudstream.py:349
+#: src/window_cloudstream.py:563
 msgid "Uninstall"
 msgstr "ان انسٹال کریں"
 
-#: src/window_addons.py:869 src/window_addons.py:929
+#: src/window_addons.py:868 src/window_addons.py:928
 #, python-brace-format
 msgid "Installed addon: {name}"
 msgstr "ایڈ آن انسٹال ہو گیا: {name}"
 
-#: src/window_addons.py:887
+#: src/window_addons.py:886
 #, python-brace-format
 msgid "Uninstalled addon: {name}"
 msgstr "ایڈ آن ان انسٹال ہو گیا: {name}"
 
-#: src/window_addons.py:936
+#: src/window_addons.py:935
 msgid "Addon is Offline"
 msgstr "ایڈ آن آف لائن ہے"
 
-#: src/window_addons.py:937
+#: src/window_addons.py:936
 msgid ""
 "Failed to connect to the addon or invalid manifest. Do you want to force add "
 "it anyway?"
@@ -4333,20 +4349,20 @@ msgstr ""
 "ایڈ آن سے رابطہ نہیں ہو سکا یا مینی فیسٹ غلط ہے۔ کیا آپ پھر بھی اسے شامل "
 "کرنا چاہتے ہیں؟"
 
-#: src/window_addons.py:941
+#: src/window_addons.py:940
 msgid "Force Add"
 msgstr "پھر بھی شامل کریں"
 
-#: src/window_addons.py:951
+#: src/window_addons.py:950
 msgid "Offline addon (Forced addition)"
 msgstr "آف لائن ایڈ آن (زبردستی شامل)"
 
-#: src/window_addons.py:960
+#: src/window_addons.py:959
 #, python-brace-format
 msgid "Added addon: {name}"
 msgstr "ایڈ آن شامل ہو گیا: {name}"
 
-#: src/window_addons.py:982
+#: src/window_addons.py:981
 #, python-brace-format
 msgid "Removed addon: {name}"
 msgstr "ایڈ آن ہٹا دیا گیا: {name}"
@@ -4418,7 +4434,7 @@ msgstr "کلپ ڈاؤن لوڈز میں محفوظ ہو رہا ہے..."
 msgid "Enable CloudStream plugins"
 msgstr "CloudStream پلگ انز فعال کریں"
 
-#: src/window_cloudstream.py:64 src/window_cloudstream.py:112
+#: src/window_cloudstream.py:64 src/window_cloudstream.py:117
 #: src/preferences.blp:544
 msgid "CloudStream"
 msgstr "CloudStream"
@@ -4463,30 +4479,30 @@ msgstr "پلگ انز دوبارہ لوڈ کریں"
 msgid "Providers"
 msgstr "فراہم کنندگان"
 
-#: src/window_cloudstream.py:88 src/window_cloudstream.py:384
+#: src/window_cloudstream.py:93 src/window_cloudstream.py:440
 msgid "No CloudStream repositories added"
 msgstr "کوئی CloudStream ریپوزٹری شامل نہیں"
 
-#: src/window_cloudstream.py:88 src/window_plugins.py:61
+#: src/window_cloudstream.py:93 src/window_plugins.py:61
 #: src/window_plugins.py:68
 msgid "Paste a repository link above to get started."
 msgstr "شروع کرنے کے لیے اوپر ریپوزٹری کا لنک پیسٹ کریں۔"
 
-#: src/window_cloudstream.py:90 src/window_plugins.py:537
+#: src/window_cloudstream.py:95 src/window_plugins.py:537
 #: src/window_plugins.py:558
 msgid "Check repositories for updates"
 msgstr "ریپوزٹریز میں اپ ڈیٹس جانچیں"
 
-#: src/window_cloudstream.py:92 src/window_plugins.py:72
+#: src/window_cloudstream.py:97 src/window_plugins.py:72
 #: src/window_plugins.py:559
 msgid "Repositories"
 msgstr "ریپوزٹریز"
 
-#: src/window_cloudstream.py:96
+#: src/window_cloudstream.py:101
 msgid "Update plugins automatically"
 msgstr "پلگ انز خودکار اپ ڈیٹ کریں"
 
-#: src/window_cloudstream.py:97
+#: src/window_cloudstream.py:102
 msgid ""
 "Repositories are checked every 6 hours; newer versions of installed plugins "
 "are installed."
@@ -4494,11 +4510,11 @@ msgstr ""
 "ریپوزٹریز ہر 6 گھنٹے بعد جانچی جاتی ہیں؛ انسٹال شدہ پلگ انز کے نئے ورژن "
 "انسٹال ہو جاتے ہیں۔"
 
-#: src/window_cloudstream.py:99
+#: src/window_cloudstream.py:104
 msgid "Match titles without an IMDb ID"
 msgstr "IMDb ID کے بغیر عنوانات ملائیں"
 
-#: src/window_cloudstream.py:100
+#: src/window_cloudstream.py:105
 msgid ""
 "For titles from other catalogs, also use a provider's page whose title and "
 "year match exactly when the page names no IMDb/TMDB ID. Finds more streams, "
@@ -4508,7 +4524,7 @@ msgstr ""
 "عنوان اور سال بالکل ملتا ہو مگر IMDb/TMDB ID نہ ہو۔ زیادہ سٹریمز ملتی ہیں، "
 "مگر غلط عنوان بھی چنا جا سکتا ہے۔"
 
-#: src/window_cloudstream.py:107
+#: src/window_cloudstream.py:112
 msgid ""
 "CloudStream plugins are code written by third parties. PopcornBox runs them "
 "in a separate Java process; in the Flatpak that process sees only its own "
@@ -4521,7 +4537,7 @@ msgstr ""
 "فائلیں نہیں۔ PopcornBox کوئی پلگ ان یا مواد ساتھ نہیں دیتا: پلگ ان کیا "
 "کھولتا ہے یہ اس کے مصنف اور آپ پر ہے۔ صرف قابل اعتماد ریپوزٹریز شامل کریں۔"
 
-#: src/window_cloudstream.py:184
+#: src/window_cloudstream.py:211
 msgid ""
 "CloudStream plugins are off: this system doesn't allow the sandbox they run "
 "in (bubblewrap). The Flatpak runs them."
@@ -4529,7 +4545,7 @@ msgstr ""
 "CloudStream پلگ اِنز بند ہیں: یہ سسٹم اُس سینڈ باکس (bubblewrap) کی اجازت نہیں "
 "دیتا جس میں وہ چلتے ہیں۔ Flatpak ورژن انہیں چلاتا ہے۔"
 
-#: src/window_cloudstream.py:187
+#: src/window_cloudstream.py:214
 #, python-brace-format
 msgid ""
 "{problem}. Build cloudstream-bridge (see readme.txt) or use the Flatpak."
@@ -4537,196 +4553,201 @@ msgstr ""
 "{problem}۔ cloudstream-bridge بنائیں (readme.txt دیکھیں) یا Flatpak استعمال "
 "کریں۔"
 
-#: src/window_cloudstream.py:207
+#: src/window_cloudstream.py:234
 #, python-brace-format
 msgid "{count} plugins"
 msgstr "{count} پلگ انز"
 
-#: src/window_cloudstream.py:207
+#: src/window_cloudstream.py:234
 #, python-brace-format
 msgid "{count} installed"
 msgstr "{count} انسٹال شدہ"
 
-#: src/window_cloudstream.py:209
+#: src/window_cloudstream.py:236
 #, python-brace-format
 msgid "{count} update(s)"
 msgstr "{count} اپ ڈیٹس"
 
-#: src/window_cloudstream.py:211
+#: src/window_cloudstream.py:238
 #, python-brace-format
 msgid "error: {error}"
 msgstr "خرابی: {error}"
 
-#: src/window_cloudstream.py:214
+#: src/window_cloudstream.py:241
 #, python-brace-format
 msgid "checked {when}"
 msgstr "جانچ {when}"
 
-#: src/window_cloudstream.py:215
+#: src/window_cloudstream.py:242
 msgid "Plugins…"
 msgstr "پلگ انز…"
 
-#: src/window_cloudstream.py:221 src/window_plugins.py:615
+#: src/window_cloudstream.py:248 src/window_plugins.py:615
 msgid "Check for updates"
 msgstr "اپ ڈیٹس جانچیں"
 
-#: src/window_cloudstream.py:222 src/window_plugins.py:117
+#: src/window_cloudstream.py:249 src/window_plugins.py:117
 #: src/window_plugins.py:150 src/window_plugins.py:616
 #: src/window_plugins.py:932
 msgid "Copy repository URL"
 msgstr "ریپوزٹری کا URL کاپی کریں"
 
-#: src/window_cloudstream.py:222 src/window_plugins.py:117
+#: src/window_cloudstream.py:249 src/window_plugins.py:117
 #: src/window_plugins.py:151 src/window_plugins.py:616
 #: src/window_plugins.py:933
 msgid "Copied repository URL to clipboard"
 msgstr "ریپوزٹری کا URL کلپ بورڈ پر کاپی ہو گیا"
 
-#: src/window_cloudstream.py:224 src/window_plugins.py:618
+#: src/window_cloudstream.py:251 src/window_plugins.py:618
 msgid "Remove repository and its plugins"
 msgstr "ریپوزٹری اور اس کے پلگ انز ہٹائیں"
 
-#: src/window_cloudstream.py:243
+#: src/window_cloudstream.py:288 src/window_cloudstream.py:331
+msgid "Uninstall plugin"
+msgstr "پلگ ان ان انسٹال کریں"
+
+#: src/window_cloudstream.py:291
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "{file} لوڈ نہیں ہو سکی"
 
-#: src/window_cloudstream.py:265
-msgid "Limited"
-msgstr "محدود"
+#: src/window_cloudstream.py:303
+msgid "Needs setup"
+msgstr "سیٹ اپ درکار ہے"
 
-#: src/window_cloudstream.py:268
+#: src/window_cloudstream.py:315 src/window_cloudstream.py:560
+msgid "marked as down by its author"
+msgstr "مصنف نے اسے بند قرار دیا ہے"
+
+#: src/window_cloudstream.py:323
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "کچھ خصوصیات یہاں شاید کام نہ کریں: {names}"
 
-#: src/window_cloudstream.py:272 src/window_plugins.py:146
+#: src/window_cloudstream.py:327 src/window_plugins.py:146
 #: src/window_plugins.py:931
 msgid "Test"
 msgstr "جانچیں"
 
-#: src/window_cloudstream.py:276
-msgid "Uninstall plugin"
-msgstr "پلگ ان ان انسٹال کریں"
-
-#: src/window_cloudstream.py:290
+#: src/window_cloudstream.py:346
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "{name} ان انسٹال کریں؟"
 
-#: src/window_cloudstream.py:291
+#: src/window_cloudstream.py:347
 msgid "Every provider of this plugin is removed."
 msgstr "اس پلگ ان کے تمام فراہم کنندگان ہٹا دیے جائیں گے۔"
 
-#: src/window_cloudstream.py:302
+#: src/window_cloudstream.py:358
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name} ان انسٹال ہو گیا"
 
-#: src/window_cloudstream.py:351
+#: src/window_cloudstream.py:407
 msgid "Paste a CloudStream repository URL"
 msgstr "CloudStream ریپوزٹری کا URL پیسٹ کریں"
 
-#: src/window_cloudstream.py:359
+#: src/window_cloudstream.py:415
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "ریپوزٹری شامل نہیں ہو سکی: {error}"
 
-#: src/window_cloudstream.py:363
+#: src/window_cloudstream.py:419
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: {count} پلگ انز"
 
-#: src/window_cloudstream.py:396
+#: src/window_cloudstream.py:452
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "{count} پلگ ان اپ ڈیٹس دستیاب ہیں"
 
-#: src/window_cloudstream.py:397
+#: src/window_cloudstream.py:453
 msgid "All CloudStream plugins are up to date"
 msgstr "تمام CloudStream پلگ انز تازہ ترین ہیں"
 
-#: src/window_cloudstream.py:405 src/window_plugins.py:874
+#: src/window_cloudstream.py:461 src/window_plugins.py:874
 msgid "Remove Repository?"
 msgstr "ریپوزٹری ہٹائیں؟"
 
-#: src/window_cloudstream.py:406
+#: src/window_cloudstream.py:462
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} اور اس کے {count} انسٹال شدہ پلگ انز ہٹا دیے جائیں گے۔"
 
-#: src/window_cloudstream.py:418
+#: src/window_cloudstream.py:474
 msgid "Repository removed"
 msgstr "ریپوزٹری ہٹا دی گئی"
 
-#: src/window_cloudstream.py:425
+#: src/window_cloudstream.py:481
 msgid "Reloading CloudStream plugins…"
 msgstr "CloudStream پلگ انز دوبارہ لوڈ ہو رہے ہیں…"
 
-#: src/window_cloudstream.py:429
+#: src/window_cloudstream.py:485
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "{count} CloudStream فراہم کنندگان لوڈ ہو گئے"
 
-#: src/window_cloudstream.py:436 src/window_plugins.py:288
+#: src/window_cloudstream.py:494 src/window_plugins.py:288
 #: src/window_plugins.py:1164
 #, python-brace-format
 msgid "Testing {name}…"
 msgstr "{name} کی جانچ ہو رہی ہے…"
 
-#: src/window_cloudstream.py:462
+#: src/window_cloudstream.py:520
 msgid "CloudStream Plugins"
 msgstr "CloudStream پلگ انز"
 
-#: src/window_cloudstream.py:474 src/window_plugins.py:703
+#: src/window_cloudstream.py:532 src/window_plugins.py:703
 msgid "Filter plugins..."
 msgstr "پلگ انز فلٹر کریں…"
 
-#: src/window_cloudstream.py:476 src/window_plugins.py:738
+#: src/window_cloudstream.py:534 src/window_plugins.py:738
 msgid "Select all"
 msgstr "سب منتخب کریں"
 
-#: src/window_cloudstream.py:494
+#: src/window_cloudstream.py:552
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "اپ ڈیٹ {old} ← {new}"
 
-#: src/window_cloudstream.py:496 src/window_plugins.py:717
+#: src/window_cloudstream.py:554 src/window_plugins.py:717
 msgid "installed"
 msgstr "انسٹال شدہ"
 
-#: src/window_cloudstream.py:503
-msgid "marked as down by its author"
-msgstr "مصنف نے اسے بند قرار دیا ہے"
-
-#: src/window_cloudstream.py:521
+#: src/window_cloudstream.py:580
 msgid "This repository offers no plugins"
 msgstr "یہ ریپوزٹری کوئی پلگ ان پیش نہیں کرتی"
 
-#: src/window_cloudstream.py:548
+#: src/window_cloudstream.py:582
+#, python-brace-format
+msgid "Show plugins marked as down ({count})"
+msgstr "بند قرار دیے گئے پلگ اِن دکھائیں ({count})"
+
+#: src/window_cloudstream.py:612
 msgid "Select the plugins to install"
 msgstr "انسٹال کرنے کے لیے پلگ انز منتخب کریں"
 
-#: src/window_cloudstream.py:555
+#: src/window_cloudstream.py:619
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "{name} انسٹال ہو رہا ہے ({total} میں سے {n})…"
 
-#: src/window_cloudstream.py:566
+#: src/window_cloudstream.py:630
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "انسٹال ہوئے: {names}"
 
-#: src/window_cloudstream.py:574
+#: src/window_cloudstream.py:638
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "{count} CloudStream پلگ انز انسٹال ہوئے"
 
-#: src/window_cloudstream.py:592
+#: src/window_cloudstream.py:656
 msgid "uninstalled"
 msgstr "ان انسٹال ہو گیا"
 
-#: src/window_cloudstream.py:593
+#: src/window_cloudstream.py:657
 msgid "Plugin uninstalled"
 msgstr "پلگ ان ان انسٹال ہو گیا"
 
@@ -6599,6 +6620,9 @@ msgstr "اگلی قسط ابھی چلائیں"
 #: src/window.blp:1570
 msgid "Next Episode"
 msgstr "اگلی قسط"
+
+#~ msgid "Limited"
+#~ msgstr "محدود"
 
 #, python-brace-format
 #~ msgid " (Rated {rating})"

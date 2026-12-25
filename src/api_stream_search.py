@@ -64,7 +64,7 @@ def catalog_stream_plugin(media_type, route_id=None, catalog_plugin_id=None):
     from . import custom_plugins
     route_id = route_id if is_custom_plugin_route_id(route_id) else None
     scrapers = (
-        custom_plugins.get_enabled_scrapers_for_type(media_type)
+        custom_plugins.get_enabled_scrapers_for_type(media_type, include_offline=True)
         if custom_plugins.scrapers_enabled()
         else []
     )
