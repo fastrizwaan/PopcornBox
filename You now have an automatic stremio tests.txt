@@ -1,0 +1,55 @@
+You now have an automatic live check for Stremio addons and an offline test for all four engines. The live check found 76 addons whose streams the app was losing; 58 addons are fixed, and none that worked before broke. It's all pushed to main.
+
+Main bugs fixed
+
+- Filtered out by mistake: correct streams were dropped because the label only named a server, language or episode.
+- Never asked: some addons weren't asked for streams because of how they declare their IDs or types, or because the show was opened as anime.
+- Empty pages: some addons' own shows opened with no episodes.
+- Sports events were looked up as films.
+- One bad stream with an empty field could wipe out all the other results.
+- Custom plugins: quality and size given in their own fields were ignored.
+
+Live results
+
+The directory has 380 addons with streams; 108 of them need an account or setup, so they weren't tested.
+
+┌─────────────────────────────────────────────┬────────┐
+│                   Result                    │ Addons │
+├─────────────────────────────────────────────┼────────┤
+│ Working                                     │ 138    │
+├─────────────────────────────────────────────┼────────┤
+│ Only links to other sites, or only a notice │ 50     │
+├─────────────────────────────────────────────┼────────┤
+│ No streams for the titles tried             │ 37     │
+├─────────────────────────────────────────────┼────────┤
+│ Down                                        │ 31     │
+├─────────────────────────────────────────────┼────────┤
+│ Streams still not showing                   │ 13     │
+├─────────────────────────────────────────────┼────────┤
+│ Too slow to finish (over 2 minutes)         │ 2      │
+└─────────────────────────────────────────────┴────────┘
+
+Of the 13:
+- Too slow for the app: 2.
+- App filters: 5 look like deliberate rejections: wrong video, other-language dub or adult content.
+- Still open: 6, mostly translated titles, episode numbering and one YouTube channel page.
+
+What isn't covered
+
+- Custom, Nuvio and CloudStream plugins only have offline tests with made-up plugins. A site change that breaks a real plugin won't show up, and the CloudStream test doesn't run the real Java bridge.
+- Nothing runs by itself yet; you need to start both checks.
+
+How to run them
+
+After each change (about 2 seconds):
+python3 -m unittest tests.test_addon_contract
+Before a release (took 10+ minutes here):
+python3 tools/addon_check.py DIRECTORY_URL --out addon-reports/new.jsonl
+python3 tools/addon_check.py --compare addon-reports/2026-12-25.jsonl addon-reports/new.jsonl
+
+Look for "BROKEN BY THE APP" in the comparison. Reports stay on your computer and out of git.
+
+Older problems I left alone
+
+- test_addon_catalogs, test_metadata_hydration and test_tmdb_credits have failures that also happen without my changes.
+- src/api_stream_search.py calls tmdb_helper.get_tmdb_metadata, which doesn't exist. The error is hidden and only matters when a search has no title.
