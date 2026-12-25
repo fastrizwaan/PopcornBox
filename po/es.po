@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:16+0530\n"
+"POT-Creation-Date: 2026-12-26 02:44+0530\n"
 "PO-Revision-Date: 2026-02-28 11:40-0300\n"
 "Last-Translator: Diego Povliuk <diegopvlk@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
-#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:584
+#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:586
 #: src/window_header.py:203 src/window_observers.py:612 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
@@ -161,7 +161,7 @@ msgstr "Series y episodios"
 msgid "Video player"
 msgstr "Reproductor de vídeo"
 
-#: src/addon_posts.py:140 src/details_layout.py:350
+#: src/addon_posts.py:140 src/details_layout.py:347
 msgid "All posts of this title"
 msgstr "Todas las publicaciones de este título"
 
@@ -186,8 +186,8 @@ msgid "Order used to rank streams; the first entry is preferred"
 msgstr ""
 "Orden usado para clasificar las transmisiones; se prefiere la primera entrada"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:485
-#: src/preferences_defaults.py:571
+#: src/app_prefs.py:61 src/preferences_defaults.py:486
+#: src/preferences_defaults.py:572
 msgid "Provider Priority"
 msgstr "Prioridad de proveedores"
 
@@ -320,19 +320,21 @@ msgstr "Proveedores preferidos que encontrar"
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
-"streams of one provider count once). With fewer providers it ends after the "
+"streams of one provider count once). The provider whose catalog you opened "
+"the title from always counts as one. With fewer providers it ends after the "
 "last set"
 msgstr ""
 "La búsqueda consulta grupos de proveedores hasta que este número de ellos "
 "tenga una transmisión directa en tu resolución preferida y en alguno de tus "
 "idiomas de audio (varias transmisiones de un mismo proveedor cuentan una "
-"vez). Si hay menos proveedores, termina tras el último grupo"
+"vez). El proveedor desde cuyo catálogo abriste el título siempre cuenta como "
+"uno. Si hay menos proveedores, termina tras el último grupo"
 
-#: src/app_prefs.py:111
+#: src/app_prefs.py:112
 msgid "ID Sets in First Round"
 msgstr "Grupos por ID en la primera ronda"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:113
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
@@ -340,11 +342,11 @@ msgstr ""
 "Cuántos grupos de proveedores por ID consulta la primera ronda de búsqueda; "
 "cada título empieza por un grupo distinto"
 
-#: src/app_prefs.py:116
+#: src/app_prefs.py:117
 msgid "Catalog Sets in First Round"
 msgstr "Grupos de catálogo en la primera ronda"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:118
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
@@ -353,11 +355,11 @@ msgstr ""
 "por ID; 1 consulta un grupo de proveedores de catálogo junto con el primer "
 "grupo por ID (dos grupos a la vez)"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:122
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "Mezclar proveedores de catálogo en los grupos por ID"
 
-#: src/app_prefs.py:122
+#: src/app_prefs.py:123
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
@@ -366,57 +368,57 @@ msgstr ""
 "grupos propios (en ese caso no se usa «Grupos de catálogo en la primera "
 "ronda»)"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:126
 msgid "Direct Stream Start Timeout"
 msgstr "Tiempo límite de inicio de transmisión directa"
 
-#: src/app_prefs.py:126
+#: src/app_prefs.py:127
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr ""
 "Segundos que se espera a que empiece una transmisión directa antes de probar "
 "la siguiente"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:130
 msgid "Torrent Start Timeout"
 msgstr "Tiempo límite de inicio de torrent"
 
-#: src/app_prefs.py:130
+#: src/app_prefs.py:131
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr ""
 "Segundos que se espera a que un torrent empiece a reproducirse antes de "
 "probar la siguiente transmisión"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:134
 msgid "Torrent Metadata Timeout"
 msgstr "Tiempo límite de metadatos del torrent"
 
-#: src/app_prefs.py:134
+#: src/app_prefs.py:135
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr ""
 "Segundos que se espera a que los pares envíen los metadatos del torrent"
 
-#: src/app_prefs.py:137
+#: src/app_prefs.py:138
 msgid "Torrent Stall Timeout"
 msgstr "Tiempo límite de torrent detenido"
 
-#: src/app_prefs.py:138
+#: src/app_prefs.py:139
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "Segundos sin progreso de descarga antes de descartar un torrent"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:144
 msgid "Resume Threshold"
 msgstr "Umbral para reanudar"
 
-#: src/app_prefs.py:144
+#: src/app_prefs.py:145
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "Ofrecer reanudar solo si se vieron más de estos segundos"
 
-#: src/app_prefs.py:147
+#: src/app_prefs.py:148
 msgid "Content Advisory"
 msgstr "Aviso de contenido"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:149
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
@@ -424,11 +426,11 @@ msgstr ""
 "Al empezar un título, mostrar brevemente sus niveles de desnudez, violencia, "
 "lenguaje soez, drogas y escenas de miedo según la guía para padres de IMDb"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:153
 msgid "Show Subtitles"
 msgstr "Mostrar subtítulos"
 
-#: src/app_prefs.py:153
+#: src/app_prefs.py:154
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
@@ -438,11 +440,11 @@ msgstr ""
 "(también SDH) o una descargada. Si está desactivado, los vídeos empiezan sin "
 "subtítulos; puedes elegir uno desde el menú del reproductor"
 
-#: src/app_prefs.py:156
+#: src/app_prefs.py:157
 msgid "Download Subtitles Automatically"
 msgstr "Descargar subtítulos automáticamente"
 
-#: src/app_prefs.py:157
+#: src/app_prefs.py:158
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
@@ -450,30 +452,30 @@ msgstr ""
 "Obtener subtítulos en tus idiomas preferidos de los complementos de "
 "subtítulos al empezar la reproducción"
 
-#: src/app_prefs.py:159
+#: src/app_prefs.py:160
 msgid "Prefer Embedded Subtitles"
 msgstr "Preferir subtítulos incrustados"
 
-#: src/app_prefs.py:160
+#: src/app_prefs.py:161
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr ""
 "Usar una pista de subtítulos adecuada del propio vídeo en lugar de descargar "
 "una"
 
-#: src/app_prefs.py:162
+#: src/app_prefs.py:163
 msgid "Subtitles Downloaded per Video"
 msgstr "Subtítulos descargados por vídeo"
 
-#: src/app_prefs.py:163
+#: src/app_prefs.py:164
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "Cuántos de los archivos de subtítulos que mejor coinciden se descargan"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:169
 msgid "On Exit"
 msgstr "Al salir"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:170
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
@@ -482,23 +484,23 @@ msgstr ""
 "conservados se reanudan o comparten en segundo plano en el próximo inicio "
 "(consulta Inicio más abajo)"
 
-#: src/app_prefs.py:172
+#: src/app_prefs.py:173
 msgid "Delete All Torrent Data"
 msgstr "Eliminar todos los datos de torrents"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:174
 msgid "Keep Completed Downloads"
 msgstr "Conservar las descargas completadas"
 
-#: src/app_prefs.py:174
+#: src/app_prefs.py:175
 msgid "Keep Everything"
 msgstr "Conservar todo"
 
-#: src/app_prefs.py:177
+#: src/app_prefs.py:178
 msgid "Delete Downloads After (Days)"
 msgstr "Eliminar descargas después de (días)"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:179
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
@@ -506,11 +508,11 @@ msgstr ""
 "Los torrents conservados y las descargas terminadas más antiguos que esto se "
 "eliminan al iniciar y al salir; 0 los conserva hasta que los elimines"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:183
 msgid "Storage Limit"
 msgstr "Límite de almacenamiento"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:184
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
@@ -519,35 +521,35 @@ msgstr ""
 "esto, se eliminan los más antiguos. El más reciente siempre se conserva, "
 "aunque sea mayor"
 
-#: src/app_prefs.py:186
+#: src/app_prefs.py:187
 msgid "Fixed Size"
 msgstr "Tamaño fijo"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:188
 msgid "Percent of Disk"
 msgstr "Porcentaje del disco"
 
-#: src/app_prefs.py:188
+#: src/app_prefs.py:189
 msgid "No Limit"
 msgstr "Sin límite"
 
-#: src/app_prefs.py:191
+#: src/app_prefs.py:192
 msgid "Maximum Storage (% of Disk)"
 msgstr "Almacenamiento máximo (% del disco)"
 
-#: src/app_prefs.py:192
+#: src/app_prefs.py:193
 msgid "Share of the drive that holds the downloads"
 msgstr "Parte de la unidad que contiene las descargas"
 
-#: src/app_prefs.py:195
+#: src/app_prefs.py:196
 msgid "Maximum Storage (GB)"
 msgstr "Almacenamiento máximo (GB)"
 
-#: src/app_prefs.py:198
+#: src/app_prefs.py:199
 msgid "Keep Free Disk Space (GB)"
 msgstr "Mantener espacio libre en disco (GB)"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:200
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
@@ -557,20 +559,32 @@ msgstr ""
 "torrents conservados y las descargas terminadas más antiguos, aunque no se "
 "supere el límite de almacenamiento; 0 lo desactiva"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:204
+msgid "Download Limit While Streaming (KiB/s)"
+msgstr "Límite de descarga durante la transmisión (KiB/s)"
+
+#: src/app_prefs.py:205
+msgid ""
+"All torrents and downloads together while streams are searched or one plays, "
+"so that it gets the rest of the connection; 0 is unlimited"
+msgstr ""
+"Todos los torrents y descargas juntos mientras se buscan transmisiones o se "
+"reproduce una, para que esta reciba el resto de la conexión; 0 es sin límite"
+
+#: src/app_prefs.py:209
 msgid "Episodes Downloaded at Once"
 msgstr "Episodios descargados a la vez"
 
-#: src/app_prefs.py:204
+#: src/app_prefs.py:210
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr ""
 "Al descargar una temporada completa; los demás episodios esperan su turno"
 
-#: src/app_prefs.py:207
+#: src/app_prefs.py:213
 msgid "Background Download Limit (KiB/s)"
 msgstr "Límite de descarga en segundo plano (KiB/s)"
 
-#: src/app_prefs.py:208
+#: src/app_prefs.py:214
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
@@ -578,98 +592,106 @@ msgstr ""
 "Límite de velocidad de los torrents que se descargan en segundo plano o "
 "cuando dejas de ver; 0 es ilimitado"
 
-#: src/app_prefs.py:211
+#: src/app_prefs.py:217
 msgid "Download Limit (KiB/s)"
 msgstr "Límite de descarga (KiB/s)"
 
-#: src/app_prefs.py:211 src/app_prefs.py:214
+#: src/app_prefs.py:217
 msgid "Per torrent; 0 is unlimited"
 msgstr "Por torrent; 0 es ilimitado"
 
-#: src/app_prefs.py:214
+#: src/app_prefs.py:220
 msgid "Upload Limit (KiB/s)"
 msgstr "Límite de subida (KiB/s)"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:221
+msgid ""
+"Per torrent; 0 is unlimited. Uploads that fill the connection slow "
+"everything else on it"
+msgstr ""
+"Por torrent; 0 es sin límite. Las subidas que llenan la conexión ralentizan "
+"todo lo demás"
+
+#: src/app_prefs.py:224
 msgid "Maximum Peer Connections"
 msgstr "Máximo de conexiones con pares"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:224
 msgid "Per torrent"
 msgstr "Por torrent"
 
-#: src/app_prefs.py:220
+#: src/app_prefs.py:227
 msgid "Downloads Resumed at Startup"
 msgstr "Descargas reanudadas al iniciar"
 
-#: src/app_prefs.py:221
+#: src/app_prefs.py:228
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr ""
 "Descargas sin terminar que se reanudan automáticamente al abrir la aplicación"
 
-#: src/app_prefs.py:224
+#: src/app_prefs.py:231
 msgid "Completed Torrents Seeded at Startup"
 msgstr "Torrents completados compartidos al iniciar"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:234
 msgid "DHT Peer Discovery"
 msgstr "Descubrimiento de pares DHT"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:234
 msgid "Find peers without trackers"
 msgstr "Encontrar pares sin rastreadores"
 
-#: src/app_prefs.py:229
+#: src/app_prefs.py:236
 msgid "Local Peer Discovery"
 msgstr "Descubrimiento de pares locales"
 
-#: src/app_prefs.py:229
+#: src/app_prefs.py:236
 msgid "Find peers on your local network"
 msgstr "Encontrar pares en tu red local"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:238
 msgid "Router Port Mapping"
 msgstr "Asignación de puertos del router"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:238
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "Abrir un puerto con UPnP y NAT-PMP para pares entrantes"
 
-#: src/app_prefs.py:235
+#: src/app_prefs.py:242
 msgid "Streaming Service Region"
 msgstr "Región de los servicios de streaming"
 
-#: src/app_prefs.py:236
+#: src/app_prefs.py:243
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr ""
 "Código de país de dos letras usado para los catálogos de servicios de "
 "streaming (p. ej., US, GB, IN)"
 
-#: src/app_prefs.py:238
+#: src/app_prefs.py:245
 msgid "History Size"
 msgstr "Tamaño del historial"
 
-#: src/app_prefs.py:238
+#: src/app_prefs.py:245
 msgid "Number of items kept in History"
 msgstr "Número de elementos que se guardan en el historial"
 
-#: src/app_prefs.py:241
+#: src/app_prefs.py:248
 msgid "Search People"
 msgstr "Buscar personas"
 
-#: src/app_prefs.py:241
+#: src/app_prefs.py:248
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
 msgstr ""
 "Mostrar los actores y el equipo cuyo nombre coincide con la búsqueda, como "
 "tarjetas antes de los títulos"
 
-#: src/app_prefs.py:243
+#: src/app_prefs.py:250
 msgid "Custom Plugins in All Catalogs"
 msgstr "Plugins personalizados en Todos los catálogos"
 
-#: src/app_prefs.py:244
+#: src/app_prefs.py:251
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
@@ -680,72 +702,72 @@ msgstr ""
 "consultan. Los plugins pueden ser lentos, así que sus filas van después de "
 "las de los complementos"
 
-#: src/app_prefs.py:254
+#: src/app_prefs.py:261
 msgid "Theme Color"
 msgstr "Color del tema"
 
-#: src/app_prefs.py:254
+#: src/app_prefs.py:261
 msgid "Accent used for selection, progress bars and switches"
 msgstr ""
 "Color de acento para la selección, las barras de progreso y los interruptores"
 
-#: src/app_prefs.py:256 src/appearance.py:22
+#: src/app_prefs.py:263 src/appearance.py:22
 msgid "Default"
 msgstr "Predeterminado"
 
-#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:567
+#: src/app_prefs.py:264 src/appearance.py:23 src/window_plugins.py:567
 msgid "Custom"
 msgstr "Personalizado"
 
-#: src/app_prefs.py:258 src/appearance.py:24
+#: src/app_prefs.py:265 src/appearance.py:24
 msgid "White"
 msgstr "Blanco"
 
-#: src/app_prefs.py:259 src/appearance.py:25
+#: src/app_prefs.py:266 src/appearance.py:25
 msgid "Crimson"
 msgstr "Carmesí"
 
-#: src/app_prefs.py:260 src/appearance.py:26
+#: src/app_prefs.py:267 src/appearance.py:26
 msgid "Ocean"
 msgstr "Océano"
 
-#: src/app_prefs.py:261 src/appearance.py:27
+#: src/app_prefs.py:268 src/appearance.py:27
 msgid "Violet"
 msgstr "Violeta"
 
-#: src/app_prefs.py:262 src/appearance.py:28
+#: src/app_prefs.py:269 src/appearance.py:28
 msgid "Emerald"
 msgstr "Esmeralda"
 
-#: src/app_prefs.py:263 src/appearance.py:29
+#: src/app_prefs.py:270 src/appearance.py:29
 msgid "Amber"
 msgstr "Ámbar"
 
-#: src/app_prefs.py:264 src/appearance.py:30
+#: src/app_prefs.py:271 src/appearance.py:30
 msgid "Rose"
 msgstr "Rosa"
 
-#: src/app_prefs.py:267 src/preferences_appearance.py:234
+#: src/app_prefs.py:274 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "Color del tema personalizado"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:274
 msgid "Accent used when the Custom theme is selected"
 msgstr "Color de acento usado cuando se elige el tema personalizado"
 
-#: src/app_prefs.py:269
+#: src/app_prefs.py:276
 msgid "AMOLED Black"
 msgstr "Negro AMOLED"
 
-#: src/app_prefs.py:269
+#: src/app_prefs.py:276
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "Usar fondos negros puros para pantallas OLED"
 
-#: src/app_prefs.py:271
+#: src/app_prefs.py:278
 msgid "Blur Effects"
 msgstr "Efectos de desenfoque"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:279
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
@@ -756,11 +778,11 @@ msgstr ""
 "detrás de Descargas, Complementos, Preferencias y otras páginas sencillas. "
 "Desactivado usa los colores estándar de GNOME"
 
-#: src/app_prefs.py:276
+#: src/app_prefs.py:283
 msgid "Blur Amount"
 msgstr "Intensidad del desenfoque"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:284
 msgid ""
 "Blur radius in pixels for dialogs, notifications and floating widgets; the "
 "see-through window, menus and tooltips use the desktop's own blur"
@@ -769,53 +791,53 @@ msgstr ""
 "flotantes; la ventana translúcida, los menús y las descripciones emergentes "
 "usan el del escritorio"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:288
 msgid "Hero Banner"
 msgstr "Banner destacado"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:288
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr ""
 "Mostrar en la parte superior de Inicio un título destacado que va cambiando, "
 "con su imagen de fondo"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:290
 msgid "Show Catalog Type"
 msgstr "Mostrar el tipo de catálogo"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:290
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "Mostrar el tipo junto al nombre del catálogo (Película/Serie)"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:292
 msgid "Hide Unreleased Content"
 msgstr "Ocultar contenido no estrenado"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:292
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "Ocultar películas y series que aún no se han estrenado"
 
-#: src/app_prefs.py:287
+#: src/app_prefs.py:294
 msgid "1 Row"
 msgstr "1 fila"
 
-#: src/app_prefs.py:288
+#: src/app_prefs.py:295
 msgid "2 Rows"
 msgstr "2 filas"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:296
 msgid "3 Rows"
 msgstr "3 filas"
 
-#: src/app_prefs.py:290
+#: src/app_prefs.py:297
 msgid "4 Rows"
 msgstr "4 filas"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:300
 msgid "Continue Watching on Other Sources"
 msgstr "«Seguir viendo» con otras fuentes"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:301
 msgid ""
 "Also show Continue Watching when Home shows a single addon or plugin, not "
 "just PopcornBox"
@@ -823,24 +845,24 @@ msgstr ""
 "Mostrar también «Seguir viendo» cuando Inicio muestra un solo complemento o "
 "plugin, no solo PopcornBox"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:304
 msgid "Continue Watching Rows"
 msgstr "Filas de Seguir viendo"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:305
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "Repartir Seguir viendo en más filas que se desplazan juntas"
 
 #. 0 leaves the section out of Home; its own page still lists everything.
-#: src/app_prefs.py:300 src/window.blp:1650
+#: src/app_prefs.py:307 src/window.blp:1650
 msgid "Hide"
 msgstr "Ocultar"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:309
 msgid "Catalog Rows"
 msgstr "Filas de catálogo"
 
-#: src/app_prefs.py:303
+#: src/app_prefs.py:310
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -848,11 +870,11 @@ msgstr ""
 "Repartir cada catálogo de Inicio y Descubrir (con Único desactivado) en más "
 "filas que se desplazan juntas"
 
-#: src/app_prefs.py:306
+#: src/app_prefs.py:313
 msgid "Hide Watched Titles"
 msgstr "Ocultar títulos vistos"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:314
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -860,49 +882,49 @@ msgstr ""
 "Ocultar de Inicio, Descubrir y los catálogos los títulos marcados como "
 "vistos; la búsqueda y tu biblioteca los siguen mostrando"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:316
 msgid "Auto Card Size"
 msgstr "Tamaño de tarjeta automático"
 
-#: src/app_prefs.py:310
+#: src/app_prefs.py:317
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr ""
 "Ajustar el ancho de las tarjetas a la ventana para que quepan enteras en "
 "cada fila"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:319
 msgid "Card Width"
 msgstr "Ancho de tarjeta"
 
-#: src/app_prefs.py:314 src/preferences_appearance.py:323
+#: src/app_prefs.py:321 src/preferences_appearance.py:323
 msgid "Corner Radius"
 msgstr "Radio de las esquinas"
 
-#: src/app_prefs.py:316
+#: src/app_prefs.py:323
 msgid "Landscape Posters"
 msgstr "Pósteres horizontales"
 
-#: src/app_prefs.py:316
+#: src/app_prefs.py:323
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr ""
 "Mostrar las tarjetas del catálogo como imágenes anchas en lugar de pósteres"
 
-#: src/app_prefs.py:318
+#: src/app_prefs.py:325
 msgid "Landscape Continue Watching"
 msgstr "Seguir viendo en horizontal"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:326
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
 "Mostrar las tarjetas de Seguir viendo como imágenes anchas, "
 "independientemente de las filas de catálogo"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:328
 msgid "Landscape Live TV & Radio"
 msgstr "TV en directo y radio en horizontal"
 
-#: src/app_prefs.py:322
+#: src/app_prefs.py:329
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
@@ -910,67 +932,67 @@ msgstr ""
 "Mostrar las tarjetas de TV en directo y radio en formato horizontal, "
 "independientemente de los catálogos de pósteres"
 
-#: src/app_prefs.py:324
+#: src/app_prefs.py:331
 msgid "Hide Labels"
 msgstr "Ocultar etiquetas"
 
-#: src/app_prefs.py:324
+#: src/app_prefs.py:331
 msgid "Show only the artwork, without title, year and rating"
 msgstr "Mostrar solo la imagen, sin título, año ni puntuación"
 
-#: src/app_prefs.py:328
+#: src/app_prefs.py:335
 msgid "Title on Card"
 msgstr "Título en la tarjeta"
 
-#: src/app_prefs.py:329
+#: src/app_prefs.py:336
 msgid "Artwork Only"
 msgstr "Solo la imagen"
 
-#: src/app_prefs.py:330
+#: src/app_prefs.py:337
 msgid "Title Under Card"
 msgstr "Título bajo la tarjeta"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:338
 msgid "Title, Year and Rating Under Card"
 msgstr "Título, año y puntuación bajo la tarjeta"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:347
 msgid "Movie Cards"
 msgstr "Tarjetas de películas"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:347
 msgid "Where movie cards show their title"
 msgstr "Dónde muestran su título las tarjetas de películas"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:349
 msgid "Series Cards"
 msgstr "Tarjetas de series"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:349
 msgid "Where series cards show their title"
 msgstr "Dónde muestran su título las tarjetas de series"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:352
 msgid "Anime Cards"
 msgstr "Tarjetas de anime"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:352
 msgid "Where anime cards show their title"
 msgstr "Dónde muestran su título las tarjetas de anime"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:354
 msgid "TV and Music Cards"
 msgstr "Tarjetas de TV y música"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:354
 msgid "Where live TV, radio and music cards show their title"
 msgstr "Dónde muestran su título las tarjetas de TV en directo, radio y música"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:357
 msgid "Title Only Labels"
 msgstr "Etiquetas solo con el título"
 
-#: src/app_prefs.py:351
+#: src/app_prefs.py:358
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -978,21 +1000,21 @@ msgstr ""
 "Mostrar solo el título bajo las tarjetas, en un máximo de dos líneas; el año "
 "y la puntuación aparecen al pasar el puntero"
 
-#: src/app_prefs.py:353
+#: src/app_prefs.py:360
 msgid "Use Image Title"
 msgstr "Usar el logotipo del título"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:361
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr ""
 "Mostrar el logotipo del título en las tarjetas anchas y en el banner de "
 "Inicio"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:363
 msgid "Show Text Title"
 msgstr "Mostrar el título en texto"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:364
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -1000,21 +1022,21 @@ msgstr ""
 "Mostrar el título como texto en las tarjetas anchas con etiquetas ocultas "
 "cuando no hay logotipo o los logotipos están desactivados"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:366
 msgid "Play Button on Hover"
 msgstr "Botón de reproducir al pasar el puntero"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:366
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr ""
 "Mostrar un botón de reproducir al pasar el puntero por una tarjeta con "
 "etiquetas ocultas"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:368
 msgid "Play Button on TV and Music"
 msgstr "Botón de reproducir en TV y música"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:369
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -1022,118 +1044,118 @@ msgstr ""
 "Mostrar un botón de reproducir al pasar el puntero por una tarjeta de TV en "
 "directo o música; empieza a reproducir al instante"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:371
 msgid "Card Tooltips"
 msgstr "Descripciones emergentes de tarjetas"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:371
 msgid "Show title details in a tooltip when hovering a card"
 msgstr ""
 "Mostrar los detalles del título en una descripción emergente al pasar el "
 "puntero por una tarjeta"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:373
 msgid "Depth Style"
 msgstr "Estilo de profundidad"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:374
 msgid "How card artwork stands off the page"
 msgstr "Cómo resalta la imagen de la tarjeta sobre la página"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:376
 msgid "Flat"
 msgstr "Plano"
 
-#: src/app_prefs.py:370
+#: src/app_prefs.py:377
 msgid "Lifted"
 msgstr "Elevado"
 
-#: src/app_prefs.py:371
+#: src/app_prefs.py:378
 msgid "Floating"
 msgstr "Flotante"
 
-#: src/app_prefs.py:372
+#: src/app_prefs.py:379
 msgid "Glass"
 msgstr "Cristal"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:380
 msgid "Bevel"
 msgstr "Bisel"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:381
 msgid "Framed"
 msgstr "Enmarcado"
 
-#: src/app_prefs.py:375
+#: src/app_prefs.py:382
 msgid "Cinematic Vignette"
 msgstr "Viñeta de cine"
 
-#: src/app_prefs.py:376
+#: src/app_prefs.py:383
 msgid "Spotlight"
 msgstr "Foco"
 
-#: src/app_prefs.py:377 src/app_prefs.py:395
+#: src/app_prefs.py:384 src/app_prefs.py:402
 msgid "Accent Glow"
 msgstr "Resplandor de acento"
 
-#: src/app_prefs.py:378
+#: src/app_prefs.py:385
 msgid "Neon Edge"
 msgstr "Borde de neón"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:390
 msgid "Hover Effect"
 msgstr "Efecto al pasar el puntero"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:391
 msgid "What a card does under the pointer"
 msgstr "Qué hace una tarjeta bajo el puntero"
 
-#: src/app_prefs.py:386 src/window_player_ui.py:293 src/window_player_ui.py:382
+#: src/app_prefs.py:393 src/window_player_ui.py:293 src/window_player_ui.py:382
 msgid "None"
 msgstr "Ninguno"
 
-#: src/app_prefs.py:387 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:394 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/app_prefs.py:388
+#: src/app_prefs.py:395
 msgid "Rise"
 msgstr "Elevar"
 
-#: src/app_prefs.py:389
+#: src/app_prefs.py:396
 msgid "Pop Out"
 msgstr "Sobresalir"
 
-#: src/app_prefs.py:390
+#: src/app_prefs.py:397
 msgid "3D Tilt"
 msgstr "Inclinación 3D"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:398
 msgid "Swing"
 msgstr "Balanceo"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:399
 msgid "Brighten"
 msgstr "Aclarar"
 
-#: src/app_prefs.py:393
+#: src/app_prefs.py:400
 msgid "Dim"
 msgstr "Atenuar"
 
-#: src/app_prefs.py:394
+#: src/app_prefs.py:401
 msgid "Outline & Shadow"
 msgstr "Contorno y sombra"
 
-#: src/app_prefs.py:396
+#: src/app_prefs.py:403
 msgid "Spotlight Dim"
 msgstr "Foco atenuado"
 
-#: src/app_prefs.py:401
+#: src/app_prefs.py:408
 msgid "Network Cache Size Limit (MiB)"
 msgstr "Límite de la caché de red (MiB)"
 
-#: src/app_prefs.py:402
+#: src/app_prefs.py:409
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr ""
 "Las respuestas más antiguas se eliminan cuando la caché supera este tamaño"
@@ -1299,7 +1321,7 @@ msgid "Read more"
 msgstr "Leer más"
 
 #: src/company_dialog.py:155 src/company_dialog.py:330 src/i18n.py:77
-#: src/preferences_defaults.py:613 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:614 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "Catálogo"
 
@@ -1397,15 +1419,15 @@ msgstr "Moderado"
 msgid "Mild"
 msgstr "Leve"
 
-#: src/continue_watching_card.py:154 src/details_actions.py:553
-#: src/details_actions.py:589 src/details_actions.py:608
-#: src/download_row.py:207 src/home_hero.py:680 src/movie_widget_card.py:242
+#: src/continue_watching_card.py:154 src/details_actions.py:580
+#: src/details_actions.py:616 src/details_actions.py:635
+#: src/download_row.py:208 src/home_hero.py:680 src/movie_widget_card.py:242
 #: src/window_player_input.py:91 src/window_player_input.py:344
 msgid "Play"
 msgstr "Reproducir"
 
 #: src/continue_watching_card.py:172 src/movie_widget_card.py:567
-#: src/preferences_defaults.py:532 src/window_cloudstream.py:466
+#: src/preferences_defaults.py:533 src/window_cloudstream.py:467
 #: src/window_plugins.py:880
 msgid "Remove"
 msgstr "Quitar"
@@ -1478,11 +1500,11 @@ msgstr[1] "Se importaron {n} plugins de «{name}»"
 #: src/details_actions.py:64 src/details_stream_list.py:257
 #: src/streams_dialog.py:39 src/window_content.py:791
 #: src/window_failover.py:338 src/window_failover.py:411
-#: src/window_failover.py:485 src/window_failover.py:517
-#: src/window_failover.py:527 src/window_failover.py:563
-#: src/window_failover.py:764 src/window_failover.py:776
-#: src/window_failover.py:794 src/window_play_queue.py:467
-#: src/window_playback.py:280
+#: src/window_failover.py:491 src/window_failover.py:523
+#: src/window_failover.py:533 src/window_failover.py:569
+#: src/window_failover.py:770 src/window_failover.py:782
+#: src/window_failover.py:800 src/window_play_queue.py:467
+#: src/window_playback.py:353
 msgid "Stream"
 msgstr "Transmisión"
 
@@ -1555,7 +1577,7 @@ msgstr "Copiar enlace de Stremio"
 msgid "Copy Nuvio Link"
 msgstr "Copiar enlace de Nuvio"
 
-#: src/details_actions.py:237 src/details_layout.py:460 src/details_page.py:836
+#: src/details_actions.py:237 src/details_layout.py:457 src/details_page.py:836
 #: src/movie_widget_card.py:405
 msgid "Add to Favorites"
 msgstr "Añadir a favoritos"
@@ -1565,7 +1587,7 @@ msgstr "Añadir a favoritos"
 msgid "Remove from Favorites"
 msgstr "Quitar de favoritos"
 
-#: src/details_actions.py:257 src/details_layout.py:466 src/details_page.py:844
+#: src/details_actions.py:257 src/details_layout.py:463 src/details_page.py:844
 msgid "Mark as Seen"
 msgstr "Marcar como visto"
 
@@ -1585,27 +1607,70 @@ msgstr "Reproducir la mejor transmisión"
 msgid "Played Before"
 msgstr "Reproducidas antes"
 
-#: src/details_actions.py:410 src/details_actions.py:586
+#: src/details_actions.py:315
+msgid "Reset This Title…"
+msgstr "Restablecer este título…"
+
+#: src/details_actions.py:329
+msgid "Reset This Title?"
+msgstr "¿Restablecer este título?"
+
+#: src/details_actions.py:330
+#, python-brace-format
+msgid ""
+"“{title}” will open as if for the first time. Its saved position, the "
+"streams played before, the audio, subtitle, provider and quality choices, "
+"and the title picked for it are cleared, for a series in all episodes. With "
+"Stremio sync on, the position is cleared there too.\n"
+"\n"
+"Favorites, Seen and downloads are kept."
+msgstr ""
+"«{title}» se abrirá como si fuera la primera vez. Se borran la posición "
+"guardada, las transmisiones reproducidas antes, las opciones de audio, "
+"subtítulos, proveedor y calidad, y el título elegido para él; en una serie, "
+"en todos los episodios. Con la sincronización de Stremio activada, la "
+"posición también se borra allí.\n"
+"\n"
+"Se conservan los favoritos, lo visto y las descargas."
+
+#: src/details_actions.py:334 src/history.py:375 src/preferences.py:93
+#: src/preferences_defaults.py:737 src/season_queue_row.py:75
+#: src/window_addons.py:939 src/window_clip.py:99 src/window_cloudstream.py:349
+#: src/window_cloudstream.py:466 src/window_play_queue.py:403
+#: src/window_plugins.py:318 src/window_plugins.py:669
+#: src/window_plugins.py:879 src/window_plugins.py:1058
+#: src/window_plugins.py:1108
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/details_actions.py:335 src/preferences_appearance.py:301
+#: src/preferences_defaults.py:445 src/preferences_defaults.py:494
+#: src/preferences_defaults.py:642 src/preferences_defaults.py:738
+#: src/preferences.blp:318 src/preferences.blp:364
+msgid "Reset"
+msgstr "Restablecer"
+
+#: src/details_actions.py:437 src/details_actions.py:613
 msgid "Watch"
 msgstr "Ver"
 
-#: src/details_actions.py:411 src/details_actions.py:587
+#: src/details_actions.py:438 src/details_actions.py:614
 msgid "Watch Live TV"
 msgstr "Ver TV en directo"
 
-#: src/details_actions.py:544 src/details_actions.py:575
-#: src/details_actions.py:599 src/details_layout.py:499
+#: src/details_actions.py:571 src/details_actions.py:602
+#: src/details_actions.py:626 src/details_layout.py:496
 msgid "Continue"
 msgstr "Continuar"
 
-#: src/details_actions.py:549 src/details_actions.py:581
-#: src/details_actions.py:603
+#: src/details_actions.py:576 src/details_actions.py:608
+#: src/details_actions.py:630
 #, python-brace-format
 msgid "({n}m left)"
 msgstr "(quedan {n} min)"
 
-#: src/details_actions.py:550 src/details_actions.py:583
-#: src/details_actions.py:605 src/details_layout.py:504
+#: src/details_actions.py:577 src/details_actions.py:610
+#: src/details_actions.py:632 src/details_layout.py:501
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:279
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
@@ -1613,31 +1678,31 @@ msgstr "(quedan {n} min)"
 msgid "Continue Watching"
 msgstr "Seguir viendo"
 
-#: src/details_actions.py:555
+#: src/details_actions.py:582
 #, python-brace-format
 msgid "Play Season {season} Episode {episode}"
 msgstr "Reproducir temporada {season}, episodio {episode}"
 
-#: src/details_actions.py:589
+#: src/details_actions.py:616
 #, python-brace-format
 msgid "Play {title}"
 msgstr "Reproducir {title}"
 
-#: src/details_actions.py:609
+#: src/details_actions.py:636
 msgid "Play Movie"
 msgstr "Reproducir película"
 
-#: src/details_actions.py:648
+#: src/details_actions.py:675
 #, python-brace-format
 msgid "{title} (Trailer)"
 msgstr "{title} (tráiler)"
 
-#: src/details_actions.py:648 src/details_streams.py:101
+#: src/details_actions.py:675 src/details_streams.py:101
 msgid "Unknown Title"
 msgstr "Título desconocido"
 
-#: src/details_actions.py:659 src/window_playback.py:249
-#: src/window_playback.py:441 src/window_playback.py:888
+#: src/details_actions.py:686 src/window_playback.py:322
+#: src/window_playback.py:514 src/window_playback.py:966
 msgid "Loading trailer..."
 msgstr "Cargando tráiler…"
 
@@ -1721,8 +1786,8 @@ msgstr "Visto"
 msgid "Video"
 msgstr "Vídeo"
 
-#: src/details_episodes.py:278 src/window_playback.py:443
-#: src/window_playback.py:888
+#: src/details_episodes.py:278 src/window_playback.py:516
+#: src/window_playback.py:966
 msgid "Loading video..."
 msgstr "Cargando vídeo…"
 
@@ -1731,41 +1796,41 @@ msgstr "Cargando vídeo…"
 msgid "{n} min"
 msgstr "{n} min"
 
-#: src/details_layout.py:281 src/person_page.py:71 src/preferences_page.py:53
+#: src/details_layout.py:278 src/person_page.py:71 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "Atrás"
 
-#: src/details_layout.py:291
+#: src/details_layout.py:288
 msgid "Reload Details & Streams"
 msgstr "Recargar detalles y transmisiones"
 
-#: src/details_layout.py:358 src/person_page.py:86
+#: src/details_layout.py:355 src/person_page.py:86
 msgid "Menu"
 msgstr "Menú"
 
-#: src/details_layout.py:435 src/details_page.py:812 src/download_row.py:727
+#: src/details_layout.py:432 src/details_page.py:812 src/download_row.py:730
 #: src/main.py:217 src/window.blp:328
 msgid "Loading..."
 msgstr "Cargando…"
 
-#: src/details_layout.py:454
+#: src/details_layout.py:451
 msgid "Copy Title"
 msgstr "Copiar título"
 
-#: src/details_layout.py:475 src/person_page.py:168
+#: src/details_layout.py:472 src/person_page.py:168
 msgid "Search Online"
 msgstr "Buscar en línea"
 
-#: src/details_layout.py:482
+#: src/details_layout.py:479
 msgid "Wrong title? Pick the right one"
 msgstr "¿Título equivocado? Elige el correcto"
 
-#: src/details_layout.py:490
+#: src/details_layout.py:487
 msgid "Share"
 msgstr "Compartir"
 
-#: src/details_layout.py:517
+#: src/details_layout.py:514
 msgid "More playback options"
 msgstr "Más opciones de reproducción"
 
@@ -1801,7 +1866,7 @@ msgstr "Descargar temporada"
 msgid "Back to episodes"
 msgstr "Volver a los episodios"
 
-#: src/details_layout.py:1023 src/details_layout.py:1077 src/download_row.py:93
+#: src/details_layout.py:1023 src/details_layout.py:1077 src/download_row.py:94
 #: src/streams_dialog.py:52 src/streams_dialog.py:108
 msgid "Direct"
 msgstr "Directo"
@@ -1851,7 +1916,7 @@ msgstr "Resolución"
 msgid "Stream providers"
 msgstr "Proveedores de transmisiones"
 
-#: src/details_page.py:570 src/window_content.py:1314
+#: src/details_page.py:570 src/window_content.py:1377
 msgid "This title is not available"
 msgstr "Este título no está disponible"
 
@@ -1940,59 +2005,59 @@ msgstr "+%d más"
 msgid "Asking %s…"
 msgstr "Consultando %s…"
 
-#: src/details_stream_fetch.py:410
+#: src/details_stream_fetch.py:419
 msgid "More streams from all providers"
 msgstr "Más transmisiones de todos los proveedores"
 
-#: src/details_stream_fetch.py:417
+#: src/details_stream_fetch.py:426
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr ""
 "Solo se buscó en el proveedor de este catálogo. Buscar en todos los "
 "proveedores."
 
-#: src/details_stream_fetch.py:481
+#: src/details_stream_fetch.py:490
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
 msgstr[0] "Se consultó %(n)d proveedor más: %(k)d transmisiones nuevas"
 msgstr[1] "Se consultaron %(n)d proveedores más: %(k)d transmisiones nuevas"
 
-#: src/details_stream_fetch.py:484
+#: src/details_stream_fetch.py:493
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
 msgstr[0] "Se consultó %(n)d proveedor más: ninguna transmisión nueva"
 msgstr[1] "Se consultaron %(n)d proveedores más: ninguna transmisión nueva"
 
-#: src/details_stream_fetch.py:512
+#: src/details_stream_fetch.py:521
 msgid "Search More Providers"
 msgstr "Buscar en más proveedores"
 
-#: src/details_stream_fetch.py:515
+#: src/details_stream_fetch.py:524
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
 msgstr[0] "Falta %d proveedor por consultar. Consultar los siguientes."
 msgstr[1] "Faltan %d proveedores por consultar. Consultar los siguientes."
 
-#: src/details_stream_fetch.py:521
+#: src/details_stream_fetch.py:530
 msgid "Search All Streams"
 msgstr "Buscar todas las transmisiones"
 
-#: src/details_stream_fetch.py:523
+#: src/details_stream_fetch.py:532
 msgid "Ask every provider not asked yet"
 msgstr "Consultar a todos los proveedores que faltan"
 
-#: src/details_stream_fetch.py:755
+#: src/details_stream_fetch.py:766
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "Buscando transmisiones: {what}…"
 
-#: src/details_stream_fetch.py:756
+#: src/details_stream_fetch.py:767
 msgid "Searching streams..."
 msgstr "Buscando transmisiones…"
 
-#: src/details_stream_fetch.py:995 src/details_stream_fetch.py:1004
+#: src/details_stream_fetch.py:1006 src/details_stream_fetch.py:1015
 #: src/details_streams.py:186
 msgid "No streams available."
 msgstr "No hay transmisiones disponibles."
@@ -2097,7 +2162,7 @@ msgid "No playable stream available."
 msgstr "No hay ninguna transmisión reproducible."
 
 #: src/details_streams.py:424 src/details_streams.py:830
-#: src/window_content.py:987 src/window_playback.py:175
+#: src/window_content.py:987 src/window_playback.py:248
 msgid "Web page streams cannot be played."
 msgstr "Las transmisiones de páginas web no se pueden reproducir."
 
@@ -2106,7 +2171,7 @@ msgid "Web page streams cannot be downloaded."
 msgstr "Las transmisiones de páginas web no se pueden descargar."
 
 #: src/details_streams.py:604 src/details_streams.py:606
-#: src/http_downloader.py:335
+#: src/http_downloader.py:336
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "Descargando {name} en segundo plano…"
@@ -2152,47 +2217,47 @@ msgstr "Ocultar la lista de transmisiones"
 msgid "Show all streams and filters"
 msgstr "Mostrar todas las transmisiones y filtros"
 
-#: src/download_row.py:23 src/i18n.py:104
+#: src/download_row.py:24 src/i18n.py:104
 msgid "Downloading"
 msgstr "Descargando"
 
-#: src/download_row.py:24
+#: src/download_row.py:25
 msgid "Recording"
 msgstr "Grabando"
 
-#: src/download_row.py:25 src/i18n.py:106
+#: src/download_row.py:26 src/i18n.py:106
 msgid "Seeding"
 msgstr "Compartiendo"
 
-#: src/download_row.py:26
+#: src/download_row.py:27
 msgid "Completed"
 msgstr "Completado"
 
-#: src/download_row.py:27 src/download_row.py:546
+#: src/download_row.py:28 src/download_row.py:549
 msgid "Paused"
 msgstr "En pausa"
 
-#: src/download_row.py:28
+#: src/download_row.py:29
 msgid "Checking"
 msgstr "Comprobando"
 
-#: src/download_row.py:29 src/window_failover.py:339 src/window_failover.py:412
+#: src/download_row.py:30 src/window_failover.py:339 src/window_failover.py:412
 #: src/loading_info.py:168
 msgid "Connecting"
 msgstr "Conectando"
 
-#: src/download_row.py:30 src/subtitle_search_dialog.py:405
+#: src/download_row.py:31 src/subtitle_search_dialog.py:405
 msgid "Failed"
 msgstr "Error"
 
-#: src/download_row.py:31 src/download_row.py:400 src/download_row.py:478
-#: src/download_row.py:549
+#: src/download_row.py:32 src/download_row.py:401 src/download_row.py:481
+#: src/download_row.py:552
 msgid "Not Downloaded"
 msgstr "No descargado"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
-#: src/download_row.py:75 src/movie_widget.py:1435 src/movie_widget_card.py:485
+#: src/download_row.py:76 src/movie_widget.py:1435 src/movie_widget_card.py:485
 #: src/window_addons.py:812 src/window_player_dialogs.py:249
 #: src/window_player_ui.py:303 src/window_player_ui.py:339
 #: src/window_player_ui.py:350 src/window_player_ui.py:392
@@ -2200,177 +2265,181 @@ msgstr "No descargado"
 msgid "Unknown"
 msgstr "Desconocido"
 
-#: src/download_row.py:91 src/window_clip.py:313
+#: src/download_row.py:92 src/window_clip.py:313
 msgid "Clip"
 msgstr "Clip"
 
-#: src/download_row.py:92 src/plugin_page_parts.py:37
+#: src/download_row.py:93 src/plugin_page_parts.py:37
 msgid "Live"
 msgstr "En directo"
 
-#: src/download_row.py:93 src/streams_dialog.py:54
+#: src/download_row.py:94 src/streams_dialog.py:54
 msgid "Torrent"
 msgstr "Torrent"
 
-#: src/download_row.py:118
+#: src/download_row.py:119
 msgid "Checking..."
 msgstr "Comprobando…"
 
-#: src/download_row.py:136 src/download_row.py:137 src/download_row.py:209
+#: src/download_row.py:137 src/download_row.py:138 src/download_row.py:210
 msgid "Resume Download"
 msgstr "Reanudar descarga"
 
-#: src/download_row.py:143 src/download_row.py:144 src/download_row.py:210
+#: src/download_row.py:144 src/download_row.py:145 src/download_row.py:211
 msgid "Pause Download"
 msgstr "Pausar descarga"
 
-#: src/download_row.py:150 src/download_row.py:151
+#: src/download_row.py:151 src/download_row.py:152
 msgid "Play Video File"
 msgstr "Reproducir archivo de vídeo"
 
-#: src/download_row.py:157 src/download_row.py:158
+#: src/download_row.py:158 src/download_row.py:159
 #: src/window_player_dialogs.py:56 src/shortcuts-dialog.blp:21
 #: src/window.blp:1144 src/window.blp:1518 src/window.blp:1711
 msgid "Open Folder"
 msgstr "Abrir carpeta"
 
-#: src/download_row.py:164 src/history.py:236
+#: src/download_row.py:165 src/history.py:236
 msgid "Copy Stream URL"
 msgstr "Copiar URL de la transmisión"
 
-#: src/download_row.py:164
+#: src/download_row.py:165
 msgid "Copy Magnet Link"
 msgstr "Copiar enlace magnet"
 
-#: src/download_row.py:172 src/download_row.py:173
+#: src/download_row.py:173 src/download_row.py:174
 msgid "Go to Source"
 msgstr "Ir al origen"
 
-#: src/download_row.py:181
+#: src/download_row.py:182
 msgid "Source information missing for this download."
 msgstr "Falta la información de origen de esta descarga."
 
-#: src/download_row.py:186 src/download_row.py:187 src/window_addons.py:761
+#: src/download_row.py:187 src/download_row.py:188 src/window_addons.py:761
 msgid "Delete"
 msgstr "Eliminar"
 
-#: src/download_row.py:216
+#: src/download_row.py:217
 msgid "Stop"
 msgstr "Detener"
 
-#: src/download_row.py:219
+#: src/download_row.py:220
 msgid "Cut Again"
 msgstr "Cortar de nuevo"
 
-#: src/download_row.py:224
+#: src/download_row.py:225
 msgid "Stop Recording"
 msgstr "Detener grabación"
 
-#: src/download_row.py:226
+#: src/download_row.py:227
 msgid "Go On Recording"
 msgstr "Seguir grabando"
 
-#: src/download_row.py:233 src/window_cloudstream.py:99
+#: src/download_row.py:234 src/window_cloudstream.py:99
 #: src/window_plugins.py:75 src/options.blp:14
 msgid "Options"
 msgstr "Opciones"
 
-#: src/download_row.py:308
+#: src/download_row.py:309
 msgid "How long to record"
 msgstr "Cuánto tiempo grabar"
 
-#: src/download_row.py:321
+#: src/download_row.py:322
 #, python-brace-format
 msgid "{done:.1f} MB"
 msgstr "{done:.1f} MB"
 
-#: src/download_row.py:325
+#: src/download_row.py:326
 #, python-brace-format
 msgid "Recording interrupted ({done})"
 msgstr "Grabación interrumpida ({done})"
 
-#: src/download_row.py:328
+#: src/download_row.py:329
 #, python-brace-format
 msgid "{time} of {total} recorded ({done})"
 msgstr "{time} de {total} grabados ({done})"
 
-#: src/download_row.py:385
+#: src/download_row.py:386
 #, python-brace-format
 msgid "{n} episodes downloaded"
 msgstr "{n} episodios descargados"
 
-#: src/download_row.py:424
+#: src/download_row.py:425
 #, python-brace-format
 msgid "Saving the clip: {percent}%"
 msgstr "Guardando el clip: {percent}%"
 
-#: src/download_row.py:425
+#: src/download_row.py:426
 msgid "Not saved"
 msgstr "No guardado"
 
-#: src/download_row.py:436
+#: src/download_row.py:437
 #, python-brace-format
 msgid "Completed ({done:.1f} MB)"
 msgstr "Completado ({done:.1f} MB)"
 
-#: src/download_row.py:454
+#: src/download_row.py:455
 #, python-brace-format
 msgid "Downloading... - D: {speed} ({done:.1f} MB)"
 msgstr "Descargando… - B: {speed} ({done:.1f} MB)"
 
-#: src/download_row.py:463
+#: src/download_row.py:464
+msgid "Waiting for the stream to end"
+msgstr "Esperando a que termine la transmisión"
+
+#: src/download_row.py:466
 #, python-brace-format
 msgid "Paused ({done:.1f} MB / {total:.1f} MB)"
 msgstr "En pausa ({done:.1f} MB / {total:.1f} MB)"
 
-#: src/download_row.py:465
+#: src/download_row.py:468
 #, python-brace-format
 msgid "Paused ({done:.1f} MB)"
 msgstr "En pausa ({done:.1f} MB)"
 
-#: src/download_row.py:471
+#: src/download_row.py:474
 msgid "Download failed"
 msgstr "La descarga falló"
 
-#: src/download_row.py:472
+#: src/download_row.py:475
 #, python-brace-format
 msgid "Failed: {error}"
 msgstr "Error: {error}"
 
-#: src/download_row.py:510
+#: src/download_row.py:513
 #, python-brace-format
 msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
 msgstr " - B: {down:.1f} KiB/s | S: {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
-#: src/download_row.py:512 src/window_player_loading.py:387
+#: src/download_row.py:515 src/window_player_loading.py:402
 msgid " - Checking downloaded data..."
 msgstr " - Comprobando los datos descargados…"
 
-#: src/download_row.py:515 src/window_player_loading.py:389
+#: src/download_row.py:518 src/window_player_loading.py:404
 msgid " - Connecting..."
 msgstr " - Conectando…"
 
-#: src/download_row.py:524
+#: src/download_row.py:527
 #, python-brace-format
 msgid "Seeding - {status}"
 msgstr "Compartiendo - {status}"
 
-#: src/download_row.py:531
+#: src/download_row.py:534
 #, python-brace-format
 msgid " | Ratio: {ratio:.2f}"
 msgstr " | Ratio: {ratio:.2f}"
 
-#: src/download_row.py:533 src/window_player_loading.py:399
+#: src/download_row.py:536 src/window_player_loading.py:414
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
 msgstr " | Pares: {peers} / Semillas: {seeds}"
 
-#: src/download_row.py:595
+#: src/download_row.py:598
 msgid "Downloaded Media"
 msgstr "Contenido descargado"
 
-#: src/download_row.py:597
+#: src/download_row.py:600
 msgid "Starting stream..."
 msgstr "Iniciando transmisión…"
 
@@ -2405,15 +2474,6 @@ msgstr "Abrir la transmisión en el navegador"
 #: src/history.py:374
 msgid "Clear Watch History?"
 msgstr "¿Borrar el Historial de Reproducción?"
-
-#: src/history.py:375 src/preferences.py:93 src/preferences_defaults.py:736
-#: src/season_queue_row.py:75 src/window_addons.py:939 src/window_clip.py:99
-#: src/window_cloudstream.py:348 src/window_cloudstream.py:465
-#: src/window_play_queue.py:403 src/window_plugins.py:318
-#: src/window_plugins.py:669 src/window_plugins.py:879
-#: src/window_plugins.py:1058 src/window_plugins.py:1108
-msgid "Cancel"
-msgstr "Cancelar"
 
 #: src/history.py:376 src/history.blp:16
 msgid "Clear All"
@@ -2462,21 +2522,21 @@ msgstr "Todos los catálogos juntos"
 msgid "No Results Found"
 msgstr "No se encontraron resultados"
 
-#: src/http_downloader.py:167 src/season_queue_row.py:76
+#: src/http_downloader.py:168 src/season_queue_row.py:76
 msgid "Download"
 msgstr "Descargar"
 
-#: src/http_downloader.py:332
+#: src/http_downloader.py:333
 #, python-brace-format
 msgid "Recording {name} for {time}"
 msgstr "Grabando {name} durante {time}"
 
-#: src/http_downloader.py:632
+#: src/http_downloader.py:633
 #, python-brace-format
 msgid "Download complete: {name}"
 msgstr "Descarga completada: {name}"
 
-#: src/http_downloader.py:1154
+#: src/http_downloader.py:1160
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Descarga fallida: {error}"
@@ -2487,7 +2547,7 @@ msgid "Type"
 msgstr "Tipo"
 
 #: src/i18n.py:77 src/preferences_appearance.py:285
-#: src/preferences_defaults.py:424 src/preferences_defaults.py:656
+#: src/preferences_defaults.py:425 src/preferences_defaults.py:657
 msgid "Catalogs"
 msgstr "Catálogos"
 
@@ -2782,7 +2842,7 @@ msgstr "¡Reproduciendo!"
 msgid "Verifying / Buffering..."
 msgstr "Verificando / almacenando en búfer…"
 
-#: src/i18n.py:109 src/window_player_loading.py:357
+#: src/i18n.py:109 src/window_player_loading.py:372
 msgid "Connecting..."
 msgstr "Conectando…"
 
@@ -3231,7 +3291,7 @@ msgstr ""
 "Requiere el permiso de flatpak para leer la carpeta donde está almacenado el "
 "video"
 
-#: src/playlist.py:325 src/window_observers.py:300 src/window_playback.py:747
+#: src/playlist.py:325 src/window_observers.py:300 src/window_playback.py:823
 #: src/window_player_input.py:348
 msgid "File Error"
 msgstr "Error de archivo"
@@ -3484,13 +3544,6 @@ msgstr "Estilo de las tarjetas"
 msgid "Tune card width and corner radius"
 msgstr "Ajustar el ancho de las tarjetas y el radio de las esquinas"
 
-#: src/preferences_appearance.py:301 src/preferences_defaults.py:444
-#: src/preferences_defaults.py:493 src/preferences_defaults.py:641
-#: src/preferences_defaults.py:737 src/preferences.blp:318
-#: src/preferences.blp:364
-msgid "Reset"
-msgstr "Restablecer"
-
 #: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Target Width"
 msgstr "Ancho deseado"
@@ -3536,49 +3589,49 @@ msgstr "Efectos de las tarjetas"
 msgid "The live preview above shows the depth style"
 msgstr "La vista previa de arriba muestra el estilo de profundidad"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:125
+#: src/preferences_defaults.py:126
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:126
+#: src/preferences_defaults.py:127
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:127
+#: src/preferences_defaults.py:128
 msgid "Other (480p, SD, CAM…)"
 msgstr "Otras (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:160
+#: src/preferences_defaults.py:161
 msgid "Move Up"
 msgstr "Subir"
 
-#: src/preferences_defaults.py:161
+#: src/preferences_defaults.py:162
 msgid "Move Down"
 msgstr "Bajar"
 
-#: src/preferences_defaults.py:260
+#: src/preferences_defaults.py:261
 msgid "Reset to Defaults"
 msgstr "Restablecer valores predeterminados"
 
-#: src/preferences_defaults.py:427 src/window_player_input.py:317
+#: src/preferences_defaults.py:428 src/window_player_input.py:317
 #: src/preferences.blp:220
 msgid "Streams"
 msgstr "Transmisiones"
 
-#: src/preferences_defaults.py:429
+#: src/preferences_defaults.py:430
 msgid "Disabled"
 msgstr "Desactivado"
 
-#: src/preferences_defaults.py:439 src/preferences_defaults.py:458
+#: src/preferences_defaults.py:440 src/preferences_defaults.py:459
 #: src/preferences.blp:492
 msgid "Addon Priority"
 msgstr "Prioridad de complementos"
 
-#: src/preferences_defaults.py:440
+#: src/preferences_defaults.py:441
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3589,17 +3642,17 @@ msgstr ""
 "en la página Transmisiones para aplicar también este orden a las listas de "
 "transmisiones."
 
-#: src/preferences_defaults.py:457
+#: src/preferences_defaults.py:458
 msgid "No addons installed"
 msgstr "No hay complementos instalados"
 
-#: src/preferences_defaults.py:479
+#: src/preferences_defaults.py:480
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr ""
 "Predeterminado: búsqueda por ID, títulos de catálogos y, después, búsqueda "
 "por título"
 
-#: src/preferences_defaults.py:486
+#: src/preferences_defaults.py:487
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
@@ -3614,43 +3667,43 @@ msgstr ""
 "título en su propio catálogo y después los que buscan por título. Los "
 "proveedores que no están en la lista siguen ese orden."
 
-#: src/preferences_defaults.py:496
+#: src/preferences_defaults.py:497
 msgid "Add Providers"
 msgstr "Añadir proveedores"
 
-#: src/preferences_defaults.py:502
+#: src/preferences_defaults.py:503
 msgid "ID-based search"
 msgstr "Búsqueda por ID"
 
-#: src/preferences_defaults.py:503
+#: src/preferences_defaults.py:504
 msgid "Catalog-provided title"
 msgstr "Título de catálogo"
 
-#: src/preferences_defaults.py:504
+#: src/preferences_defaults.py:505
 msgid "Title search"
 msgstr "Búsqueda por título"
 
-#: src/preferences_defaults.py:542
+#: src/preferences_defaults.py:543
 msgid "No stream providers"
 msgstr "No hay proveedores de transmisiones"
 
-#: src/preferences_defaults.py:543
+#: src/preferences_defaults.py:544
 msgid "Install a stream addon or plugin first"
 msgstr "Instala primero un complemento o plugin de transmisiones"
 
-#: src/preferences_defaults.py:553
+#: src/preferences_defaults.py:554
 msgid "Add to Provider Priority"
 msgstr "Añadir a la prioridad de proveedores"
 
-#: src/preferences_defaults.py:630
+#: src/preferences_defaults.py:631
 msgid "Show on Home and Discover"
 msgstr "Mostrar en Inicio y Descubrir"
 
-#: src/preferences_defaults.py:637 src/preferences.blp:504
+#: src/preferences_defaults.py:638 src/preferences.blp:504
 msgid "Home &amp; Discover Catalogs"
 msgstr "Catálogos de Inicio y Descubrir"
 
-#: src/preferences_defaults.py:638
+#: src/preferences_defaults.py:639
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3658,29 +3711,29 @@ msgstr ""
 "Las filas se muestran de arriba abajo en este orden. Los catálogos ocultos "
 "siguen disponibles al elegir su complemento en Descubrir."
 
-#: src/preferences_defaults.py:654
+#: src/preferences_defaults.py:655
 msgid "No catalogs found"
 msgstr "No se encontraron catálogos"
 
-#: src/preferences_defaults.py:655
+#: src/preferences_defaults.py:656
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
 "Instala un complemento con catálogos o abre Inicio una vez para cargarlos"
 
-#: src/preferences_defaults.py:722
+#: src/preferences_defaults.py:723
 msgid "Cache cleared"
 msgstr "Caché borrada"
 
-#: src/preferences_defaults.py:733
+#: src/preferences_defaults.py:734
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "¿Restablecer «{page}» a los valores predeterminados?"
 
-#: src/preferences_defaults.py:734
+#: src/preferences_defaults.py:735
 msgid "Every setting on this page returns to its default value."
 msgstr "Todos los ajustes de esta página vuelven a su valor predeterminado."
 
-#: src/preferences_defaults.py:771
+#: src/preferences_defaults.py:772
 msgid "Defaults restored"
 msgstr "Valores predeterminados restablecidos"
 
@@ -4239,31 +4292,31 @@ msgstr "Modo nocturno"
 msgid "Even Loudness"
 msgstr "Volumen uniforme"
 
-#: src/window.py:816
+#: src/window.py:818
 msgid "Kids mode on"
 msgstr "Modo infantil activado"
 
-#: src/window.py:816
+#: src/window.py:818
 msgid "Kids mode off"
 msgstr "Modo infantil desactivado"
 
-#: src/window.py:825
+#: src/window.py:827
 msgid "Kids mode is on"
 msgstr "Modo infantil activado"
 
-#: src/window.py:827
+#: src/window.py:829
 msgid "R-rated only"
 msgstr "Solo R"
 
-#: src/window.py:827
+#: src/window.py:829
 msgid "R-rated and 18+ only"
 msgstr "Solo R y 18+"
 
-#: src/window.py:828
+#: src/window.py:830
 msgid "18+ only"
 msgstr "Solo 18+"
 
-#: src/window.py:836
+#: src/window.py:838
 msgid "All content shown, including 18+"
 msgstr "Todo el contenido visible, incluido 18+"
 
@@ -4304,7 +4357,7 @@ msgstr ""
 "Pega la URL del manifiesto de un complemento de Stremio para instalarlo…"
 
 #: src/window_addons.py:431 src/window_addons.py:836
-#: src/window_cloudstream.py:524 src/window_plugins.py:56
+#: src/window_cloudstream.py:525 src/window_plugins.py:56
 #: src/window_plugins.py:543 src/window_plugins.py:672
 #: src/window_plugins.py:1109
 msgid "Install"
@@ -4324,12 +4377,12 @@ msgstr "Integrado"
 
 #: src/window_addons.py:547 src/window_addons.py:584 src/window_addons.py:594
 #: src/window_addons.py:612 src/window_addons.py:633 src/window_addons.py:712
-#: src/window_cloudstream.py:90 src/window_cloudstream.py:304
+#: src/window_cloudstream.py:90 src/window_cloudstream.py:305
 msgid "Offline"
 msgstr "Sin conexión"
 
 #: src/window_addons.py:567 src/window_addons.py:633
-#: src/window_cloudstream.py:301
+#: src/window_cloudstream.py:302
 msgid "Online"
 msgstr "En línea"
 
@@ -4375,11 +4428,11 @@ msgstr "Configurar"
 msgid "Check Status"
 msgstr "Comprobar estado"
 
-#: src/window_addons.py:759 src/window_cloudstream.py:329
+#: src/window_addons.py:759 src/window_cloudstream.py:330
 msgid "Copy URL"
 msgstr "Copiar URL"
 
-#: src/window_addons.py:759 src/window_cloudstream.py:329
+#: src/window_addons.py:759 src/window_cloudstream.py:330
 msgid "Copied URL to clipboard"
 msgstr "URL copiada al portapapeles"
 
@@ -4391,8 +4444,8 @@ msgstr "Compartir complemento"
 msgid "Copied addon URL to clipboard"
 msgstr "URL del complemento copiada al portapapeles"
 
-#: src/window_addons.py:847 src/window_cloudstream.py:349
-#: src/window_cloudstream.py:563
+#: src/window_addons.py:847 src/window_cloudstream.py:350
+#: src/window_cloudstream.py:564
 msgid "Uninstall"
 msgstr "Desinstalar"
 
@@ -4549,7 +4602,7 @@ msgstr "Recargar plugins"
 msgid "Providers"
 msgstr "Proveedores"
 
-#: src/window_cloudstream.py:93 src/window_cloudstream.py:440
+#: src/window_cloudstream.py:93 src/window_cloudstream.py:441
 msgid "No CloudStream repositories added"
 msgstr "No se han añadido repositorios de CloudStream"
 
@@ -4673,152 +4726,152 @@ msgstr "URL del repositorio copiada al portapapeles"
 msgid "Remove repository and its plugins"
 msgstr "Quitar el repositorio y sus plugins"
 
-#: src/window_cloudstream.py:288 src/window_cloudstream.py:331
+#: src/window_cloudstream.py:289 src/window_cloudstream.py:332
 msgid "Uninstall plugin"
 msgstr "Desinstalar plugin"
 
-#: src/window_cloudstream.py:291
+#: src/window_cloudstream.py:292
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "No se pudo cargar {file}"
 
-#: src/window_cloudstream.py:303
+#: src/window_cloudstream.py:304
 msgid "Needs setup"
 msgstr "Requiere configuración"
 
-#: src/window_cloudstream.py:315 src/window_cloudstream.py:560
+#: src/window_cloudstream.py:316 src/window_cloudstream.py:561
 msgid "marked as down by its author"
 msgstr "marcado como caído por su autor"
 
-#: src/window_cloudstream.py:323
+#: src/window_cloudstream.py:324
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "Puede que algunas funciones no vayan aquí: {names}"
 
-#: src/window_cloudstream.py:327 src/window_plugins.py:146
+#: src/window_cloudstream.py:328 src/window_plugins.py:146
 #: src/window_plugins.py:931
 msgid "Test"
 msgstr "Probar"
 
-#: src/window_cloudstream.py:346
+#: src/window_cloudstream.py:347
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "¿Desinstalar {name}?"
 
-#: src/window_cloudstream.py:347
+#: src/window_cloudstream.py:348
 msgid "Every provider of this plugin is removed."
 msgstr "Se quitarán todos los proveedores de este plugin."
 
-#: src/window_cloudstream.py:358
+#: src/window_cloudstream.py:359
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name} desinstalado"
 
-#: src/window_cloudstream.py:407
+#: src/window_cloudstream.py:408
 msgid "Paste a CloudStream repository URL"
 msgstr "Pega la URL de un repositorio de CloudStream"
 
-#: src/window_cloudstream.py:415
+#: src/window_cloudstream.py:416
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "No se pudo añadir el repositorio: {error}"
 
-#: src/window_cloudstream.py:419
+#: src/window_cloudstream.py:420
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: {count} plugins"
 
-#: src/window_cloudstream.py:452
+#: src/window_cloudstream.py:453
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "{count} actualización(es) de plugins disponible(s)"
 
-#: src/window_cloudstream.py:453
+#: src/window_cloudstream.py:454
 msgid "All CloudStream plugins are up to date"
 msgstr "Todos los plugins de CloudStream están actualizados"
 
-#: src/window_cloudstream.py:461 src/window_plugins.py:874
+#: src/window_cloudstream.py:462 src/window_plugins.py:874
 msgid "Remove Repository?"
 msgstr "¿Quitar el repositorio?"
 
-#: src/window_cloudstream.py:462
+#: src/window_cloudstream.py:463
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "Se quitarán {name} y sus {count} plugin(s) instalado(s)."
 
-#: src/window_cloudstream.py:474
+#: src/window_cloudstream.py:475
 msgid "Repository removed"
 msgstr "Repositorio quitado"
 
-#: src/window_cloudstream.py:481
+#: src/window_cloudstream.py:482
 msgid "Reloading CloudStream plugins…"
 msgstr "Recargando plugins de CloudStream…"
 
-#: src/window_cloudstream.py:485
+#: src/window_cloudstream.py:486
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "{count} proveedores de CloudStream cargados"
 
-#: src/window_cloudstream.py:494 src/window_plugins.py:288
+#: src/window_cloudstream.py:495 src/window_plugins.py:288
 #: src/window_plugins.py:1164
 #, python-brace-format
 msgid "Testing {name}…"
 msgstr "Probando {name}…"
 
-#: src/window_cloudstream.py:520
+#: src/window_cloudstream.py:521
 msgid "CloudStream Plugins"
 msgstr "Plugins de CloudStream"
 
-#: src/window_cloudstream.py:532 src/window_plugins.py:703
+#: src/window_cloudstream.py:533 src/window_plugins.py:703
 msgid "Filter plugins..."
 msgstr "Filtrar plugins…"
 
-#: src/window_cloudstream.py:534 src/window_plugins.py:738
+#: src/window_cloudstream.py:535 src/window_plugins.py:738
 msgid "Select all"
 msgstr "Seleccionar todo"
 
-#: src/window_cloudstream.py:552
+#: src/window_cloudstream.py:553
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "actualización {old} → {new}"
 
-#: src/window_cloudstream.py:554 src/window_plugins.py:717
+#: src/window_cloudstream.py:555 src/window_plugins.py:717
 msgid "installed"
 msgstr "instalado"
 
-#: src/window_cloudstream.py:580
+#: src/window_cloudstream.py:581
 msgid "This repository offers no plugins"
 msgstr "Este repositorio no ofrece plugins"
 
-#: src/window_cloudstream.py:582
+#: src/window_cloudstream.py:583
 #, python-brace-format
 msgid "Show plugins marked as down ({count})"
 msgstr "Mostrar los complementos marcados como caídos ({count})"
 
-#: src/window_cloudstream.py:612
+#: src/window_cloudstream.py:613
 msgid "Select the plugins to install"
 msgstr "Elige los plugins que quieres instalar"
 
-#: src/window_cloudstream.py:619
+#: src/window_cloudstream.py:620
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "Instalando {name} ({n} de {total})…"
 
-#: src/window_cloudstream.py:630
+#: src/window_cloudstream.py:631
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "Instalados: {names}"
 
-#: src/window_cloudstream.py:638
+#: src/window_cloudstream.py:639
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "{count} plugin(s) de CloudStream instalado(s)"
 
-#: src/window_cloudstream.py:656
+#: src/window_cloudstream.py:657
 msgid "uninstalled"
 msgstr "desinstalado"
 
-#: src/window_cloudstream.py:657
+#: src/window_cloudstream.py:658
 msgid "Plugin uninstalled"
 msgstr "Plugin desinstalado"
 
@@ -4838,6 +4891,14 @@ msgstr "No hay elementos para este género."
 #: src/window_content.py:817
 msgid "Connecting to stream..."
 msgstr "Conectando con la transmisión…"
+
+#: src/window_content.py:1330
+msgid "Title reset"
+msgstr "Título restablecido"
+
+#: src/window_content.py:1330
+msgid "Could not reset this title"
+msgstr "No se pudo restablecer este título"
 
 #: src/window_continue_watching.py:283 src/window_discover_rows.py:333
 msgid "See All"
@@ -5019,24 +5080,24 @@ msgstr "La transmisión se detiene demasiado; cambiando a otra…"
 msgid "The connection dropped, trying again"
 msgstr "Se cortó la conexión, intentándolo de nuevo"
 
-#: src/window_failover.py:563
+#: src/window_failover.py:569
 msgid "Refreshing stream link..."
 msgstr "Renovando el enlace de la transmisión…"
 
-#: src/window_failover.py:747
+#: src/window_failover.py:753
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
 msgstr "La transmisión falló. Probando la siguiente ({n}/{total})…"
 
-#: src/window_failover.py:764 src/window_failover.py:776
+#: src/window_failover.py:770 src/window_failover.py:782
 msgid "Finding more streams..."
 msgstr "Buscando más transmisiones…"
 
-#: src/window_failover.py:797
+#: src/window_failover.py:803
 msgid "Finding working streams..."
 msgstr "Buscando transmisiones que funcionen…"
 
-#: src/window_failover.py:942
+#: src/window_failover.py:948
 msgid "All available streams failed to play."
 msgstr "Ninguna de las transmisiones disponibles se pudo reproducir."
 
@@ -5216,15 +5277,15 @@ msgstr "Continuar"
 msgid "Stream engine failed. Trying next stream..."
 msgstr "El motor de transmisión falló. Probando la siguiente…"
 
-#: src/window_playback.py:746
+#: src/window_playback.py:822
 msgid "Stream failed to load"
 msgstr "No se pudo cargar la transmisión"
 
-#: src/window_playback.py:928
+#: src/window_playback.py:1006
 msgid "Failed to play trailer"
 msgstr "No se pudo reproducir el tráiler"
 
-#: src/window_playback.py:928
+#: src/window_playback.py:1006
 msgid "Failed to play video"
 msgstr "No se pudo reproducir el vídeo"
 
@@ -5308,18 +5369,18 @@ msgstr "Reproduciendo contenido"
 msgid "Buffering"
 msgstr "Almacenando en búfer"
 
-#: src/window_player_loading.py:315
+#: src/window_player_loading.py:326
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
 msgstr ""
 "Este enlace contiene otra película («{name}»). Probando otra transmisión…"
 
-#: src/window_player_loading.py:318
+#: src/window_player_loading.py:329
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
 msgstr "Este enlace contiene otra película («{name}»)."
 
-#: src/window_player_loading.py:321
+#: src/window_player_loading.py:332
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
@@ -5328,21 +5389,21 @@ msgstr ""
 "Este archivo dura {actual}, pero {title} dura {expected}. Puede que sea otra "
 "película."
 
-#: src/window_player_loading.py:329
+#: src/window_player_loading.py:344
 msgid "Try Another Stream"
 msgstr "Probar otra transmisión"
 
-#: src/window_player_loading.py:397
+#: src/window_player_loading.py:412
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
 msgstr " ({size:.1f} MB descargados)"
 
-#: src/window_player_loading.py:502
+#: src/window_player_loading.py:534
 #, python-brace-format
 msgid "Stream timed out after {n}s"
 msgstr "La transmisión no respondió en {n} s"
 
-#: src/window_player_loading.py:551
+#: src/window_player_loading.py:583
 msgid "YouTube did not send the trailer in time"
 msgstr "YouTube no envió el tráiler a tiempo"
 

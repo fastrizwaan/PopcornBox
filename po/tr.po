@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:16+0530\n"
+"POT-Creation-Date: 2026-12-26 02:44+0530\n"
 "PO-Revision-Date: 2026-02-28 11:40-0300\n"
 "Last-Translator: Sabri Ünal <yakushabb@gmail.com>\n"
 "Language-Team: Turkish <takim@gnome.org.tr>\n"
@@ -20,7 +20,7 @@ msgstr ""
 "X-Generator: Poedit 3.8\n"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
-#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:584
+#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:586
 #: src/window_header.py:203 src/window_observers.py:612 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
@@ -167,7 +167,7 @@ msgstr "Diziler ve bölümler"
 msgid "Video player"
 msgstr "Video oynatıcı"
 
-#: src/addon_posts.py:140 src/details_layout.py:350
+#: src/addon_posts.py:140 src/details_layout.py:347
 msgid "All posts of this title"
 msgstr "Bu yapımın tüm gönderileri"
 
@@ -191,8 +191,8 @@ msgstr "Kalite Önceliği"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "Yayınları sıralamada kullanılan düzen; ilk öğe tercih edilir"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:485
-#: src/preferences_defaults.py:571
+#: src/app_prefs.py:61 src/preferences_defaults.py:486
+#: src/preferences_defaults.py:572
 msgid "Provider Priority"
 msgstr "Sağlayıcı Önceliği"
 
@@ -318,19 +318,21 @@ msgstr "Bulunacak Tercihli Sağlayıcı"
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
-"streams of one provider count once). With fewer providers it ends after the "
+"streams of one provider count once). The provider whose catalog you opened "
+"the title from always counts as one. With fewer providers it ends after the "
 "last set"
 msgstr ""
 "Arama, bu sayıda sağlayıcıda ilk tercih çözünürlüğünüzde ve ses "
 "dillerinizden birinde doğrudan yayın bulunana dek kümelere sorar (bir "
-"sağlayıcının birden çok yayını bir kez sayılır). Daha az sağlayıcı varsa son "
+"sağlayıcının birden çok yayını bir kez sayılır). Başlığı kataloğundan "
+"açtığınız sağlayıcı her zaman bir sayılır. Daha az sağlayıcı varsa son "
 "kümeden sonra biter"
 
-#: src/app_prefs.py:111
+#: src/app_prefs.py:112
 msgid "ID Sets in First Round"
 msgstr "İlk Turdaki Kimlik Kümeleri"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:113
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
@@ -338,11 +340,11 @@ msgstr ""
 "İlk arama turunun kaç kimlik tabanlı sağlayıcı kümesine soracağı; her başlık "
 "farklı bir kümeyle başlar"
 
-#: src/app_prefs.py:116
+#: src/app_prefs.py:117
 msgid "Catalog Sets in First Round"
 msgstr "İlk Turdaki Katalog Kümeleri"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:118
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
@@ -350,11 +352,11 @@ msgstr ""
 "0, katalog sağlayıcılarına ancak tüm kimlik kümelerinden sonra sorar; 1, ilk "
 "kimlik kümesiyle birlikte bir katalog kümesine sorar (aynı anda iki küme)"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:122
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "Katalog Sağlayıcılarını Kimlik Kümelerine Karıştır"
 
-#: src/app_prefs.py:122
+#: src/app_prefs.py:123
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
@@ -362,56 +364,56 @@ msgstr ""
 "Katalog sağlayıcılarına ayrı kümeler vermek yerine her kimlik kümesine bir "
 "tane koy (bu durumda \"İlk Turdaki Katalog Kümeleri\" kullanılmaz)"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:126
 msgid "Direct Stream Start Timeout"
 msgstr "Doğrudan Yayın Başlama Zaman Aşımı"
 
-#: src/app_prefs.py:126
+#: src/app_prefs.py:127
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr ""
 "Sonrakini denemeden önce doğrudan yayının başlaması için beklenecek saniye"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:130
 msgid "Torrent Start Timeout"
 msgstr "Torrent Başlama Zaman Aşımı"
 
-#: src/app_prefs.py:130
+#: src/app_prefs.py:131
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr ""
 "Sonraki yayını denemeden önce torrentin oynamaya başlaması için beklenecek "
 "saniye"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:134
 msgid "Torrent Metadata Timeout"
 msgstr "Torrent Üst Veri Zaman Aşımı"
 
-#: src/app_prefs.py:134
+#: src/app_prefs.py:135
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "Eşlerin torrent üst verisini göndermesi için beklenecek saniye"
 
-#: src/app_prefs.py:137
+#: src/app_prefs.py:138
 msgid "Torrent Stall Timeout"
 msgstr "Torrent Takılma Zaman Aşımı"
 
-#: src/app_prefs.py:138
+#: src/app_prefs.py:139
 msgid "Seconds without download progress before a torrent is given up"
 msgstr "İndirme ilerlemeden kaç saniye sonra torrentten vazgeçileceği"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:144
 msgid "Resume Threshold"
 msgstr "Devam Etme Eşiği"
 
-#: src/app_prefs.py:144
+#: src/app_prefs.py:145
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr ""
 "Yalnızca bu saniyeden fazla izlendiyse kaldığı yerden devam etmeyi öner"
 
-#: src/app_prefs.py:147
+#: src/app_prefs.py:148
 msgid "Content Advisory"
 msgstr "İçerik Uyarısı"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:149
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
@@ -419,11 +421,11 @@ msgstr ""
 "Bir yapım başladığında IMDb Ebeveyn Rehberi'ndeki çıplaklık, şiddet, küfür, "
 "uyuşturucu ve korkutucu sahne düzeylerini kısaca göster"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:153
 msgid "Show Subtitles"
 msgstr "Altyazıları Göster"
 
-#: src/app_prefs.py:153
+#: src/app_prefs.py:154
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
@@ -433,11 +435,11 @@ msgstr ""
 "indirilen bir altyazı. Kapalıyken videolar altyazısız başlar; oynatıcı "
 "menüsünden yine seçebilirsiniz"
 
-#: src/app_prefs.py:156
+#: src/app_prefs.py:157
 msgid "Download Subtitles Automatically"
 msgstr "Altyazıları Otomatik İndir"
 
-#: src/app_prefs.py:157
+#: src/app_prefs.py:158
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
@@ -445,28 +447,28 @@ msgstr ""
 "Oynatma başladığında tercih ettiğiniz dillerdeki altyazıları altyazı "
 "eklentilerinden getir"
 
-#: src/app_prefs.py:159
+#: src/app_prefs.py:160
 msgid "Prefer Embedded Subtitles"
 msgstr "Gömülü Altyazıları Yeğle"
 
-#: src/app_prefs.py:160
+#: src/app_prefs.py:161
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr "İndirmek yerine videonun içindeki uygun altyazı parçasını kullan"
 
-#: src/app_prefs.py:162
+#: src/app_prefs.py:163
 msgid "Subtitles Downloaded per Video"
 msgstr "Video Başına İndirilen Altyazı"
 
-#: src/app_prefs.py:163
+#: src/app_prefs.py:164
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "En iyi eşleşen kaç altyazı dosyasının getirileceği"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:169
 msgid "On Exit"
 msgstr "Çıkışta"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:170
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
@@ -475,23 +477,23 @@ msgstr ""
 "torrentler bir sonraki açılışta arka planda sürer veya paylaşılır (aşağıdaki "
 "Başlangıç bölümüne bakın)"
 
-#: src/app_prefs.py:172
+#: src/app_prefs.py:173
 msgid "Delete All Torrent Data"
 msgstr "Tüm Torrent Verilerini Sil"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:174
 msgid "Keep Completed Downloads"
 msgstr "Tamamlanan İndirmeleri Tut"
 
-#: src/app_prefs.py:174
+#: src/app_prefs.py:175
 msgid "Keep Everything"
 msgstr "Her Şeyi Tut"
 
-#: src/app_prefs.py:177
+#: src/app_prefs.py:178
 msgid "Delete Downloads After (Days)"
 msgstr "İndirmeleri Şu Kadar Gün Sonra Sil"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:179
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
@@ -499,11 +501,11 @@ msgstr ""
 "Bundan eski tutulan torrentler ve biten indirmeler başlangıçta ve çıkışta "
 "silinir; 0, siz silene dek tutar"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:183
 msgid "Storage Limit"
 msgstr "Depolama Sınırı"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:184
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
@@ -511,35 +513,35 @@ msgstr ""
 "Tutulan torrentler ve biten indirmeler bundan fazla yer kaplarsa en eskiler "
 "silinir. En yenisi, daha büyük olsa bile her zaman tutulur"
 
-#: src/app_prefs.py:186
+#: src/app_prefs.py:187
 msgid "Fixed Size"
 msgstr "Sabit Boyut"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:188
 msgid "Percent of Disk"
 msgstr "Disk Yüzdesi"
 
-#: src/app_prefs.py:188
+#: src/app_prefs.py:189
 msgid "No Limit"
 msgstr "Sınırsız"
 
-#: src/app_prefs.py:191
+#: src/app_prefs.py:192
 msgid "Maximum Storage (% of Disk)"
 msgstr "En Fazla Depolama (diskin %'si)"
 
-#: src/app_prefs.py:192
+#: src/app_prefs.py:193
 msgid "Share of the drive that holds the downloads"
 msgstr "İndirmelerin bulunduğu diskin payı"
 
-#: src/app_prefs.py:195
+#: src/app_prefs.py:196
 msgid "Maximum Storage (GB)"
 msgstr "En Fazla Depolama (GB)"
 
-#: src/app_prefs.py:198
+#: src/app_prefs.py:199
 msgid "Keep Free Disk Space (GB)"
 msgstr "Diskte Boş Alan Bırak (GB)"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:200
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
@@ -548,19 +550,31 @@ msgstr ""
 "Diskte bundan az boş alan kalınca depolama sınırının altında olsa bile en "
 "eski torrentler ve biten indirmeler silinir; 0 bunu kapatır"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:204
+msgid "Download Limit While Streaming (KiB/s)"
+msgstr "Yayın Sırasında İndirme Sınırı (KiB/sn)"
+
+#: src/app_prefs.py:205
+msgid ""
+"All torrents and downloads together while streams are searched or one plays, "
+"so that it gets the rest of the connection; 0 is unlimited"
+msgstr ""
+"Yayın aranırken veya oynatılırken tüm torrentler ve indirmeler birlikte; "
+"bağlantının kalanı yayına kalır; 0 sınırsızdır"
+
+#: src/app_prefs.py:209
 msgid "Episodes Downloaded at Once"
 msgstr "Aynı Anda İndirilen Bölüm"
 
-#: src/app_prefs.py:204
+#: src/app_prefs.py:210
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "Tüm sezon indirilirken; diğer bölümler sırasını bekler"
 
-#: src/app_prefs.py:207
+#: src/app_prefs.py:213
 msgid "Background Download Limit (KiB/s)"
 msgstr "Arka Plan İndirme Sınırı (KiB/sn)"
 
-#: src/app_prefs.py:208
+#: src/app_prefs.py:214
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
@@ -568,97 +582,105 @@ msgstr ""
 "Arka planda veya izlemeyi bıraktıktan sonra inen torrentlerin hız sınırı; 0 "
 "sınırsızdır"
 
-#: src/app_prefs.py:211
+#: src/app_prefs.py:217
 msgid "Download Limit (KiB/s)"
 msgstr "İndirme Sınırı (KiB/sn)"
 
-#: src/app_prefs.py:211 src/app_prefs.py:214
+#: src/app_prefs.py:217
 msgid "Per torrent; 0 is unlimited"
 msgstr "Torrent başına; 0 sınırsızdır"
 
-#: src/app_prefs.py:214
+#: src/app_prefs.py:220
 msgid "Upload Limit (KiB/s)"
 msgstr "Yükleme Sınırı (KiB/sn)"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:221
+msgid ""
+"Per torrent; 0 is unlimited. Uploads that fill the connection slow "
+"everything else on it"
+msgstr ""
+"Torrent başına; 0 sınırsızdır. Bağlantıyı dolduran yüklemeler diğer her şeyi "
+"yavaşlatır"
+
+#: src/app_prefs.py:224
 msgid "Maximum Peer Connections"
 msgstr "En Fazla Eş Bağlantısı"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:224
 msgid "Per torrent"
 msgstr "Torrent başına"
 
-#: src/app_prefs.py:220
+#: src/app_prefs.py:227
 msgid "Downloads Resumed at Startup"
 msgstr "Başlangıçta Sürdürülen İndirme"
 
-#: src/app_prefs.py:221
+#: src/app_prefs.py:228
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr ""
 "Uygulama açıldığında otomatik olarak yeniden başlatılan bitmemiş indirmeler"
 
-#: src/app_prefs.py:224
+#: src/app_prefs.py:231
 msgid "Completed Torrents Seeded at Startup"
 msgstr "Başlangıçta Paylaşılan Tamamlanmış Torrent"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:234
 msgid "DHT Peer Discovery"
 msgstr "DHT Eş Keşfi"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:234
 msgid "Find peers without trackers"
 msgstr "İzleyici olmadan eş bul"
 
-#: src/app_prefs.py:229
+#: src/app_prefs.py:236
 msgid "Local Peer Discovery"
 msgstr "Yerel Eş Keşfi"
 
-#: src/app_prefs.py:229
+#: src/app_prefs.py:236
 msgid "Find peers on your local network"
 msgstr "Yerel ağınızda eş bul"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:238
 msgid "Router Port Mapping"
 msgstr "Yönlendirici Bağlantı Noktası Eşleme"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:238
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "Gelen eşler için UPnP ve NAT-PMP ile bağlantı noktası aç"
 
-#: src/app_prefs.py:235
+#: src/app_prefs.py:242
 msgid "Streaming Service Region"
 msgstr "Yayın Hizmeti Bölgesi"
 
-#: src/app_prefs.py:236
+#: src/app_prefs.py:243
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr ""
 "Yayın hizmeti katalogları için kullanılan iki harfli ülke kodu (ör. US, GB, "
 "TR)"
 
-#: src/app_prefs.py:238
+#: src/app_prefs.py:245
 msgid "History Size"
 msgstr "Geçmiş Boyutu"
 
-#: src/app_prefs.py:238
+#: src/app_prefs.py:245
 msgid "Number of items kept in History"
 msgstr "Geçmişte tutulan öğe sayısı"
 
-#: src/app_prefs.py:241
+#: src/app_prefs.py:248
 msgid "Search People"
 msgstr "Kişileri Ara"
 
-#: src/app_prefs.py:241
+#: src/app_prefs.py:248
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
 msgstr ""
 "Adı aramayla eşleşen oyuncu ve ekibi başlıklardan önce kart olarak göster"
 
-#: src/app_prefs.py:243
+#: src/app_prefs.py:250
 msgid "Custom Plugins in All Catalogs"
 msgstr "Tüm Kataloglarda Özel Eklentiler"
 
-#: src/app_prefs.py:244
+#: src/app_prefs.py:251
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
@@ -668,71 +690,71 @@ msgstr ""
 "seçmeden yapılan aramalar da bunlarda arar. Bu eklentiler yavaş "
 "olabildiğinden satırları diğer eklentilerden sonra gelir"
 
-#: src/app_prefs.py:254
+#: src/app_prefs.py:261
 msgid "Theme Color"
 msgstr "Tema Rengi"
 
-#: src/app_prefs.py:254
+#: src/app_prefs.py:261
 msgid "Accent used for selection, progress bars and switches"
 msgstr "Seçim, ilerleme çubukları ve anahtarlar için vurgu rengi"
 
-#: src/app_prefs.py:256 src/appearance.py:22
+#: src/app_prefs.py:263 src/appearance.py:22
 msgid "Default"
 msgstr "Varsayılan"
 
-#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:567
+#: src/app_prefs.py:264 src/appearance.py:23 src/window_plugins.py:567
 msgid "Custom"
 msgstr "Özel"
 
-#: src/app_prefs.py:258 src/appearance.py:24
+#: src/app_prefs.py:265 src/appearance.py:24
 msgid "White"
 msgstr "Beyaz"
 
-#: src/app_prefs.py:259 src/appearance.py:25
+#: src/app_prefs.py:266 src/appearance.py:25
 msgid "Crimson"
 msgstr "Kızıl"
 
-#: src/app_prefs.py:260 src/appearance.py:26
+#: src/app_prefs.py:267 src/appearance.py:26
 msgid "Ocean"
 msgstr "Okyanus"
 
-#: src/app_prefs.py:261 src/appearance.py:27
+#: src/app_prefs.py:268 src/appearance.py:27
 msgid "Violet"
 msgstr "Menekşe"
 
-#: src/app_prefs.py:262 src/appearance.py:28
+#: src/app_prefs.py:269 src/appearance.py:28
 msgid "Emerald"
 msgstr "Zümrüt"
 
-#: src/app_prefs.py:263 src/appearance.py:29
+#: src/app_prefs.py:270 src/appearance.py:29
 msgid "Amber"
 msgstr "Kehribar"
 
-#: src/app_prefs.py:264 src/appearance.py:30
+#: src/app_prefs.py:271 src/appearance.py:30
 msgid "Rose"
 msgstr "Gül"
 
-#: src/app_prefs.py:267 src/preferences_appearance.py:234
+#: src/app_prefs.py:274 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "Özel Tema Rengi"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:274
 msgid "Accent used when the Custom theme is selected"
 msgstr "Özel tema seçiliyken kullanılan vurgu rengi"
 
-#: src/app_prefs.py:269
+#: src/app_prefs.py:276
 msgid "AMOLED Black"
 msgstr "AMOLED Siyahı"
 
-#: src/app_prefs.py:269
+#: src/app_prefs.py:276
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "OLED ekranlar için saf siyah arka plan kullan"
 
-#: src/app_prefs.py:271
+#: src/app_prefs.py:278
 msgid "Blur Effects"
 msgstr "Bulanıklık Efektleri"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:279
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
@@ -743,11 +765,11 @@ msgstr ""
 "diğer sade sayfaların arkasında bulanık masaüstünü göster. Kapalıyken "
 "standart GNOME renkleri kullanılır"
 
-#: src/app_prefs.py:276
+#: src/app_prefs.py:283
 msgid "Blur Amount"
 msgstr "Bulanıklık Miktarı"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:284
 msgid ""
 "Blur radius in pixels for dialogs, notifications and floating widgets; the "
 "see-through window, menus and tooltips use the desktop's own blur"
@@ -756,52 +778,52 @@ msgstr ""
 "bulanıklık yarıçapı; saydam pencere, menüler ve ipuçları masaüstünün "
 "bulanıklığını kullanır"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:288
 msgid "Hero Banner"
 msgstr "Öne Çıkan Afiş"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:288
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr ""
 "Ana sayfanın üstünde arka plan görseliyle dönüşümlü öne çıkan yapım göster"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:290
 msgid "Show Catalog Type"
 msgstr "Katalog Türünü Göster"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:290
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "Katalog adının yanında türü göster (Film/Dizi)"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:292
 msgid "Hide Unreleased Content"
 msgstr "Yayınlanmamış İçeriği Gizle"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:292
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "Henüz yayınlanmamış film ve dizileri gizle"
 
-#: src/app_prefs.py:287
+#: src/app_prefs.py:294
 msgid "1 Row"
 msgstr "1 Satır"
 
-#: src/app_prefs.py:288
+#: src/app_prefs.py:295
 msgid "2 Rows"
 msgstr "2 Satır"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:296
 msgid "3 Rows"
 msgstr "3 Satır"
 
-#: src/app_prefs.py:290
+#: src/app_prefs.py:297
 msgid "4 Rows"
 msgstr "4 Satır"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:300
 msgid "Continue Watching on Other Sources"
 msgstr "Diğer kaynaklarda “İzlemeye devam et”"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:301
 msgid ""
 "Also show Continue Watching when Home shows a single addon or plugin, not "
 "just PopcornBox"
@@ -809,24 +831,24 @@ msgstr ""
 "Ana sayfa yalnızca PopcornBox'ı değil tek bir eklentiyi veya uzantıyı "
 "gösterdiğinde de “İzlemeye devam et”i göster"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:304
 msgid "Continue Watching Rows"
 msgstr "İzlemeye Devam Et Satırları"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:305
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "İzlemeye Devam Et'i birlikte kayan daha çok satıra yay"
 
 #. 0 leaves the section out of Home; its own page still lists everything.
-#: src/app_prefs.py:300 src/window.blp:1650
+#: src/app_prefs.py:307 src/window.blp:1650
 msgid "Hide"
 msgstr "Gizle"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:309
 msgid "Catalog Rows"
 msgstr "Katalog Satırları"
 
-#: src/app_prefs.py:303
+#: src/app_prefs.py:310
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -834,11 +856,11 @@ msgstr ""
 "Ana sayfa ve Keşfet'teki (Benzersiz kapalıyken) her kataloğu birlikte kayan "
 "daha çok satıra yay"
 
-#: src/app_prefs.py:306
+#: src/app_prefs.py:313
 msgid "Hide Watched Titles"
 msgstr "İzlenenleri Gizle"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:314
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -846,47 +868,47 @@ msgstr ""
 "İzlendi olarak işaretlenenleri ana sayfa, Keşfet ve kataloglarda gizle; "
 "arama ve kitaplığınız bunları göstermeyi sürdürür"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:316
 msgid "Auto Card Size"
 msgstr "Otomatik Kart Boyutu"
 
-#: src/app_prefs.py:310
+#: src/app_prefs.py:317
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr ""
 "Her satıra tam kartlar sığsın diye kart genişliğini pencereye göre ayarla"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:319
 msgid "Card Width"
 msgstr "Kart Genişliği"
 
-#: src/app_prefs.py:314 src/preferences_appearance.py:323
+#: src/app_prefs.py:321 src/preferences_appearance.py:323
 msgid "Corner Radius"
 msgstr "Köşe Yarıçapı"
 
-#: src/app_prefs.py:316
+#: src/app_prefs.py:323
 msgid "Landscape Posters"
 msgstr "Yatay Afişler"
 
-#: src/app_prefs.py:316
+#: src/app_prefs.py:323
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "Katalog kartlarını afiş yerine geniş görsellerle göster"
 
-#: src/app_prefs.py:318
+#: src/app_prefs.py:325
 msgid "Landscape Continue Watching"
 msgstr "Yatay İzlemeye Devam Et"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:326
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
 "İzlemeye Devam Et kartlarını katalog satırlarından bağımsız olarak geniş "
 "görsellerle göster"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:328
 msgid "Landscape Live TV & Radio"
 msgstr "Yatay Canlı TV ve Radyo"
 
-#: src/app_prefs.py:322
+#: src/app_prefs.py:329
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
@@ -894,67 +916,67 @@ msgstr ""
 "Canlı TV ve radyo kartlarını afiş kataloglarından bağımsız olarak geniş "
 "düzende göster"
 
-#: src/app_prefs.py:324
+#: src/app_prefs.py:331
 msgid "Hide Labels"
 msgstr "Etiketleri Gizle"
 
-#: src/app_prefs.py:324
+#: src/app_prefs.py:331
 msgid "Show only the artwork, without title, year and rating"
 msgstr "Başlık, yıl ve puan olmadan yalnızca görseli göster"
 
-#: src/app_prefs.py:328
+#: src/app_prefs.py:335
 msgid "Title on Card"
 msgstr "Kart Üzerinde Başlık"
 
-#: src/app_prefs.py:329
+#: src/app_prefs.py:336
 msgid "Artwork Only"
 msgstr "Yalnızca Görsel"
 
-#: src/app_prefs.py:330
+#: src/app_prefs.py:337
 msgid "Title Under Card"
 msgstr "Kart Altında Başlık"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:338
 msgid "Title, Year and Rating Under Card"
 msgstr "Kart Altında Başlık, Yıl ve Puan"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:347
 msgid "Movie Cards"
 msgstr "Film Kartları"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:347
 msgid "Where movie cards show their title"
 msgstr "Film kartlarının başlığı nerede gösterdiği"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:349
 msgid "Series Cards"
 msgstr "Dizi Kartları"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:349
 msgid "Where series cards show their title"
 msgstr "Dizi kartlarının başlığı nerede gösterdiği"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:352
 msgid "Anime Cards"
 msgstr "Anime Kartları"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:352
 msgid "Where anime cards show their title"
 msgstr "Anime kartlarının başlığı nerede gösterdiği"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:354
 msgid "TV and Music Cards"
 msgstr "TV ve Müzik Kartları"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:354
 msgid "Where live TV, radio and music cards show their title"
 msgstr "Canlı TV, radyo ve müzik kartlarının başlığı nerede gösterdiği"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:357
 msgid "Title Only Labels"
 msgstr "Yalnızca Başlık Etiketleri"
 
-#: src/app_prefs.py:351
+#: src/app_prefs.py:358
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -962,19 +984,19 @@ msgstr ""
 "Kartların altında yalnızca başlığı en çok iki satırda göster; yıl ve puan "
 "üzerine gelince görünür"
 
-#: src/app_prefs.py:353
+#: src/app_prefs.py:360
 msgid "Use Image Title"
 msgstr "Görsel Başlık Kullan"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:361
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "Geniş kartlarda ve ana sayfa afişinde yapımın logosunu göster"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:363
 msgid "Show Text Title"
 msgstr "Metin Başlık Göster"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:364
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -982,19 +1004,19 @@ msgstr ""
 "Logo yokken veya görsel başlıklar kapalıyken etiketi gizli geniş kartlarda "
 "başlığı metin olarak göster"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:366
 msgid "Play Button on Hover"
 msgstr "Üzerine Gelince Oynat Düğmesi"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:366
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr "Etiketi gizli bir kartın üzerine gelince oynat düğmesi göster"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:368
 msgid "Play Button on TV and Music"
 msgstr "TV ve Müzikte Oynat Düğmesi"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:369
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -1002,116 +1024,116 @@ msgstr ""
 "Canlı TV veya müzik kartının üzerine gelince oynat düğmesi göster; hemen "
 "oynatmaya başlar"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:371
 msgid "Card Tooltips"
 msgstr "Kart İpuçları"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:371
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "Kartın üzerine gelince ayrıntıları ipucunda göster"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:373
 msgid "Depth Style"
 msgstr "Derinlik Stili"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:374
 msgid "How card artwork stands off the page"
 msgstr "Kart görselinin sayfadan nasıl öne çıktığı"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:376
 msgid "Flat"
 msgstr "Düz"
 
-#: src/app_prefs.py:370
+#: src/app_prefs.py:377
 msgid "Lifted"
 msgstr "Yükseltilmiş"
 
-#: src/app_prefs.py:371
+#: src/app_prefs.py:378
 msgid "Floating"
 msgstr "Yüzen"
 
-#: src/app_prefs.py:372
+#: src/app_prefs.py:379
 msgid "Glass"
 msgstr "Cam"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:380
 msgid "Bevel"
 msgstr "Eğimli"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:381
 msgid "Framed"
 msgstr "Çerçeveli"
 
-#: src/app_prefs.py:375
+#: src/app_prefs.py:382
 msgid "Cinematic Vignette"
 msgstr "Sinematik Vinyet"
 
-#: src/app_prefs.py:376
+#: src/app_prefs.py:383
 msgid "Spotlight"
 msgstr "Spot Işığı"
 
-#: src/app_prefs.py:377 src/app_prefs.py:395
+#: src/app_prefs.py:384 src/app_prefs.py:402
 msgid "Accent Glow"
 msgstr "Vurgu Parıltısı"
 
-#: src/app_prefs.py:378
+#: src/app_prefs.py:385
 msgid "Neon Edge"
 msgstr "Neon Kenar"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:390
 msgid "Hover Effect"
 msgstr "Üzerine Gelme Efekti"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:391
 msgid "What a card does under the pointer"
 msgstr "İşaretçi altındayken kartın ne yaptığı"
 
-#: src/app_prefs.py:386 src/window_player_ui.py:293 src/window_player_ui.py:382
+#: src/app_prefs.py:393 src/window_player_ui.py:293 src/window_player_ui.py:382
 msgid "None"
 msgstr "Yok"
 
-#: src/app_prefs.py:387 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:394 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "Yaklaştırma"
 
-#: src/app_prefs.py:388
+#: src/app_prefs.py:395
 msgid "Rise"
 msgstr "Yükselme"
 
-#: src/app_prefs.py:389
+#: src/app_prefs.py:396
 msgid "Pop Out"
 msgstr "Öne Çıkma"
 
-#: src/app_prefs.py:390
+#: src/app_prefs.py:397
 msgid "3D Tilt"
 msgstr "3B Eğilme"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:398
 msgid "Swing"
 msgstr "Sallanma"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:399
 msgid "Brighten"
 msgstr "Aydınlatma"
 
-#: src/app_prefs.py:393
+#: src/app_prefs.py:400
 msgid "Dim"
 msgstr "Karartma"
 
-#: src/app_prefs.py:394
+#: src/app_prefs.py:401
 msgid "Outline & Shadow"
 msgstr "Kenar ve Gölge"
 
-#: src/app_prefs.py:396
+#: src/app_prefs.py:403
 msgid "Spotlight Dim"
 msgstr "Kısık Spot"
 
-#: src/app_prefs.py:401
+#: src/app_prefs.py:408
 msgid "Network Cache Size Limit (MiB)"
 msgstr "Ağ Önbelleği Sınırı (MiB)"
 
-#: src/app_prefs.py:402
+#: src/app_prefs.py:409
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "Önbellek bu boyutu aşınca en eski yanıtlar kaldırılır"
 
@@ -1271,7 +1293,7 @@ msgid "Read more"
 msgstr "Devamını oku"
 
 #: src/company_dialog.py:155 src/company_dialog.py:330 src/i18n.py:77
-#: src/preferences_defaults.py:613 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:614 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "Katalog"
 
@@ -1369,15 +1391,15 @@ msgstr "Orta"
 msgid "Mild"
 msgstr "Hafif"
 
-#: src/continue_watching_card.py:154 src/details_actions.py:553
-#: src/details_actions.py:589 src/details_actions.py:608
-#: src/download_row.py:207 src/home_hero.py:680 src/movie_widget_card.py:242
+#: src/continue_watching_card.py:154 src/details_actions.py:580
+#: src/details_actions.py:616 src/details_actions.py:635
+#: src/download_row.py:208 src/home_hero.py:680 src/movie_widget_card.py:242
 #: src/window_player_input.py:91 src/window_player_input.py:344
 msgid "Play"
 msgstr "Oynat"
 
 #: src/continue_watching_card.py:172 src/movie_widget_card.py:567
-#: src/preferences_defaults.py:532 src/window_cloudstream.py:466
+#: src/preferences_defaults.py:533 src/window_cloudstream.py:467
 #: src/window_plugins.py:880
 msgid "Remove"
 msgstr "Kaldır"
@@ -1447,11 +1469,11 @@ msgstr[0] "\"{name}\" içinden {n} eklenti içe aktarıldı"
 #: src/details_actions.py:64 src/details_stream_list.py:257
 #: src/streams_dialog.py:39 src/window_content.py:791
 #: src/window_failover.py:338 src/window_failover.py:411
-#: src/window_failover.py:485 src/window_failover.py:517
-#: src/window_failover.py:527 src/window_failover.py:563
-#: src/window_failover.py:764 src/window_failover.py:776
-#: src/window_failover.py:794 src/window_play_queue.py:467
-#: src/window_playback.py:280
+#: src/window_failover.py:491 src/window_failover.py:523
+#: src/window_failover.py:533 src/window_failover.py:569
+#: src/window_failover.py:770 src/window_failover.py:782
+#: src/window_failover.py:800 src/window_play_queue.py:467
+#: src/window_playback.py:353
 msgid "Stream"
 msgstr "Yayın"
 
@@ -1524,7 +1546,7 @@ msgstr "Stremio Bağlantısını Kopyala"
 msgid "Copy Nuvio Link"
 msgstr "Nuvio Bağlantısını Kopyala"
 
-#: src/details_actions.py:237 src/details_layout.py:460 src/details_page.py:836
+#: src/details_actions.py:237 src/details_layout.py:457 src/details_page.py:836
 #: src/movie_widget_card.py:405
 msgid "Add to Favorites"
 msgstr "Favorilere ekle"
@@ -1534,7 +1556,7 @@ msgstr "Favorilere ekle"
 msgid "Remove from Favorites"
 msgstr "Favorilerden çıkar"
 
-#: src/details_actions.py:257 src/details_layout.py:466 src/details_page.py:844
+#: src/details_actions.py:257 src/details_layout.py:463 src/details_page.py:844
 msgid "Mark as Seen"
 msgstr "İzlendi olarak işaretle"
 
@@ -1554,27 +1576,69 @@ msgstr "En İyi Yayını Oynat"
 msgid "Played Before"
 msgstr "Daha Önce Oynatılan"
 
-#: src/details_actions.py:410 src/details_actions.py:586
+#: src/details_actions.py:315
+msgid "Reset This Title…"
+msgstr "Bu Başlığı Sıfırla…"
+
+#: src/details_actions.py:329
+msgid "Reset This Title?"
+msgstr "Bu Başlığı Sıfırla?"
+
+#: src/details_actions.py:330
+#, python-brace-format
+msgid ""
+"“{title}” will open as if for the first time. Its saved position, the "
+"streams played before, the audio, subtitle, provider and quality choices, "
+"and the title picked for it are cleared, for a series in all episodes. With "
+"Stremio sync on, the position is cleared there too.\n"
+"\n"
+"Favorites, Seen and downloads are kept."
+msgstr ""
+"“{title}” ilk kez açılıyormuş gibi açılacak. Kayıtlı konumu, daha önce "
+"oynatılan yayınlar, ses, altyazı, sağlayıcı ve kalite seçimleri ile onun "
+"için seçilen başlık silinir; dizilerde tüm bölümler için. Stremio eşitlemesi "
+"açıksa konum orada da silinir.\n"
+"\n"
+"Favoriler, izlendi işaretleri ve indirilenler korunur."
+
+#: src/details_actions.py:334 src/history.py:375 src/preferences.py:93
+#: src/preferences_defaults.py:737 src/season_queue_row.py:75
+#: src/window_addons.py:939 src/window_clip.py:99 src/window_cloudstream.py:349
+#: src/window_cloudstream.py:466 src/window_play_queue.py:403
+#: src/window_plugins.py:318 src/window_plugins.py:669
+#: src/window_plugins.py:879 src/window_plugins.py:1058
+#: src/window_plugins.py:1108
+msgid "Cancel"
+msgstr "İptal"
+
+#: src/details_actions.py:335 src/preferences_appearance.py:301
+#: src/preferences_defaults.py:445 src/preferences_defaults.py:494
+#: src/preferences_defaults.py:642 src/preferences_defaults.py:738
+#: src/preferences.blp:318 src/preferences.blp:364
+msgid "Reset"
+msgstr "Sıfırla"
+
+#: src/details_actions.py:437 src/details_actions.py:613
 msgid "Watch"
 msgstr "İzle"
 
-#: src/details_actions.py:411 src/details_actions.py:587
+#: src/details_actions.py:438 src/details_actions.py:614
 msgid "Watch Live TV"
 msgstr "Canlı TV İzle"
 
-#: src/details_actions.py:544 src/details_actions.py:575
-#: src/details_actions.py:599 src/details_layout.py:499
+#: src/details_actions.py:571 src/details_actions.py:602
+#: src/details_actions.py:626 src/details_layout.py:496
 msgid "Continue"
 msgstr "Devam et"
 
-#: src/details_actions.py:549 src/details_actions.py:581
-#: src/details_actions.py:603
+#: src/details_actions.py:576 src/details_actions.py:608
+#: src/details_actions.py:630
 #, python-brace-format
 msgid "({n}m left)"
 msgstr "({n} dk kaldı)"
 
-#: src/details_actions.py:550 src/details_actions.py:583
-#: src/details_actions.py:605 src/details_layout.py:504
+#: src/details_actions.py:577 src/details_actions.py:610
+#: src/details_actions.py:632 src/details_layout.py:501
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:279
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
@@ -1582,31 +1646,31 @@ msgstr "({n} dk kaldı)"
 msgid "Continue Watching"
 msgstr "İzlemeye devam et"
 
-#: src/details_actions.py:555
+#: src/details_actions.py:582
 #, python-brace-format
 msgid "Play Season {season} Episode {episode}"
 msgstr "{season}. Sezon {episode}. Bölümü Oynat"
 
-#: src/details_actions.py:589
+#: src/details_actions.py:616
 #, python-brace-format
 msgid "Play {title}"
 msgstr "{title} Oynat"
 
-#: src/details_actions.py:609
+#: src/details_actions.py:636
 msgid "Play Movie"
 msgstr "Filmi Oynat"
 
-#: src/details_actions.py:648
+#: src/details_actions.py:675
 #, python-brace-format
 msgid "{title} (Trailer)"
 msgstr "{title} (Fragman)"
 
-#: src/details_actions.py:648 src/details_streams.py:101
+#: src/details_actions.py:675 src/details_streams.py:101
 msgid "Unknown Title"
 msgstr "Bilinmeyen Başlık"
 
-#: src/details_actions.py:659 src/window_playback.py:249
-#: src/window_playback.py:441 src/window_playback.py:888
+#: src/details_actions.py:686 src/window_playback.py:322
+#: src/window_playback.py:514 src/window_playback.py:966
 msgid "Loading trailer..."
 msgstr "Fragman yükleniyor…"
 
@@ -1690,8 +1754,8 @@ msgstr "İzlendi"
 msgid "Video"
 msgstr "Video"
 
-#: src/details_episodes.py:278 src/window_playback.py:443
-#: src/window_playback.py:888
+#: src/details_episodes.py:278 src/window_playback.py:516
+#: src/window_playback.py:966
 msgid "Loading video..."
 msgstr "Video yükleniyor…"
 
@@ -1700,41 +1764,41 @@ msgstr "Video yükleniyor…"
 msgid "{n} min"
 msgstr "{n} dk"
 
-#: src/details_layout.py:281 src/person_page.py:71 src/preferences_page.py:53
+#: src/details_layout.py:278 src/person_page.py:71 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "Geri"
 
-#: src/details_layout.py:291
+#: src/details_layout.py:288
 msgid "Reload Details & Streams"
 msgstr "Ayrıntıları ve Yayınları Yenile"
 
-#: src/details_layout.py:358 src/person_page.py:86
+#: src/details_layout.py:355 src/person_page.py:86
 msgid "Menu"
 msgstr "Menü"
 
-#: src/details_layout.py:435 src/details_page.py:812 src/download_row.py:727
+#: src/details_layout.py:432 src/details_page.py:812 src/download_row.py:730
 #: src/main.py:217 src/window.blp:328
 msgid "Loading..."
 msgstr "Yükleniyor…"
 
-#: src/details_layout.py:454
+#: src/details_layout.py:451
 msgid "Copy Title"
 msgstr "Başlığı Kopyala"
 
-#: src/details_layout.py:475 src/person_page.py:168
+#: src/details_layout.py:472 src/person_page.py:168
 msgid "Search Online"
 msgstr "Çevrimiçi Ara"
 
-#: src/details_layout.py:482
+#: src/details_layout.py:479
 msgid "Wrong title? Pick the right one"
 msgstr "Yanlış yapım mı? Doğrusunu seçin"
 
-#: src/details_layout.py:490
+#: src/details_layout.py:487
 msgid "Share"
 msgstr "Paylaş"
 
-#: src/details_layout.py:517
+#: src/details_layout.py:514
 msgid "More playback options"
 msgstr "Diğer oynatma seçenekleri"
 
@@ -1770,7 +1834,7 @@ msgstr "Sezonu İndir"
 msgid "Back to episodes"
 msgstr "Bölümlere dön"
 
-#: src/details_layout.py:1023 src/details_layout.py:1077 src/download_row.py:93
+#: src/details_layout.py:1023 src/details_layout.py:1077 src/download_row.py:94
 #: src/streams_dialog.py:52 src/streams_dialog.py:108
 msgid "Direct"
 msgstr "Doğrudan"
@@ -1820,7 +1884,7 @@ msgstr "Çözünürlük"
 msgid "Stream providers"
 msgstr "Yayın sağlayıcıları"
 
-#: src/details_page.py:570 src/window_content.py:1314
+#: src/details_page.py:570 src/window_content.py:1377
 msgid "This title is not available"
 msgstr "Bu yapım kullanılamıyor"
 
@@ -1909,54 +1973,54 @@ msgstr "+%d tane daha"
 msgid "Asking %s…"
 msgstr "%s sorgulanıyor…"
 
-#: src/details_stream_fetch.py:410
+#: src/details_stream_fetch.py:419
 msgid "More streams from all providers"
 msgstr "Tüm sağlayıcılardan daha çok yayın"
 
-#: src/details_stream_fetch.py:417
+#: src/details_stream_fetch.py:426
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr "Yalnızca bu kataloğun sağlayıcısında arandı. Tüm sağlayıcılarda ara."
 
-#: src/details_stream_fetch.py:481
+#: src/details_stream_fetch.py:490
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
 msgstr[0] "%(n)d sağlayıcıya daha soruldu: %(k)d yeni yayın"
 
-#: src/details_stream_fetch.py:484
+#: src/details_stream_fetch.py:493
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
 msgstr[0] "%(n)d sağlayıcıya daha soruldu: yeni yayın yok"
 
-#: src/details_stream_fetch.py:512
+#: src/details_stream_fetch.py:521
 msgid "Search More Providers"
 msgstr "Daha Çok Sağlayıcıda Ara"
 
-#: src/details_stream_fetch.py:515
+#: src/details_stream_fetch.py:524
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
 msgstr[0] "%d sağlayıcıya henüz sorulmadı. Sonraki birkaçına sor."
 
-#: src/details_stream_fetch.py:521
+#: src/details_stream_fetch.py:530
 msgid "Search All Streams"
 msgstr "Tüm Yayınları Ara"
 
-#: src/details_stream_fetch.py:523
+#: src/details_stream_fetch.py:532
 msgid "Ask every provider not asked yet"
 msgstr "Henüz sorulmayan tüm sağlayıcılara sor"
 
-#: src/details_stream_fetch.py:755
+#: src/details_stream_fetch.py:766
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "{what} yayınları aranıyor…"
 
-#: src/details_stream_fetch.py:756
+#: src/details_stream_fetch.py:767
 msgid "Searching streams..."
 msgstr "Yayınlar aranıyor…"
 
-#: src/details_stream_fetch.py:995 src/details_stream_fetch.py:1004
+#: src/details_stream_fetch.py:1006 src/details_stream_fetch.py:1015
 #: src/details_streams.py:186
 msgid "No streams available."
 msgstr "Kullanılabilir yayın yok."
@@ -2060,7 +2124,7 @@ msgid "No playable stream available."
 msgstr "Oynatılabilir yayın yok."
 
 #: src/details_streams.py:424 src/details_streams.py:830
-#: src/window_content.py:987 src/window_playback.py:175
+#: src/window_content.py:987 src/window_playback.py:248
 msgid "Web page streams cannot be played."
 msgstr "Web sayfası yayınları oynatılamaz."
 
@@ -2069,7 +2133,7 @@ msgid "Web page streams cannot be downloaded."
 msgstr "Web sayfası yayınları indirilemez."
 
 #: src/details_streams.py:604 src/details_streams.py:606
-#: src/http_downloader.py:335
+#: src/http_downloader.py:336
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "{name} arka planda indiriliyor…"
@@ -2115,47 +2179,47 @@ msgstr "Yayın listesini gizle"
 msgid "Show all streams and filters"
 msgstr "Tüm yayınları ve süzgeçleri göster"
 
-#: src/download_row.py:23 src/i18n.py:104
+#: src/download_row.py:24 src/i18n.py:104
 msgid "Downloading"
 msgstr "İndiriliyor"
 
-#: src/download_row.py:24
+#: src/download_row.py:25
 msgid "Recording"
 msgstr "Kaydediliyor"
 
-#: src/download_row.py:25 src/i18n.py:106
+#: src/download_row.py:26 src/i18n.py:106
 msgid "Seeding"
 msgstr "Paylaşılıyor"
 
-#: src/download_row.py:26
+#: src/download_row.py:27
 msgid "Completed"
 msgstr "Tamamlandı"
 
-#: src/download_row.py:27 src/download_row.py:546
+#: src/download_row.py:28 src/download_row.py:549
 msgid "Paused"
 msgstr "Duraklatıldı"
 
-#: src/download_row.py:28
+#: src/download_row.py:29
 msgid "Checking"
 msgstr "Denetleniyor"
 
-#: src/download_row.py:29 src/window_failover.py:339 src/window_failover.py:412
+#: src/download_row.py:30 src/window_failover.py:339 src/window_failover.py:412
 #: src/loading_info.py:168
 msgid "Connecting"
 msgstr "Bağlanıyor"
 
-#: src/download_row.py:30 src/subtitle_search_dialog.py:405
+#: src/download_row.py:31 src/subtitle_search_dialog.py:405
 msgid "Failed"
 msgstr "Başarısız"
 
-#: src/download_row.py:31 src/download_row.py:400 src/download_row.py:478
-#: src/download_row.py:549
+#: src/download_row.py:32 src/download_row.py:401 src/download_row.py:481
+#: src/download_row.py:552
 msgid "Not Downloaded"
 msgstr "İndirilmedi"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
-#: src/download_row.py:75 src/movie_widget.py:1435 src/movie_widget_card.py:485
+#: src/download_row.py:76 src/movie_widget.py:1435 src/movie_widget_card.py:485
 #: src/window_addons.py:812 src/window_player_dialogs.py:249
 #: src/window_player_ui.py:303 src/window_player_ui.py:339
 #: src/window_player_ui.py:350 src/window_player_ui.py:392
@@ -2163,177 +2227,181 @@ msgstr "İndirilmedi"
 msgid "Unknown"
 msgstr "Bilinmiyor"
 
-#: src/download_row.py:91 src/window_clip.py:313
+#: src/download_row.py:92 src/window_clip.py:313
 msgid "Clip"
 msgstr "Klip"
 
-#: src/download_row.py:92 src/plugin_page_parts.py:37
+#: src/download_row.py:93 src/plugin_page_parts.py:37
 msgid "Live"
 msgstr "Canlı"
 
-#: src/download_row.py:93 src/streams_dialog.py:54
+#: src/download_row.py:94 src/streams_dialog.py:54
 msgid "Torrent"
 msgstr "Torrent"
 
-#: src/download_row.py:118
+#: src/download_row.py:119
 msgid "Checking..."
 msgstr "Denetleniyor…"
 
-#: src/download_row.py:136 src/download_row.py:137 src/download_row.py:209
+#: src/download_row.py:137 src/download_row.py:138 src/download_row.py:210
 msgid "Resume Download"
 msgstr "İndirmeyi Sürdür"
 
-#: src/download_row.py:143 src/download_row.py:144 src/download_row.py:210
+#: src/download_row.py:144 src/download_row.py:145 src/download_row.py:211
 msgid "Pause Download"
 msgstr "İndirmeyi Duraklat"
 
-#: src/download_row.py:150 src/download_row.py:151
+#: src/download_row.py:151 src/download_row.py:152
 msgid "Play Video File"
 msgstr "Video Dosyasını Oynat"
 
-#: src/download_row.py:157 src/download_row.py:158
+#: src/download_row.py:158 src/download_row.py:159
 #: src/window_player_dialogs.py:56 src/shortcuts-dialog.blp:21
 #: src/window.blp:1144 src/window.blp:1518 src/window.blp:1711
 msgid "Open Folder"
 msgstr "Klasör Aç"
 
-#: src/download_row.py:164 src/history.py:236
+#: src/download_row.py:165 src/history.py:236
 msgid "Copy Stream URL"
 msgstr "Yayın Adresini Kopyala"
 
-#: src/download_row.py:164
+#: src/download_row.py:165
 msgid "Copy Magnet Link"
 msgstr "Magnet Bağlantısını Kopyala"
 
-#: src/download_row.py:172 src/download_row.py:173
+#: src/download_row.py:173 src/download_row.py:174
 msgid "Go to Source"
 msgstr "Kaynağa Git"
 
-#: src/download_row.py:181
+#: src/download_row.py:182
 msgid "Source information missing for this download."
 msgstr "Bu indirmenin kaynak bilgisi eksik."
 
-#: src/download_row.py:186 src/download_row.py:187 src/window_addons.py:761
+#: src/download_row.py:187 src/download_row.py:188 src/window_addons.py:761
 msgid "Delete"
 msgstr "Sil"
 
-#: src/download_row.py:216
+#: src/download_row.py:217
 msgid "Stop"
 msgstr "Durdur"
 
-#: src/download_row.py:219
+#: src/download_row.py:220
 msgid "Cut Again"
 msgstr "Yeniden Kes"
 
-#: src/download_row.py:224
+#: src/download_row.py:225
 msgid "Stop Recording"
 msgstr "Kaydı Durdur"
 
-#: src/download_row.py:226
+#: src/download_row.py:227
 msgid "Go On Recording"
 msgstr "Kayda Devam Et"
 
-#: src/download_row.py:233 src/window_cloudstream.py:99
+#: src/download_row.py:234 src/window_cloudstream.py:99
 #: src/window_plugins.py:75 src/options.blp:14
 msgid "Options"
 msgstr "Seçenekler"
 
-#: src/download_row.py:308
+#: src/download_row.py:309
 msgid "How long to record"
 msgstr "Kayıt süresi"
 
-#: src/download_row.py:321
+#: src/download_row.py:322
 #, python-brace-format
 msgid "{done:.1f} MB"
 msgstr "{done:.1f} MB"
 
-#: src/download_row.py:325
+#: src/download_row.py:326
 #, python-brace-format
 msgid "Recording interrupted ({done})"
 msgstr "Kayıt kesildi ({done})"
 
-#: src/download_row.py:328
+#: src/download_row.py:329
 #, python-brace-format
 msgid "{time} of {total} recorded ({done})"
 msgstr "{total} sürenin {time} kadarı kaydedildi ({done})"
 
-#: src/download_row.py:385
+#: src/download_row.py:386
 #, python-brace-format
 msgid "{n} episodes downloaded"
 msgstr "{n} bölüm indirildi"
 
-#: src/download_row.py:424
+#: src/download_row.py:425
 #, python-brace-format
 msgid "Saving the clip: {percent}%"
 msgstr "Klip kaydediliyor: {percent}%"
 
-#: src/download_row.py:425
+#: src/download_row.py:426
 msgid "Not saved"
 msgstr "Kaydedilmedi"
 
-#: src/download_row.py:436
+#: src/download_row.py:437
 #, python-brace-format
 msgid "Completed ({done:.1f} MB)"
 msgstr "Tamamlandı ({done:.1f} MB)"
 
-#: src/download_row.py:454
+#: src/download_row.py:455
 #, python-brace-format
 msgid "Downloading... - D: {speed} ({done:.1f} MB)"
 msgstr "İndiriliyor… - ↓ {speed} ({done:.1f} MB)"
 
-#: src/download_row.py:463
+#: src/download_row.py:464
+msgid "Waiting for the stream to end"
+msgstr "Yayının bitmesi bekleniyor"
+
+#: src/download_row.py:466
 #, python-brace-format
 msgid "Paused ({done:.1f} MB / {total:.1f} MB)"
 msgstr "Duraklatıldı ({done:.1f} MB / {total:.1f} MB)"
 
-#: src/download_row.py:465
+#: src/download_row.py:468
 #, python-brace-format
 msgid "Paused ({done:.1f} MB)"
 msgstr "Duraklatıldı ({done:.1f} MB)"
 
-#: src/download_row.py:471
+#: src/download_row.py:474
 msgid "Download failed"
 msgstr "İndirme başarısız"
 
-#: src/download_row.py:472
+#: src/download_row.py:475
 #, python-brace-format
 msgid "Failed: {error}"
 msgstr "Başarısız: {error}"
 
-#: src/download_row.py:510
+#: src/download_row.py:513
 #, python-brace-format
 msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
 msgstr " - ↓ {down:.1f} KiB/sn | ↑ {up:.1f} KiB/sn"
 
 #. Verifying data already on disk, not downloading it.
-#: src/download_row.py:512 src/window_player_loading.py:387
+#: src/download_row.py:515 src/window_player_loading.py:402
 msgid " - Checking downloaded data..."
 msgstr " - İndirilen veriler denetleniyor…"
 
-#: src/download_row.py:515 src/window_player_loading.py:389
+#: src/download_row.py:518 src/window_player_loading.py:404
 msgid " - Connecting..."
 msgstr " - Bağlanıyor…"
 
-#: src/download_row.py:524
+#: src/download_row.py:527
 #, python-brace-format
 msgid "Seeding - {status}"
 msgstr "Paylaşılıyor - {status}"
 
-#: src/download_row.py:531
+#: src/download_row.py:534
 #, python-brace-format
 msgid " | Ratio: {ratio:.2f}"
 msgstr " | Oran: {ratio:.2f}"
 
-#: src/download_row.py:533 src/window_player_loading.py:399
+#: src/download_row.py:536 src/window_player_loading.py:414
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
 msgstr " | Eşler: {peers} / Kaynaklar: {seeds}"
 
-#: src/download_row.py:595
+#: src/download_row.py:598
 msgid "Downloaded Media"
 msgstr "İndirilen Medya"
 
-#: src/download_row.py:597
+#: src/download_row.py:600
 msgid "Starting stream..."
 msgstr "Yayın başlatılıyor…"
 
@@ -2368,15 +2436,6 @@ msgstr "Yayını Tarayıcıda Aç"
 #: src/history.py:374
 msgid "Clear Watch History?"
 msgstr "İzleme Geçmişi Temizlensin mi?"
-
-#: src/history.py:375 src/preferences.py:93 src/preferences_defaults.py:736
-#: src/season_queue_row.py:75 src/window_addons.py:939 src/window_clip.py:99
-#: src/window_cloudstream.py:348 src/window_cloudstream.py:465
-#: src/window_play_queue.py:403 src/window_plugins.py:318
-#: src/window_plugins.py:669 src/window_plugins.py:879
-#: src/window_plugins.py:1058 src/window_plugins.py:1108
-msgid "Cancel"
-msgstr "İptal"
 
 #: src/history.py:376 src/history.blp:16
 msgid "Clear All"
@@ -2425,21 +2484,21 @@ msgstr "Tüm kataloglar bir arada"
 msgid "No Results Found"
 msgstr "Sonuç Bulunamadı"
 
-#: src/http_downloader.py:167 src/season_queue_row.py:76
+#: src/http_downloader.py:168 src/season_queue_row.py:76
 msgid "Download"
 msgstr "İndir"
 
-#: src/http_downloader.py:332
+#: src/http_downloader.py:333
 #, python-brace-format
 msgid "Recording {name} for {time}"
 msgstr "{name} kaydediliyor, süre: {time}"
 
-#: src/http_downloader.py:632
+#: src/http_downloader.py:633
 #, python-brace-format
 msgid "Download complete: {name}"
 msgstr "İndirme tamamlandı: {name}"
 
-#: src/http_downloader.py:1154
+#: src/http_downloader.py:1160
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "İndirme başarısız: {error}"
@@ -2450,7 +2509,7 @@ msgid "Type"
 msgstr "Tür"
 
 #: src/i18n.py:77 src/preferences_appearance.py:285
-#: src/preferences_defaults.py:424 src/preferences_defaults.py:656
+#: src/preferences_defaults.py:425 src/preferences_defaults.py:657
 msgid "Catalogs"
 msgstr "Kataloglar"
 
@@ -2744,7 +2803,7 @@ msgstr "Oynatılıyor!"
 msgid "Verifying / Buffering..."
 msgstr "Doğrulanıyor / arabelleğe alınıyor…"
 
-#: src/i18n.py:109 src/window_player_loading.py:357
+#: src/i18n.py:109 src/window_player_loading.py:372
 msgid "Connecting..."
 msgstr "Bağlanıyor…"
 
@@ -3189,7 +3248,7 @@ msgid ""
 "Requires flatpak permission to read the folder where the video is stored"
 msgstr "Videonun saklandığı klasörü okumak için flatpak izni gerektirir"
 
-#: src/playlist.py:325 src/window_observers.py:300 src/window_playback.py:747
+#: src/playlist.py:325 src/window_observers.py:300 src/window_playback.py:823
 #: src/window_player_input.py:348
 msgid "File Error"
 msgstr "Dosya Hatası"
@@ -3437,13 +3496,6 @@ msgstr "Afiş Kartı Stili"
 msgid "Tune card width and corner radius"
 msgstr "Kart genişliğini ve köşe yarıçapını ayarla"
 
-#: src/preferences_appearance.py:301 src/preferences_defaults.py:444
-#: src/preferences_defaults.py:493 src/preferences_defaults.py:641
-#: src/preferences_defaults.py:737 src/preferences.blp:318
-#: src/preferences.blp:364
-msgid "Reset"
-msgstr "Sıfırla"
-
 #: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Target Width"
 msgstr "Hedef Genişlik"
@@ -3489,49 +3541,49 @@ msgstr "Kart Efektleri"
 msgid "The live preview above shows the depth style"
 msgstr "Yukarıdaki canlı önizleme derinlik stilini gösterir"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:125
+#: src/preferences_defaults.py:126
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:126
+#: src/preferences_defaults.py:127
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:127
+#: src/preferences_defaults.py:128
 msgid "Other (480p, SD, CAM…)"
 msgstr "Diğer (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:160
+#: src/preferences_defaults.py:161
 msgid "Move Up"
 msgstr "Yukarı Taşı"
 
-#: src/preferences_defaults.py:161
+#: src/preferences_defaults.py:162
 msgid "Move Down"
 msgstr "Aşağı Taşı"
 
-#: src/preferences_defaults.py:260
+#: src/preferences_defaults.py:261
 msgid "Reset to Defaults"
 msgstr "Varsayılanlara Sıfırla"
 
-#: src/preferences_defaults.py:427 src/window_player_input.py:317
+#: src/preferences_defaults.py:428 src/window_player_input.py:317
 #: src/preferences.blp:220
 msgid "Streams"
 msgstr "Yayınlar"
 
-#: src/preferences_defaults.py:429
+#: src/preferences_defaults.py:430
 msgid "Disabled"
 msgstr "Devre Dışı"
 
-#: src/preferences_defaults.py:439 src/preferences_defaults.py:458
+#: src/preferences_defaults.py:440 src/preferences_defaults.py:459
 #: src/preferences.blp:492
 msgid "Addon Priority"
 msgstr "Eklenti Önceliği"
 
-#: src/preferences_defaults.py:440
+#: src/preferences_defaults.py:441
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3541,16 +3593,16 @@ msgstr ""
 "yayın listelerine de uygulamak için Yayınlar sayfasında \"Yayınları Eklenti "
 "Önceliğine Göre Sırala\"yı açın."
 
-#: src/preferences_defaults.py:457
+#: src/preferences_defaults.py:458
 msgid "No addons installed"
 msgstr "Kurulu eklenti yok"
 
-#: src/preferences_defaults.py:479
+#: src/preferences_defaults.py:480
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr ""
 "Varsayılan: kimlik tabanlı arama, katalog başlıkları, sonra başlık araması"
 
-#: src/preferences_defaults.py:486
+#: src/preferences_defaults.py:487
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
@@ -3564,43 +3616,43 @@ msgstr ""
 "kataloğunda bulanlar, sonra başlığa göre arayanlar gelir. Listede olmayan "
 "sağlayıcılar bu sırayla ardından gelir."
 
-#: src/preferences_defaults.py:496
+#: src/preferences_defaults.py:497
 msgid "Add Providers"
 msgstr "Sağlayıcı Ekle"
 
-#: src/preferences_defaults.py:502
+#: src/preferences_defaults.py:503
 msgid "ID-based search"
 msgstr "Kimlik tabanlı arama"
 
-#: src/preferences_defaults.py:503
+#: src/preferences_defaults.py:504
 msgid "Catalog-provided title"
 msgstr "Katalog başlığı"
 
-#: src/preferences_defaults.py:504
+#: src/preferences_defaults.py:505
 msgid "Title search"
 msgstr "Başlık araması"
 
-#: src/preferences_defaults.py:542
+#: src/preferences_defaults.py:543
 msgid "No stream providers"
 msgstr "Yayın sağlayıcısı yok"
 
-#: src/preferences_defaults.py:543
+#: src/preferences_defaults.py:544
 msgid "Install a stream addon or plugin first"
 msgstr "Önce bir yayın eklentisi kurun"
 
-#: src/preferences_defaults.py:553
+#: src/preferences_defaults.py:554
 msgid "Add to Provider Priority"
 msgstr "Sağlayıcı Önceliğine Ekle"
 
-#: src/preferences_defaults.py:630
+#: src/preferences_defaults.py:631
 msgid "Show on Home and Discover"
 msgstr "Ana Sayfa ve Keşfet'te Göster"
 
-#: src/preferences_defaults.py:637 src/preferences.blp:504
+#: src/preferences_defaults.py:638 src/preferences.blp:504
 msgid "Home &amp; Discover Catalogs"
 msgstr "Ana Sayfa ve Keşfet Katalogları"
 
-#: src/preferences_defaults.py:638
+#: src/preferences_defaults.py:639
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3608,30 +3660,30 @@ msgstr ""
 "Satırlar yukarıdan aşağıya bu sırayla gösterilir. Gizli kataloglar, "
 "Keşfet'te eklentilerini seçtiğinizde kullanılabilir."
 
-#: src/preferences_defaults.py:654
+#: src/preferences_defaults.py:655
 msgid "No catalogs found"
 msgstr "Katalog bulunamadı"
 
-#: src/preferences_defaults.py:655
+#: src/preferences_defaults.py:656
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
 "Katalogları olan bir eklenti kurun veya yüklemek için ana sayfayı bir kez "
 "açın"
 
-#: src/preferences_defaults.py:722
+#: src/preferences_defaults.py:723
 msgid "Cache cleared"
 msgstr "Önbellek temizlendi"
 
-#: src/preferences_defaults.py:733
+#: src/preferences_defaults.py:734
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "\"{page}\" varsayılanlara sıfırlansın mı?"
 
-#: src/preferences_defaults.py:734
+#: src/preferences_defaults.py:735
 msgid "Every setting on this page returns to its default value."
 msgstr "Bu sayfadaki her ayar varsayılan değerine döner."
 
-#: src/preferences_defaults.py:771
+#: src/preferences_defaults.py:772
 msgid "Defaults restored"
 msgstr "Varsayılanlar geri yüklendi"
 
@@ -4181,31 +4233,31 @@ msgstr "Gece Kipi"
 msgid "Even Loudness"
 msgstr "Eşit Ses Düzeyi"
 
-#: src/window.py:816
+#: src/window.py:818
 msgid "Kids mode on"
 msgstr "Çocuk kipi açık"
 
-#: src/window.py:816
+#: src/window.py:818
 msgid "Kids mode off"
 msgstr "Çocuk kipi kapalı"
 
-#: src/window.py:825
+#: src/window.py:827
 msgid "Kids mode is on"
 msgstr "Çocuk kipi açık"
 
-#: src/window.py:827
+#: src/window.py:829
 msgid "R-rated only"
 msgstr "Yalnızca R"
 
-#: src/window.py:827
+#: src/window.py:829
 msgid "R-rated and 18+ only"
 msgstr "Yalnızca R ve 18+"
 
-#: src/window.py:828
+#: src/window.py:830
 msgid "18+ only"
 msgstr "Yalnızca 18+"
 
-#: src/window.py:836
+#: src/window.py:838
 msgid "All content shown, including 18+"
 msgstr "18+ dahil tüm içerik gösteriliyor"
 
@@ -4244,7 +4296,7 @@ msgid "Paste Stremio addon manifest URL to install..."
 msgstr "Kurmak için Stremio eklentisi bildirim adresini yapıştırın…"
 
 #: src/window_addons.py:431 src/window_addons.py:836
-#: src/window_cloudstream.py:524 src/window_plugins.py:56
+#: src/window_cloudstream.py:525 src/window_plugins.py:56
 #: src/window_plugins.py:543 src/window_plugins.py:672
 #: src/window_plugins.py:1109
 msgid "Install"
@@ -4264,12 +4316,12 @@ msgstr "Yerleşik"
 
 #: src/window_addons.py:547 src/window_addons.py:584 src/window_addons.py:594
 #: src/window_addons.py:612 src/window_addons.py:633 src/window_addons.py:712
-#: src/window_cloudstream.py:90 src/window_cloudstream.py:304
+#: src/window_cloudstream.py:90 src/window_cloudstream.py:305
 msgid "Offline"
 msgstr "Çevrimdışı"
 
 #: src/window_addons.py:567 src/window_addons.py:633
-#: src/window_cloudstream.py:301
+#: src/window_cloudstream.py:302
 msgid "Online"
 msgstr "Çevrimiçi"
 
@@ -4315,11 +4367,11 @@ msgstr "Yapılandır"
 msgid "Check Status"
 msgstr "Durumu Denetle"
 
-#: src/window_addons.py:759 src/window_cloudstream.py:329
+#: src/window_addons.py:759 src/window_cloudstream.py:330
 msgid "Copy URL"
 msgstr "Adresi Kopyala"
 
-#: src/window_addons.py:759 src/window_cloudstream.py:329
+#: src/window_addons.py:759 src/window_cloudstream.py:330
 msgid "Copied URL to clipboard"
 msgstr "Adres panoya kopyalandı"
 
@@ -4331,8 +4383,8 @@ msgstr "Eklentiyi paylaş"
 msgid "Copied addon URL to clipboard"
 msgstr "Eklenti adresi panoya kopyalandı"
 
-#: src/window_addons.py:847 src/window_cloudstream.py:349
-#: src/window_cloudstream.py:563
+#: src/window_addons.py:847 src/window_cloudstream.py:350
+#: src/window_cloudstream.py:564
 msgid "Uninstall"
 msgstr "Kaldır"
 
@@ -4491,7 +4543,7 @@ msgstr "Eklentileri yeniden yükle"
 msgid "Providers"
 msgstr "Sağlayıcılar"
 
-#: src/window_cloudstream.py:93 src/window_cloudstream.py:440
+#: src/window_cloudstream.py:93 src/window_cloudstream.py:441
 msgid "No CloudStream repositories added"
 msgstr "CloudStream deposu eklenmedi"
 
@@ -4614,152 +4666,152 @@ msgstr "Depo adresi panoya kopyalandı"
 msgid "Remove repository and its plugins"
 msgstr "Depoyu ve eklentilerini kaldır"
 
-#: src/window_cloudstream.py:288 src/window_cloudstream.py:331
+#: src/window_cloudstream.py:289 src/window_cloudstream.py:332
 msgid "Uninstall plugin"
 msgstr "Eklentiyi kaldır"
 
-#: src/window_cloudstream.py:291
+#: src/window_cloudstream.py:292
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "{file} yüklenemedi"
 
-#: src/window_cloudstream.py:303
+#: src/window_cloudstream.py:304
 msgid "Needs setup"
 msgstr "Kurulum gerekli"
 
-#: src/window_cloudstream.py:315 src/window_cloudstream.py:560
+#: src/window_cloudstream.py:316 src/window_cloudstream.py:561
 msgid "marked as down by its author"
 msgstr "yazarı tarafından çalışmıyor olarak işaretlendi"
 
-#: src/window_cloudstream.py:323
+#: src/window_cloudstream.py:324
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "Bazı özellikler burada çalışmayabilir: {names}"
 
-#: src/window_cloudstream.py:327 src/window_plugins.py:146
+#: src/window_cloudstream.py:328 src/window_plugins.py:146
 #: src/window_plugins.py:931
 msgid "Test"
 msgstr "Sına"
 
-#: src/window_cloudstream.py:346
+#: src/window_cloudstream.py:347
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "{name} kaldırılsın mı?"
 
-#: src/window_cloudstream.py:347
+#: src/window_cloudstream.py:348
 msgid "Every provider of this plugin is removed."
 msgstr "Bu eklentinin tüm sağlayıcıları kaldırılır."
 
-#: src/window_cloudstream.py:358
+#: src/window_cloudstream.py:359
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name} kaldırıldı"
 
-#: src/window_cloudstream.py:407
+#: src/window_cloudstream.py:408
 msgid "Paste a CloudStream repository URL"
 msgstr "Bir CloudStream deposu adresi yapıştırın"
 
-#: src/window_cloudstream.py:415
+#: src/window_cloudstream.py:416
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "Depo eklenemedi: {error}"
 
-#: src/window_cloudstream.py:419
+#: src/window_cloudstream.py:420
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: {count} eklenti"
 
-#: src/window_cloudstream.py:452
+#: src/window_cloudstream.py:453
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "{count} eklenti güncellemesi var"
 
-#: src/window_cloudstream.py:453
+#: src/window_cloudstream.py:454
 msgid "All CloudStream plugins are up to date"
 msgstr "Tüm CloudStream eklentileri güncel"
 
-#: src/window_cloudstream.py:461 src/window_plugins.py:874
+#: src/window_cloudstream.py:462 src/window_plugins.py:874
 msgid "Remove Repository?"
 msgstr "Depo Kaldırılsın mı?"
 
-#: src/window_cloudstream.py:462
+#: src/window_cloudstream.py:463
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} ve kurulu {count} eklentisi kaldırılacak."
 
-#: src/window_cloudstream.py:474
+#: src/window_cloudstream.py:475
 msgid "Repository removed"
 msgstr "Depo kaldırıldı"
 
-#: src/window_cloudstream.py:481
+#: src/window_cloudstream.py:482
 msgid "Reloading CloudStream plugins…"
 msgstr "CloudStream eklentileri yeniden yükleniyor…"
 
-#: src/window_cloudstream.py:485
+#: src/window_cloudstream.py:486
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "{count} CloudStream sağlayıcısı yüklendi"
 
-#: src/window_cloudstream.py:494 src/window_plugins.py:288
+#: src/window_cloudstream.py:495 src/window_plugins.py:288
 #: src/window_plugins.py:1164
 #, python-brace-format
 msgid "Testing {name}…"
 msgstr "{name} test ediliyor…"
 
-#: src/window_cloudstream.py:520
+#: src/window_cloudstream.py:521
 msgid "CloudStream Plugins"
 msgstr "CloudStream Eklentileri"
 
-#: src/window_cloudstream.py:532 src/window_plugins.py:703
+#: src/window_cloudstream.py:533 src/window_plugins.py:703
 msgid "Filter plugins..."
 msgstr "Eklentileri süz…"
 
-#: src/window_cloudstream.py:534 src/window_plugins.py:738
+#: src/window_cloudstream.py:535 src/window_plugins.py:738
 msgid "Select all"
 msgstr "Tümünü seç"
 
-#: src/window_cloudstream.py:552
+#: src/window_cloudstream.py:553
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "güncelleme {old} → {new}"
 
-#: src/window_cloudstream.py:554 src/window_plugins.py:717
+#: src/window_cloudstream.py:555 src/window_plugins.py:717
 msgid "installed"
 msgstr "kurulu"
 
-#: src/window_cloudstream.py:580
+#: src/window_cloudstream.py:581
 msgid "This repository offers no plugins"
 msgstr "Bu depo eklenti sunmuyor"
 
-#: src/window_cloudstream.py:582
+#: src/window_cloudstream.py:583
 #, python-brace-format
 msgid "Show plugins marked as down ({count})"
 msgstr "Çalışmıyor olarak işaretlenen eklentileri göster ({count})"
 
-#: src/window_cloudstream.py:612
+#: src/window_cloudstream.py:613
 msgid "Select the plugins to install"
 msgstr "Kurulacak eklentileri seçin"
 
-#: src/window_cloudstream.py:619
+#: src/window_cloudstream.py:620
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "{name} kuruluyor ({n}/{total})…"
 
-#: src/window_cloudstream.py:630
+#: src/window_cloudstream.py:631
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "Kuruldu: {names}"
 
-#: src/window_cloudstream.py:638
+#: src/window_cloudstream.py:639
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "{count} CloudStream eklentisi kuruldu"
 
-#: src/window_cloudstream.py:656
+#: src/window_cloudstream.py:657
 msgid "uninstalled"
 msgstr "kaldırıldı"
 
-#: src/window_cloudstream.py:657
+#: src/window_cloudstream.py:658
 msgid "Plugin uninstalled"
 msgstr "Eklenti kaldırıldı"
 
@@ -4779,6 +4831,14 @@ msgstr "Bu tür için öğe bulunamadı."
 #: src/window_content.py:817
 msgid "Connecting to stream..."
 msgstr "Yayına bağlanılıyor…"
+
+#: src/window_content.py:1330
+msgid "Title reset"
+msgstr "Başlık sıfırlandı"
+
+#: src/window_content.py:1330
+msgid "Could not reset this title"
+msgstr "Bu başlık sıfırlanamadı"
 
 #: src/window_continue_watching.py:283 src/window_discover_rows.py:333
 msgid "See All"
@@ -4959,24 +5019,24 @@ msgstr "Yayın çok sık arabelleğe alınıyor, başkasına geçiliyor…"
 msgid "The connection dropped, trying again"
 msgstr "Bağlantı koptu, yeniden deneniyor"
 
-#: src/window_failover.py:563
+#: src/window_failover.py:569
 msgid "Refreshing stream link..."
 msgstr "Yayın bağlantısı yenileniyor…"
 
-#: src/window_failover.py:747
+#: src/window_failover.py:753
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
 msgstr "Yayın başarısız. Sonraki deneniyor ({n}/{total})…"
 
-#: src/window_failover.py:764 src/window_failover.py:776
+#: src/window_failover.py:770 src/window_failover.py:782
 msgid "Finding more streams..."
 msgstr "Daha çok yayın aranıyor…"
 
-#: src/window_failover.py:797
+#: src/window_failover.py:803
 msgid "Finding working streams..."
 msgstr "Çalışan yayınlar aranıyor…"
 
-#: src/window_failover.py:942
+#: src/window_failover.py:948
 msgid "All available streams failed to play."
 msgstr "Mevcut yayınların hiçbiri oynatılamadı."
 
@@ -5155,15 +5215,15 @@ msgstr "Devam Et"
 msgid "Stream engine failed. Trying next stream..."
 msgstr "Yayın motoru başarısız. Sonraki yayın deneniyor…"
 
-#: src/window_playback.py:746
+#: src/window_playback.py:822
 msgid "Stream failed to load"
 msgstr "Yayın yüklenemedi"
 
-#: src/window_playback.py:928
+#: src/window_playback.py:1006
 msgid "Failed to play trailer"
 msgstr "Fragman oynatılamadı"
 
-#: src/window_playback.py:928
+#: src/window_playback.py:1006
 msgid "Failed to play video"
 msgstr "Video oynatılamadı"
 
@@ -5247,18 +5307,18 @@ msgstr "Medya Oynatılıyor"
 msgid "Buffering"
 msgstr "Arabelleğe alınıyor"
 
-#: src/window_player_loading.py:315
+#: src/window_player_loading.py:326
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
 msgstr ""
 "Bu bağlantıda farklı bir film var (\"{name}\"). Başka bir yayın deneniyor…"
 
-#: src/window_player_loading.py:318
+#: src/window_player_loading.py:329
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
 msgstr "Bu bağlantıda farklı bir film var (\"{name}\")."
 
-#: src/window_player_loading.py:321
+#: src/window_player_loading.py:332
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
@@ -5267,21 +5327,21 @@ msgstr ""
 "Bu dosya {actual} sürüyor, ancak {title} {expected} sürer. Farklı bir film "
 "olabilir."
 
-#: src/window_player_loading.py:329
+#: src/window_player_loading.py:344
 msgid "Try Another Stream"
 msgstr "Başka Yayın Dene"
 
-#: src/window_player_loading.py:397
+#: src/window_player_loading.py:412
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
 msgstr " ({size:.1f} MB indirildi)"
 
-#: src/window_player_loading.py:502
+#: src/window_player_loading.py:534
 #, python-brace-format
 msgid "Stream timed out after {n}s"
 msgstr "Yayın {n} sn sonra zaman aşımına uğradı"
 
-#: src/window_player_loading.py:551
+#: src/window_player_loading.py:583
 msgid "YouTube did not send the trailer in time"
 msgstr "YouTube fragmanı zamanında göndermedi"
 

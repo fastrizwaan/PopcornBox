@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.github.fastrizwaan.PopcornBox\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:16+0530\n"
+"POT-Creation-Date: 2026-12-26 02:44+0530\n"
 "PO-Revision-Date: 2026-04-06 11:07+0000\n"
 "Last-Translator: Jiri Grönroos <jiri.gronroos@iki.fi>\n"
 "Language-Team: Finnish <https://hosted.weblate.org/projects/cine/app/fi/>\n"
@@ -19,7 +19,7 @@ msgstr ""
 "X-Generator: Weblate 5.17-dev\n"
 
 #: data/io.github.fastrizwaan.PopcornBox.desktop.in:2 src/home_source.py:155
-#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:584
+#: src/home_source.py:175 src/mpris.py:146 src/mpris.py:366 src/window.py:586
 #: src/window_header.py:203 src/window_observers.py:612 src/window.blp:6
 #: src/window.blp:239 src/window.blp:674 src/window.blp:744 src/window.blp:814
 #: src/window.blp:884 src/window.blp:945 src/window.blp:1115
@@ -164,7 +164,7 @@ msgstr "Sarjat ja jaksot"
 msgid "Video player"
 msgstr "Videosoitin"
 
-#: src/addon_posts.py:140 src/details_layout.py:350
+#: src/addon_posts.py:140 src/details_layout.py:347
 msgid "All posts of this title"
 msgstr "Kaikki tämän nimikkeen julkaisut"
 
@@ -188,8 +188,8 @@ msgstr "Laatujärjestys"
 msgid "Order used to rank streams; the first entry is preferred"
 msgstr "Suoratoistojen järjestysperuste; ensimmäinen on ensisijainen"
 
-#: src/app_prefs.py:61 src/preferences_defaults.py:485
-#: src/preferences_defaults.py:571
+#: src/app_prefs.py:61 src/preferences_defaults.py:486
+#: src/preferences_defaults.py:572
 msgid "Provider Priority"
 msgstr "Tarjoajien järjestys"
 
@@ -316,19 +316,21 @@ msgstr "Löydettäviä ensisijaisia tarjoajia"
 msgid ""
 "The search asks provider sets until this many providers had a direct stream "
 "in your first-choice resolution and any of your audio languages (several "
-"streams of one provider count once). With fewer providers it ends after the "
+"streams of one provider count once). The provider whose catalog you opened "
+"the title from always counts as one. With fewer providers it ends after the "
 "last set"
 msgstr ""
 "Haku kysyy ryhmiltä, kunnes näin monella tarjoajalla on suora suoratoisto "
 "ensisijaisella tarkkuudella ja jollakin äänikielistäsi (saman tarjoajan "
-"useat suoratoistot lasketaan kerran). Jos tarjoajia on vähemmän, haku "
-"päättyy viimeiseen ryhmään"
+"useat suoratoistot lasketaan kerran). Tarjoaja, jonka luettelosta avasit "
+"nimikkeen, lasketaan aina yhdeksi. Jos tarjoajia on vähemmän, haku päättyy "
+"viimeiseen ryhmään"
 
-#: src/app_prefs.py:111
+#: src/app_prefs.py:112
 msgid "ID Sets in First Round"
 msgstr "Tunnisteryhmiä ensimmäisellä kierroksella"
 
-#: src/app_prefs.py:112
+#: src/app_prefs.py:113
 msgid ""
 "How many sets of ID-based providers the first search round asks; each title "
 "starts at a different set"
@@ -336,11 +338,11 @@ msgstr ""
 "Kuinka monelta tunnistepohjaiselta ryhmältä ensimmäinen kierros kysyy; "
 "jokainen nimike alkaa eri ryhmästä"
 
-#: src/app_prefs.py:116
+#: src/app_prefs.py:117
 msgid "Catalog Sets in First Round"
 msgstr "Luetteloryhmiä ensimmäisellä kierroksella"
 
-#: src/app_prefs.py:117
+#: src/app_prefs.py:118
 msgid ""
 "0 asks catalog providers only after every ID set; 1 asks one set of catalog "
 "providers together with the first ID set (two sets at once)"
@@ -349,11 +351,11 @@ msgstr ""
 "yhdeltä luetteloryhmältä ensimmäisen tunnisteryhmän kanssa (kaksi ryhmää "
 "kerralla)"
 
-#: src/app_prefs.py:121
+#: src/app_prefs.py:122
 msgid "Mix Catalog Providers into ID Sets"
 msgstr "Sekoita luettelotarjoajat tunnisteryhmiin"
 
-#: src/app_prefs.py:122
+#: src/app_prefs.py:123
 msgid ""
 "Put one catalog provider in each ID set instead of giving catalog providers "
 "sets of their own (Catalog Sets in First Round is then unused)"
@@ -361,57 +363,57 @@ msgstr ""
 "Sijoita jokaiseen tunnisteryhmään yksi luettelotarjoaja omien ryhmien sijaan "
 "(tällöin asetusta ”Luetteloryhmiä ensimmäisellä kierroksella” ei käytetä)"
 
-#: src/app_prefs.py:125
+#: src/app_prefs.py:126
 msgid "Direct Stream Start Timeout"
 msgstr "Suoran suoratoiston aloituksen aikaraja"
 
-#: src/app_prefs.py:126
+#: src/app_prefs.py:127
 msgid "Seconds to wait for a direct stream to start before trying the next one"
 msgstr ""
 "Kuinka monta sekuntia odotetaan suoran suoratoiston alkamista ennen "
 "seuraavan kokeilua"
 
-#: src/app_prefs.py:129
+#: src/app_prefs.py:130
 msgid "Torrent Start Timeout"
 msgstr "Torrentin aloituksen aikaraja"
 
-#: src/app_prefs.py:130
+#: src/app_prefs.py:131
 msgid ""
 "Seconds to wait for a torrent to start playing before trying the next stream"
 msgstr ""
 "Kuinka monta sekuntia odotetaan torrentin alkamista ennen seuraavan "
 "suoratoiston kokeilua"
 
-#: src/app_prefs.py:133
+#: src/app_prefs.py:134
 msgid "Torrent Metadata Timeout"
 msgstr "Torrentin metatietojen aikaraja"
 
-#: src/app_prefs.py:134
+#: src/app_prefs.py:135
 msgid "Seconds to wait for peers to send torrent metadata"
 msgstr "Kuinka monta sekuntia odotetaan torrentin metatietoja vertaisilta"
 
-#: src/app_prefs.py:137
+#: src/app_prefs.py:138
 msgid "Torrent Stall Timeout"
 msgstr "Jumittuneen torrentin aikaraja"
 
-#: src/app_prefs.py:138
+#: src/app_prefs.py:139
 msgid "Seconds without download progress before a torrent is given up"
 msgstr ""
 "Kuinka monen sekunnin jälkeen torrentista luovutaan, jos lataus ei etene"
 
-#: src/app_prefs.py:143
+#: src/app_prefs.py:144
 msgid "Resume Threshold"
 msgstr "Jatkamisen raja"
 
-#: src/app_prefs.py:144
+#: src/app_prefs.py:145
 msgid "Only offer to resume when more than this many seconds were watched"
 msgstr "Tarjoa jatkamista vain, jos on katsottu tätä enemmän sekunteja"
 
-#: src/app_prefs.py:147
+#: src/app_prefs.py:148
 msgid "Content Advisory"
 msgstr "Sisältövaroitus"
 
-#: src/app_prefs.py:148
+#: src/app_prefs.py:149
 msgid ""
 "When a title starts, briefly show its nudity, violence, profanity, drug and "
 "frightening-scene levels from the IMDb Parents Guide"
@@ -419,11 +421,11 @@ msgstr ""
 "Näytä nimikkeen alkaessa hetken alastomuuden, väkivallan, kielenkäytön, "
 "päihteiden ja pelottavien kohtausten tasot IMDb:n vanhempien oppaasta"
 
-#: src/app_prefs.py:152
+#: src/app_prefs.py:153
 msgid "Show Subtitles"
 msgstr "Näytä tekstitys"
 
-#: src/app_prefs.py:153
+#: src/app_prefs.py:154
 msgid ""
 "Turn subtitles on when a video starts: the video's own track (SDH too) or a "
 "downloaded one. When off, videos start without subtitles; you can still pick "
@@ -433,39 +435,39 @@ msgstr ""
 "ladattu tekstitys. Pois päältä videot alkavat ilman tekstitystä; voit silti "
 "valita sellaisen soittimen valikosta"
 
-#: src/app_prefs.py:156
+#: src/app_prefs.py:157
 msgid "Download Subtitles Automatically"
 msgstr "Lataa tekstitykset automaattisesti"
 
-#: src/app_prefs.py:157
+#: src/app_prefs.py:158
 msgid ""
 "Fetch subtitles in your preferred languages from subtitle addons when "
 "playback starts"
 msgstr ""
 "Hae toivotun kieliset tekstitykset tekstityslisäosista toiston alkaessa"
 
-#: src/app_prefs.py:159
+#: src/app_prefs.py:160
 msgid "Prefer Embedded Subtitles"
 msgstr "Suosi upotettuja tekstityksiä"
 
-#: src/app_prefs.py:160
+#: src/app_prefs.py:161
 msgid ""
 "Use a matching subtitle track inside the video instead of downloading one"
 msgstr "Käytä videossa olevaa sopivaa tekstitysraitaa lataamisen sijaan"
 
-#: src/app_prefs.py:162
+#: src/app_prefs.py:163
 msgid "Subtitles Downloaded per Video"
 msgstr "Ladattavia tekstityksiä videota kohti"
 
-#: src/app_prefs.py:163
+#: src/app_prefs.py:164
 msgid "How many of the best matching subtitle files to fetch"
 msgstr "Kuinka monta parhaiten sopivaa tekstitystiedostoa haetaan"
 
-#: src/app_prefs.py:168
+#: src/app_prefs.py:169
 msgid "On Exit"
 msgstr "Suljettaessa"
 
-#: src/app_prefs.py:169
+#: src/app_prefs.py:170
 msgid ""
 "What to do with torrent data when PopcornBox closes. Kept torrents resume or "
 "seed in the background on the next launch (see Startup below)"
@@ -474,23 +476,23 @@ msgstr ""
 "torrentit jatkuvat tai niitä jaetaan taustalla seuraavalla käynnistyksellä "
 "(katso Käynnistys alla)"
 
-#: src/app_prefs.py:172
+#: src/app_prefs.py:173
 msgid "Delete All Torrent Data"
 msgstr "Poista kaikki torrenttien tiedot"
 
-#: src/app_prefs.py:173
+#: src/app_prefs.py:174
 msgid "Keep Completed Downloads"
 msgstr "Säilytä valmiit lataukset"
 
-#: src/app_prefs.py:174
+#: src/app_prefs.py:175
 msgid "Keep Everything"
 msgstr "Säilytä kaikki"
 
-#: src/app_prefs.py:177
+#: src/app_prefs.py:178
 msgid "Delete Downloads After (Days)"
 msgstr "Poista lataukset (päivän jälkeen)"
 
-#: src/app_prefs.py:178
+#: src/app_prefs.py:179
 msgid ""
 "Kept torrents and finished downloads older than this are deleted at startup "
 "and on exit; 0 keeps them until you delete them"
@@ -498,11 +500,11 @@ msgstr ""
 "Tätä vanhemmat säilytetyt torrentit ja valmiit lataukset poistetaan "
 "käynnistyksessä ja suljettaessa; 0 säilyttää ne, kunnes poistat ne"
 
-#: src/app_prefs.py:182
+#: src/app_prefs.py:183
 msgid "Storage Limit"
 msgstr "Tallennustilan raja"
 
-#: src/app_prefs.py:183
+#: src/app_prefs.py:184
 msgid ""
 "When kept torrents and finished downloads use more than this, the oldest are "
 "deleted. The newest is always kept, even if it is larger"
@@ -510,35 +512,35 @@ msgstr ""
 "Kun säilytetyt torrentit ja valmiit lataukset vievät tätä enemmän tilaa, "
 "vanhimmat poistetaan. Uusin säilytetään aina, vaikka se olisi suurempi"
 
-#: src/app_prefs.py:186
+#: src/app_prefs.py:187
 msgid "Fixed Size"
 msgstr "Kiinteä koko"
 
-#: src/app_prefs.py:187
+#: src/app_prefs.py:188
 msgid "Percent of Disk"
 msgstr "Osuus levystä"
 
-#: src/app_prefs.py:188
+#: src/app_prefs.py:189
 msgid "No Limit"
 msgstr "Ei rajaa"
 
-#: src/app_prefs.py:191
+#: src/app_prefs.py:192
 msgid "Maximum Storage (% of Disk)"
 msgstr "Enimmäistila (% levystä)"
 
-#: src/app_prefs.py:192
+#: src/app_prefs.py:193
 msgid "Share of the drive that holds the downloads"
 msgstr "Osuus levystä, jolla lataukset ovat"
 
-#: src/app_prefs.py:195
+#: src/app_prefs.py:196
 msgid "Maximum Storage (GB)"
 msgstr "Enimmäistila (Gt)"
 
-#: src/app_prefs.py:198
+#: src/app_prefs.py:199
 msgid "Keep Free Disk Space (GB)"
 msgstr "Pidä levytilaa vapaana (Gt)"
 
-#: src/app_prefs.py:199
+#: src/app_prefs.py:200
 msgid ""
 "When the drive has less free space than this, the oldest kept torrents and "
 "finished downloads are deleted, even under the storage limit; 0 turns this "
@@ -547,19 +549,31 @@ msgstr ""
 "Kun levyllä on tätä vähemmän vapaata tilaa, vanhimmat torrentit ja valmiit "
 "lataukset poistetaan, vaikka tilan raja ei ylity; 0 poistaa tämän käytöstä"
 
-#: src/app_prefs.py:203
+#: src/app_prefs.py:204
+msgid "Download Limit While Streaming (KiB/s)"
+msgstr "Latausraja suoratoiston aikana (KiB/s)"
+
+#: src/app_prefs.py:205
+msgid ""
+"All torrents and downloads together while streams are searched or one plays, "
+"so that it gets the rest of the connection; 0 is unlimited"
+msgstr ""
+"Kaikki torrentit ja lataukset yhteensä, kun suoratoistoja haetaan tai "
+"toistetaan, jotta suoratoisto saa loput yhteydestä; 0 tarkoittaa rajatonta"
+
+#: src/app_prefs.py:209
 msgid "Episodes Downloaded at Once"
 msgstr "Samanaikaisesti ladattavat jaksot"
 
-#: src/app_prefs.py:204
+#: src/app_prefs.py:210
 msgid "When downloading a whole season; the other episodes wait their turn"
 msgstr "Kun ladataan koko kausi; muut jaksot odottavat vuoroaan"
 
-#: src/app_prefs.py:207
+#: src/app_prefs.py:213
 msgid "Background Download Limit (KiB/s)"
 msgstr "Taustalatauksen raja (KiB/s)"
 
-#: src/app_prefs.py:208
+#: src/app_prefs.py:214
 msgid ""
 "Speed limit for torrents downloading in the background or after you stop "
 "watching; 0 is unlimited"
@@ -567,98 +581,106 @@ msgstr ""
 "Nopeusraja torrenteille, joita ladataan taustalla tai katselun päätyttyä; 0 "
 "on rajoittamaton"
 
-#: src/app_prefs.py:211
+#: src/app_prefs.py:217
 msgid "Download Limit (KiB/s)"
 msgstr "Latausraja (KiB/s)"
 
-#: src/app_prefs.py:211 src/app_prefs.py:214
+#: src/app_prefs.py:217
 msgid "Per torrent; 0 is unlimited"
 msgstr "Torrenttia kohti; 0 on rajoittamaton"
 
-#: src/app_prefs.py:214
+#: src/app_prefs.py:220
 msgid "Upload Limit (KiB/s)"
 msgstr "Lähetysraja (KiB/s)"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:221
+msgid ""
+"Per torrent; 0 is unlimited. Uploads that fill the connection slow "
+"everything else on it"
+msgstr ""
+"Torrenttia kohden; 0 tarkoittaa rajatonta. Yhteyden täyttävä lähetys "
+"hidastaa kaikkea muuta"
+
+#: src/app_prefs.py:224
 msgid "Maximum Peer Connections"
 msgstr "Vertaisyhteyksien enimmäismäärä"
 
-#: src/app_prefs.py:217
+#: src/app_prefs.py:224
 msgid "Per torrent"
 msgstr "Torrenttia kohti"
 
-#: src/app_prefs.py:220
+#: src/app_prefs.py:227
 msgid "Downloads Resumed at Startup"
 msgstr "Käynnistyksessä jatkettavat lataukset"
 
-#: src/app_prefs.py:221
+#: src/app_prefs.py:228
 msgid "Unfinished downloads restarted automatically when the app opens"
 msgstr ""
 "Keskeneräiset lataukset, jotka jatkuvat automaattisesti sovelluksen "
 "avautuessa"
 
-#: src/app_prefs.py:224
+#: src/app_prefs.py:231
 msgid "Completed Torrents Seeded at Startup"
 msgstr "Käynnistyksessä jaettavat valmiit torrentit"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:234
 msgid "DHT Peer Discovery"
 msgstr "Vertaisten haku DHT:llä"
 
-#: src/app_prefs.py:227
+#: src/app_prefs.py:234
 msgid "Find peers without trackers"
 msgstr "Löydä vertaisia ilman seurantapalvelimia"
 
-#: src/app_prefs.py:229
+#: src/app_prefs.py:236
 msgid "Local Peer Discovery"
 msgstr "Paikallisten vertaisten haku"
 
-#: src/app_prefs.py:229
+#: src/app_prefs.py:236
 msgid "Find peers on your local network"
 msgstr "Löydä vertaisia lähiverkostasi"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:238
 msgid "Router Port Mapping"
 msgstr "Reitittimen porttiohjaus"
 
-#: src/app_prefs.py:231
+#: src/app_prefs.py:238
 msgid "Open a port with UPnP and NAT-PMP for incoming peers"
 msgstr "Avaa portti UPnP:llä ja NAT-PMP:llä saapuville vertaisille"
 
-#: src/app_prefs.py:235
+#: src/app_prefs.py:242
 msgid "Streaming Service Region"
 msgstr "Suoratoistopalvelujen alue"
 
-#: src/app_prefs.py:236
+#: src/app_prefs.py:243
 msgid ""
 "Two-letter country code used for streaming service catalogs (e.g. US, GB, IN)"
 msgstr ""
 "Kaksikirjaiminen maakoodi suoratoistopalvelujen luetteloille (esim. US, GB, "
 "FI)"
 
-#: src/app_prefs.py:238
+#: src/app_prefs.py:245
 msgid "History Size"
 msgstr "Historian koko"
 
-#: src/app_prefs.py:238
+#: src/app_prefs.py:245
 msgid "Number of items kept in History"
 msgstr "Historiassa säilytettävien kohteiden määrä"
 
-#: src/app_prefs.py:241
+#: src/app_prefs.py:248
 msgid "Search People"
 msgstr "Hae henkilöitä"
 
-#: src/app_prefs.py:241
+#: src/app_prefs.py:248
 msgid ""
 "Show actors and crew whose names match a search, as cards before the titles"
 msgstr ""
 "Näytä hakua vastaavat näyttelijät ja tekijät kortteina ennen nimikkeitä"
 
-#: src/app_prefs.py:243
+#: src/app_prefs.py:250
 msgid "Custom Plugins in All Catalogs"
 msgstr "Omat liitännäiset kaikissa luetteloissa"
 
-#: src/app_prefs.py:244
+#: src/app_prefs.py:251
 msgid ""
 "Discover's All Catalogs also lists custom plugin catalogs, and searches "
 "without a catalog picked also search them. Plugins can be slow, so their "
@@ -668,71 +690,71 @@ msgstr ""
 "ja haut ilman valittua luetteloa hakevat niistäkin. Liitännäiset voivat olla "
 "hitaita, joten niiden rivit tulevat lisäosien jälkeen"
 
-#: src/app_prefs.py:254
+#: src/app_prefs.py:261
 msgid "Theme Color"
 msgstr "Teeman väri"
 
-#: src/app_prefs.py:254
+#: src/app_prefs.py:261
 msgid "Accent used for selection, progress bars and switches"
 msgstr "Korostusväri valinnoille, edistymispalkeille ja kytkimille"
 
-#: src/app_prefs.py:256 src/appearance.py:22
+#: src/app_prefs.py:263 src/appearance.py:22
 msgid "Default"
 msgstr "Oletus"
 
-#: src/app_prefs.py:257 src/appearance.py:23 src/window_plugins.py:567
+#: src/app_prefs.py:264 src/appearance.py:23 src/window_plugins.py:567
 msgid "Custom"
 msgstr "Mukautettu"
 
-#: src/app_prefs.py:258 src/appearance.py:24
+#: src/app_prefs.py:265 src/appearance.py:24
 msgid "White"
 msgstr "Valkoinen"
 
-#: src/app_prefs.py:259 src/appearance.py:25
+#: src/app_prefs.py:266 src/appearance.py:25
 msgid "Crimson"
 msgstr "Karmiini"
 
-#: src/app_prefs.py:260 src/appearance.py:26
+#: src/app_prefs.py:267 src/appearance.py:26
 msgid "Ocean"
 msgstr "Meri"
 
-#: src/app_prefs.py:261 src/appearance.py:27
+#: src/app_prefs.py:268 src/appearance.py:27
 msgid "Violet"
 msgstr "Violetti"
 
-#: src/app_prefs.py:262 src/appearance.py:28
+#: src/app_prefs.py:269 src/appearance.py:28
 msgid "Emerald"
 msgstr "Smaragdi"
 
-#: src/app_prefs.py:263 src/appearance.py:29
+#: src/app_prefs.py:270 src/appearance.py:29
 msgid "Amber"
 msgstr "Meripihka"
 
-#: src/app_prefs.py:264 src/appearance.py:30
+#: src/app_prefs.py:271 src/appearance.py:30
 msgid "Rose"
 msgstr "Ruusu"
 
-#: src/app_prefs.py:267 src/preferences_appearance.py:234
+#: src/app_prefs.py:274 src/preferences_appearance.py:234
 msgid "Custom Theme Color"
 msgstr "Mukautetun teeman väri"
 
-#: src/app_prefs.py:267
+#: src/app_prefs.py:274
 msgid "Accent used when the Custom theme is selected"
 msgstr "Korostusväri, kun mukautettu teema on valittu"
 
-#: src/app_prefs.py:269
+#: src/app_prefs.py:276
 msgid "AMOLED Black"
 msgstr "AMOLED-musta"
 
-#: src/app_prefs.py:269
+#: src/app_prefs.py:276
 msgid "Use pure black backgrounds for OLED screens"
 msgstr "Käytä täysin mustia taustoja OLED-näytöillä"
 
-#: src/app_prefs.py:271
+#: src/app_prefs.py:278
 msgid "Blur Effects"
 msgstr "Sumennustehosteet"
 
-#: src/app_prefs.py:272
+#: src/app_prefs.py:279
 msgid ""
 "Blur what is behind menus, dialogs, tooltips, notifications and floating "
 "widgets, and show the blurred desktop behind Downloads, Addons, Preferences "
@@ -743,11 +765,11 @@ msgstr ""
 "muiden yksinkertaisten sivujen takana. Pois päältä käytetään GNOMEn "
 "vakiovärejä"
 
-#: src/app_prefs.py:276
+#: src/app_prefs.py:283
 msgid "Blur Amount"
 msgstr "Sumennuksen määrä"
 
-#: src/app_prefs.py:277
+#: src/app_prefs.py:284
 msgid ""
 "Blur radius in pixels for dialogs, notifications and floating widgets; the "
 "see-through window, menus and tooltips use the desktop's own blur"
@@ -756,51 +778,51 @@ msgstr ""
 "osille; läpikuultava ikkuna, valikot ja vihjeet käyttävät työpöydän "
 "sumennusta"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:288
 msgid "Hero Banner"
 msgstr "Pääkuva"
 
-#: src/app_prefs.py:281
+#: src/app_prefs.py:288
 msgid "Show a rotating featured title with its backdrop at the top of Home"
 msgstr "Näytä Koti-sivun yläosassa vaihtuva nostonimike taustakuvineen"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:290
 msgid "Show Catalog Type"
 msgstr "Näytä luettelon tyyppi"
 
-#: src/app_prefs.py:283
+#: src/app_prefs.py:290
 msgid "Show the type suffix next to catalog names (Movie/Series)"
 msgstr "Näytä tyyppi luettelon nimen vieressä (elokuva/sarja)"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:292
 msgid "Hide Unreleased Content"
 msgstr "Piilota julkaisematon sisältö"
 
-#: src/app_prefs.py:285
+#: src/app_prefs.py:292
 msgid "Hide movies and shows that haven't been released yet"
 msgstr "Piilota elokuvat ja sarjat, joita ei ole vielä julkaistu"
 
-#: src/app_prefs.py:287
+#: src/app_prefs.py:294
 msgid "1 Row"
 msgstr "1 rivi"
 
-#: src/app_prefs.py:288
+#: src/app_prefs.py:295
 msgid "2 Rows"
 msgstr "2 riviä"
 
-#: src/app_prefs.py:289
+#: src/app_prefs.py:296
 msgid "3 Rows"
 msgstr "3 riviä"
 
-#: src/app_prefs.py:290
+#: src/app_prefs.py:297
 msgid "4 Rows"
 msgstr "4 riviä"
 
-#: src/app_prefs.py:293
+#: src/app_prefs.py:300
 msgid "Continue Watching on Other Sources"
 msgstr "”Jatka katselua” muilla lähteillä"
 
-#: src/app_prefs.py:294
+#: src/app_prefs.py:301
 msgid ""
 "Also show Continue Watching when Home shows a single addon or plugin, not "
 "just PopcornBox"
@@ -808,24 +830,24 @@ msgstr ""
 "Näytä ”Jatka katselua” myös, kun Koti näyttää yhden lisäosan tai "
 "liitännäisen, ei vain PopcornBoxia"
 
-#: src/app_prefs.py:297
+#: src/app_prefs.py:304
 msgid "Continue Watching Rows"
 msgstr "Jatka katselua -rivit"
 
-#: src/app_prefs.py:298
+#: src/app_prefs.py:305
 msgid "Stack Continue Watching into more rows that scroll together"
 msgstr "Jaa Jatka katselua useammalle yhdessä vierivälle riville"
 
 #. 0 leaves the section out of Home; its own page still lists everything.
-#: src/app_prefs.py:300 src/window.blp:1650
+#: src/app_prefs.py:307 src/window.blp:1650
 msgid "Hide"
 msgstr "Piilota"
 
-#: src/app_prefs.py:302
+#: src/app_prefs.py:309
 msgid "Catalog Rows"
 msgstr "Luettelorivit"
 
-#: src/app_prefs.py:303
+#: src/app_prefs.py:310
 msgid ""
 "Stack each catalog on Home and Discover (Unique off) into more rows that "
 "scroll together"
@@ -833,11 +855,11 @@ msgstr ""
 "Jaa Koti- ja Löydä-sivujen luettelot (kun Uniikit on pois päältä) useammalle "
 "yhdessä vierivälle riville"
 
-#: src/app_prefs.py:306
+#: src/app_prefs.py:313
 msgid "Hide Watched Titles"
 msgstr "Piilota katsotut nimikkeet"
 
-#: src/app_prefs.py:307
+#: src/app_prefs.py:314
 msgid ""
 "Hide titles marked as watched from Home, Discover and catalogs; search and "
 "your library still show them"
@@ -845,113 +867,113 @@ msgstr ""
 "Piilota katsotuksi merkityt nimikkeet Koti-sivulta, Löydä-sivulta ja "
 "luetteloista; haku ja kirjasto näyttävät ne yhä"
 
-#: src/app_prefs.py:309
+#: src/app_prefs.py:316
 msgid "Auto Card Size"
 msgstr "Automaattinen korttikoko"
 
-#: src/app_prefs.py:310
+#: src/app_prefs.py:317
 msgid "Adjust card width to window size so full cards fit each row"
 msgstr ""
 "Sovita korttien leveys ikkunaan, jotta riville mahtuu kokonaisia kortteja"
 
-#: src/app_prefs.py:312
+#: src/app_prefs.py:319
 msgid "Card Width"
 msgstr "Kortin leveys"
 
-#: src/app_prefs.py:314 src/preferences_appearance.py:323
+#: src/app_prefs.py:321 src/preferences_appearance.py:323
 msgid "Corner Radius"
 msgstr "Kulmien säde"
 
-#: src/app_prefs.py:316
+#: src/app_prefs.py:323
 msgid "Landscape Posters"
 msgstr "Vaakajulisteet"
 
-#: src/app_prefs.py:316
+#: src/app_prefs.py:323
 msgid "Show catalog cards as wide backdrops instead of posters"
 msgstr "Näytä luettelokortit leveinä kuvina julisteiden sijaan"
 
-#: src/app_prefs.py:318
+#: src/app_prefs.py:325
 msgid "Landscape Continue Watching"
 msgstr "Vaakasuuntainen Jatka katselua"
 
-#: src/app_prefs.py:319
+#: src/app_prefs.py:326
 msgid ""
 "Show Continue Watching cards as wide backdrops, separately from catalog rows"
 msgstr ""
 "Näytä Jatka katselua -kortit leveinä kuvina luetteloriveistä riippumatta"
 
-#: src/app_prefs.py:321
+#: src/app_prefs.py:328
 msgid "Landscape Live TV & Radio"
 msgstr "Vaakasuuntainen suora TV ja radio"
 
-#: src/app_prefs.py:322
+#: src/app_prefs.py:329
 msgid ""
 "Show Live TV and Radio cards in a wide landscape layout, separately from "
 "poster catalogs"
 msgstr ""
 "Näytä suoran TV:n ja radion kortit leveinä julisteluetteloista riippumatta"
 
-#: src/app_prefs.py:324
+#: src/app_prefs.py:331
 msgid "Hide Labels"
 msgstr "Piilota tekstit"
 
-#: src/app_prefs.py:324
+#: src/app_prefs.py:331
 msgid "Show only the artwork, without title, year and rating"
 msgstr "Näytä vain kuva ilman nimeä, vuotta ja arvosanaa"
 
-#: src/app_prefs.py:328
+#: src/app_prefs.py:335
 msgid "Title on Card"
 msgstr "Nimi kortin päällä"
 
-#: src/app_prefs.py:329
+#: src/app_prefs.py:336
 msgid "Artwork Only"
 msgstr "Vain kuva"
 
-#: src/app_prefs.py:330
+#: src/app_prefs.py:337
 msgid "Title Under Card"
 msgstr "Nimi kortin alla"
 
-#: src/app_prefs.py:331
+#: src/app_prefs.py:338
 msgid "Title, Year and Rating Under Card"
 msgstr "Nimi, vuosi ja arvosana kortin alla"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:347
 msgid "Movie Cards"
 msgstr "Elokuvakortit"
 
-#: src/app_prefs.py:340
+#: src/app_prefs.py:347
 msgid "Where movie cards show their title"
 msgstr "Missä elokuvakortit näyttävät nimen"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:349
 msgid "Series Cards"
 msgstr "Sarjakortit"
 
-#: src/app_prefs.py:342
+#: src/app_prefs.py:349
 msgid "Where series cards show their title"
 msgstr "Missä sarjakortit näyttävät nimen"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:352
 msgid "Anime Cards"
 msgstr "Animekortit"
 
-#: src/app_prefs.py:345
+#: src/app_prefs.py:352
 msgid "Where anime cards show their title"
 msgstr "Missä animekortit näyttävät nimen"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:354
 msgid "TV and Music Cards"
 msgstr "TV- ja musiikkikortit"
 
-#: src/app_prefs.py:347
+#: src/app_prefs.py:354
 msgid "Where live TV, radio and music cards show their title"
 msgstr "Missä suoran TV:n, radion ja musiikin kortit näyttävät nimen"
 
-#: src/app_prefs.py:350
+#: src/app_prefs.py:357
 msgid "Title Only Labels"
 msgstr "Vain nimitekstit"
 
-#: src/app_prefs.py:351
+#: src/app_prefs.py:358
 msgid ""
 "Show just the title under cards, on up to two lines; year and rating appear "
 "on hover"
@@ -959,19 +981,19 @@ msgstr ""
 "Näytä korttien alla vain nimi enintään kahdella rivillä; vuosi ja arvosana "
 "näkyvät osoitettaessa"
 
-#: src/app_prefs.py:353
+#: src/app_prefs.py:360
 msgid "Use Image Title"
 msgstr "Käytä nimen logoa"
 
-#: src/app_prefs.py:354
+#: src/app_prefs.py:361
 msgid "Show the title artwork on wide cards and the Home banner"
 msgstr "Näytä nimikkeen logo leveissä korteissa ja Koti-sivun pääkuvassa"
 
-#: src/app_prefs.py:356
+#: src/app_prefs.py:363
 msgid "Show Text Title"
 msgstr "Näytä nimi tekstinä"
 
-#: src/app_prefs.py:357
+#: src/app_prefs.py:364
 msgid ""
 "Show the title as text on wide cards with hidden labels when there is no "
 "artwork, or when image titles are off"
@@ -979,20 +1001,20 @@ msgstr ""
 "Näytä nimi tekstinä leveissä korteissa, joiden tekstit on piilotettu, kun "
 "logoa ei ole tai logot ovat pois päältä"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:366
 msgid "Play Button on Hover"
 msgstr "Toistopainike osoitettaessa"
 
-#: src/app_prefs.py:359
+#: src/app_prefs.py:366
 msgid "Show a play button when hovering a card with hidden labels"
 msgstr ""
 "Näytä toistopainike, kun osoitetaan korttia, jonka tekstit on piilotettu"
 
-#: src/app_prefs.py:361
+#: src/app_prefs.py:368
 msgid "Play Button on TV and Music"
 msgstr "Toistopainike TV:lle ja musiikille"
 
-#: src/app_prefs.py:362
+#: src/app_prefs.py:369
 msgid ""
 "Show a play button when hovering a live TV or music card; it starts playing "
 "right away"
@@ -1000,116 +1022,116 @@ msgstr ""
 "Näytä toistopainike, kun osoitetaan suoran TV:n tai musiikin korttia; toisto "
 "alkaa heti"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:371
 msgid "Card Tooltips"
 msgstr "Korttien vihjeet"
 
-#: src/app_prefs.py:364
+#: src/app_prefs.py:371
 msgid "Show title details in a tooltip when hovering a card"
 msgstr "Näytä nimikkeen tiedot vihjeessä, kun korttia osoitetaan"
 
-#: src/app_prefs.py:366
+#: src/app_prefs.py:373
 msgid "Depth Style"
 msgstr "Syvyystyyli"
 
-#: src/app_prefs.py:367
+#: src/app_prefs.py:374
 msgid "How card artwork stands off the page"
 msgstr "Miten kortin kuva erottuu sivusta"
 
-#: src/app_prefs.py:369
+#: src/app_prefs.py:376
 msgid "Flat"
 msgstr "Tasainen"
 
-#: src/app_prefs.py:370
+#: src/app_prefs.py:377
 msgid "Lifted"
 msgstr "Koholla"
 
-#: src/app_prefs.py:371
+#: src/app_prefs.py:378
 msgid "Floating"
 msgstr "Kelluva"
 
-#: src/app_prefs.py:372
+#: src/app_prefs.py:379
 msgid "Glass"
 msgstr "Lasi"
 
-#: src/app_prefs.py:373
+#: src/app_prefs.py:380
 msgid "Bevel"
 msgstr "Viistottu"
 
-#: src/app_prefs.py:374
+#: src/app_prefs.py:381
 msgid "Framed"
 msgstr "Kehystetty"
 
-#: src/app_prefs.py:375
+#: src/app_prefs.py:382
 msgid "Cinematic Vignette"
 msgstr "Elokuvamainen vinjetti"
 
-#: src/app_prefs.py:376
+#: src/app_prefs.py:383
 msgid "Spotlight"
 msgstr "Valokeila"
 
-#: src/app_prefs.py:377 src/app_prefs.py:395
+#: src/app_prefs.py:384 src/app_prefs.py:402
 msgid "Accent Glow"
 msgstr "Korostushehku"
 
-#: src/app_prefs.py:378
+#: src/app_prefs.py:385
 msgid "Neon Edge"
 msgstr "Neonreuna"
 
-#: src/app_prefs.py:383
+#: src/app_prefs.py:390
 msgid "Hover Effect"
 msgstr "Osoitustehoste"
 
-#: src/app_prefs.py:384
+#: src/app_prefs.py:391
 msgid "What a card does under the pointer"
 msgstr "Mitä kortti tekee osoittimen alla"
 
-#: src/app_prefs.py:386 src/window_player_ui.py:293 src/window_player_ui.py:382
+#: src/app_prefs.py:393 src/window_player_ui.py:293 src/window_player_ui.py:382
 msgid "None"
 msgstr "Ei mitään"
 
-#: src/app_prefs.py:387 src/shortcuts.py:61 src/shortcuts.py:62
+#: src/app_prefs.py:394 src/shortcuts.py:61 src/shortcuts.py:62
 #: src/shortcuts.py:63 src/options.blp:285 src/options.blp:311
 msgid "Zoom"
 msgstr "Lähennys"
 
-#: src/app_prefs.py:388
+#: src/app_prefs.py:395
 msgid "Rise"
 msgstr "Nosto"
 
-#: src/app_prefs.py:389
+#: src/app_prefs.py:396
 msgid "Pop Out"
 msgstr "Ponnahdus"
 
-#: src/app_prefs.py:390
+#: src/app_prefs.py:397
 msgid "3D Tilt"
 msgstr "3D-kallistus"
 
-#: src/app_prefs.py:391
+#: src/app_prefs.py:398
 msgid "Swing"
 msgstr "Heilahdus"
 
-#: src/app_prefs.py:392
+#: src/app_prefs.py:399
 msgid "Brighten"
 msgstr "Kirkastus"
 
-#: src/app_prefs.py:393
+#: src/app_prefs.py:400
 msgid "Dim"
 msgstr "Himmennys"
 
-#: src/app_prefs.py:394
+#: src/app_prefs.py:401
 msgid "Outline & Shadow"
 msgstr "Ääriviiva ja varjo"
 
-#: src/app_prefs.py:396
+#: src/app_prefs.py:403
 msgid "Spotlight Dim"
 msgstr "Himmeä valokeila"
 
-#: src/app_prefs.py:401
+#: src/app_prefs.py:408
 msgid "Network Cache Size Limit (MiB)"
 msgstr "Verkkovälimuistin raja (MiB)"
 
-#: src/app_prefs.py:402
+#: src/app_prefs.py:409
 msgid "Oldest cached responses are removed once the cache grows past this size"
 msgstr "Vanhimmat vastaukset poistetaan, kun välimuisti ylittää tämän koon"
 
@@ -1274,7 +1296,7 @@ msgid "Read more"
 msgstr "Lue lisää"
 
 #: src/company_dialog.py:155 src/company_dialog.py:330 src/i18n.py:77
-#: src/preferences_defaults.py:613 src/window_menus.py:203 src/window.blp:277
+#: src/preferences_defaults.py:614 src/window_menus.py:203 src/window.blp:277
 msgid "Catalog"
 msgstr "Luettelo"
 
@@ -1372,15 +1394,15 @@ msgstr "Kohtalainen"
 msgid "Mild"
 msgstr "Lievä"
 
-#: src/continue_watching_card.py:154 src/details_actions.py:553
-#: src/details_actions.py:589 src/details_actions.py:608
-#: src/download_row.py:207 src/home_hero.py:680 src/movie_widget_card.py:242
+#: src/continue_watching_card.py:154 src/details_actions.py:580
+#: src/details_actions.py:616 src/details_actions.py:635
+#: src/download_row.py:208 src/home_hero.py:680 src/movie_widget_card.py:242
 #: src/window_player_input.py:91 src/window_player_input.py:344
 msgid "Play"
 msgstr "Toista"
 
 #: src/continue_watching_card.py:172 src/movie_widget_card.py:567
-#: src/preferences_defaults.py:532 src/window_cloudstream.py:466
+#: src/preferences_defaults.py:533 src/window_cloudstream.py:467
 #: src/window_plugins.py:880
 msgid "Remove"
 msgstr "Poista"
@@ -1453,11 +1475,11 @@ msgstr[1] "Tuotu {n} liitännäistä kohteesta ”{name}”"
 #: src/details_actions.py:64 src/details_stream_list.py:257
 #: src/streams_dialog.py:39 src/window_content.py:791
 #: src/window_failover.py:338 src/window_failover.py:411
-#: src/window_failover.py:485 src/window_failover.py:517
-#: src/window_failover.py:527 src/window_failover.py:563
-#: src/window_failover.py:764 src/window_failover.py:776
-#: src/window_failover.py:794 src/window_play_queue.py:467
-#: src/window_playback.py:280
+#: src/window_failover.py:491 src/window_failover.py:523
+#: src/window_failover.py:533 src/window_failover.py:569
+#: src/window_failover.py:770 src/window_failover.py:782
+#: src/window_failover.py:800 src/window_play_queue.py:467
+#: src/window_playback.py:353
 msgid "Stream"
 msgstr "Suoratoisto"
 
@@ -1530,7 +1552,7 @@ msgstr "Kopioi Stremio-linkki"
 msgid "Copy Nuvio Link"
 msgstr "Kopioi Nuvio-linkki"
 
-#: src/details_actions.py:237 src/details_layout.py:460 src/details_page.py:836
+#: src/details_actions.py:237 src/details_layout.py:457 src/details_page.py:836
 #: src/movie_widget_card.py:405
 msgid "Add to Favorites"
 msgstr "Lisää suosikkeihin"
@@ -1540,7 +1562,7 @@ msgstr "Lisää suosikkeihin"
 msgid "Remove from Favorites"
 msgstr "Poista suosikeista"
 
-#: src/details_actions.py:257 src/details_layout.py:466 src/details_page.py:844
+#: src/details_actions.py:257 src/details_layout.py:463 src/details_page.py:844
 msgid "Mark as Seen"
 msgstr "Merkitse katsotuksi"
 
@@ -1560,27 +1582,69 @@ msgstr "Toista paras suoratoisto"
 msgid "Played Before"
 msgstr "Aiemmin toistettu"
 
-#: src/details_actions.py:410 src/details_actions.py:586
+#: src/details_actions.py:315
+msgid "Reset This Title…"
+msgstr "Palauta tämä nimike…"
+
+#: src/details_actions.py:329
+msgid "Reset This Title?"
+msgstr "Palauta tämä nimike?"
+
+#: src/details_actions.py:330
+#, python-brace-format
+msgid ""
+"“{title}” will open as if for the first time. Its saved position, the "
+"streams played before, the audio, subtitle, provider and quality choices, "
+"and the title picked for it are cleared, for a series in all episodes. With "
+"Stremio sync on, the position is cleared there too.\n"
+"\n"
+"Favorites, Seen and downloads are kept."
+msgstr ""
+"”{title}” avautuu kuin ensimmäistä kertaa. Tallennettu kohta, aiemmin "
+"toistetut suoratoistot, äänen, tekstityksen, tarjoajan ja laadun valinnat "
+"sekä sille valittu nimike poistetaan, sarjasta kaikissa jaksoissa. Jos "
+"Stremio-synkronointi on käytössä, kohta poistetaan sieltäkin.\n"
+"\n"
+"Suosikit, katsotuksi merkityt ja lataukset säilyvät."
+
+#: src/details_actions.py:334 src/history.py:375 src/preferences.py:93
+#: src/preferences_defaults.py:737 src/season_queue_row.py:75
+#: src/window_addons.py:939 src/window_clip.py:99 src/window_cloudstream.py:349
+#: src/window_cloudstream.py:466 src/window_play_queue.py:403
+#: src/window_plugins.py:318 src/window_plugins.py:669
+#: src/window_plugins.py:879 src/window_plugins.py:1058
+#: src/window_plugins.py:1108
+msgid "Cancel"
+msgstr "Peruuta"
+
+#: src/details_actions.py:335 src/preferences_appearance.py:301
+#: src/preferences_defaults.py:445 src/preferences_defaults.py:494
+#: src/preferences_defaults.py:642 src/preferences_defaults.py:738
+#: src/preferences.blp:318 src/preferences.blp:364
+msgid "Reset"
+msgstr "Palauta"
+
+#: src/details_actions.py:437 src/details_actions.py:613
 msgid "Watch"
 msgstr "Katso"
 
-#: src/details_actions.py:411 src/details_actions.py:587
+#: src/details_actions.py:438 src/details_actions.py:614
 msgid "Watch Live TV"
 msgstr "Katso suoraa TV:tä"
 
-#: src/details_actions.py:544 src/details_actions.py:575
-#: src/details_actions.py:599 src/details_layout.py:499
+#: src/details_actions.py:571 src/details_actions.py:602
+#: src/details_actions.py:626 src/details_layout.py:496
 msgid "Continue"
 msgstr "Jatka"
 
-#: src/details_actions.py:549 src/details_actions.py:581
-#: src/details_actions.py:603
+#: src/details_actions.py:576 src/details_actions.py:608
+#: src/details_actions.py:630
 #, python-brace-format
 msgid "({n}m left)"
 msgstr "({n} min jäljellä)"
 
-#: src/details_actions.py:550 src/details_actions.py:583
-#: src/details_actions.py:605 src/details_layout.py:504
+#: src/details_actions.py:577 src/details_actions.py:610
+#: src/details_actions.py:632 src/details_layout.py:501
 #: src/window_continue_watching.py:71 src/window_continue_watching.py:279
 #: src/window.blp:354 src/window.blp:695 src/window.blp:765 src/window.blp:835
 #: src/window.blp:905 src/window.blp:958 src/window.blp:1006
@@ -1588,31 +1652,31 @@ msgstr "({n} min jäljellä)"
 msgid "Continue Watching"
 msgstr "Jatka katselua"
 
-#: src/details_actions.py:555
+#: src/details_actions.py:582
 #, python-brace-format
 msgid "Play Season {season} Episode {episode}"
 msgstr "Toista kausi {season}, jakso {episode}"
 
-#: src/details_actions.py:589
+#: src/details_actions.py:616
 #, python-brace-format
 msgid "Play {title}"
 msgstr "Toista {title}"
 
-#: src/details_actions.py:609
+#: src/details_actions.py:636
 msgid "Play Movie"
 msgstr "Toista elokuva"
 
-#: src/details_actions.py:648
+#: src/details_actions.py:675
 #, python-brace-format
 msgid "{title} (Trailer)"
 msgstr "{title} (traileri)"
 
-#: src/details_actions.py:648 src/details_streams.py:101
+#: src/details_actions.py:675 src/details_streams.py:101
 msgid "Unknown Title"
 msgstr "Tuntematon nimi"
 
-#: src/details_actions.py:659 src/window_playback.py:249
-#: src/window_playback.py:441 src/window_playback.py:888
+#: src/details_actions.py:686 src/window_playback.py:322
+#: src/window_playback.py:514 src/window_playback.py:966
 msgid "Loading trailer..."
 msgstr "Ladataan traileria…"
 
@@ -1696,8 +1760,8 @@ msgstr "Katsottu"
 msgid "Video"
 msgstr "Video"
 
-#: src/details_episodes.py:278 src/window_playback.py:443
-#: src/window_playback.py:888
+#: src/details_episodes.py:278 src/window_playback.py:516
+#: src/window_playback.py:966
 msgid "Loading video..."
 msgstr "Ladataan videota…"
 
@@ -1706,41 +1770,41 @@ msgstr "Ladataan videota…"
 msgid "{n} min"
 msgstr "{n} min"
 
-#: src/details_layout.py:281 src/person_page.py:71 src/preferences_page.py:53
+#: src/details_layout.py:278 src/person_page.py:71 src/preferences_page.py:53
 #: src/window.blp:367 src/window.blp:1128
 msgid "Back"
 msgstr "Takaisin"
 
-#: src/details_layout.py:291
+#: src/details_layout.py:288
 msgid "Reload Details & Streams"
 msgstr "Päivitä tiedot ja suoratoistot"
 
-#: src/details_layout.py:358 src/person_page.py:86
+#: src/details_layout.py:355 src/person_page.py:86
 msgid "Menu"
 msgstr "Valikko"
 
-#: src/details_layout.py:435 src/details_page.py:812 src/download_row.py:727
+#: src/details_layout.py:432 src/details_page.py:812 src/download_row.py:730
 #: src/main.py:217 src/window.blp:328
 msgid "Loading..."
 msgstr "Ladataan…"
 
-#: src/details_layout.py:454
+#: src/details_layout.py:451
 msgid "Copy Title"
 msgstr "Kopioi nimi"
 
-#: src/details_layout.py:475 src/person_page.py:168
+#: src/details_layout.py:472 src/person_page.py:168
 msgid "Search Online"
 msgstr "Hae verkosta"
 
-#: src/details_layout.py:482
+#: src/details_layout.py:479
 msgid "Wrong title? Pick the right one"
 msgstr "Väärä nimike? Valitse oikea"
 
-#: src/details_layout.py:490
+#: src/details_layout.py:487
 msgid "Share"
 msgstr "Jaa"
 
-#: src/details_layout.py:517
+#: src/details_layout.py:514
 msgid "More playback options"
 msgstr "Lisää toistovalintoja"
 
@@ -1776,7 +1840,7 @@ msgstr "Lataa kausi"
 msgid "Back to episodes"
 msgstr "Takaisin jaksoihin"
 
-#: src/details_layout.py:1023 src/details_layout.py:1077 src/download_row.py:93
+#: src/details_layout.py:1023 src/details_layout.py:1077 src/download_row.py:94
 #: src/streams_dialog.py:52 src/streams_dialog.py:108
 msgid "Direct"
 msgstr "Suora"
@@ -1826,7 +1890,7 @@ msgstr "Tarkkuus"
 msgid "Stream providers"
 msgstr "Suoratoistojen tarjoajat"
 
-#: src/details_page.py:570 src/window_content.py:1314
+#: src/details_page.py:570 src/window_content.py:1377
 msgid "This title is not available"
 msgstr "Tämä nimike ei ole saatavilla"
 
@@ -1915,57 +1979,57 @@ msgstr "+%d lisää"
 msgid "Asking %s…"
 msgstr "Kysytään: %s…"
 
-#: src/details_stream_fetch.py:410
+#: src/details_stream_fetch.py:419
 msgid "More streams from all providers"
 msgstr "Lisää suoratoistoja kaikilta tarjoajilta"
 
-#: src/details_stream_fetch.py:417
+#: src/details_stream_fetch.py:426
 msgid "Only this catalog's provider was searched. Search every provider."
 msgstr "Vain tämän luettelon tarjoajalta kysyttiin. Hae kaikilta tarjoajilta."
 
-#: src/details_stream_fetch.py:481
+#: src/details_stream_fetch.py:490
 #, python-format
 msgid "Asked %(n)d more provider: %(k)d new stream"
 msgid_plural "Asked %(n)d more providers: %(k)d new streams"
 msgstr[0] "Kysyttiin vielä %(n)d tarjoajalta: %(k)d uutta suoratoistoa"
 msgstr[1] "Kysyttiin vielä %(n)d tarjoajalta: %(k)d uutta suoratoistoa"
 
-#: src/details_stream_fetch.py:484
+#: src/details_stream_fetch.py:493
 #, python-format
 msgid "Asked %(n)d more provider: no new streams"
 msgid_plural "Asked %(n)d more providers: no new streams"
 msgstr[0] "Kysyttiin vielä %(n)d tarjoajalta: ei uusia suoratoistoja"
 msgstr[1] "Kysyttiin vielä %(n)d tarjoajalta: ei uusia suoratoistoja"
 
-#: src/details_stream_fetch.py:512
+#: src/details_stream_fetch.py:521
 msgid "Search More Providers"
 msgstr "Hae useammilta tarjoajilta"
 
-#: src/details_stream_fetch.py:515
+#: src/details_stream_fetch.py:524
 #, python-format
 msgid "%d provider was not asked yet. Ask the next few."
 msgid_plural "%d providers were not asked yet. Ask the next few."
 msgstr[0] "%d tarjoajalta ei ole vielä kysytty. Kysy seuraavilta."
 msgstr[1] "%d tarjoajalta ei ole vielä kysytty. Kysy seuraavilta."
 
-#: src/details_stream_fetch.py:521
+#: src/details_stream_fetch.py:530
 msgid "Search All Streams"
 msgstr "Hae kaikki suoratoistot"
 
-#: src/details_stream_fetch.py:523
+#: src/details_stream_fetch.py:532
 msgid "Ask every provider not asked yet"
 msgstr "Kysy kaikilta jäljellä olevilta tarjoajilta"
 
-#: src/details_stream_fetch.py:755
+#: src/details_stream_fetch.py:766
 #, python-brace-format
 msgid "Searching {what} streams..."
 msgstr "Haetaan suoratoistoja: {what}…"
 
-#: src/details_stream_fetch.py:756
+#: src/details_stream_fetch.py:767
 msgid "Searching streams..."
 msgstr "Haetaan suoratoistoja…"
 
-#: src/details_stream_fetch.py:995 src/details_stream_fetch.py:1004
+#: src/details_stream_fetch.py:1006 src/details_stream_fetch.py:1015
 #: src/details_streams.py:186
 msgid "No streams available."
 msgstr "Suoratoistoja ei ole saatavilla."
@@ -2069,7 +2133,7 @@ msgid "No playable stream available."
 msgstr "Toistettavia suoratoistoja ei ole."
 
 #: src/details_streams.py:424 src/details_streams.py:830
-#: src/window_content.py:987 src/window_playback.py:175
+#: src/window_content.py:987 src/window_playback.py:248
 msgid "Web page streams cannot be played."
 msgstr "Verkkosivujen suoratoistoja ei voi toistaa."
 
@@ -2078,7 +2142,7 @@ msgid "Web page streams cannot be downloaded."
 msgstr "Verkkosivujen suoratoistoja ei voi ladata."
 
 #: src/details_streams.py:604 src/details_streams.py:606
-#: src/http_downloader.py:335
+#: src/http_downloader.py:336
 #, python-brace-format
 msgid "Downloading {name} in background..."
 msgstr "Ladataan taustalla: {name}…"
@@ -2124,47 +2188,47 @@ msgstr "Piilota suoratoistoluettelo"
 msgid "Show all streams and filters"
 msgstr "Näytä kaikki suoratoistot ja suodattimet"
 
-#: src/download_row.py:23 src/i18n.py:104
+#: src/download_row.py:24 src/i18n.py:104
 msgid "Downloading"
 msgstr "Ladataan"
 
-#: src/download_row.py:24
+#: src/download_row.py:25
 msgid "Recording"
 msgstr "Tallennetaan"
 
-#: src/download_row.py:25 src/i18n.py:106
+#: src/download_row.py:26 src/i18n.py:106
 msgid "Seeding"
 msgstr "Jaetaan"
 
-#: src/download_row.py:26
+#: src/download_row.py:27
 msgid "Completed"
 msgstr "Valmis"
 
-#: src/download_row.py:27 src/download_row.py:546
+#: src/download_row.py:28 src/download_row.py:549
 msgid "Paused"
 msgstr "Keskeytetty"
 
-#: src/download_row.py:28
+#: src/download_row.py:29
 msgid "Checking"
 msgstr "Tarkistetaan"
 
-#: src/download_row.py:29 src/window_failover.py:339 src/window_failover.py:412
+#: src/download_row.py:30 src/window_failover.py:339 src/window_failover.py:412
 #: src/loading_info.py:168
 msgid "Connecting"
 msgstr "Yhdistetään"
 
-#: src/download_row.py:30 src/subtitle_search_dialog.py:405
+#: src/download_row.py:31 src/subtitle_search_dialog.py:405
 msgid "Failed"
 msgstr "Epäonnistui"
 
-#: src/download_row.py:31 src/download_row.py:400 src/download_row.py:478
-#: src/download_row.py:549
+#: src/download_row.py:32 src/download_row.py:401 src/download_row.py:481
+#: src/download_row.py:552
 msgid "Not Downloaded"
 msgstr "Ei ladattu"
 
 #. Title
 #. Posters a CloudStream site lists without names: blank until the title's page answers.
-#: src/download_row.py:75 src/movie_widget.py:1435 src/movie_widget_card.py:485
+#: src/download_row.py:76 src/movie_widget.py:1435 src/movie_widget_card.py:485
 #: src/window_addons.py:812 src/window_player_dialogs.py:249
 #: src/window_player_ui.py:303 src/window_player_ui.py:339
 #: src/window_player_ui.py:350 src/window_player_ui.py:392
@@ -2172,177 +2236,181 @@ msgstr "Ei ladattu"
 msgid "Unknown"
 msgstr "Tuntematon"
 
-#: src/download_row.py:91 src/window_clip.py:313
+#: src/download_row.py:92 src/window_clip.py:313
 msgid "Clip"
 msgstr "Leike"
 
-#: src/download_row.py:92 src/plugin_page_parts.py:37
+#: src/download_row.py:93 src/plugin_page_parts.py:37
 msgid "Live"
 msgstr "Suora"
 
-#: src/download_row.py:93 src/streams_dialog.py:54
+#: src/download_row.py:94 src/streams_dialog.py:54
 msgid "Torrent"
 msgstr "Torrent"
 
-#: src/download_row.py:118
+#: src/download_row.py:119
 msgid "Checking..."
 msgstr "Tarkistetaan…"
 
-#: src/download_row.py:136 src/download_row.py:137 src/download_row.py:209
+#: src/download_row.py:137 src/download_row.py:138 src/download_row.py:210
 msgid "Resume Download"
 msgstr "Jatka latausta"
 
-#: src/download_row.py:143 src/download_row.py:144 src/download_row.py:210
+#: src/download_row.py:144 src/download_row.py:145 src/download_row.py:211
 msgid "Pause Download"
 msgstr "Keskeytä lataus"
 
-#: src/download_row.py:150 src/download_row.py:151
+#: src/download_row.py:151 src/download_row.py:152
 msgid "Play Video File"
 msgstr "Toista videotiedosto"
 
-#: src/download_row.py:157 src/download_row.py:158
+#: src/download_row.py:158 src/download_row.py:159
 #: src/window_player_dialogs.py:56 src/shortcuts-dialog.blp:21
 #: src/window.blp:1144 src/window.blp:1518 src/window.blp:1711
 msgid "Open Folder"
 msgstr "Avaa kansio"
 
-#: src/download_row.py:164 src/history.py:236
+#: src/download_row.py:165 src/history.py:236
 msgid "Copy Stream URL"
 msgstr "Kopioi suoratoiston osoite"
 
-#: src/download_row.py:164
+#: src/download_row.py:165
 msgid "Copy Magnet Link"
 msgstr "Kopioi magnet-linkki"
 
-#: src/download_row.py:172 src/download_row.py:173
+#: src/download_row.py:173 src/download_row.py:174
 msgid "Go to Source"
 msgstr "Siirry lähteeseen"
 
-#: src/download_row.py:181
+#: src/download_row.py:182
 msgid "Source information missing for this download."
 msgstr "Tämän latauksen lähdetiedot puuttuvat."
 
-#: src/download_row.py:186 src/download_row.py:187 src/window_addons.py:761
+#: src/download_row.py:187 src/download_row.py:188 src/window_addons.py:761
 msgid "Delete"
 msgstr "Poista"
 
-#: src/download_row.py:216
+#: src/download_row.py:217
 msgid "Stop"
 msgstr "Pysäytä"
 
-#: src/download_row.py:219
+#: src/download_row.py:220
 msgid "Cut Again"
 msgstr "Leikkaa uudelleen"
 
-#: src/download_row.py:224
+#: src/download_row.py:225
 msgid "Stop Recording"
 msgstr "Lopeta tallennus"
 
-#: src/download_row.py:226
+#: src/download_row.py:227
 msgid "Go On Recording"
 msgstr "Jatka tallennusta"
 
-#: src/download_row.py:233 src/window_cloudstream.py:99
+#: src/download_row.py:234 src/window_cloudstream.py:99
 #: src/window_plugins.py:75 src/options.blp:14
 msgid "Options"
 msgstr "Valinnat"
 
-#: src/download_row.py:308
+#: src/download_row.py:309
 msgid "How long to record"
 msgstr "Tallennuksen kesto"
 
-#: src/download_row.py:321
+#: src/download_row.py:322
 #, python-brace-format
 msgid "{done:.1f} MB"
 msgstr "{done:.1f} MB"
 
-#: src/download_row.py:325
+#: src/download_row.py:326
 #, python-brace-format
 msgid "Recording interrupted ({done})"
 msgstr "Tallennus keskeytyi ({done})"
 
-#: src/download_row.py:328
+#: src/download_row.py:329
 #, python-brace-format
 msgid "{time} of {total} recorded ({done})"
 msgstr "Tallennettu {time} / {total} ({done})"
 
-#: src/download_row.py:385
+#: src/download_row.py:386
 #, python-brace-format
 msgid "{n} episodes downloaded"
 msgstr "{n} jaksoa ladattu"
 
-#: src/download_row.py:424
+#: src/download_row.py:425
 #, python-brace-format
 msgid "Saving the clip: {percent}%"
 msgstr "Tallennetaan leikettä: {percent}%"
 
-#: src/download_row.py:425
+#: src/download_row.py:426
 msgid "Not saved"
 msgstr "Ei tallennettu"
 
-#: src/download_row.py:436
+#: src/download_row.py:437
 #, python-brace-format
 msgid "Completed ({done:.1f} MB)"
 msgstr "Valmis ({done:.1f} Mt)"
 
-#: src/download_row.py:454
+#: src/download_row.py:455
 #, python-brace-format
 msgid "Downloading... - D: {speed} ({done:.1f} MB)"
 msgstr "Ladataan… - ↓ {speed} ({done:.1f} Mt)"
 
-#: src/download_row.py:463
+#: src/download_row.py:464
+msgid "Waiting for the stream to end"
+msgstr "Odotetaan suoratoiston päättymistä"
+
+#: src/download_row.py:466
 #, python-brace-format
 msgid "Paused ({done:.1f} MB / {total:.1f} MB)"
 msgstr "Keskeytetty ({done:.1f} Mt / {total:.1f} Mt)"
 
-#: src/download_row.py:465
+#: src/download_row.py:468
 #, python-brace-format
 msgid "Paused ({done:.1f} MB)"
 msgstr "Keskeytetty ({done:.1f} Mt)"
 
-#: src/download_row.py:471
+#: src/download_row.py:474
 msgid "Download failed"
 msgstr "Lataus epäonnistui"
 
-#: src/download_row.py:472
+#: src/download_row.py:475
 #, python-brace-format
 msgid "Failed: {error}"
 msgstr "Epäonnistui: {error}"
 
-#: src/download_row.py:510
+#: src/download_row.py:513
 #, python-brace-format
 msgid " - D: {down:.1f} KiB/s | U: {up:.1f} KiB/s"
 msgstr " - ↓ {down:.1f} KiB/s | ↑ {up:.1f} KiB/s"
 
 #. Verifying data already on disk, not downloading it.
-#: src/download_row.py:512 src/window_player_loading.py:387
+#: src/download_row.py:515 src/window_player_loading.py:402
 msgid " - Checking downloaded data..."
 msgstr " - Tarkistetaan ladattuja tietoja…"
 
-#: src/download_row.py:515 src/window_player_loading.py:389
+#: src/download_row.py:518 src/window_player_loading.py:404
 msgid " - Connecting..."
 msgstr " - Yhdistetään…"
 
-#: src/download_row.py:524
+#: src/download_row.py:527
 #, python-brace-format
 msgid "Seeding - {status}"
 msgstr "Jaetaan - {status}"
 
-#: src/download_row.py:531
+#: src/download_row.py:534
 #, python-brace-format
 msgid " | Ratio: {ratio:.2f}"
 msgstr " | Suhde: {ratio:.2f}"
 
-#: src/download_row.py:533 src/window_player_loading.py:399
+#: src/download_row.py:536 src/window_player_loading.py:414
 #, python-brace-format
 msgid " | Peers: {peers} / Seeds: {seeds}"
 msgstr " | Vertaiset: {peers} / Jakajat: {seeds}"
 
-#: src/download_row.py:595
+#: src/download_row.py:598
 msgid "Downloaded Media"
 msgstr "Ladattu media"
 
-#: src/download_row.py:597
+#: src/download_row.py:600
 msgid "Starting stream..."
 msgstr "Aloitetaan suoratoistoa…"
 
@@ -2377,15 +2445,6 @@ msgstr "Avaa suoratoisto selaimessa"
 #: src/history.py:374
 msgid "Clear Watch History?"
 msgstr "Tyhjennetäänkö katseluhistoria?"
-
-#: src/history.py:375 src/preferences.py:93 src/preferences_defaults.py:736
-#: src/season_queue_row.py:75 src/window_addons.py:939 src/window_clip.py:99
-#: src/window_cloudstream.py:348 src/window_cloudstream.py:465
-#: src/window_play_queue.py:403 src/window_plugins.py:318
-#: src/window_plugins.py:669 src/window_plugins.py:879
-#: src/window_plugins.py:1058 src/window_plugins.py:1108
-msgid "Cancel"
-msgstr "Peruuta"
 
 #: src/history.py:376 src/history.blp:16
 msgid "Clear All"
@@ -2434,21 +2493,21 @@ msgstr "Kaikki luettelot yhdessä"
 msgid "No Results Found"
 msgstr "Tuloksia ei löytynyt"
 
-#: src/http_downloader.py:167 src/season_queue_row.py:76
+#: src/http_downloader.py:168 src/season_queue_row.py:76
 msgid "Download"
 msgstr "Lataa"
 
-#: src/http_downloader.py:332
+#: src/http_downloader.py:333
 #, python-brace-format
 msgid "Recording {name} for {time}"
 msgstr "Tallennetaan: {name}, kesto {time}"
 
-#: src/http_downloader.py:632
+#: src/http_downloader.py:633
 #, python-brace-format
 msgid "Download complete: {name}"
 msgstr "Lataus valmis: {name}"
 
-#: src/http_downloader.py:1154
+#: src/http_downloader.py:1160
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Lataus epäonnistui: {error}"
@@ -2459,7 +2518,7 @@ msgid "Type"
 msgstr "Tyyppi"
 
 #: src/i18n.py:77 src/preferences_appearance.py:285
-#: src/preferences_defaults.py:424 src/preferences_defaults.py:656
+#: src/preferences_defaults.py:425 src/preferences_defaults.py:657
 msgid "Catalogs"
 msgstr "Luettelot"
 
@@ -2753,7 +2812,7 @@ msgstr "Toistetaan!"
 msgid "Verifying / Buffering..."
 msgstr "Tarkistetaan / puskuroidaan…"
 
-#: src/i18n.py:109 src/window_player_loading.py:357
+#: src/i18n.py:109 src/window_player_loading.py:372
 msgid "Connecting..."
 msgstr "Yhdistetään…"
 
@@ -3201,7 +3260,7 @@ msgid ""
 msgstr ""
 "Vaatii Flatpak-käyttöoikeuden lukeakseen kansiota, johon video on tallennettu"
 
-#: src/playlist.py:325 src/window_observers.py:300 src/window_playback.py:747
+#: src/playlist.py:325 src/window_observers.py:300 src/window_playback.py:823
 #: src/window_player_input.py:348
 msgid "File Error"
 msgstr "Tiedostovirhe"
@@ -3451,13 +3510,6 @@ msgstr "Julistekorttien tyyli"
 msgid "Tune card width and corner radius"
 msgstr "Säädä korttien leveyttä ja kulmien sädettä"
 
-#: src/preferences_appearance.py:301 src/preferences_defaults.py:444
-#: src/preferences_defaults.py:493 src/preferences_defaults.py:641
-#: src/preferences_defaults.py:737 src/preferences.blp:318
-#: src/preferences.blp:364
-msgid "Reset"
-msgstr "Palauta"
-
 #: src/preferences_appearance.py:311 src/preferences_appearance.py:390
 msgid "Target Width"
 msgstr "Tavoiteleveys"
@@ -3503,49 +3555,49 @@ msgstr "Korttitehosteet"
 msgid "The live preview above shows the depth style"
 msgstr "Yllä oleva esikatselu näyttää syvyystyylin"
 
-#: src/preferences_defaults.py:124
+#: src/preferences_defaults.py:125
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/preferences_defaults.py:125
+#: src/preferences_defaults.py:126
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/preferences_defaults.py:126
+#: src/preferences_defaults.py:127
 msgid "4K (2160p)"
 msgstr "4K (2160p)"
 
-#: src/preferences_defaults.py:127
+#: src/preferences_defaults.py:128
 msgid "Other (480p, SD, CAM…)"
 msgstr "Muu (480p, SD, CAM…)"
 
-#: src/preferences_defaults.py:160
+#: src/preferences_defaults.py:161
 msgid "Move Up"
 msgstr "Siirrä ylös"
 
-#: src/preferences_defaults.py:161
+#: src/preferences_defaults.py:162
 msgid "Move Down"
 msgstr "Siirrä alas"
 
-#: src/preferences_defaults.py:260
+#: src/preferences_defaults.py:261
 msgid "Reset to Defaults"
 msgstr "Palauta oletukset"
 
-#: src/preferences_defaults.py:427 src/window_player_input.py:317
+#: src/preferences_defaults.py:428 src/window_player_input.py:317
 #: src/preferences.blp:220
 msgid "Streams"
 msgstr "Suoratoistot"
 
-#: src/preferences_defaults.py:429
+#: src/preferences_defaults.py:430
 msgid "Disabled"
 msgstr "Ei käytössä"
 
-#: src/preferences_defaults.py:439 src/preferences_defaults.py:458
+#: src/preferences_defaults.py:440 src/preferences_defaults.py:459
 #: src/preferences.blp:492
 msgid "Addon Priority"
 msgstr "Lisäosien järjestys"
 
-#: src/preferences_defaults.py:440
+#: src/preferences_defaults.py:441
 msgid ""
 "Higher addons show their Home and Discover rows first. Turn on “Rank Streams "
 "by Addon Priority” on the Streams page to apply this order to stream lists "
@@ -3555,15 +3607,15 @@ msgstr ""
 "Suoratoistot-sivulla käyttöön ”Järjestä suoratoistot lisäosien järjestyksen "
 "mukaan”, niin järjestys koskee myös suoratoistoluetteloita."
 
-#: src/preferences_defaults.py:457
+#: src/preferences_defaults.py:458
 msgid "No addons installed"
 msgstr "Lisäosia ei ole asennettu"
 
-#: src/preferences_defaults.py:479
+#: src/preferences_defaults.py:480
 msgid "Default: ID-based search, catalog-provided titles, then title search"
 msgstr "Oletus: tunnistehaku, luettelonimikkeet, sitten nimihaku"
 
-#: src/preferences_defaults.py:486
+#: src/preferences_defaults.py:487
 msgid ""
 "Streams from providers higher in this list are tried first; only the audio "
 "language ranks above it, and within your audio languages also the "
@@ -3577,43 +3629,43 @@ msgstr ""
 "luettelostaan löytäneet, sitten nimellä hakevat. Listalta puuttuvat "
 "tarjoajat seuraavat tässä järjestyksessä."
 
-#: src/preferences_defaults.py:496
+#: src/preferences_defaults.py:497
 msgid "Add Providers"
 msgstr "Lisää tarjoajia"
 
-#: src/preferences_defaults.py:502
+#: src/preferences_defaults.py:503
 msgid "ID-based search"
 msgstr "Tunnistehaku"
 
-#: src/preferences_defaults.py:503
+#: src/preferences_defaults.py:504
 msgid "Catalog-provided title"
 msgstr "Luettelonimike"
 
-#: src/preferences_defaults.py:504
+#: src/preferences_defaults.py:505
 msgid "Title search"
 msgstr "Nimihaku"
 
-#: src/preferences_defaults.py:542
+#: src/preferences_defaults.py:543
 msgid "No stream providers"
 msgstr "Ei suoratoistojen tarjoajia"
 
-#: src/preferences_defaults.py:543
+#: src/preferences_defaults.py:544
 msgid "Install a stream addon or plugin first"
 msgstr "Asenna ensin suoratoistolisäosa tai -liitännäinen"
 
-#: src/preferences_defaults.py:553
+#: src/preferences_defaults.py:554
 msgid "Add to Provider Priority"
 msgstr "Lisää tarjoajien järjestykseen"
 
-#: src/preferences_defaults.py:630
+#: src/preferences_defaults.py:631
 msgid "Show on Home and Discover"
 msgstr "Näytä Koti- ja Löydä-sivuilla"
 
-#: src/preferences_defaults.py:637 src/preferences.blp:504
+#: src/preferences_defaults.py:638 src/preferences.blp:504
 msgid "Home &amp; Discover Catalogs"
 msgstr "Koti- ja Löydä-sivujen luettelot"
 
-#: src/preferences_defaults.py:638
+#: src/preferences_defaults.py:639
 msgid ""
 "Rows are shown top to bottom in this order. Hidden catalogs stay available "
 "when you pick their addon in Discover."
@@ -3621,30 +3673,30 @@ msgstr ""
 "Rivit näytetään ylhäältä alas tässä järjestyksessä. Piilotetut luettelot "
 "ovat yhä käytettävissä, kun valitset niiden lisäosan Löydä-sivulla."
 
-#: src/preferences_defaults.py:654
+#: src/preferences_defaults.py:655
 msgid "No catalogs found"
 msgstr "Luetteloita ei löytynyt"
 
-#: src/preferences_defaults.py:655
+#: src/preferences_defaults.py:656
 msgid "Install an addon with catalogs, or open Home once to load them"
 msgstr ""
 "Asenna lisäosa, jossa on luetteloita, tai avaa Koti-sivu kerran ladataksesi "
 "ne"
 
-#: src/preferences_defaults.py:722
+#: src/preferences_defaults.py:723
 msgid "Cache cleared"
 msgstr "Välimuisti tyhjennetty"
 
-#: src/preferences_defaults.py:733
+#: src/preferences_defaults.py:734
 #, python-brace-format
 msgid "Reset “{page}” to Defaults?"
 msgstr "Palautetaanko sivun ”{page}” oletukset?"
 
-#: src/preferences_defaults.py:734
+#: src/preferences_defaults.py:735
 msgid "Every setting on this page returns to its default value."
 msgstr "Kaikki tämän sivun asetukset palaavat oletusarvoihin."
 
-#: src/preferences_defaults.py:771
+#: src/preferences_defaults.py:772
 msgid "Defaults restored"
 msgstr "Oletukset palautettu"
 
@@ -4201,31 +4253,31 @@ msgstr "Yötila"
 msgid "Even Loudness"
 msgstr "Tasainen äänenvoimakkuus"
 
-#: src/window.py:816
+#: src/window.py:818
 msgid "Kids mode on"
 msgstr "Lastentila käytössä"
 
-#: src/window.py:816
+#: src/window.py:818
 msgid "Kids mode off"
 msgstr "Lastentila pois käytöstä"
 
-#: src/window.py:825
+#: src/window.py:827
 msgid "Kids mode is on"
 msgstr "Lastentila käytössä"
 
-#: src/window.py:827
+#: src/window.py:829
 msgid "R-rated only"
 msgstr "Vain R"
 
-#: src/window.py:827
+#: src/window.py:829
 msgid "R-rated and 18+ only"
 msgstr "Vain R ja 18+"
 
-#: src/window.py:828
+#: src/window.py:830
 msgid "18+ only"
 msgstr "Vain 18+"
 
-#: src/window.py:836
+#: src/window.py:838
 msgid "All content shown, including 18+"
 msgstr "Näytetään kaikki sisältö, myös 18+"
 
@@ -4265,7 +4317,7 @@ msgid "Paste Stremio addon manifest URL to install..."
 msgstr "Asenna liittämällä Stremio-lisäosan manifestin osoite…"
 
 #: src/window_addons.py:431 src/window_addons.py:836
-#: src/window_cloudstream.py:524 src/window_plugins.py:56
+#: src/window_cloudstream.py:525 src/window_plugins.py:56
 #: src/window_plugins.py:543 src/window_plugins.py:672
 #: src/window_plugins.py:1109
 msgid "Install"
@@ -4285,12 +4337,12 @@ msgstr "Sisäänrakennettu"
 
 #: src/window_addons.py:547 src/window_addons.py:584 src/window_addons.py:594
 #: src/window_addons.py:612 src/window_addons.py:633 src/window_addons.py:712
-#: src/window_cloudstream.py:90 src/window_cloudstream.py:304
+#: src/window_cloudstream.py:90 src/window_cloudstream.py:305
 msgid "Offline"
 msgstr "Ei yhteyttä"
 
 #: src/window_addons.py:567 src/window_addons.py:633
-#: src/window_cloudstream.py:301
+#: src/window_cloudstream.py:302
 msgid "Online"
 msgstr "Yhteydessä"
 
@@ -4336,11 +4388,11 @@ msgstr "Määritä"
 msgid "Check Status"
 msgstr "Tarkista tila"
 
-#: src/window_addons.py:759 src/window_cloudstream.py:329
+#: src/window_addons.py:759 src/window_cloudstream.py:330
 msgid "Copy URL"
 msgstr "Kopioi osoite"
 
-#: src/window_addons.py:759 src/window_cloudstream.py:329
+#: src/window_addons.py:759 src/window_cloudstream.py:330
 msgid "Copied URL to clipboard"
 msgstr "Osoite kopioitu leikepöydälle"
 
@@ -4352,8 +4404,8 @@ msgstr "Jaa lisäosa"
 msgid "Copied addon URL to clipboard"
 msgstr "Lisäosan osoite kopioitu leikepöydälle"
 
-#: src/window_addons.py:847 src/window_cloudstream.py:349
-#: src/window_cloudstream.py:563
+#: src/window_addons.py:847 src/window_cloudstream.py:350
+#: src/window_cloudstream.py:564
 msgid "Uninstall"
 msgstr "Poista asennus"
 
@@ -4513,7 +4565,7 @@ msgstr "Lataa liitännäiset uudelleen"
 msgid "Providers"
 msgstr "Tarjoajat"
 
-#: src/window_cloudstream.py:93 src/window_cloudstream.py:440
+#: src/window_cloudstream.py:93 src/window_cloudstream.py:441
 msgid "No CloudStream repositories added"
 msgstr "CloudStream-varastoja ei ole lisätty"
 
@@ -4636,152 +4688,152 @@ msgstr "Varaston osoite kopioitu leikepöydälle"
 msgid "Remove repository and its plugins"
 msgstr "Poista varasto ja sen liitännäiset"
 
-#: src/window_cloudstream.py:288 src/window_cloudstream.py:331
+#: src/window_cloudstream.py:289 src/window_cloudstream.py:332
 msgid "Uninstall plugin"
 msgstr "Poista liitännäinen"
 
-#: src/window_cloudstream.py:291
+#: src/window_cloudstream.py:292
 #, python-brace-format
 msgid "Could not load {file}"
 msgstr "Lataus ei onnistunut: {file}"
 
-#: src/window_cloudstream.py:303
+#: src/window_cloudstream.py:304
 msgid "Needs setup"
 msgstr "Vaatii asetuksia"
 
-#: src/window_cloudstream.py:315 src/window_cloudstream.py:560
+#: src/window_cloudstream.py:316 src/window_cloudstream.py:561
 msgid "marked as down by its author"
 msgstr "tekijä on merkinnyt toimimattomaksi"
 
-#: src/window_cloudstream.py:323
+#: src/window_cloudstream.py:324
 #, python-brace-format
 msgid "Some features may not work here: {names}"
 msgstr "Jotkin ominaisuudet eivät ehkä toimi täällä: {names}"
 
-#: src/window_cloudstream.py:327 src/window_plugins.py:146
+#: src/window_cloudstream.py:328 src/window_plugins.py:146
 #: src/window_plugins.py:931
 msgid "Test"
 msgstr "Testaa"
 
-#: src/window_cloudstream.py:346
+#: src/window_cloudstream.py:347
 #, python-brace-format
 msgid "Uninstall {name}?"
 msgstr "Poistetaanko {name}?"
 
-#: src/window_cloudstream.py:347
+#: src/window_cloudstream.py:348
 msgid "Every provider of this plugin is removed."
 msgstr "Kaikki tämän liitännäisen tarjoajat poistetaan."
 
-#: src/window_cloudstream.py:358
+#: src/window_cloudstream.py:359
 #, python-brace-format
 msgid "{name} uninstalled"
 msgstr "{name} poistettu"
 
-#: src/window_cloudstream.py:407
+#: src/window_cloudstream.py:408
 msgid "Paste a CloudStream repository URL"
 msgstr "Liitä CloudStream-varaston osoite"
 
-#: src/window_cloudstream.py:415
+#: src/window_cloudstream.py:416
 #, python-brace-format
 msgid "Could not add the repository: {error}"
 msgstr "Varastoa ei voitu lisätä: {error}"
 
-#: src/window_cloudstream.py:419
+#: src/window_cloudstream.py:420
 #, python-brace-format
 msgid "{name}: {count} plugins"
 msgstr "{name}: {count} liitännäistä"
 
-#: src/window_cloudstream.py:452
+#: src/window_cloudstream.py:453
 #, python-brace-format
 msgid "{count} plugin update(s) available"
 msgstr "{count} liitännäispäivitystä saatavilla"
 
-#: src/window_cloudstream.py:453
+#: src/window_cloudstream.py:454
 msgid "All CloudStream plugins are up to date"
 msgstr "Kaikki CloudStream-liitännäiset ovat ajan tasalla"
 
-#: src/window_cloudstream.py:461 src/window_plugins.py:874
+#: src/window_cloudstream.py:462 src/window_plugins.py:874
 msgid "Remove Repository?"
 msgstr "Poistetaanko varasto?"
 
-#: src/window_cloudstream.py:462
+#: src/window_cloudstream.py:463
 #, python-brace-format
 msgid "{name} and its {count} installed plugin(s) will be removed."
 msgstr "{name} ja sen asennetut liitännäiset ({count}) poistetaan."
 
-#: src/window_cloudstream.py:474
+#: src/window_cloudstream.py:475
 msgid "Repository removed"
 msgstr "Varasto poistettu"
 
-#: src/window_cloudstream.py:481
+#: src/window_cloudstream.py:482
 msgid "Reloading CloudStream plugins…"
 msgstr "Ladataan CloudStream-liitännäisiä uudelleen…"
 
-#: src/window_cloudstream.py:485
+#: src/window_cloudstream.py:486
 #, python-brace-format
 msgid "{count} CloudStream providers loaded"
 msgstr "{count} CloudStream-tarjoajaa ladattu"
 
-#: src/window_cloudstream.py:494 src/window_plugins.py:288
+#: src/window_cloudstream.py:495 src/window_plugins.py:288
 #: src/window_plugins.py:1164
 #, python-brace-format
 msgid "Testing {name}…"
 msgstr "Testataan {name}…"
 
-#: src/window_cloudstream.py:520
+#: src/window_cloudstream.py:521
 msgid "CloudStream Plugins"
 msgstr "CloudStream-liitännäiset"
 
-#: src/window_cloudstream.py:532 src/window_plugins.py:703
+#: src/window_cloudstream.py:533 src/window_plugins.py:703
 msgid "Filter plugins..."
 msgstr "Suodata liitännäisiä…"
 
-#: src/window_cloudstream.py:534 src/window_plugins.py:738
+#: src/window_cloudstream.py:535 src/window_plugins.py:738
 msgid "Select all"
 msgstr "Valitse kaikki"
 
-#: src/window_cloudstream.py:552
+#: src/window_cloudstream.py:553
 #, python-brace-format
 msgid "update {old} → {new}"
 msgstr "päivitys {old} → {new}"
 
-#: src/window_cloudstream.py:554 src/window_plugins.py:717
+#: src/window_cloudstream.py:555 src/window_plugins.py:717
 msgid "installed"
 msgstr "asennettu"
 
-#: src/window_cloudstream.py:580
+#: src/window_cloudstream.py:581
 msgid "This repository offers no plugins"
 msgstr "Tämä varasto ei tarjoa liitännäisiä"
 
-#: src/window_cloudstream.py:582
+#: src/window_cloudstream.py:583
 #, python-brace-format
 msgid "Show plugins marked as down ({count})"
 msgstr "Näytä toimimattomiksi merkityt lisäosat ({count})"
 
-#: src/window_cloudstream.py:612
+#: src/window_cloudstream.py:613
 msgid "Select the plugins to install"
 msgstr "Valitse asennettavat liitännäiset"
 
-#: src/window_cloudstream.py:619
+#: src/window_cloudstream.py:620
 #, python-brace-format
 msgid "Installing {name} ({n} of {total})…"
 msgstr "Asennetaan {name} ({n}/{total})…"
 
-#: src/window_cloudstream.py:630
+#: src/window_cloudstream.py:631
 #, python-brace-format
 msgid "Installed: {names}"
 msgstr "Asennettu: {names}"
 
-#: src/window_cloudstream.py:638
+#: src/window_cloudstream.py:639
 #, python-brace-format
 msgid "{count} CloudStream plugin(s) installed"
 msgstr "{count} CloudStream-liitännäistä asennettu"
 
-#: src/window_cloudstream.py:656
+#: src/window_cloudstream.py:657
 msgid "uninstalled"
 msgstr "poistettu"
 
-#: src/window_cloudstream.py:657
+#: src/window_cloudstream.py:658
 msgid "Plugin uninstalled"
 msgstr "Liitännäinen poistettu"
 
@@ -4801,6 +4853,14 @@ msgstr "Tälle genrelle ei löytynyt mitään."
 #: src/window_content.py:817
 msgid "Connecting to stream..."
 msgstr "Yhdistetään suoratoistoon…"
+
+#: src/window_content.py:1330
+msgid "Title reset"
+msgstr "Nimike palautettu"
+
+#: src/window_content.py:1330
+msgid "Could not reset this title"
+msgstr "Tätä nimikettä ei voitu palauttaa"
 
 #: src/window_continue_watching.py:283 src/window_discover_rows.py:333
 msgid "See All"
@@ -4983,24 +5043,24 @@ msgstr "Suoratoisto puskuroi liikaa, vaihdetaan toiseen…"
 msgid "The connection dropped, trying again"
 msgstr "Yhteys katkesi, yritetään uudelleen"
 
-#: src/window_failover.py:563
+#: src/window_failover.py:569
 msgid "Refreshing stream link..."
 msgstr "Päivitetään suoratoiston linkkiä…"
 
-#: src/window_failover.py:747
+#: src/window_failover.py:753
 #, python-brace-format
 msgid "Stream failed. Trying next stream ({n}/{total})..."
 msgstr "Suoratoisto epäonnistui. Kokeillaan seuraavaa ({n}/{total})…"
 
-#: src/window_failover.py:764 src/window_failover.py:776
+#: src/window_failover.py:770 src/window_failover.py:782
 msgid "Finding more streams..."
 msgstr "Etsitään lisää suoratoistoja…"
 
-#: src/window_failover.py:797
+#: src/window_failover.py:803
 msgid "Finding working streams..."
 msgstr "Etsitään toimivia suoratoistoja…"
 
-#: src/window_failover.py:942
+#: src/window_failover.py:948
 msgid "All available streams failed to play."
 msgstr "Mitään saatavilla olevista suoratoistoista ei voitu toistaa."
 
@@ -5180,15 +5240,15 @@ msgstr "Jatka"
 msgid "Stream engine failed. Trying next stream..."
 msgstr "Suoratoistomoottori epäonnistui. Kokeillaan seuraavaa…"
 
-#: src/window_playback.py:746
+#: src/window_playback.py:822
 msgid "Stream failed to load"
 msgstr "Suoratoistoa ei voitu ladata"
 
-#: src/window_playback.py:928
+#: src/window_playback.py:1006
 msgid "Failed to play trailer"
 msgstr "Traileria ei voitu toistaa"
 
-#: src/window_playback.py:928
+#: src/window_playback.py:1006
 msgid "Failed to play video"
 msgstr "Videota ei voitu toistaa"
 
@@ -5272,18 +5332,18 @@ msgstr "Toistetaan mediaa"
 msgid "Buffering"
 msgstr "Puskuroidaan"
 
-#: src/window_player_loading.py:315
+#: src/window_player_loading.py:326
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”). Trying another stream…"
 msgstr ""
 "Tämä linkki sisältää eri elokuvan (”{name}”). Kokeillaan toista suoratoistoa…"
 
-#: src/window_player_loading.py:318
+#: src/window_player_loading.py:329
 #, python-brace-format
 msgid "This link holds a different movie (“{name}”)."
 msgstr "Tämä linkki sisältää eri elokuvan (”{name}”)."
 
-#: src/window_player_loading.py:321
+#: src/window_player_loading.py:332
 #, python-brace-format
 msgid ""
 "This file runs {actual}, but {title} runs {expected}. It may be a different "
@@ -5292,21 +5352,21 @@ msgstr ""
 "Tämän tiedoston kesto on {actual}, mutta nimikkeen {title} kesto on "
 "{expected}. Se voi olla eri elokuva."
 
-#: src/window_player_loading.py:329
+#: src/window_player_loading.py:344
 msgid "Try Another Stream"
 msgstr "Kokeile toista suoratoistoa"
 
-#: src/window_player_loading.py:397
+#: src/window_player_loading.py:412
 #, python-brace-format
 msgid " ({size:.1f} MB downloaded)"
 msgstr " ({size:.1f} Mt ladattu)"
 
-#: src/window_player_loading.py:502
+#: src/window_player_loading.py:534
 #, python-brace-format
 msgid "Stream timed out after {n}s"
 msgstr "Suoratoisto ei vastannut {n} sekunnissa"
 
-#: src/window_player_loading.py:551
+#: src/window_player_loading.py:583
 msgid "YouTube did not send the trailer in time"
 msgstr "YouTube ei lähettänyt traileria ajoissa"
 
