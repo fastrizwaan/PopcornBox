@@ -332,22 +332,23 @@ def first_choice_streams(streams):
     ]
 
 
+def _in_chosen_language(stream, rank_sets, title_language=""):
+    from .media_languages import stream_language_score
+    if not rank_sets:
+        return True
+    # Any of the chosen audio languages ("en, hi": English or Hindi);
+    # 100 is the first choice, 49 - n a later one, 50 an unlabeled
+    # stream of unknown language and 0 another language.
+    score = stream_language_score(stream, rank_sets, title_language)
+    return score >= 100 or 0 < score < 50
+
+
 def preferred_streams(streams, title_language=""):
     """The first_choice_streams in (if audio languages are set) one of the
     chosen audio languages."""
-    from .media_languages import preferred_audio_rank_sets, stream_language_score
+    from .media_languages import preferred_audio_rank_sets
     rank_sets = preferred_audio_rank_sets()
-    found = []
-    for stream in first_choice_streams(streams):
-        if rank_sets:
-            # Any of the chosen audio languages ("en, hi": English or Hindi);
-            # 100 is the first choice, 49 - n a later one, 50 an unlabeled
-            # stream of unknown language and 0 another language.
-            score = stream_language_score(stream, rank_sets, title_language)
-            if not (score >= 100 or 0 < score < 50):
-                continue
-        found.append(stream)
-    return found
+    return [s for s in first_choice_streams(streams) if _in_chosen_language(s, rank_sets, title_language)]
 
 
 def _provider_key(stream):
@@ -413,6 +414,7 @@ class TierGate:
         self._held_since = None
         self.satisfied = False
         self.preferred_seen = set()  # providers that had a preferred stream
+        self.own_languages = None  # see count_opened
         self.started = {}  # name -> monotonic time its request really started
         self._running = {}  # name as shown -> requests started, not answered
         self._running_lock = threading.Lock()
@@ -455,6 +457,28 @@ class TierGate:
         self._held_since = now
         return True
 
+    def count_opened(self, streams, title_language=""):
+        """Count the opened catalog's provider as one that was found, in
+        whatever resolution and audio its streams are: the user chose it.
+
+        When none of them is in a chosen audio language, the title may have
+        none anywhere: others then count in its own language too (the
+        original one, or what this provider's streams name). For a user of
+        English audio a Hindi film was searched at every provider."""
+        from .media_languages import preferred_audio_rank_sets, stream_audio_languages
+        rank_sets = preferred_audio_rank_sets()
+        for stream in streams or []:
+            self.preferred_seen.add(_provider_key(stream))
+        if not any(_in_chosen_language(s, rank_sets, title_language) for s in streams or []):
+            self.own_languages = {l for s in streams or [] for l in stream_audio_languages(s)}
+            if title_language:
+                self.own_languages.add(title_language)
+
+    def _in_own_language(self, stream):
+        from .media_languages import languages_match, stream_audio_languages
+        named = stream_audio_languages(stream)
+        return not named or any(languages_match(a, b) for a in named for b in self.own_languages)
+
     def note_preferred(self, streams, title_language="", need=None):
         """Count the providers of these streams' preferred ones with those
         found before; True once ``need`` (Preferences: 3) providers had one,
@@ -462,6 +486,10 @@ class TierGate:
         search just ends when every set was asked."""
         for stream in preferred_streams(streams, title_language):
             self.preferred_seen.add(_provider_key(stream))
+        if self.own_languages is not None:
+            for stream in first_choice_streams(streams):
+                if self._in_own_language(stream):
+                    self.preferred_seen.add(_provider_key(stream))
         return len(self.preferred_seen) >= (preferred_target() if need is None else max(1, int(need)))
 
     def mark_satisfied(self):

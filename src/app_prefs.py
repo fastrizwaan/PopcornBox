@@ -104,7 +104,8 @@ _p("stream_preferred_target", "int", 3, "streams",
    _("Preferred Providers to Find"),
    _("The search asks provider sets until this many providers had a direct "
      "stream in your first-choice resolution and any of your audio languages "
-     "(several streams of one provider count once). With fewer providers it "
+     "(several streams of one provider count once). The provider whose catalog "
+     "you opened the title from always counts as one. With fewer providers it "
      "ends after the last set"),
    minimum=1, maximum=20)
 _p("stream_first_round_id_sets", "int", 1, "streams",
