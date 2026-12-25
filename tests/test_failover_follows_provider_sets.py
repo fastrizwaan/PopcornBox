@@ -94,6 +94,16 @@ class TestSignedCdnRetry(unittest.TestCase):
         self.assertEqual(headers.get("User-Agent"), "Mozilla/5.0 Test")
         self.assertEqual(headers.get("Origin"), "https://player.example")
 
+    def test_retry_without_a_referer_does_not_turn_into_a_browser(self):
+        # Asked for as the player before; the CDN refuses a browser (403).
+        st = {"url": "https://cdn.example/play/x", "is_http": True, "headers": {"Referer": "https://site.example"},
+              "addon_names": ["IdPlay"], "_refreshed": True}
+        host = Host([st])
+        host._last_stream_error = "stream timed out after 30s"
+        with patch("src.database.clear_working_stream"):
+            host._try_next_stream_in_queue()
+        self.assertEqual(host._play_stream.call_args.kwargs["headers"], {"User-Agent": "libmpv"})
+
     def test_refused_browser_user_agent_is_retried_with_the_players(self):
         st = {"url": "https://cdn.refusing.example/x.mp4", "is_http": True, "addon_names": ["IdPlay"],
               "_refreshed": True}

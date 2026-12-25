@@ -42,7 +42,8 @@ from .window_common import (
 
 
 def _stream_says_hls(stream, url):
-    """True when the stream being played labels itself HLS (title/filename).
+    """True when the stream being played says it is HLS (its provider's
+    ``is_hls``, or a label in its title/filename).
 
     Only for the queue entry of this exact URL, so a stale entry cannot mark
     another link. A wrong label is harmless: the proxy plays a non-playlist
@@ -52,6 +53,8 @@ def _stream_says_hls(stream, url):
         return False
     if (stream.get("url") or "") != url:
         return False
+    if stream.get("is_hls") is True:
+        return True
     bh = stream.get("behaviorHints") if isinstance(stream.get("behaviorHints"), dict) else {}
     text = " ".join(str(v or "") for v in (
         stream.get("stream_title"), stream.get("title"), stream.get("name"),
@@ -60,10 +63,30 @@ def _stream_says_hls(stream, url):
     return bool(re.search(r"(?<![a-z])(?:HLS|M3U8)(?![a-z0-9])", text))
 
 
+# A playlist of several qualities still not open after this many seconds is
+# opened in its best quality only.
+ONE_QUALITY_AFTER_SECONDS = 5
+
+
 class PlaybackMixin:
     """Starting a stream in mpv: the player's title, request headers and options, YouTube safe mode and Play from Beginning."""
 
     # --- A stream that holds a different movie (wrong_file_check) -----------
+
+    def _open_one_quality(self, request_id, url, variant_url, file_opts):
+        """FFmpeg reads the start of every quality before it plays one; from
+        slow servers that outlasts the loading timeout. Open the best alone."""
+        if (request_id != getattr(self, "stream_request_id", 0) or getattr(self, "_mpv_file_loaded", False)
+                or getattr(self, "_stream_source_url", None) != url or not getattr(self, "is_loading_stream", False)):
+            return GLib.SOURCE_REMOVE
+        playback_trace("still opening: best quality only", str(variant_url)[:100])
+        self._start_stream_loading_watchdog(request_id)
+        self._arm_track_plan(variant_url)
+        try:
+            self.mpv.loadfile(variant_url, "replace", **file_opts)
+        except Exception as e:
+            logger.warning(f"Error loading HLS variant: {e}")
+        return GLib.SOURCE_REMOVE
 
     def _player_display_title(self, fallback=""):
         """What the player's header shows for an addon stream: the movie's
@@ -763,7 +786,9 @@ class PlaybackMixin:
                         and target_url != url
                     )
                     if fast_start and not need_switch:
-                        pass
+                        if target_url != url and not is_channel_context and not getattr(self, "_mpv_file_loaded", False):
+                            GLib.timeout_add_seconds(ONE_QUALITY_AFTER_SECONDS, self._open_one_quality,
+                                                     req_id, url, target_url, live_file_opts)
                     else:
                         playback_trace("loadfile issue (hls)", str(target_url)[:100])
                         self._start_stream_loading_watchdog(req_id)

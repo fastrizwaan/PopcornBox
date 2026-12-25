@@ -287,6 +287,13 @@ class PlayerLoadingMixin:
             container_title = ""
         title = item.get("title") or ""
         expected = item.get("expected_runtime")
+        source_url = getattr(self, "_stream_source_url", None)
+        source_headers = dict(getattr(self, "_stream_http_headers", None) or {})
+        try:
+            if "hls" in str(self.mpv.file_format or ""):
+                source_url = None  # a playlist is served without a name
+        except Exception:
+            pass
 
         def worker():
             runtime = expected
@@ -299,6 +306,10 @@ class PlayerLoadingMixin:
                 except Exception:
                     runtime = None
             verdict, detail = wrong_file_check.judge(title, runtime, duration, container_title)
+            if verdict != wrong_file_check.VERDICT_TITLE:
+                name = wrong_file_check.served_file_name(source_url, source_headers)
+                if name:
+                    verdict, detail = wrong_file_check.judge(title, runtime, duration, container_title, file_name=name)
             if verdict:
                 GLib.idle_add(lambda: self._on_wrong_file(request_id, path, verdict, detail, title) and False)
 
@@ -320,6 +331,10 @@ class PlayerLoadingMixin:
         actual, expected = (detail.split("|") + [""])[:2]
         msg = _("This file runs {actual}, but {title} runs {expected}. It may be a different movie.").format(
             actual=actual, title=title, expected=expected)
+        if verdict == wrong_file_check.VERDICT_LENGTH and has_next:
+            self._show_toast(msg, timeout=8)
+            self._skip_wrong_file(request_id)
+            return
         overlay = getattr(self, "toast_overlay", None)
         if overlay is None or not has_next:
             self._show_toast(msg, timeout=8)

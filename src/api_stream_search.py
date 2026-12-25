@@ -134,6 +134,7 @@ def _cached_stream_to_raw(c):
         "expires_at": c.get("expires_at"),
         "has_expiring_credentials": c.get("has_expiring_credentials"),
         "binge_group": c.get("binge_group"),
+        "is_hls": bool(c.get("is_hls")),
         "addon_names": c.get("addon_names") or [],
         "behaviorHints": c.get("behaviorHints") or ({"filename": c.get("filename")} if c.get("filename") else {}),
         "addon_name": c.get("addon_name") or (c.get("addon_names")[0] if c.get("addon_names") else "Cache"),

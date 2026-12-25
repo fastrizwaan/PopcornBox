@@ -200,6 +200,15 @@ class TestStreamSaysHls(unittest.TestCase):
         self.assertFalse(says({"url": self.URL, "stream_title": "Show 1080p MP4 BluRay"}, self.URL))
         self.assertFalse(says({"url": self.URL, "stream_title": "Flashlight.S01E01"}, self.URL))
 
+    def test_its_provider_says_so(self):
+        from src.api_stream_search import _cached_stream_to_raw
+        from src.stream_processing import process_raw_streams
+        raw = {"url": self.URL, "name": "Site", "title": "Example Film (2020)", "is_hls": True, "is_custom_plugin": True}
+        card = process_raw_streams([raw], title="Example Film", expected_year="2020")[0]
+        self.assertTrue(window_playback._stream_says_hls(card, self.URL))
+        self.assertTrue(_cached_stream_to_raw(card)["is_hls"])
+        self.assertFalse(window_playback._stream_says_hls(dict(card, is_hls=False), self.URL))
+
     def test_only_for_the_stream_being_played(self):
         stream = {"url": "https://pengu.uk/play/other", "stream_title": "\u2022 HLS \u2022"}
         self.assertFalse(window_playback._stream_says_hls(stream, self.URL))
@@ -211,6 +220,28 @@ MASTER = ('#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",LANGUAGE="en",NAME="Eng
           '#EXT-X-STREAM-INF:BANDWIDTH=900,RESOLUTION=854x480,AUDIO="a"\n480p/i.m3u8\n'
           '#EXT-X-STREAM-INF:BANDWIDTH=8000,RESOLUTION=1920x1080,AUDIO="a"\n1080p/i.m3u8\n'
           '#EXT-X-STREAM-INF:BANDWIDTH=3000,RESOLUTION=1280x720,AUDIO="a"\n720p/i.m3u8\n')
+
+
+class TestOneQuality(unittest.TestCase):
+    """FFmpeg reads every quality of a playlist first: from a slow server, open the best alone."""
+    URL, BEST = "https://cdn.example/play/x", "https://cdn.example/720p/i.m3u8"
+
+    def open(self, **state):
+        win = MagicMock(stream_request_id=3, _mpv_file_loaded=False, is_loading_stream=True, _stream_source_url=self.URL)
+        for key, value in state.items():
+            setattr(win, key, value)
+        W._open_one_quality(win, 3, self.URL, self.BEST, {})
+        return win
+
+    def test_still_opening(self):
+        win = self.open()
+        win.mpv.loadfile.assert_called_once_with(self.BEST, "replace")
+        win._start_stream_loading_watchdog.assert_called_once_with(3)
+
+    def test_opened_or_left(self):
+        for state in ({"_mpv_file_loaded": True}, {"stream_request_id": 4}, {"is_loading_stream": False},
+                      {"_stream_source_url": "https://other.example/x"}):
+            self.open(**state).mpv.loadfile.assert_not_called()
 
 
 class TestLowerQuality(unittest.TestCase):

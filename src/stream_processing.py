@@ -619,6 +619,8 @@ def process_raw_streams(all_streams, season=None, episode=None, ep_title=None, t
             "headers": s.get("headers"),
             "subtitles": s.get("subtitles") or [],
         }
+        if s.get("is_hls"):
+            stream_entry["is_hls"] = True  # its URL may not tell
 
         if season is not None and episode is not None:
             # Streams the owning addon returned for its own episode id are that

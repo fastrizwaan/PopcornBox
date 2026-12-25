@@ -482,6 +482,11 @@ class StreamFailoverMixin:
                 logger.info("[FAILOVER] Retrying stream without its Referer")
                 self._start_stream_loading_watchdog(request_id)
                 no_referer = {k: v for k, v in st_headers.items() if k.lower() != "referer"}
+                if not any(k.lower() == "user-agent" for k in no_referer):
+                    # With a Referer it was asked for as the player; without
+                    # one it would turn into a browser, which some CDNs refuse.
+                    from .stream_processing import PLAYER_USER_AGENT
+                    no_referer["User-Agent"] = PLAYER_USER_AGENT
                 self._play_stream(st_url, self.stream_queue_title or _("Stream"), headers=no_referer, preserve_queue=True)
                 return
 

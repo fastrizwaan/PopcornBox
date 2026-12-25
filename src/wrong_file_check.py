@@ -10,18 +10,26 @@ own title tag and its running time.
 
 - A title tag naming a different movie (a release-style name with a year)
   is proof: playback moves on to the next stream.
+- So is the file name its server gives (Content-Disposition), when that has
+  a year or a season in it.
+- A file at least OTHER_FILM_RATIO times as long as the movie, and an hour
+  longer, is no cut of it (a season in one file): playback moves on too.
 - A running time far from the movie's (at least RUNTIME_MIN_DIFF minutes and
   RUNTIME_MIN_RATIO of it) is a strong hint, not proof (extended cuts exist),
   so the user is offered another stream instead.
 """
 
+import email.message
 import re
+import urllib.request
 
 RUNTIME_MIN_DIFF = 15        # minutes
 RUNTIME_MIN_RATIO = 0.15     # of the expected running time
+OTHER_FILM_RATIO = 2
 
 VERDICT_TITLE = "title"
 VERDICT_RUNTIME = "runtime"
+VERDICT_LENGTH = "length"    # as VERDICT_RUNTIME, but beyond doubt
 
 
 def runtime_minutes(value):
@@ -50,16 +58,35 @@ def _named_title(container_title):
     """The container title if it reads like a release name (a year in it);
     tags like "sitename.com" or "Untitled" say nothing about the film."""
     text = str(container_title or "").strip()
-    if not text or not re.search(r"\b(?:19|20)\d{2}\b", text):
+    if not text or not re.search(r"\b(?:19|20)\d{2}\b|\bS\d{1,2}(?:E\d{1,3})?\b", text):
         return ""
     return text
 
 
-def judge(target_title, expected_minutes, duration_seconds, container_title=None, target_year=None):
+def served_file_name(url, headers=None, timeout=6.0):
+    """The name a server gives the file behind a link whose URL has none, or ""."""
+    if not str(url or "").startswith(("http://", "https://")):
+        return ""
+    from . import api
+    from .stream_release_names import get_stream_url_filename
+    if get_stream_url_filename(url):
+        return ""  # compared when the stream was listed
+    # A GET, as signed links refuse HEAD.
+    request = urllib.request.Request(url, headers={**{k: v for k, v in (headers or {}).items() if v}, "Range": "bytes=0-0"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout, context=api._SSL_CONTEXT) as response:
+            message = email.message.Message()
+            message["Content-Disposition"] = response.headers.get("Content-Disposition") or ""
+            return str(message.get_filename() or "")
+    except Exception:
+        return ""
+
+
+def judge(target_title, expected_minutes, duration_seconds, container_title=None, target_year=None,
+          file_name=None):
     """(verdict, detail) for an opened movie file; (None, "") when it looks
     right or there is not enough to tell."""
-    named = _named_title(container_title)
-    if named and target_title:
+    for named in filter(None, (_named_title(container_title), _named_title(file_name))) if target_title else ():
         from .stream_release_names import check_movie_title_mismatch
         try:
             mismatch = check_movie_title_mismatch(target_title, named)
@@ -71,6 +98,8 @@ def judge(target_title, expected_minutes, duration_seconds, container_title=None
     if expected and duration_seconds and duration_seconds > 0:
         actual = duration_seconds / 60.0
         diff = abs(actual - expected)
+        if actual >= OTHER_FILM_RATIO * expected and diff >= 60:
+            return VERDICT_LENGTH, f"{format_minutes(actual)}|{format_minutes(expected)}"
         if diff >= RUNTIME_MIN_DIFF and diff >= RUNTIME_MIN_RATIO * expected:
             return VERDICT_RUNTIME, f"{format_minutes(actual)}|{format_minutes(expected)}"
     return None, ""

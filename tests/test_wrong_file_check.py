@@ -2,7 +2,7 @@
 stream_matching.query_filename / drop_same_file_siblings)."""
 import sys
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 sys.modules.setdefault("mpv", MagicMock())
 
@@ -56,6 +56,36 @@ class TestJudge(unittest.TestCase):
     def test_uninformative_container_titles_are_ignored(self):
         self.assertEqual(wfc.judge("Rizwan", None, 0, "filmsdrives.com")[0], None)
         self.assertEqual(wfc.judge("Rizwan", None, 0, "Rizwan (2020) 1080p WEB-DL")[0], None)
+
+    def test_much_longer_file_is_another_one(self):
+        self.assertEqual(wfc.judge("Example", "111 min", 18768), (wfc.VERDICT_LENGTH, "5h 13m|1h 51m"))
+        self.assertEqual(wfc.judge("Short", 20, 45 * 60)[0], wfc.VERDICT_RUNTIME)  # not an hour longer
+        self.assertEqual(wfc.judge("Example", 111, 170 * 60)[0], wfc.VERDICT_RUNTIME)  # a long cut
+
+    def test_name_the_server_gives(self):
+        other = "Red.Hill.The.Lonely.Club.S01.1080p.WEB-DL.x265.mkv"
+        self.assertEqual(wfc.judge("Red Mill: Vol. 1", None, 0, file_name=other), (wfc.VERDICT_TITLE, other))
+        self.assertEqual(wfc.judge("Red Mill: Vol. 1", None, 0, file_name="Red Mill Vol.1 2003 1080p.mkv")[0], None)
+        self.assertEqual(wfc.judge("Red Mill: Vol. 1", None, 0, file_name="rm1.mkv")[0], None)
+
+    def test_served_file_name(self):
+        response = MagicMock(headers={"Content-Disposition": "attachment; filename=Red.Hill.S01.1080p.mkv"})
+        response.__enter__.return_value = response
+        with patch("urllib.request.urlopen", return_value=response) as asked:
+            self.assertEqual(wfc.served_file_name("https://files.example/api/file/ab?download", {"Referer": ""}),
+                             "Red.Hill.S01.1080p.mkv")
+            self.assertEqual(wfc.served_file_name("https://files.example/Red.Hill.2003.mkv"), "")
+            self.assertEqual(wfc.served_file_name("magnet:?xt=urn:btih:abc"), "")
+        asked.assert_called_once()
+        with patch("urllib.request.urlopen", side_effect=OSError):
+            self.assertEqual(wfc.served_file_name("https://files.example/api/file/ab"), "")
+
+    def test_much_longer_file_is_left_for_the_next_stream(self):
+        from src.window_player_loading import PlayerLoadingMixin
+        win = MagicMock(stream_request_id=3, stream_queue=[{}, {}], stream_queue_index=0)
+        win.mpv.path = "p"
+        PlayerLoadingMixin._on_wrong_file(win, 3, "p", wfc.VERDICT_LENGTH, "5h 13m|1h 51m", "Example")
+        win._skip_wrong_file.assert_called_once_with(3)
 
     def test_runtime_parsing(self):
         self.assertEqual(wfc.runtime_minutes("130 min"), 130)
