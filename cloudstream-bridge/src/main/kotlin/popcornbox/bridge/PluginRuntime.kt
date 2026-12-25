@@ -29,6 +29,7 @@ import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.TypeInsnNode
 import seyir.core.PluginLoader
 import java.io.File
+import java.io.InputStream
 import java.lang.reflect.Modifier
 import java.net.URLClassLoader
 import java.security.CodeSigner
@@ -76,22 +77,34 @@ object StubClassLoader : ClassLoader("popcornbox-stubs", null) {
     }
 }
 
-/** One loader per plugin jar. Lookup order: host, the plugin's own classes, placeholders. */
+/**
+ * One loader per plugin jar. Lookup order: host, the plugin's own classes, placeholders.
+ * It reads the jar itself: a `jar:` URL's stream comes from a cache kept by path for the whole process, which after
+ * an update still holds the old jar.
+ */
 class PluginJarLoader(val jar: File) : URLClassLoader("plugin:${jar.name}", arrayOf(jar.toURI().toURL()), hostLoader) {
+    private val zip = ZipFile(jar)
+    private val source = CodeSource(jar.toURI().toURL(), null as Array<CodeSigner>?)
+
+    private fun bytes(entry: String): ByteArray? =
+        zip.getEntry(entry)?.let { found -> zip.getInputStream(found).use { it.readBytes() } }
+
     override fun findClass(name: String): Class<*> {
-        val bytes = findResource(name.replace('.', '/') + ".class")?.openStream()?.use { it.readBytes() }
-            ?: return try {
-                super.findClass(name)
-            } catch (e: ClassNotFoundException) {
-                StubClassLoader.loadClass(name)
-            }
-        if (!ComposeStable.mentions(bytes)) return super.findClass(name)
-        val patched = ComposeStable.patch(bytes) { owner -> findResource("$owner.class") != null }
+        val bytes = bytes(name.replace('.', '/') + ".class") ?: return StubClassLoader.loadClass(name)
+        val code = if (ComposeStable.mentions(bytes)) ComposeStable.patch(bytes) { zip.getEntry("$it.class") != null } else bytes
         val pkg = name.substringBeforeLast('.', "")
         if (pkg.isNotEmpty() && getDefinedPackage(pkg) == null) {
             runCatching { definePackage(pkg, null, null, null, null, null, null, null) }
         }
-        return defineClass(name, patched, 0, patched.size, CodeSource(jar.toURI().toURL(), null as Array<CodeSigner>?))
+        return defineClass(name, code, 0, code.size, source)
+    }
+
+    override fun getResourceAsStream(name: String): InputStream? =
+        parent.getResourceAsStream(name) ?: bytes(name)?.inputStream()
+
+    override fun close() {
+        super.close()
+        zip.close()
     }
 }
 

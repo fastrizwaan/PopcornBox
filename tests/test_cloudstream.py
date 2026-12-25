@@ -1029,6 +1029,17 @@ class BridgeIntegrationTest(unittest.TestCase):
         self.assertEqual([l["name"] for l in slow["links"]], ["Fast"])
         self.assertFalse(slow["complete"])
 
+    @unittest.skipUnless(UI_JAR.is_file(), "needs the UI test plugin jar")
+    def test_updated_jar_replaces_the_loaded_one(self):
+        """An update puts another jar at the same path while the bridge runs: no class of the old one may stay."""
+        _java, _lib, jar = _bridge_ready()
+        dst = cloudstream.plugins_dir() / "Same.jar"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        for source, name in ((jar, "PopcornBox Test"), (UI_JAR, "PopcornBox UI Test"), (jar, "PopcornBox Test")):
+            cloudstream.bridge_call("convert", {"src": str(source), "dst": str(dst)})
+            loaded = cloudstream.bridge_call("load_plugins", {"dir": str(cloudstream.plugins_dir())})
+            self.assertEqual((loaded["errors"], [p["name"] for p in loaded["providers"]]), ([], [name]))
+
     def test_cookies_are_kept_between_requests_and_runs(self):
         import http.server
         import threading as th

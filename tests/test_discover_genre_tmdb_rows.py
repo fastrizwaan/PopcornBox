@@ -136,6 +136,19 @@ class TestGenreKeepsTmdbRows(unittest.TestCase):
         tmdb = self._tmdb(self._rows(genre="Fantasy", media="series"))
         self.assertIn(("series", "popular"), tmdb)
 
+    def test_anime_page_lists_the_anime_rows_of_plugins(self):
+        def catalog(name, is_anime):
+            return {"addon_name": "Site", "scraper_id": "cloudstream.site", "manifest_url": "custom-plugin:cloudstream.site",
+                    "catalog_type": "series", "catalog_id": name, "catalog_name": name, "is_custom_plugin": True,
+                    "is_cloudstream": True, "is_anime": is_anime}
+
+        with patch("src.custom_plugins.get_catalogs",
+                   side_effect=lambda kind="all", *a, **k: [catalog("Popular Anime", True)] if kind == "anime" else
+                   [catalog("Popular Anime", True), catalog("Latest", False)]):
+            names = [r.get("catalog_name") or r.get("name") for r in self._rows(media="anime", addons=())]
+        self.assertIn("Popular Anime", names)
+        self.assertNotIn("Latest", names)
+
     def test_language_still_uses_its_own_tmdb_row(self):
         rows = self._rows(language="Hindi")
         self.assertFalse(self._tmdb(rows))
