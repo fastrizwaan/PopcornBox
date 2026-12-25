@@ -44,7 +44,6 @@ from .window_common import (
     _stream_matches_provider,
     is_torrent_stream,
     is_direct_stream,
-    _normalize_stream_quality,
 )
 from .details_streams_panel import STREAM_GATE_TIMEOUT_MS, _stream_gate_settle_ms
 
@@ -243,8 +242,6 @@ class DetailsLayoutMixin:
             anames = self.remembered_working_stream.get("addon_names", [])
             if anames:
                 self.preferred_direct_provider = anames[0]
-        if not self.user_selected_quality and self.movie_stub.get("quality"):
-            self.user_selected_quality = _normalize_stream_quality(self.movie_stub)
         # Another title's resolution pick does not carry over: a pick is
         # only for its own title (quality_filter_<id>).
         if not self.user_selected_quality:

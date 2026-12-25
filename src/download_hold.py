@@ -37,6 +37,7 @@ _lock = threading.Lock()       # the fields below
 _sync_lock = threading.Lock()  # one round at a time
 _wanted = False
 _busy = False
+_stop = False  # also stop what cannot be slowed down
 _share = 0  # bytes per second for each torrent and download now; 0 = no limit
 
 
@@ -52,14 +53,15 @@ def active():
     return _wanted
 
 
-def set_active(on):
+def set_active(on, stop=True):
     """Slow everything down, or let it go on. Cheap: called every other second,
-    so what starts meanwhile is slow too; the work is done on a thread."""
-    global _wanted, _busy
+    so what starts meanwhile is slow too; the work is done on a thread.
+    ``stop``: also stop what cannot be slowed; not for a search, which is short."""
+    global _wanted, _busy, _stop
     with _lock:
         if not on and not _wanted:
             return
-        _wanted = bool(on)
+        _wanted, _stop = bool(on), bool(stop)
         if _busy:
             return
         _busy = True
@@ -88,14 +90,14 @@ def _sync(on):
         _share = max(LEAST, int(app_prefs.get(PREF) or 0) * 1024 // max(1, moving)) if on else 0
         player.slow_torrents(_share)
         saved = [h for h in database.get_setting(SAVED, []) or [] if h]
-        if on:
+        if on and _stop:
             running = [h for h in http_downloader.holdable_downloads() if h not in saved]
             if running:
                 # Saved first: closing the app now must not leave them stopped.
                 database.set_setting(SAVED, saved + running)
             for info_hash in http_downloader.holdable_downloads():
                 http_downloader.stop_http_download(info_hash)
-        elif saved:
+        elif saved and not on:
             records = {d.get("info_hash"): d for d in database.get_downloads()}
             for info_hash in saved:
                 record = records.get(info_hash)  # None: deleted meanwhile

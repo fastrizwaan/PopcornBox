@@ -749,6 +749,8 @@ class DetailsStreamFetchMixin:
         self._active_stream_force = bool(force)
         self._background_fetch = bool(background)
         if not background:
+            if hasattr(self.window, "_give_line_to_search"):
+                self.window._give_line_to_search()
             self._set_provider_spinner_active(True)
             search_parts = [part for part in (provider_scope, source_scope.title() if source_scope else None) if part]
             self._stream_loading_status = (

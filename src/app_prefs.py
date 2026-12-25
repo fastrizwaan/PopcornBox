@@ -201,8 +201,8 @@ _p("torrent_keep_free_gb", "int", 5, "downloads",
    minimum=0, maximum=500)
 _p("streaming_download_limit_kbps", "int", 50, "downloads",
    _("Download Limit While Streaming (KiB/s)"),
-   _("All torrents and downloads together while a stream plays, so that it gets the rest of the connection; "
-     "0 is unlimited"),
+   _("All torrents and downloads together while streams are searched or one plays, so that it gets the rest "
+     "of the connection; 0 is unlimited"),
    minimum=0, maximum=1048576, step=50)
 _p("season_parallel_downloads", "int", 2, "downloads",
    _("Episodes Downloaded at Once"),

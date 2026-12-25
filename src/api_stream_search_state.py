@@ -135,7 +135,8 @@ class _StreamSearch:
     def _save_catalog_result(self, raw_streams):
         # Saved even when this lookup was dropped ("More" pressed while it
         # ran): it is this title's own result, so a later search reuses it.
-        if self.catalog_cache_key:
+        # Not without streams: a site that did not answer looks the same.
+        if self.catalog_cache_key and raw_streams:
             database.save_cached_streams(self.catalog_cache_key, self._parse_catalog_streams(raw_streams))
 
     def _ask_other_posts(self):

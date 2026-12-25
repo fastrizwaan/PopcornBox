@@ -89,15 +89,35 @@ class PlaybackMixin:
         if not getattr(self, "_line_watch_id", None):
             self._line_watch_id = GLib.timeout_add_seconds(2, self._watch_line)
 
-    def _watch_line(self):
+    def _something_plays(self):
         try:
-            playing = getattr(self, "is_loading_stream", False) is True or not self.mpv.idle_active
+            return getattr(self, "is_loading_stream", False) is True or not self.mpv.idle_active
         except Exception:
-            playing = False
+            return False
+
+    def _page_searches(self):
+        """Whether the open title's streams are being searched."""
+        page = self.details_box.get_first_child() if getattr(self, "details_box", None) else None
+        return (getattr(page, "_fetching_streams", False) is True and not getattr(page, "_background_fetch", False)
+                and not getattr(page, "_destroyed", False))
+
+    def _give_line_to_search(self):
+        """Downloads are slow while streams are searched, too: with a torrent
+        at full speed the providers did not answer in time."""
+        if self._something_plays():
+            return
+        self._line_wanted, self._line_idle_rounds = True, 0
+        if download_hold.enabled():
+            download_hold.set_active(True, stop=False)
+        if not getattr(self, "_line_watch_id", None):
+            self._line_watch_id = GLib.timeout_add_seconds(2, self._watch_line)
+
+    def _watch_line(self):
+        playing = self._something_plays()
         # The next episode or stream may open in a moment.
-        self._line_idle_rounds = 0 if playing else self._line_idle_rounds + 1
+        self._line_idle_rounds = 0 if playing or self._page_searches() else self._line_idle_rounds + 1
         done = self._line_idle_rounds >= 3
-        download_hold.set_active(not done and self._line_wanted and download_hold.enabled())
+        download_hold.set_active(not done and self._line_wanted and download_hold.enabled(), stop=playing)
         if done:
             self._line_watch_id = None
             return GLib.SOURCE_REMOVE

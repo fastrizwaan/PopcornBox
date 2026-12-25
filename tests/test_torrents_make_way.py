@@ -89,7 +89,8 @@ class TestDownloads(_DbTestCase):
         del clip["record_seconds"]
         self.tasks = {"file": task(), "recording": task(record_seconds=600), "clip": clip, "done": task(status="finished"),
                       "direct": task(by_ffmpeg=False)}
-        for p in (patch.object(http_downloader, "_active_downloads", self.tasks),
+        for p in (patch.object(download_hold, "_stop", True),
+                  patch.object(http_downloader, "_active_downloads", self.tasks),
                   patch.object(player, "_engines", {}),
                   patch.object(http_downloader, "resume_http_download")):
             self.resume = p.start()
@@ -110,6 +111,11 @@ class TestDownloads(_DbTestCase):
         download_hold._sync(False)
         self.assertEqual([c.args[0]["info_hash"] for c in self.resume.call_args_list], ["file"])
         self.assertEqual(database.get_setting(download_hold.SAVED), [])
+
+    def test_a_search_does_not_stop_a_playlist_download(self):
+        with patch.object(download_hold, "_stop", False):
+            download_hold._sync(True)
+        self.assertFalse(self.tasks["file"]["abort_event"].is_set())
 
     def test_they_share_the_limit(self):
         with patch.object(player, "moving_torrents", return_value=3):
@@ -164,7 +170,9 @@ class TestSeasonQueue(unittest.TestCase):
 class TestWatch(unittest.TestCase):
     def setUp(self):
         self.win = Playback.__new__(Playback)
-        self.win.__dict__.update(is_loading_stream=True, mpv=types.SimpleNamespace(idle_active=False))
+        self.page = types.SimpleNamespace(_fetching_streams=False)
+        self.win.__dict__.update(is_loading_stream=True, details_box=types.SimpleNamespace(
+            get_first_child=lambda: self.page), mpv=types.SimpleNamespace(idle_active=False))
         self.glib = MagicMock(SOURCE_REMOVE=False, SOURCE_CONTINUE=True)
         self.held = MagicMock()
         for p in (patch.object(window_playback, "GLib", self.glib),
@@ -187,6 +195,16 @@ class TestWatch(unittest.TestCase):
         self.win.mpv.idle_active = True
         self.assertEqual([self.step() for _ in range(3)], [(True, True), (True, True), (False, False)])
         self.assertIsNone(self.win._line_watch_id)
+
+    def test_a_search_gets_the_line_and_stops_nothing(self):
+        self.win.is_loading_stream, self.win.mpv.idle_active = False, True
+        self.page._fetching_streams = True
+        self.win._give_line_to_search()
+        self.held.assert_called_once_with(True, stop=False)
+        self.assertEqual(self.step(), (True, True))
+        self.assertIs(self.held.call_args.kwargs["stop"], False)
+        self.page._fetching_streams = False
+        self.assertEqual([self.step()[1] for _ in range(3)], [True, True, False])
 
     def test_not_when_off_or_for_files_here(self):
         with patch.object(window_playback.growing_file, "path_of", side_effect=lambda u: "growing" in u):

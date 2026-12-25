@@ -690,6 +690,31 @@ class ScraperTests(CloudStreamTestBase):
                                                       title="Sintel", year="2010", tmdb_id="1", timeout=10)
         self.assertEqual(other, [])  # the page names tt1727587: another film
 
+    def test_the_opened_card_is_asked_twice(self):
+        scraper = self.load_provider()
+        route = "cloudstream.hubmovies:https://hub.example/sintel"
+        for failing, answer in (("load", cloudstream.BridgeError("timed out")), ("links", {"links": []})):
+            cloudstream._LOAD_CACHE.clear()
+            asked = []
+
+            def once_bad(op, *args, **kwargs):
+                asked.append(op)
+                if op == failing and asked.count(op) == 1:
+                    if isinstance(answer, Exception):
+                        raise answer
+                    return answer
+                return self.bridge(op, *args, **kwargs)
+            with patch.object(cloudstream, "bridge_call", once_bad):
+                self.assertTrue(scraper.get_streams(imdb_id=route, media_type="movie"), failing)
+            self.assertEqual(asked.count(failing), 2)
+
+    def test_a_search_without_results_is_not_remembered(self):
+        scraper = self.load_provider()
+        args = dict(imdb_id="tt1727587", media_type="movie", title="Sintel", year="2010", tmdb_id="45745", timeout=10)
+        with patch.object(cloudstream, "bridge_call", return_value={"items": []}):
+            self.assertEqual(custom_plugins.execute_custom_scraper(scraper, **args), [])
+        self.assertEqual(len(custom_plugins.execute_custom_scraper(scraper, **args)), 1)
+
     def test_title_match_is_on_by_default(self):
         scraper = self.load_provider()
         self.bridge.loads["https://hub.example/sintel"] = dict(MOVIE_LOAD, imdb_id=None)

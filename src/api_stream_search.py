@@ -430,7 +430,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     search.catalog_started_at = time.monotonic()
     clean_source_scope_pre = str(search.source_scope).strip().lower() if search.source_scope else None
     search.catalog_cache_key = None
-    catalog_cached = None  # parsed cards of a fresh earlier lookup ([] = had none)
+    catalog_cached = None  # parsed cards of a fresh earlier lookup
     if search.catalog_scraper is not None and clean_source_scope_pre != "torrent":
         search.catalog_cache_key = (
             get_stream_cache_key(search.target_custom_route or search.imdb_id, search.media_type, search.season, search.episode)
@@ -440,7 +440,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             c_res = database.get_cached_streams(search.catalog_cache_key, max_age_hours=24, return_age=True)
             c_cards, c_age = c_res if isinstance(c_res, tuple) and len(c_res) == 2 else (c_res, None)
             if (
-                isinstance(c_cards, list)
+                isinstance(c_cards, list) and c_cards
                 and c_age is not None and c_age < CATALOG_RESULT_MAX_AGE
                 and not any(
                     not _is_cached_torrent_stream(c)

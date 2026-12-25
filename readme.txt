@@ -396,7 +396,7 @@ repository parsing, `cloudstream_titles.py` turns provider data into items):
   on a slow line the searches kept the stream from opening in time. A stream
   whose playlist came gets 20 s more once, and one that timed out is not
   started again with other headers.
-- While a stream plays, torrents and downloads share 50 KiB/s
+- While streams are searched or one plays, torrents and downloads share 50 KiB/s
   (`download_hold.py`, "Download Limit While Streaming"); those FFmpeg does
   stop and go on after it. Not the torrent being watched, live recordings and
   clips. The season queue stands still meanwhile: it would start others in

@@ -119,6 +119,14 @@ class TestCatalogPluginFirst(unittest.TestCase):
         self.assertTrue(results)
         self.assertFalse(any(s.get("catalog_scoped") for s in results))
 
+    def test_an_empty_answer_is_not_kept(self):
+        """A site that did not answer in time had "no streams" for half an hour."""
+        self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, plugin_streams=False)
+        self.assertFalse(any(":catalog:" in k for k in self.saved))
+        events, _results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, cached_catalog=[],
+                                     force_refresh=False)
+        self.assertIn("plugin", [e[0] for e in events])  # one saved before is not used
+
     def test_slow_catalog_does_not_hold_up_the_others(self):
         """Its answer still counts when it comes, and it is not asked again."""
         with patch("src.api_stream_search.CATALOG_ALONE_SECONDS", 0.05):

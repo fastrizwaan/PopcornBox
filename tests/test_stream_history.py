@@ -167,6 +167,16 @@ class PlayedBeforeMenuTests(_DbTestCase, _UiTestCase):
         self.assertEqual(page.remembered_working_stream["url"], ENGLISH["url"])
         self.assertEqual(page._play_mode, "remembered")
 
+    def test_the_quality_that_played_does_not_filter_the_list(self):
+        from src import database
+        from src.window import MovieDetailsPage
+        card = {"id": "tt39631280", "title": "Gajab Raat", "type": "movie", "quality": "1080p", "position": 60}
+        with patch.object(MovieDetailsPage, "load_details_async"), \
+             patch.object(MovieDetailsPage, "fetch_torrents_async"):
+            self.assertEqual(MovieDetailsPage(dict(card), lambda: None, window=None).user_selected_quality, "All")
+            database.set_setting("quality_filter_tt39631280", "720p")  # the user's own pick
+            self.assertEqual(MovieDetailsPage(dict(card), lambda: None, window=None).user_selected_quality, "720p")
+
 
 if __name__ == "__main__":
     unittest.main()

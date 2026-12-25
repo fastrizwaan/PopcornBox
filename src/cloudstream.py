@@ -1129,7 +1129,12 @@ class CloudStreamScraper:
                 budget = 40.0
         deadline = time.time() + max(10.0, budget)
         if own:
-            loaded = self.load(self.url_of(item, season, episode), timeout=min(20.0, budget / 2))
+            # The user opened this provider's own card: ask twice before
+            # giving up on it.
+            page = self.url_of(item, season, episode)
+            loaded = self.load(page, timeout=min(20.0, budget / 2))
+            if not loaded and deadline - time.time() > 10.0:
+                loaded = self.load(page, timeout=deadline - time.time() - 5.0)
             if loaded:
                 season, episode = self._own_number(item, loaded, season, episode)
         else:
@@ -1145,6 +1150,10 @@ class CloudStreamScraper:
         # The bridge reuses a search's links for 20 minutes; a refresh asks the site again.
         result = bridge_call("links", {"provider": self.provider_name, "data": data, "fresh": bool(fresh),
                                        "links_timeout_ms": int((left - 2.0) * 1000)}, timeout=left) or {}
+        left = deadline - time.time()
+        if own and not result.get("links") and left > 6.0:
+            result = bridge_call("links", {"provider": self.provider_name, "data": data, "fresh": True,
+                                           "links_timeout_ms": int((left - 2.0) * 1000)}, timeout=left) or {}
         streams = self._streams(loaded, result, season, episode, deadline)
         # A page found by title and year only names no id (_find_by_ids):
         # its streams do not get the trust of an IMDb/TMDb id match.
@@ -1194,7 +1203,9 @@ class CloudStreamScraper:
         found = {}
         by_title = {}
         title_match = is_title_match_enabled()
-        complete = True
+        # No results at all is also what a site that failed gives: ask again
+        # next time.
+        complete = bool(result.get("items"))
         for it in candidates[:3]:
             left = deadline - time.time() - 6.0
             if left < 3.0:
