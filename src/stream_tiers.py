@@ -319,22 +319,26 @@ def preferred_target():
         return 3
 
 
-def preferred_streams(streams, title_language=""):
-    """The streams in the first-choice resolution and (if audio languages
-    are set) one of the chosen audio languages. A torrent or a web page
+def first_choice_streams(streams):
+    """The streams in the first-choice resolution. A torrent or a web page
     never counts: the search is for a direct stream."""
     from .window_common import is_first_choice_quality
-    from .media_languages import preferred_audio_rank_sets, stream_language_score
     from .stream_types import is_web_page_url, is_torrent_stream
+    return [
+        s for s in streams or []
+        # A page is not media (it is dropped from the list too).
+        if isinstance(s, dict) and not is_web_page_url(s.get("url"))
+        and not is_torrent_stream(s) and is_first_choice_quality(s)
+    ]
+
+
+def preferred_streams(streams, title_language=""):
+    """The first_choice_streams in (if audio languages are set) one of the
+    chosen audio languages."""
+    from .media_languages import preferred_audio_rank_sets, stream_language_score
     rank_sets = preferred_audio_rank_sets()
     found = []
-    for stream in streams or []:
-        if not isinstance(stream, dict) or is_web_page_url(stream.get("url")):
-            continue  # a page, not media (it is dropped from the list too)
-        if is_torrent_stream(stream):
-            continue
-        if not is_first_choice_quality(stream):
-            continue
+    for stream in first_choice_streams(streams):
         if rank_sets:
             # Any of the chosen audio languages ("en, hi": English or Hindi);
             # 100 is the first choice, 49 - n a later one, 50 an unlabeled

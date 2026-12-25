@@ -321,12 +321,14 @@ class DetailsStreamFetchMixin:
         return bool(rem_ids & {_norm(getattr(catalog_scraper, "id", "")), _norm(getattr(catalog_scraper, "name", ""))})
 
     def _opened_catalog_falls_short(self, streams):
-        """True when the opened catalog has streams, and no stream found so
-        far is a preferred one (stream_tiers.is_satisfying)."""
+        """True when the opened catalog has streams, none in the first-choice
+        resolution, and no stream found so far is a preferred one
+        (stream_tiers.is_satisfying)."""
         from . import stream_tiers
         if getattr(self, "is_channel", False):
             return False
-        return (any(isinstance(s, dict) and s.get("from_opened_catalog") for s in streams or [])
+        opened = [s for s in streams or [] if isinstance(s, dict) and s.get("from_opened_catalog")]
+        return (bool(opened) and not stream_tiers.first_choice_streams(opened)
                 and not stream_tiers.is_satisfying(streams, self._title_language_for_search()))
 
     def _play_waits_for_id_stream(self, streams):
@@ -334,7 +336,7 @@ class DetailsStreamFetchMixin:
         streams for an ID-based one: at most ID_STREAM_GRACE_SECONDS from the
         first hold of this search. A timer plays the best found when it runs out.
         The opened catalog's own streams count as ID-based, but when none is in
-        the preferred resolution and audio the other providers are being asked
+        the preferred resolution the other providers are being asked
         for one: Play gives them the same time."""
         if not play_should_wait_for_id_stream(streams) and not self._opened_catalog_falls_short(streams):
             return False
@@ -395,8 +397,15 @@ class DetailsStreamFetchMixin:
     def search_more_for_player(self):
         """Failover ran out of streams: ask the next provider sets, as
         "Search More Providers" does. Their streams join the player's queue
-        and this list. False when every set was asked or a search runs."""
-        if getattr(self, "_fetching_streams", False) or not self.has_unsearched_provider_sets():
+        and this list. When only the opened catalog's provider was asked,
+        every source is searched, as "More" does. False when every set was
+        asked or a search runs."""
+        if getattr(self, "_fetching_streams", False):
+            return False
+        if self._showing_catalog_only_streams() and not getattr(self, "_catalog_streams_expanded", False):
+            self._search_all_stream_sources()
+            return True
+        if not self.has_unsearched_provider_sets():
             return False
         self.fetch_torrents_async(tier_request="more")
         return True

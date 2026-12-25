@@ -180,6 +180,30 @@ class TestCatalogOnlyPage(unittest.TestCase):
         self.assertFalse(api_call.call_args.kwargs["catalog_only"])
         self.assertFalse(page._last_fetch_key.endswith("_catalog"))
 
+    def test_player_out_of_the_catalogs_streams_searches_all(self):
+        """Every stream of the opened provider failed: the others are asked."""
+        from src.window import PopcornBoxWindow
+        page = self._make_page()
+        self._fetch(page)  # leaves a tier state without planned sets
+        self.assertIsNotNone(page._tier_state)
+        page._fetching_streams = False
+        page.torrents = [_stream("a", scoped=True)]
+        win = MagicMock(stream_request_id=7)
+        win.details_box.get_first_child.return_value = page
+        with patch("src.api.get_torrents_streamed") as api_call, \
+             patch("src.api.catalog_stream_plugin", return_value=(_SampleFilms(), "SampleFilms")):
+            PopcornBoxWindow._handle_streams_exhausted_or_discover(win, 7)
+            deadline = time.monotonic() + 5
+            while not api_call.called and time.monotonic() < deadline:
+                time.sleep(0.02)
+        self.assertFalse(api_call.call_args.kwargs["catalog_only"])
+        self.assertTrue(win._waiting_for_more_streams)
+        win._handle_all_streams_exhausted.assert_not_called()
+        # That search is over and found no more: the end, not a loop.
+        page._fetching_streams = False
+        PopcornBoxWindow._handle_streams_exhausted_or_discover(win, 7)
+        win._handle_all_streams_exhausted.assert_called_once()
+
     def test_more_button_under_scoped_results(self):
         page = self._make_page()
         page._fetching_streams = False

@@ -189,19 +189,35 @@ class TestCatalogPluginFirst(unittest.TestCase):
         sets = media_languages._build_language_rank_sets(["en", "hi"])
         with patch.object(media_languages, "preferred_audio_rank_sets", return_value=sets), \
                 patch.object(app_prefs, "quality_order", return_value=["1080p", "720p", "More", "4K"]):
-            for cards, language, post, enough in (
-                ([link("Heart Hindi")], "", "", True),
-                ([link("Heart Hindi", "720p")], "", "", False),
-                ([link("Heart Tamil")], "", "", False),
-                ([link("Direct link")], "en", "", True),
-                ([link("Direct link")], "ta", "", False),
-                ([link("Direct link")], "", "", False),
-                ([link("Direct link")], "", "Heart (2026) Dual Audio {Hindi-English} 720p | 1080p", True),
-                ([link("Direct link", "720p")], "", "Heart (2026) Hindi 720p | 1080p", False),
-                ([], "en", "", False),
+            for cards, enough in (
+                ([link("Heart Hindi")], True),
+                ([link("Heart Hindi", "720p")], False),
+                ([link("Heart Hindi", "720p"), link("Heart Hindi")], True),
+                ([link("Heart Tamil")], True),  # not a chosen language: "More" finds others
+                ([link("Direct link")], True),
+                ([link("Direct link", "Unknown")], False),
+                ([], False),
             ):
-                with self.subTest(cards=cards, language=language, post=post):
-                    self.assertIs(_catalog_is_enough(cards, language, post), enough)
+                with self.subTest(cards=cards):
+                    self.assertIs(_catalog_is_enough(cards), enough)
+
+    def test_a_late_answer_of_the_opened_catalog_ends_the_search(self):
+        """No provider set after the running one is asked."""
+        from src import app_prefs
+        from src.stream_tiers import TierGate
+        # Before the others are asked (head start), and while they are.
+        for head_start, quality, ends in ((4.0, "1080p", True), (4.0, "720p", False),
+                                          (0.0, "1080p", True), (0.0, "720p", False)):
+            tiering = {"plan": None, "search": (0, None), "auto": True, "size": 1, "pinned": ["Filmjoy"],
+                       "title_language": "ta", "title_key": "tt7654321"}
+            with patch("src.api_stream_search.CATALOG_ALONE_SECONDS", 0.05), \
+                    patch("src.api_stream_search.CATALOG_FIRST_HEAD_START", head_start), \
+                    patch.object(app_prefs, "quality_order", return_value=["1080p", "720p", "More", "4K"]), \
+                    patch.object(TierGate, "mark_satisfied", autospec=True) as stopped:
+                _events, results = self._run(catalog_plugin_id="custom.filmjoy", catalog_only=True, quality=quality,
+                                            label=" Tamil", delay=0.5, tiering=tiering)
+            self.assertIn("Filmjoy", [s["addon_names"][0] for s in results])
+            self.assertIs(stopped.called, ends, (head_start, quality))
 
     def test_torrent_catalog_stays_alone_when_the_setting_is_off(self):
         from src import app_prefs

@@ -231,15 +231,12 @@ def _search_by_tiers(search, callback, tiering, abort_event):
     return result
 
 
-def _catalog_is_enough(cards, title_language="", post_title="", live_channel=False):
+def _catalog_is_enough(cards, live_channel=False):
     """Whether a catalog's own result is enough on its own: it has a direct
-    link in the user's first-choice resolution and one of their audio
-    languages, the same rule that ends any other search. Otherwise the other
-    providers are asked too, as "More" would. A live channel has just the
-    streams its own source lists, whatever their resolution.
-
-    A link naming no language carries the title's own audio; when that is not
-    known, one of those the post's name lists ("Film (2011) Hindi-English").
+    link in the user's first-choice resolution, whatever its audio (the user
+    opened this provider's card; "More" finds other languages). Otherwise the
+    other providers are asked too, as "More" would. A live channel has just
+    the streams its own source lists, whatever their resolution.
 
     A torrent-only result (a torrent catalog's card) also gets the other
     providers' direct links, unless Preferences > Streams > "Find Direct Links
@@ -255,12 +252,14 @@ def _catalog_is_enough(cards, title_language="", post_title="", live_channel=Fal
             return False
     if live_channel:
         return True
-    from . import media_languages, stream_tiers
-    if not title_language:
-        named = media_languages.stream_audio_languages({"title": str(post_title or "")})
-        title_language = next(
-            (n for rset in media_languages.preferred_audio_rank_sets() for n in named if n in rset), "")
-    return stream_tiers.is_satisfying(direct, title_language)
+    from . import stream_tiers
+    return bool(stream_tiers.first_choice_streams(direct))
+
+
+def _opened_ends_search(streams):
+    """Whether the opened catalog's streams, come after the wait for them,
+    end the search that runs meanwhile (torrents alone do not)."""
+    return any(is_direct_stream(s) for s in streams or [] if isinstance(s, dict)) and _catalog_is_enough(streams)
 
 
 def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode=None, callback=None, title=None, abort_event=None, ep_title=None, force_refresh=False, provider_scope=None, source_scope=None, known_tmdb_id=None, expected_year=None, catalog_title=None, custom_plugin_route_id=None, catalog_plugin_id=None, catalog_only=False, live_channel=False, catalog_addon=None, tiering=None, other_posts=None):
@@ -486,7 +485,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         c_cards = search._parse_catalog_streams(search._filter_mismatched_movie_streams(list(c_raw or [])))
         if search.is_movie_request:
             c_cards = _api.drop_tiny_movie_files(c_cards, allow_network_probe=False)
-        if _catalog_is_enough(c_cards, (tiering or {}).get("title_language") or "", catalog_title or title, search.live_channel):
+        if _catalog_is_enough(c_cards, search.live_channel):
             c_cards = [dict(c, catalog_scoped=True) for c in c_cards]
             print(f"[STREAM DEBUG] catalog-only result cards={len(c_cards)}; other sources not asked")
             if callback:
@@ -518,7 +517,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
             a_cards = []
         if search.abort_event and search.abort_event.is_set():
             return []
-        if _catalog_is_enough(a_cards, (tiering or {}).get("title_language") or "", catalog_title or title, search.live_channel):
+        if _catalog_is_enough(a_cards, search.live_channel):
             a_cards = [dict(c, catalog_scoped=True, from_opened_catalog=True)
                        for c in a_cards if isinstance(c, dict)]
             print(f"[STREAM DEBUG] catalog addon-only result addon={catalog_addon!r} "
@@ -532,6 +531,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     # Past this point the opened catalog's own result was not enough, so
     # every source is searched; in provider sets like any other search
     # (asking them all at once could stall Play behind the slowest).
+    opened_first = catalog_only  # not "More", which looks for others
     catalog_only = False
 
     # A channel or an event is no film, though one may have the same name:
@@ -1133,8 +1133,10 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                                           slots=max_workers_limit)
         tiering["gate"] = search.tier_gate  # the details page lists tier_gate.asking()
         if (tiering.get("goal") != "new"
-                and search.tier_gate.note_preferred(usable_cached, tiering.get("title_language") or "")):
-            # The cache already has enough preferred streams: refresh the
+                and (search.tier_gate.note_preferred(usable_cached, tiering.get("title_language") or "")
+                     or (opened_first and _opened_ends_search(search.initial_custom_streams)))):
+            # The cache already has enough preferred streams, or the opened
+            # catalog's provider answered just now with one: refresh the
             # first tier only. Fewer still count towards the search's goal.
             search.tier_gate.mark_satisfied()
         # Every request is submitted now; a later tier's waits for its turn
@@ -1449,9 +1451,14 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                             else:
                                 streams = search._filter_mismatched_movie_streams(streams, allow_html_probe=False)
                             search._note_answer(addon_obj, len(streams or []))
+                            opened_enough = (
+                                opened_first and tiering is not None and tiering.get("goal") != "new"
+                                and str(addon_name or "").casefold()
+                                == str(getattr(search.catalog_scraper, "name", "") or "").casefold()
+                                and _opened_ends_search(streams))
                             if (streams and search.tier_gate is not None and not search.tier_gate.satisfied
                                     and (search.stream_tiers.has_media(streams) if tiering.get("goal") == "new"
-                                         else search.tier_gate.note_preferred(streams, tiering.get("title_language") or ""))):
+                                         else opened_enough or search.tier_gate.note_preferred(streams, tiering.get("title_language") or ""))):
                                 search.tier_gate.mark_satisfied()
                                 print(f"[STREAM DEBUG] tier search: enough preferred streams with {addon_name!r}; "
                                       f"tiers after {search.tier_gate.opened + 1} of {search.tier_gate.count} not asked")
