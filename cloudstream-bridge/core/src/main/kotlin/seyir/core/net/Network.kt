@@ -199,6 +199,8 @@ object Network {
             // Bütün eklentiler için ortak Cloudflare çözümü: eklenti kendi yakalayıcısını
             // eklemese de 403/503 sınama sayfası tarayıcıyla çözülür (çözücü atanmışsa).
             .addInterceptor(CloudflareKiller.global)
+            // After the others: measures the host itself, not the time a browser check takes.
+            .addInterceptor(HostPause())
             // newCall anında çağrıyı "çözme" bayrağıyla işaretler (bkz. NoSolve); enqueue başka iş parçacığında yürür
             .eventListenerFactory(NoSolve.listenerFactory)
 

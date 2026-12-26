@@ -30,7 +30,9 @@ import java.util.concurrent.ConcurrentHashMap
 import seyir.core.Cs3Converter
 import seyir.core.DomainTracker
 import seyir.core.PluginLoader
+import okhttp3.OkHttpClient
 import seyir.core.net.DohProvider
+import seyir.core.net.HostPause
 import seyir.core.net.Network
 import seyir.core.net.NetworkSettings
 import seyir.core.relay.StreamKind
@@ -51,8 +53,12 @@ class Bridge {
 
     /** Local relay for links whose provider needs its own OkHttp interceptor (started on first use). */
     private val relay by lazy {
-        StreamRelay({ app.baseClient }, { host, port -> Network.openTunnel(host, port) }).apply { start() }
+        StreamRelay({ playbackClient() }, { host, port -> Network.openTunnel(host, port) }).apply { start() }
     }
+
+    /** The plugins' client without [HostPause]: a playing stream keeps trying its host. */
+    private fun playbackClient(): OkHttpClient =
+        app.baseClient.newBuilder().apply { interceptors().removeAll { it is HostPause } }.build()
 
     /** Cookies sites set, kept for the next request and across runs. */
     private val cookies by lazy { CookieStore(File(System.getProperty("seyir.data") ?: ".", "cookies.json")) }

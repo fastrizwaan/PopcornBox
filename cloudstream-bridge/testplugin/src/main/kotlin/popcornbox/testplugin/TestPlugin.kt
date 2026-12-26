@@ -73,6 +73,11 @@ class TestProvider : MainAPI() {
             val echoed = app.get(url, headers = mapOf("Cookie" to "mine=1")).text
             return listOf(newMovieSearchResponse(echoed, "$mainUrl/movie/cookies", TvType.Movie))
         }
+        // "get:<url>": one request to a local test server.
+        if (query.startsWith("get:")) {
+            val body = runCatching { app.get(query.removePrefix("get:")).text }.getOrElse { "failed: ${it.message}" }
+            return listOf(newMovieSearchResponse(body, "$mainUrl/movie/get", TvType.Movie))
+        }
         return (movies + series).filter { it.name.contains(query, ignoreCase = true) }
     }
 
