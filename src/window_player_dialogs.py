@@ -64,6 +64,7 @@ class PlayerDialogsMixin:
         def on_open_response(dialog, result):
             try:
                 folder = dialog.select_folder_finish(result)
+                self._prepare_opened_media(add=add_mode)
 
                 if not add_mode:
                     self.mpv.stop()
@@ -71,8 +72,6 @@ class PlayerDialogsMixin:
                     self.shuffle_toggle_btn.set_active(False)
 
                 path = folder.get_path()
-                self._clear_stream_failover()
-                self._ensure_video_output_ready()
                 self.mpv.loadfile(path, "append-play")
 
             except GLib.Error as e:
@@ -318,7 +317,7 @@ class PlayerDialogsMixin:
 
                     def play():
                         dialog.close()
-                        self._ensure_video_output_ready()
+                        self._prepare_opened_media()
                         self.mpv.loadfile(direct_stream, "replace")
                         self.mpv.pause = False
                         return False
@@ -335,6 +334,8 @@ class PlayerDialogsMixin:
     def _on_open_response(self, dialog, result, mode):
         try:
             files = dialog.open_multiple_finish(result)
+            if mode not in ("sub-add", "audio-add"):
+                self._prepare_opened_media(add=mode != "clear-and-add")
 
             if mode == "clear-and-add":
                 self.mpv.stop()
@@ -348,8 +349,6 @@ class PlayerDialogsMixin:
                 elif mode == "audio-add":
                     self.mpv.audio_add(path)
                 else:
-                    self._clear_stream_failover()
-                    self._ensure_video_output_ready()
                     self.mpv.loadfile(path, "append-play")
 
             if mode == "clear-and-add":
@@ -432,8 +431,7 @@ class PlayerDialogsMixin:
         def open_url(*args):
             dialog.close()
             try:
-                self._clear_stream_failover()
-                self._ensure_video_output_ready()
+                self._prepare_opened_media(add=add)
                 self.mpv.loadfile(self.url, mode)
                 if mode == "replace":
                     self.mpv.pause = False

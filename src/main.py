@@ -303,7 +303,7 @@ class PopcornBoxApplication(Adw.Application):
             win.present()
         else:
             win.present()
-            win._show_player_page()
+            win._prepare_opened_media()
             win.mpv.stop()
 
         if hasattr(win, "_ensure_video_output_ready"):

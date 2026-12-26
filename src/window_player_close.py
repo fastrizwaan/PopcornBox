@@ -27,6 +27,11 @@ class PlayerCloseMixin:
     """Closing the player: stopping playback, saving progress and returning to the page the player was opened from."""
 
     def _close_player(self, *args, remove_torrent=True):
+        PlayerCloseMixin._stop_playback(self, remove_torrent=remove_torrent)
+        self._leave_player_page()
+
+    def _stop_playback(self, remove_torrent=True):
+        """Save the playing title's progress and end it; the page stays."""
         # Capture this before the reset below: while the requested stream has
         # not started, mpv is still playing the previous media.
         media_loading = (
@@ -186,8 +191,6 @@ class PlayerCloseMixin:
         if hasattr(self, "main_stack") and self.main_stack.get_visible_child_name() == "continue_watching":
             if hasattr(self, "_populate_local_db_page"):
                 self._populate_local_db_page("continue_watching")
-
-        self._leave_player_page()
 
     def _leave_player_page(self):
         """Go back to the page the player was opened from; past it to the

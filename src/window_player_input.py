@@ -367,8 +367,12 @@ class PlayerInputMixin:
         elif isinstance(value, str):
             items = [value]
 
-        if items:
-            self._ensure_video_output_ready()
+        def load(path):
+            nonlocal first_file
+            if first_file:
+                self._prepare_opened_media()
+            self.mpv.loadfile(path, "replace" if first_file else "append-play")
+            first_file = False
 
         for item in items:
             mode = "replace" if first_file else "append-play"
@@ -379,9 +383,7 @@ class PlayerInputMixin:
                 is_url = not is_local_path(path)  # URL Thumbnail
 
                 if is_url:
-                    self._clear_stream_failover()
-                    self.mpv.loadfile(path, mode)
-                    first_file = False
+                    load(path)
                     continue
                 else:
                     try:
@@ -399,9 +401,7 @@ class PlayerInputMixin:
                 mime_type = info.get_content_type() or ""
 
                 if file_type == Gio.FileType.DIRECTORY:
-                    self._clear_stream_failover()
-                    self.mpv.loadfile(path, mode)
-                    first_file = False
+                    load(path)
                     continue
 
                 name = cast(str, item.get_basename()).lower()
@@ -411,14 +411,10 @@ class PlayerInputMixin:
                     continue
 
                 if mime_type.startswith(("video/", "audio/", "image/")) or is_url:
-                    self._clear_stream_failover()
-                    self.mpv.loadfile(path, mode)
-                    first_file = False
+                    load(path)
 
             elif isinstance(item, str):  # URL string
-                self._clear_stream_failover()
-                self.mpv.loadfile(item, mode)
-                first_file = False
+                load(item)
 
             if mode == "replace":
                 self.mpv.command_async("set", "pause", "no")

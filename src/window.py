@@ -1091,6 +1091,20 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Clip
             self._push_current_nav_state()
         self.main_stack.set_visible_child_name("player")
 
+    def _prepare_opened_media(self, add=False):
+        """Get ready for a file, folder or URL the user opens, before mpv loads
+        it: end the catalog title being played, or the new media's position
+        would be saved as that title's progress, and show the player.
+        ``add`` only queues it, so whatever plays or loads is left alone."""
+        self._clear_stream_failover()
+        busy = getattr(self, "is_loading_stream", False) or not self.mpv.idle_active
+        if not (add and busy):
+            if getattr(self, "_current_playing_item", None) or getattr(self, "is_loading_stream", False):
+                self._stop_playback()
+            self._show_player_page()
+            self.start_page.set_visible(False)
+        self._ensure_video_output_ready()
+
     def _create_action(self, name, callback):
         action = Gio.SimpleAction.new(name, None)
         action.connect("activate", callback)

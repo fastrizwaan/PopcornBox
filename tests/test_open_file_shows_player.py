@@ -49,19 +49,35 @@ class OpenFileShowsPlayerTest(unittest.TestCase):
                 patch.object(self.main, "settings") as settings:
             settings.get_boolean.return_value = new_windows
             self.main.PopcornBoxApplication.do_open(app, [Gio.File.new_for_path("/videos/a.mkv")], 1, "")
-        names = [c[0] for c in win.mock_calls]
-        self.assertEqual(names.count("_show_player_page"), 1)
-        self.assertLess(names.index("_show_player_page"), names.index("mpv.loadfile"))
-        return cls, names
+        return cls, [c[0] for c in win.mock_calls]
 
     def test_new_window_never_shows_home(self):
         cls, names = self.open_file(live_window=False, new_windows=False)
         cls.assert_called_once()
+        self.assertLess(names.index("_show_player_page"), names.index("mpv.loadfile"))
         self.assertLess(names.index("_show_player_page"), names.index("present"))
 
     def test_open_window_is_reused(self):
-        cls, _names = self.open_file(live_window=True, new_windows=False)
+        cls, names = self.open_file(live_window=True, new_windows=False)
         cls.assert_not_called()
+        self.assertLess(names.index("_prepare_opened_media"), names.index("mpv.loadfile"))
+
+    def prepare(self, add, item=None, loading=False, idle=True):
+        from src.window import PopcornBoxWindow
+        win = MagicMock(_current_playing_item=item, is_loading_stream=loading)
+        win.mpv.idle_active = idle
+        PopcornBoxWindow._prepare_opened_media(win, add=add)
+        return win._stop_playback.called, win._show_player_page.called
+
+    def test_opening_ends_the_catalog_title(self):
+        self.assertEqual(self.prepare(add=False, item={"id": "tt1"}, idle=False), (True, True))
+        self.assertEqual(self.prepare(add=False, loading=True), (True, True))
+        self.assertEqual(self.prepare(add=False, idle=False), (False, True))
+
+    def test_adding_leaves_what_plays_alone(self):
+        self.assertEqual(self.prepare(add=True, item={"id": "tt1"}, idle=False), (False, False))
+        self.assertEqual(self.prepare(add=True, loading=True), (False, False))
+        self.assertEqual(self.prepare(add=True), (False, True))
 
 
 if __name__ == "__main__":

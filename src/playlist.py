@@ -347,6 +347,15 @@ class Playlist(Adw.Dialog):
         elif isinstance(value, str):
             items = [value]
 
+        prepared = False
+
+        def load(path):
+            nonlocal prepared
+            if not prepared:
+                self.win._prepare_opened_media(add=True)
+                prepared = True
+            self.mpv.loadfile(path, "append-play")
+
         try:
             for item in items:
                 if isinstance(item, Gio.File):
@@ -355,7 +364,7 @@ class Playlist(Adw.Dialog):
                     is_url = not is_local_path(path)  # URL Thumbnail
 
                     if is_url:
-                        self.mpv.loadfile(path, "append-play")
+                        load(path)
                         continue
                     try:
                         info = item.query_info(
@@ -372,15 +381,15 @@ class Playlist(Adw.Dialog):
                     mime_type = info.get_content_type() or ""
 
                     if file_type == Gio.FileType.DIRECTORY:
-                        self.mpv.loadfile(path, "append-play")
+                        load(path)
                         continue
 
                     valid_types = ("video/", "audio/", "image/")
                     if mime_type.startswith(valid_types):
-                        self.mpv.loadfile(path, "append-play")
+                        load(path)
 
                 elif isinstance(item, str):  # URL string
-                    self.mpv.loadfile(item, "append-play")
+                    load(item)
         finally:
             self.spinner.set_visible(False)
 

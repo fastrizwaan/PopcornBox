@@ -243,7 +243,7 @@ class MpvObserversMixin:
                     )
                     # A YouTube plugin's full movie/episode is not a trailer:
                     # on failure it moves on to the next stream in the queue.
-                    is_trailer = (is_yt and self._is_playing_trailer()) or bool(getattr(self, "_current_playing_item", {}).get("is_trailer"))
+                    is_trailer = (is_yt and self._is_playing_trailer()) or bool((getattr(self, "_current_playing_item", None) or {}).get("is_trailer"))
 
                     # Whether the direct URL ever loaded: _stream_media_started
                     # is already True here (start-file sets it). mpv opens an
