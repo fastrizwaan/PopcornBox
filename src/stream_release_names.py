@@ -324,6 +324,12 @@ def match_stream_to_episode(stream, target_season, target_episode, ep_title=None
 
     # 1. Season mismatch check
     if s is not None and s != t_season:
+        # The opened card's own page gave this link for the picked episode, but
+        # a page may count seasons unlike its files ("S02E01" under season 1):
+        # the same episode number is enough. Another number is another episode.
+        if (isinstance(stream, dict) and stream.get("own_page") and ep_start is not None
+                and ep_start <= t_episode <= (ep_end or ep_start)):
+            return MATCH_UNKNOWN
         return MATCH_MISMATCH
 
     # 2. Season pack match

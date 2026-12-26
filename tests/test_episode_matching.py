@@ -126,5 +126,13 @@ class TestEpisodeMatching(unittest.TestCase):
         self.temp_dir.cleanup()
         database.reset_json_cache()
 
+    def test_own_page_may_number_seasons_unlike_its_files(self):
+        stream = {"name": "Site", "filename": "Show S02E01 The Start 1080p.mkv", "own_page": True}
+        self.assertNotEqual(api.match_stream_to_episode(stream, 1, 1), api.MATCH_MISMATCH)
+        self.assertEqual(api.match_stream_to_episode(stream, 1, 2), api.MATCH_MISMATCH)
+        # Found by a search, not on the opened page: the season must agree.
+        self.assertEqual(api.match_stream_to_episode(dict(stream, own_page=False), 1, 1), api.MATCH_MISMATCH)
+
+
 if __name__ == "__main__":
     unittest.main()
