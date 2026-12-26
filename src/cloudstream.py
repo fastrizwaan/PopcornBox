@@ -1109,6 +1109,8 @@ class CloudStreamScraper:
         eps = _episodes(loaded)
         if season is None or episode is None or len({e["season"] for e in eps}) != 1:
             return season, episode
+        if any((e["season"], e["episode"]) == (int(season), int(episode)) for e in eps):
+            return season, episode  # a page of season 18 alone, with episodes 373 to 393
         videos = (database.get_cached_metadata(self.route(self.url_of(item, season, episode))) or {}).get("videos") or []
         numbers = sorted({(int(v["season"]), int(v.get("episode") or v.get("number") or 0)) for v in videos
                           if isinstance(v, dict) and str(v.get("season") or "").isdigit() and int(v["season"]) > 0})

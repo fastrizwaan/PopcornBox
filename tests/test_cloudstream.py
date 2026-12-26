@@ -642,6 +642,18 @@ class ScraperTests(CloudStreamTestBase):
         with patch.object(title_identity, "anime_ids", return_value=None):  # not reached: not "none"
             self.assertRaises(cloudstream.BridgeError, handle.get_item_ids, route)
 
+    def test_page_of_one_later_season_keeps_its_own_numbers(self):
+        # A page of season 18 alone, its episodes counted through the whole show.
+        page = {"name": "Show", "url": "https://hub.example/s18", "type": "Anime", "kind": "series",
+                "episodes": [{"season": 18, "episode": n, "data": f"e{n}"} for n in range(373, 394)]}
+        scraper = cloudstream.CloudStreamScraper(PROVIDER)
+        route = scraper.route(page["url"])
+        videos = [{"season": 18, "episode": n} for n in range(373, 394)]
+        with patch.object(cloudstream.database, "get_cached_metadata", return_value={"videos": videos}):
+            for episode in (373, 380, 393):
+                numbers = scraper._own_number(f"{route}:18:{episode}", page, 18, episode)
+                self.assertEqual(cloudstream._playable_data(page, *numbers), f"e{episode}")
+
     def test_long_anime_list_is_counted_through_tmdb_seasons(self):
         route = "cloudstream.hubmovies:https://hub.example/show"
         self.load_provider()
