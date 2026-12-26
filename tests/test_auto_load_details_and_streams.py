@@ -215,6 +215,29 @@ class TestAutoLoadDetailsAndStreams(unittest.TestCase):
                 fetch.assert_called_once_with(force=False)
             page.destroy_page()
 
+    def test_search_waits_until_a_film_card_is_known_to_be_one(self):
+        """A CloudStream list calls its series films: searched as one, "No Streams" showed first."""
+        from src import cloudstream
+        with patch("src.api.get_torrents_streamed"):
+            page = self._page_loading_details({"id": "cloudstream.site:https://x.example/show", "title": "Gate Kind",
+                                               "type": "movie"})
+            page._stream_gate_details_ready = False
+            with patch.object(page, "_open_stream_gate") as opened:
+                for kind in (None, "series"):
+                    with patch.object(cloudstream, "page_kind", return_value=kind):
+                        page._on_stream_gate_timeout()
+                        opened.assert_not_called()
+                        self.assertTrue(page._stream_gate_timer)  # looks again
+                        page._cancel_stream_gate_timers()
+                with patch.object(cloudstream, "page_kind", return_value="movie"):
+                    page._on_stream_gate_timeout()
+                opened.assert_called_once()
+                with patch.object(cloudstream, "page_kind", return_value=None):
+                    page._stream_gate_opened_wait_started -= 60  # never held back for good
+                    page._on_stream_gate_timeout()
+                self.assertEqual(opened.call_count, 2)
+            page.destroy_page()
+
     def test_auto_play_does_not_wait_for_artwork(self):
         with patch("src.api.get_torrents_streamed"):
             page = self._page_loading_details({"id": "tt0111162", "title": "Gate Play", "type": "series",

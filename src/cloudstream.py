@@ -1596,6 +1596,19 @@ def scraper_for_route(item_id):
     return None
 
 
+def page_kind(item_id):
+    """The kind ("movie", "series"...) of a card's page if it was read already.
+    "" for a card that is not of a CloudStream provider; None: not read yet."""
+    if not str(item_id or "").lower().startswith(ID_PREFIX):
+        return ""
+    handle = next((h for h in list(_HANDLES.values()) if h.owns(item_id)), None)
+    if handle is None:
+        return None
+    with _LOAD_LOCK:
+        hit = _LOAD_CACHE.get((handle.provider_name, handle.url_of(item_id)))
+    return None if hit is None else str((hit[1] or {}).get("kind") or "other")
+
+
 def is_anime_route(item_id) -> bool:
     """Whether the card is of a provider that has nothing but anime."""
     handle = scraper_for_route(item_id)

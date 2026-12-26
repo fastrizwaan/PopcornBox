@@ -184,6 +184,9 @@ def fetch_movie_details(imdb_id, media_type="movie", title=None, use_cache=True,
             if by_id:
                 cached_route_meta = None
         if cached_route_meta and is_valid_meta(cached_route_meta):
+            if cached_route_meta.get("type") == "movie" and media_type in ("series", "anime") \
+                    and _api._has_numbered_episodes(owner_meta):
+                cached_route_meta["type"] = media_type  # saved with a catalog's guess
             if poster and not database.is_scraper_image_url(poster):
                 cached_route_meta["medium_cover_image"] = poster
                 cached_route_meta["poster"] = poster

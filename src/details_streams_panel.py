@@ -38,6 +38,11 @@ from .details_stream_list import DetailsStreamListMixin
 # few, and on a profile with nothing cached the artwork alone held the
 # search back the whole 9 s.
 STREAM_GATE_TIMEOUT_MS = 2000
+# A CloudStream card's type is the site list's guess: searched as a film, a
+# series finds nothing and shows "No Streams". Until its page is read (its own
+# plugin has no links before that either) the search waits up to this long.
+PAGE_KIND_TIMEOUT_SECONDS = 15.0
+PAGE_KIND_POLL_MS = 200
 
 
 def _stream_gate_settle_ms():
@@ -285,6 +290,9 @@ class DetailsStreamsPanelMixin:
 
     def _on_stream_gate_timeout(self):
         self._stream_gate_timer = 0
+        if self._page_kind_unsure():
+            self._stream_gate_timer = GLib.timeout_add(PAGE_KIND_POLL_MS, self._on_stream_gate_timeout)
+            return False
         waiting = [name for name, pending in (
             ("details", not getattr(self, "_stream_gate_details_ready", True)),
             ("cast", not getattr(self, "_stream_gate_credits_ready", True)),
@@ -293,6 +301,16 @@ class DetailsStreamsPanelMixin:
         ) if pending]
         self._open_stream_gate("timeout, still loading: " + (", ".join(waiting) or "nothing"))
         return False
+
+    def _page_kind_unsure(self):
+        """Whether this film card may still turn out to be a series."""
+        if self.media_type != "movie" or getattr(self, "_stream_gate_details_ready", True):
+            return False
+        started = getattr(self, "_stream_gate_opened_wait_started", None)
+        if started is None or time.monotonic() - started > PAGE_KIND_TIMEOUT_SECONDS:
+            return False
+        from . import cloudstream
+        return cloudstream.page_kind((self.movie_stub or {}).get("id")) in (None, "series")
 
     def _open_stream_gate(self, reason=""):
         """Let stream searches run, and start the one that waited."""

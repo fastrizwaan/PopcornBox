@@ -857,6 +857,25 @@ class ScraperTests(CloudStreamTestBase):
         self.assertIsNone(cloudstream._playable_data(loaded, None, None))
         self.assertEqual(cloudstream._playable_data({"kind": "movie", "data": "m"}, None, None), "m")
 
+    def test_page_kind_is_known_once_the_page_was_read(self):
+        self.load_provider()
+        route = "cloudstream.hubmovies:https://hub.example/show"
+        handle = cloudstream.scraper_for_route(route)
+        self.assertIsNone(cloudstream.page_kind(route))
+        handle.load("https://hub.example/show")
+        self.assertEqual(cloudstream.page_kind(route), "series")
+        self.assertEqual(cloudstream.page_kind("tt1727587"), "")
+
+    def test_a_list_does_not_turn_a_saved_series_into_a_film(self):
+        route = "cloudstream.hubmovies:https://hub.example/show"
+        videos = [{"id": f"{route}:1:1", "season": 1, "episode": 1, "title": "One"}]
+        database.save_cached_metadata(route, "series", {"id": route, "title": "Show", "type": "series", "videos": videos})
+        database.save_cached_metadata(route, "movie", {"id": route, "title": "Show", "type": "movie"})
+        self.assertEqual(database.get_cached_metadata(route)["type"], "series")
+        database.save_cached_catalog("k", [{"id": route, "title": "Show", "type": "movie"}])
+        saved = database.get_cached_metadata(route)
+        self.assertEqual((saved["type"], len(saved["videos"])), ("series", 1))
+
     def test_seasons_sent_as_one_are_told_apart_by_their_links(self):
         def page(*links):
             return {"kind": "series", "episodes": [
@@ -1171,6 +1190,59 @@ class BridgeIntegrationTest(unittest.TestCase):
             cloudstream.bridge_call("convert", {"src": str(source), "dst": str(dst)})
             loaded = cloudstream.bridge_call("load_plugins", {"dir": str(cloudstream.plugins_dir())})
             self.assertEqual((loaded["errors"], [p["name"] for p in loaded["providers"]]), ([], [name]))
+
+    def test_a_host_that_keeps_hanging_is_skipped(self):
+        release = threading.Event()
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/hang":
+                    release.wait(30)
+                    return
+                self.send_response(429 if self.path == "/busy" else 200)
+                self.send_header("Content-Length", "2")
+                self.end_headers()
+                self.wfile.write(b"ok")
+
+            def log_message(self, *_a):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server.daemon_threads = True
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.addCleanup(release.set)
+        port = server.server_address[1]
+        self._install_test_plugin()
+
+        def get(host, path, seconds=20):
+            query = {"provider": "PopcornBox Test", "query": f"get:http://{host}:{port}{path}", "page": 1}
+            started = time.time()
+            try:
+                body = cloudstream.bridge_call("search", query, timeout=seconds)["items"][0]["name"]
+            except cloudstream.BridgeError as e:
+                body = str(e)
+            return body, time.time() - started
+
+        def hang_three(answering):
+            threads = [threading.Thread(target=get, args=("127.0.0.1", "/hang", 6)) for _ in range(3)]
+            for t in threads:
+                t.start()
+            time.sleep(1)
+            if answering:
+                self.assertEqual(get("localhost", "/")[0], "ok")
+            for t in threads:
+                t.join()
+            time.sleep(0.5)
+
+        hang_three(answering=False)  # nothing else answered: the network may be down
+        self.assertEqual(get("127.0.0.1", "/busy")[0], "ok")  # an error page is an answer too
+        hang_three(answering=True)
+        body, seconds = get("127.0.0.1", "/")
+        self.assertIn("skipped for now", body)
+        self.assertLess(seconds, 1.0)
+        self.assertEqual(get("localhost", "/")[0], "ok")  # other hosts are asked as before
 
     def test_cookies_are_kept_between_requests_and_runs(self):
         import http.server

@@ -554,6 +554,10 @@ def save_cached_metadata(item_id, media_type, details=None):
                         if row and row[0]:
                             existing_meta = _db.json.loads(row[0])
                             if isinstance(existing_meta, dict):
+                                if (existing_meta.get("type") in ("series", "anime") and details.get("type") == "movie"
+                                        and existing_meta.get("videos") and not details.get("videos")):
+                                    # A catalog's type is a guess; its page had episodes.
+                                    details["type"] = media_type = existing_meta["type"]
                                 for k, v in existing_meta.items():
                                     if k not in details or not details[k]:
                                         details[k] = v

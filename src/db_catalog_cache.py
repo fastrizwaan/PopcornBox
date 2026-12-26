@@ -218,6 +218,9 @@ def save_cached_catalog(cache_key, items):
                                         it["cast"] = list(d["cast"])
                                     if not it.get("videos") and d.get("videos"):
                                         it["videos"] = d["videos"]
+                                    if d.get("videos") and d.get("type") in ("series", "anime") and mtype == "movie":
+                                        # The list's type was a guess; its page had episodes.
+                                        it["type"] = mtype = d["type"]
                                     if item_enriched:
                                         enriched_count += 1
                                     break
