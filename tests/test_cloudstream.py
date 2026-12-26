@@ -1039,7 +1039,17 @@ def _bridge_ready():
     return java, lib, jar if jar.is_file() else None
 
 
+def _bridge_outdated():
+    """The bridge built in this checkout is older than its source."""
+    lib = cloudstream._bridge_lib_dir()
+    if not lib or BRIDGE_DIR not in Path(lib).parents:
+        return False
+    built = (Path(lib) / "popcornbox-cloudstream-bridge.jar").stat().st_mtime
+    return any(f.stat().st_mtime > built for f in (BRIDGE_DIR / "src").rglob("*.kt"))
+
+
 @unittest.skipUnless(all(_bridge_ready()), "needs Java, a built bridge and the test plugin jar")
+@unittest.skipIf(_bridge_outdated(), "cloudstream-bridge/build is older than its source: build it again")
 class BridgeIntegrationTest(unittest.TestCase):
     """The real bridge with the offline test plugin, installed from a local repository."""
 
