@@ -734,16 +734,7 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Clip
         self._create_action("open-favorites", lambda *a: self._open_local_page("favorites"))
         self._create_action("open-downloads", lambda *a: self._open_local_page("downloads"))
         self._create_action("open-watched", lambda *a: self._open_local_page("watched"))
-        def _open_player_action(*a):
-            self._cancel_all_background_fetching()
-            curr_page = self.main_stack.get_visible_child_name() if hasattr(self, "main_stack") else None
-            if curr_page and curr_page != "player":
-                if hasattr(self, "_capture_pre_playback_window_size"):
-                    self._capture_pre_playback_window_size()
-                self.previous_page_before_player = curr_page
-                self._push_current_nav_state()
-            self.main_stack.set_visible_child_name("player")
-        self._create_action("open-player", _open_player_action)
+        self._create_action("open-player", self._show_player_page)
 
         self.app.set_accels_for_action("win.open-folder", ["<primary>i"])
         self.app.set_accels_for_action("win.open-url", ["<primary>u"])
@@ -1089,6 +1080,16 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Clip
 
         self._load_catalogs()
         self.connect("notify::maximized", self._on_home_window_maximized_changed)
+
+    def _show_player_page(self, *_args):
+        """Switch to the player; closing it returns to the page left here."""
+        self._cancel_all_background_fetching()
+        curr_page = self.main_stack.get_visible_child_name()
+        if curr_page and curr_page != "player":
+            self._capture_pre_playback_window_size()
+            self.previous_page_before_player = curr_page
+            self._push_current_nav_state()
+        self.main_stack.set_visible_child_name("player")
 
     def _create_action(self, name, callback):
         action = Gio.SimpleAction.new(name, None)

@@ -250,6 +250,8 @@ class PopcornBoxApplication(Adw.Application):
         if open_new:
             win = PopcornBoxWindow(application=self)
             win.start_page.set_visible(False)
+            # A new window starts on Home: show the video instead.
+            win._show_player_page()
 
             first_video_path = None
             for gfile in files:
@@ -301,6 +303,7 @@ class PopcornBoxApplication(Adw.Application):
             win.present()
         else:
             win.present()
+            win._show_player_page()
             win.mpv.stop()
 
         if hasattr(win, "_ensure_video_output_ready"):
