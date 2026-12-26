@@ -327,6 +327,32 @@ def _is_dex(data: bytes) -> bool:
         return False
 
 
+def repository_list_urls(data: bytes) -> list:
+    """JSON addresses named by a plugin that adds repositories to the app
+    instead of providing anything itself; [] for any other plugin."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            code = b"\0".join(zf.read(n) for n in zf.namelist() if n.endswith((".dex", ".class")))
+    except zipfile.BadZipFile:
+        return []
+    if b"cloudstream3/plugins/RepositoryManager" not in code or b"addRepository" not in code:
+        return []
+    if b"cloudstream3/MainAPI;" in code or b"cloudstream3/MainAPI\0" in code:
+        return []  # It has providers too.
+    urls = re.findall(rb"https://[A-Za-z0-9._~/%-]+\.json(?![A-Za-z0-9])", code)
+    return list(dict.fromkeys(u.decode() for u in urls))
+
+
+def parse_repository_list(payload) -> list:
+    """Repository addresses in a JSON list of addresses or {"url": ...} entries."""
+    data = json.loads(payload)
+    if not isinstance(data, list):
+        raise ValueError("not a list of repositories")
+    urls = [str((e.get("url") if isinstance(e, dict) and "internalName" not in e else e) or "").strip()
+            for e in data if isinstance(e, (str, dict))]
+    return list(dict.fromkeys(u for u in urls if re.match(r"^https?://", u, re.I)))
+
+
 def _repo_name(url):
     for r in get_repositories():
         if r.get("url") == url:

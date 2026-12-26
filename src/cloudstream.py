@@ -81,6 +81,8 @@ from .cloudstream_repos import (  # noqa: F401
     is_nsfw_plugin,
     _inspect_package,
     _is_dex,
+    repository_list_urls,
+    parse_repository_list,
     _repo_name,
 )
 from .title_identity import is_later_season
@@ -200,26 +202,69 @@ def fetch_repository(raw: str) -> dict:
         if not merged and list_errors:
             errors.extend(list_errors)
             continue
+        plugins = sorted(merged.values(), key=lambda p: p["name"].casefold())
+        repository_list = _find_repository_list(plugins)
         return {
             "url": url,
             "name": name,
             "description": desc,
             "icon_url": icon,
             "plugin_lists": lists,
-            "plugins": sorted(merged.values(), key=lambda p: p["name"].casefold()),
+            # A plugin that only adds repositories has no use here: the app
+            # reads its list and offers the repositories (listed_repositories).
+            "plugins": [] if repository_list else plugins,
+            "repository_list": repository_list,
             "fetched_at": time.time(),
             "error": "; ".join(list_errors) or None,
         }
     raise ValueError(errors[-1] if errors else "Not a CloudStream repository")
 
 
+def _find_repository_list(plugins):
+    """The list of repositories behind a repository whose only plugin adds
+    them to the app, or None."""
+    if len(plugins) != 1 or plugins[0]["tv_types"]:
+        return None
+    try:
+        for url in repository_list_urls(_http_get(plugins[0]["url"], limit=MAX_PACKAGE_BYTES)):
+            if parse_repository_list(_http_get(url).decode("utf-8-sig", errors="replace")):
+                return url
+    except Exception as e:
+        logger.info(f"CloudStream: no repository list in {plugins[0]['name']}: {e}")
+    return None
+
+
+def listed_repositories(url: str) -> list:
+    """The repositories in the list of an added one, read now, in its order:
+    dicts of fetch_repository, or {"url", "name", "error"} for one that could
+    not be read. No state is changed."""
+    repo = next((r for r in get_repositories() if r["url"] == url), {})
+    payload = _http_get(repo["repository_list"]).decode("utf-8-sig", errors="replace")
+
+    def read(raw):
+        try:
+            return fetch_repository(raw)
+        except Exception as e:
+            return {"url": raw, "name": raw, "error": str(e), "plugins": []}
+
+    with ThreadPoolExecutor(max_workers=8, thread_name_prefix="cs-repos") as pool:
+        found = {r["url"]: r for r in pool.map(read, parse_repository_list(payload))}
+    found.pop(url, None)
+    return list(found.values())
+
+
 def add_repository(raw: str) -> dict:
     repo = fetch_repository(raw)
-    repos = [r for r in get_repositories() if r.get("url") != repo["url"]]
-    repos.append(repo)
-    _save_repositories(repos)
-    _adopt_plugin_files(repo)
+    add_fetched_repositories([repo])
     return repo
+
+
+def add_fetched_repositories(fetched):
+    """Add repositories read by fetch_repository."""
+    urls = {r["url"] for r in fetched}
+    _save_repositories([r for r in get_repositories() if r.get("url") not in urls] + list(fetched))
+    for repo in fetched:
+        _adopt_plugin_files(repo)
 
 
 def _adopt_plugin_files(repo):
@@ -294,6 +339,11 @@ def refresh_repository(url: str):
     if not replaced:
         repos.append(fresh)
     _save_repositories(repos)
+    if fresh.get("repository_list"):
+        # Installed before the app read such lists itself.
+        keys = [k for k, v in get_installed().items() if v.get("repo_url") == url]
+        if keys:
+            uninstall_plugins(keys)
     return True, f"{fresh['name']}: {len(fresh['plugins'])} plugins"
 
 
@@ -491,7 +541,9 @@ def refresh_due_repositories(is_cancelled=None) -> int:
     for repo in get_repositories():
         if is_cancelled and is_cancelled():
             return refreshed
-        if time.time() - float(repo.get("fetched_at") or 0) < REPO_REFRESH_INTERVAL:
+        # One saved by an older version was not checked for a repository list.
+        if ("repository_list" in repo
+                and time.time() - float(repo.get("fetched_at") or 0) < REPO_REFRESH_INTERVAL):
             continue
         ok, _msg = refresh_repository(repo["url"])
         refreshed += int(ok)

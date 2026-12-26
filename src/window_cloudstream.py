@@ -231,7 +231,9 @@ class CloudStreamMixin:
             plugins = [p for p in offered if p["repo_url"] == url]
             n_inst = sum(1 for p in plugins if p["installed"])
             n_upd = sum(1 for p in plugins if p["update_available"])
-            facts = [_("{count} plugins").format(count=len(plugins)), _("{count} installed").format(count=n_inst)]
+            has_list = bool(repo.get("repository_list"))
+            facts = [] if has_list else [_("{count} plugins").format(count=len(plugins)),
+                                         _("{count} installed").format(count=n_inst)]
             if n_upd:
                 facts.append(_("{count} update(s)").format(count=n_upd))
             if repo.get("error"):
@@ -239,10 +241,13 @@ class CloudStreamMixin:
             fetched = repo.get("fetched_at")
             if fetched:
                 facts.append(_("checked {when}").format(when=time.strftime("%Y-%m-%d %H:%M", time.localtime(fetched))))
-            browse = Gtk.Button(label=_("Plugins…"), valign=Gtk.Align.CENTER)
+            browse = Gtk.Button(label=_("Repositories") if has_list else _("Plugins…"), valign=Gtk.Align.CENTER)
             if n_upd:
                 browse.add_css_class("suggested-action")
-            browse.connect("clicked", lambda _b, u=url: self._open_cs_plugin_picker(u))
+            if has_list:
+                browse.connect("clicked", lambda _b, r=repo: self._open_cs_repo_picker(r))
+            else:
+                browse.connect("clicked", lambda _b, u=url: self._open_cs_plugin_picker(u))
 
             def items(u=url, r=repo):
                 return [(_("Check for updates"), lambda w: self._on_cs_repo_refresh_clicked(u, w)),
@@ -417,6 +422,9 @@ class CloudStreamMixin:
                 return
             entry.set_text("")
             self._populate_cloudstream_page()
+            if repo.get("repository_list"):
+                self._open_cs_repo_picker(repo)
+                return
             self._show_toast(_("{name}: {count} plugins").format(name=repo["name"], count=len(repo["plugins"])))
             self._open_cs_plugin_picker(repo["url"])
 
@@ -501,6 +509,94 @@ class CloudStreamMixin:
             self._show_toast(("✓ " if ok else "✗ ") + f"{name}: {msg} ({ms} ms)")
 
         self._cs_run("Test", lambda: cloudstream.test_provider(scraper_id), done)
+
+    # --- repository picker -----------------------------------------------
+
+    def _open_cs_repo_picker(self, repo):
+        """Choose which repositories of a repository's list to add."""
+        from . import cloudstream
+        from . import plugin_page_parts as parts
+        win = Adw.Window(transient_for=self, modal=True, default_width=640, default_height=720,
+                         title=repo.get("name") or _("Repositories"))
+        drag_move.allow(win)
+        toolbar = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        add_btn = Gtk.Button(label=_("Add"), sensitive=False)
+        add_btn.add_css_class("suggested-action")
+        header.pack_end(add_btn)
+        toolbar.add_top_bar(header)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
+                          margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
+        controls = Gtk.Box(spacing=8)
+        search = Gtk.SearchEntry(placeholder_text=_("Search"), hexpand=True)
+        select_all = Gtk.Button(label=_("Select all"), sensitive=False)
+        controls.append(search)
+        controls.append(select_all)
+        content.append(controls)
+        note = Gtk.Label(label=_("Plugins are made by third parties. Only add sources you trust."), xalign=0, wrap=True)
+        note.add_css_class("dim-label")
+        note.add_css_class("caption")
+        content.append(note)
+        listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, valign=Gtk.Align.START)
+        listbox.add_css_class("boxed-list")
+        listbox.add_css_class("plugin-list")
+        listbox.append(Adw.ActionRow(title=_("Loading...")))
+        scroller = Gtk.ScrolledWindow(vexpand=True)
+        scroller.set_child(listbox)
+        content.append(scroller)
+        toolbar.set_content(content)
+        win.set_content(toolbar)
+        checks = []
+
+        def filter_func(row):
+            return search.get_text().strip().lower() in getattr(row, "_filter_text", "")
+
+        def sync_add(*_args):
+            add_btn.set_sensitive(any(c.get_active() and c.get_sensitive() for c, _r in checks))
+
+        def on_select_all(_b):
+            for check, _r in checks:
+                if check.get_sensitive() and filter_func(check.get_ancestor(Gtk.ListBoxRow)):
+                    check.set_active(True)
+
+        def on_read(repos, error):
+            parts.clear(listbox)
+            if error:
+                row = Adw.ActionRow()
+                row.set_title(GLib.markup_escape_text(_("error: {error}").format(error=error)))
+                listbox.append(row)
+                return
+            added = {r["url"] for r in cloudstream.get_repositories()}
+            # Those that could not be read go last.
+            for r in sorted(repos, key=lambda r: not (r["plugins"] or r.get("repository_list"))):
+                usable = bool(r["plugins"] or r.get("repository_list"))
+                facts = ([_("{count} plugins").format(count=len(r["plugins"]))] if usable
+                         else [_("error: {error}").format(error=str(r["error"])[:120])] if r.get("error") else [])
+                languages = sorted({_cs_language(p.get("language")) for p in r["plugins"]} - {""})
+                facts.append(", ".join(languages[:6]))
+                row = parts.row(r["name"], parts.summary(r.get("description"), *facts),
+                                parts.chip(_("installed")) if r["url"] in added else None, logo=r.get("icon_url"))
+                row.set_tooltip_text(r["url"])
+                check = Gtk.CheckButton(valign=Gtk.Align.CENTER, sensitive=usable and r["url"] not in added)
+                check.connect("toggled", sync_add)
+                row.add_prefix(check)
+                row.set_activatable_widget(check)
+                row._filter_text = " ".join((r["name"], r["url"], r.get("description") or "", *languages)).lower()
+                listbox.append(row)
+                checks.append((check, r))
+            listbox.set_filter_func(filter_func)
+            select_all.set_sensitive(True)
+
+        def on_add(_b):
+            cloudstream.add_fetched_repositories([r for c, r in checks if c.get_active() and c.get_sensitive()])
+            self._populate_cloudstream_page()
+            win.close()
+
+        search.connect("search-changed", lambda *_a: listbox.invalidate_filter())
+        select_all.connect("clicked", on_select_all)
+        add_btn.connect("clicked", on_add)
+        win.present()
+        self._cs_run("RepoList", lambda: cloudstream.listed_repositories(repo["url"]), on_read)
 
     # --- plugin picker ---------------------------------------------------
 

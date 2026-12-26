@@ -178,6 +178,71 @@ class RepositoryTests(CloudStreamTestBase):
         self.assertEqual(plugin["jar_url"], "https://raw.githubusercontent.com/u/r/builds/jar/HubMovies.jar")
         self.assertEqual(plugin["jar_sha256"], "b" * 64)
 
+    @staticmethod
+    def _package(code):
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w") as zf:
+            zf.writestr("manifest.json", json.dumps({"pluginClassName": "x.P"}))
+            zf.writestr("classes.dex", code)
+        return out.getvalue()
+
+    def _list_pages(self, code):
+        base = "https://example.com/all/"
+        return {
+            base + "repo.json": json.dumps({"name": "All", "pluginLists": ["plugins.json"]}).encode(),
+            base + "plugins.json": json.dumps([{"internalName": "Adder", "url": "Adder.cs3", "version": 2}]).encode(),
+            base + "Adder.cs3": self._package(code),
+            "https://example.org/db.json": json.dumps([
+                {"url": "https://one.example/repo.json", "verified": True}, base + "repo.json",
+                "https://gone.example/repo.json", "https://one.example/repo.json"]).encode(),
+            "https://one.example/repo.json": json.dumps({"name": "One", "pluginLists": ["p.json"]}).encode(),
+            "https://one.example/p.json": json.dumps(
+                [{"internalName": "A", "url": "A.cs3", "tvTypes": ["Movie"]}]).encode(),
+        }
+
+    ADDER_CODE = (b"\0Lcom/lagradost/cloudstream3/MainAPIKt;"  # helpers, no provider
+                  b"\0Lcom/lagradost/cloudstream3/plugins/RepositoryManager;\0\raddRepository\0"
+                  b"\x1bhttps://example.org/db.json\0")
+
+    def _get(self, pages):
+        def fake_get(url, limit=0, timeout=0):
+            if url not in pages:
+                raise OSError("404")
+            return pages[url]
+        return patch.object(cloudstream, "_http_get", fake_get)
+
+    def test_repository_of_repositories_offers_its_list(self):
+        with self._get(self._list_pages(self.ADDER_CODE)):
+            repo = cloudstream.add_repository("https://example.com/all/repo.json")
+            self.assertEqual(repo["repository_list"], "https://example.org/db.json")
+            self.assertEqual(repo["plugins"], [])
+            listed = cloudstream.listed_repositories(repo["url"])
+        self.assertEqual([(r["name"], len(r["plugins"])) for r in listed],
+                         [("One", 1), ("https://gone.example/repo.json", 0)])
+        self.assertEqual(len(cloudstream.get_repositories()), 1)  # none added unasked
+        cloudstream.add_fetched_repositories(listed[:1])
+        self.assertEqual([r["name"] for r in cloudstream.get_repositories()], ["All", "One"])
+
+    def test_plugin_with_providers_is_no_repository_list(self):
+        for code in (b"\0https://example.org/db.json\0",
+                     self.ADDER_CODE + b"\0Lcom/lagradost/cloudstream3/MainAPI;\0"):
+            with self._get(self._list_pages(code)):
+                repo = cloudstream.fetch_repository("https://example.com/all/repo.json")
+            self.assertIsNone(repo["repository_list"])
+            self.assertEqual(len(repo["plugins"]), 1)
+
+    def test_older_saved_repository_is_checked_at_once(self):
+        url = "https://example.com/all/repo.json"
+        plugin = {"internal_name": "Adder", "name": "Adder", "url": "u", "version": 2, "repo_url": url}
+        cloudstream._save_repositories([{"url": url, "name": "All", "plugins": [plugin], "fetched_at": time.time()}])
+        key = cloudstream.plugin_key(url, "Adder")
+        cloudstream._save_installed({key: cloudstream._installed_entry(plugin, key, 2, "Adder.jar", "")})
+        with self._get(self._list_pages(self.ADDER_CODE)), patch.object(cloudstream, "reload_plugins"):
+            self.assertEqual(cloudstream.refresh_due_repositories(), 1)
+            self.assertEqual(cloudstream.refresh_due_repositories(), 0)
+        self.assertEqual(cloudstream.get_installed(), {})
+        self.assertTrue(cloudstream.get_repositories()[0]["repository_list"])
+
     def test_plugins_json_alone_is_a_repository(self):
         payload = json.dumps([{"internalName": "A", "url": "A.cs3", "version": 2}]).encode()
         with patch.object(cloudstream, "_http_get", return_value=payload):
