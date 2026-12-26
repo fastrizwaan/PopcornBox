@@ -42,7 +42,7 @@ from .utils import (
     WATCH_HISTORY_JSONL,
 )
 
-from . import drag_move, grid_shapes
+from . import drag_move, grid_shapes, queued_media
 from .history import HistoryDialog
 from .options import OptionsMenuButton
 from .playlist import Playlist, PlaylistItemObj
@@ -1096,11 +1096,14 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Clip
         it: end the catalog title being played, or the new media's position
         would be saved as that title's progress, and show the player.
         ``add`` only queues it, so whatever plays or loads is left alone."""
-        self._clear_stream_failover()
         busy = getattr(self, "is_loading_stream", False) or not self.mpv.idle_active
-        if not (add and busy):
-            if getattr(self, "_current_playing_item", None) or getattr(self, "is_loading_stream", False):
+        if add and busy:
+            queued_media.note_added(self)
+        else:
+            if (getattr(self, "_current_playing_item", None) or getattr(self, "is_loading_stream", False)
+                    or queued_media.is_aside(self)):
                 self._stop_playback()
+            self._clear_stream_failover()
             self._show_player_page()
             self.start_page.set_visible(False)
         self._ensure_video_output_ready()

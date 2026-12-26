@@ -32,6 +32,7 @@ from gi.repository import Adw, Gio, Gdk, GLib, Gtk, GObject, Pango
 
 from gettext import gettext as _
 from gettext import ngettext
+from . import queued_media
 from .utils import logger, is_local_path, idle_add_once, timeout_add_once
 
 
@@ -428,6 +429,10 @@ class Playlist(Adw.Dialog):
                 logger.warning(f"Error opening location: {e}")
 
         def remove_from_playlist(index):
+            if index == self.mpv.playlist_pos and self.mpv.playlist_count > 1:
+                # Another file plays next.
+                queued_media.set_aside(self.win)
+
             if (
                 index > 0
                 and index == self.mpv.playlist_count - 1

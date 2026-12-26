@@ -20,7 +20,7 @@
 from .utils import logger, playing_duration
 from .preferences import settings
 import threading
-from . import seek_proxy
+from . import queued_media, seek_proxy
 
 
 class PlayerCloseMixin:
@@ -32,6 +32,10 @@ class PlayerCloseMixin:
 
     def _stop_playback(self, remove_torrent=True):
         """Save the playing title's progress and end it; the page stays."""
+        # A title set aside for an added file is saved already, and mpv's
+        # clock is that file's; it only needs the cleanup below.
+        already_saved = queued_media.take_back(self)
+        queued_media.forget(self)
         # Capture this before the reset below: while the requested stream has
         # not started, mpv is still playing the previous media.
         media_loading = (
@@ -67,13 +71,9 @@ class PlayerCloseMixin:
         is_series = False
         curr_season = None
         if getattr(self, "_current_playing_item", None):
-            is_series = bool(
-                self._current_playing_item.get("type") in ["series", "anime", "tv"]
-                or self._current_playing_item.get("season") is not None
-                or self._current_playing_item.get("episode") is not None
-            )
+            is_series = queued_media.is_series(self._current_playing_item)
             curr_season = self._current_playing_item.get("season")
-            if hasattr(self, "mpv"):
+            if hasattr(self, "mpv") and not already_saved:
                 try:
                     if media_loading:
                         curr_pos = 0.0
@@ -110,22 +110,7 @@ class PlayerCloseMixin:
                     if curr_pos > 0 and getattr(self, "stream_queue", None):
                         self._mark_current_stream_as_working()
 
-                    if curr_pos > 0:
-                        from . import database
-                        # Require genuine completion: at least 600s watched, progress >= 0.92, duration >= 600s
-                        # (or for short clips, progress >= 0.92 and duration > 30s)
-                        is_genuinely_finished = (
-                            prog >= 0.92
-                            and (curr_pos >= 600 or (curr_dur < 600 and curr_dur > 30 and (curr_dur - curr_pos) <= 30))
-                        )
-                        if is_genuinely_finished:
-                            if is_series:
-                                self._advance_continue_watching_for_item(self._current_playing_item)
-                            else:
-                                item_id = self._current_playing_item.get("id") or self._current_playing_item.get("imdb_id")
-                                database.remove_continue_watching(item_id, blacklist=False)
-                        else:
-                            database.save_continue_watching_async(self._current_playing_item)
+                    queued_media.save_watched(self, self._current_playing_item, curr_pos, curr_dur)
                 except Exception as e:
                     logger.debug(f"Error saving progress on close player: {e}")
 

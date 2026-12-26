@@ -43,7 +43,7 @@ from .utils import (
     timeout_add_once,
     timeout_add_seconds_once,
 )
-from . import sync_debug, window_clip
+from . import queued_media, sync_debug, window_clip
 from .subtitle_files import is_from_stream
 
 _HTTP_STATUS_RE = re.compile(r"HTTP error (\d{3})", re.IGNORECASE)
@@ -89,6 +89,10 @@ class MpvObserversMixin:
             # before any frame is decoded (see on_time_change).
             self._time_pos_baseline = None
             idle_add_once(self._reset_stall_monitor)
+            # Queued before this file's clock and file-loaded updates.
+            started = queued_media.entry_started(self)
+            if started:
+                idle_add_once(queued_media.sync, self, started)
 
         @self.mpv.event_callback("playback-restart")
         def on_playback_restart(_event):
