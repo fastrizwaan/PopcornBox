@@ -83,6 +83,21 @@
   </requires>
 
   <releases>
+    <release version="5.6" date="2026-12-26">
+      <description translate="no">
+        <ul>
+          <li>A file opened with PopcornBox, dropped on it or added from its menu shows the player instead of Home</li>
+          <li>Opening another file no longer changes the saved position of the title that was playing</li>
+          <li>CloudStream: a repository that lists other repositories lets you choose which ones to add</li>
+          <li>CloudStream: episodes of a page that starts at a later season find their streams</li>
+          <li>CloudStream: seasons sent as one list are shown as separate seasons, with no episode missing</li>
+          <li>Streams whose files count seasons unlike the site's page are no longer hidden</li>
+          <li>A series listed as a film no longer shows No Streams before its episodes are in</li>
+          <li>A file host that stops answering is skipped for a few minutes, so the next episodes' streams are found sooner</li>
+          <li>Updated the application version to 5.6</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.5" date="2026-12-26">
       <description translate="no">
         <ul>
