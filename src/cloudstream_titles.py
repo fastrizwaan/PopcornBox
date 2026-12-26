@@ -242,17 +242,37 @@ def _clean_title(name):
         return str(name or "")
 
 
+_RE_LINK_EPISODE = re.compile(r"(?<![a-z0-9])(?:s(\d{1,2})[ ._-]?e|(\d{1,2})x)(\d{1,4})(?!\d)", re.IGNORECASE)
+
+
+def _with_named_seasons(eps):
+    """Some plugins send a page of several seasons as one, so numbers repeat.
+    When every episode's link names its season ("show-2x1") and those are all
+    different, the links' seasons are taken; else ``eps`` is left as it is."""
+    given = [(e.get("season"), e.get("episode")) for e in eps]
+    if (len(set(given)) == len(given) or len({season for season, _n in given}) != 1
+            or not all(isinstance(number, int) for _s, number in given)):
+        return eps
+    named = []
+    for ep in eps:
+        seasons = {int(m[1] or m[2]) for m in _RE_LINK_EPISODE.finditer(str(ep["data"])) if int(m[3]) == ep["episode"]}
+        if len(seasons) != 1:
+            return eps
+        named.append((seasons.pop(), ep["episode"]))
+    if len(set(named)) != len(named):
+        return eps
+    return [dict(ep, season=season) for ep, (season, _n) in zip(eps, named)]
+
+
 def _episodes(loaded):
     """Episodes with numbers: a missing season is 1, a missing episode number
     is the position in the list. Dubbed entries win over subbed duplicates
     only when no subbed one exists (CloudStream lists both for anime)."""
     out, seen = [], set()
     counters = {}
-    eps = loaded.get("episodes") or []
+    eps = _with_named_seasons([e for e in loaded.get("episodes") or [] if isinstance(e, dict) and e.get("data")])
     ordered = sorted(eps, key=lambda e: 0 if str(e.get("dub") or "") in ("", "None", "Subbed") else 1)
     for ep in ordered:
-        if not isinstance(ep, dict) or not ep.get("data"):
-            continue
         season = ep.get("season") if isinstance(ep.get("season"), int) else 1
         counters[season] = counters.get(season, 0) + 1
         number = ep.get("episode") if isinstance(ep.get("episode"), int) else counters[season]

@@ -857,6 +857,22 @@ class ScraperTests(CloudStreamTestBase):
         self.assertIsNone(cloudstream._playable_data(loaded, None, None))
         self.assertEqual(cloudstream._playable_data({"kind": "movie", "data": "m"}, None, None), "m")
 
+    def test_seasons_sent_as_one_are_told_apart_by_their_links(self):
+        def page(*links):
+            return {"kind": "series", "episodes": [
+                {"season": 1, "episode": n, "data": data} for n, data in links]}
+        eps = cloudstream._episodes(page((2, "https://x.example/show-2x2"), (1, "https://x.example/show-2x1"),
+                                         (2, "https://x.example/show-1x2"), (1, "https://x.example/show-1x1")))
+        self.assertEqual([(e["season"], e["episode"], e["data"][-3:]) for e in eps],
+                         [(1, 1, "1x1"), (1, 2, "1x2"), (2, 1, "2x1"), (2, 2, "2x2")])
+        # Two copies of one episode, or a link that names no season: no season is made up.
+        for other in ("https://y.example/show-1x1", "https://x.example/first"):
+            eps = cloudstream._episodes(page((1, "https://x.example/show-1x1"), (1, other)))
+            self.assertEqual([(e["season"], e["episode"]) for e in eps], [(1, 1)])
+        # Numbers that do not repeat stay as the page has them.
+        eps = cloudstream._episodes({"episodes": [{"season": 18, "episode": 373, "data": "show-1x373"}]})
+        self.assertEqual((eps[0]["season"], eps[0]["episode"]), (18, 373))
+
     def test_unlabelled_hls_link_shows_its_playlists_resolutions(self):
         """A provider's links say "unknown" (400): the master playlist, asked with the link's Referer, knows."""
         master = ("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=600000,RESOLUTION=1280x720\n720.m3u8\n"
