@@ -83,6 +83,17 @@
   </requires>
 
   <releases>
+    <release version="5.7" date="2026-12-29">
+      <description translate="no">
+        <ul>
+          <li>Downloaded subtitles made for another version of a video are synced to it automatically, using the video's own subtitles in any language</li>
+          <li>Videos without subtitles of their own: subtitles are synced by listening for speech</li>
+          <li>Different frame rates and cut out ad breaks are corrected too, and the original subtitle stays in the menu</li>
+          <li>New subtitle preferences: Sync Subtitles Automatically and Sync Subtitles by Listening</li>
+          <li>Updated the application version to 5.7</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.6" date="2026-12-26">
       <description translate="no">
         <ul>
