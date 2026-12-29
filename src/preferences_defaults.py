@@ -53,6 +53,7 @@ GROUP_KEYS = {
         "subtitles_auto_download",
         "subtitles_prefer_embedded",
         "subtitles_autosync",
+        "subtitles_autosync_listen",
         "subtitles_download_count",
     ],
     "downloads_exit_group": [
@@ -343,7 +344,7 @@ class PreferencesDefaultsMixin:
             rows["torrent_storage_limit_gb"].set_visible(mode == app_prefs.STORAGE_LIMIT_SIZE)
         subtitles_on = bool(app_prefs.get("subtitles_enabled"))
         for key in ("subtitles_auto_download", "subtitles_prefer_embedded", "subtitles_autosync",
-                    "subtitles_download_count"):
+                    "subtitles_autosync_listen", "subtitles_download_count"):
             if key in rows:
                 rows[key].set_sensitive(subtitles_on)
 

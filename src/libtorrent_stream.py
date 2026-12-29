@@ -1032,6 +1032,15 @@ class TorrentStreamEngine:
             return None
         return data if len(data) == length else None
 
+    def finished_path(self):
+        """The file that plays, once all of it is here, else None."""
+        try:
+            if self.target and self._has_range_downloaded(0, self.target["size"] - 1):
+                return self._target_path()
+        except RuntimeError:
+            pass
+        return None
+
     def is_buffering_finished(self):
         if not self.target or not self.handle:
             return False

@@ -137,6 +137,12 @@ def url_for(path, still_growing):
     return f"http://127.0.0.1:{port}/growing/{token}"
 
 
+def is_growing(url):
+    """Whether the file a url_for() link plays is still being downloaded."""
+    entry = _files.get(str(url).rsplit("/", 1)[-1]) if path_of(url) else None
+    return bool(entry and entry[1]())
+
+
 def path_of(url):
     """The file a url_for() link plays, or None."""
     if not isinstance(url, str) or not url.startswith("http://127.0.0.1:") or "/growing/" not in url:

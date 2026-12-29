@@ -19,7 +19,8 @@
 """Subtitle files from the web, given the timing of the video that plays.
 
 A file added to the video is compared with the video's own subtitles, in any
-language (subtitle_index, subtitle_autosync). When it was made for another
+language (subtitle_index, subtitle_autosync), or, when it has none, with what
+is said in it (sound_reader, subtitle_listen). When the file was made for another
 release, a copy with the right times is shown instead. The file itself stays
 in the menu, and only it is ever remembered: the copy fits this video alone."""
 
@@ -28,6 +29,7 @@ import os
 import tempfile
 import threading
 import time
+from concurrent.futures import Future
 from gettext import gettext as _
 
 from . import app_prefs, growing_file, subtitle_autosync, subtitle_index, seek_proxy, sync_debug
@@ -39,11 +41,20 @@ from gi.repository import GLib
 SMALLEST_MOVE = 0.3
 # A torrent's index is at the end of the file, which is asked for early.
 TORRENT_TRIES, TORRENT_WAIT = 60, 5.0
+# Seconds the player must have ahead before a stream is read once more, and
+# how long a running download is waited for.
+ENOUGH_AHEAD, DOWNLOAD_SECONDS = 15.0, 3600
+# The most that is read of a stream to listen to it.
+MOST_BYTES = 500_000_000
 _TEXT = (".srt", ".vtt", ".webvtt", ".ass", ".ssa")
 
 
 def _path_of(track):
     return str(track.get("external-filename") or track.get("external_filename") or "")
+
+
+class _NotHeard(Exception):
+    """Why a video cannot be listened to."""
 
 
 class SubtitleSyncMixin:
@@ -101,6 +112,11 @@ class SubtitleSyncMixin:
     def _torrent_download(film):
         """(size, read) of the torrent that plays from ``film``, or None. Its
         server answers one reader at a time, and that is the player."""
+        engine = SubtitleSyncMixin._torrent_engine(film)
+        return engine and (engine.target["size"], engine.read_downloaded)
+
+    @staticmethod
+    def _torrent_engine(film):
         if not film.startswith("http://127.0.0.1:") or "/stream" not in film:
             return None
         from . import player
@@ -109,7 +125,7 @@ class SubtitleSyncMixin:
         for engine in engines:
             url = getattr(engine, "stream_url", None)
             if url and film.startswith(url + "/") and engine.target:
-                return engine.target["size"], engine.read_downloaded
+                return engine
         raise subtitle_index.NoIndex("a torrent that is gone")
 
     def _autosync_references(self, job):
@@ -144,9 +160,12 @@ class SubtitleSyncMixin:
 
     def _autosync_work(self, job):
         """Compare and write the copy (worker thread)."""
-        result = None
+        result, references = None, []
         try:
-            references = self._autosync_references(job)
+            try:
+                references = self._autosync_references(job)
+            except subtitle_index.NoIndex as e:
+                sync_debug.log(f"auto sync: {e}")
             for file in [job, *job["others"]]:
                 if not references or not self._autosync_current(job):
                     break
@@ -154,13 +173,166 @@ class SubtitleSyncMixin:
                 if result:
                     break
             if not result:
+                # A video's own subtitles can be signs and songs only.
+                result = self._autosync_listen(job, only_files=bool(references))
+            if not result:
                 sync_debug.log(f"auto sync: no certain match ({len(references)} reference(s))")
-        except subtitle_index.NoIndex as e:
-            sync_debug.log(f"auto sync: {e}")
         except Exception as e:
             logger.warning(f"[SUBS] Auto sync failed: {e}")
         if result:
             GLib.idle_add(self._show_synced_subtitle, job, result)
+
+    # Listening, for videos without subtitles of their own
+
+    def _autosync_wait(self, job, ready, seconds):
+        """Until ``ready()``; False when it takes longer or another subtitle
+        or video is shown."""
+        end = time.monotonic() + seconds
+        while self._autosync_current(job):
+            if ready():
+                return True
+            if time.monotonic() > end:
+                return False
+            time.sleep(1.0)
+        return False
+
+    def _sound_source(self, job):
+        """What to listen to, as clips.py describes a video, or None."""
+        answer = Future()
+
+        def ask():
+            try:
+                source = self._clip_source() if self._autosync_current(job) else None
+                answer.set_result(source and {
+                    **source, "length": self._clip_film_length(), "size": self._film_size()})
+            except Exception as e:
+                answer.set_exception(e)
+            return False
+        GLib.idle_add(ask)
+        return answer.result(timeout=30)
+
+    def _film_size(self):
+        """The size of the file that plays; 0 for a playlist."""
+        try:
+            return int(self.mpv.file_size or 0)
+        except Exception:
+            return 0
+
+    def _file_on_disk(self, job):
+        """The path of the whole video, None when it is a stream. Waits for a
+        download that is still running."""
+        film = job["film"]
+        if not is_remote(film):
+            return film
+        if growing_file.path_of(film):
+            if not self._autosync_wait(job, lambda: not growing_file.is_growing(film), DOWNLOAD_SECONDS):
+                raise _NotHeard("still being downloaded")
+            return growing_file.existing(growing_file.path_of(film))
+        engine = self._torrent_engine(film)
+        if engine is None:
+            return None
+        if not self._autosync_wait(job, engine.finished_path, DOWNLOAD_SECONDS):
+            raise _NotHeard("still being downloaded")
+        return engine.finished_path()
+
+    def _autosync_listen(self, job, only_files=False):
+        choice = app_prefs.get("subtitles_autosync_listen")
+        if choice == app_prefs.LISTEN_NEVER or not self._autosync_current(job):
+            return None
+        # Read when numpy is loaded. One thread: the player needs the others.
+        os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+        try:
+            from . import sound_reader, subtitle_listen
+        except ImportError as e:
+            sync_debug.log(f"auto sync: cannot listen: {e}")
+            return None
+        try:
+            path = self._file_on_disk(job)
+            if path is None and (only_files or choice != app_prefs.LISTEN_ALWAYS):
+                return None
+            if path is None and seek_proxy.is_proxy_url(job["film"]):
+                raise _NotHeard("the host does not serve parts of the file")
+            if not self._autosync_wait(job, lambda: bool(getattr(self, "_playback_ready", False)), 60):
+                return None
+            source = self._sound_source(job)
+            if not source:
+                raise _NotHeard("not a video that can be listened to")
+            if path:
+                source.update(url=path, headers={}, hls=False)
+            speech, whole = self._heard_speech(job, source, bool(path) or bool(source.get("audio_url")))
+        except (_NotHeard, sound_reader.Unheard) as e:
+            sync_debug.log(f"auto sync: not heard: {e}")
+            return None
+        for file in [job, *job["others"]]:
+            if not self._autosync_current(job):
+                return None
+            text, encoding = subtitle_autosync.read_text(file["path"])
+            shown = {}
+            for start, end, speaks in subtitle_autosync.cues(text):
+                if speaks and end > start:
+                    shown.setdefault(start, end)
+            lines = sorted(shown.items())
+            found = subtitle_listen.match(lines, speech, whole)
+            if found:
+                return self._synced_result(file, text, encoding, [start for start, _end in lines], found)
+        return None
+
+    def _heard_speech(self, job, source, whole):
+        """(what subtitle_listen.match() compares with, whether that is all of
+        the sound). Kept while the same video plays: a seek in some streams
+        opens it again."""
+        import numpy as np
+        from . import sound_reader, speech
+        key = (source["of"] or source["url"], (source.get("audio") or {}).get("index"))
+        kept = self.__dict__.get("_speech_heard")
+        if not kept or kept["key"] != key:
+            kept = self.__dict__["_speech_heard"] = {"key": key, "whole": None, "samples": {}}
+        if kept["whole"] is not None:
+            return kept["whole"], True
+
+        def stopped():
+            return not self._autosync_current(job)
+        starts = sound_reader.sample_starts(source["length"])
+        if not whole and not source["hls"]:
+            needed = source["size"] / source["length"] * sound_reader.SAMPLE_SECONDS * len(starts)
+            if needed > MOST_BYTES:
+                raise _NotHeard(f"that takes {needed / 1e6:.0f} MB of the stream")
+        missing = [s for s in starts if round(s) not in kept["samples"]]
+        begun = time.monotonic()
+        if whole or missing:
+            sound = sound_reader.Sound(source, stopped)
+            try:
+                if whole:
+                    kept["whole"] = sound.speech()
+                for start in [] if whole else missing:
+                    if not self._autosync_wait(job, self._player_has_enough, 120):
+                        raise _NotHeard("the stream is too slow for more than playing it")
+                    kept["samples"][round(start)] = sound.speech(start, sound_reader.SAMPLE_SECONDS)
+            finally:
+                sound.close()
+        playback_trace("subtitle auto sync heard", f"whole={whole} in {time.monotonic() - begun:.0f}s")
+        sync_debug.log(f"auto sync: heard {'all' if whole else len(starts)} in {time.monotonic() - begun:.1f}s")
+        if whole:
+            return kept["whole"], True
+        line = np.full(int(source["length"] / speech.STEP) + 2000, np.nan, np.float32)
+        for start in starts:
+            said = kept["samples"][round(start)]
+            at = round(start / speech.STEP)
+            line[at:at + len(said)] = said[:len(line) - at]
+        return line, False
+
+    def _player_has_enough(self):
+        """Whether the stream can be read once more without a pause in it."""
+        try:
+            if self.mpv.paused_for_cache:
+                return False
+            ahead = float(self.mpv.demuxer_cache_duration or 0)
+            left = float(self.mpv.duration or 0) - float(self.mpv.time_pos or 0)
+        except Exception:
+            return False
+        return ahead >= min(ENOUGH_AHEAD, max(0.0, left - 5))
+
+    # Results
 
     def _synced_text(self, file, references):
         """{"file", "copy": path or None when it fits as it is, "move"}"""
@@ -172,6 +344,9 @@ class SubtitleSyncMixin:
                 break
         else:
             return None
+        return self._synced_result(file, text, encoding, lines, found)
+
+    def _synced_result(self, file, text, encoding, lines, found):
         move = subtitle_autosync.largest_move(found, lines)
         sync_debug.log(f"auto sync: {os.path.basename(file['path'])} matches {found.share:.0%} (chance {found.chance:.0%}), "
                        f"rate {found.rate:.4f}, offsets {[round(o, 2) for _line, o in found.parts]}")

@@ -276,6 +276,7 @@ class Host(SubtitleSyncMixin, TracksMixin):
              "external-filename": f, "selected": n == 0} for n, f in enumerate(files)]
         self.delay, self._show_toast = 0.0, MagicMock()
         self._get_saved_external_subtitle = lambda *_a, **_kw: None
+        self._autosync_listen = MagicMock(return_value=None)  # tests/test_subtitle_listen.py
 
     def get_user_sub_delay(self):
         return self.delay

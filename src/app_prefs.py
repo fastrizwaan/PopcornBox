@@ -22,6 +22,10 @@ EXIT_CLEANUP_DELETE_ALL = "delete_all"
 EXIT_CLEANUP_KEEP_COMPLETED = "keep_completed"
 EXIT_CLEANUP_KEEP_ALL = "keep_all"
 
+LISTEN_ALWAYS = "always"
+LISTEN_FILES = "files"
+LISTEN_NEVER = "never"
+
 STORAGE_LIMIT_PERCENT = "percent"
 STORAGE_LIMIT_SIZE = "size"
 STORAGE_LIMIT_OFF = "off"
@@ -163,6 +167,15 @@ _p("subtitles_autosync", "bool", True, "subtitles",
    _("Sync Subtitles Automatically"),
    _("Correct the timing of downloaded subtitles made for another version of the video, "
      "by comparing them with the video's own subtitles in any language"))
+_p("subtitles_autosync_listen", "choice", LISTEN_ALWAYS, "subtitles",
+   _("Sync Subtitles by Listening"),
+   _("For videos without subtitles of their own: compare with where people speak. "
+     "A stream is read in ten short parts, as much data as five minutes of playing it"),
+   choices=(
+       (LISTEN_ALWAYS, _("All Videos")),
+       (LISTEN_FILES, _("Only Files on This Computer")),
+       (LISTEN_NEVER, _("Off")),
+   ))
 _p("subtitles_download_count", "int", 3, "subtitles",
    _("Subtitles Downloaded per Video"),
    _("How many of the best matching subtitle files to fetch"),
