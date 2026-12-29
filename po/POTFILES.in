@@ -93,6 +93,7 @@ src/window_plugins.py
 src/window_record.py
 src/window_search.py
 src/window_seek_preview.py
+src/window_subtitle_sync.py
 src/window_subtitles.py
 src/window_tracks.py
 src/window_unique.py

@@ -189,6 +189,8 @@ class MpvObserversMixin:
 
                     if hasattr(self, "_sync_mpv_sub_delay"):
                         self._sync_mpv_sub_delay()
+                    # For a subtitle chosen before the file was loaded.
+                    self._autosync_subtitle()
 
                     sync_debug.run_async(sync_debug.describe_video, self.mpv, "file-loaded")
                     sync_debug.run_async(sync_debug.describe_subtitle_tracks, self.mpv,
@@ -548,6 +550,9 @@ class MpvObserversMixin:
                             )
 
             idle_add_once(set_track)
+
+            if name == "sid" and value:
+                idle_add_once(self._autosync_subtitle)
 
         for prop in track_map.keys():
             self.mpv.property_observer(prop)(on_track_change)

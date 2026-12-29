@@ -1019,6 +1019,19 @@ class TorrentStreamEngine:
         except Exception:
             return False
 
+    def read_downloaded(self, start, length):
+        """These bytes of the file if they are here already, else None. Asks
+        for nothing: a request to the server would end the player's own."""
+        if not self.target or length <= 0 or not self._has_range_downloaded(start, start + length - 1):
+            return None
+        try:
+            with open(self._target_path(), "rb") as f:
+                f.seek(start)
+                data = f.read(length)
+        except (OSError, RuntimeError):
+            return None
+        return data if len(data) == length else None
+
     def is_buffering_finished(self):
         if not self.target or not self.handle:
             return False

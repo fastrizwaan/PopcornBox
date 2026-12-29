@@ -19,7 +19,7 @@
 - **Discover:** built-in movie and series catalogs from [TMDB](https://www.themoviedb.org/), filtered by genre, year, language, country and network. Addons can add more, such as anime and live TV.
 - **Search:** find titles across your catalogs by name or by IMDb/TMDB ID or link, and find people.
 - **Library:** favorites, history, watched titles and Continue Watching, with optional Stremio account sync.
-- **Player:** hardware decoding, seek previews, chapters, subtitle search, volume normalization, intro and credits skipping, and next-episode autoplay.
+- **Player:** hardware decoding, seek previews, chapters, subtitle search, automatic subtitle sync, volume normalization, intro and credits skipping, and next-episode autoplay.
 - **Local playback:** open your own files, folders, URLs and playlists.
 - **Content filters:** hide adult titles or turn on Kids Safe Mode.
 - **Languages:** interface fully translated into 24 languages.

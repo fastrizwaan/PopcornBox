@@ -801,6 +801,7 @@ class SubtitlesMixin:
                 keep_current = (
                     getattr(self, "_user_selected_subtitle", False) is True
                     or showing is None              # subtitles off
+                    or getattr(self, "_autosync_matched_seq", None) == seq  # synced meanwhile
                     or not showing.get("external")  # never replace the video's own subtitles
                 )
                 if keep_current:
@@ -818,7 +819,7 @@ class SubtitlesMixin:
 
     def _warn_subtitle_mismatch(self):
         seq = getattr(self, "_file_load_seq", None)
-        if getattr(self, "_subtitle_mismatch_warned_seq", None) == seq:
+        if seq in (getattr(self, "_subtitle_mismatch_warned_seq", None), getattr(self, "_autosync_matched_seq", None)):
             return
         self._subtitle_mismatch_warned_seq = seq
         sync_debug.log("no downloaded subtitle fits this video's length: made for another version")

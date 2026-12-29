@@ -50,6 +50,24 @@ def is_from_stream(path):
     return is_remote(path) or bool(_folder and str(path or "").startswith(_folder.name + os.sep))
 
 
+# {a copy timed for the video that plays: (the file it was made from, its title)}
+_synced = {}
+
+
+def note_synced_copy(copy, path, title):
+    _synced[str(copy)] = (path, title)
+
+
+def is_synced_copy(path):
+    return str(path or "") in _synced
+
+
+def unsynced(path, title=None):
+    """(path, title) of the file a synced copy was made from; any other
+    subtitle's as they are. Only the file is remembered or used again."""
+    return _synced.get(str(path or ""), (path, title))
+
+
 def is_playlist(url):
     """A subtitle in several parts: mpv reads those as they come, on a thread."""
     return ".m3u8" in str(url).lower()

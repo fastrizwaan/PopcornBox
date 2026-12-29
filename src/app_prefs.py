@@ -159,6 +159,10 @@ _p("subtitles_auto_download", "bool", True, "subtitles",
 _p("subtitles_prefer_embedded", "bool", True, "subtitles",
    _("Prefer Embedded Subtitles"),
    _("Use a matching subtitle track inside the video instead of downloading one"))
+_p("subtitles_autosync", "bool", True, "subtitles",
+   _("Sync Subtitles Automatically"),
+   _("Correct the timing of downloaded subtitles made for another version of the video, "
+     "by comparing them with the video's own subtitles in any language"))
 _p("subtitles_download_count", "int", 3, "subtitles",
    _("Subtitles Downloaded per Video"),
    _("How many of the best matching subtitle files to fetch"),

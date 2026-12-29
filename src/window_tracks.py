@@ -32,7 +32,7 @@ from . import api
 from . import i18n
 from . import seek_proxy
 from . import sync_debug
-from .subtitle_files import is_from_stream, is_remote
+from .subtitle_files import is_from_stream, is_remote, is_synced_copy, unsynced
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gdk", "4.0")
@@ -305,7 +305,7 @@ class TracksMixin:
                         pref = {
                             "track_id": t_id,
                             "lang": sel_sub.get("lang") if sel_sub else None,
-                            "title": sel_sub.get("title") if sel_sub else None,
+                            "title": unsynced(ext_path, sel_sub.get("title"))[1] if sel_sub else None,
                             "sub_visibility": "yes",
                             "disabled": False,
                             "is_external": is_ext,
@@ -435,6 +435,13 @@ class TracksMixin:
     def _remember_external_subtitle(self, path, lang=None, title=None, copy_to_managed=False, item_context=None):
         if not path:
             return None
+        if is_synced_copy(path):
+            path, title = unsynced(path, title)
+            saved = self._get_saved_external_subtitle(item_context=item_context)
+            if (saved and saved.get("title") == title and saved.get("lang") == str(lang or "und")
+                    and not saved.get("own_timing")):
+                return saved["path"]
+        own_timing = str(path) in self.__dict__.get("_autosync_declined", ())
         saved_path = self._copy_external_subtitle_to_managed_dir(path) if copy_to_managed else str(path)
         keys = []
         for key in self._external_subtitle_setting_keys(item_context) + self._external_subtitle_setting_keys():
@@ -452,6 +459,8 @@ class TracksMixin:
             "title": str(title or os.path.basename(saved_path)),
             "user": True,
         }
+        if own_timing:
+            preference["own_timing"] = True
         for key in keys:
             database.set_setting(key, preference)
         logger.info(f"[SUBS] Saved external subtitle preference for {keys[0]} -> {saved_path}")
@@ -475,15 +484,21 @@ class TracksMixin:
         except Exception:
             return
         subs = []
+        # A synced copy fits this file only: the one it was made from goes on.
+        synced = {unsynced(p)[0]: t for t in tracks
+                  if is_synced_copy(p := t.get("external-filename") or t.get("external_filename"))}
         for t in tracks:
             path = t.get("external-filename") or t.get("external_filename")
-            if t.get("type") != "sub" or not t.get("external") or not path:
+            if t.get("type") != "sub" or not t.get("external") or not path or is_synced_copy(path):
                 continue
+            if t.get("selected") and path in synced:
+                # Picked over its synced copy: not synced again.
+                self.__dict__.setdefault("_autosync_declined", set()).add(str(path))
             subs.append({
                 "path": path,
                 "title": t.get("title") or os.path.basename(str(path)),
                 "lang": t.get("lang") or "und",
-                "selected": bool(t.get("selected")),
+                "selected": bool(t.get("selected") or (synced.get(path) or {}).get("selected")),
                 "user": getattr(self, "_user_selected_subtitle", False) is True,
             })
         # The key of the file these tracks belong to: callers often switch
@@ -721,9 +736,18 @@ class TracksMixin:
             external_path = (selected_track.get("external-filename") or selected_track.get("external_filename")) if selected_track else None
             is_external = bool(selected_track and (selected_track.get("external") or external_path))
             is_http_external = is_from_stream(external_path)
+            declined = self.__dict__.setdefault("_autosync_declined", set())
+            if is_synced_copy(external_path):
+                declined.discard(str(unsynced(external_path)[0]))
+            elif external_path and any(
+                    is_synced_copy(p := t.get("external-filename") or t.get("external_filename"))
+                    and unsynced(p)[0] == external_path for t in tracks):
+                # Picked over its synced copy: not synced again.
+                declined.add(str(external_path))
+            subtitle_path, (external_path, title) = external_path, unsynced(external_path, title)
             if is_external and external_path and not is_http_external:
                 self._remember_external_subtitle(
-                    external_path,
+                    subtitle_path,
                     lang=lang,
                     title=title,
                     copy_to_managed=True,
