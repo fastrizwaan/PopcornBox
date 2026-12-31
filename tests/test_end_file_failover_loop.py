@@ -105,6 +105,18 @@ class TestEndFileFailoverLoop(unittest.TestCase):
         host.callbacks["start-file"](None)
         self.assertIsNone(host._stream_http_status)
 
+    def test_any_error_while_opening_is_traced(self):
+        host = self._host([{"url": "a"}])
+        host.callbacks["start-file"](None)
+        with patch.object(observers_mod, "playback_trace") as trace:
+            host._on_mpv_log("error", "ffmpeg", "https: Odd reason for https://cdn.example/a?key=1\n")
+            trace.assert_called_once_with("mpv error", "ffmpeg: https: Odd reason for <link>")
+            trace.reset_mock()
+            host._on_mpv_log("warn", "vo", "unrelated")
+            host._mpv_file_loaded = True
+            host._on_mpv_log("error", "ffmpeg", "video: a damaged frame")
+            trace.assert_not_called()
+
     def test_repeated_errors_for_same_load_fail_over_once(self):
         host = self._host([{"url": "a"}, {"url": "b"}, {"url": "c"}])
         host.callbacks["start-file"](None)

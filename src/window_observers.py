@@ -53,14 +53,18 @@ _LOAD_ERROR_RE = re.compile(r"failed to (?:open|recognize|resolve)|connection|ti
 class MpvObserversMixin:
     """Hooks the window up to mpv's events and property changes."""
 
-    def _on_mpv_log(self, _level, component, message):
+    def _on_mpv_log(self, level, component, message):
         """mpv's warnings (its event thread). end-file only says "loading
         failed"; the HTTP status and the reason are in these lines."""
         text = str(message or "").strip()
         status = _HTTP_STATUS_RE.search(text)
         if status:
             self._stream_http_status = int(status.group(1))
-        if not status and not _LOAD_ERROR_RE.search(text):
+        # Until the file opens, whatever mpv or FFmpeg complains about may be
+        # the only reason given for a stream that does not.
+        opening = getattr(self, "_mpv_file_loaded", None) is False and (
+            level in ("error", "fatal") or str(component).startswith("ffmpeg"))
+        if not text or not (status or opening or _LOAD_ERROR_RE.search(text)):
             return
         traced = getattr(self, "_mpv_errors_traced", 0)
         if traced < 6:  # a bad stream repeats itself for every segment

@@ -445,6 +445,12 @@ class StreamFailoverMixin:
             "not found", "internal server error", "bad gateway", "timed out", "timeout",
             "unrecognized", "invalid data", "could not find codec", "demuxer", "not a valid",
         ])
+        # mpv's own error is only "loading failed"; the status is in its log.
+        if (
+            getattr(self, "_stream_http_status", None) in (404, 410, 500, 502, 503, 504)
+            and getattr(self, "_mpv_file_loaded", False) is not True
+        ):
+            is_server_error = True
         if not isinstance(getattr(self, "_failed_stream_identities", None), set):
             self._failed_stream_identities = set()
         if not isinstance(getattr(self, "_failed_ua_fallback_hosts", None), set):

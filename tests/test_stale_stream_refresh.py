@@ -329,6 +329,29 @@ class TestStaleStreamRefresh(unittest.TestCase):
         fail(403, False)._play_stream.assert_called_once()
         fail(429, True)._play_stream.assert_called_once()
 
+    def test_a_missing_file_is_not_asked_for_with_another_user_agent(self):
+        from src.window import PopcornBoxWindow
+
+        def fail(status, loaded=False):
+            win = MagicMock()
+            win.stream_request_id = 1
+            win.stream_queue_index = 0
+            win.stream_queue = [{"url": "https://gone.example/a.mkv", "is_http": True, "addon_names": ["Torcrate"]}]
+            win._current_playing_item = {"id": "tt1234567"}
+            win._last_stream_error = "loading failed"  # all that mpv's end-file says
+            win._stream_http_status = status
+            win._mpv_file_loaded = loaded
+            with patch("src.api.refresh_stream"), patch("threading.Thread") as thread:
+                PopcornBoxWindow._try_next_stream_in_queue(win)
+            return win, thread
+
+        for status in (404, 410, 503):
+            win, thread = fail(status)
+            win._play_stream.assert_not_called()
+            thread.assert_called_once()  # straight to a fresh link
+        for args in ((403,), (None,), (404, True)):
+            fail(*args)[0]._play_stream.assert_called_once()
+
     def test_auto_heal_apply_refreshed_sets_last_refreshed(self):
         win = MagicMock()
         win.stream_request_id = 1
