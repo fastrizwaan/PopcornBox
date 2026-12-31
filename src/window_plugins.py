@@ -57,13 +57,6 @@ class PluginsMixin:
         self.plugin_repo_url_entry = self.plugin_add_bar.entry
         page.add_bar(self.plugin_add_bar, _("Plugins are made by third parties. Only add sources you trust."))
 
-        self.plugin_providers_listbox = parts.list_box(
-            _("No providers available"), _("Paste a repository link above to get started."))
-        self.plugin_provider_search_entry = parts.search_entry(
-            self.plugin_providers_listbox, self._plugin_provider_filter_func)
-        self._plugin_providers_block, self.plugin_providers_count = page.section(
-            _("Providers"), self.plugin_providers_listbox, self.plugin_provider_search_entry)
-
         self.plugin_repos_listbox = parts.list_box(
             _("No repositories installed"), _("Paste a repository link above to get started."),
             "folder-download-symbolic")
@@ -79,6 +72,13 @@ class PluginsMixin:
             active=plugins.is_group_by_repository())
         options.add(self.plugin_group_by_repo_row)
         page.append(options)
+
+        self.plugin_providers_listbox = parts.list_box(
+            _("No providers available"), _("Paste a repository link above to get started."))
+        self.plugin_provider_search_entry = parts.search_entry(
+            self.plugin_providers_listbox, self._plugin_provider_filter_func)
+        self._plugin_providers_block, self.plugin_providers_count = page.section(
+            _("Providers"), self.plugin_providers_listbox, self.plugin_provider_search_entry)
 
         self._syncing_plugin_switches = False
         self.plugin_enable_switch.connect("notify::active", self._on_plugin_enable_globally_toggled)

@@ -217,6 +217,14 @@ class TestPages(unittest.TestCase):
         set_enabled.assert_called_once_with(False)
         self.assertTrue(self.win._plugin_providers_block.has_css_class("plugin-unused"))
 
+    def test_nuvio_repositories_and_options_come_before_providers(self):
+        block = self.win._plugin_providers_block
+        above = []
+        while (block := block.get_prev_sibling()) is not None:
+            above.append(block)
+        self.assertTrue(self.win.plugin_group_by_repo_row.is_ancestor(above[0]))
+        self.assertTrue(self.win.plugin_repos_listbox.is_ancestor(above[1]))
+
     def test_nuvio_repository_menu(self):
         self.win._populate_plugins()
         repo = rows(self.win.plugin_repos_listbox)[0]
