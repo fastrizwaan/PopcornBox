@@ -24,6 +24,7 @@ import time
 from . import database
 from . import tmdb_helper
 from . import plugins
+from . import provider_failures
 import concurrent.futures
 import threading
 from .net_utils import _get_provider_host
@@ -291,6 +292,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
     streams, but each was still asked and slowed the search by seconds.
     """
     search = _StreamSearch()
+    search.provider_failures = {}  # name -> why it had no streams, see provider_failures
     search.imdb_id = imdb_id
     search.media_type = media_type
     search.season = season
@@ -1370,6 +1372,7 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
                     for name in timed_out_providers:
                         if name not in search.provider_answers and not enough_found:
                             search.provider_answers[name] = (0, time.time() - search.refresh_started_at, True)
+                            search._note_failure(name, provider_failures.TIMEOUT)
                     print(f"[STREAM DEBUG] provider collection timed out pending={len(search.futures)} providers={timed_out_providers!r}")
                     search._slog(("enough found, not waiting for: " if enough_found else "timed out waiting for: ") + ", ".join(timed_out_providers))
                     break
@@ -1644,6 +1647,8 @@ def _get_torrents_streamed_all(imdb_id, media_type="movie", season=None, episode
         print(f"[STREAM DEBUG] saved {len(final_streams)} cards to cache key={cache_key!r} aliases={alias_cache_ids[:1]!r}")
 
     result_to_deliver = final_streams if final_streams else usable_cached
+    if tiering is not None:
+        tiering["failures"] = dict(search.provider_failures)  # for the details page
     search._slog(
         f"done: {len(result_to_deliver or [])} card(s), {len(search.provider_answers)} provider(s) answered"
         + (f", {len(tier_not_asked)} not asked" if search.tier_names is not None else "")

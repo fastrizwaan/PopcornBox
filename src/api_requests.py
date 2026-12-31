@@ -28,6 +28,7 @@ import logging
 import socket
 import threading
 import contextlib
+from . import provider_failures
 from .net_utils import (
     _remember_bounded_host_state,
     _retry_after_seconds,
@@ -538,6 +539,7 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
     - Detection and filtering of provider rate-limit/ban messages
     - Short-term stream URL in-memory caching (including negative caching for empty responses)
     """
+    provider_failures.note(None)
     default_timeout, default_retries = _get_stream_provider_options()
     timeout = default_timeout if timeout is None else max(1, min(int(timeout), 30))
     retries = default_retries if retries is None else max(0, min(int(retries), 2))
@@ -564,6 +566,7 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
         rem = get_provider_cooldown_remaining(host)
         print(f"[STREAM DEBUG] request skipped addon={addon_name!r} host={host!r}: cooldown {rem}s")
         logging.info(f"[Provider Protection] Addon '{addon.get('name')}' ({host}) is in cooldown for {rem}s. Skipping request.")
+        provider_failures.note(provider_failures.PAUSED)
         return []
 
     # 3. Acquire host slot (concurrency limit + polite delay of 600ms). Wait up
@@ -643,6 +646,7 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
 
         except urllib.error.HTTPError as e:
             code = e.code
+            provider_failures.note(provider_failures.from_http_status(code))
             pause = _short_429_pause(getattr(e, "headers", None)) if code == 429 else None
             if pause is not None and _attempt < _SHORT_429_STREAM_RETRIES and not (abort_event and abort_event.is_set()):
                 # Not counted as a failure: the addon answered, it only wants
@@ -719,6 +723,7 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
                                 return clean_streams
                 except Exception:
                     pass
+            provider_failures.note(provider_failures.from_exception(e))
             print(f"[STREAM DEBUG] URL error addon={addon_name!r}: {e.reason}")
             logging.debug(f"Error fetching from addon {addon.get('name')}: {e.reason}")
             if _attempt < retries and _api._wait_before_provider_retry(_attempt, abort_event):
@@ -726,6 +731,7 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
             elif not (abort_event and abort_event.is_set()):
                 _api._record_addon_failure(manifest_url)
         except TimeoutError:
+            provider_failures.note(provider_failures.TIMEOUT)
             print(f"[STREAM DEBUG] timeout addon={addon_name!r} timeout={timeout}s")
             logging.debug(f"Timeout fetching from addon {addon.get('name')}")
             # Do NOT immediately retry after a long timeout - server is already unresponsive
@@ -733,6 +739,7 @@ def _request_addon_streams(addon, url, timeout=None, abort_event=None, retries=N
                 set_provider_cooldown(host, duration_seconds=60, reason="Request Timeout (Unresponsive)")
                 _api._record_addon_failure(manifest_url)
         except Exception as e:
+            provider_failures.note(provider_failures.from_exception(e))
             print(f"[STREAM DEBUG] request error addon={addon_name!r}: {type(e).__name__}: {e}")
             err_str = str(e).lower()
             logging.debug(f"Error fetching from addon {addon.get('name')}: {e}")

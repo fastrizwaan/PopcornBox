@@ -878,6 +878,8 @@ class DetailsStreamFetchMixin:
                 # screen when its own response only covers one category.
                 new_streams = _merge_stream_lists(previous_streams, new_streams)
             self.torrents = new_streams
+            if is_complete and not background:
+                self._stream_failures = (tiering or {}).get("failures") or {}
             print(
                 f"[STREAM DEBUG] UI batch applied generation={current_gen} cards={len(self.torrents)} "
                 f"cached={is_cached} complete={is_complete} background={background}"

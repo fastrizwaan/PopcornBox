@@ -37,6 +37,7 @@ from .stream_matching import (
 from .stream_release_names import MATCH_MISMATCH, match_stream_to_episode
 from .stream_processing import process_raw_streams
 from . import same_film_posts
+from . import provider_failures
 
 
 class _StreamSearch:
@@ -412,6 +413,7 @@ class _StreamSearch:
             addon, url, timeout=self.provider_timeout, abort_event=self.abort_event,
             bypass_url_cache=self.force_refresh,
         )
+        self._note_failure(addon.get("name"), None if streams else provider_failures.noted())
         print(f"[STREAM DEBUG] addon request done addon={addon.get('name')!r} id={cur_id!r} raw_cards={len(streams or [])}")
         # Streams requested by a database ID (tt..., tmdb:...) are tied to that
         # title; mark them so they rank above title-searched sources. Copy the
@@ -449,6 +451,7 @@ class _StreamSearch:
             timeout=self.provider_timeout,
             expected_title=self.title,
         )
+        self._note_failure(scraper_obj.get("name"), getattr(streams, "_failure", None))
         print(f"[STREAM DEBUG] plugin scraper done scraper={scraper_obj.get('name')!r} raw_cards={len(streams or [])}")
         if streams and self.is_movie_request:
             streams = _api.drop_tiny_movie_files(streams, abort_event=self.abort_event)
@@ -664,6 +667,11 @@ class _StreamSearch:
                         self.futures.add(fut)
                         break
 
+    def _note_failure(self, name, reason):
+        """Why ``name`` had no streams (provider_failures); called on its worker."""
+        if name and reason:
+            self.provider_failures[str(name).strip()] = reason
+
     def _note_answer(self, provider, count):
         name = str((provider or {}).get("name") or "").strip()
         if not name:
@@ -675,8 +683,11 @@ class _StreamSearch:
         prev = self.provider_answers.get(name)
         if prev:
             count, elapsed = prev[0] + count, min(prev[1], elapsed)
-        self.provider_answers[name] = (count, elapsed, False)
-        self._slog(f"  {name}: {count} stream(s) in {elapsed:.1f}s")
+        if count:
+            self.provider_failures.pop(name, None)
+        reason = self.provider_failures.get(name)
+        self.provider_answers[name] = (count, elapsed, reason == provider_failures.TIMEOUT)
+        self._slog(f"  {name}: {count} stream(s) in {elapsed:.1f}s" + (f" ({reason})" if reason else ""))
 
     def _opened_tiers_answered(self):
         for f in self.futures:

@@ -156,9 +156,14 @@ class DetailsStreamListMixin:
                 # The panel's loading line shows the search; no text.
                 return
             if sel_prov_name == "All Providers":
-                # The "No Streams" pill in the chip row says it.
-                return
-            empty_message = _("No streams from {provider}").format(provider=sel_prov_name)
+                # The "No Streams" pill in the chip row says it; here, why
+                # providers that failed had none.
+                from . import provider_failures
+                empty_message = provider_failures.summary(getattr(self, "_stream_failures", None))
+                if not empty_message:
+                    return
+            else:
+                empty_message = _("No streams from {provider}").format(provider=sel_prov_name)
             no_s_lbl = Gtk.Label(label=empty_message)
             no_s_lbl.add_css_class("dim-label")
             no_s_lbl.set_wrap(True)

@@ -48,6 +48,7 @@ src/preferences.py
 src/preferences_appearance.py
 src/preferences_defaults.py
 src/preferences_page.py
+src/provider_failures.py
 src/season_downloads.py
 src/season_queue_row.py
 src/shortcuts-dialog.blp

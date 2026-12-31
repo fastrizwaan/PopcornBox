@@ -21,6 +21,7 @@ import logging
 
 from . import database
 from . import tmdb_helper
+from . import provider_failures
 # Used here, or reached as plugins.<name> by other modules and tests.
 from .plugins_runner import (  # noqa: F401
     get_runner_bundle_path,
@@ -720,6 +721,15 @@ def refresh_due_repositories(is_cancelled=None):
 # --- Scraper Execution ---
 
 
+def _failure_reason(scraper_error, stderr):
+    """What to tell the user about a scraper without streams (provider_failures)."""
+    if scraper_error == SCRAPER_ERROR_TIMEOUT:
+        return provider_failures.TIMEOUT
+    if scraper_error == SCRAPER_ERROR_EMPTY:
+        return provider_failures.from_output(stderr)
+    return provider_failures.from_output(stderr) or provider_failures.ERROR
+
+
 def execute_scraper(scraper, tmdb_id, media_type, season=None, episode=None, timeout=25, expected_title=None):
     """
     Executes a single scraper JS code in the sandboxed runner.
@@ -738,6 +748,8 @@ def execute_scraper(scraper, tmdb_id, media_type, season=None, episode=None, tim
 
     A normal non-empty result list has ``_scraper_error = None``.
     """
+    stderr = ""
+
     def _err(reason, streams=None):
         # Use a tagged list subclass so the caller can distinguish failure
         # reasons without breaking `isinstance(result, list)` checks.
@@ -746,6 +758,7 @@ def execute_scraper(scraper, tmdb_id, media_type, season=None, episode=None, tim
 
         result = _ErrorList(streams or [])
         result._scraper_error = reason
+        result._failure = _failure_reason(reason, stderr)
         return result
 
     cmd = build_scraper_command(scraper)
@@ -789,6 +802,9 @@ def execute_scraper(scraper, tmdb_id, media_type, season=None, episode=None, tim
         "episode": episode,
         "settings": get_scraper_settings(scraper.get("id")),
         "tmdbApiKey": tmdb_key,
+        # One slow request may use most of the provider timeout, not all of
+        # it: the scraper still needs time to try its fallback.
+        "requestTimeoutMs": int(float(timeout) * 750),
     }
 
     def _unwrap_items(parsed):
