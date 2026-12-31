@@ -75,20 +75,6 @@ class CloudStreamMixin:
             "or plugins.json URL, a cloudstreamrepo:// link or a short code. Then pick its plugins."))
         page.add_bar(self.cs_add_bar, _("Plugins are made by third parties. Only add sources you trust."))
 
-        self.cs_provider_listbox = parts.list_box(
-            _("No CloudStream plugins installed"),
-            _("Add a repository above, then press Plugins… to choose what to install."),
-            "application-x-executable-symbolic")
-        self.cs_search_entry = parts.search_entry(self.cs_provider_listbox, self._cs_filter_func)
-        reload_btn = parts.icon_button("view-refresh-symbolic", _("Reload plugins"), self._on_cs_reload_clicked)
-        self._cs_providers_block, self.cs_providers_count = page.section(
-            _("Providers"), self.cs_provider_listbox, self.cs_search_entry, reload_btn)
-        # Those that do not answer are kept apart, to be tested again or uninstalled.
-        self.cs_offline_listbox = parts.list_box()
-        self.cs_search_entry.connect("search-changed", parts.filter_list(
-            self.cs_offline_listbox, self._cs_filter_func, lambda: bool(self.cs_search_entry.get_text().strip())))
-        self._cs_offline_block, self.cs_offline_count = page.section(_("Offline"), self.cs_offline_listbox)
-
         self.cs_repo_listbox = parts.list_box(
             _("No CloudStream repositories added"), _("Paste a repository link above to get started."),
             "folder-download-symbolic")
@@ -113,6 +99,20 @@ class CloudStreamMixin:
             "Java process; in the Flatpak that process sees only its own CloudStream folder, not your files. "
             "PopcornBox ships no plugins and no content: what a plugin opens is up to its author and you. "
             "Only add repositories you trust."))
+
+        self.cs_provider_listbox = parts.list_box(
+            _("No CloudStream plugins installed"),
+            _("Add a repository above, then press Plugins… to choose what to install."),
+            "application-x-executable-symbolic")
+        self.cs_search_entry = parts.search_entry(self.cs_provider_listbox, self._cs_filter_func)
+        reload_btn = parts.icon_button("view-refresh-symbolic", _("Reload plugins"), self._on_cs_reload_clicked)
+        self._cs_providers_block, self.cs_providers_count = page.section(
+            _("Providers"), self.cs_provider_listbox, self.cs_search_entry, reload_btn)
+        # Those that do not answer are kept apart, to be tested again or uninstalled.
+        self.cs_offline_listbox = parts.list_box()
+        self.cs_search_entry.connect("search-changed", parts.filter_list(
+            self.cs_offline_listbox, self._cs_filter_func, lambda: bool(self.cs_search_entry.get_text().strip())))
+        self._cs_offline_block, self.cs_offline_count = page.section(_("Offline"), self.cs_offline_listbox)
 
         stack.add_titled_with_icon(page, "cloudstream", _("CloudStream"), "application-x-executable-symbolic")
         # Tabs follow the order pages were added in: Custom comes last.

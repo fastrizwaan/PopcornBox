@@ -545,14 +545,6 @@ class PluginsMixin:
         page.add_bar(self.custom_plugin_add_bar,
                      _("Plugins are made by third parties. Only add sources you trust."))
 
-        self.custom_plugin_listbox = parts.list_box(
-            _("No custom plugins installed"), _("Paste a link above, import a file or open the plugins folder."),
-            "text-x-script-symbolic")
-        self.custom_plugin_search_entry = parts.search_entry(self.custom_plugin_listbox,
-                                                             self._custom_plugin_filter_func)
-        self._custom_plugins_block, self.custom_plugin_count = page.section(
-            _("Installed"), self.custom_plugin_listbox, self.custom_plugin_search_entry)
-
         self.custom_plugin_repo_listbox = parts.list_box()
         self.custom_plugin_repo_check_btn = parts.icon_button(
             "view-refresh-symbolic", _("Check repositories for updates"), self._on_custom_repo_check_all_clicked)
@@ -561,6 +553,14 @@ class PluginsMixin:
         page.security_note(_("Custom plugins are Python (.py) scripts. In the Flatpak they run in a sandbox with "
                              "network access but no access to your files; run from source, they have your user "
                              "account permissions. Only install plugins from authors and sources you trust."))
+
+        self.custom_plugin_listbox = parts.list_box(
+            _("No custom plugins installed"), _("Paste a link above, import a file or open the plugins folder."),
+            "text-x-script-symbolic")
+        self.custom_plugin_search_entry = parts.search_entry(self.custom_plugin_listbox,
+                                                             self._custom_plugin_filter_func)
+        self._custom_plugins_block, self.custom_plugin_count = page.section(
+            _("Installed"), self.custom_plugin_listbox, self.custom_plugin_search_entry)
 
         self._syncing_custom_plugin_switches = False
         self.custom_plugin_enable_switch.connect("notify::active", self._on_custom_plugin_enable_globally_toggled)
