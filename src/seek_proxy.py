@@ -59,14 +59,14 @@ def _cache_dir() -> str:
     return os.path.join(base, "popcorn-box", "seek-cache")
 
 
-def _request(url: str, headers: dict, start: int = 0, timeout: float = 20.0):
+def _request(url: str, headers: dict, start: int = 0, timeout: float = 20.0, end: int | None = None):
     headers = dict(headers or {})
     if not any(k.lower() == "user-agent" for k in headers):
         headers["User-Agent"] = _DEFAULT_USER_AGENT
     # An empty value means "send no such header" (some hosts reject browser
     # User-Agents), so drop those.
     req_headers = {k: v for k, v in headers.items() if k and v}
-    req_headers["Range"] = f"bytes={start}-"
+    req_headers["Range"] = f"bytes={start}-{'' if end is None else end}"
     # Identity encoding keeps byte offsets equal to file offsets.
     req_headers["Accept-Encoding"] = "identity"
     return urllib.request.urlopen(urllib.request.Request(url, headers=req_headers), timeout=timeout)
@@ -202,7 +202,7 @@ class _SeekProxyHandler(BaseHTTPRequestHandler):
 
     def _session(self):
         parts = urllib.parse.urlparse(self.path).path.strip("/").split("/")
-        if len(parts) >= 2 and parts[0] == "seek":
+        if len(parts) >= 2 and parts[0] in ("seek", "zip"):
             return _sessions.get(parts[1])
         return None
 
@@ -259,6 +259,10 @@ class _SeekProxyHandler(BaseHTTPRequestHandler):
         if not span:
             return
         pos, end = span
+        if hasattr(session, "send"):  # reads the host itself (zip_proxy)
+            session.send(self.wfile, pos, end)
+            self.close_connection = True
+            return
         logger.debug(f"[SeekProxy] {session.id}: GET {pos}-{end} (cached {session.downloaded}/{session.size})")
         try:
             if session.refuses(pos):
@@ -308,10 +312,19 @@ def _ensure_server() -> int:
         return _port
 
 
+def add_session(session) -> int:
+    """Serve ``session`` (zip_proxy) in place of the ones before; the port."""
+    port = _ensure_server()
+    close_all()  # one stream at a time
+    with _lock:
+        _sessions[session.id] = session
+    return port
+
+
 def active_progress():
     """(downloaded, size) of the stream being cached, or None."""
     with _lock:
-        sessions = [s for s in _sessions.values() if not s.closed]
+        sessions = [s for s in _sessions.values() if isinstance(s, SeekSession) and not s.closed]
     if not sessions:
         return None
     s = sessions[-1]

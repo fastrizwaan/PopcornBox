@@ -931,6 +931,42 @@ class TracksMixin:
         threading.Thread(target=worker, daemon=True, name="SeekProxyReload").start()
         return True
 
+    def _play_video_in_zip(self):
+        """mpv took the link for an archive or a playlist ("redirect"). When it
+        is a video inside a ZIP, play it through zip_proxy, which can seek."""
+        cand = getattr(self, "_seek_proxy_candidate", None)
+        if not cand or cand.get("zip_tried"):
+            return
+        cand["zip_tried"] = True
+
+        def is_current():
+            return (getattr(self, "_seek_proxy_candidate", None) is cand
+                    and getattr(self, "stream_request_id", 0) == cand["request_id"]
+                    and not getattr(self, "_mpv_file_loaded", False))
+
+        def load(proxy_url):
+            if not is_current():
+                return False  # playback moved on; its next load closes the session
+            try:
+                playback_trace("loadfile issue (video in a zip)")
+                self._start_stream_loading_watchdog(cand["request_id"])
+                self.mpv["http-proxy"] = ""  # localhost needs none
+                self._arm_track_plan(proxy_url)
+                start = cand.get("start")
+                options = [f"start={start:.2f}"] if start else []
+                self.mpv.command("loadfile", proxy_url, "replace", *([-1] if options else []), *options)
+            except Exception as e:
+                logger.warning(f"[STREAM] Could not play the video in the archive: {e}")
+            return False
+
+        def worker():
+            from . import zip_proxy
+            proxy_url = zip_proxy.prepare(cand["url"], cand["headers"], is_current)
+            if proxy_url:
+                GLib.idle_add(load, proxy_url)
+
+        threading.Thread(target=worker, daemon=True, name="ZipVideo").start()
+
     def _has_next_stream_candidate(self):
         queue = getattr(self, "stream_queue", None) or []
         return getattr(self, "stream_queue_index", 0) + 1 < len(queue)

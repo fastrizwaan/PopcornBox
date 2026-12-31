@@ -225,6 +225,8 @@ class MpvObserversMixin:
                 error = raw_error.decode("utf-8", errors="ignore") if isinstance(raw_error, bytes) else str(raw_error or "")
                 reason_text = reason.decode("utf-8", errors="ignore") if isinstance(reason, bytes) else str(reason or "")
                 playback_trace("mpv end-file", f"{reason_text} {error}".strip())
+                if reason_text == "redirect" and getattr(self, "_seek_proxy_candidate", None):
+                    self._play_video_in_zip()
 
                 # A previous stream can emit an end-file event as the next one
                 # starts loading. Ignore replacement events that occur before

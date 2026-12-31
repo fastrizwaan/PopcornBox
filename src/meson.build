@@ -239,6 +239,7 @@ popcornbox_sources = [
   'window_subtitle_sync.py',
   'window_subtitles.py',
   'window_tracks.py',
+  'zip_proxy.py',
   'window_unique.py',
   'window_unique_batches.py',
   'window_grid_resume.py',
