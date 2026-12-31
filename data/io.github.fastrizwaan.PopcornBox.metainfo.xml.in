@@ -83,6 +83,16 @@
   </requires>
 
   <releases>
+    <release version="5.8" date="2026-12-31">
+      <description translate="no">
+        <ul>
+          <li>Videos that a host wraps in a ZIP file now play, resume and seek instead of timing out</li>
+          <li>When no streams are found, the page says which providers timed out, were refused by their site, could not be reached or need setup</li>
+          <li>Plugins get more time for each request on slow connections, following the Provider Request Timeout preference</li>
+          <li>Updated the application version to 5.8</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.7" date="2026-12-29">
       <description translate="no">
         <ul>
