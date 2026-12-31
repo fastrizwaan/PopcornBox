@@ -54,7 +54,7 @@ jobs:
                  /host/usr/local/.ghcup /host/usr/lib/jvm || true
           df -h /
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
 
@@ -114,7 +114,7 @@ jobs:
               "out/PopcornBox-$VER-${{ matrix.arch }}.AppImage"
           ls -l out
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: popcornbox-${{ matrix.arch }}
           path: out/*
@@ -127,7 +127,7 @@ jobs:
     if: github.event_name == 'release' || inputs.upload
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: out
           merge-multiple: true
