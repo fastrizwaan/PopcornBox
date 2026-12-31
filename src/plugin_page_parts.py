@@ -263,18 +263,6 @@ class PluginPage(Gtk.ScrolledWindow):
         self.box.append(block)
         return block, count
 
-    def security_note(self, text):
-        box = Gtk.Box(spacing=12)
-        box.add_css_class("plugin-note")
-        box.append(Gtk.Image(icon_name="info-outline-symbolic", valign=Gtk.Align.START))
-        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
-        title = Gtk.Label(label=_("Security Notice"), xalign=0)
-        title.add_css_class("heading")
-        body.append(title)
-        body.append(caption(text))
-        box.append(body)
-        self.box.append(box)
-
 
 def caption(text):
     label = Gtk.Label(label=text, xalign=0, wrap=True)

@@ -550,9 +550,6 @@ class PluginsMixin:
             "view-refresh-symbolic", _("Check repositories for updates"), self._on_custom_repo_check_all_clicked)
         self._custom_repos_block, _count = page.section(_("Repositories"), self.custom_plugin_repo_listbox,
                                                         self.custom_plugin_repo_check_btn)
-        page.security_note(_("Custom plugins are Python (.py) scripts. In the Flatpak they run in a sandbox with "
-                             "network access but no access to your files; run from source, they have your user "
-                             "account permissions. Only install plugins from authors and sources you trust."))
 
         self.custom_plugin_listbox = parts.list_box(
             _("No custom plugins installed"), _("Paste a link above, import a file or open the plugins folder."),

@@ -217,7 +217,7 @@ class TestPages(unittest.TestCase):
         set_enabled.assert_called_once_with(False)
         self.assertTrue(self.win._plugin_providers_block.has_css_class("plugin-unused"))
 
-    def test_repositories_options_and_notice_come_before_providers(self):
+    def test_repositories_and_options_come_before_providers(self):
         def above(block):
             found = []
             while (block := block.get_prev_sibling()) is not None:
@@ -230,14 +230,11 @@ class TestPages(unittest.TestCase):
         self.assertTrue(win.plugin_repos_listbox.is_ancestor(repos))
 
         self.assertIs(win._cs_offline_block.get_prev_sibling(), win._cs_providers_block)
-        notice, options, repos = above(win._cs_providers_block)[:3]
-        self.assertTrue(notice.has_css_class("plugin-note"))
+        options, repos = above(win._cs_providers_block)[:2]
         self.assertTrue(win.cs_auto_update_row.is_ancestor(options))
         self.assertTrue(win.cs_repo_listbox.is_ancestor(repos))
 
-        notice, repos = above(win._custom_plugins_block)[:2]
-        self.assertTrue(notice.has_css_class("plugin-note"))
-        self.assertIs(repos, win._custom_repos_block)
+        self.assertIs(win._custom_plugins_block.get_prev_sibling(), win._custom_repos_block)
 
     def test_nuvio_repository_menu(self):
         self.win._populate_plugins()

@@ -94,11 +94,6 @@ class CloudStreamMixin:
         options.add(self.cs_auto_update_row)
         options.add(self.cs_title_match_row)
         page.append(options)
-        page.security_note(_(
-            "CloudStream plugins are code written by third parties. PopcornBox runs them in a separate "
-            "Java process; in the Flatpak that process sees only its own CloudStream folder, not your files. "
-            "PopcornBox ships no plugins and no content: what a plugin opens is up to its author and you. "
-            "Only add repositories you trust."))
 
         self.cs_provider_listbox = parts.list_box(
             _("No CloudStream plugins installed"),
