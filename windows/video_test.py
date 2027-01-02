@@ -39,7 +39,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 import mpv  # noqa: E402
 
-GL_FRAMEBUFFER_BINDING = 0x8CA6
+GL_FRAMEBUFFER_BINDING, GL_FRAMEBUFFER = 0x8CA6, 0x8D40
 GL_RGBA, GL_UNSIGNED_BYTE = 0x1908, 0x1401
 GL_RENDERER, GL_VERSION = 0x1F01, 0x1F02
 CHECK_SECONDS = 8
@@ -134,6 +134,7 @@ class Window(Adw.ApplicationWindow):
             self.gl = GL(area.get_context())
             self.get_integer = self.gl.function(b"glGetIntegerv", None, ctypes.c_uint, ctypes.POINTER(ctypes.c_int))
             self.read_pixels = self.gl.function(b"glReadPixels", None, *[ctypes.c_int] * 4, ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p)
+            self.bind = self.gl.function(b"glBindFramebuffer", None, ctypes.c_uint, ctypes.c_uint)
             text = self.gl.function(b"glGetString", ctypes.c_char_p, ctypes.c_uint)
             self.graphics = f"{self.gl.kind}, {(text(GL_RENDERER) or b'?').decode()}, {(text(GL_VERSION) or b'?').decode()}"
             self.find = mpv.MpvGlGetProcAddressFn(lambda _context, name: self.gl.address(name))
@@ -161,6 +162,7 @@ class Window(Adw.ApplicationWindow):
         if self.frames < 4:
             print("drawn")
         if self.report and self.frames % 15 == 1:
+            self.bind(GL_FRAMEBUFFER, target.value)  # mpv leaves another one bound
             self.look(width, height)
         return True
 
@@ -197,7 +199,7 @@ class Window(Adw.ApplicationWindow):
 
     def get(self, name):
         try:
-            return self.player[name]
+            return getattr(self.player, name.replace("-", "_"))
         except Exception:
             return None
 

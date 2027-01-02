@@ -42,6 +42,8 @@ jobs:
               -c:v libx264 -pix_fmt yuv420p -c:a aac -af volume=0.2 sample.mp4
           pyinstaller --noconfirm video_test.spec
           du -sh dist/PopcornBox-video-test
+          find dist -iname "opengl32.dll" -o -iname "libEGL*" -o -iname "libgallium*" -o -iname "vulkan*" -o -iname "libGLES*"
+          ! find dist -iname "opengl32.dll" -o -iname "libgallium*" | grep .
 
       - uses: actions/upload-artifact@v4
         with:
@@ -84,24 +86,11 @@ jobs:
             foreach ($f in "$name.log", "$name.stderr.txt", "$name.json") { if (Test-Path "result/$f") { Write-Output "--- $f"; Get-Content "result/$f" -Tail 60 } }
           }
 
-          # From the source, with MSYS2's own files: tells a fault of the program from one of the packing.
-          $env:PATH = "D:\a\_temp\msys64\ucrt64\bin;$env:SystemRoot\system32;$env:SystemRoot"
-          $python = "D:\a\_temp\msys64\ucrt64\bin\python.exe"
-          $tries = [ordered]@{
-            "source" = @{}
-            "no-hwdec" = @{ VIDEO_TEST_HWDEC = "no" }
-            "llvmpipe" = @{ GALLIUM_DRIVER = "llvmpipe" }
-            "llvmpipe-no-hwdec" = @{ GALLIUM_DRIVER = "llvmpipe"; VIDEO_TEST_HWDEC = "no" }
-            "llvmpipe-cairo" = @{ GALLIUM_DRIVER = "llvmpipe"; VIDEO_TEST_HWDEC = "no"; GSK_RENDERER = "cairo" }
-            "llvmpipe-gl" = @{ GALLIUM_DRIVER = "llvmpipe"; VIDEO_TEST_HWDEC = "no"; GSK_RENDERER = "gl" }
-          }
-          foreach ($name in $tries.Keys) {
-            $tries[$name].GetEnumerator() | ForEach-Object { Set-Item "env:$($_.Key)" $_.Value }
-            Test $name $python "video_test.py"
-            $tries[$name].Keys | ForEach-Object { Remove-Item "env:$_" }
-          }
           $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
+          # Mesa's other software driver, D3D12 on WARP, crashes as soon as mpv draws.
+          $env:GALLIUM_DRIVER = "llvmpipe"
           Test "packed" "run/PopcornBox video test.exe" ""
+          Remove-Item env:GALLIUM_DRIVER
           # As on a computer without a usable graphics driver.
           Test "no-opengl" "dist/PopcornBox-video-test/PopcornBox video test.exe" ""
 
