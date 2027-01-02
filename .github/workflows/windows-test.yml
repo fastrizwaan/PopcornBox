@@ -86,11 +86,28 @@ jobs:
 
           # From the source, with MSYS2's own files: tells a fault of the program from one of the packing.
           $env:PATH = "D:\a\_temp\msys64\ucrt64\bin;$env:SystemRoot\system32;$env:SystemRoot"
-          Test "source" "D:\a\_temp\msys64\ucrt64\bin\python.exe" "video_test.py"
+          $python = "D:\a\_temp\msys64\ucrt64\bin\python.exe"
+          $tries = [ordered]@{
+            "source" = @{}
+            "no-hwdec" = @{ VIDEO_TEST_HWDEC = "no" }
+            "llvmpipe" = @{ GALLIUM_DRIVER = "llvmpipe" }
+            "llvmpipe-no-hwdec" = @{ GALLIUM_DRIVER = "llvmpipe"; VIDEO_TEST_HWDEC = "no" }
+            "llvmpipe-cairo" = @{ GALLIUM_DRIVER = "llvmpipe"; VIDEO_TEST_HWDEC = "no"; GSK_RENDERER = "cairo" }
+            "llvmpipe-gl" = @{ GALLIUM_DRIVER = "llvmpipe"; VIDEO_TEST_HWDEC = "no"; GSK_RENDERER = "gl" }
+          }
+          foreach ($name in $tries.Keys) {
+            $tries[$name].GetEnumerator() | ForEach-Object { Set-Item "env:$($_.Key)" $_.Value }
+            Test $name $python "video_test.py"
+            $tries[$name].Keys | ForEach-Object { Remove-Item "env:$_" }
+          }
           $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
           Test "packed" "run/PopcornBox video test.exe" ""
           # As on a computer without a usable graphics driver.
           Test "no-opengl" "dist/PopcornBox-video-test/PopcornBox video test.exe" ""
+
+          Get-WinEvent -FilterHashtable @{ LogName = "Application"; ProviderName = "Application Error", "Windows Error Reporting" } -MaxEvents 12 -ErrorAction SilentlyContinue |
+            ForEach-Object { $_.Message } | Out-File result/crashes.txt
+          Get-Content result/crashes.txt -TotalCount 60
 
           if (-not (Test-Path result/packed.json)) { Write-Output "No report"; exit 1 }
           if (-not (Get-Content result/packed.json | ConvertFrom-Json).good) { exit 1 }

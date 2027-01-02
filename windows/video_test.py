@@ -9,6 +9,7 @@ tells what it found. See README.md.
 what it saw and ends: for a build machine, without anybody watching.
 """
 
+import atexit
 import ctypes
 import faulthandler
 import json
@@ -26,6 +27,7 @@ LOG.parent.mkdir(parents=True, exist_ok=True)
 # A windowed program has no console: what goes wrong must be somewhere.
 sys.stdout = sys.stderr = open(LOG, "w", encoding="utf-8", buffering=1)
 faulthandler.enable(sys.stderr)
+atexit.register(print, "ended the usual way")
 print("started", sys.version)
 os.environ["PATH"] = str(HERE) + os.pathsep + os.environ.get("PATH", "")
 
@@ -87,7 +89,7 @@ class Window(Adw.ApplicationWindow):
         # GTK took the system's number format; mpv does not start with a decimal comma.
         locale.setlocale(locale.LC_NUMERIC, "C")
         print("starting mpv", mpv.backend)
-        self.player = mpv.MPV(vo="libmpv", hwdec="auto-safe", keep_open="yes", loop_file="inf", osc=False, ytdl=False,
+        self.player = mpv.MPV(vo="libmpv", hwdec=os.environ.get("VIDEO_TEST_HWDEC", "auto-safe"), keep_open="yes", loop_file="inf", osc=False, ytdl=False,
                               log_handler=lambda level, part, text: print(f"[mpv {part}] {level}: {text.strip()}"), loglevel="info")
         print("mpv runs")
 
@@ -153,7 +155,11 @@ class Window(Adw.ApplicationWindow):
         self.get_integer(GL_FRAMEBUFFER_BINDING, ctypes.byref(target))
         if self.context.update():
             self.frames += 1
+            if self.frames < 4:
+                print("drawing picture", self.frames, width, height, target.value)
         self.context.render(flip_y=True, opengl_fbo={"w": width, "h": height, "fbo": target.value})
+        if self.frames < 4:
+            print("drawn")
         if self.report and self.frames % 15 == 1:
             self.look(width, height)
         return True
