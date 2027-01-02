@@ -83,6 +83,19 @@
   </requires>
 
   <releases>
+    <release version="5.9" date="2027-01-02">
+      <description translate="no">
+        <ul>
+          <li>Subtitles in the preferred languages are saved with a downloaded video and work offline</li>
+          <li>The player's subtitle and audio menus can save the selected subtitle or audio as a file</li>
+          <li>Downloads from VidSrc, StreamIMDB and other sites that do not label their playlist work</li>
+          <li>A download is completed only when all of the video is there, and a web page sent instead of it is not saved as a video</li>
+          <li>DASH (.mpd) streams can be downloaded, in the best quality and the preferred audio language</li>
+          <li>Resumed downloads continue without missing or repeated parts</li>
+          <li>Updated the application version to 5.9</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.8" date="2026-12-31">
       <description translate="no">
         <ul>
