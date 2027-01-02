@@ -8,23 +8,44 @@ import javax.inject.Inject
 plugins {
     id("com.android.application")
     id("com.chaquo.python")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 val repo = rootDir.resolve("..").canonicalFile
 val bridge = repo.resolve("cloudstream-bridge")
 
 android {
-    namespace = "io.github.fastrizwaan.popcornbox.test"
+    namespace = "io.github.fastrizwaan.popcornbox"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.fastrizwaan.popcornbox.test"
+        applicationId = "io.github.fastrizwaan.popcornbox"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "0.1"
         // Many TV boxes run 32-bit Android on a 64-bit chip. For an emulator: -Pabis=x86_64
         ndk { abiFilters += (providers.gradleProperty("abis").orNull ?: "arm64-v8a,armeabi-v7a").split(",") }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    // The checks remove plugins and repositories: they are an app of their own, with its own data.
+    flavorDimensions += "app"
+    productFlavors {
+        create("full") {
+            dimension = "app"
+            // Lets "adb shell am start" open screens and add repositories. Never in a build for others: any app could.
+            buildConfigField("boolean", "DRIVEN", providers.gradleProperty("driven").isPresent.toString())
+        }
+        create("checks") {
+            dimension = "app"
+            applicationIdSuffix = ".test"
+            buildConfigField("boolean", "DRIVEN", "true")
+        }
     }
 
     compileOptions {
@@ -42,10 +63,9 @@ android {
         }
     }
 
-    // The bridge is desktop code: this finds calls that older Android versions lack.
+    // Finds calls that older Android versions lack.
     lint {
         checkOnly += "NewApi"
-        checkGeneratedSources = true
         abortOnError = true
     }
 
@@ -84,59 +104,24 @@ configurations.configureEach {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     implementation(project(":jshost"))
+    implementation(project(":bridge"))
 
-    // What CloudStream plugins are compiled against: the same versions as cloudstream-bridge.
-    implementation("com.github.recloudstream.cloudstream:library-android:5024ace292")
-    implementation("com.github.Blatzar:NiceHttp:0.4.18")
-    implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:5.3.2")
-    implementation("org.jsoup:jsoup:1.22.1")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.13.1")
-    implementation("com.google.code.gson:gson:2.11.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    implementation("com.github.teamnewpipe:NewPipeExtractor:v0.26.3")
-    // Their own settings screens use these; without them such plugins do not load.
-    implementation("androidx.appcompat:appcompat:1.7.1")
-    implementation("androidx.preference:preference-ktx:1.2.1")
-    implementation("com.google.android.material:material:1.13.0")
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+    implementation("io.coil-kt.coil3:coil-compose:3.6.3")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
+    // nextlib (GPL-3.0) is FFmpeg's sound decoders, for what devices cannot decode: its version names Media3's.
+    for (part in listOf("exoplayer", "exoplayer-hls", "exoplayer-dash", "datasource-okhttp", "session", "ui")) implementation("androidx.media3:media3-$part:1.11.1")
+    implementation("io.github.anilbeesetti:nextlib-media3ext:1.11.1-0.19.0")
 }
 
 /** Files of one task's output folder, which the Android plugin adds to the app. */
 abstract class Staged : DefaultTask() {
     @get:OutputDirectory abstract val output: DirectoryProperty
     @get:Inject abstract val files: FileSystemOperations
-}
-
-/** The bridge's own sources that do not need a desktop: see README.md. */
-abstract class StageBridge : Staged() {
-    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val sources: ConfigurableFileCollection
-    @get:Internal abstract val root: DirectoryProperty
-
-    @TaskAction fun stage() {
-        files.sync {
-            into(output)
-            for (f in sources.files) from(f) {
-                into(f.relativeTo(root.get().asFile).invariantSeparatorsPath.substringAfter("src/main/").substringAfter('/').substringBeforeLast('/'))
-                // What Android, or its older versions, lack: see Compat.kt. Lint (NewApi) finds such calls.
-                filter {
-                    it.replace("Thread.ofVirtual()", "seyir.core.Threads()").replace("input.readNBytes(", "seyir.core.readNBytes(input, ")
-                        .replace("input.skipNBytes(", "seyir.core.skipNBytes(input, ").replace("buffer.toString(Charsets.ISO_8859_1)", "buffer.toString(\"ISO-8859-1\")")
-                }
-            }
-        }
-    }
-}
-
-val stageBridge = tasks.register<StageBridge>("stageBridge") {
-    root = bridge
-    val seyir = "src/main/kotlin/seyir/core"
-    sources.from(
-        listOf("Bridge", "Cookies").map { bridge.resolve("src/main/kotlin/popcornbox/bridge/$it.kt") },
-        listOf("AppDirs", "AtomicFile", "ChallengeSolver", "CloudflareChallenge", "DomainTracker", "NoSolve", "SeyirLog", "net/HostPause", "net/Network",
-            "net/NewPipeDownloader", "player/SubtitleEncoding", "relay/HostPolicy", "relay/HttpWire", "relay/PlaylistRewriter",
-            "relay/StreamRelay", "relay/UpstreamRequest", "hls/HlsVariantFetcher").map { bridge.resolve("core/$seyir/$it.kt") },
-        bridge.resolve("shared/$seyir/hls").listFiles(), bridge.resolve("shared/$seyir/net").listFiles(),
-        fileTree(bridge.resolve("core/src/main/kotlin/com")) { exclude("**/plugins/Plugin.kt") },
-        fileTree(bridge.resolve("core/src/main/java/com")))
 }
 
 /** The engine: the modules of ../src that engine.py needs, as the package "popcornbox". */
@@ -182,7 +167,7 @@ tasks.configureEach {
 
 /** The runner bundle, and the CloudStream test plugin (built by cloudstream-bridge) as the .cs3 a repository offers. */
 abstract class StageAssets : Staged() {
-    @get:InputFile abstract val bundle: RegularFileProperty
+    @get:Optional @get:InputFile abstract val bundle: RegularFileProperty
     @get:InputFiles abstract val testPlugin: ConfigurableFileCollection
     @get:Internal abstract val sdk: DirectoryProperty
     @get:Inject abstract val exec: ExecOperations
@@ -190,7 +175,7 @@ abstract class StageAssets : Staged() {
     @TaskAction fun stage() {
         val out = output.get().asFile
         files.delete { delete(out) }
-        bundle.get().asFile.copyTo(out.resolve("nuvio_runner.bundle.js"))
+        bundle.orNull?.asFile?.let { it.copyTo(out.resolve("nuvio_runner.bundle.js")); return }
         val jar = testPlugin.files.firstOrNull { it.isFile }
         if (jar == null) {
             logger.warn("No CloudStream test plugin: build cloudstream-bridge's :testplugin:jar to have the app check one")
@@ -215,12 +200,14 @@ abstract class StageAssets : Staged() {
 
 val stageAssets = tasks.register<StageAssets>("stageAssets") {
     bundle = repo.resolve("src/nuvio_runner.bundle.js")
+    sdk = androidComponents.sdkComponents.sdkDirectory
+}
+val stageTestPlugin = tasks.register<StageAssets>("stageTestPlugin") {
     testPlugin.from(bridge.resolve("testplugin/build/libs/testplugin.jar"))
     sdk = androidComponents.sdkComponents.sdkDirectory
 }
 
 androidComponents.onVariants { variant ->
-    variant.sources.kotlin!!.addGeneratedSourceDirectory(stageBridge, Staged::output)
-    variant.sources.java!!.addGeneratedSourceDirectory(stageBridge, Staged::output)
     variant.sources.assets!!.addGeneratedSourceDirectory(stageAssets, Staged::output)
+    if (variant.flavorName == "checks") variant.sources.assets!!.addGeneratedSourceDirectory(stageTestPlugin, Staged::output)
 }

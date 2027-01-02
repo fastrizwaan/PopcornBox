@@ -170,6 +170,24 @@ class StreamJobTest(HostTestBase):
 
 
 
+class StreamAddressTest(HostTestBase):
+    def address(self, **stream):
+        return engine.Engine().call("streams.address", {"stream": stream})
+
+    def test_what_a_player_needs(self):
+        found = self.address(url="https://cdn.example/m.m3u8#pb-variant=1080p%2Fa.m3u8", headers={"Referer": "https://site.example/"},
+                             subtitles=[{"url": "https://cdn.example/a.srt", "lang": "en"}, {"lang": "fr"}])
+        self.assertEqual((found["kind"], found["url"], found["variant"]), ("direct", "https://cdn.example/m.m3u8", "1080p/a.m3u8"))
+        self.assertEqual(found["headers"]["Referer"], "https://site.example/")
+        self.assertEqual([s["lang"] for s in found["subtitles"]], ["en"])
+
+    def test_what_is_not_a_file(self):
+        self.assertEqual(self.address(url="magnet:?xt=urn:btih:" + "a" * 40)["kind"], "torrent")
+        self.assertEqual(self.address(externalUrl="https://site.example/watch")["kind"], "page")
+        found = self.address(ytId="abcdefghijk")
+        self.assertEqual((found["kind"], found["url"]), ("youtube", "https://www.youtube.com/watch?v=abcdefghijk"))
+
+
 class ContentFilterTest(HostTestBase):
     """Kids Safe Mode, turned on as an interface does, in every method that shows titles."""
 

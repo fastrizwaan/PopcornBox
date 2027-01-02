@@ -14,7 +14,7 @@ def start(data_dir, cache_dir, js_host, bridge_host):
     global _engine
     os.environ["POPCORNBOX_DATA_DIR"] = data_dir
     os.environ["POPCORNBOX_CACHE_DIR"] = cache_dir
-    from popcornbox import cloudstream, engine, plugins
+    from popcornbox import app_prefs, cloudstream, engine, plugins
 
     def run_scraper(payload, allowed_hosts, timeout):
         answer = json.loads(str(js_host.run(payload, json.dumps(allowed_hosts or []), int(timeout * 1000))))
@@ -31,6 +31,8 @@ def start(data_dir, cache_dir, js_host, bridge_host):
     plugins.set_js_host(run_scraper)
     cloudstream.set_bridge_host(ask_bridge)
     _engine = engine.Engine()
+    # The app has nothing yet that could play them.
+    app_prefs.set("streams_disable_torrents", True)
 
 
 def call(request):

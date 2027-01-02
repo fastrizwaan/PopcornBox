@@ -15,6 +15,8 @@ import com.lagradost.cloudstream3.CommonActivity
 import popcornbox.bridge.PluginSet
 import java.util.concurrent.Executors
 
+private const val LOG = "PopcornBoxTest"
+
 /** One page that works with a remote or a finger: the checks, and a plugin repository of each kind to try. */
 class MainActivity : AppCompatActivity() {
     private val worker = Executors.newSingleThreadExecutor()
@@ -84,7 +86,7 @@ class MainActivity : AppCompatActivity() {
         val result = try {
             "OK      $name: ${check()}"
         } catch (t: Throwable) {
-            Log.e(TAG, name, t)
+            Log.e(LOG, name, t)
             "FAILED  $name: ${t.message ?: t}"
         }
         say("$result (${"%.1f".format((System.nanoTime() - start) / 1e9)} s)")
@@ -95,7 +97,7 @@ class MainActivity : AppCompatActivity() {
         output.text = ""
         worker.execute {
             try {
-                work(Checks(application as TestApp, ::say))
+                work(Checks(application as PopcornApp, ::say))
             } finally {
                 runOnUiThread { buttons.forEach { it.isEnabled = true }; buttons.first().requestFocus() }
             }
@@ -104,7 +106,7 @@ class MainActivity : AppCompatActivity() {
 
     /** On the screen and in the log: adb logcat -s PopcornBoxTest */
     private fun say(line: String) {
-        Log.i(TAG, line)
+        Log.i(LOG, line)
         runOnUiThread { output.append(line + "\n") }
     }
 }

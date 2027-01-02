@@ -29,12 +29,15 @@ from . import app_log
 from . import cloudstream
 from . import custom_plugins
 from . import database
+from . import hls_inspect
 from . import main_thread
 from . import media_languages
 from . import plugins
 from . import settings_store
+from . import stream_processing
 from . import stream_rank
 from . import stream_tiers
+from . import stream_types
 from . import tmdb_helper
 
 logger = logging.getLogger("PopcornBox.Engine")
@@ -176,6 +179,7 @@ class Engine:
             "streams.more": self.streams_more,
             "streams.poll": self.streams_poll,
             "streams.cancel": self.streams_cancel,
+            "streams.address": self.streams_address,
             "addons.list": self.addons_list,
             "addons.add": self.addons_add,
             "addons.remove": self.addons_remove,
@@ -474,6 +478,28 @@ class Engine:
         with self._jobs_lock:
             self._jobs.pop(found.id, None)
         return True
+
+    def streams_address(self, stream):
+        """What a player needs to open a stream: its url and headers, the one
+        variant of an HLS master it is ("" for all of them) and its subtitles.
+        "kind" is "direct", "youtube", or "torrent" or "page", which cannot be
+        opened as a file."""
+        if not isinstance(stream, dict):
+            raise EngineError("stream must be an object")
+        url, variant = hls_inspect.split_variant_pin(stream.get("url") or "")
+        if stream_types.is_torrent_stream(stream):
+            kind = "torrent"
+        elif stream_types.is_youtube_stream(stream):
+            kind = "youtube"
+            video = stream.get("ytId") or stream.get("youtube_id")
+            url = url or (f"https://www.youtube.com/watch?v={video}" if video else stream.get("externalUrl") or "")
+        else:
+            kind = "direct" if url.startswith(("http://", "https://")) else "page"
+        return {
+            "kind": kind, "url": url, "variant": variant or "",
+            "headers": stream_processing.extract_stream_headers(stream, url=url) if kind == "direct" else {},
+            "subtitles": [s for s in stream.get("subtitles") or [] if isinstance(s, dict) and s.get("url")],
+        }
 
     # --- Stremio addons ------------------------------------------------------
 

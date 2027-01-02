@@ -10,9 +10,9 @@ import com.google.gson.JsonParser
 import com.lagradost.cloudstream3.CloudStreamApp
 import java.io.File
 
-const val TAG = "PopcornBoxTest"
+const val TAG = "PopcornBox"
 
-class TestApp : Application() {
+class PopcornApp : Application() {
     override fun onCreate() {
         super.onCreate()
         // Before any bridge class is used.

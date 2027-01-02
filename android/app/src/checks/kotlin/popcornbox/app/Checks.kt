@@ -5,7 +5,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 
 /** What the app checks, all through the engine as a real interface would. Each returns what it found, or throws. */
-class Checks(private val app: TestApp, private val say: (String) -> Unit) {
+class Checks(private val app: PopcornApp, private val say: (String) -> Unit) {
     private fun engine(method: String, vararg params: Pair<String, Any?>) = app.engine(method, *params)
 
     private fun JsonElement.text(name: String): String? = (this as? JsonObject)?.get(name)?.takeIf { it.isJsonPrimitive }?.asString

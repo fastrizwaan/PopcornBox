@@ -17,4 +17,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "popcornbox-android"
-include(":jshost", ":app")
+include(":jshost", ":bridge", ":app")
