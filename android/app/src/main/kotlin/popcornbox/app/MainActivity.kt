@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(ScrollView(this).apply { addView(page) })
         buttons.first().requestFocus()
         run { checks ->
-            builtIn(checks)
+            if (nuvio.text.isBlank() && cloud.text.isBlank()) builtIn(checks)
             // Given with "adb shell am start", so that a test needs no typing with a remote.
             if (nuvio.text.isNotBlank()) tryNuvio(checks)
             if (cloud.text.isNotBlank()) tryCloud(checks)

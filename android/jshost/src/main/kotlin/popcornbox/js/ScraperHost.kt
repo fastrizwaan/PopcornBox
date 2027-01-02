@@ -14,6 +14,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.net.InetAddress
 import java.nio.charset.Charset
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
 /**
@@ -41,6 +42,8 @@ class ScraperHost(private val bundle: String, private val isOwnAddress: (InetAdd
         // One thread per run, with room for the deep recursion of HTML parsing.
         val executor = Executors.newSingleThreadExecutor { Thread(null, it, "scraper", THREAD_STACK).apply { isDaemon = true } }
         val dispatcher = executor.asCoroutineDispatcher()
+        // WebAssembly runs on the scraper's own thread, where only an interrupt stops it.
+        val stop = watchdog.schedule({ executor.shutdownNow() }, timeoutMs + 100, TimeUnit.MILLISECONDS)
         val net = ScraperNet(allowedHosts?.takeIf { it.isNotEmpty() }, isOwnAddress)
         try {
             return runBlocking(dispatcher) {
@@ -60,7 +63,10 @@ class ScraperHost(private val bundle: String, private val isOwnAddress: (InetAdd
                     js.close()
                 }
             }
+        } catch (e: InterruptedException) {
+            throw TimeoutException("the scraper took longer than $timeoutMs ms")
         } finally {
+            stop.cancel(false)
             executor.shutdownNow()
         }
     }
@@ -90,8 +96,10 @@ class ScraperHost(private val bundle: String, private val isOwnAddress: (InetAdd
         js.function("__encode") { a -> (a[0] as String).encodeToByteArray() }
         js.function("__random") { a -> WebCrypto.random(long(a[0]).toInt()) }
         js.function("__crypto") { a ->
-            WebCrypto.run(a[0] as String, a[1] as String, a[2] as ByteArray?, a[3] as ByteArray, a[4] as ByteArray?, long(a[5]).toInt())
+            WebCrypto.run(a[0] as String, a[1] as String, a[2] as ByteArray?, a[3] as ByteArray, a[4] as ByteArray?, long(a[5]).toInt(), a[6] as ByteArray?)
         }
+        val wasm = WebAssemblyHost()
+        js.function("__wasm") { a -> wasm.run(a[0] as String, long(a[1]).toInt(), a[2] as String, a[3] as ByteArray?) }
     }
 
     private fun decode(bytes: ByteArray, label: String, fatal: Boolean): String {
@@ -105,6 +113,7 @@ class ScraperHost(private val bundle: String, private val isOwnAddress: (InetAdd
     internal companion object {
         val gson = Gson()
         private val LATIN = setOf("latin1", "iso-8859-1", "ascii", "us-ascii", "l1")
+        private val watchdog = Executors.newSingleThreadScheduledExecutor { Thread(it, "scraper-timeout").apply { isDaemon = true } }
         private const val THREAD_STACK = 16L * 1024 * 1024
         private const val JS_STACK = 8L * 1024 * 1024
         private const val MEMORY_LIMIT = 128L * 1024 * 1024

@@ -17,6 +17,7 @@ dependencies {
     implementation("io.github.dokar3:quickjs-kt:1.1.5")
     implementation("com.squareup.okhttp3:okhttp:5.3.2")
     implementation("com.google.code.gson:gson:2.11.0")
+    implementation("run.endive:runtime:1.3.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     testImplementation(kotlin("test"))
 }

@@ -34,7 +34,13 @@ android {
     }
 
     // Plugins find the host's classes by name: nothing may be renamed or removed.
-    buildTypes { release { isMinifyEnabled = false } }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            // Android runs a debuggable app several times slower: this one is for measuring, and installs over the other.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
 
     // The bridge is desktop code: this finds calls that older Android versions lack.
     lint {
@@ -47,6 +53,7 @@ android {
         resources {
             excludes += listOf("META-INF/{AL2.0,LGPL2.1,DEPENDENCIES,LICENSE*,NOTICE*,*.md,INDEX.LIST}", "META-INF/versions/**",
                 "META-INF/*.kotlin_module", "META-INF/maven/**")
+            merges += "THIRD-PARTY.txt"
         }
     }
 }

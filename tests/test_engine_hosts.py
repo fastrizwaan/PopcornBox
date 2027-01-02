@@ -4,6 +4,7 @@ Java processes, and a stream search continued with further providers."""
 import json
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -103,6 +104,26 @@ class BridgeHostTest(HostTestBase):
         self.host(broken)
         with self.assertRaises(cloudstream.BridgeStopped):
             cloudstream.bridge_call("ping")
+
+
+class CallTest(HostTestBase):
+    def test_calls_are_never_on_the_main_thread(self):
+        """There, requests that have to wait for their turn are refused."""
+        seen = []
+        with patch.object(tmdb_helper, "fetch_default_tmdb_catalog_page",
+                          side_effect=lambda *a, **k: (seen.append(threading.current_thread()), ([], 0))[1]):
+            params = {"manifest_url": "builtin:x", "catalog_id": "y"}
+            self.assertEqual(engine.Engine().call("catalogs.items", params), [])
+        self.assertEqual(len(seen), 1)
+        self.assertIsNot(seen[0], threading.main_thread())
+        with self.assertRaisesRegex(engine.EngineError, "season"):
+            engine.Engine().call("streams.start", {"id": "tt0944947", "type": "series"})
+
+    def test_a_title_nobody_knows_has_no_page(self):
+        nothing = {"id": "tt1", "title": "Media Item", "description": "Synopsis temporarily unavailable."}
+        with patch.object(api, "fetch_movie_details", return_value=nothing):
+            self.assertIsNone(engine.Engine().call("details", {"id": "tt1"}))
+            self.assertIsNotNone(engine.Engine().call("details", {"id": "tt1", "title": "Media Item"}))
 
 
 class StreamJobTest(HostTestBase):

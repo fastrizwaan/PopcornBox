@@ -110,7 +110,7 @@ class ScraperHostTest {
 
     @Test
     fun `nothing of the host is left for a scraper`() {
-        assertEquals("[]", value("return [{ v: Object.getOwnPropertyNames(globalThis).filter(n => /^__(input|print|sleep|wake|url|fetch|read|abort|decode|encode|random|crypto)$/.test(n)) }];"))
+        assertEquals("[]", value("return [{ v: Object.getOwnPropertyNames(globalThis).filter(n => /^__(input|print|sleep|wake|url|fetch|read|abort|decode|encode|random|crypto|wasm)$/.test(n)) }];"))
         assertEquals("undefined undefined undefined", value("return [{ v: [typeof Deno, typeof Java, typeof std].join(' ') }];"))
     }
 
@@ -188,6 +188,35 @@ class ScraperHostTest {
             out.push(require('crypto-js').MD5('password').toString());
             out.push(String(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(crypto.randomUUID()) && structuredClone({ a: [1] }).a[0] === 1));
             return out.map(v => ({ v }));"""))
+    }
+
+    /** (module (memory (export "memory") 1) a function per export): add(i32,i32), twice(i64), inc(ptr) adds 1 to a byte, half(f64), grow(), spin(). */
+    private val wasm = "new Uint8Array([0,97,115,109,1,0,0,0, 1,28,6, 96,2,127,127,1,127, 96,1,126,1,126, 96,1,127,0, 96,1,124,1,124, 96,0,1,127, 96,0,0, " +
+        "3,7,6,0,1,2,3,4,5, 5,3,1,0,1, 7,51,7, 6,109,101,109,111,114,121,2,0, 3,97,100,100,0,0, 5,116,119,105,99,101,0,1, 3,105,110,99,0,2, 4,104,97,108,102,0,3, 4,103,114,111,119,0,4, 4,115,112,105,110,0,5, " +
+        "10,63,6, 7,0,32,0,32,1,106,11, 7,0,32,0,32,0,124,11, 15,0,32,0,32,0,45,0,0,65,1,106,58,0,0,11, 14,0,32,0,68,0,0,0,0,0,0,224,63,162,11, 6,0,65,1,64,0,11, 7,0,3,64,12,0,11,11])"
+
+    @Test
+    fun `WebAssembly computes and shares its memory`() {
+        assertEquals(listOf("-2", "-18014398509481984", "1.75", "5", "1 131072 5", "CompileError false true"), values("""
+            const { instance, module } = await WebAssembly.instantiate($wasm, {}), e = instance.exports, out = [];
+            out.push(e.add(2147483647, 2147483647), e.twice(-9007199254740992n), e.half(3.5));
+            const view = new Uint8Array(e.memory.buffer, 100, 1); view[0] = 4; e.inc(100); out.push(view[0]);
+            out.push([e.grow(), e.memory.buffer.byteLength, new Uint8Array(e.memory.buffer)[100]].join(' '));
+            let bad; try { await WebAssembly.compile(new Uint8Array(8)); } catch (x) { bad = x.name; }
+            out.push([bad, WebAssembly.validate(new Uint8Array(3)), (await WebAssembly.instantiate(module)).exports.add(1, 1) === 2].join(' '));
+            return out.map(v => ({ v: String(v) }));"""))
+        val start = System.nanoTime()
+        assertFailsWith<TimeoutException> { open.run(payload("module.exports = { getStreams: async () => (await WebAssembly.instantiate($wasm)).instance.exports.spin() };"), null, 800) }
+        assertTrue((System.nanoTime() - start) / 1e9 < 3, "the module went on")
+    }
+
+    @Test
+    fun `encryption with authenticated data`() {
+        assertEquals(listOf("hello", "OperationError"), values("""
+            const k = await crypto.subtle.importKey('raw', new Uint8Array(32), 'AES-GCM', false, ['encrypt', 'decrypt']), e = new TextEncoder(), iv = new Uint8Array(12);
+            const secret = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: e.encode('a') }, k, e.encode('hello'));
+            const read = (ad) => crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: e.encode(ad) }, k, secret).then(b => new TextDecoder().decode(b), x => x.name);
+            return [{ v: await read('a') }, { v: await read('b') }];"""))
     }
 
     @Test

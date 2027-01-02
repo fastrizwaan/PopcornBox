@@ -45,6 +45,7 @@ class Checks(private val app: TestApp, private val say: (String) -> Unit) {
                 val items = browse("PopcornBoxTest") ?: error("its catalog is not listed")
                 val film = items.first { it.text("title") == "Sintel" }
                 val found = streams("id" to film.text("id"), "type" to "movie", "title" to "Sintel", "year" to "2010", "catalog_plugin_id" to film.text("catalog_plugin_id"))
+                    .filter { "cdn.example.invalid" in it.text("url").orEmpty() }
                 check(found.size == 2) { "${found.size} streams instead of 2" }
                 "${items.size} titles, ${found.size} streams"
             } finally {
@@ -57,18 +58,30 @@ class Checks(private val app: TestApp, private val say: (String) -> Unit) {
 
     /** Every provider of a Nuvio repository, asked for one title. */
     fun nuvio(url: String, tmdbId: String): String {
+        // Left from a run that was stopped.
+        engine("nuvio.list").asJsonObject["repositories"].asJsonArray.forEach { engine("nuvio.remove", "manifest_url" to it.text("manifest_url")) }
         say(engine("nuvio.add", "url" to url).asString)
-        val film = engine("details", "id" to "tmdb:$tmdbId", "type" to "movie").asJsonObject
+        val film = engine("details", "id" to "tmdb:$tmdbId", "type" to "movie") as? JsonObject ?: error("nothing found for TMDB number $tmdbId")
         say("Searching streams of ${film.text("title")} (${film.text("year")})")
         return summary(streams("id" to (film.text("id") ?: "tmdb:$tmdbId"), "type" to "movie", "title" to film.text("title"), "year" to film.text("year"), "tmdb_id" to tmdbId))
     }
 
-    /** A plugin of a CloudStream repository: its first catalog, and the streams of a title in it. */
-    fun cloudstream(url: String, plugin: String): String {
+    /** Plugins of a CloudStream repository, one after another: each one's first catalog, and the streams of a title in it. */
+    fun cloudstream(url: String, plugins: String): String {
         engine("cloudstream.add", "url" to url)
         val offered = engine("cloudstream.list").asJsonObject["plugins"].asJsonArray.mapNotNull { it.text("internal_name") ?: it.text("internalName") ?: it.text("name") }
         say("The repositories offer: " + offered.take(40).joinToString())
-        if (plugin.isBlank()) return "Enter a plugin's name and press the button again"
+        val names = plugins.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        if (names.isEmpty()) return "Enter a plugin's name and press the button again"
+        return names.joinToString("\n", "\n") { name ->
+            "$name: " + try { plugin(name) } catch (e: IllegalStateException) { "failed: ${e.message}" }.also { say("$name: $it") }
+        }
+    }
+
+    private fun plugin(plugin: String): String {
+        // The others away, so that what is found is this one's.
+        val others = engine("cloudstream.list").asJsonObject["installed"].asJsonObject.keySet().toList()
+        if (others.isNotEmpty()) engine("cloudstream.uninstall", "keys" to others)
         install(listOf(plugin))
         val list = engine("cloudstream.list").asJsonObject
         say("Providers: " + list["providers"].asJsonArray.joinToString { it.text("name").orEmpty() } + list["errors"].toString().takeIf { it.length > 2 }?.let { "\nErrors: $it" }.orEmpty())

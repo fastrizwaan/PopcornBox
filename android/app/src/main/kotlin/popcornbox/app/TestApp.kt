@@ -9,7 +9,6 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.lagradost.cloudstream3.CloudStreamApp
 import java.io.File
-import java.lang.ref.WeakReference
 
 const val TAG = "PopcornBoxTest"
 
@@ -20,7 +19,9 @@ class TestApp : Application() {
         System.setProperty("seyir.data", File(filesDir, "bridge").apply { mkdirs() }.path)
         CloudStreamApp.context = this
         // The CloudStream library keeps its own, for the WebView that solves pages made by scripts.
-        com.lagradost.api.setContext(WeakReference(this))
+        // It wraps it in a weak reference itself, and takes anything but a context for none.
+        com.lagradost.api.setContext(this)
+        check(com.lagradost.api.getContext() === this)
     }
 
     private val gson = Gson()

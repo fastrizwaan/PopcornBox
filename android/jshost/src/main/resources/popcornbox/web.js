@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const native = {};
-  for (const name of ["input", "print", "sleep", "wake", "url", "fetch", "read", "abort", "decode", "encode", "random", "crypto"]) {
+  for (const name of ["input", "print", "sleep", "wake", "url", "fetch", "read", "abort", "decode", "encode", "random", "crypto", "wasm"]) {
     native[name] = globalThis["__" + name];
     delete globalThis["__" + name];
   }
@@ -416,16 +416,15 @@
   const algorithm = (a) => (typeof a === "string" ? { name: a } : a);
   const secrets = new WeakMap();
   class CryptoKey { constructor(bytes, type, algorithm, extractable, usages) { secrets.set(this, bytes); Object.assign(this, { type, algorithm, extractable, usages }); } }
-  const run = (operation, name, key, data, extra, number) => {
+  const run = (operation, name, key, data, extra, number, authenticated) => {
     try {
-      return fromNative(native.crypto(operation, name, key ? toNative(key) : null, toNative(data), extra ? toNative(extra) : null, number ?? 0));
+      return fromNative(native.crypto(operation, name, key ? toNative(key) : null, toNative(data), extra ? toNative(extra) : null, number ?? 0, authenticated ? toNative(authenticated) : null));
     } catch (e) { throw new DOMException(String(e?.message ?? e), "OperationError"); }
   };
   const cipher = (operation, a, key, data) => {
     const name = a.name.toUpperCase();
     data = bytesOf(data);
-    if (a.additionalData && bytesOf(a.additionalData).length) throw new DOMException("additionalData is not supported", "NotSupportedError");
-    return run(operation, name, secrets.get(key), data, a.iv ?? a.counter, a.tagLength ?? 128).buffer;
+    return run(operation, name, secrets.get(key), data, a.iv ?? a.counter, a.tagLength ?? 128, a.additionalData).buffer;
   };
   const derive = (a, key, bits) => {
     if (a.name.toUpperCase() !== "PBKDF2") throw new DOMException(a.name + " is not supported", "NotSupportedError");
@@ -462,6 +461,59 @@
       async deriveKey(a, key, wanted, extractable, usages) { return new CryptoKey(derive(a, key, wanted.length ?? 256), "secret", algorithm(wanted), !!extractable, usages); },
     },
   };
+
+  // --- WebAssembly -------------------------------------------------------
+  const wasmError = (name) => { const E = class extends Error {}; Object.defineProperty(E, "name", { value: name }); Object.defineProperty(E.prototype, "name", { value: name }); return E; };
+  const CompileError = wasmError("CompileError"), LinkError = wasmError("LinkError"), RuntimeError = wasmError("RuntimeError");
+  const wasm = (Failed, operation, id, text = "", bytes = null) => {
+    try { return native.wasm(operation, id, text, bytes ? toNative(bytes) : null); } catch (e) { throw new Failed(String(e?.message ?? e)); }
+  };
+  const moduleIds = new WeakMap();
+  class Module { constructor(bytes) { moduleIds.set(this, wasm(CompileError, "compile", 0, "", bytesOf(bytes))); } }
+  /** The module's memory lives in Kotlin. Once the page has asked for its buffer, the two are made equal around every call. */
+  class Memory {
+    #id; #buffer = null;
+    constructor(id) { if (typeof id !== "number") throw new TypeError("WebAssembly.Memory is not supported"); this.#id = id; }
+    get buffer() { if (!this.#buffer) this._take(true); return this.#buffer; }
+    _give() { if (this.#buffer) wasm(RuntimeError, "write", this.#id, "", new Uint8Array(this.#buffer)); }
+    _take(first) {
+      if (!this.#buffer && !first) return;
+      const now = fromNative(wasm(RuntimeError, "read", this.#id));
+      if (this.#buffer && this.#buffer.byteLength === now.length) new Uint8Array(this.#buffer).set(now);
+      else this.#buffer = now.slice().buffer;
+    }
+  }
+  const wasmArgument = (type, v) => (type === "i32" ? String(Number(v) | 0) : type === "i64" ? String(BigInt.asIntN(64, BigInt(v))) : String(Number(v)));
+  class Instance {
+    constructor(module, imports) {
+      const made = JSON.parse(wasm(LinkError, "instantiate", moduleIds.get(module))), memory = new Memory(made.id), exports = Object.create(null);
+      for (const { name, kind, params } of made.exports) {
+        if (kind === "memory") exports[name] = memory;
+        else if (kind === "function") {
+          exports[name] = (...args) => {
+            const request = JSON.stringify([name, params.map((type, i) => wasmArgument(type, args[i]))]);
+            memory._give();
+            try {
+              const results = JSON.parse(wasm(RuntimeError, "call", made.id, request)).map(([type, v]) => (type === "i64" ? BigInt(v) : Number(v)));
+              return results.length > 1 ? results : results[0];
+            } finally { memory._take(false); }
+          };
+        }
+      }
+      this.exports = Object.freeze(exports);
+    }
+  }
+  define("WebAssembly", {
+    Module, Instance, Memory, CompileError, LinkError, RuntimeError,
+    validate(bytes) { try { new Module(bytes); return true; } catch { return false; } },
+    async compile(bytes) { return new Module(bytes); },
+    async instantiate(source, imports) {
+      if (source instanceof Module) return new Instance(source, imports);
+      const module = new Module(source);
+      return { module, instance: new Instance(module, imports) };
+    },
+    async instantiateStreaming(response, imports) { return this.instantiate(await (await response).arrayBuffer(), imports); },
+  });
 
   // --- console and the rest ----------------------------------------------
   const show = (v) => {

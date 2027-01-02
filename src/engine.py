@@ -213,7 +213,16 @@ class Engine:
             inspect.signature(function).bind(**(params or {}))
         except TypeError as e:
             raise EngineError(f"{method}: {e}") from None
-        return to_json_data(function(**(params or {})))
+        def run():
+            return to_json_data(function(**(params or {})))
+
+        # On the main thread the app never waits, as that would freeze its
+        # window: requests that would have to are refused there. An app that
+        # embeds Python may well call from the thread Python calls the main one.
+        if threading.current_thread() is threading.main_thread():
+            with ThreadPoolExecutor(max_workers=1, thread_name_prefix="EngineCall") as pool:
+                return pool.submit(run).result()
+        return run()
 
     def call_json(self, request):
         """call() from and to JSON text: {"method", "params"} gives
@@ -325,7 +334,9 @@ class Engine:
     def details(self, id, type="movie", title=None, year=None):
         """A title's page (with its episodes), or None when nobody knows it."""
         found = api.fetch_movie_details(id, type, title=title, expected_year=year)
-        if not isinstance(found, dict):
+        # Without an answer from anywhere the page is a placeholder. A name only
+        # the placeholder has must not be searched for.
+        if not isinstance(found, dict) or not title and found.get("title") in (None, "", "Media Item"):
             return None
         if not _allowed([dict(found)], type):
             raise EngineError("Hidden by the content filters")

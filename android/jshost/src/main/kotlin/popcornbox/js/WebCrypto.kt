@@ -15,10 +15,11 @@ internal object WebCrypto {
     fun random(count: Int): ByteArray = ByteArray(count.coerceIn(0, 65536)).also(random::nextBytes)
 
     /** [name] is a hash ("SHA-256") or an AES mode; [number] the GCM tag's bits, or PBKDF2's rounds. */
-    fun run(operation: String, name: String, key: ByteArray?, data: ByteArray, extra: ByteArray?, number: Int): ByteArray = when (operation) {
+    fun run(operation: String, name: String, key: ByteArray?, data: ByteArray, extra: ByteArray?, number: Int, authenticated: ByteArray?): ByteArray = when (operation) {
         "digest" -> MessageDigest.getInstance(name).digest(data)
         "hmac" -> hmac(name, key!!).doFinal(data)
-        "encrypt", "decrypt" -> cipher(operation == "encrypt", name, key!!, extra!!, number).doFinal(data)
+        "encrypt", "decrypt" -> cipher(operation == "encrypt", name, key!!, extra!!, number)
+            .apply { authenticated?.let(::updateAAD) }.doFinal(data)
         "pbkdf2" -> pbkdf2(hmac(name, key!!), data, number)
         else -> throw IllegalArgumentException("Not supported: $operation")
     }

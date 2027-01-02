@@ -42,4 +42,6 @@ Without typing on a TV: add `--es nuvio ADDRESS --es tmdb NUMBER` or
 - CloudStream's splitting of the first TLS packet (against blocked sites) is not
   known to work with Android's own TLS.
 - Nuvio plugins use the device's DNS, not the encrypted DNS setting.
-- QuickJS has no WebAssembly; `crypto.subtle` has hashes, HMAC, AES and PBKDF2.
+- WebAssembly is interpreted, without imported functions and with at most 32 MB:
+  a module that computes much is slow, above all in a debug build.
+- `crypto.subtle` has hashes, HMAC, AES and PBKDF2.
