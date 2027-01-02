@@ -1,0 +1,2 @@
+{"name": "Test Nuvio", "version": "1.0.0", "scrapers": [
+  {"id": "testnuvio", "name": "Test Nuvio", "version": "1.0.0", "filename": "test.js", "supportedTypes": ["movie", "tv"], "enabled": true}]}
