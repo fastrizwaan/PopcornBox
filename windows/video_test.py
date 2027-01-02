@@ -10,7 +10,9 @@ what it saw and ends: for a build machine, without anybody watching.
 """
 
 import ctypes
+import faulthandler
 import json
+import locale
 import os
 import platform
 import sys
@@ -23,6 +25,8 @@ LOG = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "PopcornBoxVideoTest
 LOG.parent.mkdir(parents=True, exist_ok=True)
 # A windowed program has no console: what goes wrong must be somewhere.
 sys.stdout = sys.stderr = open(LOG, "w", encoding="utf-8", buffering=1)
+faulthandler.enable(sys.stderr)
+print("started", sys.version)
 os.environ["PATH"] = str(HERE) + os.pathsep + os.environ.get("PATH", "")
 
 import gi  # noqa: E402
@@ -80,8 +84,12 @@ class Window(Adw.ApplicationWindow):
         self.seen = []
         self.problem = ""
         self.gl = None
+        # GTK took the system's number format; mpv does not start with a decimal comma.
+        locale.setlocale(locale.LC_NUMERIC, "C")
+        print("starting mpv", mpv.backend)
         self.player = mpv.MPV(vo="libmpv", hwdec="auto-safe", keep_open="yes", loop_file="inf", osc=False, ytdl=False,
                               log_handler=lambda level, part, text: print(f"[mpv {part}] {level}: {text.strip()}"), loglevel="info")
+        print("mpv runs")
 
         self.area = Gtk.GLArea(hexpand=True, vexpand=True, auto_render=False)
         self.area.connect("realize", self.on_realize)
@@ -120,6 +128,7 @@ class Window(Adw.ApplicationWindow):
             if error := area.get_error():
                 raise RuntimeError(error.message)
             area.make_current()
+            print("context", area.get_context())
             self.gl = GL(area.get_context())
             self.get_integer = self.gl.function(b"glGetIntegerv", None, ctypes.c_uint, ctypes.POINTER(ctypes.c_int))
             self.read_pixels = self.gl.function(b"glReadPixels", None, *[ctypes.c_int] * 4, ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p)
@@ -127,6 +136,7 @@ class Window(Adw.ApplicationWindow):
             self.graphics = f"{self.gl.kind}, {(text(GL_RENDERER) or b'?').decode()}, {(text(GL_VERSION) or b'?').decode()}"
             self.find = mpv.MpvGlGetProcAddressFn(lambda _context, name: self.gl.address(name))
             self.context = mpv.MpvRenderContext(self.player, "opengl", opengl_init_params={"get_proc_address": self.find})
+            print("drawing with", self.graphics)
             self.context.update_cb = lambda: GLib.idle_add(self.area.queue_render)
             self.play(self.source)
         except Exception as e:

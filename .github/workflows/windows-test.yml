@@ -58,27 +58,42 @@ jobs:
         shell: pwsh
         working-directory: windows
         run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           New-Item -ItemType Directory -Force result | Out-Null
           # A copy: the download must not contain the software OpenGL.
           Copy-Item -Recurse dist/PopcornBox-video-test run
-          Get-ChildItem software-gl | Where-Object { $_.Name -eq "opengl32.dll" -or -not (Test-Path "run/_internal/$($_.Name)") } | Copy-Item -Destination run/_internal
+          Get-ChildItem software-gl | Where-Object { -not (Test-Path "run/_internal/$($_.Name)") } | Copy-Item -Destination run/_internal
           Copy-Item software-gl/opengl32.dll run
+          $path = $env:PATH
+          $results = @{}
+
+          function Test($name, $program, $first) {
+            $report = Join-Path (Get-Location) "result/$name.json"
+            $arguments = @($first) + @("--check", "`"$report`"") | Where-Object { $_ }
+            $app = Start-Process $program -ArgumentList $arguments -PassThru -RedirectStandardError "result/$name.stderr.txt" -RedirectStandardOutput "result/$name.stdout.txt"
+            $null = $app.Handle  # or its exit code is lost
+            for ($i = 0; $i -lt 45 -and -not (Test-Path $report) -and -not $app.HasExited; $i++) { Start-Sleep 1 }
+            Start-Sleep 1
+            $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+            [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+            $picture.Save((Join-Path (Get-Location) "result/$name.png"))
+            if ($app.WaitForExit(20000)) { Write-Output "$name ended with $('0x{0:x}' -f $app.ExitCode)" } else { Write-Output "$name did not end by itself"; $app.Kill() }
+            Copy-Item "$env:LOCALAPPDATA/PopcornBoxVideoTest/log.txt" "result/$name.log" -ErrorAction SilentlyContinue
+            Remove-Item "$env:LOCALAPPDATA/PopcornBoxVideoTest/log.txt" -ErrorAction SilentlyContinue
+            foreach ($f in "$name.log", "$name.stderr.txt", "$name.json") { if (Test-Path "result/$f") { Write-Output "--- $f"; Get-Content "result/$f" -Tail 60 } }
+          }
+
+          # From the source, with MSYS2's own files: tells a fault of the program from one of the packing.
+          $env:PATH = "D:\a\_temp\msys64\ucrt64\bin;$env:SystemRoot\system32;$env:SystemRoot"
+          Test "source" "D:\a\_temp\msys64\ucrt64\bin\python.exe" "video_test.py"
           $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
-          $report = Join-Path (Get-Location) "result/report.json"
-          $app = Start-Process "run/PopcornBox video test.exe" -ArgumentList "--check", "`"$report`"" -PassThru
-          for ($i = 0; $i -lt 60 -and -not (Test-Path $report) -and -not $app.HasExited; $i++) { Start-Sleep 1 }
-          Start-Sleep 1
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
-          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
-          $picture.Save((Join-Path (Get-Location) "result/screen.png"))
-          if (-not $app.WaitForExit(20000)) { Write-Output "It did not end by itself"; $app.Kill() }
-          Copy-Item "$env:LOCALAPPDATA/PopcornBoxVideoTest/log.txt" result -ErrorAction SilentlyContinue
-          Get-Content result/log.txt -ErrorAction SilentlyContinue
-          if (-not (Test-Path $report)) { Write-Output "No report"; exit 1 }
-          Get-Content $report
-          if (-not (Get-Content $report | ConvertFrom-Json).good) { exit 1 }
+          Test "packed" "run/PopcornBox video test.exe" ""
+          # As on a computer without a usable graphics driver.
+          Test "no-opengl" "dist/PopcornBox-video-test/PopcornBox video test.exe" ""
+
+          if (-not (Test-Path result/packed.json)) { Write-Output "No report"; exit 1 }
+          if (-not (Get-Content result/packed.json | ConvertFrom-Json).good) { exit 1 }
 
       - uses: actions/upload-artifact@v4
         if: always()
