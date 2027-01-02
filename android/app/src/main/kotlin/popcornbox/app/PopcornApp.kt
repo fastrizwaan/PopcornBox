@@ -12,6 +12,8 @@ import java.io.File
 
 const val TAG = "PopcornBox"
 
+interface AddingListener { fun added(text: String) }
+
 class PopcornApp : Application() {
     override fun onCreate() {
         super.onCreate()
@@ -42,6 +44,10 @@ class PopcornApp : Application() {
         if (!answer["ok"].asBoolean) throw IllegalStateException(answer["error"].asString)
         return answer["result"]
     }
+
+    /** Serves a page on the home network that adds addons and plugins; its address. */
+    fun openAdding(listener: AddingListener): String = python.callAttr("open_adding", listener).toString()
+    fun closeAdding() { python.callAttr("close_adding") }
 
     /** The address of the test repositories in the app's assets. */
     val site: String by lazy {

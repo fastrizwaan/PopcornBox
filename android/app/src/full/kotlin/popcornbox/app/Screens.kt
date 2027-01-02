@@ -1,6 +1,12 @@
 package popcornbox.app
 
+import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,13 +16,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -25,6 +34,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,20 +50,33 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -62,8 +85,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.google.gson.JsonObject
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 import io.github.fastrizwaan.popcornbox.BuildConfig
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Wide: a TV, a tablet, or a phone on its side. */
 @Composable private fun wide() = LocalConfiguration.current.screenWidthDp >= 700
@@ -73,9 +99,19 @@ import kotlinx.coroutines.delay
 fun App(model: Model) = MaterialTheme(Colors) {
     Surface(Modifier.fillMaxSize(), color = Background) {
         val saved = rememberSaveableStateHolder()
-        Box(Modifier.fillMaxSize()) {
+        val places = remember { HashMap<String, Place>() }
+        val before = remember { arrayOfNulls<Screen>(1) }
+        // Whoever uses the remote decides where the focus goes from then on.
+        Box(Modifier.fillMaxSize().onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown) places[model.stack.last().key]?.wanted = null; false }) {
             val screen = model.stack.last()
-            saved.SaveableStateProvider(screen.key) {
+            val place = remember(screen) {
+                places.getOrPut(screen.key) { Place() }.also {
+                    val from = before[0]
+                    it.wanted = if (screen is Screen.Tab && (from == null || from is Screen.Tab)) "tab ${screen.tab}" else it.last ?: if (screen is Screen.Streams) "stream 0" else null
+                    before[0] = screen
+                }
+            }
+            CompositionLocalProvider(LocalPlace provides place) { saved.SaveableStateProvider(screen.key) {
                 when (screen) {
                     is Screen.Tab -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                         if (wide()) Tabs(model, screen.tab)
@@ -93,7 +129,7 @@ fun App(model: Model) = MaterialTheme(Colors) {
                     is Screen.Page -> TitlePage(model, screen)
                     is Screen.Streams -> Streams(model, screen)
                 }
-            }
+            } }
             model.notice?.let { text ->
                 LaunchedEffect(text) { delay(5000); if (model.notice == text) model.notice = null }
                 Text(text, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(24.dp).background(Color(0xfff1f2f5), MaterialTheme.shapes.medium).padding(horizontal = 18.dp, vertical = 12.dp), color = Color.Black)
@@ -104,7 +140,7 @@ fun App(model: Model) = MaterialTheme(Colors) {
 
 @Composable
 private fun Tabs(model: Model, now: Model.Tabs) = Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = side(), vertical = 10.dp), Arrangement.spacedBy(8.dp)) {
-    Model.Tabs.entries.forEach { tab -> Press(tab.label, strong = tab == now) { model.tab(tab) } }
+    Model.Tabs.entries.forEach { tab -> Press(tab.label, strong = tab == now, place = "tab $tab") { model.tab(tab) } }
 }
 
 /** On a phone: within reach of the thumb. */
@@ -124,15 +160,38 @@ private fun BottomTabs(model: Model, now: Model.Tabs) = Row(Modifier.fillMaxWidt
 
 // --- home, search, library ---------------------------------------------------
 
+/** Leaves the scrolling to the list itself. */
+@OptIn(ExperimentalFoundationApi::class)
+private val Still = object : BringIntoViewSpec { override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = 0f }
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Home(model: Model) = LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
-    if (model.resume.isNotEmpty()) item("resume") { Shelf("Continue watching", model.resume, model, onLong = { model.forget(it) }) }
+private fun Home(model: Model) {
+    val usual = LocalBringIntoViewSpec.current
+    // With a remote, the row that has the focus stands at the top with its name.
+    CompositionLocalProvider(LocalBringIntoViewSpec provides Still) { Rows(model, usual) }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Rows(model: Model, usual: BringIntoViewSpec) {
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val above = (if (model.resume.isNotEmpty()) 1 else 0) + (if (model.homeBusy && model.rows.isEmpty()) 1 else 0) + (if (model.homeError != null) 1 else 0)
+    val at: @Composable (Int, @Composable () -> Unit) -> Unit = { index, content ->
+        Box(Modifier.onFocusChanged { if (it.hasFocus) scope.launch { list.animateScrollToItem(index) } }) {
+            CompositionLocalProvider(LocalBringIntoViewSpec provides usual, content = content)
+        }
+    }
+    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = 32.dp)) {
+    if (model.resume.isNotEmpty()) item("resume") { at(0) { Shelf("Continue watching", model.resume, model, onLong = { model.forget(it) }) } }
     if (model.homeBusy && model.rows.isEmpty()) item("busy") { Busy("Starting…", Modifier.padding(horizontal = side())) }
     model.homeError?.let { item("error") { Text(it, Modifier.padding(side())) } }
-    items(model.rows, { it.key }) { row ->
+    itemsIndexed(model.rows, { _, row -> row.key }) { i, row ->
         LaunchedEffect(row) { if (row.page == 0) model.grow(row) }
         // An empty catalog is left out.
-        if (row.titles.isNotEmpty() || !row.ended) Shelf(row.name, row.titles, model, row.busy) { model.grow(row) }
+        if (row.titles.isNotEmpty() || !row.ended) at(above + i) { Shelf(row.name, row.titles, model, row.busy) { model.grow(row) } }
+    }
     }
 }
 
@@ -142,7 +201,7 @@ private fun Shelf(name: String, titles: List<Title>, model: Model, busy: Boolean
     LazyRow(contentPadding = PaddingValues(horizontal = side(), vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         itemsIndexed(titles, { _, t -> t.type + t.id }) { i, title ->
             if (more != null && i >= titles.size - 6) LaunchedEffect(titles.size) { more() }
-            Poster(title, if (wide()) 138.dp else 118.dp, onLong?.let { { it(title) } }) { model.open(title) }
+            Poster(title, if (wide()) 138.dp else 118.dp, onLong?.let { { it(title) } }, "$name ${title.type} ${title.id}") { model.open(title) }
         }
         if (busy) item { Box(Modifier.height(if (wide()) 207.dp else 177.dp), Alignment.Center) { Busy() } }
     }
@@ -151,15 +210,56 @@ private fun Shelf(name: String, titles: List<Title>, model: Model, busy: Boolean
 @Composable
 private fun Grid(titles: List<Title>, model: Model) = LazyVerticalGrid(GridCells.Adaptive(if (wide()) 138.dp else 104.dp), Modifier.fillMaxSize(),
     contentPadding = PaddingValues(side(), 8.dp, side(), 32.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    items(titles, { it.type + it.id }) { title -> Poster(title, null) { model.open(title) } }
+    items(titles, { it.type + it.id }) { title -> Poster(title, null, place = "${title.type} ${title.id}") { model.open(title) } }
 }
 
+/** Without a touchscreen: everything must work with arrows, OK and Back. */
+@Composable
+private fun remote(): Boolean {
+    val features = LocalContext.current.packageManager
+    return remember { features.hasSystemFeature("android.software.leanback") || features.hasSystemFeature("amazon.hardware.fire_tv") || !features.hasSystemFeature("android.hardware.touchscreen") }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Field(value: String, label: String, modifier: Modifier = Modifier, url: Boolean = false, done: () -> Unit = {}, change: (String) -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
-    OutlinedTextField(value, change, modifier, label = { Text(label) }, singleLine = true,
+    val place = LocalPlace.current
+    val remote = remote()
+    var editing by remember { mutableStateOf(false) }
+    // A text field keeps the arrows to itself. With a remote it is one only from OK until the keyboard closes.
+    if (remote && !editing) {
+        Choice({ editing = true }, modifier, grow = 1.01f, place = "field $label") {
+            Text(value.ifEmpty { label }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp), color = if (value.isEmpty()) Faint else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        return
+    }
+    val close = { keyboard?.hide(); if (remote) { place.wanted = "field $label"; editing = false } }
+    val requester = remember { FocusRequester() }
+    if (remote) {
+        BackHandler { close() }
+        val shown = WindowInsets.isImeVisible
+        var seen by remember { mutableStateOf(false) }
+        LaunchedEffect(shown) { if (shown) seen = true else if (seen) close() }
+        LaunchedEffect(Unit) { runCatching { requester.requestFocus() }; keyboard?.show() }
+    }
+    OutlinedTextField(value, change, modifier.focusRequester(requester).onPreviewKeyEvent {
+        val out = remote && (it.key == Key.DirectionUp || it.key == Key.DirectionDown || it.key == Key.Back)
+        if (out && it.type == KeyEventType.KeyDown) close()
+        out
+    }, label = { Text(label) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = if (url) KeyboardType.Uri else KeyboardType.Text, imeAction = if (url) ImeAction.Done else ImeAction.Search),
-        keyboardActions = KeyboardActions { keyboard?.hide(); done() })
+        keyboardActions = KeyboardActions { close(); done() })
+}
+
+/** What a phone's camera opens. */
+@Composable
+private fun Square(text: String, modifier: Modifier) {
+    val picture = remember(text) {
+        val code = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0)
+        Bitmap.createBitmap(IntArray(code.width * code.height) { if (code[it % code.width, it / code.width]) 0xff000000.toInt() else -1 }, code.width, code.height, Bitmap.Config.ARGB_8888).asImageBitmap()
+    }
+    Image(picture, null, modifier, filterQuality = FilterQuality.None)
 }
 
 @Composable
@@ -198,7 +298,8 @@ private fun TitlePage(model: Model, page: Screen.Page) {
     // The episode left unfinished, or the first.
     val now = if (!title.isSeries) null else page.episodes.firstOrNull { left != null && it.season == left.season && it.number == left.episode } ?: page.episodes.firstOrNull()
     val ready = !title.isSeries || now != null
-    LaunchedEffect(ready) { if (ready) runCatching { first.requestFocus() } }
+    val place = LocalPlace.current
+    LaunchedEffect(ready) { if (ready && place.last.let { it == null || it == "play" }) runCatching { first.requestFocus() } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
         item("top") {
             Box(Modifier.fillMaxWidth()) {
@@ -215,11 +316,11 @@ private fun TitlePage(model: Model, page: Screen.Page) {
                             if (ready) {
                                 val wanted = Wanted(title, now, page.episodes)
                                 val resuming = left != null && left.position > 10
-                                Press((if (resuming) "▶  Resume" else "▶  Play") + (now?.let { " ${it.label}" } ?: ""), Modifier.focusRequester(first), strong = true) { model.streams(wanted, auto = true) }
-                                Press("Streams") { model.streams(wanted, auto = false) }
+                                Press((if (resuming) "▶  Resume" else "▶  Play") + (now?.let { " ${it.label}" } ?: ""), Modifier.focusRequester(first), strong = true, place = "play") { model.streams(wanted, auto = true) }
+                                Press("Streams", place = "streams") { model.streams(wanted, auto = false) }
                             }
-                            Press(if (page.favorite) "♥  Favourite" else "♡  Favourite") { model.toggle(page, "favorites") }
-                            Press(if (page.watched) "✓  Watched" else "Mark watched") { model.toggle(page, "watched") }
+                            Press(if (page.favorite) "♥  Favourite" else "♡  Favourite", place = "favourite") { model.toggle(page, "favorites") }
+                            Press(if (page.watched) "✓  Watched" else "Mark watched", place = "watched") { model.toggle(page, "watched") }
                         }
                         if (page.busy) Busy()
                         page.error?.let { Text(it, color = Accent) }
@@ -237,7 +338,7 @@ private fun TitlePage(model: Model, page: Screen.Page) {
             }
         }
         items(page.episodes.filter { it.season == page.season }, { it.label }) { episode ->
-            Choice({ model.streams(Wanted(title, episode, page.episodes), auto = false) }, Modifier.padding(horizontal = side(), vertical = 6.dp).fillMaxWidth(), color = Color(0xff191b20), grow = 1.01f) {
+            Choice({ model.streams(Wanted(title, episode, page.episodes), auto = false) }, Modifier.padding(horizontal = side(), vertical = 6.dp).fillMaxWidth(), color = Color(0xff191b20), grow = 1.01f, place = episode.label) {
                 Row(Modifier.padding(10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                     Box(Modifier.width(if (wide()) 180.dp else 120.dp).aspectRatio(16f / 9f).background(Raised)) {
                         if (episode.image.isNotEmpty()) AsyncImage(episode.image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -271,11 +372,11 @@ private fun Streams(model: Model, screen: Screen.Streams) = LazyColumn(Modifier.
             if (screen.more) Press("Search more plugins") { model.more(screen) }
         }
     }
-    itemsIndexed(screen.streams) { i, stream -> StreamLine(stream) { model.play(screen, i) } }
+    itemsIndexed(screen.streams) { i, stream -> StreamLine(stream, "stream $i") { model.play(screen, i) } }
 }
 
 @Composable
-private fun StreamLine(stream: JsonObject, play: () -> Unit) = Choice(play, Modifier.fillMaxWidth(), color = Color(0xff191b20), grow = 1.01f) {
+private fun StreamLine(stream: JsonObject, place: String, play: () -> Unit) = Choice(play, Modifier.fillMaxWidth(), color = Color(0xff191b20), grow = 1.01f, place = place) {
     Row(Modifier.padding(14.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         Text(stream.text("quality").ifEmpty { "Unknown" }.let { if (it == "Unknown") "?" else it }, Modifier.width(60.dp), color = Accent, fontWeight = FontWeight.Bold)
         Column(Modifier.weight(1f)) {
@@ -293,11 +394,24 @@ private fun StreamLine(stream: JsonObject, play: () -> Unit) = Choice(play, Modi
 private fun Plugins(model: Model) = LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = PaddingValues(side(), 4.dp, side(), 40.dp)) {
     item("add") {
         Column {
-            Field(model.address, "Address or short code", Modifier.fillMaxWidth(), url = true) { model.address = it }
+            val add = remember { FocusRequester() }
+            // The nearest thing below its middle would be another.
+            Field(model.address, "Address or short code", Modifier.fillMaxWidth().focusProperties { down = add }, url = true) { model.address = it }
             FlowRow(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(10.dp), Arrangement.spacedBy(10.dp)) {
-                Press("Add as Stremio addon") { model.add(Model.Kind.Addon) }
-                Press("Add as Nuvio repository") { model.add(Model.Kind.Nuvio) }
-                Press("Add as CloudStream repository") { model.add(Model.Kind.CloudStream) }
+                Press("Add", Modifier.focusRequester(add), strong = true, place = "add") { model.add() }
+                if (remote()) Press(if (model.adding == null) "Add from a phone or computer" else "Close", place = "adding") { if (model.adding == null) model.openAdding() else model.closeAdding() }
+            }
+            Text("Addons, Nuvio, CloudStream and custom plugins. A short code is the last part of a cutt.ly link.", color = Faint, style = MaterialTheme.typography.bodySmall)
+            model.adding?.let { address ->
+                DisposableEffect(Unit) { onDispose { model.closeAdding() } }
+                Row(Modifier.padding(vertical = 14.dp), Arrangement.spacedBy(22.dp), Alignment.CenterVertically) {
+                    Square(address, Modifier.size(190.dp))
+                    Column {
+                        Text("Point your phone's camera at the code, or open this address on a phone or computer in the same Wi-Fi:")
+                        Text(address.removePrefix("http://"), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text("Then paste the addresses there. It works while this is open.", color = Faint)
+                    }
+                }
             }
             model.working?.let { Busy(it) }
         }
@@ -324,6 +438,23 @@ private fun Plugins(model: Model) = LazyColumn(Modifier.fillMaxSize().imePadding
         val on = provider.text("enabled") != "false"
         Line(provider.text("name"), provider.text("description")) {
             Press(if (on) "On" else "Off", strong = on) { model.change("Changing…", home = false) { model.ask("nuvio.enable", "provider_id" to provider.text("id"), "enabled" to !on); null } }
+        }
+    }
+    item("custom") { Heading("Custom plugins") }
+    val own = model.custom.list("plugins")
+    if (own.isEmpty() && model.custom.list("repositories").isEmpty()) item("no custom") { Text("None yet.", color = Faint) }
+    items(model.custom.list("repositories")) { repo ->
+        val url = repo.text("url")
+        Line(repo.text("name"), url) {
+            Press("Update") { model.change("Updating…") { model.ask("custom.refresh", "url" to url).asString } }
+            Press("Remove") { model.change("Removing…") { model.ask("custom.remove", "url" to url).asString } }
+        }
+    }
+    items(own) { plugin ->
+        val on = plugin.text("enabled") != "false"
+        Line(plugin.text("name"), plugin.text("description")) {
+            Press(if (on) "On" else "Off", strong = on) { model.change("Changing…") { model.ask("custom.enable", "plugin_id" to plugin.text("id"), "enabled" to !on); null } }
+            if (plugin.text("repo_url").isEmpty()) Press("Remove") { model.change("Removing…") { model.ask("custom.remove", "filename" to plugin.text("filename")).asString } }
         }
     }
     item("cloud") { Heading("CloudStream plugins") }

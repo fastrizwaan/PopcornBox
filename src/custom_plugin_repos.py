@@ -43,6 +43,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import database
@@ -245,9 +246,20 @@ def fetch_manifest(raw_url: str) -> dict:
 def _download_plugins(manifest: dict) -> dict:
     """{filename: source bytes} for every plugin, all checked, or RepositoryError."""
     from . import custom_plugins
+    def download(plugin):
+        # One slow answer must not cost the whole repository.
+        for wait in (0.5, 2.0, None):
+            try:
+                return _fetch(plugin["source"], custom_plugins.MAX_PLUGIN_FILE_BYTES)
+            except RepositoryError:
+                if wait is None or urllib.parse.urlparse(plugin["source"]).scheme == "file":
+                    raise
+                time.sleep(wait)
+
     files = {}
-    for plugin in manifest["plugins"]:
-        data = _fetch(plugin["source"], custom_plugins.MAX_PLUGIN_FILE_BYTES)
+    with ThreadPoolExecutor(max_workers=4, thread_name_prefix="PluginDownload") as pool:
+        downloads = list(pool.map(download, manifest["plugins"]))
+    for plugin, data in zip(manifest["plugins"], downloads):
         digest = hashlib.sha256(data).hexdigest()
         if plugin["sha256"] and digest != plugin["sha256"]:
             raise RepositoryError(

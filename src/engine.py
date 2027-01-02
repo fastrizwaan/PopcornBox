@@ -27,6 +27,8 @@ from concurrent.futures import ThreadPoolExecutor
 from . import api
 from . import app_log
 from . import cloudstream
+from . import cloudstream_repos
+from . import custom_plugin_repos
 from . import custom_plugins
 from . import database
 from . import hls_inspect
@@ -180,6 +182,7 @@ class Engine:
             "streams.poll": self.streams_poll,
             "streams.cancel": self.streams_cancel,
             "streams.address": self.streams_address,
+            "sources.add": self.sources_add,
             "addons.list": self.addons_list,
             "addons.add": self.addons_add,
             "addons.remove": self.addons_remove,
@@ -189,6 +192,11 @@ class Engine:
             "nuvio.remove": self.nuvio_remove,
             "nuvio.refresh": self.nuvio_refresh,
             "nuvio.enable": self.nuvio_enable,
+            "custom.list": self.custom_list,
+            "custom.add": self.custom_add,
+            "custom.remove": self.custom_remove,
+            "custom.refresh": self.custom_refresh,
+            "custom.enable": self.custom_enable,
             "cloudstream.list": self.cloudstream_list,
             "cloudstream.add": self.cloudstream_add,
             "cloudstream.remove": self.cloudstream_remove,
@@ -501,13 +509,71 @@ class Engine:
             "subtitles": [s for s in stream.get("subtitles") or [] if isinstance(s, dict) and s.get("url")],
         }
 
+    # --- anything that can be added ------------------------------------------
+
+    def sources_add(self, url):
+        """Add what an address or a short code leads to: a Stremio addon, a
+        Nuvio, CloudStream or custom plugin repository, or a custom plugin."""
+        raw = str(url or "").strip()
+        if not raw:
+            raise EngineError("Type an address or a short code")
+        if raw.lower().startswith("cloudstreamrepo://") or "://cs.repo/?" in raw:
+            kind, address = "cloudstream", raw
+        elif raw.lower().startswith("stremio://"):
+            kind, address = "addon", raw
+        else:
+            kind, address = self._recognize(cloudstream_repos.open_short_code(raw))
+        if kind == "cloudstream":
+            added = self.cloudstream_add(address)
+            message = f"{added.get('name')}: {len(added.get('plugins') or [])} plugins to choose from"
+        elif kind == "addon":
+            message = f"Added {self.addons_add(address).get('name') or 'the addon'}"
+        elif kind == "nuvio":
+            message = self.nuvio_add(address)
+        else:
+            message = self.custom_add(address)
+        return {"kind": kind, "message": message}
+
+    @staticmethod
+    def _recognize(address):
+        """(kind, address) by what the address answers with."""
+        if "://" not in address:
+            address = "https://" + address
+        parts = urllib.parse.urlsplit(address)
+        if parts.scheme not in ("http", "https") or not parts.netloc:
+            raise EngineError("Use an http:// or https:// address, or a short code")
+        if parts.path.lower().endswith((".py", ".zip")):
+            return "custom", address
+        found = [plugins.normalize_manifest_url(address), custom_plugin_repos.normalize_url(address),
+                 *cloudstream_repos.repository_candidates(address)]
+        problem = None
+        for candidate in dict.fromkeys(found):
+            try:
+                data = json.loads(custom_plugin_repos._fetch(candidate, 4 * 1024 * 1024, 10.0).decode("utf-8-sig"))
+            except (custom_plugin_repos.RepositoryError, ValueError) as e:
+                problem = problem or e
+                continue
+            if isinstance(data, list):
+                if any(isinstance(p, dict) and p.get("internalName") for p in data):
+                    return "cloudstream", address
+            elif isinstance(data, dict):
+                if data.get("type") == custom_plugin_repos.MANIFEST_TYPE:
+                    return "custom", candidate
+                if isinstance(data.get("pluginLists"), list):
+                    return "cloudstream", address
+                if isinstance(data.get("scrapers"), list):
+                    return "nuvio", candidate
+                if data.get("id") and ("resources" in data or "catalogs" in data):
+                    return "addon", candidate
+        raise EngineError("No addon or plugin repository was found there" + (f" ({problem})" if problem else ""))
+
     # --- Stremio addons ------------------------------------------------------
 
     def addons_list(self):
         return database.get_addons()
 
     def addons_add(self, url):
-        url = addon_manifest_url(url)
+        url = addon_manifest_url(cloudstream_repos.open_short_code(url))
         manifest = api._get_cached_request(url, max_age_hours=0, timeout=8.0)
         if not isinstance(manifest, dict) or not (manifest.get("id") or manifest.get("name")):
             raise EngineError("The addon did not answer with a manifest")
@@ -540,7 +606,7 @@ class Engine:
         }
 
     def nuvio_add(self, url):
-        done, message, _repository = plugins.install_repository(url)
+        done, message, _repository = plugins.install_repository(cloudstream_repos.open_short_code(url))
         if not done:
             raise EngineError(message)
         return message
@@ -561,6 +627,37 @@ class Engine:
             plugins.set_plugins_enabled(bool(enabled))
         else:
             plugins.toggle_scraper(provider_id, bool(enabled))
+        return True
+
+    # --- custom plugins ------------------------------------------------------
+
+    def custom_list(self):
+        """Repositories and the plugins that are installed."""
+        return {"repositories": custom_plugin_repos.get_repositories(), "plugins": custom_plugins.get_all_custom_scrapers()}
+
+    @staticmethod
+    def _done(answer):
+        done, message = answer
+        if not done:
+            raise EngineError(message)
+        return message
+
+    def custom_add(self, url):
+        """A repository's address, or that of a .py plugin or a .zip of them."""
+        url = cloudstream_repos.open_short_code(url)
+        if urllib.parse.urlsplit(url).path.lower().endswith((".py", ".zip")):
+            return self._done(custom_plugins.import_plugin_url(url))
+        return self._done(custom_plugin_repos.install_repository(url))
+
+    def custom_remove(self, url=None, filename=None):
+        """Remove a repository, or one plugin that came without one."""
+        return self._done(custom_plugins.delete_plugin_file(filename) if filename else custom_plugin_repos.remove_repository(url))
+
+    def custom_refresh(self, url):
+        return self._done(custom_plugin_repos.update_repository(url))
+
+    def custom_enable(self, plugin_id, enabled=True):
+        custom_plugins.toggle_scraper(plugin_id, bool(enabled))
         return True
 
     # --- CloudStream plugins -------------------------------------------------

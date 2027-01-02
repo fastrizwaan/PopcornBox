@@ -28,18 +28,20 @@ from pathlib import Path
 # The JSON reply goes to the real stdout; anything a plugin prints goes to
 # stderr so it cannot corrupt the reply.
 _REPLY_STREAM = sys.stdout
-sys.stdout = sys.stderr
+if __name__ == "__main__":
+    sys.stdout = sys.stderr
 
 # Add runner directory to sys.path and initialize DoH (secure DNS)
 runner_dir = str(Path(__file__).resolve().parent)
-if runner_dir not in sys.path:
-    sys.path.insert(0, runner_dir)
+if __name__ == "__main__":
+    if runner_dir not in sys.path:
+        sys.path.insert(0, runner_dir)
 
-try:
-    import doh
-    doh.enable_global_doh()
-except Exception:
-    pass
+    try:
+        import doh
+        doh.enable_global_doh()
+    except Exception:
+        pass
 
 if "popcornbox" not in sys.modules:
     try:
@@ -247,6 +249,30 @@ def _reply(data, code: int):
     os._exit(code)
 
 
+def run_action(payload: dict):
+    """The result of one request. ValueError for one that makes no sense."""
+    action = payload.get("action")
+    file_path = payload.get("file_path")
+    code = payload.get("code")
+    filename = payload.get("filename") or (os.path.basename(file_path) if file_path else None)
+    class_name = payload.get("class_name")
+    kwargs = payload.get("kwargs", {}) or {}
+    if code is None and not file_path:
+        raise ValueError("missing 'code' or 'file_path'")
+    module = _load_module(file_path, code, filename)
+    if action == "inspect":
+        return inspect_plugin(module, filename)
+    if action == "get_streams":
+        return run_get_streams(module, class_name, kwargs)
+    if action == "get_catalog_items":
+        return run_get_catalog_items(module, class_name, kwargs)
+    if action == "get_item_ids":
+        return run_get_item_ids(module, class_name, kwargs)
+    if action == "get_item_meta":
+        return run_get_item_meta(module, class_name, kwargs)
+    raise ValueError(f"Unknown action: {action}")
+
+
 def main():
     try:
         raw_input = sys.stdin.read()
@@ -256,30 +282,7 @@ def main():
 
         payload = json.loads(raw_input)
         _start_watchdog(payload.get("deadline"))
-        action = payload.get("action")
-        file_path = payload.get("file_path")
-        code = payload.get("code")
-        filename = payload.get("filename") or (os.path.basename(file_path) if file_path else None)
-        class_name = payload.get("class_name")
-        kwargs = payload.get("kwargs", {}) or {}
-
-        if code is None and not file_path:
-            _reply({"error": "missing 'code' or 'file_path'", "success": False}, 1)
-
-        module = _load_module(file_path, code, filename)
-        if action == "inspect":
-            data = inspect_plugin(module, filename)
-        elif action == "get_streams":
-            data = run_get_streams(module, class_name, kwargs)
-        elif action == "get_catalog_items":
-            data = run_get_catalog_items(module, class_name, kwargs)
-        elif action == "get_item_ids":
-            data = run_get_item_ids(module, class_name, kwargs)
-        elif action == "get_item_meta":
-            data = run_get_item_meta(module, class_name, kwargs)
-        else:
-            _reply({"error": f"Unknown action: {action}", "success": False}, 1)
-
+        data = run_action(payload)
         _reply(data, 0)
 
     except BaseException as e:  # SystemExit from a plugin included

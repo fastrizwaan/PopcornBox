@@ -83,6 +83,7 @@ class Model(app: Application) : AndroidViewModel(app) {
     // --- going around -------------------------------------------------------
 
     fun tab(tab: Tabs) {
+        closeAdding()
         while (stack.size > 1) leave()
         stack[0] = Screen.Tab(tab)
         when (tab) {
@@ -314,6 +315,7 @@ class Model(app: Application) : AndroidViewModel(app) {
     var addons by mutableStateOf<List<JsonElement>>(emptyList())
     var nuvio by mutableStateOf<JsonObject?>(null)
     var cloud by mutableStateOf<JsonObject?>(null)
+    var custom by mutableStateOf<JsonObject?>(null)
     var working by mutableStateOf<String?>(null)
     var address by mutableStateOf("")
     var pluginFilter by mutableStateOf("")
@@ -322,6 +324,7 @@ class Model(app: Application) : AndroidViewModel(app) {
         addons = ask("addons.list").asJsonArray.toList()
         nuvio = ask("nuvio.list").asJsonObject
         cloud = ask("cloudstream.list").asJsonObject
+        custom = ask("custom.list").asJsonObject
     }
 
     /** One change at a time, with its name on the screen; then everything that depends on it is loaded again. */
@@ -335,19 +338,22 @@ class Model(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    enum class Kind { Addon, Nuvio, CloudStream }
-
-    fun add(kind: Kind) {
+    fun add() {
         val url = address.trim()
-        if (url.isEmpty()) { notice = "Type an address first"; return }
-        change("Adding…") {
-            when (kind) {
-                Kind.Addon -> ask("addons.add", "url" to url).text("name").let { "$it was added" }
-                Kind.Nuvio -> ask("nuvio.add", "url" to url).asString
-                Kind.CloudStream -> ask("cloudstream.add", "url" to url).let { "${it.text("name")}: ${it.list("plugins").size} plugins to choose from" }
-            }.also { address = "" }
+        if (url.isEmpty()) { notice = "Type an address or a short code first"; return }
+        change("Adding…") { ask("sources.add", "url" to url).text("message").also { address = "" } }
+    }
+
+    /** The address of the page that adds from a phone, while it is open. */
+    var adding by mutableStateOf<String?>(null)
+    fun openAdding() = act {
+        adding = withContext(quick) {
+            engine.openAdding(object : AddingListener {
+                override fun added(text: String) { act { notice = text; loadPlugins(); loadHome() } }
+            })
         }
     }
+    fun closeAdding() { if (adding != null) { adding = null; leaving.launch { runCatching { engine.closeAdding() } } } }
 
     fun install(plugin: JsonElement) = change("Installing ${plugin.text("name").ifEmpty { plugin.text("internal_name") }}…") {
         val result = ask("cloudstream.install", "names" to listOf(plugin.text("key").ifEmpty { plugin.text("internal_name") }))

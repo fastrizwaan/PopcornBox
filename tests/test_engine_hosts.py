@@ -10,7 +10,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from src import api, cloudstream, database, engine, main_thread, plugins, tmdb_helper
+from src import (api, cloudstream, cloudstream_repos, custom_plugin_repos, custom_plugins, custom_plugins_runner, database,
+                 engine, main_thread, plugins, tmdb_helper)
 
 
 class HostTestBase(unittest.TestCase):
@@ -264,6 +265,79 @@ class ContentFilterTest(HostTestBase):
         with patch.object(api, "is_hidden_unreleased", return_value=True):
             self.assertEqual(self.shown("catalogs.items", manifest_url="x", catalog_id="y"), [])
             self.assertEqual(self.engine.call("details", {"id": "tt0000001"})["title"], "Family Film")
+
+
+class PythonHostTest(HostTestBase):
+    PLUGIN = """
+class Scraper:
+    id = "custom.local"
+    name = "Local"
+    def get_streams(self, imdb_id=None, media_type="movie", **kwargs):
+        return [{"title": imdb_id, "url": "https://cdn.example/c.mp4"}]
+"""
+
+    def setUp(self):
+        super().setUp()
+        custom_plugins.set_python_host(lambda payload, timeout: custom_plugins_runner.run_action(payload), "1")
+        self.addCleanup(custom_plugins.set_python_host, None)
+
+    def test_plugin_runs_in_the_host(self):
+        path = custom_plugins.get_custom_plugins_dir() / "local.py"
+        path.write_text(self.PLUGIN)
+        meta = custom_plugins.run_plugin_action(str(path), "inspect")
+        self.assertEqual((meta[0]["id"], meta[0]["class_name"]), ("custom.local", "Scraper"))
+        streams = custom_plugins.run_plugin_action(str(path), "get_streams", "Scraper", {"imdb_id": "tt1"})
+        self.assertEqual(streams, [{"title": "tt1", "url": "https://cdn.example/c.mp4"}])
+
+    def test_host_failures_are_plugin_errors(self):
+        path = custom_plugins.get_custom_plugins_dir() / "local.py"
+        path.write_text("raise SystemError('no')")
+        with self.assertRaisesRegex(custom_plugins.PluginCallError, "no"):
+            custom_plugins.run_plugin_action(str(path), "inspect")
+
+        def slow(*_args):
+            raise TimeoutError
+        custom_plugins.set_python_host(slow)
+        with self.assertRaisesRegex(custom_plugins.PluginCallError, "timed out"):
+            custom_plugins.run_plugin_action(str(path), "inspect")
+
+
+class AddAnythingTest(HostTestBase):
+    ANSWERS = {
+        "https://a.example/manifest.json": {"id": "a", "name": "A", "resources": ["stream"]},
+        "https://b.example/manifest.json": {"name": "B", "scrapers": [{"id": "s"}]},
+        "https://c.example/manifest.json": {"type": "popcornbox-python", "plugins": [{"id": "p"}]},
+        "https://d.example/repo.json": {"name": "D", "pluginLists": []},
+        "https://e.example/plugins.json": [{"internalName": "E"}],
+    }
+
+    def kind(self, address):
+        def fetch(url, _limit, _timeout):
+            if url not in self.ANSWERS:
+                raise custom_plugin_repos.RepositoryError("nothing there")
+            return json.dumps(self.ANSWERS[url]).encode()
+        with patch.object(custom_plugin_repos, "_fetch", fetch):
+            return engine.Engine._recognize(address)
+
+    def test_what_an_address_is(self):
+        self.assertEqual(self.kind("https://a.example"), ("addon", "https://a.example/manifest.json"))
+        self.assertEqual(self.kind("b.example/manifest.json"), ("nuvio", "https://b.example/manifest.json"))
+        self.assertEqual(self.kind("https://c.example")[0], "custom")
+        self.assertEqual(self.kind("https://d.example/repo.json")[0], "cloudstream")
+        self.assertEqual(self.kind("https://e.example/plugins.json")[0], "cloudstream")
+        self.assertEqual(self.kind("https://x.example/plugin.py")[0], "custom")
+        for address in ("https://x.example", "file:///etc/passwd", "ftp://a.example"):
+            with self.assertRaises(engine.EngineError):
+                self.kind(address)
+
+    def test_short_codes(self):
+        with patch.object(cloudstream_repos, "_resolve_redirect", return_value="https://a.example/x.json") as opened:
+            self.assertEqual(cloudstream_repos.open_short_code(" 864 "), "https://a.example/x.json")
+            opened.assert_called_once_with("https://cutt.ly/864")
+            self.assertEqual(cloudstream_repos.open_short_code("https://a.example"), "https://a.example")
+        with patch.object(cloudstream_repos, "_resolve_redirect", return_value="https://cutt.ly/404"):
+            with self.assertRaises(ValueError):
+                cloudstream_repos.open_short_code("unknown")
 
 
 if __name__ == "__main__":

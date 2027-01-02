@@ -60,6 +60,18 @@ _PRELOAD_INFLIGHT = False
 RUNNER_FILENAME = "custom_plugins_runner.py"
 
 
+_python_host = None
+_python_host_version = ""
+
+
+def set_python_host(run, version=""):
+    """Where no second Python can be started (the Android app), plugin calls go
+    to run(payload, timeout), which returns the runner's reply or raises
+    TimeoutError. version: changes when the host does, for the probe cache."""
+    global _python_host, _python_host_version
+    _python_host, _python_host_version = run, str(version)
+
+
 def get_runner_path() -> str:
     """Return the absolute path to the isolated custom_plugins_runner.py script."""
     module_dir = os.path.dirname(os.path.abspath(__file__))
@@ -252,6 +264,14 @@ def run_plugin_action(file_path: str, action: str, class_name: str = None,
         "kwargs": kwargs or {},
         "deadline": max(1.0, float(timeout)),
     }
+    if _python_host is not None:
+        try:
+            data = _python_host(payload, float(timeout))
+        except TimeoutError:
+            raise PluginCallError(f"{label} timed out after {timeout}s") from None
+        except Exception as e:
+            raise PluginCallError(f"{label}: {e}") from e
+        return data
     proc = None
     try:
         proc = subprocess.Popen(
@@ -594,6 +614,8 @@ def _probe_cache_path() -> Path:
 
 def _runner_digest() -> str:
     import hashlib
+    if _python_host is not None:
+        return f"host {_python_host_version}"
     try:
         return hashlib.sha256((Path(__file__).parent / "custom_plugins_runner.py").read_bytes()).hexdigest()
     except OSError:

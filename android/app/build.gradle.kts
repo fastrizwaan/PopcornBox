@@ -115,6 +115,8 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
     // nextlib (GPL-3.0) is FFmpeg's sound decoders, for what devices cannot decode: its version names Media3's.
     for (part in listOf("exoplayer", "exoplayer-hls", "exoplayer-dash", "datasource-okhttp", "session", "ui")) implementation("androidx.media3:media3-$part:1.11.1")
+    // The square code that a phone's camera opens.
+    implementation("com.google.zxing:core:3.5.3")
     implementation("io.github.anilbeesetti:nextlib-media3ext:1.11.1-0.19.0")
 }
 
@@ -131,7 +133,7 @@ abstract class StageEngine : Staged() {
     @TaskAction fun stage() {
         val dir = source.get().asFile
         val from = Regex("""from \.(\w+)?(?:\.\w+)* import (\([^)]*\)|[^\n]*)""")
-        val found = linkedSetOf("engine")
+        val found = linkedSetOf("engine", "custom_plugins_runner")
         val open = ArrayDeque(found)
         while (open.isNotEmpty()) {
             for (m in from.findAll(dir.resolve(open.removeFirst() + ".py").readText())) {

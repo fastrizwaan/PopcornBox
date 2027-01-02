@@ -179,6 +179,23 @@ def _resolve_redirect(url, timeout=10.0):
         return resp.geturl()
 
 
+def open_short_code(raw: str) -> str:
+    """What a short code leads to: "864" is the link cutt.ly/864, "!name" is
+    py.md/name. Anything that is not a code is returned as it is."""
+    value = str(raw or "").strip()
+    if not re.fullmatch(r"!?[A-Za-z0-9_-]+", value):
+        return value
+    code = value.lstrip("!")
+    short = f"https://py.md/{code}" if value.startswith("!") else f"https://cutt.ly/{code}"
+    try:
+        found = _resolve_redirect(short)
+    except Exception as e:
+        raise ValueError(f"Could not open the short code {code}: {e}")
+    if re.match(r"^https?://(?:www\.)?(?:cutt\.ly|py\.md)(?:/|$)", found, re.I):
+        raise ValueError(f"There is no short code {code}")
+    return found
+
+
 def repository_candidates(raw: str) -> list:
     """URLs to try, in order, for what the user pasted: a GitHub/Codeberg
     repository page, a repo.json / plugins.json URL, a cloudstreamrepo://
@@ -197,13 +214,7 @@ def repository_candidates(raw: str) -> list:
         if os.path.isdir(urllib.request.url2pathname(urllib.parse.urlsplit(url).path)):
             return [url.rstrip("/") + "/repo.json", url.rstrip("/") + "/plugins.json"]
         return [url]
-    if re.fullmatch(r"!?[A-Za-z0-9_-]+", value):
-        code = value.lstrip("!")
-        short = f"https://py.md/{code}" if value.startswith("!") else f"https://cutt.ly/{code}"
-        try:
-            value = _resolve_redirect(short)
-        except Exception as e:
-            raise ValueError(f"Could not open the short code {code}: {e}")
+    value = open_short_code(value)
     if not re.match(r"^https?://", value, re.I):
         value = "https://" + value
     value = value.split("#", 1)[0].strip()
