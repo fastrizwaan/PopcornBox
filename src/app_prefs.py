@@ -621,7 +621,7 @@ def known_stream_providers() -> list[tuple[str, str]]:
        earlier playback.
     """
     import re
-    from .utils import logger
+    from .app_log import logger
     from . import database
     id_custom, id_addons, nuvio, catalog_addons, catalog_custom, title_custom, played = \
         [], [], [], [], [], [], []

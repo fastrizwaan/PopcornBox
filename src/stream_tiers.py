@@ -322,7 +322,7 @@ def preferred_target():
 def first_choice_streams(streams):
     """The streams in the first-choice resolution. A torrent or a web page
     never counts: the search is for a direct stream."""
-    from .window_common import is_first_choice_quality
+    from .stream_rank import is_first_choice_quality
     from .stream_types import is_web_page_url, is_torrent_stream
     return [
         s for s in streams or []

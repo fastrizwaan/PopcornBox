@@ -37,21 +37,11 @@ from gi.repository import (
     GdkWayland,  # pyright: ignore[reportAttributeAccessIssue]
 )
 
-logger = logging.getLogger("popcornbox")
+from .app_log import logger, debug_log, set_log_dir, stream_search_log  # noqa: E402,F401
 logging.basicConfig(format="%(levelname)s: [%(filename)s:%(lineno)d] %(message)s")
 
 import time
 import threading
-
-_APP_START_TIME = time.perf_counter()
-
-def debug_log(step_name, detail=""):
-    elapsed = time.perf_counter() - _APP_START_TIME
-    thread_name = threading.current_thread().name
-    msg = f"[DEBUG-STARTUP +{elapsed:6.3f}s | {thread_name}] {step_name}"
-    if detail:
-        msg += f" -> {detail}"
-    print(msg, flush=True)
 
 # --- Playback startup timing (diagnostic) ------------------------------------
 # Records wall-clock steps from the user's click to the first decoded frame in
@@ -166,29 +156,6 @@ def _playback_trace_write(line):
         pass
     print(f"[PLAYBACK-TIMING] {line}", flush=True)
 
-def stream_search_log(line):
-    """Append a line to stream-search.log (beside playback-timing.log): when a
-    details page searched, each provider tier's start, every provider's answer
-    and the search's end, to see where a slow search spent its time."""
-    if _playback_trace_disabled():
-        return
-    try:
-        conf = globals().get("CONFIG_DIR")
-        if not conf:
-            return
-        log_path = os.path.join(conf, "stream-search.log")
-        try:
-            if os.path.getsize(log_path) > 512 * 1024:
-                os.truncate(log_path, 0)
-        except OSError:
-            pass
-        with _playback_trace_lock:
-            with open(log_path, "a") as f:
-                f.write(f"{time.strftime('%H:%M:%S')} {line}\n")
-    except Exception:
-        pass
-
-
 def playback_trace_begin(source=""):
     global _playback_trace_start, _playback_trace_last, _playback_trace_active
     if _playback_trace_disabled():
@@ -242,6 +209,7 @@ try:
     WATCH_HISTORY_JSONL = join(CONFIG_DIR, "watch_history.jsonl")
 
     os.makedirs(CONFIG_DIR, exist_ok=True)
+    set_log_dir(CONFIG_DIR)
 
     for file in [
         INPUT_CONF,

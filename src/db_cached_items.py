@@ -545,14 +545,14 @@ def get_cached_items_by_search(query, media_type=None, genre=None, year=None, so
             if not any(rank <= 2 for rank, _it in ranked_items):
                 ranked_items += [(4, it) for it in partial_items]
             items = [pair[1] for pair in ranked_items[offset:offset + limit]]
-            from .utils import debug_log
+            from .app_log import debug_log
             debug_log(
                 f"local search '{query}'",
                 f"{len(rows)} rows, {word_count} word matches, {len(partial_items)} part-of-word, "
                 f"{len(row_errors)} row errors" + (f" (first: {row_errors[0]!r})" if row_errors else ""),
             )
     except Exception as e:
-        from .utils import debug_log
+        from .app_log import debug_log
         debug_log(f"local search '{query}' failed", repr(e))
     if items:
         _db.hydrate_items_from_metadata(items, media_type=media_type)

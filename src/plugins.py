@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import logging
 
 from . import database
+from . import main_thread
 from . import tmdb_helper
 from . import provider_failures
 # Used here, or reached as plugins.<name> by other modules and tests.
@@ -92,6 +93,22 @@ _runtime_checked = False
 _runtime_lock = threading.Lock()
 
 
+# Runs scrapers where Deno cannot (Android): see set_js_host.
+_js_host = None
+
+
+def set_js_host(host):
+    """Run scrapers with host instead of Deno (None: Deno again).
+
+    host(payload, allowed_hosts, timeout) runs nuvio_runner.bundle.js with
+    payload (JSON text) as its standard input and returns (exit code, stdout,
+    stderr), or raises TimeoutError. Scrapers are third-party code: the host
+    must give them no files, no access to this device's own addresses
+    (loopback), and, when allowed_hosts is not empty, only those hosts."""
+    global _js_host
+    _js_host = host
+
+
 def find_js_runtime():
     """
     Find Deno, the JavaScript runtime that provides the required permission boundary.
@@ -130,7 +147,7 @@ def find_js_runtime():
 
 
 def is_runtime_available():
-    return find_js_runtime() is not None
+    return _js_host is not None or find_js_runtime() is not None
 
 
 def resolve_scraper_allowed_hosts(scraper):
@@ -363,9 +380,14 @@ def deduplicate_scrapers(scrapers):
 # --- HTTP Helpers ---
 
 
-def _run_scraper_process(scraper, payload, timeout=15.0, is_cancelled=None):
-    """Execute the Deno runner bundle with *payload* and return (returncode, stdout, stderr)."""
-    cmd = build_scraper_command(scraper)
+def _run_scraper_process(scraper, payload, timeout=15.0, is_cancelled=None, cmd=None):
+    """Execute the runner bundle with *payload* and return (returncode, stdout, stderr)."""
+    if _js_host is not None:
+        try:
+            return _js_host(json.dumps(payload), resolve_scraper_allowed_hosts(scraper), float(timeout))
+        except TimeoutError:
+            raise subprocess.TimeoutExpired("scraper", timeout) from None
+    cmd = cmd or build_scraper_command(scraper)
     if not cmd:
         return None, "", "No runtime available"
 
@@ -472,11 +494,7 @@ def _http_get_text(url, timeout=15.0):
     if host:
         on_gtk_main = False
         if threading.current_thread() is threading.main_thread():
-            try:
-                from gi.repository import GLib
-                on_gtk_main = GLib.main_depth() > 0
-            except Exception:
-                on_gtk_main = False
+            on_gtk_main = main_thread.on_main_loop()
         from . import api
         with api._acquire_catalog_window(host, may_wait=not on_gtk_main) as allowed:
             if not allowed:
@@ -761,8 +779,8 @@ def execute_scraper(scraper, tmdb_id, media_type, season=None, episode=None, tim
         result._failure = _failure_reason(reason, stderr)
         return result
 
-    cmd = build_scraper_command(scraper)
-    if not cmd:
+    cmd = None if _js_host is not None else build_scraper_command(scraper)
+    if not cmd and _js_host is None:
         logger.warning(
             "Cannot execute scraper %r: No sandbox-capable Deno runtime found on this system.",
             scraper.get("name"),
@@ -817,34 +835,24 @@ def execute_scraper(scraper, tmdb_id, media_type, season=None, episode=None, tim
                     return val
         return None
 
-    proc = None
     scraper_id = scraper.get("id")
     started_at = time.monotonic()
     try:
-        proc = subprocess.Popen(
-            cmd,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            env=_get_scraper_subprocess_env(),
-        )
-        input_data = json.dumps(payload)
-        stdout, stderr = proc.communicate(input_data, timeout=timeout)
+        returncode, stdout, stderr = _run_scraper_process(scraper, payload, timeout=timeout, cmd=cmd)
 
-        if proc.returncode != 0:
+        if returncode != 0:
             if stderr:
                 logger.warning(
                     "Scraper %r exited with code %d. stderr: %s",
                     scraper.get("name"),
-                    proc.returncode,
+                    returncode,
                     stderr[:300],
                 )
             else:
                 logger.warning(
                     "Scraper %r exited with code %d (no stderr).",
                     scraper.get("name"),
-                    proc.returncode,
+                    returncode,
                 )
             if not stdout.strip():
                 _record_scraper_failure(scraper_id, SCRAPER_ERROR_CRASH)
@@ -953,12 +961,6 @@ def execute_scraper(scraper, tmdb_id, media_type, season=None, episode=None, tim
         return _err(SCRAPER_ERROR_INVALID_JSON)
 
     except subprocess.TimeoutExpired:
-        try:
-            if proc:
-                proc.kill()
-                proc.wait(timeout=2)
-        except Exception:
-            pass
         logger.info(
             "Scraper %r timed out after %ds for TMDB %s (%s).",
             scraper.get("name"),
@@ -977,13 +979,6 @@ def execute_scraper(scraper, tmdb_id, media_type, season=None, episode=None, tim
         )
         _record_scraper_failure(scraper_id, SCRAPER_ERROR_CRASH)
         return _err(SCRAPER_ERROR_CRASH)
-    finally:
-        if proc and proc.poll() is None:
-            try:
-                proc.kill()
-                proc.wait(timeout=1)
-            except Exception:
-                pass
 
 
 _INVISIBLE_CHARS_RE = re.compile(r"[\ufeff\u200b\u200c\u200d\u2060]+")

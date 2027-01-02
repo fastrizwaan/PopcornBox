@@ -15,6 +15,8 @@ import copy
 import hashlib
 from pathlib import Path
 
+from .app_paths import DATA_DIR_OVERRIDE
+
 # Moved out of this module. Re-exported because code here, other modules,
 # tests, or the new modules themselves (as _db.<name>) reach them here.
 from .db_stream_history import (  # noqa: F401
@@ -161,6 +163,8 @@ if _is_testing():
     # Unit tests get a throwaway data directory; suites re-point it further.
     BASE_DIR = Path(tempfile.mkdtemp(prefix="popcornbox-test-data-"))
     atexit.register(shutil.rmtree, str(BASE_DIR), True)
+elif DATA_DIR_OVERRIDE:
+    BASE_DIR = Path(DATA_DIR_OVERRIDE)
 elif os.environ.get("FLATPAK_ID"):
     _xdg_data = os.environ.get("XDG_DATA_HOME")
     BASE_DIR = Path(_xdg_data) / "popcorn-box" if _xdg_data else FLATPAK_DATA_DIR

@@ -45,7 +45,7 @@ from .media_languages import (
 def get_user_preferred_languages():
     """Retrieve user preferred subtitle languages string from settings."""
     try:
-        from .app_settings import settings
+        from .settings_store import settings
         pref_langs_str = settings.get_string("subtitle-languages")
     except Exception:
         pref_langs_str = ""

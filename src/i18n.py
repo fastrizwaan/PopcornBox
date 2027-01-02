@@ -22,6 +22,7 @@ identifiers: they are compared, stored and sent to addons and TMDb. They stay
 English there, and only what is drawn on screen goes through display()."""
 
 import functools
+import os
 import re
 from gettext import dgettext, gettext as _
 
@@ -41,8 +42,12 @@ _LOCALE_TO_TMDB = {
 def _message_locale():
     """The locale messages are shown in (LANGUAGE, LC_ALL, LC_MESSAGES, LANG),
     e.g. "pt_BR", or "" for C/POSIX."""
-    from gi.repository import GLib
-    names = GLib.get_language_names()
+    try:
+        from gi.repository import GLib
+        names = GLib.get_language_names()
+    except ImportError:  # no GTK (the headless engine)
+        names = [n for key in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG")
+                 for n in os.environ.get(key, "").split(":") if n]
     name = re.split(r"[.@]", names[0])[0] if names else ""
     return "" if name in ("C", "POSIX") else name
 

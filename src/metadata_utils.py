@@ -18,6 +18,7 @@
 """Validating and merging item metadata, trailer IDs and metadata-hydration listeners."""
 
 from . import database
+from . import main_thread
 import threading
 import re
 from .content_filters import is_adult_item, is_content_filtered
@@ -145,8 +146,7 @@ def _notify_hydration_listeners(item_id, item_dict):
         for cb in listeners:
             if callable(cb):
                 try:
-                    from gi.repository import GLib
-                    GLib.idle_add(cb, title, year, poster, is_adult, rating)
+                    main_thread.post(cb, title, year, poster, is_adult, rating)
                 except Exception:
                     pass
 
@@ -320,3 +320,28 @@ def enrich_metadata_with_language_and_genres(res, imdb_id, media_type="movie", t
         print(f"[METADATA] Failed to enrich language and genres for {item_id}: {e}")
 
     return res
+
+
+def extract_image_url(m):
+    """The first usable artwork address of an item, its poster first; "" if none."""
+    if not isinstance(m, dict):
+        return ""
+    candidates = [
+        m.get("medium_cover_image"),
+        m.get("poster"),
+        m.get("logo"),
+        m.get("icon"),
+        m.get("thumbnail"),
+        m.get("banner"),
+        m.get("background"),
+        m.get("image"),
+        m.get("cover")
+    ]
+    for url in candidates:
+        if isinstance(url, str):
+            url = url.strip()
+            if url.startswith("//"):
+                return "https:" + url
+            if url.startswith("http://") or url.startswith("https://"):
+                return url
+    return ""

@@ -22,6 +22,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import Gtk, Pango
 
+from .metadata_utils import extract_image_url  # noqa: F401
 from .stream_matching import display_title
 
 
@@ -206,30 +207,6 @@ def _landscape_image_url(m):
             if url.startswith("//"):
                 url = "https:" + url
             if url.startswith(("http://", "https://")):
-                return url
-    return ""
-
-
-def extract_image_url(m):
-    if not isinstance(m, dict):
-        return ""
-    candidates = [
-        m.get("medium_cover_image"),
-        m.get("poster"),
-        m.get("logo"),
-        m.get("icon"),
-        m.get("thumbnail"),
-        m.get("banner"),
-        m.get("background"),
-        m.get("image"),
-        m.get("cover")
-    ]
-    for url in candidates:
-        if isinstance(url, str):
-            url = url.strip()
-            if url.startswith("//"):
-                return "https:" + url
-            if url.startswith("http://") or url.startswith("https://"):
                 return url
     return ""
 

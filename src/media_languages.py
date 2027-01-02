@@ -249,7 +249,7 @@ def languages_match(lang1, lang2):
 def get_user_preferred_audio_languages():
     """Retrieve user preferred audio languages string from settings."""
     try:
-        from .app_settings import settings
+        from .settings_store import settings
         pref_langs_str = settings.get_string("audio-languages")
     except Exception:
         pref_langs_str = ""
@@ -268,7 +268,7 @@ def default_audio_languages():
 def seed_audio_languages():
     """At startup: audio languages never set get the locale's default, once;
     a list the user changed or cleared stays as it is."""
-    from .app_settings import db_key, settings
+    from .settings_store import db_key, settings
     if database.get_setting(db_key("audio-languages"), None) is not None:
         return False
     settings.set_string("audio-languages", default_audio_languages())

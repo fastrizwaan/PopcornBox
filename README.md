@@ -68,6 +68,17 @@ Install it on another computer with:
 flatpak install --user io.github.fastrizwaan.PopcornBox.flatpak
 ```
 
+### Engine without the window
+
+The catalogs, search, addons, plugins and library also run without GTK, as a local service for other interfaces:
+
+```bash
+python3 -m src.engine_server --data DIR --cache DIR
+```
+
+It prints its port and access token, then answers `POST /v1/call`. The methods are in [`src/engine.py`](src/engine.py).
+It finds streams; playing them is up to the interface.
+
 ## Credits
 
 - The CloudStream bridge includes code adapted from [Devuz](https://github.com/devadobe11-pixel/Devuz) and [Stream Goat](https://github.com/sherazi5110/stream-goat); see its [NOTICE](cloudstream-bridge/NOTICE.md).

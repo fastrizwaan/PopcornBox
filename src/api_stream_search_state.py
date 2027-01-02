@@ -44,7 +44,7 @@ class _StreamSearch:
     """The shared state of one stream search (_get_torrents_streamed_all): what used to be locals its nested functions captured, and those functions as methods."""
 
     def _slog(self, message):
-        from .utils import stream_search_log
+        from .app_log import stream_search_log
         stream_search_log(f"[{self.search_label}] +{time.monotonic() - self.search_t0:5.1f}s {message}")
 
     def _title_kind(self):

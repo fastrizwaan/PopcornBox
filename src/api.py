@@ -5,6 +5,7 @@ import os
 import time
 import logging
 from . import database
+from . import main_thread
 from . import tmdb_helper
 from . import plugins
 from .tmdb_helper import resolve_to_imdb_id, resolve_all_provider_ids, TMDB_GENRES, fetch_tmdb_standalone_metadata, is_future_item, is_hidden_unreleased
@@ -394,13 +395,16 @@ _MAX_DECODED_RESPONSE_BYTES = 64 * 1024 * 1024
 # ---------------------------------------------------------------------------
 
 import http.client as _http_client
+from .app_paths import CACHE_DIR_OVERRIDE
 from . import doh
 
 # Initialize global DoH if enabled by user
 doh.init_doh()
 
 
-if os.environ.get("FLATPAK_ID"):
+if CACHE_DIR_OVERRIDE:
+    BASE_DIR = CACHE_DIR_OVERRIDE
+elif os.environ.get("FLATPAK_ID"):
     BASE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "popcorn-box")
 else:
     BASE_DIR = os.path.expanduser("~/.var/app/io.github.fastrizwaan.PopcornBox/cache/popcorn-box")
@@ -612,13 +616,7 @@ def check_addons_health_background(callback=None, live=False):
         with _ADDON_HEALTH_CHECK_LOCK:
             _ADDON_HEALTH_CHECK_RUNNING = False
         if callback:
-            try:
-                import gi
-                gi.require_version("GLib", "2.0")
-                from gi.repository import GLib
-                GLib.idle_add(callback, results)
-            except Exception:
-                callback(results)
+            main_thread.post(callback, results)
 
     def _worker():
         try:

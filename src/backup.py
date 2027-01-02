@@ -128,11 +128,11 @@ def create_backup_data():
 
     # Every player/UI setting is written out, defaults included, so a restore
     # reproduces them exactly.
-    from . import app_settings
-    for key in app_settings.SCHEMA:
-        settings_to_backup[app_settings.db_key(key)] = app_settings.settings.get_value(key)
+    from . import settings_store
+    for key in settings_store.SCHEMA:
+        settings_to_backup[settings_store.db_key(key)] = settings_store.settings.get_value(key)
     settings_to_backup.setdefault("removed_default_addons", database.get_setting("removed_default_addons", []))
-    settings_to_backup.pop(app_settings.MIGRATED_FLAG, None)
+    settings_to_backup.pop(settings_store.MIGRATED_FLAG, None)
 
     payload = {
         "format": BACKUP_FORMAT_NAME,

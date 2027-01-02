@@ -37,6 +37,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 from . import database
+from . import main_thread
 
 logger = logging.getLogger(__name__)
 
@@ -99,17 +100,8 @@ def _notify_sync_listeners(success, summary):
 
 
 def _dispatch_to_main(cb, *args):
-    """Run a callback on the GTK main thread; fall back to direct call in tests."""
-    try:
-        import gi
-        gi.require_version("GLib", "2.0")
-        from gi.repository import GLib
-        GLib.idle_add(cb, *args)
-    except Exception:
-        try:
-            cb(*args)
-        except Exception as e:
-            logger.warning(f"Error notifying sync listener: {e}")
+    """Run a callback on the interface's thread."""
+    main_thread.post(cb, *args)
 
 
 def _post_json(url, payload, timeout=DEFAULT_TIMEOUT):
@@ -997,22 +989,10 @@ def sync_addons_in_background(callback=None):
         try:
             res = sync_addons()
             if callback:
-                try:
-                    import gi
-                    gi.require_version("GLib", "2.0")
-                    from gi.repository import GLib
-                    GLib.idle_add(callback, res, None)
-                except Exception:
-                    callback(res, None)
+                main_thread.post(callback, res, None)
         except Exception as err:
             if callback:
-                try:
-                    import gi
-                    gi.require_version("GLib", "2.0")
-                    from gi.repository import GLib
-                    GLib.idle_add(callback, None, err)
-                except Exception:
-                    callback(None, err)
+                main_thread.post(callback, None, err)
 
     thread = threading.Thread(target=_worker, daemon=True, name="StremioAddonSyncWorker")
     thread.start()
@@ -1046,13 +1026,7 @@ def sync_in_background(callback=None, force=False):
             "addons": addon_res,
         }
         if callback:
-            try:
-                import gi
-                gi.require_version("GLib", "2.0")
-                from gi.repository import GLib
-                GLib.idle_add(callback, combined, first_err)
-            except Exception:
-                callback(combined, first_err)
+            main_thread.post(callback, combined, first_err)
 
     thread = threading.Thread(target=_worker, daemon=True, name="StremioSyncWorker")
     thread.start()

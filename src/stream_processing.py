@@ -264,7 +264,7 @@ def _get_stream_provider_options():
     timeout_seconds = 30
     retries = 1
     try:
-        from .app_settings import settings
+        from .settings_store import settings
         timeout_seconds = settings.get_double("stream-provider-timeout")
         retries = settings.get_double("stream-provider-retries")
     except Exception:
@@ -282,7 +282,7 @@ def get_custom_plugin_timeout():
     """Seconds a custom plugin may take for streams (Preferences, 15-120 s)."""
     timeout_seconds = DEFAULT_CUSTOM_PLUGIN_TIMEOUT
     try:
-        from .app_settings import settings
+        from .settings_store import settings
         timeout_seconds = settings.get_double("custom-plugin-timeout")
     except Exception:
         pass

@@ -49,7 +49,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 
-from . import cloudstream_health, database
+from . import cloudstream_health, cloudstream_repos, database
 # Used here, or reached as cloudstream.<name> by other modules and tests.
 from .cloudstream_repos import (  # noqa: F401
     SETTING_ENABLED,
@@ -765,7 +765,69 @@ class _Bridge:
             self.stop()
 
 
+class _HostedBridge:
+    """The bridge where Java cannot be started as a process (Android): its
+    requests go to a function in the app instead of a pipe."""
+
+    def __init__(self, host):
+        self._host = host
+        self._start_lock = threading.RLock()
+        self._started = False
+        self._relayed = False
+
+    def alive(self):
+        return self._started
+
+    def ensure_started(self):
+        with self._start_lock:
+            if self._started:
+                return
+            doh = str(database.get_setting(SETTING_DOH, "cloudflare") or "cloudflare")
+            try:
+                self._host("configure", {"doh": doh, "fragment": True}, 20.0)
+                self.load_plugins()
+            except BridgeError:
+                raise
+            except Exception as e:
+                raise BridgeStopped(f"the CloudStream bridge did not start: {_error_text(e)}") from e
+            self._started = True
+
+    def load_plugins(self):
+        result = self._host("load_plugins", {"dir": str(plugins_dir())}, 300.0) or {}
+        _store_providers(result.get("providers") or [], result.get("errors") or [])
+
+    def call(self, method, params=None, timeout=60.0):
+        self.ensure_started()
+        params = dict(params or {})
+        params.setdefault("timeout_ms", int(max(1.0, timeout - 1.0) * 1000))
+        try:
+            return self._host(method, params, timeout)
+        except BridgeError:
+            raise
+        except Exception as e:
+            raise BridgeError(_error_text(e) or "bridge error") from e
+
+    def stop(self):
+        self._started = False
+
+    def idle_check(self):
+        pass
+
+
 _BRIDGE = _Bridge()
+
+
+def set_bridge_host(host):
+    """Send bridge requests to host(method, params, timeout) instead of the
+    Java process (None: the process again). It answers the same methods as
+    Bridge.kt and raises on failure; "convert" may simply copy the plugin
+    where the system loads dex files itself."""
+    global _BRIDGE
+    _BRIDGE.stop()
+    cloudstream_repos.bridge_is_hosted = host is not None
+    _BRIDGE = _HostedBridge(host) if host is not None else _Bridge()
+
+
 _IDLE_THREAD = None
 
 

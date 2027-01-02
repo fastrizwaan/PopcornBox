@@ -145,8 +145,14 @@ def _java_binary():
     return None
 
 
+# Set while cloudstream.set_bridge_host supplies the bridge.
+bridge_is_hosted = False
+
+
 def runtime_status() -> tuple:
     """(available, message): whether the Java runtime and the bridge are installed."""
+    if bridge_is_hosted:
+        return True, "ready"
     from . import custom_plugins
     if custom_plugins.sandbox_blocked():
         return False, "sandbox unavailable"
