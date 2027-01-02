@@ -1122,6 +1122,8 @@ def play_magnet(magnet_link, player="mpv", progress_callback=None, file_index=No
         hash_dir = os.path.join(DOWNLOAD_BASE, engine.info_hash)
         sub_file = None
         
+        target_path = ""
+        from . import subtitle_sidecars
         if stats and stats.get("filePath"):
             target_path = os.path.join(hash_dir, stats.get("filePath"))
             subtitle_stem = os.path.splitext(target_path)[0]
@@ -1130,6 +1132,7 @@ def play_magnet(magnet_link, player="mpv", progress_callback=None, file_index=No
                 if os.path.exists(expected_sub):
                     sub_file = expected_sub
                     break
+            sub_file = sub_file or subtitle_sidecars.best_for(target_path)
                 
             total_size = stats.get("totalLength", 0)
             if total_size > 0 and engine._target_downloaded() == total_size:
@@ -1138,6 +1141,7 @@ def play_magnet(magnet_link, player="mpv", progress_callback=None, file_index=No
                 
         if not sub_file and os.path.exists(hash_dir):
             srts = glob.glob(os.path.join(glob.escape(hash_dir), '**', '*.srt'), recursive=True)
+            srts = [s for s in srts if not target_path or not subtitle_sidecars.of_another_video(s, target_path)]
             if srts: sub_file = srts[0]
                 
         if progress_callback:

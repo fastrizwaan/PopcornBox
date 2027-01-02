@@ -54,6 +54,8 @@ Key Source Files (`src/`):
     `window_player_loading.py` loading overlay, loading watchdogs, wrong-file check
     `window_failover.py`      failover queue, stall detection, next stream, streams exhausted
     `window_subtitles.py`     subtitle discovery and injection during playback
+    `window_track_save.py`    saving the shown subtitle or the audio (done by `clips.py`)
+    `subtitle_sidecars.py`    the subtitles saved next to a downloaded video
     `window_next_episode.py`  next-episode banner/autoplay/prefetch, skip segments, EOF
     `window_addons.py`        Addons page
     `window_plugins.py`       Nuvio and custom plugin pages

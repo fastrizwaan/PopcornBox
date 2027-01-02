@@ -30,6 +30,7 @@ from . import growing_file
 from . import hls_proxy
 from . import live_recorder
 from . import media_languages
+from . import subtitle_sidecars
 
 logger = logging.getLogger("PopcornBox.HttpDownloader")
 
@@ -685,6 +686,15 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
             prev_task["abort_event"].set()
         _active_downloads[info_hash] = task
 
+    def _save_subtitles(video, extracted=(), headers=None):
+        """Once for each start of the download."""
+        if task.get("subtitles_asked"):
+            return
+        task["subtitles_asked"] = True
+        listed = torrent.get("subtitles") if isinstance(torrent, dict) else None
+        subtitle_sidecars.save_in_background(
+            info_hash, video, [*(extracted or ()), *(listed if isinstance(listed, list) else ())], headers)
+
     def _run_attempt():
         # Resume from whichever partial file exists (.mp4/.mkv twin).
         _final, existing_part = find_existing(dest_path)
@@ -798,6 +808,7 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                         logger.debug(f"HLS proxy prep fallback to direct URL: {hls_err}")
                         session = None
 
+                _save_subtitles(target_dest_path, getattr(session, "extracted_subtitles", None), upstream_headers)
                 total_duration = _probe_hls_duration(session, upstream_headers)
                 if total_duration > 0:
                     database.update_http_download_status(info_hash, total_seconds=total_duration)
@@ -967,6 +978,7 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                 raise RuntimeError("HLS (.m3u8) stream requires ffmpeg to download")
         else:
             # Direct HTTP stream
+            _save_subtitles(target_dest_path, headers={k: v for k, v in req_headers.items() if k.lower() != "range"})
             content_range = resp.headers.get("Content-Range")
             content_length = resp.headers.get("Content-Length")
             total_length = 0
@@ -1340,6 +1352,8 @@ def delete_http_download(info_hash, file_path=None):
     if file_path:
         try:
             for variant in path_variants(file_path):
+                if not str(info_hash).startswith("clip_"):
+                    subtitle_sidecars.remove_for(variant)
                 for candidate in (
                     variant,
                     variant + ".part",

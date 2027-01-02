@@ -611,8 +611,12 @@ class TorrentStreamEngine:
             last_save_time = time.time()
             last_stats_save_time = time.time()
             saved_finished = False
+            subtitles_for = None
             while not self.stopped.is_set():
                 try:
+                    if self.target and self._target_path() != subtitles_for:
+                        from . import subtitle_sidecars
+                        subtitles_for = subtitle_sidecars.save_for_torrent(self)
                     stats = self.stats()
                     if stats.get("progress", 0) >= 1.0:
                         database.set_download_finished(self.info_hash, True)

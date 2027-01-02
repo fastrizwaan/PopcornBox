@@ -126,6 +126,10 @@ _RECENT_MASTER_SECONDS = 600
 _RECENT_MASTERS_MAX = 3
 
 
+# By read_ahead(): more at once and some hosts refuse.
+SEGMENTS_AT_ONCE = 4
+
+
 class HlsSession:
     """Represents a parsed HLS VOD playlist session."""
 
@@ -178,6 +182,10 @@ class HlsSession:
         self.qualities = []  # (height, playlist) of the master, best first
         self.playing_height = 0
         self.created_at = time.time()
+        self._ahead = None  # {segment: Future} while read_ahead() is on
+        self._ahead_pool = None
+        self._ahead_lock = threading.Lock()
+        self.segment_lost = False
 
     def _playlist_at(self, url: str, req_headers: dict) -> str:
         """A playlist of this master, fetched once."""
@@ -863,6 +871,56 @@ class HlsSession:
             return float(self.cumulative_times[next_idx])
         return None
 
+    def is_encrypted(self) -> bool:
+        return any(h.startswith("#EXT-X-KEY:") and "METHOD=NONE" not in h for h in self.header_lines)
+
+    def read_segment(self, index: int, tries: int = 4) -> bytes:
+        """The whole segment, without a picture put before it."""
+        for attempt in range(tries):
+            try:
+                req = _remote_request(self.segments[index][2], headers=_build_request_headers(self.headers))
+                with urllib.request.urlopen(req, timeout=20.0) as resp:
+                    data = bytearray()
+                    while len(data) < max(1024, (self._seg_sync_offset or 0) + 512):
+                        piece = resp.read(65536)
+                        if not piece:
+                            break
+                        data += piece
+                    start = _read_past_image_prefix(resp, data)
+                    return bytes(data[start:]) + resp.read()
+            except Exception:
+                if attempt == tries - 1:
+                    raise
+                time.sleep(1.0 + attempt)
+
+    def read_ahead(self):
+        """Serve the segments through here, the next ones fetched meanwhile:
+        for reading a stream as fast as it comes. End it with stop_ahead()."""
+        self._ahead, self._ahead_pool = {}, ThreadPoolExecutor(SEGMENTS_AT_ONCE, thread_name_prefix="HlsAhead")
+        self.is_segment_proxy = True
+
+    def stop_ahead(self):
+        with self._ahead_lock:
+            if self._ahead_pool:
+                self._ahead_pool.shutdown(wait=False, cancel_futures=True)
+            self._ahead = self._ahead_pool = None
+
+    def segment_from_ahead(self, index: int) -> bytes:
+        with self._ahead_lock:
+            if self._ahead_pool is None:
+                raise OSError("closed")
+            for old in [i for i in self._ahead if i < index]:
+                self._ahead.pop(old).cancel()
+            for i in range(index, min(index + SEGMENTS_AT_ONCE, len(self.segments))):
+                if i not in self._ahead:
+                    self._ahead[i] = self._ahead_pool.submit(self.read_segment, i)
+            wanted = self._ahead[index]
+        try:
+            return wanted.result()
+        except Exception:
+            self.segment_lost = True
+            raise
+
     def slice_manifest(self, offset: float, local_port: int = None) -> tuple[bytes, float]:
         start_idx = self.slice_start_index(offset)
         actual_offset = float(self.cumulative_times[start_idx]) if self.cumulative_times else 0.0
@@ -912,6 +970,24 @@ class _HlsProxyHandler(BaseHTTPRequestHandler):
         if seg_idx < 0 or seg_idx >= len(session.segments):
             self.send_response(404)
             self.end_headers()
+            return
+
+        if session._ahead is not None:
+            try:
+                data = session.segment_from_ahead(seg_idx)
+            except Exception as e:
+                logger.warning(f"[HLSProxy] Segment {seg_idx} could not be fetched: {type(e).__name__}")
+                self.send_response(502)
+                self.end_headers()
+                return
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "video/mp2t")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            except OSError:
+                pass
             return
 
         seg_url = session.segments[seg_idx][2]

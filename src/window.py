@@ -109,6 +109,7 @@ from .window_player_ui import PlayerUiMixin
 from .window_player_dialogs import PlayerDialogsMixin
 from .window_seek_preview import SeekPreviewMixin
 from .window_clip import ClipMixin
+from .window_track_save import TrackSaveMixin
 from .window_record import RecordMixin
 from .window_tracks import TracksMixin
 from .window_player_input import PlayerInputMixin
@@ -151,7 +152,7 @@ from .youtube_resolve import YTDL_FORMAT
 
 
 @Gtk.Template(resource_path='/io/github/fastrizwaan/PopcornBox/window.ui')
-class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, ClipMixin, RecordMixin, TracksMixin, PlayerInputMixin, CatalogLoadingMixin, DiscoverFiltersMixin, LibraryFiltersMixin, DiscoverResultsSearchMixin, DiscoverDropdownsMixin, UniqueViewMixin, UniqueBatchesMixin, GridResumeMixin, ContentGridMixin, DiscoverFeedMixin, CardLayoutMixin, DiscoverBatchesMixin, DiscoverRowFillMixin, DiscoverCatalogListMixin, ContinueWatchingMixin, DiscoverLoadingMixin, HomeHeroMixin, HomeSourceMixin, CategoryMenusMixin, PlaybackMixin, PlayQueueMixin, PlayerCloseMixin, PlayerLoadingMixin, StreamFailoverMixin, SubtitlesMixin, SubtitleSyncMixin, NextEpisodeMixin, AddonsMixin, PluginsMixin, CloudStreamMixin, NavigationMixin, SearchMixin, HeaderMixin, CloseCleanupMixin, MpvObserversMixin, Adw.ApplicationWindow):
+class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, ClipMixin, TrackSaveMixin, RecordMixin, TracksMixin, PlayerInputMixin, CatalogLoadingMixin, DiscoverFiltersMixin, LibraryFiltersMixin, DiscoverResultsSearchMixin, DiscoverDropdownsMixin, UniqueViewMixin, UniqueBatchesMixin, GridResumeMixin, ContentGridMixin, DiscoverFeedMixin, CardLayoutMixin, DiscoverBatchesMixin, DiscoverRowFillMixin, DiscoverCatalogListMixin, ContinueWatchingMixin, DiscoverLoadingMixin, HomeHeroMixin, HomeSourceMixin, CategoryMenusMixin, PlaybackMixin, PlayQueueMixin, PlayerCloseMixin, PlayerLoadingMixin, StreamFailoverMixin, SubtitlesMixin, SubtitleSyncMixin, NextEpisodeMixin, AddonsMixin, PluginsMixin, CloudStreamMixin, NavigationMixin, SearchMixin, HeaderMixin, CloseCleanupMixin, MpvObserversMixin, Adw.ApplicationWindow):
     __gtype_name__ = "PopcornBoxWindow"
 
     window_handle: Gtk.WindowHandle = Gtk.Template.Child()
@@ -692,6 +693,8 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Clip
         self._create_action("add-sub-tracks", self._on_add_sub_dialog)
         self._create_action("search-subtitles", self._on_search_subtitles_dialog)
         self._create_action("add-audio-tracks", self._on_add_audio_dialog)
+        self._create_action("save-subtitle", self._on_save_subtitle)
+        self._create_action("save-audio", self._on_save_audio)
         from . import stereo_effects, volume_normalization
         normalize = Gio.SimpleAction.new_stateful(
             "volume-normalization", GLib.VariantType.new("s"),

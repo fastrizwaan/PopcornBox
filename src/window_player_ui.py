@@ -31,7 +31,7 @@ from .utils import (
     playing_duration,
     timeout_add_seconds_once,
 )
-from . import stereo_effects, volume_normalization, window_clip
+from . import stereo_effects, volume_normalization, window_clip, window_track_save
 from .live_menu import update_menu_button
 from .playlist import Playlist
 from .preferences import settings
@@ -287,6 +287,8 @@ class PlayerUiMixin:
         actions_section = Gio.Menu.new()
         actions_section.append(_("Add Subtitle Track"), "win.add-sub-tracks")
         actions_section.append(_("Search Subtitle"), "win.search-subtitles")
+        if any(t.get("type") == "sub" for t in (track_list or [])):
+            actions_section.append_item(window_track_save.save_entry(_("Save Selected Subtitle"), "win.save-subtitle"))
         new_subtitles_menu.append_section(None, actions_section)
 
         tracks_section = Gio.Menu.new()
@@ -364,6 +366,8 @@ class PlayerUiMixin:
         new_audio_tracks_menu = Gio.Menu.new()
         audio_actions_section = Gio.Menu.new()
         audio_actions_section.append(_("Add Audio Track"), "win.add-audio-tracks")
+        if any(t.get("type") == "audio" for t in (track_list or [])):
+            audio_actions_section.append_item(window_track_save.save_entry(_("Save Selected Audio"), "win.save-audio"))
         normalize_menu = Gio.Menu.new()
         for level, label in volume_normalization.LEVELS:
             item = Gio.MenuItem.new(label, None)

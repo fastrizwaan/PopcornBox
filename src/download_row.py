@@ -76,7 +76,8 @@ class DownloadItemRow(Gtk.Box):
         self.display_title = download.get("name") or _("Unknown")
         self.actual_filename = download.get("name") or ""
         self._state = None
-        self._clip_pictured = False
+        self._track_kind = (download.get("clip") or {}).get("kind")  # "audio", "subtitle"
+        self._clip_pictured = bool(self._track_kind)
         self.record_time = None  # how long to record a live stream
 
         self.append(self._build_thumb(download))
@@ -89,7 +90,7 @@ class DownloadItemRow(Gtk.Box):
         self.state_badge = Gtk.Label()
         self.state_badge.add_css_class('dl-badge')
         badges.append(self.state_badge)
-        kind = Gtk.Label(label=_("Clip") if download.get("clip")
+        kind = Gtk.Label(label={"audio": _("Audio"), "subtitle": _("Subtitle")}.get(self._track_kind, _("Clip")) if download.get("clip")
                          else _("Live") if download.get("record_seconds")
                          else _("Direct") if self.is_http else _("Torrent"))
         kind.add_css_class('dl-badge')
@@ -216,8 +217,8 @@ class DownloadItemRow(Gtk.Box):
                 btn.set_icon_name("media-playback-stop-symbolic")
                 btn.set_tooltip_text(_("Stop"))
             for btn in (self.play_btn, self.inline_resume_btn):
-                btn.set_icon_name("edit-cut-symbolic")
-                btn.set_tooltip_text(_("Cut Again"))
+                btn.set_icon_name("view-refresh-symbolic" if self._track_kind else "edit-cut-symbolic")
+                btn.set_tooltip_text(_("Save Again") if self._track_kind else _("Cut Again"))
         if self.download.get("record_seconds"):
             # The pause button keeps what is recorded as a finished file.
             for btn in (self.stop_btn, self.inline_pause_btn):
@@ -422,7 +423,8 @@ class DownloadItemRow(Gtk.Box):
                 # Nothing to watch before it is whole.
                 busy = status_desc == "downloading"
                 self._set_state("downloading" if busy else "paused")
-                self.status_label.set_text(_("Saving the clip: {percent}%").format(percent=int(prog * 100))
+                self.status_label.set_text((_("Saving: {percent}%") if self._track_kind else
+                                            _("Saving the clip: {percent}%")).format(percent=int(prog * 100))
                                            if busy else _("Not saved"))
                 self.play_btn.set_visible(not busy)
                 self.stop_btn.set_visible(busy)
@@ -437,7 +439,7 @@ class DownloadItemRow(Gtk.Box):
                 self.status_label.set_text(_("Completed ({done:.1f} MB)").format(done=mb))
                 self.play_btn.set_visible(False)
                 self.stop_btn.set_visible(False)
-                self.watch_btn.set_visible(True)
+                self.watch_btn.set_visible(self._track_kind != "subtitle")
             elif status_desc == "downloading":
                 self._set_state("downloading")
                 speed_bytes = stats.get("downloadSpeed", 0) or 0

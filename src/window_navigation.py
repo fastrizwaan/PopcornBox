@@ -752,7 +752,8 @@ class NavigationMixin:
             return
 
         saved_streams = [d for d in items if d.get("record_seconds")]
-        clip_items = [d for d in items if d.get("clip")]
+        clip_items = [d for d in items if d.get("clip") and not d["clip"].get("kind")]
+        track_items = [d for d in items if (d.get("clip") or {}).get("kind")]
         http_items = [d for d in items if d.get("is_http") and not d.get("record_seconds") and not d.get("clip")]
         torrent_items = [d for d in items if not d.get("is_http")]
 
@@ -797,6 +798,11 @@ class NavigationMixin:
         if clip_items:
             listbox.append(_create_section_header(_("Clips"), len(clip_items)))
             for dl in clip_items:
+                listbox.append(DownloadItemRow(dl, on_removed))
+
+        if track_items:
+            listbox.append(_create_section_header(_("Audio and Subtitles"), len(track_items)))
+            for dl in track_items:
                 listbox.append(DownloadItemRow(dl, on_removed))
 
         if http_items:

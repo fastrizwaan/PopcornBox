@@ -28,7 +28,7 @@ from .utils import (
     playback_trace_step,
 )
 import threading
-from . import download_hold, growing_file, seek_proxy
+from . import download_hold, growing_file, seek_proxy, subtitle_sidecars
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
 gi.require_version("Gdk", "4.0")
@@ -891,6 +891,13 @@ class PlaybackMixin:
                 self._prefetch_next_episode_streams()
             return
 
+        local_path = growing_file.path_of(url) or str(url)
+        downloaded = not is_trailer and subtitle_sidecars.in_downloads(local_path)
+        # All downloads are in one folder: only what has the same name belongs
+        # to the video, not that of a film whose name begins like it.
+        self.mpv["sub-auto"] = "exact" if downloaded else "fuzzy"
+        if downloaded and not sub_file:
+            sub_file = subtitle_sidecars.best_for(local_path)
         if sub_file:
             self._pending_local_subtitle = (str(url), str(sub_file))
         self._subtitles_configured_for_file = False

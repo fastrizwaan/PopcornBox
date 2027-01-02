@@ -256,6 +256,8 @@ popcornbox_sources = [
   'window_record.py',
   'window_clip.py',
   'clips.py',
+  'window_track_save.py',
+  'subtitle_sidecars.py',
   'subtitle_files.py',
   'nuvio_runner.bundle.js',
 ]

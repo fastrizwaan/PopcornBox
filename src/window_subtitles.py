@@ -24,7 +24,7 @@ from .utils import (
     logger,
     playback_trace,
 )
-from . import sync_debug
+from . import subtitle_sidecars, sync_debug
 from concurrent.futures import Future
 import threading
 gi.require_version("Adw", "1")
@@ -281,6 +281,20 @@ class SubtitlesMixin:
         for result in results:
             result.add_done_callback(done)
 
+    def _saved_sidecar_applies(self):
+        """Whether the subtitle saved with a download is shown: not when
+        subtitles are off, another was picked, or the video's own are used."""
+        chosen = self._get_saved_subtitle_preference() or {}
+        if chosen.get("disabled") or chosen.get("sub_visibility") == "no":
+            return False
+        if (self._get_saved_external_subtitle() or {}).get("user"):
+            return False
+        from . import api
+        tracks = getattr(self.mpv, "track_list", []) or []
+        if chosen and not chosen.get("is_external") and api.has_embedded_subtitles(tracks):
+            return False
+        return not (_embedded_subtitles_win() and api.find_best_subtitle_track(tracks, only_embedded=True))
+
     def _apply_pending_local_subtitle(self):
         pending = getattr(self, "_pending_local_subtitle", None)
         if not pending:
@@ -296,8 +310,20 @@ class SubtitlesMixin:
             logger.info(f"[SUBS] Torrent sidecar is missing: {subtitle_path}")
             return False
 
-        language = "eng" if subtitle_path.casefold().endswith(".eng.srt") else "und"
+        language = subtitle_sidecars.language_of(subtitle_path)
+        if language and not self._saved_sidecar_applies():
+            return False
+        language = language or "und"
         try:
+            # mpv finds a file named like the video by itself.
+            there = next((t for t in self.mpv.track_list or [] if t.get("type") == "sub" and os.path.abspath(
+                str(t.get("external-filename") or "")) == os.path.abspath(subtitle_path)), None)
+            if there:
+                self.mpv.sid = int(there["id"])
+                self.mpv["sub-visibility"] = "yes"
+                self._pending_subtitle_request = None
+                self._subtitles_configured_for_file = True
+                return True
             self._apply_external_subtitle(
                 subtitle_path,
                 lang=language,
