@@ -1,0 +1,87 @@
+# Builds windows/video_test.py into a folder that runs without installing
+# anything, and checks that video reaches its window. See windows/README.md.
+name: Windows video test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [windows/**, .github/workflows/windows-test.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          pacboy: >-
+            python:p python-pip:p python-gobject:p gtk4:p libadwaita:p adwaita-icon-theme:p
+            mpv:p ffmpeg:p pyinstaller:p mesa:p
+
+      - name: Versions
+        run: |
+          pacman -Q | grep -E "ucrt-x86_64-(gtk4|libadwaita|mpv|mesa|python|pyinstaller|ffmpeg) "
+          ls "$MINGW_PREFIX"/bin | grep -iE "mpv|libEGL|opengl32"
+
+      - name: Build
+        run: |
+          pip install --break-system-packages mpv==1.0.8
+          cd windows
+          ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=30 -f lavfi -i sine=frequency=330 -t 12 \
+              -c:v libx264 -pix_fmt yuv420p -c:a aac -af volume=0.2 sample.mp4
+          pyinstaller --noconfirm video_test.spec
+          du -sh dist/PopcornBox-video-test
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PopcornBox-video-test
+          path: windows/dist/PopcornBox-video-test
+
+      - name: Software OpenGL for this machine only
+        run: |
+          mkdir -p windows/software-gl
+          cp "$MINGW_PREFIX/bin/opengl32.dll" windows/software-gl/
+          ldd "$MINGW_PREFIX/bin/opengl32.dll" | awk '/ucrt64/ { print $3 }' | sort -u | xargs -I{} cp {} windows/software-gl/
+
+      - name: Run it
+        shell: pwsh
+        working-directory: windows
+        run: |
+          New-Item -ItemType Directory -Force result | Out-Null
+          # A copy: the download must not contain the software OpenGL.
+          Copy-Item -Recurse dist/PopcornBox-video-test run
+          Get-ChildItem software-gl | Where-Object { $_.Name -eq "opengl32.dll" -or -not (Test-Path "run/_internal/$($_.Name)") } | Copy-Item -Destination run/_internal
+          Copy-Item software-gl/opengl32.dll run
+          $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
+          $report = Join-Path (Get-Location) "result/report.json"
+          $app = Start-Process "run/PopcornBox video test.exe" -ArgumentList "--check", "`"$report`"" -PassThru
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $report) -and -not $app.HasExited; $i++) { Start-Sleep 1 }
+          Start-Sleep 1
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+          $picture.Save((Join-Path (Get-Location) "result/screen.png"))
+          if (-not $app.WaitForExit(20000)) { Write-Output "It did not end by itself"; $app.Kill() }
+          Copy-Item "$env:LOCALAPPDATA/PopcornBoxVideoTest/log.txt" result -ErrorAction SilentlyContinue
+          Get-Content result/log.txt -ErrorAction SilentlyContinue
+          if (-not (Test-Path $report)) { Write-Output "No report"; exit 1 }
+          Get-Content $report
+          if (-not (Get-Content $report | ConvertFrom-Json).good) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result
+          path: windows/result
