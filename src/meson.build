@@ -100,6 +100,7 @@ popcornbox_sources = [
   'hls_inspect.py',
   'seek_proxy.py',
   'skip_segments.py',
+  'download_checks.py',
   'http_downloader.py',
   'libtorrent_stream.py',
   'local_server.py',

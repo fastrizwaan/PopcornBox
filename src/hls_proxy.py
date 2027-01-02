@@ -186,6 +186,12 @@ class HlsSession:
         self._ahead_pool = None
         self._ahead_lock = threading.Lock()
         self.segment_lost = False
+        # For a download, set before the playlist is read: every segment goes
+        # through here, and ffmpeg gets no answer for one that is lost. It
+        # would leave a hole; this way the file ends there and can go on.
+        self.for_download = False
+        self.media_offset = 0.0  # where the routed playlists begin
+        self.is_plain = False  # ends, and has one key and header for all
 
     def _playlist_at(self, url: str, req_headers: dict) -> str:
         """A playlist of this master, fetched once."""
@@ -325,9 +331,9 @@ class HlsSession:
                 if needs_query:
                     logger.info("[HLSProxy] Master's query (token) is required on its playlists: routing them")
                 if (self.extracted_subtitles or self.variants_corrected or self.variant_pinned
-                        or self.renditions_trimmed or disguised or needs_query):
+                        or self.renditions_trimmed or disguised or needs_query or self.for_download):
                     self.master_sanitized_text = self._strip_subtitles_from_master(text, current_url)
-                    if disguised or needs_query or self.prefetch_media:
+                    if disguised or needs_query or self.prefetch_media or self.for_download:
                         self.master_sanitized_text = self._route_master_media(self.master_sanitized_text)
                     if self.prefetch_media:
                         self.prefetch_routed_media()
@@ -440,6 +446,8 @@ class HlsSession:
         self.segments = segments
         self.cumulative_times = cum_times
         self.total_duration = cur_time
+        self.is_plain = bool(segments) and "#EXT-X-ENDLIST" in text and not re.search(
+            r"^#EXT-X-(KEY|MAP|BYTERANGE)", text.partition("#EXTINF")[2], re.M)
         self.is_ready = True
         is_encrypted = any(
             h.startswith("#EXT-X-KEY:") and "METHOD=NONE" not in h
@@ -633,6 +641,9 @@ class HlsSession:
                 child.fetch_and_parse(timeout=20.0, text=self._playlists.get(self.routed_media[index]))
                 if child.source_text:
                     self._playlists[self.routed_media[index]] = child.source_text
+                if self.for_download and child.is_plain:
+                    child.for_download = True
+                    child.read_ahead(2)  # each of picture and sound
                 _sessions[child_id] = child
         return child
 
@@ -886,17 +897,18 @@ class HlsSession:
                         if not piece:
                             break
                         data += piece
-                    start = _read_past_image_prefix(resp, data)
+                    start = 0 if self.is_fmp4 or self.is_encrypted() else _read_past_image_prefix(resp, data)
                     return bytes(data[start:]) + resp.read()
             except Exception:
                 if attempt == tries - 1:
                     raise
                 time.sleep(1.0 + attempt)
 
-    def read_ahead(self):
+    def read_ahead(self, at_once: int = SEGMENTS_AT_ONCE):
         """Serve the segments through here, the next ones fetched meanwhile:
         for reading a stream as fast as it comes. End it with stop_ahead()."""
-        self._ahead, self._ahead_pool = {}, ThreadPoolExecutor(SEGMENTS_AT_ONCE, thread_name_prefix="HlsAhead")
+        self._at_once = at_once
+        self._ahead, self._ahead_pool = {}, ThreadPoolExecutor(at_once, thread_name_prefix="HlsAhead")
         self.is_segment_proxy = True
 
     def stop_ahead(self):
@@ -911,15 +923,23 @@ class HlsSession:
                 raise OSError("closed")
             for old in [i for i in self._ahead if i < index]:
                 self._ahead.pop(old).cancel()
-            for i in range(index, min(index + SEGMENTS_AT_ONCE, len(self.segments))):
+            for i in range(index, min(index + self._at_once, len(self.segments))):
                 if i not in self._ahead:
                     self._ahead[i] = self._ahead_pool.submit(self.read_segment, i)
             wanted = self._ahead[index]
         try:
             return wanted.result()
-        except Exception:
+        except BaseException as e:  # CancelledError too
+            if self._ahead_pool is None:
+                raise OSError("closed") from None
             self.segment_lost = True
-            raise
+            raise OSError(type(e).__name__) from None
+
+    def lost(self) -> bool:
+        """Whether a segment could not be fetched, of this or a part of it."""
+        return self.segment_lost or any(
+            child.segment_lost for i in self.routed_media
+            if (child := _sessions.get(f"{self.session_id}-m{i}")) is not None)
 
     def slice_manifest(self, offset: float, local_port: int = None) -> tuple[bytes, float]:
         start_idx = self.slice_start_index(offset)
@@ -976,7 +996,9 @@ class _HlsProxyHandler(BaseHTTPRequestHandler):
             try:
                 data = session.segment_from_ahead(seg_idx)
             except Exception as e:
-                logger.warning(f"[HLSProxy] Segment {seg_idx} could not be fetched: {type(e).__name__}")
+                logger.warning(f"[HLSProxy] Segment {seg_idx} could not be fetched: {e}")
+                while session.for_download and session._ahead_pool is not None:
+                    time.sleep(0.2)
                 self.send_response(502)
                 self.end_headers()
                 return
@@ -1066,7 +1088,7 @@ class _HlsProxyHandler(BaseHTTPRequestHandler):
                         self.send_response(502 if child is None else 404)
                         self.end_headers()
                         return
-                    body, _actual = child.slice_manifest(0.0, local_port=_proxy_port)
+                    body, _actual = child.slice_manifest(session.media_offset, local_port=_proxy_port)
                     self.send_response(200)
                     self.send_header("Content-Type", "application/vnd.apple.mpegurl")
                     self.send_header("Content-Length", str(len(body)))
@@ -1171,14 +1193,14 @@ def start_proxy_port() -> int:
 
 def close_session(session_id: str):
     """Release session resources when playback ends."""
-    if session_id in _sessions:
-        try:
-            del _sessions[session_id]
-        except KeyError:
-            pass
+    session = _sessions.pop(session_id, None)
+    if session is not None:
+        session.stop_ahead()
     # Child sessions of a routed master (see HlsSession.media_child)
     for child_id in [k for k in list(_sessions) if k.startswith(f"{session_id}-m")]:
-        _sessions.pop(child_id, None)
+        child = _sessions.pop(child_id, None)
+        if child is not None:
+            child.stop_ahead()
 
 
 def is_segment_proxy_session(session_id: str | None) -> bool:

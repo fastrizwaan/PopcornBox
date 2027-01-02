@@ -28,7 +28,7 @@ class TestHttpDownloaderProcess(unittest.TestCase):
             worker.join(timeout=2)
 
         self.assertFalse(worker.is_alive(), "HLS worker unexpectedly remained blocked")
-        self.assertIs(popen.call_args.kwargs["stderr"], http_downloader.subprocess.DEVNULL)
+        self.assertIsNot(popen.call_args.kwargs["stderr"], http_downloader.subprocess.PIPE)
         cmd = popen.call_args[0][0]
         # Must pass explicit muxer format (-f mp4) so writing to .part doesn't exit 234.
         f_idx = cmd.index("-f")
@@ -573,9 +573,9 @@ class TestHttpDownloaderProcess(unittest.TestCase):
         unfinished, stats, length, _plain = self._download_stream("aac", "killed_aac", crash=True)
         self.assertGreater(unfinished, 0.5)
         self.assertEqual(stats["status"], "finished", stats)
-        # It goes on from the start of a segment: up to one is repeated.
+        # It goes on from the start of a segment, and nothing is there twice.
         self.assertGreater(length, 15.5)
-        self.assertLess(length, 20.5)
+        self.assertLess(length, 16.5)
 
     def test_stream_with_other_audio_still_downloads(self):
         _unfinished, stats, length, plain = self._download_stream("mp2", "growing_mp2")

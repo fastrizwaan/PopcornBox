@@ -217,7 +217,7 @@ class TestHttpDownloadResume(unittest.TestCase):
                 self.send_header("Content-Type", "video/mp4")
                 self.send_header("Content-Length", "10")
                 self.end_headers()
-                self.wfile.write(b"0123456789")
+                self.wfile.write(b"\0\0\0\x18ftypis")
 
             def log_message(self, *a):
                 pass

@@ -27,6 +27,7 @@ src/history.blp
 src/history.py
 src/home_hero.py
 src/home_source.py
+src/download_checks.py
 src/http_downloader.py
 src/i18n.py
 src/live_recorder.py

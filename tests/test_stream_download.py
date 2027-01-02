@@ -164,7 +164,7 @@ class TestStreamDownload(unittest.TestCase):
         mock_resp = MagicMock()
         mock_resp.headers = {"Content-Type": "video/mp4", "Content-Length": "1600"}
         mock_resp.geturl.return_value = "https://cdn.example.com/video.mp4"
-        mock_resp.read.side_effect = [b"mock video data " * 100, b""]
+        mock_resp.read.side_effect = [b"\0ock video data " * 100, b""]
         mock_resp.__enter__.return_value = mock_resp
         mock_resp.__exit__.return_value = None
 
@@ -178,7 +178,7 @@ class TestStreamDownload(unittest.TestCase):
             self.assertTrue(os.path.exists(expected_file), f"Expected file {expected_file} was not written")
             with open(expected_file, "rb") as f:
                 content = f.read()
-            self.assertEqual(content, b"mock video data " * 100)
+            self.assertEqual(content, b"\0ock video data " * 100)
 
             # Check that success toast callback was posted
             self.assertTrue(mock_idle_add.called)

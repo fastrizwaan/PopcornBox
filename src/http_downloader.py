@@ -16,6 +16,7 @@ import hashlib
 import logging
 import threading
 import subprocess
+import tempfile
 import urllib.request
 import urllib.error
 import urllib.parse
@@ -25,6 +26,7 @@ from gi.repository import GLib
 
 from . import database
 from . import api
+from . import download_checks
 from . import download_hold
 from . import growing_file
 from . import hls_proxy
@@ -33,6 +35,8 @@ from . import media_languages
 from . import subtitle_sidecars
 
 logger = logging.getLogger("PopcornBox.HttpDownloader")
+
+RESUME_BEFORE = 2.0  # seconds
 
 _downloads_lock = threading.Lock()
 _active_downloads = {}
@@ -95,6 +99,19 @@ def _ffmpeg_hls_demuxer_flags(ffmpeg_bin):
             pass
     _FFMPEG_HLS_EXTRA_FLAGS[key] = flags
     return list(flags)
+
+
+def _ffmpeg_segment_retries(ffmpeg_bin):
+    """FFmpeg leaves a segment out after one failure, unless told otherwise."""
+    key = f"{ffmpeg_bin} retries"
+    if key not in _FFMPEG_HLS_EXTRA_FLAGS:
+        try:
+            out = subprocess.check_output([str(ffmpeg_bin), "-h", "demuxer=hls"], stderr=subprocess.STDOUT,
+                                          text=True, timeout=3)
+            _FFMPEG_HLS_EXTRA_FLAGS[key] = ["-seg_max_retry", "5"] if "seg_max_retry" in out else []
+        except Exception:
+            _FFMPEG_HLS_EXTRA_FLAGS[key] = []
+    return list(_FFMPEG_HLS_EXTRA_FLAGS[key])
 
 
 def path_variants(file_path):
@@ -475,6 +492,13 @@ def _probe_hls_duration(session, req_headers):
     return 0.0
 
 
+def _segment_start(session, position):
+    """Where the segment to go on with starts. From a little before: the times
+    of a playlist are not exact. What is there twice then is taken out
+    (_joined_at)."""
+    return session.actual_offset_for(max(0.0, position - RESUME_BEFORE))
+
+
 class _MergeRetryError(RuntimeError):
     """Raised when a resumed HLS continuation could not be merged cleanly."""
 
@@ -483,6 +507,8 @@ def _is_transient_download_error(exc):
     """True for network/FFmpeg errors worth retrying automatically."""
     if isinstance(exc, _MergeRetryError):
         return True
+    if isinstance(exc, download_checks.NotAVideo):
+        return False
     if isinstance(exc, urllib.error.HTTPError):
         return exc.code in (408, 429, 500, 502, 503, 504)
     if isinstance(exc, (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError)):
@@ -490,6 +516,15 @@ def _is_transient_download_error(exc):
     if isinstance(exc, RuntimeError) and "requires ffmpeg" not in str(exc):
         return True
     return False
+
+
+def _joined_at(part_path, extra_path):
+    """See where_to_join(): what was not finished is there in both files."""
+    try:
+        with open(extra_path + ".at", encoding="utf-8") as f:
+            return download_checks.where_to_join(part_path, extra_path, float(f.read()))
+    except (OSError, ValueError):
+        return None
 
 
 def _concat_media_files(part_path, extra_path, out_fmt, timeout=300):
@@ -522,11 +557,18 @@ def _concat_media_files(part_path, extra_path, out_fmt, timeout=300):
     merged_path = part_path + ".merged"
     ts1_path = part_path + ".ts1"
     ts2_path = part_path + ".ts2"
+    cut, begin = _joined_at(part_path, extra_path) or (None, None)
+    if cut is not None and cut + download_checks.complete_until(extra_path) - begin <= part_dur:
+        for old in (extra_path, extra_path + ".at"):  # stopped before it had anything new
+            if os.path.exists(old):
+                os.remove(old)
+        return True
     try:
         def _esc(p):
             return p.replace("'", "'\\''")
         with open(list_path, "w", encoding="utf-8") as lf:
-            lf.write(f"file '{_esc(part_path)}'\nfile '{_esc(extra_path)}'\n")
+            lf.write(f"file '{_esc(part_path)}'\n" + (f"outpoint {cut - 0.001:.3f}\n" if cut else "")
+                     + f"file '{_esc(extra_path)}'\n" + (f"inpoint {begin:.3f}\n" if cut else ""))
         res = subprocess.run(
             [
                 "ffmpeg", "-y",
@@ -553,11 +595,13 @@ def _concat_media_files(part_path, extra_path, out_fmt, timeout=300):
         # container timebases or parameter sets concatenate cleanly.
         if out_fmt in ("mp4", "mov", "mpegts"):
             r1 = subprocess.run(
-                ["ffmpeg", "-y", "-i", part_path, "-c", "copy", "-f", "mpegts", ts1_path],
+                ["ffmpeg", "-y", "-i", part_path, *(["-t", f"{cut:.3f}"] if cut else []),
+                 "-c", "copy", "-f", "mpegts", ts1_path],
                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=timeout,
             )
             r2 = subprocess.run(
-                ["ffmpeg", "-y", "-i", extra_path, "-c", "copy", "-f", "mpegts", ts2_path],
+                ["ffmpeg", "-y", *(["-ss", f"{begin:.3f}"] if cut else []), "-i", extra_path,
+                 "-c", "copy", "-f", "mpegts", ts2_path],
                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=timeout,
             )
             if r1.returncode == 0 and r2.returncode == 0:
@@ -580,7 +624,8 @@ def _concat_media_files(part_path, extra_path, out_fmt, timeout=300):
     except Exception as e:
         logger.warning(f"Could not concat HLS resume segment: {e}")
     finally:
-        for tmp in (list_path, merged_path, ts1_path, ts2_path):
+        done = [] if os.path.exists(extra_path) else [extra_path + ".at"]
+        for tmp in (list_path, merged_path, ts1_path, ts2_path, *done):
             try:
                 if os.path.exists(tmp):
                     os.remove(tmp)
@@ -744,7 +789,7 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                 raise
 
         content_type = (resp.headers.get("Content-Type") or "").lower()
-        final_url, _ = hls_proxy.split_variant_pin(resp.geturl() or clean_url)
+        final_url, _pin = hls_proxy.split_variant_pin(resp.geturl() or clean_url)
 
         # Align extension with server Content-Type if necessary
         old_part_path = part_path
@@ -764,20 +809,28 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
             os.replace(old_part_path, part_path)
             if os.path.isfile(old_part_path + ".resume"):
                 os.replace(old_part_path + ".resume", part_path + ".resume")
+                if os.path.isfile(old_part_path + ".resume.at"):
+                    os.replace(old_part_path + ".resume.at", part_path + ".resume.at")
         # Record the real path now: after a crash or app exit the
         # Downloads list must still find the partial file.
         database.update_http_download_status(info_hash, file_path=target_dest_path)
 
         is_playlist = ".m3u8" in clean_url.lower() or ".m3u8" in final_url.lower() or "mpegurl" in content_type
-        head, disguised = b"", False
+        head, disguised, dash = b"", False, None
         if not is_playlist and resp.status != 206:
             # Some hosts give a playlist neither the name nor the type of one
             # ("text/plain"): saved as it is, it passed for the whole film.
-            head = resp.read(len(_PLAYLIST_START)) or b""
+            head = resp.read(download_checks.HEAD_BYTES) or b""
             is_playlist = disguised = head.startswith((b"#EXTM3U", _PLAYLIST_START))
+            if b"<mpd" in head.lower():
+                dash = (head + (resp.read(8 * 1024 * 1024) or b"")).decode("utf-8", "replace")
+            elif not is_playlist and (reason := download_checks.not_a_video(head)):
+                resp.close()
+                raise download_checks.NotAVideo(reason)
 
-        if is_playlist:
+        if is_playlist or dash:
             resp.close()
+            dash_length = download_checks.dash_length(dash) if dash else 0.0
             ffmpeg_bin = shutil.which("ffmpeg")
             if ffmpeg_bin:
                 out_fmt = _ffmpeg_output_format(target_dest_path)
@@ -794,30 +847,49 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                 ffmpeg_input = final_url
                 hls_session_id = None
                 session = None
-                if isinstance(resp, http.client.HTTPResponse):
+                if dash and (one := download_checks.dash_of_one_quality(dash, final_url)) != dash:
+                    sid = hls_proxy.new_session_id()
+                    session = hls_proxy.HlsSession(sid, final_url, headers=upstream_headers)
+                    session.is_master_proxy, session.master_sanitized_text = True, one
+                elif isinstance(resp, http.client.HTTPResponse) and not dash:
                     try:
                         sid = hls_proxy.new_session_id()
-                        session = hls_proxy.HlsSession(
+                        reading = hls_proxy.HlsSession(
                             sid,
                             final_url,
                             headers=upstream_headers,
                             variant_pin=variant_pin,
                             audio_languages=[*media_languages._parse_preferred_audio_languages(), "en"],
-                        ).fetch_and_parse(timeout=10.0)
+                        )
+                        reading.for_download = True
+                        session = reading.fetch_and_parse(timeout=10.0)
                     except Exception as hls_err:
                         logger.debug(f"HLS proxy prep fallback to direct URL: {hls_err}")
                         session = None
 
                 _save_subtitles(target_dest_path, getattr(session, "extracted_subtitles", None), upstream_headers)
-                total_duration = _probe_hls_duration(session, upstream_headers)
+                total_duration = dash_length or _probe_hls_duration(session, upstream_headers)
+                if not total_duration and session is not None and session.routed_media:
+                    try:
+                        hls_proxy._sessions[sid] = session
+                        total_duration = session.media_child(session.video_media or 0).total_duration
+                    except Exception as e:
+                        logger.debug(f"Length of the video not known: {e}")
                 if total_duration > 0:
                     database.update_http_download_status(info_hash, total_seconds=total_duration)
-                part_duration = _probe_media_duration(part_path)
+                part_duration = download_checks.complete_until(part_path)
                 if total_duration > 0 and part_duration >= total_duration - 1.5 and part_duration > 1.0:
+                    if session is not None:
+                        hls_proxy.close_session(sid)
                     _finalize_http_download(info_hash, task, part_path, target_dest_path, disp_name, window)
                     return
 
+                if dash and part_duration > 0:
+                    # It cannot be entered at an exact time: from the beginning.
+                    os.remove(part_path)
+                    part_duration = 0.0
                 resuming_hls = part_duration > 1.0
+                joined_at = None
                 write_path = resume_temp if resuming_hls else part_path
                 base_bytes = os.path.getsize(part_path) if resuming_hls and os.path.exists(part_path) else 0
                 base_secs = part_duration if resuming_hls else 0.0
@@ -830,10 +902,19 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                         ffmpeg_input = hls_proxy.get_master_proxy_url(sid)
                         if resuming_hls:
                             ss_before_input = part_duration
-                    elif (session.is_fmp4 or session.is_segment_proxy or resuming_hls) and session.segments:
+                            pictures = session.media_child(session.video_media) if session.routed_media else None
+                            if pictures is not None and pictures.is_plain:
+                                joined_at = _segment_start(pictures, part_duration)
+                                # Told to seek, FFmpeg at times reads only the
+                                # sound from then on, and writes nothing.
+                                session.media_offset, ss_before_input = joined_at + 0.001, None
+                    elif (session.is_plain or session.is_fmp4 or session.is_segment_proxy or resuming_hls) and session.segments:
+                        if session.is_plain:
+                            session.read_ahead()
                         hls_proxy._sessions[sid] = session
                         hls_session_id = sid
-                        ffmpeg_input = hls_proxy.get_sliced_url(sid, offset=part_duration if resuming_hls else 0.0)
+                        joined_at = _segment_start(session, part_duration) if resuming_hls else None
+                        ffmpeg_input = hls_proxy.get_sliced_url(sid, offset=(joined_at or 0.0) + 0.001)
                     elif session.url:
                         ffmpeg_input = session.url
                         if resuming_hls:
@@ -841,15 +922,21 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                 elif resuming_hls:
                     ss_before_input = part_duration
 
+                if joined_at is not None:
+                    with open(write_path + ".at", "w", encoding="utf-8") as f:
+                        f.write(f"{joined_at:.3f}")
+                    base_secs = joined_at
                 growing_args = [] if task.get("plain_mp4") else _growing_mp4_args(ffmpeg_bin, out_fmt)
-                cmd = [
-                    "ffmpeg", "-y",
+                input_args = [
                     "-allowed_extensions", "ALL",
-                    *_ffmpeg_hls_demuxer_flags(ffmpeg_bin),
+                    *([] if dash else [*_ffmpeg_hls_demuxer_flags(ffmpeg_bin), *_ffmpeg_segment_retries(ffmpeg_bin)]),
                     "-protocol_whitelist", "http,https,httpproxy,tcp,tls,crypto",
                 ]
                 if headers_arg:
-                    cmd += ["-headers", headers_arg]
+                    input_args += ["-headers", headers_arg]
+                if dash:
+                    input_args += ["-f", "dash"]
+                cmd = ["ffmpeg", "-y", "-loglevel", "warning", *input_args]
                 if ss_before_input is not None:
                     cmd += ["-ss", f"{ss_before_input:.3f}"]
                 if disguised:
@@ -867,9 +954,11 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                 # FFmpeg blocks while the worker waits for it to exit.
                 out_time_us = [0]
                 proc = None
+                lost = hole = False
+                log = tempfile.TemporaryFile()
                 try:
                     task["by_ffmpeg"] = True
-                    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=log)
                     reader = threading.Thread(
                         target=_parse_ffmpeg_progress,
                         args=(proc.stdout, lambda us: out_time_us.__setitem__(0, us)),
@@ -887,7 +976,9 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                     task["downloaded"] = base_bytes
 
                     while proc.poll() is None:
-                        if abort_event.is_set():
+                        lost = session is not None and session.lost()
+                        hole = download_checks.lost_a_piece(log)
+                        if abort_event.is_set() or lost or hole:
                             proc.terminate()
                             try:
                                 proc.wait(timeout=1.5)
@@ -918,7 +1009,9 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                                 task["total_length"] = int(total_dl / prog)
                         abort_event.wait(0.5)
                     reader.join(timeout=1.0)
+                    hole = hole or download_checks.lost_a_piece(log)
                 finally:
+                    log.close()
                     try:
                         if proc and getattr(proc, "stdout", None):
                             proc.stdout.close()
@@ -957,6 +1050,14 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                             )
                     return
 
+                if hole:
+                    # Where it is cannot be told: once more from the beginning.
+                    for p_tmp in {write_path, part_path}:
+                        if os.path.exists(p_tmp):
+                            os.remove(p_tmp)
+                    raise IOError(_("parts of the video could not be downloaded"))
+                if lost:
+                    raise IOError(_("the site stopped sending the video"))
                 if proc.returncode != 0 and growing_args and out_time_us[0] <= 0:
                     # Nothing written: this stream may not fit the options
                     # that keep the file playable. Once more without them.
@@ -974,6 +1075,13 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                             except OSError:
                                 pass
                         raise _MergeRetryError("Failed to merge resumed HLS segment")
+                if total_duration > 0 and not (session is not None and session.is_plain):
+                    # Of a list read here every segment has been given to ffmpeg.
+                    written = download_checks.complete_until(part_path)
+                    # The lengths in a HLS playlist are often rounded up.
+                    enough = total_duration - 30 if dash else total_duration * 0.95 - 10
+                    if 0 < written < enough:
+                        raise IOError(_("the site stopped sending the video"))
             else:
                 raise RuntimeError("HLS (.m3u8) stream requires ffmpeg to download")
         else:
@@ -1358,6 +1466,7 @@ def delete_http_download(info_hash, file_path=None):
                     variant,
                     variant + ".part",
                     variant + ".part.resume",
+                    variant + ".part.resume.at",
                     variant + ".part.merged",
                     variant + ".part.concat.txt",
                     *live_recorder.pieces(variant + ".part"),

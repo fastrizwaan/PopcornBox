@@ -19,7 +19,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 gi.require_version("Adw", "1")
 
-from src import (api, api_subtitles, clips, database, http_downloader, local_downloads, player,  # noqa: E402
+from src import (api, api_subtitles, clips, database, download_checks, hls_proxy, http_downloader, local_downloads, player,  # noqa: E402
                  subtitle_sidecars, window_track_save)
 from src.window_subtitles import SubtitlesMixin  # noqa: E402
 
@@ -148,6 +148,153 @@ class TestSidecars(_Store):
         self.assertFalse(applies({"disabled": True}))
         self.assertFalse(applies(saved={"user": True}))
         self.assertFalse(applies(tracks=[inside]))
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+class TestWholeVideos(_Store):
+    """A download is completed only when all of the video is there."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.media = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, cls.media, True)
+
+        def ffmpeg(*args):
+            subprocess.run(["ffmpeg", "-y", "-v", "error", *args], check=True, cwd=cls.media)
+        ffmpeg("-f", "lavfi", "-i", "testsrc=s=160x90:r=10:d=40", "-f", "lavfi", "-i", "sine=300:d=40",
+               "-f", "lavfi", "-i", "sine=900:d=40", "-map", "0", "-map", "1", "-map", "2", "-c:v", "mpeg2video", "-g", "10",
+               "-r", "25", "-c:a", "aac", "-metadata:s:a:0", "language=fra", "-metadata:s:a:1", "language=eng", "all.mp4")
+        hls = ["-c", "copy", "-hls_time", "5", "-hls_list_size", "0", "-hls_playlist_type", "vod"]
+        ffmpeg("-i", "all.mp4", "-map", "0:v", "-map", "0:a:0", *hls, "-hls_segment_filename", "ts%d.ts", "ts.m3u8")
+        ffmpeg("-i", "all.mp4", "-map", "0:v", "-map", "0:a:0", *hls, "-hls_segment_type", "fmp4",
+               "-hls_fmp4_init_filename", "init.mp4", "-hls_segment_filename", "mp%d.m4s", "mp.m3u8")
+        ffmpeg("-i", "all.mp4", "-map", "0:v", *hls, "-hls_segment_filename", "v%d.ts", "v.m3u8")
+        ffmpeg("-i", "all.mp4", "-map", "0:a:1", *hls, "-hls_segment_filename", "a%d.ts", "a.m3u8")
+        with open(os.path.join(cls.media, "key"), "wb") as f:
+            f.write(b"0123456789abcdef")
+        with open(os.path.join(cls.media, "keyinfo"), "w", encoding="utf-8") as f:
+            f.write("key\nkey\n")
+        ffmpeg("-i", "all.mp4", "-map", "0:v", "-map", "0:a:0", *hls, "-hls_key_info_file", "keyinfo",
+               "-hls_segment_filename", "k%d.ts", "k.m3u8")
+        ffmpeg("-i", "all.mp4", "-map", "0", "-c", "copy", "-f", "dash", "-seg_duration", "5",
+               "-adaptation_sets", "id=0,streams=0 id=1,streams=1 id=2,streams=2", "dash.mpd")
+        # Segments that are only numbered: nothing says which is the last.
+        ffmpeg("-i", "all.mp4", "-map", "0", "-c", "copy", "-f", "dash", "-seg_duration", "5", "-use_timeline", "0",
+               "-init_seg_name", "n-init-$RepresentationID$.m4s", "-media_seg_name", "n-$RepresentationID$-$Number$.m4s",
+               "-adaptation_sets", "id=0,streams=0 id=1,streams=1 id=2,streams=2", "number.mpd")
+
+    def setUp(self):
+        super().setUp()
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Host)
+        self.server.files = {}
+        for name in os.listdir(self.media):
+            with open(os.path.join(self.media, name), "rb") as f:
+                self.server.files["/" + name] = f.read()
+        self.server.files["/master.m3u8"] = (
+            b'#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="English",LANGUAGE="en",DEFAULT=YES,URI="a.m3u8"\n'
+            b'#EXT-X-STREAM-INF:BANDWIDTH=90000,RESOLUTION=160x90,AUDIO="a"\nv.m3u8\n')
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        for p in (patch.object(subtitle_sidecars, "save_in_background"),
+                  patch.object(api, "_is_remote_http_url", return_value=True),
+                  patch.object(hls_proxy.time, "sleep", side_effect=lambda s, nap=time.sleep: nap(min(s, 0.05)))):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def download(self, name):
+        self.db["downloads"].clear()
+        key = http_downloader.start_http_download(
+            f"http://127.0.0.1:{self.server.server_address[1]}/{name}", clean_title=name.split(".")[0])
+        self.wait(lambda: self.db["downloads"][0]["status"] != "downloading")
+        return key, self.db["downloads"][0]
+
+    def info(self, path):
+        out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type:stream_tags=language",
+                                       "-of", "csv=p=0", path], text=True).split()
+        return out, http_downloader._probe_media_duration(path)
+
+    def frames(self, path):
+        return int(subprocess.check_output(
+            ["ffprobe", "-v", "error", "-select_streams", "v", "-count_packets", "-show_entries", "stream=nb_read_packets",
+             "-of", "csv=p=0", path], text=True).split(",")[0])
+
+    def test_every_kind_of_playlist_is_downloaded_whole(self):
+        for name in ("ts.m3u8", "mp.m3u8", "k.m3u8", "master.m3u8", "dash.mpd", "number.mpd"):
+            with self.subTest(name):
+                _key, record = self.download(name)
+                self.assertEqual(record["status"], "finished")
+                streams, length = self.info(record["file_path"])
+                self.assertEqual(len(streams), 2)
+                self.assertAlmostEqual(length, 40, delta=1.5)
+                self.assertFalse(hls_proxy._sessions)
+
+    def test_dash_takes_the_language_that_is_liked(self):
+        for liked in ("eng", "fra"):
+            with patch.object(http_downloader.media_languages, "_parse_preferred_audio_languages", return_value=[liked]):
+                _key, record = self.download("dash.mpd")
+            self.assertIn(f"audio,{liked}", self.info(record["file_path"])[0])
+
+    def test_a_piece_that_is_missing(self):
+        """Not completed, and what comes before it is kept: once the piece is
+        there the download goes on."""
+        for name, piece in (("ts.m3u8", "/ts4.ts"), ("mp.m3u8", "/mp4.m4s"), ("master.m3u8", "/v4.ts")):
+            with self.subTest(name):
+                kept = self.server.files.pop(piece)
+                with self.assertLogs(http_downloader.logger, "ERROR") as logs:
+                    key, record = self.download(name)
+                self.assertIn("stopped sending", " ".join(logs.output))
+                self.assertEqual(record["status"], "failed")
+                part = record["file_path"] + ".part"
+                until = download_checks.complete_until(part)
+                self.assertTrue(9 < until < 25.5, until)
+                self.assertAlmostEqual(self.frames(part), until * 25, delta=15)  # no hole
+                self.server.files[piece] = kept
+                record["status"] = "downloading"
+                http_downloader.resume_http_download(record)
+                self.wait(lambda: record["status"] != "downloading")
+                self.assertEqual(record["status"], "finished")
+                self.assertAlmostEqual(self.info(record["file_path"])[1], 40, delta=1.5)
+                self.assertAlmostEqual(self.frames(record["file_path"]), 1000, delta=15)  # none twice
+                http_downloader.delete_http_download(key)
+
+    def test_the_sound_was_written_further_than_the_picture(self):
+        key, record = self.download("master.m3u8")
+        os.remove(record["file_path"])
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-t", "12", "-i", "all.mp4", "-t", "31", "-i", "all.mp4",
+                        "-map", "0:v", "-map", "1:a:1", "-c", "copy", "-movflags", "frag_keyframe+empty_moov",
+                        "-f", "mp4", record["file_path"] + ".part"], check=True, cwd=self.media)
+        record["status"] = "downloading"
+        http_downloader._active_downloads.pop(key, None)
+        http_downloader.resume_http_download(record)
+        self.wait(lambda: record["status"] != "downloading")
+        self.assertEqual(record["status"], "finished")
+        self.assertAlmostEqual(self.frames(record["file_path"]), 1000, delta=15)
+
+    def test_a_piece_missing_in_dash(self):
+        piece = next(n for n in self.server.files if n.startswith("/chunk-stream0-") and "4." in n)
+        del self.server.files[piece]
+        self.assertEqual(self.download("dash.mpd")[1]["status"], "failed")
+        del self.server.files["/n-0-4.m4s"]
+        self.assertEqual(self.download("number.mpd")[1]["status"], "failed")
+
+    def test_what_is_no_video_is_not_saved(self):
+        manifest = self.server.files["/dash.mpd"]
+        for body in (b"<!DOCTYPE html><html><body>Link expired</body></html>", b'{"error": "expired"}', b"Not found",
+                     b"body { color: red }\n" * 2000,
+                     b"\x89PNG\r\n\x1a\n" + bytes(5000),
+                     manifest.replace(b"<Representation", b"<ContentProtection/><Representation", 1),
+                     manifest.replace(b'type="static"', b'type="dynamic"')):
+            with self.subTest(body[:30]):
+                self.server.files["/film.mp4"] = body
+                with self.assertLogs(http_downloader.logger, "ERROR") as logs:
+                    key, record = self.download("film.mp4")
+                self.assertEqual(record["status"], "failed")
+                self.assertRegex(" ".join(logs.output), "instead of the video|copy protected|live stream")
+                self.assertFalse(os.path.exists(record["file_path"]))
+                http_downloader.delete_http_download(key)
+        self.server.files["/film.mp4"] = self.server.files["/all.mp4"]
+        self.assertEqual(self.download("film.mp4")[1]["status"], "finished")
 
 
 class _Host(http.server.BaseHTTPRequestHandler):
