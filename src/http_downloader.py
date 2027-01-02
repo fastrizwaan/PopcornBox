@@ -47,6 +47,8 @@ def get_downloads_dir():
     return d
 
 
+_PLAYLIST_START = b"\xef\xbb\xbf#EXTM3U"  # the byte order mark is rare
+
 _VIDEO_EXT_SWAP = {".mp4": ".mkv", ".mkv": ".mp4"}
 
 _FFMPEG_FORMAT_BY_EXT = {
@@ -756,7 +758,15 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
         # Downloads list must still find the partial file.
         database.update_http_download_status(info_hash, file_path=target_dest_path)
 
-        if ".m3u8" in clean_url.lower() or ".m3u8" in final_url.lower() or "mpegurl" in content_type:
+        is_playlist = ".m3u8" in clean_url.lower() or ".m3u8" in final_url.lower() or "mpegurl" in content_type
+        head, disguised = b"", False
+        if not is_playlist and resp.status != 206:
+            # Some hosts give a playlist neither the name nor the type of one
+            # ("text/plain"): saved as it is, it passed for the whole film.
+            head = resp.read(len(_PLAYLIST_START)) or b""
+            is_playlist = disguised = head.startswith((b"#EXTM3U", _PLAYLIST_START))
+
+        if is_playlist:
             resp.close()
             ffmpeg_bin = shutil.which("ffmpeg")
             if ffmpeg_bin:
@@ -831,6 +841,8 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
                     cmd += ["-headers", headers_arg]
                 if ss_before_input is not None:
                     cmd += ["-ss", f"{ss_before_input:.3f}"]
+                if disguised:
+                    cmd += ["-f", "hls"]  # FFmpeg goes by the name and type too
                 cmd += [
                     "-i", ffmpeg_input,
                     "-c", "copy",
@@ -1002,6 +1014,8 @@ def _start_worker_thread(info_hash, url, dest_path, headers=None, torrent=None, 
             task["abort_io"] = _abort_io
             try:
                 with resp, open(part_path, mode) as out_f:
+                    out_f.write(head)
+                    downloaded += len(head)
                     while not abort_event.is_set():
                         limit = download_hold.share()  # a stream plays
                         size = min(chunk_size, 16 * 1024) if limit else chunk_size
