@@ -29,14 +29,16 @@ from urllib.parse import urlparse
 gi.require_version("Gdk", "4.0")
 gi.require_version("Gio", "2.0")
 gi.require_version("GLib", "2.0")
-gi.require_version("GdkX11", "4.0")
-gi.require_version("GdkWayland", "4.0")
 from gi.repository import Gdk, Gio, GLib
-from gi.repository import (
-    GdkX11,
-    GdkWayland,  # pyright: ignore[reportAttributeAccessIssue]
-)
+if sys.platform != "win32":
+    gi.require_version("GdkX11", "4.0")
+    gi.require_version("GdkWayland", "4.0")
+    from gi.repository import (
+        GdkX11,
+        GdkWayland,  # pyright: ignore[reportAttributeAccessIssue]
+    )
 
+from . import graphics  # noqa: E402
 from .app_log import logger, debug_log, set_log_dir, stream_search_log  # noqa: E402,F401
 logging.basicConfig(format="%(levelname)s: [%(filename)s:%(lineno)d] %(message)s")
 
@@ -192,7 +194,7 @@ def playback_trace_step(event, detail="", begin_source=None):
         playback_trace_begin(begin_source)
     playback_trace(event, detail)
 
-gtk = ctypes.CDLL("libgtk-4.so.1")
+gtk = ctypes.CDLL("libgtk-4.so.1") if sys.platform != "win32" else None
 display = Gdk.Display.get_default()
 
 try:
@@ -401,7 +403,7 @@ def pci_display_vendors(root="/sys/bus/pci/devices"):
     return vendors or None
 
 
-def gpu_is_nvidia(libgl):
+def gpu_is_nvidia():
     """Whether the GPU drawing the window is NVIDIA's. Without an NVIDIA
     display controller in sysfs that is a plain no, without the GL probe,
     which takes the UI thread for up to 1.5 s (it makes a GL context)."""
@@ -410,12 +412,12 @@ def gpu_is_nvidia(libgl):
         debug_log("GPU vendor probe skipped", ", ".join(sorted(vendors)))
         return False
     debug_log("GPU vendor probe START")
-    vendor = get_gpu_vendor(libgl)
+    vendor = get_gpu_vendor()
     debug_log("GPU vendor probe DONE", vendor or "unavailable")
     return bool(vendor and "nvidia" in vendor)
 
 
-def get_gpu_vendor(libgl):
+def get_gpu_vendor():
     dsp = display or Gdk.Display.get_default()
     if not dsp:
         return None
@@ -425,9 +427,7 @@ def get_gpu_vendor(libgl):
             context.realize()
             context.make_current()
             try:
-                glGetString = libgl.glGetString
-                glGetString.restype = ctypes.c_char_p
-                glGetString.argtypes = [ctypes.c_uint]
+                glGetString = graphics.string_getter(graphics.proc_address_finder(context))
 
                 # GL_VENDOR is 0x1F00
                 vendor = glGetString(0x1F00)
@@ -445,7 +445,7 @@ def get_gpu_vendor(libgl):
 def get_display_param():
     param = {}
     dsp = display or Gdk.Display.get_default()
-    if not dsp:
+    if not dsp or gtk is None:
         return param
 
     # see https://gist.github.com/omnp/6ac3385e2b3f6cab987d84e6477e636a

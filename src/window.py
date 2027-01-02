@@ -93,11 +93,6 @@ from .window_common import (
     _normalize_stream_quality,  # noqa: F401
     get_stream_priority_tier,  # noqa: F401
     stream_sort_key_all,  # noqa: F401
-    libegl,  # noqa: F401
-    egl_get_proc_address,  # noqa: F401
-    GL_FRAMEBUFFER_BINDING,  # noqa: F401
-    libgl,  # noqa: F401
-    glGetIntegerv,  # noqa: F401
     gtk_setts,  # noqa: F401
     DEFAULT_WIDTH,  # noqa: F401
     DEFAULT_HEIGHT,  # noqa: F401
@@ -856,7 +851,7 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Clip
             offload.disconnect(handler)
             self._gpu_offload_handler = None
         from .utils import gpu_is_nvidia
-        if gpu_is_nvidia(libgl):
+        if gpu_is_nvidia():
             offload.set_enabled(Gtk.GraphicsOffloadEnabled.DISABLED)
 
     def _setup_widgets(self):
@@ -1211,6 +1206,7 @@ class PopcornBoxWindow(PlayerUiMixin, PlayerDialogsMixin, SeekPreviewMixin, Clip
 
             if (
                 self.has_some_doc_path
+                or not hasattr(os, "getuid")  # no document portal on Windows
                 or f"/run/user/{os.getuid()}/doc/" not in (item.get("filename") or "")
                 or has_host_permission
             ):

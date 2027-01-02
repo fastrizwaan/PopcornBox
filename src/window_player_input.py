@@ -36,7 +36,7 @@ from .utils import (
     KEY_REMAP,
     SUB_EXTS,
 )
-from . import window_clip
+from . import graphics, window_clip
 from .preferences import settings
 gi.require_version("Adw", "1")
 gi.require_version("Gio", "2.0")
@@ -46,9 +46,6 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("GObject", "2.0")
 from gi.repository import Adw, Gio, Gdk, GLib, Gtk, GObject
 from .window_common import (
-    egl_get_proc_address,
-    GL_FRAMEBUFFER_BINDING,
-    glGetIntegerv,
     LIBRARY_WIDTH,
     LIBRARY_HEIGHT,
 )
@@ -784,9 +781,11 @@ class PlayerInputMixin:
             return
         area.make_current()
 
+        find = graphics.proc_address_finder(area.get_context())
         proc_address_fn = mpv.MpvGlGetProcAddressFn(
-            lambda _inst, name: egl_get_proc_address(name)
+            lambda _inst, name: find(name) or 0
         )
+        self._gl_get_integer = graphics.integer_getter(find)
 
         display_param = get_display_param()
 
@@ -812,7 +811,7 @@ class PlayerInputMixin:
         if getattr(self, "mpv_ctx", None) is None:
             return True
         try:
-            glGetIntegerv(GL_FRAMEBUFFER_BINDING, self.fbo)
+            self._gl_get_integer(graphics.GL_FRAMEBUFFER_BINDING, self.fbo)
 
             new_frame = self.mpv_ctx.update()
             self.mpv_ctx.render(

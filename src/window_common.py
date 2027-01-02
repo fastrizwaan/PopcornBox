@@ -19,7 +19,6 @@
 
 from gettext import gettext as _
 import gi
-import ctypes
 import threading
 from .utils import (
     logger,
@@ -485,16 +484,6 @@ def _stream_link_changed(refreshed, previous):
     o_link = urllib.parse.unquote(str(old.get("url") or old.get("magnet") or "")).strip().rstrip("/")
     return bool(r_link and r_link != o_link)
 
-
-libegl = ctypes.CDLL("libEGL.so.1")
-egl_get_proc_address = libegl.eglGetProcAddress
-egl_get_proc_address.restype = ctypes.c_void_p
-egl_get_proc_address.argtypes = [ctypes.c_char_p]
-
-GL_FRAMEBUFFER_BINDING = 0x8CA6
-libgl = ctypes.CDLL("libGL.so.1")
-glGetIntegerv = libgl.glGetIntegerv
-glGetIntegerv.argtypes = [ctypes.c_uint, ctypes.POINTER(ctypes.c_int)]
 
 gtk_setts: Gtk.Settings | None = Gtk.Settings.get_default()
 

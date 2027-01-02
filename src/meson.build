@@ -205,6 +205,7 @@ popcornbox_sources = [
   'share_links.py',
   'window_addons.py',
   'window_catalogs.py',
+  'graphics.py',
   'window_common.py',
   'window_content.py',
   'window_discover.py',

@@ -30,16 +30,16 @@ class TestGpuVendor(unittest.TestCase):
     def test_gl_probe_only_with_an_nvidia_card(self):
         with patch.object(utils, "pci_display_vendors", return_value={"0x8086"}), \
                 patch.object(utils, "get_gpu_vendor") as probe:
-            self.assertFalse(utils.gpu_is_nvidia(None))
+            self.assertFalse(utils.gpu_is_nvidia())
         probe.assert_not_called()
         with patch.object(utils, "pci_display_vendors", return_value={"0x8086", "0x10de"}), \
                 patch.object(utils, "get_gpu_vendor", return_value="nvidia corporation") as probe:
-            self.assertTrue(utils.gpu_is_nvidia(None))
+            self.assertTrue(utils.gpu_is_nvidia())
         probe.assert_called_once()
         # sysfs unreadable: the GL probe decides.
         with patch.object(utils, "pci_display_vendors", return_value=None), \
                 patch.object(utils, "get_gpu_vendor", return_value="intel") as probe:
-            self.assertFalse(utils.gpu_is_nvidia(None))
+            self.assertFalse(utils.gpu_is_nvidia())
         probe.assert_called_once()
 
 

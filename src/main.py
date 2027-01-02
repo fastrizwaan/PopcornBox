@@ -21,11 +21,11 @@ import os
 import gi
 import sys
 import subprocess
-import resource
 from typing import cast
 from gettext import gettext as _
 
 try:
+    import resource  # not on Windows
     soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
     if soft < hard:
         resource.setrlimit(resource.RLIMIT_NOFILE, (min(hard, 8192), hard))
